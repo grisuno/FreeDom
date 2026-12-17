@@ -4,11 +4,11 @@
 
 These files have the most connections. Changes here have high blast radius.
 
-- `gui/bui_window.h` (score: 177.60, imported by 1 files)
-- `src/tab_internal.h` (score: 110.80, imported by 6 files)
+- `gui/bui_window.h` (score: 181.60, imported by 1 files)
+- `src/tab_internal.h` (score: 112.80, imported by 6 files)
 - `include/css.h` (score: 105.00, imported by 42 files)
-- `gui/bui_shared.h` (score: 99.70, imported by 28 files)
-- `include/js_sandbox.h` (score: 75.80, imported by 36 files)
+- `gui/bui_shared.h` (score: 102.20, imported by 29 files)
+- `include/js_sandbox.h` (score: 77.80, imported by 37 files)
 - `src/page_view_internal.h` (score: 70.10, imported by 8 files)
 - `src/css_internal.h` (score: 67.80, imported by 6 files)
 - `src/freedom.c` (score: 67.00)
@@ -18,26 +18,26 @@ These files have the most connections. Changes here have high blast radius.
 
 Editing these files can break the listed number of dependents. Run their tests after any change.
 
-- `include/page_view.h` -- 17 direct, 76 total dependents
-- `include/css_decl.h` -- 12 direct, 68 total dependents
-- `include/freedom_config.h` -- 15 direct, 67 total dependents
-- `include/flex_layout.h` -- 13 direct, 66 total dependents
-- `include/mse_store.h` -- 4 direct, 61 total dependents
-- `include/dom.h` -- 25 direct, 60 total dependents
-- `include/box_style.h` -- 12 direct, 58 total dependents
-- `include/css_color.h` -- 15 direct, 58 total dependents
-- `include/mse_wire.h` -- 6 direct, 58 total dependents
-- `include/html_parse.h` -- 28 direct, 57 total dependents
+- `include/page_view.h` -- 17 direct, 78 total dependents
+- `include/css_decl.h` -- 12 direct, 69 total dependents
+- `include/freedom_config.h` -- 15 direct, 68 total dependents
+- `include/flex_layout.h` -- 13 direct, 67 total dependents
+- `include/mse_store.h` -- 4 direct, 63 total dependents
+- `include/mse_wire.h` -- 6 direct, 60 total dependents
+- `include/box_style.h` -- 12 direct, 59 total dependents
+- `include/dom.h` -- 25 direct, 58 total dependents
+- `include/req_meta.h` -- 10 direct, 58 total dependents
+- `include/input_queue.h` -- 4 direct, 56 total dependents
 
 ## Hotspots (complexity + centrality)
 
 - `gui/bui_window.h` -- complexity: 0.2, centrality: 1.0, combined: 0.7
 - `gui/bui_shared.h` -- complexity: 1.0, centrality: 0.2, combined: 0.5
 - `src/tab_internal.h` -- complexity: 0.3, centrality: 0.6, combined: 0.4
-- `src/page_view_internal.h` -- complexity: 0.5, centrality: 0.3, combined: 0.4
+- `src/page_view_internal.h` -- complexity: 0.5, centrality: 0.3, combined: 0.3
 - `src/css_internal.h` -- complexity: 0.5, centrality: 0.2, combined: 0.3
 - `include/css.h` -- complexity: 0.4, centrality: 0.2, combined: 0.3
-- `src/freedom.c` -- complexity: 0.1, centrality: 0.3, combined: 0.3
+- `src/freedom.c` -- complexity: 0.1, centrality: 0.3, combined: 0.2
 - `src/js_dom.c` -- complexity: 0.2, centrality: 0.2, combined: 0.2
 - `include/page_view.h` -- complexity: 0.3, centrality: 0.1, combined: 0.2
 - `src/secure_fetch.c` -- complexity: 0.2, centrality: 0.1, combined: 0.2

@@ -18,7 +18,9 @@ static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
 int write_ws(int wfd, child_state *cs) {
     jt_ws_op ops[JT_WS_MAX_OPS];
     size_t n = (cs->js != NULL) ? jt_take_ws(cs->js, ops, JT_WS_MAX_OPS) : 0;
-    int32_t cnt = (int32_t)n;
+    jx_msg xm[JX_MAX_QUEUE];
+    size_t nx = (cs->xport != NULL) ? jx_port_take(cs->xport, xm, JX_MAX_QUEUE) : 0;
+    int32_t cnt = (int32_t)(n + nx);
     int rc = (tab_write_full(wfd, &cnt, sizeof cnt) == 0) ? 0 : -1;
     for (size_t i = 0; i < n && rc == 0; ++i) {
         int32_t k = (int32_t)ops[i].kind, id = (int32_t)ops[i].id;
@@ -27,6 +29,14 @@ int write_ws(int wfd, child_state *cs) {
               && tab_write_full(wfd, &len, sizeof len) == 0
               && (len == 0 || tab_write_full(wfd, ops[i].data, len) == 0)) ? 0 : -1;
     }
+    for (size_t i = 0; i < nx && rc == 0; ++i) {
+        int32_t k = TAB_WS_EXT_MSG, id = (int32_t)xm[i].ext;
+        size_t len = xm[i].len;
+        rc = (tab_write_full(wfd, &k, sizeof k) == 0 && tab_write_full(wfd, &id, sizeof id) == 0
+              && tab_write_full(wfd, &len, sizeof len) == 0
+              && (len == 0 || tab_write_full(wfd, xm[i].data, len) == 0)) ? 0 : -1;
+    }
+    jx_msgs_free(xm, nx);
     jt_ws_ops_free(ops, n);
     return rc;
 }
@@ -616,7 +626,19 @@ void tab_worker_run(int rfd, int wfd) {
             if (wdata == NULL) break;
             if (wlen != 0 && tab_read_full(rfd, wdata, wlen) != 0) { free(wdata); break; }
             wdata[wlen] = '\0';
-            if (cs.last_net && cs.js != NULL)
+            if (wkind == TAB_WSE_EXT_MSG) {
+                /* An extension's message (spec/ext_background.md), for any page: to the code of
+                 * that extension only, through its channel. Nobody listening answers at once. */
+                if (cs.xport != NULL && wid >= 0 && wid <= 0xffff
+                    && jx_port_deliver(cs.xport, (uint16_t)wid, wdata, wlen) == 0
+                    && wlen > 2 && (wdata[0] == 'm' || wdata[0] == 't')) {
+                    const char *tab2 = memchr(wdata + 2, '\t', wlen - 2);
+                    char nack[48];
+                    int nl = tab2 ? snprintf(nack, sizeof nack, "%c\t%.*s\t0", wdata[0] == 'm' ? 'x' : 'X',
+                                             (int)(tab2 - wdata - 2), wdata + 2) : -1;
+                    if (nl > 0 && (size_t)nl < sizeof nack) (void)jx_port_push(cs.xport, (uint16_t)wid, nack, (size_t)nl);
+                }
+            } else if (cs.last_net && cs.js != NULL)
                 (void)jt_ws_event(cs.js, (int)wid, (int)wkind, (int)wcode, wdata, wlen);
             free(wdata);
             child_handle_mutation(wfd, &cs, 0, DOM_NODE_NONE, 0);

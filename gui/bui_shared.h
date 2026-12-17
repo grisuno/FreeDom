@@ -538,6 +538,13 @@ void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
                         const char *data, size_t len);
 int win_background_ticks(browser_window *w, uint64_t now);
 void win_drain(browser_window *w);
+/* WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_background.md). */
+void ext_bg_start(browser_window *w);
+void ext_bg_stop(browser_window *w);
+void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
+                    const char *tab_url, int frame_id, const tab_page *page);
+void ext_from_bg(browser_window *w);
+void ext_window_gone(browser_window *w, uint32_t uid);
 int apply_click_result(browser_window *w, tab_page *page);
 void focus_follow_page(browser_window *w, dom_node_id node);
 void input_pump(browser_window *w);

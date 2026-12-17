@@ -1,6 +1,49 @@
 # Subsystem: include (page 4 of 9)
 Previous: [KB_include_p3.md](KB_include_p3.md)
 
+## include/frame_broker.h
+- Doc: fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `fbk_frame` (struct, line 33)
+  - `fbk_table` (struct, line 41)
+  - `fbk_rel` (enum, line 24)
+  - `fbk_verdict` (enum, line 26)
+  - `used` (type_alias, line 32) `typedef struct fbk_frame { int used;`
+  - `f` (type_alias, line 40) `typedef struct fbk_table { fbk_frame f[FBK_MAX_FRAMES];`
+  - `fbk_origin_of` (function, line 45) `int fbk_origin_of(const char *url, char *out, size_t cap);`
+  - `fbk_init` (function, line 48) `int fbk_init(fbk_table *t, const char *top_url);`
+  - `fbk_add` (function, line 52) `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id);`
+  - `fbk_set_url` (function, line 55) `int fbk_set_url(fbk_table *t, int id, const char *url);`
+  - `fbk_remove` (function, line 58) `void fbk_remove(fbk_table *t, int id);`
+  - `it` (function, line 61) `* addresses any other live frame of the tree by it (parent.frames[name]). */ int fbk_serial(const fbk_table *t, int id);`
+  - `fbk_origin` (function, line 65) `const char *fbk_origin(const fbk_table *t, int id);`
+  - `to` (function, line 69) `* to (default port, path and query do not matter). An opaque receiver ("null") matches only "*". NULL => 0. Shared *...`
+  - `FREEDOM_FRAME_BROKER_H` (macro, line 2) `#define FREEDOM_FRAME_BROKER_H`
+  - `FBK_MAX_FRAMES` (macro, line 16) `#define FBK_MAX_FRAMES`
+  - `FBK_MAX_DEPTH` (macro, line 17) `#define FBK_MAX_DEPTH`
+  - `FBK_MAX_MSG` (macro, line 18) `#define FBK_MAX_MSG`
+  - `FBK_ORIGIN_MAX` (macro, line 19) `#define FBK_ORIGIN_MAX`
+  - `FBK_URL_MAX` (macro, line 20) `#define FBK_URL_MAX`
+  - `FBK_NAME_MAX` (macro, line 21) `#define FBK_NAME_MAX`
+  - `FBK_MAX_SERIAL` (macro, line 22) `#define FBK_MAX_SERIAL`
+- Imported by: `fuzz/fuzz_frame_broker.c`, `fuzz/fuzz_popup_link.c`, `gui/bui_window.h`, `src/frame_broker.c`, `src/frame_host.c`, `tests/test_frame_broker.c`, `tests/test_frame_host.c`, `tests/test_popup_link.c`
+
+## include/frame_clock.h
+- Doc: active: frame_clock (fc_) — pure animation frame scheduler.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `fc_clock` (struct, line 15)
+  - `active` (type_alias, line 14) `typedef struct fc_clock { int active;`
+  - `fc_init` (function, line 20) `void fc_init(fc_clock *c);`
+  - `fc_set_active` (function, line 21) `void fc_set_active(fc_clock *c, int active);`
+  - `fc_needs_tick` (function, line 22) `int fc_needs_tick(const fc_clock *c);`
+  - `fc_interval_ms` (function, line 23) `int fc_interval_ms(const fc_clock *c);`
+  - `FREEDOM_FRAME_CLOCK_H` (macro, line 2) `#define FREEDOM_FRAME_CLOCK_H`
+- Imported by: `gui/bui_window.h`, `src/frame_clock.c`, `tests/test_frame_clock.c`
+
 ## include/frame_host.h
 - Doc: wxs_store: The user's WebExtensions (spec/webext.md): each frame document gets the content...
 - Layer: utility
@@ -451,46 +494,6 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `IQ_T_DOWN` (macro, line 22) `#define IQ_T_DOWN`
   - `IQ_T_UP` (macro, line 23) `#define IQ_T_UP`
 - Imported by: `fuzz/fuzz_input_queue.c`, `include/tab.h`, `src/input_queue.c`, `tests/test_input_queue.c`
-
-## include/interp.h
-- Doc: ip_ease: Compute eased t for normalized t ∈ [0,1].
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ip_ease_fn` (struct, line 38)
-  - `ip_keyframe` (struct, line 70)
-  - `ip_anim` (struct, line 101)
-  - `ip_easing` (enum, line 25)
-  - `ip_val_kind` (enum, line 54)
-  - `ip_direction` (enum, line 87)
-  - `ip_fill_mode` (enum, line 94)
-  - `kind` (type_alias, line 37) `typedef struct ip_ease_fn { ip_easing kind;`
-  - `pct` (type_alias, line 69) `typedef struct ip_keyframe { double pct;`
-  - `val_kind` (type_alias, line 100) `typedef struct ip_anim { ip_val_kind val_kind;`
-  - `ip_ease` (function, line 48) `double ip_ease(double t, const ip_ease_fn *fn);`
-  - `ip_lerp` (function, line 60) `double ip_lerp(double a, double b, double t);`
-  - `ip_lerp_color` (function, line 61) `uint32_t ip_lerp_color(uint32_t c1, uint32_t c2, double t);`
-  - `ip_interp` (function, line 62) `double ip_interp(ip_val_kind kind, double a, double b, double t);`
-  - `ip_kf_interp` (function, line 78) `double ip_kf_interp(ip_val_kind val_kind, const ip_keyframe *kf, int n_kf, double pct);`
-  - `ip_anim_init` (function, line 121) `void ip_anim_init(ip_anim *a, ip_val_kind vk, const ip_ease_fn *ease, const ip_keyframe *kf, int n_kf, double...`
-  - `ip_anim_tick` (function, line 128) `int ip_anim_tick(ip_anim *a, double dt_ms);`
-  - `ip_anim_current` (function, line 131) `double ip_anim_current(const ip_anim *a);`
-  - `ip_anim_done` (function, line 134) `int ip_anim_done(const ip_anim *a);`
-  - `FREEDOM_INTERP_H` (macro, line 2) `#define FREEDOM_INTERP_H`
-  - `IP_MAX_KEYFRAMES` (macro, line 68) `#define IP_MAX_KEYFRAMES`
-  - `IP_ITERATION_INFINITE` (macro, line 85) `#define IP_ITERATION_INFINITE`
-- Imported by: `gui/bui_window.h`, `src/css_internal.h`, `src/interp.c`, `tests/test_interp.c`
-
-## include/js_canvas.h
-- Doc: jc_take_dirty: Installs the 2D context for every scripted page; with load_images != 0 (a trusted...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jc_take_dirty` (function, line 23) `int jc_take_dirty(js_context *ctx);`
-  - `jc_canvas_pixels` (function, line 28) `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h);`
-  - `FREEDOM_JS_CANVAS_H` (macro, line 2) `#define FREEDOM_JS_CANVAS_H`
-- Depends on: `include/js_dom.h`
-- Imported by: `src/js_canvas.c`, `src/tab_internal.h`
 
 
 Next: [KB_include_p5.md](KB_include_p5.md)

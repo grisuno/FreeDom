@@ -1,8 +1,63 @@
-# Symbols (page 7 of 26)
+# Symbols (page 7 of 27)
 Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `IDN_SERIAL_MAX` | macro | `include/identity.h:19` | `#define IDN_SERIAL_MAX` |
+| `IDN_UA_MAX` | macro | `include/identity.h:16` | `#define IDN_UA_MAX` |
+| `idn_accept_language` | function | `include/identity.h:62` | `size_t idn_accept_language(const idn_config *c, char *out, size_t cap);` |
+| `idn_apply_query` | function | `include/identity.h:74` | `unsigned idn_apply_query(idn_config *c, const char *query);` |
+| `idn_clear_geo` | function | `include/identity.h:58` | `void idn_clear_geo(idn_config *c);` |
+| `idn_config` | struct | `include/identity.h:36` | `` |
+| `idn_defaults` | function | `include/identity.h:49` | `void idn_defaults(idn_config *c);` |
+| `idn_geo_mode` | enum | `include/identity.h:24` | `` |
+| `idn_is_default` | function | `include/identity.h:52` | `int idn_is_default(const idn_config *c);` |
+| `idn_parse` | function | `include/identity.h:71` | `void idn_parse(idn_config *c, const char *text);` |
+| `idn_primary_language` | function | `include/identity.h:63` | `size_t idn_primary_language(const idn_config *c, char *out, size_t cap);` |
+| `idn_serialize` | function | `include/identity.h:67` | `size_t idn_serialize(const idn_config *c, char *out, size_t cap);` |
+| `idn_set_geo` | function | `include/identity.h:57` | `int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m);` |
+| `idn_set_languages` | function | `include/identity.h:56` | `int idn_set_languages(idn_config *c, const char *list);` |
+| `idn_set_user_agent` | function | `include/identity.h:55` | `int idn_set_user_agent(idn_config *c, const char *ua);` |
+| `idn_user_agent` | function | `include/identity.h:61` | `const char *idn_user_agent(const idn_config *c);` |
+| `user_agent` | type_alias | `include/identity.h:35` | `typedef struct idn_config { char user_agent[IDN_UA_MAX];` |
+| `FREEDOM_IMAGE_DECODE_H` | macro | `include/image_decode.h:2` | `#define FREEDOM_IMAGE_DECODE_H` |
+| `IMG_MAX_DIM` | macro | `include/image_decode.h:71` | `#define IMG_MAX_DIM` |
+| `IMG_MAX_PIXELS` | macro | `include/image_decode.h:72` | `#define IMG_MAX_PIXELS` |
+| `IMG_MAX_SCALE` | macro | `include/image_decode.h:67` | `#define IMG_MAX_SCALE` |
+| `decode` | function | `include/image_decode.h:98` | `* the declared dimensions BEFORE the full decode (anti-bomb), decodes to RGB and * expands to BGRA. Rejects non-JPEG...` |
+| `guards` | function | `include/image_decode.h:25` | `* guards (in-memory source only, longjmp error manager so a bad stream never * calls exit(), dimension caps before...` |
+| `img_dimensions_ok` | function | `include/image_decode.h:84` | `int img_dimensions_ok(uint32_t w, uint32_t h);` |
+| `img_format` | enum | `include/image_decode.h:33` | `` |
+| `img_format_name` | function | `include/image_decode.h:130` | `const char *img_format_name(img_format f);` |
+| `img_pixels` | struct | `include/image_decode.h:56` | `` |
+| `img_pixels_free` | function | `include/image_decode.h:127` | `void img_pixels_free(img_pixels *p);` |
+| `img_status` | enum | `include/image_decode.h:41` | `` |
+| `inputs` | function | `include/image_decode.h:87` | `* Degenerate inputs (<= 0) yield (0,0). Pure. */ void img_fit(uint32_t iw, uint32_t ih, double box_w, double box_h...` |
+| `width` | type_alias | `include/image_decode.h:56` | `typedef struct img_pixels { uint32_t width;` |
+| `FREEDOM_IMAGE_LOADER_H` | macro | `include/image_loader.h:6` | `#define FREEDOM_IMAGE_LOADER_H` |
+| `IL_MAX_PENDING` | macro | `include/image_loader.h:17` | `#define IL_MAX_PENDING` |
+| `il_close` | function | `include/image_loader.h:37` | `void il_close(il_loader *l);` |
+| `il_loader` | type_alias | `include/image_loader.h:18` | `typedef struct il_loader il_loader;` |
+| `il_new` | function | `include/image_loader.h:30` | `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd);` |
+| `il_request` | function | `include/image_loader.h:33` | `int il_request(il_loader *l, const char *href);` |
+| `il_result` | struct | `include/image_loader.h:22` | `` |
+| `il_result_free` | function | `include/image_loader.h:38` | `void il_result_free(il_result *r);` |
+| `il_uid` | function | `include/image_loader.h:34` | `uint64_t il_uid(const il_loader *l);` |
+| `uid` | type_alias | `include/image_loader.h:22` | `typedef struct il_result { uint64_t uid;` |
+| `FREEDOM_IMG_MEMO_H` | macro | `include/img_memo.h:2` | `#define FREEDOM_IMG_MEMO_H` |
+| `IMC_KEY_MAX` | macro | `include/img_memo.h:15` | `#define IMC_KEY_MAX` |
+| `imc_bytes` | function | `include/img_memo.h:32` | `size_t imc_bytes(const imc_cache *c);` |
+| `imc_cache` | type_alias | `include/img_memo.h:18` | `typedef struct imc_cache imc_cache;` |
+| `imc_clear` | function | `include/img_memo.h:23` | `void imc_clear(imc_cache *c);` |
+| `imc_count` | function | `include/img_memo.h:31` | `size_t imc_count(const imc_cache *c);` |
+| `imc_free` | function | `include/img_memo.h:22` | `void imc_free(imc_cache *c);` |
+| `imc_get` | function | `include/img_memo.h:26` | `void *imc_get(imc_cache *c, const char *key, int *w, int *h);` |
+| `imc_new` | function | `include/img_memo.h:21` | `imc_cache *imc_new(size_t max_entries, size_t max_bytes, imc_free_fn free_fn);` |
+| `imc_put` | function | `include/img_memo.h:29` | `int imc_put(imc_cache *c, const char *key, void *value, int w, int h, size_t bytes);` |
+| `FREEDOM_IMPORT_MAP_H` | macro | `include/import_map.h:2` | `#define FREEDOM_IMPORT_MAP_H` |
+| `IM_MAX_ENTRIES` | macro | `include/import_map.h:18` | `#define IM_MAX_ENTRIES` |
+| `IM_MAX_SCOPES` | macro | `include/import_map.h:19` | `#define IM_MAX_SCOPES` |
+| `IM_MAX_TEXT` | macro | `include/import_map.h:17` | `#define IM_MAX_TEXT` |
 | `algorithm` | function | `include/import_map.h:13` | `* resolution algorithm (scopes, exact and prefix matches). URL resolution is the * caller's (the same resolver the...` |
 | `im_count` | function | `include/import_map.h:37` | `size_t im_count(const im_map *m);` |
 | `im_free` | function | `include/import_map.h:40` | `void im_free(im_map *m);` |
@@ -96,6 +151,23 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `jev_install` | function | `include/js_event_model.h:10` | `int jev_install(js_context *ctx);` |
 | `AbortController` | function | `include/js_event_target.h:10` | `* AbortController (spec/js_event_target.md). */ #include "js_sandbox.h" /* After jev_install, before the DOM shims...` |
 | `FREEDOM_JS_EVENT_TARGET_H` | macro | `include/js_event_target.h:2` | `#define FREEDOM_JS_EVENT_TARGET_H` |
+| `FREEDOM_JS_EXT_H` | macro | `include/js_ext.h:2` | `#define FREEDOM_JS_EXT_H` |
+| `JX_MAX_LISTEN` | macro | `include/js_ext.h:20` | `#define JX_MAX_LISTEN` |
+| `JX_MAX_MSG` | macro | `include/js_ext.h:21` | `#define JX_MAX_MSG` |
+| `JX_MAX_QUEUE` | macro | `include/js_ext.h:19` | `#define JX_MAX_QUEUE` |
+| `JX_NAME_LEN` | macro | `include/js_ext.h:18` | `#define JX_NAME_LEN` |
+| `ch` | function | `include/js_ext.h:43` | `* ch(string) queues one message (false past the bounds);` |
+| `ext` | type_alias | `include/js_ext.h:24` | `typedef struct jx_msg { uint16_t ext;` |
+| `jx_msg` | struct | `include/js_ext.h:25` | `` |
+| `jx_msgs_free` | function | `include/js_ext.h:54` | `void jx_msgs_free(jx_msg *m, size_t n);` |
+| `jx_port` | type_alias | `include/js_ext.h:22` | `typedef struct jx_port jx_port;` |
+| `jx_port_deliver` | function | `include/js_ext.h:58` | `int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len);` |
+| `jx_port_free` | function | `include/js_ext.h:38` | `void jx_port_free(jx_port *p);` |
+| `jx_port_new` | function | `include/js_ext.h:32` | `jx_port *jx_port_new(js_context *ctx);` |
+| `jx_port_push` | function | `include/js_ext.h:50` | `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len);` |
+| `jx_port_seq` | function | `include/js_ext.h:36` | `int32_t jx_port_seq(const jx_port *p);` |
+| `jx_port_set_seq` | function | `include/js_ext.h:37` | `void jx_port_set_seq(jx_port *p, int32_t seq);` |
+| `jx_port_take` | function | `include/js_ext.h:53` | `size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap);` |
 | `FREEDOM_JS_GEOM_H` | macro | `include/js_geom.h:2` | `#define FREEDOM_JS_GEOM_H` |
 | `JG_BOX` | macro | `include/js_geom.h:30` | `#define JG_BOX` |
 | `JG_COORD_MAX` | macro | `include/js_geom.h:26` | `#define JG_COORD_MAX` |
@@ -424,77 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `nt_ref` | function | `include/nav_token.h:21` | `nt_token *nt_ref(nt_token *t);` |
 | `nt_route_kind` | enum | `include/nav_token.h:18` | `` |
 | `nt_set_foreground` | function | `include/nav_token.h:25` | `void nt_set_foreground(nt_token *t, int on);` |
-| `nt_token` | type_alias | `include/nav_token.h:15` | `typedef struct nt_token nt_token;` |
-| `nt_unref` | function | `include/nav_token.h:22` | `void nt_unref(nt_token **t);` |
-| `FREEDOM_NET_GUARD_H` | macro | `include/net_guard.h:9` | `#define FREEDOM_NET_GUARD_H` |
-| `NG_FAMILY_V4` | macro | `include/net_guard.h:22` | `#define NG_FAMILY_V4` |
-| `NG_FAMILY_V6` | macro | `include/net_guard.h:23` | `#define NG_FAMILY_V6` |
-| `ng_addr_is_private` | function | `include/net_guard.h:38` | `int ng_addr_is_private(int family, const unsigned char *addr, size_t len);` |
-| `ng_host_is_ip` | function | `include/net_guard.h:46` | `int ng_host_is_ip(const char *host);` |
-| `ng_host_is_local` | function | `include/net_guard.h:50` | `int ng_host_is_local(const char *host);` |
-| `ng_request` | struct | `include/net_guard.h:26` | `` |
-| `ng_text_is_private` | function | `include/net_guard.h:42` | `int ng_text_is_private(const char *ip_text);` |
-| `ng_verdict` | enum | `include/net_guard.h:20` | `` |
-| `FREEDOM_NET_REALM_H` | macro | `include/net_realm.h:2` | `#define FREEDOM_NET_REALM_H` |
-| `NR_ROUTE_BLOCKED` | function | `include/net_realm.h:57` | `* NR_ROUTE_BLOCKED (fail closed: never route what cannot be classified). A realm * whose proxy is not enabled =>...` |
-| `address` | function | `include/net_realm.h:62` | `* and encrypts by its address (the I2P destination / onion key), so http over it is * not a downgrade. Currently...` |
-| `nr_config` | struct | `include/net_realm.h:42` | `` |
-| `nr_realm` | enum | `include/net_realm.h:29` | `` |
-| `nr_realm_allows_http` | function | `include/net_realm.h:66` | `int nr_realm_allows_http(nr_realm r);` |
-| `nr_realm_name` | function | `include/net_realm.h:69` | `const char *nr_realm_name(nr_realm r);` |
-| `nr_route` | enum | `include/net_realm.h:35` | `` |
-| `nr_route_name` | function | `include/net_realm.h:70` | `const char *nr_route_name(nr_route r);` |
-| `tor_enabled` | type_alias | `include/net_realm.h:41` | `typedef struct nr_config { int tor_enabled;` |
-| `FREEDOM_OS_SANDBOX_H` | macro | `include/os_sandbox.h:2` | `#define FREEDOM_OS_SANDBOX_H` |
-| `denied` | function | `include/os_sandbox.h:60` | `* request PROT_EXEC are denied (see os_prot_allowed). * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf...` |
-| `flags` | function | `include/os_sandbox.h:40` | `* permission also depends on the protection flags (see os_prot_allowed / W^X). */ int os_policy_allows(long syscall_nr);` |
-| `namespace` | function | `include/os_sandbox.h:98` | `* namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and...` |
-| `os_decoder_soft_denies` | function | `include/os_sandbox.h:69` | `int os_decoder_soft_denies(long syscall_nr);` |
-| `os_fs_access` | enum | `include/os_sandbox.h:125` | `` |
-| `os_fs_rule` | struct | `include/os_sandbox.h:131` | `` |
-| `os_helper_denies` | function | `include/os_sandbox.h:92` | `int os_helper_denies(long syscall_nr);` |
-| `os_landlock_abi` | function | `include/os_sandbox.h:137` | `int os_landlock_abi(void);` |
-| `os_namespace_flags` | function | `include/os_sandbox.h:104` | `int os_namespace_flags(void);` |
-| `os_policy_size` | function | `include/os_sandbox.h:44` | `size_t os_policy_size(void);` |
-| `os_prot_allowed` | function | `include/os_sandbox.h:53` | `int os_prot_allowed(long syscall_nr, unsigned long prot);` |
-| `os_status` | enum | `include/os_sandbox.h:21` | `` |
-| `os_violation` | enum | `include/os_sandbox.h:31` | `` |
-| `rights` | function | `include/os_sandbox.h:142` | `* rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses...` |
-| `FREEDOM_PAGE_LOAD_H` | macro | `include/page_load.h:6` | `#define FREEDOM_PAGE_LOAD_H` |
-| `caller` | type_alias | `include/page_load.h:25` | `typedef struct pgl_load { /* In. t is configured (grants, identity, cookies, viewport) by the caller;` |
-| `pgl_css` | struct | `include/page_load.h:17` | `` |
-| `pgl_css_free` | function | `include/page_load.h:24` | `void pgl_css_free(pgl_css *c);` |
-| `pgl_fonts` | type_alias | `include/page_load.h:51` | `typedef struct pgl_fonts pgl_fonts;` |
-| `pgl_fonts_apply` | function | `include/page_load.h:58` | `int pgl_fonts_apply(pgl_fonts *f);` |
-| `pgl_fonts_free` | function | `include/page_load.h:60` | `void pgl_fonts_free(pgl_fonts *f);` |
-| `pgl_fonts_run` | function | `include/page_load.h:57` | `void pgl_fonts_run(pgl_fonts *f);` |
-| `pgl_fonts_url` | function | `include/page_load.h:59` | `const char *pgl_fonts_url(const pgl_fonts *f);` |
-| `pgl_load` | struct | `include/page_load.h:26` | `` |
-| `pgl_run` | function | `include/page_load.h:48` | `void pgl_run(pgl_load *l);` |
-| `scan` | function | `include/page_load.h:54` | `* there is nothing to scan (css and fetch_ctx are then released too). */ pgl_fonts *pgl_fonts_new(pgl_css *css...` |
-| `CSS_LEN_UNSET` | function | `include/page_view.h:607` | `* CSS_LEN_UNSET (unset) / CSS_LEN_AUTO. z_index is signed, or CSS_LEN_UNSET. v1 * paints only position:relative (an...` |
-| `FREEDOM_PAGE_VIEW_H` | macro | `include/page_view.h:2` | `#define FREEDOM_PAGE_VIEW_H` |
-| `PV_BG_URL_MAX` | macro | `include/page_view.h:95` | `#define PV_BG_URL_MAX` |
-| `PV_BR_ATOM_SPACE` | macro | `include/page_view.h:1348` | `#define PV_BR_ATOM_SPACE` |
-| `PV_BR_CONT` | macro | `include/page_view.h:1344` | `#define PV_BR_CONT` |
-| `PV_BR_EMPTY` | macro | `include/page_view.h:1343` | `#define PV_BR_EMPTY` |
-| `PV_BSHADOW_LAYERS` | macro | `include/page_view.h:44` | `#define PV_BSHADOW_LAYERS` |
-| `PV_CANVAS_DEF_H` | macro | `include/page_view.h:1416` | `#define PV_CANVAS_DEF_H` |
-| `PV_CANVAS_DEF_W` | macro | `include/page_view.h:1415` | `#define PV_CANVAS_DEF_W` |
-| `PV_CANVAS_SCHEME` | macro | `include/page_view.h:1414` | `#define PV_CANVAS_SCHEME` |
-| `PV_CONT_DEPTH` | macro | `include/page_view.h:89` | `#define PV_CONT_DEPTH` |
-| `PV_CQ_MAX` | macro | `include/page_view.h:1002` | `#define PV_CQ_MAX` |
-| `PV_CTL_MAX` | macro | `include/page_view.h:474` | `#define PV_CTL_MAX` |
-| `PV_FRAME_DEF_H` | macro | `include/page_view.h:1410` | `#define PV_FRAME_DEF_H` |
-| `PV_FRAME_DEF_W` | macro | `include/page_view.h:1409` | `#define PV_FRAME_DEF_W` |
-| `PV_FRAME_SCHEME` | macro | `include/page_view.h:1407` | `#define PV_FRAME_SCHEME` |
-| `PV_GAP_WORD_SPACE` | macro | `include/page_view.h:845` | `#define PV_GAP_WORD_SPACE` |
-| `PV_GRID_TRACKS` | macro | `include/page_view.h:75` | `#define PV_GRID_TRACKS` |
-| `PV_IS_RAISE` | macro | `include/page_view.h:61` | `#define PV_IS_RAISE(v)` |
-| `PV_LEN_AUTO` | macro | `include/page_view.h:71` | `#define PV_LEN_AUTO` |
-| `PV_LEN_END` | macro | `include/page_view.h:72` | `#define PV_LEN_END` |
-| `PV_LEN_UNSET` | macro | `include/page_view.h:70` | `#define PV_LEN_UNSET` |
-| `PV_MASK_GEO_N` | macro | `include/page_view.h:96` | `#define PV_MASK_GEO_N` |
-| `PV_MAUTO_BOTTOM` | macro | `include/page_view.h:66` | `#define PV_MAUTO_BOTTOM` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

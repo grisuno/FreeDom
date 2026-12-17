@@ -247,7 +247,7 @@ void uitab_close(browser_window *w, int idx)
 | `w` | `browser_window *` |  |  |
 | `idx` | `int` |  |  |
 
-*Calls:* [`drop_repl_worker`](gui.bui_shared.h.md#drop_repl_worker), [`fip_close_bar`](gui.bui_shared.h.md#fip_close_bar), [`live_release`](gui.bui_shared.h.md#live_release), [`redraw`](gui.bui_shared.h.md#redraw), [`tab_index_of_uid`](gui.bui_shared.h.md#tab_index_of_uid), [`win_enqueue`](gui.bui_shared.h.md#win_enqueue), [`tab_ctx_release`](#tab_ctx_release), [`tab_restore`](#tab_restore), [`tab_switch`](#tab_switch), [`browser_closed_push`](src.browser.c.md#browser_closed_push), [`browser_set_url_bar`](src.browser.c.md#browser_set_url_bar)
+*Calls:* [`drop_repl_worker`](gui.bui_shared.h.md#drop_repl_worker), [`ext_window_gone`](gui.bui_shared.h.md#ext_window_gone), [`fip_close_bar`](gui.bui_shared.h.md#fip_close_bar), [`live_release`](gui.bui_shared.h.md#live_release), [`redraw`](gui.bui_shared.h.md#redraw), [`tab_index_of_uid`](gui.bui_shared.h.md#tab_index_of_uid), [`win_enqueue`](gui.bui_shared.h.md#win_enqueue), [`tab_ctx_release`](#tab_ctx_release), [`tab_restore`](#tab_restore), [`tab_switch`](#tab_switch), [`browser_closed_push`](src.browser.c.md#browser_closed_push), [`browser_set_url_bar`](src.browser.c.md#browser_set_url_bar)
 
 ---
 
@@ -255,7 +255,7 @@ void uitab_close(browser_window *w, int idx)
 
 ### `chrome_of`
 
-`function` | [gui/bui_tabs.c:505](../../gui/bui_tabs.c#L505)
+`function` | [gui/bui_tabs.c:506](../../gui/bui_tabs.c#L506)
 
 ```c
 chl_layout chrome_of(const browser_window *w)
@@ -281,7 +281,7 @@ The chrome geometry for the window as it is now (spec/chrome_layout.md).
 
 ### `tab_move`
 
-`function` | [gui/bui_tabs.c:516](../../gui/bui_tabs.c#L516)
+`function` | [gui/bui_tabs.c:517](../../gui/bui_tabs.c#L517)
 
 ```c
 void tab_move(browser_window *w, int from, int to)
@@ -305,7 +305,7 @@ The live tab's fields stay in the window: only the parked slots and the active i
 
 ### `tab_title`
 
-`function` `const` | [gui/bui_tabs.c:543](../../gui/bui_tabs.c#L543)
+`function` `const` | [gui/bui_tabs.c:544](../../gui/bui_tabs.c#L544)
 
 ```c
 const char *tab_title(const browser_window *w, int i, char *buf, size_t cap)
@@ -330,7 +330,7 @@ Title shown on a tab: the page title, else the URL, else a placeholder.
 
 ### `toolbar_top`
 
-`function` | [gui/bui_tabs.c:570](../../gui/bui_tabs.c#L570)
+`function` | [gui/bui_tabs.c:571](../../gui/bui_tabs.c#L571)
 
 ```c
 double toolbar_top(const browser_window *w)
@@ -356,7 +356,7 @@ The whole content area derives from this, so adding the strip reflows everything
 
 ### `content_geometry`
 
-`function` | [gui/bui_tabs.c:574](../../gui/bui_tabs.c#L574)
+`function` | [gui/bui_tabs.c:575](../../gui/bui_tabs.c#L575)
 
 ```c
 void content_geometry(const browser_window *w, double *top, double *height)
@@ -380,7 +380,7 @@ void content_geometry(const browser_window *w, double *top, double *height)
 
 ### `content_margin_x`
 
-`function` | [gui/bui_tabs.c:608](../../gui/bui_tabs.c#L608)
+`function` | [gui/bui_tabs.c:609](../../gui/bui_tabs.c#L609)
 
 ```c
 double content_margin_x(const browser_window *w)
@@ -400,7 +400,7 @@ double content_margin_x(const browser_window *w)
 
 ### `content_width`
 
-`function` | [gui/bui_tabs.c:624](../../gui/bui_tabs.c#L624)
+`function` | [gui/bui_tabs.c:625](../../gui/bui_tabs.c#L625)
 
 ```c
 double content_width(const browser_window *w)
@@ -420,7 +420,7 @@ double content_width(const browser_window *w)
 
 ### `html_center_offset`
 
-`function` | [gui/bui_tabs.c:634](../../gui/bui_tabs.c#L634)
+`function` | [gui/bui_tabs.c:635](../../gui/bui_tabs.c#L635)
 
 ```c
 double html_center_offset(const browser_window *w)
@@ -440,7 +440,7 @@ double html_center_offset(const browser_window *w)
 
 ### `scrollbar_metrics`
 
-`function` | [gui/bui_tabs.c:648](../../gui/bui_tabs.c#L648)
+`function` | [gui/bui_tabs.c:649](../../gui/bui_tabs.c#L649)
 
 ```c
 int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y, double *track_h, double *thumb_y, double *thumb_h)
@@ -473,7 +473,7 @@ Returns 0 (and leaves outputs untouched) when the content fits and no scrollbar 
 
 ### `scrollbar_drag_to`
 
-`function` | [gui/bui_tabs.c:676](../../gui/bui_tabs.c#L676)
+`function` | [gui/bui_tabs.c:677](../../gui/bui_tabs.c#L677)
 
 ```c
 void scrollbar_drag_to(browser_window *w)
@@ -497,7 +497,7 @@ No-op when there is no scrollbar.
 
 ### `draw_scrollbar`
 
-`function` | [gui/bui_tabs.c:693](../../gui/bui_tabs.c#L693)
+`function` | [gui/bui_tabs.c:694](../../gui/bui_tabs.c#L694)
 
 ```c
 void draw_scrollbar(cairo_t *cr, const browser_window *w)
@@ -522,7 +522,7 @@ The thumb highlights while hovered or dragged, the same affordance the toolbar b
 
 ### `chrome_hot_at`
 
-`function` | [gui/bui_tabs.c:732](../../gui/bui_tabs.c#L732)
+`function` | [gui/bui_tabs.c:733](../../gui/bui_tabs.c#L733)
 
 ```c
 ui_hot chrome_hot_at(const browser_window *w, double px, double py)
@@ -550,7 +550,7 @@ Shared by the hover highlight and the cursor shape so they cannot drift from the
 
 ### `hot_actionable`
 
-`function` | [gui/bui_tabs.c:744](../../gui/bui_tabs.c#L744)
+`function` | [gui/bui_tabs.c:745](../../gui/bui_tabs.c#L745)
 
 ```c
 int hot_actionable(const browser_window *w, ui_hot hot)
@@ -575,7 +575,7 @@ A hovered chrome part is "actionable" (gets the hand cursor) when clicking it wo
 
 ### `menu_layout_of`
 
-`function` | [gui/bui_tabs.c:756](../../gui/bui_tabs.c#L756)
+`function` | [gui/bui_tabs.c:757](../../gui/bui_tabs.c#L757)
 
 ```c
 am_layout menu_layout_of(const browser_window *w)

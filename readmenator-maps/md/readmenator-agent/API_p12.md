@@ -246,6 +246,42 @@ Depends on: `include/exact_key.h`
 - `ek_swap` (function) `src/exact_key.c:41` `void ek_swap(ek_key *a, ek_key *b)`
 - `ek_free` (function) `src/exact_key.c:48` `void ek_free(ek_key *k)`
 
+## src/ext_host.c
+Depends on: `include/ext_host.h`, `include/tab.h`, `include/webext.h`
+- `now_ms` (function) `src/ext_host.c:50` `static uint64_t now_ms(void)`
+- `emit_locked` (function) `src/ext_host.c:57` `static void emit_locked(xh_group *g, uint16_t ext, const char *data, size_t len)` -- size_t          n; xh_out          out[XH_MAX_OUTBOX]; size_t          nout; }; static const char BG_DOC[] =...
+- `collect` (function) `src/ext_host.c:75` `static int collect(xh_host *h, tab_page *p)` -- if (len == (size_t)-1 || (c = (char *)malloc(len + 1)) == NULL) return; memcpy(c, data, len); c[len] = '\0'; }...
+- `host_main` (function) `src/ext_host.c:86` `static void *host_main(void *arg)`
+- `xh_group_start` (function) `src/ext_host.c:166` `xh_group *xh_group_start(const wxs_store *s)`
+- `xh_group_fd` (function) `src/ext_host.c:195` `int xh_group_fd(const xh_group *g)`
+- `host_of` (function) `src/ext_host.c:197` `static xh_host *host_of(const xh_group *g, uint16_t ext)`
+- `xh_group_has` (function) `src/ext_host.c:203` `int xh_group_has(const xh_group *g, uint16_t ext)`
+- `xh_group_post` (function) `src/ext_host.c:212` `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len)`
+- `xh_group_take` (function) `src/ext_host.c:227` `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)`
+- `xh_group_free` (function) `src/ext_host.c:242` `void xh_group_free(xh_group *g)`
+
+## src/ext_msg.c
+Depends on: `include/ext_msg.h`
+- `kind_ok` (function) `src/ext_msg.c:11` `static int kind_ok(char k)`
+- `xm_parse` (function) `src/ext_msg.c:13` `int xm_parse(const char *d, size_t len, xm_parsed *out)`
+- `xm_format` (function) `src/ext_msg.c:36` `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap)`
+- `xm_init` (function) `src/ext_msg.c:47` `void xm_init(xm_router *x)`
+- `xm_open` (function) `src/ext_msg.c:51` `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local,
+  ...`
+- `xm_close` (function) `src/ext_msg.c:72` `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out)`
+- `drop_where` (function) `src/ext_msg.c:85` `static size_t drop_where(xm_router *x, int bg, uint32_t uid, uint16_t ext, xm_req *out, size_t cap)`
+- `xm_gone` (function) `src/ext_msg.c:100` `size_t xm_gone(xm_router *x, uint32_t uid, xm_req *out, size_t cap)`
+- `xm_bg_gone` (function) `src/ext_msg.c:105` `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap)`
+- `xm_live` (function) `src/ext_msg.c:109` `size_t xm_live(const xm_router *x)`
+- `deliver` (function) `src/ext_msg.c:118` `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n,
+...`
+- `json_str` (function) `src/ext_msg.c:137` `static size_t json_str(const char *s, char *out, size_t cap)` -- char *p = (char *)malloc(need); if (p == NULL) return 0; int h = snprintf(p, 32, "%c\t%llu\t", kind, (unsigned long...
+- `xm_from_window` (function) `src/ext_msg.c:157` `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,
+   ...`
+- `xm_from_bg` (function) `src/ext_msg.c:184` `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)`
+- `xm_notice` (function) `src/ext_msg.c:210` `int xm_notice(const xm_req *q, xm_delivery *out)`
+- `xm_delivery_free` (function) `src/ext_msg.c:215` `void xm_delivery_free(xm_delivery *d)`
+
 ## src/fb_cmdline.c
 Depends on: `include/fb_cmdline.h`, `include/fb_panes.h`, `include/freebug.h`
 - `dup_n` (function) `src/fb_cmdline.c:10` `static char *dup_n(const char *s, size_t n)`
@@ -410,72 +446,6 @@ Depends on: `include/frame_clock.h`
 - `fc_set_active` (function) `src/frame_clock.c:16` `void fc_set_active(fc_clock *c, int active)`
 - `fc_needs_tick` (function) `src/frame_clock.c:21` `int fc_needs_tick(const fc_clock *c)`
 - `fc_interval_ms` (function) `src/frame_clock.c:26` `int fc_interval_ms(const fc_clock *c)`
-
-## src/frame_host.c
-Depends on: `include/frame_broker.h`, `include/frame_host.h`, `include/freebug.h`, `include/req_meta.h`, `include/video_scan.h`, `include/webext_store.h`
-- `thread` (function) `src/frame_host.c:22` `* thread (fh_set_async);`
-- `frame_result` (function) `src/frame_host.c:107` `static void frame_result(fh_host *h, int id, tab_page *pg)`
-- `settle_frame` (function) `src/frame_host.c:124` `static void settle_frame(fh_host *h, int id)` -- Claims a frame's in-flight async tick before another operation uses its worker: the worker pipe * is one channel and...
-- `fh_new` (function) `src/frame_host.c:135` `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
-                fh_top_...`
-- `fh_set_extensions` (function) `src/frame_host.c:148` `void fh_set_extensions(fh_host *h, const struct wxs_store *s)`
-- `fh_set_media_decoder` (function) `src/frame_host.c:152` `void fh_set_media_decoder(fh_host *h, tab_media_fn fn)`
-- `fh_set_media_engine` (function) `src/frame_host.c:156` `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close)`
-- `slot_close_engine` (function) `src/frame_host.c:163` `static void slot_close_engine(fh_host *h, fh_slot *sl)` -- if (h != NULL) h->wx = s; } void fh_set_media_decoder(fh_host *h, tab_media_fn fn) { if (h != NULL) h->media = fn; }...
-- `slot_release_view` (function) `src/frame_host.c:168` `static void slot_release_view(fh_slot *sl)`
-- `job_destroy` (function) `src/frame_host.c:182` `static void job_destroy(fh_job *j)`
-- `job_run` (function) `src/frame_host.c:195` `static void job_run(fh_job *j)` -- static void job_destroy(fh_job *j) { if (j == NULL) return; if (j->engine != NULL) j->engine_close(j->engine); if...
-- `job_main` (function) `src/frame_host.c:234` `static void *job_main(void *arg)`
-- `job_abandon` (function) `src/frame_host.c:246` `static void job_abandon(fh_job *j)` -- } static void *job_main(void *arg) { fh_job *j = (fh_job *)arg; job_run(j); pthread_mutex_lock(&j->mu); j->done = 1...
-- `reap` (function) `src/frame_host.c:258` `static void reap(fh_host *h)` -- /* Owner thread: forget a job; a running one finishes and frees itself. static void job_abandon(fh_job *j) { if (j...
-- `fh_free` (function) `src/frame_host.c:278` `void fh_free(fh_host *h)`
-- `fh_count` (function) `src/frame_host.c:294` `int fh_count(const fh_host *h)`
-- `deliver_to` (function) `src/frame_host.c:301` `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);`
-- `integrate` (function) `src/frame_host.c:317` `static void integrate(fh_host *h, fh_job *j)` -- Installs a finished load into slot `id` and processes the ops of its load.
-- `frame_names` (function) `src/frame_host.c:352` `static char *frame_names(const fh_host *h, int id)` -- if (h->slot[id].url == NULL || fbk_set_url(&h->tbl, id, h->slot[id].url) != 0) { fbk_remove(&h->tbl, id)...
-- `names_changed` (function) `src/frame_host.c:379` `static void names_changed(fh_host *h)` -- if (best < 0) break; last = fbk_serial(&h->tbl, best); for (int top = 0; top < 2; ++top) { if (h->tbl.f[best].parent...
-- `sync_names` (function) `src/frame_host.c:383` `static void sync_names(fh_host *h, int id)`
-- `collect_jobs` (function) `src/frame_host.c:433` `static int collect_jobs(fh_host *h)` -- j->engine_close = h->engine_close; j->fetch_ctx = h->fetch_ctx; j->id = id; j->names = frame_names(h, id); if...
-- `fh_set_async` (function) `src/frame_host.c:449` `void fh_set_async(fh_host *h, int on)`
-- `find_child` (function) `src/frame_host.c:453` `static int find_child(const fh_host *h, int parent, int token)`
-- `token_seen_by` (function) `src/frame_host.c:461` `static int token_seen_by(const fh_host *h, int dest, int from)` -- Token a receiving frame knows `from` by: from's own token when it is a direct child, otherwise * that of the...
-- `uid_of` (function) `src/frame_host.c:467` `static uint32_t uid_of(const fh_host *h, int id)`
-- `post_op` (function) `src/frame_host.c:488` `static void post_op(fh_host *h, int from, const tab_ws_op *op)`
-- `apply_ops` (function) `src/frame_host.c:546` `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)`
-- `fh_apply_top` (function) `src/frame_host.c:577` `void fh_apply_top(fh_host *h, const tab_page *page)`
-- `tick_frame` (function) `src/frame_host.c:585` `static int tick_frame(fh_host *h, int i, int elapsed_ms)` -- One frame's timers.
-- `fh_set_geometry` (function) `src/frame_host.c:620` `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)`
-- `fh_tick` (function) `src/frame_host.c:643` `int fh_tick(fh_host *h, int elapsed_ms)`
-- `fh_generation` (function) `src/frame_host.c:663` `unsigned fh_generation(const fh_host *h)`
-- `fh_console` (function) `src/frame_host.c:665` `const fb_buffer *fh_console(const fh_host *h)`
-- `fh_frame_view` (function) `src/frame_host.c:667` `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)`
-- `fh_engine_at` (function) `src/frame_host.c:681` `void *fh_engine_at(const fh_host *h, int i)`
-- `fh_frame_engine` (function) `src/frame_host.c:685` `void *fh_frame_engine(const fh_host *h, const char *url)`
-- `fh_frame_video` (function) `src/frame_host.c:693` `const char *fh_frame_video(const fh_host *h, const char *url)`
-- `fh_set_window_hooks` (function) `src/frame_host.c:705` `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)`
-- `slot_of_uid` (function) `src/frame_host.c:712` `static int slot_of_uid(const fh_host *h, uint32_t uid)`
-- `fh_frame_uid` (function) `src/frame_host.c:719` `uint32_t fh_frame_uid(const fh_host *h, const char *url)`
-- `fh_window_url` (function) `src/frame_host.c:727` `const char *fh_window_url(const fh_host *h, uint32_t uid)`
-- `fh_window_click` (function) `src/frame_host.c:732` `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)`
-- `fh_window_click_at` (function) `src/frame_host.c:736` `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)`
-- `fh_window_mouse` (function) `src/frame_host.c:749` `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
-              ...`
-- `fh_window_key` (function) `src/frame_host.c:763` `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)`
-- `fh_set_port_hook` (function) `src/frame_host.c:778` `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)`
-- `fh_window_event` (function) `src/frame_host.c:785` `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)`
-
-## src/freebug.c
-Depends on: `include/freebug.h`
-- `whole` (function) `src/freebug.c:5` `* FB_MAX_TOTAL_BYTES is dropped whole (overflow flag raised, prior entries kept);`
-- `fb_buffer_init` (function) `src/freebug.c:15` `void fb_buffer_init(fb_buffer *b)`
-- `fb_buffer_push` (function) `src/freebug.c:19` `int fb_buffer_push(fb_buffer *b, int level, const char *text, size_t len)`
-- `fb_buffer_push_loc` (function) `src/freebug.c:23` `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len,
-                   ...`
-- `fb_buffer_reset` (function) `src/freebug.c:78` `void fb_buffer_reset(fb_buffer *b)`
-- `fb_buffer_free` (function) `src/freebug.c:91` `void fb_buffer_free(fb_buffer *b)`
-- `fb_buffer_count` (function) `src/freebug.c:101` `size_t fb_buffer_count(const fb_buffer *b)`
-- `fb_buffer_at` (function) `src/freebug.c:105` `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i)`
-- `fb_level_name` (function) `src/freebug.c:110` `const char *fb_level_name(int level)`
 
 
 Next: [API_p13.md](API_p13.md)

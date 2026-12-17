@@ -1,6 +1,69 @@
 # Subsystem: include (page 7 of 9)
 Previous: [KB_include_p6.md](KB_include_p6.md)
 
+## include/perf_trace.h
+- Doc: pt_init: #define PT_MAX_SAMPLES 256 typedef struct pt_stage_stats { uint64_t...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `pt_stage_stats` (struct, line 34)
+  - `pt_trace` (struct, line 41)
+  - `order` (enum, line 71)
+  - `samples` (type_alias, line 33) `typedef struct pt_stage_stats { uint64_t samples[PT_MAX_SAMPLES];`
+  - `stage` (type_alias, line 40) `typedef struct pt_trace { pt_stage_stats stage[PT_STAGE_COUNT];`
+  - `pt_init` (function, line 46) `void pt_init(pt_trace *t);`
+  - `pt_elapsed_us` (function, line 50) `uint64_t pt_elapsed_us(uint64_t start_us, uint64_t end_us);`
+  - `pt_record` (function, line 54) `void pt_record(pt_trace *t, pt_stage stage, uint64_t elapsed_us);`
+  - `pt_count` (function, line 57) `size_t pt_count(const pt_trace *t, pt_stage stage);`
+  - `pt_last_us` (function, line 60) `uint64_t pt_last_us(const pt_trace *t, pt_stage stage);`
+  - `pt_min_us` (function, line 63) `uint64_t pt_min_us(const pt_trace *t, pt_stage stage);`
+  - `pt_max_us` (function, line 64) `uint64_t pt_max_us(const pt_trace *t, pt_stage stage);`
+  - `pt_median_us` (function, line 65) `uint64_t pt_median_us(const pt_trace *t, pt_stage stage);`
+  - `pt_stage_name` (function, line 69) `const char *pt_stage_name(pt_stage stage);`
+  - `pt_format` (function, line 76) `size_t pt_format(const pt_trace *t, char *buf, size_t cap);`
+  - `FREEDOM_PERF_TRACE_H` (macro, line 2) `#define FREEDOM_PERF_TRACE_H`
+  - `PT_MAX_SAMPLES` (macro, line 32) `#define PT_MAX_SAMPLES`
+- Imported by: `src/freedom.c`, `src/perf_trace.c`, `tests/test_perf_trace.c`
+
+## include/popup_link.h
+- Doc: pl_note: #define PL_MAX_LINKS 32 #define PL_MAX_TOKEN 65535 #define PL_REL_MAX   8      /*...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `pl_link_entry` (struct, line 21)
+  - `pl_table` (struct, line 27)
+  - `pl_note` (struct, line 30)
+  - `opener` (type_alias, line 20) `typedef struct pl_link_entry { uint32_t opener;`
+  - `e` (type_alias, line 26) `typedef struct pl_table { pl_link_entry e[PL_MAX_LINKS];`
+  - `dest` (type_alias, line 30) `typedef struct pl_note { uint32_t dest;`
+  - `pl_init` (function, line 32) `void pl_init(pl_table *t);`
+  - `pl_link` (function, line 36) `int pl_link(pl_table *t, uint32_t opener_uid, uint32_t popup_uid, int token);`
+  - `pl_opener_of` (function, line 39) `int pl_opener_of(const pl_table *t, uint32_t popup_uid, uint32_t *opener_uid, int *token);`
+  - `pl_popup_of` (function, line 42) `uint32_t pl_popup_of(const pl_table *t, uint32_t opener_uid, int token);`
+  - `pl_route` (function, line 46) `int pl_route(const pl_table *t, uint32_t from_uid, int id, uint32_t *dest_uid, char *rel, size_t cap);`
+  - `pl_gone` (function, line 51) `size_t pl_gone(pl_table *t, uint32_t uid, pl_note *out, size_t cap);`
+  - `FREEDOM_POPUP_LINK_H` (macro, line 2) `#define FREEDOM_POPUP_LINK_H`
+  - `PL_MAX_LINKS` (macro, line 17) `#define PL_MAX_LINKS`
+  - `PL_MAX_TOKEN` (macro, line 18) `#define PL_MAX_TOKEN`
+  - `PL_REL_MAX` (macro, line 19) `#define PL_REL_MAX`
+- Imported by: `fuzz/fuzz_popup_link.c`, `gui/bui_window.h`, `src/popup_link.c`, `tests/test_popup_link.c`
+
+## include/pq_seal.h
+- Doc: pqs_buf_free: DER of the PRIVATE key: secret, the caller seals it before it touches disk. *der...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `pqs_status` (enum, line 24)
+  - `pqs_keys` (type_alias, line 33) `typedef struct pqs_keys pqs_keys;`
+  - `pqs_free` (function, line 41) `void pqs_free(pqs_keys *k);`
+  - `pqs_buf_free` (function, line 51) `void pqs_buf_free(uint8_t *buf, size_t len);`
+  - `FREEDOM_PQ_SEAL_H` (macro, line 2) `#define FREEDOM_PQ_SEAL_H`
+  - `PQS_MAGIC` (macro, line 20) `#define PQS_MAGIC`
+  - `PQS_MAGIC_LEN` (macro, line 21) `#define PQS_MAGIC_LEN`
+  - `PQS_CT_LEN` (macro, line 22) `#define PQS_CT_LEN`
+- Depends on: `include/local_store.h`
+- Imported by: `src/http_cache.c`, `src/pq_seal.c`, `tests/test_pq_seal.c`
+
 ## include/prefetch.h
 - Doc: pf_ref: One scanned reference. url is the RAW attribute value (the policy-gated fetcher *...
 - Layer: utility
@@ -425,56 +488,6 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `SUBREQ_BATCH_H` (macro, line 10) `#define SUBREQ_BATCH_H`
   - `SQB_MAX_JOBS` (macro, line 14) `#define SQB_MAX_JOBS`
 - Imported by: `src/subreq_batch.c`, `src/tab_internal.h`, `tests/test_subreq_batch.c`
-
-## include/svg_paint.h
-- Doc: svp_draw: Paints `img` into the rect [x, y, w, h] of `cr`, scaled uniformly and centred...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `svp_draw` (function, line 31) `void svp_draw(cairo_t *cr, const sv_image *img, double x, double y, double w, double h, int current_rgb);`
-  - `way` (function, line 35) `* worker rasterizes SVG images this way (spec/svg_raster.md section 3): drawing text * would open fontconfig, i.e....`
-  - `FREEDOM_SVG_PAINT_H` (macro, line 2) `#define FREEDOM_SVG_PAINT_H`
-- Depends on: `include/svg_render.h`
-- Imported by: `gui/bui_window.h`, `src/svg_paint.c`, `src/svg_raster.c`
-
-## include/svg_raster.h
-- Doc: sr_sniff: 1 when the first element of the document (after BOM, whitespace, the XML *...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `sr_sniff` (function, line 29) `int sr_sniff(const uint8_t *bytes, size_t len);`
-  - `FREEDOM_SVG_RASTER_H` (macro, line 2) `#define FREEDOM_SVG_RASTER_H`
-  - `SR_SNIFF_MAX` (macro, line 23) `#define SR_SNIFF_MAX`
-  - `SR_MAX_DIM` (macro, line 24) `#define SR_MAX_DIM`
-  - `SR_MIN_RASTER` (macro, line 25) `#define SR_MIN_RASTER`
-- Depends on: `include/image_decode.h`
-- Imported by: `fuzz/fuzz_image_decode.c`, `src/js_canvas.c`, `src/svg_raster.c`, `src/tab_internal.h`, `tests/test_svg_raster.c`
-
-## include/svg_render.h
-- Doc: sv_shape: One paintable shape, already resolved: presentation attributes inherited from the <g>...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `sv_seg` (struct, line 65)
-  - `sv_shape` (struct, line 75)
-  - `sv_image` (struct, line 104)
-  - `sv_status` (enum, line 25)
-  - `sv_shape_kind` (enum, line 44)
-  - `sv_verb` (enum, line 58)
-  - `verb` (type_alias, line 64) `typedef struct sv_seg { int verb;`
-  - `kind` (type_alias, line 75) `typedef struct sv_shape { int kind;`
-  - `height` (type_alias, line 104) `typedef struct sv_image { double width, height;`
-  - `sv_fit` (function, line 132) `void sv_fit(const sv_image *img, double dw, double dh, double *scale, double *off_x, double *off_y);`
-  - `FREEDOM_SVG_RENDER_H` (macro, line 2) `#define FREEDOM_SVG_RENDER_H`
-  - `SV_MAX_SHAPES` (macro, line 32) `#define SV_MAX_SHAPES`
-  - `SV_MAX_POINTS` (macro, line 33) `#define SV_MAX_POINTS`
-  - `SV_MAX_SEGS` (macro, line 34) `#define SV_MAX_SEGS`
-  - `SV_MAX_DEPTH` (macro, line 35) `#define SV_MAX_DEPTH`
-  - `SV_TEXT_MAX` (macro, line 36) `#define SV_TEXT_MAX`
-  - `SV_MAX_INPUT` (macro, line 37) `#define SV_MAX_INPUT`
-  - `SV_DEFAULT_W` (macro, line 41) `#define SV_DEFAULT_W`
-  - `SV_DEFAULT_H` (macro, line 42) `#define SV_DEFAULT_H`
-- Imported by: `fuzz/fuzz_svg_render.c`, `gui/bui_window.h`, `include/svg_paint.h`, `src/page_view_internal.h`, `src/svg_raster.c`, `src/svg_render.c`, `tests/test_svg_render.c`
 
 
 Next: [KB_include_p8.md](KB_include_p8.md)

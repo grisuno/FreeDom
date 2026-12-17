@@ -1,6 +1,22 @@
 # Subsystem: fuzz (page 2 of 2)
 Previous: [KB_fuzz.md](KB_fuzz.md)
 
+## fuzz/fuzz_scroll_req.c
+- Doc: fuzz_scroll_req -- spec/scroll_req.md: a hostile wire record either decodes to an
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/scroll_req.h`
+
+## fuzz/fuzz_sel_syntax.c
+- Doc: sel_syntax (spec/sel_syntax.md) over hostile selector strings.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 10) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/sel_syntax.h`
+
 ## fuzz/fuzz_settings_page.c
 - Doc: libFuzzer harness for settings_page + about_page (spec/settings_page.md,
 - Layer: presentation

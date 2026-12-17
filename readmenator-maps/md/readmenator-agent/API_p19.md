@@ -23,69 +23,69 @@ Depends on: `include/gl_wire.h`, `include/gpu_proc.h`, `src/tab_internal.h`
                          ...` -- Reads the window.open block (see write_opens): "token\turl" lines.
 - `ws_ops_free` (function) `src/tab_parent.c:354` `static void ws_ops_free(tab_ws_op *ops, size_t n)`
 - `read_ws` (function) `src/tab_parent.c:363` `static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout)` -- Reads the WebSocket block (see write_ws), bounded by JT_WS_MAX_OPS ops and JT_WS_MAX_BYTES of payload.
-- `read_scroll` (function) `src/tab_parent.c:430` `static tab_status read_scroll(tab *t, tab_page *out)` -- Reads the scroll block of a response (see write_scroll) into out->scroll / out->scroll_handles.
-- `gate_js_nav` (function) `src/tab_parent.c:460` `static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,
+- `read_scroll` (function) `src/tab_parent.c:431` `static tab_status read_scroll(tab *t, tab_page *out)` -- Reads the scroll block of a response (see write_scroll) into out->scroll / out->scroll_handles.
+- `gate_js_nav` (function) `src/tab_parent.c:461` `static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,
        ...` -- Gates a raw JS navigation request against the page URL in the trusted parent (Zero Trust: a compromised worker...
-- `tab_load` (function) `src/tab_parent.c:482` `tab_status tab_load(tab *t, const char *html, size_t len, tab_page *out)`
-- `tab_set_preview` (function) `src/tab_parent.c:486` `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx)`
-- `tab_set_cancel` (function) `src/tab_parent.c:492` `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx)`
-- `wait_reply` (function) `src/tab_parent.c:497` `static int wait_reply(tab *t)`
-- `tab_load_ex` (function) `src/tab_parent.c:509` `tab_status tab_load_ex(tab *t, const char *html, size_t len, int run_js, tab_page *out)`
-- `tab_load_full` (function) `src/tab_parent.c:513` `tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_url,
+- `tab_load` (function) `src/tab_parent.c:483` `tab_status tab_load(tab *t, const char *html, size_t len, tab_page *out)`
+- `tab_set_preview` (function) `src/tab_parent.c:487` `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx)`
+- `tab_set_cancel` (function) `src/tab_parent.c:493` `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx)`
+- `wait_reply` (function) `src/tab_parent.c:498` `static int wait_reply(tab *t)`
+- `tab_load_ex` (function) `src/tab_parent.c:510` `tab_status tab_load_ex(tab *t, const char *html, size_t len, int run_js, tab_page *out)`
+- `tab_load_full` (function) `src/tab_parent.c:514` `tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_url,
             ...`
-- `tab_click` (function) `src/tab_parent.c:738` `tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out)`
-- `do_click_at` (function) `src/tab_parent.c:742` `static tab_status do_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *...`
-- `tab_click_at` (function) `src/tab_parent.c:757` `tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out)`
-- `tab_tick` (function) `src/tab_parent.c:762` `tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out)`
-- `do_submit` (function) `src/tab_parent.c:772` `static tab_status do_submit(tab *t, dom_node_id node_id, int *prevented)` -- Dispatches a submit event on the form enclosing node_id.
-- `tab_submit` (function) `src/tab_parent.c:800` `tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented)`
-- `tab_dispatch_event` (function) `src/tab_parent.c:848` `tab_status tab_dispatch_event(tab *t, dom_node_id node_id,
+- `tab_click` (function) `src/tab_parent.c:740` `tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out)`
+- `do_click_at` (function) `src/tab_parent.c:744` `static tab_status do_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *...`
+- `tab_click_at` (function) `src/tab_parent.c:759` `tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out)`
+- `tab_tick` (function) `src/tab_parent.c:764` `tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out)`
+- `do_submit` (function) `src/tab_parent.c:774` `static tab_status do_submit(tab *t, dom_node_id node_id, int *prevented)` -- Dispatches a submit event on the form enclosing node_id.
+- `tab_submit` (function) `src/tab_parent.c:802` `tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented)`
+- `tab_dispatch_event` (function) `src/tab_parent.c:850` `tab_status tab_dispatch_event(tab *t, dom_node_id node_id,
                               const ch...`
-- `tab_dispatch_mouse` (function) `src/tab_parent.c:892` `tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id,
+- `tab_dispatch_mouse` (function) `src/tab_parent.c:894` `tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id,
                               const ch...`
-- `tab_read_view` (function) `src/tab_parent.c:902` `tab_status tab_read_view(tab *t, tab_page *out)` -- Reads the TAG_RESULT + TAG_VIEW response into *out (titles + view + console). * Used by tab_mutation_request...
-- `tab_await_result` (function) `src/tab_parent.c:906` `static tab_status tab_await_result(tab *t)`
-- `tab_await_result_inner` (function) `src/tab_parent.c:914` `static tab_status tab_await_result_inner(tab *t)`
-- `tab_read_view_ex` (function) `src/tab_parent.c:923` `static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture)`
-- `tab_eval` (function) `src/tab_parent.c:1045` `tab_status tab_eval(tab *t, const char *js, size_t len, tab_eval_result *out)`
-- `tab_decode_image_op` (function) `src/tab_parent.c:1086` `static tab_status tab_decode_image_op(tab *t, uint8_t op, const char *bytes, size_t len,
+- `tab_read_view` (function) `src/tab_parent.c:904` `tab_status tab_read_view(tab *t, tab_page *out)` -- Reads the TAG_RESULT + TAG_VIEW response into *out (titles + view + console). * Used by tab_mutation_request...
+- `tab_await_result` (function) `src/tab_parent.c:908` `static tab_status tab_await_result(tab *t)`
+- `tab_await_result_inner` (function) `src/tab_parent.c:916` `static tab_status tab_await_result_inner(tab *t)`
+- `tab_read_view_ex` (function) `src/tab_parent.c:925` `static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture)`
+- `tab_eval` (function) `src/tab_parent.c:1047` `tab_status tab_eval(tab *t, const char *js, size_t len, tab_eval_result *out)`
+- `tab_decode_image_op` (function) `src/tab_parent.c:1088` `static tab_status tab_decode_image_op(tab *t, uint8_t op, const char *bytes, size_t len,
         ...` -- Shared by tab_decode_image and tab_decode_image_data_url: sends `bytes` under opcode `op` and parses the...
-- `tab_decode_image` (function) `src/tab_parent.c:1133` `tab_status tab_decode_image(tab *t, const uint8_t *bytes, size_t len, tab_image *out)`
-- `tab_decode_image_data_url` (function) `src/tab_parent.c:1140` `tab_status tab_decode_image_data_url(tab *t, const char *data_url, tab_image *out)`
-- `tab_alive` (function) `src/tab_parent.c:1154` `int tab_alive(const tab *t)`
-- `tab_child_pid` (function) `src/tab_parent.c:1160` `pid_t tab_child_pid(const tab *t)`
-- `tab_close` (function) `src/tab_parent.c:1164` `void tab_close(tab *t)`
-- `dispose_main` (function) `src/tab_parent.c:1187` `static void *dispose_main(void *arg)`
-- `tab_dispose` (function) `src/tab_parent.c:1189` `void tab_dispose(tab *t)`
-- `tab_page_free` (function) `src/tab_parent.c:1197` `void tab_page_free(tab_page *p)`
-- `tab_eval_result_free` (function) `src/tab_parent.c:1233` `void tab_eval_result_free(tab_eval_result *r)`
-- `tab_image_free` (function) `src/tab_parent.c:1242` `void tab_image_free(tab_image *img)`
-- `tab_geometry_send` (function) `src/tab_parent.c:1254` `static tab_status tab_geometry_send(tab *t, const int32_t *buf, size_t words)` -- Writes one encoded geometry table and waits for its acknowledgement (serving any network the * observer callbacks it...
-- `tab_write_full` (function) `src/tab_parent.c:1259` `&& tab_write_full(t->req_fd, &words, sizeof words) == 0 && tab_write_full(t->req_fd, buf, words * sizeof *buf) == 0);`
-- `geometry_encode` (function) `src/tab_parent.c:1272` `static int32_t *geometry_encode(const jg_table *g, size_t *words_out)`
-- `tab_set_geometry` (function) `src/tab_parent.c:1282` `tab_status tab_set_geometry(tab *t, const jg_table *g)`
-- `job_discard` (function) `src/tab_parent.c:1296` `static void job_discard(tab *t)`
-- `tab_async_sync` (function) `src/tab_parent.c:1309` `static void tab_async_sync(tab *t)` -- Waits for a running job and DISCARDS its result: any other worker call is about to change * the page, so the...
-- `deliver_input` (function) `src/tab_parent.c:1331` `static tab_status deliver_input(tab *t, const iq_item *in, tab_page *out)` -- One queued event, on the job's thread.
-- `job_main` (function) `src/tab_parent.c:1349` `static void *job_main(void *arg)`
-- `tab_async_fd` (function) `src/tab_parent.c:1368` `int tab_async_fd(tab *t)`
-- `tab_async_busy` (function) `src/tab_parent.c:1377` `int tab_async_busy(const tab *t)`
-- `tab_async_done` (function) `src/tab_parent.c:1381` `int tab_async_done(const tab *t)`
-- `job_start` (function) `src/tab_parent.c:1388` `static tab_status job_start(tab *t)`
-- `tab_tick_async` (function) `src/tab_parent.c:1401` `tab_status tab_tick_async(tab *t, int elapsed_ms)`
-- `tab_input_async` (function) `src/tab_parent.c:1411` `tab_status tab_input_async(tab *t, iq_item *in)`
-- `tab_geometry_async` (function) `src/tab_parent.c:1426` `tab_status tab_geometry_async(tab *t, const jg_table *g)`
-- `tab_async_finish` (function) `src/tab_parent.c:1441` `tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *was_tick)`
-- `tab_popstate` (function) `src/tab_parent.c:1463` `tab_status tab_popstate(tab *t, int index, tab_page *out)`
-- `do_ws_event` (function) `src/tab_parent.c:1470` `static tab_status do_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
+- `tab_decode_image` (function) `src/tab_parent.c:1135` `tab_status tab_decode_image(tab *t, const uint8_t *bytes, size_t len, tab_image *out)`
+- `tab_decode_image_data_url` (function) `src/tab_parent.c:1142` `tab_status tab_decode_image_data_url(tab *t, const char *data_url, tab_image *out)`
+- `tab_alive` (function) `src/tab_parent.c:1156` `int tab_alive(const tab *t)`
+- `tab_child_pid` (function) `src/tab_parent.c:1162` `pid_t tab_child_pid(const tab *t)`
+- `tab_close` (function) `src/tab_parent.c:1166` `void tab_close(tab *t)`
+- `dispose_main` (function) `src/tab_parent.c:1189` `static void *dispose_main(void *arg)`
+- `tab_dispose` (function) `src/tab_parent.c:1191` `void tab_dispose(tab *t)`
+- `tab_page_free` (function) `src/tab_parent.c:1199` `void tab_page_free(tab_page *p)`
+- `tab_eval_result_free` (function) `src/tab_parent.c:1235` `void tab_eval_result_free(tab_eval_result *r)`
+- `tab_image_free` (function) `src/tab_parent.c:1244` `void tab_image_free(tab_image *img)`
+- `tab_geometry_send` (function) `src/tab_parent.c:1256` `static tab_status tab_geometry_send(tab *t, const int32_t *buf, size_t words)` -- Writes one encoded geometry table and waits for its acknowledgement (serving any network the * observer callbacks it...
+- `tab_write_full` (function) `src/tab_parent.c:1261` `&& tab_write_full(t->req_fd, &words, sizeof words) == 0 && tab_write_full(t->req_fd, buf, words * sizeof *buf) == 0);`
+- `geometry_encode` (function) `src/tab_parent.c:1274` `static int32_t *geometry_encode(const jg_table *g, size_t *words_out)`
+- `tab_set_geometry` (function) `src/tab_parent.c:1284` `tab_status tab_set_geometry(tab *t, const jg_table *g)`
+- `job_discard` (function) `src/tab_parent.c:1298` `static void job_discard(tab *t)`
+- `tab_async_sync` (function) `src/tab_parent.c:1311` `static void tab_async_sync(tab *t)` -- Waits for a running job and DISCARDS its result: any other worker call is about to change * the page, so the...
+- `deliver_input` (function) `src/tab_parent.c:1333` `static tab_status deliver_input(tab *t, const iq_item *in, tab_page *out)` -- One queued event, on the job's thread.
+- `job_main` (function) `src/tab_parent.c:1351` `static void *job_main(void *arg)`
+- `tab_async_fd` (function) `src/tab_parent.c:1370` `int tab_async_fd(tab *t)`
+- `tab_async_busy` (function) `src/tab_parent.c:1379` `int tab_async_busy(const tab *t)`
+- `tab_async_done` (function) `src/tab_parent.c:1383` `int tab_async_done(const tab *t)`
+- `job_start` (function) `src/tab_parent.c:1390` `static tab_status job_start(tab *t)`
+- `tab_tick_async` (function) `src/tab_parent.c:1403` `tab_status tab_tick_async(tab *t, int elapsed_ms)`
+- `tab_input_async` (function) `src/tab_parent.c:1413` `tab_status tab_input_async(tab *t, iq_item *in)`
+- `tab_geometry_async` (function) `src/tab_parent.c:1428` `tab_status tab_geometry_async(tab *t, const jg_table *g)`
+- `tab_async_finish` (function) `src/tab_parent.c:1443` `tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *was_tick)`
+- `tab_popstate` (function) `src/tab_parent.c:1465` `tab_status tab_popstate(tab *t, int index, tab_page *out)`
+- `do_ws_event` (function) `src/tab_parent.c:1472` `static tab_status do_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
  ...`
-- `tab_ws_event` (function) `src/tab_parent.c:1489` `tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
+- `tab_ws_event` (function) `src/tab_parent.c:1491` `tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
        ...`
-- `tab_set_storage` (function) `src/tab_parent.c:1495` `void tab_set_storage(tab *t, const char *blob, size_t len)`
-- `tab_anchor_free` (function) `src/tab_parent.c:1508` `void tab_anchor_free(tab_anchor *a)`
-- `tab_anchor_query` (function) `src/tab_parent.c:1514` `tab_status tab_anchor_query(tab *t, const char *fragment, const char *push_url,
+- `tab_set_storage` (function) `src/tab_parent.c:1497` `void tab_set_storage(tab *t, const char *blob, size_t len)`
+- `tab_anchor_free` (function) `src/tab_parent.c:1510` `void tab_anchor_free(tab_anchor *a)`
+- `tab_anchor_query` (function) `src/tab_parent.c:1516` `tab_status tab_anchor_query(tab *t, const char *fragment, const char *push_url,
                  ...`
-- `tab_anchor_query_ex` (function) `src/tab_parent.c:1519` `tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_url,
+- `tab_anchor_query_ex` (function) `src/tab_parent.c:1521` `tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_url,
               ...`
 
 ## src/table_layout.c
@@ -408,53 +408,59 @@ Depends on: `include/json_lite.h`, `include/webext.h`
 - `text_field` (function) `src/webext.c:262` `static char *text_field(const jsl_doc *d, int root, const char *key)`
 - `gecko_id` (function) `src/webext.c:269` `static const char *gecko_id(const jsl_doc *d, int root)`
 - `wx_manifest_free` (function) `src/webext.c:279` `void wx_manifest_free(wx_manifest *m)`
-- `has_permission` (function) `src/webext.c:289` `static int has_permission(const jsl_doc *d, int root, const char *a, const char *b)`
-- `read_dnr` (function) `src/webext.c:300` `static int read_dnr(const jsl_doc *d, int root, wx_list *l)` -- memset(m, 0, sizeof *m); } static int has_permission(const jsl_doc *d, int root, const char *a, const char *b) { int...
-- `wx_manifest_parse` (function) `src/webext.c:320` `wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)`
-- `name_char` (function) `src/webext.c:362` `static int name_char(char c)`
-- `message_of` (function) `src/webext.c:366` `static const char *message_of(const jsl_doc *d, const char *name, size_t nl)`
-- `wx_i18n_expand` (function) `src/webext.c:376` `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)`
-- `le32` (function) `src/webext.c:407` `static void le32(uint8_t *p, uint32_t v)`
-- `rd32` (function) `src/webext.c:408` `static uint32_t rd32(const uint8_t *p)`
-- `wx_buf_init` (function) `src/webext.c:410` `void wx_buf_init(wx_buf *b)`
-- `wx_buf_free` (function) `src/webext.c:412` `void wx_buf_free(wx_buf *b)`
-- `wx_buf_add` (function) `src/webext.c:414` `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, si...`
-- `wx_buf_mark` (function) `src/webext.c:442` `size_t wx_buf_mark(const wx_buf *b, uint32_t *count)`
-- `wx_buf_rollback` (function) `src/webext.c:447` `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)`
-- `wx_buf_take` (function) `src/webext.c:453` `uint8_t *wx_buf_take(wx_buf *b, size_t *len)`
-- `wx_bundle_decode` (function) `src/webext.c:464` `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)`
-- `sput` (function) `src/webext.c:541` `static void sput(sbuf *s, const char *t, size_t l)`
-- `wx_js_program` (function) `src/webext.c:559` `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)`
-- `SLIT` (function) `src/webext.c:571` `SLIT(&s, "(function()`
+- `has_permission` (function) `src/webext.c:290` `static int has_permission(const jsl_doc *d, int root, const char *a, const char *b)`
+- `read_dnr` (function) `src/webext.c:301` `static int read_dnr(const jsl_doc *d, int root, wx_list *l)` -- memset(m, 0, sizeof *m); } static int has_permission(const jsl_doc *d, int root, const char *a, const char *b) { int...
+- `wx_manifest_parse` (function) `src/webext.c:344` `wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)`
+- `name_char` (function) `src/webext.c:386` `static int name_char(char c)`
+- `message_of` (function) `src/webext.c:390` `static const char *message_of(const jsl_doc *d, const char *name, size_t nl)`
+- `wx_i18n_expand` (function) `src/webext.c:400` `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)`
+- `le32` (function) `src/webext.c:431` `static void le32(uint8_t *p, uint32_t v)`
+- `rd32` (function) `src/webext.c:432` `static uint32_t rd32(const uint8_t *p)`
+- `wx_buf_init` (function) `src/webext.c:434` `void wx_buf_init(wx_buf *b)`
+- `wx_buf_free` (function) `src/webext.c:436` `void wx_buf_free(wx_buf *b)`
+- `wx_buf_add` (function) `src/webext.c:438` `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, si...`
+- `wx_buf_mark` (function) `src/webext.c:466` `size_t wx_buf_mark(const wx_buf *b, uint32_t *count)`
+- `wx_buf_rollback` (function) `src/webext.c:471` `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)`
+- `wx_buf_take` (function) `src/webext.c:477` `uint8_t *wx_buf_take(wx_buf *b, size_t *len)`
+- `wx_bundle_ext_mask` (function) `src/webext.c:488` `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n)`
+- `wx_bundle_decode` (function) `src/webext.c:505` `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)`
+- `sput` (function) `src/webext.c:613` `static void sput(sbuf *s, const char *t, size_t l)`
+- `ident_ok` (function) `src/webext.c:631` `static int ident_ok(const char *c)`
+- `wx_js_program_ch` (function) `src/webext.c:640` `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
+          ...`
+- `SLIT` (function) `src/webext.c:653` `SLIT(&s, "(function()`
+- `wx_js_program` (function) `src/webext.c:681` `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)`
 
 ## src/webext_store.c
 Depends on: `include/json_lite.h`, `include/req_meta.h`, `include/webext.h`, `include/webext_store.h`, `include/zip_read.h`
-- `read_beneath` (function) `src/webext_store.c:49` `static char *read_beneath(int dirfd, const char *rel, size_t cap, size_t *len)` -- Opens rel (a wx_path_ok path) beneath dirfd without following any symlink, and reads it * whole when it is a regular...
-- `src_read` (function) `src/webext_store.c:101` `static char *src_read(const wxs_src *s, const char *rel, size_t cap, size_t *len)`
-- `files_free` (function) `src/webext_store.c:110` `static void files_free(wxs_file *f, size_t n)`
-- `ext_free` (function) `src/webext_store.c:116` `static void ext_free(wxs_ext *x)`
-- `read_list` (function) `src/webext_store.c:131` `static wxs_file *read_list(const wxs_src *src, const wx_list *l)`
-- `messages_of` (function) `src/webext_store.c:144` `static char *messages_of(const wxs_src *src, const wx_manifest *m, size_t *len)` -- static wxs_file *read_list(const wxs_src *src, const wx_list *l) { if (l->n == 0) return NULL; wxs_file *f =...
-- `package_suffix` (function) `src/webext_store.c:161` `static const char *package_suffix(const char *name)`
-- `src_close` (function) `src/webext_store.c:198` `static void src_close(wxs_src *src, char *pkg)`
-- `load_dnr` (function) `src/webext_store.c:206` `static void load_dnr(wxs_store *s, const wxs_src *src, const char *name, int ext, wxs_ext *x)` -- The extension's enabled rulesets into the store's engine as extension ext, and the files * its redirects name.
-- `load_one` (function) `src/webext_store.c:234` `static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x)`
-- `name_cmp` (function) `src/webext_store.c:286` `static int name_cmp(const void *a, const void *b)`
-- `load_into` (function) `src/webext_store.c:288` `static void load_into(wxs_store *s, const char *root)`
-- `store_new` (function) `src/webext_store.c:310` `static wxs_store *store_new(void)`
-- `wxs_load_root` (function) `src/webext_store.c:319` `wxs_store *wxs_load_root(const char *root)`
-- `wxs_load_dirs` (function) `src/webext_store.c:327` `wxs_store *wxs_load_dirs(const hcf_dirs *dirs)`
-- `wxs_count` (function) `src/webext_store.c:340` `size_t wxs_count(const wxs_store *s)`
-- `wxs_id` (function) `src/webext_store.c:341` `const char *wxs_id(const wxs_store *s, size_t i)`
-- `wxs_name` (function) `src/webext_store.c:342` `const char *wxs_name(const wxs_store *s, size_t i)`
-- `wxs_bundle_for` (function) `src/webext_store.c:344` `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len)`
-- `wxs_styles` (function) `src/webext_store.c:370` `int wxs_styles(const wxs_store *s, const char *url, int is_frame)`
-- `dnr_type_of` (function) `src/webext_store.c:380` `static dnr_type dnr_type_of(int dest)`
-- `wxs_net_decide` (function) `src/webext_store.c:396` `dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, c...`
-- `wxs_redirect_body` (function) `src/webext_store.c:401` `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len)`
-- `wxs_mime_of` (function) `src/webext_store.c:410` `const char *wxs_mime_of(const char *path)`
-- `wxs_net_rule_count` (function) `src/webext_store.c:426` `size_t wxs_net_rule_count(const wxs_store *s)`
-- `wxs_free` (function) `src/webext_store.c:428` `void wxs_free(wxs_store *s)`
+- `read_beneath` (function) `src/webext_store.c:50` `static char *read_beneath(int dirfd, const char *rel, size_t cap, size_t *len)` -- Opens rel (a wx_path_ok path) beneath dirfd without following any symlink, and reads it * whole when it is a regular...
+- `src_read` (function) `src/webext_store.c:102` `static char *src_read(const wxs_src *s, const char *rel, size_t cap, size_t *len)`
+- `files_free` (function) `src/webext_store.c:111` `static void files_free(wxs_file *f, size_t n)`
+- `ext_free` (function) `src/webext_store.c:117` `static void ext_free(wxs_ext *x)`
+- `read_list` (function) `src/webext_store.c:133` `static wxs_file *read_list(const wxs_src *src, const wx_list *l)`
+- `messages_of` (function) `src/webext_store.c:146` `static char *messages_of(const wxs_src *src, const wx_manifest *m, size_t *len)` -- static wxs_file *read_list(const wxs_src *src, const wx_list *l) { if (l->n == 0) return NULL; wxs_file *f =...
+- `package_suffix` (function) `src/webext_store.c:163` `static const char *package_suffix(const char *name)`
+- `src_close` (function) `src/webext_store.c:200` `static void src_close(wxs_src *src, char *pkg)`
+- `load_dnr` (function) `src/webext_store.c:208` `static void load_dnr(wxs_store *s, const wxs_src *src, const char *name, int ext, wxs_ext *x)` -- The extension's enabled rulesets into the store's engine as extension ext, and the files * its redirects name.
+- `load_one` (function) `src/webext_store.c:236` `static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x)`
+- `name_cmp` (function) `src/webext_store.c:291` `static int name_cmp(const void *a, const void *b)`
+- `load_into` (function) `src/webext_store.c:293` `static void load_into(wxs_store *s, const char *root)`
+- `store_new` (function) `src/webext_store.c:315` `static wxs_store *store_new(void)`
+- `wxs_load_root` (function) `src/webext_store.c:324` `wxs_store *wxs_load_root(const char *root)`
+- `wxs_load_dirs` (function) `src/webext_store.c:332` `wxs_store *wxs_load_dirs(const hcf_dirs *dirs)`
+- `wxs_count` (function) `src/webext_store.c:345` `size_t wxs_count(const wxs_store *s)`
+- `wxs_id` (function) `src/webext_store.c:346` `const char *wxs_id(const wxs_store *s, size_t i)`
+- `wxs_name` (function) `src/webext_store.c:347` `const char *wxs_name(const wxs_store *s, size_t i)`
+- `wxs_bundle_for` (function) `src/webext_store.c:349` `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len)`
+- `wxs_styles` (function) `src/webext_store.c:375` `int wxs_styles(const wxs_store *s, const char *url, int is_frame)`
+- `dnr_type_of` (function) `src/webext_store.c:385` `static dnr_type dnr_type_of(int dest)`
+- `wxs_net_decide` (function) `src/webext_store.c:401` `dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, c...`
+- `wxs_redirect_body` (function) `src/webext_store.c:406` `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len)`
+- `wxs_mime_of` (function) `src/webext_store.c:415` `const char *wxs_mime_of(const char *path)`
+- `wxs_net_rule_count` (function) `src/webext_store.c:431` `size_t wxs_net_rule_count(const wxs_store *s)`
+- `wxs_free` (function) `src/webext_store.c:433` `void wxs_free(wxs_store *s)`
+- `wxs_ext_id` (function) `src/webext_store.c:442` `const char *wxs_ext_id(const wxs_store *s, size_t ext)`
+- `wxs_bg_bundle` (function) `src/webext_store.c:446` `uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len)`
 
 ## src/webfont.c
 Depends on: `include/data_url.h`, `include/webfont.h`
@@ -477,21 +483,6 @@ Depends on: `include/data_url.h`, `include/webfont.h`
 - `lower_ch` (function) `src/webfont.c:313` `&& lower_ch(s[k]) == 's' && k + 3 < bend
                 && lower_ch(s[k + 1]) == 'r' && lower_ch...`
 - `wf_scan` (function) `src/webfont.c:429` `int wf_scan(const char *css, size_t len, wf_list *out)`
-
-## src/webfont_load.c
-Depends on: `include/data_url.h`, `include/req_meta.h`, `include/text_shape.h`, `include/url.h`, `include/webfont.h`, `include/webfont_load.h`
-- `here` (function) `src/webfont_load.c:23` `* filtered here (a "" hint may still name one);`
-- `ctype_ok` (function) `src/webfont_load.c:25` `static int ctype_ok(const char *ct)` -- Content types worth downloading as fonts.
-- `key_find` (function) `src/webfont_load.c:68` `static int key_find(wf_key *keys, size_t nkeys, unsigned h, int b, int i)`
-- `ref` (function) `src/webfont_load.c:172` `* their ref (the register call copies what it keeps). */ if (!is_data) free(fbytes);`
-- `scan_inline` (function) `src/webfont_load.c:183` `static void scan_inline(const char *html, size_t len, const char *page_url,
-                     ...` -- Finds inline <style>...</style> bodies in html (case-insensitive tags) and processes each sheet's refs against the...
-- `document_pass` (function) `src/webfont_load.c:234` `static int document_pass(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                   ...`
-- `wf_load_document` (function) `src/webfont_load.c:269` `int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                     co...`
-- `wf_prefetch_document` (function) `src/webfont_load.c:275` `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                   ...`
 
 
 Next: [API_p20.md](API_p20.md)

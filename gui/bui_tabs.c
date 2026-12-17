@@ -453,6 +453,7 @@ void uitab_close(browser_window *w, int idx) {
      * foreground popup returns to its opener, like Firefox with popups in tabs. */
     uint32_t gone_uid = (idx == w->active_tab) ? w->live.uid : w->tab_slots[idx].live.uid;
     mp_gone(&w->ports, gone_uid);
+    ext_window_gone(w, gone_uid);
     uint32_t back_to = 0;
     if (idx == w->active_tab) (void)pl_opener_of(&w->popups, gone_uid, &back_to, NULL);
     {

@@ -2,6 +2,16 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/freedom.c` -> `include/html_parse.h`
+- `src/freedom.c` -> `include/identity.h`
+- `src/freedom.c` -> `include/js_policy.h`
+- `src/freedom.c` -> `include/link_nav.h`
+- `src/freedom.c` -> `include/media_decoder.h`
+- `src/freedom.c` -> `include/net_realm.h`
+- `src/freedom.c` -> `include/page_view.h`
+- `src/freedom.c` -> `include/perf_trace.h`
+- `src/freedom.c` -> `include/prefetch.h`
+- `src/freedom.c` -> `include/render_doc.h`
 - `src/freedom.c` -> `include/render_policy.h`
 - `src/freedom.c` -> `include/request_policy.h`
 - `src/freedom.c` -> `include/secure_fetch.h`
@@ -115,6 +125,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/js_events.c` -> `include/js_sandbox.h`
 - `src/js_events.c` -> `src/js_dom_internal.h`
 - `src/js_events.c` -> `src/js_native_internal.h`
+- `src/js_ext.c` -> `include/js_ext.h`
 - `src/js_fetch.c` -> `include/dom.h`
 - `src/js_fetch.c` -> `include/freebug.h`
 - `src/js_fetch.c` -> `include/html_parse.h`
@@ -320,6 +331,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/tab_internal.h` -> `include/js_canvas.h`
 - `src/tab_internal.h` -> `include/js_dom.h`
 - `src/tab_internal.h` -> `include/js_env.h`
+- `src/tab_internal.h` -> `include/js_ext.h`
 - `src/tab_internal.h` -> `include/js_media.h`
 - `src/tab_internal.h` -> `include/js_mse.h`
 - `src/tab_internal.h` -> `include/js_native.h`
@@ -456,6 +468,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_dom_debug.c` -> `include/render_policy.h`
 - `tests/test_download.c` -> `include/download.h`
 - `tests/test_exact_key.c` -> `include/exact_key.h`
+- `tests/test_ext_msg.c` -> `include/ext_msg.h`
 - `tests/test_fb_cmdline.c` -> `include/fb_cmdline.h`
 - `tests/test_fb_cmdline.c` -> `include/freebug.h`
 - `tests/test_fb_panes.c` -> `include/fb_panes.h`
@@ -483,18 +496,5 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_html_parse.c` -> `include/html_parse.h`
 - `tests/test_http_cache.c` -> `include/http_cache.h`
 - `tests/test_identity.c` -> `include/anti_fp.h`
-- `tests/test_identity.c` -> `include/identity.h`
-- `tests/test_image_decode.c` -> `include/image_decode.h`
-- `tests/test_img_memo.c` -> `include/img_memo.h`
-- `tests/test_import_map.c` -> `include/import_map.h`
-- `tests/test_input_queue.c` -> `include/input_queue.h`
-- `tests/test_interp.c` -> `include/interp.h`
-- `tests/test_js_dom.c` -> `include/dom.h`
-- `tests/test_js_dom.c` -> `include/fb_cmdline.h`
-- `tests/test_js_dom.c` -> `include/fb_panes.h`
-- `tests/test_js_dom.c` -> `include/html_parse.h`
-- `tests/test_js_dom.c` -> `include/js_dom.h`
-- `tests/test_js_dom.c` -> `include/js_geom.h`
-- `tests/test_js_dom.c` -> `include/js_native.h`
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

@@ -165,6 +165,31 @@ Imported by: `fuzz/fuzz_exact_key.c`, `gui/bui_window.h`, `src/exact_key.c`, `te
 - `ek_swap` (function) `include/exact_key.h:37` `void ek_swap(ek_key *a, ek_key *b);` -- Appends len bytes of p.
 - `ek_free` (function) `include/exact_key.h:40` `void ek_free(ek_key *k);` -- Appends len bytes of p.
 
+## include/ext_host.h
+Depends on: `include/webext_store.h`
+Imported by: `gui/bui_window.h`, `src/ext_host.c`
+- `xh_group_start` (function) `include/ext_host.h:32` `xh_group *xh_group_start(const wxs_store *s);` -- Starts a host for every extension of s that has a background.
+- `xh_group_fd` (function) `include/ext_host.h:35` `int xh_group_fd(const xh_group *g);` -- Starts a host for every extension of s that has a background.
+- `xh_group_has` (function) `include/ext_host.h:38` `int xh_group_has(const xh_group *g, uint16_t ext);` -- Starts a host for every extension of s that has a background.
+- `xh_group_post` (function) `include/ext_host.h:42` `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);` -- Queues one wire message for extension ext's background.
+- `xh_group_take` (function) `include/ext_host.h:45` `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);` -- Queues one wire message for extension ext's background.
+- `xh_group_free` (function) `include/ext_host.h:48` `void xh_group_free(xh_group *g);` -- Queues one wire message for extension ext's background.
+
+## include/ext_msg.h
+Imported by: `fuzz/fuzz_ext_msg.c`, `gui/bui_window.h`, `src/ext_msg.c`, `tests/test_ext_msg.c`, `tests/test_webext.c`
+- `xm_parse` (function) `include/ext_msg.h:30` `int xm_parse(const char *d, size_t len, xm_parsed *out);` -- 0 and *out for a well-formed message, -1 otherwise (unknown kind, bad or oversized id, * missing separators, empty...
+- `xm_format` (function) `include/ext_msg.h:34` `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);` -- Writes "<kind>\t<n>\t" + json[0..jl) into out (cap bytes, NUL added). * Returns the length, or 0 when it does not...
+- `xm_init` (function) `include/ext_msg.h:52` `void xm_init(xm_router *x);`
+- `xm_open` (function) `include/ext_msg.h:56` `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);` -- Opens a request and returns its parent id (> 0), or 0 when the table is full or an * argument is invalid (a to-tab...
+- `xm_close` (function) `include/ext_msg.h:62` `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);` -- Closes request id when `replier_uid` (XM_BG_UID for a background) answering for extension `ext` is exactly the one...
+- `out` (function) `include/ext_msg.h:65` `* answer is closed and copied to out (up to cap) so the asker can be told. Returns the count * copied. */ size_t...`
+- `xm_bg_gone` (function) `include/ext_msg.h:70` `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);` -- Window uid is gone: every request it asked is closed silently, every request it had to answer is closed and copied...
+- `xm_live` (function) `include/ext_msg.h:72` `size_t xm_live(const xm_router *x);`
+- `xm_from_window` (function) `include/ext_msg.h:98` `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);` -- A content script of extension ext in window s spoke (`d`, `len` = one wire message).
+- `xm_from_bg` (function) `include/ext_msg.h:102` `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);` -- A content script of extension ext in window s spoke (`d`, `len` = one wire message).
+- `xm_notice` (function) `include/ext_msg.h:105` `int xm_notice(const xm_req *q, xm_delivery *out);` -- A content script of extension ext in window s spoke (`d`, `len` = one wire message).
+- `xm_delivery_free` (function) `include/ext_msg.h:107` `void xm_delivery_free(xm_delivery *d);`
+
 ## include/fb_cmdline.h
 Imported by: `fuzz/fuzz_fb_cmdline.c`, `gui/bui_window.h`, `src/fb_cmdline.c`, `tests/test_fb_cmdline.c`, `tests/test_js_dom.c`
 - `fbc_history_init` (function) `include/fb_cmdline.h:27` `void fbc_history_init(fbc_history *h);`
@@ -465,33 +490,6 @@ Imported by: `src/js_cssom.c`, `src/js_dom.c`
 Depends on: `include/js_sandbox.h`
 Imported by: `src/js_doc_all.c`, `src/js_dom.c`
 - `prototypes` (function) `include/js_doc_all.h:8` `* prototypes (jrf_install). 0 or -1. */ int jda_install(js_context *ctx);`
-
-## include/js_dom.h
-Depends on: `include/dom.h`, `include/freebug.h`, `include/js_geom.h`, `include/js_location.h`, `include/js_sandbox.h`, `include/url.h`
-Imported by: `fuzz/fuzz_js_dom.c`, `include/js_canvas.h`, `include/js_link.h`, `include/js_location.h`, `include/js_media.h`, `include/js_mse.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/js_webgl.h`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_location.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`
-- `opaque` (function) `include/js_dom.h:73` `* the engine runtime opaque (unreachable from script);`
-- `global` (function) `include/js_dom.h:80` `* globals: page scripts never see them and an existing page global (jQuery's `$`) is * never replaced. Read-only...`
-- `jd_install_repl_api` (function) `include/js_dom.h:89` `* jd_install_repl_api (the shim reads and deletes the carrier global, so a page script never * sees it). css == NULL...`
-- `place` (function) `include/js_dom.h:94` `* configured place (spec/identity.md), no sensor, no network. Call it ONLY for a trusted host * with geolocation set...`
-- `getComputedStyle` (function) `include/js_dom.h:115` `* getComputedStyle (spec/js_computed_style.md). fn writes the computed value of the * kebab-case `prop` of element h...`
-- `jd_click_state_free` (function) `include/js_dom.h:125` `* jd_click_state_free(). Bound to one context via jd_install_events(). */ jd_click_state *jd_click_state_new(void);`
-- `run` (function) `include/js_dom.h:134` `* run (no handler registered, or handlers ran without calling preventDefault()), * and 0 if a handler called...`
-- `is` (function) `include/js_dom.h:139` `* point is (client_x, client_y). The caller zeroes it for an untrusted page (spec/js_geom.md). */ int...`
-- `preventDefault` (function) `include/js_dom.h:144` `* preventDefault() was called, 1 if the default (form submission) should proceed. * ctx == NULL or no form found =>...`
-- `jd_fire_submit_from` (function) `include/js_dom.h:151` `int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from);` -- A submission the user started on control `from` (Enter in a field, a press on a submit input): the form's button...
-- `jd_fire_mouse_event` (function) `include/js_dom.h:174` `int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y...`
-- `host` (function) `include/js_dom.h:181` `* for a trusted host (allow.conf AND js.conf);`
-- `jd_get_cookies` (function) `include/js_dom.h:192` `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz);` -- Serialises the page's current cookie jar ("name=value; ...") into buf (bounded, NUL-terminated) and returns its...
-- `out_status` (function) `include/js_dom.h:200` `* On success returns 0 and sets *out_status (HTTP status, 0 if unknown), *out_body / * *out_body_len (response...`
-- `jd_process_iframes` (function) `include/js_dom.h:242` `* BEFORE jd_process_iframes() (so iframes are in the DOM for it to process). * ctx == NULL => JD_ERR_NULL_ARG. */...`
-- `URLs` (function) `include/js_dom.h:249` `* video URLs (.m3u8 then .mp4 patterns), and creates <video> elements in the document for * any found. Does NOT...`
-- `jd_video_from_scripts` (function) `include/js_dom.h:263` `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts, const size_t *script_lens, size_t...` -- Creates <iframe> elements in the DOM from video data (`video[N]` / `video_data`) found in inline script text...
-- `jd_flush_custom_elements` (function) `include/js_dom.h:274` `void jd_flush_custom_elements(js_context *ctx);` -- Reconciles Custom Elements (spec/js_custom_elements.md): upgrades the elements whose tag was just defined and fires...
-
-## include/js_env.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_env.c`, `src/tab_internal.h`, `tests/test_js_env.c`, `tests/test_js_native.c`
-- `poisoned` (function) `include/js_env.h:49` `* readback is poisoned (deterministic within an origin, unlinkable across * sessions and across origins) to defeat...`
 
 
 Next: [API_p7.md](API_p7.md)

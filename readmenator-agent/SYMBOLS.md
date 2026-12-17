@@ -1,5 +1,5 @@
-# Symbols (page 1 of 26)
-Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md](SYMBOLS_p3.md), [SYMBOLS_p4.md](SYMBOLS_p4.md), [SYMBOLS_p5.md](SYMBOLS_p5.md), [SYMBOLS_p6.md](SYMBOLS_p6.md), [SYMBOLS_p7.md](SYMBOLS_p7.md), [SYMBOLS_p8.md](SYMBOLS_p8.md), [SYMBOLS_p9.md](SYMBOLS_p9.md), [SYMBOLS_p10.md](SYMBOLS_p10.md), [SYMBOLS_p11.md](SYMBOLS_p11.md), [SYMBOLS_p12.md](SYMBOLS_p12.md), [SYMBOLS_p13.md](SYMBOLS_p13.md), [SYMBOLS_p14.md](SYMBOLS_p14.md), [SYMBOLS_p15.md](SYMBOLS_p15.md), [SYMBOLS_p16.md](SYMBOLS_p16.md), [SYMBOLS_p17.md](SYMBOLS_p17.md), [SYMBOLS_p18.md](SYMBOLS_p18.md), [SYMBOLS_p19.md](SYMBOLS_p19.md), [SYMBOLS_p20.md](SYMBOLS_p20.md), [SYMBOLS_p21.md](SYMBOLS_p21.md), [SYMBOLS_p22.md](SYMBOLS_p22.md), [SYMBOLS_p23.md](SYMBOLS_p23.md), [SYMBOLS_p24.md](SYMBOLS_p24.md), [SYMBOLS_p25.md](SYMBOLS_p25.md), [SYMBOLS_p26.md](SYMBOLS_p26.md)
+# Symbols (page 1 of 27)
+Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md](SYMBOLS_p3.md), [SYMBOLS_p4.md](SYMBOLS_p4.md), [SYMBOLS_p5.md](SYMBOLS_p5.md), [SYMBOLS_p6.md](SYMBOLS_p6.md), [SYMBOLS_p7.md](SYMBOLS_p7.md), [SYMBOLS_p8.md](SYMBOLS_p8.md), [SYMBOLS_p9.md](SYMBOLS_p9.md), [SYMBOLS_p10.md](SYMBOLS_p10.md), [SYMBOLS_p11.md](SYMBOLS_p11.md), [SYMBOLS_p12.md](SYMBOLS_p12.md), [SYMBOLS_p13.md](SYMBOLS_p13.md), [SYMBOLS_p14.md](SYMBOLS_p14.md), [SYMBOLS_p15.md](SYMBOLS_p15.md), [SYMBOLS_p16.md](SYMBOLS_p16.md), [SYMBOLS_p17.md](SYMBOLS_p17.md), [SYMBOLS_p18.md](SYMBOLS_p18.md), [SYMBOLS_p19.md](SYMBOLS_p19.md), [SYMBOLS_p20.md](SYMBOLS_p20.md), [SYMBOLS_p21.md](SYMBOLS_p21.md), [SYMBOLS_p22.md](SYMBOLS_p22.md), [SYMBOLS_p23.md](SYMBOLS_p23.md), [SYMBOLS_p24.md](SYMBOLS_p24.md), [SYMBOLS_p25.md](SYMBOLS_p25.md), [SYMBOLS_p26.md](SYMBOLS_p26.md), [SYMBOLS_p27.md](SYMBOLS_p27.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
@@ -53,6 +53,10 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `pass` | function | `fuzz/fuzz_dom_debug.c:8` | `* the measure pass (cap 0) must agree with the would-write return value.  *  * Build & run: make ...` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_download.c:31` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_exact_key.c:22` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
+| `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_ext_msg.c:25` | `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)` |
+| `find` | function | `fuzz/fuzz_ext_msg.c:18` | `static shadow *find(uint64_t id)` |
+| `live` | function | `fuzz/fuzz_ext_msg.c:23` | `static size_t live(void)` |
+| `shadow` | struct | `fuzz/fuzz_ext_msg.c:14` | `` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_fb_cmdline.c:5` | `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_find_text.c:11` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
 | `MAXP` | macro | `fuzz/fuzz_find_text.c:9` | `#define MAXP` |
@@ -166,13 +170,13 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `apply_theme` | function | `gui/browser_ui.c:24` | `void apply_theme(browser_window *w)` |
 | `apply_zoom` | function | `gui/browser_ui.c:38` | `void apply_zoom(browser_window *w)` |
 | `buffer_release` | function | `gui/browser_ui.c:49` | `static void buffer_release(void *data, struct wl_buffer *wl_buffer)` |
-| `cost` | function | `gui/browser_ui.c:1394` | `* measured cost (floor 33 ms = the existing ~30 fps ceiling):              * cheap pages paint at...` |
+| `cost` | function | `gui/browser_ui.c:1401` | `* measured cost (floor 33 ms = the existing ~30 fps ceiling):              * cheap pages paint at...` |
 | `destroy_buffer` | function | `gui/browser_ui.c:63` | `static void destroy_buffer(browser_window *w)` |
 | `element` | function | `gui/browser_ui.c:149` | `* cursor:pointer element (a JS-driven button/div, not just an <a>) shows the hand  * even without...` |
 | `ensure_buffer` | function | `gui/browser_ui.c:98` | `int ensure_buffer(browser_window *w)` |
 | `eval_dump_console` | function | `gui/browser_ui.c:796` | `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)` |
 | `fb_buffer_release` | function | `gui/browser_ui.c:60` | `static void fb_buffer_release(void *data, struct wl_buffer *wl_buffer)` |
-| `flow` | function | `gui/browser_ui.c:1372` | `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...` |
+| `flow` | function | `gui/browser_ui.c:1379` | `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...` |
 | `go_omnibox` | function | `gui/browser_ui.c:302` | `void go_omnibox(browser_window *w)` |
 | `gui_eval_step` | function | `gui/browser_ui.c:830` | `static int gui_eval_step(browser_window *w, uint64_t now)` |
 | `gui_is_idle` | function | `gui/browser_ui.c:807` | `static int gui_is_idle(const browser_window *w)` |
@@ -465,6 +469,13 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `ui_render_viewport_w` | function | `gui/bui_export.c:185` | `int ui_render_viewport_w(void)` |
 | `write_doc_pdf` | function | `gui/bui_export.c:26` | `static long write_doc_pdf(browser_window *w, const char *path)` |
 | `write_doc_png` | function | `gui/bui_export.c:348` | `static long write_doc_png(browser_window *w, const char *path)` |
+| `deliver` | function | `gui/bui_ext.c:29` | `static void deliver(browser_window *w, xm_delivery *d)` |
+| `ext_bg_start` | function | `gui/bui_ext.c:11` | `void ext_bg_start(browser_window *w)` |
+| `ext_bg_stop` | function | `gui/bui_ext.c:18` | `void ext_bg_stop(browser_window *w)` |
+| `ext_from_bg` | function | `gui/bui_ext.c:62` | `void ext_from_bg(browser_window *w)` |
+| `ext_route_page` | function | `gui/bui_ext.c:49` | `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,          ...` |
+| `ext_window_gone` | function | `gui/bui_ext.c:81` | `void ext_window_gone(browser_window *w, uint32_t uid)` |
+| `notices` | function | `gui/bui_ext.c:42` | `static void notices(browser_window *w, const xm_req *g, size_t n)` |
 | `ALIVE` | function | `gui/bui_fetch.c:930` | `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...` |
 | `_GNU_SOURCE` | macro | `gui/bui_fetch.c:6` | `#define _GNU_SOURCE` |
 | `close_page_worker` | function | `gui/bui_fetch.c:647` | `void close_page_worker(browser_window *w)` |
@@ -485,16 +496,5 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `gui_load_free` | function | `gui/bui_fetch.c:689` | `static void gui_load_free(gui_load *g)` |
 | `gui_load_new` | function | `gui/bui_fetch.c:703` | `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)` |
 | `gui_seed_extensions` | function | `gui/bui_fetch.c:534` | `void gui_seed_extensions(browser_window *w, tab *t, const char *url)` |
-| `gui_viewport_w` | function | `gui/bui_fetch.c:664` | `int gui_viewport_w(const browser_window *w)` |
-| `identity_load` | function | `gui/bui_fetch.c:1132` | `void identity_load(browser_window *w)` |
-| `image_ask` | function | `gui/bui_fetch.c:326` | `void image_ask(browser_window *w, const char *href, int *state)` |
-| `is_canvas_href` | function | `gui/bui_fetch.c:284` | `int is_canvas_href(const char *href)` |
-| `is_frame_href` | function | `gui/bui_fetch.c:281` | `int is_frame_href(const char *href)` |
-| `live_close` | function | `gui/bui_fetch.c:607` | `static void live_close(page_live *l)` |
-| `live_release` | function | `gui/bui_fetch.c:640` | `void live_release(page_live *l)` |
-| `load_images` | function | `gui/bui_fetch.c:339` | `void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx,             ...` |
-| `memo_surface_free` | function | `gui/bui_fetch.c:184` | `void memo_surface_free(void *v)` |
-| `nav_supersede` | function | `gui/bui_fetch.c:116` | `void nav_supersede(browser_window *w)` |
-| `page_images` | function | `gui/bui_fetch.c:306` | `static il_loader *page_images(browser_window *w)` |
 
 Next: [SYMBOLS_p2.md](SYMBOLS_p2.md)

@@ -165,7 +165,7 @@ No side effects; fail-closed (any malformation => 0).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`tab_parse_worker_args`](#tab_parse_worker_args) (include/tab.h:209).
+> **Inherited:** Documentation from [`tab_parse_worker_args`](#tab_parse_worker_args) (include/tab.h:213).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
@@ -452,7 +452,7 @@ Starts one idle, confined worker in advance so the next tab_open does not wait f
 
 Idempotent; best-effort (a failed spawn just means tab_open spawns on demand). The spare has received no content.
 
-> **Inherited:** Documentation from [`tab_prewarm`](#tab_prewarm) (include/tab.h:218).
+> **Inherited:** Documentation from [`tab_prewarm`](#tab_prewarm) (include/tab.h:222).
 
 ---
 
@@ -470,7 +470,7 @@ int tab_prewarmed(void)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`tab_prewarmed`](#tab_prewarmed) (include/tab.h:221).
+> **Inherited:** Documentation from [`tab_prewarmed`](#tab_prewarmed) (include/tab.h:225).
 
 ---
 
@@ -488,7 +488,7 @@ Process id of that spare, 0 when there is none (diagnostics and tests).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`tab_prewarmed_pid`](#tab_prewarmed_pid) (include/tab.h:224).
+> **Inherited:** Documentation from [`tab_prewarmed_pid`](#tab_prewarmed_pid) (include/tab.h:228).
 
 ---
 
@@ -506,7 +506,7 @@ Kills and reaps the spare, if any.
 
 Safe to call when there is none.
 
-> **Inherited:** Documentation from [`tab_shutdown_spare`](#tab_shutdown_spare) (include/tab.h:227).
+> **Inherited:** Documentation from [`tab_shutdown_spare`](#tab_shutdown_spare) (include/tab.h:231).
 
 ---
 
@@ -573,7 +573,7 @@ Off by default: the worker's getContext('webgl') then answers null. Returns 0, -
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`tab_set_webgl`](#tab_set_webgl) (include/tab.h:262).
+> **Inherited:** Documentation from [`tab_set_webgl`](#tab_set_webgl) (include/tab.h:266).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`gpu_client_free`](include.gpu_proc.h.md#gpu_client_free), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -641,7 +641,7 @@ Installs the subresource fetcher used for XHR/fetch (NULL clears it: requests ar
 | `fn` | `tab_fetch_fn` |  |  |
 | `ctx` | `void *` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_fetcher`](#tab_set_fetcher) (include/tab.h:270).
+> **Inherited:** Documentation from [`tab_set_fetcher`](#tab_set_fetcher) (include/tab.h:274).
 
 ---
 
@@ -729,7 +729,7 @@ Tests lower it.
 | `t` | `tab *` |  |  |
 | `ms` | `int` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_op_net_budget_ms`](#tab_set_op_net_budget_ms) (include/tab.h:329).
+> **Inherited:** Documentation from [`tab_set_op_net_budget_ms`](#tab_set_op_net_budget_ms) (include/tab.h:333).
 
 ---
 
@@ -754,7 +754,7 @@ Set it true ONLY when the page's host is in BOTH allow.conf AND js.conf (the sov
 | `t` | `tab *` |  |  |
 | `allowed` | `int` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_net_allowed`](#tab_set_net_allowed) (include/tab.h:314).
+> **Inherited:** Documentation from [`tab_set_net_allowed`](#tab_set_net_allowed) (include/tab.h:318).
 
 ---
 
@@ -798,7 +798,7 @@ No-op otherwise or on NULL.
 | `prev` | `tab_page *` |  |  |
 | `next` | `tab_page *` |  |  |
 
-> **Inherited:** Documentation from [`tab_page_keep_view`](#tab_page_keep_view) (include/tab.h:325).
+> **Inherited:** Documentation from [`tab_page_keep_view`](#tab_page_keep_view) (include/tab.h:329).
 
 ---
 
@@ -843,7 +843,7 @@ A diagnostic (FREEDOM_PERF): it separates "the page's JS is slow" from "the page
 | `count` | `size_t *` |  |  |
 | `total_us` | `uint64_t *` |  |  |
 
-> **Inherited:** Documentation from [`tab_last_subreq_stats`](#tab_last_subreq_stats) (include/tab.h:411).
+> **Inherited:** Documentation from [`tab_last_subreq_stats`](#tab_last_subreq_stats) (include/tab.h:415).
 
 ---
 
@@ -868,7 +868,7 @@ The user's identity override (idn_serialize text, spec/identity.md) for the NEXT
 | `t` | `tab *` |  |  |
 | `serialized` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_identity`](#tab_set_identity) (include/tab.h:400).
+> **Inherited:** Documentation from [`tab_set_identity`](#tab_set_identity) (include/tab.h:404).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -895,7 +895,7 @@ Survives navigations until turned off.
 | `t` | `tab *` |  |  |
 | `on` | `int` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_has_opener`](#tab_set_has_opener) (include/tab.h:395).
+> **Inherited:** Documentation from [`tab_set_has_opener`](#tab_set_has_opener) (include/tab.h:399).
 
 ---
 
@@ -939,7 +939,7 @@ Copied; sent with the next trusted load. NULL or over TAB_MAX_FRAME_NAMES => non
 | `t` | `tab *` |  |  |
 | `names` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_frame_names`](#tab_set_frame_names) (include/tab.h:391).
+> **Inherited:** Documentation from [`tab_set_frame_names`](#tab_set_frame_names) (include/tab.h:395).
 
 ---
 
@@ -964,7 +964,7 @@ The width family (@media, vw) sees it; the height stays the normalized one.
 | `t` | `tab *` |  |  |
 | `px` | `int` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_viewport_w`](#tab_set_viewport_w) (include/tab.h:376).
+> **Inherited:** Documentation from [`tab_set_viewport_w`](#tab_set_viewport_w) (include/tab.h:380).
 
 *Called by:* [`tab_set_viewport`](#tab_set_viewport)
 
@@ -992,7 +992,7 @@ The worker ignores it on a load without page network (untrusted).
 | `w` | `int` |  |  |
 | `h` | `int` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_viewport`](#tab_set_viewport) (include/tab.h:380).
+> **Inherited:** Documentation from [`tab_set_viewport`](#tab_set_viewport) (include/tab.h:384).
 
 *Calls:* [`PV_VIEWPORT`](include.page_view.h.md#pv_viewport), [`tab_set_viewport_w`](#tab_set_viewport_w)
 
@@ -1020,7 +1020,7 @@ NULL/0 or over WX_MAX_BUNDLE => none. The worker validates it whole (spec/webext
 | `bundle` | `uint8_t *` |  |  |
 | `len` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_extensions`](#tab_set_extensions) (include/tab.h:405).
+> **Inherited:** Documentation from [`tab_set_extensions`](#tab_set_extensions) (include/tab.h:409).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -1047,7 +1047,7 @@ Only meaningful for a trusted host (allow.conf AND js.conf); pass NULL/"" otherw
 | `t` | `tab *` |  |  |
 | `cookies` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_cookies`](#tab_set_cookies) (include/tab.h:358).
+> **Inherited:** Documentation from [`tab_set_cookies`](#tab_set_cookies) (include/tab.h:362).
 
 ---
 
@@ -1073,7 +1073,7 @@ Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`tab_subreq_permitted`](#tab_subreq_permitted) (include/tab.h:416).
+> **Inherited:** Documentation from [`tab_subreq_permitted`](#tab_subreq_permitted) (include/tab.h:420).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
@@ -1101,7 +1101,7 @@ Copied (bounded); the fetcher keeps ownership of `lines`. Outside a fetcher call
 |---|---|---|---|
 | `lines` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`tab_report_response_headers`](#tab_report_response_headers) (include/tab.h:286).
+> **Inherited:** Documentation from [`tab_report_response_headers`](#tab_report_response_headers) (include/tab.h:290).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -1127,7 +1127,7 @@ The fetcher reports it on its thread; an iframe load takes it right after the ca
 |---|---|---|---|
 | `url` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`tab_report_final_url`](#tab_report_final_url) (include/tab.h:280).
+> **Inherited:** Documentation from [`tab_report_final_url`](#tab_report_final_url) (include/tab.h:284).
 
 ---
 
@@ -1161,7 +1161,7 @@ Valid only for the duration of that call, on the calling thread; NULL anywhere e
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`tab_inflight_request_headers`](#tab_inflight_request_headers) (include/tab.h:275).
+> **Inherited:** Documentation from [`tab_inflight_request_headers`](#tab_inflight_request_headers) (include/tab.h:279).
 
 ---
 

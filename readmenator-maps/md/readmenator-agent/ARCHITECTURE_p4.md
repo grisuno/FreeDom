@@ -23,6 +23,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `fuzz/fuzz_dom_debug.c` -> stddef.h, stdint.h, string.h
 - `fuzz/fuzz_download.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_exact_key.c` -> stddef.h, stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_ext_msg.c` -> assert.h, stdint.h, stdio.h, stdlib.h, string.h
 - `fuzz/fuzz_fb_cmdline.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_find_text.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_fmp4.c` -> stdlib.h
@@ -83,6 +84,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `fuzz/fuzz_zip_read.c` -> stddef.h, stdint.h, stdlib.h, string.h, zlib.h
 - `gui/browser_ui_internal.h` -> cairo/cairo.h, site_panel.h, stddef.h
 - `gui/bui_chrome.c` -> math.h, stdio.h, string.h
+- `gui/bui_ext.c` -> stdlib.h, string.h
 - `gui/bui_mask_img.c` -> cairo.h
 - `gui/bui_menu.c` -> stdio.h, string.h
 - `gui/bui_window.h` -> cairo/cairo-pdf.h, cairo/cairo.h, errno.h, fcntl.h, fontconfig/fontconfig.h, limits.h, math.h, poll.h, pthread.h, signal.h, site_panel.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, sys/mman.h, sys/random.h, sys/stat.h, sys/timerfd.h, sys/wait.h, time.h, unistd.h, wayland-client.h, wayland-cursor.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h, xkbcommon/xkbcommon.h
@@ -120,6 +122,8 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `include/dom_debug.h` -> stddef.h
 - `include/download.h` -> stddef.h
 - `include/exact_key.h` -> stddef.h
+- `include/ext_host.h` -> stddef.h, stdint.h
+- `include/ext_msg.h` -> stddef.h, stdint.h
 - `include/fb_cmdline.h` -> stddef.h
 - `include/fb_panes.h` -> stddef.h
 - `include/find_text.h` -> stddef.h, stdint.h
@@ -147,6 +151,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `include/interp.h` -> stdint.h
 - `include/js_canvas.h` -> stdint.h
 - `include/js_crypto.h` -> quickjs.h
+- `include/js_ext.h` -> stddef.h, stdint.h
 - `include/js_geom.h` -> stddef.h, stdint.h
 - `include/js_link.h` -> stddef.h, stdint.h
 - `include/js_location.h` -> stddef.h
@@ -264,6 +269,8 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/dom_debug.c` -> stdarg.h, stddef.h, stdio.h
 - `src/download.c` -> ctype.h, string.h
 - `src/exact_key.c` -> stdlib.h, string.h
+- `src/ext_host.c` -> errno.h, pthread.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, time.h, unistd.h
+- `src/ext_msg.c` -> stdio.h, stdlib.h, string.h
 - `src/fb_cmdline.c` -> stdio.h, stdlib.h, string.h
 - `src/fb_panes.c` -> stdio.h, string.h
 - `src/flex_layout.c` -> math.h, stddef.h, string.h
@@ -304,6 +311,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/js_event_model.c` -> quickjs.h
 - `src/js_event_target.c` -> quickjs.h
 - `src/js_events.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h
+- `src/js_ext.c` -> quickjs.h, stdio.h, stdlib.h, string.h, sys/random.h
 - `src/js_fetch.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h
 - `src/js_geom.c` -> math.h, stdlib.h, string.h
 - `src/js_idl.c` -> quickjs.h
@@ -437,6 +445,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `tests/test_dom_debug.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_download.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_exact_key.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
+- `tests/test_ext_msg.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_fb_cmdline.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdio.h, string.h
 - `tests/test_fb_panes.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_find_text.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
@@ -487,14 +496,5 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `tests/test_nav_token.c` -> cmocka.h, pthread.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_net_guard.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_net_realm.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
-- `tests/test_os_sandbox.c` -> cmocka.h, errno.h, fcntl.h, linux/audit.h, sched.h, setjmp.h, signal.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/mman.h, sys/prctl.h, sys/resource.h, sys/socket.h, sys/stat.h, sys/syscall.h, sys/wait.h, unistd.h
-- `tests/test_page_load.c` -> cmocka.h, poll.h, setjmp.h, signal.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, time.h, unistd.h
-- `tests/test_page_view.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
-- `tests/test_pdf_export.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
-- `tests/test_perf_trace.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
-- `tests/test_popup_link.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
-- `tests/test_pq_seal.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
-- `tests/test_prefetch.c` -> cmocka.h, pthread.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
-- `tests/test_prefs.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 
 Next: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)

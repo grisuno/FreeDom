@@ -1,10 +1,10 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 516 modules, 7375 documented entities, documentation coverage 41.2% (3011/7314 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 524 modules, 7490 documented entities, documentation coverage 41.4% (3076/7429 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
-Languages: c (304), h (184), inc (3), js (1), py (19), sh (5)
+Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 
 ## Modules
 
@@ -42,6 +42,7 @@ Languages: c (304), h (184), inc (3), js (1), py (19), sh (5)
 | [`fuzz/fuzz_dom_debug.c`](modules/fuzz.fuzz_dom_debug.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_download.c`](modules/fuzz.fuzz_download.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_exact_key.c`](modules/fuzz.fuzz_exact_key.c.md) | libFuzzer harness for exact_key (spec/exact_key.md). | 0 | 1 | 50.0% |
+| [`fuzz/fuzz_ext_msg.c`](modules/fuzz.fuzz_ext_msg.c.md) |  | 1 | 1 | 0.0% |
 | [`fuzz/fuzz_fb_cmdline.c`](modules/fuzz.fuzz_fb_cmdline.c.md) |  | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_find_text.c`](modules/fuzz.fuzz_find_text.c.md) | libFuzzer harness for find_text (spec/find_text.md). | 0 | 2 | 33.3% |
 | [`fuzz/fuzz_fmp4.c`](modules/fuzz.fuzz_fmp4.c.md) |  | 0 | 2 | 0.0% |
@@ -116,6 +117,7 @@ Languages: c (304), h (184), inc (3), js (1), py (19), sh (5)
 | [`gui/bui_docflow.c`](modules/gui.bui_docflow.c.md) |  | 0 | 12 | 23.1% |
 | [`gui/bui_events.c`](modules/gui.bui_events.c.md) |  | 0 | 19 | 50.0% |
 | [`gui/bui_export.c`](modules/gui.bui_export.c.md) |  | 0 | 22 | 39.1% |
+| [`gui/bui_ext.c`](modules/gui.bui_ext.c.md) |  | 0 | 5 | 16.7% |
 | [`gui/bui_fetch.c`](modules/gui.bui_fetch.c.md) |  | 0 | 36 | 56.8% |
 | [`gui/bui_flow.c`](modules/gui.bui_flow.c.md) |  | 0 | 12 | 38.5% |
 | [`gui/bui_frame.c`](modules/gui.bui_frame.c.md) |  | 0 | 10 | 36.4% |
@@ -134,7 +136,7 @@ Languages: c (304), h (184), inc (3), js (1), py (19), sh (5)
 | [`gui/bui_oof.c`](modules/gui.bui_oof.c.md) |  | 0 | 24 | 12.0% |
 | [`gui/bui_paint.c`](modules/gui.bui_paint.c.md) |  | 0 | 22 | 21.7% |
 | [`gui/bui_replaced.c`](modules/gui.bui_replaced.c.md) |  | 0 | 8 | 33.3% |
-| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 1 | 404 | 1.7% |
+| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 1 | 409 | 1.9% |
 | [`gui/bui_stack.c`](modules/gui.bui_stack.c.md) |  | 0 | 26 | 29.6% |
 | [`gui/bui_tabs.c`](modules/gui.bui_tabs.c.md) |  | 0 | 23 | 58.3% |
 | [`gui/bui_text.c`](modules/gui.bui_text.c.md) |  | 0 | 26 | 44.4% |
@@ -190,6 +192,8 @@ Languages: c (304), h (184), inc (3), js (1), py (19), sh (5)
 | [`include/dom_debug.h`](modules/include.dom_debug.h.md) |  | 0 | 3 | 75.0% |
 | [`include/download.h`](modules/include.download.h.md) |  | 1 | 7 | 11.1% |
 | [`include/exact_key.h`](modules/include.exact_key.h.md) | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | 1 | 7 | 88.9% |
+| [`include/ext_host.h`](modules/include.ext_host.h.md) |  | 3 | 8 | 83.3% |
+| [`include/ext_msg.h`](modules/include.ext_msg.h.md) |  | 10 | 16 | 63.0% |
 | [`include/fb_cmdline.h`](modules/include.fb_cmdline.h.md) |  | 2 | 15 | 61.1% |
 | [`include/fb_panes.h`](modules/include.fb_panes.h.md) |  | 1 | 10 | 75.0% |
 | [`include/find_text.h`](modules/include.find_text.h.md) |  | 8 | 9 | 44.4% |
@@ -225,6 +229,7 @@ Languages: c (304), h (184), inc (3), js (1), py (19), sh (5)
 | [`include/js_env.h`](modules/include.js_env.h.md) |  | 1 | 2 | 25.0% |
 | [`include/js_event_model.h`](modules/include.js_event_model.h.md) | js_event_model -- the DOM event interfaces (spec/js_event_model.md). | 0 | 1 | 100.0% |
 | [`include/js_event_target.h`](modules/include.js_event_target.h.md) |  | 0 | 1 | 0.0% |
+| [`include/js_ext.h`](modules/include.js_ext.h.md) |  | 3 | 13 | 52.9% |
 | [`include/js_geom.h`](modules/include.js_geom.h.md) |  | 3 | 18 | 77.3% |
 | [`include/js_idl.h`](modules/include.js_idl.h.md) | js_idl -- what the platform's interfaces declare, over the host's own objects (spec/js_idl.md). | 0 | 2 | 100.0% |
 | [`include/js_inner_text.h`](modules/include.js_inner_text.h.md) | js_inner_text -- HTMLElement.innerText as rendered (HTML 3.2.7, spec/js_inner_text.md). | 0 | 1 | 100.0% |
@@ -307,8 +312,8 @@ Languages: c (304), h (184), inc (3), js (1), py (19), sh (5)
 | [`include/web_storage.h`](modules/include.web_storage.h.md) |  | 1 | 11 | 61.5% |
 | [`include/webcaps.h`](modules/include.webcaps.h.md) |  | 4 | 3 | 75.0% |
 | [`include/webcrypto.h`](modules/include.webcrypto.h.md) | webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes. | 0 | 25 | 61.5% |
-| [`include/webext.h`](modules/include.webext.h.md) |  | 8 | 25 | 38.2% |
-| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 1 | 12 | 64.3% |
+| [`include/webext.h`](modules/include.webext.h.md) |  | 8 | 27 | 41.7% |
+| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 1 | 14 | 62.5% |
 | [`include/webfont.h`](modules/include.webfont.h.md) |  | 3 | 13 | 17.6% |
 | [`include/webfont_load.h`](modules/include.webfont_load.h.md) |  | 1 | 6 | 25.0% |
 | [`include/wire_identity.h`](modules/include.wire_identity.h.md) | The connection says what the User-Agent says (spec/wire_identity.md): Firefox 153's TLS | 2 | 23 | 46.2% |
@@ -371,6 +376,8 @@ Languages: c (304), h (184), inc (3), js (1), py (19), sh (5)
 | [`src/dom_debug.c`](modules/src.dom_debug.c.md) |  | 1 | 2 | 75.0% |
 | [`src/download.c`](modules/src.download.c.md) |  | 0 | 5 | 16.7% |
 | [`src/exact_key.c`](modules/src.exact_key.c.md) |  | 0 | 6 | 85.7% |
+| [`src/ext_host.c`](modules/src.ext_host.c.md) |  | 3 | 7 | 63.6% |
+| [`src/ext_msg.c`](modules/src.ext_msg.c.md) |  | 0 | 13 | 57.1% |
 | [`src/fb_cmdline.c`](modules/src.fb_cmdline.c.md) |  | 0 | 11 | 66.7% |
 | [`src/fb_panes.c`](modules/src.fb_panes.c.md) |  | 0 | 8 | 88.9% |
 | [`src/find_text.c`](modules/src.find_text.c.md) | find_text (ft_) -- find in page over the rendered text. spec/find_text.md. | 0 | 6 | 71.4% |
@@ -415,6 +422,7 @@ Languages: c (304), h (184), inc (3), js (1), py (19), sh (5)
 | [`src/js_event_model.c`](modules/src.js_event_model.c.md) |  | 0 | 1 | 50.0% |
 | [`src/js_event_target.c`](modules/src.js_event_target.c.md) |  | 2 | 1 | 25.0% |
 | [`src/js_events.c`](modules/src.js_events.c.md) |  | 1 | 11 | 15.4% |
+| [`src/js_ext.c`](modules/src.js_ext.c.md) |  | 1 | 10 | 50.0% |
 | [`src/js_fetch.c`](modules/src.js_fetch.c.md) |  | 0 | 6 | 14.3% |
 | [`src/js_geom.c`](modules/src.js_geom.c.md) |  | 0 | 13 | 85.7% |
 | [`src/js_idl.c`](modules/src.js_idl.c.md) |  | 0 | 2 | 66.7% |
@@ -514,8 +522,8 @@ Languages: c (304), h (184), inc (3), js (1), py (19), sh (5)
 | [`src/web_storage.c`](modules/src.web_storage.c.md) |  | 3 | 8 | 50.0% |
 | [`src/webcaps.c`](modules/src.webcaps.c.md) |  | 0 | 5 | 16.7% |
 | [`src/webcrypto.c`](modules/src.webcrypto.c.md) | webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). | 0 | 21 | 68.2% |
-| [`src/webext.c`](modules/src.webext.c.md) | --- small helpers --- | 2 | 22 | 44.0% |
-| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 7 | 15 | 43.5% |
+| [`src/webext.c`](modules/src.webext.c.md) | --- small helpers --- | 2 | 24 | 48.1% |
+| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 7 | 17 | 44.0% |
 | [`src/webfont.c`](modules/src.webfont.c.md) |  | 0 | 6 | 0.0% |
 | [`src/webfont_load.c`](modules/src.webfont_load.c.md) |  | 4 | 5 | 60.0% |
 | [`src/wire_h2.c`](modules/src.wire_h2.c.md) |  | 0 | 5 | 16.7% |

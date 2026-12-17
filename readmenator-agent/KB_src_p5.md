@@ -1,4 +1,4 @@
-# Subsystem: src (page 5 of 14)
+# Subsystem: src (page 5 of 15)
 Previous: [KB_src_p4.md](KB_src_p4.md)
 
 ## src/dom_debug.c
@@ -63,6 +63,55 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `ek_swap` (function, line 41) `void ek_swap(ek_key *a, ek_key *b)`
   - `ek_free` (function, line 48) `void ek_free(ek_key *k)`
 - Depends on: `include/exact_key.h`
+
+## src/ext_host.c
+- Doc: emit_locked: size_t          n; xh_out          out[XH_MAX_OUTBOX]; size_t          nout; }...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `xh_msg` (struct, line 21)
+  - `xh_host` (struct, line 23)
+  - `xh_group` (struct, line 37)
+  - `now_ms` (function, line 50) `static uint64_t now_ms(void)`
+  - `emit_locked` (function, line 57) `static void emit_locked(xh_group *g, uint16_t ext, const char *data, size_t len)`
+  - `collect` (function, line 75) `static int collect(xh_host *h, tab_page *p)`
+  - `host_main` (function, line 86) `static void *host_main(void *arg)`
+  - `xh_group_start` (function, line 166) `xh_group *xh_group_start(const wxs_store *s)`
+  - `xh_group_fd` (function, line 195) `int xh_group_fd(const xh_group *g)`
+  - `host_of` (function, line 197) `static xh_host *host_of(const xh_group *g, uint16_t ext)`
+  - `xh_group_has` (function, line 203) `int xh_group_has(const xh_group *g, uint16_t ext)`
+  - `xh_group_post` (function, line 212) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len)`
+  - `xh_group_take` (function, line 227) `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)`
+  - `xh_group_free` (function, line 242) `void xh_group_free(xh_group *g)`
+  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
+- Depends on: `include/ext_host.h`, `include/tab.h`, `include/webext.h`
+
+## src/ext_msg.c
+- Doc: json_str: char *p = (char *)malloc(need); if (p == NULL) return 0; int h = snprintf(p, 32...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `kind_ok` (function, line 11) `static int kind_ok(char k)`
+  - `xm_parse` (function, line 13) `int xm_parse(const char *d, size_t len, xm_parsed *out)`
+  - `xm_format` (function, line 36) `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap)`
+  - `xm_init` (function, line 47) `void xm_init(xm_router *x)`
+  - `xm_open` (function, line 51) `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local,
+  ...`
+  - `xm_close` (function, line 72) `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out)`
+  - `drop_where` (function, line 85) `static size_t drop_where(xm_router *x, int bg, uint32_t uid, uint16_t ext, xm_req *out, size_t cap)`
+  - `xm_gone` (function, line 100) `size_t xm_gone(xm_router *x, uint32_t uid, xm_req *out, size_t cap)`
+  - `xm_bg_gone` (function, line 105) `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap)`
+  - `xm_live` (function, line 109) `size_t xm_live(const xm_router *x)`
+  - `deliver` (function, line 118) `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n,
+...`
+  - `json_str` (function, line 137) `static size_t json_str(const char *s, char *out, size_t cap)`
+  - `xm_from_window` (function, line 157) `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,
+   ...`
+  - `xm_from_bg` (function, line 184) `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)`
+  - `xm_notice` (function, line 210) `int xm_notice(const xm_req *q, xm_delivery *out)`
+  - `xm_delivery_free` (function, line 215) `void xm_delivery_free(xm_delivery *d)`
+  - `XM_URL_JSON` (macro, line 155) `#define XM_URL_JSON`
+- Depends on: `include/ext_msg.h`
 
 ## src/fb_cmdline.c
 - Layer: utility
@@ -418,71 +467,6 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `HL_FONT_MAX_BYTES` (macro, line 664) `#define HL_FONT_MAX_BYTES`
   - `HL_JS_NAV_MAX` (macro, line 1057) `#define HL_JS_NAV_MAX`
 - Depends on: `include/dom_debug.h`, `include/fb_panes.h`, `include/frame_host.h`, `include/freebug.h`, `include/gpu_proc.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/html_parse.h`, `include/identity.h`, `include/js_policy.h`, `include/link_nav.h`, `include/media_decoder.h`, `include/net_realm.h`, `include/page_view.h`, `include/perf_trace.h`, `include/prefetch.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/tab.h`, `include/text_shape.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/webcaps.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_display.h`
-
-## src/gl_wire.c
-- Doc: blob_kind: Argument kinds, one char per argument: i any 32 bits   f float bits   n id 1..MAX   z...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `op_def` (struct, line 16)
-  - `blob_kind` (enum, line 14)
-  - `any_of` (function, line 105) `static int any_of(uint32_t v, const uint32_t *set, size_t n)`
-  - `in_set` (function, line 112) `static int in_set(char k, uint32_t v)`
-  - `arg_ok` (function, line 155) `static glw_status arg_ok(char k, uint32_t v)`
-  - `rd32` (function, line 174) `static uint32_t rd32(const uint8_t *p)`
-  - `wr32` (function, line 177) `static void wr32(uint8_t *p, uint32_t v)`
-  - `glw_image_bytes` (function, line 181) `size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type)`
-  - `glw_uniform_comps` (function, line 206) `uint32_t glw_uniform_comps(uint32_t kind)`
-  - `glw_is_query` (function, line 211) `int glw_is_query(uint16_t op)`
-  - `has_nul` (function, line 213) `static int has_nul(const uint8_t *b, uint32_t n)`
-  - `blob_ok` (function, line 219) `static glw_status blob_ok(const glw_cmd *c)`
-  - `glw_next` (function, line 245) `int glw_next(const uint8_t *buf, size_t len, size_t *pos, glw_cmd *out)`
-  - `glw_read_hdr` (function, line 280) `glw_status glw_read_hdr(const uint8_t *buf, size_t len, glw_hdr *out)`
-  - `glw_write_hdr` (function, line 291) `void glw_write_hdr(uint8_t out[GLW_HDR_BYTES], const glw_hdr *h)`
-  - `glw_check` (function, line 295) `glw_status glw_check(const uint8_t *buf, size_t len, uint32_t *queries)`
-  - `grow` (function, line 311) `static int grow(uint8_t **buf, size_t *cap, size_t need)`
-  - `glw_append` (function, line 322) `glw_status glw_append(uint8_t **buf, size_t *len, size_t *cap, uint16_t op,
-                     ...`
-  - `glw_reply_next` (function, line 343) `int glw_reply_next(const uint8_t *buf, size_t len, size_t *pos, glw_reply *out)`
-  - `glw_reply_append` (function, line 359) `glw_status glw_reply_append(uint8_t **buf, size_t *len, size_t *cap, uint32_t seq, int32_t value,...`
-  - `feedback` (function, line 115) `* transform feedback (out of scope) */ case 'T': return ANY(v, 0x8892, 0x8893, 0x8F36, 0x8F37, 0x8A11);`
-  - `ANY` (macro, line 109) `#define ANY(v, ...)`
-- Depends on: `include/gl_wire.h`
-
-## src/gpu_exec.c
-- Doc: canvas_storage: } eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT); if...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `ulocation` (struct, line 29)
-  - `gctx` (struct, line 31)
-  - `gpu_exec` (struct, line 44)
-  - `loc` (type_alias, line 28) `typedef struct ulocation { GLint loc;`
-  - `live` (type_alias, line 30) `typedef struct gctx { int live;`
-  - `has_ext` (function, line 49) `static int has_ext(const char *list, const char *name)`
-  - `gpu_exec_open` (function, line 57) `gpu_exec *gpu_exec_open(void)`
-  - `ctx_free` (function, line 76) `static void ctx_free(gpu_exec *x, gctx *c)`
-  - `gpu_exec_close` (function, line 88) `void gpu_exec_close(gpu_exec *x)`
-  - `canvas_storage` (function, line 96) `static int canvas_storage(gctx *c, uint32_t w, uint32_t h)`
-  - `ctx_get` (function, line 123) `static gctx *ctx_get(gpu_exec *x, const glw_hdr *h)`
-  - `raise_err` (function, line 154) `static void raise_err(gctx *c, GLenum e)`
-  - `obj` (function, line 157) `static GLuint obj(gctx *c, int k, uint32_t id)`
-  - `fbits` (function, line 163) `static float fbits(uint32_t v)`
-  - `reply` (function, line 165) `static int reply(uint8_t **r, size_t *n, size_t *cap, uint32_t seq, int32_t v, const void *b, uin...`
-  - `attribs_backed` (function, line 182) `static int attribs_backed(gctx *c)`
-  - `elements_backed` (function, line 193) `static int elements_backed(gctx *c)`
-  - `do_uniform` (function, line 200) `static void do_uniform(gctx *c, const glw_cmd *m)`
-  - `name_of` (function, line 233) `static void name_of(const glw_cmd *m, char out[GLW_MAX_NAME + 1])`
-  - `read_rgba` (function, line 239) `static int read_rgba(gctx *c, GLint x0, GLint y0, uint32_t w, uint32_t h, int canvas, uint8_t **out)`
-  - `present` (function, line 252) `static int present(gctx *c, uint8_t **r, size_t *rn, size_t *rcap, uint32_t seq)`
-  - `fbo_target_bind` (function, line 275) `static GLenum fbo_target_bind(gctx *c, uint32_t target, uint32_t id)`
-  - `take_error` (function, line 286) `static GLenum take_error(gctx *c)`
-  - `gpu_exec_run` (function, line 293) `int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t *rn, size_t *rcap)`
-  - `process` (function, line 3) `* the GPU process (or in-process in its test). Page ids are never GL names: each context maps * them through its own...`
-  - `_POSIX_C_SOURCE` (macro, line 15) `#define _POSIX_C_SOURCE`
-  - `CREATE` (macro, line 308) `#define CREATE(KIND, GEN)`
-  - `DELETE` (macro, line 310) `#define DELETE(KIND, DEL)`
-- Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
 
 
 Next: [KB_src_p6.md](KB_src_p6.md)

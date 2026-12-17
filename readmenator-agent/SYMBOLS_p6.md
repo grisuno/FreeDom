@@ -1,8 +1,24 @@
-# Symbols (page 6 of 26)
+# Symbols (page 6 of 27)
 Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `dnr_type_from_name` | function | `include/dnr.h:73` | `int dnr_type_from_name(const char *name);` |
+| `dnr_url_filter_match` | function | `include/dnr.h:70` | `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);` |
+| `exceeded` | function | `include/dnr.h:50` | `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...` |
+| `verdict` | type_alias | `include/dnr.h:37` | `typedef struct dnr_result { dnr_verdict verdict;` |
+| `DT_SCAN_MAX` | macro | `include/doc_title.h:14` | `#define DT_SCAN_MAX` |
+| `FREEDOM_DOC_TITLE_H` | macro | `include/doc_title.h:5` | `#define FREEDOM_DOC_TITLE_H` |
+| `dt_scan` | function | `include/doc_title.h:20` | `int dt_scan(const char *html, size_t len, char *out, size_t cap);` |
+| `DOM` | function | `include/dom.h:167` | `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...` |
+| `DOM_KIND_COMMENT` | macro | `include/dom.h:236` | `#define DOM_KIND_COMMENT` |
+| `DOM_KIND_ELEMENT` | macro | `include/dom.h:234` | `#define DOM_KIND_ELEMENT` |
+| `DOM_KIND_NONE` | macro | `include/dom.h:233` | `#define DOM_KIND_NONE` |
+| `DOM_KIND_TEXT` | macro | `include/dom.h:235` | `#define DOM_KIND_TEXT` |
+| `DOM_MAX_HANDLES` | macro | `include/dom.h:239` | `#define DOM_MAX_HANDLES` |
+| `DOM_NODE_NONE` | macro | `include/dom.h:37` | `#define DOM_NODE_NONE` |
+| `FREEDOM_DOM_H` | macro | `include/dom.h:2` | `#define FREEDOM_DOM_H` |
+| `count` | function | `include/dom.h:68` | `* match count (which may exceed cap, so the caller can size a buffer). */ /* getElementsByTagName: the elements IN...` |
 | `cycle` | function | `include/dom.h:190` | `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...` |
 | `document` | function | `include/dom.h:147` | `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...` |
 | `dom_attribute_names` | function | `include/dom.h:141` | `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);` |
@@ -51,6 +67,45 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `ek_put` | function | `include/exact_key.h:31` | `void ek_put(ek_key *k, const void *p, size_t len);` |
 | `ek_reset` | function | `include/exact_key.h:27` | `void ek_reset(ek_key *k);` |
 | `ek_swap` | function | `include/exact_key.h:37` | `void ek_swap(ek_key *a, ek_key *b);` |
+| `FREEDOM_EXT_HOST_H` | macro | `include/ext_host.h:2` | `#define FREEDOM_EXT_HOST_H` |
+| `XH_MAX_INBOX` | macro | `include/ext_host.h:17` | `#define XH_MAX_INBOX` |
+| `XH_MAX_OUTBOX` | macro | `include/ext_host.h:18` | `#define XH_MAX_OUTBOX` |
+| `ext` | type_alias | `include/ext_host.h:24` | `typedef struct xh_out { uint16_t ext;` |
+| `xh_group` | type_alias | `include/ext_host.h:19` | `typedef struct xh_group xh_group;` |
+| `xh_group_fd` | function | `include/ext_host.h:35` | `int xh_group_fd(const xh_group *g);` |
+| `xh_group_free` | function | `include/ext_host.h:48` | `void xh_group_free(xh_group *g);` |
+| `xh_group_has` | function | `include/ext_host.h:38` | `int xh_group_has(const xh_group *g, uint16_t ext);` |
+| `xh_group_post` | function | `include/ext_host.h:42` | `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);` |
+| `xh_group_start` | function | `include/ext_host.h:32` | `xh_group *xh_group_start(const wxs_store *s);` |
+| `xh_group_take` | function | `include/ext_host.h:45` | `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);` |
+| `xh_out` | struct | `include/ext_host.h:24` | `` |
+| `FREEDOM_EXT_MSG_H` | macro | `include/ext_msg.h:2` | `#define FREEDOM_EXT_MSG_H` |
+| `XM_BG_UID` | macro | `include/ext_msg.h:18` | `#define XM_BG_UID` |
+| `XM_MAX_ID` | macro | `include/ext_msg.h:17` | `#define XM_MAX_ID` |
+| `XM_MAX_MSG` | macro | `include/ext_msg.h:15` | `#define XM_MAX_MSG` |
+| `XM_MAX_PENDING` | macro | `include/ext_msg.h:16` | `#define XM_MAX_PENDING` |
+| `id` | type_alias | `include/ext_msg.h:37` | `typedef struct xm_req { uint64_t id;` |
+| `kind` | type_alias | `include/ext_msg.h:21` | `typedef struct xm_parsed { char kind;` |
+| `out` | function | `include/ext_msg.h:65` | `* answer is closed and copied to out (up to cap) so the asker can be told. Returns the count * copied. */ size_t...` |
+| `r` | type_alias | `include/ext_msg.h:46` | `typedef struct xm_router { xm_req r[XM_MAX_PENDING];` |
+| `to_bg` | type_alias | `include/ext_msg.h:78` | `typedef struct xm_delivery { int to_bg;` |
+| `uid` | type_alias | `include/ext_msg.h:87` | `typedef struct xm_sender { uint32_t uid;` |
+| `xm_bg_gone` | function | `include/ext_msg.h:70` | `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);` |
+| `xm_close` | function | `include/ext_msg.h:62` | `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);` |
+| `xm_delivery` | struct | `include/ext_msg.h:78` | `` |
+| `xm_delivery_free` | function | `include/ext_msg.h:107` | `void xm_delivery_free(xm_delivery *d);` |
+| `xm_format` | function | `include/ext_msg.h:34` | `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);` |
+| `xm_from_bg` | function | `include/ext_msg.h:102` | `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);` |
+| `xm_from_window` | function | `include/ext_msg.h:98` | `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);` |
+| `xm_init` | function | `include/ext_msg.h:52` | `void xm_init(xm_router *x);` |
+| `xm_live` | function | `include/ext_msg.h:72` | `size_t xm_live(const xm_router *x);` |
+| `xm_notice` | function | `include/ext_msg.h:105` | `int xm_notice(const xm_req *q, xm_delivery *out);` |
+| `xm_open` | function | `include/ext_msg.h:56` | `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);` |
+| `xm_parse` | function | `include/ext_msg.h:30` | `int xm_parse(const char *d, size_t len, xm_parsed *out);` |
+| `xm_parsed` | struct | `include/ext_msg.h:21` | `` |
+| `xm_req` | struct | `include/ext_msg.h:38` | `` |
+| `xm_router` | struct | `include/ext_msg.h:47` | `` |
+| `xm_sender` | struct | `include/ext_msg.h:87` | `` |
 | `FBC_BASE_MAX` | macro | `include/fb_cmdline.h:17` | `#define FBC_BASE_MAX` |
 | `FBC_ENTRY_MAX` | macro | `include/fb_cmdline.h:16` | `#define FBC_ENTRY_MAX` |
 | `FBC_HIST_MAX` | macro | `include/fb_cmdline.h:15` | `#define FBC_HIST_MAX` |
@@ -441,60 +496,5 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `IDN_GEO_ACC_MIN` | macro | `include/identity.h:21` | `#define IDN_GEO_ACC_MIN` |
 | `IDN_LANG_MAX` | macro | `include/identity.h:17` | `#define IDN_LANG_MAX` |
 | `IDN_LANG_TAGS_MAX` | macro | `include/identity.h:18` | `#define IDN_LANG_TAGS_MAX` |
-| `IDN_SERIAL_MAX` | macro | `include/identity.h:19` | `#define IDN_SERIAL_MAX` |
-| `IDN_UA_MAX` | macro | `include/identity.h:16` | `#define IDN_UA_MAX` |
-| `idn_accept_language` | function | `include/identity.h:62` | `size_t idn_accept_language(const idn_config *c, char *out, size_t cap);` |
-| `idn_apply_query` | function | `include/identity.h:74` | `unsigned idn_apply_query(idn_config *c, const char *query);` |
-| `idn_clear_geo` | function | `include/identity.h:58` | `void idn_clear_geo(idn_config *c);` |
-| `idn_config` | struct | `include/identity.h:36` | `` |
-| `idn_defaults` | function | `include/identity.h:49` | `void idn_defaults(idn_config *c);` |
-| `idn_geo_mode` | enum | `include/identity.h:24` | `` |
-| `idn_is_default` | function | `include/identity.h:52` | `int idn_is_default(const idn_config *c);` |
-| `idn_parse` | function | `include/identity.h:71` | `void idn_parse(idn_config *c, const char *text);` |
-| `idn_primary_language` | function | `include/identity.h:63` | `size_t idn_primary_language(const idn_config *c, char *out, size_t cap);` |
-| `idn_serialize` | function | `include/identity.h:67` | `size_t idn_serialize(const idn_config *c, char *out, size_t cap);` |
-| `idn_set_geo` | function | `include/identity.h:57` | `int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m);` |
-| `idn_set_languages` | function | `include/identity.h:56` | `int idn_set_languages(idn_config *c, const char *list);` |
-| `idn_set_user_agent` | function | `include/identity.h:55` | `int idn_set_user_agent(idn_config *c, const char *ua);` |
-| `idn_user_agent` | function | `include/identity.h:61` | `const char *idn_user_agent(const idn_config *c);` |
-| `user_agent` | type_alias | `include/identity.h:35` | `typedef struct idn_config { char user_agent[IDN_UA_MAX];` |
-| `FREEDOM_IMAGE_DECODE_H` | macro | `include/image_decode.h:2` | `#define FREEDOM_IMAGE_DECODE_H` |
-| `IMG_MAX_DIM` | macro | `include/image_decode.h:71` | `#define IMG_MAX_DIM` |
-| `IMG_MAX_PIXELS` | macro | `include/image_decode.h:72` | `#define IMG_MAX_PIXELS` |
-| `IMG_MAX_SCALE` | macro | `include/image_decode.h:67` | `#define IMG_MAX_SCALE` |
-| `decode` | function | `include/image_decode.h:98` | `* the declared dimensions BEFORE the full decode (anti-bomb), decodes to RGB and * expands to BGRA. Rejects non-JPEG...` |
-| `guards` | function | `include/image_decode.h:25` | `* guards (in-memory source only, longjmp error manager so a bad stream never * calls exit(), dimension caps before...` |
-| `img_dimensions_ok` | function | `include/image_decode.h:84` | `int img_dimensions_ok(uint32_t w, uint32_t h);` |
-| `img_format` | enum | `include/image_decode.h:33` | `` |
-| `img_format_name` | function | `include/image_decode.h:130` | `const char *img_format_name(img_format f);` |
-| `img_pixels` | struct | `include/image_decode.h:56` | `` |
-| `img_pixels_free` | function | `include/image_decode.h:127` | `void img_pixels_free(img_pixels *p);` |
-| `img_status` | enum | `include/image_decode.h:41` | `` |
-| `inputs` | function | `include/image_decode.h:87` | `* Degenerate inputs (<= 0) yield (0,0). Pure. */ void img_fit(uint32_t iw, uint32_t ih, double box_w, double box_h...` |
-| `width` | type_alias | `include/image_decode.h:56` | `typedef struct img_pixels { uint32_t width;` |
-| `FREEDOM_IMAGE_LOADER_H` | macro | `include/image_loader.h:6` | `#define FREEDOM_IMAGE_LOADER_H` |
-| `IL_MAX_PENDING` | macro | `include/image_loader.h:17` | `#define IL_MAX_PENDING` |
-| `il_close` | function | `include/image_loader.h:37` | `void il_close(il_loader *l);` |
-| `il_loader` | type_alias | `include/image_loader.h:18` | `typedef struct il_loader il_loader;` |
-| `il_new` | function | `include/image_loader.h:30` | `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd);` |
-| `il_request` | function | `include/image_loader.h:33` | `int il_request(il_loader *l, const char *href);` |
-| `il_result` | struct | `include/image_loader.h:22` | `` |
-| `il_result_free` | function | `include/image_loader.h:38` | `void il_result_free(il_result *r);` |
-| `il_uid` | function | `include/image_loader.h:34` | `uint64_t il_uid(const il_loader *l);` |
-| `uid` | type_alias | `include/image_loader.h:22` | `typedef struct il_result { uint64_t uid;` |
-| `FREEDOM_IMG_MEMO_H` | macro | `include/img_memo.h:2` | `#define FREEDOM_IMG_MEMO_H` |
-| `IMC_KEY_MAX` | macro | `include/img_memo.h:15` | `#define IMC_KEY_MAX` |
-| `imc_bytes` | function | `include/img_memo.h:32` | `size_t imc_bytes(const imc_cache *c);` |
-| `imc_cache` | type_alias | `include/img_memo.h:18` | `typedef struct imc_cache imc_cache;` |
-| `imc_clear` | function | `include/img_memo.h:23` | `void imc_clear(imc_cache *c);` |
-| `imc_count` | function | `include/img_memo.h:31` | `size_t imc_count(const imc_cache *c);` |
-| `imc_free` | function | `include/img_memo.h:22` | `void imc_free(imc_cache *c);` |
-| `imc_get` | function | `include/img_memo.h:26` | `void *imc_get(imc_cache *c, const char *key, int *w, int *h);` |
-| `imc_new` | function | `include/img_memo.h:21` | `imc_cache *imc_new(size_t max_entries, size_t max_bytes, imc_free_fn free_fn);` |
-| `imc_put` | function | `include/img_memo.h:29` | `int imc_put(imc_cache *c, const char *key, void *value, int w, int h, size_t bytes);` |
-| `FREEDOM_IMPORT_MAP_H` | macro | `include/import_map.h:2` | `#define FREEDOM_IMPORT_MAP_H` |
-| `IM_MAX_ENTRIES` | macro | `include/import_map.h:18` | `#define IM_MAX_ENTRIES` |
-| `IM_MAX_SCOPES` | macro | `include/import_map.h:19` | `#define IM_MAX_SCOPES` |
-| `IM_MAX_TEXT` | macro | `include/import_map.h:17` | `#define IM_MAX_TEXT` |
 
 Next: [SYMBOLS_p7.md](SYMBOLS_p7.md)

@@ -33,6 +33,7 @@ typedef struct wxs_ext {
     char      **war;       /* DNR redirect targets, preloaded (spec/dnr.md) */
     wxs_file   *war_body;
     size_t      nwar;
+    wxs_file   *bg;        /* parallel to m.bg_scripts; NULL: no background */
 } wxs_ext;
 
 #define WXS_MAX_RULES_FILE ((size_t)(16u * 1024u * 1024u))
@@ -122,6 +123,7 @@ static void ext_free(wxs_ext *x) {
     for (size_t i = 0; i < x->nwar; ++i) { free(x->war[i]); free(x->war_body[i].data); }
     free(x->war);
     free(x->war_body);
+    files_free(x->bg, x->m.bg_scripts.n);
     wx_manifest_free(&x->m);
     free(x->display_name);
     free(x->meta);
@@ -278,6 +280,9 @@ static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x) {
             x->entries[i].css = x->entries[i].js = NULL;
         }
     }
+    x->bg = read_list(&src, &x->m.bg_scripts);
+    if (x->m.bg_scripts.n > 0 && x->bg == NULL)
+        fprintf(stderr, "freedom: extension '%s': a background script is unreadable, no background\n", name);
     load_dnr(s, &src, name, (int)s->n, x);
     src_close(&src, pkg);
     return 0;
@@ -431,4 +436,23 @@ void wxs_free(wxs_store *s) {
     free(s->e);
     dnr_free(s->dnr);
     free(s);
+}
+
+
+const char *wxs_ext_id(const wxs_store *s, size_t ext) {
+    return (s != NULL && ext < s->n) ? s->e[ext].m.id : NULL;
+}
+
+uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len) {
+    if (len) *len = 0;
+    if (s == NULL || ext >= s->n || ext > 0xffff) return NULL;
+    const wxs_ext *x = &s->e[ext];
+    if (x->bg == NULL || x->m.bg_scripts.n == 0) return NULL;
+    wx_buf b;
+    wx_buf_init(&b);
+    int ok = wx_buf_add(&b, WX_ITEM_META, WX_RUN_IDLE, (uint16_t)ext, x->meta, x->meta_len) == 0;
+    for (size_t i = 0; ok && i < x->m.bg_scripts.n; ++i)
+        ok = wx_buf_add(&b, WX_ITEM_JS, WX_RUN_BG, (uint16_t)ext, x->bg[i].data, x->bg[i].len) == 0;
+    if (!ok) { wx_buf_free(&b); return NULL; }
+    return wx_buf_take(&b, len);
 }

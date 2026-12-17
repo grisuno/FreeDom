@@ -58,4 +58,11 @@ size_t wxs_net_rule_count(const wxs_store *s);
 /* Idempotent on NULL. */
 void wxs_free(wxs_store *s);
 
+/* The id of extension ext, or NULL. */
+const char *wxs_ext_id(const wxs_store *s, size_t ext);
+
+/* The bundle that runs extension ext's background (META + its scripts at WX_RUN_BG), or NULL
+ * when it has none (spec/ext_background.md). Free with free(). */
+uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len);
+
 #endif /* FREEDOM_WEBEXT_STORE_H */

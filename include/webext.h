@@ -31,7 +31,8 @@ typedef enum {
     WX_OK = 0, WX_ERR_NULL, WX_ERR_JSON, WX_ERR_VERSION, WX_ERR_SHAPE, WX_ERR_OOM
 } wx_status;
 
-typedef enum { WX_RUN_START = 0, WX_RUN_END = 1, WX_RUN_IDLE = 2 } wx_run_at;
+/* WX_RUN_BG: a background script (spec/ext_background.md), run in the extension's own worker. */
+typedef enum { WX_RUN_START = 0, WX_RUN_END = 1, WX_RUN_IDLE = 2, WX_RUN_BG = 3 } wx_run_at;
 
 typedef enum { WX_ITEM_CSS = 1, WX_ITEM_JS = 2, WX_ITEM_META = 3 } wx_item_kind;
 
@@ -55,6 +56,7 @@ typedef struct wx_manifest {
     wx_cscript *scripts;
     size_t      n_scripts;
     wx_list     dnr_paths;          /* enabled declarative_net_request rule files (spec/dnr.md) */
+    wx_list     bg_scripts;         /* background.scripts or a classic service_worker, in order */
     char       *json;               /* canonical manifest text (runtime.getManifest) */
     size_t      json_len;
 } wx_manifest;
@@ -122,6 +124,9 @@ typedef struct wx_item {
     size_t       len;
 } wx_item;
 
+/* The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anything malformed. */
+uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);
+
 /* Decodes a whole bundle into items (pointing into p). 0 and *count, or -1 for ANY
  * inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a
  * META item with the same ext. */
@@ -132,5 +137,11 @@ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, siz
  * defines no global (spec/webext.md section 6). NULL when there is nothing to run, no META,
  * or on OOM. */
 char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len);
+
+/* wx_js_program whose code receives the messaging channel offered under the global `chan`
+ * (js_ext.h: an identifier, captured and deleted before anything else runs); NULL = none, the
+ * API then answers like Firefox with no receiver. run_at WX_RUN_BG builds the background. */
+char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
+                       const char *chan, size_t *len);
 
 #endif /* FREEDOM_WEBEXT_H */

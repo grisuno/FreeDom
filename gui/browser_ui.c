@@ -1091,6 +1091,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
         hcf_dirs wd;
         hcf_search_dirs_from_env(&wd);
         w.webext = wxs_load_dirs(&wd);
+        ext_bg_start(&w);
     }
     w.impersonate_optin = build_impersonate_optin(); /* user flag, no file */
     w.omni_sel = -1;
@@ -1230,7 +1231,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
 
         /* Poll the Wayland fd, the key-repeat timer, the async-fetch result pipe,
          * and the video decoder + feeder-thread eventfds together. */
-        struct pollfd pfds[8 + WH_MAX];
+        struct pollfd pfds[9 + WH_MAX];
         int ws_ids[WH_MAX];
         int nfds = 0;
         pfds[nfds].fd = wl_display_get_fd(w.display); pfds[nfds].events = POLLIN; pfds[nfds].revents = 0; nfds++;
@@ -1266,6 +1267,11 @@ ui_status ui_run_browser(const char *start_url_arg) {
             pfds[nfds].fd = w.video_evfd; pfds[nfds].events = POLLIN; pfds[nfds].revents = 0;
             video_ev_idx = nfds++;
         }
+        int xh_idx = -1;
+        if (xh_group_fd(w.xhosts) >= 0) {   /* extension backgrounds spoke (spec/ext_background.md) */
+            pfds[nfds].fd = xh_group_fd(w.xhosts); pfds[nfds].events = POLLIN; pfds[nfds].revents = 0;
+            xh_idx = nfds++;
+        }
         int ws_notify_idx = -1, ws_first = nfds;
         size_t ws_n = 0;
         if (w.live.ws_hub != NULL) {
@@ -1281,6 +1287,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
         }
         int pr = poll(pfds, (nfds_t)nfds, timeout);
         busy_from = gui_prof_now_ms();
+        if (pr > 0 && xh_idx >= 0 && (pfds[xh_idx].revents & POLLIN)) ext_from_bg(&w);
 
         if (pr > 0 && (pfds[0].revents & POLLIN)) {
             if (wl_display_read_events(w.display) == -1) break;
@@ -1464,6 +1471,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     clear_doc(&w);
     hb_free(w.hosts);
     hb_free(w.js_hosts);
+    ext_bg_stop(&w);          /* before the store its hosts read */
     wxs_free(w.webext);
     /* impersonate_optin is a plain int flag: nothing to free. */
     free(w.favorites);

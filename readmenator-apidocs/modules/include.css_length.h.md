@@ -447,9 +447,9 @@ CSS Values 4: 6.1.1 ex  -- "a value of 0.5em should be used" when x-height is un
 #define CL_FALLBACK_CH_RATIO
 ```
 
-ch (tanda 90): the cascade runs in the confined worker, which never touches a font (and must not learn the local ones: anti-fingerprinting), so `ch` is always this ratio.
+ch (tanda 90): the cascade runs in the confined worker, which never touches a font (and must not learn the local ones: anti-fingerprinting), so [`ch`](include.js_ext.h.md#ch) is always this ratio.
 
-The spec's 0.5em is the advance of `0` in Times; nearly every page that uses `ch` sets a sans face, whose `0` is wider -- Arial/Helvetica/Liberation Sans 0.556, the web's canonical sans metric (Firefox here, default sans, measures 0.5725). At 0.5 a `16ch` heading was 448 px where Firefox gives 513 and its text wrapped a line early.
+The spec's 0.5em is the advance of `0` in Times; nearly every page that uses [`ch`](include.js_ext.h.md#ch) sets a sans face, whose `0` is wider -- Arial/Helvetica/Liberation Sans 0.556, the web's canonical sans metric (Firefox here, default sans, measures 0.5725). At 0.5 a `16ch` heading was 448 px where Firefox gives 513 and its text wrapped a line early.
 
 ---
 

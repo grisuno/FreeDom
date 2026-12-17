@@ -49,6 +49,7 @@
 #include "url.h"
 #include "web_storage.h"
 #include "webext.h"
+#include "js_ext.h"
 #include "import_map.h"
 #include "subreq_batch.h"
 #include "util.h"
@@ -255,6 +256,8 @@ typedef struct child_state {
     size_t   ext_len;
     char    *ext_css;       /* its content-script sheets, first of the external CSS */
     size_t   ext_css_len;
+    jx_port *xport;         /* the extensions' messaging channel (spec/ext_background.md); dies with js */
+    int32_t  xseq;          /* its last id, carried to the next document's port */
     size_t prelude_len;
 } child_state;
 
@@ -331,6 +334,7 @@ struct tab {
     size_t         subreq_n;      /* subresources served during the last load */
     uint64_t       subreq_us;     /* wall time spent serving them (microseconds) */
     int            last_net_granted; /* the current page was loaded with net granted */
+    uint64_t       ext_mask;         /* extensions (bit = index) this load was given: only they may speak */
     char          *storage_in;    /* localStorage seed for the next load (owned) */
     uint8_t       *ext_in;        /* WebExtension bundle for the next load only (owned, spec/webext.md) */
     size_t         ext_in_len;

@@ -1,5 +1,154 @@
-# Subsystem: src (page 14 of 14)
+# Subsystem: src (page 14 of 15)
 Previous: [KB_src_p13.md](KB_src_p13.md)
+
+## src/textfield.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `whole` (function, line 6) `* the buffer is rejected whole (fail closed), never applied partially.
+ */
+
+#include "textfield.h...`
+  - `tf_clear` (function, line 20) `void tf_clear(tf_field *f)`
+  - `tf_set` (function, line 24) `tf_status tf_set(tf_field *f, const char *s)`
+  - `tf_insert` (function, line 35) `tf_status tf_insert(tf_field *f, char c)`
+  - `tf_backspace` (function, line 47) `void tf_backspace(tf_field *f)`
+  - `tf_delete` (function, line 55) `void tf_delete(tf_field *f)`
+  - `tf_move` (function, line 62) `void tf_move(tf_field *f, long delta)`
+  - `tf_home` (function, line 73) `void tf_home(tf_field *f)`
+  - `tf_end` (function, line 78) `void tf_end(tf_field *f)`
+  - `tf_text` (function, line 83) `const char *tf_text(const tf_field *f)`
+  - `tf_len` (function, line 87) `size_t tf_len(const tf_field *f)`
+  - `tf_cursor` (function, line 91) `size_t tf_cursor(const tf_field *f)`
+- Depends on: `include/textfield.h`
+
+## src/tls_impersonate.c
+- Doc: get_bytes: | ((uint32_t)r->p[r->off + 3] << 24); r->off += 4; return v; } static uint64_t...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ti_wr` (struct, line 33)
+  - `ti_rd` (struct, line 63)
+  - `ti_should_impersonate` (function, line 18) `int ti_should_impersonate(int host_in_allowlist, int host_js_enabled,
+                          i...`
+  - `bounded_len` (function, line 25) `static size_t bounded_len(const char *s, size_t max)`
+  - `put_u8` (function, line 35) `static void put_u8(ti_wr *w, uint8_t v)`
+  - `put_u32` (function, line 40) `static void put_u32(ti_wr *w, uint32_t v)`
+  - `put_u64` (function, line 48) `static void put_u64(ti_wr *w, uint64_t v)`
+  - `put_blob` (function, line 53) `static void put_blob(ti_wr *w, const uint8_t *b, size_t n)`
+  - `get_u8` (function, line 65) `static uint8_t get_u8(ti_rd *r)`
+  - `get_u32` (function, line 70) `static uint32_t get_u32(ti_rd *r)`
+  - `get_u64` (function, line 80) `static uint64_t get_u64(ti_rd *r)`
+  - `get_bytes` (function, line 89) `static void get_bytes(ti_rd *r, size_t cap, uint8_t **out, size_t *out_len)`
+  - `get_str` (function, line 103) `static char *get_str(ti_rd *r, size_t cap)`
+  - `valid_profile` (function, line 116) `static int valid_profile(int p)`
+  - `ti_encode_req` (function, line 122) `size_t ti_encode_req(const ti_req *r, uint8_t *out, size_t out_cap)`
+  - `ti_decode_req` (function, line 140) `int ti_decode_req(const uint8_t *in, size_t len, ti_req *out)`
+  - `ti_req_free` (function, line 166) `void ti_req_free(ti_req *r)`
+  - `ti_encode_resp` (function, line 177) `size_t ti_encode_resp(const ti_resp *r, uint8_t *out, size_t out_cap)`
+  - `ti_decode_resp` (function, line 196) `int ti_decode_resp(const uint8_t *in, size_t len, ti_resp *out)`
+  - `ti_resp_free` (function, line 230) `void ti_resp_free(ti_resp *r)`
+- Depends on: `include/tls_impersonate.h`
+
+## src/ui_layout.c
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `layout_push` (function, line 13) `static int layout_push(ui_layout *lay, size_t offset, size_t len)`
+  - `ui_wrap_text` (function, line 27) `ui_status ui_wrap_text(const char *text, size_t len, size_t max_cols, ui_layout *out)`
+  - `ui_layout_free` (function, line 91) `void ui_layout_free(ui_layout *lay)`
+  - `ui_clamp_scroll` (function, line 99) `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines)`
+- Depends on: `include/ui.h`
+
+## src/url.c
+- Doc: ci_prefix: produced; every assembly is bounded and reports overflow rather than truncate....
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ci_prefix` (function, line 20) `static int ci_prefix(const char *haystack, const char *prefix)`
+  - `copy_checked` (function, line 32) `static int copy_checked(char *out, size_t outsz, const char *src)`
+  - `cat_checked` (function, line 40) `static int cat_checked(char *out, size_t outsz, const char *src)`
+  - `ncat_checked` (function, line 49) `static int ncat_checked(char *out, size_t outsz, const char *src, size_t n)`
+  - `url_has_scheme` (function, line 59) `int url_has_scheme(const char *s)`
+  - `url_is_https` (function, line 73) `int url_is_https(const char *s)`
+  - `url_validate_https` (function, line 80) `url_status url_validate_https(const char *url)`
+  - `url_authority_len` (function, line 91) `size_t url_authority_len(const char *url)`
+  - `out_pop_segment` (function, line 102) `static void out_pop_segment(char *out, size_t *olen)`
+  - `url_remove_dot_segments` (function, line 109) `url_status url_remove_dot_segments(const char *path, char *out, size_t outsz)`
+  - `dir_len` (function, line 159) `static size_t dir_len(const char *base)`
+  - `url_resolve_https` (function, line 170) `url_status url_resolve_https(const char *base, const char *ref,
+                             char...`
+  - `is_space` (function, line 218) `static int is_space(int c)`
+  - `is_unreserved` (function, line 222) `static int is_unreserved(int c)`
+  - `append_query_encoded` (function, line 229) `static int append_query_encoded(char *out, size_t outsz, const char *src)`
+  - `assumed` (function, line 254) `* assumed (the caller already routed whitespace to search). */
+static int looks_like_host(const c...`
+  - `build_search` (function, line 303) `static url_status build_search(const char *query, char *out, size_t outsz)`
+  - `url_omnibox` (function, line 309) `url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t outsz)`
+  - `host_equals` (function, line 378) `static int host_equals(const url_parts *p, const char *want)`
+  - `query_find_q` (function, line 393) `static const char *query_find_q(const char *search, size_t len, size_t *vlen)`
+  - `url_search_rewrite` (function, line 411) `url_status url_search_rewrite(const char *url, char *out, size_t outsz)`
+  - `url_extract_userinfo` (function, line 431) `url_status url_extract_userinfo(const char *url, char *out, size_t outsz,
+                       ...`
+  - `url_is_file` (function, line 525) `int url_is_file(const char *s)`
+  - `url_file_path` (function, line 531) `const char *url_file_path(const char *s)`
+  - `url_resolve_file` (function, line 535) `url_status url_resolve_file(const char *base, const char *ref, char *out, size_t outsz)`
+  - `url_split` (function, line 584) `url_status url_split(const char *url, url_parts *out)`
+  - `copy_bounded` (function, line 645) `static url_status copy_bounded(char *out, size_t outsz, const char *a, size_t alen,
+             ...`
+  - `url_history_target` (function, line 654) `url_status url_history_target(const char *base, const char *ref, char *out, size_t outsz)`
+  - `url_split_location` (function, line 688) `url_status url_split_location(const char *url, url_parts *out)`
+  - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
+- Depends on: `include/url.h`
+
+## src/url_whatwg.c
+- Doc: url_whatwg -- see include/url_whatwg.h and spec/url_whatwg.md.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `sink` (struct, line 14)
+  - `mark` (struct, line 44)
+  - `enc` (type_alias, line 44) `typedef struct mark { char raw[4], enc[10];`
+  - `put` (function, line 16) `static void put(sink *k, const char *d, size_t n)`
+  - `sink_cb` (function, line 31) `static lxb_status_t sink_cb(const lxb_char_t *data, size_t len, void *ctx)`
+  - `is_hex` (function, line 46) `static int is_hex(char c)`
+  - `lone_percent` (function, line 50) `static int lone_percent(const char *s, size_t n, size_t i)`
+  - `has_lone` (function, line 54) `static int has_lone(const char *s, size_t n)`
+  - `contains` (function, line 60) `static int contains(const char *s, size_t n, const char *pat, size_t pn)`
+  - `mark_pick` (function, line 67) `static int mark_pick(mark *m, const char *a, size_t an, const char *b, size_t bn)`
+  - `marked` (function, line 86) `static char *marked(const mark *m, const char *s, size_t n, size_t *out_n)`
+  - `unmark` (function, line 100) `static void unmark(const mark *m, sink *k)`
+  - `valid_utf8` (function, line 113) `static int valid_utf8(const char *s, size_t n)`
+  - `emit` (function, line 128) `static int emit(sink *k, const mark *m, uw_span *out)`
+  - `has_tuple_origin` (function, line 136) `static int has_tuple_origin(const uw_span *proto)`
+  - `origin_of` (function, line 143) `static int origin_of(uw_url *u, int nested)`
+  - `fill` (function, line 164) `static uw_status fill(const lxb_url_t *url, const mark *m, uw_url *out)`
+  - `parser_open` (function, line 200) `static lxb_url_parser_t *parser_open(void)`
+  - `parser_close` (function, line 206) `static void parser_close(lxb_url_parser_t *p)`
+  - `uw_parse` (function, line 212) `uw_status uw_parse(const char *in, size_t in_len, const char *base, size_t base_len, uw_url *out)`
+  - `uw_set` (function, line 241) `uw_status uw_set(uw_url *u, uw_part part, const char *v, size_t n)`
+  - `uw_free` (function, line 292) `void uw_free(uw_url *u)`
+  - `LX` (macro, line 11) `#define LX(s)`
+  - `MARK_N` (macro, line 43) `#define MARK_N`
+- Depends on: `include/url.h`, `include/url_whatwg.h`
+
+## src/video_controls.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `finite4` (function, line 7) `static int finite4(double a, double b, double c, double d)`
+  - `in_rect` (function, line 11) `static int in_rect(const vcl_rect *r, double px, double py)`
+  - `vcl_layout` (function, line 15) `int vcl_layout(double x, double y, double w, double h, vcl_geom *g)`
+  - `vcl_clamp_frac` (function, line 34) `double vcl_clamp_frac(double f)`
+  - `vcl_hit` (function, line 39) `vcl_hit_kind vcl_hit(const vcl_geom *g, const vcl_rect *video, double px, double py,
+            ...`
+  - `vcl_seg_duration` (function, line 54) `double vcl_seg_duration(double d)`
+  - `vcl_total` (function, line 59) `double vcl_total(const hls_playlist *pl)`
+  - `vcl_segment_at` (function, line 66) `size_t vcl_segment_at(const hls_playlist *pl, double t, double *start)`
+  - `vcl_segment_start` (function, line 82) `double vcl_segment_start(const hls_playlist *pl, size_t idx)`
+  - `vcl_position` (function, line 90) `double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total)`
+  - `vcl_format_time` (function, line 99) `size_t vcl_format_time(double seconds, char *buf, size_t cap)`
+- Depends on: `include/video_controls.h`
 
 ## src/video_pick.c
 - Doc: Only an absolute http(s) URL names a stream the decoder can fetch; anything else a script stored...
@@ -122,7 +271,7 @@ Previous: [KB_src_p13.md](KB_src_p13.md)
 - Language: c
 - Symbols:
   - `url_parts` (struct, line 74)
-  - `sbuf` (struct, line 539)
+  - `sbuf` (struct, line 611)
   - `dup_n` (function, line 16) `static char *dup_n(const char *s, size_t n)`
   - `lower` (function, line 25) `static char lower(char c)`
   - `eq_ci` (function, line 27) `static int eq_ci(const char *a, size_t al, const char *b, size_t bl)`
@@ -144,30 +293,34 @@ Previous: [KB_src_p13.md](KB_src_p13.md)
   - `text_field` (function, line 262) `static char *text_field(const jsl_doc *d, int root, const char *key)`
   - `gecko_id` (function, line 269) `static const char *gecko_id(const jsl_doc *d, int root)`
   - `wx_manifest_free` (function, line 279) `void wx_manifest_free(wx_manifest *m)`
-  - `has_permission` (function, line 289) `static int has_permission(const jsl_doc *d, int root, const char *a, const char *b)`
-  - `read_dnr` (function, line 300) `static int read_dnr(const jsl_doc *d, int root, wx_list *l)`
-  - `wx_manifest_parse` (function, line 320) `wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)`
-  - `name_char` (function, line 362) `static int name_char(char c)`
-  - `message_of` (function, line 366) `static const char *message_of(const jsl_doc *d, const char *name, size_t nl)`
-  - `wx_i18n_expand` (function, line 376) `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)`
-  - `le32` (function, line 407) `static void le32(uint8_t *p, uint32_t v)`
-  - `rd32` (function, line 408) `static uint32_t rd32(const uint8_t *p)`
-  - `wx_buf_init` (function, line 410) `void wx_buf_init(wx_buf *b)`
-  - `wx_buf_free` (function, line 412) `void wx_buf_free(wx_buf *b)`
-  - `wx_buf_add` (function, line 414) `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, si...`
-  - `wx_buf_mark` (function, line 442) `size_t wx_buf_mark(const wx_buf *b, uint32_t *count)`
-  - `wx_buf_rollback` (function, line 447) `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)`
-  - `wx_buf_take` (function, line 453) `uint8_t *wx_buf_take(wx_buf *b, size_t *len)`
-  - `wx_bundle_decode` (function, line 464) `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)`
-  - `sput` (function, line 541) `static void sput(sbuf *s, const char *t, size_t l)`
-  - `wx_js_program` (function, line 559) `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)`
-  - `SLIT` (function, line 571) `SLIT(&s, "(function()`
+  - `has_permission` (function, line 290) `static int has_permission(const jsl_doc *d, int root, const char *a, const char *b)`
+  - `read_dnr` (function, line 301) `static int read_dnr(const jsl_doc *d, int root, wx_list *l)`
+  - `wx_manifest_parse` (function, line 344) `wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)`
+  - `name_char` (function, line 386) `static int name_char(char c)`
+  - `message_of` (function, line 390) `static const char *message_of(const jsl_doc *d, const char *name, size_t nl)`
+  - `wx_i18n_expand` (function, line 400) `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)`
+  - `le32` (function, line 431) `static void le32(uint8_t *p, uint32_t v)`
+  - `rd32` (function, line 432) `static uint32_t rd32(const uint8_t *p)`
+  - `wx_buf_init` (function, line 434) `void wx_buf_init(wx_buf *b)`
+  - `wx_buf_free` (function, line 436) `void wx_buf_free(wx_buf *b)`
+  - `wx_buf_add` (function, line 438) `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, si...`
+  - `wx_buf_mark` (function, line 466) `size_t wx_buf_mark(const wx_buf *b, uint32_t *count)`
+  - `wx_buf_rollback` (function, line 471) `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)`
+  - `wx_buf_take` (function, line 477) `uint8_t *wx_buf_take(wx_buf *b, size_t *len)`
+  - `wx_bundle_ext_mask` (function, line 488) `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n)`
+  - `wx_bundle_decode` (function, line 505) `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)`
+  - `sput` (function, line 613) `static void sput(sbuf *s, const char *t, size_t l)`
+  - `ident_ok` (function, line 631) `static int ident_ok(const char *c)`
+  - `wx_js_program_ch` (function, line 640) `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
+          ...`
+  - `SLIT` (function, line 653) `SLIT(&s, "(function()`
+  - `wx_js_program` (function, line 681) `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)`
   - `WX_MAX_PATTERN_LEN` (macro, line 8) `#define WX_MAX_PATTERN_LEN`
   - `WX_MAX_PATH_LEN` (macro, line 9) `#define WX_MAX_PATH_LEN`
   - `WX_ID_MAX` (macro, line 10) `#define WX_ID_MAX`
   - `WX_HDR` (macro, line 11) `#define WX_HDR`
   - `WX_ITEM_HDR` (macro, line 12) `#define WX_ITEM_HDR`
-  - `SLIT` (macro, line 557) `#define SLIT(s, lit)`
+  - `SLIT` (macro, line 629) `#define SLIT(s, lit)`
 - Depends on: `include/json_lite.h`, `include/webext.h`
 
 ## src/webext_store.c
@@ -178,39 +331,41 @@ Previous: [KB_src_p13.md](KB_src_p13.md)
   - `wxs_file` (struct, line 18)
   - `wxs_entry` (struct, line 23)
   - `wxs_ext` (struct, line 27)
-  - `wxs_store` (struct, line 41)
-  - `wxs_src` (struct, line 96)
+  - `wxs_store` (struct, line 42)
+  - `wxs_src` (struct, line 97)
   - `m` (type_alias, line 26) `typedef struct wxs_ext { wx_manifest m;`
-  - `dfd` (type_alias, line 96) `typedef struct wxs_src { int dfd;`
-  - `read_beneath` (function, line 49) `static char *read_beneath(int dirfd, const char *rel, size_t cap, size_t *len)`
-  - `src_read` (function, line 101) `static char *src_read(const wxs_src *s, const char *rel, size_t cap, size_t *len)`
-  - `files_free` (function, line 110) `static void files_free(wxs_file *f, size_t n)`
-  - `ext_free` (function, line 116) `static void ext_free(wxs_ext *x)`
-  - `read_list` (function, line 131) `static wxs_file *read_list(const wxs_src *src, const wx_list *l)`
-  - `messages_of` (function, line 144) `static char *messages_of(const wxs_src *src, const wx_manifest *m, size_t *len)`
-  - `package_suffix` (function, line 161) `static const char *package_suffix(const char *name)`
-  - `src_close` (function, line 198) `static void src_close(wxs_src *src, char *pkg)`
-  - `load_dnr` (function, line 206) `static void load_dnr(wxs_store *s, const wxs_src *src, const char *name, int ext, wxs_ext *x)`
-  - `load_one` (function, line 234) `static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x)`
-  - `name_cmp` (function, line 286) `static int name_cmp(const void *a, const void *b)`
-  - `load_into` (function, line 288) `static void load_into(wxs_store *s, const char *root)`
-  - `store_new` (function, line 310) `static wxs_store *store_new(void)`
-  - `wxs_load_root` (function, line 319) `wxs_store *wxs_load_root(const char *root)`
-  - `wxs_load_dirs` (function, line 327) `wxs_store *wxs_load_dirs(const hcf_dirs *dirs)`
-  - `wxs_count` (function, line 340) `size_t wxs_count(const wxs_store *s)`
-  - `wxs_id` (function, line 341) `const char *wxs_id(const wxs_store *s, size_t i)`
-  - `wxs_name` (function, line 342) `const char *wxs_name(const wxs_store *s, size_t i)`
-  - `wxs_bundle_for` (function, line 344) `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len)`
-  - `wxs_styles` (function, line 370) `int wxs_styles(const wxs_store *s, const char *url, int is_frame)`
-  - `dnr_type_of` (function, line 380) `static dnr_type dnr_type_of(int dest)`
-  - `wxs_net_decide` (function, line 396) `dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, c...`
-  - `wxs_redirect_body` (function, line 401) `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len)`
-  - `wxs_mime_of` (function, line 410) `const char *wxs_mime_of(const char *path)`
-  - `wxs_net_rule_count` (function, line 426) `size_t wxs_net_rule_count(const wxs_store *s)`
-  - `wxs_free` (function, line 428) `void wxs_free(wxs_store *s)`
+  - `dfd` (type_alias, line 97) `typedef struct wxs_src { int dfd;`
+  - `read_beneath` (function, line 50) `static char *read_beneath(int dirfd, const char *rel, size_t cap, size_t *len)`
+  - `src_read` (function, line 102) `static char *src_read(const wxs_src *s, const char *rel, size_t cap, size_t *len)`
+  - `files_free` (function, line 111) `static void files_free(wxs_file *f, size_t n)`
+  - `ext_free` (function, line 117) `static void ext_free(wxs_ext *x)`
+  - `read_list` (function, line 133) `static wxs_file *read_list(const wxs_src *src, const wx_list *l)`
+  - `messages_of` (function, line 146) `static char *messages_of(const wxs_src *src, const wx_manifest *m, size_t *len)`
+  - `package_suffix` (function, line 163) `static const char *package_suffix(const char *name)`
+  - `src_close` (function, line 200) `static void src_close(wxs_src *src, char *pkg)`
+  - `load_dnr` (function, line 208) `static void load_dnr(wxs_store *s, const wxs_src *src, const char *name, int ext, wxs_ext *x)`
+  - `load_one` (function, line 236) `static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x)`
+  - `name_cmp` (function, line 291) `static int name_cmp(const void *a, const void *b)`
+  - `load_into` (function, line 293) `static void load_into(wxs_store *s, const char *root)`
+  - `store_new` (function, line 315) `static wxs_store *store_new(void)`
+  - `wxs_load_root` (function, line 324) `wxs_store *wxs_load_root(const char *root)`
+  - `wxs_load_dirs` (function, line 332) `wxs_store *wxs_load_dirs(const hcf_dirs *dirs)`
+  - `wxs_count` (function, line 345) `size_t wxs_count(const wxs_store *s)`
+  - `wxs_id` (function, line 346) `const char *wxs_id(const wxs_store *s, size_t i)`
+  - `wxs_name` (function, line 347) `const char *wxs_name(const wxs_store *s, size_t i)`
+  - `wxs_bundle_for` (function, line 349) `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len)`
+  - `wxs_styles` (function, line 375) `int wxs_styles(const wxs_store *s, const char *url, int is_frame)`
+  - `dnr_type_of` (function, line 385) `static dnr_type dnr_type_of(int dest)`
+  - `wxs_net_decide` (function, line 401) `dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, c...`
+  - `wxs_redirect_body` (function, line 406) `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len)`
+  - `wxs_mime_of` (function, line 415) `const char *wxs_mime_of(const char *path)`
+  - `wxs_net_rule_count` (function, line 431) `size_t wxs_net_rule_count(const wxs_store *s)`
+  - `wxs_free` (function, line 433) `void wxs_free(wxs_store *s)`
+  - `wxs_ext_id` (function, line 442) `const char *wxs_ext_id(const wxs_store *s, size_t ext)`
+  - `wxs_bg_bundle` (function, line 446) `uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len)`
   - `_GNU_SOURCE` (macro, line 1) `#define _GNU_SOURCE`
-  - `WXS_MAX_RULES_FILE` (macro, line 38) `#define WXS_MAX_RULES_FILE`
-  - `WXS_MAX_REDIRECTS` (macro, line 39) `#define WXS_MAX_REDIRECTS`
+  - `WXS_MAX_RULES_FILE` (macro, line 39) `#define WXS_MAX_RULES_FILE`
+  - `WXS_MAX_REDIRECTS` (macro, line 40) `#define WXS_MAX_REDIRECTS`
 - Depends on: `include/json_lite.h`, `include/req_meta.h`, `include/webext.h`, `include/webext_store.h`, `include/zip_read.h`
 
 ## src/webfont.c
@@ -331,96 +486,5 @@ Previous: [KB_src_p13.md](KB_src_p13.md)
   - `WLG_POLL_MS` (macro, line 17) `#define WLG_POLL_MS`
 - Depends on: `include/wl_guard.h`
 
-## src/ws_hub.c
-- Doc: wh_job: One open, owned by its thread until handed over through the pipe.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `wh_conn` (struct, line 24)
-  - `wh_hub` (struct, line 35)
-  - `wh_job` (struct, line 43)
-  - `used` (type_alias, line 23) `typedef struct wh_conn { int used;`
-  - `wfd` (type_alias, line 43) `typedef struct wh_job { int wfd;`
-  - `dup_str` (function, line 54) `static char *dup_str(const char *s)`
-  - `job_free` (function, line 63) `static void job_free(wh_job *j)`
-  - `job_str` (function, line 71) `static int job_str(wh_job *j, size_t slot, const char **field)`
-  - `open_thread` (function, line 79) `static void *open_thread(void *arg)`
-  - `conn_clear` (function, line 98) `static void conn_clear(wh_conn *c)`
-  - `find_id` (function, line 104) `static wh_conn *find_id(wh_hub *h, int id)`
-  - `find_token` (function, line 110) `static wh_conn *find_token(wh_hub *h, uint64_t token)`
-  - `wh_new` (function, line 116) `wh_hub *wh_new(void)`
-  - `wh_free` (function, line 129) `void wh_free(wh_hub *h)`
-  - `wh_notify_fd` (function, line 144) `int wh_notify_fd(const wh_hub *h)`
-  - `wh_open_async` (function, line 148) `int wh_open_async(wh_hub *h, int id, const char *url, const sf_config *cfg)`
-  - `wh_on_notify` (function, line 191) `void wh_on_notify(wh_hub *h, wh_emit_fn emit, void *ctx)`
-  - `wh_send` (function, line 220) `int wh_send(wh_hub *h, int id, const void *data, size_t len, int binary)`
-  - `wh_close` (function, line 227) `void wh_close(wh_hub *h, int id)`
-  - `wh_close_all` (function, line 233) `void wh_close_all(wh_hub *h)`
-  - `wh_poll_fds` (function, line 239) `size_t wh_poll_fds(const wh_hub *h, struct pollfd *out, int *ids, size_t cap)`
-  - `fail_conn` (function, line 257) `static void fail_conn(wh_conn *c, int id, wh_emit_fn emit, void *ctx)`
-  - `wh_on_readable` (function, line 265) `void wh_on_readable(wh_hub *h, int id, wh_emit_fn emit, void *ctx)`
-  - `wh_count` (function, line 313) `size_t wh_count(const wh_hub *h)`
-  - `_POSIX_C_SOURCE` (macro, line 6) `#define _POSIX_C_SOURCE`
-  - `WH_READS_PER_PUMP` (macro, line 21) `#define WH_READS_PER_PUMP`
-  - `WH_RECV_CHUNK` (macro, line 22) `#define WH_RECV_CHUNK`
-- Depends on: `include/ws_hub.h`
 
-## src/xfer_loop.c
-- Doc: xl_job: #define _GNU_SOURCE #include "xfer_loop.h" #include <pthread.h> #include <signal.h>...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `xl_job` (struct, line 17)
-  - `finish` (function, line 30) `static void finish(xl_job *j, CURLcode rc)`
-  - `admit_queued` (function, line 38) `static void admit_queued(void)`
-  - `collect_finished` (function, line 51) `static void collect_finished(void)`
-  - `loop_main` (function, line 64) `static void *loop_main(void *arg)`
-  - `start_loop` (function, line 76) `static void start_loop(void)`
-  - `xl_run` (function, line 96) `CURLcode xl_run(CURL *h)`
-  - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
-  - `XL_MAX_IDLE_CONNS` (macro, line 12) `#define XL_MAX_IDLE_CONNS`
-  - `XL_POLL_MS` (macro, line 13) `#define XL_POLL_MS`
-  - `XL_IDLE_POLL_MS` (macro, line 14) `#define XL_IDLE_POLL_MS`
-- Depends on: `include/xfer_loop.h`
-
-## src/zip_read.c
-- Doc: find_eocd: skip = 12u + hs; } else if (ver == 2) { if (len < 16) return NULL; uint64_t ks =...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `zr_entry` (struct, line 18)
-  - `zr_archive` (struct, line 24)
-  - `name` (type_alias, line 17) `typedef struct zr_entry { char name[ZR_MAX_NAME + 1];`
-  - `rd16` (function, line 31) `static uint16_t rd16(const uint8_t *p)`
-  - `rd32` (function, line 32) `static uint32_t rd32(const uint8_t *p)`
-  - `zr_crx_payload` (function, line 34) `const uint8_t *zr_crx_payload(const uint8_t *data, size_t len, size_t *zip_len)`
-  - `find_eocd` (function, line 61) `static long find_eocd(const uint8_t *d, size_t n)`
-  - `zr_open` (function, line 70) `zr_archive *zr_open(const uint8_t *data, size_t len)`
-  - `zr_count` (function, line 111) `size_t zr_count(const zr_archive *a)`
-  - `zr_name` (function, line 113) `const char *zr_name(const zr_archive *a, size_t i)`
-  - `zr_find` (function, line 115) `long zr_find(const zr_archive *a, const char *name)`
-  - `zr_extract` (function, line 121) `uint8_t *zr_extract(const zr_archive *a, size_t i, size_t cap, size_t *len)`
-  - `zr_free` (function, line 156) `void zr_free(zr_archive *a)`
-  - `ZR_EOCD_SIG` (macro, line 9) `#define ZR_EOCD_SIG`
-  - `ZR_CEN_SIG` (macro, line 10) `#define ZR_CEN_SIG`
-  - `ZR_LOC_SIG` (macro, line 11) `#define ZR_LOC_SIG`
-  - `ZR_EOCD_LEN` (macro, line 12) `#define ZR_EOCD_LEN`
-  - `ZR_CEN_LEN` (macro, line 13) `#define ZR_CEN_LEN`
-  - `ZR_LOC_LEN` (macro, line 14) `#define ZR_LOC_LEN`
-  - `ZR_MAX_COMMENT` (macro, line 15) `#define ZR_MAX_COMMENT`
-  - `ZR_FLAG_ENCRYPTED` (macro, line 16) `#define ZR_FLAG_ENCRYPTED`
-- Depends on: `include/webext.h`, `include/zip_read.h`
-
-## src/zoom.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `zm_clamp` (function, line 14) `int zm_clamp(int pct)`
-  - `zm_zoom_in` (function, line 20) `int zm_zoom_in(int pct)`
-  - `zm_zoom_out` (function, line 28) `int zm_zoom_out(int pct)`
-  - `zm_reset` (function, line 36) `int zm_reset(void)`
-  - `zm_scale` (function, line 40) `double zm_scale(int pct)`
-  - `zm_apply` (function, line 44) `double zm_apply(double base_px, int pct)`
-  - `ZM_LADDER_N` (macro, line 12) `#define ZM_LADDER_N`
-- Depends on: `include/zoom.h`
-
+Next: [KB_src_p15.md](KB_src_p15.md)

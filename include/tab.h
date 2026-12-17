@@ -69,7 +69,9 @@ typedef enum tab_ws_kind {
     TAB_WS_WIN_POST = 8, TAB_WS_WIN_CLOSE = 9, TAB_WS_WIN_FOCUS = 10, TAB_WS_WIN_NAV = 11,
     /* transferred MessagePort ends (spec/msg_port.md); mirrors jt_ws_kind */
     TAB_WS_PORT_POST = 12, TAB_WS_PORT_CLOSE = 13,
-    TAB_WS_FORM_POST = 14   /* "action\nurlencoded body": the page submitted a POST form (spec/form.md) */
+    TAB_WS_FORM_POST = 14,  /* "action\nurlencoded body": the page submitted a POST form (spec/form.md) */
+    TAB_WS_EXT_MSG = 15     /* id = extension index, data one ext_msg wire message (spec/ext_background.md);
+                             * kept for any page, but only for an extension this load was given */
 } tab_ws_kind;
 
 typedef enum tab_ws_event_kind {
@@ -77,7 +79,9 @@ typedef enum tab_ws_event_kind {
     TAB_WSE_FRAME_MSG = 6,  /* data "senderOrigin\nrelation\nports\nJSON": a message the parent routed in */
     TAB_WSE_WIN_MSG = 7,    /* same shape, between script-opened windows (relation o|w<token>) */
     TAB_WSE_WIN_CLOSED = 8, /* id: the popup token that closed, or 0: the opener is gone */
-    TAB_WSE_PORT_MSG = 9    /* data "gid:side\nports\nJSON" for the receiving end */
+    TAB_WSE_PORT_MSG = 9,   /* data "gid:side\nports\nJSON" for the receiving end */
+    TAB_WSE_EXT_MSG = 10    /* id = extension index, data one ext_msg wire message: to that
+                             * extension's code in the page (any page), or to its background */
 } tab_ws_event_kind;
 
 typedef struct tab_ws_op {

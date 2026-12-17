@@ -99,7 +99,7 @@ Empty without JS.
 
 ### `write_storage`
 
-`function` | [src/tab_child_ev.c:35](../../src/tab_child_ev.c#L35)
+`function` | [src/tab_child_ev.c:45](../../src/tab_child_ev.c#L45)
 
 ```c
 int write_storage(int wfd, child_state *cs)
@@ -124,7 +124,7 @@ Writes the localStorage block of a response: [dirty:int32][len][snapshot].
 
 ### `write_opens`
 
-`function` | [src/tab_child_ev.c:49](../../src/tab_child_ev.c#L49)
+`function` | [src/tab_child_ev.c:59](../../src/tab_child_ev.c#L59)
 
 ```c
 int write_opens(int wfd, child_state *cs)
@@ -149,7 +149,7 @@ Writes the window.open block of a response: [len][targets "url\n"...].
 
 ### `child_next_timer_ms`
 
-`function` | [src/tab_child_ev.c:61](../../src/tab_child_ev.c#L61)
+`function` | [src/tab_child_ev.c:71](../../src/tab_child_ev.c#L71)
 
 ```c
 int32_t child_next_timer_ms(child_state *cs)
@@ -175,7 +175,7 @@ Does NOT touch the console transcript.
 
 ### `here`
 
-`function` | [src/tab_child_ev.c:130](../../src/tab_child_ev.c#L130)
+`function` | [src/tab_child_ev.c:140](../../src/tab_child_ev.c#L140)
 
 ```c
 * here (click, message, socket, popstate) resolved settles now, not at a timer tick that a * page without timers never gets. */ if (!is_tick && cs->js != NULL) (void)js_pump_jobs(cs->js, TAB_MAX_JS_JO
@@ -189,7 +189,7 @@ Does NOT touch the console transcript.
 
 ### `tab_write_full`
 
-`function` | [src/tab_child_ev.c:189](../../src/tab_child_ev.c#L189)
+`function` | [src/tab_child_ev.c:199](../../src/tab_child_ev.c#L199)
 
 ```c
 && tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd, write_which) == 0)) && tab_write_full(wfd, &navlen, sizeof navlen) == 0 && (navlen ==
@@ -212,7 +212,7 @@ Does NOT touch the console transcript.
 
 ### `navigation`
 
-`function` | [src/tab_child_ev.c:215](../../src/tab_child_ev.c#L215)
+`function` | [src/tab_child_ev.c:225](../../src/tab_child_ev.c#L225)
 
 ```c
 * the navigation (HTML 7.4.6.4: scroll, then queue hashchange), and the header is written * befo...
@@ -235,7 +235,7 @@ Does NOT touch the console transcript.
 
 ### `child_attach_canvases`
 
-`function` | [src/tab_child_ev.c:444](../../src/tab_child_ev.c#L444)
+`function` | [src/tab_child_ev.c:454](../../src/tab_child_ev.c#L454)
 
 ```c
 void child_attach_canvases(js_context *js, pv_view *v)
@@ -258,7 +258,7 @@ Attaches the pixels of every scripted canvas the view emitted (spec/js_canvas.md
 
 ### `tab_worker_run`
 
-`function` | [src/tab_child_ev.c:524](../../src/tab_child_ev.c#L524)
+`function` | [src/tab_child_ev.c:534](../../src/tab_child_ev.c#L534)
 
 ```c
 void tab_worker_run(int rfd, int wfd)
@@ -283,7 +283,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `EPIPE`
 
-`function` | [src/tab_child_ev.c:526](../../src/tab_child_ev.c#L526)
+`function` | [src/tab_child_ev.c:536](../../src/tab_child_ev.c#L536)
 
 ```c
 * surfaces as EPIPE (graceful loop exit), not a signal. */ ignore_sigpipe();
@@ -303,7 +303,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `tzset`
 
-`function` | [src/tab_child_ev.c:542](../../src/tab_child_ev.c#L542)
+`function` | [src/tab_child_ev.c:552](../../src/tab_child_ev.c#L552)
 
 ```c
 * tzset() caches it while syscalls are still unrestricted. */ setenv("TZ", "UTC0", 1);
@@ -319,7 +319,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `depth`
 
-`function` | [src/tab_child_ev.c:558](../../src/tab_child_ev.c#L558)
+`function` | [src/tab_child_ev.c:568](../../src/tab_child_ev.c#L568)
 
 ```c
 * defense in depth (seccomp already excludes open/socket/exec);

@@ -1,5 +1,70 @@
-# Subsystem: src (page 6 of 14)
+# Subsystem: src (page 6 of 15)
 Previous: [KB_src_p5.md](KB_src_p5.md)
+
+## src/gl_wire.c
+- Doc: blob_kind: Argument kinds, one char per argument: i any 32 bits   f float bits   n id 1..MAX   z...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `op_def` (struct, line 16)
+  - `blob_kind` (enum, line 14)
+  - `any_of` (function, line 105) `static int any_of(uint32_t v, const uint32_t *set, size_t n)`
+  - `in_set` (function, line 112) `static int in_set(char k, uint32_t v)`
+  - `arg_ok` (function, line 155) `static glw_status arg_ok(char k, uint32_t v)`
+  - `rd32` (function, line 174) `static uint32_t rd32(const uint8_t *p)`
+  - `wr32` (function, line 177) `static void wr32(uint8_t *p, uint32_t v)`
+  - `glw_image_bytes` (function, line 181) `size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type)`
+  - `glw_uniform_comps` (function, line 206) `uint32_t glw_uniform_comps(uint32_t kind)`
+  - `glw_is_query` (function, line 211) `int glw_is_query(uint16_t op)`
+  - `has_nul` (function, line 213) `static int has_nul(const uint8_t *b, uint32_t n)`
+  - `blob_ok` (function, line 219) `static glw_status blob_ok(const glw_cmd *c)`
+  - `glw_next` (function, line 245) `int glw_next(const uint8_t *buf, size_t len, size_t *pos, glw_cmd *out)`
+  - `glw_read_hdr` (function, line 280) `glw_status glw_read_hdr(const uint8_t *buf, size_t len, glw_hdr *out)`
+  - `glw_write_hdr` (function, line 291) `void glw_write_hdr(uint8_t out[GLW_HDR_BYTES], const glw_hdr *h)`
+  - `glw_check` (function, line 295) `glw_status glw_check(const uint8_t *buf, size_t len, uint32_t *queries)`
+  - `grow` (function, line 311) `static int grow(uint8_t **buf, size_t *cap, size_t need)`
+  - `glw_append` (function, line 322) `glw_status glw_append(uint8_t **buf, size_t *len, size_t *cap, uint16_t op,
+                     ...`
+  - `glw_reply_next` (function, line 343) `int glw_reply_next(const uint8_t *buf, size_t len, size_t *pos, glw_reply *out)`
+  - `glw_reply_append` (function, line 359) `glw_status glw_reply_append(uint8_t **buf, size_t *len, size_t *cap, uint32_t seq, int32_t value,...`
+  - `feedback` (function, line 115) `* transform feedback (out of scope) */ case 'T': return ANY(v, 0x8892, 0x8893, 0x8F36, 0x8F37, 0x8A11);`
+  - `ANY` (macro, line 109) `#define ANY(v, ...)`
+- Depends on: `include/gl_wire.h`
+
+## src/gpu_exec.c
+- Doc: canvas_storage: } eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT); if...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ulocation` (struct, line 29)
+  - `gctx` (struct, line 31)
+  - `gpu_exec` (struct, line 44)
+  - `loc` (type_alias, line 28) `typedef struct ulocation { GLint loc;`
+  - `live` (type_alias, line 30) `typedef struct gctx { int live;`
+  - `has_ext` (function, line 49) `static int has_ext(const char *list, const char *name)`
+  - `gpu_exec_open` (function, line 57) `gpu_exec *gpu_exec_open(void)`
+  - `ctx_free` (function, line 76) `static void ctx_free(gpu_exec *x, gctx *c)`
+  - `gpu_exec_close` (function, line 88) `void gpu_exec_close(gpu_exec *x)`
+  - `canvas_storage` (function, line 96) `static int canvas_storage(gctx *c, uint32_t w, uint32_t h)`
+  - `ctx_get` (function, line 123) `static gctx *ctx_get(gpu_exec *x, const glw_hdr *h)`
+  - `raise_err` (function, line 154) `static void raise_err(gctx *c, GLenum e)`
+  - `obj` (function, line 157) `static GLuint obj(gctx *c, int k, uint32_t id)`
+  - `fbits` (function, line 163) `static float fbits(uint32_t v)`
+  - `reply` (function, line 165) `static int reply(uint8_t **r, size_t *n, size_t *cap, uint32_t seq, int32_t v, const void *b, uin...`
+  - `attribs_backed` (function, line 182) `static int attribs_backed(gctx *c)`
+  - `elements_backed` (function, line 193) `static int elements_backed(gctx *c)`
+  - `do_uniform` (function, line 200) `static void do_uniform(gctx *c, const glw_cmd *m)`
+  - `name_of` (function, line 233) `static void name_of(const glw_cmd *m, char out[GLW_MAX_NAME + 1])`
+  - `read_rgba` (function, line 239) `static int read_rgba(gctx *c, GLint x0, GLint y0, uint32_t w, uint32_t h, int canvas, uint8_t **out)`
+  - `present` (function, line 252) `static int present(gctx *c, uint8_t **r, size_t *rn, size_t *rcap, uint32_t seq)`
+  - `fbo_target_bind` (function, line 275) `static GLenum fbo_target_bind(gctx *c, uint32_t target, uint32_t id)`
+  - `take_error` (function, line 286) `static GLenum take_error(gctx *c)`
+  - `gpu_exec_run` (function, line 293) `int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t *rn, size_t *rcap)`
+  - `process` (function, line 3) `* the GPU process (or in-process in its test). Page ids are never GL names: each context maps * them through its own...`
+  - `_POSIX_C_SOURCE` (macro, line 15) `#define _POSIX_C_SOURCE`
+  - `CREATE` (macro, line 308) `#define CREATE(KIND, GEN)`
+  - `DELETE` (macro, line 310) `#define DELETE(KIND, DEL)`
+- Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
 
 ## src/gpu_proc.c
 - Doc: confine: Confinement before the driver loads.
@@ -412,85 +477,6 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
   - `ip_anim_current` (function, line 282) `double ip_anim_current(const ip_anim *a)`
   - `ip_anim_done` (function, line 320) `int ip_anim_done(const ip_anim *a)`
 - Depends on: `include/interp.h`
-
-## src/js_canvas.c
-- Doc: canvas_alloc: return cv; } static double arg_num(JSContext *ctx, int argc, JSValueConst *argv...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `jc_state` (struct, line 26)
-  - `jc_canvas` (struct, line 36)
-  - `jc_image` (struct, line 43)
-  - `jc_canvas` (type_alias, line 25) `typedef struct jc_canvas jc_canvas;`
-  - `refs` (type_alias, line 26) `typedef struct jc_state { int refs;`
-  - `state_unref` (function, line 50) `static void state_unref(jc_state *s)`
-  - `unbind` (function, line 54) `static void unbind(jc_canvas *cv)`
-  - `canvas_release` (function, line 61) `static void canvas_release(jc_canvas *cv)`
-  - `state_finalizer` (function, line 71) `static void state_finalizer(JSRuntime *rt, JSValue val)`
-  - `canvas_finalizer` (function, line 75) `static void canvas_finalizer(JSRuntime *rt, JSValue val)`
-  - `image_finalizer` (function, line 84) `static void image_finalizer(JSRuntime *rt, JSValue val)`
-  - `state_of` (function, line 98) `static jc_state *state_of(JSValueConst this_val)`
-  - `canvas_of` (function, line 101) `static jc_canvas *canvas_of(JSValueConst v)`
-  - `arg_num` (function, line 105) `static double arg_num(JSContext *ctx, int argc, JSValueConst *argv, int i)`
-  - `dim_of` (function, line 110) `static uint32_t dim_of(double d)`
-  - `canvas_alloc` (function, line 117) `static void canvas_alloc(jc_canvas *cv, uint32_t w, uint32_t h)`
-  - `n_create` (function, line 135) `static JSValue n_create(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_resize` (function, line 152) `static JSValue n_resize(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_bind` (function, line 160) `static JSValue n_bind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_op` (function, line 176) `static JSValue n_op(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_dims` (function, line 222) `static JSValue n_dims(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_get_transform` (function, line 240) `static JSValue n_get_transform(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_composite` (function, line 250) `static JSValue n_composite(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_norm` (function, line 262) `static JSValue n_norm(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_color` (function, line 276) `static JSValue n_color(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `array_len` (function, line 292) `static int array_len(JSContext *ctx, JSValueConst a, uint32_t *n)`
-  - `n_grad` (function, line 300) `static JSValue n_grad(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_dash` (function, line 337) `static JSValue n_dash(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_draw` (function, line 357) `static JSValue n_draw(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_get_data` (function, line 386) `static JSValue n_get_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_put_data` (function, line 405) `static JSValue n_put_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `new_image` (function, line 425) `static JSValue new_image(JSContext *ctx, jc_state *s, img_pixels *px)`
-  - `decode_bytes` (function, line 445) `static JSValue decode_bytes(JSContext *ctx, jc_state *s, const uint8_t *b, size_t n)`
-  - `n_decode` (function, line 454) `static JSValue n_decode(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_decode_data` (function, line 463) `static JSValue n_decode_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_from_rgba` (function, line 479) `static JSValue n_from_rgba(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_from_argb` (function, line 501) `static JSValue n_from_argb(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_snap` (function, line 516) `static JSValue n_snap(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `jc_install` (function, line 834) `jd_status jc_install(js_context *ctx, int load_images)`
-  - `state_from` (function, line 874) `static jc_state *state_from(js_context *ctx)`
-  - `jc_take_dirty` (function, line 885) `int jc_take_dirty(js_context *ctx)`
-  - `jc_canvas_pixels` (function, line 893) `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h)`
-  - `_GNU_SOURCE` (macro, line 5) `#define _GNU_SOURCE`
-- Depends on: `include/canvas2d.h`, `include/data_url.h`, `include/freedom_config.h`, `include/image_decode.h`, `include/js_canvas.h`, `include/js_sandbox.h`, `include/svg_raster.h`, `src/js_native_internal.h`
-
-## src/js_crypto.c
-- Doc: js_crypto -- crypto.subtle over the webcrypto primitives (spec/webcrypto.md).
-- Layer: utility
-- Language: c
-- Symbols:
-  - `ab` (function, line 20) `static const uint8_t *ab(JSContext *ctx, JSValueConst v, size_t *n)`
-  - `to_int` (function, line 31) `static int to_int(JSContext *ctx, JSValueConst v, int lo, int hi, int *out)`
-  - `buf` (function, line 39) `static JSValue buf(JSContext *ctx, const uint8_t *p, size_t n)`
-  - `n_random` (function, line 43) `static JSValue n_random(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_ec_gen` (function, line 53) `static JSValue n_ec_gen(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_ec_check` (function, line 67) `static JSValue n_ec_check(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_ecdh` (function, line 80) `static JSValue n_ecdh(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_ecdsa_sign` (function, line 96) `static JSValue n_ecdsa_sign(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_ecdsa_verify` (function, line 111) `static JSValue n_ecdsa_verify(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_hmac` (function, line 123) `static JSValue n_hmac(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `scratch` (function, line 135) `static uint8_t *scratch(JSContext *ctx, size_t n, size_t slack)`
-  - `n_gcm` (function, line 141) `static JSValue n_gcm(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_cbc` (function, line 159) `static JSValue n_cbc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_ctr` (function, line 175) `static JSValue n_ctr(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_hkdf` (function, line 191) `static JSValue n_hkdf(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_pbkdf2` (function, line 207) `static JSValue n_pbkdf2(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_spki_enc` (function, line 224) `static JSValue n_spki_enc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_spki_dec` (function, line 237) `static JSValue n_spki_dec(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_pkcs8_enc` (function, line 251) `static JSValue n_pkcs8_enc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_pkcs8_dec` (function, line 267) `static JSValue n_pkcs8_dec(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `jcr_install` (function, line 437) `int jcr_install(JSContext *ctx, JSValueConst crypto, JSValueConst digest_fn)`
-  - `JCR_MAX_DATA` (macro, line 17) `#define JCR_MAX_DATA`
-- Depends on: `include/js_crypto.h`, `include/webcrypto.h`, `src/js_native_internal.h`
 
 
 Next: [KB_src_p7.md](KB_src_p7.md)

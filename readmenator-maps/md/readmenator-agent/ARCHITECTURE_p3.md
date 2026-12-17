@@ -2,6 +2,19 @@
 Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 
 ## Internal Dependencies (continued)
+- `tests/test_identity.c` -> `include/identity.h`
+- `tests/test_image_decode.c` -> `include/image_decode.h`
+- `tests/test_img_memo.c` -> `include/img_memo.h`
+- `tests/test_import_map.c` -> `include/import_map.h`
+- `tests/test_input_queue.c` -> `include/input_queue.h`
+- `tests/test_interp.c` -> `include/interp.h`
+- `tests/test_js_dom.c` -> `include/dom.h`
+- `tests/test_js_dom.c` -> `include/fb_cmdline.h`
+- `tests/test_js_dom.c` -> `include/fb_panes.h`
+- `tests/test_js_dom.c` -> `include/html_parse.h`
+- `tests/test_js_dom.c` -> `include/js_dom.h`
+- `tests/test_js_dom.c` -> `include/js_geom.h`
+- `tests/test_js_dom.c` -> `include/js_native.h`
 - `tests/test_js_dom.c` -> `include/js_reflect.h`
 - `tests/test_js_dom.c` -> `include/js_sandbox.h`
 - `tests/test_js_dom.c` -> `include/js_trusted.h`
@@ -135,6 +148,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_web_storage.c` -> `include/web_storage.h`
 - `tests/test_webcaps.c` -> `include/webcaps.h`
 - `tests/test_webcrypto.c` -> `include/webcrypto.h`
+- `tests/test_webext.c` -> `include/ext_msg.h`
 - `tests/test_webext.c` -> `include/req_meta.h`
 - `tests/test_webext.c` -> `include/tab.h`
 - `tests/test_webext.c` -> `include/webext.h`

@@ -576,7 +576,7 @@ The painter consumes only blur(Npx), but ONE value owns the slot, as with `filte
 
 **Returns:** `int`
 
-*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`strncmp`](src.css_color.c.md#strncmp), [`blur`](#blur), [`css_wide_keyword`](src.css_internal.h.md#css_wide_keyword), [`interp_len`](src.css_internal.h.md#interp_len), [`next_ws_token`](src.css_internal.h.md#next_ws_token)
+*Calls:* [`shadow`](fuzz.fuzz_ext_msg.c.md#shadow), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`strncmp`](src.css_color.c.md#strncmp), [`blur`](#blur), [`css_wide_keyword`](src.css_internal.h.md#css_wide_keyword), [`interp_len`](src.css_internal.h.md#interp_len), [`next_ws_token`](src.css_internal.h.md#next_ws_token)
 
 ---
 

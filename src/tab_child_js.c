@@ -247,8 +247,21 @@ void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at) {
     for (size_t i = 0; i < n; ++i) {
         if (it[i].kind != WX_ITEM_META) continue;
         size_t pl = 0;
-        char *src = wx_js_program(it, n, it[i].ext, at, &pl);
-        if (src == NULL) continue;
+        if (cs->xport == NULL && (cs->xport = jx_port_new(cs->js)) != NULL) jx_port_set_seq(cs->xport, cs->xseq);
+        char chan[JX_NAME_LEN + 1];
+        int has = cs->xport != NULL && jx_port_offer(cs->xport, it[i].ext, chan) == 0;
+        char *src = wx_js_program_ch(it, n, it[i].ext, at, has ? chan : NULL, &pl);
+        if (src == NULL) {
+            if (has) {   /* nothing to run: take the offer back */
+                char del[JX_NAME_LEN + 16];
+                int dl = snprintf(del, sizeof del, "delete %s", chan);
+                js_result dr;
+                memset(&dr, 0, sizeof dr);
+                if (dl > 0 && (size_t)dl < sizeof del) (void)js_eval_named(cs->js, del, (size_t)dl, "<ext>", &dr);
+                js_result_free(&dr);
+            }
+            continue;
+        }
         char name[48];
         int nr = snprintf(name, sizeof name, "extension #%u content script", (unsigned)it[i].ext);
         if (nr < 0 || (size_t)nr >= sizeof name) name[sizeof name - 1] = '\0';
@@ -424,6 +437,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             (void)js_eval_named(cs->js, cs->prelude, cs->prelude_len, "<prelude>", &pr);
             js_result_free(&pr);
         }
+        child_ext_run(cs, wxi, wxn, WX_RUN_BG);   /* only a background bundle has these */
         child_ext_run(cs, wxi, wxn, WX_RUN_START);
         /* Document line of each inline script, found in document order (hp_line_of). */
         size_t *slines = (size_t *)calloc(nscripts > 0 ? nscripts : 1, sizeof *slines);
@@ -693,6 +707,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
         /* The user's extensions run although the page's JS does not, as in Firefox with
          * javascript.enabled=false: their code is the user's opt-in, not the page's. */
         if (ok) {
+            child_ext_run(cs, wxi, wxn, WX_RUN_BG);
             child_ext_run(cs, wxi, wxn, WX_RUN_START);
             child_ext_run(cs, wxi, wxn, WX_RUN_END);
             child_ext_run(cs, wxi, wxn, WX_RUN_IDLE);

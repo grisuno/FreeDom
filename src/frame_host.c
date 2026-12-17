@@ -784,7 +784,8 @@ void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid) {
 
 int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len) {
     int i = slot_of_uid(h, uid);
-    if (i < 0 || (kind != TAB_WSE_WIN_MSG && kind != TAB_WSE_WIN_CLOSED && kind != TAB_WSE_PORT_MSG))
+    if (i < 0 || (kind != TAB_WSE_WIN_MSG && kind != TAB_WSE_WIN_CLOSED && kind != TAB_WSE_PORT_MSG
+                  && kind != TAB_WSE_EXT_MSG))
         return -1;
     tab_page pg;
     memset(&pg, 0, sizeof pg);

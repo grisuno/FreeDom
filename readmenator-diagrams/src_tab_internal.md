@@ -1,6 +1,6 @@
 # src: tab_internal
 
-src: tab_internal groups 96 files (c, h, inc) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
+src: tab_internal groups 98 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
 ```mermaid
 graph LR
@@ -23,11 +23,11 @@ fuzz groups 8 files (c) around check_decode, check_location, LLVMFuzzerTestOneIn
 
 ## include (2.2)
 
-include groups 30 files (h) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
+include groups 31 files (h) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
 
 ## src (2.3)
 
-src groups 43 files (c, h, inc) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_TAB_INTERNAL_H, TAB_IOBUF_BYTES. — the indicated part of a document and where it sits (spec/anchor.md).
+src groups 44 files (c, h, inc) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_TAB_INTERNAL_H, TAB_IOBUF_BYTES. — the indicated part of a document and where it sits (spec/anchor.md).
 
 ## tests (2.4)
 
@@ -54,6 +54,7 @@ tests groups 15 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - include/js_env.h
 - include/js_event_model.h
 - include/js_event_target.h
+- include/js_ext.h
 - include/js_geom.h
 - include/js_idl.h
 - include/js_inner_text.h
@@ -90,6 +91,7 @@ tests groups 15 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - src/js_event_model.c
 - src/js_event_target.c
 - src/js_events.c
+- src/js_ext.c
 - src/js_fetch.c
 - src/js_geom.c
 - src/js_idl.c

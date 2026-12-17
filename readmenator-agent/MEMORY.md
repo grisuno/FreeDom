@@ -2,20 +2,20 @@
 
 > Cross-session context for agents. Sections 1-6 are regenerated from the source tree with zero LLM tokens: declared rules are quoted verbatim with `file:line`, measured baselines come from the scan. Section 7 is written by agents and humans and is preserved across rebuilds.
 
-Generated from 661 files at commit `f12b48c176da`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
+Generated from 670 files at commit `d1ef0d2788ec`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
 
 ## 1. Purpose and domain
 
 - What it is: badge (green shield = TLS 1.3 with hybrid post-quantum key exchange), host highlighted in the (`README.md:6`)
-- Domain vocabulary (term, files): `one` (327), `null` (314), `spec` (283), `max` (253), `size` (251), `not` (249), `out` (242), `const` (237), `include` (237), `its` (231), `free` (218), `freedom` (218), `char` (199), `static` (191), `text` (190)
+- Domain vocabulary (term, files): `one` (333), `null` (319), `spec` (283), `max` (257), `size` (256), `not` (250), `out` (246), `const` (242), `include` (240), `its` (235), `free` (224), `freedom` (221), `char` (204), `void` (194), `static` (193)
 - Subsystem `include: tab`: 100 files, core `include/tab.h`: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState...
-- Subsystem `src: tab_internal`: 96 files, core `src/tab_internal.h`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
+- Subsystem `src: tab_internal`: 98 files, core `src/tab_internal.h`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
 - Subsystem `src: page_view_internal`: 71 files, core `src/page_view_internal.h`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
 - Subsystem `src: css_internal`: 57 files, core `src/css_internal.h`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
 - Subsystem `src: secure_fetch`: 45 files, core `src/secure_fetch.c`: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
-- Subsystem `src: dnr`: 38 files, core `src/dnr.c`: Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect.
+- Subsystem `src: dnr`: 44 files, core `src/dnr.c`: Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect.
 - Subsystem `src: bui_chrome`: 33 files, core `gui/bui_chrome.c`: tab_path: void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r) {...
-- Subsystem `gui`: 30 files, core `gui/bui_shared.h`: repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const...
+- Subsystem `gui`: 31 files, core `gui/bui_shared.h`: repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const...
 - Business rules that the code cannot show live in section 7: record them there.
 
 ## 2. Workflow
@@ -68,11 +68,11 @@ Declared:
 - none declared in instruction files (add them to AGENTS.md or record them in section 7)
 
 Measured baseline:
-- c: 447 files, 8883 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (3%); median file 183 lines, max 7223.
-- h: 186 files, 3791 symbols; docstrings on 29% of symbols; functions snake_case (99%); types PascalCase (0%); median file 66 lines, max 1435.
+- c: 453 files, 8956 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (3%); median file 183 lines, max 7223.
+- h: 189 files, 3856 symbols; docstrings on 29% of symbols; functions snake_case (99%); types PascalCase (0%); median file 66 lines, max 1435.
 - py: 19 files, 72 symbols; docstrings on 17% of symbols; functions snake_case (100%); median file 123 lines, max 345.
 - sh: 5 files, 0 symbols; median file 10 lines, max 90.
-- Tests: 145 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
+- Tests: 146 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
 
 ## 5. Minimum deliverables
 
@@ -96,7 +96,7 @@ Measured baseline:
 
 ## 7. Session log (preserved across rebuilds)
 
-Append with `readmenator . remember "<note>" --kind <kind> --sem "synonym, synonym"` (kinds: business, decision, rule, workflow, style, deliverable, gotcha, todo, note) or the MCP tool `readmenator.remember`. Record business rules, decisions and their reasons, workflow changes, and anything the next session must not rediscover. `--sem` seeds 3-5 synonyms at write time so `readmenator . recall` finds the note without embeddings.
+Append with `readmenator . remember "<note>" --kind <kind>` (kinds: business, decision, rule, workflow, style, deliverable, gotcha, todo, note) or the MCP tool `readmenator.remember`. Record business rules, decisions and their reasons, workflow changes, and anything the next session must not rediscover.
 
 <!-- readmenator:memory:notes:begin -->
 <!-- readmenator:memory:notes:end -->

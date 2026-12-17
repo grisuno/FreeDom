@@ -16,12 +16,8 @@ flowchart LR
     n_src_mse_wire_c__mw_write_req(["mw_write_req"])
     n_src_mse_wire_c__mw_req_ok(["mw_req_ok"])
     n_src_mse_wire_c__mw_read_req(["mw_read_req"])
-    n_src_svg_render_c__r["svg_render.r"]
-    n_src_mse_wire_c__mw_read_rep(["mw_read_rep"])
     n_src_mse_wire_c__mw_write_req --> n_src_mse_wire_c__mw_req_ok
     n_src_mse_wire_c__mw_read_req --> n_src_mse_wire_c__mw_req_ok
-    n_src_mse_wire_c__mw_read_req -.-> n_src_svg_render_c__r
-    n_src_mse_wire_c__mw_read_rep -.-> n_src_svg_render_c__r
 ```
 
 ## Functions
@@ -100,7 +96,7 @@ int mw_read_req(mw_io r, void *ctx, mw_req *q)
 
 **Returns:** `int`
 
-*Calls:* [`mw_req_ok`](#mw_req_ok), [`r`](src.svg_render.c.md#r)
+*Calls:* [`mw_req_ok`](#mw_req_ok)
 
 ---
 
@@ -145,8 +141,6 @@ int mw_read_rep(mw_io r, void *ctx, mw_rep *p)
 | `p` | `mw_rep *` |  |  |
 
 **Returns:** `int`
-
-*Calls:* [`r`](src.svg_render.c.md#r)
 
 ---
 

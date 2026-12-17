@@ -52,12 +52,12 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
   - `startup_abort_release` (function, line 868) `static void startup_abort_release(browser_window *w)`
   - `absolute_start` (function, line 883) `static const char *absolute_start(const char *start, char *abs, size_t cap)`
   - `ui_run_browser` (function, line 889) `ui_status ui_run_browser(const char *start_url_arg)`
-  - `cost` (function, line 1394) `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+  - `cost` (function, line 1401) `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
   - `saving` (function, line 914) `* disables saving (never clobber);`
   - `redraws` (function, line 1020) `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
   - `moves` (function, line 1033) `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-  - `flow` (function, line 1372) `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+  - `flow` (function, line 1379) `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
   - `_GNU_SOURCE` (macro, line 10) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
@@ -436,6 +436,21 @@ static void oof_s...`
   - `origin` (function, line 769) `* top_url is the page origin (https or file://);`
   - `in` (function, line 855) `* a line landed in (Stage 3), which no other dump shows. Text stays out (it is * --dump-dom's job);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
+- Depends on: `gui/bui_shared.h`
+
+## gui/bui_ext.c
+- Doc: deliver: Hands one delivery to its end: a window through the cross-window queue (it may be...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ext_bg_start` (function, line 11) `void ext_bg_start(browser_window *w)`
+  - `ext_bg_stop` (function, line 18) `void ext_bg_stop(browser_window *w)`
+  - `deliver` (function, line 29) `static void deliver(browser_window *w, xm_delivery *d)`
+  - `notices` (function, line 42) `static void notices(browser_window *w, const xm_req *g, size_t n)`
+  - `ext_route_page` (function, line 49) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
+         ...`
+  - `ext_from_bg` (function, line 62) `void ext_from_bg(browser_window *w)`
+  - `ext_window_gone` (function, line 81) `void ext_window_gone(browser_window *w, uint32_t uid)`
 - Depends on: `gui/bui_shared.h`
 
 

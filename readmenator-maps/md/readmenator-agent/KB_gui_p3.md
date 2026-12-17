@@ -213,33 +213,33 @@ Previous: [KB_gui_p2.md](KB_gui_p2.md)
   - `window_url` (function, line 374) `static const char *window_url(const browser_window *w, uint32_t uid)`
   - `frame_owner_tab` (function, line 386) `static int frame_owner_tab(const browser_window *w, uint32_t uid)`
   - `win_apply_ops` (function, line 394) `static void win_apply_ops(browser_window *w, const tab_page *page)`
-  - `gui_frame_uid` (function, line 422) `static uint32_t gui_frame_uid(void *ctx)`
-  - `gui_frame_win` (function, line 430) `static void gui_frame_win(void *ctx, uint32_t uid, const char *url, const tab_page *page)`
-  - `gui_port_hook` (function, line 451) `static size_t gui_port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,...`
-  - `split3` (function, line 470) `static int split3(const char *d, size_t n, size_t *hl, const char **pp, size_t *pl,
+  - `gui_frame_uid` (function, line 423) `static uint32_t gui_frame_uid(void *ctx)`
+  - `gui_frame_win` (function, line 431) `static void gui_frame_win(void *ctx, uint32_t uid, const char *url, const tab_page *page)`
+  - `gui_port_hook` (function, line 458) `static size_t gui_port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,...`
+  - `split3` (function, line 477) `static int split3(const char *d, size_t n, size_t *hl, const char **pp, size_t *pl,
              ...`
-  - `win_enqueue_msg` (function, line 485) `static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const char *a, const char...`
-  - `win_apply_ops_as` (function, line 501) `static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable...`
-  - `has_live_popup` (function, line 617) `static int has_live_popup(const browser_window *w, uint32_t uid)`
-  - `win_background_ticks` (function, line 626) `int win_background_ticks(browser_window *w, uint64_t now)`
-  - `win_drain` (function, line 645) `void win_drain(browser_window *w)`
-  - `focus_follow_page` (function, line 672) `void focus_follow_page(browser_window *w, dom_node_id node)`
-  - `apply_click_result` (function, line 688) `int apply_click_result(browser_window *w, tab_page *page)`
-  - `control_of_node` (function, line 767) `static const rd_block *control_of_node(const browser_window *w, int node, int type)`
-  - `form_has_password` (function, line 775) `static int form_has_password(const browser_window *w, int node)`
-  - `input_pump` (function, line 785) `void input_pump(browser_window *w)`
-  - `input_post` (function, line 795) `void input_post(browser_window *w, iq_item *it)`
-  - `input_default` (function, line 803) `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)`
-  - `key_wait_step` (function, line 840) `int key_wait_step(browser_window *w, uint64_t now)`
-  - `on_tab_async` (function, line 856) `void on_tab_async(browser_window *w)`
-  - `settle_page` (function, line 896) `void settle_page(browser_window *w)`
-  - `input_at_point` (function, line 992) `const rd_block *input_at_point(browser_window *w, double px, double py)`
-  - `GET` (function, line 1021) `* the network under weaker rules than a GET (Zero Trust). */
+  - `win_enqueue_msg` (function, line 492) `static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const char *a, const char...`
+  - `win_apply_ops_as` (function, line 508) `static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable...`
+  - `has_live_popup` (function, line 624) `static int has_live_popup(const browser_window *w, uint32_t uid)`
+  - `win_background_ticks` (function, line 633) `int win_background_ticks(browser_window *w, uint64_t now)`
+  - `win_drain` (function, line 652) `void win_drain(browser_window *w)`
+  - `focus_follow_page` (function, line 679) `void focus_follow_page(browser_window *w, dom_node_id node)`
+  - `apply_click_result` (function, line 695) `int apply_click_result(browser_window *w, tab_page *page)`
+  - `control_of_node` (function, line 774) `static const rd_block *control_of_node(const browser_window *w, int node, int type)`
+  - `form_has_password` (function, line 782) `static int form_has_password(const browser_window *w, int node)`
+  - `input_pump` (function, line 792) `void input_pump(browser_window *w)`
+  - `input_post` (function, line 802) `void input_post(browser_window *w, iq_item *it)`
+  - `input_default` (function, line 810) `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)`
+  - `key_wait_step` (function, line 847) `int key_wait_step(browser_window *w, uint64_t now)`
+  - `on_tab_async` (function, line 863) `void on_tab_async(browser_window *w)`
+  - `settle_page` (function, line 903) `void settle_page(browser_window *w)`
+  - `input_at_point` (function, line 999) `const rd_block *input_at_point(browser_window *w, double px, double py)`
+  - `GET` (function, line 1028) `* the network under weaker rules than a GET (Zero Trust). */
 void do_submit_post(browser_window *...`
   - `load` (function, line 64) `* without a load (spec/anchor.md);`
   - `sf_ws_url_check` (function, line 210) `&& sf_ws_url_check(op->data) == SF_OK && rp_host_of(op->data, host, sizeof host) == 0 &&...`
-  - `more` (function, line 644) `* more (a reply, a close);`
-  - `vcl_layout` (function, line 914) `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);`
+  - `more` (function, line 651) `* more (a reply, a close);`
+  - `vcl_layout` (function, line 921) `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 

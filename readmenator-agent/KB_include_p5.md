@@ -1,6 +1,46 @@
 # Subsystem: include (page 5 of 9)
 Previous: [KB_include_p4.md](KB_include_p4.md)
 
+## include/interp.h
+- Doc: ip_ease: Compute eased t for normalized t ∈ [0,1].
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ip_ease_fn` (struct, line 38)
+  - `ip_keyframe` (struct, line 70)
+  - `ip_anim` (struct, line 101)
+  - `ip_easing` (enum, line 25)
+  - `ip_val_kind` (enum, line 54)
+  - `ip_direction` (enum, line 87)
+  - `ip_fill_mode` (enum, line 94)
+  - `kind` (type_alias, line 37) `typedef struct ip_ease_fn { ip_easing kind;`
+  - `pct` (type_alias, line 69) `typedef struct ip_keyframe { double pct;`
+  - `val_kind` (type_alias, line 100) `typedef struct ip_anim { ip_val_kind val_kind;`
+  - `ip_ease` (function, line 48) `double ip_ease(double t, const ip_ease_fn *fn);`
+  - `ip_lerp` (function, line 60) `double ip_lerp(double a, double b, double t);`
+  - `ip_lerp_color` (function, line 61) `uint32_t ip_lerp_color(uint32_t c1, uint32_t c2, double t);`
+  - `ip_interp` (function, line 62) `double ip_interp(ip_val_kind kind, double a, double b, double t);`
+  - `ip_kf_interp` (function, line 78) `double ip_kf_interp(ip_val_kind val_kind, const ip_keyframe *kf, int n_kf, double pct);`
+  - `ip_anim_init` (function, line 121) `void ip_anim_init(ip_anim *a, ip_val_kind vk, const ip_ease_fn *ease, const ip_keyframe *kf, int n_kf, double...`
+  - `ip_anim_tick` (function, line 128) `int ip_anim_tick(ip_anim *a, double dt_ms);`
+  - `ip_anim_current` (function, line 131) `double ip_anim_current(const ip_anim *a);`
+  - `ip_anim_done` (function, line 134) `int ip_anim_done(const ip_anim *a);`
+  - `FREEDOM_INTERP_H` (macro, line 2) `#define FREEDOM_INTERP_H`
+  - `IP_MAX_KEYFRAMES` (macro, line 68) `#define IP_MAX_KEYFRAMES`
+  - `IP_ITERATION_INFINITE` (macro, line 85) `#define IP_ITERATION_INFINITE`
+- Imported by: `gui/bui_window.h`, `src/css_internal.h`, `src/interp.c`, `tests/test_interp.c`
+
+## include/js_canvas.h
+- Doc: jc_take_dirty: Installs the 2D context for every scripted page; with load_images != 0 (a trusted...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jc_take_dirty` (function, line 23) `int jc_take_dirty(js_context *ctx);`
+  - `jc_canvas_pixels` (function, line 28) `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h);`
+  - `FREEDOM_JS_CANVAS_H` (macro, line 2) `#define FREEDOM_JS_CANVAS_H`
+- Depends on: `include/js_dom.h`
+- Imported by: `src/js_canvas.c`, `src/tab_internal.h`
+
 ## include/js_crypto.h
 - Doc: js_crypto (jcr_) -- crypto.subtle over webcrypto (spec/webcrypto.md).
 - Layer: utility
@@ -93,6 +133,31 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `FREEDOM_JS_EVENT_TARGET_H` (macro, line 2) `#define FREEDOM_JS_EVENT_TARGET_H`
 - Depends on: `include/js_sandbox.h`
 - Imported by: `src/js_dom.c`, `src/js_event_target.c`
+
+## include/js_ext.h
+- Doc: jx_port_new: #define JX_NAME_LEN    36u   /* "__fx" + 32 hex digits #define JX_MAX_QUEUE   64u...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jx_msg` (struct, line 25)
+  - `jx_port` (type_alias, line 22) `typedef struct jx_port jx_port;`
+  - `ext` (type_alias, line 24) `typedef struct jx_msg { uint16_t ext;`
+  - `jx_port_new` (function, line 32) `jx_port *jx_port_new(js_context *ctx);`
+  - `jx_port_seq` (function, line 36) `int32_t jx_port_seq(const jx_port *p);`
+  - `jx_port_set_seq` (function, line 37) `void jx_port_set_seq(jx_port *p, int32_t seq);`
+  - `jx_port_free` (function, line 38) `void jx_port_free(jx_port *p);`
+  - `ch` (function, line 43) `* ch(string) queues one message (false past the bounds);`
+  - `jx_port_push` (function, line 50) `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len);`
+  - `jx_port_take` (function, line 53) `size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap);`
+  - `jx_msgs_free` (function, line 54) `void jx_msgs_free(jx_msg *m, size_t n);`
+  - `jx_port_deliver` (function, line 58) `int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len);`
+  - `FREEDOM_JS_EXT_H` (macro, line 2) `#define FREEDOM_JS_EXT_H`
+  - `JX_NAME_LEN` (macro, line 18) `#define JX_NAME_LEN`
+  - `JX_MAX_QUEUE` (macro, line 19) `#define JX_MAX_QUEUE`
+  - `JX_MAX_LISTEN` (macro, line 20) `#define JX_MAX_LISTEN`
+  - `JX_MAX_MSG` (macro, line 21) `#define JX_MAX_MSG`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_ext.c`, `src/tab_internal.h`
 
 ## include/js_geom.h
 - Doc: jg_init: int32_t     x, y, w, h;       /* document coordinates, px int32_t     flags...
@@ -283,7 +348,7 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `JS_THROW_SLOTS` (macro, line 190) `#define JS_THROW_SLOTS`
   - `JS_REALM_MAX` (macro, line 231) `#define JS_REALM_MAX`
   - `JS_REJECT_MAX` (macro, line 234) `#define JS_REJECT_MAX`
-- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_cssom.h`, `include/js_doc_all.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_event_model.h`, `include/js_event_target.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_native.h`, `include/js_reflect.h`, `include/js_trusted.h`, `include/js_url.h`, `include/js_webauthn.h`, `src/js_canvas.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_link.c`, `src/js_media.c`, `src/js_mse.c`, `src/js_sandbox.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_js_sandbox.c`
+- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_cssom.h`, `include/js_doc_all.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_event_model.h`, `include/js_event_target.h`, `include/js_ext.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_native.h`, `include/js_reflect.h`, `include/js_trusted.h`, `include/js_url.h`, `include/js_webauthn.h`, `src/js_canvas.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_link.c`, `src/js_media.c`, `src/js_mse.c`, `src/js_sandbox.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_js_sandbox.c`
 
 ## include/js_trusted.h
 - Doc: jt_take_opens: Drains the recorded window.open targets as "token\turl\n" lines (token 0 =...
@@ -411,79 +476,6 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `FREEDOM_LINK_PREVIEW_H` (macro, line 2) `#define FREEDOM_LINK_PREVIEW_H`
   - `LP_TEXT_MAX` (macro, line 21) `#define LP_TEXT_MAX`
 - Imported by: `fuzz/fuzz_link_preview.c`, `gui/browser_ui_internal.h`, `src/link_preview.c`, `tests/test_link_preview.c`
-
-## include/link_sheets.h
-- Doc: lks_item: #include <stddef.h> #include <stdint.h> #define LKS_MAX 256u            /* links...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `lks_item` (struct, line 25)
-  - `lks_entry` (struct, line 33)
-  - `node` (type_alias, line 25) `typedef struct lks_item { uint32_t node;`
-  - `id` (type_alias, line 32) `typedef struct lks_entry { uint32_t id;`
-  - `lks_set` (type_alias, line 44) `typedef struct lks_set lks_set;`
-  - `lks_new` (function, line 47) `lks_set *lks_new(void);`
-  - `lks_free` (function, line 48) `void lks_free(lks_set *s);`
-  - `lks_sync` (function, line 53) `int lks_sync(lks_set *s, const lks_item *items, size_t n);`
-  - `lks_count` (function, line 56) `size_t lks_count(const lks_set *s);`
-  - `lks_at` (function, line 57) `const lks_entry *lks_at(const lks_set *s, size_t i);`
-  - `lks_take_new` (function, line 60) `const lks_entry *lks_take_new(lks_set *s);`
-  - `lks_deliver` (function, line 64) `int lks_deliver(lks_set *s, uint32_t id, const char *text, size_t len);`
-  - `lks_applies` (function, line 67) `int lks_applies(const lks_entry *e);`
-  - `FREEDOM_LINK_SHEETS_H` (macro, line 2) `#define FREEDOM_LINK_SHEETS_H`
-  - `LKS_MAX` (macro, line 16) `#define LKS_MAX`
-- Imported by: `src/link_sheets.c`, `src/tab_child_css.c`, `src/tab_internal.h`, `tests/test_link_sheets.c`
-
-## include/local_store.h
-- Doc: ls_free: Passphrase variant: generates a random salt, derives the key with Argon2id, * and...
-- Layer: data_access
-- Language: h
-- Symbols:
-  - `ls_aead` (enum, line 34)
-  - `ls_status` (enum, line 39)
-  - `ls_free` (function, line 80) `void ls_free(uint8_t *buf, size_t len);`
-  - `FREEDOM_LOCAL_STORE_H` (macro, line 2) `#define FREEDOM_LOCAL_STORE_H`
-  - `LS_KEY_LEN` (macro, line 26) `#define LS_KEY_LEN`
-  - `LS_SALT_LEN` (macro, line 27) `#define LS_SALT_LEN`
-  - `LS_NONCE_LEN` (macro, line 28) `#define LS_NONCE_LEN`
-  - `LS_TAG_LEN` (macro, line 29) `#define LS_TAG_LEN`
-  - `LS_HEADER_LEN` (macro, line 30) `#define LS_HEADER_LEN`
-  - `LS_OVERHEAD` (macro, line 31) `#define LS_OVERHEAD`
-  - `LS_MAX_PLAINTEXT` (macro, line 32) `#define LS_MAX_PLAINTEXT`
-- Imported by: `include/disk_store.h`, `include/http_cache.h`, `include/pq_seal.h`, `include/profile.h`, `src/disk_store.c`, `src/local_store.c`, `tests/test_disk_store.c`, `tests/test_local_store.c`
-
-## include/mask_cache.h
-- Doc: mask_cache (mkc_) -- 8-bit alpha masks retained across frames (spec/mask_cache.md).
-- Layer: infrastructure
-- Language: h
-- Symbols:
-  - `mkc_key` (struct, line 17)
-  - `h` (type_alias, line 17) `typedef struct mkc_key { int w, h;`
-  - `mkc_cache` (type_alias, line 24) `typedef struct mkc_cache mkc_cache;`
-  - `mkc_new` (function, line 29) `mkc_cache *mkc_new(size_t byte_budget, size_t max_entries);`
-  - `mkc_free` (function, line 32) `void mkc_free(mkc_cache *c);`
-  - `mkc_clear` (function, line 35) `void mkc_clear(mkc_cache *c);`
-  - `mkc_get` (function, line 39) `const unsigned char *mkc_get(mkc_cache *c, const mkc_key *k, int *stride);`
-  - `mkc_put` (function, line 45) `unsigned char *mkc_put(mkc_cache *c, const mkc_key *k, int stride);`
-  - `mkc_bytes` (function, line 48) `size_t mkc_bytes(const mkc_cache *c);`
-  - `mkc_count` (function, line 49) `size_t mkc_count(const mkc_cache *c);`
-  - `FREEDOM_MASK_CACHE_H` (macro, line 2) `#define FREEDOM_MASK_CACHE_H`
-- Imported by: `fuzz/fuzz_mask_cache.c`, `gui/bui_window.h`, `src/mask_cache.c`, `tests/test_mask_cache.c`
-
-## include/media_convert.h
-- Doc: mcv_video_bytes: Bytes `dst` must hold for mcv_video: aligned rows plus a tail libswscale may...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `mcv_video_bytes` (function, line 22) `size_t mcv_video_bytes(int w, int h);`
-  - `mcv_video` (function, line 26) `int mcv_video(struct SwsContext **sws, const AVFrame *f, uint8_t *dst, int w, int h);`
-  - `mcv_pcm_bytes` (function, line 29) `size_t mcv_pcm_bytes(int samples, int channels);`
-  - `mcv_audio` (function, line 33) `void mcv_audio(const AVFrame *f, uint8_t *dst, int channels);`
-  - `FREEDOM_MEDIA_CONVERT_H` (macro, line 2) `#define FREEDOM_MEDIA_CONVERT_H`
-  - `MCV_MAX_DIM` (macro, line 16) `#define MCV_MAX_DIM`
-  - `MCV_MAX_CHANNELS` (macro, line 17) `#define MCV_MAX_CHANNELS`
-  - `MCV_MAX_SAMPLES` (macro, line 18) `#define MCV_MAX_SAMPLES`
-- Imported by: `fuzz/fuzz_media_convert.c`, `src/media_convert.c`, `src/media_decoder.c`, `tests/test_media_convert.c`
 
 
 Next: [KB_include_p6.md](KB_include_p6.md)

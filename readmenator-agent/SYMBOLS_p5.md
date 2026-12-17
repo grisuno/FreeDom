@@ -1,8 +1,24 @@
-# Symbols (page 5 of 26)
+# Symbols (page 5 of 27)
 Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `CHL_TAB_CLOSE` | macro | `include/chrome_layout.h:24` | `#define CHL_TAB_CLOSE` |
+| `CHL_TAB_CLOSE_MIN_W` | macro | `include/chrome_layout.h:25` | `#define CHL_TAB_CLOSE_MIN_W` |
+| `CHL_TAB_GAP` | macro | `include/chrome_layout.h:23` | `#define CHL_TAB_GAP` |
+| `CHL_TAB_MAX_W` | macro | `include/chrome_layout.h:22` | `#define CHL_TAB_MAX_W` |
+| `CHL_TAB_MIN_W` | macro | `include/chrome_layout.h:21` | `#define CHL_TAB_MIN_W` |
+| `CHL_TAB_TOP_GAP` | macro | `include/chrome_layout.h:20` | `#define CHL_TAB_TOP_GAP` |
+| `CHL_TOOLBAR_H` | macro | `include/chrome_layout.h:18` | `#define CHL_TOOLBAR_H` |
+| `CHL_URL_H` | macro | `include/chrome_layout.h:31` | `#define CHL_URL_H` |
+| `CHL_WIN_BTN_W` | macro | `include/chrome_layout.h:27` | `#define CHL_WIN_BTN_W` |
+| `FREEDOM_CHROME_LAYOUT_H` | macro | `include/chrome_layout.h:2` | `#define FREEDOM_CHROME_LAYOUT_H` |
+| `chl_find_part` | enum | `include/chrome_layout.h:121` | `` |
+| `chl_findbar` | struct | `include/chrome_layout.h:130` | `` |
+| `chl_identity` | enum | `include/chrome_layout.h:143` | `` |
+| `chl_identity_label` | function | `include/chrome_layout.h:162` | `const char *chl_identity_label(chl_identity id);` |
+| `chl_layout` | struct | `include/chrome_layout.h:63` | `` |
+| `chl_move_index` | function | `include/chrome_layout.h:103` | `int chl_move_index(int i, int from, int to);` |
 | `chl_part` | enum | `include/chrome_layout.h:42` | `` |
 | `chl_rect` | struct | `include/chrome_layout.h:40` | `` |
 | `chl_rect_has` | function | `include/chrome_layout.h:91` | `int chl_rect_has(chl_rect r, double x, double y);` |
@@ -480,21 +496,5 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `dnr_request` | struct | `include/dnr.h:31` | `` |
 | `dnr_result` | struct | `include/dnr.h:38` | `` |
 | `dnr_rule_count` | function | `include/dnr.h:56` | `size_t dnr_rule_count(const dnr_engine *e);` |
-| `dnr_type_from_name` | function | `include/dnr.h:73` | `int dnr_type_from_name(const char *name);` |
-| `dnr_url_filter_match` | function | `include/dnr.h:70` | `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);` |
-| `exceeded` | function | `include/dnr.h:50` | `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...` |
-| `verdict` | type_alias | `include/dnr.h:37` | `typedef struct dnr_result { dnr_verdict verdict;` |
-| `DT_SCAN_MAX` | macro | `include/doc_title.h:14` | `#define DT_SCAN_MAX` |
-| `FREEDOM_DOC_TITLE_H` | macro | `include/doc_title.h:5` | `#define FREEDOM_DOC_TITLE_H` |
-| `dt_scan` | function | `include/doc_title.h:20` | `int dt_scan(const char *html, size_t len, char *out, size_t cap);` |
-| `DOM` | function | `include/dom.h:167` | `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...` |
-| `DOM_KIND_COMMENT` | macro | `include/dom.h:236` | `#define DOM_KIND_COMMENT` |
-| `DOM_KIND_ELEMENT` | macro | `include/dom.h:234` | `#define DOM_KIND_ELEMENT` |
-| `DOM_KIND_NONE` | macro | `include/dom.h:233` | `#define DOM_KIND_NONE` |
-| `DOM_KIND_TEXT` | macro | `include/dom.h:235` | `#define DOM_KIND_TEXT` |
-| `DOM_MAX_HANDLES` | macro | `include/dom.h:239` | `#define DOM_MAX_HANDLES` |
-| `DOM_NODE_NONE` | macro | `include/dom.h:37` | `#define DOM_NODE_NONE` |
-| `FREEDOM_DOM_H` | macro | `include/dom.h:2` | `#define FREEDOM_DOM_H` |
-| `count` | function | `include/dom.h:68` | `* match count (which may exceed cap, so the caller can size a buffer). */ /* getElementsByTagName: the elements IN...` |
 
 Next: [SYMBOLS_p6.md](SYMBOLS_p6.md)

@@ -19,6 +19,7 @@
 #include "req_meta.h"
 #include "webext_store.h"
 #include "tab.h"
+#include "ext_msg.h"
 
 /* --- match patterns --- */
 
@@ -193,6 +194,78 @@ static void test_js_program_wraps_without_globals(void **state) {
     free(src);
     assert_null(wx_js_program(it, 3, 0, WX_RUN_START, &n));   /* nothing at that phase */
     assert_null(wx_js_program(it + 1, 2, 0, WX_RUN_IDLE, &n)); /* no META */
+}
+
+static void test_manifest_background(void **state) {
+    (void)state;
+    static const char A[] = "{\"manifest_version\":2,\"name\":\"n\",\"version\":\"1\","
+        "\"background\":{\"scripts\":[\"/lib.js\",\"./bg.js\"]}}";
+    static const char B[] = "{\"manifest_version\":3,\"name\":\"n\",\"version\":\"1\","
+        "\"background\":{\"service_worker\":\"sw.js\"}}";
+    static const char C[] = "{\"manifest_version\":3,\"name\":\"n\",\"version\":\"1\","
+        "\"background\":{\"service_worker\":\"sw.js\",\"type\":\"module\"}}";
+    static const char D[] = "{\"manifest_version\":2,\"name\":\"n\",\"version\":\"1\","
+        "\"background\":{\"scripts\":[\"ok.js\",\"../x.js\"]}}";
+    wx_manifest m;
+    assert_int_equal(wx_manifest_parse(A, sizeof A - 1, "d", &m), WX_OK);
+    assert_int_equal(m.bg_scripts.n, 2);
+    assert_string_equal(m.bg_scripts.v[0], "lib.js");
+    assert_string_equal(m.bg_scripts.v[1], "bg.js");
+    wx_manifest_free(&m);
+    assert_int_equal(wx_manifest_parse(B, sizeof B - 1, "d", &m), WX_OK);
+    assert_int_equal(m.bg_scripts.n, 1);
+    assert_string_equal(m.bg_scripts.v[0], "sw.js");
+    wx_manifest_free(&m);
+    assert_int_equal(wx_manifest_parse(C, sizeof C - 1, "d", &m), WX_OK);   /* module: no background */
+    assert_int_equal(m.bg_scripts.n, 0);
+    wx_manifest_free(&m);
+    assert_int_equal(wx_manifest_parse(D, sizeof D - 1, "d", &m), WX_OK);   /* an unsafe path: none */
+    assert_int_equal(m.bg_scripts.n, 0);
+    wx_manifest_free(&m);
+}
+
+static void test_program_takes_channel_first(void **state) {
+    (void)state;
+    wx_item it[3] = {
+        { WX_ITEM_META, WX_RUN_IDLE, 0, "{\"id\":\"e\"}", 10 },
+        { WX_ITEM_JS, WX_RUN_BG, 0, "self.x=1", 8 },
+        { WX_ITEM_JS, WX_RUN_IDLE, 0, "a++", 3 },
+    };
+    size_t n = 0;
+    char *src = wx_js_program_ch(it, 3, 0, WX_RUN_BG, "__fx0123", &n);
+    assert_non_null(src);
+    assert_true(strncmp(src, "(function(){var __freedomCh=__fx0123;delete __fx0123;", 53) == 0);
+    assert_non_null(strstr(src, "self.x=1"));
+    assert_null(strstr(src, "a++"));
+    assert_non_null(strstr(src, ",__freedomCh,1)"));   /* background mode */
+    free(src);
+    src = wx_js_program_ch(it, 3, 0, WX_RUN_IDLE, "__fx0123", &n);
+    assert_non_null(strstr(src, ",__freedomCh,0)"));
+    free(src);
+    assert_null(wx_js_program_ch(it, 3, 0, WX_RUN_IDLE, "bad name;", &n));   /* only an identifier */
+    src = wx_js_program_ch(it, 3, 0, WX_RUN_IDLE, NULL, &n);              /* no channel: as before */
+    assert_true(strncmp(src, "(function(){var __freedomCh=null;var __freedomWx=", 49) == 0);
+    free(src);
+    uint8_t *b;
+    wx_buf bb;
+    wx_buf_init(&bb);
+    assert_int_equal(wx_buf_add(&bb, WX_ITEM_META, WX_RUN_IDLE, 0, "{}", 2), 0);
+    assert_int_equal(wx_buf_add(&bb, WX_ITEM_JS, WX_RUN_BG, 0, "x", 1), 0);
+    size_t bl = 0;
+    b = wx_buf_take(&bb, &bl);
+    wx_item out[4];
+    size_t cnt = 0;
+    assert_int_equal(wx_bundle_decode(b, bl, out, 4, &cnt), 0);
+    assert_int_equal(out[1].run_at, WX_RUN_BG);
+    assert_true(wx_bundle_ext_mask(b, bl) == 1u);
+    assert_true(wx_bundle_ext_mask(b, bl - 1) == 0u);   /* malformed: speaks for nobody */
+    free(b);
+    wx_buf_init(&bb);
+    assert_int_equal(wx_buf_add(&bb, WX_ITEM_META, WX_RUN_IDLE, 0, "{}", 2), 0);
+    assert_int_equal(wx_buf_add(&bb, WX_ITEM_JS, WX_RUN_IDLE, 3, "x", 1), 0);
+    b = wx_buf_take(&bb, &bl);
+    assert_true(wx_bundle_ext_mask(b, bl) == 1u);       /* code without a META speaks for nobody */
+    free(b);
 }
 
 /* --- store + worker, end to end --- */
@@ -462,6 +535,146 @@ static void test_worker_injects_css_and_js(void **state) {
     wxs_free(s);
 }
 
+/* --- background + runtime messaging, two real workers (spec/ext_background.md) --- */
+
+static void wfile(const char *dir, const char *rel, const char *text) {
+    char p[256];
+    snprintf(p, sizeof p, "%s/%s", dir, rel);
+    FILE *f = fopen(p, "w");
+    assert_non_null(f);
+    fputs(text, f);
+    fclose(f);
+}
+
+/* Routes every extension message of `pg` (from window uid 7 when !from_bg) through the router
+ * and delivers the results, until nothing moves; the last title of tab t lands in g_title. */
+static char g_title[512];
+
+static void pump(xm_router *x, tab *t, tab *bg, tab_page *pg, int from_bg, int depth) {
+    if (depth > 8) return;
+    xm_sender snd = { 7, 7, "https://m.test/p", "https://m.test/p", 0 };
+    for (size_t i = 0; i < pg->nws; ++i) {
+        if (pg->ws[i].kind != TAB_WS_EXT_MSG) continue;
+        xm_delivery d;
+        int ok = from_bg ? xm_from_bg(x, (uint16_t)pg->ws[i].id, pg->ws[i].data, pg->ws[i].len, &d)
+                         : xm_from_window(x, &snd, (uint16_t)pg->ws[i].id, pg->ws[i].data, pg->ws[i].len, &d);
+        if (!ok) continue;
+        tab_page q;
+        tab *dst = d.to_bg ? bg : t;
+        assert_int_equal(tab_ws_event(dst, d.ext, TAB_WSE_EXT_MSG, 0, d.data, d.len, &q), TAB_OK);
+        xm_delivery_free(&d);
+        if (dst == t && q.title != NULL) snprintf(g_title, sizeof g_title, "%s", q.title);
+        pump(x, t, bg, &q, dst == bg, depth + 1);
+        tab_page_free(&q);
+    }
+}
+
+static void test_background_messaging(void **state) {
+    (void)state;
+    char root[64] = "/tmp/freedom-wxm-XXXXXX";
+    assert_non_null(mkdtemp(root));
+    char d[128];
+    snprintf(d, sizeof d, "%s/msg", root);
+    mkdir(d, 0700);
+    wfile(d, "manifest.json", "{\"manifest_version\":2,\"name\":\"M\",\"version\":\"1\","
+          "\"applications\":{\"gecko\":{\"id\":\"msg@t\"}},\"background\":{\"scripts\":[\"bg.js\"]},"
+          "\"content_scripts\":[{\"matches\":[\"https://m.test/*\"],\"js\":[\"cs.js\"]}]}");
+    wfile(d, "bg.js",
+          "var n=0;browser.runtime.onMessage.addListener(function(m,s,reply){"
+          "if(m.op==='add'){n+=m.v;reply({sum:n,url:s.url,tab:s.tab.id,id:s.id});return;}"
+          "if(m.op==='later'){setTimeout(function(){reply('late:'+n);},30);return true;}"
+          "if(m.op==='async')return Promise.resolve('p'+n);"
+          "if(m.op==='ping'){browser.tabs.sendMessage(s.tab.id,'hi').then(reply);return true;}});");
+    wfile(d, "cs.js",
+          "var out=[];function show(){document.title=out.join('|');}"
+          "browser.runtime.onMessage.addListener(function(m,s,reply){reply('cs:'+m+':'+s.id);});"
+          "browser.runtime.sendMessage({op:'add',v:5}).then(function(r){out[0]=JSON.stringify(r);show();});"
+          "browser.runtime.sendMessage({op:'async'}).then(function(r){out[1]=r;show();});"
+          "browser.runtime.sendMessage({op:'none'}).then(function(r){out[2]=String(r);show();});"
+          "chrome.runtime.sendMessage({op:'later'},function(r){out[3]=r;show();});"
+          "browser.runtime.sendMessage({op:'ping'}).then(function(r){out[4]=r;show();});"
+          "document.title='sent';");
+    snprintf(d, sizeof d, "%s/deaf", root);
+    mkdir(d, 0700);
+    wfile(d, "manifest.json", "{\"manifest_version\":2,\"name\":\"D\",\"version\":\"1\","
+          "\"applications\":{\"gecko\":{\"id\":\"deaf@t\"}},\"background\":{\"scripts\":[\"bg.js\"]},"
+          "\"content_scripts\":[{\"matches\":[\"https://d.test/*\"],\"js\":[\"cs.js\"],\"run_at\":\"document_start\"}]}");
+    wfile(d, "bg.js", "self.quiet=1;");
+    wfile(d, "cs.js", "browser.runtime.sendMessage(1).then(function(){document.title='resolved';},"
+                      "function(e){document.title='rejected:'+e.message+'|'+window.__leak;});");
+
+    wxs_store *s = wxs_load_root(root);
+    assert_int_equal(wxs_count(s), 2);
+    size_t ext = strcmp(wxs_ext_id(s, 0), "msg@t") == 0 ? 0 : 1, deaf = 1 - ext;
+    size_t bl = 0, cl = 0;
+    uint8_t *bb = wxs_bg_bundle(s, ext, &bl);
+    uint8_t *cb = wxs_bundle_for(s, "https://m.test/p", 0, &cl);
+    assert_non_null(bb);
+    assert_non_null(cb);
+    static const char BGDOC[] = "<!doctype html><title>bg</title>";
+    static const char PG[] = "<title>T</title><p>x</p>";
+    tab *bg = NULL, *t = NULL;
+    tab_page bp, pp;
+    assert_int_equal(tab_open(&bg), TAB_OK);
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_extensions(bg, bb, bl);
+    assert_int_equal(tab_load_full(bg, BGDOC, sizeof BGDOC - 1, "moz-extension://msg@t/_generated_background_page.html",
+                                   1, 0, 0, &bp), TAB_OK);
+    tab_page_free(&bp);
+    tab_set_extensions(t, cb, cl);   /* page JS off: the extension still talks */
+    assert_int_equal(tab_load_full(t, PG, sizeof PG - 1, "https://m.test/p", 0, 0, 0, &pp), TAB_OK);
+    assert_string_equal(pp.title, "sent");
+    size_t nmsg = 0;
+    for (size_t i = 0; i < pp.nws; ++i) nmsg += pp.ws[i].kind == TAB_WS_EXT_MSG;
+    assert_int_equal(nmsg, 5);
+    xm_router x;
+    xm_init(&x);
+    pump(&x, t, bg, &pp, 0, 0);
+    assert_string_equal(g_title,
+        "{\"sum\":5,\"url\":\"https://m.test/p\",\"tab\":7,\"id\":\"msg@t\"}|p5|undefined||cs:hi:msg@t");
+    /* the background's timer fires on its own tick and the late answer arrives */
+    tab_page tk;
+    assert_int_equal(tab_tick(bg, 40, &tk), TAB_OK);
+    pump(&x, t, bg, &tk, 1, 0);
+    assert_string_equal(g_title,
+        "{\"sum\":5,\"url\":\"https://m.test/p\",\"tab\":7,\"id\":\"msg@t\"}|p5|undefined|late:5|cs:hi:msg@t");
+    tab_page_free(&tk);
+    tab_page_free(&pp);
+    assert_int_equal(xm_live(&x), 0);
+
+    /* a background without listeners: NOCONN */
+    size_t dl = 0;
+    uint8_t *db = wxs_bg_bundle(s, deaf, &bl);
+    uint8_t *dc = wxs_bundle_for(s, "https://d.test/", 0, &dl);
+    tab_set_extensions(bg, db, bl);
+    assert_int_equal(tab_load_full(bg, BGDOC, sizeof BGDOC - 1, "moz-extension://deaf@t/x.html", 1, 0, 0, &bp), TAB_OK);
+    tab_page_free(&bp);
+    tab_set_extensions(t, dc, dl);
+    /* the page's own script runs right after the document_start content script: it must not
+     * find the channel under any global name */
+    static const char DPG[] = "<title>T</title><script>window.__leak=Object.getOwnPropertyNames(window)"
+        ".filter(function(n){return n.indexOf('__fx')===0;}).length+typeof __freedomCh+typeof __freedomWx;</script>";
+    assert_int_equal(tab_load_full(t, DPG, sizeof DPG - 1, "https://d.test/", 1, 0, 0, &pp), TAB_OK);
+    pump(&x, t, bg, &pp, 0, 0);
+    assert_string_equal(g_title, "rejected:Could not establish connection. Receiving end does not exist.|0undefinedundefined");
+    tab_page_free(&pp);
+
+    /* a worker cannot speak for an extension it was not given */
+    tab_set_extensions(t, NULL, 0);
+    static const char FORGE[] = "<title>F</title>";
+    assert_int_equal(tab_load_full(t, FORGE, sizeof FORGE - 1, "https://m.test/p", 1, 0, 0, &pp), TAB_OK);
+    for (size_t i = 0; i < pp.nws; ++i) assert_true(pp.ws[i].kind != TAB_WS_EXT_MSG);
+    tab_page_free(&pp);
+
+    tab_close(t);
+    tab_close(bg);
+    free(bb); free(cb); free(db); free(dc);
+    wxs_free(s);
+    char cmd[128];
+    snprintf(cmd, sizeof cmd, "rm -rf '%s'", root);
+    assert_int_equal(system(cmd), 0);
+}
+
 int main(int argc, char **argv) {
     tab_worker_dispatch(argc, argv);
     const struct CMUnitTest tests[] = {
@@ -473,10 +686,13 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_i18n_expand),
         cmocka_unit_test(test_bundle_round_trip_and_corruption),
         cmocka_unit_test(test_js_program_wraps_without_globals),
+        cmocka_unit_test(test_manifest_background),
+        cmocka_unit_test(test_program_takes_channel_first),
         cmocka_unit_test(test_store_loads_and_selects),
         cmocka_unit_test(test_worker_injects_css_and_js),
         cmocka_unit_test(test_store_loads_packages),
         cmocka_unit_test(test_store_network_rules),
+        cmocka_unit_test(test_background_messaging),
     };
     return cmocka_run_group_tests(tests, setup_store, teardown_store);
 }

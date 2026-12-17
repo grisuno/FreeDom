@@ -1,0 +1,100 @@
+# ext_background — extensiones, hito 4: `background` y mensajería `runtime`
+
+Módulos: `ext_msg` (`xm_`, puro: enrutado y formato de mensajes), `js_ext` (`jx_`, el canal
+del worker), `ext_host` (`xh_`, un hilo por extensión con su worker confinado) y el cableado en
+`webext`/`webext_store`, el worker (`tab_child*`) y la ventana.
+
+## 1. Alcance
+
+- `background.scripts` (MV2/MV3 de Firefox) y `background.service_worker` (MV3 de Chrome,
+  script clásico; `"type": "module"` queda fuera y la extensión corre sin fondo).
+- `runtime.sendMessage(msg[, options][, cb])` desde un content script hacia el fondo de SU
+  extensión, con respuesta: `sendResponse` síncrono, `return true` + `sendResponse` tardío, o
+  una promesa devuelta por el oyente (semántica de Firefox). Sin oyente o sin respuesta: la
+  promesa se rechaza con «Could not establish connection. Receiving end does not exist.»
+  (sin oyente) o se resuelve con `undefined` (oyente que no responde), como Firefox.
+- `runtime.onMessage` en el fondo con `sender = {id, url, origin, tab: {id, url}, frameId}`.
+- `tabs.sendMessage(tabId, msg[, cb])` desde el fondo hacia los content scripts de esa pestaña
+  (marco superior), con respuesta.
+- Temporizadores del fondo (`setTimeout`/`setInterval`/promesas): el hilo del fondo hace los
+  ticks del worker según `next_timer_ms`.
+
+**Fuera de alcance (abierto):** `runtime.connect`/puertos largos, `tabs.query`/`create`/etc.,
+`scripting.*`, `alarms`, `webRequest`, `storage` persistente, popup/acción, página de opciones,
+`runtime.sendMessage` desde el fondo hacia sí mismo, `sendMessage` entre extensiones.
+
+## 2. Modelo de amenazas y garantías
+
+- **El fondo es código del usuario, sin capacidades nuevas.** Corre en SU worker confinado
+  (fork+exec, seccomp, Landlock, namespaces, sin red: `wc_input.internal` sin red, sin cookies,
+  sin imágenes), con su propio presupuesto de reloj por tarea. Un fondo colgado o caído no
+  afecta a la ventana: vive en su hilo; la ventana solo encola.
+- **La página no puede hablar con el fondo ni leer lo que se dicen.** El content script recibe
+  el canal como una función nativa bajo un nombre global aleatorio de 128 bits
+  (`getrandom`), que el propio programa captura y borra antes de ejecutar cualquier otra
+  cosa; la página no puede adivinarlo ni preparar una trampa con ese nombre. La extensión que
+  envía la fija C por el canal (cada programa recibe un canal etiquetado con su índice), nunca
+  el JS. Las respuestas llegan por el mismo canal, nunca por un global.
+- **El remitente lo fija el padre.** `sender.url`/`tab.id`/`frameId` salen de lo que el padre
+  sabe de la ventana que habló (su URL actual y su uid), nunca de lo que dice el worker.
+- **Cada respuesta se acepta una sola vez, solo del fondo de la extensión destinataria, y
+  solo para una petición viva** (`xm_` asigna el id; un id ajeno, repetido o caducado se
+  descarta). Los mensajes son JSON y entran al JS como VALOR (`JSON.parse`), nunca como
+  fuente.
+- **Cotas** (anti-DoS): mensaje ≤ `XM_MAX_MSG` (1 MiB), ≤ `XM_MAX_PENDING` (256) peticiones
+  vivas por ventana entera, ≤ `JX_MAX_QUEUE` (64) mensajes por operación del worker; el resto
+  se descarta (la promesa del remitente se rechaza al cerrarse la petición).
+
+## 3. Formato (`ext_msg`, puro)
+
+Mensaje del worker al padre (`TAB_WS_EXT_MSG`, dato del op): `"<k>\t<n>\t<json>"`:
+
+| k | origen | significado |
+| :-- | :-- | :-- |
+| `m` | content | `runtime.sendMessage`, `n` = id local del remitente |
+| `r` | fondo | respuesta a la petición `n` (id del padre) |
+| `x` | fondo | la petición `n` no tendrá respuesta (sin oyentes ⇒ `NOCONN`; `json` = `0`/`1`: 1 = había oyentes) |
+| `t` | fondo | `tabs.sendMessage`: `n` = id local, `json` = `"<tabId>\t<json>"` |
+| `R`/`X` | content | respuesta / sin respuesta a una petición `t` del fondo |
+
+Entrega del padre al worker (`TAB_WSE_EXT_MSG`, `id` = índice de la extensión en el paquete
+de esa carga): `"<k>\t<n>\t<json>"` con `k` = `m` (al fondo: `json` = `"<senderJSON>\t<json>"`),
+`r`/`x` (al content: respuesta a su id local), `t` (al content: `n` = id del padre), `R`/`X`
+(al fondo).
+
+## 4. Dado-Cuando-Entonces
+
+| Dado | Cuando | Entonces |
+| :-- | :-- | :-- |
+| una extensión con `background.scripts` y un content script | el content llama `sendMessage({a:1})` y el oyente responde `sendResponse({b:2})` | la promesa del content se resuelve con `{b:2}` |
+| ídem, oyente `async` que devuelve `7` | — | se resuelve con `7` |
+| fondo sin oyentes | `sendMessage` | se rechaza con `NOCONN`; `lastError` en el callback |
+| oyente que no responde ni devuelve `true`/promesa | — | se resuelve con `undefined` |
+| una página que define `__freedomExtPost` o enumera globales | el content script corre | la página no obtiene el canal ni ve los mensajes |
+| una respuesta con id ya contestado, de otra extensión o desconocido | llega al padre | se descarta |
+| `background.service_worker` con `"type":"module"` | carga | la extensión corre sin fondo (fail closed), sus content scripts sí |
+| un fondo que lanza al cargar | — | el error va a stderr/Freebug; los content scripts siguen; `sendMessage` ⇒ `NOCONN` |
+| el fondo llama `tabs.sendMessage(tab.id, x)` con el `sender.tab.id` recibido | — | el oyente del content de esa pestaña lo recibe y su respuesta vuelve al fondo |
+| el fondo usa `setTimeout(f, 50)` | — | `f` corre ~50 ms después sin que nadie le escriba |
+
+## 5. Verificado
+
+- `test_ext_msg` (4) y `test_webext` (15, incluye E2E con dos workers confinados reales: fondo que
+  responde tarde con `return true`, `tabs.sendMessage` hacia la pestaña, fondo sordo ⇒ rechazo
+  `Could not establish connection…`, y una página sin extensiones que no puede falsificar el canal).
+  Rojo comprobado con 7 mutantes (canal no borrado, sin auto-nack, padre que tira los mensajes,
+  `return true` ignorado, `x` que siempre resuelve, cualquier respondedor aceptado, máscara sin tipo).
+- `fuzz-xm` (oráculo: modelo sombra de peticiones abiertas; comprobado con el mutante «cualquier
+  respondedor»): 1,14 M ejecuciones en 900 s, sin fallos.
+- Ventana real (Xvfb+weston, también con el binario ASan/UBSan): extensión de demostración cuyo
+  `content_script` pregunta al fondo y escribe la respuesta en la página; dos pestañas
+  (example.com, example.org) muestran `visit #1 … (tab 1, 1 visits)` y `(tab 2, 2 visits)`: el fondo
+  conserva su estado entre pestañas, recibe el `sender` que fija el padre y responde tras un
+  `setTimeout`. Cerrar la pestaña y salir sin errores de ASan (las únicas fugas son de fontconfig).
+- 144 suites, ASan/UBSan, `drift` y cppcheck limpios.
+- Los ids locales de petición continúan entre documentos del mismo worker (`jx_port_seq`): una
+  respuesta tardía para el documento anterior nunca resuelve una petición del nuevo.
+
+**Abierto:** service worker de MV3 con `type: module`, `storage` persistente, `alarms`, `tabs.query`/
+`tabs.create`, `connect`/puertos largos, popup de acción, `scripting.registerContentScripts`
+(filtrado cosmético de uBOL).

@@ -1,6 +1,6 @@
 # Documentation Coverage
 
-Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data members are excluded from the ratio.
+Overall: **41.4%** (3076 of 7429 public modules, types, and callables). Data members are excluded from the ratio.
 
 [Back to index](index.md)
 
@@ -10,12 +10,12 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 |---|---|---|---|
 | class | 1 | 4 | 25.0% |
 | enum | 82 | 197 | 41.6% |
-| function | 1942 | 4621 | 42.0% |
-| macro | 515 | 1221 | 42.2% |
+| function | 1988 | 4694 | 42.4% |
+| macro | 524 | 1234 | 42.5% |
 | method | 0 | 29 | 0.0% |
-| module | 131 | 516 | 25.4% |
-| struct | 174 | 464 | 37.5% |
-| type_alias | 166 | 262 | 63.4% |
+| module | 131 | 524 | 25.0% |
+| struct | 178 | 476 | 37.4% |
+| type_alias | 172 | 271 | 63.5% |
 
 ## By module (lowest first)
 
@@ -30,6 +30,7 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 | [`fuzz/fuzz_dom.c`](modules/fuzz.fuzz_dom.c.md) | 0 | 2 | 0.0% |
 | [`fuzz/fuzz_dom_debug.c`](modules/fuzz.fuzz_dom_debug.c.md) | 0 | 2 | 0.0% |
 | [`fuzz/fuzz_download.c`](modules/fuzz.fuzz_download.c.md) | 0 | 2 | 0.0% |
+| [`fuzz/fuzz_ext_msg.c`](modules/fuzz.fuzz_ext_msg.c.md) | 0 | 3 | 0.0% |
 | [`fuzz/fuzz_fmp4.c`](modules/fuzz.fuzz_fmp4.c.md) | 0 | 3 | 0.0% |
 | [`fuzz/fuzz_frame_broker.c`](modules/fuzz.fuzz_frame_broker.c.md) | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_freebug.c`](modules/fuzz.fuzz_freebug.c.md) | 0 | 2 | 0.0% |
@@ -83,7 +84,7 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 | [`src/webfont.c`](modules/src.webfont.c.md) | 0 | 7 | 0.0% |
 | [`tools/gen_psl.c`](modules/tools.gen_psl.c.md) | 0 | 4 | 0.0% |
 | [`tools/idl_dump.js`](modules/tools.idl_dump.js.md) | 0 | 2 | 0.0% |
-| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) | 7 | 406 | 1.7% |
+| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) | 8 | 411 | 1.9% |
 | [`include/nav_token.h`](modules/include.nav_token.h.md) | 1 | 11 | 9.1% |
 | [`src/nav_token.c`](modules/src.nav_token.c.md) | 1 | 11 | 9.1% |
 | [`src/js_dom.c`](modules/src.js_dom.c.md) | 3 | 30 | 10.0% |
@@ -111,6 +112,7 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 | [`src/tab_child_css.c`](modules/src.tab_child_css.c.md) | 1 | 7 | 14.3% |
 | [`tools.mutate`](modules/tools.mutate.py.md) | 1 | 7 | 14.3% |
 | [`src/js_events.c`](modules/src.js_events.c.md) | 2 | 13 | 15.4% |
+| [`gui/bui_ext.c`](modules/gui.bui_ext.c.md) | 1 | 6 | 16.7% |
 | [`include/link_preview.h`](modules/include.link_preview.h.md) | 1 | 6 | 16.7% |
 | [`src/data_url.c`](modules/src.data_url.c.md) | 1 | 6 | 16.7% |
 | [`src/download.c`](modules/src.download.c.md) | 1 | 6 | 16.7% |
@@ -241,7 +243,6 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 | [`include/msg_port.h`](modules/include.msg_port.h.md) | 6 | 16 | 37.5% |
 | [`src/css_computed.c`](modules/src.css_computed.c.md) | 3 | 8 | 37.5% |
 | [`src/mse_store.c`](modules/src.mse_store.c.md) | 3 | 8 | 37.5% |
-| [`include/webext.h`](modules/include.webext.h.md) | 13 | 34 | 38.2% |
 | [`gui/bui_flow.c`](modules/gui.bui_flow.c.md) | 5 | 13 | 38.5% |
 | [`src/page_load.c`](modules/src.page_load.c.md) | 5 | 13 | 38.5% |
 | [`src/flex_layout.c`](modules/src.flex_layout.c.md) | 12 | 31 | 38.7% |
@@ -262,6 +263,7 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 | [`src/pv_media.c`](modules/src.pv_media.c.md) | 7 | 17 | 41.2% |
 | [`include/box_tree.h`](modules/include.box_tree.h.md) | 15 | 36 | 41.7% |
 | [`include/page_load.h`](modules/include.page_load.h.md) | 5 | 12 | 41.7% |
+| [`include/webext.h`](modules/include.webext.h.md) | 15 | 36 | 41.7% |
 | [`src/host_conf.c`](modules/src.host_conf.c.md) | 5 | 12 | 41.7% |
 | [`src/hostblock.c`](modules/src.hostblock.c.md) | 5 | 12 | 41.7% |
 | [`src/css_expand_fx.c`](modules/src.css_expand_fx.c.md) | 14 | 33 | 42.4% |
@@ -280,10 +282,9 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 | [`src/svg_render.c`](modules/src.svg_render.c.md) | 6 | 14 | 42.9% |
 | [`src/tab_child_ev.c`](modules/src.tab_child_ev.c.md) | 6 | 14 | 42.9% |
 | [`src/css_chain.c`](modules/src.css_chain.c.md) | 10 | 23 | 43.5% |
-| [`src/webext_store.c`](modules/src.webext_store.c.md) | 10 | 23 | 43.5% |
 | [`src/css.c`](modules/src.css.c.md) | 42 | 96 | 43.8% |
 | [`src/tab_child.c`](modules/src.tab_child.c.md) | 11 | 25 | 44.0% |
-| [`src/webext.c`](modules/src.webext.c.md) | 11 | 25 | 44.0% |
+| [`src/webext_store.c`](modules/src.webext_store.c.md) | 11 | 25 | 44.0% |
 | [`src/css_box.c`](modules/src.css_box.c.md) | 15 | 34 | 44.1% |
 | [`gui/bui_text.c`](modules/gui.bui_text.c.md) | 12 | 27 | 44.4% |
 | [`include/find_text.h`](modules/include.find_text.h.md) | 8 | 18 | 44.4% |
@@ -307,6 +308,7 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 | [`include/gl_wire.h`](modules/include.gl_wire.h.md) | 16 | 34 | 47.1% |
 | [`include/app_menu.h`](modules/include.app_menu.h.md) | 10 | 21 | 47.6% |
 | [`src/box_tree.c`](modules/src.box_tree.c.md) | 10 | 21 | 47.6% |
+| [`src/webext.c`](modules/src.webext.c.md) | 13 | 27 | 48.1% |
 | [`src/text_shape.c`](modules/src.text_shape.c.md) | 24 | 49 | 49.0% |
 | [`fuzz/fuzz_anchor.c`](modules/fuzz.fuzz_anchor.c.md) | 1 | 2 | 50.0% |
 | [`fuzz/fuzz_app_menu.c`](modules/fuzz.fuzz_app_menu.c.md) | 1 | 2 | 50.0% |
@@ -361,6 +363,7 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 | [`src/js_dom_ext.h`](modules/src.js_dom_ext.h.md) | 1 | 2 | 50.0% |
 | [`src/js_dom_internal.h`](modules/src.js_dom_internal.h.md) | 2 | 4 | 50.0% |
 | [`src/js_event_model.c`](modules/src.js_event_model.c.md) | 1 | 2 | 50.0% |
+| [`src/js_ext.c`](modules/src.js_ext.c.md) | 6 | 12 | 50.0% |
 | [`src/js_inner_text.c`](modules/src.js_inner_text.c.md) | 1 | 2 | 50.0% |
 | [`src/js_intl.c`](modules/src.js_intl.c.md) | 1 | 2 | 50.0% |
 | [`src/js_location_internal.h`](modules/src.js_location_internal.h.md) | 1 | 2 | 50.0% |
@@ -388,6 +391,7 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 | [`src/mse_player.c`](modules/src.mse_player.c.md) | 14 | 27 | 51.9% |
 | [`include/secure_fetch.h`](modules/include.secure_fetch.h.md) | 26 | 50 | 52.0% |
 | [`gui/bui_chrome.c`](modules/gui.bui_chrome.c.md) | 19 | 36 | 52.8% |
+| [`include/js_ext.h`](modules/include.js_ext.h.md) | 9 | 17 | 52.9% |
 | [`include/perf_trace.h`](modules/include.perf_trace.h.md) | 9 | 17 | 52.9% |
 | [`include/textfield.h`](modules/include.textfield.h.md) | 8 | 15 | 53.3% |
 | [`src/tab.c`](modules/src.tab.c.md) | 31 | 58 | 53.4% |
@@ -413,6 +417,7 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 | [`gui/bui_fetch.c`](modules/gui.bui_fetch.c.md) | 21 | 37 | 56.8% |
 | [`include/css_nest.h`](modules/include.css_nest.h.md) | 4 | 7 | 57.1% |
 | [`include/hostedit.h`](modules/include.hostedit.h.md) | 4 | 7 | 57.1% |
+| [`src/ext_msg.c`](modules/src.ext_msg.c.md) | 8 | 14 | 57.1% |
 | [`src/pv_container.c`](modules/src.pv_container.c.md) | 24 | 42 | 57.1% |
 | [`src/xfer_loop.c`](modules/src.xfer_loop.c.md) | 4 | 7 | 57.1% |
 | [`gui/bui_load.c`](modules/gui.bui_load.c.md) | 30 | 52 | 57.7% |
@@ -435,12 +440,14 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 | [`include/web_storage.h`](modules/include.web_storage.h.md) | 8 | 13 | 61.5% |
 | [`include/webcrypto.h`](modules/include.webcrypto.h.md) | 16 | 26 | 61.5% |
 | [`include/css_select.h`](modules/include.css_select.h.md) | 28 | 45 | 62.2% |
+| [`include/webext_store.h`](modules/include.webext_store.h.md) | 10 | 16 | 62.5% |
 | [`src/app_menu.c`](modules/src.app_menu.c.md) | 5 | 8 | 62.5% |
 | [`src/media_frames.c`](modules/src.media_frames.c.md) | 5 | 8 | 62.5% |
 | [`src/request_policy.c`](modules/src.request_policy.c.md) | 5 | 8 | 62.5% |
+| [`include/ext_msg.h`](modules/include.ext_msg.h.md) | 17 | 27 | 63.0% |
 | [`include/anti_fp.h`](modules/include.anti_fp.h.md) | 19 | 30 | 63.3% |
 | [`include/css_length.h`](modules/include.css_length.h.md) | 14 | 22 | 63.6% |
-| [`include/webext_store.h`](modules/include.webext_store.h.md) | 9 | 14 | 64.3% |
+| [`src/ext_host.c`](modules/src.ext_host.c.md) | 7 | 11 | 63.6% |
 | [`include/subreq_batch.h`](modules/include.subreq_batch.h.md) | 11 | 17 | 64.7% |
 | [`include/box_style.h`](modules/include.box_style.h.md) | 21 | 32 | 65.6% |
 | [`gui/bui_clamp.c`](modules/gui.bui_clamp.c.md) | 2 | 3 | 66.7% |
@@ -508,6 +515,7 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 | [`src/scroll_req.c`](modules/src.scroll_req.c.md) | 4 | 5 | 80.0% |
 | [`include/mask_cache.h`](modules/include.mask_cache.h.md) | 9 | 11 | 81.8% |
 | [`src/sheet_cache.c`](modules/src.sheet_cache.c.md) | 9 | 11 | 81.8% |
+| [`include/ext_host.h`](modules/include.ext_host.h.md) | 10 | 12 | 83.3% |
 | [`gui/bui_theme.c`](modules/gui.bui_theme.c.md) | 6 | 7 | 85.7% |
 | [`include/freedom_config.h`](modules/include.freedom_config.h.md) | 42 | 49 | 85.7% |
 | [`src/exact_key.c`](modules/src.exact_key.c.md) | 6 | 7 | 85.7% |
@@ -542,7 +550,7 @@ Overall: **41.2%** (3011 of 7314 public modules, types, and callables). Data mem
 
 DOC001 undocumented public item, DOC002 parameter not documented, DOC003 documented parameter missing from the signature (stale doc), DOC004 return value not documented, DOC005 raised exception not documented.
 
-DOC001: 4303, DOC004: 1
+DOC001: 4353, DOC004: 1
 
 - DOC004 `app.py:47` return value of run_freedom_headless is not documented
 - DOC001 `docker-entrypoint.sh:1` module docker-entrypoint.sh is not documented
@@ -579,6 +587,9 @@ DOC001: 4303, DOC004: 1
 - DOC001 `fuzz/fuzz_download.c:1` module fuzz/fuzz_download.c is not documented
 - DOC001 `fuzz/fuzz_download.c:31` function LLVMFuzzerTestOneInput is not documented
 - DOC001 `fuzz/fuzz_exact_key.c:22` function LLVMFuzzerTestOneInput is not documented
+- DOC001 `fuzz/fuzz_ext_msg.c:1` module fuzz/fuzz_ext_msg.c is not documented
+- DOC001 `fuzz/fuzz_ext_msg.c:14` struct shadow is not documented
+- DOC001 `fuzz/fuzz_ext_msg.c:25` function LLVMFuzzerTestOneInput is not documented
 - DOC001 `fuzz/fuzz_fb_cmdline.c:1` module fuzz/fuzz_fb_cmdline.c is not documented
 - DOC001 `fuzz/fuzz_find_text.c:9` macro MAXP is not documented
 - DOC001 `fuzz/fuzz_find_text.c:11` function LLVMFuzzerTestOneInput is not documented
@@ -692,8 +703,8 @@ DOC001: 4303, DOC004: 1
 - DOC001 `gui/browser_ui.c:914` function saving is not documented
 - DOC001 `gui/browser_ui.c:1020` function redraws is not documented
 - DOC001 `gui/browser_ui.c:1033` function moves is not documented
-- DOC001 `gui/browser_ui.c:1372` function flow is not documented
-- DOC001 `gui/browser_ui.c:1394` function cost is not documented
+- DOC001 `gui/browser_ui.c:1379` function flow is not documented
+- DOC001 `gui/browser_ui.c:1401` function cost is not documented
 - DOC001 `gui/browser_ui_internal.h:1` module gui/browser_ui_internal.h is not documented
 - DOC001 `gui/browser_ui_internal.h:31` macro UI_TEXT_MARGIN is not documented
 - DOC001 `gui/browser_ui_internal.h:41` struct ui_rgb is not documented
@@ -796,6 +807,11 @@ DOC001: 4303, DOC004: 1
 - DOC001 `gui/bui_export.c:812` function ui_render_png_frames is not documented
 - DOC001 `gui/bui_export.c:818` function ui_render_pdf_images is not documented
 - DOC001 `gui/bui_export.c:855` function in is not documented
+- DOC001 `gui/bui_ext.c:1` module gui/bui_ext.c is not documented
+- DOC001 `gui/bui_ext.c:18` function ext_bg_stop is not documented
+- DOC001 `gui/bui_ext.c:49` function ext_route_page is not documented
+- DOC001 `gui/bui_ext.c:62` function ext_from_bg is not documented
+- DOC001 `gui/bui_ext.c:81` function ext_window_gone is not documented
 - DOC001 `gui/bui_fetch.c:1` module gui/bui_fetch.c is not documented
 - DOC001 `gui/bui_fetch.c:3` function records is not documented
 - DOC001 `gui/bui_fetch.c:6` macro _GNU_SOURCE is not documented
@@ -974,10 +990,10 @@ DOC001: 4303, DOC004: 1
 - DOC001 `gui/bui_nav.c:199` function ws_apply_ops is not documented
 - DOC001 `gui/bui_nav.c:210` function sf_ws_url_check is not documented
 - DOC001 `gui/bui_nav.c:325` function tab_index_of_uid is not documented
-- DOC001 `gui/bui_nav.c:644` function more is not documented
-- DOC001 `gui/bui_nav.c:688` function apply_click_result is not documented
-- DOC001 `gui/bui_nav.c:992` function input_at_point is not documented
-- DOC001 `gui/bui_nav.c:1021` function GET is not documented
+- DOC001 `gui/bui_nav.c:651` function more is not documented
+- DOC001 `gui/bui_nav.c:695` function apply_click_result is not documented
+- DOC001 `gui/bui_nav.c:999` function input_at_point is not documented
+- DOC001 `gui/bui_nav.c:1028` function GET is not documented
 - DOC001 `gui/bui_oof.c:1` module gui/bui_oof.c is not documented
 - DOC001 `gui/bui_oof.c:6` macro _GNU_SOURCE is not documented
 - DOC001 `gui/bui_oof.c:137` function band_common_box is not documented
@@ -1036,12 +1052,4 @@ DOC001: 4303, DOC004: 1
 - DOC001 `gui/bui_shared.h:20` function build_js_filter is not documented
 - DOC001 `gui/bui_shared.h:21` function build_impersonate_optin is not documented
 - DOC001 `gui/bui_shared.h:22` function freedom_write_dir is not documented
-- DOC001 `gui/bui_shared.h:23` function aa_commit is not documented
-- DOC001 `gui/bui_shared.h:24` function add_current_host_to_list is not documented
-- DOC001 `gui/bui_shared.h:25` function load_favorites is not documented
-- DOC001 `gui/bui_shared.h:26` function omni_refresh is not documented
-- DOC001 `gui/bui_shared.h:27` function profile_sync is not documented
-- DOC001 `gui/bui_shared.h:28` function remember_visit is not documented
-- DOC001 `gui/bui_shared.h:29` function bookmark_star_state is not documented
-- DOC001 `gui/bui_shared.h:30` function bookmark_toggle_current is not documented
-- ... 3804 more in `api/warnings.jsonl`
+- ... 3854 more in `api/warnings.jsonl`

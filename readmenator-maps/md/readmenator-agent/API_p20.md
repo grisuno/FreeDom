@@ -1,6 +1,21 @@
 # API (page 20 of 20)
 Previous: [API_p19.md](API_p19.md)
 
+## src/webfont_load.c
+Depends on: `include/data_url.h`, `include/req_meta.h`, `include/text_shape.h`, `include/url.h`, `include/webfont.h`, `include/webfont_load.h`
+- `here` (function) `src/webfont_load.c:23` `* filtered here (a "" hint may still name one);`
+- `ctype_ok` (function) `src/webfont_load.c:25` `static int ctype_ok(const char *ct)` -- Content types worth downloading as fonts.
+- `key_find` (function) `src/webfont_load.c:68` `static int key_find(wf_key *keys, size_t nkeys, unsigned h, int b, int i)`
+- `ref` (function) `src/webfont_load.c:172` `* their ref (the register call copies what it keeps). */ if (!is_data) free(fbytes);`
+- `scan_inline` (function) `src/webfont_load.c:183` `static void scan_inline(const char *html, size_t len, const char *page_url,
+                     ...` -- Finds inline <style>...</style> bodies in html (case-insensitive tags) and processes each sheet's refs against the...
+- `document_pass` (function) `src/webfont_load.c:234` `static int document_pass(wf_fetch_fn fetch, void *fctx, const char *page_url,
+                   ...`
+- `wf_load_document` (function) `src/webfont_load.c:269` `int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
+                     co...`
+- `wf_prefetch_document` (function) `src/webfont_load.c:275` `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
+                   ...`
+
 ## src/wire_h2.c
 Depends on: `include/wire_identity.h`
 - `real_of` (function) `src/wire_h2.c:30` `static void *real_of(const char *name)` -- _Static_assert(sizeof(wid_h2_setting) == sizeof(nghttp2_settings_entry), "settings layout")...

@@ -282,6 +282,7 @@ void wx_manifest_free(wx_manifest *m) {
     free(m->scripts);
     free(m->id); free(m->name); free(m->version); free(m->description); free(m->default_locale);
     list_free(&m->dnr_paths);
+    list_free(&m->bg_scripts);
     free(m->json);
     memset(m, 0, sizeof *m);
 }
@@ -317,6 +318,29 @@ static int read_dnr(const jsl_doc *d, int root, wx_list *l) {
     return 0;
 }
 
+/* background.scripts, or a classic background.service_worker; a module worker or any unsafe
+ * path leaves the extension without background (fail closed). */
+static int read_bg(const jsl_doc *d, int root, wx_list *l) {
+    int b = jsl_get(d, root, "background");
+    if (jsl_type_of(d, b) != JSL_OBJECT) return 0;
+    const char *type = jsl_get_str(d, b, "type");
+    if (type != NULL && strcmp(type, "classic") != 0) return 0;
+    if (jsl_get(d, b, "scripts") >= 0) {
+        if (read_list(d, b, "scripts", 1, l) != 0) list_free(l);
+        return 0;
+    }
+    size_t sl = 0;
+    const char *s = jsl_str(d, jsl_get(d, b, "service_worker"), &sl);
+    if (s == NULL || strlen(s) != sl) return 0;
+    if (s[0] == '/') { ++s; --sl; }
+    if (!wx_path_ok(s)) return 0;
+    if (s[0] == '.' && s[1] == '/') { s += 2; sl -= 2; }
+    l->v = (char **)calloc(1, sizeof *l->v);
+    if (l->v == NULL || (l->v[0] = dup_n(s, sl)) == NULL) return -1;
+    l->n = 1;
+    return 0;
+}
+
 wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out) {
     if (out == NULL) return WX_ERR_NULL;
     memset(out, 0, sizeof *out);
@@ -348,7 +372,7 @@ wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_i
         for (size_t i = 0; i < n; ++i)
             if (read_cscript(d, jsl_at(d, cs, i), &out->scripts[out->n_scripts]) == 0) out->n_scripts++;
     }
-    if (read_dnr(d, r, &out->dnr_paths) != 0) { st = WX_ERR_OOM; goto done; }
+    if (read_dnr(d, r, &out->dnr_paths) != 0 || read_bg(d, r, &out->bg_scripts) != 0) { st = WX_ERR_OOM; goto done; }
     out->json = jsl_write(d, r, &out->json_len);
     if (out->json == NULL) st = WX_ERR_OOM;
 done:
@@ -413,7 +437,7 @@ void wx_buf_free(wx_buf *b) { if (b) { free(b->p); memset(b, 0, sizeof *b); } }
 
 int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len) {
     if (b == NULL || (data == NULL && len != 0)) return -1;
-    if (kind < WX_ITEM_CSS || kind > WX_ITEM_META || run_at > WX_RUN_IDLE) return -1;
+    if (kind < WX_ITEM_CSS || kind > WX_ITEM_META || run_at > WX_RUN_BG) return -1;
     if (b->count >= WX_MAX_ITEMS) return -1;
     size_t base = b->n ? b->n : WX_HDR;
     if (len > WX_MAX_BUNDLE || base + WX_ITEM_HDR > WX_MAX_BUNDLE - len) return -1;
@@ -461,6 +485,23 @@ uint8_t *wx_buf_take(wx_buf *b, size_t *len) {
     return p;
 }
 
+uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n) {
+    if (p == NULL || n < WX_HDR || n > WX_MAX_BUNDLE || memcmp(p, "WXB1", 4) != 0) return 0;
+    uint32_t c = rd32(p + 4);
+    uint64_t m = 0;
+    size_t off = WX_HDR;
+    for (uint32_t i = 0; i < c && i < WX_MAX_ITEMS; ++i) {
+        if (n - off < WX_ITEM_HDR) return 0;
+        const uint8_t *h = p + off;
+        uint32_t len = rd32(h + 4);
+        if (len > n - off - WX_ITEM_HDR) return 0;
+        unsigned ext = (unsigned)(h[2] | (h[3] << 8));
+        if (h[0] == WX_ITEM_META && ext < 64) m |= (uint64_t)1 << ext;
+        off += WX_ITEM_HDR + len;
+    }
+    return off == n ? m : 0;
+}
+
 int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count) {
     if (count) *count = 0;
     if (p == NULL || items == NULL || n < WX_HDR || n > WX_MAX_BUNDLE || memcmp(p, "WXB1", 4) != 0) return -1;
@@ -471,7 +512,7 @@ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, siz
         if (n - off < WX_ITEM_HDR) return -1;
         const uint8_t *h = p + off;
         uint32_t len = rd32(h + 4);
-        if (h[0] < WX_ITEM_CSS || h[0] > WX_ITEM_META || h[1] > WX_RUN_IDLE) return -1;
+        if (h[0] < WX_ITEM_CSS || h[0] > WX_ITEM_META || h[1] > WX_RUN_BG) return -1;
         if (len > n - off - WX_ITEM_HDR) return -1;
         items[i].kind = (wx_item_kind)h[0];
         items[i].run_at = (wx_run_at)h[1];
@@ -495,7 +536,7 @@ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, siz
 
 /* The browser/chrome object of one extension, from its META (spec/webext.md section 6). */
 static const char WX_FACTORY[] =
-"function(m){"
+"function(m,ch,bg){"
 "var own=Object.prototype.hasOwnProperty,id=String(m.id),base='moz-extension://'+id+'/',low={},msgs=m.messages||{};"
 "for(var k in msgs)if(own.call(msgs,k))low[k.toLowerCase()]=msgs[k];"
 "function gm(name,subs){var e=low[String(name).toLowerCase()];if(!e||typeof e.message!=='string')return '';"
@@ -525,16 +566,47 @@ static const char WX_FACTORY[] =
 "if(Array.isArray(v))return v.map(locv);if(v&&typeof v==='object'){var o={};for(var k in v)if(own.call(v,k))o[k]=locv(v[k]);return o;}return v;}"
 "function url(p){p=String(p);return base+(p.charAt(0)==='/'?p.slice(1):p);}"
 "var NOCONN='Could not establish connection. Receiving end does not exist.';"
+"var pend=Object.create(null),onMsg=ev(),lis=[];"
+"var rawAdd=onMsg.addListener,rawRm=onMsg.removeListener;"
+"onMsg.addListener=function(f){rawAdd(f);if(typeof f==='function'&&lis.indexOf(f)<0)lis.push(f);};"
+"onMsg.removeListener=function(f){rawRm(f);var i=lis.indexOf(f);if(i>=0)lis.splice(i,1);};"
+"function nocb(cb,err){Promise.resolve().then(function(){rt.lastError={message:err};try{cb(undefined);}finally{rt.lastError=undefined;}});return undefined;}"
+"function ask(kind,pre,msg,cb){var j;try{j=JSON.stringify(msg===undefined?null:msg);}catch(e){if(typeof cb==='function')return nocb(cb,String(e&&e.message||e));return Promise.reject(e);}"
+"if(j===undefined)j='null';"
+"if(!ch){if(typeof cb==='function')return nocb(cb,NOCONN);return Promise.reject(new Error(NOCONN));}"
+"var id=ch(),p=new Promise(function(res,rej){pend[id]={res:res,rej:rej};});"
+"if(!ch(kind+'\\t'+id+'\\t'+pre+j)){delete pend[id];p=Promise.reject(new Error(NOCONN));}"
+"if(typeof cb==='function'){p.then(function(v){cb(v);},function(e){rt.lastError={message:String(e&&e.message||e)};try{cb(undefined);}finally{rt.lastError=undefined;}});return undefined;}"
+"return p;}"
+"function dispatch(k,n,msg,sender){var yes=bg?'r':'R',no=bg?'x':'X',done=false,keep=false;"
+"function reply(v){if(done)return;done=true;var j;try{j=JSON.stringify(v===undefined?null:v);}catch(e){j='null';}ch(yes+'\\t'+n+'\\t'+(j===undefined?'null':j));}"
+"lis.slice().forEach(function(f){var r;try{r=f(msg,sender,reply);}catch(e){Promise.reject(e);return;}"
+"if(r===true)keep=true;else if(r&&typeof r.then==='function'){keep=true;r.then(reply,function(){if(!done){done=true;ch(no+'\\t'+n+'\\t1');}});}});"
+"if(!done&&!keep){done=true;ch(no+'\\t'+n+'\\t1');}}"
+"if(ch)ch(function(s){s=String(s);var a=s.indexOf('\\t',2),k=s.charAt(0),n=+s.slice(2,a),rest=s.slice(a+1);"
+"if(a<0||!(n>=0))return false;"
+"if(k==='r'||k==='x'){var q=pend[n];if(!q)return false;delete pend[n];"
+"if(k==='x'){if(rest==='1')q.res(undefined);else q.rej(new Error(NOCONN));return true;}"
+"var v;try{v=JSON.parse(rest);}catch(e){v=undefined;}q.res(v);return true;}"
+"if((bg&&k==='m')||(!bg&&k==='t')){if(lis.length===0)return false;var snd={id:id},msg;"
+"try{if(bg){var t=rest.indexOf('\\t');var o=JSON.parse(rest.slice(0,t));snd.url=o.url;snd.tab=o.tab;snd.frameId=o.frameId;"
+"try{snd.origin=new URL(o.url).origin;}catch(e){}msg=JSON.parse(rest.slice(t+1));}else msg=JSON.parse(rest);}catch(e){return false;}"
+"dispatch(k,n,msg,snd);return true;}"
+"return false;});"
 "var rt={id:id,lastError:undefined,getManifest:function(){return locv(clone(m.manifest));},getURL:url,"
-"sendMessage:function(){var cb=arguments[arguments.length-1];if(typeof cb==='function'){"
-"Promise.resolve().then(function(){rt.lastError={message:NOCONN};try{cb(undefined);}finally{rt.lastError=undefined;}});return undefined;}"
-"return Promise.reject(new Error(NOCONN));},"
+"sendMessage:function(){var a=Array.prototype.slice.call(arguments),cb;if(typeof a[a.length-1]==='function')cb=a.pop();"
+"var msg=a.length>=3?a[1]:a[0];return ask('m','',msg,cb);},"
 "connect:function(){var od=ev();var port={name:'',onMessage:ev(),onDisconnect:od,postMessage:function(){},disconnect:function(){}};return port;},"
-"onMessage:ev(),onConnect:ev(),onInstalled:ev(),onStartup:ev()};"
-"return{runtime:rt,"
+"onMessage:onMsg,onConnect:ev(),onInstalled:ev(),onStartup:ev(),"
+"getPlatformInfo:function(cb){return done({os:'linux',arch:'x86-64'},cb);}};"
+"var api={runtime:rt,"
 "i18n:{getMessage:gm,getUILanguage:function(){return 'en-US';},getAcceptLanguages:function(cb){return done(['en-US','en'],cb);}},"
 "storage:{local:area(),sync:area(),session:area(),onChanged:ev()},"
-"extension:{getURL:url,inIncognitoContext:false}};}";
+"extension:{getURL:url,inIncognitoContext:false}};"
+"if(bg){api.tabs={sendMessage:function(tab,msg){var a=Array.prototype.slice.call(arguments,2),cb;if(typeof a[a.length-1]==='function')cb=a.pop();"
+"return ask('t',(Number(tab)>>>0)+'\\t',msg,cb);},onUpdated:ev(),onRemoved:ev(),onActivated:ev()};"
+"Promise.resolve().then(function(){});}"
+"return api;}";
 
 typedef struct sbuf { char *p; size_t n, cap; int bad; } sbuf;
 
@@ -556,9 +628,19 @@ static void sput(sbuf *s, const char *t, size_t l) {
 
 #define SLIT(s, lit) sput((s), (lit), sizeof(lit) - 1)
 
-char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len) {
+static int ident_ok(const char *c) {
+    if (c == NULL || *c == '\0' || strlen(c) > 64) return 0;
+    for (const char *p = c; *p; ++p)
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_'
+              || (p != c && *p >= '0' && *p <= '9')))
+            return 0;
+    return 1;
+}
+
+char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
+                       const char *chan, size_t *len) {
     if (len) *len = 0;
-    if (items == NULL) return NULL;
+    if (items == NULL || (chan != NULL && !ident_ok(chan))) return NULL;
     const wx_item *meta = NULL;
     size_t js = 0;
     for (size_t i = 0; i < n; ++i) {
@@ -568,11 +650,23 @@ char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_
     }
     if (meta == NULL || js == 0) return NULL;
     sbuf s = { NULL, 0, 0, 0 };
-    SLIT(&s, "(function(){var __freedomWx=(");
+    SLIT(&s, "(function(){var __freedomCh=");
+    if (chan != NULL) {
+        /* captured and deleted before anything else runs: the page never sees the channel */
+        sput(&s, chan, strlen(chan));
+        SLIT(&s, ";delete ");
+        sput(&s, chan, strlen(chan));
+        SLIT(&s, ";");
+    } else {
+        SLIT(&s, "null;");
+    }
+    SLIT(&s, "var __freedomWx=(");
     sput(&s, WX_FACTORY, sizeof WX_FACTORY - 1);
     SLIT(&s, ")(");
     sput(&s, meta->data, meta->len);
-    SLIT(&s, ");(function(browser,chrome){\n");
+    if (run_at == WX_RUN_BG) SLIT(&s, ",__freedomCh,1);");
+    else SLIT(&s, ",__freedomCh,0);");
+    SLIT(&s, "__freedomCh=null;(function(browser,chrome){\n");
     for (size_t i = 0; i < n; ++i) {
         if (items[i].ext != ext || items[i].kind != WX_ITEM_JS || items[i].run_at != run_at) continue;
         sput(&s, items[i].data, items[i].len);
@@ -582,4 +676,8 @@ char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_
     if (s.bad) { free(s.p); return NULL; }
     if (len) *len = s.n;
     return s.p;
+}
+
+char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len) {
+    return wx_js_program_ch(items, n, ext, run_at, NULL, len);
 }

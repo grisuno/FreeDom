@@ -1,5 +1,97 @@
-# Subsystem: src (page 8 of 14)
+# Subsystem: src (page 8 of 15)
 Previous: [KB_src_p7.md](KB_src_p7.md)
+
+## src/js_intl.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ji_install` (function, line 423) `int ji_install(js_context *ctx)`
+- Depends on: `include/js_intl.h`
+
+## src/js_link.c
+- Doc: jl_hook: js_link -- see include/js_link.h and spec/link_sheets.md.  #include "js_link.h"...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jl_hook` (struct, line 13)
+  - `fn` (type_alias, line 13) `typedef struct jl_hook { jl_reply_fn fn;`
+  - `n_reply` (function, line 16) `static JSValue n_reply(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,
+     ...`
+  - `jl_install` (function, line 50) `jd_status jl_install(js_context *ctx, jl_reply_fn fn, void *fn_ctx)`
+  - `call_host` (function, line 69) `static int call_host(JSContext *c, uint32_t which, int argc, JSValue *argv)`
+  - `jl_start` (function, line 87) `int jl_start(js_context *ctx, uint32_t id, dom_node_id h, const char *url, const char *dest)`
+  - `jl_fire` (function, line 94) `int jl_fire(js_context *ctx, dom_node_id h, int ok)`
+  - `JL_SLOT` (macro, line 48) `#define JL_SLOT`
+- Depends on: `include/js_link.h`, `include/js_sandbox.h`, `src/js_native_internal.h`
+
+## src/js_location.c
+- Doc: jd_lp_set: Defines a string property on the __locParts data object from a (ptr,len) span. * The...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jd_lp_set` (function, line 25) `static void jd_lp_set(JSContext *ctx, JSValue obj, const char *name,
+                      const ...`
+  - `jl_m_hist_target` (function, line 36) `JSValue jl_m_hist_target(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `jd_set_location` (function, line 165) `jd_status jd_set_location(js_context *ctx, const char *href, const url_parts *parts)`
+  - `jd_take_nav_request` (function, line 199) `int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)`
+  - `jd_take_scroll` (function, line 242) `int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N])`
+  - `jd_take_history` (function, line 277) `char *jd_take_history(js_context *ctx, int *go)`
+  - `jd_frag_push` (function, line 308) `int jd_frag_push(js_context *ctx, const char *url, int replace)`
+  - `jd_pop_state` (function, line 332) `int jd_pop_state(js_context *ctx, int index)`
+  - `numbers` (function, line 238) `* numbers (never as source);`
+- Depends on: `include/js_dom.h`, `include/url.h`, `src/js_location_internal.h`, `src/js_native_internal.h`
+
+## src/js_location_internal.h
+- Doc: Private to js_dom.c / js_location.c: the dom.histTarget native lives with the
+- Layer: utility
+- Language: h
+- Symbols:
+  - `header` (function, line 6) `* stay out of every public header (include/ never sees quickjs.h). */ #include "quickjs.h" JSValue...`
+  - `FREEDOM_JS_LOCATION_INTERNAL_H` (macro, line 2) `#define FREEDOM_JS_LOCATION_INTERNAL_H`
+- Imported by: `src/js_dom.c`, `src/js_location.c`
+
+## src/js_media.c
+- Doc: jm_hook: The hook rides as the native function's own data (never reachable from page script): a...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jm_hook` (struct, line 38)
+  - `fn` (type_alias, line 38) `typedef struct jm_hook { jm_frames_fn fn;`
+  - `n_probe` (function, line 19) `static JSValue n_probe(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_frames` (function, line 41) `static JSValue n_frames(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,
+    ...`
+  - `jm_install` (function, line 144) `jd_status jm_install(js_context *ctx, jm_frames_fn frames, void *frames_ctx)`
+- Depends on: `include/js_media.h`, `include/js_sandbox.h`, `include/media_probe.h`, `src/js_native_internal.h`
+
+## src/js_mse.c
+- Doc: state_of: if (s != NULL) { s->fn = fn; s->ctx = ctx; } return s; } static void...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `parser` (struct, line 17)
+  - `jme_state` (struct, line 25)
+  - `window` (struct, line 112)
+  - `init` (type_alias, line 16) `typedef struct parser { f4_init init;`
+  - `to` (type_alias, line 111) `typedef struct window { int64_t offset, from, to;`
+  - `jme_state_new` (function, line 31) `jme_state *jme_state_new(jme_request_fn fn, void *ctx)`
+  - `parser_reset` (function, line 37) `static void parser_reset(parser *p)`
+  - `jme_state_free` (function, line 39) `void jme_state_free(jme_state *s)`
+  - `state_of` (function, line 47) `static jme_state *state_of(JSContext *ctx, JSValueConst *data)`
+  - `to_us` (function, line 55) `static int64_t to_us(JSContext *ctx, JSValueConst v)`
+  - `rep_value` (function, line 63) `static JSValue rep_value(JSContext *ctx, const mw_rep *r)`
+  - `n_req` (function, line 77) `static JSValue n_req(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,
+       ...`
+  - `grow` (function, line 98) `static int grow(parser *p, const uint8_t *d, size_t n)`
+  - `forward` (function, line 115) `static int forward(jme_state *s, uint32_t pl, uint32_t sb, f4_kind kind, const f4_seg *g,
+       ...`
+  - `n_append` (function, line 132) `static JSValue n_append(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,
+    ...`
+  - `n_reset` (function, line 179) `static JSValue n_reset(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,
+     ...`
+  - `def` (function, line 326) `static void def(JSContext *ctx, JSValueConst o, const char *name, JSCFunctionData *fn, int argc, ...`
+  - `jme_install` (function, line 330) `jd_status jme_install(js_context *jc, jme_state *s)`
+  - `US` (macro, line 15) `#define US`
+- Depends on: `include/fmp4.h`, `include/js_mse.h`, `include/js_sandbox.h`, `src/js_native_internal.h`
 
 ## src/js_native.c
 - Doc: jn_css_ok: __cssOk(decl): 1 when the cascade keeps `decl` ("prop: value") whole.
@@ -388,104 +480,6 @@ static const char JT_W...`
   - `OFF_SALT` (macro, line 62) `#define OFF_SALT`
   - `OFF_NONCE` (macro, line 63) `#define OFF_NONCE`
 - Depends on: `include/local_store.h`
-
-## src/mask_cache.c
-- Doc: One retained mask. tick orders recency (larger = more recent); buf NULL = free slot.
-- Layer: infrastructure
-- Language: c
-- Symbols:
-  - `mkc_entry` (struct, line 7)
-  - `mkc_cache` (struct, line 15)
-  - `key` (type_alias, line 7) `typedef struct mkc_entry { mkc_key key;`
-  - `key_eq` (function, line 22) `static int key_eq(const mkc_key *a, const mkc_key *b)`
-  - `drop` (function, line 28) `static void drop(mkc_cache *c, mkc_entry *e)`
-  - `find` (function, line 36) `static mkc_entry *find(mkc_cache *c, const mkc_key *k)`
-  - `oldest` (function, line 42) `static mkc_entry *oldest(mkc_cache *c)`
-  - `mkc_new` (function, line 49) `mkc_cache *mkc_new(size_t byte_budget, size_t max_entries)`
-  - `mkc_clear` (function, line 60) `void mkc_clear(mkc_cache *c)`
-  - `mkc_free` (function, line 65) `void mkc_free(mkc_cache *c)`
-  - `mkc_get` (function, line 72) `const unsigned char *mkc_get(mkc_cache *c, const mkc_key *k, int *stride)`
-  - `mkc_put` (function, line 81) `unsigned char *mkc_put(mkc_cache *c, const mkc_key *k, int stride)`
-  - `mkc_bytes` (function, line 111) `size_t mkc_bytes(const mkc_cache *c)`
-  - `mkc_count` (function, line 113) `size_t mkc_count(const mkc_cache *c)`
-- Depends on: `include/mask_cache.h`
-
-## src/media_convert.c
-- Doc: media_convert -- decoded AVFrame to wire bytes.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `dim_ok` (function, line 15) `static int dim_ok(int v)`
-  - `row_stride` (function, line 17) `static size_t row_stride(int w)`
-  - `mcv_video_bytes` (function, line 21) `size_t mcv_video_bytes(int w, int h)`
-  - `mcv_video` (function, line 26) `int mcv_video(struct SwsContext **sws, const AVFrame *f, uint8_t *dst, int w, int h)`
-  - `mcv_pcm_bytes` (function, line 43) `size_t mcv_pcm_bytes(int samples, int channels)`
-  - `to_s16` (function, line 48) `static int16_t to_s16(float v)`
-  - `mcv_audio` (function, line 55) `void mcv_audio(const AVFrame *f, uint8_t *dst, int channels)`
-  - `MCV_ALIGN` (macro, line 11) `#define MCV_ALIGN`
-  - `MCV_BGRA_BYTES` (macro, line 12) `#define MCV_BGRA_BYTES`
-  - `MCV_S16_MAX` (macro, line 13) `#define MCV_S16_MAX`
-- Depends on: `include/media_convert.h`
-
-## src/media_decoder.c
-- Doc: send_error: #include <signal.h> #include <stdint.h> #include <stdio.h> #include <stdlib.h>...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `mem_src` (struct, line 56)
-  - `decoder_ctx` (struct, line 124)
-  - `out_fd` (type_alias, line 123) `typedef struct decoder_ctx { int out_fd;`
-  - `send_error` (function, line 46) `static void send_error(int fd, const char *msg)`
-  - `mem_read` (function, line 58) `static int mem_read(void *o, uint8_t *buf, int n)`
-  - `mem_seek` (function, line 68) `static int64_t mem_seek(void *o, int64_t off, int whence)`
-  - `mem_pb_free` (function, line 81) `static void mem_pb_free(AVIOContext *pb)`
-  - `mem_close` (function, line 89) `static void mem_close(AVFormatContext **f)`
-  - `mem_open` (function, line 97) `static AVFormatContext *mem_open(const uint8_t *data, size_t len)`
-  - `decoder_close` (function, line 150) `static void decoder_close(decoder_ctx *dc)`
-  - `video_init` (function, line 166) `static int video_init(decoder_ctx *dc)`
-  - `decoder_init` (function, line 189) `static int decoder_init(decoder_ctx *dc, const uint8_t *data, size_t len)`
-  - `frame_pts_us` (function, line 250) `static int64_t frame_pts_us(const AVFrame *f, AVRational tb, int64_t fallback)`
-  - `av_rescale_q` (function, line 252) `return av_rescale_q(f->pts, tb, (AVRational)`
-  - `shifted` (function, line 256) `static int64_t shifted(int64_t pts_us, int64_t by_us)`
-  - `send_video_frame` (function, line 262) `static void send_video_frame(decoder_ctx *dc, int64_t pts_us)`
-  - `send_audio_frame` (function, line 280) `static void send_audio_frame(decoder_ctx *dc, int64_t pts_us)`
-  - `decode_segment` (function, line 303) `static int decode_segment(decoder_ctx *dc, const uint8_t *data, size_t len)`
-  - `drain` (function, line 397) `static void drain(decoder_ctx *dc)`
-  - `restart` (function, line 417) `static void restart(decoder_ctx *dc)`
-  - `decoder_confine` (function, line 434) `static int decoder_confine(void)`
-  - `media_decoder_run` (function, line 446) `void media_decoder_run(int out_fd, int cmd_fd)`
-  - `media_decoder_spawn` (function, line 511) `int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd)`
-  - `dropped` (function, line 388) `* the codec in permanent EOF state: every segment after the first decoded * one was silently dropped ("plays a...`
-  - `fd` (function, line 531) `* prevent the Wayland display fd (inherited from the parent) from * surviving the exec. An inherited Wayland fd...`
-  - `_POSIX_C_SOURCE` (macro, line 23) `#define _POSIX_C_SOURCE`
-- Depends on: `include/media_convert.h`, `include/media_decoder.h`, `include/os_sandbox.h`, `include/util.h`
-
-## src/media_frames.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `mf_init` (function, line 10) `void mf_init(mf_set *s)`
-  - `mf_free` (function, line 14) `void mf_free(mf_set *s)`
-  - `frame_bytes` (function, line 20) `static size_t frame_bytes(uint32_t w, uint32_t h)`
-  - `mf_admit` (function, line 22) `int mf_admit(const mf_set *s, int64_t pts_us, uint32_t w, uint32_t h)`
-  - `mf_push` (function, line 32) `int mf_push(mf_set *s, int64_t pts_us, uint32_t w, uint32_t h, uint8_t *argb)`
-  - `mf_at` (function, line 40) `int mf_at(const mf_set *s, int64_t t_us)`
-  - `mf_write` (function, line 48) `int mf_write(mf_io_fn wr, void *ctx, const mf_set *s)`
-  - `mf_read` (function, line 63) `int mf_read(mf_io_fn rd, void *ctx, mf_set *out)`
-- Depends on: `include/media_frames.h`
-
-## src/media_frames_run.c
-- Doc: rd_until: #include <string.h> #include <sys/wait.h> #include <time.h> #include <unistd.h>...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `now_ms` (function, line 20) `static int64_t now_ms(void)`
-  - `rd_until` (function, line 27) `static int rd_until(int fd, void *dst, size_t n, int64_t deadline)`
-  - `wr_all` (function, line 48) `static int wr_all(int fd, const void *src, size_t n)`
-  - `collect` (function, line 60) `static void collect(int fd, mf_set *out, int64_t deadline)`
-  - `mf_decode_media` (function, line 93) `int mf_decode_media(const uint8_t *bytes, size_t len, mf_set *out)`
-  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-- Depends on: `include/media_decoder.h`, `include/media_frames.h`
 
 
 Next: [KB_src_p9.md](KB_src_p9.md)

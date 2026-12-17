@@ -1,11 +1,11 @@
 # `include/webext_store.h`
 
-> Source: [include/webext_store.h:1](../../include/webext_store.h#L1) | language `h` | coverage 64.3% | [API index](../index.md)
+> Source: [include/webext_store.h:1](../../include/webext_store.h#L1) | language `h` | coverage 62.5% | [API index](../index.md)
 
 ## Contents
 
 - **Type Aliases:** [`wxs_store`](#wxs_store)
-- **Functions:** [`wxs_load_root`](#wxs_load_root), [`wxs_load_dirs`](#wxs_load_dirs), [`wxs_count`](#wxs_count), [`wxs_id`](#wxs_id), [`wxs_name`](#wxs_name), [`wxs_bundle_for`](#wxs_bundle_for), [`wxs_styles`](#wxs_styles), [`make`](#make), [`wxs_redirect_body`](#wxs_redirect_body), [`wxs_mime_of`](#wxs_mime_of), [`wxs_net_rule_count`](#wxs_net_rule_count), [`wxs_free`](#wxs_free)
+- **Functions:** [`wxs_load_root`](#wxs_load_root), [`wxs_load_dirs`](#wxs_load_dirs), [`wxs_count`](#wxs_count), [`wxs_id`](#wxs_id), [`wxs_name`](#wxs_name), [`wxs_bundle_for`](#wxs_bundle_for), [`wxs_styles`](#wxs_styles), [`make`](#make), [`wxs_redirect_body`](#wxs_redirect_body), [`wxs_mime_of`](#wxs_mime_of), [`wxs_net_rule_count`](#wxs_net_rule_count), [`wxs_free`](#wxs_free), [`wxs_ext_id`](#wxs_ext_id), [`none`](#none)
 
 ## Type Aliases
 
@@ -296,5 +296,48 @@ Idempotent on NULL.
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `s` | `wxs_store *` |  |  |
+
+---
+
+<a id="wxs_ext_id"></a>
+
+### `wxs_ext_id`
+
+`function` `const` | [include/webext_store.h:62](../../include/webext_store.h#L62)
+
+```c
+const char *wxs_ext_id(const wxs_store *s, size_t ext);
+```
+
+The id of extension ext, or NULL.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+
+**Returns:** `char *`
+
+---
+
+<a id="none"></a>
+
+### `none`
+
+`function` | [include/webext_store.h:65](../../include/webext_store.h#L65)
+
+```c
+* when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `md` | `spec/ext_background.` |  |  |
+
+**Returns:** `* when it has`
 
 ---

@@ -409,7 +409,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 **Returns:** `ui_status`
 
-*Calls:* [`apply_theme`](#apply_theme), [`now_ms`](#now_ms), [`aa_commit`](gui.bui_shared.h.md#aa_commit), [`build_host_filter`](gui.bui_shared.h.md#build_host_filter), [`build_impersonate_optin`](gui.bui_shared.h.md#build_impersonate_optin), [`build_js_filter`](gui.bui_shared.h.md#build_js_filter), [`clear_doc`](gui.bui_shared.h.md#clear_doc), [`do_load`](gui.bui_shared.h.md#do_load), [`drain_fetch_results`](gui.bui_shared.h.md#drain_fetch_results), [`frames_drain`](gui.bui_shared.h.md#frames_drain), [`freebug_destroy`](gui.bui_shared.h.md#freebug_destroy), [`freebug_show`](gui.bui_shared.h.md#freebug_show) and 45 more
+*Calls:* [`apply_theme`](#apply_theme), [`now_ms`](#now_ms), [`aa_commit`](gui.bui_shared.h.md#aa_commit), [`build_host_filter`](gui.bui_shared.h.md#build_host_filter), [`build_impersonate_optin`](gui.bui_shared.h.md#build_impersonate_optin), [`build_js_filter`](gui.bui_shared.h.md#build_js_filter), [`clear_doc`](gui.bui_shared.h.md#clear_doc), [`do_load`](gui.bui_shared.h.md#do_load), [`drain_fetch_results`](gui.bui_shared.h.md#drain_fetch_results), [`ext_bg_start`](gui.bui_shared.h.md#ext_bg_start), [`ext_bg_stop`](gui.bui_shared.h.md#ext_bg_stop), [`ext_from_bg`](gui.bui_shared.h.md#ext_from_bg) and 48 more
 
 *Called by:* [`main`](src.freedom.c.md#main)
 
@@ -480,7 +480,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `flow`
 
-`function` | [gui/browser_ui.c:1372](../../gui/browser_ui.c#L1372)
+`function` | [gui/browser_ui.c:1379](../../gui/browser_ui.c#L1379)
 
 ```c
 * flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player frame drop);
@@ -500,7 +500,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `cost`
 
-`function` | [gui/browser_ui.c:1394](../../gui/browser_ui.c#L1394)
+`function` | [gui/browser_ui.c:1401](../../gui/browser_ui.c#L1401)
 
 ```c
 * measured cost (floor 33 ms = the existing ~30 fps ceiling): * cheap pages paint at...

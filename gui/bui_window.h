@@ -48,6 +48,8 @@
 #include "pdf_export.h"
 #include "prefetch.h"
 #include "webext_store.h"
+#include "ext_host.h"
+#include "ext_msg.h"
 #include "prefs.h"
 #include "profile.h"
 #include "cached_fetch.h"
@@ -440,6 +442,8 @@ typedef struct browser_window {
     hb_set   *hosts;    /* /etc/hosts-format blocklist + allowlist; consulted pre-fetch */
     hb_set   *js_hosts; /* js.conf allowlist (HB_LIST_ALLOW): hosts permitted to run JS */
     wxs_store *webext;  /* the user's WebExtensions, loaded once, read-only (spec/webext.md) */
+    xh_group  *xhosts;  /* their backgrounds, one thread + worker each (spec/ext_background.md) */
+    xm_router *xmr;     /* runtime messages in flight between pages and backgrounds */
     int       impersonate_optin; /* user opt-in: FREEDOM_IMPERSONATE=1 or --impersonate (no file) */
     jsp_mode  js_mode;  /* global JS policy (Secure by Default: JSP_ALLOWLIST) */
     nr_config net_cfg;  /* Tor/I2P routing (Privacy by Default: opt-in, off by default) */

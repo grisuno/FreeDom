@@ -266,6 +266,60 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `EK_MAX_BYTES` (macro, line 15) `#define EK_MAX_BYTES`
 - Imported by: `fuzz/fuzz_exact_key.c`, `gui/bui_window.h`, `src/exact_key.c`, `tests/test_exact_key.c`
 
+## include/ext_host.h
+- Doc: xh_out: A message a background produced; data == NULL means that background is gone (crashed or...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `xh_out` (struct, line 24)
+  - `xh_group` (type_alias, line 19) `typedef struct xh_group xh_group;`
+  - `ext` (type_alias, line 24) `typedef struct xh_out { uint16_t ext;`
+  - `xh_group_start` (function, line 32) `xh_group *xh_group_start(const wxs_store *s);`
+  - `xh_group_fd` (function, line 35) `int xh_group_fd(const xh_group *g);`
+  - `xh_group_has` (function, line 38) `int xh_group_has(const xh_group *g, uint16_t ext);`
+  - `xh_group_post` (function, line 42) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);`
+  - `xh_group_take` (function, line 45) `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);`
+  - `xh_group_free` (function, line 48) `void xh_group_free(xh_group *g);`
+  - `FREEDOM_EXT_HOST_H` (macro, line 2) `#define FREEDOM_EXT_HOST_H`
+  - `XH_MAX_INBOX` (macro, line 17) `#define XH_MAX_INBOX`
+  - `XH_MAX_OUTBOX` (macro, line 18) `#define XH_MAX_OUTBOX`
+- Depends on: `include/webext_store.h`
+- Imported by: `gui/bui_window.h`, `src/ext_host.c`
+
+## include/ext_msg.h
+- Doc: xm_parsed: #ifdef __cplusplus #error "Freedom is C11 only" #endif #include <stddef.h> #include...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `xm_parsed` (struct, line 21)
+  - `xm_req` (struct, line 38)
+  - `xm_router` (struct, line 47)
+  - `xm_delivery` (struct, line 78)
+  - `xm_sender` (struct, line 87)
+  - `kind` (type_alias, line 21) `typedef struct xm_parsed { char kind;`
+  - `id` (type_alias, line 37) `typedef struct xm_req { uint64_t id;`
+  - `r` (type_alias, line 46) `typedef struct xm_router { xm_req r[XM_MAX_PENDING];`
+  - `to_bg` (type_alias, line 78) `typedef struct xm_delivery { int to_bg;`
+  - `uid` (type_alias, line 87) `typedef struct xm_sender { uint32_t uid;`
+  - `xm_parse` (function, line 30) `int xm_parse(const char *d, size_t len, xm_parsed *out);`
+  - `xm_format` (function, line 34) `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);`
+  - `xm_init` (function, line 52) `void xm_init(xm_router *x);`
+  - `xm_open` (function, line 56) `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);`
+  - `xm_close` (function, line 62) `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);`
+  - `out` (function, line 65) `* answer is closed and copied to out (up to cap) so the asker can be told. Returns the count * copied. */ size_t...`
+  - `xm_bg_gone` (function, line 70) `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);`
+  - `xm_live` (function, line 72) `size_t xm_live(const xm_router *x);`
+  - `xm_from_window` (function, line 98) `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);`
+  - `xm_from_bg` (function, line 102) `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);`
+  - `xm_notice` (function, line 105) `int xm_notice(const xm_req *q, xm_delivery *out);`
+  - `xm_delivery_free` (function, line 107) `void xm_delivery_free(xm_delivery *d);`
+  - `FREEDOM_EXT_MSG_H` (macro, line 2) `#define FREEDOM_EXT_MSG_H`
+  - `XM_MAX_MSG` (macro, line 15) `#define XM_MAX_MSG`
+  - `XM_MAX_PENDING` (macro, line 16) `#define XM_MAX_PENDING`
+  - `XM_MAX_ID` (macro, line 17) `#define XM_MAX_ID`
+  - `XM_BG_UID` (macro, line 18) `#define XM_BG_UID`
+- Imported by: `fuzz/fuzz_ext_msg.c`, `gui/bui_window.h`, `src/ext_msg.c`, `tests/test_ext_msg.c`, `tests/test_webext.c`
+
 ## include/fb_cmdline.h
 - Doc: fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path #define...
 - Layer: utility
@@ -430,49 +484,6 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FM_MAX_FIELDS` (macro, line 31) `#define FM_MAX_FIELDS`
 - Depends on: `include/url.h`
 - Imported by: `gui/bui_window.h`, `src/form.c`, `tests/test_form.c`
-
-## include/frame_broker.h
-- Doc: fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `fbk_frame` (struct, line 33)
-  - `fbk_table` (struct, line 41)
-  - `fbk_rel` (enum, line 24)
-  - `fbk_verdict` (enum, line 26)
-  - `used` (type_alias, line 32) `typedef struct fbk_frame { int used;`
-  - `f` (type_alias, line 40) `typedef struct fbk_table { fbk_frame f[FBK_MAX_FRAMES];`
-  - `fbk_origin_of` (function, line 45) `int fbk_origin_of(const char *url, char *out, size_t cap);`
-  - `fbk_init` (function, line 48) `int fbk_init(fbk_table *t, const char *top_url);`
-  - `fbk_add` (function, line 52) `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id);`
-  - `fbk_set_url` (function, line 55) `int fbk_set_url(fbk_table *t, int id, const char *url);`
-  - `fbk_remove` (function, line 58) `void fbk_remove(fbk_table *t, int id);`
-  - `it` (function, line 61) `* addresses any other live frame of the tree by it (parent.frames[name]). */ int fbk_serial(const fbk_table *t, int id);`
-  - `fbk_origin` (function, line 65) `const char *fbk_origin(const fbk_table *t, int id);`
-  - `to` (function, line 69) `* to (default port, path and query do not matter). An opaque receiver ("null") matches only "*". NULL => 0. Shared *...`
-  - `FREEDOM_FRAME_BROKER_H` (macro, line 2) `#define FREEDOM_FRAME_BROKER_H`
-  - `FBK_MAX_FRAMES` (macro, line 16) `#define FBK_MAX_FRAMES`
-  - `FBK_MAX_DEPTH` (macro, line 17) `#define FBK_MAX_DEPTH`
-  - `FBK_MAX_MSG` (macro, line 18) `#define FBK_MAX_MSG`
-  - `FBK_ORIGIN_MAX` (macro, line 19) `#define FBK_ORIGIN_MAX`
-  - `FBK_URL_MAX` (macro, line 20) `#define FBK_URL_MAX`
-  - `FBK_NAME_MAX` (macro, line 21) `#define FBK_NAME_MAX`
-  - `FBK_MAX_SERIAL` (macro, line 22) `#define FBK_MAX_SERIAL`
-- Imported by: `fuzz/fuzz_frame_broker.c`, `fuzz/fuzz_popup_link.c`, `gui/bui_window.h`, `src/frame_broker.c`, `src/frame_host.c`, `tests/test_frame_broker.c`, `tests/test_frame_host.c`, `tests/test_popup_link.c`
-
-## include/frame_clock.h
-- Doc: active: frame_clock (fc_) — pure animation frame scheduler.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `fc_clock` (struct, line 15)
-  - `active` (type_alias, line 14) `typedef struct fc_clock { int active;`
-  - `fc_init` (function, line 20) `void fc_init(fc_clock *c);`
-  - `fc_set_active` (function, line 21) `void fc_set_active(fc_clock *c, int active);`
-  - `fc_needs_tick` (function, line 22) `int fc_needs_tick(const fc_clock *c);`
-  - `fc_interval_ms` (function, line 23) `int fc_interval_ms(const fc_clock *c);`
-  - `FREEDOM_FRAME_CLOCK_H` (macro, line 2) `#define FREEDOM_FRAME_CLOCK_H`
-- Imported by: `gui/bui_window.h`, `src/frame_clock.c`, `tests/test_frame_clock.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

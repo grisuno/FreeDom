@@ -56,10 +56,11 @@ telemetry, mandatory API keys or hidden solver workers.
   sandboxed worker with no network, no disk and no new powers. Network blockers built on
   `declarativeNetRequest` work too: **uBlock Origin Lite** loads its 18,800 static rules
   (about 10 µs per request) and blocks trackers and ads in the browser's own fetch path.
-  Background scripts and popups are not supported yet. See `spec/webext.md`.
+  Background scripts run in their own sandboxed worker (no network) and talk to pages through
+  `runtime.sendMessage` and `tabs.sendMessage`. Popups are not supported yet. See `spec/webext.md`.
 - **Agent-safe and agent-friendly.** Deterministic headless mode with `--download-png`,
   `--dump-dom`, `--dump-layout` and `--dump-console`, plus an MCP server.
-- **Tested and fuzzed.** 142 CMocka suites, ASan/UBSan, 75+ libFuzzer targets, and
+- **Tested and fuzzed.** 144 CMocka suites, ASan/UBSan, 75+ libFuzzer targets, and
   measured parity against Firefox (`make parity`, `make wpt`).
 
 ## Quick start

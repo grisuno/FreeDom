@@ -1,6 +1,73 @@
 # Subsystem: include (page 9 of 9)
 Previous: [KB_include_p8.md](KB_include_p8.md)
 
+## include/webext.h
+- Doc: wx_cscript: WX_OK = 0, WX_ERR_NULL, WX_ERR_JSON, WX_ERR_VERSION, WX_ERR_SHAPE, WX_ERR_OOM }...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wx_list` (struct, line 39)
+  - `wx_cscript` (struct, line 45)
+  - `wx_manifest` (struct, line 52)
+  - `wx_buf` (struct, line 95)
+  - `wx_item` (struct, line 119)
+  - `exclude_globs` (type_alias, line 45) `typedef struct wx_cscript { wx_list matches, exclude_matches, include_globs, exclude_globs;`
+  - `manifest_version` (type_alias, line 51) `typedef struct wx_manifest { int manifest_version;`
+  - `kind` (type_alias, line 118) `typedef struct wx_item { wx_item_kind kind;`
+  - `wx_manifest_free` (function, line 71) `void wx_manifest_free(wx_manifest *m);`
+  - `wx_path_ok` (function, line 75) `int wx_path_ok(const char *rel);`
+  - `wx_match_pattern` (function, line 79) `int wx_match_pattern(const char *pattern, const char *url);`
+  - `wx_glob` (function, line 82) `int wx_glob(const char *glob, const char *url);`
+  - `wx_cscript_applies` (function, line 86) `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);`
+  - `wx_i18n_expand` (function, line 91) `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);`
+  - `wx_buf_init` (function, line 102) `void wx_buf_init(wx_buf *b);`
+  - `wx_buf_add` (function, line 106) `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);`
+  - `wx_buf_mark` (function, line 110) `size_t wx_buf_mark(const wx_buf *b, uint32_t *count);`
+  - `wx_buf_rollback` (function, line 111) `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);`
+  - `wx_buf_take` (function, line 115) `uint8_t *wx_buf_take(wx_buf *b, size_t *len);`
+  - `wx_buf_free` (function, line 117) `void wx_buf_free(wx_buf *b);`
+  - `wx_bundle_ext_mask` (function, line 128) `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);`
+  - `inconsistency` (function, line 131) `* inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same...`
+  - `global` (function, line 137) `* defines no global (spec/webext.md section 6). NULL when there is nothing to run, no META, * or on OOM. */ char...`
+  - `wx_js_program_ch` (function, line 144) `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len);`
+  - `FREEDOM_WEBEXT_H` (macro, line 2) `#define FREEDOM_WEBEXT_H`
+  - `WX_MAX_MANIFEST` (macro, line 18) `#define WX_MAX_MANIFEST`
+  - `WX_MAX_SCRIPTS` (macro, line 19) `#define WX_MAX_SCRIPTS`
+  - `WX_MAX_PATTERNS` (macro, line 20) `#define WX_MAX_PATTERNS`
+  - `WX_MAX_FILES` (macro, line 21) `#define WX_MAX_FILES`
+  - `WX_MAX_RULESETS` (macro, line 22) `#define WX_MAX_RULESETS`
+  - `WX_MAX_FILE_BYTES` (macro, line 23) `#define WX_MAX_FILE_BYTES`
+  - `WX_MAX_BUNDLE` (macro, line 24) `#define WX_MAX_BUNDLE`
+  - `WX_MAX_ITEMS` (macro, line 25) `#define WX_MAX_ITEMS`
+  - `WX_MAX_EXTS` (macro, line 26) `#define WX_MAX_EXTS`
+  - `WX_MAX_TEXT_FIELD` (macro, line 27) `#define WX_MAX_TEXT_FIELD`
+  - `WX_URL_MAX` (macro, line 28) `#define WX_URL_MAX`
+- Imported by: `fuzz/fuzz_webext.c`, `fuzz/fuzz_zip_read.c`, `src/ext_host.c`, `src/tab_internal.h`, `src/webext.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_webext.c`
+
+## include/webext_store.h
+- Doc: wxs_load_root: Loads every extension under root (a directory whose subdirectories are...
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `wxs_store` (type_alias, line 20) `typedef struct wxs_store wxs_store;`
+  - `wxs_load_root` (function, line 26) `wxs_store *wxs_load_root(const char *root);`
+  - `wxs_load_dirs` (function, line 29) `wxs_store *wxs_load_dirs(const hcf_dirs *dirs);`
+  - `wxs_count` (function, line 31) `size_t wxs_count(const wxs_store *s);`
+  - `wxs_id` (function, line 32) `const char *wxs_id(const wxs_store *s, size_t i);`
+  - `wxs_name` (function, line 33) `const char *wxs_name(const wxs_store *s, size_t i);`
+  - `wxs_bundle_for` (function, line 37) `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len);`
+  - `wxs_styles` (function, line 41) `int wxs_styles(const wxs_store *s, const char *url, int is_frame);`
+  - `make` (function, line 44) `* parent is about to make (spec/dnr.md): dest is an rqm_dest, initiator the asking document * (NULL = the user)...`
+  - `wxs_redirect_body` (function, line 50) `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len);`
+  - `wxs_mime_of` (function, line 53) `const char *wxs_mime_of(const char *path);`
+  - `wxs_net_rule_count` (function, line 56) `size_t wxs_net_rule_count(const wxs_store *s);`
+  - `wxs_free` (function, line 59) `void wxs_free(wxs_store *s);`
+  - `wxs_ext_id` (function, line 62) `const char *wxs_ext_id(const wxs_store *s, size_t ext);`
+  - `none` (function, line 65) `* when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t...`
+  - `FREEDOM_WEBEXT_STORE_H` (macro, line 2) `#define FREEDOM_WEBEXT_STORE_H`
+- Depends on: `include/dnr.h`, `include/host_conf.h`
+- Imported by: `gui/bui_window.h`, `include/ext_host.h`, `src/frame_host.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_webext.c`
+
 ## include/webfont.h
 - Doc: wf_name_hash: FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names.
 - Layer: utility

@@ -1,14 +1,14 @@
 # src: tab_internal
 
-*Community 1 | 96 files | cohesion 0.71*
+*Community 1 | 98 files | cohesion 0.71*
 
 ## Definition
 
-This community groups 96 file(s) rooted at `src` with dominant language c (cohesion 0.71). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `AbortController`, `CCM_NPROPS`, `CCM_VALUE_MAX`, `CHANGE`, `CHECK`, `DOC`. Core file: `tests/test_js_dom.c` (316 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
+This community groups 98 file(s) rooted at `src` with dominant language c (cohesion 0.71). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `AbortController`, `CCM_NPROPS`, `CCM_VALUE_MAX`, `CHANGE`, `CHECK`, `DOC`. Core file: `tests/test_js_dom.c` (316 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
 
 ## Files
 
-### `src` (43 files)
+### `src` (44 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -18,7 +18,7 @@ This community groups 96 file(s) rooted at `src` with dominant language c (cohes
 | `src/js_css_props.inc` | inc | utility | 4 | yes |
 | `src/js_cssom.c` | c | utility | 4 | no |
 
-### `include` (30 files)
+### `include` (31 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -48,7 +48,7 @@ This community groups 96 file(s) rooted at `src` with dominant language c (cohes
 | `fuzz/fuzz_js_geom.c` | c | utility | 3 | no |
 | `fuzz/fuzz_js_sandbox.c` | c | utility | 5 | no |
 
-*... and 76 more files in this community.*
+*... and 78 more files in this community.*
 
 
 ## Key Symbols
@@ -86,7 +86,7 @@ This community groups 96 file(s) rooted at `src` with dominant language c (cohes
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 226
+- Internal resolved imports (EXTRACTED): 229
 - Cross-boundary resolved imports (EXTRACTED): 95
 
 ## Connections
@@ -106,7 +106,7 @@ This community groups 96 file(s) rooted at `src` with dominant language c (cohes
 
 ## Open Questions
 
-- Why do 73 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom.c`)? What purpose do they serve?
+- Why do 75 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom.c`)? What purpose do they serve?
 - Can the cycle `include/js_dom.h` -> `include/js_location.h` be broken with an interface?
 - What would break if the most connected file in src: tab_internal changed?
 - Should src: tab_internal be split, given cohesion 0.71?
@@ -132,5 +132,5 @@ This community groups 96 file(s) rooted at `src` with dominant language c (cohes
 - `include/js_env.h`
 - `include/js_event_model.h`
 - `include/js_event_target.h`
-- `include/js_geom.h`
-- *... and 76 more*
+- `include/js_ext.h`
+- *... and 78 more*

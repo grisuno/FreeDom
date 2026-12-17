@@ -11,10 +11,12 @@ Una extensión WebExtension es un directorio (o un `.xpi`/`.crx`/`.zip`, §8) co
 exige un proceso de fondo: **`content_scripts`** — hojas CSS y scripts JS que el navegador
 inyecta en las páginas cuya URL coincide con sus patrones.
 
-**Fuera de alcance (abierto, cada uno su hito):** `background` (scripts/service worker),
-`browser_action`/`action` (popup), `webRequest`/`declarativeNetRequest` (bloqueadores),
-`tabs`/`scripting`/`contextMenus`, `storage` persistente, `runtime.sendMessage` hacia un
-fondo, mundo aislado (hoy el script corre en el mundo de la página dentro de una función:
+Hitos posteriores: `declarativeNetRequest` (`spec/dnr.md`) y fondo clásico con
+`runtime.sendMessage`/`onMessage`/`tabs.sendMessage` (`spec/ext_background.md`).
+
+**Fuera de alcance (abierto, cada uno su hito):** service worker de módulo,
+`browser_action`/`action` (popup), `webRequest`, `tabs`/`scripting`/`contextMenus` completos,
+`storage` persistente, mundo aislado (hoy el script corre en el mundo de la página dentro de una función:
 ver §6), `web_accessible_resources` (URLs `moz-extension://` no se sirven).
 
 ## 2. Instalación

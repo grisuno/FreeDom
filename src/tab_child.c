@@ -62,6 +62,9 @@ shc_cache *child_sheets(child_state *cs) {
 void child_reset_page(child_state *cs) {
     pv_computed_free(cs->computed);
     cs->computed = NULL;
+    if (cs->xport != NULL) cs->xseq = jx_port_seq(cs->xport);
+    jx_port_free(cs->xport);
+    cs->xport = NULL;
     if (cs->js != NULL) { js_context_free(cs->js); cs->js = NULL; }
     jme_state_free(cs->mse);
     cs->mse = NULL;

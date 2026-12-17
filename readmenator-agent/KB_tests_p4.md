@@ -1,6 +1,17 @@
 # Subsystem: tests (page 4 of 11)
 Previous: [KB_tests_p3.md](KB_tests_p3.md)
 
+## tests/test_ext_msg.c
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_parse_and_format` (function, line 11) `static void test_parse_and_format(void **state)`
+  - `test_router` (function, line 38) `static void test_router(void **state)`
+  - `test_capacity` (function, line 75) `static void test_capacity(void **state)`
+  - `test_round_trips` (function, line 89) `static void test_round_trips(void **state)`
+  - `main` (function, line 142) `int main(void)`
+- Depends on: `include/ext_msg.h`
+
 ## tests/test_fb_cmdline.c
 - Layer: testing
 - Language: c
@@ -477,23 +488,6 @@ static void tes...`
   - `test_mirror_rejects_bad_inputs` (function, line 321) `static void test_mirror_rejects_bad_inputs(void **state)`
   - `main` (function, line 337) `int main(void)`
 - Depends on: `include/hls.h`
-
-## tests/test_host_conf.c
-- Doc: test_working_directory_is_never_searched: assert_int_equal(hcf_shipped_dir("//freedom", out...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `write_file` (function, line 21) `static void write_file(const char *dir, const char *name, const char *text)`
-  - `make_dir` (function, line 30) `static void make_dir(char *buf, size_t cap)`
-  - `test_search_order_and_dedup` (function, line 35) `static void test_search_order_and_dedup(void **state)`
-  - `test_shipped_dir` (function, line 51) `static void test_shipped_dir(void **state)`
-  - `test_working_directory_is_never_searched` (function, line 72) `static void test_working_directory_is_never_searched(void **state)`
-  - `test_filter_is_cumulative_and_allow_wins` (function, line 90) `static void test_filter_is_cumulative_and_allow_wins(void **state)`
-  - `test_allowlist_reads_named_file` (function, line 110) `static void test_allowlist_reads_named_file(void **state)`
-  - `test_missing_files_fail_open` (function, line 128) `static void test_missing_files_fail_open(void **state)`
-  - `main` (function, line 141) `int main(void)`
-  - `_DEFAULT_SOURCE` (macro, line 6) `#define _DEFAULT_SOURCE`
-- Depends on: `include/host_conf.h`
 
 
 Next: [KB_tests_p5.md](KB_tests_p5.md)

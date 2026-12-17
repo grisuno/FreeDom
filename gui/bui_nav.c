@@ -392,6 +392,7 @@ static int frame_owner_tab(const browser_window *w, uint32_t uid) {
 }
 
 static void win_apply_ops(browser_window *w, const tab_page *page) {
+    ext_route_page(w, w->live.uid, w->live.uid, w->cur_top, w->cur_top, 0, page);   /* any page */
     if (w->live.uid == 0 || !page_trusted(w)) return;
     /* The page submitted a POST form itself (spec/form.md): https only, resolved against its own URL,
      * sent from the loop like every navigation a page asks for. The last one wins. */
@@ -431,11 +432,17 @@ static void gui_frame_win(void *ctx, uint32_t uid, const char *url, const tab_pa
     browser_window *w = (browser_window *)ctx;
     if (page == NULL) {
         mp_gone(&w->ports, uid);
+        ext_window_gone(w, uid);
         pl_note notes[PL_MAX_LINKS];
         size_t nn = pl_gone(&w->popups, uid, notes, PL_MAX_LINKS);
         for (size_t i = 0; i < nn; ++i)
             win_enqueue(w, WIN_ACT_EVENT, notes[i].dest, TAB_WSE_WIN_CLOSED, notes[i].id, NULL, 0);
         return;
+    }
+    {
+        int owner = frame_owner_tab(w, uid);
+        uint32_t tuid = owner < 0 ? 0 : (owner == w->active_tab ? w->live.uid : w->tab_slots[owner].live.uid);
+        if (tuid != 0) ext_route_page(w, uid, tuid, url, tab_top_url(w, owner), (int)uid, page);
     }
     for (size_t i = 0; i < page->ndropped; ++i)
         win_enqueue(w, WIN_ACT_EVENT, uid, TAB_WSE_WIN_CLOSED, page->open_dropped[i], NULL, 0);

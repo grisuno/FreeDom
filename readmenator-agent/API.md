@@ -108,6 +108,12 @@ Depends on: `include/download.h`
 Depends on: `include/exact_key.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_exact_key.c:22` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_ext_msg.c
+Depends on: `include/ext_msg.h`
+- `find` (function) `fuzz/fuzz_ext_msg.c:18` `static shadow *find(uint64_t id)`
+- `live` (function) `fuzz/fuzz_ext_msg.c:23` `static size_t live(void)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_ext_msg.c:25` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+
 ## fuzz/fuzz_fb_cmdline.c
 Depends on: `include/fb_cmdline.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_fb_cmdline.c:5` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)` -- include <stdint.h> include <stdlib.h> include <string.h> include "fb_cmdline.h"
@@ -398,8 +404,8 @@ Depends on: `gui/bui_shared.h`
 - `saving` (function) `gui/browser_ui.c:914` `* disables saving (never clobber);`
 - `redraws` (function) `gui/browser_ui.c:1020` `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
 - `moves` (function) `gui/browser_ui.c:1033` `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-- `flow` (function) `gui/browser_ui.c:1372` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
-- `cost` (function) `gui/browser_ui.c:1394` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+- `flow` (function) `gui/browser_ui.c:1379` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+- `cost` (function) `gui/browser_ui.c:1401` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
 
 ## gui/browser_ui_internal.h

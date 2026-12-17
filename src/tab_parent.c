@@ -388,7 +388,8 @@ static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout) {
         }
         d[len] = '\0';
         bytes += len;
-        if (kind < TAB_WS_OPEN || kind > TAB_WS_FORM_POST || !t->last_net_granted) {
+        int ext_ok = kind == TAB_WS_EXT_MSG && id >= 0 && id < 64 && ((t->ext_mask >> id) & 1u);
+        if (!ext_ok && (kind < TAB_WS_OPEN || kind > TAB_WS_FORM_POST || !t->last_net_granted)) {
             free(d);
             continue;
         }
@@ -569,6 +570,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
         tab_refresh_alive(t);
         return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
     }
+    t->ext_mask = wx_bundle_ext_mask(t->ext_in, t->ext_in_len);
     tab_set_extensions(t, NULL, 0);   /* one load only: never reaches another document */
 
     t->last_net_granted = nflag & 1u;

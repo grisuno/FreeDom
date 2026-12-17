@@ -180,6 +180,16 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 22) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/exact_key.h`
 
+## fuzz/fuzz_ext_msg.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `shadow` (struct, line 14)
+  - `find` (function, line 18) `static shadow *find(uint64_t id)`
+  - `live` (function, line 23) `static size_t live(void)`
+  - `LLVMFuzzerTestOneInput` (function, line 25) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/ext_msg.h`
+
 ## fuzz/fuzz_fb_cmdline.c
 - Doc: LLVMFuzzerTestOneInput: include <stdint.h> include <stdlib.h> include <string.h> include...
 - Layer: utility
@@ -479,22 +489,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Layer: utility
 - Language: c
 - Depends on: `include/request_policy.h`
-
-## fuzz/fuzz_scroll_req.c
-- Doc: fuzz_scroll_req -- spec/scroll_req.md: a hostile wire record either decodes to an
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/scroll_req.h`
-
-## fuzz/fuzz_sel_syntax.c
-- Doc: sel_syntax (spec/sel_syntax.md) over hostile selector strings.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 10) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/sel_syntax.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

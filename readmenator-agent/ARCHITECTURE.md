@@ -34,6 +34,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_dom_debug.c` -> `include/render_policy.h`
 - `fuzz/fuzz_download.c` -> `include/download.h`
 - `fuzz/fuzz_exact_key.c` -> `include/exact_key.h`
+- `fuzz/fuzz_ext_msg.c` -> `include/ext_msg.h`
 - `fuzz/fuzz_fb_cmdline.c` -> `include/fb_cmdline.h`
 - `fuzz/fuzz_find_text.c` -> `include/find_text.h`
 - `fuzz/fuzz_fmp4.c` -> `include/fmp4.h`
@@ -132,6 +133,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_docflow.c` -> `gui/bui_shared.h`
 - `gui/bui_events.c` -> `gui/bui_shared.h`
 - `gui/bui_export.c` -> `gui/bui_shared.h`
+- `gui/bui_ext.c` -> `gui/bui_shared.h`
 - `gui/bui_fetch.c` -> `gui/bui_shared.h`
 - `gui/bui_flow.c` -> `gui/bui_shared.h`
 - `gui/bui_frame.c` -> `gui/bui_shared.h`
@@ -182,6 +184,8 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_window.h` -> `include/doc_title.h`
 - `gui/bui_window.h` -> `include/download.h`
 - `gui/bui_window.h` -> `include/exact_key.h`
+- `gui/bui_window.h` -> `include/ext_host.h`
+- `gui/bui_window.h` -> `include/ext_msg.h`
 - `gui/bui_window.h` -> `include/fb_cmdline.h`
 - `gui/bui_window.h` -> `include/fb_panes.h`
 - `gui/bui_window.h` -> `include/find_text.h`
@@ -275,6 +279,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/disk_store.h` -> `include/local_store.h`
 - `include/dom.h` -> `include/html_parse.h`
 - `include/dom_debug.h` -> `include/render_doc.h`
+- `include/ext_host.h` -> `include/webext_store.h`
 - `include/form.h` -> `include/url.h`
 - `include/frame_host.h` -> `include/js_geom.h`
 - `include/frame_host.h` -> `include/page_view.h`
@@ -294,6 +299,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/js_env.h` -> `include/js_sandbox.h`
 - `include/js_event_model.h` -> `include/js_sandbox.h`
 - `include/js_event_target.h` -> `include/js_sandbox.h`
+- `include/js_ext.h` -> `include/js_sandbox.h`
 - `include/js_geom.h` -> `include/dom.h`
 - `include/js_idl.h` -> `include/js_sandbox.h`
 - `include/js_inner_text.h` -> `include/js_sandbox.h`
@@ -461,6 +467,10 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/download.c` -> `include/download.h`
 - `src/download.c` -> `include/pdf_export.h`
 - `src/exact_key.c` -> `include/exact_key.h`
+- `src/ext_host.c` -> `include/ext_host.h`
+- `src/ext_host.c` -> `include/tab.h`
+- `src/ext_host.c` -> `include/webext.h`
+- `src/ext_msg.c` -> `include/ext_msg.h`
 - `src/fb_cmdline.c` -> `include/fb_cmdline.h`
 - `src/fb_cmdline.c` -> `include/fb_panes.h`
 - `src/fb_cmdline.c` -> `include/freebug.h`
@@ -486,15 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/freedom.c` -> `include/hls.h`
 - `src/freedom.c` -> `include/host_conf.h`
 - `src/freedom.c` -> `include/hostblock.h`
-- `src/freedom.c` -> `include/html_parse.h`
-- `src/freedom.c` -> `include/identity.h`
-- `src/freedom.c` -> `include/js_policy.h`
-- `src/freedom.c` -> `include/link_nav.h`
-- `src/freedom.c` -> `include/media_decoder.h`
-- `src/freedom.c` -> `include/net_realm.h`
-- `src/freedom.c` -> `include/page_view.h`
-- `src/freedom.c` -> `include/perf_trace.h`
-- `src/freedom.c` -> `include/prefetch.h`
-- `src/freedom.c` -> `include/render_doc.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

@@ -1,54 +1,54 @@
 # src: dnr
 
-*Community 5 | 38 files | cohesion 0.66*
+*Community 5 | 44 files | cohesion 0.66*
 
 ## Definition
 
-This community groups 38 file(s) rooted at `src` with dominant language c (cohesion 0.66). Central symbols: `ACCEPT_DOC`, `ACCEPT_FONT`, `ACCEPT_IMAGE`, `ACCEPT_MEDIA`, `DNR_HOST_MAX`, `DNR_MAX_DOMAIN_ENTRIES`, `DNR_MAX_EXTS`, `DNR_MAX_EXT_PATH`. Core file: `src/dnr.c` (57 symbols). Documented purpose: libFuzzer harness for hls (spec/hls.md): hostile playlist text, hostile.
+This community groups 44 file(s) rooted at `src` with dominant language c (cohesion 0.66). Central symbols: `ACCEPT_DOC`, `ACCEPT_FONT`, `ACCEPT_IMAGE`, `ACCEPT_MEDIA`, `DNR_HOST_MAX`, `DNR_MAX_DOMAIN_ENTRIES`, `DNR_MAX_EXTS`, `DNR_MAX_EXT_PATH`. Core file: `src/dnr.c` (57 symbols). Documented purpose: libFuzzer harness for hls (spec/hls.md): hostile playlist text, hostile.
 
 ## Files
 
-### `src` (12 files)
+### `src` (14 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/dnr.c` | c | utility | 57 | yes |
+| `src/ext_host.c` | c | utility | 15 | no |
+| `src/ext_msg.c` | c | utility | 17 | no |
 | `src/frame_host.c` | c | utility | 54 | no |
 | `src/hls.c` | c | utility | 20 | no |
-| `src/json_lite.c` | c | utility | 33 | no |
-| `src/render_policy.c` | c | presentation | 5 | no |
 
-### `include` (11 files)
+### `include` (13 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/dnr.h` | h | utility | 17 | no |
+| `include/ext_host.h` | h | utility | 12 | no |
+| `include/ext_msg.h` | h | utility | 27 | no |
 | `include/hls.h` | h | utility | 11 | no |
 | `include/json_lite.h` | h | utility | 21 | no |
-| `include/psl_data.h` | h | data_access | 7 | no |
-| `include/req_meta.h` | h | utility | 18 | yes |
 
-### `tests` (8 files)
+### `tests` (9 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `tests/test_dnr.c` | c | testing | 9 | no |
+| `tests/test_ext_msg.c` | c | testing | 5 | no |
 | `tests/test_hls.c` | c | testing | 25 | no |
 | `tests/test_json_lite.c` | c | testing | 8 | no |
 | `tests/test_req_meta.c` | c | testing | 8 | yes |
-| `tests/test_request_policy.c` | c | testing | 17 | no |
 
-### `fuzz` (7 files)
+### `fuzz` (8 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_dnr.c` | c | utility | 4 | no |
+| `fuzz/fuzz_ext_msg.c` | c | utility | 4 | no |
 | `fuzz/fuzz_hls.c` | c | utility | 1 | yes |
 | `fuzz/fuzz_json_lite.c` | c | utility | 1 | no |
 | `fuzz/fuzz_req_meta.c` | c | utility | 2 | yes |
-| `fuzz/fuzz_request_headers.c` | c | utility | 0 | no |
 
-*... and 18 more files in this community.*
+*... and 24 more files in this community.*
 
 
 ## Key Symbols
@@ -57,6 +57,10 @@ This community groups 38 file(s) rooted at `src` with dominant language c (cohes
 - `ref_glob` (function, `fuzz/fuzz_dnr.c:20`) `static int ref_glob(const char *b, size_t m, const char *u, size_t s0, size_t n,` - #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include <string.h> #include "dnr.h" sta
 - `ref_match` (function, `fuzz/fuzz_dnr.c:38`) `static int ref_match(const char *f, const char *u)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_dnr.c:62`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `shadow` (struct, `fuzz/fuzz_ext_msg.c:14`)
+- `find` (function, `fuzz/fuzz_ext_msg.c:18`) `static shadow *find(uint64_t id)`
+- `live` (function, `fuzz/fuzz_ext_msg.c:23`) `static size_t live(void)`
+- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_ext_msg.c:25`) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_hls.c:13`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_json_lite.c:28`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `check_value` (function, `fuzz/fuzz_req_meta.c:10`) `static void check_value(const char *v)`
@@ -79,15 +83,11 @@ This community groups 38 file(s) rooted at `src` with dominant language c (cohes
 - `dnr_rule_count` (function, `include/dnr.h:56`) `size_t dnr_rule_count(const dnr_engine *e);`
 - `dnr_redirect_paths` (function, `include/dnr.h:64`) `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t` - The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the eng
 - `dnr_url_filter_match` (function, `include/dnr.h:70`) `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url` - The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the eng
-- `dnr_type_from_name` (function, `include/dnr.h:73`) `int dnr_type_from_name(const char *name);` - The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the eng
-- `dnr_free` (function, `include/dnr.h:75`) `void dnr_free(dnr_engine *e);`
-- `FREEDOM_HLS_H` (macro, `include/hls.h:2`) `#define FREEDOM_HLS_H`
-- `hls_status` (enum, `include/hls.h:21`)
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 46
-- Cross-boundary resolved imports (EXTRACTED): 24
+- Internal resolved imports (EXTRACTED): 53
+- Cross-boundary resolved imports (EXTRACTED): 27
 
 ## Connections
 
@@ -99,13 +99,14 @@ This community groups 38 file(s) rooted at `src` with dominant language c (cohes
 
 ## Open Questions
 
-- Why do 28 file(s) lack file-level docs (e.g. `fuzz/fuzz_dnr.c`)? What purpose do they serve?
+- Why do 34 file(s) lack file-level docs (e.g. `fuzz/fuzz_dnr.c`)? What purpose do they serve?
 - What would break if the most connected file in src: dnr changed?
 - Should src: dnr be split, given cohesion 0.66?
 
 ## Sources
 
 - `fuzz/fuzz_dnr.c`
+- `fuzz/fuzz_ext_msg.c`
 - `fuzz/fuzz_hls.c`
 - `fuzz/fuzz_json_lite.c`
 - `fuzz/fuzz_req_meta.c`
@@ -113,6 +114,8 @@ This community groups 38 file(s) rooted at `src` with dominant language c (cohes
 - `fuzz/fuzz_webext.c`
 - `fuzz/fuzz_zip_read.c`
 - `include/dnr.h`
+- `include/ext_host.h`
+- `include/ext_msg.h`
 - `include/hls.h`
 - `include/json_lite.h`
 - `include/psl_data.h`
@@ -122,7 +125,4 @@ This community groups 38 file(s) rooted at `src` with dominant language c (cohes
 - `include/video_scan.h`
 - `include/webext.h`
 - `include/webext_store.h`
-- `include/zip_read.h`
-- `src/dnr.c`
-- `src/frame_host.c`
-- *... and 18 more*
+- *... and 24 more*

@@ -1,5 +1,158 @@
-# Subsystem: src (page 10 of 14)
+# Subsystem: src (page 10 of 15)
 Previous: [KB_src_p9.md](KB_src_p9.md)
+
+## src/page_view.c
+- Doc: round_pct: Rounds a font-size percent to int, clamped to the same window one declaration gets.
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `round_pct` (function, line 32) `int round_pct(double pct)`
+  - `cp1252_to_ucs` (function, line 51) `static unsigned int cp1252_to_ucs(unsigned char c)`
+  - `utf8_encode` (function, line 65) `static size_t utf8_encode(unsigned int cp, char *out)`
+  - `utf8_sanitized_dup` (function, line 78) `static char *utf8_sanitized_dup(const char *s)`
+  - `dup_n` (function, line 112) `char *dup_n(const char *s, size_t n)`
+  - `run_init_common` (function, line 126) `static void run_init_common(pv_run *r)`
+  - `pv_ptrmap_slot` (function, line 250) `static size_t pv_ptrmap_slot(const pv_ptrmap *m, const void *k)`
+  - `pv_ptrmap_get` (function, line 260) `int pv_ptrmap_get(const pv_ptrmap *m, const void *k, int *out)`
+  - `pv_ptrmap_put` (function, line 268) `void pv_ptrmap_put(pv_ptrmap *m, const void *k, int v)`
+  - `pv_ptrmap_free` (function, line 290) `void pv_ptrmap_free(pv_ptrmap *m)`
+  - `pv_node_map_init` (function, line 296) `static int pv_node_map_init(pv_node_map *m)`
+  - `pv_node_map_free` (function, line 306) `void pv_node_map_free(pv_node_map *m)`
+  - `pv_node_map_build` (function, line 358) `int pv_node_map_build(pv_node_map *m, const lxb_dom_node_t *root,
+                             co...`
+  - `pv_new` (function, line 369) `pv_view *pv_new(void)`
+  - `pv_append` (function, line 373) `pv_status pv_append(pv_view *v, pv_kind kind, int heading, int block_break,
+                    c...`
+  - `pv_append_image` (function, line 408) `pv_status pv_append_image(pv_view *v, int heading, int block_break,
+                          con...`
+  - `pv_append_input` (function, line 438) `pv_status pv_append_input(pv_view *v, int heading, int block_break,
+                          pv_...`
+  - `pv_append_video` (function, line 478) `pv_status pv_append_video(pv_view *v, int heading, int block_break,
+                          con...`
+  - `pv_append_svg` (function, line 514) `pv_status pv_append_svg(pv_view *v, int heading, int block_break,
+                        const c...`
+  - `pv_set_emphasis` (function, line 543) `void pv_set_emphasis(pv_view *v, int bold, int italic)`
+  - `pv_set_indent` (function, line 550) `void pv_set_indent(pv_view *v, int indent)`
+  - `pv_set_color` (function, line 555) `void pv_set_color(pv_view *v, int fg_rgb)`
+  - `pv_set_bgcolor` (function, line 560) `void pv_set_bgcolor(pv_view *v, int bg_rgb)`
+  - `pv_set_text_style` (function, line 565) `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs,
+                ...`
+  - `pv_set_grad_text` (function, line 576) `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4)`
+  - `pv_set_text_ext` (function, line 584) `void pv_set_text_ext(pv_view *v, const pv_text_ext *e)`
+  - `ignored` (function, line 628) `* source is ignored (fail-visible: never invisible text from half a
+     * pattern). A real text-...`
+  - `pv_set_container` (function, line 643) `void pv_set_container(pv_view *v, int cont_id, int cont_display,
+                      int cont_g...`
+  - `pv_set_row_span` (function, line 658) `void pv_set_row_span(pv_view *v, int row_span)`
+  - `pv_set_grid_area` (function, line 662) `void pv_set_grid_area(pv_view *v, int row_start, int col_start)`
+  - `pv_set_grid` (function, line 669) `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span)`
+  - `pv_set_grid_rows` (function, line 679) `void pv_set_grid_rows(pv_view *v, int grid_rows)`
+  - `pv_set_cont_box` (function, line 683) `void pv_set_cont_box(pv_view *v, int cont_box_id)`
+  - `pv_set_flex` (function, line 687) `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis,
+                 int...`
+  - `pv_set_flex_mauto` (function, line 699) `void pv_set_flex_mauto(pv_view *v, int mauto)`
+  - `pv_set_cont_item` (function, line 705) `void pv_set_cont_item(pv_view *v, int cont_item)`
+  - `pv_set_float_w` (function, line 710) `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box,
+                    ...`
+  - `pv_set_float` (function, line 721) `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear,
+                int ...`
+  - `pv_set_box` (function, line 743) `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w,
+                int box_center, int ...`
+  - `pv_set_box_pct` (function, line 755) `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct,
+                    ...`
+  - `pv_set_box_maxw` (function, line 766) `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct)`
+  - `pv_set_ua_tag` (function, line 773) `void pv_set_ua_tag(pv_view *v, int ua_tag)`
+  - `pv_set_node_id` (function, line 779) `void pv_set_node_id(pv_view *v, dom_node_id node_id)`
+  - `pv_set_block_id` (function, line 784) `void pv_set_block_id(pv_view *v, int block_id)`
+  - `pv_set_own_box` (function, line 789) `void pv_set_own_box(pv_view *v, int box_id)`
+  - `pv_set_replaced_valign` (function, line 794) `void pv_set_replaced_valign(pv_view *v, const css_style *cs)`
+  - `pv_set_oof` (function, line 803) `void pv_set_oof(pv_view *v, int oof)`
+  - `pv_set_justify_self` (function, line 808) `void pv_set_justify_self(pv_view *v, int justify_self)`
+  - `pv_set_block_node` (function, line 813) `void pv_set_block_node(pv_view *v, dom_node_id id)`
+  - `pv_set_br_line` (function, line 818) `void pv_set_br_line(pv_view *v, int br_line)`
+  - `pv_set_input_checked` (function, line 823) `void pv_set_input_checked(pv_view *v, int checked)`
+  - `pv_set_input_extent` (function, line 828) `void pv_set_input_extent(pv_view *v, int cols, int rows)`
+  - `pv_set_input_placeholder` (function, line 835) `void pv_set_input_placeholder(pv_view *v, int ph_color)`
+  - `pv_svg_append_root_attrs` (function, line 840) `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs,
+               ...`
+  - `pv_placeholder_color` (function, line 869) `int pv_placeholder_color(const css_style *ph)`
+  - `pv_set_input_select_opts` (function, line 877) `void pv_set_input_select_opts(pv_view *v, const char *select_opts)`
+  - `pv_add_cont_def` (function, line 885) `pv_status pv_add_cont_def(pv_view *v, const pv_cont_def *d)`
+  - `pv_cont_count` (function, line 898) `size_t pv_cont_count(const pv_view *v)`
+  - `pv_cont_at` (function, line 902) `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i)`
+  - `pv_add_box_def` (function, line 907) `pv_status pv_add_box_def(pv_view *v, const pv_box_def *d)`
+  - `pv_free` (function, line 920) `void pv_free(pv_view *v)`
+  - `pv_count` (function, line 939) `size_t pv_count(const pv_view *v)`
+  - `pv_at` (function, line 943) `const pv_run *pv_at(const pv_view *v, size_t i)`
+  - `pv_box_count` (function, line 948) `size_t pv_box_count(const pv_view *v)`
+  - `pv_box_at` (function, line 952) `const pv_box_def *pv_box_at(const pv_view *v, size_t i)`
+  - `li_ordinal` (function, line 962) `static int li_ordinal(const lxb_dom_node_t *li)`
+  - `roman_marker` (function, line 988) `static void roman_marker(int n, int upper, char *out, size_t cap)`
+  - `list_marker` (function, line 1013) `void list_marker(int ordered, const lxb_dom_node_t *li, int list_style,
+                        c...`
+  - `node_table_role` (function, line 1038) `bx_table_role node_table_role(const lxb_dom_node_t *n, const pv_flow_reg *fr)`
+  - `nearest_table` (function, line 1056) `const lxb_dom_node_t *nearest_table(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+        ...`
+  - `parent_is_table_internal` (function, line 1095) `int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr)`
+  - `cell_has_nested_table` (function, line 1127) `int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr)`
+  - `next_skip` (function, line 1141) `static lxb_dom_node_t *next_skip(lxb_dom_node_t *n, const lxb_dom_node_t *root)`
+  - `cell_span_attr` (function, line 1151) `int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len,
+               ...`
+  - `table_next_row` (function, line 1164) `static const lxb_dom_node_t *table_next_row(const lxb_dom_node_t *table,
+                        ...`
+  - `cell_is_rich` (function, line 1225) `static int cell_is_rich(const lxb_dom_node_t *cell)`
+  - `cell_kind` (function, line 1249) `static unsigned cell_kind(pv_flow_reg *fr, const lxb_dom_node_t *cell)`
+  - `cell_is_grid_item` (function, line 1258) `int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base,
+                   ...`
+  - `in_collected_cell` (function, line 1268) `int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+                      ...`
+  - `table_columns` (function, line 1284) `int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr)`
+  - `table_columns_scan` (function, line 1293) `static int table_columns_scan(const lxb_dom_node_t *table, const pv_flow_reg *fr)`
+  - `style_single_text` (function, line 1319) `static const char *style_single_text(const lxb_dom_node_t *n, size_t *len)`
+  - `append_style_text` (function, line 1333) `static int append_style_text(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap)`
+  - `collect_style_text` (function, line 1361) `static char *collect_style_text(lxb_dom_node_t *root, size_t *outlen)`
+  - `in_hidden_subtree` (function, line 1411) `int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+                      ...`
+  - `in_boilerplate_subtree` (function, line 1442) `int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)`
+  - `in_closed_details_subtree` (function, line 1457) `int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)`
+  - `pv_build` (function, line 1477) `pv_status pv_build(const hp_document *doc, pv_view **out)`
+  - `pv_build_ex` (function, line 1481) `pv_status pv_build_ex(const hp_document *doc, int js_enabled, pv_view **out)`
+  - `pv_build_full` (function, line 1485) `pv_status pv_build_full(const hp_document *doc, int js_enabled, int reader,
+                     ...`
+  - `annotate_replaced_run` (function, line 1507) `void annotate_replaced_run(pv_view *v, pv_container_reg *reg,
+                                  p...`
+  - `pv_root_insets` (function, line 1591) `void pv_root_insets(const css_style *body, int out[4])`
+  - `collect_page_css` (function, line 1601) `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
+                            ...`
+  - `pv_cnt_attr` (function, line 1630) `static const char *pv_cnt_attr(void *ctx, const char *name)`
+  - `pv_cnt_resolve_field` (function, line 1643) `static void pv_cnt_resolve_field(const cnt_state *st, lxb_dom_element_t *el, char *field)`
+  - `pv_cnt_enter` (function, line 1654) `static int pv_cnt_enter(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
+    ...`
+  - `pv_cnt_exit` (function, line 1680) `static void pv_cnt_exit(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
+    ...`
+  - `pv_counters_pass` (function, line 1693) `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache)`
+  - `pv_build_styled` (function, line 1717) `pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,
+                   ...`
+  - `bg_from_inline` (function, line 1727) `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,
+                        ...`
+  - `pv_build_cached` (function, line 1738) `pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,
+                   ...`
+  - `pv_build_cq` (function, line 1745) `pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader,
+                      i...`
+  - `append_hidden_controls` (function, line 1755) `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,
+      ...`
+  - `pv_css_drops` (function, line 1785) `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
+                       const cha...`
+  - `pv_computed_new` (function, line 1815) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,
+  ...`
+  - `pv_computed_new_cached` (function, line 1820) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
+                   ...`
+  - `pv_computed_get` (function, line 1834) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
+                    do...`
+  - `pv_computed_free` (function, line 1856) `void pv_computed_free(pv_computed *pc)`
+  - `positions` (function, line 101) `* positions (cp == 0) keep the legacy '?' fallback. */ unsigned int cp = cp1252_to_ucs(c);`
+  - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
+- Depends on: `include/style_set.h`, `src/page_view_internal.h`
 
 ## src/page_view_internal.h
 - Doc: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
@@ -317,156 +470,6 @@ Previous: [KB_src_p9.md](KB_src_p9.md)
   - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
   - `PF_MAX_URL` (macro, line 25) `#define PF_MAX_URL`
 - Depends on: `include/import_map.h`, `include/prefetch.h`, `include/req_meta.h`, `include/url.h`
-
-## src/prefs.c
-- Doc: url_valid: A representable URL: 1..PREFS_MAX_URL-1 bytes, no control bytes, no DEL. * Space is...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `sbuf` (struct, line 380)
-  - `url_valid` (function, line 26) `static int url_valid(const char *url)`
-  - `title_clean` (function, line 39) `static char *title_clean(const char *src)`
-  - `prefs_init` (function, line 66) `void prefs_init(prefs_state *p)`
-  - `prefs_free` (function, line 74) `void prefs_free(prefs_state *p)`
-  - `bookmark_push` (function, line 91) `static prefs_status bookmark_push(prefs_state *p, const char *url, const char *title)`
-  - `history_push_back` (function, line 109) `static prefs_status history_push_back(prefs_state *p, const char *url)`
-  - `prefs_bookmark_index` (function, line 125) `int prefs_bookmark_index(const prefs_state *p, const char *url)`
-  - `prefs_bookmark_toggle` (function, line 132) `prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url,
-                             ...`
-  - `prefs_history_add` (function, line 152) `prefs_status prefs_history_add(prefs_state *p, const char *url)`
-  - `prefs_format` (function, line 183) `prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len)`
-  - `apply_kv` (function, line 231) `static void apply_kv(prefs_state *out, const char *key, long val)`
-  - `prefs_parse` (function, line 247) `prefs_status prefs_parse(const char *text, size_t len, prefs_state *out)`
-  - `ci_eq` (function, line 313) `static int ci_eq(char a, char b)`
-  - `ci_starts` (function, line 319) `static int ci_starts(const char *s, const char *q)`
-  - `ci_contains` (function, line 327) `static int ci_contains(const char *s, const char *q)`
-  - `url_prefix_match` (function, line 336) `static int url_prefix_match(const char *url, const char *q)`
-  - `sugg_push` (function, line 348) `static void sugg_push(char *out, size_t row_len, int max_rows, int *n,
-                      cons...`
-  - `prefs_suggest` (function, line 357) `int prefs_suggest(const prefs_state *p, const char *query,
-                  char *out, size_t ro...`
-  - `sb_put` (function, line 382) `static void sb_put(sbuf *b, const char *s, size_t n)`
-  - `sb_str` (function, line 397) `static void sb_str(sbuf *b, const char *s)`
-  - `sb_esc` (function, line 400) `static void sb_esc(sbuf *b, const char *s)`
-  - `sb_link_item` (function, line 413) `static void sb_link_item(sbuf *b, const char *url, const char *label)`
-  - `prefs_bookmarks_page` (function, line 421) `prefs_status prefs_bookmarks_page(const prefs_state *p, char **out, size_t *out_len)`
-  - `_POSIX_C_SOURCE` (macro, line 11) `#define _POSIX_C_SOURCE`
-  - `PREFS_MAGIC` (macro, line 20) `#define PREFS_MAGIC`
-- Depends on: `include/prefs.h`, `include/zoom.h`
-
-## src/pres_hints.c
-- Doc: pres_hints (ph_) -- see include/pres_hints.h and spec/pres_hints.md.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `ph_is_space` (function, line 10) `static int ph_is_space(char c)`
-  - `ph_parse_dimension` (function, line 14) `int ph_parse_dimension(const char *s, size_t len, int *px, int *per_mille)`
-  - `ph_ci_eq` (function, line 42) `static int ph_ci_eq(const char *s, size_t len, const char *word)`
-  - `ph_align` (function, line 53) `static css_align ph_align(ph_attr_fn get, void *ctx)`
-  - `ph_width` (function, line 64) `static void ph_width(ph_attr_fn get, void *ctx, css_style *cs)`
-  - `ph_is_heading` (function, line 76) `static int ph_is_heading(const char *tag)`
-  - `ph_bgcolor` (function, line 81) `static void ph_bgcolor(ph_attr_fn get, void *ctx, css_style *cs)`
-  - `ph_apply` (function, line 93) `void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs)`
-  - `ph_parse_nonneg` (function, line 140) `int ph_parse_nonneg(const char *s, size_t len, int *out)`
-  - `ph_table_cellpadding` (function, line 156) `int ph_table_cellpadding(ph_attr_fn get, void *ctx)`
-  - `ph_cell_padding` (function, line 164) `void ph_cell_padding(int cellpad, css_style *cs)`
-  - `PH_PER_MILLE_MAX` (macro, line 8) `#define PH_PER_MILLE_MAX`
-- Depends on: `include/css_color.h`, `include/pres_hints.h`
-
-## src/profile.c
-- Doc: keyfile_create: #include <unistd.h> #include <openssl/crypto.h> #include <openssl/rand.h>...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `join_path` (function, line 29) `static int join_path(const profile_ctx *ctx, const char *name,
-                     char *out, si...`
-  - `keyfile_create` (function, line 36) `static profile_status keyfile_create(const char *dir, const char *path,
-                         ...`
-  - `profile_open` (function, line 59) `profile_status profile_open(profile_ctx *ctx, const char *dir)`
-  - `map_ds` (function, line 98) `static profile_status map_ds(ds_status ds)`
-  - `profile_load` (function, line 112) `profile_status profile_load(const profile_ctx *ctx, prefs_state *out)`
-  - `profile_save` (function, line 133) `profile_status profile_save(const profile_ctx *ctx, const prefs_state *p)`
-  - `profile_close` (function, line 149) `void profile_close(profile_ctx *ctx)`
-  - `_POSIX_C_SOURCE` (macro, line 11) `#define _POSIX_C_SOURCE`
-  - `PROFILE_KEYFILE_LEN` (macro, line 27) `#define PROFILE_KEYFILE_LEN`
-- Depends on: `include/disk_store.h`, `include/profile.h`
-
-## src/pv_canvas.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `pv_canvas_add` (function, line 12) `pv_status pv_canvas_add(pv_view *v, int32_t node, uint32_t w, uint32_t h, const uint8_t *argb)`
-  - `pv_canvas_find` (function, line 37) `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node)`
-  - `pv_canvas_count` (function, line 43) `size_t pv_canvas_count(const pv_view *v)`
-  - `pv_canvas_at` (function, line 45) `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i)`
-  - `pv_canvas_clear` (function, line 49) `void pv_canvas_clear(pv_view *v)`
-  - `pv_canvas_src_node` (function, line 58) `int32_t pv_canvas_src_node(const char *src)`
-- Depends on: `include/freedom_config.h`, `include/page_view.h`
-
-## src/pv_container.c
-- Doc: node_next: pv_container — author flex/grid containers as structure: the builder helpers, the...
-- Layer: infrastructure
-- Language: c
-- Symbols:
-  - `node_next` (function, line 14) `lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)`
-  - `is_block_tag` (function, line 24) `int is_block_tag(lxb_tag_id_t t)`
-  - `is_block_like` (function, line 49) `int is_block_like(lxb_tag_id_t t, css_display display)`
-  - `resolves` (function, line 78) `* box_tree already resolves (R4/R8) had nothing to place -- every badge/close
- * button/tooltip w...`
-  - `is_block_like_style` (function, line 90) `int is_block_like_style(lxb_tag_id_t t, const css_style *cs)`
-  - `generates_box` (function, line 94) `static int generates_box(lxb_tag_id_t t, css_display display)`
-  - `generates_box_style` (function, line 106) `int generates_box_style(lxb_tag_id_t t, const css_style *cs)`
-  - `causes_block_break` (function, line 113) `int causes_block_break(lxb_tag_id_t t, css_display display)`
-  - `pre_ancestor` (function, line 126) `int pre_ancestor(const lxb_dom_node_t *n)`
-  - `text_node_is_blank` (function, line 137) `int text_node_is_blank(const lxb_dom_node_t *c)`
-  - `ua_tag_of` (function, line 158) `bx_ua_tag ua_tag_of(lxb_tag_id_t t)`
-  - `heading_level` (function, line 180) `int heading_level(lxb_tag_id_t t)`
-  - `is_skipped_tag` (function, line 192) `static int is_skipped_tag(lxb_tag_id_t t)`
-  - `node_tag` (function, line 213) `lxb_tag_id_t node_tag(const lxb_dom_node_t *n)`
-  - `in_skipped_subtree` (function, line 221) `int in_skipped_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
-                     ...`
-  - `color_attr` (function, line 240) `static int color_attr(lxb_dom_element_t *el, const char *name, size_t name_len)`
-  - `font_color_attr` (function, line 257) `int font_color_attr(lxb_dom_element_t *el)`
-  - `item_space_before` (function, line 260) `static int item_space_before(const lxb_dom_node_t *item)`
-  - `item_ordinal` (function, line 275) `int item_ordinal(pv_item_track *tr, int cid, const lxb_dom_node_t *item)`
-  - `pv_content_hidden` (function, line 302) `int pv_content_hidden(int box_hidden, int run_visibility)`
-  - `pv_text_ext_reset` (function, line 308) `void pv_text_ext_reset(pv_text_ext *e)`
-  - `pv_text_ext_merge` (function, line 340) `void pv_text_ext_merge(pv_text_ext *e, const css_style *cs)`
-  - `css_has_hbox` (function, line 412) `int css_has_hbox(const css_style *cs)`
-  - `pv_mauto_of` (function, line 426) `int pv_mauto_of(const css_style *cs)`
-  - `css_hbox_resolve` (function, line 433) `void css_hbox_resolve(const css_style *cs, pv_box_info *out)`
-  - `css_has_position` (function, line 499) `static int css_has_position(const css_style *cs)`
-  - `border_side_cleared` (function, line 506) `static int border_side_cleared(int width, int style)`
-  - `pv_control_frame_cleared` (function, line 512) `int pv_control_frame_cleared(const css_style *cs)`
-  - `ua_field_background` (function, line 524) `void ua_field_background(pv_box_def *d, int frame_cleared, int ua_color)`
-  - `css_has_boxdeco` (function, line 531) `int css_has_boxdeco(const css_style *cs)`
-  - `cont_def_reset` (function, line 663) `static void cont_def_reset(pv_cont_def *d)`
-  - `cont_reg_init` (function, line 683) `int cont_reg_init(pv_container_reg *reg, size_t cap)`
-  - `cont_reg_free` (function, line 696) `void cont_reg_free(pv_container_reg *reg)`
-  - `container_id` (function, line 702) `int container_id(pv_container_reg *reg, const lxb_dom_node_t *node)`
-  - `annotate_flow_run` (function, line 790) `void annotate_flow_run(pv_view *v, pv_container_reg *reg, pv_item_track *items,
-                 ...`
-  - `after_pending_emit` (function, line 819) `pv_status after_pending_emit(pv_view *v, pv_container_reg *reg, pv_item_track *items,
-           ...`
-  - `trying` (function, line 847) `* a real page passes without trying (slashdot's front page saturates it), and past
- * it box_reg_...`
-  - `box_reg_has` (function, line 876) `int box_reg_has(const pv_box_reg *r, const lxb_dom_node_t *node)`
-  - `box_reg_free` (function, line 882) `void box_reg_free(pv_box_reg *r)`
-  - `border_side_off` (function, line 888) `static int border_side_off(int style)`
-  - `boxdef_from_style` (function, line 895) `static void boxdef_from_style(pv_box_def *d, const css_style *cs)`
-  - `box_reg_id` (function, line 1155) `int box_reg_id(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
-                  ...`
-  - `pseudo_box_reg` (function, line 1184) `int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
-                          ...`
-  - `pseudo_inline_reg` (function, line 1202) `int pseudo_inline_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
-                      c...`
-  - `pseudo_generates_box` (function, line 1228) `int pseudo_generates_box(const css_style *ps)`
-  - `content` (function, line 218) `* a <noscript> ancestor also suppresses content (the script would run, so the * fallback is hidden);`
-  - `it` (function, line 298) `* it (they inherit in CSS). list_style drives the <li> marker (structural);`
-  - `here` (function, line 1006) `* always 0 here (the engine sizes boxes by their content). An intrinsic * keyword on the block axis (CSS Sizing 3...`
-  - `glyphs` (function, line 1057) `* glyphs (the runs carry it as their fill source);`
-  - `_POSIX_C_SOURCE` (macro, line 6) `#define _POSIX_C_SOURCE`
-- Depends on: `src/page_view_internal.h`
 
 
 Next: [KB_src_p11.md](KB_src_p11.md)

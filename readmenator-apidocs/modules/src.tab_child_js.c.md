@@ -29,8 +29,8 @@ flowchart LR
     n_src_freebug_c__fb_buffer_push["freebug.fb_buffer_push"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_webext_c__wx_bundle_decode["webext.wx_bundle_decode"]
+    n_src_js_ext_c__jx_port_offer["js_ext.jx_port_offer"]
     n_src_js_sandbox_c__js_eval_named["js_sandbox.js_eval_named"]
-    n_src_webext_c__wx_js_program["webext.wx_js_program"]
     n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_data_url_h__du_is_data_url["data_url.du_is_data_url"]
     n_include_page_view_h__PV_VIEWPORT_W["page_view.PV_VIEWPORT_W"]
@@ -52,8 +52,8 @@ flowchart LR
     n_src_tab_child_js_c__child_ext_decode -.-> n_src_freebug_c__fb_buffer_push
     n_src_tab_child_js_c__child_ext_decode -.-> n_src_wamr_glue_c__memcpy
     n_src_tab_child_js_c__child_ext_decode -.-> n_src_webext_c__wx_bundle_decode
+    n_src_tab_child_js_c__child_ext_run -.-> n_src_js_ext_c__jx_port_offer
     n_src_tab_child_js_c__child_ext_run -.-> n_src_js_sandbox_c__js_eval_named
-    n_src_tab_child_js_c__child_ext_run -.-> n_src_webext_c__wx_js_program
     n_src_tab_child_js_c__child_handle_load -.-> n_gui_bui_tabs_c__strcmp
     n_src_tab_child_js_c__child_handle_load -.-> n_include_data_url_h__du_is_data_url
     n_src_tab_child_js_c__child_handle_load -.-> n_include_page_view_h__PV_VIEWPORT_W
@@ -89,7 +89,7 @@ Plain URL resolution of ref against base (https, or a local file confined to its
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`tab_url_resolve`](#tab_url_resolve) (src/tab_internal.h:410).
+> **Inherited:** Documentation from [`tab_url_resolve`](#tab_url_resolve) (src/tab_internal.h:414).
 
 *Calls:* [`url_is_file`](src.url.c.md#url_is_file), [`url_resolve_file`](src.url.c.md#url_resolve_file), [`url_resolve_https`](src.url.c.md#url_resolve_https)
 
@@ -178,7 +178,7 @@ Returns the items (pointing into cs->ext; caller frees the array) or NULL, with 
 
 **Returns:** `wx_item *`
 
-> **Inherited:** Documentation from [`child_ext_decode`](#child_ext_decode) (src/tab_internal.h:422).
+> **Inherited:** Documentation from [`child_ext_decode`](#child_ext_decode) (src/tab_internal.h:426).
 
 *Calls:* [`fb_buffer_push`](src.freebug.c.md#fb_buffer_push), [`memcpy`](src.wamr_glue.c.md#memcpy), [`wx_bundle_decode`](src.webext.c.md#wx_bundle_decode)
 
@@ -207,9 +207,9 @@ Runs the extensions' content scripts of phase at (spec/webext.md section 6).
 | `n` | `size_t` |  |  |
 | `at` | `wx_run_at` |  |  |
 
-> **Inherited:** Documentation from [`child_ext_run`](#child_ext_run) (src/tab_internal.h:425).
+> **Inherited:** Documentation from [`child_ext_run`](#child_ext_run) (src/tab_internal.h:429).
 
-*Calls:* [`js_eval_named`](src.js_sandbox.c.md#js_eval_named), [`wx_js_program`](src.webext.c.md#wx_js_program)
+*Calls:* [`jx_port_offer`](src.js_ext.c.md#jx_port_offer), [`js_eval_named`](src.js_sandbox.c.md#js_eval_named)
 
 *Called by:* [`child_handle_load`](#child_handle_load)
 
@@ -219,7 +219,7 @@ Runs the extensions' content scripts of phase at (spec/webext.md section 6).
 
 ### `child_handle_load`
 
-`function` | [src/tab_child_js.c:269](../../src/tab_child_js.c#L269)
+`function` | [src/tab_child_js.c:282](../../src/tab_child_js.c#L282)
 
 ```c
 void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, int run_js, int net, int reader, int prefers_dark, int css, int viewport_w, const char *page_url, const char *cookies, const char *storage, size_t storage_len)
@@ -252,7 +252,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `does`
 
-`function` | [src/tab_child_js.c:373](../../src/tab_child_js.c#L373)
+`function` | [src/tab_child_js.c:386](../../src/tab_child_js.c#L386)
 
 ```c
 * native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);
@@ -274,7 +274,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `libraries`
 
-`function` | [src/tab_child_js.c:403](../../src/tab_child_js.c#L403)
+`function` | [src/tab_child_js.c:416](../../src/tab_child_js.c#L416)
 
 ```c
 * load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget (1s) to limit abuse. */ prof_lap("js-enable", &ph);
@@ -294,7 +294,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `buffer`
 
-`function` | [src/tab_child_js.c:471](../../src/tab_child_js.c#L471)
+`function` | [src/tab_child_js.c:485](../../src/tab_child_js.c#L485)
 
 ```c
 * longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script synthetic data: name. */ int r = snprintf(sname, sizeof sname, "%s", scripts[i].src);
@@ -314,7 +314,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `WHERE`
 
-`function` | [src/tab_child_js.c:593](../../src/tab_child_js.c#L593)
+`function` | [src/tab_child_js.c:607](../../src/tab_child_js.c#L607)
 
 ```c
 * the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value != NULL) fb_buffer_push_loc(&cs->log, FB_ERROR, r.value, r.value_len, r.file != NUL
@@ -334,7 +334,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `content`
 
-`function` | [src/tab_child_js.c:673](../../src/tab_child_js.c#L673)
+`function` | [src/tab_child_js.c:687](../../src/tab_child_js.c#L687)
 
 ```c
 * content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video> elements in the DOM for any * found. */ if (cs->idx != NULL && !cs->live_frames) jd_proces
@@ -354,7 +354,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `page`
 
-`function` | [src/tab_child_js.c:681](../../src/tab_child_js.c#L681)
+`function` | [src/tab_child_js.c:695](../../src/tab_child_js.c#L695)
 
 ```c
 * threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js, cs->last_net ? (uint64_t)FC_TRUSTED_TASK_BUDGET_MS : JS_DEFAULT_TIME_BUDGET);
@@ -374,7 +374,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `once`
 
-`function` | [src/tab_child_js.c:736](../../src/tab_child_js.c#L736)
+`function` | [src/tab_child_js.c:751](../../src/tab_child_js.c#L751)
 
 ```c
 * ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);
@@ -394,7 +394,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `swap`
 
-`function` | [src/tab_child_js.c:745](../../src/tab_child_js.c#L745)
+`function` | [src/tab_child_js.c:760](../../src/tab_child_js.c#L760)
 
 ```c
 * display:none hiding an element via class swap (CSS, not * DOM removal). */ if (ok && v...
@@ -414,7 +414,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `tab_write_full`
 
-`function` | [src/tab_child_js.c:766](../../src/tab_child_js.c#L766)
+`function` | [src/tab_child_js.c:781](../../src/tab_child_js.c#L781)
 
 ```c
 && tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd, write_which) == 0 && tab_write_full(wfd, &nlen, sizeof nlen) == 0 && (nlen == 0 || tab
