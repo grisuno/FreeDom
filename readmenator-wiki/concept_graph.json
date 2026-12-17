@@ -298,6 +298,7 @@
         "tests/test_data_url.c",
         "tests/test_dom.c",
         "tests/test_dom_debug.c",
+        "tests/test_ext_persist.c",
         "tests/test_flex_layout.c",
         "tests/test_freedom.c",
         "tests/test_gpu_proc.c",
@@ -340,7 +341,7 @@
         "tools/prune.py",
         "tools/snapshot.py"
       ],
-      "mentions": 1092,
+      "mentions": 1093,
       "confidence": "EXTRACTED"
     },
     {
@@ -965,7 +966,7 @@
         "tools/idl_parents.py",
         "tools/snapshot.py"
       ],
-      "mentions": 590,
+      "mentions": 593,
       "confidence": "EXTRACTED"
     },
     {
@@ -1020,6 +1021,7 @@
         "include/ext_api.h",
         "include/ext_host.h",
         "include/ext_msg.h",
+        "include/ext_persist.h",
         "include/fb_cmdline.h",
         "include/fb_panes.h",
         "include/find_text.h",
@@ -1233,7 +1235,7 @@
         "tools/gen_psl.c",
         "tools/pngdiff.c"
       ],
-      "mentions": 1375,
+      "mentions": 1376,
       "confidence": "EXTRACTED"
     },
     {
@@ -1294,6 +1296,7 @@
         "include/ext_api.h",
         "include/ext_host.h",
         "include/ext_msg.h",
+        "include/ext_persist.h",
         "include/fb_cmdline.h",
         "include/fb_panes.h",
         "include/find_text.h",
@@ -1500,7 +1503,7 @@
         "tools/mutate.py",
         "tools/snapshot_age.py"
       ],
-      "mentions": 1264,
+      "mentions": 1267,
       "confidence": "EXTRACTED"
     },
     {
@@ -1764,7 +1767,7 @@
         "tools/snapshot.py",
         "tools/snapshot_age.py"
       ],
-      "mentions": 871,
+      "mentions": 872,
       "confidence": "EXTRACTED"
     },
     {
@@ -1977,6 +1980,7 @@
         "tests/test_css_mq.c",
         "tests/test_dnr.c",
         "tests/test_ext_api.c",
+        "tests/test_ext_persist.c",
         "tests/test_fb_panes.c",
         "tests/test_flex_layout.c",
         "tests/test_frame_broker.c",
@@ -2024,7 +2028,7 @@
         "tools/gen_psl.c",
         "tools/pngdiff.c"
       ],
-      "mentions": 2058,
+      "mentions": 2060,
       "confidence": "EXTRACTED"
     },
     {
@@ -2079,7 +2083,9 @@
         "include/dnr.h",
         "include/doc_title.h",
         "include/dom.h",
+        "include/ext_api.h",
         "include/ext_msg.h",
+        "include/ext_persist.h",
         "include/flex_layout.h",
         "include/frame_broker.h",
         "include/freebug.h",
@@ -2282,7 +2288,7 @@
         "tools/pngprof.py",
         "tools/prune.py"
       ],
-      "mentions": 940,
+      "mentions": 943,
       "confidence": "EXTRACTED"
     },
     {
@@ -2341,6 +2347,7 @@
         "include/ext_api.h",
         "include/ext_host.h",
         "include/ext_msg.h",
+        "include/ext_persist.h",
         "include/fb_cmdline.h",
         "include/fb_panes.h",
         "include/find_text.h",
@@ -2536,7 +2543,7 @@
         "tools/pngdiff.c",
         "tools/prune.py"
       ],
-      "mentions": 1066,
+      "mentions": 1067,
       "confidence": "EXTRACTED"
     },
     {
@@ -2853,6 +2860,7 @@
         "include/ext_api.h",
         "include/ext_host.h",
         "include/ext_msg.h",
+        "include/ext_persist.h",
         "include/fb_cmdline.h",
         "include/fb_panes.h",
         "include/find_text.h",
@@ -3038,7 +3046,7 @@
         "tests/test_ws_hub.c",
         "tests/test_zip_read.c"
       ],
-      "mentions": 531,
+      "mentions": 532,
       "confidence": "EXTRACTED"
     },
     {
@@ -3282,7 +3290,7 @@
         "tools/pngdiff.c",
         "tools/prune.py"
       ],
-      "mentions": 1110,
+      "mentions": 1111,
       "confidence": "EXTRACTED"
     },
     {
@@ -3324,6 +3332,7 @@
         "include/ext_api.h",
         "include/ext_host.h",
         "include/ext_msg.h",
+        "include/ext_persist.h",
         "include/fb_cmdline.h",
         "include/frame_host.h",
         "include/freebug.h",
@@ -3396,6 +3405,7 @@
         "src/ext_api.c",
         "src/ext_host.c",
         "src/ext_msg.c",
+        "src/ext_persist.c",
         "src/fb_cmdline.c",
         "src/flex_layout.c",
         "src/frame_host.c",
@@ -3517,7 +3527,7 @@
         "tests/test_webfont_load.c",
         "tests/test_ws_hub.c"
       ],
-      "mentions": 898,
+      "mentions": 900,
       "confidence": "EXTRACTED"
     },
     {
@@ -3583,6 +3593,7 @@
         "include/ext_api.h",
         "include/ext_host.h",
         "include/ext_msg.h",
+        "include/ext_persist.h",
         "include/fb_cmdline.h",
         "include/fb_panes.h",
         "include/find_text.h",
@@ -3730,6 +3741,7 @@
         "src/sheet_cache.c",
         "src/tab_child.c",
         "src/tab_internal.h",
+        "tests/test_ext_persist.c",
         "tests/test_freedom.c",
         "tests/test_host_conf.c",
         "tests/test_js_dom.c",
@@ -3748,7 +3760,7 @@
         "tools/idl_lengths.py",
         "tools/pngprof.py"
       ],
-      "mentions": 329,
+      "mentions": 331,
       "confidence": "EXTRACTED"
     },
     {
@@ -3939,6 +3951,7 @@
         "tests/test_dom.c",
         "tests/test_dom_debug.c",
         "tests/test_ext_api.c",
+        "tests/test_ext_persist.c",
         "tests/test_fb_panes.c",
         "tests/test_flex_layout.c",
         "tests/test_frame_host.c",
@@ -3964,7 +3977,7 @@
         "tests/test_ws_hub.c",
         "tools/gen_psl.c"
       ],
-      "mentions": 982,
+      "mentions": 983,
       "confidence": "EXTRACTED"
     },
     {
@@ -3980,6 +3993,7 @@
         "gui/bui_docflow.c",
         "gui/bui_events.c",
         "gui/bui_export.c",
+        "gui/bui_ext.c",
         "gui/bui_fetch.c",
         "gui/bui_flow.c",
         "gui/bui_frame.c",
@@ -4134,6 +4148,7 @@
         "tests/test_css_mask.c",
         "tests/test_dom.c",
         "tests/test_exact_key.c",
+        "tests/test_ext_api.c",
         "tests/test_find_text.c",
         "tests/test_flex_layout.c",
         "tests/test_frame_broker.c",
@@ -4174,7 +4189,7 @@
         "tools/mutate.py",
         "tools/pngprof.py"
       ],
-      "mentions": 519,
+      "mentions": 521,
       "confidence": "EXTRACTED"
     },
     {
@@ -4199,6 +4214,7 @@
         "gui/bui_oof.c",
         "gui/bui_paint.c",
         "gui/bui_replaced.c",
+        "gui/bui_shared.h",
         "gui/bui_stack.c",
         "gui/bui_tabs.c",
         "gui/bui_text.c",
@@ -4382,7 +4398,7 @@
         "tools/guitime.py",
         "tools/pngdiff.c"
       ],
-      "mentions": 460,
+      "mentions": 461,
       "confidence": "EXTRACTED"
     },
     {
@@ -4545,6 +4561,7 @@
         "tests/test_dom.c",
         "tests/test_dom_debug.c",
         "tests/test_ext_api.c",
+        "tests/test_ext_persist.c",
         "tests/test_flex_layout.c",
         "tests/test_frame_host.c",
         "tests/test_freedom.c",
@@ -4586,7 +4603,7 @@
         "tools/csplit.py",
         "tools/gen_psl.c"
       ],
-      "mentions": 614,
+      "mentions": 616,
       "confidence": "EXTRACTED"
     },
     {
@@ -4750,6 +4767,7 @@
         "tests/test_dom.c",
         "tests/test_dom_debug.c",
         "tests/test_ext_api.c",
+        "tests/test_ext_persist.c",
         "tests/test_flex_layout.c",
         "tests/test_frame_broker.c",
         "tests/test_frame_host.c",
@@ -4790,7 +4808,7 @@
         "tools/pngprof.py",
         "tools/prune.py"
       ],
-      "mentions": 555,
+      "mentions": 557,
       "confidence": "EXTRACTED"
     },
     {
@@ -4954,6 +4972,7 @@
         "tests/test_css_nest.c",
         "tests/test_dnr.c",
         "tests/test_dom_debug.c",
+        "tests/test_ext_persist.c",
         "tests/test_fb_panes.c",
         "tests/test_flex_layout.c",
         "tests/test_freedom.c",
@@ -4993,7 +5012,7 @@
         "tests/test_zip_read.c",
         "tools/gen_psl.c"
       ],
-      "mentions": 1046,
+      "mentions": 1050,
       "confidence": "EXTRACTED"
     },
     {
@@ -5948,6 +5967,7 @@
         "tests/test_css_length.c",
         "tests/test_css_mq.c",
         "tests/test_dom_debug.c",
+        "tests/test_ext_persist.c",
         "tests/test_freedom.c",
         "tests/test_js_dom.c",
         "tests/test_js_geom.c",
@@ -5971,7 +5991,7 @@
         "tools/idl_parents.py",
         "tools/pngdiff.c"
       ],
-      "mentions": 1413,
+      "mentions": 1415,
       "confidence": "EXTRACTED"
     },
     {
@@ -6010,6 +6030,7 @@
         "include/ext_api.h",
         "include/ext_host.h",
         "include/ext_msg.h",
+        "include/ext_persist.h",
         "include/find_text.h",
         "include/fmp4.h",
         "include/form.h",
@@ -6151,7 +6172,7 @@
         "tools/gen_psl.c",
         "tools/idl_lengths.py"
       ],
-      "mentions": 793,
+      "mentions": 795,
       "confidence": "EXTRACTED"
     },
     {
@@ -6356,6 +6377,7 @@
         "include/dnr.h",
         "include/dom.h",
         "include/download.h",
+        "include/ext_persist.h",
         "include/fb_panes.h",
         "include/flex_layout.h",
         "include/form.h",
@@ -6414,6 +6436,7 @@
         "src/dom.c",
         "src/dom_debug.c",
         "src/download.c",
+        "src/ext_persist.c",
         "src/fb_panes.c",
         "src/flex_layout.c",
         "src/form.c",
@@ -6496,7 +6519,7 @@
         "tools/guitime.py",
         "tools/idl_parents.py"
       ],
-      "mentions": 561,
+      "mentions": 566,
       "confidence": "EXTRACTED"
     },
     {
@@ -6537,6 +6560,7 @@
         "include/css_color.h",
         "include/css_counter.h",
         "include/css_select.h",
+        "include/ext_api.h",
         "include/flex_layout.h",
         "include/frame_broker.h",
         "include/frame_clock.h",
@@ -6663,7 +6687,7 @@
         "tools/mutate.py",
         "tools/pngdiff.c"
       ],
-      "mentions": 747,
+      "mentions": 748,
       "confidence": "EXTRACTED"
     },
     {
@@ -6691,6 +6715,7 @@
         "include/exact_key.h",
         "include/ext_api.h",
         "include/ext_msg.h",
+        "include/ext_persist.h",
         "include/fb_cmdline.h",
         "include/fb_panes.h",
         "include/form.h",
@@ -6826,7 +6851,7 @@
         "tools/gen_psl.c",
         "tools/pngdiff.c"
       ],
-      "mentions": 437,
+      "mentions": 439,
       "confidence": "EXTRACTED"
     },
     {
@@ -6959,6 +6984,7 @@
         "tests/test_css_box.c",
         "tests/test_disk_store.c",
         "tests/test_dom.c",
+        "tests/test_ext_persist.c",
         "tests/test_frame_host.c",
         "tests/test_freedom.c",
         "tests/test_host_conf.c",
@@ -6989,7 +7015,7 @@
         "tools/gen_psl.c",
         "tools/mutate.py"
       ],
-      "mentions": 271,
+      "mentions": 272,
       "confidence": "EXTRACTED"
     },
     {
@@ -7034,6 +7060,7 @@
         "include/css_vars.h",
         "include/doc_title.h",
         "include/dom.h",
+        "include/ext_persist.h",
         "include/fb_cmdline.h",
         "include/find_text.h",
         "include/frame_host.h",
@@ -7148,7 +7175,161 @@
         "tools/guishot.py",
         "tools/mutate.py"
       ],
-      "mentions": 365,
+      "mentions": 366,
+      "confidence": "EXTRACTED"
+    },
+    {
+      "name": "per",
+      "files": [
+        "fuzz/fuzz_group_index.c",
+        "gui/browser_ui.c",
+        "gui/bui_boxes.c",
+        "gui/bui_events.c",
+        "gui/bui_export.c",
+        "gui/bui_fetch.c",
+        "gui/bui_frame.c",
+        "gui/bui_freebug.c",
+        "gui/bui_hit.c",
+        "gui/bui_items.c",
+        "gui/bui_layout.h",
+        "gui/bui_load.c",
+        "gui/bui_nav.c",
+        "gui/bui_shared.h",
+        "gui/bui_text.c",
+        "gui/bui_window.h",
+        "include/anti_fp.h",
+        "include/audio_sink.h",
+        "include/box_blur.h",
+        "include/box_style.h",
+        "include/box_tree.h",
+        "include/chrome_layout.h",
+        "include/compositor.h",
+        "include/css.h",
+        "include/css_color.h",
+        "include/css_gradient.h",
+        "include/css_import.h",
+        "include/css_length.h",
+        "include/css_mask.h",
+        "include/css_select.h",
+        "include/css_vars.h",
+        "include/dom.h",
+        "include/ext_api.h",
+        "include/ext_host.h",
+        "include/find_text.h",
+        "include/flex_layout.h",
+        "include/frame_host.h",
+        "include/freedom_config.h",
+        "include/gpu_proc.h",
+        "include/hostblock.h",
+        "include/http_cache.h",
+        "include/image_decode.h",
+        "include/js_adopt.h",
+        "include/js_dom.h",
+        "include/js_ext.h",
+        "include/js_geom.h",
+        "include/js_mse.h",
+        "include/js_policy.h",
+        "include/js_sandbox.h",
+        "include/link_sheets.h",
+        "include/mask_cache.h",
+        "include/media_decoder.h",
+        "include/mse_player.h",
+        "include/msg_port.h",
+        "include/page_view.h",
+        "include/perf_trace.h",
+        "include/prefetch.h",
+        "include/pres_hints.h",
+        "include/render_doc.h",
+        "include/secure_fetch.h",
+        "include/tab.h",
+        "include/table_layout.h",
+        "include/text_shape.h",
+        "include/tls_impersonate.h",
+        "include/url.h",
+        "include/web_storage.h",
+        "include/webcaps.h",
+        "include/webext_store.h",
+        "include/webfont.h",
+        "include/webfont_load.h",
+        "include/ws_hub.h",
+        "src/box_blur.c",
+        "src/box_style.c",
+        "src/box_tree.c",
+        "src/cached_fetch.c",
+        "src/css.c",
+        "src/css_box.c",
+        "src/css_chain.c",
+        "src/css_dispatch.c",
+        "src/css_expand.c",
+        "src/css_expand_fx.c",
+        "src/css_gradient.c",
+        "src/css_internal.h",
+        "src/css_length.c",
+        "src/css_mq.c",
+        "src/css_rebase.c",
+        "src/css_select.c",
+        "src/flex_layout.c",
+        "src/fmp4.c",
+        "src/form.c",
+        "src/freedom.c",
+        "src/gl_wire.c",
+        "src/js_canvas.c",
+        "src/js_media.c",
+        "src/js_policy.c",
+        "src/js_sandbox.c",
+        "src/js_wasm.c",
+        "src/link_preview.c",
+        "src/media_decoder.c",
+        "src/mse_player.c",
+        "src/nav_token.c",
+        "src/page_view.c",
+        "src/page_view_internal.h",
+        "src/pres_hints.c",
+        "src/pv_container.c",
+        "src/pv_style.c",
+        "src/secure_fetch.c",
+        "src/svg_paint.c",
+        "src/tab.c",
+        "src/tab_child_css.c",
+        "src/tab_child_ev.c",
+        "src/tab_internal.h",
+        "src/tab_parent.c",
+        "src/text_shape.c",
+        "src/webfont.c",
+        "src/webfont_load.c",
+        "src/ws_hub.c",
+        "tests/test_anti_fp.c",
+        "tests/test_css.c",
+        "tests/test_css_box.c",
+        "tests/test_css_import.c",
+        "tests/test_fb_panes.c",
+        "tests/test_flex_layout.c",
+        "tests/test_freedom.c",
+        "tests/test_hostblock.c",
+        "tests/test_input_queue.c",
+        "tests/test_js_dom.c",
+        "tests/test_js_native.c",
+        "tests/test_page_view.c",
+        "tests/test_prefetch.c",
+        "tests/test_renderer.c",
+        "tests/test_secure_fetch.c",
+        "tests/test_tab.c",
+        "tests/test_text_shape.c",
+        "tests/test_webcaps.c",
+        "tools/css_props.py",
+        "tools/fbench.py",
+        "tools/ffgeom.py",
+        "tools/ffq.py",
+        "tools/fftime.py",
+        "tools/guiscroll.py",
+        "tools/guistall.py",
+        "tools/guitime.py",
+        "tools/idl_parents.py",
+        "tools/mutate.py",
+        "tools/pngdiff.c",
+        "tools/pngprof.py"
+      ],
+      "mentions": 302,
       "confidence": "EXTRACTED"
     },
     {
@@ -7302,159 +7483,6 @@
         "tools/pngprof.py"
       ],
       "mentions": 349,
-      "confidence": "EXTRACTED"
-    },
-    {
-      "name": "per",
-      "files": [
-        "fuzz/fuzz_group_index.c",
-        "gui/browser_ui.c",
-        "gui/bui_boxes.c",
-        "gui/bui_events.c",
-        "gui/bui_export.c",
-        "gui/bui_fetch.c",
-        "gui/bui_frame.c",
-        "gui/bui_freebug.c",
-        "gui/bui_hit.c",
-        "gui/bui_items.c",
-        "gui/bui_layout.h",
-        "gui/bui_load.c",
-        "gui/bui_nav.c",
-        "gui/bui_text.c",
-        "gui/bui_window.h",
-        "include/anti_fp.h",
-        "include/audio_sink.h",
-        "include/box_blur.h",
-        "include/box_style.h",
-        "include/box_tree.h",
-        "include/chrome_layout.h",
-        "include/compositor.h",
-        "include/css.h",
-        "include/css_color.h",
-        "include/css_gradient.h",
-        "include/css_import.h",
-        "include/css_length.h",
-        "include/css_mask.h",
-        "include/css_select.h",
-        "include/css_vars.h",
-        "include/dom.h",
-        "include/ext_api.h",
-        "include/ext_host.h",
-        "include/find_text.h",
-        "include/flex_layout.h",
-        "include/frame_host.h",
-        "include/freedom_config.h",
-        "include/gpu_proc.h",
-        "include/hostblock.h",
-        "include/http_cache.h",
-        "include/image_decode.h",
-        "include/js_adopt.h",
-        "include/js_dom.h",
-        "include/js_ext.h",
-        "include/js_geom.h",
-        "include/js_mse.h",
-        "include/js_policy.h",
-        "include/js_sandbox.h",
-        "include/link_sheets.h",
-        "include/mask_cache.h",
-        "include/media_decoder.h",
-        "include/mse_player.h",
-        "include/msg_port.h",
-        "include/page_view.h",
-        "include/perf_trace.h",
-        "include/prefetch.h",
-        "include/pres_hints.h",
-        "include/render_doc.h",
-        "include/secure_fetch.h",
-        "include/tab.h",
-        "include/table_layout.h",
-        "include/text_shape.h",
-        "include/tls_impersonate.h",
-        "include/url.h",
-        "include/web_storage.h",
-        "include/webcaps.h",
-        "include/webext_store.h",
-        "include/webfont.h",
-        "include/webfont_load.h",
-        "include/ws_hub.h",
-        "src/box_blur.c",
-        "src/box_style.c",
-        "src/box_tree.c",
-        "src/cached_fetch.c",
-        "src/css.c",
-        "src/css_box.c",
-        "src/css_chain.c",
-        "src/css_dispatch.c",
-        "src/css_expand.c",
-        "src/css_expand_fx.c",
-        "src/css_gradient.c",
-        "src/css_internal.h",
-        "src/css_length.c",
-        "src/css_mq.c",
-        "src/css_rebase.c",
-        "src/css_select.c",
-        "src/flex_layout.c",
-        "src/fmp4.c",
-        "src/form.c",
-        "src/freedom.c",
-        "src/gl_wire.c",
-        "src/js_canvas.c",
-        "src/js_media.c",
-        "src/js_policy.c",
-        "src/js_sandbox.c",
-        "src/js_wasm.c",
-        "src/link_preview.c",
-        "src/media_decoder.c",
-        "src/mse_player.c",
-        "src/nav_token.c",
-        "src/page_view.c",
-        "src/page_view_internal.h",
-        "src/pres_hints.c",
-        "src/pv_container.c",
-        "src/pv_style.c",
-        "src/secure_fetch.c",
-        "src/svg_paint.c",
-        "src/tab.c",
-        "src/tab_child_css.c",
-        "src/tab_child_ev.c",
-        "src/tab_internal.h",
-        "src/tab_parent.c",
-        "src/text_shape.c",
-        "src/webfont.c",
-        "src/webfont_load.c",
-        "src/ws_hub.c",
-        "tests/test_anti_fp.c",
-        "tests/test_css.c",
-        "tests/test_css_box.c",
-        "tests/test_css_import.c",
-        "tests/test_fb_panes.c",
-        "tests/test_flex_layout.c",
-        "tests/test_freedom.c",
-        "tests/test_hostblock.c",
-        "tests/test_input_queue.c",
-        "tests/test_js_dom.c",
-        "tests/test_js_native.c",
-        "tests/test_page_view.c",
-        "tests/test_prefetch.c",
-        "tests/test_renderer.c",
-        "tests/test_secure_fetch.c",
-        "tests/test_tab.c",
-        "tests/test_text_shape.c",
-        "tests/test_webcaps.c",
-        "tools/css_props.py",
-        "tools/fbench.py",
-        "tools/ffgeom.py",
-        "tools/ffq.py",
-        "tools/fftime.py",
-        "tools/guiscroll.py",
-        "tools/guistall.py",
-        "tools/guitime.py",
-        "tools/idl_parents.py",
-        "tools/mutate.py",
-        "tools/pngdiff.c",
-        "tools/pngprof.py"
-      ],
-      "mentions": 301,
       "confidence": "EXTRACTED"
     },
     {
@@ -7754,9 +7782,10 @@
         "tests/test_url.c",
         "tests/test_video_pick.c",
         "tests/test_web_storage.c",
+        "tools/guishot.py",
         "tools/guistall.py"
       ],
-      "mentions": 342,
+      "mentions": 343,
       "confidence": "EXTRACTED"
     },
     {
@@ -8084,6 +8113,7 @@
         "include/css_vars.h",
         "include/dom.h",
         "include/dom_debug.h",
+        "include/ext_api.h",
         "include/flex_layout.h",
         "include/form.h",
         "include/gl_wire.h",
@@ -8192,7 +8222,7 @@
         "tools/ffgeom.py",
         "tools/ffq.py"
       ],
-      "mentions": 491,
+      "mentions": 492,
       "confidence": "EXTRACTED"
     },
     {
@@ -8577,6 +8607,7 @@
         "tests/test_css_length.c",
         "tests/test_css_nest.c",
         "tests/test_dnr.c",
+        "tests/test_ext_persist.c",
         "tests/test_fb_panes.c",
         "tests/test_flex_layout.c",
         "tests/test_hls.c",
@@ -8606,7 +8637,7 @@
         "tests/test_url.c",
         "tests/test_webcaps.c"
       ],
-      "mentions": 561,
+      "mentions": 565,
       "confidence": "EXTRACTED"
     },
     {
@@ -8739,6 +8770,137 @@
         "tests/test_wl_display.c"
       ],
       "mentions": 252,
+      "confidence": "EXTRACTED"
+    },
+    {
+      "name": "define",
+      "files": [
+        "fuzz/fuzz_browser.c",
+        "gui/browser_ui.c",
+        "gui/browser_ui_internal.h",
+        "gui/bui_chrome.c",
+        "gui/bui_control.c",
+        "gui/bui_freebug.c",
+        "gui/bui_keys.c",
+        "gui/bui_layout.h",
+        "gui/bui_tabs.c",
+        "gui/bui_text.c",
+        "gui/bui_window.h",
+        "include/anti_fp.h",
+        "include/audio_sink.h",
+        "include/box_style.h",
+        "include/box_tree.h",
+        "include/browser.h",
+        "include/canvas2d.h",
+        "include/css.h",
+        "include/css_counter.h",
+        "include/css_gradient.h",
+        "include/css_import.h",
+        "include/css_mq.h",
+        "include/css_select.h",
+        "include/css_vars.h",
+        "include/data_url.h",
+        "include/dom.h",
+        "include/exact_key.h",
+        "include/ext_api.h",
+        "include/ext_host.h",
+        "include/ext_msg.h",
+        "include/ext_persist.h",
+        "include/fb_cmdline.h",
+        "include/fb_panes.h",
+        "include/flex_layout.h",
+        "include/fmp4.h",
+        "include/frame_host.h",
+        "include/freebug.h",
+        "include/gl_wire.h",
+        "include/gpu_proc.h",
+        "include/image_loader.h",
+        "include/img_memo.h",
+        "include/interp.h",
+        "include/js_adopt.h",
+        "include/js_dom.h",
+        "include/js_ext.h",
+        "include/js_geom.h",
+        "include/js_inner_text.h",
+        "include/js_sandbox.h",
+        "include/js_url.h",
+        "include/json_lite.h",
+        "include/link_sheets.h",
+        "include/media_decoder.h",
+        "include/media_frames.h",
+        "include/mse_wire.h",
+        "include/msg_port.h",
+        "include/net_guard.h",
+        "include/page_load.h",
+        "include/page_view.h",
+        "include/perf_trace.h",
+        "include/popup_link.h",
+        "include/prefetch.h",
+        "include/pres_hints.h",
+        "include/secure_fetch.h",
+        "include/sel_syntax.h",
+        "include/sha2.h",
+        "include/shm_slots.h",
+        "include/subreq_batch.h",
+        "include/tab.h",
+        "include/table_layout.h",
+        "include/textfield.h",
+        "include/url_whatwg.h",
+        "include/video_controls.h",
+        "include/web_storage.h",
+        "include/webcaps.h",
+        "include/webcrypto.h",
+        "include/webfont.h",
+        "include/wire_identity.h",
+        "include/ws_hub.h",
+        "include/zip_read.h",
+        "include/zoom.h",
+        "src/box_blur.c",
+        "src/box_tree.c",
+        "src/cached_fetch.c",
+        "src/canvas2d.c",
+        "src/css_atrule.c",
+        "src/css_color.c",
+        "src/css_computed.c",
+        "src/css_dispatch.c",
+        "src/css_internal.h",
+        "src/css_mq.c",
+        "src/dnr.c",
+        "src/dom.c",
+        "src/flex_layout.c",
+        "src/hls.c",
+        "src/http_cache.c",
+        "src/import_map.c",
+        "src/js_crypto.c",
+        "src/js_dom.c",
+        "src/js_env.c",
+        "src/js_link.c",
+        "src/js_mse.c",
+        "src/js_sandbox.c",
+        "src/js_url.c",
+        "src/mse_player.c",
+        "src/os_sandbox.c",
+        "src/page_view_internal.h",
+        "src/profile.c",
+        "src/pv_container.c",
+        "src/secure_fetch.c",
+        "src/sel_syntax.c",
+        "src/svg_render.c",
+        "src/tab_internal.h",
+        "src/text_shape.c",
+        "src/url.c",
+        "src/url_whatwg.c",
+        "src/ws_hub.c",
+        "src/xfer_loop.c",
+        "src/zip_read.c",
+        "tests/test_js_dom.c",
+        "tests/test_os_sandbox.c",
+        "tests/test_tab.c",
+        "tests/test_table_layout.c",
+        "tools/csplit.py",
+        "tools/pngdiff.c"
+      ],
+      "mentions": 458,
       "confidence": "EXTRACTED"
     },
     {
@@ -9001,136 +9163,6 @@
         "tools/pngdiff.c"
       ],
       "mentions": 222,
-      "confidence": "EXTRACTED"
-    },
-    {
-      "name": "define",
-      "files": [
-        "fuzz/fuzz_browser.c",
-        "gui/browser_ui.c",
-        "gui/browser_ui_internal.h",
-        "gui/bui_chrome.c",
-        "gui/bui_control.c",
-        "gui/bui_freebug.c",
-        "gui/bui_keys.c",
-        "gui/bui_layout.h",
-        "gui/bui_tabs.c",
-        "gui/bui_text.c",
-        "gui/bui_window.h",
-        "include/anti_fp.h",
-        "include/audio_sink.h",
-        "include/box_style.h",
-        "include/box_tree.h",
-        "include/browser.h",
-        "include/canvas2d.h",
-        "include/css.h",
-        "include/css_counter.h",
-        "include/css_gradient.h",
-        "include/css_import.h",
-        "include/css_mq.h",
-        "include/css_select.h",
-        "include/css_vars.h",
-        "include/data_url.h",
-        "include/dom.h",
-        "include/exact_key.h",
-        "include/ext_api.h",
-        "include/ext_host.h",
-        "include/ext_msg.h",
-        "include/fb_cmdline.h",
-        "include/fb_panes.h",
-        "include/flex_layout.h",
-        "include/fmp4.h",
-        "include/frame_host.h",
-        "include/freebug.h",
-        "include/gl_wire.h",
-        "include/gpu_proc.h",
-        "include/image_loader.h",
-        "include/img_memo.h",
-        "include/interp.h",
-        "include/js_adopt.h",
-        "include/js_dom.h",
-        "include/js_ext.h",
-        "include/js_geom.h",
-        "include/js_inner_text.h",
-        "include/js_sandbox.h",
-        "include/js_url.h",
-        "include/json_lite.h",
-        "include/link_sheets.h",
-        "include/media_decoder.h",
-        "include/media_frames.h",
-        "include/mse_wire.h",
-        "include/msg_port.h",
-        "include/net_guard.h",
-        "include/page_load.h",
-        "include/page_view.h",
-        "include/perf_trace.h",
-        "include/popup_link.h",
-        "include/prefetch.h",
-        "include/pres_hints.h",
-        "include/secure_fetch.h",
-        "include/sel_syntax.h",
-        "include/sha2.h",
-        "include/shm_slots.h",
-        "include/subreq_batch.h",
-        "include/tab.h",
-        "include/table_layout.h",
-        "include/textfield.h",
-        "include/url_whatwg.h",
-        "include/video_controls.h",
-        "include/web_storage.h",
-        "include/webcaps.h",
-        "include/webcrypto.h",
-        "include/webfont.h",
-        "include/wire_identity.h",
-        "include/ws_hub.h",
-        "include/zip_read.h",
-        "include/zoom.h",
-        "src/box_blur.c",
-        "src/box_tree.c",
-        "src/cached_fetch.c",
-        "src/canvas2d.c",
-        "src/css_atrule.c",
-        "src/css_color.c",
-        "src/css_computed.c",
-        "src/css_dispatch.c",
-        "src/css_internal.h",
-        "src/css_mq.c",
-        "src/dnr.c",
-        "src/dom.c",
-        "src/flex_layout.c",
-        "src/hls.c",
-        "src/http_cache.c",
-        "src/import_map.c",
-        "src/js_crypto.c",
-        "src/js_dom.c",
-        "src/js_env.c",
-        "src/js_link.c",
-        "src/js_mse.c",
-        "src/js_sandbox.c",
-        "src/js_url.c",
-        "src/mse_player.c",
-        "src/os_sandbox.c",
-        "src/page_view_internal.h",
-        "src/profile.c",
-        "src/pv_container.c",
-        "src/secure_fetch.c",
-        "src/sel_syntax.c",
-        "src/svg_render.c",
-        "src/tab_internal.h",
-        "src/text_shape.c",
-        "src/url.c",
-        "src/url_whatwg.c",
-        "src/ws_hub.c",
-        "src/xfer_loop.c",
-        "src/zip_read.c",
-        "tests/test_js_dom.c",
-        "tests/test_os_sandbox.c",
-        "tests/test_tab.c",
-        "tests/test_table_layout.c",
-        "tools/csplit.py",
-        "tools/pngdiff.c"
-      ],
-      "mentions": 455,
       "confidence": "EXTRACTED"
     },
     {
@@ -9684,25 +9716,6 @@
       ]
     },
     {
-      "source": "null",
-      "target": "include",
-      "verb": "depends_on",
-      "strength": 0.93,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_css_import.c->include/css_import.h",
-        "gui/browser_ui_internal.h->include/app_menu.h",
-        "gui/browser_ui_internal.h->include/chrome_layout.h",
-        "gui/browser_ui_internal.h->include/freedom_config.h",
-        "gui/browser_ui_internal.h->include/link_preview.h",
-        "gui/browser_ui_internal.h->include/video_controls.h",
-        "gui/bui_window.h->gui/browser_ui_internal.h",
-        "gui/bui_window.h->include/about_page.h",
-        "gui/bui_window.h->include/anchor.h",
-        "gui/bui_window.h->include/app_menu.h"
-      ]
-    },
-    {
       "source": "one",
       "target": "include",
       "verb": "depends_on",
@@ -9719,6 +9732,25 @@
         "fuzz/fuzz_box_tree.c->include/box_tree.h",
         "fuzz/fuzz_box_tree.c->include/page_view.h",
         "fuzz/fuzz_browser.c->include/browser.h"
+      ]
+    },
+    {
+      "source": "null",
+      "target": "include",
+      "verb": "depends_on",
+      "strength": 0.92,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_css_import.c->include/css_import.h",
+        "gui/browser_ui_internal.h->include/app_menu.h",
+        "gui/browser_ui_internal.h->include/chrome_layout.h",
+        "gui/browser_ui_internal.h->include/freedom_config.h",
+        "gui/browser_ui_internal.h->include/link_preview.h",
+        "gui/browser_ui_internal.h->include/video_controls.h",
+        "gui/bui_ext.c->include/ext_persist.h",
+        "gui/bui_window.h->gui/browser_ui_internal.h",
+        "gui/bui_window.h->include/about_page.h",
+        "gui/bui_window.h->include/anchor.h"
       ]
     },
     {
@@ -9754,28 +9786,9 @@
         "gui/bui_docflow.c->gui/bui_shared.h",
         "gui/bui_export.c->gui/bui_shared.h",
         "gui/bui_ext.c->gui/bui_shared.h",
+        "gui/bui_ext.c->include/ext_persist.h",
         "gui/bui_fetch.c->gui/bui_shared.h",
-        "gui/bui_flow.c->gui/bui_shared.h",
-        "gui/bui_frame.c->gui/bui_shared.h"
-      ]
-    },
-    {
-      "source": "spec",
-      "target": "include",
-      "verb": "depends_on",
-      "strength": 0.85,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_anchor.c->include/anchor.h",
-        "fuzz/fuzz_anchor.c->include/dom.h",
-        "fuzz/fuzz_anchor.c->include/html_parse.h",
-        "fuzz/fuzz_anchor.c->include/url.h",
-        "fuzz/fuzz_app_menu.c->include/app_menu.h",
-        "fuzz/fuzz_box_blur.c->include/box_blur.h",
-        "fuzz/fuzz_box_tree.c->include/box_tree.h",
-        "fuzz/fuzz_box_tree.c->include/page_view.h",
-        "fuzz/fuzz_chrome_layout.c->include/chrome_layout.h",
-        "fuzz/fuzz_css_counter.c->include/css_counter.h"
+        "gui/bui_flow.c->gui/bui_shared.h"
       ]
     },
     {
@@ -9795,6 +9808,25 @@
         "gui/browser_ui_internal.h->include/video_controls.h",
         "gui/bui_chrome.c->gui/browser_ui_internal.h",
         "gui/bui_control.c->gui/bui_shared.h"
+      ]
+    },
+    {
+      "source": "spec",
+      "target": "include",
+      "verb": "depends_on",
+      "strength": 0.84,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_anchor.c->include/anchor.h",
+        "fuzz/fuzz_anchor.c->include/dom.h",
+        "fuzz/fuzz_anchor.c->include/html_parse.h",
+        "fuzz/fuzz_anchor.c->include/url.h",
+        "fuzz/fuzz_app_menu.c->include/app_menu.h",
+        "fuzz/fuzz_box_blur.c->include/box_blur.h",
+        "fuzz/fuzz_box_tree.c->include/box_tree.h",
+        "fuzz/fuzz_box_tree.c->include/page_view.h",
+        "fuzz/fuzz_chrome_layout.c->include/chrome_layout.h",
+        "fuzz/fuzz_css_counter.c->include/css_counter.h"
       ]
     },
     {
@@ -9842,6 +9874,7 @@
       "strength": 0.8,
       "confidence": "INFERRED",
       "evidence": [
+        "gui/bui_ext.c->include/ext_persist.h",
         "gui/bui_window.h->gui/browser_ui_internal.h",
         "gui/bui_window.h->include/about_page.h",
         "gui/bui_window.h->include/anchor.h",
@@ -9850,8 +9883,7 @@
         "gui/bui_window.h->include/block_flow.h",
         "gui/bui_window.h->include/box_blur.h",
         "gui/bui_window.h->include/box_hit.h",
-        "gui/bui_window.h->include/box_style.h",
-        "gui/bui_window.h->include/box_tree.h"
+        "gui/bui_window.h->include/box_style.h"
       ]
     },
     {
@@ -9931,25 +9963,6 @@
       ]
     },
     {
-      "source": "null",
-      "target": "max",
-      "verb": "depends_on",
-      "strength": 0.78,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_css_import.c->include/css_import.h",
-        "gui/browser_ui.c->gui/bui_shared.h",
-        "gui/browser_ui_internal.h->include/app_menu.h",
-        "gui/browser_ui_internal.h->include/chrome_layout.h",
-        "gui/browser_ui_internal.h->include/freedom_config.h",
-        "gui/browser_ui_internal.h->include/link_preview.h",
-        "gui/browser_ui_internal.h->include/video_controls.h",
-        "gui/bui_container.c->gui/bui_shared.h",
-        "gui/bui_control.c->gui/bui_shared.h",
-        "gui/bui_events.c->gui/bui_shared.h"
-      ]
-    },
-    {
       "source": "size",
       "target": "include",
       "verb": "depends_on",
@@ -9964,8 +9977,8 @@
         "gui/browser_ui_internal.h->include/link_preview.h",
         "gui/browser_ui_internal.h->include/video_controls.h",
         "gui/bui_chrome.c->gui/browser_ui_internal.h",
-        "gui/bui_theme.c->gui/browser_ui_internal.h",
-        "gui/bui_theme.c->include/css.h"
+        "gui/bui_ext.c->include/ext_persist.h",
+        "gui/bui_theme.c->gui/browser_ui_internal.h"
       ]
     },
     {
@@ -9988,6 +10001,25 @@
       ]
     },
     {
+      "source": "null",
+      "target": "max",
+      "verb": "depends_on",
+      "strength": 0.77,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_css_import.c->include/css_import.h",
+        "gui/browser_ui.c->gui/bui_shared.h",
+        "gui/browser_ui_internal.h->include/app_menu.h",
+        "gui/browser_ui_internal.h->include/chrome_layout.h",
+        "gui/browser_ui_internal.h->include/freedom_config.h",
+        "gui/browser_ui_internal.h->include/link_preview.h",
+        "gui/browser_ui_internal.h->include/video_controls.h",
+        "gui/bui_container.c->gui/bui_shared.h",
+        "gui/bui_control.c->gui/bui_shared.h",
+        "gui/bui_events.c->gui/bui_shared.h"
+      ]
+    },
+    {
       "source": "text",
       "target": "freedom",
       "verb": "depends_on",
@@ -10004,6 +10036,25 @@
         "fuzz/fuzz_text_case.c->include/css.h",
         "fuzz/fuzz_text_case.c->include/text_case.h",
         "fuzz/fuzz_text_shape.c->include/text_shape.h"
+      ]
+    },
+    {
+      "source": "never",
+      "target": "freedom",
+      "verb": "depends_on",
+      "strength": 0.76,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_box_tree.c->include/box_tree.h",
+        "fuzz/fuzz_box_tree.c->include/page_view.h",
+        "fuzz/fuzz_webext.c->include/webext.h",
+        "gui/browser_ui.c->gui/bui_shared.h",
+        "gui/browser_ui_internal.h->include/app_menu.h",
+        "gui/browser_ui_internal.h->include/chrome_layout.h",
+        "gui/browser_ui_internal.h->include/freedom_config.h",
+        "gui/browser_ui_internal.h->include/link_preview.h",
+        "gui/browser_ui_internal.h->include/video_controls.h",
+        "gui/bui_boxes.c->gui/bui_shared.h"
       ]
     },
     {
@@ -10026,22 +10077,22 @@
       ]
     },
     {
-      "source": "never",
+      "source": "free",
       "target": "freedom",
       "verb": "depends_on",
       "strength": 0.75,
       "confidence": "INFERRED",
       "evidence": [
-        "fuzz/fuzz_box_tree.c->include/box_tree.h",
-        "fuzz/fuzz_box_tree.c->include/page_view.h",
-        "fuzz/fuzz_webext.c->include/webext.h",
-        "gui/browser_ui.c->gui/bui_shared.h",
-        "gui/browser_ui_internal.h->include/app_menu.h",
-        "gui/browser_ui_internal.h->include/chrome_layout.h",
-        "gui/browser_ui_internal.h->include/freedom_config.h",
-        "gui/browser_ui_internal.h->include/link_preview.h",
-        "gui/browser_ui_internal.h->include/video_controls.h",
-        "gui/bui_boxes.c->gui/bui_shared.h"
+        "fuzz/fuzz_browser.c->include/browser.h",
+        "fuzz/fuzz_image_decode.c->include/image_decode.h",
+        "fuzz/fuzz_image_decode.c->include/svg_raster.h",
+        "gui/bui_boxes.c->gui/bui_shared.h",
+        "gui/bui_events.c->gui/bui_shared.h",
+        "gui/bui_export.c->gui/bui_shared.h",
+        "gui/bui_ext.c->gui/bui_shared.h",
+        "gui/bui_ext.c->include/ext_persist.h",
+        "gui/bui_fetch.c->gui/bui_shared.h",
+        "gui/bui_frame.c->gui/bui_shared.h"
       ]
     },
     {
@@ -10064,25 +10115,6 @@
       ]
     },
     {
-      "source": "free",
-      "target": "freedom",
-      "verb": "depends_on",
-      "strength": 0.74,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_browser.c->include/browser.h",
-        "fuzz/fuzz_image_decode.c->include/image_decode.h",
-        "fuzz/fuzz_image_decode.c->include/svg_raster.h",
-        "gui/bui_boxes.c->gui/bui_shared.h",
-        "gui/bui_events.c->gui/bui_shared.h",
-        "gui/bui_export.c->gui/bui_shared.h",
-        "gui/bui_ext.c->gui/bui_shared.h",
-        "gui/bui_fetch.c->gui/bui_shared.h",
-        "gui/bui_frame.c->gui/bui_shared.h",
-        "gui/bui_freebug.c->gui/bui_shared.h"
-      ]
-    },
-    {
       "source": "its",
       "target": "include",
       "verb": "depends_on",
@@ -10092,51 +10124,13 @@
         "fuzz/fuzz_box_tree.c->include/box_tree.h",
         "fuzz/fuzz_box_tree.c->include/page_view.h",
         "gui/bui_chrome.c->gui/browser_ui_internal.h",
+        "gui/bui_ext.c->include/ext_persist.h",
         "gui/bui_window.h->gui/browser_ui_internal.h",
         "gui/bui_window.h->include/about_page.h",
         "gui/bui_window.h->include/anchor.h",
         "gui/bui_window.h->include/app_menu.h",
         "gui/bui_window.h->include/audio_sink.h",
-        "gui/bui_window.h->include/block_flow.h",
-        "gui/bui_window.h->include/box_blur.h"
-      ]
-    },
-    {
-      "source": "when",
-      "target": "include",
-      "verb": "depends_on",
-      "strength": 0.73,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_box_tree.c->include/box_tree.h",
-        "fuzz/fuzz_box_tree.c->include/page_view.h",
-        "gui/browser_ui_internal.h->include/app_menu.h",
-        "gui/browser_ui_internal.h->include/chrome_layout.h",
-        "gui/browser_ui_internal.h->include/freedom_config.h",
-        "gui/browser_ui_internal.h->include/link_preview.h",
-        "gui/browser_ui_internal.h->include/video_controls.h",
-        "gui/bui_chrome.c->gui/browser_ui_internal.h",
-        "gui/bui_window.h->gui/browser_ui_internal.h",
-        "gui/bui_window.h->include/about_page.h"
-      ]
-    },
-    {
-      "source": "css",
-      "target": "include",
-      "verb": "depends_on",
-      "strength": 0.72,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_css.c->include/css.h",
-        "fuzz/fuzz_css.c->include/css_mq.h",
-        "fuzz/fuzz_css.c->include/css_select.h",
-        "fuzz/fuzz_css.c->include/flex_layout.h",
-        "fuzz/fuzz_css_counter.c->include/css_counter.h",
-        "fuzz/fuzz_css_import.c->include/css_import.h",
-        "fuzz/fuzz_css_nest.c->include/css_nest.h",
-        "gui/bui_theme.c->gui/browser_ui_internal.h",
-        "gui/bui_theme.c->include/css.h",
-        "gui/bui_theme.c->include/css_color.h"
+        "gui/bui_window.h->include/block_flow.h"
       ]
     },
     {
@@ -10153,9 +10147,9 @@
         "gui/browser_ui_internal.h->include/link_preview.h",
         "gui/browser_ui_internal.h->include/video_controls.h",
         "gui/bui_chrome.c->gui/browser_ui_internal.h",
+        "gui/bui_ext.c->include/ext_persist.h",
         "gui/bui_theme.c->gui/browser_ui_internal.h",
-        "gui/bui_theme.c->include/css.h",
-        "gui/bui_theme.c->include/css_color.h"
+        "gui/bui_theme.c->include/css.h"
       ]
     },
     {
@@ -10197,6 +10191,44 @@
       ]
     },
     {
+      "source": "when",
+      "target": "include",
+      "verb": "depends_on",
+      "strength": 0.72,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_box_tree.c->include/box_tree.h",
+        "fuzz/fuzz_box_tree.c->include/page_view.h",
+        "gui/browser_ui_internal.h->include/app_menu.h",
+        "gui/browser_ui_internal.h->include/chrome_layout.h",
+        "gui/browser_ui_internal.h->include/freedom_config.h",
+        "gui/browser_ui_internal.h->include/link_preview.h",
+        "gui/browser_ui_internal.h->include/video_controls.h",
+        "gui/bui_chrome.c->gui/browser_ui_internal.h",
+        "gui/bui_window.h->gui/browser_ui_internal.h",
+        "gui/bui_window.h->include/about_page.h"
+      ]
+    },
+    {
+      "source": "css",
+      "target": "include",
+      "verb": "depends_on",
+      "strength": 0.71,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_css.c->include/css.h",
+        "fuzz/fuzz_css.c->include/css_mq.h",
+        "fuzz/fuzz_css.c->include/css_select.h",
+        "fuzz/fuzz_css.c->include/flex_layout.h",
+        "fuzz/fuzz_css_counter.c->include/css_counter.h",
+        "fuzz/fuzz_css_import.c->include/css_import.h",
+        "fuzz/fuzz_css_nest.c->include/css_nest.h",
+        "gui/bui_ext.c->include/ext_persist.h",
+        "gui/bui_theme.c->gui/browser_ui_internal.h",
+        "gui/bui_theme.c->include/css.h"
+      ]
+    },
+    {
       "source": "free",
       "target": "include",
       "verb": "depends_on",
@@ -10206,13 +10238,13 @@
         "fuzz/fuzz_browser.c->include/browser.h",
         "fuzz/fuzz_image_decode.c->include/image_decode.h",
         "fuzz/fuzz_image_decode.c->include/svg_raster.h",
+        "gui/bui_ext.c->include/ext_persist.h",
         "include/canvas2d.h->include/freedom_config.h",
         "include/css.h->include/css_color.h",
         "include/css.h->include/css_counter.h",
         "include/css.h->include/css_mq.h",
         "include/css_chain.h->include/css.h",
-        "include/css_chain.h->include/css_select.h",
-        "include/css_index.h->include/css_select.h"
+        "include/css_chain.h->include/css_select.h"
       ]
     },
     {
@@ -10230,8 +10262,8 @@
         "gui/browser_ui_internal.h->include/freedom_config.h",
         "gui/browser_ui_internal.h->include/link_preview.h",
         "gui/browser_ui_internal.h->include/video_controls.h",
-        "gui/bui_window.h->gui/browser_ui_internal.h",
-        "gui/bui_window.h->include/about_page.h"
+        "gui/bui_ext.c->include/ext_persist.h",
+        "gui/bui_window.h->gui/browser_ui_internal.h"
       ]
     },
     {
@@ -10368,25 +10400,6 @@
       ]
     },
     {
-      "source": "null",
-      "target": "one",
-      "verb": "depends_on",
-      "strength": 0.66,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_css_import.c->include/css_import.h",
-        "gui/browser_ui.c->gui/bui_shared.h",
-        "gui/browser_ui_internal.h->include/chrome_layout.h",
-        "gui/browser_ui_internal.h->include/video_controls.h",
-        "gui/bui_container.c->gui/bui_shared.h",
-        "gui/bui_control.c->gui/bui_shared.h",
-        "gui/bui_events.c->gui/bui_shared.h",
-        "gui/bui_export.c->gui/bui_shared.h",
-        "gui/bui_ext.c->gui/bui_shared.h",
-        "gui/bui_fetch.c->gui/bui_shared.h"
-      ]
-    },
-    {
       "source": "size",
       "target": "max",
       "verb": "depends_on",
@@ -10419,9 +10432,28 @@
         "gui/bui_docflow.c->gui/bui_shared.h",
         "gui/bui_export.c->gui/bui_shared.h",
         "gui/bui_ext.c->gui/bui_shared.h",
+        "gui/bui_ext.c->include/ext_persist.h",
         "gui/bui_fetch.c->gui/bui_shared.h",
-        "gui/bui_flow.c->gui/bui_shared.h",
-        "gui/bui_frame.c->gui/bui_shared.h"
+        "gui/bui_flow.c->gui/bui_shared.h"
+      ]
+    },
+    {
+      "source": "null",
+      "target": "one",
+      "verb": "depends_on",
+      "strength": 0.65,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_css_import.c->include/css_import.h",
+        "gui/browser_ui.c->gui/bui_shared.h",
+        "gui/browser_ui_internal.h->include/chrome_layout.h",
+        "gui/browser_ui_internal.h->include/video_controls.h",
+        "gui/bui_container.c->gui/bui_shared.h",
+        "gui/bui_control.c->gui/bui_shared.h",
+        "gui/bui_events.c->gui/bui_shared.h",
+        "gui/bui_export.c->gui/bui_shared.h",
+        "gui/bui_ext.c->gui/bui_shared.h",
+        "gui/bui_fetch.c->gui/bui_shared.h"
       ]
     },
     {
@@ -10482,10 +10514,67 @@
       ]
     },
     {
+      "source": "one",
+      "target": "returns",
+      "verb": "depends_on",
+      "strength": 0.64,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_anchor.c->include/anchor.h",
+        "fuzz/fuzz_anchor.c->include/dom.h",
+        "fuzz/fuzz_anchor.c->include/html_parse.h",
+        "fuzz/fuzz_anchor.c->include/url.h",
+        "fuzz/fuzz_box_blur.c->include/box_blur.h",
+        "fuzz/fuzz_box_tree.c->include/box_tree.h",
+        "fuzz/fuzz_box_tree.c->include/page_view.h",
+        "fuzz/fuzz_browser.c->include/browser.h",
+        "fuzz/fuzz_css.c->include/css.h",
+        "fuzz/fuzz_css.c->include/css_mq.h"
+      ]
+    },
+    {
+      "source": "set",
+      "target": "include",
+      "verb": "depends_on",
+      "strength": 0.64,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_style_set.c->include/style_set.h",
+        "gui/browser_ui_internal.h->include/app_menu.h",
+        "gui/browser_ui_internal.h->include/chrome_layout.h",
+        "gui/browser_ui_internal.h->include/freedom_config.h",
+        "gui/browser_ui_internal.h->include/link_preview.h",
+        "gui/browser_ui_internal.h->include/video_controls.h",
+        "gui/bui_chrome.c->gui/browser_ui_internal.h",
+        "gui/bui_ext.c->include/ext_persist.h",
+        "gui/bui_theme.c->gui/browser_ui_internal.h",
+        "gui/bui_theme.c->include/css.h"
+      ]
+    },
+    {
+      "source": "static",
+      "target": "freedom",
+      "verb": "depends_on",
+      "strength": 0.64,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_dnr.c->include/dnr.h",
+        "gui/browser_ui.c->gui/bui_shared.h",
+        "gui/bui_chrome.c->gui/browser_ui_internal.h",
+        "gui/bui_control.c->gui/bui_shared.h",
+        "gui/bui_events.c->gui/bui_shared.h",
+        "gui/bui_export.c->gui/bui_shared.h",
+        "gui/bui_ext.c->gui/bui_shared.h",
+        "gui/bui_ext.c->include/ext_persist.h",
+        "gui/bui_fetch.c->gui/bui_shared.h",
+        "gui/bui_frame.c->gui/bui_shared.h"
+      ]
+    },
+    {
       "source": "its",
       "target": "null",
       "verb": "depends_on",
-      "strength": 0.64,
+      "strength": 0.63,
       "confidence": "INFERRED",
       "evidence": [
         "fuzz/fuzz_box_tree.c->include/box_tree.h",
@@ -10504,7 +10593,7 @@
       "source": "not",
       "target": "null",
       "verb": "depends_on",
-      "strength": 0.64,
+      "strength": 0.63,
       "confidence": "INFERRED",
       "evidence": [
         "gui/browser_ui.c->gui/bui_shared.h",
@@ -10520,41 +10609,22 @@
       ]
     },
     {
-      "source": "set",
-      "target": "include",
+      "source": "null",
+      "target": "returns",
       "verb": "depends_on",
-      "strength": 0.64,
+      "strength": 0.63,
       "confidence": "INFERRED",
       "evidence": [
-        "fuzz/fuzz_style_set.c->include/style_set.h",
-        "gui/browser_ui_internal.h->include/app_menu.h",
-        "gui/browser_ui_internal.h->include/chrome_layout.h",
-        "gui/browser_ui_internal.h->include/freedom_config.h",
-        "gui/browser_ui_internal.h->include/link_preview.h",
-        "gui/browser_ui_internal.h->include/video_controls.h",
-        "gui/bui_chrome.c->gui/browser_ui_internal.h",
-        "gui/bui_theme.c->gui/browser_ui_internal.h",
-        "gui/bui_theme.c->include/css.h",
-        "gui/bui_theme.c->include/css_color.h"
-      ]
-    },
-    {
-      "source": "static",
-      "target": "freedom",
-      "verb": "depends_on",
-      "strength": 0.64,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_dnr.c->include/dnr.h",
+        "fuzz/fuzz_css_import.c->include/css_import.h",
         "gui/browser_ui.c->gui/bui_shared.h",
-        "gui/bui_chrome.c->gui/browser_ui_internal.h",
+        "gui/browser_ui_internal.h->include/video_controls.h",
+        "gui/bui_container.c->gui/bui_shared.h",
         "gui/bui_control.c->gui/bui_shared.h",
         "gui/bui_events.c->gui/bui_shared.h",
         "gui/bui_export.c->gui/bui_shared.h",
         "gui/bui_ext.c->gui/bui_shared.h",
         "gui/bui_fetch.c->gui/bui_shared.h",
-        "gui/bui_frame.c->gui/bui_shared.h",
-        "gui/bui_freebug.c->gui/bui_shared.h"
+        "gui/bui_flow.c->gui/bui_shared.h"
       ]
     },
     {
@@ -10596,6 +10666,25 @@
       ]
     },
     {
+      "source": "int",
+      "target": "max",
+      "verb": "depends_on",
+      "strength": 0.62,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_dnr.c->include/dnr.h",
+        "gui/browser_ui.c->gui/bui_shared.h",
+        "gui/browser_ui_internal.h->include/app_menu.h",
+        "gui/browser_ui_internal.h->include/chrome_layout.h",
+        "gui/browser_ui_internal.h->include/freedom_config.h",
+        "gui/browser_ui_internal.h->include/link_preview.h",
+        "gui/browser_ui_internal.h->include/video_controls.h",
+        "gui/bui_control.c->gui/bui_shared.h",
+        "gui/bui_events.c->gui/bui_shared.h",
+        "gui/bui_export.c->gui/bui_shared.h"
+      ]
+    },
+    {
       "source": "source",
       "target": "freedom",
       "verb": "depends_on",
@@ -10612,25 +10701,6 @@
         "gui/bui_boxes.c->gui/bui_shared.h",
         "gui/bui_chrome.c->gui/browser_ui_internal.h",
         "gui/bui_container.c->gui/bui_shared.h"
-      ]
-    },
-    {
-      "source": "spec",
-      "target": "when",
-      "verb": "depends_on",
-      "strength": 0.62,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_anchor.c->include/anchor.h",
-        "fuzz/fuzz_anchor.c->include/html_parse.h",
-        "fuzz/fuzz_anchor.c->include/url.h",
-        "fuzz/fuzz_app_menu.c->include/app_menu.h",
-        "fuzz/fuzz_box_blur.c->include/box_blur.h",
-        "fuzz/fuzz_box_tree.c->include/box_tree.h",
-        "fuzz/fuzz_box_tree.c->include/page_view.h",
-        "fuzz/fuzz_chrome_layout.c->include/chrome_layout.h",
-        "fuzz/fuzz_css_counter.c->include/css_counter.h",
-        "fuzz/fuzz_doc_title.c->include/doc_title.h"
       ]
     },
     {
@@ -10684,10 +10754,10 @@
         "gui/browser_ui_internal.h->include/freedom_config.h",
         "gui/browser_ui_internal.h->include/link_preview.h",
         "gui/browser_ui_internal.h->include/video_controls.h",
+        "gui/bui_ext.c->include/ext_persist.h",
         "gui/ui_render.c->include/freedom_config.h",
         "gui/ui_render.c->include/ui.h",
-        "include/cached_fetch.h->include/http_cache.h",
-        "include/cached_fetch.h->include/secure_fetch.h"
+        "include/cached_fetch.h->include/http_cache.h"
       ]
     },
     {
@@ -10704,9 +10774,9 @@
         "gui/browser_ui_internal.h->include/link_preview.h",
         "gui/browser_ui_internal.h->include/video_controls.h",
         "gui/bui_chrome.c->gui/browser_ui_internal.h",
+        "gui/bui_ext.c->include/ext_persist.h",
         "gui/ui_render.c->include/freedom_config.h",
-        "gui/ui_render.c->include/ui.h",
-        "include/cached_fetch.h->include/http_cache.h"
+        "gui/ui_render.c->include/ui.h"
       ]
     },
     {
@@ -10745,25 +10815,6 @@
         "gui/browser_ui_internal.h->include/app_menu.h",
         "gui/browser_ui_internal.h->include/chrome_layout.h",
         "gui/browser_ui_internal.h->include/freedom_config.h"
-      ]
-    },
-    {
-      "source": "int",
-      "target": "max",
-      "verb": "depends_on",
-      "strength": 0.61,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_dnr.c->include/dnr.h",
-        "gui/browser_ui.c->gui/bui_shared.h",
-        "gui/browser_ui_internal.h->include/app_menu.h",
-        "gui/browser_ui_internal.h->include/chrome_layout.h",
-        "gui/browser_ui_internal.h->include/freedom_config.h",
-        "gui/browser_ui_internal.h->include/link_preview.h",
-        "gui/browser_ui_internal.h->include/video_controls.h",
-        "gui/bui_control.c->gui/bui_shared.h",
-        "gui/bui_events.c->gui/bui_shared.h",
-        "gui/bui_export.c->gui/bui_shared.h"
       ]
     },
     {
@@ -10824,22 +10875,22 @@
       ]
     },
     {
-      "source": "one",
-      "target": "returns",
+      "source": "spec",
+      "target": "when",
       "verb": "depends_on",
       "strength": 0.61,
       "confidence": "INFERRED",
       "evidence": [
         "fuzz/fuzz_anchor.c->include/anchor.h",
-        "fuzz/fuzz_anchor.c->include/dom.h",
         "fuzz/fuzz_anchor.c->include/html_parse.h",
         "fuzz/fuzz_anchor.c->include/url.h",
+        "fuzz/fuzz_app_menu.c->include/app_menu.h",
         "fuzz/fuzz_box_blur.c->include/box_blur.h",
         "fuzz/fuzz_box_tree.c->include/box_tree.h",
         "fuzz/fuzz_box_tree.c->include/page_view.h",
-        "fuzz/fuzz_browser.c->include/browser.h",
-        "fuzz/fuzz_css.c->include/css.h",
-        "fuzz/fuzz_css.c->include/css_mq.h"
+        "fuzz/fuzz_chrome_layout.c->include/chrome_layout.h",
+        "fuzz/fuzz_css_counter.c->include/css_counter.h",
+        "fuzz/fuzz_doc_title.c->include/doc_title.h"
       ]
     },
     {
@@ -10862,44 +10913,6 @@
       ]
     },
     {
-      "source": "when",
-      "target": "null",
-      "verb": "depends_on",
-      "strength": 0.61,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_box_tree.c->include/box_tree.h",
-        "fuzz/fuzz_box_tree.c->include/page_view.h",
-        "gui/browser_ui.c->gui/bui_shared.h",
-        "gui/browser_ui_internal.h->include/app_menu.h",
-        "gui/browser_ui_internal.h->include/chrome_layout.h",
-        "gui/browser_ui_internal.h->include/video_controls.h",
-        "gui/bui_boxes.c->gui/bui_shared.h",
-        "gui/bui_chrome.c->gui/browser_ui_internal.h",
-        "gui/bui_container.c->gui/bui_shared.h",
-        "gui/bui_control.c->gui/bui_shared.h"
-      ]
-    },
-    {
-      "source": "null",
-      "target": "returns",
-      "verb": "depends_on",
-      "strength": 0.6,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_css_import.c->include/css_import.h",
-        "gui/browser_ui_internal.h->include/video_controls.h",
-        "gui/bui_window.h->gui/browser_ui_internal.h",
-        "gui/bui_window.h->include/anchor.h",
-        "gui/bui_window.h->include/audio_sink.h",
-        "gui/bui_window.h->include/block_flow.h",
-        "gui/bui_window.h->include/box_blur.h",
-        "gui/bui_window.h->include/box_style.h",
-        "gui/bui_window.h->include/box_tree.h",
-        "gui/bui_window.h->include/browser.h"
-      ]
-    },
-    {
       "source": "null",
       "target": "size",
       "verb": "depends_on",
@@ -10914,8 +10927,46 @@
         "gui/bui_events.c->gui/bui_shared.h",
         "gui/bui_export.c->gui/bui_shared.h",
         "gui/bui_ext.c->gui/bui_shared.h",
-        "gui/bui_fetch.c->gui/bui_shared.h",
-        "gui/bui_flow.c->gui/bui_shared.h"
+        "gui/bui_ext.c->include/ext_persist.h",
+        "gui/bui_fetch.c->gui/bui_shared.h"
+      ]
+    },
+    {
+      "source": "one",
+      "target": "not",
+      "verb": "depends_on",
+      "strength": 0.6,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_anchor.c->include/dom.h",
+        "fuzz/fuzz_anchor.c->include/html_parse.h",
+        "fuzz/fuzz_anchor.c->include/url.h",
+        "fuzz/fuzz_app_menu.c->include/app_menu.h",
+        "fuzz/fuzz_box_blur.c->include/box_blur.h",
+        "fuzz/fuzz_box_tree.c->include/box_tree.h",
+        "fuzz/fuzz_box_tree.c->include/page_view.h",
+        "fuzz/fuzz_browser.c->include/browser.h",
+        "fuzz/fuzz_canvas2d.c->include/canvas2d.h",
+        "fuzz/fuzz_chrome_layout.c->include/chrome_layout.h"
+      ]
+    },
+    {
+      "source": "one",
+      "target": "size",
+      "verb": "depends_on",
+      "strength": 0.6,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_anchor.c->include/dom.h",
+        "fuzz/fuzz_anchor.c->include/html_parse.h",
+        "fuzz/fuzz_box_tree.c->include/page_view.h",
+        "fuzz/fuzz_canvas2d.c->include/canvas2d.h",
+        "fuzz/fuzz_css.c->include/css.h",
+        "fuzz/fuzz_css.c->include/css_mq.h",
+        "fuzz/fuzz_css.c->include/css_select.h",
+        "fuzz/fuzz_css.c->include/flex_layout.h",
+        "fuzz/fuzz_dnr.c->include/dnr.h",
+        "fuzz/fuzz_dom.c->include/dom.h"
       ]
     },
     {
@@ -10957,25 +11008,6 @@
       ]
     },
     {
-      "source": "page",
-      "target": "null",
-      "verb": "depends_on",
-      "strength": 0.6,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_chrome_layout.c->include/chrome_layout.h",
-        "fuzz/fuzz_page_view.c->include/html_parse.h",
-        "fuzz/fuzz_page_view.c->include/page_view.h",
-        "fuzz/fuzz_page_view.c->include/sheet_cache.h",
-        "fuzz/fuzz_settings_page.c->include/about_page.h",
-        "fuzz/fuzz_settings_page.c->include/settings_page.h",
-        "gui/browser_ui.c->gui/bui_shared.h",
-        "gui/browser_ui_internal.h->include/app_menu.h",
-        "gui/browser_ui_internal.h->include/chrome_layout.h",
-        "gui/browser_ui_internal.h->include/video_controls.h"
-      ]
-    },
-    {
       "source": "per",
       "target": "freedom",
       "verb": "depends_on",
@@ -11014,22 +11046,22 @@
       ]
     },
     {
-      "source": "spec",
-      "target": "one",
+      "source": "when",
+      "target": "null",
       "verb": "depends_on",
       "strength": 0.6,
       "confidence": "INFERRED",
       "evidence": [
-        "fuzz/fuzz_anchor.c->include/dom.h",
-        "fuzz/fuzz_anchor.c->include/html_parse.h",
-        "fuzz/fuzz_box_blur.c->include/box_blur.h",
         "fuzz/fuzz_box_tree.c->include/box_tree.h",
         "fuzz/fuzz_box_tree.c->include/page_view.h",
-        "fuzz/fuzz_chrome_layout.c->include/chrome_layout.h",
-        "fuzz/fuzz_css_counter.c->include/css_counter.h",
-        "fuzz/fuzz_exact_key.c->include/exact_key.h",
-        "fuzz/fuzz_find_text.c->include/find_text.h",
-        "fuzz/fuzz_gl_wire.c->include/gl_wire.h"
+        "gui/browser_ui.c->gui/bui_shared.h",
+        "gui/browser_ui_internal.h->include/app_menu.h",
+        "gui/browser_ui_internal.h->include/chrome_layout.h",
+        "gui/browser_ui_internal.h->include/video_controls.h",
+        "gui/bui_boxes.c->gui/bui_shared.h",
+        "gui/bui_chrome.c->gui/browser_ui_internal.h",
+        "gui/bui_container.c->gui/bui_shared.h",
+        "gui/bui_control.c->gui/bui_shared.h"
       ]
     },
     {
@@ -11046,47 +11078,9 @@
         "gui/bui_events.c->gui/bui_shared.h",
         "gui/bui_export.c->gui/bui_shared.h",
         "gui/bui_ext.c->gui/bui_shared.h",
+        "gui/bui_ext.c->include/ext_persist.h",
         "gui/bui_fetch.c->gui/bui_shared.h",
-        "gui/bui_frame.c->gui/bui_shared.h",
-        "gui/bui_freebug.c->gui/bui_shared.h"
-      ]
-    },
-    {
-      "source": "one",
-      "target": "not",
-      "verb": "depends_on",
-      "strength": 0.59,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_anchor.c->include/dom.h",
-        "fuzz/fuzz_anchor.c->include/html_parse.h",
-        "fuzz/fuzz_anchor.c->include/url.h",
-        "fuzz/fuzz_app_menu.c->include/app_menu.h",
-        "fuzz/fuzz_box_blur.c->include/box_blur.h",
-        "fuzz/fuzz_box_tree.c->include/box_tree.h",
-        "fuzz/fuzz_box_tree.c->include/page_view.h",
-        "fuzz/fuzz_browser.c->include/browser.h",
-        "fuzz/fuzz_canvas2d.c->include/canvas2d.h",
-        "fuzz/fuzz_chrome_layout.c->include/chrome_layout.h"
-      ]
-    },
-    {
-      "source": "one",
-      "target": "size",
-      "verb": "depends_on",
-      "strength": 0.59,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_anchor.c->include/dom.h",
-        "fuzz/fuzz_anchor.c->include/html_parse.h",
-        "fuzz/fuzz_box_tree.c->include/page_view.h",
-        "fuzz/fuzz_canvas2d.c->include/canvas2d.h",
-        "fuzz/fuzz_css.c->include/css.h",
-        "fuzz/fuzz_css.c->include/css_mq.h",
-        "fuzz/fuzz_css.c->include/css_select.h",
-        "fuzz/fuzz_css.c->include/flex_layout.h",
-        "fuzz/fuzz_dnr.c->include/dnr.h",
-        "fuzz/fuzz_dom.c->include/dom.h"
+        "gui/bui_frame.c->gui/bui_shared.h"
       ]
     },
     {
@@ -11106,6 +11100,44 @@
         "fuzz/fuzz_browser.c->include/browser.h",
         "fuzz/fuzz_canvas2d.c->include/canvas2d.h",
         "fuzz/fuzz_css.c->include/css.h"
+      ]
+    },
+    {
+      "source": "page",
+      "target": "null",
+      "verb": "depends_on",
+      "strength": 0.59,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_chrome_layout.c->include/chrome_layout.h",
+        "fuzz/fuzz_page_view.c->include/html_parse.h",
+        "fuzz/fuzz_page_view.c->include/page_view.h",
+        "fuzz/fuzz_page_view.c->include/sheet_cache.h",
+        "fuzz/fuzz_settings_page.c->include/about_page.h",
+        "fuzz/fuzz_settings_page.c->include/settings_page.h",
+        "gui/browser_ui.c->gui/bui_shared.h",
+        "gui/browser_ui_internal.h->include/app_menu.h",
+        "gui/browser_ui_internal.h->include/chrome_layout.h",
+        "gui/browser_ui_internal.h->include/video_controls.h"
+      ]
+    },
+    {
+      "source": "spec",
+      "target": "one",
+      "verb": "depends_on",
+      "strength": 0.59,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_anchor.c->include/dom.h",
+        "fuzz/fuzz_anchor.c->include/html_parse.h",
+        "fuzz/fuzz_box_blur.c->include/box_blur.h",
+        "fuzz/fuzz_box_tree.c->include/box_tree.h",
+        "fuzz/fuzz_box_tree.c->include/page_view.h",
+        "fuzz/fuzz_chrome_layout.c->include/chrome_layout.h",
+        "fuzz/fuzz_css_counter.c->include/css_counter.h",
+        "fuzz/fuzz_exact_key.c->include/exact_key.h",
+        "fuzz/fuzz_find_text.c->include/find_text.h",
+        "fuzz/fuzz_gl_wire.c->include/gl_wire.h"
       ]
     },
     {
@@ -11205,40 +11237,21 @@
     },
     {
       "source": "null",
-      "target": "its",
+      "target": "not",
       "verb": "depends_on",
       "strength": 0.58,
       "confidence": "INFERRED",
       "evidence": [
         "fuzz/fuzz_css_import.c->include/css_import.h",
-        "gui/browser_ui.c->gui/bui_shared.h",
         "gui/browser_ui_internal.h->include/app_menu.h",
         "gui/browser_ui_internal.h->include/chrome_layout.h",
         "gui/browser_ui_internal.h->include/video_controls.h",
-        "gui/bui_container.c->gui/bui_shared.h",
-        "gui/bui_control.c->gui/bui_shared.h",
-        "gui/bui_events.c->gui/bui_shared.h",
-        "gui/bui_export.c->gui/bui_shared.h",
-        "gui/bui_ext.c->gui/bui_shared.h"
-      ]
-    },
-    {
-      "source": "null",
-      "target": "spec",
-      "verb": "depends_on",
-      "strength": 0.58,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_css_import.c->include/css_import.h",
-        "gui/browser_ui.c->gui/bui_shared.h",
-        "gui/bui_container.c->gui/bui_shared.h",
-        "gui/bui_control.c->gui/bui_shared.h",
-        "gui/bui_events.c->gui/bui_shared.h",
-        "gui/bui_export.c->gui/bui_shared.h",
-        "gui/bui_ext.c->gui/bui_shared.h",
-        "gui/bui_fetch.c->gui/bui_shared.h",
-        "gui/bui_flow.c->gui/bui_shared.h",
-        "gui/bui_frame.c->gui/bui_shared.h"
+        "gui/bui_ext.c->include/ext_persist.h",
+        "gui/bui_layout.h->gui/bui_window.h",
+        "gui/bui_shared.h->gui/bui_layout.h",
+        "gui/bui_window.h->include/about_page.h",
+        "gui/bui_window.h->include/app_menu.h",
+        "gui/bui_window.h->include/audio_sink.h"
       ]
     },
     {
@@ -11299,25 +11312,6 @@
       ]
     },
     {
-      "source": "own",
-      "target": "freedom",
-      "verb": "depends_on",
-      "strength": 0.58,
-      "confidence": "INFERRED",
-      "evidence": [
-        "gui/browser_ui.c->gui/bui_shared.h",
-        "gui/bui_boxes.c->gui/bui_shared.h",
-        "gui/bui_container.c->gui/bui_shared.h",
-        "gui/bui_control.c->gui/bui_shared.h",
-        "gui/bui_fetch.c->gui/bui_shared.h",
-        "gui/bui_flow.c->gui/bui_shared.h",
-        "gui/bui_frame.c->gui/bui_shared.h",
-        "gui/bui_freebug.c->gui/bui_shared.h",
-        "gui/bui_hit.c->gui/bui_shared.h",
-        "gui/bui_items.c->gui/bui_shared.h"
-      ]
-    },
-    {
       "source": "static",
       "target": "include",
       "verb": "depends_on",
@@ -11326,14 +11320,14 @@
       "evidence": [
         "fuzz/fuzz_dnr.c->include/dnr.h",
         "gui/bui_chrome.c->gui/browser_ui_internal.h",
+        "gui/bui_ext.c->include/ext_persist.h",
         "gui/ui_render.c->include/freedom_config.h",
         "gui/ui_render.c->include/ui.h",
         "include/box_tree.h->include/box_style.h",
         "include/box_tree.h->include/flex_layout.h",
         "include/box_tree.h->include/page_view.h",
         "include/css.h->include/css_color.h",
-        "include/css.h->include/css_counter.h",
-        "include/css.h->include/css_mq.h"
+        "include/css.h->include/css_counter.h"
       ]
     },
     {
@@ -11414,21 +11408,59 @@
     },
     {
       "source": "null",
-      "target": "not",
+      "target": "its",
       "verb": "depends_on",
       "strength": 0.57,
       "confidence": "INFERRED",
       "evidence": [
         "fuzz/fuzz_css_import.c->include/css_import.h",
+        "gui/browser_ui.c->gui/bui_shared.h",
         "gui/browser_ui_internal.h->include/app_menu.h",
         "gui/browser_ui_internal.h->include/chrome_layout.h",
         "gui/browser_ui_internal.h->include/video_controls.h",
-        "gui/bui_layout.h->gui/bui_window.h",
-        "gui/bui_shared.h->gui/bui_layout.h",
-        "gui/bui_window.h->include/about_page.h",
-        "gui/bui_window.h->include/app_menu.h",
-        "gui/bui_window.h->include/audio_sink.h",
-        "gui/bui_window.h->include/block_flow.h"
+        "gui/bui_container.c->gui/bui_shared.h",
+        "gui/bui_control.c->gui/bui_shared.h",
+        "gui/bui_events.c->gui/bui_shared.h",
+        "gui/bui_export.c->gui/bui_shared.h",
+        "gui/bui_ext.c->gui/bui_shared.h"
+      ]
+    },
+    {
+      "source": "null",
+      "target": "spec",
+      "verb": "depends_on",
+      "strength": 0.57,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_css_import.c->include/css_import.h",
+        "gui/browser_ui.c->gui/bui_shared.h",
+        "gui/bui_container.c->gui/bui_shared.h",
+        "gui/bui_control.c->gui/bui_shared.h",
+        "gui/bui_events.c->gui/bui_shared.h",
+        "gui/bui_export.c->gui/bui_shared.h",
+        "gui/bui_ext.c->gui/bui_shared.h",
+        "gui/bui_fetch.c->gui/bui_shared.h",
+        "gui/bui_flow.c->gui/bui_shared.h",
+        "gui/bui_frame.c->gui/bui_shared.h"
+      ]
+    },
+    {
+      "source": "own",
+      "target": "freedom",
+      "verb": "depends_on",
+      "strength": 0.57,
+      "confidence": "INFERRED",
+      "evidence": [
+        "gui/browser_ui.c->gui/bui_shared.h",
+        "gui/bui_boxes.c->gui/bui_shared.h",
+        "gui/bui_container.c->gui/bui_shared.h",
+        "gui/bui_control.c->gui/bui_shared.h",
+        "gui/bui_fetch.c->gui/bui_shared.h",
+        "gui/bui_flow.c->gui/bui_shared.h",
+        "gui/bui_frame.c->gui/bui_shared.h",
+        "gui/bui_freebug.c->gui/bui_shared.h",
+        "gui/bui_hit.c->gui/bui_shared.h",
+        "gui/bui_items.c->gui/bui_shared.h"
       ]
     },
     {
@@ -11482,10 +11514,10 @@
         "gui/browser_ui_internal.h->include/link_preview.h",
         "gui/browser_ui_internal.h->include/video_controls.h",
         "gui/bui_chrome.c->gui/browser_ui_internal.h",
+        "gui/bui_ext.c->include/ext_persist.h",
         "gui/ui_render.c->include/freedom_config.h",
         "gui/ui_render.c->include/ui.h",
-        "include/cached_fetch.h->include/http_cache.h",
-        "include/cached_fetch.h->include/secure_fetch.h"
+        "include/cached_fetch.h->include/http_cache.h"
       ]
     },
     {
@@ -11549,13 +11581,13 @@
   "dialectic": [
     "Thesis: `any` centralizes 124 files; Antithesis: `caller` pulls 121 files with 57 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
     "Thesis: `any` centralizes 124 files; Antithesis: `every` pulls 196 files with 77 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
-    "Thesis: `any` centralizes 124 files; Antithesis: `first` pulls 152 files with 66 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
+    "Thesis: `any` centralizes 124 files; Antithesis: `first` pulls 153 files with 66 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
     "Thesis: `any` centralizes 124 files; Antithesis: `its` pulls 237 files with 90 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
-    "Thesis: `any` centralizes 124 files; Antithesis: `never` pulls 203 files with 80 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
-    "Thesis: `any` centralizes 124 files; Antithesis: `not` pulls 251 files with 88 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
-    "Thesis: `any` centralizes 124 files; Antithesis: `only` pulls 197 files with 82 shared (Jaccard 0.34); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
+    "Thesis: `any` centralizes 124 files; Antithesis: `never` pulls 205 files with 80 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
+    "Thesis: `any` centralizes 124 files; Antithesis: `not` pulls 253 files with 88 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
+    "Thesis: `any` centralizes 124 files; Antithesis: `only` pulls 198 files with 82 shared (Jaccard 0.34); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
     "Thesis: `any` centralizes 124 files; Antithesis: `own` pulls 132 files with 61 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
-    "Thesis: `any` centralizes 124 files; Antithesis: `per` pulls 146 files with 70 shared (Jaccard 0.35); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
+    "Thesis: `any` centralizes 124 files; Antithesis: `per` pulls 147 files with 70 shared (Jaccard 0.35); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
     "Thesis: `any` centralizes 124 files; Antithesis: `same` pulls 135 files with 63 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?"
   ]
 }

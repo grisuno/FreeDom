@@ -130,30 +130,30 @@ Previous: [KB_gui_p4.md](KB_gui_p4.md)
   - `page_live` (struct, line 272)
   - `tab_ctx` (struct, line 319)
   - `browser_window` (struct, line 346)
-  - `sub_defer_item` (struct, line 506)
-  - `win_act` (struct, line 634)
-  - `fip_hit` (struct, line 749)
-  - `tab_page` (struct, line 761)
-  - `repl_edges` (struct, line 793)
-  - `gui_sub_prep` (struct, line 802)
-  - `gui_net_ctx` (struct, line 815)
-  - `fetch_prep` (struct, line 826)
-  - `gui_load` (struct, line 835)
-  - `fetch_job` (struct, line 837)
-  - `gui_load` (struct, line 889)
+  - `sub_defer_item` (struct, line 509)
+  - `win_act` (struct, line 637)
+  - `fip_hit` (struct, line 752)
+  - `tab_page` (struct, line 764)
+  - `repl_edges` (struct, line 796)
+  - `gui_sub_prep` (struct, line 805)
+  - `gui_net_ctx` (struct, line 818)
+  - `fetch_prep` (struct, line 829)
+  - `gui_load` (struct, line 838)
+  - `fetch_job` (struct, line 840)
+  - `gui_load` (struct, line 892)
   - `ui_hot` (type_alias, line 199) `typedef int ui_hot;`
   - `bs` (type_alias, line 318) `typedef struct tab_ctx { browser_state bs;`
-  - `addr` (type_alias, line 748) `typedef struct fip_hit { uintptr_t addr;`
-  - `freebug_window` (type_alias, line 758) `typedef struct freebug_window freebug_window;`
-  - `pl` (type_alias, line 793) `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;`
-  - `ln` (type_alias, line 801) `typedef struct gui_sub_prep { ln_result ln;`
-  - `allowlisted` (type_alias, line 826) `typedef struct fetch_prep { int allowlisted;`
-  - `write_fd` (type_alias, line 836) `typedef struct fetch_job { int write_fd;`
-  - `l` (type_alias, line 889) `typedef struct gui_load { pgl_load l;`
+  - `addr` (type_alias, line 751) `typedef struct fip_hit { uintptr_t addr;`
+  - `freebug_window` (type_alias, line 761) `typedef struct freebug_window freebug_window;`
+  - `pl` (type_alias, line 796) `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;`
+  - `ln` (type_alias, line 804) `typedef struct gui_sub_prep { ln_result ln;`
+  - `allowlisted` (type_alias, line 829) `typedef struct fetch_prep { int allowlisted;`
+  - `write_fd` (type_alias, line 839) `typedef struct fetch_job { int write_fd;`
+  - `l` (type_alias, line 892) `typedef struct gui_load { pgl_load l;`
   - `fields` (function, line 264) `* fields (so the 200+ render/event call sites stay unchanged);`
-  - `landed` (function, line 466) `* yet when the document landed (spec/anchor.md);`
-  - `delay` (function, line 483) `* timer delay (tab_page.next_timer_ms);`
-  - `main` (function, line 662) `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...`
+  - `landed` (function, line 469) `* yet when the document landed (spec/anchor.md);`
+  - `delay` (function, line 486) `* timer delay (tab_page.next_timer_ms);`
+  - `main` (function, line 665) `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...`
   - `FREEDOM_BUI_WINDOW_H` (macro, line 7) `#define FREEDOM_BUI_WINDOW_H`
   - `UI_TOOLBAR_H` (macro, line 123) `#define UI_TOOLBAR_H`
   - `UI_MARGIN` (macro, line 124) `#define UI_MARGIN`
@@ -197,9 +197,9 @@ Previous: [KB_gui_p4.md](KB_gui_p4.md)
   - `UI_HOT_TAB` (macro, line 202) `#define UI_HOT_TAB(h)`
   - `UI_IMAGE_MAX_BODY` (macro, line 215) `#define UI_IMAGE_MAX_BODY`
   - `UI_MAX_TABS` (macro, line 260) `#define UI_MAX_TABS`
-  - `UI_READER_COLUMN_W` (macro, line 770) `#define UI_READER_COLUMN_W`
-  - `JS_NAV_MAX` (macro, line 884) `#define JS_NAV_MAX`
-  - `HIST_STEP_DEPTH_MAX` (macro, line 886) `#define HIST_STEP_DEPTH_MAX`
+  - `UI_READER_COLUMN_W` (macro, line 773) `#define UI_READER_COLUMN_W`
+  - `JS_NAV_MAX` (macro, line 887) `#define JS_NAV_MAX`
+  - `HIST_STEP_DEPTH_MAX` (macro, line 889) `#define HIST_STEP_DEPTH_MAX`
 - Depends on: `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/audio_sink.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_hit.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/cached_fetch.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_values.h`, `include/data_url.h`, `include/doc_title.h`, `include/download.h`, `include/exact_key.h`, `include/ext_api.h`, `include/ext_host.h`, `include/ext_msg.h`, `include/fb_cmdline.h`, `include/fb_panes.h`, `include/find_text.h`, `include/form.h`, `include/frame_broker.h`, `include/frame_clock.h`, `include/frame_host.h`, `include/freebug.h`, `include/group_index.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/hostedit.h`, `include/identity.h`, `include/image_decode.h`, `include/image_loader.h`, `include/img_memo.h`, `include/interp.h`, `include/js_policy.h`, `include/lazy_load.h`, `include/link_nav.h`, `include/mask_cache.h`, `include/media_decoder.h`, `include/media_frames.h`, `include/mse_player.h`, `include/msg_port.h`, `include/nav_token.h`, `include/net_realm.h`, `include/page_load.h`, `include/pdf_export.h`, `include/popup_link.h`, `include/prefetch.h`, `include/prefs.h`, `include/profile.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/settings_page.h`, `include/shm_slots.h`, `include/smooth_scroll.h`, `include/svg_paint.h`, `include/svg_render.h`, `include/tab.h`, `include/table_layout.h`, `include/text_case.h`, `include/text_shape.h`, `include/textfield.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/video_controls.h`, `include/video_pick.h`, `include/web_storage.h`, `include/webcaps.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_guard.h`, `include/ws_hub.h`, `include/zoom.h`
 - Imported by: `gui/bui_layout.h`
 

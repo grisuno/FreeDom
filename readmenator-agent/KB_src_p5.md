@@ -137,6 +137,11 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `xa_result_free` (function, line 982) `void xa_result_free(xa_result *r)`
   - `xa_scripts_manifest` (function, line 991) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)`
   - `xa_net_state` (function, line 1004) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size...`
+  - `put_u32` (function, line 1040) `static void put_u32(xb *b, size_t v)`
+  - `get_u32` (function, line 1045) `static uint32_t get_u32(const uint8_t *p)`
+  - `xa_storage_dump` (function, line 1049) `uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len)`
+  - `xa_storage_restore` (function, line 1072) `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len)`
+  - `XA_IMG_MAGIC` (macro, line 1038) `#define XA_IMG_MAGIC`
 - Depends on: `include/ext_api.h`, `include/json_lite.h`, `include/webext.h`
 
 ## src/ext_host.c
@@ -187,6 +192,19 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `xm_delivery_free` (function, line 215) `void xm_delivery_free(xm_delivery *d)`
   - `XM_URL_JSON` (macro, line 155) `#define XM_URL_JSON`
 - Depends on: `include/ext_msg.h`
+
+## src/ext_persist.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `xp_file_name` (function, line 16) `int xp_file_name(const uint8_t key[LS_KEY_LEN], const char *ext_id, char out[XP_NAME_LEN + 1])`
+  - `path_of` (function, line 33) `static int path_of(const char *dir, const uint8_t key[LS_KEY_LEN], const char *id, char *p, size_...`
+  - `xp_load` (function, line 43) `xp_status xp_load(const char *profile_dir, const uint8_t key[LS_KEY_LEN], const char *ext_id,
+   ...`
+  - `xp_save` (function, line 59) `xp_status xp_save(const char *profile_dir, const uint8_t key[LS_KEY_LEN], const char *ext_id,
+   ...`
+  - `xp_free` (function, line 66) `void xp_free(uint8_t *buf, size_t len)`
+- Depends on: `include/disk_store.h`, `include/ext_persist.h`
 
 ## src/fb_cmdline.c
 - Layer: utility

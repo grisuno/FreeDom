@@ -21,8 +21,8 @@ This community groups 4 file(s) rooted at `tools` with dominant language py (coh
 - `one_page` (function, `tools/guiscroll.py:48`) `def one_page(binary, page, env, prof, tmp, notches, hover)`
 - `main` (function, `tools/guiscroll.py:95`) `def main()`
 - `procs_display` (function, `tools/guiscroll.py:149`) `def procs_display(procs)` - The X display guitime.start_display put Xvfb on (it is the second process's argv).
-- `xdo` (function, `tools/guishot.py:45`) `def xdo(env)`
-- `main` (function, `tools/guishot.py:50`) `def main()`
+- `xdo` (function, `tools/guishot.py:47`) `def xdo(env)`
+- `main` (function, `tools/guishot.py:52`) `def main()`
 - `phases_of` (function, `tools/guistall.py:37`) `def phases_of(lines)`
 - `drive` (function, `tools/guistall.py:49`) `def drive(xenv)`
 - `xdo` (function, `tools/guistall.py:50`) `def xdo()`

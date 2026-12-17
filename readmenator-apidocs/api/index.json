@@ -2,11 +2,11 @@
  "schema_version": 1,
  "format": "jsonl",
  "meta": {
-  "modules": 529,
-  "entities": 7586,
+  "modules": 531,
+  "entities": 7606,
   "languages": {
-   "c": 312,
-   "h": 189,
+   "c": 313,
+   "h": 190,
    "inc": 3,
    "js": 1,
    "py": 19,
@@ -15,24 +15,24 @@
   "kinds": {
    "class": 4,
    "constant": 40,
-   "enum": 197,
-   "function": 4747,
-   "macro": 1250,
+   "enum": 198,
+   "function": 4759,
+   "macro": 1255,
    "method": 29,
-   "module": 529,
+   "module": 531,
    "struct": 492,
    "type_alias": 277,
    "variable": 21
   },
   "truncated": false,
-  "skipped_files": 148,
+  "skipped_files": 149,
   "privacy_mode": false
  },
  "coverage": {
   "overall": {
-   "documented": 3119,
-   "total": 7525,
-   "percent": 41.4
+   "documented": 3129,
+   "total": 7545,
+   "percent": 41.5
   },
   "by_kind": {
    "class": {
@@ -42,17 +42,17 @@
    },
    "enum": {
     "documented": 82,
-    "total": 197,
-    "percent": 41.6
+    "total": 198,
+    "percent": 41.4
    },
    "function": {
-    "documented": 2019,
-    "total": 4747,
-    "percent": 42.5
+    "documented": 2027,
+    "total": 4759,
+    "percent": 42.6
    },
    "macro": {
-    "documented": 531,
-    "total": 1250,
+    "documented": 533,
+    "total": 1255,
     "percent": 42.5
    },
    "method": {
@@ -62,8 +62,8 @@
    },
    "module": {
     "documented": 131,
-    "total": 529,
-    "percent": 24.8
+    "total": 531,
+    "percent": 24.7
    },
    "struct": {
     "documented": 180,
@@ -548,9 +548,9 @@
     "percent": 39.1
    },
    "gui/bui_ext.c": {
-    "documented": 1,
-    "total": 6,
-    "percent": 16.7
+    "documented": 2,
+    "total": 7,
+    "percent": 28.6
    },
    "gui/bui_fetch.c": {
     "documented": 21,
@@ -643,9 +643,9 @@
     "percent": 33.3
    },
    "gui/bui_shared.h": {
-    "documented": 8,
-    "total": 411,
-    "percent": 1.9
+    "documented": 9,
+    "total": 412,
+    "percent": 2.2
    },
    "gui/bui_stack.c": {
     "documented": 8,
@@ -898,9 +898,9 @@
     "percent": 88.9
    },
    "include/ext_api.h": {
-    "documented": 10,
-    "total": 25,
-    "percent": 40.0
+    "documented": 12,
+    "total": 27,
+    "percent": 44.4
    },
    "include/ext_host.h": {
     "documented": 10,
@@ -911,6 +911,11 @@
     "documented": 17,
     "total": 27,
     "percent": 63.0
+   },
+   "include/ext_persist.h": {
+    "documented": 2,
+    "total": 7,
+    "percent": 28.6
    },
    "include/fb_cmdline.h": {
     "documented": 11,
@@ -963,9 +968,9 @@
     "percent": 72.2
    },
    "include/freedom_config.h": {
-    "documented": 42,
-    "total": 49,
-    "percent": 85.7
+    "documented": 43,
+    "total": 50,
+    "percent": 86.0
    },
    "include/gl_wire.h": {
     "documented": 16,
@@ -1813,9 +1818,9 @@
     "percent": 85.7
    },
    "src/ext_api.c": {
-    "documented": 4,
-    "total": 24,
-    "percent": 16.7
+    "documented": 6,
+    "total": 27,
+    "percent": 22.2
    },
    "src/ext_host.c": {
     "documented": 7,
@@ -1826,6 +1831,11 @@
     "documented": 8,
     "total": 14,
     "percent": 57.1
+   },
+   "src/ext_persist.c": {
+    "documented": 1,
+    "total": 5,
+    "percent": 20.0
    },
    "src/fb_cmdline.c": {
     "documented": 8,
@@ -3198,7 +3208,7 @@
   {
    "uid": "gui/bui_ext.c",
    "path": "modules/gui.bui_ext.c.jsonl",
-   "entities": 6
+   "entities": 7
   },
   {
    "uid": "gui/bui_fetch.c",
@@ -3293,7 +3303,7 @@
   {
    "uid": "gui/bui_shared.h",
    "path": "modules/gui.bui_shared.h.jsonl",
-   "entities": 422
+   "entities": 423
   },
   {
    "uid": "gui/bui_stack.c",
@@ -3548,7 +3558,7 @@
   {
    "uid": "include/ext_api.h",
    "path": "modules/include.ext_api.h.jsonl",
-   "entities": 25
+   "entities": 27
   },
   {
    "uid": "include/ext_host.h",
@@ -3559,6 +3569,11 @@
    "uid": "include/ext_msg.h",
    "path": "modules/include.ext_msg.h.jsonl",
    "entities": 27
+  },
+  {
+   "uid": "include/ext_persist.h",
+   "path": "modules/include.ext_persist.h.jsonl",
+   "entities": 7
   },
   {
    "uid": "include/fb_cmdline.h",
@@ -3613,7 +3628,7 @@
   {
    "uid": "include/freedom_config.h",
    "path": "modules/include.freedom_config.h.jsonl",
-   "entities": 49
+   "entities": 50
   },
   {
    "uid": "include/gl_wire.h",
@@ -4463,7 +4478,7 @@
   {
    "uid": "src/ext_api.c",
    "path": "modules/src.ext_api.c.jsonl",
-   "entities": 24
+   "entities": 27
   },
   {
    "uid": "src/ext_host.c",
@@ -4474,6 +4489,11 @@
    "uid": "src/ext_msg.c",
    "path": "modules/src.ext_msg.c.jsonl",
    "entities": 14
+  },
+  {
+   "uid": "src/ext_persist.c",
+   "path": "modules/src.ext_persist.c.jsonl",
+   "entities": 5
   },
   {
    "uid": "src/fb_cmdline.c",
@@ -5373,7 +5393,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 4407
+  "total": 4417
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

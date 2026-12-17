@@ -4,10 +4,45 @@
  * and fails the requests of whatever goes away. Only moves bytes; every decision is xm_'s.
  */
 #include "bui_shared.h"
+#include "ext_persist.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* storage.local/sync of ext i from its sealed file (spec/ext_background.md 4b). A file that does
+ * not open or restore is left alone and never written over this session. */
+static void storage_restore(browser_window *w, size_t i) {
+    const char *id = wxs_ext_id(w->webext, i);
+    if (!w->profile_rw || id == NULL || i >= 64) { w->xp_off |= (uint64_t)1 << (i & 63); return; }
+    uint8_t *img = NULL;
+    size_t n = 0;
+    xp_status st = xp_load(w->profile.dir, w->profile.key, id, &img, &n);
+    if (st == XP_OK && xa_storage_restore(w->xapi, (uint16_t)i, img, n) != 0) st = XP_ERR_AUTH;
+    if (st != XP_OK && st != XP_ABSENT) {
+        w->xp_off |= (uint64_t)1 << i;
+        fprintf(stderr, "freedom: extension '%s': stored data unreadable, kept in memory only\n", id);
+    }
+    if (img != NULL) xp_free(img, n);
+}
+
+int ext_storage_flush(browser_window *w, uint64_t now, int force) {
+    uint64_t due = w->xp_dirty & ~w->xp_off;
+    if (w->xapi == NULL || due == 0) return -1;
+    if (!force && now - w->xp_last_ms < FC_EXT_STORAGE_SAVE_MS) return (int)(FC_EXT_STORAGE_SAVE_MS - (now - w->xp_last_ms));
+    for (size_t i = 0; i < 64; ++i) {
+        if (!((due >> i) & 1u)) continue;
+        size_t n = 0;
+        uint8_t *img = xa_storage_dump(w->xapi, (uint16_t)i, &n);
+        const char *id = wxs_ext_id(w->webext, i);
+        if (img == NULL || id == NULL || xp_save(w->profile.dir, w->profile.key, id, img, n) != XP_OK)
+            fprintf(stderr, "freedom: extension %zu: storage not saved\n", i);
+        free(img);
+    }
+    w->xp_dirty = 0;
+    w->xp_last_ms = now;
+    return -1;
+}
 
 void ext_bg_start(browser_window *w) {
     size_t n = wxs_count(w->webext);
@@ -16,7 +51,7 @@ void ext_bg_start(browser_window *w) {
     for (size_t i = 0; w->xapi != NULL && i < n && i < XA_MAX_EXTS; ++i) {
         size_t ml = 0;
         const char *mj = wxs_manifest_json(w->webext, i, &ml);
-        if (mj != NULL) (void)xa_add_ext(w->xapi, (uint16_t)i, mj, ml);
+        if (mj != NULL && xa_add_ext(w->xapi, (uint16_t)i, mj, ml) == 0) storage_restore(w, i);
     }
     w->xmr = (xm_router *)calloc(1, sizeof *w->xmr);
     if (w->xmr == NULL) { xa_free(w->xapi); w->xapi = NULL; return; }
@@ -24,6 +59,7 @@ void ext_bg_start(browser_window *w) {
 }
 
 void ext_bg_stop(browser_window *w) {
+    (void)ext_storage_flush(w, 0, 1);
     xh_group_free(w->xhosts);
     w->xhosts = NULL;
     free(w->xmr);
@@ -112,6 +148,7 @@ static int api_call(browser_window *w, uint16_t ext, uint32_t uid, int to_bg, co
         fprintf(stderr, "freedom: extension %u: registered scripts or network rules not applied\n", (unsigned)ext);
     if (f.n_targets > 0) inject(w, ext, &f);   /* before the answer: the asker may wait on it */
     if (f.changes != NULL) broadcast_changes(w, ext, &f);
+    if (f.changes != NULL && !f.changes_bg_only && ext < 64) w->xp_dirty |= (uint64_t)1 << ext;
     if (rep != NULL) {
         if (to_bg) (void)xh_group_post(w->xhosts, ext, rep, rl);
         else win_enqueue(w, WIN_ACT_EVENT, uid, TAB_WSE_EXT_MSG, ext, rep, rl);

@@ -3,6 +3,29 @@ Previous: [SYMBOLS_p17.md](SYMBOLS_p17.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `shc_css` | function | `src/sheet_cache.c:109` | `const css_sheet *shc_css(const shc_sheet *s)` |
+| `shc_dup` | function | `src/sheet_cache.c:73` | `static char *shc_dup(const char *src, size_t len)` |
+| `shc_free` | function | `src/sheet_cache.c:103` | `void shc_free(shc_cache *c)` |
+| `shc_key_matches` | function | `src/sheet_cache.c:119` | `static int shc_key_matches(const shc_sheet *s, const shc_key *k)` |
+| `shc_key_store` | function | `src/sheet_cache.c:141` | `static int shc_key_store(shc_sheet *s, const shc_key *k)` |
+| `shc_new` | function | `src/sheet_cache.c:91` | `shc_cache *shc_new(size_t max_text_bytes)` |
+| `shc_probe` | struct | `src/sheet_cache.c:40` | `` |
+| `shc_probe_match` | function | `src/sheet_cache.c:48` | `static int shc_probe_match(void *ctx, const struct css_sel *sel)` |
+| `shc_queries_free` | function | `src/sheet_cache.c:68` | `static void shc_queries_free(shc_query *q, size_t n)` |
+| `shc_query` | struct | `src/sheet_cache.c:12` | `` |
+| `shc_release` | function | `src/sheet_cache.c:98` | `void shc_release(shc_sheet *s)` |
+| `shc_sheet` | struct | `src/sheet_cache.c:17` | `` |
+| `shc_sheet_destroy` | function | `src/sheet_cache.c:82` | `static void shc_sheet_destroy(shc_sheet *s)` |
+| `shc_stats_get` | function | `src/sheet_cache.c:113` | `void shc_stats_get(const shc_cache *c, shc_stats *out)` |
+| `sms_active` | function | `src/smooth_scroll.c:64` | `int sms_active(const sms_state *s)` |
+| `sms_goal` | function | `src/smooth_scroll.c:59` | `double sms_goal(const sms_state *s)` |
+| `sms_init` | function | `src/smooth_scroll.c:7` | `void sms_init(sms_state *s, double pos)` |
+| `sms_jump` | function | `src/smooth_scroll.c:15` | `void sms_jump(sms_state *s, double pos)` |
+| `sms_retarget` | function | `src/smooth_scroll.c:21` | `void sms_retarget(sms_state *s, double target, double now_ms, double dur_ms)` |
+| `sms_sample` | function | `src/smooth_scroll.c:35` | `double sms_sample(sms_state *s, double now_ms)` |
+| `fnv1a` | function | `src/style_set.c:7` | `static uint64_t fnv1a(const char *s, size_t n)` |
+| `has_layer` | function | `src/style_set.c:18` | `static int has_layer(const char *s, size_t n)` |
+| `lower_ascii` | function | `src/style_set.c:13` | `static int lower_ascii(int c)` |
 | `sts_keep_mask` | function | `src/style_set.c:30` | `size_t sts_keep_mask(const char *const *txt, const size_t *len, size_t n, unsigned char *keep)` |
 | `_GNU_SOURCE` | macro | `src/subreq_batch.c:2` | `#define _GNU_SOURCE` |
 | `all_done_locked` | function | `src/subreq_batch.c:170` | `static int all_done_locked(const sqb *b)` |
@@ -473,28 +496,5 @@ Previous: [SYMBOLS_p17.md](SYMBOLS_p17.md)
 | `backend_init` | function | `src/text_shape.c:119` | `static int backend_init(void)` |
 | `blob` | function | `src/text_shape.c:371` | `* blob (it shaped every character to .notdef): its face is built over the tables * FreeType already decoded. A bare...` |
 | `cairo_owning` | function | `src/text_shape.c:170` | `static cairo_font_face_t *cairo_owning(FT_Face ft, unsigned char *bytes)` |
-| `characters` | function | `src/text_shape.c:190` | `* hold characters ('-', ':') that the pattern syntax treats specially. */ static int load_entry_file(tsh_entry *e...` |
-| `cover_cp` | function | `src/text_shape.c:977` | `static int cover_cp(unsigned cp, void *vctx)` |
-| `entry_apply_size` | function | `src/text_shape.c:66` | `static void entry_apply_size(tsh_entry *e, double px)` |
-| `entry_free` | function | `src/text_shape.c:484` | `static void entry_free(tsh_entry *e)` |
-| `entry_opsz_for` | function | `src/text_shape.c:57` | `static int entry_opsz_for(const tsh_entry *e, double px)` |
-| `face` | type_alias | `src/text_shape.c:154` | `typedef struct ft_owned { FT_Face face;` |
-| `fb_clear` | function | `src/text_shape.c:848` | `static void fb_clear(void)` |
-| `fb_entry` | function | `src/text_shape.c:890` | `static tsh_entry *fb_entry(unsigned cp, int bold)` |
-| `fb_entry_uncached` | function | `src/text_shape.c:907` | `static tsh_entry *fb_entry_uncached(unsigned cp, int bold)` |
-| `fb_match_covering` | function | `src/text_shape.c:868` | `static FcPattern *fb_match_covering(FcPattern *pat, FcCharSet *cs)` |
-| `fc_installed` | function | `src/text_shape.c:550` | `static int fc_installed(const char *name, void *ctx)` |
-| `fc_resolve` | function | `src/text_shape.c:593` | `static int fc_resolve(const char *name, char *out, size_t cap, void *ctx)` |
-| `file` | type_alias | `src/text_shape.c:823` | `typedef struct tsh_fb { char file[512];` |
-| `ft` | type_alias | `src/text_shape.c:107` | `typedef struct ft_lib { FT_Library ft;` |
-| `ft_lib` | struct | `src/text_shape.c:107` | `` |
-| `ft_owned` | struct | `src/text_shape.c:155` | `` |
-| `ft_owned_free` | function | `src/text_shape.c:161` | `static void ft_owned_free(void *p)` |
-| `generic_name` | function | `src/text_shape.c:93` | `static const char *generic_name(int family)` |
-| `get_entry` | function | `src/text_shape.c:256` | `static tsh_entry *get_entry(int family, int bold, int italic)` |
-| `get_entry_ex` | function | `src/text_shape.c:696` | `static tsh_entry *get_entry_ex(const tsh_font *f)` |
-| `is_private_use` | function | `src/text_shape.c:782` | `static int is_private_use(unsigned cp)` |
-| `lfam_index` | function | `src/text_shape.c:649` | `static int lfam_index(const char *fam)` |
-| `lib_unref` | function | `src/text_shape.c:113` | `static void lib_unref(ft_lib *l)` |
 
 Next: [SYMBOLS_p19.md](SYMBOLS_p19.md)

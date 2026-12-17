@@ -126,6 +126,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `include/ext_api.h` -> stddef.h, stdint.h
 - `include/ext_host.h` -> stddef.h, stdint.h
 - `include/ext_msg.h` -> stddef.h, stdint.h
+- `include/ext_persist.h` -> stddef.h, stdint.h
 - `include/fb_cmdline.h` -> stddef.h
 - `include/fb_panes.h` -> stddef.h
 - `include/find_text.h` -> stddef.h, stdint.h
@@ -275,6 +276,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/ext_api.c` -> stdio.h, stdlib.h, string.h
 - `src/ext_host.c` -> errno.h, pthread.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, time.h, unistd.h
 - `src/ext_msg.c` -> stdio.h, stdlib.h, string.h
+- `src/ext_persist.c` -> errno.h, openssl/evp.h, openssl/hmac.h, stdio.h, string.h, sys/stat.h
 - `src/fb_cmdline.c` -> stdio.h, stdlib.h, string.h
 - `src/fb_panes.c` -> stdio.h, string.h
 - `src/flex_layout.c` -> math.h, stddef.h, string.h
@@ -452,6 +454,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `tests/test_exact_key.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_ext_api.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_ext_msg.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
+- `tests/test_ext_persist.c` -> cmocka.h, dirent.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/stat.h
 - `tests/test_fb_cmdline.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdio.h, string.h
 - `tests/test_fb_panes.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_find_text.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
@@ -493,8 +496,5 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `tests/test_link_preview.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdlib.h, string.h
 - `tests/test_link_sheets.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_local_store.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
-- `tests/test_mask_cache.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
-- `tests/test_media_convert.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
-- `tests/test_media_decoder.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 
 Next: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)

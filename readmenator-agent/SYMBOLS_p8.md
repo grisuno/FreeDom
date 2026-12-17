@@ -3,6 +3,19 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `mst_ranges` | function | `include/mse_store.h:65` | `size_t mst_ranges(const mst_store *s, mst_range *out, size_t max);` |
+| `mst_remove` | function | `include/mse_store.h:59` | `void mst_remove(mst_store *s, int64_t a_us, int64_t b_us);` |
+| `mst_seg` | struct | `include/mse_store.h:27` | `` |
+| `mst_status` | enum | `include/mse_store.h:43` | `` |
+| `mst_store` | struct | `include/mse_store.h:35` | `` |
+| `FREEDOM_MSE_WIRE_H` | macro | `include/mse_wire.h:2` | `#define FREEDOM_MSE_WIRE_H` |
+| `MW_F_ENDED` | macro | `include/mse_wire.h:52` | `#define MW_F_ENDED` |
+| `MW_F_PLAYING` | macro | `include/mse_wire.h:50` | `#define MW_F_PLAYING` |
+| `MW_F_SEEKING` | macro | `include/mse_wire.h:53` | `#define MW_F_SEEKING` |
+| `MW_F_WAITING` | macro | `include/mse_wire.h:51` | `#define MW_F_WAITING` |
+| `MW_MAX_PAYLOAD` | macro | `include/mse_wire.h:21` | `#define MW_MAX_PAYLOAD` |
+| `MW_MAX_PLAYERS` | macro | `include/mse_wire.h:18` | `#define MW_MAX_PLAYERS` |
+| `MW_MAX_RANGES` | macro | `include/mse_wire.h:20` | `#define MW_MAX_RANGES` |
 | `MW_MAX_RATE` | macro | `include/mse_wire.h:24` | `#define MW_MAX_RATE` |
 | `MW_MAX_SB` | macro | `include/mse_wire.h:19` | `#define MW_MAX_SB` |
 | `MW_MAX_TIME_US` | macro | `include/mse_wire.h:22` | `#define MW_MAX_TIME_US` |
@@ -483,18 +496,5 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `sf_ws_fd` | function | `include/secure_fetch.h:378` | `int sf_ws_fd(const sf_ws *ws);` |
 | `skipped` | function | `include/secure_fetch.h:306` | `* skipped (a classical key exchange is accepted);` |
 | `status` | type_alias | `include/secure_fetch.h:150` | `typedef struct sf_response { sf_status status;` |
-| `validators` | function | `include/secure_fetch.h:19` | `* The security logic lives in pure validators (no I/O);` |
-| `FREEDOM_SEL_SYNTAX_H` | macro | `include/sel_syntax.h:5` | `#define FREEDOM_SEL_SYNTAX_H` |
-| `SX_MAX_DEPTH` | macro | `include/sel_syntax.h:11` | `#define SX_MAX_DEPTH` |
-| `sx_valid` | function | `include/sel_syntax.h:14` | `int sx_valid(const char *s, size_t n);` |
-| `FREEDOM_SETTINGS_PAGE_H` | macro | `include/settings_page.h:2` | `#define FREEDOM_SETTINGS_PAGE_H` |
-| `STP_PAGE_MAX` | macro | `include/settings_page.h:20` | `#define STP_PAGE_MAX` |
-| `STP_TOKEN_LEN` | macro | `include/settings_page.h:19` | `#define STP_TOKEN_LEN` |
-| `cat` | type_alias | `include/settings_page.h:35` | `typedef struct stp_state { stp_cat cat;` |
-| `stp_cat` | enum | `include/settings_page.h:22` | `` |
-| `stp_cat_name` | function | `include/settings_page.h:91` | `const char *stp_cat_name(stp_cat c);` |
-| `stp_changes` | struct | `include/settings_page.h:68` | `` |
-| `stp_js` | enum | `include/settings_page.h:32` | `` |
-| `stp_parse` | function | `include/settings_page.h:85` | `void stp_parse(const char *query, const char *token, stp_changes *out);` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

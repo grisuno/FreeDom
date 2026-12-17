@@ -1,10 +1,10 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 529 modules, 7586 documented entities, documentation coverage 41.4% (3119/7525 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 531 modules, 7606 documented entities, documentation coverage 41.5% (3129/7545 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
-Languages: c (312), h (189), inc (3), js (1), py (19), sh (5)
+Languages: c (313), h (190), inc (3), js (1), py (19), sh (5)
 
 ## Modules
 
@@ -118,7 +118,7 @@ Languages: c (312), h (189), inc (3), js (1), py (19), sh (5)
 | [`gui/bui_docflow.c`](modules/gui.bui_docflow.c.md) |  | 0 | 12 | 23.1% |
 | [`gui/bui_events.c`](modules/gui.bui_events.c.md) |  | 0 | 19 | 50.0% |
 | [`gui/bui_export.c`](modules/gui.bui_export.c.md) |  | 0 | 22 | 39.1% |
-| [`gui/bui_ext.c`](modules/gui.bui_ext.c.md) |  | 0 | 5 | 16.7% |
+| [`gui/bui_ext.c`](modules/gui.bui_ext.c.md) |  | 0 | 6 | 28.6% |
 | [`gui/bui_fetch.c`](modules/gui.bui_fetch.c.md) |  | 0 | 36 | 56.8% |
 | [`gui/bui_flow.c`](modules/gui.bui_flow.c.md) |  | 0 | 12 | 38.5% |
 | [`gui/bui_frame.c`](modules/gui.bui_frame.c.md) |  | 0 | 10 | 36.4% |
@@ -137,7 +137,7 @@ Languages: c (312), h (189), inc (3), js (1), py (19), sh (5)
 | [`gui/bui_oof.c`](modules/gui.bui_oof.c.md) |  | 0 | 24 | 12.0% |
 | [`gui/bui_paint.c`](modules/gui.bui_paint.c.md) |  | 0 | 22 | 21.7% |
 | [`gui/bui_replaced.c`](modules/gui.bui_replaced.c.md) |  | 0 | 8 | 33.3% |
-| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 1 | 409 | 1.9% |
+| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 1 | 410 | 2.2% |
 | [`gui/bui_stack.c`](modules/gui.bui_stack.c.md) |  | 0 | 26 | 29.6% |
 | [`gui/bui_tabs.c`](modules/gui.bui_tabs.c.md) |  | 0 | 23 | 58.3% |
 | [`gui/bui_text.c`](modules/gui.bui_text.c.md) |  | 0 | 26 | 44.4% |
@@ -193,9 +193,10 @@ Languages: c (312), h (189), inc (3), js (1), py (19), sh (5)
 | [`include/dom_debug.h`](modules/include.dom_debug.h.md) |  | 0 | 3 | 75.0% |
 | [`include/download.h`](modules/include.download.h.md) |  | 1 | 7 | 11.1% |
 | [`include/exact_key.h`](modules/include.exact_key.h.md) | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | 1 | 7 | 88.9% |
-| [`include/ext_api.h`](modules/include.ext_api.h.md) |  | 4 | 20 | 40.0% |
+| [`include/ext_api.h`](modules/include.ext_api.h.md) |  | 4 | 22 | 44.4% |
 | [`include/ext_host.h`](modules/include.ext_host.h.md) |  | 3 | 8 | 83.3% |
 | [`include/ext_msg.h`](modules/include.ext_msg.h.md) |  | 10 | 16 | 63.0% |
+| [`include/ext_persist.h`](modules/include.ext_persist.h.md) |  | 1 | 5 | 28.6% |
 | [`include/fb_cmdline.h`](modules/include.fb_cmdline.h.md) |  | 2 | 15 | 61.1% |
 | [`include/fb_panes.h`](modules/include.fb_panes.h.md) |  | 1 | 10 | 75.0% |
 | [`include/find_text.h`](modules/include.find_text.h.md) |  | 8 | 9 | 44.4% |
@@ -206,7 +207,7 @@ Languages: c (312), h (189), inc (3), js (1), py (19), sh (5)
 | [`include/frame_clock.h`](modules/include.frame_clock.h.md) |  | 2 | 4 | 14.3% |
 | [`include/frame_host.h`](modules/include.frame_host.h.md) |  | 3 | 29 | 72.7% |
 | [`include/freebug.h`](modules/include.freebug.h.md) |  | 4 | 13 | 72.2% |
-| [`include/freedom_config.h`](modules/include.freedom_config.h.md) |  | 0 | 48 | 85.7% |
+| [`include/freedom_config.h`](modules/include.freedom_config.h.md) |  | 0 | 49 | 86.0% |
 | [`include/gl_wire.h`](modules/include.gl_wire.h.md) |  | 9 | 24 | 47.1% |
 | [`include/gpu_proc.h`](modules/include.gpu_proc.h.md) |  | 3 | 8 | 66.7% |
 | [`include/group_index.h`](modules/include.group_index.h.md) |  | 0 | 2 | 33.3% |
@@ -379,9 +380,10 @@ Languages: c (312), h (189), inc (3), js (1), py (19), sh (5)
 | [`src/dom_debug.c`](modules/src.dom_debug.c.md) |  | 1 | 2 | 75.0% |
 | [`src/download.c`](modules/src.download.c.md) |  | 0 | 5 | 16.7% |
 | [`src/exact_key.c`](modules/src.exact_key.c.md) |  | 0 | 6 | 85.7% |
-| [`src/ext_api.c`](modules/src.ext_api.c.md) |  | 13 | 10 | 16.7% |
+| [`src/ext_api.c`](modules/src.ext_api.c.md) |  | 13 | 13 | 22.2% |
 | [`src/ext_host.c`](modules/src.ext_host.c.md) |  | 3 | 7 | 63.6% |
 | [`src/ext_msg.c`](modules/src.ext_msg.c.md) |  | 0 | 13 | 57.1% |
+| [`src/ext_persist.c`](modules/src.ext_persist.c.md) |  | 0 | 4 | 20.0% |
 | [`src/fb_cmdline.c`](modules/src.fb_cmdline.c.md) |  | 0 | 11 | 66.7% |
 | [`src/fb_panes.c`](modules/src.fb_panes.c.md) |  | 0 | 8 | 88.9% |
 | [`src/find_text.c`](modules/src.find_text.c.md) | find_text (ft_) -- find in page over the rendered text. spec/find_text.md. | 0 | 6 | 71.4% |

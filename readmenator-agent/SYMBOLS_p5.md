@@ -3,6 +3,9 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `CHL_FIND_H` | macro | `include/chrome_layout.h:115` | `#define CHL_FIND_H` |
+| `CHL_ID_W` | macro | `include/chrome_layout.h:32` | `#define CHL_ID_W` |
+| `CHL_MORE_W` | macro | `include/chrome_layout.h:35` | `#define CHL_MORE_W` |
 | `CHL_NEWTAB_W` | macro | `include/chrome_layout.h:26` | `#define CHL_NEWTAB_W` |
 | `CHL_PAD` | macro | `include/chrome_layout.h:19` | `#define CHL_PAD` |
 | `CHL_STAR_MIN_URL` | macro | `include/chrome_layout.h:34` | `#define CHL_STAR_MIN_URL` |
@@ -493,8 +496,5 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `ds_status` | enum | `include/disk_store.h:25` | `` |
 | `DNR_MAX_DOMAIN_ENTRIES` | macro | `include/dnr.h:18` | `#define DNR_MAX_DOMAIN_ENTRIES` |
 | `DNR_MAX_EXT_PATH` | macro | `include/dnr.h:19` | `#define DNR_MAX_EXT_PATH` |
-| `DNR_MAX_FILTER` | macro | `include/dnr.h:17` | `#define DNR_MAX_FILTER` |
-| `DNR_MAX_RULES` | macro | `include/dnr.h:16` | `#define DNR_MAX_RULES` |
-| `FREEDOM_DNR_H` | macro | `include/dnr.h:2` | `#define FREEDOM_DNR_H` |
 
 Next: [SYMBOLS_p6.md](SYMBOLS_p6.md)

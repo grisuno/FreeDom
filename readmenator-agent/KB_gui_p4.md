@@ -352,81 +352,82 @@ Previous: [KB_gui_p3.md](KB_gui_p3.md)
   - `win_drain` (function, line 540) `void win_drain(browser_window *w);`
   - `ext_bg_start` (function, line 542) `void ext_bg_start(browser_window *w);`
   - `ext_bg_stop` (function, line 543) `void ext_bg_stop(browser_window *w);`
-  - `ext_route_page` (function, line 544) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url, const char *tab_url, int...`
-  - `ext_from_bg` (function, line 546) `void ext_from_bg(browser_window *w);`
-  - `ext_window_gone` (function, line 547) `void ext_window_gone(browser_window *w, uint32_t uid);`
-  - `apply_click_result` (function, line 548) `int apply_click_result(browser_window *w, tab_page *page);`
-  - `focus_follow_page` (function, line 549) `void focus_follow_page(browser_window *w, dom_node_id node);`
-  - `input_pump` (function, line 550) `void input_pump(browser_window *w);`
-  - `input_post` (function, line 551) `void input_post(browser_window *w, iq_item *it);`
-  - `key_wait_step` (function, line 552) `int key_wait_step(browser_window *w, uint64_t now);`
-  - `on_tab_async` (function, line 553) `void on_tab_async(browser_window *w);`
-  - `settle_page` (function, line 554) `void settle_page(browser_window *w);`
-  - `dispatch_click` (function, line 555) `void dispatch_click(browser_window *w, double px, double py, int submit_node);`
-  - `input_in_layout` (function, line 556) `const rd_block *input_in_layout(cairo_t *cr, const browser_window *w, const rc_layout *Lp, double px, double py...`
-  - `input_at_point` (function, line 559) `const rd_block *input_at_point(browser_window *w, double px, double py);`
-  - `do_submit_post` (function, line 560) `void do_submit_post(browser_window *w, const char *url, const char *body, size_t body_len, const char *content_type...`
-  - `do_load_as` (function, line 562) `void do_load_as(browser_window *w, const char *url, nav_cause why);`
-  - `save_current_page` (function, line 563) `void save_current_page(browser_window *w);`
-  - `preview_drop` (function, line 564) `void preview_drop(browser_window *w);`
-  - `preview_step` (function, line 565) `int preview_step(browser_window *w, uint64_t now);`
-  - `deliver_fetch_result` (function, line 566) `void deliver_fetch_result(browser_window *w, fetch_job *j);`
-  - `drain_fetch_results` (function, line 567) `void drain_fetch_results(browser_window *w);`
-  - `click_control` (function, line 568) `void click_control(browser_window *w, const rd_block *ctl);`
-  - `toggle_choice` (function, line 569) `void toggle_choice(browser_window *w, const rd_block *ctl);`
-  - `submit_form` (function, line 570) `void submit_form(browser_window *w, const rd_block *rep);`
-  - `submit_form_now` (function, line 571) `void submit_form_now(browser_window *w, const rd_block *rep);`
-  - `toggle_reader` (function, line 572) `void toggle_reader(browser_window *w);`
-  - `reopen_closed_tab` (function, line 573) `void reopen_closed_tab(browser_window *w);`
-  - `open_site_panel` (function, line 574) `void open_site_panel(browser_window *w);`
-  - `menu_activate` (function, line 575) `void menu_activate(browser_window *w, int row, am_part part);`
-  - `site_panel_now` (function, line 576) `int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g);`
-  - `site_panel_act` (function, line 577) `void site_panel_act(browser_window *w, sp_action a);`
-  - `chrome_view_fill` (function, line 578) `void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles, int *loading, bui_chrome_view *v);`
-  - `redraw` (function, line 580) `void redraw(browser_window *w);`
-  - `update_hover` (function, line 585) `void update_hover(browser_window *w);`
-  - `con_count` (function, line 586) `size_t con_count(const browser_window *w);`
-  - `con_at` (function, line 587) `const fb_entry *con_at(const browser_window *w, size_t i);`
-  - `con_overflow` (function, line 588) `int con_overflow(const browser_window *w);`
-  - `freebug_redraw` (function, line 589) `void freebug_redraw(browser_window *w);`
-  - `freebug_show` (function, line 590) `void freebug_show(browser_window *w);`
-  - `freebug_toggle` (function, line 591) `void freebug_toggle(browser_window *w);`
-  - `freebug_destroy` (function, line 592) `void freebug_destroy(browser_window *w);`
-  - `freebug_owns_surface` (function, line 593) `int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf);`
-  - `freebug_is_open` (function, line 594) `int freebug_is_open(const browser_window *w);`
-  - `freebug_panes_invalidate` (function, line 595) `void freebug_panes_invalidate(browser_window *w);`
-  - `freebug_handle_key` (function, line 596) `void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift);`
-  - `freebug_pointer_button` (function, line 598) `void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button, uint32_t state);`
-  - `freebug_pointer_motion` (function, line 600) `void freebug_pointer_motion(browser_window *w);`
-  - `freebug_pointer_axis` (function, line 601) `void freebug_pointer_axis(browser_window *w, wl_fixed_t value);`
-  - `stop_loading` (function, line 602) `int stop_loading(browser_window *w);`
-  - `load_current` (function, line 603) `void load_current(browser_window *w);`
-  - `go_omnibox` (function, line 604) `void go_omnibox(browser_window *w);`
-  - `scroll_line_px` (function, line 605) `double scroll_line_px(const browser_window *w);`
-  - `scroll_max` (function, line 606) `double scroll_max(const browser_window *w);`
-  - `scroll_goal` (function, line 607) `double scroll_goal(browser_window *w);`
-  - `scroll_animate_to_ms` (function, line 608) `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms);`
-  - `scroll_animate_to` (function, line 609) `void scroll_animate_to(browser_window *w, double target);`
-  - `freebug_copy_console` (function, line 611) `void freebug_copy_console(browser_window *w);`
-  - `dispatch_js_event` (function, line 612) `void dispatch_js_event(browser_window *w, dom_node_id node_id, const char *event_type, const char *key, int...`
-  - `dispatch_mouse_event` (function, line 615) `void dispatch_mouse_event(browser_window *w, dom_node_id node_id, const char *event_type, int client_x, int...`
-  - `held` (function, line 619) `* press held (spec/input_queue.md "Pulsación"). */ void dispatch_mouse_release(browser_window *w, dom_node_id...`
-  - `fip_open_bar` (function, line 621) `void fip_open_bar(browser_window *w);`
-  - `fip_close_bar` (function, line 622) `void fip_close_bar(browser_window *w);`
-  - `fip_click` (function, line 623) `int fip_click(browser_window *w, double x, double y);`
-  - `page_key_default` (function, line 625) `void page_key_default(browser_window *w, xkb_keysym_t sym);`
-  - `key_repeat_fire` (function, line 626) `void key_repeat_fire(browser_window *w);`
+  - `ext_storage_flush` (function, line 546) `int ext_storage_flush(browser_window *w, uint64_t now, int force);`
+  - `ext_route_page` (function, line 547) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url, const char *tab_url, int...`
+  - `ext_from_bg` (function, line 549) `void ext_from_bg(browser_window *w);`
+  - `ext_window_gone` (function, line 550) `void ext_window_gone(browser_window *w, uint32_t uid);`
+  - `apply_click_result` (function, line 551) `int apply_click_result(browser_window *w, tab_page *page);`
+  - `focus_follow_page` (function, line 552) `void focus_follow_page(browser_window *w, dom_node_id node);`
+  - `input_pump` (function, line 553) `void input_pump(browser_window *w);`
+  - `input_post` (function, line 554) `void input_post(browser_window *w, iq_item *it);`
+  - `key_wait_step` (function, line 555) `int key_wait_step(browser_window *w, uint64_t now);`
+  - `on_tab_async` (function, line 556) `void on_tab_async(browser_window *w);`
+  - `settle_page` (function, line 557) `void settle_page(browser_window *w);`
+  - `dispatch_click` (function, line 558) `void dispatch_click(browser_window *w, double px, double py, int submit_node);`
+  - `input_in_layout` (function, line 559) `const rd_block *input_in_layout(cairo_t *cr, const browser_window *w, const rc_layout *Lp, double px, double py...`
+  - `input_at_point` (function, line 562) `const rd_block *input_at_point(browser_window *w, double px, double py);`
+  - `do_submit_post` (function, line 563) `void do_submit_post(browser_window *w, const char *url, const char *body, size_t body_len, const char *content_type...`
+  - `do_load_as` (function, line 565) `void do_load_as(browser_window *w, const char *url, nav_cause why);`
+  - `save_current_page` (function, line 566) `void save_current_page(browser_window *w);`
+  - `preview_drop` (function, line 567) `void preview_drop(browser_window *w);`
+  - `preview_step` (function, line 568) `int preview_step(browser_window *w, uint64_t now);`
+  - `deliver_fetch_result` (function, line 569) `void deliver_fetch_result(browser_window *w, fetch_job *j);`
+  - `drain_fetch_results` (function, line 570) `void drain_fetch_results(browser_window *w);`
+  - `click_control` (function, line 571) `void click_control(browser_window *w, const rd_block *ctl);`
+  - `toggle_choice` (function, line 572) `void toggle_choice(browser_window *w, const rd_block *ctl);`
+  - `submit_form` (function, line 573) `void submit_form(browser_window *w, const rd_block *rep);`
+  - `submit_form_now` (function, line 574) `void submit_form_now(browser_window *w, const rd_block *rep);`
+  - `toggle_reader` (function, line 575) `void toggle_reader(browser_window *w);`
+  - `reopen_closed_tab` (function, line 576) `void reopen_closed_tab(browser_window *w);`
+  - `open_site_panel` (function, line 577) `void open_site_panel(browser_window *w);`
+  - `menu_activate` (function, line 578) `void menu_activate(browser_window *w, int row, am_part part);`
+  - `site_panel_now` (function, line 579) `int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g);`
+  - `site_panel_act` (function, line 580) `void site_panel_act(browser_window *w, sp_action a);`
+  - `chrome_view_fill` (function, line 581) `void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles, int *loading, bui_chrome_view *v);`
+  - `redraw` (function, line 583) `void redraw(browser_window *w);`
+  - `update_hover` (function, line 588) `void update_hover(browser_window *w);`
+  - `con_count` (function, line 589) `size_t con_count(const browser_window *w);`
+  - `con_at` (function, line 590) `const fb_entry *con_at(const browser_window *w, size_t i);`
+  - `con_overflow` (function, line 591) `int con_overflow(const browser_window *w);`
+  - `freebug_redraw` (function, line 592) `void freebug_redraw(browser_window *w);`
+  - `freebug_show` (function, line 593) `void freebug_show(browser_window *w);`
+  - `freebug_toggle` (function, line 594) `void freebug_toggle(browser_window *w);`
+  - `freebug_destroy` (function, line 595) `void freebug_destroy(browser_window *w);`
+  - `freebug_owns_surface` (function, line 596) `int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf);`
+  - `freebug_is_open` (function, line 597) `int freebug_is_open(const browser_window *w);`
+  - `freebug_panes_invalidate` (function, line 598) `void freebug_panes_invalidate(browser_window *w);`
+  - `freebug_handle_key` (function, line 599) `void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift);`
+  - `freebug_pointer_button` (function, line 601) `void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button, uint32_t state);`
+  - `freebug_pointer_motion` (function, line 603) `void freebug_pointer_motion(browser_window *w);`
+  - `freebug_pointer_axis` (function, line 604) `void freebug_pointer_axis(browser_window *w, wl_fixed_t value);`
+  - `stop_loading` (function, line 605) `int stop_loading(browser_window *w);`
+  - `load_current` (function, line 606) `void load_current(browser_window *w);`
+  - `go_omnibox` (function, line 607) `void go_omnibox(browser_window *w);`
+  - `scroll_line_px` (function, line 608) `double scroll_line_px(const browser_window *w);`
+  - `scroll_max` (function, line 609) `double scroll_max(const browser_window *w);`
+  - `scroll_goal` (function, line 610) `double scroll_goal(browser_window *w);`
+  - `scroll_animate_to_ms` (function, line 611) `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms);`
+  - `scroll_animate_to` (function, line 612) `void scroll_animate_to(browser_window *w, double target);`
+  - `freebug_copy_console` (function, line 614) `void freebug_copy_console(browser_window *w);`
+  - `dispatch_js_event` (function, line 615) `void dispatch_js_event(browser_window *w, dom_node_id node_id, const char *event_type, const char *key, int...`
+  - `dispatch_mouse_event` (function, line 618) `void dispatch_mouse_event(browser_window *w, dom_node_id node_id, const char *event_type, int client_x, int...`
+  - `held` (function, line 622) `* press held (spec/input_queue.md "Pulsación"). */ void dispatch_mouse_release(browser_window *w, dom_node_id...`
+  - `fip_open_bar` (function, line 624) `void fip_open_bar(browser_window *w);`
+  - `fip_close_bar` (function, line 625) `void fip_close_bar(browser_window *w);`
+  - `fip_click` (function, line 626) `int fip_click(browser_window *w, double x, double y);`
+  - `page_key_default` (function, line 628) `void page_key_default(browser_window *w, xkb_keysym_t sym);`
+  - `key_repeat_fire` (function, line 629) `void key_repeat_fire(browser_window *w);`
   - `fb_buffer_listener` (variable, line 14) `extern const struct wl_buffer_listener fb_buffer_listener;`
   - `g_operator_insecure` (variable, line 75) `extern int g_operator_insecure;`
   - `g_net_closed` (variable, line 77) `extern int g_net_closed;`
   - `FLOW_ELLIPSIS` (variable, line 207) `extern const char FLOW_ELLIPSIS[4];`
   - `bui_mask_cache_key` (variable, line 395) `extern const cairo_user_data_key_t bui_mask_cache_key;`
-  - `wm_base_listener` (variable, line 581) `extern const struct xdg_wm_base_listener wm_base_listener;`
-  - `xdg_surface_listener` (variable, line 582) `extern const struct xdg_surface_listener xdg_surface_listener;`
-  - `toplevel_listener` (variable, line 583) `extern const struct xdg_toplevel_listener toplevel_listener;`
-  - `deco_listener` (variable, line 584) `extern const struct zxdg_toplevel_decoration_v1_listener deco_listener;`
-  - `data_device_listener` (variable, line 610) `extern const struct wl_data_device_listener data_device_listener;`
-  - `keyboard_listener` (variable, line 627) `extern const struct wl_keyboard_listener keyboard_listener;`
+  - `wm_base_listener` (variable, line 584) `extern const struct xdg_wm_base_listener wm_base_listener;`
+  - `xdg_surface_listener` (variable, line 585) `extern const struct xdg_surface_listener xdg_surface_listener;`
+  - `toplevel_listener` (variable, line 586) `extern const struct xdg_toplevel_listener toplevel_listener;`
+  - `deco_listener` (variable, line 587) `extern const struct zxdg_toplevel_decoration_v1_listener deco_listener;`
+  - `data_device_listener` (variable, line 613) `extern const struct wl_data_device_listener data_device_listener;`
+  - `keyboard_listener` (variable, line 630) `extern const struct wl_keyboard_listener keyboard_listener;`
   - `FREEDOM_BUI_SHARED_H` (macro, line 7) `#define FREEDOM_BUI_SHARED_H`
 - Depends on: `gui/bui_layout.h`
 - Imported by: `gui/browser_ui.c`, `gui/bui_border.c`, `gui/bui_boxes.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_docflow.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`, `gui/bui_frame.c`, `gui/bui_freebug.c`, `gui/bui_hit.c`, `gui/bui_items.c`, `gui/bui_keys.c`, `gui/bui_load.c`, `gui/bui_media.c`, `gui/bui_minsize.c`, `gui/bui_mse.c`, `gui/bui_nav.c`, `gui/bui_oof.c`, `gui/bui_paint.c`, `gui/bui_replaced.c`, `gui/bui_stack.c`, `gui/bui_tabs.c`, `gui/bui_text.c`, `gui/bui_valign.c`

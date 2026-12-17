@@ -1,6 +1,39 @@
 # API (page 14 of 20)
 Previous: [API_p13.md](API_p13.md)
 
+## src/interp.c
+Depends on: `include/interp.h`
+- `sample_bezier_x` (function) `src/interp.c:18` `static double sample_bezier_x(double t, double cx1, double cx2)`
+- `sample_bezier_dx` (function) `src/interp.c:23` `static double sample_bezier_dx(double t, double cx1, double cx2)`
+- `sample_bezier_y` (function) `src/interp.c:29` `static double sample_bezier_y(double t, double cy1, double cy2)`
+- `solve_bezier_t` (function) `src/interp.c:35` `static double solve_bezier_t(double x, double cx1, double cx2)` -- } static double sample_bezier_dx(double t, double cx1, double cx2) { return 3.0 * cx1 * (1.0 - 4.0 * t + 3.0 * t *...
+- `ip_ease` (function) `src/interp.c:55` `double ip_ease(double t, const ip_ease_fn *fn)`
+- `ip_ease` (function) `src/interp.c:64` `case IP_EASE_EASE:
+        return ip_ease(t, &(ip_ease_fn)`
+- `ip_ease` (function) `src/interp.c:70` `case IP_EASE_EASE_IN:
+        return ip_ease(t, &(ip_ease_fn)`
+- `ip_ease` (function) `src/interp.c:76` `case IP_EASE_EASE_OUT:
+        return ip_ease(t, &(ip_ease_fn)`
+- `ip_ease` (function) `src/interp.c:82` `case IP_EASE_EASE_IN_OUT:
+        return ip_ease(t, &(ip_ease_fn)`
+- `ip_lerp` (function) `src/interp.c:134` `double ip_lerp(double a, double b, double t)`
+- `ip_lerp_color` (function) `src/interp.c:139` `uint32_t ip_lerp_color(uint32_t c1, uint32_t c2, double t)`
+- `ip_interp` (function) `src/interp.c:162` `double ip_interp(ip_val_kind kind, double a, double b, double t)`
+- `ip_kf_interp` (function) `src/interp.c:175` `double ip_kf_interp(ip_val_kind val_kind, const ip_keyframe *kf,
+                    int n_kf, do...`
+- `ip_anim_init` (function) `src/interp.c:196` `void ip_anim_init(ip_anim *a, ip_val_kind vk, const ip_ease_fn *ease,
+                  const ip_...`
+- `anim_effective_dir_for` (function) `src/interp.c:222` `static int anim_effective_dir_for(const ip_anim *a, int iter)`
+- `anim_effective_dir` (function) `src/interp.c:232` `static int anim_effective_dir(const ip_anim *a)`
+- `ip_anim_tick` (function) `src/interp.c:236` `int ip_anim_tick(ip_anim *a, double dt_ms)`
+- `ip_anim_current` (function) `src/interp.c:282` `double ip_anim_current(const ip_anim *a)`
+- `ip_anim_done` (function) `src/interp.c:320` `int ip_anim_done(const ip_anim *a)`
+
+## src/js_adopt.c
+Depends on: `include/js_adopt.h`, `src/js_native_internal.h`
+- `jad_install` (function) `src/js_adopt.c:92` `int jad_install(js_context *jc)`
+- `jad_take` (function) `src/js_adopt.c:102` `int jad_take(js_context *jc, char **out, size_t *len)`
+
 ## src/js_canvas.c
 Depends on: `include/canvas2d.h`, `include/data_url.h`, `include/freedom_config.h`, `include/image_decode.h`, `include/js_canvas.h`, `include/js_sandbox.h`, `include/svg_raster.h`, `src/js_native_internal.h`
 - `state_unref` (function) `src/js_canvas.c:50` `static void state_unref(jc_state *s)`

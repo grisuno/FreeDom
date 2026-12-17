@@ -3,6 +3,37 @@ Previous: [SYMBOLS_p26.md](SYMBOLS_p26.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `hostile_durations_stay_finite` | function | `tests/test_video_controls.c:62` | `static void hostile_durations_stay_finite(void **st)` |
+| `layout_puts_bar_at_bottom_and_rejects_tiny` | function | `tests/test_video_controls.c:24` | `static void layout_puts_bar_at_bottom_and_rejects_tiny(void **st)` |
+| `main` | function | `tests/test_video_controls.c:131` | `int main(void)` |
+| `pl_of` | function | `tests/test_video_controls.c:10` | `static hls_playlist *pl_of(const double *d, size_t n, hls_segment *segs)` |
+| `position_is_clamped` | function | `tests/test_video_controls.c:97` | `static void position_is_clamped(void **st)` |
+| `segment_at_maps_time_and_clamps` | function | `tests/test_video_controls.c:75` | `static void segment_at_maps_time_and_clamps(void **st)` |
+| `first_non_empty_src_wins` | function | `tests/test_video_pick.c:27` | `static void first_non_empty_src_wins(void **st)` |
+| `frame_video_beats_top_video` | function | `tests/test_video_pick.c:37` | `static void frame_video_beats_top_video(void **st)` |
+| `frame_without_video_falls_back_to_top` | function | `tests/test_video_pick.c:45` | `static void frame_without_video_falls_back_to_top(void **st)` |
+| `main` | function | `tests/test_video_pick.c:105` | `int main(void)` |
+| `non_url_src_is_not_a_video` | function | `tests/test_video_pick.c:77` | `static void non_url_src_is_not_a_video(void **st)` |
+| `nothing_anywhere_is_null` | function | `tests/test_video_pick.c:68` | `static void nothing_anywhere_is_null(void **st)` |
+| `null_and_empty_views_have_no_video` | function | `tests/test_video_pick.c:19` | `static void null_and_empty_views_have_no_video(void **st)` |
+| `page_driven_player_keeps_its_click` | function | `tests/test_video_pick.c:54` | `static void page_driven_player_keeps_its_click(void **st)` |
+| `scanned_frame_video_beats_top_video` | function | `tests/test_video_pick.c:91` | `static void scanned_frame_video_beats_top_video(void **st)` |
+| `view_with` | function | `tests/test_video_pick.c:10` | `static pv_view *view_with(const char *const *srcs, size_t n)` |
+| `build` | function | `tests/test_web_storage.c:24` | `static size_t build(char *b, const char *const *kv, uint32_t n)` |
+| `count_pair` | function | `tests/test_web_storage.c:147` | `static void count_pair(void *ctx, const char *k, size_t kl, const char *v, size_t vl)` |
+| `main` | function | `tests/test_web_storage.c:182` | `int main(void)` |
+| `test_hostile_snapshots_rejected_and_db_unchanged` | function | `tests/test_web_storage.c:73` | `static void test_hostile_snapshots_rejected_and_db_unchanged(void **state)` |
+| `test_origin_table_is_bounded_lru` | function | `tests/test_web_storage.c:129` | `static void test_origin_table_is_bounded_lru(void **state)` |
+| `test_pack_foreach_roundtrip` | function | `tests/test_web_storage.c:154` | `static void test_pack_foreach_roundtrip(void **state)` |
+| `test_quota_enforced` | function | `tests/test_web_storage.c:112` | `static void test_quota_enforced(void **state)` |
+| `test_replace_then_encode_roundtrip` | function | `tests/test_web_storage.c:49` | `static void test_replace_then_encode_roundtrip(void **state)` |
+| `test_unknown_origin_encodes_empty` | function | `tests/test_web_storage.c:34` | `static void test_unknown_origin_encodes_empty(void **state)` |
+| `assert_memory_equal` | function | `tests/test_webcaps.c:203` | `assert_memory_equal(&(rdp_caps)` |
+| `main` | function | `tests/test_webcaps.c:241` | `int main(void)` |
+| `mk` | function | `tests/test_webcaps.c:20` | `static wc_input mk(jsp_mode mode, int in_js, int in_allow)` |
+| `test_bad_mode_fails_closed` | function | `tests/test_webcaps.c:154` | `static void test_bad_mode_fails_closed(void **state)` |
+| `test_extension_styles_open_presentation_only` | function | `tests/test_webcaps.c:226` | `static void test_extension_styles_open_presentation_only(void **state)` |
+| `test_from_flags_headless` | function | `tests/test_webcaps.c:180` | `static void test_from_flags_headless(void **state)` |
 | `test_internal_page_js_css_no_network` | function | `tests/test_webcaps.c:129` | `static void test_internal_page_js_css_no_network(void **state)` |
 | `test_jspon_alone_is_not_trust` | function | `tests/test_webcaps.c:85` | `static void test_jspon_alone_is_not_trust(void **state)` |
 | `test_present_trust_css_images_only` | function | `tests/test_webcaps.c:56` | `static void test_present_trust_css_images_only(void **state)` |
@@ -200,8 +231,8 @@ Previous: [SYMBOLS_p26.md](SYMBOLS_p26.md)
 | `one_page` | function | `tools/guiscroll.py:48` | `def one_page(binary, page, env, prof, tmp, notches, hover)` |
 | `phase_ms` | function | `tools/guiscroll.py:38` | `def phase_ms(line, phase)` |
 | `procs_display` | function | `tools/guiscroll.py:149` | `def procs_display(procs)` |
-| `main` | function | `tools/guishot.py:50` | `def main()` |
-| `xdo` | function | `tools/guishot.py:45` | `def xdo(env)` |
+| `main` | function | `tools/guishot.py:52` | `def main()` |
+| `xdo` | function | `tools/guishot.py:47` | `def xdo(env)` |
 | `drive` | function | `tools/guistall.py:49` | `def drive(xenv)` |
 | `main` | function | `tools/guistall.py:95` | `def main()` |
 | `one_page` | function | `tools/guistall.py:66` | `def one_page(a, url, env, tmp)` |

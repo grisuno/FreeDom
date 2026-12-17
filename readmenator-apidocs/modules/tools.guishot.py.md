@@ -20,6 +20,8 @@ author CSS must be in the repository's allow.conf and js.conf (the trusted-host 
 ~/.config/freedom and FREEDOM_HOSTS_DIR is left unset, so the search path is the one a real
 launch has. --cwd DIR starts the window from another working directory.
 
+--home DIR keeps the session's HOME in DIR across runs (what the window saved, such as extension
+storage, is there for the next run); --profile seeds it only when it is empty.
 --reload reloads the first tab once after --wait: an extension's background registers its
 content scripts at start-up (scripting.registerContentScripts), so only a later load has them.
 
@@ -50,7 +52,7 @@ flowchart LR
 
 ### `xdo`
 
-`function` | [tools/guishot.py:45](../../tools/guishot.py#L45)
+`function` | [tools/guishot.py:47](../../tools/guishot.py#L47)
 
 ```python
 def xdo(env, *args)
@@ -71,7 +73,7 @@ def xdo(env, *args)
 
 ### `main`
 
-`function` | [tools/guishot.py:50](../../tools/guishot.py#L50)
+`function` | [tools/guishot.py:52](../../tools/guishot.py#L52)
 
 ```python
 def main()
@@ -87,7 +89,7 @@ def main()
 
 ### `TAB_GAP_S`
 
-`constant` | [tools/guishot.py:39](../../tools/guishot.py#L39)
+`constant` | [tools/guishot.py:41](../../tools/guishot.py#L41)
 
 ```python
 TAB_GAP_S = 2.5
@@ -99,7 +101,7 @@ TAB_GAP_S = 2.5
 
 ### `KEY_DELAY_MS`
 
-`constant` | [tools/guishot.py:40](../../tools/guishot.py#L40)
+`constant` | [tools/guishot.py:42](../../tools/guishot.py#L42)
 
 ```python
 KEY_DELAY_MS = 20
@@ -111,7 +113,7 @@ KEY_DELAY_MS = 20
 
 ### `SHOT_PERIOD_S`
 
-`constant` | [tools/guishot.py:41](../../tools/guishot.py#L41)
+`constant` | [tools/guishot.py:43](../../tools/guishot.py#L43)
 
 ```python
 SHOT_PERIOD_S = 3.5
@@ -123,7 +125,7 @@ SHOT_PERIOD_S = 3.5
 
 ### `POINTER_PARK`
 
-`constant` | [tools/guishot.py:42](../../tools/guishot.py#L42)
+`constant` | [tools/guishot.py:44](../../tools/guishot.py#L44)
 
 ```python
 POINTER_PARK = ('1290', '890')

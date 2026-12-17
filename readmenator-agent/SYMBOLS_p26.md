@@ -3,6 +3,37 @@ Previous: [SYMBOLS_p25.md](SYMBOLS_p25.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `main` | function | `tests/test_sel_syntax.c:66` | `int main(void)` |
+| `test_attributes` | function | `tests/test_sel_syntax.c:37` | `static void test_attributes(void **st)` |
+| `test_bounds` | function | `tests/test_sel_syntax.c:55` | `static void test_bounds(void **st)` |
+| `test_combinators` | function | `tests/test_sel_syntax.c:20` | `static void test_combinators(void **st)` |
+| `test_empty_list_items` | function | `tests/test_sel_syntax.c:12` | `static void test_empty_list_items(void **st)` |
+| `test_pseudos` | function | `tests/test_sel_syntax.c:46` | `static void test_pseudos(void **st)` |
+| `test_simple_selectors` | function | `tests/test_sel_syntax.c:28` | `static void test_simple_selectors(void **st)` |
+| `base_state` | function | `tests/test_settings_page.c:14` | `static void base_state(stp_state *s, idn_config *id)` |
+| `find_input` | function | `tests/test_settings_page.c:35` | `static const char *find_input(const char *page, const char *name, const char *value)` |
+| `input_checked` | function | `tests/test_settings_page.c:42` | `static int input_checked(const char *page, const char *name, const char *value)` |
+| `main` | function | `tests/test_settings_page.c:231` | `int main(void)` |
+| `render` | function | `tests/test_settings_page.c:25` | `static char *render(const stp_state *s)` |
+| `test_escapes_user_strings` | function | `tests/test_settings_page.c:99` | `static void test_escapes_user_strings(void **state)` |
+| `test_parse_full_form` | function | `tests/test_settings_page.c:148` | `static void test_parse_full_form(void **state)` |
+| `test_parse_needs_token` | function | `tests/test_settings_page.c:128` | `static void test_parse_needs_token(void **state)` |
+| `test_parse_rejects_unknown_values` | function | `tests/test_settings_page.c:170` | `static void test_parse_rejects_unknown_values(void **state)` |
+| `test_render_fails_closed` | function | `tests/test_settings_page.c:111` | `static void test_render_fails_closed(void **state)` |
+| `test_renders_categories_token_and_state` | function | `tests/test_settings_page.c:51` | `static void test_renders_categories_token_and_state(void **state)` |
+| `test_token_helpers` | function | `tests/test_settings_page.c:211` | `static void test_token_helpers(void **state)` |
+| `check` | function | `tests/test_sha2.c:18` | `static void check(sha_alg a, const char *msg, size_t rep, const char *want)` |
+| `hex` | function | `tests/test_sha2.c:14` | `static void hex(const uint8_t *d, size_t n, char *out)` |
+| `main` | function | `tests/test_sha2.c:74` | `int main(void)` |
+| `test_abc_vectors` | function | `tests/test_sha2.c:31` | `static void test_abc_vectors(void **state)` |
+| `test_empty_and_long` | function | `tests/test_sha2.c:39` | `static void test_empty_and_long(void **state)` |
+| `test_names_and_errors` | function | `tests/test_sha2.c:60` | `static void test_names_and_errors(void **state)` |
+| `test_padding_boundaries` | function | `tests/test_sha2.c:52` | `static void test_padding_boundaries(void **state)` |
+| `calls` | type_alias | `tests/test_sheet_cache.c:35` | `typedef struct matcher_log { int calls;` |
+| `key_of` | function | `tests/test_sheet_cache.c:25` | `static shc_key key_of(const char *text, const css_media *m)` |
+| `log_match` | function | `tests/test_sheet_cache.c:38` | `static int log_match(void *ctx, const struct css_sel *sel)` |
+| `main` | function | `tests/test_sheet_cache.c:332` | `int main(void)` |
+| `matcher_log` | struct | `tests/test_sheet_cache.c:36` | `` |
 | `p_color` | function | `tests/test_sheet_cache.c:21` | `static int p_color(const shc_sheet *s)` |
 | `stats_of` | function | `tests/test_sheet_cache.c:30` | `static shc_stats stats_of(const shc_cache *c)` |
 | `test_a_bypassed_parse_does_not_evict_the_retained_entry` | function | `tests/test_sheet_cache.c:252` | `static void test_a_bypassed_parse_does_not_evict_the_retained_entry(void **state)` |
@@ -465,36 +496,5 @@ Previous: [SYMBOLS_p25.md](SYMBOLS_p25.md)
 | `test_setters` | function | `tests/test_url_whatwg.c:55` | `static void test_setters(void **state)` |
 | `frac_and_time_format` | function | `tests/test_video_controls.c:107` | `static void frac_and_time_format(void **st)` |
 | `hit_classifies_button_track_bar_surface` | function | `tests/test_video_controls.c:40` | `static void hit_classifies_button_track_bar_surface(void **st)` |
-| `hostile_durations_stay_finite` | function | `tests/test_video_controls.c:62` | `static void hostile_durations_stay_finite(void **st)` |
-| `layout_puts_bar_at_bottom_and_rejects_tiny` | function | `tests/test_video_controls.c:24` | `static void layout_puts_bar_at_bottom_and_rejects_tiny(void **st)` |
-| `main` | function | `tests/test_video_controls.c:131` | `int main(void)` |
-| `pl_of` | function | `tests/test_video_controls.c:10` | `static hls_playlist *pl_of(const double *d, size_t n, hls_segment *segs)` |
-| `position_is_clamped` | function | `tests/test_video_controls.c:97` | `static void position_is_clamped(void **st)` |
-| `segment_at_maps_time_and_clamps` | function | `tests/test_video_controls.c:75` | `static void segment_at_maps_time_and_clamps(void **st)` |
-| `first_non_empty_src_wins` | function | `tests/test_video_pick.c:27` | `static void first_non_empty_src_wins(void **st)` |
-| `frame_video_beats_top_video` | function | `tests/test_video_pick.c:37` | `static void frame_video_beats_top_video(void **st)` |
-| `frame_without_video_falls_back_to_top` | function | `tests/test_video_pick.c:45` | `static void frame_without_video_falls_back_to_top(void **st)` |
-| `main` | function | `tests/test_video_pick.c:105` | `int main(void)` |
-| `non_url_src_is_not_a_video` | function | `tests/test_video_pick.c:77` | `static void non_url_src_is_not_a_video(void **st)` |
-| `nothing_anywhere_is_null` | function | `tests/test_video_pick.c:68` | `static void nothing_anywhere_is_null(void **st)` |
-| `null_and_empty_views_have_no_video` | function | `tests/test_video_pick.c:19` | `static void null_and_empty_views_have_no_video(void **st)` |
-| `page_driven_player_keeps_its_click` | function | `tests/test_video_pick.c:54` | `static void page_driven_player_keeps_its_click(void **st)` |
-| `scanned_frame_video_beats_top_video` | function | `tests/test_video_pick.c:91` | `static void scanned_frame_video_beats_top_video(void **st)` |
-| `view_with` | function | `tests/test_video_pick.c:10` | `static pv_view *view_with(const char *const *srcs, size_t n)` |
-| `build` | function | `tests/test_web_storage.c:24` | `static size_t build(char *b, const char *const *kv, uint32_t n)` |
-| `count_pair` | function | `tests/test_web_storage.c:147` | `static void count_pair(void *ctx, const char *k, size_t kl, const char *v, size_t vl)` |
-| `main` | function | `tests/test_web_storage.c:182` | `int main(void)` |
-| `test_hostile_snapshots_rejected_and_db_unchanged` | function | `tests/test_web_storage.c:73` | `static void test_hostile_snapshots_rejected_and_db_unchanged(void **state)` |
-| `test_origin_table_is_bounded_lru` | function | `tests/test_web_storage.c:129` | `static void test_origin_table_is_bounded_lru(void **state)` |
-| `test_pack_foreach_roundtrip` | function | `tests/test_web_storage.c:154` | `static void test_pack_foreach_roundtrip(void **state)` |
-| `test_quota_enforced` | function | `tests/test_web_storage.c:112` | `static void test_quota_enforced(void **state)` |
-| `test_replace_then_encode_roundtrip` | function | `tests/test_web_storage.c:49` | `static void test_replace_then_encode_roundtrip(void **state)` |
-| `test_unknown_origin_encodes_empty` | function | `tests/test_web_storage.c:34` | `static void test_unknown_origin_encodes_empty(void **state)` |
-| `assert_memory_equal` | function | `tests/test_webcaps.c:203` | `assert_memory_equal(&(rdp_caps)` |
-| `main` | function | `tests/test_webcaps.c:241` | `int main(void)` |
-| `mk` | function | `tests/test_webcaps.c:20` | `static wc_input mk(jsp_mode mode, int in_js, int in_allow)` |
-| `test_bad_mode_fails_closed` | function | `tests/test_webcaps.c:154` | `static void test_bad_mode_fails_closed(void **state)` |
-| `test_extension_styles_open_presentation_only` | function | `tests/test_webcaps.c:226` | `static void test_extension_styles_open_presentation_only(void **state)` |
-| `test_from_flags_headless` | function | `tests/test_webcaps.c:180` | `static void test_from_flags_headless(void **state)` |
 
 Next: [SYMBOLS_p27.md](SYMBOLS_p27.md)

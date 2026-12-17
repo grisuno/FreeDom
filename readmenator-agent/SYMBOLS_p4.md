@@ -3,6 +3,9 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `valign_feed_parent` | function | `gui/bui_shared.h:430` | `int valign_feed_parent(rc_state *s, const rc_ibox *ib);` |
+| `valign_ibox_offset` | function | `gui/bui_shared.h:432` | `void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double *y);` |
+| `valign_ibox_raise` | function | `gui/bui_shared.h:434` | `double valign_ibox_raise(const rc_state *s, const rc_ibox *ib);` |
 | `valign_in_atom` | function | `gui/bui_shared.h:429` | `int valign_in_atom(const rc_state *s);` |
 | `valign_note_frag` | function | `gui/bui_shared.h:425` | `void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap, double size, const...` |
 | `valign_offset_line` | function | `gui/bui_shared.h:433` | `void valign_offset_line(rc_layout *L, const rc_state *s);` |
@@ -20,9 +23,9 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `win_background_ticks` | function | `gui/bui_shared.h:539` | `int win_background_ticks(browser_window *w, uint64_t now);` |
 | `win_drain` | function | `gui/bui_shared.h:540` | `void win_drain(browser_window *w);` |
 | `win_enqueue` | function | `gui/bui_shared.h:537` | `void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id, const char *data, size_t len);` |
-| `wm_base_listener` | variable | `gui/bui_shared.h:581` | `extern const struct xdg_wm_base_listener wm_base_listener;` |
+| `wm_base_listener` | variable | `gui/bui_shared.h:584` | `extern const struct xdg_wm_base_listener wm_base_listener;` |
 | `ws_apply_ops` | function | `gui/bui_shared.h:532` | `void ws_apply_ops(browser_window *w, const tab_page *page);` |
-| `xdg_surface_listener` | variable | `gui/bui_shared.h:582` | `extern const struct xdg_surface_listener xdg_surface_listener;` |
+| `xdg_surface_listener` | variable | `gui/bui_shared.h:585` | `extern const struct xdg_surface_listener xdg_surface_listener;` |
 | `H2R` | macro | `gui/bui_stack.c:695` | `#define H2R(p,q,t)` |
 | `_GNU_SOURCE` | macro | `gui/bui_stack.c:6` | `#define _GNU_SOURCE` |
 | `apply_ancestor_transforms` | function | `gui/bui_stack.c:1186` | `static int apply_ancestor_transforms(cairo_t *cr, const browser_window *w, const rc_layout *L,   ...` |
@@ -140,8 +143,8 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `valign_raise_atom` | function | `gui/bui_valign.c:60` | `void valign_raise_atom(const rc_state *s, rc_ibox *ib)` |
 | `AA_QUEUE_MAX` | macro | `gui/bui_window.h:193` | `#define AA_QUEUE_MAX` |
 | `FREEDOM_BUI_WINDOW_H` | macro | `gui/bui_window.h:7` | `#define FREEDOM_BUI_WINDOW_H` |
-| `HIST_STEP_DEPTH_MAX` | macro | `gui/bui_window.h:886` | `#define HIST_STEP_DEPTH_MAX` |
-| `JS_NAV_MAX` | macro | `gui/bui_window.h:884` | `#define JS_NAV_MAX` |
+| `HIST_STEP_DEPTH_MAX` | macro | `gui/bui_window.h:889` | `#define HIST_STEP_DEPTH_MAX` |
+| `JS_NAV_MAX` | macro | `gui/bui_window.h:887` | `#define JS_NAV_MAX` |
 | `OMNI_MAX_SUGG` | macro | `gui/bui_window.h:146` | `#define OMNI_MAX_SUGG` |
 | `UI_AREA_ROWS` | macro | `gui/bui_window.h:158` | `#define UI_AREA_ROWS` |
 | `UI_AREA_SCROLL_W` | macro | `gui/bui_window.h:159` | `#define UI_AREA_SCROLL_W` |
@@ -170,7 +173,7 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `UI_OMNI_ROW_H` | macro | `gui/bui_window.h:147` | `#define UI_OMNI_ROW_H` |
 | `UI_OVERLINE_OFFSET` | macro | `gui/bui_window.h:185` | `#define UI_OVERLINE_OFFSET` |
 | `UI_PLACEHOLDER_OPACITY` | macro | `gui/bui_window.h:152` | `#define UI_PLACEHOLDER_OPACITY` |
-| `UI_READER_COLUMN_W` | macro | `gui/bui_window.h:770` | `#define UI_READER_COLUMN_W` |
+| `UI_READER_COLUMN_W` | macro | `gui/bui_window.h:773` | `#define UI_READER_COLUMN_W` |
 | `UI_RESIZE_MARGIN` | macro | `gui/bui_window.h:141` | `#define UI_RESIZE_MARGIN` |
 | `UI_SCROLLBAR_MIN` | macro | `gui/bui_window.h:136` | `#define UI_SCROLLBAR_MIN` |
 | `UI_SCROLLBAR_PAD` | macro | `gui/bui_window.h:137` | `#define UI_SCROLLBAR_PAD` |
@@ -184,36 +187,36 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `UI_TWO_PI` | macro | `gui/bui_window.h:148` | `#define UI_TWO_PI` |
 | `UI_UNDERLINE_OFFSET` | macro | `gui/bui_window.h:182` | `#define UI_UNDERLINE_OFFSET` |
 | `UI_UNDERLINE_THICK` | macro | `gui/bui_window.h:183` | `#define UI_UNDERLINE_THICK` |
-| `addr` | type_alias | `gui/bui_window.h:748` | `typedef struct fip_hit { uintptr_t addr;` |
-| `allowlisted` | type_alias | `gui/bui_window.h:826` | `typedef struct fetch_prep { int allowlisted;` |
+| `addr` | type_alias | `gui/bui_window.h:751` | `typedef struct fip_hit { uintptr_t addr;` |
+| `allowlisted` | type_alias | `gui/bui_window.h:829` | `typedef struct fetch_prep { int allowlisted;` |
 | `browser_window` | struct | `gui/bui_window.h:346` | `` |
 | `bs` | type_alias | `gui/bui_window.h:318` | `typedef struct tab_ctx { browser_state bs;` |
-| `delay` | function | `gui/bui_window.h:483` | `* timer delay (tab_page.next_timer_ms);` |
-| `fetch_job` | struct | `gui/bui_window.h:837` | `` |
-| `fetch_prep` | struct | `gui/bui_window.h:826` | `` |
+| `delay` | function | `gui/bui_window.h:486` | `* timer delay (tab_page.next_timer_ms);` |
+| `fetch_job` | struct | `gui/bui_window.h:840` | `` |
+| `fetch_prep` | struct | `gui/bui_window.h:829` | `` |
 | `fields` | function | `gui/bui_window.h:264` | `* fields (so the 200+ render/event call sites stay unchanged);` |
-| `fip_hit` | struct | `gui/bui_window.h:749` | `` |
-| `freebug_window` | type_alias | `gui/bui_window.h:758` | `typedef struct freebug_window freebug_window;` |
-| `gui_load` | struct | `gui/bui_window.h:835` | `` |
-| `gui_load` | struct | `gui/bui_window.h:889` | `` |
-| `gui_net_ctx` | struct | `gui/bui_window.h:815` | `` |
-| `gui_sub_prep` | struct | `gui/bui_window.h:802` | `` |
-| `l` | type_alias | `gui/bui_window.h:889` | `typedef struct gui_load { pgl_load l;` |
-| `landed` | function | `gui/bui_window.h:466` | `* yet when the document landed (spec/anchor.md);` |
-| `ln` | type_alias | `gui/bui_window.h:801` | `typedef struct gui_sub_prep { ln_result ln;` |
-| `main` | function | `gui/bui_window.h:662` | `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...` |
+| `fip_hit` | struct | `gui/bui_window.h:752` | `` |
+| `freebug_window` | type_alias | `gui/bui_window.h:761` | `typedef struct freebug_window freebug_window;` |
+| `gui_load` | struct | `gui/bui_window.h:838` | `` |
+| `gui_load` | struct | `gui/bui_window.h:892` | `` |
+| `gui_net_ctx` | struct | `gui/bui_window.h:818` | `` |
+| `gui_sub_prep` | struct | `gui/bui_window.h:805` | `` |
+| `l` | type_alias | `gui/bui_window.h:892` | `typedef struct gui_load { pgl_load l;` |
+| `landed` | function | `gui/bui_window.h:469` | `* yet when the document landed (spec/anchor.md);` |
+| `ln` | type_alias | `gui/bui_window.h:804` | `typedef struct gui_sub_prep { ln_result ln;` |
+| `main` | function | `gui/bui_window.h:665` | `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...` |
 | `page_live` | struct | `gui/bui_window.h:272` | `` |
-| `pl` | type_alias | `gui/bui_window.h:793` | `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;` |
-| `repl_edges` | struct | `gui/bui_window.h:793` | `` |
-| `sub_defer_item` | struct | `gui/bui_window.h:506` | `` |
+| `pl` | type_alias | `gui/bui_window.h:796` | `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;` |
+| `repl_edges` | struct | `gui/bui_window.h:796` | `` |
+| `sub_defer_item` | struct | `gui/bui_window.h:509` | `` |
 | `tab_ctx` | struct | `gui/bui_window.h:319` | `` |
-| `tab_page` | struct | `gui/bui_window.h:761` | `` |
+| `tab_page` | struct | `gui/bui_window.h:764` | `` |
 | `ui_bg_image` | struct | `gui/bui_window.h:249` | `` |
 | `ui_hot` | type_alias | `gui/bui_window.h:199` | `typedef int ui_hot;` |
 | `ui_image` | struct | `gui/bui_window.h:234` | `` |
 | `ui_input_state` | struct | `gui/bui_window.h:207` | `` |
-| `win_act` | struct | `gui/bui_window.h:634` | `` |
-| `write_fd` | type_alias | `gui/bui_window.h:836` | `typedef struct fetch_job { int write_fd;` |
+| `win_act` | struct | `gui/bui_window.h:637` | `` |
+| `write_fd` | type_alias | `gui/bui_window.h:839` | `typedef struct fetch_job { int write_fd;` |
 | `_POSIX_C_SOURCE` | macro | `gui/freedom_view.c:10` | `#define _POSIX_C_SOURCE` |
 | `main` | function | `gui/freedom_view.c:37` | `int main(int argc, char **argv)` |
 | `UI_BTN_LEFT` | macro | `gui/ui_render.c:32` | `#define UI_BTN_LEFT` |
@@ -493,8 +496,5 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `CHL_FIND_COUNT_W` | macro | `include/chrome_layout.h:119` | `#define CHL_FIND_COUNT_W` |
 | `CHL_FIND_FIELD_H` | macro | `include/chrome_layout.h:117` | `#define CHL_FIND_FIELD_H` |
 | `CHL_FIND_FIELD_W` | macro | `include/chrome_layout.h:116` | `#define CHL_FIND_FIELD_W` |
-| `CHL_FIND_H` | macro | `include/chrome_layout.h:115` | `#define CHL_FIND_H` |
-| `CHL_ID_W` | macro | `include/chrome_layout.h:32` | `#define CHL_ID_W` |
-| `CHL_MORE_W` | macro | `include/chrome_layout.h:35` | `#define CHL_MORE_W` |
 
 Next: [SYMBOLS_p5.md](SYMBOLS_p5.md)

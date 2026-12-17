@@ -971,6 +971,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`xm_req`](modules/include.ext_msg.h.md#xm_req) struct in `include/ext_msg.h`
 - [`xm_router`](modules/include.ext_msg.h.md#xm_router) struct in `include/ext_msg.h`
 - [`xm_sender`](modules/include.ext_msg.h.md#xm_sender) struct in `include/ext_msg.h`
+- [`xp_status`](modules/include.ext_persist.h.md#xp_status) enum in `include/ext_persist.h`
 - [`zr_archive`](modules/include.zip_read.h.md#zr_archive) type_alias in `include/zip_read.h`
 - [`zr_archive`](modules/src.zip_read.c.md#zr_archive) struct in `src/zip_read.c`
 - [`zr_entry`](modules/src.zip_read.c.md#zr_entry) struct in `src/zip_read.c`

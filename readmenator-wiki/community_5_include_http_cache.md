@@ -1,49 +1,49 @@
 # include: http_cache
 
-*Community 8 | 28 files | cohesion 0.77*
+*Community 5 | 32 files | cohesion 0.78*
 
 ## Definition
 
-This community groups 28 file(s) rooted at `include` with dominant language c (cohesion 0.77). Central symbols: `FREEDOM_DISK_STORE_H`, `FREEDOM_HTTP_CACHE_H`, `FREEDOM_LAZY_LOAD_H`, `FREEDOM_LOCAL_STORE_H`, `FREEDOM_PQ_SEAL_H`, `FREEDOM_PREFS_H`, `FREEDOM_PROFILE_H`, `FREEDOM_UI_H`. Core file: `src/http_cache.c` (38 symbols).
+This community groups 32 file(s) rooted at `include` with dominant language c (cohesion 0.78). Central symbols: `FREEDOM_DISK_STORE_H`, `FREEDOM_EXT_PERSIST_H`, `FREEDOM_HTTP_CACHE_H`, `FREEDOM_LAZY_LOAD_H`, `FREEDOM_LOCAL_STORE_H`, `FREEDOM_PQ_SEAL_H`, `FREEDOM_PREFS_H`, `FREEDOM_PROFILE_H`. Core file: `src/http_cache.c` (38 symbols).
 
 ## Files
 
-### `include` (9 files)
+### `include` (10 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/disk_store.h` | h | data_access | 3 | no |
+| `include/ext_persist.h` | h | utility | 7 | no |
 | `include/http_cache.h` | h | presentation | 19 | no |
 | `include/lazy_load.h` | h | utility | 1 | no |
 | `include/local_store.h` | h | data_access | 11 | no |
 | `include/pq_seal.h` | h | utility | 8 | no |
-| `include/prefs.h` | h | utility | 18 | no |
 
-### `src` (8 files)
+### `src` (9 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/disk_store.c` | c | data_access | 6 | no |
+| `src/ext_persist.c` | c | utility | 5 | no |
 | `src/http_cache.c` | c | presentation | 38 | no |
 | `src/local_store.c` | c | data_access | 31 | no |
 | `src/pq_seal.c` | c | utility | 11 | no |
-| `src/prefs.c` | c | utility | 26 | no |
-| `src/profile.c` | c | utility | 9 | no |
 
-### `tests` (8 files)
+### `tests` (9 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `tests/test_disk_store.c` | c | testing | 16 | no |
+| `tests/test_ext_persist.c` | c | testing | 7 | no |
 | `tests/test_http_cache.c` | c | testing | 17 | no |
 | `tests/test_local_store.c` | c | testing | 18 | no |
 | `tests/test_pq_seal.c` | c | testing | 7 | no |
-| `tests/test_prefs.c` | c | testing | 15 | no |
 
-### `gui` (2 files)
+### `gui` (3 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
+| `gui/bui_ext.c` | c | utility | 11 | no |
 | `gui/freedom_view.c` | c | presentation | 2 | no |
 | `gui/ui_render.c` | c | presentation | 29 | no |
 
@@ -53,12 +53,23 @@ This community groups 28 file(s) rooted at `include` with dominant language c (c
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_prefs.c` | c | utility | 1 | no |
 
-*... and 8 more files in this community.*
+*... and 12 more files in this community.*
 
 
 ## Key Symbols
 
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_prefs.c:21`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `storage_restore` (function, `gui/bui_ext.c:15`) `static void storage_restore(browser_window *w, size_t i)` - storage.local/sync of ext i from its sealed file (spec/ext_background.md 4b). A file that does * not
+- `ext_storage_flush` (function, `gui/bui_ext.c:29`) `int ext_storage_flush(browser_window *w, uint64_t now, int force)`
+- `ext_bg_start` (function, `gui/bui_ext.c:47`) `void ext_bg_start(browser_window *w)`
+- `ext_bg_stop` (function, `gui/bui_ext.c:61`) `void ext_bg_stop(browser_window *w)`
+- `tabs_to_api` (function, `gui/bui_ext.c:108`) `static void tabs_to_api(browser_window *w)` - memcpy(text + n, f->inject_css ? "\n" : "\n;\n", f->inject_css ? 1 : 3); n += f->inject_css ? 1 : 3;
+- `is_tabs_call` (function, `gui/bui_ext.c:121`) `static int is_tabs_call(const char *d, size_t len)` - /* The window's tabs as tabs.query sees them (spec/ext_background.md 4b). static void tabs_to_api(br
+- `deliver` (function, `gui/bui_ext.c:165`) `static void deliver(browser_window *w, xm_delivery *d)` - Hands one delivery to its end: a window through the cross-window queue (it may be parked or a * fram
+- `notices` (function, `gui/bui_ext.c:178`) `static void notices(browser_window *w, const xm_req *g, size_t n)`
+- `ext_route_page` (function, `gui/bui_ext.c:185`) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha`
+- `ext_from_bg` (function, `gui/bui_ext.c:200`) `void ext_from_bg(browser_window *w)`
+- `ext_window_gone` (function, `gui/bui_ext.c:220`) `void ext_window_gone(browser_window *w, uint32_t uid)`
 - `_POSIX_C_SOURCE` (macro, `gui/freedom_view.c:10`) `#define _POSIX_C_SOURCE`
 - `main` (function, `gui/freedom_view.c:37`) `int main(int argc, char **argv)`
 - `_GNU_SOURCE` (macro, `gui/ui_render.c:10`) `#define _GNU_SOURCE`
@@ -77,26 +88,15 @@ This community groups 28 file(s) rooted at `include` with dominant language c (c
 - `redraw` (function, `gui/ui_render.c:245`) `static void redraw(ui_window *w)`
 - `wm_base_ping` (function, `gui/ui_render.c:260`) `static void wm_base_ping(void *data, struct xdg_wm_base *b, uint32_t serial)`
 - `xdg_surface_configure` (function, `gui/ui_render.c:266`) `static void xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t se`
-- `toplevel_configure` (function, `gui/ui_render.c:274`) `static void toplevel_configure(void *data, struct xdg_toplevel *t,`
-- `toplevel_close` (function, `gui/ui_render.c:283`) `static void toplevel_close(void *data, struct xdg_toplevel *t)`
-- `deco_configure` (function, `gui/ui_render.c:294`) `static void deco_configure(void *data, struct zxdg_toplevel_decoration_v1 *d, ui` - The compositor tells us the actual decoration mode it granted. If it insists * on client-side, we dr
-- `ptr_enter` (function, `gui/ui_render.c:305`) `static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,`
-- `ptr_leave` (function, `gui/ui_render.c:312`) `static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surfa`
-- `ptr_motion` (function, `gui/ui_render.c:315`) `static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x,`
-- `ptr_button` (function, `gui/ui_render.c:322`) `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t` - ui_window *w = (ui_window *)d; w->ptr_x = wl_fixed_to_double(x); w->ptr_y = wl_fixed_to_double(y); }
-- `ptr_axis` (function, `gui/ui_render.c:344`) `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,`
-- `seat_caps` (function, `gui/ui_render.c:367`) `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
-- `seat_name` (function, `gui/ui_render.c:376`) `static void seat_name(void *d, struct wl_seat *s, const char *name)`
-- `registry_global` (function, `gui/ui_render.c:383`) `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,`
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 34
-- Cross-boundary resolved imports (EXTRACTED): 10
+- Internal resolved imports (EXTRACTED): 39
+- Cross-boundary resolved imports (EXTRACTED): 11
 
 ## Connections
 
-- No cross-community bridges recorded. This community is self-contained.
+- [EXTRACTED] depends_on community 5 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_ext.c imports gui/bui_shared.h.
 
 ## Risks
 
@@ -107,16 +107,18 @@ This community groups 28 file(s) rooted at `include` with dominant language c (c
 
 ## Open Questions
 
-- Why do 28 file(s) lack file-level docs (e.g. `fuzz/fuzz_prefs.c`)? What purpose do they serve?
+- Why do 32 file(s) lack file-level docs (e.g. `fuzz/fuzz_prefs.c`)? What purpose do they serve?
 - What would break if the most connected file in include: http_cache changed?
-- Should include: http_cache be split, given cohesion 0.77?
+- Should include: http_cache be split, given cohesion 0.78?
 
 ## Sources
 
 - `fuzz/fuzz_prefs.c`
+- `gui/bui_ext.c`
 - `gui/freedom_view.c`
 - `gui/ui_render.c`
 - `include/disk_store.h`
+- `include/ext_persist.h`
 - `include/http_cache.h`
 - `include/lazy_load.h`
 - `include/local_store.h`
@@ -126,11 +128,9 @@ This community groups 28 file(s) rooted at `include` with dominant language c (c
 - `include/ui.h`
 - `include/zoom.h`
 - `src/disk_store.c`
+- `src/ext_persist.c`
 - `src/http_cache.c`
 - `src/local_store.c`
 - `src/pq_seal.c`
 - `src/prefs.c`
-- `src/profile.c`
-- `src/ui_layout.c`
-- `src/zoom.c`
-- *... and 8 more*
+- *... and 12 more*

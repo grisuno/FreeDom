@@ -1,6 +1,6 @@
 # Documentation Coverage
 
-Overall: **41.4%** (3119 of 7525 public modules, types, and callables). Data members are excluded from the ratio.
+Overall: **41.5%** (3129 of 7545 public modules, types, and callables). Data members are excluded from the ratio.
 
 [Back to index](index.md)
 
@@ -9,11 +9,11 @@ Overall: **41.4%** (3119 of 7525 public modules, types, and callables). Data mem
 | Kind | Documented | Total | Coverage |
 |---|---|---|---|
 | class | 1 | 4 | 25.0% |
-| enum | 82 | 197 | 41.6% |
-| function | 2019 | 4747 | 42.5% |
-| macro | 531 | 1250 | 42.5% |
+| enum | 82 | 198 | 41.4% |
+| function | 2027 | 4759 | 42.6% |
+| macro | 533 | 1255 | 42.5% |
 | method | 0 | 29 | 0.0% |
-| module | 131 | 529 | 24.8% |
+| module | 131 | 531 | 24.7% |
 | struct | 180 | 492 | 36.6% |
 | type_alias | 175 | 277 | 63.2% |
 
@@ -85,7 +85,7 @@ Overall: **41.4%** (3119 of 7525 public modules, types, and callables). Data mem
 | [`src/webfont.c`](modules/src.webfont.c.md) | 0 | 7 | 0.0% |
 | [`tools/gen_psl.c`](modules/tools.gen_psl.c.md) | 0 | 4 | 0.0% |
 | [`tools/idl_dump.js`](modules/tools.idl_dump.js.md) | 0 | 2 | 0.0% |
-| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) | 8 | 411 | 1.9% |
+| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) | 9 | 412 | 2.2% |
 | [`include/nav_token.h`](modules/include.nav_token.h.md) | 1 | 11 | 9.1% |
 | [`src/nav_token.c`](modules/src.nav_token.c.md) | 1 | 11 | 9.1% |
 | [`src/js_dom.c`](modules/src.js_dom.c.md) | 3 | 30 | 10.0% |
@@ -112,11 +112,9 @@ Overall: **41.4%** (3119 of 7525 public modules, types, and callables). Data mem
 | [`src/smooth_scroll.c`](modules/src.smooth_scroll.c.md) | 1 | 7 | 14.3% |
 | [`tools.mutate`](modules/tools.mutate.py.md) | 1 | 7 | 14.3% |
 | [`src/js_events.c`](modules/src.js_events.c.md) | 2 | 13 | 15.4% |
-| [`gui/bui_ext.c`](modules/gui.bui_ext.c.md) | 1 | 6 | 16.7% |
 | [`include/link_preview.h`](modules/include.link_preview.h.md) | 1 | 6 | 16.7% |
 | [`src/data_url.c`](modules/src.data_url.c.md) | 1 | 6 | 16.7% |
 | [`src/download.c`](modules/src.download.c.md) | 1 | 6 | 16.7% |
-| [`src/ext_api.c`](modules/src.ext_api.c.md) | 4 | 24 | 16.7% |
 | [`src/js_native.c`](modules/src.js_native.c.md) | 1 | 6 | 16.7% |
 | [`src/webcaps.c`](modules/src.webcaps.c.md) | 1 | 6 | 16.7% |
 | [`src/wire_h2.c`](modules/src.wire_h2.c.md) | 1 | 6 | 16.7% |
@@ -128,6 +126,7 @@ Overall: **41.4%** (3119 of 7525 public modules, types, and callables). Data mem
 | [`include/net_realm.h`](modules/include.net_realm.h.md) | 2 | 10 | 20.0% |
 | [`src/css_values.c`](modules/src.css_values.c.md) | 2 | 10 | 20.0% |
 | [`src/disk_store.c`](modules/src.disk_store.c.md) | 1 | 5 | 20.0% |
+| [`src/ext_persist.c`](modules/src.ext_persist.c.md) | 1 | 5 | 20.0% |
 | [`src/freedom.c`](modules/src.freedom.c.md) | 4 | 20 | 20.0% |
 | [`src/js_css_props.inc`](modules/src.js_css_props.inc.md) | 1 | 5 | 20.0% |
 | [`src/pdf_export.c`](modules/src.pdf_export.c.md) | 1 | 5 | 20.0% |
@@ -140,6 +139,7 @@ Overall: **41.4%** (3119 of 7525 public modules, types, and callables). Data mem
 | [`include/profile.h`](modules/include.profile.h.md) | 2 | 9 | 22.2% |
 | [`src/css_dispatch.c`](modules/src.css_dispatch.c.md) | 2 | 9 | 22.2% |
 | [`src/css_gradient.c`](modules/src.css_gradient.c.md) | 4 | 18 | 22.2% |
+| [`src/ext_api.c`](modules/src.ext_api.c.md) | 6 | 27 | 22.2% |
 | [`src/dom.c`](modules/src.dom.c.md) | 13 | 58 | 22.4% |
 | [`gui/bui_docflow.c`](modules/gui.bui_docflow.c.md) | 3 | 13 | 23.1% |
 | [`src/gpu_exec.c`](modules/src.gpu_exec.c.md) | 3 | 13 | 23.1% |
@@ -162,8 +162,10 @@ Overall: **41.4%** (3119 of 7525 public modules, types, and callables). Data mem
 | [`tools.idl_lengths`](modules/tools.idl_lengths.py.md) | 1 | 4 | 25.0% |
 | [`include/form.h`](modules/include.form.h.md) | 3 | 11 | 27.3% |
 | [`src/js_trusted.c`](modules/src.js_trusted.c.md) | 5 | 18 | 27.8% |
+| [`gui/bui_ext.c`](modules/gui.bui_ext.c.md) | 2 | 7 | 28.6% |
 | [`include/css_chain.h`](modules/include.css_chain.h.md) | 4 | 14 | 28.6% |
 | [`include/data_url.h`](modules/include.data_url.h.md) | 2 | 7 | 28.6% |
+| [`include/ext_persist.h`](modules/include.ext_persist.h.md) | 2 | 7 | 28.6% |
 | [`src/cached_fetch.c`](modules/src.cached_fetch.c.md) | 2 | 7 | 28.6% |
 | [`src/css_counter.c`](modules/src.css_counter.c.md) | 6 | 21 | 28.6% |
 | [`src/mse_wire.c`](modules/src.mse_wire.c.md) | 2 | 7 | 28.6% |
@@ -252,7 +254,6 @@ Overall: **41.4%** (3119 of 7525 public modules, types, and callables). Data mem
 | [`include/prefs.h`](modules/include.prefs.h.md) | 7 | 18 | 38.9% |
 | [`include/svg_render.h`](modules/include.svg_render.h.md) | 7 | 18 | 38.9% |
 | [`gui/bui_export.c`](modules/gui.bui_export.c.md) | 9 | 23 | 39.1% |
-| [`include/ext_api.h`](modules/include.ext_api.h.md) | 10 | 25 | 40.0% |
 | [`include/js_adopt.h`](modules/include.js_adopt.h.md) | 2 | 5 | 40.0% |
 | [`include/media_frames.h`](modules/include.media_frames.h.md) | 8 | 20 | 40.0% |
 | [`src/about_page.c`](modules/src.about_page.c.md) | 2 | 5 | 40.0% |
@@ -290,6 +291,7 @@ Overall: **41.4%** (3119 of 7525 public modules, types, and callables). Data mem
 | [`src/tab_child.c`](modules/src.tab_child.c.md) | 11 | 25 | 44.0% |
 | [`src/css_box.c`](modules/src.css_box.c.md) | 15 | 34 | 44.1% |
 | [`gui/bui_text.c`](modules/gui.bui_text.c.md) | 12 | 27 | 44.4% |
+| [`include/ext_api.h`](modules/include.ext_api.h.md) | 12 | 27 | 44.4% |
 | [`include/find_text.h`](modules/include.find_text.h.md) | 8 | 18 | 44.4% |
 | [`include/js_location.h`](modules/include.js_location.h.md) | 4 | 9 | 44.4% |
 | [`include/req_meta.h`](modules/include.req_meta.h.md) | 8 | 18 | 44.4% |
@@ -522,10 +524,10 @@ Overall: **41.4%** (3119 of 7525 public modules, types, and callables). Data mem
 | [`src/sheet_cache.c`](modules/src.sheet_cache.c.md) | 9 | 11 | 81.8% |
 | [`include/ext_host.h`](modules/include.ext_host.h.md) | 10 | 12 | 83.3% |
 | [`gui/bui_theme.c`](modules/gui.bui_theme.c.md) | 6 | 7 | 85.7% |
-| [`include/freedom_config.h`](modules/include.freedom_config.h.md) | 42 | 49 | 85.7% |
 | [`src/exact_key.c`](modules/src.exact_key.c.md) | 6 | 7 | 85.7% |
 | [`src/js_geom.c`](modules/src.js_geom.c.md) | 12 | 14 | 85.7% |
 | [`src/pres_hints.c`](modules/src.pres_hints.c.md) | 6 | 7 | 85.7% |
+| [`include/freedom_config.h`](modules/include.freedom_config.h.md) | 43 | 50 | 86.0% |
 | [`gui/bui_control.c`](modules/gui.bui_control.c.md) | 14 | 16 | 87.5% |
 | [`include/exact_key.h`](modules/include.exact_key.h.md) | 8 | 9 | 88.9% |
 | [`src/fb_panes.c`](modules/src.fb_panes.c.md) | 8 | 9 | 88.9% |
@@ -555,7 +557,7 @@ Overall: **41.4%** (3119 of 7525 public modules, types, and callables). Data mem
 
 DOC001 undocumented public item, DOC002 parameter not documented, DOC003 documented parameter missing from the signature (stale doc), DOC004 return value not documented, DOC005 raised exception not documented.
 
-DOC001: 4406, DOC004: 1
+DOC001: 4416, DOC004: 1
 
 - DOC004 `app.py:47` return value of run_freedom_headless is not documented
 - DOC001 `docker-entrypoint.sh:1` module docker-entrypoint.sh is not documented
@@ -711,8 +713,8 @@ DOC001: 4406, DOC004: 1
 - DOC001 `gui/browser_ui.c:914` function saving is not documented
 - DOC001 `gui/browser_ui.c:1020` function redraws is not documented
 - DOC001 `gui/browser_ui.c:1033` function moves is not documented
-- DOC001 `gui/browser_ui.c:1379` function flow is not documented
-- DOC001 `gui/browser_ui.c:1401` function cost is not documented
+- DOC001 `gui/browser_ui.c:1381` function flow is not documented
+- DOC001 `gui/browser_ui.c:1403` function cost is not documented
 - DOC001 `gui/browser_ui_internal.h:1` module gui/browser_ui_internal.h is not documented
 - DOC001 `gui/browser_ui_internal.h:31` macro UI_TEXT_MARGIN is not documented
 - DOC001 `gui/browser_ui_internal.h:41` struct ui_rgb is not documented
@@ -816,10 +818,10 @@ DOC001: 4406, DOC004: 1
 - DOC001 `gui/bui_export.c:818` function ui_render_pdf_images is not documented
 - DOC001 `gui/bui_export.c:855` function in is not documented
 - DOC001 `gui/bui_ext.c:1` module gui/bui_ext.c is not documented
-- DOC001 `gui/bui_ext.c:26` function ext_bg_stop is not documented
-- DOC001 `gui/bui_ext.c:148` function ext_route_page is not documented
-- DOC001 `gui/bui_ext.c:163` function ext_from_bg is not documented
-- DOC001 `gui/bui_ext.c:183` function ext_window_gone is not documented
+- DOC001 `gui/bui_ext.c:61` function ext_bg_stop is not documented
+- DOC001 `gui/bui_ext.c:185` function ext_route_page is not documented
+- DOC001 `gui/bui_ext.c:200` function ext_from_bg is not documented
+- DOC001 `gui/bui_ext.c:220` function ext_window_gone is not documented
 - DOC001 `gui/bui_fetch.c:1` module gui/bui_fetch.c is not documented
 - DOC001 `gui/bui_fetch.c:3` function records is not documented
 - DOC001 `gui/bui_fetch.c:6` macro _GNU_SOURCE is not documented
@@ -1057,4 +1059,4 @@ DOC001: 4406, DOC004: 1
 - DOC001 `gui/bui_shared.h:17` function read_file_bounded is not documented
 - DOC001 `gui/bui_shared.h:18` function build_file_origin is not documented
 - DOC001 `gui/bui_shared.h:19` function build_host_filter is not documented
-- ... 3907 more in `api/warnings.jsonl`
+- ... 3917 more in `api/warnings.jsonl`

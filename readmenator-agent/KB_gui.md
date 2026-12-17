@@ -52,12 +52,12 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
   - `startup_abort_release` (function, line 868) `static void startup_abort_release(browser_window *w)`
   - `absolute_start` (function, line 883) `static const char *absolute_start(const char *start, char *abs, size_t cap)`
   - `ui_run_browser` (function, line 889) `ui_status ui_run_browser(const char *start_url_arg)`
-  - `cost` (function, line 1401) `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+  - `cost` (function, line 1403) `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
   - `saving` (function, line 914) `* disables saving (never clobber);`
   - `redraws` (function, line 1020) `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
   - `moves` (function, line 1033) `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-  - `flow` (function, line 1379) `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+  - `flow` (function, line 1381) `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
   - `_GNU_SOURCE` (macro, line 10) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
@@ -439,21 +439,23 @@ static void oof_s...`
 - Depends on: `gui/bui_shared.h`
 
 ## gui/bui_ext.c
-- Doc: tabs_to_api: memcpy(text + n, f->inject_css ? "\n" : "\n;\n", f->inject_css ?
+- Doc: storage_restore: storage.local/sync of ext i from its sealed file (spec/ext_background.md 4b).
 - Layer: utility
 - Language: c
 - Symbols:
-  - `ext_bg_start` (function, line 12) `void ext_bg_start(browser_window *w)`
-  - `ext_bg_stop` (function, line 26) `void ext_bg_stop(browser_window *w)`
-  - `tabs_to_api` (function, line 72) `static void tabs_to_api(browser_window *w)`
-  - `is_tabs_call` (function, line 85) `static int is_tabs_call(const char *d, size_t len)`
-  - `deliver` (function, line 128) `static void deliver(browser_window *w, xm_delivery *d)`
-  - `notices` (function, line 141) `static void notices(browser_window *w, const xm_req *g, size_t n)`
-  - `ext_route_page` (function, line 148) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
+  - `storage_restore` (function, line 15) `static void storage_restore(browser_window *w, size_t i)`
+  - `ext_storage_flush` (function, line 29) `int ext_storage_flush(browser_window *w, uint64_t now, int force)`
+  - `ext_bg_start` (function, line 47) `void ext_bg_start(browser_window *w)`
+  - `ext_bg_stop` (function, line 61) `void ext_bg_stop(browser_window *w)`
+  - `tabs_to_api` (function, line 108) `static void tabs_to_api(browser_window *w)`
+  - `is_tabs_call` (function, line 121) `static int is_tabs_call(const char *d, size_t len)`
+  - `deliver` (function, line 165) `static void deliver(browser_window *w, xm_delivery *d)`
+  - `notices` (function, line 178) `static void notices(browser_window *w, const xm_req *g, size_t n)`
+  - `ext_route_page` (function, line 185) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
          ...`
-  - `ext_from_bg` (function, line 163) `void ext_from_bg(browser_window *w)`
-  - `ext_window_gone` (function, line 183) `void ext_window_gone(browser_window *w, uint32_t uid)`
-- Depends on: `gui/bui_shared.h`
+  - `ext_from_bg` (function, line 200) `void ext_from_bg(browser_window *w)`
+  - `ext_window_gone` (function, line 220) `void ext_window_gone(browser_window *w, uint32_t uid)`
+- Depends on: `gui/bui_shared.h`, `include/ext_persist.h`
 
 
 Next: [KB_gui_p2.md](KB_gui_p2.md)

@@ -3,6 +3,29 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `jd_call_host` | function | `src/js_events.c:115` | `static int32_t jd_call_host(JSContext *jsctx, const char *name, int argc, JSValue *argv, int32_t ...` |
+| `jd_click_state` | struct | `src/js_events.c:26` | `` |
+| `jd_click_state_free` | function | `src/js_events.c:35` | `void jd_click_state_free(jd_click_state *s)` |
+| `jd_click_state_new` | function | `src/js_events.c:30` | `jd_click_state *jd_click_state_new(void)` |
+| `jd_eval_default_action` | function | `src/js_events.c:53` | `static int jd_eval_default_action(JSContext *jsctx, const char *src, size_t n,                   ...` |
+| `jd_fire_click` | function | `src/js_events.c:67` | `int jd_fire_click(js_context *ctx, dom_node_id node_id)` |
+| `jd_fire_click_at` | function | `src/js_events.c:71` | `int jd_fire_click_at(js_context *ctx, dom_node_id node_id, int client_x, int client_y)` |
+| `jd_fire_event` | function | `src/js_events.c:150` | `int jd_fire_event(js_context *ctx, dom_node_id node_id,                   const char *event_type,...` |
+| `jd_fire_host_key` | function | `src/js_events.c:138` | `static int jd_fire_host_key(JSContext *jsctx, dom_node_id node, const char *type, const char *key...` |
+| `jd_fire_mouse_event` | function | `src/js_events.c:199` | `int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id,                         const char ...` |
+| `jd_fire_submit` | function | `src/js_events.c:97` | `int jd_fire_submit(js_context *ctx, dom_node_id form_node_id)` |
+| `jd_fire_submit_from` | function | `src/js_events.c:85` | `int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from)` |
+| `jd_focus_node` | function | `src/js_events.c:187` | `dom_node_id jd_focus_node(js_context *ctx)` |
+| `jd_install_events` | function | `src/js_events.c:39` | `jd_status jd_install_events(js_context *ctx, jd_click_state *state)` |
+| `_GNU_SOURCE` | macro | `src/js_ext.c:4` | `#define _GNU_SOURCE` |
+| `arr_len` | function | `src/js_ext.c:61` | `static uint32_t arr_len(JSContext *js, JSValueConst a)` |
+| `jx_channel` | function | `src/js_ext.c:70` | `static JSValue jx_channel(JSContext *js, JSValueConst this_val, int argc, JSValueConst *argv,    ...` |
+| `jx_msgs_free` | function | `src/js_ext.c:171` | `void jx_msgs_free(jx_msg *m, size_t n)` |
+| `jx_port` | struct | `src/js_ext.c:14` | `` |
+| `jx_port_deliver` | function | `src/js_ext.c:176` | `int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len)` |
+| `jx_port_free` | function | `src/js_ext.c:40` | `void jx_port_free(jx_port *p)` |
+| `jx_port_new` | function | `src/js_ext.c:22` | `jx_port *jx_port_new(js_context *ctx)` |
+| `jx_port_offer` | function | `src/js_ext.c:102` | `int jx_port_offer(jx_port *p, uint16_t ext, char *name)` |
 | `jx_port_push` | function | `src/js_ext.c:129` | `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len)` |
 | `jx_port_seq` | function | `src/js_ext.c:48` | `int32_t jx_port_seq(const jx_port *p)` |
 | `jx_port_set_seq` | function | `src/js_ext.c:57` | `void jx_port_set_seq(jx_port *p, int32_t seq)` |
@@ -473,28 +496,5 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `set_pos` | function | `src/mse_player.c:90` | `static void set_pos(player *p, int64_t us, uint64_t t)` |
 | `show` | function | `src/mse_player.c:130` | `static void show(player *p, track *k)` |
 | `step` | function | `src/mse_player.c:140` | `static void step(player *p, uint64_t t)` |
-| `stop_locked` | function | `src/mse_player.c:593` | `static void stop_locked(msp_hub *h)` |
-| `store` | function | `src/mse_player.c:428` | `static int store(player *p, track *k, const mw_req *q)` |
-| `track` | struct | `src/mse_player.c:34` | `` |
-| `track_down` | function | `src/mse_player.c:350` | `static void track_down(track *k)` |
-| `track_up` | function | `src/mse_player.c:372` | `static void track_up(track *k, int64_t from_us)` |
-| `tracks_ready` | function | `src/mse_player.c:122` | `static int tracks_ready(const player *p)` |
-| `wait_ms` | function | `src/mse_player.c:171` | `static void wait_ms(msp_hub *h, int ms)` |
-| `copy` | function | `src/mse_store.c:23` | `static uint8_t *copy(const uint8_t *d, size_t len)` |
-| `drop` | function | `src/mse_store.c:55` | `static void drop(mst_store *s, size_t from, size_t to)` |
-| `free_init_slot` | function | `src/mse_store.c:30` | `static long free_init_slot(const mst_store *s)` |
-| `lower` | function | `src/mse_store.c:63` | `static size_t lower(const mst_store *s, int64_t t)` |
-| `mst_add` | function | `src/mse_store.c:72` | `mst_status mst_add(mst_store *s, int64_t start_us, int64_t end_us, int64_t offset_us,            ...` |
-| `mst_close` | function | `src/mse_store.c:15` | `void mst_close(mst_store *s)` |
-| `mst_find` | function | `src/mse_store.c:105` | `long mst_find(const mst_store *s, int64_t t_us)` |
-| `mst_open` | function | `src/mse_store.c:9` | `void mst_open(mst_store *s, size_t max_bytes)` |
-| `mst_ranges` | function | `src/mse_store.c:114` | `size_t mst_ranges(const mst_store *s, mst_range *out, size_t max)` |
-| `mst_remove` | function | `src/mse_store.c:98` | `void mst_remove(mst_store *s, int64_t a_us, int64_t b_us)` |
-| `mst_set_init` | function | `src/mse_store.c:40` | `mst_status mst_set_init(mst_store *s, const uint8_t *d, size_t len)` |
-| `MOVE` | macro | `src/mse_wire.c:29` | `#define MOVE(io, ctx, f)` |
-| `head` | function | `src/mse_wire.c:31` | `static int head(mw_io io, void *ctx, mw_req *q)` |
-| `mw_read_rep` | function | `src/mse_wire.c:73` | `int mw_read_rep(mw_io r, void *ctx, mw_rep *p)` |
-| `mw_read_req` | function | `src/mse_wire.c:43` | `int mw_read_req(mw_io r, void *ctx, mw_req *q)` |
-| `mw_req_ok` | function | `src/mse_wire.c:11` | `int mw_req_ok(const mw_req *q)` |
 
 Next: [SYMBOLS_p16.md](SYMBOLS_p16.md)

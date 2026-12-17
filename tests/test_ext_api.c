@@ -352,6 +352,52 @@ static void test_tabs(void **state) {
     xa_free(s);
 }
 
+/* Persistence codec (spec/ext_background.md 4b, tanda 134): local and sync round-trip, session never;
+ * a bad image changes nothing. */
+static void test_storage_persist(void **state) {
+    (void)state;
+    xa_state *s = fresh();
+    assert_string_equal(call(s, "[\"storage.local.set\",[{\"a\":1,\"b\":{\"x\":[1,2]}}]]"), "null");
+    assert_string_equal(call(s, "[\"storage.sync.set\",[{\"s\":\"q\"}]]"), "null");
+    assert_string_equal(call(s, "[\"storage.session.set\",[{\"tmp\":true}]]"), "null");
+    size_t n = 0;
+    uint8_t *img = xa_storage_dump(s, 0, &n);
+    assert_non_null(img);
+    assert_true(n > 4 && memcmp(img, "FXS1", 4) == 0);
+    xa_state *t = fresh();
+    assert_int_equal(xa_storage_restore(t, 0, img, n), 0);
+    assert_string_equal(call(t, "[\"storage.local.get\",[null]]"), "{\"a\":1,\"b\":{\"x\":[1,2]}}");
+    assert_string_equal(call(t, "[\"storage.sync.get\",[null]]"), "{\"s\":\"q\"}");
+    assert_string_equal(call(t, "[\"storage.session.get\",[null]]"), "{}");
+    assert_string_equal(call(t, "[\"storage.local.getBytesInUse\",[null]]"), call(s, "[\"storage.local.getBytesInUse\",[null]]"));
+    /* every truncation and a corrupted value are refused whole */
+    unsigned char edge[4096] = { 0 };                  /* record boundaries: valid shorter images */
+    for (size_t q = 4; q < n && q < sizeof edge; ) {
+        edge[q] = 1;
+        q += 9 + (size_t)(img[q + 1] | img[q + 2] << 8) + (size_t)(img[q + 5] | img[q + 6] << 8);
+    }
+    for (size_t k = 0; k < n && k < sizeof edge; ++k)
+        assert_int_equal(xa_storage_restore(t, 0, img, k), edge[k] ? 0 : -1);
+    assert_int_equal(xa_storage_restore(t, 0, img, n), 0);
+    xa_state *u = fresh();
+    assert_string_equal(call(u, "[\"storage.local.set\",[{\"keep\":1}]]"), "null");
+    uint8_t *bad = (uint8_t *)malloc(n);
+    assert_non_null(bad);
+    memcpy(bad, img, n);
+    bad[n - 1] = '{';                                  /* last value no longer JSON */
+    assert_int_equal(xa_storage_restore(u, 0, bad, n), -1);
+    memcpy(bad, img, n);
+    bad[4] = 1;                                        /* the session area is not storable */
+    assert_int_equal(xa_storage_restore(u, 0, bad, n), -1);
+    assert_string_equal(call(u, "[\"storage.local.get\",[null]]"), "{\"keep\":1}");
+    free(bad);
+    free(img);
+    assert_null(xa_storage_dump(s, 9, &n));
+    xa_free(u);
+    xa_free(t);
+    xa_free(s);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_storage),
@@ -361,6 +407,7 @@ int main(void) {
         cmocka_unit_test(test_inject),
         cmocka_unit_test(test_storage_changes),
         cmocka_unit_test(test_tabs),
+        cmocka_unit_test(test_storage_persist),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

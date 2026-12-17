@@ -3,6 +3,8 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `foldback_session_cookies` | function | `gui/bui_fetch.c:592` | `static void foldback_session_cookies(const char *url, const char *jar)` |
+| `fonts_drop` | function | `gui/bui_fetch.c:771` | `void fonts_drop(pgl_fonts *f)` |
 | `fonts_sync` | function | `gui/bui_fetch.c:780` | `void fonts_sync(browser_window *w)` |
 | `frame_image_ask` | function | `gui/bui_fetch.c:313` | `static void frame_image_ask(browser_window *w, const char *href)` |
 | `gui_load_free` | function | `gui/bui_fetch.c:689` | `static void gui_load_free(gui_load *g)` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `tab_index_of_uid` | function | `gui/bui_nav.c:325` | `int tab_index_of_uid(const browser_window *w, uint32_t uid)` |
 | `tab_new_from_page` | function | `gui/bui_nav.c:38` | `static void tab_new_from_page(browser_window *w, const char *url, nav_cause why)` |
 | `tab_top_url` | function | `gui/bui_nav.c:335` | `static const char *tab_top_url(const browser_window *w, int idx)` |
-| `vcl_layout` | function | `gui/bui_nav.c:921` | `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);` |
-| `win_apply_ops` | function | `gui/bui_nav.c:394` | `static void win_apply_ops(browser_window *w, const tab_page *page)` |
 
 Next: [SYMBOLS_p3.md](SYMBOLS_p3.md)

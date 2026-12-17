@@ -3,6 +3,37 @@ Previous: [SYMBOLS_p24.md](SYMBOLS_p24.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_build_anon_inline_block_row_wraps` | function | `tests/test_page_view.c:1960` | `static void test_build_anon_inline_block_row_wraps(void **state)` |
+| `test_build_anon_row_word_space_gap` | function | `tests/test_page_view.c:1922` | `static void test_build_anon_row_word_space_gap(void **state)` |
+| `test_build_audio_as_video_kind` | function | `tests/test_page_view.c:6775` | `static void test_build_audio_as_video_kind(void **state)` |
+| `test_build_author_color` | function | `tests/test_page_view.c:1674` | `static void test_build_author_color(void **state)` |
+| `test_build_bgcolor_attr_fallback` | function | `tests/test_page_view.c:643` | `static void test_build_bgcolor_attr_fallback(void **state)` |
+| `test_build_block_break_between_paragraphs` | function | `tests/test_page_view.c:732` | `static void test_build_block_break_between_paragraphs(void **state)` |
+| `test_build_border_none_has_no_width` | function | `tests/test_page_view.c:966` | `static void test_build_border_none_has_no_width(void **state)` |
+| `test_build_box_leaf_inline` | function | `tests/test_page_view.c:3500` | `static void test_build_box_leaf_inline(void **state)` |
+| `test_build_box_tree_empty_no_box` | function | `tests/test_page_view.c:4307` | `static void test_build_box_tree_empty_no_box(void **state)` |
+| `test_build_box_tree_textless_wrapper` | function | `tests/test_page_view.c:4176` | `static void test_build_box_tree_textless_wrapper(void **state)` |
+| `test_build_boxdeco_border_padding` | function | `tests/test_page_view.c:3687` | `static void test_build_boxdeco_border_padding(void **state)` |
+| `test_build_boxdeco_defaults_no_box` | function | `tests/test_page_view.c:4082` | `static void test_build_boxdeco_defaults_no_box(void **state)` |
+| `test_build_boxdeco_dims_alone_trigger_box` | function | `tests/test_page_view.c:3977` | `static void test_build_boxdeco_dims_alone_trigger_box(void **state)` |
+| `test_build_boxdeco_fit_content_height_is_auto` | function | `tests/test_page_view.c:3647` | `static void test_build_boxdeco_fit_content_height_is_auto(void **state)` |
+| `test_build_boxdeco_h_margin_alone_creates_box` | function | `tests/test_page_view.c:3566` | `static void test_build_boxdeco_h_margin_alone_creates_box(void **state)` |
+| `test_build_boxdeco_h_margin_zero_auto_no_box` | function | `tests/test_page_view.c:3586` | `static void test_build_boxdeco_h_margin_zero_auto_no_box(void **state)` |
+| `test_build_boxdeco_min_content_height_is_auto` | function | `tests/test_page_view.c:3669` | `static void test_build_boxdeco_min_content_height_is_auto(void **state)` |
+| `test_build_boxdeco_shadow_outline` | function | `tests/test_page_view.c:3875` | `static void test_build_boxdeco_shadow_outline(void **state)` |
+| `test_build_boxdeco_shared_id_within_block` | function | `tests/test_page_view.c:4114` | `static void test_build_boxdeco_shared_id_within_block(void **state)` |
+| `test_build_boxdeco_sibling_blocks_distinct_ids` | function | `tests/test_page_view.c:4096` | `static void test_build_boxdeco_sibling_blocks_distinct_ids(void **state)` |
+| `test_build_boxdeco_visibility_overflow_cursor` | function | `tests/test_page_view.c:3898` | `static void test_build_boxdeco_visibility_overflow_cursor(void **state)` |
+| `test_build_boxdef_carries_node_id` | function | `tests/test_page_view.c:3610` | `static void test_build_boxdef_carries_node_id(void **state)` |
+| `test_build_caret_color_inherited` | function | `tests/test_page_view.c:6622` | `static void test_build_caret_color_inherited(void **state)` |
+| `test_build_closed_dialog_hidden` | function | `tests/test_page_view.c:2560` | `static void test_build_closed_dialog_hidden(void **state)` |
+| `test_build_combinator_selectors` | function | `tests/test_page_view.c:1806` | `static void test_build_combinator_selectors(void **state)` |
+| `test_build_component_custom_props` | function | `tests/test_page_view.c:5986` | `static void test_build_component_custom_props(void **state)` |
+| `test_build_cont_item_identity` | function | `tests/test_page_view.c:2443` | `static void test_build_cont_item_identity(void **state)` |
+| `test_build_container_registry_holds_a_real_page` | function | `tests/test_page_view.c:3053` | `static void test_build_container_registry_holds_a_real_page(void **state)` |
+| `test_build_content_visibility_hidden_folds` | function | `tests/test_page_view.c:6577` | `static void test_build_content_visibility_hidden_folds(void **state)` |
+| `test_build_control_without_form` | function | `tests/test_page_view.c:5553` | `static void test_build_control_without_form(void **state)` |
+| `test_build_css_bold_and_inline_wins` | function | `tests/test_page_view.c:5930` | `static void test_build_css_bold_and_inline_wins(void **state)` |
 | `test_build_cursor_alone_triggers_box` | function | `tests/test_page_view.c:3922` | `static void test_build_cursor_alone_triggers_box(void **state)` |
 | `test_build_display_inherit_contents` | function | `tests/test_page_view.c:2509` | `static void test_build_display_inherit_contents(void **state)` |
 | `test_build_display_none_hidden` | function | `tests/test_page_view.c:6025` | `static void test_build_display_none_hidden(void **state)` |
@@ -465,36 +496,5 @@ Previous: [SYMBOLS_p24.md](SYMBOLS_p24.md)
 | `test_ws_open_rejects_before_any_io` | function | `tests/test_secure_fetch.c:706` | `static void test_ws_open_rejects_before_any_io(void **state)` |
 | `test_ws_url_check` | function | `tests/test_secure_fetch.c:694` | `static void test_ws_url_check(void **state)` |
 | `V` | function | `tests/test_sel_syntax.c:10` | `static int V(const char *s)` |
-| `main` | function | `tests/test_sel_syntax.c:66` | `int main(void)` |
-| `test_attributes` | function | `tests/test_sel_syntax.c:37` | `static void test_attributes(void **st)` |
-| `test_bounds` | function | `tests/test_sel_syntax.c:55` | `static void test_bounds(void **st)` |
-| `test_combinators` | function | `tests/test_sel_syntax.c:20` | `static void test_combinators(void **st)` |
-| `test_empty_list_items` | function | `tests/test_sel_syntax.c:12` | `static void test_empty_list_items(void **st)` |
-| `test_pseudos` | function | `tests/test_sel_syntax.c:46` | `static void test_pseudos(void **st)` |
-| `test_simple_selectors` | function | `tests/test_sel_syntax.c:28` | `static void test_simple_selectors(void **st)` |
-| `base_state` | function | `tests/test_settings_page.c:14` | `static void base_state(stp_state *s, idn_config *id)` |
-| `find_input` | function | `tests/test_settings_page.c:35` | `static const char *find_input(const char *page, const char *name, const char *value)` |
-| `input_checked` | function | `tests/test_settings_page.c:42` | `static int input_checked(const char *page, const char *name, const char *value)` |
-| `main` | function | `tests/test_settings_page.c:231` | `int main(void)` |
-| `render` | function | `tests/test_settings_page.c:25` | `static char *render(const stp_state *s)` |
-| `test_escapes_user_strings` | function | `tests/test_settings_page.c:99` | `static void test_escapes_user_strings(void **state)` |
-| `test_parse_full_form` | function | `tests/test_settings_page.c:148` | `static void test_parse_full_form(void **state)` |
-| `test_parse_needs_token` | function | `tests/test_settings_page.c:128` | `static void test_parse_needs_token(void **state)` |
-| `test_parse_rejects_unknown_values` | function | `tests/test_settings_page.c:170` | `static void test_parse_rejects_unknown_values(void **state)` |
-| `test_render_fails_closed` | function | `tests/test_settings_page.c:111` | `static void test_render_fails_closed(void **state)` |
-| `test_renders_categories_token_and_state` | function | `tests/test_settings_page.c:51` | `static void test_renders_categories_token_and_state(void **state)` |
-| `test_token_helpers` | function | `tests/test_settings_page.c:211` | `static void test_token_helpers(void **state)` |
-| `check` | function | `tests/test_sha2.c:18` | `static void check(sha_alg a, const char *msg, size_t rep, const char *want)` |
-| `hex` | function | `tests/test_sha2.c:14` | `static void hex(const uint8_t *d, size_t n, char *out)` |
-| `main` | function | `tests/test_sha2.c:74` | `int main(void)` |
-| `test_abc_vectors` | function | `tests/test_sha2.c:31` | `static void test_abc_vectors(void **state)` |
-| `test_empty_and_long` | function | `tests/test_sha2.c:39` | `static void test_empty_and_long(void **state)` |
-| `test_names_and_errors` | function | `tests/test_sha2.c:60` | `static void test_names_and_errors(void **state)` |
-| `test_padding_boundaries` | function | `tests/test_sha2.c:52` | `static void test_padding_boundaries(void **state)` |
-| `calls` | type_alias | `tests/test_sheet_cache.c:35` | `typedef struct matcher_log { int calls;` |
-| `key_of` | function | `tests/test_sheet_cache.c:25` | `static shc_key key_of(const char *text, const css_media *m)` |
-| `log_match` | function | `tests/test_sheet_cache.c:38` | `static int log_match(void *ctx, const struct css_sel *sel)` |
-| `main` | function | `tests/test_sheet_cache.c:332` | `int main(void)` |
-| `matcher_log` | struct | `tests/test_sheet_cache.c:36` | `` |
 
 Next: [SYMBOLS_p26.md](SYMBOLS_p26.md)

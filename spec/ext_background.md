@@ -89,13 +89,37 @@ extensión.
 
 | Método | Semántica | Topes |
 | :-- | :-- | :-- |
-| `storage.{local,session,sync}.{get,set,remove,clear,getKeys,getBytesInUse}` | Chrome/Firefox: `get(null|clave|lista|objeto-con-defaults)`; valores = JSON | 64 MiB por área y extensión (`XA_MAX_AREA`), 4096 claves; **solo RAM** (persistencia cifrada: abierto) |
+| `storage.{local,session,sync}.{get,set,remove,clear,getKeys,getBytesInUse}` | Chrome/Firefox: `get(null|clave|lista|objeto-con-defaults)`; valores = JSON | 64 MiB por área y extensión (`XA_MAX_AREA`), 4096 claves; `local`/`sync` persistentes y cifrados (tanda 134), `session` solo RAM |
 | `permissions.getAll/contains/request/remove` | lo que declara el manifest (`permissions` + `host_permissions`); `request` concede solo lo ya declarado (sin diálogo); `remove` ⇒ `false` | — |
 | `scripting.registerContentScripts/getRegisteredContentScripts/unregisterContentScripts/updateContentScripts` | ids únicos (error `Duplicate script ID`); los registrados entran en el paquete de cada carga **siguiente** igual que los del manifest (`wxs_set_dynamic`) | 256 por extensión |
 | `declarativeNetRequest.getEnabledRulesets/updateEnabledRulesets` | conjunto inicial = `enabled` del manifest; id desconocido ⇒ error | — |
 | `declarativeNetRequest.{get,update}{Dynamic,Session}Rules` | id único; tras cada cambio el padre reconstruye el motor (`spec/dnr.md` §1b, tanda 133) | 30 000 |
 | `declarativeNetRequest.isRegexSupported` | `{isSupported:false}` en el propio worker (sin viaje: uBOL pregunta cientos de veces por turno): `regexFilter` no está implementado | — |
 | `tabs.query(info)` / `tabs.get(id)` (tanda 133) | las pestañas reales que la ventana entrega al padre antes de la llamada (`xa_set_tabs`): `id` (uid estable), `index`, `active`, `windowId` 1, `status` `complete`; filtros `active`, `index`, `url` (patrón o lista), `currentWindow`/`lastFocusedWindow`/`windowId` (una ventana). `url`/`title` **solo** con el permiso `tabs` o un permiso de host que cubra esa URL (Chrome), si no se omiten y el filtro `url` no casa nada | `UI_MAX_TABS` |
+
+**Persistencia de `storage.local`/`sync` (tanda 134, Zero Knowledge).** El estado vive en RAM del
+padre y, si el perfil cifrado está abierto (`profile_rw`), se guarda por extensión en
+`<perfil>/extdata/<hex(HMAC-SHA256(clave del perfil, "freedom-extdata\0" ‖ id))>.bin`, sellado con
+`ds_write` (AEAD, clave del perfil, escritura atómica 0600): ni el contenido ni el nombre del archivo
+dicen qué extensiones hay. `session` nunca toca el disco (Chrome: memoria).
+
+- **Cuándo.** Un cambio persistente marca la extensión; el bucle de la ventana escribe a lo sumo una
+  vez por segundo por extensión y al cerrar (`ext_bg_stop`). Sin perfil (headless, sin directorio de
+  configuración) = solo RAM, como antes.
+- **Formato (puro, `xa_storage_dump`/`xa_storage_restore`).** `"FXS1"` y registros
+  `[área u8][long. clave u32le][long. valor u32le][clave][valor]`, área 0 = `local`, 2 = `sync`. Al
+  restaurar se valida TODO antes de tocar el estado: área conocida, clave sin NUL y no repetida, valor
+  JSON válido, topes de `XA_MAX_AREA`/`XA_MAX_KEYS`; cualquier fallo deja el estado como estaba.
+- **Fallar cerrado, nunca pisar.** Un archivo que no autentica (otra clave, manipulado) o que no
+  restaura deja la extensión **sin persistencia en esta sesión** (no se sobrescribe: se puede
+  recuperar con la clave correcta); se avisa por stderr.
+
+| Dado | Cuando | Entonces |
+| :-- | :-- | :-- |
+| `storage.local.set({a:1})` y se cierra el navegador | se vuelve a abrir | `get('a')` ⇒ `{a:1}` |
+| `storage.session.set({b:1})` | se reabre | `b` no existe; nada escrito en disco |
+| el archivo de la extensión manipulado | se abre | estado vacío, el archivo intacto, sin escrituras |
+| un perfil con otra clave | se abre | el nombre derivado es otro: estado vacío, el archivo original intacto |
 
 **`storage.onChanged` (tanda 133).** Un `set`/`remove`/`clear` que cambia algo produce
 `c\t0\t{"area":"local","changes":{"k":{"oldValue":…,"newValue":…}}}` (claves cuyo valor no cambió,
@@ -158,3 +182,11 @@ mutante muerto). `fuzz-xa` con oráculo de cambios contra el modelo sombra (muta
 muerto). Ventana real: dos pestañas (slashdot, lobste.rs) con un content script que cuenta visitas:
 la pestaña aparcada recibe el `onChanged` de la otra (`visits=2`) y su fondo lista
 `1 slashdot.org | 2* lobste.rs` con `tabs.query`.
+
+**Tanda 134 (2026-12-17).** `test_ext_api` `test_storage_persist` (ida-vuelta local+sync, session
+fuera, toda truncación que no cae en un límite de registro rechazada, valor no-JSON y área `session`
+rechazados sin cambiar nada), `test_ext_persist` 2/2 (nombre HMAC de 64 hex sin el id, 0600, sin
+texto plano en disco, otra clave ⇒ otro nombre, archivo manipulado ⇒ `XP_ERR_AUTH`). `fuzz-xa` con
+la imagen (ida-vuelta y recuento de claves por área contra los registros; mutante «no restaura
+`sync`» muerto). Ventana real con HOME conservado: `visits=1` en el primer arranque, `visits=2` en el
+segundo; el archivo, 72 bytes 0600 en `extdata/` 0700, no contiene `visits` ni `FXS1`.

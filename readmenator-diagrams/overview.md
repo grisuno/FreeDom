@@ -5,10 +5,10 @@ graph LR
     src_page_view_internal["src: page_view_internal"]
     src_css_internal["src: css_internal"]
     src_secure_fetch["src: secure_fetch"]
+    include_http_cache["include: http_cache"]
     gui["gui"]
     src_frame_host["src: frame_host"]
     include_mse_player["include: mse_player"]
-    include_http_cache["include: http_cache"]
     include_bui_chrome["include: bui_chrome"]
     src_tab_parent["src: tab_parent"]
     src_ext_api["src: ext_api"]
@@ -139,10 +139,10 @@ graph LR
     include_tab -- "calls into" --> src_page_view_internal
     include_tab -- "calls into" --> src_css_internal
     include_tab -- "depends on" --> src_secure_fetch
+    include_tab -- "depends on" --> include_http_cache
     include_tab -- "calls into" --> gui
     include_tab -- "depends on" --> src_frame_host
     include_tab -- "calls into" --> include_mse_player
-    include_tab -- "depends on" --> include_http_cache
     include_media_probe -- "calls into" --> src_tab_internal
     include_sel_syntax -- "calls into" --> src_tab_internal
     include_sel_syntax -- "calls into" --> src_page_view_internal
@@ -169,18 +169,18 @@ graph LR
     src_page_view_internal -- "calls into" --> include_tab
     src_page_view_internal -- "calls into" --> src_css_internal
     src_page_view_internal -- "calls into" --> src_secure_fetch
+    src_page_view_internal -- "calls into" --> include_http_cache
     src_page_view_internal -- "calls into" --> gui
     src_page_view_internal -- "calls into" --> src_frame_host
     src_page_view_internal -- "calls into" --> include_mse_player
-    src_page_view_internal -- "calls into" --> include_http_cache
     src_css_internal -- "calls into" --> src_tab_internal
     src_css_internal -- "calls into" --> src_ext_api
     src_css_internal -- "calls into" --> src_text_shape
     src_css_internal -- "calls into" --> include_tab
     src_css_internal -- "calls into" --> src_page_view_internal
+    src_css_internal -- "calls into" --> include_http_cache
     src_css_internal -- "calls into" --> gui
     src_css_internal -- "calls into" --> include_mse_player
-    src_css_internal -- "calls into" --> include_http_cache
     src_secure_fetch -- "calls into" --> src_tab_internal
     src_secure_fetch -- "calls into" --> include_bui_chrome
     src_secure_fetch -- "calls into" --> src_tab_parent
@@ -188,10 +188,20 @@ graph LR
     src_secure_fetch -- "calls into" --> include_tab
     src_secure_fetch -- "calls into" --> src_page_view_internal
     src_secure_fetch -- "calls into" --> src_css_internal
+    src_secure_fetch -- "calls into" --> include_http_cache
     src_secure_fetch -- "calls into" --> gui
     src_secure_fetch -- "calls into" --> src_frame_host
     src_secure_fetch -- "calls into" --> include_mse_player
-    src_secure_fetch -- "calls into" --> include_http_cache
+    include_http_cache -- "calls into" --> src_tab_internal
+    include_http_cache -- "calls into" --> include_bui_chrome
+    include_http_cache -- "calls into" --> src_ext_api
+    include_http_cache -- "calls into" --> src_text_shape
+    include_http_cache -- "calls into" --> include_tab
+    include_http_cache -- "calls into" --> src_page_view_internal
+    include_http_cache -- "calls into" --> src_css_internal
+    include_http_cache -- "calls into" --> src_secure_fetch
+    include_http_cache -- "calls into" --> gui
+    include_http_cache -- "calls into" --> include_mse_player
     gui -- "calls into" --> src_tab_internal
     gui -- "calls into" --> include_bui_chrome
     gui -- "calls into" --> src_tab_parent
@@ -205,9 +215,9 @@ graph LR
     gui -- "calls into" --> src_page_view_internal
     gui -- "calls into" --> src_css_internal
     gui -- "calls into" --> src_secure_fetch
+    gui -- "calls into" --> include_http_cache
     gui -- "calls into" --> src_frame_host
     gui -- "calls into" --> include_mse_player
-    gui -- "calls into" --> include_http_cache
     src_frame_host -- "calls into" --> src_tab_internal
     src_frame_host -- "calls into" --> include_bui_chrome
     src_frame_host -- "calls into" --> src_tab_parent
@@ -228,22 +238,14 @@ graph LR
     include_mse_player -- "calls into" --> src_page_view_internal
     include_mse_player -- "calls into" --> src_css_internal
     include_mse_player -- "calls into" --> gui
-    include_http_cache -- "calls into" --> src_tab_internal
-    include_http_cache -- "calls into" --> include_bui_chrome
-    include_http_cache -- "calls into" --> src_text_shape
-    include_http_cache -- "calls into" --> src_page_view_internal
-    include_http_cache -- "calls into" --> src_css_internal
-    include_http_cache -- "calls into" --> src_secure_fetch
-    include_http_cache -- "calls into" --> gui
-    include_http_cache -- "calls into" --> include_mse_player
     click src_tab_internal href "./src_tab_internal.md" "Details"
     click include_tab href "./include_tab.md" "Details"
     click src_page_view_internal href "./src_page_view_internal.md" "Details"
     click src_css_internal href "./src_css_internal.md" "Details"
     click src_secure_fetch href "./src_secure_fetch.md" "Details"
+    click include_http_cache href "./include_http_cache.md" "Details"
     click src_frame_host href "./src_frame_host.md" "Details"
     click include_mse_player href "./include_mse_player.md" "Details"
-    click include_http_cache href "./include_http_cache.md" "Details"
     click include_bui_chrome href "./include_bui_chrome.md" "Details"
     click src_tab_parent href "./src_tab_parent.md" "Details"
     click src_ext_api href "./src_ext_api.md" "Details"
@@ -257,7 +259,7 @@ graph LR
 
 ## Details
 
-Static architecture map of 677 files (c, h, inc, js, py, sh) in 24 components: src: tab_internal, include: tab, src: page_view_internal, src: css_internal, src: secure_fetch, gui, src: frame_host, include: mse_player. Structure is extracted statically without LLM calls; component prose may be enriched locally.
+Static architecture map of 680 files (c, h, inc, js, py, sh) in 24 components: src: tab_internal, include: tab, src: page_view_internal, src: css_internal, src: secure_fetch, include: http_cache, gui, src: frame_host. Structure is extracted statically without LLM calls; component prose may be enriched locally.
 
 ### src: tab_internal (1)
 
@@ -334,9 +336,24 @@ src: secure_fetch groups 45 files (c, h) around FREEDOM_SECURE_FETCH_H, validato
 - <a href="../include/secure_fetch.h">include/secure_fetch.h::SF_META_MAX</a>
 - <a href="../include/secure_fetch.h">include/secure_fetch.h::SF_RESPONSE_HEADERS_MAX</a>
 
-### gui (6)
+### include: http_cache (6)
 
-gui groups 31 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. now_ms: Owns the window lifecycle: shm buffers, the redraw entry point, the pointer...
+include: http_cache groups 32 files (c, h) around FREEDOM_LOCAL_STORE_H, LS_KEY_LEN, LS_SALT_LEN, LS_NONCE_LEN, LS_TAG_LEN. storage_restore: storage.local/sync of ext i from its sealed file...
+
+**Related Classes/Methods**:
+
+- <a href="../include/local_store.h#L2-L25">include/local_store.h::FREEDOM_LOCAL_STORE_H</a>
+- <a href="../include/local_store.h">include/local_store.h::LS_KEY_LEN</a>
+- <a href="../include/local_store.h">include/local_store.h::LS_SALT_LEN</a>
+- <a href="../include/local_store.h">include/local_store.h::LS_NONCE_LEN</a>
+- <a href="../include/local_store.h">include/local_store.h::LS_TAG_LEN</a>
+- <a href="../include/local_store.h">include/local_store.h::LS_HEADER_LEN</a>
+- <a href="../include/local_store.h">include/local_store.h::LS_OVERHEAD</a>
+- <a href="../include/local_store.h#L32-L33">include/local_store.h::LS_MAX_PLAINTEXT</a>
+
+### gui (7)
+
+gui groups 30 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. now_ms: Owns the window lifecycle: shm buffers, the redraw entry point, the pointer...
 
 **Related Classes/Methods**:
 
@@ -349,7 +366,7 @@ gui groups 31 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, app
 - <a href="../gui/bui_shared.h">gui/bui_shared.h::read_file</a>
 - <a href="../gui/bui_shared.h">gui/bui_shared.h::read_file_bounded</a>
 
-### src: frame_host (7)
+### src: frame_host (8)
 
 src: frame_host groups 29 files (c, h) around FREEDOM_FREEBUG_H, fb_level, fb_entry, level, fb_buffer. LLVMFuzzerTestOneInput: include <stdint.h> include <stdlib.h> include <string.h>...
 
@@ -364,7 +381,7 @@ src: frame_host groups 29 files (c, h) around FREEDOM_FREEBUG_H, fb_level, fb_en
 - <a href="../include/freebug.h">include/freebug.h::FB_MAX_ENTRY_BYTES</a>
 - <a href="../include/freebug.h#L58-L61">include/freebug.h::FB_MAX_TOTAL_BYTES</a>
 
-### include: mse_player (8)
+### include: mse_player (9)
 
 include: mse_player groups 28 files (c, h) around FREEDOM_MSE_STORE_H, MST_MAX_SEGS, MST_MAX_INITS, MST_MAX_INIT_BYTES, MST_MAX_BYTES_VIDEO. fuzz_css_import -- hostile stylesheet text through the @import prelude reader
 
@@ -378,21 +395,6 @@ include: mse_player groups 28 files (c, h) around FREEDOM_MSE_STORE_H, MST_MAX_S
 - <a href="../include/mse_store.h#L21-L22">include/mse_store.h::MST_MAX_BYTES_AUDIO</a>
 - <a href="../include/mse_store.h#L23-L24">include/mse_store.h::MST_GAP_US</a>
 - <a href="../include/mse_store.h">include/mse_store.h::mst_init</a>
-
-### include: http_cache (9)
-
-include: http_cache groups 28 files (c, h) around FREEDOM_LOCAL_STORE_H, LS_KEY_LEN, LS_SALT_LEN, LS_NONCE_LEN, LS_TAG_LEN. sanitize_utf8_inplace: Rewrites s in place to well-formed UTF-8, replacing any byte...
-
-**Related Classes/Methods**:
-
-- <a href="../include/local_store.h#L2-L25">include/local_store.h::FREEDOM_LOCAL_STORE_H</a>
-- <a href="../include/local_store.h">include/local_store.h::LS_KEY_LEN</a>
-- <a href="../include/local_store.h">include/local_store.h::LS_SALT_LEN</a>
-- <a href="../include/local_store.h">include/local_store.h::LS_NONCE_LEN</a>
-- <a href="../include/local_store.h">include/local_store.h::LS_TAG_LEN</a>
-- <a href="../include/local_store.h">include/local_store.h::LS_HEADER_LEN</a>
-- <a href="../include/local_store.h">include/local_store.h::LS_OVERHEAD</a>
-- <a href="../include/local_store.h#L32-L33">include/local_store.h::LS_MAX_PLAINTEXT</a>
 
 ### include: bui_chrome (10)
 
@@ -587,7 +589,7 @@ tools groups 4 files (py) around start_display, one_run, main, phase_ms, one_pag
 - <a href="../tools/guiscroll.py#L48-L94">tools/guiscroll.py::one_page</a>
 - <a href="../tools/guiscroll.py#L95-L148">tools/guiscroll.py::main</a>
 - <a href="../tools/guiscroll.py#L149-L156">tools/guiscroll.py::procs_display</a>
-- <a href="../tools/guishot.py#L45-L49">tools/guishot.py::xdo</a>
+- <a href="../tools/guishot.py#L47-L51">tools/guishot.py::xdo</a>
 
 ### include: sha2 (23)
 

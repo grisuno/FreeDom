@@ -185,7 +185,7 @@ typedef struct browser_window
 
 #### `browser_window.landed`
 
-`method` | [gui/bui_window.h:466](../../gui/bui_window.h#L466)
+`method` | [gui/bui_window.h:469](../../gui/bui_window.h#L469)
 
 ```c
 * yet when the document landed (spec/anchor.md);
@@ -203,7 +203,7 @@ typedef struct browser_window
 
 #### `browser_window.delay`
 
-`method` | [gui/bui_window.h:483](../../gui/bui_window.h#L483)
+`method` | [gui/bui_window.h:486](../../gui/bui_window.h#L486)
 
 ```c
 * timer delay (tab_page.next_timer_ms);
@@ -221,7 +221,7 @@ typedef struct browser_window
 
 #### `browser_window.sub_defer_item`
 
-`struct` | [gui/bui_window.h:506](../../gui/bui_window.h#L506)
+`struct` | [gui/bui_window.h:509](../../gui/bui_window.h#L509)
 
 ```c
 struct sub_defer_item
@@ -231,7 +231,7 @@ struct sub_defer_item
 
 #### `browser_window.win_act`
 
-`struct` | [gui/bui_window.h:634](../../gui/bui_window.h#L634)
+`struct` | [gui/bui_window.h:637](../../gui/bui_window.h#L637)
 
 ```c
 struct win_act { int act; uint32_t dest; int kind, id; char *data; size_t len; } win_q[64];
@@ -243,7 +243,7 @@ Cross-window actions recorded while a page operation is being applied, run from 
 
 #### `browser_window.main`
 
-`method` | [gui/bui_window.h:662](../../gui/bui_window.h#L662)
+`method` | [gui/bui_window.h:665](../../gui/bui_window.h#L665)
 
 ```c
 * * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never blocks on HTTP. The thread is spawned by * video_play() and joined by video_stop();
@@ -257,7 +257,7 @@ Cross-window actions recorded while a page operation is being applied, run from 
 
 ### `fip_hit`
 
-`struct` | [gui/bui_window.h:749](../../gui/bui_window.h#L749)
+`struct` | [gui/bui_window.h:752](../../gui/bui_window.h#L752)
 
 ```c
 typedef struct fip_hit
@@ -269,7 +269,7 @@ typedef struct fip_hit
 
 ### `tab_page`
 
-`struct` | [gui/bui_window.h:761](../../gui/bui_window.h#L761)
+`struct` | [gui/bui_window.h:764](../../gui/bui_window.h#L764)
 
 ```c
 struct tab_page;
@@ -283,7 +283,7 @@ spec/popup_link.md
 
 ### `repl_edges`
 
-`struct` | [gui/bui_window.h:793](../../gui/bui_window.h#L793)
+`struct` | [gui/bui_window.h:796](../../gui/bui_window.h#L796)
 
 ```c
 typedef struct repl_edges
@@ -299,7 +299,7 @@ All zero without an own box.
 
 ### `gui_sub_prep`
 
-`struct` | [gui/bui_window.h:802](../../gui/bui_window.h#L802)
+`struct` | [gui/bui_window.h:805](../../gui/bui_window.h#L805)
 
 ```c
 typedef struct gui_sub_prep
@@ -311,7 +311,7 @@ typedef struct gui_sub_prep
 
 ### `gui_net_ctx`
 
-`struct` | [gui/bui_window.h:815](../../gui/bui_window.h#L815)
+`struct` | [gui/bui_window.h:818](../../gui/bui_window.h#L818)
 
 ```c
 typedef struct gui_net_ctx
@@ -327,7 +327,7 @@ It snapshots the page it serves, and once the page is gone (retired) a request s
 
 ### `fetch_prep`
 
-`struct` | [gui/bui_window.h:826](../../gui/bui_window.h#L826)
+`struct` | [gui/bui_window.h:829](../../gui/bui_window.h#L829)
 
 ```c
 typedef struct fetch_prep
@@ -343,7 +343,7 @@ Both MUST pass through the SAME host filter, per-host exception, allowlist overr
 
 ### `gui_load`
 
-`struct` | [gui/bui_window.h:835](../../gui/bui_window.h#L835)
+`struct` | [gui/bui_window.h:838](../../gui/bui_window.h#L838)
 
 ```c
 struct gui_load;
@@ -359,7 +359,7 @@ It owns deep copies of every input string (the window's buffers may change while
 
 ### `fetch_job`
 
-`struct` | [gui/bui_window.h:837](../../gui/bui_window.h#L837)
+`struct` | [gui/bui_window.h:840](../../gui/bui_window.h#L840)
 
 ```c
 typedef struct fetch_job
@@ -371,7 +371,7 @@ typedef struct fetch_job
 
 ### `gui_load`
 
-`struct` | [gui/bui_window.h:889](../../gui/bui_window.h#L889)
+`struct` | [gui/bui_window.h:892](../../gui/bui_window.h#L892)
 
 ```c
 typedef struct gui_load
@@ -389,7 +389,7 @@ One page's load (spec/page_load.md): prepared and applied on this thread, run on
 
 #### `gui_load.l`
 
-`type_alias` | [gui/bui_window.h:889](../../gui/bui_window.h#L889)
+`type_alias` | [gui/bui_window.h:892](../../gui/bui_window.h#L892)
 
 ```c
 typedef struct gui_load { pgl_load l;
@@ -433,7 +433,7 @@ typedef struct tab_ctx { browser_state bs;
 
 ### `addr`
 
-`type_alias` | [gui/bui_window.h:748](../../gui/bui_window.h#L748)
+`type_alias` | [gui/bui_window.h:751](../../gui/bui_window.h#L751)
 
 ```c
 typedef struct fip_hit { uintptr_t addr;
@@ -445,7 +445,7 @@ typedef struct fip_hit { uintptr_t addr;
 
 ### `freebug_window`
 
-`type_alias` | [gui/bui_window.h:758](../../gui/bui_window.h#L758)
+`type_alias` | [gui/bui_window.h:761](../../gui/bui_window.h#L761)
 
 ```c
 typedef struct freebug_window freebug_window;
@@ -459,7 +459,7 @@ Freebug second-window forward declarations (defined further down, but referenced
 
 ### `pl`
 
-`type_alias` | [gui/bui_window.h:793](../../gui/bui_window.h#L793)
+`type_alias` | [gui/bui_window.h:796](../../gui/bui_window.h#L796)
 
 ```c
 typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;
@@ -475,7 +475,7 @@ All zero without an own box.
 
 ### `ln`
 
-`type_alias` | [gui/bui_window.h:801](../../gui/bui_window.h#L801)
+`type_alias` | [gui/bui_window.h:804](../../gui/bui_window.h#L804)
 
 ```c
 typedef struct gui_sub_prep { ln_result ln;
@@ -487,7 +487,7 @@ typedef struct gui_sub_prep { ln_result ln;
 
 ### `allowlisted`
 
-`type_alias` | [gui/bui_window.h:826](../../gui/bui_window.h#L826)
+`type_alias` | [gui/bui_window.h:829](../../gui/bui_window.h#L829)
 
 ```c
 typedef struct fetch_prep { int allowlisted;
@@ -503,7 +503,7 @@ Both MUST pass through the SAME host filter, per-host exception, allowlist overr
 
 ### `write_fd`
 
-`type_alias` | [gui/bui_window.h:836](../../gui/bui_window.h#L836)
+`type_alias` | [gui/bui_window.h:839](../../gui/bui_window.h#L839)
 
 ```c
 typedef struct fetch_job { int write_fd;
@@ -1085,7 +1085,7 @@ Bounded so the per-tab snapshot array is a fixed, auditable size (no unbounded g
 
 ### `UI_READER_COLUMN_W`
 
-`macro` | [gui/bui_window.h:770](../../gui/bui_window.h#L770)
+`macro` | [gui/bui_window.h:773](../../gui/bui_window.h#L773)
 
 ```c
 #define UI_READER_COLUMN_W
@@ -1099,7 +1099,7 @@ Comfortable reading-column width (px) used by distraction-free mode: the text is
 
 ### `JS_NAV_MAX`
 
-`macro` | [gui/bui_window.h:884](../../gui/bui_window.h#L884)
+`macro` | [gui/bui_window.h:887](../../gui/bui_window.h#L887)
 
 ```c
 #define JS_NAV_MAX
@@ -1115,7 +1115,7 @@ Reset when a page settles.
 
 ### `HIST_STEP_DEPTH_MAX`
 
-`macro` | [gui/bui_window.h:886](../../gui/bui_window.h#L886)
+`macro` | [gui/bui_window.h:889](../../gui/bui_window.h#L889)
 
 ```c
 #define HIST_STEP_DEPTH_MAX

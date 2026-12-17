@@ -97,7 +97,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `gui/bui_docflow.c` | defer_root_of: An in-flow positioned subtree that follows an out-of-flow box in the tree paints... | gui | 13 | 0 |
 | `gui/bui_events.c` | ensure_download_dir: Builds ~/Downloads/freedom into out and creates both levels (best effort... | gui | 38 | 0 |
 | `gui/bui_export.c` | write_doc_pdf: Writes the window's current laid-out document to a vector PDF at `path`... | gui | 33 | 0 |
-| `gui/bui_ext.c` | tabs_to_api: memcpy(text + n, f->inject_css ? "\n" : "\n;\n", f->inject_css ? | gui | 9 | 0 |
+| `gui/bui_ext.c` | storage_restore: storage.local/sync of ext i from its sealed file (spec/ext_background.md 4b). | gui | 11 | 0 |
 | `gui/bui_fetch.c` | fetch_job_cancelled: Polled by libcurl on the fetch thread: a job whose navigation was... | gui | 49 | 0 |
 | `gui/bui_flow.c` | ibx_advance: Advances the pen by the inter-word space `adv` before a word. | gui | 21 | 0 |
 | `gui/bui_frame.c` | geom_add_layout: The rows and boxes of one layout (the page's or an out-of-flow subtree's own)... | gui | 24 | 0 |
@@ -116,7 +116,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `gui/bui_oof.c` | box_path_of: Box path root..block_id via the box-def parent_id chain (root first), written into... | gui | 37 | 0 |
 | `gui/bui_paint.c` | row_align_offset: Horizontal shift a row's text gets from author text-align (center/right): the... | gui | 37 | 0 |
 | `gui/bui_replaced.c` | repl_ascent: The part of an inline picture h px tall (margin box) above the baseline: all of it... | gui | 10 | 0 |
-| `gui/bui_shared.h` | repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const... | gui | 422 | 29 |
+| `gui/bui_shared.h` | repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const... | gui | 423 | 29 |
 | `gui/bui_stack.c` | ov_box_bounds: Fills *out (x/top/w/h only) with the UNION of every rc_box fragment carrying... | gui | 37 | 0 |
 | `gui/bui_tabs.c` | forget_history: #define _GNU_SOURCE #include "bui_shared.h" /* --- about:preferences... | gui | 32 | 0 |
 | `gui/bui_text.c` | rc_float_bottom: bui_text — text primitives of the content layout: fonts, shaped slices... | gui | 32 | 0 |
@@ -160,16 +160,17 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/css_values.h` | Single owner of CSS value interpretation for colors and backgrounds. | include | 9 | 8 |
 | `include/css_vars.h` | cvr_table: Zero-initialise ({0}) before first use. | include | 19 | 5 |
 | `include/data_url.h` | du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/... | include | 7 | 13 |
-| `include/disk_store.h` | ds_free: Reads and decrypts path. | include | 3 | 4 |
+| `include/disk_store.h` | ds_free: Reads and decrypts path. | include | 3 | 5 |
 | `include/dnr.h` | dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the... | include | 17 | 4 |
 | `include/doc_title.h` | doc_title -- the <title> of a received document that has not been laid out yet | include | 3 | 4 |
 | `include/dom.h` | dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: *... | include | 35 | 25 |
 | `include/dom_debug.h` | dd_format: Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec... | include | 4 | 4 |
 | `include/download.h` | dl_should_download: 1 if the response should be saved (attachment, or a non-renderable media... | include | 9 | 4 |
 | `include/exact_key.h` | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | include | 9 | 4 |
-| `include/ext_api.h` | xa_tab: storage.onChanged: "c\t0\t{"area":...,"changes":{...}}" to broadcast... | include | 25 | 6 |
+| `include/ext_api.h` | xa_tab: storage.onChanged: "c\t0\t{"area":...,"changes":{...}}" to broadcast... | include | 27 | 6 |
 | `include/ext_host.h` | xh_out: A message a background produced; data == NULL means that background is gone (crashed or... | include | 12 | 3 |
 | `include/ext_msg.h` | xm_parsed: #ifdef __cplusplus #error "Freedom is C11 only" #endif #include <stddef.h> #include... | include | 27 | 5 |
+| `include/ext_persist.h` | xp_file_name: #define XP_DIR        "extdata" #define XP_NAME_LEN   64u                       /*... | include | 7 | 3 |
 | `include/fb_cmdline.h` | fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path #define... | include | 18 | 5 |
 | `include/fb_panes.h` | fbp_tab_label: FBP_CSS, FBP_SCRIPT, FBP_NET, FBP_PROFILE,   /* where the JS time went (sampling... | include | 12 | 6 |
 | `include/find_text.h` | ft_piece: One laid-out text piece. gap_before = 1: white space separates it from the previous *... | include | 18 | 4 |
@@ -180,7 +181,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/frame_clock.h` | active: frame_clock (fc_) — pure animation frame scheduler. | include | 7 | 3 |
 | `include/frame_host.h` | wxs_store: The user's WebExtensions (spec/webext.md): each frame document gets the content... | include | 33 | 4 |
 | `include/freebug.h` | fb_entry: One captured console message. text and file are owned by the buffer (NUL-terminated).... | include | 18 | 15 |
-| `include/freedom_config.h` | - | include | 51 | 15 |
+| `include/freedom_config.h` | - | include | 52 | 15 |
 | `include/gl_wire.h` | glw_reply: or GLW_ERR_SIZE on allocation failure. | include | 34 | 10 |
 | `include/gpu_proc.h` | gpu_status: Parent side: gpu_client spawns the process lazily (fork + exec of this binary with... | include | 12 | 7 |
 | `include/group_index.h` | gi_build: Groups item i under keys[i] when 0 <= keys[i] < nkeys (other keys are left out). | include | 3 | 4 |
@@ -229,7 +230,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/link_nav.h` | ln_block_reason: Why a reference was blocked, for a precise user-facing notice and for *... | include | 11 | 9 |
 | `include/link_preview.h` | - | include | 6 | 4 |
 | `include/link_sheets.h` | lks_item: #include <stddef.h> #include <stdint.h> #define LKS_MAX 256u            /* links... | include | 15 | 4 |
-| `include/local_store.h` | ls_free: Passphrase variant: generates a random salt, derives the key with Argon2id, * and... | include | 11 | 8 |
+| `include/local_store.h` | ls_free: Passphrase variant: generates a random salt, derives the key with Argon2id, * and... | include | 11 | 9 |
 | `include/mask_cache.h` | mask_cache (mkc_) -- 8-bit alpha masks retained across frames (spec/mask_cache.md). | include | 11 | 4 |
 | `include/media_convert.h` | mcv_video_bytes: Bytes `dst` must hold for mcv_video: aligned rows plus a tail libswscale may... | include | 8 | 4 |
 | `include/media_decoder.h` | md_cmd: Communicates with the parent over two pipes: out_fd: decoder → parent (frames, stream... | include | 12 | 7 |
@@ -350,9 +351,10 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/dom_debug.c` | dd_cursor: Bounded write cursor: `pos` bytes are committed to `out` (always leaving room for the... | src | 24 | 0 |
 | `src/download.c` | lc: download — pure helpers for "save this resource to disk". | src | 12 | 0 |
 | `src/exact_key.c` | - | src | 6 | 0 |
-| `src/ext_api.c` | sl_from: char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1... | src | 67 | 0 |
+| `src/ext_api.c` | sl_from: char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1... | src | 72 | 0 |
 | `src/ext_host.c` | emit_locked: int             efd; xh_host        *h[WX_MAX_EXTS]; size_t          n; xh_out... | src | 15 | 0 |
 | `src/ext_msg.c` | json_str: char *p = (char *)malloc(need); if (p == NULL) return 0; int h = snprintf(p, 32... | src | 17 | 0 |
+| `src/ext_persist.c` | - | src | 5 | 0 |
 | `src/fb_cmdline.c` | - | src | 13 | 0 |
 | `src/fb_panes.c` | - | src | 10 | 0 |
 | `src/find_text.c` | find_text (ft_) -- find in page over the rendered text. spec/find_text.md. | src | 12 | 0 |
@@ -494,7 +496,5 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/video_controls.c` | - | src | 11 | 0 |
 | `src/video_pick.c` | Only an absolute http(s) URL names a stream the decoder can fetch; anything else a script stored... | src | 3 | 0 |
 | `src/video_scan.c` | vsc_document: Scans a body buffer for `.m3u8` (HLS) or `.mp4` (progressive) video URLs. | src | 1 | 0 |
-| `src/wamr_glue.c` | - | src | 15 | 0 |
-| `src/web_storage.c` | utf8_ok: Well-formed UTF-8, allowing encoded surrogates (WTF-8): a JS string may hold a lone... | src | 17 | 0 |
 
 Next: [INDEX_p2.md](INDEX_p2.md)

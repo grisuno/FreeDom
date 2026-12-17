@@ -1,6 +1,15 @@
 # API (page 8 of 20)
 Previous: [API_p7.md](API_p7.md)
 
+## include/prefs.h
+Imported by: `fuzz/fuzz_prefs.c`, `gui/bui_window.h`, `include/profile.h`, `include/ui.h`, `src/prefs.c`, `tests/test_prefs.c`, `tests/test_profile.c`
+- `prefs_init` (function) `include/prefs.h:66` `void prefs_init(prefs_state *p);` -- Safe defaults (a virgin session: everything private/off, zoom 100%, * remember_history on).
+- `prefs_free` (function) `include/prefs.h:69` `void prefs_free(prefs_state *p);` -- Safe defaults (a virgin session: everything private/off, zoom 100%, * remember_history on).
+- `free` (function) `include/prefs.h:72` `* free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);`
+- `prefs_bookmark_index` (function) `include/prefs.h:82` `int prefs_bookmark_index(const prefs_state *p, const char *url);` -- Parses text[0..len) over an out ALREADY initialised with prefs_init.
+- `prefs_suggest` (function) `include/prefs.h:101` `int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows);` -- Omnibox autocomplete: up to max_rows distinct URLs matching query (case- insensitive) written to out (rows of...
+- `anyway` (function) `include/prefs.h:106` `* page is rendered by the normal confined pipeline anyway (defence in depth). * *out is owned (free());`
+
 ## include/pres_hints.h
 Depends on: `include/css.h`
 Imported by: `fuzz/fuzz_table_layout.c`, `src/page_view_internal.h`, `src/pres_hints.c`, `tests/test_pres_hints.c`
@@ -481,18 +490,6 @@ Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/page_load.c`, `src/webfon
 - `free` (function) `include/webfont_load.h:31` `* free()), *out_status the HTTP status. Nonzero on refusal/error (fail-closed: * the face is skipped, never the...`
 - `skipped` (function) `include/webfont_load.h:47` `* URLs are skipped (no base). Returns faces registered (>= 0) otherwise. */ int wf_load_document(wf_fetch_fn fetch...`
 - `wf_prefetch_document` (function) `include/webfont_load.h:58` `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t...` -- The same pass, only calling fetch for each face wf_load_document would register (nothing is * registered): the...
-
-## include/wire_identity.h
-Imported by: `fuzz/fuzz_wire_identity.c`, `src/wire_h2.c`, `src/wire_identity.c`, `src/wire_tls.c`, `tests/test_wire_identity.c`
-- `wid_h2_settings` (function) `include/wire_identity.h:69` `size_t wid_h2_settings(wid_h2_setting *out, size_t cap);` -- size_t         valuelen; uint8_t        flags; } wid_h2_hdr; /* Ranks in Firefox's order; anything unknown sits at...
-- `wid_h2_rank` (function) `include/wire_identity.h:72` `int wid_h2_rank(const uint8_t *name, size_t len);` -- /* Ranks in Firefox's order; anything unknown sits at WID_RANK_OTHER, in its original order. enum { WID_RANK_METHOD...
-- `wid_h2_order` (function) `include/wire_identity.h:77` `size_t wid_h2_order(const wid_h2_hdr *in, size_t n, wid_h2_hdr *out, size_t cap);` -- Stable reorder of in[0..n) into out by rank; every "te" is dropped and "te: trailers" appended.
-- `wid_rsl_parse` (function) `include/wire_identity.h:81` `int wid_rsl_parse(const uint8_t *in, size_t len, unsigned *fragment);` -- Server record_size_limit body: 1 and *fragment = largest plaintext to send when well formed * (len 2, WID_RSL_MIN <=...
-- `wid_ech_grease` (function) `include/wire_identity.h:85` `size_t wid_ech_grease(const uint8_t *rnd, size_t rnd_len, uint8_t *out, size_t cap);` -- ECH GREASE extension body from rnd (>= WID_ECH_RANDOM bytes).
-
-## include/wire_tls.h
-Imported by: `src/secure_fetch.c`, `src/wire_tls.c`
-- `closed` (function) `include/wire_tls.h:19` `* 0 when OpenSSL refused a part: the caller fails closed (no connection with a half profile). */ int wtl_apply(void...`
 
 
 Next: [API_p9.md](API_p9.md)

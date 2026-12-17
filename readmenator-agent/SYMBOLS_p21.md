@@ -3,6 +3,29 @@ Previous: [SYMBOLS_p20.md](SYMBOLS_p20.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_inline_font_variant` | function | `tests/test_css.c:4634` | `static void test_inline_font_variant(void **state)` |
+| `test_inline_font_weight_style` | function | `tests/test_css.c:104` | `static void test_inline_font_weight_style(void **state)` |
+| `test_inline_hyphens` | function | `tests/test_css.c:4643` | `static void test_inline_hyphens(void **state)` |
+| `test_inline_image_rendering` | function | `tests/test_css.c:4818` | `static void test_inline_image_rendering(void **state)` |
+| `test_inline_isolation` | function | `tests/test_css.c:4786` | `static void test_inline_isolation(void **state)` |
+| `test_inline_line_height` | function | `tests/test_css.c:87` | `static void test_inline_line_height(void **state)` |
+| `test_inline_line_height_calc` | function | `tests/test_css.c:6173` | `static void test_inline_line_height_calc(void **state)` |
+| `test_inline_list_style_pos` | function | `tests/test_css.c:5225` | `static void test_inline_list_style_pos(void **state)` |
+| `test_inline_min_max_height` | function | `tests/test_css.c:3308` | `static void test_inline_min_max_height(void **state)` |
+| `test_inline_min_width_height` | function | `tests/test_css.c:3281` | `static void test_inline_min_width_height(void **state)` |
+| `test_inline_mix_blend_mode` | function | `tests/test_css.c:4860` | `static void test_inline_mix_blend_mode(void **state)` |
+| `test_inline_object_fit` | function | `tests/test_css.c:5214` | `static void test_inline_object_fit(void **state)` |
+| `test_inline_object_position` | function | `tests/test_css.c:5193` | `static void test_inline_object_position(void **state)` |
+| `test_inline_outline_auto` | function | `tests/test_css.c:6188` | `static void test_inline_outline_auto(void **state)` |
+| `test_inline_outline_longhands` | function | `tests/test_css.c:4556` | `static void test_inline_outline_longhands(void **state)` |
+| `test_inline_outline_offset` | function | `tests/test_css.c:3427` | `static void test_inline_outline_offset(void **state)` |
+| `test_inline_overscroll_behavior` | function | `tests/test_css.c:5297` | `static void test_inline_overscroll_behavior(void **state)` |
+| `test_inline_pointer_events` | function | `tests/test_css.c:4685` | `static void test_inline_pointer_events(void **state)` |
+| `test_inline_print_forced_adjust` | function | `tests/test_css.c:4846` | `static void test_inline_print_forced_adjust(void **state)` |
+| `test_inline_resize` | function | `tests/test_css.c:5267` | `static void test_inline_resize(void **state)` |
+| `test_inline_scroll_behavior` | function | `tests/test_css.c:5277` | `static void test_inline_scroll_behavior(void **state)` |
+| `test_inline_scroll_margin_padding` | function | `tests/test_css.c:5158` | `static void test_inline_scroll_margin_padding(void **state)` |
+| `test_inline_tab_size` | function | `tests/test_css.c:3439` | `static void test_inline_tab_size(void **state)` |
 | `test_inline_table_layout` | function | `tests/test_css.c:4625` | `static void test_inline_table_layout(void **state)` |
 | `test_inline_text_align` | function | `tests/test_css.c:37` | `static void test_inline_text_align(void **state)` |
 | `test_inline_text_decoration` | function | `tests/test_css.c:116` | `static void test_inline_text_decoration(void **state)` |
@@ -473,28 +496,5 @@ Previous: [SYMBOLS_p20.md](SYMBOLS_p20.md)
 | `test_build_null_args` | function | `tests/test_dom.c:65` | `static void test_build_null_args(void **state)` |
 | `test_by_class` | function | `tests/test_dom.c:114` | `static void test_by_class(void **state)` |
 | `test_by_tag` | function | `tests/test_dom.c:123` | `static void test_by_tag(void **state)` |
-| `test_by_tag_results_in_document_order` | function | `tests/test_dom.c:132` | `static void test_by_tag_results_in_document_order(void **state)` |
-| `test_char_nodes` | function | `tests/test_dom.c:853` | `static void test_char_nodes(void **state)` |
-| `test_clone_node` | function | `tests/test_dom.c:663` | `static void test_clone_node(void **state)` |
-| `test_construction_invalid_args` | function | `tests/test_dom.c:332` | `static void test_construction_invalid_args(void **state)` |
-| `test_create_and_append` | function | `tests/test_dom.c:246` | `static void test_create_and_append(void **state)` |
-| `test_document_order` | function | `tests/test_dom.c:142` | `static void test_document_order(void **state)` |
-| `test_free_null_and_double` | function | `tests/test_dom.c:75` | `static void test_free_null_and_double(void **state)` |
-| `test_get_by_id` | function | `tests/test_dom.c:93` | `static void test_get_by_id(void **state)` |
-| `test_get_by_id_absent` | function | `tests/test_dom.c:107` | `static void test_get_by_id_absent(void **state)` |
-| `test_get_element_by_id_ignores_detached_nodes` | function | `tests/test_dom.c:928` | `static void test_get_element_by_id_ignores_detached_nodes(void **state)` |
-| `test_get_inner_html` | function | `tests/test_dom.c:340` | `static void test_get_inner_html(void **state)` |
-| `test_insert_before` | function | `tests/test_dom.c:631` | `static void test_insert_before(void **state)` |
-| `test_matches_and_closest` | function | `tests/test_dom.c:598` | `static void test_matches_and_closest(void **state)` |
-| `test_move_children` | function | `tests/test_dom.c:778` | `static void test_move_children(void **state)` |
-| `test_mutation_count` | function | `tests/test_dom.c:821` | `static void test_mutation_count(void **state)` |
-| `test_navigation` | function | `tests/test_dom.c:156` | `static void test_navigation(void **state)` |
-| `test_node_count` | function | `tests/test_dom.c:86` | `static void test_node_count(void **state)` |
-| `test_qs_subject_prefilter_is_exact` | function | `tests/test_dom.c:902` | `static void test_qs_subject_prefilter_is_exact(void **state)` |
-| `test_query_selector_all_counts` | function | `tests/test_dom.c:515` | `static void test_query_selector_all_counts(void **state)` |
-| `test_query_selector_combinators` | function | `tests/test_dom.c:526` | `static void test_query_selector_combinators(void **state)` |
-| `test_query_selector_fail_closed` | function | `tests/test_dom.c:611` | `static void test_query_selector_fail_closed(void **state)` |
-| `test_query_selector_nth_and_structural` | function | `tests/test_dom.c:573` | `static void test_query_selector_nth_and_structural(void **state)` |
-| `test_query_selector_scope` | function | `tests/test_dom.c:477` | `static void test_query_selector_scope(void **state)` |
 
 Next: [SYMBOLS_p22.md](SYMBOLS_p22.md)

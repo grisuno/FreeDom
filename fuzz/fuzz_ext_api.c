@@ -46,6 +46,40 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n) {
     xa_state *s = xa_new();
     if (s == NULL || xa_add_ext(s, 0, MANIFEST, sizeof MANIFEST - 1) != 0) { xa_free(s); return 0; }
 
+    /* 0: the persistence image -- a restored image dumps to one that restores to itself */
+    {
+        uint8_t *img = (uint8_t *)malloc(n + 4);
+        if (img != NULL) {
+            memcpy(img, "FXS1", 4);
+            memcpy(img + 4, d, n);
+            if (xa_storage_restore(s, 0, img, n + 4) == 0) {
+                size_t want[3] = { 0, 0, 0 };   /* records per area in the accepted image */
+                for (size_t q = 4; q + 9 <= n + 4; ) {
+                    size_t kl = img[q + 1] | (size_t)img[q + 2] << 8 | (size_t)img[q + 3] << 16 | (size_t)img[q + 4] << 24;
+                    size_t vl = img[q + 5] | (size_t)img[q + 6] << 8 | (size_t)img[q + 7] << 16 | (size_t)img[q + 8] << 24;
+                    want[img[q] % 3]++;
+                    q += 9 + kl + vl;
+                }
+                static const char *const gk[3] = { "[\"storage.local.getKeys\",[]]", NULL, "[\"storage.sync.getKeys\",[]]" };
+                for (int ar = 0; ar < 3; ar += 2) {
+                    char *keys = run(s, gk[ar]);
+                    jsl_doc *kd = keys ? jsl_parse(keys, strlen(keys), JSL_LARGE) : NULL;
+                    assert(kd != NULL && jsl_len(kd, jsl_root(kd)) == want[ar]);
+                    jsl_free(kd);
+                    free(keys);
+                }
+                size_t l1 = 0, l2 = 0;
+                uint8_t *a = xa_storage_dump(s, 0, &l1);
+                assert(a != NULL && xa_storage_restore(s, 0, a, l1) == 0);
+                uint8_t *b = xa_storage_dump(s, 0, &l2);
+                assert(b != NULL && l1 == l2 && memcmp(a, b, l1) == 0);
+                free(a);
+                free(b);
+            }
+            free(img);
+        }
+    }
+
     /* 1 */
     char *rep = NULL;
     size_t rl = 0;

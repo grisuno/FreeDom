@@ -62,8 +62,9 @@ telemetry, mandatory API keys or hidden solver workers.
   by the trusted parent. With that, uBlock Origin Lite's cosmetic filtering hides page ads too,
   including its user-origin CSS that outranks a page's `!important`. Dynamic and session
   network rules apply to the next request, `storage.onChanged` reaches every tab of the
-  extension, and `tabs.query` sees the real tabs (URLs only with permission). Popups and
-  persistent extension storage are not supported yet. See `spec/webext.md` and `spec/ext_background.md`.
+  extension, and `tabs.query` sees the real tabs (URLs only with permission). An extension's
+  `storage.local` and `storage.sync` survive restarts, sealed with the profile key in files whose
+  names do not reveal the extension. Popups are not supported yet. See `spec/webext.md` and `spec/ext_background.md`.
 - **Agent-safe and agent-friendly.** Deterministic headless mode with `--download-png`,
   `--dump-dom`, `--dump-layout` and `--dump-console`, plus an MCP server.
 - **Tested and fuzzed.** 144 CMocka suites, ASan/UBSan, 75+ libFuzzer targets, and

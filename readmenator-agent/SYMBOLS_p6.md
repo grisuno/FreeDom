@@ -3,6 +3,9 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `DNR_MAX_FILTER` | macro | `include/dnr.h:17` | `#define DNR_MAX_FILTER` |
+| `DNR_MAX_RULES` | macro | `include/dnr.h:16` | `#define DNR_MAX_RULES` |
+| `FREEDOM_DNR_H` | macro | `include/dnr.h:2` | `#define FREEDOM_DNR_H` |
 | `dnr_engine` | type_alias | `include/dnr.h:28` | `typedef struct dnr_engine dnr_engine;` |
 | `dnr_finish` | function | `include/dnr.h:54` | `int dnr_finish(dnr_engine *e);` |
 | `dnr_free` | function | `include/dnr.h:75` | `void dnr_free(dnr_engine *e);` |
@@ -88,17 +91,19 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `XA_MAX_TARGETS` | macro | `include/ext_api.h:19` | `#define XA_MAX_TARGETS` |
 | `id` | type_alias | `include/ext_api.h:48` | `typedef struct xa_tab { uint32_t id;` |
 | `res` | function | `include/ext_api.h:70` | `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...` |
-| `rules` | function | `include/ext_api.h:86` | `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The window's...` |
+| `rules` | function | `include/ext_api.h:86` | `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...` |
 | `xa_add_ext` | function | `include/ext_api.h:61` | `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` |
 | `xa_call` | function | `include/ext_api.h:65` | `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` |
 | `xa_free` | function | `include/ext_api.h:58` | `void xa_free(xa_state *s);` |
 | `xa_inject_message` | function | `include/ext_api.h:79` | `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` |
-| `xa_net_state` | function | `include/ext_api.h:91` | `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);` |
+| `xa_net_state` | function | `include/ext_api.h:100` | `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);` |
 | `xa_new` | function | `include/ext_api.h:57` | `xa_state *xa_new(void);` |
 | `xa_result` | struct | `include/ext_api.h:25` | `` |
 | `xa_result_free` | function | `include/ext_api.h:66` | `void xa_result_free(xa_result *r);` |
 | `xa_scripts_manifest` | function | `include/ext_api.h:83` | `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` |
+| `xa_set_tabs` | function | `include/ext_api.h:98` | `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);` |
 | `xa_state` | type_alias | `include/ext_api.h:22` | `typedef struct xa_state xa_state;` |
+| `xa_storage_restore` | function | `include/ext_api.h:94` | `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);` |
 | `xa_tab` | struct | `include/ext_api.h:48` | `` |
 | `FREEDOM_EXT_HOST_H` | macro | `include/ext_host.h:2` | `#define FREEDOM_EXT_HOST_H` |
 | `XH_MAX_INBOX` | macro | `include/ext_host.h:17` | `#define XH_MAX_INBOX` |
@@ -139,6 +144,13 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `xm_req` | struct | `include/ext_msg.h:38` | `` |
 | `xm_router` | struct | `include/ext_msg.h:47` | `` |
 | `xm_sender` | struct | `include/ext_msg.h:87` | `` |
+| `FREEDOM_EXT_PERSIST_H` | macro | `include/ext_persist.h:2` | `#define FREEDOM_EXT_PERSIST_H` |
+| `XP_DIR` | macro | `include/ext_persist.h:20` | `#define XP_DIR` |
+| `XP_MAX_BYTES` | macro | `include/ext_persist.h:22` | `#define XP_MAX_BYTES` |
+| `XP_NAME_LEN` | macro | `include/ext_persist.h:21` | `#define XP_NAME_LEN` |
+| `xp_file_name` | function | `include/ext_persist.h:33` | `int xp_file_name(const uint8_t key[LS_KEY_LEN], const char *ext_id, char out[XP_NAME_LEN + 1]);` |
+| `xp_free` | function | `include/ext_persist.h:43` | `void xp_free(uint8_t *buf, size_t len);` |
+| `xp_status` | enum | `include/ext_persist.h:24` | `` |
 | `FBC_BASE_MAX` | macro | `include/fb_cmdline.h:17` | `#define FBC_BASE_MAX` |
 | `FBC_ENTRY_MAX` | macro | `include/fb_cmdline.h:16` | `#define FBC_ENTRY_MAX` |
 | `FBC_HIST_MAX` | macro | `include/fb_cmdline.h:15` | `#define FBC_HIST_MAX` |
@@ -346,6 +358,7 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `FC_CANVAS_MAX_PIXELS` | macro | `include/freedom_config.h:180` | `#define FC_CANVAS_MAX_PIXELS` |
 | `FC_CANVAS_TOTAL_BYTES` | macro | `include/freedom_config.h:181` | `#define FC_CANVAS_TOTAL_BYTES` |
 | `FC_CANVAS_VIEW_BYTES` | macro | `include/freedom_config.h:183` | `#define FC_CANVAS_VIEW_BYTES` |
+| `FC_EXT_STORAGE_SAVE_MS` | macro | `include/freedom_config.h:189` | `#define FC_EXT_STORAGE_SAVE_MS` |
 | `FC_FLEX_MEASURE_W` | macro | `include/freedom_config.h:88` | `#define FC_FLEX_MEASURE_W` |
 | `FC_FLEX_MIN_MEASURE_W` | macro | `include/freedom_config.h:94` | `#define FC_FLEX_MIN_MEASURE_W` |
 | `FC_FONT_CHAIN_MAX` | macro | `include/freedom_config.h:99` | `#define FC_FONT_CHAIN_MAX` |
@@ -483,18 +496,5 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `HP_DEFAULT_MAX_BYTES` | macro | `include/html_parse.h:44` | `#define HP_DEFAULT_MAX_BYTES` |
 | `HP_MAX_SCRIPTS` | macro | `include/html_parse.h:51` | `#define HP_MAX_SCRIPTS` |
 | `HP_MAX_STYLESHEETS` | macro | `include/html_parse.h:123` | `#define HP_MAX_STYLESHEETS` |
-| `NULL` | function | `include/html_parse.h:137` | `* NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */...` |
-| `cfg` | function | `include/html_parse.h:60` | `* policy in cfg (cfg == NULL => secure defaults). No script is ever executed. * html == NULL or out == NULL =>...` |
-| `dropped` | function | `include/html_parse.h:50` | `* dropped (not executed). */ #define HP_MAX_SCRIPTS ((size_t)4096) /* Returns a configuration with the secure...` |
-| `hp_config` | struct | `include/html_parse.h:32` | `` |
-| `hp_document` | type_alias | `include/html_parse.h:42` | `typedef struct hp_document hp_document;` |
-| `hp_document_free` | function | `include/html_parse.h:148` | `void hp_document_free(hp_document *doc);` |
-| `hp_document_root` | function | `include/html_parse.h:154` | `const void *hp_document_root(const hp_document *doc);` |
-| `hp_element_count` | function | `include/html_parse.h:66` | `size_t hp_element_count(const hp_document *doc);` |
-| `hp_event_handler_count` | function | `include/html_parse.h:68` | `size_t hp_event_handler_count(const hp_document *doc);` |
-| `hp_extract_text` | function | `include/html_parse.h:72` | `char *hp_extract_text(const hp_document *doc, size_t *out_len);` |
-| `hp_free` | function | `include/html_parse.h:145` | `void hp_free(char *buf);` |
-| `hp_free_scripts` | function | `include/html_parse.h:119` | `void hp_free_scripts(hp_script *scripts, size_t count);` |
-| `hp_free_stylesheets` | function | `include/html_parse.h:142` | `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);` |
 
 Next: [SYMBOLS_p7.md](SYMBOLS_p7.md)

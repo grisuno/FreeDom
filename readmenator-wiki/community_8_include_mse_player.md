@@ -1,6 +1,6 @@
 # include: mse_player
 
-*Community 7 | 28 files | cohesion 0.57*
+*Community 8 | 28 files | cohesion 0.57*
 
 ## Definition
 
@@ -91,7 +91,7 @@ This community groups 28 file(s) rooted at `include` with dominant language c (c
 
 ## Connections
 
-- [EXTRACTED] depends_on community 7 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_html_parse.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 8 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_html_parse.c imports include/html_parse.h.
 
 ## Risks
 

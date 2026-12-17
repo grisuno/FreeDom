@@ -2,6 +2,11 @@
 Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 
 ## Internal Dependencies (continued)
+- `tests/test_find_text.c` -> `include/find_text.h`
+- `tests/test_flex_layout.c` -> `include/flex_layout.h`
+- `tests/test_form.c` -> `include/form.h`
+- `tests/test_frame_broker.c` -> `include/frame_broker.h`
+- `tests/test_frame_clock.c` -> `include/frame_clock.h`
 - `tests/test_frame_host.c` -> `include/frame_broker.h`
 - `tests/test_frame_host.c` -> `include/frame_host.h`
 - `tests/test_frame_host.c` -> `include/media_frames.h`

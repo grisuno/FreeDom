@@ -409,8 +409,8 @@ Depends on: `gui/bui_shared.h`
 - `saving` (function) `gui/browser_ui.c:914` `* disables saving (never clobber);`
 - `redraws` (function) `gui/browser_ui.c:1020` `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
 - `moves` (function) `gui/browser_ui.c:1033` `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-- `flow` (function) `gui/browser_ui.c:1379` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
-- `cost` (function) `gui/browser_ui.c:1401` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+- `flow` (function) `gui/browser_ui.c:1381` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+- `cost` (function) `gui/browser_ui.c:1403` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
 
 ## gui/browser_ui_internal.h

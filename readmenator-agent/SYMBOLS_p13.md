@@ -3,6 +3,19 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `dom_query_selector` | function | `src/dom.c:542` | `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,                           ...` |
+| `dom_query_selector_all` | function | `src/dom.c:551` | `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,                            ...` |
+| `dom_remove_attribute` | function | `src/dom.c:857` | `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)` |
+| `dom_remove_child` | function | `src/dom.c:818` | `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)` |
+| `dom_set_attribute` | function | `src/dom.c:827` | `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,                              const...` |
+| `dom_set_custom_defined` | function | `src/dom.c:1160` | `dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)` |
+| `dom_set_document_title` | function | `src/dom.c:753` | `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)` |
+| `dom_set_inner_html` | function | `src/dom.c:877` | `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,                               con...` |
+| `dom_set_text_content` | function | `src/dom.c:718` | `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,                                ...` |
+| `dom_sibling_node` | function | `src/dom.c:1111` | `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)` |
+| `dom_tag_name` | function | `src/dom.c:628` | `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)` |
+| `dom_take_template_content` | function | `src/dom.c:1142` | `dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)` |
+| `dom_text_content` | function | `src/dom.c:679` | `const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)` |
 | `handle_of` | function | `src/dom.c:1092` | `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)` |
 | `id_of` | function | `src/dom.c:451` | `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)` |
 | `idx_push` | function | `src/dom.c:765` | `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)` |
@@ -74,6 +87,7 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `ek_put` | function | `src/exact_key.c:19` | `void ek_put(ek_key *k, const void *p, size_t len)` |
 | `ek_reset` | function | `src/exact_key.c:13` | `void ek_reset(ek_key *k)` |
 | `ek_swap` | function | `src/exact_key.c:41` | `void ek_swap(ek_key *a, ek_key *b)` |
+| `XA_IMG_MAGIC` | macro | `src/ext_api.c:1038` | `#define XA_IMG_MAGIC` |
 | `answer` | function | `src/ext_api.c:228` | `static int answer(xa_result *o, const char *json)` |
 | `answer_b` | function | `src/ext_api.c:236` | `static int answer_b(xa_result *o, xb *b)` |
 | `area_drop` | function | `src/ext_api.c:355` | `static void area_drop(xa_area *a, long i)` |
@@ -88,6 +102,7 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `dupn` | function | `src/ext_api.c:78` | `static char *dupn(const char *s, size_t n)` |
 | `ext_clear` | function | `src/ext_api.c:148` | `static void ext_clear(xa_ext *x)` |
 | `fail` | function | `src/ext_api.c:219` | `static int fail(xa_result *o, const char *msg)` |
+| `get_u32` | function | `src/ext_api.c:1045` | `static uint32_t get_u32(const uint8_t *p)` |
 | `id` | type_alias | `src/ext_api.c:59` | `typedef struct xa_rule { long id;` |
 | `id` | type_alias | `src/ext_api.c:73` | `typedef struct xa_tabrec { uint32_t id;` |
 | `inject` | function | `src/ext_api.c:708` | `static int inject(const jsl_doc *d, int det, int css, xa_result *o)` |
@@ -102,6 +117,7 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `put_sl` | function | `src/ext_api.c:120` | `static void put_sl(xb *b, const xa_sl *l)` |
 | `put_str` | function | `src/ext_api.c:35` | `static void put_str(xb *b, const char *s, size_t l)` |
 | `put_tab` | function | `src/ext_api.c:801` | `static void put_tab(xb *b, const xa_ext *x, const xa_tabrec *t)` |
+| `put_u32` | function | `src/ext_api.c:1040` | `static void put_u32(xb *b, size_t v)` |
 | `puts_` | function | `src/ext_api.c:33` | `static void puts_(xb *b, const char *s)` |
 | `rules_free` | function | `src/ext_api.c:141` | `static void rules_free(xa_rules *r)` |
 | `rules_get` | function | `src/ext_api.c:472` | `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)` |
@@ -138,6 +154,8 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `xa_set_tabs` | function | `src/ext_api.c:874` | `int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)` |
 | `xa_sl` | struct | `src/ext_api.c:51` | `` |
 | `xa_state` | struct | `src/ext_api.c:76` | `` |
+| `xa_storage_dump` | function | `src/ext_api.c:1049` | `uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len)` |
+| `xa_storage_restore` | function | `src/ext_api.c:1072` | `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len)` |
 | `xa_tabrec` | struct | `src/ext_api.c:74` | `` |
 | `xa_wire` | function | `src/ext_api.c:926` | `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,    ...` |
 | `xb` | struct | `src/ext_api.c:15` | `` |
@@ -173,6 +191,11 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `xm_notice` | function | `src/ext_msg.c:210` | `int xm_notice(const xm_req *q, xm_delivery *out)` |
 | `xm_open` | function | `src/ext_msg.c:51` | `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local,   ...` |
 | `xm_parse` | function | `src/ext_msg.c:13` | `int xm_parse(const char *d, size_t len, xm_parsed *out)` |
+| `path_of` | function | `src/ext_persist.c:33` | `static int path_of(const char *dir, const uint8_t key[LS_KEY_LEN], const char *id, char *p, size_...` |
+| `xp_file_name` | function | `src/ext_persist.c:16` | `int xp_file_name(const uint8_t key[LS_KEY_LEN], const char *ext_id, char out[XP_NAME_LEN + 1])` |
+| `xp_free` | function | `src/ext_persist.c:66` | `void xp_free(uint8_t *buf, size_t len)` |
+| `xp_load` | function | `src/ext_persist.c:43` | `xp_status xp_load(const char *profile_dir, const uint8_t key[LS_KEY_LEN], const char *ext_id,    ...` |
+| `xp_save` | function | `src/ext_persist.c:59` | `xp_status xp_save(const char *profile_dir, const uint8_t key[LS_KEY_LEN], const char *ext_id,    ...` |
 | `dup_n` | function | `src/fb_cmdline.c:10` | `static char *dup_n(const char *s, size_t n)` |
 | `fbc_complete_pick` | function | `src/fb_cmdline.c:118` | `size_t fbc_complete_pick(const char *names, const char *prefix, size_t plen,                     ...` |
 | `fbc_complete_split` | function | `src/fb_cmdline.c:74` | `long fbc_complete_split(const char *text, size_t n, char *base, size_t cap, size_t *prefix_off)` |
@@ -473,28 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `_GNU_SOURCE` | macro | `src/gpu_proc.c:6` | `#define _GNU_SOURCE` |
 | `confine` | function | `src/gpu_proc.c:52` | `static int confine(void)` |
 | `denylist` | function | `src/gpu_proc.c:55` | `* seccomp denylist (no connect, bind, listen, accept, no non-AF_UNIX socket). */ (void)os_no_dump();` |
-| `gpu_client` | struct | `src/gpu_proc.c:108` | `` |
-| `gpu_client_exec` | function | `src/gpu_proc.c:198` | `gpu_status gpu_client_exec(gpu_client *g, const uint8_t *stream, size_t len,                     ...` |
-| `gpu_client_free` | function | `src/gpu_proc.c:140` | `void gpu_client_free(gpu_client *g)` |
-| `gpu_client_new` | function | `src/gpu_proc.c:115` | `gpu_client *gpu_client_new(const char *exe)` |
-| `gpu_client_reset` | function | `src/gpu_proc.c:128` | `void gpu_client_reset(gpu_client *g)` |
-| `gpu_proc_main` | function | `src/gpu_proc.c:75` | `void gpu_proc_main(int in_fd, int out_fd)` |
-| `now_ms` | function | `src/gpu_proc.c:173` | `static int64_t now_ms(void)` |
-| `rd_all` | function | `src/gpu_proc.c:35` | `static int rd_all(int fd, void *b, size_t n)` |
-| `rd_deadline` | function | `src/gpu_proc.c:180` | `static int rd_deadline(int fd, void *b, size_t n, int64_t deadline)` |
-| `spawn` | function | `src/gpu_proc.c:147` | `static int spawn(gpu_client *g)` |
-| `wr_all` | function | `src/gpu_proc.c:24` | `static int wr_all(int fd, const void *b, size_t n)` |
-| `gi_build` | function | `src/group_index.c:10` | `size_t gi_build(const int *keys, size_t n, size_t nkeys, size_t *offs, size_t *items)` |
-| `key_ok` | function | `src/group_index.c:6` | `static int key_ok(int k, size_t nkeys)` |
-| `HLS_HOST_MAX` | macro | `src/hls.c:305` | `#define HLS_HOST_MAX` |
-| `HLS_TAG_MAX` | macro | `src/hls.c:32` | `#define HLS_TAG_MAX` |
-| `HLS_TS_PACKET` | macro | `src/hls.c:277` | `#define HLS_TS_PACKET` |
-| `HLS_TS_PROBE` | macro | `src/hls.c:278` | `#define HLS_TS_PROBE` |
-| `_GNU_SOURCE` | macro | `src/hls.c:21` | `#define _GNU_SOURCE` |
-| `_POSIX_C_SOURCE` | macro | `src/hls.c:22` | `#define _POSIX_C_SOURCE` |
-| `authority_seen_before` | function | `src/hls.c:338` | `static int authority_seen_before(const hls_playlist *pl, size_t i, const char *a, size_t alen)` |
-| `hls_mirror_url` | function | `src/hls.c:348` | `size_t hls_mirror_url(const hls_playlist *pl, const char *seg_abs, size_t k,                     ...` |
-| `hls_parse` | function | `src/hls.c:85` | `hls_status hls_parse(const char *text, size_t len, hls_playlist **out)` |
-| `hls_playlist_free` | function | `src/hls.c:266` | `void hls_playlist_free(hls_playlist *pl)` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

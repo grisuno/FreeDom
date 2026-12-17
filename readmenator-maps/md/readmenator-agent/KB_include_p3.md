@@ -143,7 +143,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `ds_free` (function, line 47) `void ds_free(uint8_t *buf, size_t len);`
   - `FREEDOM_DISK_STORE_H` (macro, line 2) `#define FREEDOM_DISK_STORE_H`
 - Depends on: `include/local_store.h`
-- Imported by: `src/disk_store.c`, `src/http_cache.c`, `src/profile.c`, `tests/test_disk_store.c`
+- Imported by: `src/disk_store.c`, `src/ext_persist.c`, `src/http_cache.c`, `src/profile.c`, `tests/test_disk_store.c`
 
 ## include/dnr.h
 - Doc: dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the...
@@ -283,8 +283,10 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `res` (function, line 70) `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
   - `xa_inject_message` (function, line 79) `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);`
   - `xa_scripts_manifest` (function, line 83) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);`
-  - `rules` (function, line 86) `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The window's...`
-  - `xa_net_state` (function, line 91) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
+  - `rules` (function, line 86) `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
+  - `xa_storage_restore` (function, line 94) `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);`
+  - `xa_set_tabs` (function, line 98) `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);`
+  - `xa_net_state` (function, line 100) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
   - `FREEDOM_EXT_API_H` (macro, line 8) `#define FREEDOM_EXT_API_H`
   - `XA_MAX_EXTS` (macro, line 13) `#define XA_MAX_EXTS`
   - `XA_MAX_AREA` (macro, line 14) `#define XA_MAX_AREA`
@@ -351,6 +353,21 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `XM_MAX_ID` (macro, line 17) `#define XM_MAX_ID`
   - `XM_BG_UID` (macro, line 18) `#define XM_BG_UID`
 - Imported by: `fuzz/fuzz_ext_msg.c`, `gui/bui_window.h`, `src/ext_msg.c`, `tests/test_ext_msg.c`, `tests/test_webext.c`
+
+## include/ext_persist.h
+- Doc: xp_file_name: #define XP_DIR        "extdata" #define XP_NAME_LEN   64u                       /*...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `xp_status` (enum, line 24)
+  - `xp_file_name` (function, line 33) `int xp_file_name(const uint8_t key[LS_KEY_LEN], const char *ext_id, char out[XP_NAME_LEN + 1]);`
+  - `xp_free` (function, line 43) `void xp_free(uint8_t *buf, size_t len);`
+  - `FREEDOM_EXT_PERSIST_H` (macro, line 2) `#define FREEDOM_EXT_PERSIST_H`
+  - `XP_DIR` (macro, line 20) `#define XP_DIR`
+  - `XP_NAME_LEN` (macro, line 21) `#define XP_NAME_LEN`
+  - `XP_MAX_BYTES` (macro, line 22) `#define XP_MAX_BYTES`
+- Depends on: `include/local_store.h`
+- Imported by: `gui/bui_ext.c`, `src/ext_persist.c`, `tests/test_ext_persist.c`
 
 ## include/fb_cmdline.h
 - Doc: fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path #define...

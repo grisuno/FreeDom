@@ -3,6 +3,19 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `interp_text_rendering` | function | `src/css.c:788` | `int interp_text_rendering(const char *v)` |
+| `interp_textdeco` | function | `src/css.c:137` | `int interp_textdeco(const char *v)` |
+| `interp_textdeco_style` | function | `src/css.c:166` | `int interp_textdeco_style(const char *v)` |
+| `interp_textdeco_thickness` | function | `src/css.c:167` | `int interp_textdeco_thickness(const char *v)` |
+| `interp_texttransform` | function | `src/css.c:160` | `int interp_texttransform(const char *v)` |
+| `interp_transition_property` | function | `src/css.c:163` | `int interp_transition_property(const char *v)` |
+| `interp_user_select` | function | `src/css.c:372` | `int interp_user_select(const char *v)` |
+| `interp_visibility` | function | `src/css.c:208` | `int interp_visibility(const char *v)` |
+| `interp_weight` | function | `src/css.c:129` | `int interp_weight(const char *v)` |
+| `interp_whitespace` | function | `src/css.c:164` | `int interp_whitespace(const char *v)` |
+| `interp_word_break` | function | `src/css.c:285` | `int interp_word_break(const char *v)` |
+| `interpret_decls` | function | `src/css.c:1010` | `size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap,                       ...` |
+| `layer` | function | `src/css.c:455` | `* first layer (the one painted) -- so `background: url(x) no-repeat` stops tiling  * and a later ...` |
 | `layer_register` | function | `src/css.c:1372` | `static int layer_register(css_sheet *sh, const char *s, size_t a, size_t b,                      ...` |
 | `lp_can_be_nonneg` | function | `src/css.c:104` | `int lp_can_be_nonneg(int px_val, int pct_pm)` |
 | `next_ws_token` | function | `src/css.c:108` | `int next_ws_token(const char **p, char *tok, size_t cap)` |
@@ -483,18 +496,5 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 | `expand_fontfamily` | function | `src/css_internal.h:447` | `int expand_fontfamily(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...` |
 | `expand_gap` | function | `src/css_internal.h:442` | `int expand_gap(const char *val, css_decl *dst, int cap);` |
 | `expand_grid_area` | function | `src/css_internal.h:418` | `int expand_grid_area(const char *val, css_decl *dst, int cap);` |
-| `expand_grid_areas` | function | `src/css_internal.h:414` | `int expand_grid_areas(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...` |
-| `expand_grid_line` | function | `src/css_internal.h:417` | `int expand_grid_line(const char *val, css_decl *dst, int cap, int p_start, int p_end);` |
-| `expand_grid_template` | function | `src/css_internal.h:419` | `int expand_grid_template(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...` |
-| `expand_grid_template_cols` | function | `src/css_internal.h:316` | `int expand_grid_template_cols(const char *val, css_decl *dst, int cap);` |
-| `expand_mask_geometry` | function | `src/css_internal.h:355` | `int expand_mask_geometry(const char *prop, const char *val, css_decl *dst, int cap);` |
-| `expand_outline` | function | `src/css_internal.h:395` | `int expand_outline(const char *val, css_decl *dst, int cap);` |
-| `expand_overflow` | function | `src/css_internal.h:337` | `int expand_overflow(const char *val, css_decl *dst, int cap);` |
-| `expand_place` | function | `src/css_internal.h:443` | `int expand_place(const char *prop, const char *val, css_decl *dst, int cap);` |
-| `expand_quad` | function | `src/css_internal.h:392` | `int expand_quad(const char *val, int slot_top, tok_interp f, css_decl *dst, int cap);` |
-| `expand_shadow` | function | `src/css_internal.h:330` | `int expand_shadow(const char *val, css_decl *dst, int cap);` |
-| `expand_transform` | function | `src/css_internal.h:440` | `int expand_transform(const char *val, css_decl *dst, int cap);` |
-| `expand_transform_origin` | function | `src/css_internal.h:441` | `int expand_transform_origin(const char *val, css_decl *dst, int cap);` |
-| `expand_transition` | function | `src/css_internal.h:404` | `int expand_transition(const char *val, css_decl *dst, int cap);` |
 
 Next: [SYMBOLS_p12.md](SYMBOLS_p12.md)

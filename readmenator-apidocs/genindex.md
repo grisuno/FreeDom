@@ -1915,6 +1915,8 @@
 - [`ext_from_bg`](modules/gui.bui_shared.h.md#ext_from_bg) function in `gui/bui_shared.h`
 - [`ext_route_page`](modules/gui.bui_ext.c.md#ext_route_page) function in `gui/bui_ext.c`
 - [`ext_route_page`](modules/gui.bui_shared.h.md#ext_route_page) function in `gui/bui_shared.h`
+- [`ext_storage_flush`](modules/gui.bui_ext.c.md#ext_storage_flush) function in `gui/bui_ext.c`
+- [`ext_storage_flush`](modules/gui.bui_shared.h.md#ext_storage_flush) function in `gui/bui_shared.h`
 - [`ext_window_gone`](modules/gui.bui_ext.c.md#ext_window_gone) function in `gui/bui_ext.c`
 - [`ext_window_gone`](modules/gui.bui_shared.h.md#ext_window_gone) function in `gui/bui_shared.h`
 
@@ -2061,6 +2063,7 @@
 - [`FC_CANVAS_VIEW_BYTES`](modules/include.freedom_config.h.md#fc_canvas_view_bytes) macro in `include/freedom_config.h`
 - [`fc_clock`](modules/include.frame_clock.h.md#fc_clock) struct in `include/frame_clock.h`
 - [`FC_DEFAULT_INTERVAL_MS`](modules/src.frame_clock.c.md#fc_default_interval_ms) macro in `src/frame_clock.c`
+- [`FC_EXT_STORAGE_SAVE_MS`](modules/include.freedom_config.h.md#fc_ext_storage_save_ms) macro in `include/freedom_config.h`
 - [`FC_FLEX_MEASURE_W`](modules/include.freedom_config.h.md#fc_flex_measure_w) macro in `include/freedom_config.h`
 - [`FC_FLEX_MIN_MEASURE_W`](modules/include.freedom_config.h.md#fc_flex_min_measure_w) macro in `include/freedom_config.h`
 - [`FC_FONT_CHAIN_MAX`](modules/include.freedom_config.h.md#fc_font_chain_max) macro in `include/freedom_config.h`
@@ -7040,6 +7043,7 @@
 - [`xa_ext`](modules/src.ext_api.c.md#xa_ext) struct in `src/ext_api.c`
 - [`xa_free`](modules/include.ext_api.h.md#xa_free) function in `include/ext_api.h`
 - [`xa_free`](modules/src.ext_api.c.md#xa_free) function in `src/ext_api.c`
+- [`XA_IMG_MAGIC`](modules/src.ext_api.c.md#xa_img_magic) macro in `src/ext_api.c`
 - [`xa_inject_message`](modules/include.ext_api.h.md#xa_inject_message) function in `include/ext_api.h`
 - [`xa_inject_message`](modules/src.ext_api.c.md#xa_inject_message) function in `src/ext_api.c`
 - [`xa_kv`](modules/src.ext_api.c.md#xa_kv) struct in `src/ext_api.c`
@@ -7065,11 +7069,15 @@
 - [`xa_rules`](modules/src.ext_api.c.md#xa_rules) struct in `src/ext_api.c`
 - [`xa_scripts_manifest`](modules/include.ext_api.h.md#xa_scripts_manifest) function in `include/ext_api.h`
 - [`xa_scripts_manifest`](modules/src.ext_api.c.md#xa_scripts_manifest) function in `src/ext_api.c`
+- [`xa_set_tabs`](modules/include.ext_api.h.md#xa_set_tabs) function in `include/ext_api.h`
 - [`xa_set_tabs`](modules/src.ext_api.c.md#xa_set_tabs) function in `src/ext_api.c`
 - [`xa_sl`](modules/src.ext_api.c.md#xa_sl) struct in `src/ext_api.c`
 - [`xa_state`](modules/include.ext_api.h.md#xa_state) type_alias in `include/ext_api.h`
 - [`xa_state`](modules/include.webext_store.h.md#xa_state) struct in `include/webext_store.h`
 - [`xa_state`](modules/src.ext_api.c.md#xa_state) struct in `src/ext_api.c`
+- [`xa_storage_dump`](modules/src.ext_api.c.md#xa_storage_dump) function in `src/ext_api.c`
+- [`xa_storage_restore`](modules/include.ext_api.h.md#xa_storage_restore) function in `include/ext_api.h`
+- [`xa_storage_restore`](modules/src.ext_api.c.md#xa_storage_restore) function in `src/ext_api.c`
 - [`xa_tab`](modules/include.ext_api.h.md#xa_tab) struct in `include/ext_api.h`
 - [`xa_tabrec`](modules/src.ext_api.c.md#xa_tabrec) struct in `src/ext_api.c`
 - [`xa_wire`](modules/src.ext_api.c.md#xa_wire) function in `src/ext_api.c`
@@ -7133,6 +7141,16 @@
 - [`xm_router`](modules/include.ext_msg.h.md#xm_router) struct in `include/ext_msg.h`
 - [`xm_sender`](modules/include.ext_msg.h.md#xm_sender) struct in `include/ext_msg.h`
 - [`XM_URL_JSON`](modules/src.ext_msg.c.md#xm_url_json) macro in `src/ext_msg.c`
+- [`XP_DIR`](modules/include.ext_persist.h.md#xp_dir) macro in `include/ext_persist.h`
+- [`xp_file_name`](modules/include.ext_persist.h.md#xp_file_name) function in `include/ext_persist.h`
+- [`xp_file_name`](modules/src.ext_persist.c.md#xp_file_name) function in `src/ext_persist.c`
+- [`xp_free`](modules/include.ext_persist.h.md#xp_free) function in `include/ext_persist.h`
+- [`xp_free`](modules/src.ext_persist.c.md#xp_free) function in `src/ext_persist.c`
+- [`xp_load`](modules/src.ext_persist.c.md#xp_load) function in `src/ext_persist.c`
+- [`XP_MAX_BYTES`](modules/include.ext_persist.h.md#xp_max_bytes) macro in `include/ext_persist.h`
+- [`XP_NAME_LEN`](modules/include.ext_persist.h.md#xp_name_len) macro in `include/ext_persist.h`
+- [`xp_save`](modules/src.ext_persist.c.md#xp_save) function in `src/ext_persist.c`
+- [`xp_status`](modules/include.ext_persist.h.md#xp_status) enum in `include/ext_persist.h`
 
 <a id="y"></a>
 

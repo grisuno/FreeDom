@@ -1,30 +1,30 @@
 # Second Brain
 
-*Last synthesized: 2026-12-17 | 677 files | 25 concept pages | offline, zero tokens*
+*Last synthesized: 2026-12-17 | 680 files | 25 concept pages | offline, zero tokens*
 
 > Raw sources -> readmenator wiki -> links (Karpathy LLM Wiki Pattern, deterministic).
 > Start here, then open one community page. Prefer grep over full reads.
 
 ## Vault Overview
 
-The codebase centres on `bui_window.h`, `tab_internal.h`, `css.h`. Architecturally it is 6 layers, dominant utility (449 files) across 25 import-based communities. Recorded risk surface: 0 security findings and 1 dependency cycles.
+The codebase centres on `bui_window.h`, `tab_internal.h`, `css.h`. Architecturally it is 6 layers, dominant utility (451 files) across 25 import-based communities. Recorded risk surface: 0 security findings and 1 dependency cycles.
 
 Surprising tissue lives between src: tab_internal, include: tab, src: page_view_internal: 20 extracted cross-community imports and 0 inferred bridges. Follow `connections.json` sorted by strength before refactoring.
 
-Open work clusters around documentation (29% file coverage), 0 security findings, 20 taint paths, and 5 suggested exploration questions in `queries.md`.
+Open work clusters around documentation (28% file coverage), 0 security findings, 20 taint paths, and 5 suggested exploration questions in `queries.md`.
 
 ## Stats
 
 | Metric | Value |
 |--------|-------|
-| Files | 677 |
-| Symbols | 13062 |
-| Resolved imports | 1175 |
+| Files | 680 |
+| Symbols | 13093 |
+| Resolved imports | 1180 |
 | Languages | c, h, inc, js, py, sh |
 | Communities | 25 |
-| Doc coverage | 29% (193/677 files) |
+| Doc coverage | 28% (193/680 files) |
 | Security findings | 0 |
-| Estimated read cost | ~369996 tokens (chars/4, offline so $0) |
+| Estimated read cost | ~370538 tokens (chars/4, offline so $0) |
 | Large files (>256KB, maybe generated) | 4: `test_css.c`, `test_js_dom.c`, `test_page_view.c`, `test_tab.c` |
 
 ## Reading Order
@@ -45,10 +45,10 @@ readmenator query "<question>" --target freedom-0.0.3
 - [src: page_view_internal (76 files, cohesion 0.55)](./community_2_src_page_view_internal.md)
 - [src: css_internal (46 files, cohesion 0.65)](./community_3_src_css_internal.md)
 - [src: secure_fetch (45 files, cohesion 0.71)](./community_4_src_secure_fetch.md)
-- [gui (31 files, cohesion 0.97)](./community_5_gui.md)
-- [src: frame_host (29 files, cohesion 0.51)](./community_6_src_frame_host.md)
-- [include: mse_player (28 files, cohesion 0.57)](./community_7_include_mse_player.md)
-- [include: http_cache (28 files, cohesion 0.77)](./community_8_include_http_cache.md)
+- [include: http_cache (32 files, cohesion 0.78)](./community_5_include_http_cache.md)
+- [gui (30 files, cohesion 0.94)](./community_6_gui.md)
+- [src: frame_host (29 files, cohesion 0.51)](./community_7_src_frame_host.md)
+- [include: mse_player (28 files, cohesion 0.57)](./community_8_include_mse_player.md)
 - [include: bui_chrome (26 files, cohesion 0.59)](./community_9_include_bui_chrome.md)
 - [src: tab_parent (26 files, cohesion 0.69)](./community_10_src_tab_parent.md)
 - [src: ext_api (20 files, cohesion 0.69)](./community_11_src_ext_api.md)
@@ -73,7 +73,7 @@ readmenator query "<question>" --target freedom-0.0.3
 | `gui/bui_window.h` | 183.6 |
 | `src/tab_internal.h` | 113.1 |
 | `include/css.h` | 109.2 |
-| `gui/bui_shared.h` | 102.2 |
+| `gui/bui_shared.h` | 102.3 |
 | `include/js_sandbox.h` | 79.8 |
 
 ## Strongest Connections
@@ -81,13 +81,13 @@ readmenator query "<question>" --target freedom-0.0.3
 - 2 -> 3: depends_on (strength 0.9, EXTRACTED)
 - 2 -> 0: depends_on (strength 0.9, EXTRACTED)
 - 11 -> 2: depends_on (strength 0.9, EXTRACTED)
-- 7 -> 0: depends_on (strength 0.9, EXTRACTED)
+- 8 -> 0: depends_on (strength 0.9, EXTRACTED)
 - 13 -> 0: depends_on (strength 0.9, EXTRACTED)
 - 9 -> 2: depends_on (strength 0.9, EXTRACTED)
 - 9 -> 13: depends_on (strength 0.9, EXTRACTED)
-- 5 -> 1: depends_on (strength 0.9, EXTRACTED)
+- 5 -> 6: depends_on (strength 0.9, EXTRACTED)
+- 6 -> 1: depends_on (strength 0.9, EXTRACTED)
 - 9 -> 3: depends_on (strength 0.9, EXTRACTED)
-- 1 -> 0: depends_on (strength 0.9, EXTRACTED)
 
 ## Navigation Tips
 

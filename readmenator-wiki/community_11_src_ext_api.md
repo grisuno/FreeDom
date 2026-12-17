@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 20 file(s) rooted at `src` with dominant language c (cohesion 0.69). Central symbols: `DNR_HOST_MAX`, `DNR_MAX_DOMAIN_ENTRIES`, `DNR_MAX_EXTS`, `DNR_MAX_EXT_PATH`, `DNR_MAX_FILTER`, `DNR_MAX_RULES`, `DNR_RULES_FILE`, `FREEDOM_DNR_H`. Core file: `src/ext_api.c` (67 symbols). Documented purpose: Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect..
+This community groups 20 file(s) rooted at `src` with dominant language c (cohesion 0.69). Central symbols: `DNR_HOST_MAX`, `DNR_MAX_DOMAIN_ENTRIES`, `DNR_MAX_EXTS`, `DNR_MAX_EXT_PATH`, `DNR_MAX_FILTER`, `DNR_MAX_RULES`, `DNR_RULES_FILE`, `FREEDOM_DNR_H`. Core file: `src/ext_api.c` (72 symbols). Documented purpose: Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect..
 
 ## Files
 
@@ -16,18 +16,18 @@ This community groups 20 file(s) rooted at `src` with dominant language c (cohes
 | `fuzz/fuzz_webext.c` | c | utility | 3 | no |
 | `fuzz/fuzz_zip_read.c` | c | utility | 0 | no |
 | `include/dnr.h` | h | utility | 17 | no |
-| `include/ext_api.h` | h | presentation | 25 | no |
+| `include/ext_api.h` | h | presentation | 27 | no |
 | `include/json_lite.h` | h | utility | 22 | no |
 | `include/webext.h` | h | utility | 37 | no |
 | `include/zip_read.h` | h | utility | 12 | no |
 | `src/dnr.c` | c | utility | 57 | yes |
-| `src/ext_api.c` | c | presentation | 67 | no |
+| `src/ext_api.c` | c | presentation | 72 | no |
 | `src/json_lite.c` | c | utility | 34 | no |
 | `src/webext.c` | c | utility | 50 | yes |
 | `src/webext_store.c` | c | data_access | 51 | no |
 | `src/zip_read.c` | c | utility | 21 | no |
 | `tests/test_dnr.c` | c | testing | 9 | no |
-| `tests/test_ext_api.c` | c | testing | 11 | no |
+| `tests/test_ext_api.c` | c | testing | 12 | no |
 | `tests/test_json_lite.c` | c | testing | 8 | no |
 | `tests/test_zip_read.c` | c | testing | 13 | no |
 

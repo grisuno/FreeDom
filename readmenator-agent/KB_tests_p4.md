@@ -16,7 +16,8 @@ Previous: [KB_tests_p3.md](KB_tests_p3.md)
   - `changes` (function, line 256) `static const char *changes(xa_state *s, const char *c, int *bg_only)`
   - `test_storage_changes` (function, line 266) `static void test_storage_changes(void **state)`
   - `test_tabs` (function, line 311) `static void test_tabs(void **state)`
-  - `main` (function, line 355) `int main(void)`
+  - `test_storage_persist` (function, line 357) `static void test_storage_persist(void **state)`
+  - `main` (function, line 401) `int main(void)`
 - Depends on: `include/ext_api.h`
 
 ## tests/test_ext_msg.c
@@ -29,6 +30,20 @@ Previous: [KB_tests_p3.md](KB_tests_p3.md)
   - `test_round_trips` (function, line 89) `static void test_round_trips(void **state)`
   - `main` (function, line 142) `int main(void)`
 - Depends on: `include/ext_msg.h`
+
+## tests/test_ext_persist.c
+- Doc: only_file: static int setup(void **state) { (void)state; strcpy(g_dir...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `setup` (function, line 21) `static int setup(void **state)`
+  - `teardown` (function, line 27) `static int teardown(void **state)`
+  - `only_file` (function, line 35) `static void only_file(char *out, size_t cap)`
+  - `test_round_trip_and_names` (function, line 51) `static void test_round_trip_and_names(void **state)`
+  - `test_tampered` (function, line 94) `static void test_tampered(void **state)`
+  - `main` (function, line 115) `int main(void)`
+  - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
+- Depends on: `include/ext_persist.h`
 
 ## tests/test_fb_cmdline.c
 - Layer: testing

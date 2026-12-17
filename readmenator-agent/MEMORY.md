@@ -2,20 +2,20 @@
 
 > Cross-session context for agents. Sections 1-6 are regenerated from the source tree with zero LLM tokens: declared rules are quoted verbatim with `file:line`, measured baselines come from the scan. Section 7 is written by agents and humans and is preserved across rebuilds.
 
-Generated from 677 files at commit `2e47a89b1568`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
+Generated from 680 files at commit `47a4a31da191`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
 
 ## 1. Purpose and domain
 
 - What it is: badge (green shield = TLS 1.3 with hybrid post-quantum key exchange), host highlighted in the (`README.md:6`)
-- Domain vocabulary (term, files): `one` (336), `null` (323), `spec` (288), `size` (261), `max` (260), `not` (251), `out` (247), `const` (245), `include` (243), `its` (237), `free` (228), `freedom` (224), `char` (209), `static` (197), `void` (196)
+- Domain vocabulary (term, files): `one` (337), `null` (323), `spec` (288), `size` (262), `max` (261), `not` (253), `out` (248), `const` (245), `include` (244), `its` (237), `free` (230), `freedom` (226), `char` (210), `static` (198), `void` (197)
 - Subsystem `src: tab_internal`: 104 files, core `src/tab_internal.h`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
 - Subsystem `include: tab`: 99 files, core `include/tab.h`: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState...
 - Subsystem `src: page_view_internal`: 76 files, core `src/page_view_internal.h`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
 - Subsystem `src: css_internal`: 46 files, core `src/css_internal.h`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
 - Subsystem `src: secure_fetch`: 45 files, core `src/secure_fetch.c`: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
-- Subsystem `gui`: 31 files, core `gui/bui_shared.h`: repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const...
+- Subsystem `include: http_cache`: 32 files, core `src/http_cache.c`: days_from_civil: #define HC_MAGIC      "FHC1\n" #define HC_NAME_HEX   64u #define HC_EVICT_EVERY...
+- Subsystem `gui`: 30 files, core `gui/bui_shared.h`: repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const...
 - Subsystem `src: frame_host`: 29 files, core `src/frame_host.c`: fh_job: One frame load: fetch + confined worker + its first load.
-- Subsystem `include: mse_player`: 28 files, core `src/mse_player.c`: data_end: Where playback from pos must stop for lack of data: the nearest end of a buffered range.
 - Business rules that the code cannot show live in section 7: record them there.
 
 ## 2. Workflow
@@ -68,11 +68,11 @@ Declared:
 - none declared in instruction files (add them to AGENTS.md or record them in section 7)
 
 Measured baseline:
-- c: 458 files, 9080 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (3%); median file 184 lines, max 7223.
-- h: 191 files, 3905 symbols; docstrings on 29% of symbols; functions snake_case (99%); types PascalCase (0%); median file 66 lines, max 1439.
+- c: 460 files, 9100 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (3%); median file 184 lines, max 7223.
+- h: 192 files, 3916 symbols; docstrings on 29% of symbols; functions snake_case (99%); types PascalCase (0%); median file 66 lines, max 1439.
 - py: 19 files, 72 symbols; docstrings on 17% of symbols; functions snake_case (100%); median file 123 lines, max 345.
 - sh: 5 files, 0 symbols; median file 10 lines, max 90.
-- Tests: 148 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
+- Tests: 149 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
 
 ## 5. Minimum deliverables
 

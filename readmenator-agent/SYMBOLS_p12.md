@@ -3,6 +3,19 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `expand_grid_areas` | function | `src/css_internal.h:414` | `int expand_grid_areas(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...` |
+| `expand_grid_line` | function | `src/css_internal.h:417` | `int expand_grid_line(const char *val, css_decl *dst, int cap, int p_start, int p_end);` |
+| `expand_grid_template` | function | `src/css_internal.h:419` | `int expand_grid_template(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...` |
+| `expand_grid_template_cols` | function | `src/css_internal.h:316` | `int expand_grid_template_cols(const char *val, css_decl *dst, int cap);` |
+| `expand_mask_geometry` | function | `src/css_internal.h:355` | `int expand_mask_geometry(const char *prop, const char *val, css_decl *dst, int cap);` |
+| `expand_outline` | function | `src/css_internal.h:395` | `int expand_outline(const char *val, css_decl *dst, int cap);` |
+| `expand_overflow` | function | `src/css_internal.h:337` | `int expand_overflow(const char *val, css_decl *dst, int cap);` |
+| `expand_place` | function | `src/css_internal.h:443` | `int expand_place(const char *prop, const char *val, css_decl *dst, int cap);` |
+| `expand_quad` | function | `src/css_internal.h:392` | `int expand_quad(const char *val, int slot_top, tok_interp f, css_decl *dst, int cap);` |
+| `expand_shadow` | function | `src/css_internal.h:330` | `int expand_shadow(const char *val, css_decl *dst, int cap);` |
+| `expand_transform` | function | `src/css_internal.h:440` | `int expand_transform(const char *val, css_decl *dst, int cap);` |
+| `expand_transform_origin` | function | `src/css_internal.h:441` | `int expand_transform_origin(const char *val, css_decl *dst, int cap);` |
+| `expand_transition` | function | `src/css_internal.h:404` | `int expand_transition(const char *val, css_decl *dst, int cap);` |
 | `expand_valign` | function | `src/css_internal.h:320` | `int expand_valign(const char *val, css_decl *dst, int cap);` |
 | `first_comma_item` | function | `src/css_internal.h:401` | `void first_comma_item(const char *val, char *buf, size_t cap);` |
 | `font_list_alias` | function | `src/css_internal.h:446` | `void font_list_alias(const css_sheet *sheet, const char *ls, char *out, size_t cap);` |
@@ -483,18 +496,5 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `dom_note_repaint` | function | `src/dom.c:353` | `void dom_note_repaint(dom_index *idx)` |
 | `dom_parent` | function | `src/dom.c:602` | `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)` |
 | `dom_precedes` | function | `src/dom.c:592` | `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)` |
-| `dom_query_selector` | function | `src/dom.c:542` | `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,                           ...` |
-| `dom_query_selector_all` | function | `src/dom.c:551` | `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,                            ...` |
-| `dom_remove_attribute` | function | `src/dom.c:857` | `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)` |
-| `dom_remove_child` | function | `src/dom.c:818` | `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)` |
-| `dom_set_attribute` | function | `src/dom.c:827` | `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,                              const...` |
-| `dom_set_custom_defined` | function | `src/dom.c:1160` | `dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)` |
-| `dom_set_document_title` | function | `src/dom.c:753` | `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)` |
-| `dom_set_inner_html` | function | `src/dom.c:877` | `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,                               con...` |
-| `dom_set_text_content` | function | `src/dom.c:718` | `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,                                ...` |
-| `dom_sibling_node` | function | `src/dom.c:1111` | `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)` |
-| `dom_tag_name` | function | `src/dom.c:628` | `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)` |
-| `dom_take_template_content` | function | `src/dom.c:1142` | `dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)` |
-| `dom_text_content` | function | `src/dom.c:679` | `const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)` |
 
 Next: [SYMBOLS_p13.md](SYMBOLS_p13.md)

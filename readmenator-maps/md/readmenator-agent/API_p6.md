@@ -97,7 +97,7 @@ Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_window.h`, `src/data_url.c`, `src/
 
 ## include/disk_store.h
 Depends on: `include/local_store.h`
-Imported by: `src/disk_store.c`, `src/http_cache.c`, `src/profile.c`, `tests/test_disk_store.c`
+Imported by: `src/disk_store.c`, `src/ext_persist.c`, `src/http_cache.c`, `src/profile.c`, `tests/test_disk_store.c`
 - `ds_free` (function) `include/disk_store.h:47` `void ds_free(uint8_t *buf, size_t len);` -- Reads and decrypts path.
 
 ## include/dnr.h
@@ -175,8 +175,10 @@ Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/fr
 - `res` (function) `include/ext_api.h:70` `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
 - `xa_inject_message` (function) `include/ext_api.h:79` `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` -- The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code":"..."}" (2: user origin, taken by...
 - `xa_scripts_manifest` (function) `include/ext_api.h:83` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` -- ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON * array (owned; "[]" when...
-- `rules` (function) `include/ext_api.h:86` `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The window's...`
-- `xa_net_state` (function) `include/ext_api.h:91` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
+- `rules` (function) `include/ext_api.h:86` `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
+- `xa_storage_restore` (function) `include/ext_api.h:94` `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);` -- Replaces ext's local and sync areas with an image from xa_storage_dump, after checking ALL of it * (known area, key...
+- `xa_set_tabs` (function) `include/ext_api.h:98` `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);` -- The window's tabs now, for tabs.query/tabs.get (replaces the previous list).
+- `xa_net_state` (function) `include/ext_api.h:100` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
 
 ## include/ext_host.h
 Depends on: `include/webext_store.h`
@@ -202,6 +204,12 @@ Imported by: `fuzz/fuzz_ext_msg.c`, `gui/bui_window.h`, `src/ext_msg.c`, `tests/
 - `xm_from_bg` (function) `include/ext_msg.h:102` `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);` -- A content script of extension ext in window s spoke (`d`, `len` = one wire message).
 - `xm_notice` (function) `include/ext_msg.h:105` `int xm_notice(const xm_req *q, xm_delivery *out);` -- A content script of extension ext in window s spoke (`d`, `len` = one wire message).
 - `xm_delivery_free` (function) `include/ext_msg.h:107` `void xm_delivery_free(xm_delivery *d);`
+
+## include/ext_persist.h
+Depends on: `include/local_store.h`
+Imported by: `gui/bui_ext.c`, `src/ext_persist.c`, `tests/test_ext_persist.c`
+- `xp_file_name` (function) `include/ext_persist.h:33` `int xp_file_name(const uint8_t key[LS_KEY_LEN], const char *ext_id, char out[XP_NAME_LEN + 1]);` -- #define XP_DIR        "extdata" #define XP_NAME_LEN   64u                       /* hex of a SHA-256 MAC #define...
+- `xp_free` (function) `include/ext_persist.h:43` `void xp_free(uint8_t *buf, size_t len);`
 
 ## include/fb_cmdline.h
 Imported by: `fuzz/fuzz_fb_cmdline.c`, `gui/bui_window.h`, `src/fb_cmdline.c`, `tests/test_fb_cmdline.c`, `tests/test_js_dom.c`
@@ -483,13 +491,6 @@ Imported by: `gui/bui_window.h`, `src/css_internal.h`, `src/interp.c`, `tests/te
 - `ip_anim_tick` (function) `include/interp.h:128` `int ip_anim_tick(ip_anim *a, double dt_ms);` -- Advance time by dt_ms.
 - `ip_anim_current` (function) `include/interp.h:131` `double ip_anim_current(const ip_anim *a);` -- Advance time by dt_ms.
 - `ip_anim_done` (function) `include/interp.h:134` `int ip_anim_done(const ip_anim *a);` -- Advance time by dt_ms.
-
-## include/js_adopt.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_adopt.c`, `src/js_dom.c`, `src/tab_child_css.c`
-- `jad_install` (function) `include/js_adopt.h:19` `int jad_install(js_context *ctx);` -- document or on a shadow root.
-- `text` (function) `include/js_adopt.h:22` `* composed text (owned, NUL-terminated, possibly empty: *out may be NULL with *len 0);`
-- `change` (function) `include/js_adopt.h:23` `* change (nothing allocated). Shadow-root sheets come out rewritten to their scope. */ int jad_take(js_context *ctx...`
 
 
 Next: [API_p7.md](API_p7.md)

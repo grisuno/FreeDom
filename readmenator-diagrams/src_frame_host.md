@@ -16,19 +16,19 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (7.1)
+## fuzz (8.1)
 
 fuzz groups 5 files (c) around LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput, mlink, LLVMFuzzerTestOneInput, check_value. LLVMFuzzerTestOneInput: include <stdint.h> include <stdlib.h> include <string.h>...
 
-## include (7.2)
+## include (8.2)
 
 include groups 8 files (h) around FREEDOM_FREEBUG_H, fb_level, fb_entry, level, fb_buffer. fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path...
 
-## src (7.3)
+## src (8.3)
 
 src groups 9 files (c) around dup_n, fbc_history_init, fbc_history_free, fbc_history_push, fbc_history_prev.
 
-## tests (7.4)
+## tests (8.4)
 
 tests groups 7 files (c) around test_history_walks_and_restores_the_draft, test_history_is_bounded_and_push_returns_to_live, test_complete_split, test_names_expr_quotes_the_base, test_pick_common_prefix_and_list. test_net_pane_shows_timing_and_headers: assert_int_equal(fbp_expr(FBP_CONSOLE, "", 0...
 

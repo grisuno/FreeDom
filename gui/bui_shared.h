@@ -541,6 +541,9 @@ void win_drain(browser_window *w);
 /* WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_background.md). */
 void ext_bg_start(browser_window *w);
 void ext_bg_stop(browser_window *w);
+/* Saves the extensions' changed storage.local/sync, sealed (spec/ext_background.md 4b): at most once
+ * per FC_EXT_STORAGE_SAVE_MS unless force. Returns ms until the next save is due, or -1. */
+int ext_storage_flush(browser_window *w, uint64_t now, int force);
 void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
                     const char *tab_url, int frame_id, const tab_page *page);
 void ext_from_bg(browser_window *w);

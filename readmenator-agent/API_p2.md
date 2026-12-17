@@ -225,17 +225,19 @@ Depends on: `gui/bui_shared.h`
 - `in` (function) `gui/bui_export.c:855` `* a line landed in (Stage 3), which no other dump shows. Text stays out (it is * --dump-dom's job);`
 
 ## gui/bui_ext.c
-Depends on: `gui/bui_shared.h`
-- `ext_bg_start` (function) `gui/bui_ext.c:12` `void ext_bg_start(browser_window *w)`
-- `ext_bg_stop` (function) `gui/bui_ext.c:26` `void ext_bg_stop(browser_window *w)`
-- `tabs_to_api` (function) `gui/bui_ext.c:72` `static void tabs_to_api(browser_window *w)` -- memcpy(text + n, f->inject_css ? "\n" : "\n;\n", f->inject_css ?
-- `is_tabs_call` (function) `gui/bui_ext.c:85` `static int is_tabs_call(const char *d, size_t len)` -- /* The window's tabs as tabs.query sees them (spec/ext_background.md 4b). static void tabs_to_api(browser_window *w)...
-- `deliver` (function) `gui/bui_ext.c:128` `static void deliver(browser_window *w, xm_delivery *d)` -- Hands one delivery to its end: a window through the cross-window queue (it may be parked or a * frame), a background...
-- `notices` (function) `gui/bui_ext.c:141` `static void notices(browser_window *w, const xm_req *g, size_t n)`
-- `ext_route_page` (function) `gui/bui_ext.c:148` `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
+Depends on: `gui/bui_shared.h`, `include/ext_persist.h`
+- `storage_restore` (function) `gui/bui_ext.c:15` `static void storage_restore(browser_window *w, size_t i)` -- storage.local/sync of ext i from its sealed file (spec/ext_background.md 4b).
+- `ext_storage_flush` (function) `gui/bui_ext.c:29` `int ext_storage_flush(browser_window *w, uint64_t now, int force)`
+- `ext_bg_start` (function) `gui/bui_ext.c:47` `void ext_bg_start(browser_window *w)`
+- `ext_bg_stop` (function) `gui/bui_ext.c:61` `void ext_bg_stop(browser_window *w)`
+- `tabs_to_api` (function) `gui/bui_ext.c:108` `static void tabs_to_api(browser_window *w)` -- memcpy(text + n, f->inject_css ? "\n" : "\n;\n", f->inject_css ?
+- `is_tabs_call` (function) `gui/bui_ext.c:121` `static int is_tabs_call(const char *d, size_t len)` -- /* The window's tabs as tabs.query sees them (spec/ext_background.md 4b). static void tabs_to_api(browser_window *w)...
+- `deliver` (function) `gui/bui_ext.c:165` `static void deliver(browser_window *w, xm_delivery *d)` -- Hands one delivery to its end: a window through the cross-window queue (it may be parked or a * frame), a background...
+- `notices` (function) `gui/bui_ext.c:178` `static void notices(browser_window *w, const xm_req *g, size_t n)`
+- `ext_route_page` (function) `gui/bui_ext.c:185` `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
          ...`
-- `ext_from_bg` (function) `gui/bui_ext.c:163` `void ext_from_bg(browser_window *w)`
-- `ext_window_gone` (function) `gui/bui_ext.c:183` `void ext_window_gone(browser_window *w, uint32_t uid)`
+- `ext_from_bg` (function) `gui/bui_ext.c:200` `void ext_from_bg(browser_window *w)`
+- `ext_window_gone` (function) `gui/bui_ext.c:220` `void ext_window_gone(browser_window *w, uint32_t uid)`
 
 ## gui/bui_fetch.c
 Depends on: `gui/bui_shared.h`

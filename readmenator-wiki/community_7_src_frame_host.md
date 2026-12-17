@@ -1,6 +1,6 @@
 # src: frame_host
 
-*Community 6 | 29 files | cohesion 0.51*
+*Community 7 | 29 files | cohesion 0.51*
 
 ## Definition
 
@@ -91,7 +91,7 @@ This community groups 29 file(s) rooted at `src` with dominant language c (cohes
 
 ## Connections
 
-- [EXTRACTED] depends_on community 1 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/freebug.h.
+- [EXTRACTED] depends_on community 1 <-> 7 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/freebug.h.
 
 ## Risks
 

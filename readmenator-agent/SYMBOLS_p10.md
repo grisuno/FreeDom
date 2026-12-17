@@ -3,6 +3,19 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `WID_GROUPS` | macro | `include/wire_identity.h:22` | `#define WID_GROUPS` |
+| `WID_H2_CONN_WINDOW` | macro | `include/wire_identity.h:48` | `#define WID_H2_CONN_WINDOW` |
+| `WID_H2_MAX_HDRS` | macro | `include/wire_identity.h:49` | `#define WID_H2_MAX_HDRS` |
+| `WID_H2_SETTINGS` | macro | `include/wire_identity.h:47` | `#define WID_H2_SETTINGS` |
+| `WID_RSL_MIN` | macro | `include/wire_identity.h:33` | `#define WID_RSL_MIN` |
+| `WID_RSL_VALUE` | macro | `include/wire_identity.h:32` | `#define WID_RSL_VALUE` |
+| `WID_SIGALGS` | macro | `include/wire_identity.h:23` | `#define WID_SIGALGS` |
+| `WID_SIGALGS_PQ` | macro | `include/wire_identity.h:27` | `#define WID_SIGALGS_PQ` |
+| `WID_TLS12_CIPHERS` | macro | `include/wire_identity.h:16` | `#define WID_TLS12_CIPHERS` |
+| `WID_TLS13_CIPHERS` | macro | `include/wire_identity.h:15` | `#define WID_TLS13_CIPHERS` |
+| `wid_dc_body` | variable | `include/wire_identity.h:43` | `extern const uint8_t wid_dc_body[WID_DC_LEN];` |
+| `wid_ech_grease` | function | `include/wire_identity.h:85` | `size_t wid_ech_grease(const uint8_t *rnd, size_t rnd_len, uint8_t *out, size_t cap);` |
+| `wid_h2_hdr` | struct | `include/wire_identity.h:51` | `` |
 | `wid_h2_order` | function | `include/wire_identity.h:77` | `size_t wid_h2_order(const wid_h2_hdr *in, size_t n, wid_h2_hdr *out, size_t cap);` |
 | `wid_h2_rank` | function | `include/wire_identity.h:72` | `int wid_h2_rank(const uint8_t *name, size_t len);` |
 | `wid_h2_setting` | struct | `include/wire_identity.h:46` | `` |
@@ -483,18 +496,5 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 | `interp_table_layout` | function | `src/css.c:349` | `int interp_table_layout(const char *v)` |
 | `interp_tabsize` | function | `src/css.c:165` | `int interp_tabsize(const char *v)` |
 | `interp_text_overflow` | function | `src/css.c:279` | `int interp_text_overflow(const char *v)` |
-| `interp_text_rendering` | function | `src/css.c:788` | `int interp_text_rendering(const char *v)` |
-| `interp_textdeco` | function | `src/css.c:137` | `int interp_textdeco(const char *v)` |
-| `interp_textdeco_style` | function | `src/css.c:166` | `int interp_textdeco_style(const char *v)` |
-| `interp_textdeco_thickness` | function | `src/css.c:167` | `int interp_textdeco_thickness(const char *v)` |
-| `interp_texttransform` | function | `src/css.c:160` | `int interp_texttransform(const char *v)` |
-| `interp_transition_property` | function | `src/css.c:163` | `int interp_transition_property(const char *v)` |
-| `interp_user_select` | function | `src/css.c:372` | `int interp_user_select(const char *v)` |
-| `interp_visibility` | function | `src/css.c:208` | `int interp_visibility(const char *v)` |
-| `interp_weight` | function | `src/css.c:129` | `int interp_weight(const char *v)` |
-| `interp_whitespace` | function | `src/css.c:164` | `int interp_whitespace(const char *v)` |
-| `interp_word_break` | function | `src/css.c:285` | `int interp_word_break(const char *v)` |
-| `interpret_decls` | function | `src/css.c:1010` | `size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap,                       ...` |
-| `layer` | function | `src/css.c:455` | `* first layer (the one painted) -- so `background: url(x) no-repeat` stops tiling  * and a later ...` |
 
 Next: [SYMBOLS_p11.md](SYMBOLS_p11.md)

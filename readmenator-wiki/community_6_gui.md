@@ -1,14 +1,14 @@
 # gui
 
-*Community 5 | 31 files | cohesion 0.97*
+*Community 6 | 30 files | cohesion 0.94*
 
 ## Definition
 
-This community groups 31 file(s) rooted at `gui` with dominant language c (cohesion 0.97). Central symbols: `ALIVE`, `BALANCE_MAX_LINES`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`, `FBW_COPY_BTN_H`, `FBW_COPY_BTN_W`, `FBW_GUTTER`, `FBW_H`. Core file: `gui/bui_shared.h` (422 symbols). Documented purpose: bui_border -- the four borders of a box (CSS Backgrounds 3 section 5)..
+This community groups 30 file(s) rooted at `gui` with dominant language c (cohesion 0.94). Central symbols: `ALIVE`, `BALANCE_MAX_LINES`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`, `FBW_COPY_BTN_H`, `FBW_COPY_BTN_W`, `FBW_GUTTER`, `FBW_H`. Core file: `gui/bui_shared.h` (423 symbols). Documented purpose: bui_border -- the four borders of a box (CSS Backgrounds 3 section 5)..
 
 ## Files
 
-### `gui` (31 files)
+### `gui` (30 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -21,7 +21,6 @@ This community groups 31 file(s) rooted at `gui` with dominant language c (cohes
 | `gui/bui_docflow.c` | c | utility | 13 | no |
 | `gui/bui_events.c` | c | infrastructure | 38 | no |
 | `gui/bui_export.c` | c | utility | 33 | no |
-| `gui/bui_ext.c` | c | utility | 9 | no |
 | `gui/bui_fetch.c` | c | utility | 49 | no |
 | `gui/bui_flow.c` | c | utility | 21 | no |
 | `gui/bui_frame.c` | c | utility | 24 | no |
@@ -32,8 +31,9 @@ This community groups 31 file(s) rooted at `gui` with dominant language c (cohes
 | `gui/bui_layout.h` | h | presentation | 82 | no |
 | `gui/bui_load.c` | c | utility | 63 | no |
 | `gui/bui_media.c` | c | utility | 20 | no |
+| `gui/bui_minsize.c` | c | utility | 7 | yes |
 
-*... and 11 more files in this community.*
+*... and 10 more files in this community.*
 
 
 ## Key Symbols
@@ -71,12 +71,13 @@ This community groups 31 file(s) rooted at `gui` with dominant language c (cohes
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 30
-- Cross-boundary resolved imports (EXTRACTED): 1
+- Internal resolved imports (EXTRACTED): 29
+- Cross-boundary resolved imports (EXTRACTED): 2
 
 ## Connections
 
-- [EXTRACTED] depends_on community 5 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
+- [EXTRACTED] depends_on community 5 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_ext.c imports gui/bui_shared.h.
+- [EXTRACTED] depends_on community 6 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
 
 ## Risks
 
@@ -98,9 +99,9 @@ This community groups 31 file(s) rooted at `gui` with dominant language c (cohes
 
 ## Open Questions
 
-- Why do 26 file(s) lack file-level docs (e.g. `gui/browser_ui.c`)? What purpose do they serve?
+- Why do 25 file(s) lack file-level docs (e.g. `gui/browser_ui.c`)? What purpose do they serve?
 - What would break if the most connected file in gui changed?
-- Should gui be split, given cohesion 0.97?
+- Should gui be split, given cohesion 0.94?
 
 ## Sources
 
@@ -113,7 +114,6 @@ This community groups 31 file(s) rooted at `gui` with dominant language c (cohes
 - `gui/bui_docflow.c`
 - `gui/bui_events.c`
 - `gui/bui_export.c`
-- `gui/bui_ext.c`
 - `gui/bui_fetch.c`
 - `gui/bui_flow.c`
 - `gui/bui_frame.c`
@@ -124,4 +124,5 @@ This community groups 31 file(s) rooted at `gui` with dominant language c (cohes
 - `gui/bui_layout.h`
 - `gui/bui_load.c`
 - `gui/bui_media.c`
-- *... and 11 more*
+- `gui/bui_minsize.c`
+- *... and 10 more*

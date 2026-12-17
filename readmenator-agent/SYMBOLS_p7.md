@@ -3,6 +3,19 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `NULL` | function | `include/html_parse.h:137` | `* NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */...` |
+| `cfg` | function | `include/html_parse.h:60` | `* policy in cfg (cfg == NULL => secure defaults). No script is ever executed. * html == NULL or out == NULL =>...` |
+| `dropped` | function | `include/html_parse.h:50` | `* dropped (not executed). */ #define HP_MAX_SCRIPTS ((size_t)4096) /* Returns a configuration with the secure...` |
+| `hp_config` | struct | `include/html_parse.h:32` | `` |
+| `hp_document` | type_alias | `include/html_parse.h:42` | `typedef struct hp_document hp_document;` |
+| `hp_document_free` | function | `include/html_parse.h:148` | `void hp_document_free(hp_document *doc);` |
+| `hp_document_root` | function | `include/html_parse.h:154` | `const void *hp_document_root(const hp_document *doc);` |
+| `hp_element_count` | function | `include/html_parse.h:66` | `size_t hp_element_count(const hp_document *doc);` |
+| `hp_event_handler_count` | function | `include/html_parse.h:68` | `size_t hp_event_handler_count(const hp_document *doc);` |
+| `hp_extract_text` | function | `include/html_parse.h:72` | `char *hp_extract_text(const hp_document *doc, size_t *out_len);` |
+| `hp_free` | function | `include/html_parse.h:145` | `void hp_free(char *buf);` |
+| `hp_free_scripts` | function | `include/html_parse.h:119` | `void hp_free_scripts(hp_script *scripts, size_t count);` |
+| `hp_free_stylesheets` | function | `include/html_parse.h:142` | `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);` |
 | `hp_get_title` | function | `include/html_parse.h:73` | `char *hp_get_title(const hp_document *doc, size_t *out_len);` |
 | `hp_line_of` | function | `include/html_parse.h:94` | `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from);` |
 | `hp_script` | struct | `include/html_parse.h:79` | `` |
@@ -483,18 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `mst_init` | struct | `include/mse_store.h:25` | `` |
 | `mst_open` | function | `include/mse_store.h:49` | `void mst_open(mst_store *s, size_t max_bytes);` |
 | `mst_range` | struct | `include/mse_store.h:47` | `` |
-| `mst_ranges` | function | `include/mse_store.h:65` | `size_t mst_ranges(const mst_store *s, mst_range *out, size_t max);` |
-| `mst_remove` | function | `include/mse_store.h:59` | `void mst_remove(mst_store *s, int64_t a_us, int64_t b_us);` |
-| `mst_seg` | struct | `include/mse_store.h:27` | `` |
-| `mst_status` | enum | `include/mse_store.h:43` | `` |
-| `mst_store` | struct | `include/mse_store.h:35` | `` |
-| `FREEDOM_MSE_WIRE_H` | macro | `include/mse_wire.h:2` | `#define FREEDOM_MSE_WIRE_H` |
-| `MW_F_ENDED` | macro | `include/mse_wire.h:52` | `#define MW_F_ENDED` |
-| `MW_F_PLAYING` | macro | `include/mse_wire.h:50` | `#define MW_F_PLAYING` |
-| `MW_F_SEEKING` | macro | `include/mse_wire.h:53` | `#define MW_F_SEEKING` |
-| `MW_F_WAITING` | macro | `include/mse_wire.h:51` | `#define MW_F_WAITING` |
-| `MW_MAX_PAYLOAD` | macro | `include/mse_wire.h:21` | `#define MW_MAX_PAYLOAD` |
-| `MW_MAX_PLAYERS` | macro | `include/mse_wire.h:18` | `#define MW_MAX_PLAYERS` |
-| `MW_MAX_RANGES` | macro | `include/mse_wire.h:20` | `#define MW_MAX_RANGES` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

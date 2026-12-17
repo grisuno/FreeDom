@@ -1032,3 +1032,82 @@ int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, c
     *rules = b.p; *rules_len = b.n;
     return 0;
 }
+
+/* --- persistence image (tanda 134) --- */
+
+#define XA_IMG_MAGIC "FXS1"
+
+static void put_u32(xb *b, size_t v) {
+    char c[4] = { (char)(v & 0xffu), (char)((v >> 8) & 0xffu), (char)((v >> 16) & 0xffu), (char)((v >> 24) & 0xffu) };
+    put(b, c, 4);
+}
+
+static uint32_t get_u32(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len) {
+    if (len != NULL) *len = 0;
+    if (s == NULL || len == NULL || ext >= XA_MAX_EXTS || !s->e[ext].on) return NULL;
+    const xa_ext *x = &s->e[ext];
+    xb b = { 0 };
+    put(&b, XA_IMG_MAGIC, 4);
+    static const int areas[2] = { 0, 2 };
+    for (int k = 0; k < 2; ++k) {
+        const xa_area *a = &x->area[areas[k]];
+        for (size_t i = 0; i < a->n; ++i) {
+            char tag = (char)areas[k];
+            put(&b, &tag, 1);
+            put_u32(&b, a->v[i].klen);
+            put_u32(&b, a->v[i].vlen);
+            put(&b, a->v[i].key, a->v[i].klen);
+            put(&b, a->v[i].val, a->v[i].vlen);
+        }
+    }
+    if (b.bad) { free(b.p); return NULL; }
+    *len = b.n;
+    return (uint8_t *)b.p;
+}
+
+int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len) {
+    if (s == NULL || img == NULL || ext >= XA_MAX_EXTS || !s->e[ext].on) return -1;
+    if (len < 4 || memcmp(img, XA_IMG_MAGIC, 4) != 0) return -1;
+    xa_area fresh[3];
+    memset(fresh, 0, sizeof fresh);
+    size_t i = 4;
+    int ok = 1;
+    while (ok && i < len) {
+        if (len - i < 9) { ok = 0; break; }
+        int ai = img[i];
+        size_t kl = get_u32(img + i + 1), vl = get_u32(img + i + 5);
+        i += 9;
+        if ((ai != 0 && ai != 2) || kl > len - i || vl > len - i - kl || vl == 0) { ok = 0; break; }
+        const char *k = (const char *)img + i, *v = k + kl;
+        xa_area *a = &fresh[ai];
+        if (memchr(k, '\0', kl) != NULL || area_find(a, k, kl) >= 0 || a->n >= XA_MAX_KEYS
+            || kl + vl > XA_MAX_AREA - a->bytes) { ok = 0; break; }
+        jsl_doc *d = jsl_parse(v, vl, JSL_LARGE);
+        ok = d != NULL;
+        jsl_free(d);
+        if (!ok) break;
+        if (a->n == a->cap) {
+            size_t nc = a->cap ? a->cap * 2 : 16;
+            xa_kv *g = (xa_kv *)realloc(a->v, nc * sizeof *g);
+            if (g == NULL) { ok = 0; break; }
+            a->v = g;
+            a->cap = nc;
+        }
+        char *kk = dupn(k, kl), *vv = dupn(v, vl);
+        if (kk == NULL || vv == NULL) { free(kk); free(vv); ok = 0; break; }
+        a->v[a->n++] = (xa_kv){ kk, kl, vv, vl };
+        a->bytes += kl + vl;
+        i += kl + vl;
+    }
+    if (!ok) { area_free(&fresh[0]); area_free(&fresh[2]); return -1; }
+    xa_ext *x = &s->e[ext];
+    area_free(&x->area[0]);
+    area_free(&x->area[2]);
+    x->area[0] = fresh[0];
+    x->area[2] = fresh[2];
+    return 0;
+}

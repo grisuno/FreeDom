@@ -2,6 +2,10 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/frame_host.c` -> `include/frame_host.h`
+- `src/frame_host.c` -> `include/freebug.h`
+- `src/frame_host.c` -> `include/req_meta.h`
+- `src/frame_host.c` -> `include/video_scan.h`
 - `src/frame_host.c` -> `include/webext_store.h`
 - `src/freebug.c` -> `include/freebug.h`
 - `src/freedom.c` -> `include/dom_debug.h`
@@ -488,13 +492,9 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_exact_key.c` -> `include/exact_key.h`
 - `tests/test_ext_api.c` -> `include/ext_api.h`
 - `tests/test_ext_msg.c` -> `include/ext_msg.h`
+- `tests/test_ext_persist.c` -> `include/ext_persist.h`
 - `tests/test_fb_cmdline.c` -> `include/fb_cmdline.h`
 - `tests/test_fb_cmdline.c` -> `include/freebug.h`
 - `tests/test_fb_panes.c` -> `include/fb_panes.h`
-- `tests/test_find_text.c` -> `include/find_text.h`
-- `tests/test_flex_layout.c` -> `include/flex_layout.h`
-- `tests/test_form.c` -> `include/form.h`
-- `tests/test_frame_broker.c` -> `include/frame_broker.h`
-- `tests/test_frame_clock.c` -> `include/frame_clock.h`
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

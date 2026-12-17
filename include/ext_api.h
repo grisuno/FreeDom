@@ -84,6 +84,15 @@ char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);
 
 /* ext's network rules now (spec/dnr.md 1b): *ids the enabled ruleset ids (JSON array of strings)
  * and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */
+/* The persistent areas (local, sync) of ext as one image (spec/ext_background.md 4b, tanda 134):
+ * "FXS1" then records [area u8][key len u32le][value len u32le][key][value JSON]. NULL (ext unknown,
+ * OOM). Session never leaves RAM. */
+uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len);
+
+/* Replaces ext's local and sync areas with an image from xa_storage_dump, after checking ALL of it
+ * (known area, key without NUL and not repeated, value is JSON, quotas). 0, or -1 with nothing changed. */
+int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);
+
 /* The window's tabs now, for tabs.query/tabs.get (replaces the previous list). 0, or -1 (OOM,
  * more than XA_MAX_TABS: nothing changed). */
 int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);

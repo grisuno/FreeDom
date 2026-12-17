@@ -137,6 +137,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_events.c` -> `gui/bui_shared.h`
 - `gui/bui_export.c` -> `gui/bui_shared.h`
 - `gui/bui_ext.c` -> `gui/bui_shared.h`
+- `gui/bui_ext.c` -> `include/ext_persist.h`
 - `gui/bui_fetch.c` -> `gui/bui_shared.h`
 - `gui/bui_flow.c` -> `gui/bui_shared.h`
 - `gui/bui_frame.c` -> `gui/bui_shared.h`
@@ -284,6 +285,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/dom.h` -> `include/html_parse.h`
 - `include/dom_debug.h` -> `include/render_doc.h`
 - `include/ext_host.h` -> `include/webext_store.h`
+- `include/ext_persist.h` -> `include/local_store.h`
 - `include/form.h` -> `include/url.h`
 - `include/frame_host.h` -> `include/js_geom.h`
 - `include/frame_host.h` -> `include/page_view.h`
@@ -481,6 +483,8 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/ext_host.c` -> `include/webext.h`
 - `src/ext_host.c` -> `include/webext_store.h`
 - `src/ext_msg.c` -> `include/ext_msg.h`
+- `src/ext_persist.c` -> `include/disk_store.h`
+- `src/ext_persist.c` -> `include/ext_persist.h`
 - `src/fb_cmdline.c` -> `include/fb_cmdline.h`
 - `src/fb_cmdline.c` -> `include/fb_panes.h`
 - `src/fb_cmdline.c` -> `include/freebug.h`
@@ -492,9 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/frame_broker.c` -> `include/frame_broker.h`
 - `src/frame_clock.c` -> `include/frame_clock.h`
 - `src/frame_host.c` -> `include/frame_broker.h`
-- `src/frame_host.c` -> `include/frame_host.h`
-- `src/frame_host.c` -> `include/freebug.h`
-- `src/frame_host.c` -> `include/req_meta.h`
-- `src/frame_host.c` -> `include/video_scan.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

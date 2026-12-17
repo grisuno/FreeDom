@@ -1,12 +1,12 @@
 # `include/ext_api.h`
 
-> Source: [include/ext_api.h:1](../../include/ext_api.h#L1) | language `h` | coverage 40.0% | [API index](../index.md)
+> Source: [include/ext_api.h:1](../../include/ext_api.h#L1) | language `h` | coverage 44.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`xa_result`](#xa_result), [`xa_tab`](#xa_tab)
 - **Type Aliases:** [`xa_state`](#xa_state), [`id`](#id)
-- **Functions:** [`xa_new`](#xa_new), [`xa_free`](#xa_free), [`xa_add_ext`](#xa_add_ext), [`xa_call`](#xa_call), [`xa_result_free`](#xa_result_free), [`res`](#res), [`xa_inject_message`](#xa_inject_message), [`xa_scripts_manifest`](#xa_scripts_manifest), [`rules`](#rules), [`xa_net_state`](#xa_net_state)
+- **Functions:** [`xa_new`](#xa_new), [`xa_free`](#xa_free), [`xa_add_ext`](#xa_add_ext), [`xa_call`](#xa_call), [`xa_result_free`](#xa_result_free), [`res`](#res), [`xa_inject_message`](#xa_inject_message), [`xa_scripts_manifest`](#xa_scripts_manifest), [`rules`](#rules), [`xa_storage_restore`](#xa_storage_restore), [`xa_set_tabs`](#xa_set_tabs), [`xa_net_state`](#xa_net_state)
 - **Macros:** [`XA_MAX_EXTS`](#xa_max_exts), [`XA_MAX_AREA`](#xa_max_area), [`XA_MAX_KEYS`](#xa_max_keys), [`XA_MAX_SCRIPTS`](#xa_max_scripts), [`XA_MAX_RULES`](#xa_max_rules), [`XA_MAX_CALL`](#xa_max_call), [`XA_MAX_TARGETS`](#xa_max_targets), [`XA_MAX_FILES`](#xa_max_files), [`XA_MAX_INJECT`](#xa_max_inject), [`XA_MAX_TABS`](#xa_max_tabs)
 
 ## Type Diagram
@@ -279,7 +279,7 @@ For the store's dynamic layer. NULL on OOM.
 `function` | [include/ext_api.h:86](../../include/ext_api.h#L86)
 
 ```c
-* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The window's tabs now, for tabs.query/tabs.get (replaces the previous list). 0, or -1 (OOM, * more t
+* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent areas (local, sync) of ext as one image (spec/ext_background.md 4b, tanda 134): * "FX
 ```
 
 **Parameters**
@@ -292,11 +292,68 @@ For the store's dynamic layer. NULL on OOM.
 
 ---
 
+<a id="xa_storage_restore"></a>
+
+### `xa_storage_restore`
+
+`function` | [include/ext_api.h:94](../../include/ext_api.h#L94)
+
+```c
+int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);
+```
+
+Replaces ext's local and sync areas with an image from xa_storage_dump, after checking ALL of it (known area, key without NUL and not repeated, value is JSON, quotas).
+
+0, or -1 with nothing changed.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `xa_state *` |  |  |
+| `ext` | `uint16_t` |  |  |
+| `img` | `uint8_t *` |  |  |
+| `len` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="xa_set_tabs"></a>
+
+### `xa_set_tabs`
+
+`function` | [include/ext_api.h:98](../../include/ext_api.h#L98)
+
+```c
+int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);
+```
+
+The window's tabs now, for tabs.query/tabs.get (replaces the previous list).
+
+0, or -1 (OOM, more than XA_MAX_TABS: nothing changed).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `xa_state *` |  |  |
+| `tabs` | `xa_tab *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput)
+
+---
+
 <a id="xa_net_state"></a>
 
 ### `xa_net_state`
 
-`function` | [include/ext_api.h:91](../../include/ext_api.h#L91)
+`function` | [include/ext_api.h:100](../../include/ext_api.h#L100)
 
 ```c
 int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);

@@ -1,6 +1,20 @@
 # API (page 13 of 20)
 Previous: [API_p12.md](API_p12.md)
 
+## src/form.c
+Depends on: `include/form.h`
+- `put_char` (function) `src/form.c:17` `static int put_char(char *out, size_t outsz, size_t *pos, char c)` -- No I/O, no global state.
+- `enc_component` (function) `src/form.c:25` `static int enc_component(const char *s, char *out, size_t outsz, size_t *pos)` -- Encodes one component per the WHATWG application/x-www-form-urlencoded byte * serialiser.
+- `fm_encode` (function) `src/form.c:43` `fm_status fm_encode(const fm_field *fields, size_t n,
+                    char *out, size_t outsz...`
+- `copy_fit` (function) `src/form.c:66` `static int copy_fit(char *dst, size_t dstsz, const char *src)` -- if (fields[i].name == NULL) continue; /* a nameless control is not submitted if (!first && put_char(out, outsz...
+- `clean_action` (function) `src/form.c:75` `static int clean_action(const char *action, char *out, size_t outsz)` -- Removes TAB/LF/CR and trims leading/trailing ASCII spaces (WHATWG cleaning of a * URL-bearing attribute).
+- `strip_query` (function) `src/form.c:93` `static void strip_query(char *url)` -- if (c == '\t' || c == '\n' || c == '\r') continue; if (o + 1 >= outsz) return -1; out[o++] = c; } out[o] = '\0'...
+- `resolve_target` (function) `src/form.c:101` `static fm_block_reason resolve_target(const char *base, const char *act,
+                        ...` -- Resolves the cleaned action into a validated absolute https URL R, or returns a * block reason.
+- `fm_build` (function) `src/form.c:120` `fm_status fm_build(const char *base, const char *action, fm_method method,
+                   con...`
+
 ## src/frame_broker.c
 Depends on: `include/frame_broker.h`
 - `lc` (function) `src/frame_broker.c:9` `static char lc(char c)`
@@ -462,39 +476,6 @@ Depends on: `include/input_queue.h`
 - `iq_hold` (function) `src/input_queue.c:118` `void iq_hold(iq_queue *q)`
 - `iq_release` (function) `src/input_queue.c:122` `int iq_release(iq_queue *q, iq_item *up)`
 - `iq_clear` (function) `src/input_queue.c:132` `void iq_clear(iq_queue *q)`
-
-## src/interp.c
-Depends on: `include/interp.h`
-- `sample_bezier_x` (function) `src/interp.c:18` `static double sample_bezier_x(double t, double cx1, double cx2)`
-- `sample_bezier_dx` (function) `src/interp.c:23` `static double sample_bezier_dx(double t, double cx1, double cx2)`
-- `sample_bezier_y` (function) `src/interp.c:29` `static double sample_bezier_y(double t, double cy1, double cy2)`
-- `solve_bezier_t` (function) `src/interp.c:35` `static double solve_bezier_t(double x, double cx1, double cx2)` -- } static double sample_bezier_dx(double t, double cx1, double cx2) { return 3.0 * cx1 * (1.0 - 4.0 * t + 3.0 * t *...
-- `ip_ease` (function) `src/interp.c:55` `double ip_ease(double t, const ip_ease_fn *fn)`
-- `ip_ease` (function) `src/interp.c:64` `case IP_EASE_EASE:
-        return ip_ease(t, &(ip_ease_fn)`
-- `ip_ease` (function) `src/interp.c:70` `case IP_EASE_EASE_IN:
-        return ip_ease(t, &(ip_ease_fn)`
-- `ip_ease` (function) `src/interp.c:76` `case IP_EASE_EASE_OUT:
-        return ip_ease(t, &(ip_ease_fn)`
-- `ip_ease` (function) `src/interp.c:82` `case IP_EASE_EASE_IN_OUT:
-        return ip_ease(t, &(ip_ease_fn)`
-- `ip_lerp` (function) `src/interp.c:134` `double ip_lerp(double a, double b, double t)`
-- `ip_lerp_color` (function) `src/interp.c:139` `uint32_t ip_lerp_color(uint32_t c1, uint32_t c2, double t)`
-- `ip_interp` (function) `src/interp.c:162` `double ip_interp(ip_val_kind kind, double a, double b, double t)`
-- `ip_kf_interp` (function) `src/interp.c:175` `double ip_kf_interp(ip_val_kind val_kind, const ip_keyframe *kf,
-                    int n_kf, do...`
-- `ip_anim_init` (function) `src/interp.c:196` `void ip_anim_init(ip_anim *a, ip_val_kind vk, const ip_ease_fn *ease,
-                  const ip_...`
-- `anim_effective_dir_for` (function) `src/interp.c:222` `static int anim_effective_dir_for(const ip_anim *a, int iter)`
-- `anim_effective_dir` (function) `src/interp.c:232` `static int anim_effective_dir(const ip_anim *a)`
-- `ip_anim_tick` (function) `src/interp.c:236` `int ip_anim_tick(ip_anim *a, double dt_ms)`
-- `ip_anim_current` (function) `src/interp.c:282` `double ip_anim_current(const ip_anim *a)`
-- `ip_anim_done` (function) `src/interp.c:320` `int ip_anim_done(const ip_anim *a)`
-
-## src/js_adopt.c
-Depends on: `include/js_adopt.h`, `src/js_native_internal.h`
-- `jad_install` (function) `src/js_adopt.c:92` `int jad_install(js_context *jc)`
-- `jad_take` (function) `src/js_adopt.c:102` `int jad_take(js_context *jc, char **out, size_t *len)`
 
 
 Next: [API_p14.md](API_p14.md)

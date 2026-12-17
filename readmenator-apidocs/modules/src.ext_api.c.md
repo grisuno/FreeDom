@@ -1,12 +1,13 @@
 # `src/ext_api.c`
 
-> Source: [src/ext_api.c:1](../../src/ext_api.c#L1) | language `c` | coverage 16.7% | [API index](../index.md)
+> Source: [src/ext_api.c:1](../../src/ext_api.c#L1) | language `c` | coverage 22.2% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`xb`](#xb), [`xa_kv`](#xa_kv), [`xa_area`](#xa_area), [`xa_sl`](#xa_sl), [`xa_cs`](#xa_cs), [`xa_rule`](#xa_rule), [`xa_rules`](#xa_rules), [`xa_ext`](#xa_ext), [`xa_tabrec`](#xa_tabrec), [`xa_state`](#xa_state)
 - **Type Aliases:** [`id`](#id), [`on`](#on), [`id`](#id)
-- **Functions:** [`xa_new`](#xa_new), [`xa_free`](#xa_free), [`xa_add_ext`](#xa_add_ext), [`xa_set_tabs`](#xa_set_tabs), [`xa_call`](#xa_call), [`xa_wire`](#xa_wire), [`xa_inject_message`](#xa_inject_message), [`xa_result_free`](#xa_result_free), [`xa_scripts_manifest`](#xa_scripts_manifest), [`xa_net_state`](#xa_net_state)
+- **Functions:** [`xa_new`](#xa_new), [`xa_free`](#xa_free), [`xa_add_ext`](#xa_add_ext), [`xa_set_tabs`](#xa_set_tabs), [`xa_call`](#xa_call), [`xa_wire`](#xa_wire), [`xa_inject_message`](#xa_inject_message), [`xa_result_free`](#xa_result_free), [`xa_scripts_manifest`](#xa_scripts_manifest), [`xa_net_state`](#xa_net_state), [`xa_storage_dump`](#xa_storage_dump), [`xa_storage_restore`](#xa_storage_restore)
+- **Macros:** [`XA_IMG_MAGIC`](#xa_img_magic)
 
 ## Type Diagram
 
@@ -69,6 +70,7 @@ flowchart LR
     n_src_css_nest_c__put_357["css_nest.put"]
     n_src_ext_api_c__xa_scripts_manifest(["xa_scripts_manifest"])
     n_src_ext_api_c__xa_net_state(["xa_net_state"])
+    n_src_ext_api_c__XA_IMG_MAGIC(["XA_IMG_MAGIC"])
     n_src_ext_api_c__xa_free --> n_src_ext_api_c__xa_set_tabs
     n_src_ext_api_c__xa_call --> n_src_ext_api_c__xa_result_free
     n_src_ext_api_c__xa_wire --> n_src_ext_api_c__xa_call
@@ -92,6 +94,7 @@ flowchart LR
     n_src_ext_api_c__xa_inject_message -.-> n_src_css_nest_c__put_357
     n_src_ext_api_c__xa_scripts_manifest -.-> n_src_css_nest_c__put_357
     n_src_ext_api_c__xa_net_state -.-> n_src_css_nest_c__put_357
+    n_src_ext_api_c__XA_IMG_MAGIC -.-> n_src_css_nest_c__put_357
 ```
 
 ## Structs
@@ -331,6 +334,10 @@ Declares extension ext from its manifest JSON.
 int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)
 ```
 
+The window's tabs now, for tabs.query/tabs.get (replaces the previous list).
+
+0, or -1 (OOM, more than XA_MAX_TABS: nothing changed).
+
 **Parameters**
 
 | Name | Type | Default | Description |
@@ -341,7 +348,9 @@ int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`xa_free`](#xa_free)
+> **Inherited:** Documentation from [`xa_set_tabs`](#xa_set_tabs) (include/ext_api.h:98).
+
+*Called by:* [`xa_free`](#xa_free)
 
 ---
 
@@ -510,6 +519,79 @@ int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, c
 | `rules_len` | `size_t *` |  |  |
 
 **Returns:** `int`
+
+*Calls:* [`put`](src.css_nest.c.md#put)
+
+---
+
+<a id="xa_storage_dump"></a>
+
+### `xa_storage_dump`
+
+`function` | [src/ext_api.c:1049](../../src/ext_api.c#L1049)
+
+```c
+uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `xa_state *` |  |  |
+| `ext` | `uint16_t` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `uint8_t *`
+
+*Calls:* [`put`](src.css_nest.c.md#put)
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`ext_storage_flush`](gui.bui_ext.c.md#ext_storage_flush)
+
+---
+
+<a id="xa_storage_restore"></a>
+
+### `xa_storage_restore`
+
+`function` | [src/ext_api.c:1072](../../src/ext_api.c#L1072)
+
+```c
+int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len)
+```
+
+Replaces ext's local and sync areas with an image from xa_storage_dump, after checking ALL of it (known area, key without NUL and not repeated, value is JSON, quotas).
+
+0, or -1 with nothing changed.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `xa_state *` |  |  |
+| `ext` | `uint16_t` |  |  |
+| `img` | `uint8_t *` |  |  |
+| `len` | `size_t` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`xa_storage_restore`](#xa_storage_restore) (include/ext_api.h:94).
+
+*Calls:* [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_parse`](include.json_lite.h.md#jsl_parse)
+
+---
+
+## Macros
+
+<a id="xa_img_magic"></a>
+
+### `XA_IMG_MAGIC`
+
+`macro` | [src/ext_api.c:1038](../../src/ext_api.c#L1038)
+
+```c
+#define XA_IMG_MAGIC
+```
 
 *Calls:* [`put`](src.css_nest.c.md#put)
 

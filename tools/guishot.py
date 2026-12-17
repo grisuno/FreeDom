@@ -18,6 +18,8 @@ author CSS must be in the repository's allow.conf and js.conf (the trusted-host 
 ~/.config/freedom and FREEDOM_HOSTS_DIR is left unset, so the search path is the one a real
 launch has. --cwd DIR starts the window from another working directory.
 
+--home DIR keeps the session's HOME in DIR across runs (what the window saved, such as extension
+storage, is there for the next run); --profile seeds it only when it is empty.
 --reload reloads the first tab once after --wait: an extension's background registers its
 content scripts at start-up (scripting.registerContentScripts), so only a later load has them.
 
@@ -55,6 +57,8 @@ def main():
     ap.add_argument("--log", default=None, help="keep the window's stderr in this file")
     ap.add_argument("--profile", default=None, help="copy this config directory into the session")
     ap.add_argument("--cwd", default=None, help="working directory of the window")
+    ap.add_argument("--home", default=None,
+                    help="use this HOME and keep it (a second run sees what the first saved); --profile only seeds it once")
     ap.add_argument("--reload", action="store_true",
                     help="reload the first tab after --wait (content scripts an extension registers at start-up)")
     ap.add_argument("urls", nargs="+")
@@ -72,14 +76,16 @@ def main():
         env, procs = started
         hosts = os.path.join(tmp, "hosts")
         shutil.copytree("config", hosts)
-        home = os.path.join(tmp, "home")
-        os.mkdir(home)
+        home = os.path.abspath(a.home) if a.home else os.path.join(tmp, "home")
+        os.makedirs(home, exist_ok=True)
         shot = os.path.join(tmp, "shot.png")
         renv = dict(env, HOME=home, FREEDOM_GUI_SHOT=shot,
                     FREEDOM_SMOOTH_SCROLL="0")   # one frame per scroll: the shot must land on the settled one
         if a.profile:
             renv.pop("FREEDOM_HOSTS_DIR", None)
-            shutil.copytree(a.profile, os.path.join(home, ".config", "freedom"))
+            dst = os.path.join(home, ".config", "freedom")
+            if not os.path.exists(dst):
+                shutil.copytree(a.profile, dst)
         else:
             renv["FREEDOM_HOSTS_DIR"] = hosts
         xenv = dict(os.environ, DISPLAY=env["DISPLAY"])

@@ -97,8 +97,8 @@ This community groups 46 file(s) rooted at `src` with dominant language c (cohes
 
 ## Risks
 
-- [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
 - [taint medium] `include/tab.h` -> `include/css_color.h` via `input` (3 hops)
+- [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
 
 ## Open Questions
 

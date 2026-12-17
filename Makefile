@@ -174,7 +174,7 @@ TEST_BINS := $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUI
                $(BUILD_DIR)/test_css_vars $(BUILD_DIR)/test_css_atrule $(BUILD_DIR)/test_css_mq \
                $(BUILD_DIR)/test_js_geom $(BUILD_DIR)/test_ws_hub \
                $(BUILD_DIR)/test_web_storage $(BUILD_DIR)/test_import_map \
-               $(BUILD_DIR)/test_json_lite $(BUILD_DIR)/test_webext $(BUILD_DIR)/test_zip_read $(BUILD_DIR)/test_dnr $(BUILD_DIR)/test_ext_msg $(BUILD_DIR)/test_js_adopt $(BUILD_DIR)/test_ext_api \
+               $(BUILD_DIR)/test_json_lite $(BUILD_DIR)/test_webext $(BUILD_DIR)/test_zip_read $(BUILD_DIR)/test_dnr $(BUILD_DIR)/test_ext_msg $(BUILD_DIR)/test_js_adopt $(BUILD_DIR)/test_ext_api $(BUILD_DIR)/test_ext_persist \
                $(BUILD_DIR)/test_webfont $(BUILD_DIR)/test_webfont_load \
                $(BUILD_DIR)/test_css_index $(BUILD_DIR)/test_box_blur \
                $(BUILD_DIR)/test_text_case $(BUILD_DIR)/test_css_computed \
@@ -567,6 +567,9 @@ $(BUILD_DIR)/test_dnr: $(TEST_DIR)/test_dnr.c $(BUILD_DIR)/dnr.o $(BUILD_DIR)/js
 
 $(BUILD_DIR)/test_ext_api: $(TEST_DIR)/test_ext_api.c $(BUILD_DIR)/ext_api.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lm $(CMOCKA_LIBS)
+
+$(BUILD_DIR)/test_ext_persist: $(TEST_DIR)/test_ext_persist.c $(BUILD_DIR)/ext_persist.o $(BUILD_DIR)/disk_store.o $(BUILD_DIR)/local_store.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(LS_LIBS) $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_ext_msg: $(TEST_DIR)/test_ext_msg.c $(BUILD_DIR)/ext_msg.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
@@ -1069,7 +1072,7 @@ $(BUILD_DIR)/freedom: $(SRC_DIR)/freedom.c $(TAB_OBJ) $(BUILD_DIR)/input_queue.o
                        $(BUILD_DIR)/dom_debug.o $(BUILD_DIR)/prefetch.o \
                        $(BUILD_DIR)/perf_trace.o \
                        $(BUILD_DIR)/prefs.o $(BUILD_DIR)/profile.o \
-                      $(BUILD_DIR)/disk_store.o $(BUILD_DIR)/local_store.o \
+                      $(BUILD_DIR)/disk_store.o $(BUILD_DIR)/ext_persist.o $(BUILD_DIR)/local_store.o \
                        $(BUILD_DIR)/cached_fetch.o $(BUILD_DIR)/http_cache.o $(BUILD_DIR)/pq_seal.o \
                        $(BUILD_DIR)/wl_guard.o \
                        $(BUILD_DIR)/tls_impersonate.o \

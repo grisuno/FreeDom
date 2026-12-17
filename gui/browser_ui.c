@@ -1162,6 +1162,8 @@ ui_status ui_run_browser(const char *start_url_arg) {
         {
             int ev_step = gui_eval_step(&w, now_ms());
             if (ev_step >= 0 && (tw_step < 0 || ev_step < tw_step)) tw_step = ev_step;
+            int xs_step = ext_storage_flush(&w, now_ms(), 0);
+            if (xs_step >= 0 && (tw_step < 0 || xs_step < tw_step)) tw_step = xs_step;
         }
         if (!w.running) break;
         while (wl_display_prepare_read(w.display) != 0) {

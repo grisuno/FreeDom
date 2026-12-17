@@ -303,6 +303,10 @@ Depends on: `include/ext_api.h`, `include/json_lite.h`, `include/webext.h`
 - `xa_result_free` (function) `src/ext_api.c:982` `void xa_result_free(xa_result *r)`
 - `xa_scripts_manifest` (function) `src/ext_api.c:991` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)`
 - `xa_net_state` (function) `src/ext_api.c:1004` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size...`
+- `put_u32` (function) `src/ext_api.c:1040` `static void put_u32(xb *b, size_t v)`
+- `get_u32` (function) `src/ext_api.c:1045` `static uint32_t get_u32(const uint8_t *p)`
+- `xa_storage_dump` (function) `src/ext_api.c:1049` `uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len)`
+- `xa_storage_restore` (function) `src/ext_api.c:1072` `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len)`
 
 ## src/ext_host.c
 Depends on: `include/ext_host.h`, `include/tab.h`, `include/webext.h`, `include/webext_store.h`
@@ -339,6 +343,16 @@ Depends on: `include/ext_msg.h`
 - `xm_from_bg` (function) `src/ext_msg.c:184` `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)`
 - `xm_notice` (function) `src/ext_msg.c:210` `int xm_notice(const xm_req *q, xm_delivery *out)`
 - `xm_delivery_free` (function) `src/ext_msg.c:215` `void xm_delivery_free(xm_delivery *d)`
+
+## src/ext_persist.c
+Depends on: `include/disk_store.h`, `include/ext_persist.h`
+- `xp_file_name` (function) `src/ext_persist.c:16` `int xp_file_name(const uint8_t key[LS_KEY_LEN], const char *ext_id, char out[XP_NAME_LEN + 1])`
+- `path_of` (function) `src/ext_persist.c:33` `static int path_of(const char *dir, const uint8_t key[LS_KEY_LEN], const char *id, char *p, size_...`
+- `xp_load` (function) `src/ext_persist.c:43` `xp_status xp_load(const char *profile_dir, const uint8_t key[LS_KEY_LEN], const char *ext_id,
+   ...`
+- `xp_save` (function) `src/ext_persist.c:59` `xp_status xp_save(const char *profile_dir, const uint8_t key[LS_KEY_LEN], const char *ext_id,
+   ...`
+- `xp_free` (function) `src/ext_persist.c:66` `void xp_free(uint8_t *buf, size_t len)`
 
 ## src/fb_cmdline.c
 Depends on: `include/fb_cmdline.h`, `include/fb_panes.h`, `include/freebug.h`
@@ -468,20 +482,6 @@ Depends on: `include/fmp4.h`
 - `traf` (function) `src/fmp4.c:194` `static int traf(const uint8_t *p, size_t n, f4_init *in, f4_seg *seg, int *any)`
 - `media` (function) `src/fmp4.c:231` `static f4_kind media(const box *moof, f4_init *in, f4_seg *seg)`
 - `f4_next` (function) `src/fmp4.c:244` `f4_kind f4_next(const uint8_t *d, size_t n, f4_init *init, f4_seg *seg)`
-
-## src/form.c
-Depends on: `include/form.h`
-- `put_char` (function) `src/form.c:17` `static int put_char(char *out, size_t outsz, size_t *pos, char c)` -- No I/O, no global state.
-- `enc_component` (function) `src/form.c:25` `static int enc_component(const char *s, char *out, size_t outsz, size_t *pos)` -- Encodes one component per the WHATWG application/x-www-form-urlencoded byte * serialiser.
-- `fm_encode` (function) `src/form.c:43` `fm_status fm_encode(const fm_field *fields, size_t n,
-                    char *out, size_t outsz...`
-- `copy_fit` (function) `src/form.c:66` `static int copy_fit(char *dst, size_t dstsz, const char *src)` -- if (fields[i].name == NULL) continue; /* a nameless control is not submitted if (!first && put_char(out, outsz...
-- `clean_action` (function) `src/form.c:75` `static int clean_action(const char *action, char *out, size_t outsz)` -- Removes TAB/LF/CR and trims leading/trailing ASCII spaces (WHATWG cleaning of a * URL-bearing attribute).
-- `strip_query` (function) `src/form.c:93` `static void strip_query(char *url)` -- if (c == '\t' || c == '\n' || c == '\r') continue; if (o + 1 >= outsz) return -1; out[o++] = c; } out[o] = '\0'...
-- `resolve_target` (function) `src/form.c:101` `static fm_block_reason resolve_target(const char *base, const char *act,
-                        ...` -- Resolves the cleaned action into a validated absolute https URL R, or returns a * block reason.
-- `fm_build` (function) `src/form.c:120` `fm_status fm_build(const char *base, const char *action, fm_method method,
-                   con...`
 
 
 Next: [API_p13.md](API_p13.md)

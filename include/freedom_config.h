@@ -185,4 +185,7 @@
 #define FC_FRAME_IMG_MEMO_BYTES  ((size_t)128u * 1024u * 1024u)
 #define FC_JS_IMAGE_BYTES        ((size_t)256u * 1024u * 1024u)   /* decoded script images per worker */
 
+/* Extension storage.local/sync: at most one sealed save per this many ms (spec/ext_background.md 4b). */
+#define FC_EXT_STORAGE_SAVE_MS 1000u
+
 #endif /* FREEDOM_CONFIG_H */

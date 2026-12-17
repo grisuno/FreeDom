@@ -173,13 +173,13 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `apply_theme` | function | `gui/browser_ui.c:24` | `void apply_theme(browser_window *w)` |
 | `apply_zoom` | function | `gui/browser_ui.c:38` | `void apply_zoom(browser_window *w)` |
 | `buffer_release` | function | `gui/browser_ui.c:49` | `static void buffer_release(void *data, struct wl_buffer *wl_buffer)` |
-| `cost` | function | `gui/browser_ui.c:1401` | `* measured cost (floor 33 ms = the existing ~30 fps ceiling):              * cheap pages paint at...` |
+| `cost` | function | `gui/browser_ui.c:1403` | `* measured cost (floor 33 ms = the existing ~30 fps ceiling):              * cheap pages paint at...` |
 | `destroy_buffer` | function | `gui/browser_ui.c:63` | `static void destroy_buffer(browser_window *w)` |
 | `element` | function | `gui/browser_ui.c:149` | `* cursor:pointer element (a JS-driven button/div, not just an <a>) shows the hand  * even without...` |
 | `ensure_buffer` | function | `gui/browser_ui.c:98` | `int ensure_buffer(browser_window *w)` |
 | `eval_dump_console` | function | `gui/browser_ui.c:796` | `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)` |
 | `fb_buffer_release` | function | `gui/browser_ui.c:60` | `static void fb_buffer_release(void *data, struct wl_buffer *wl_buffer)` |
-| `flow` | function | `gui/browser_ui.c:1379` | `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...` |
+| `flow` | function | `gui/browser_ui.c:1381` | `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...` |
 | `go_omnibox` | function | `gui/browser_ui.c:302` | `void go_omnibox(browser_window *w)` |
 | `gui_eval_step` | function | `gui/browser_ui.c:830` | `static int gui_eval_step(browser_window *w, uint64_t now)` |
 | `gui_is_idle` | function | `gui/browser_ui.c:807` | `static int gui_is_idle(const browser_window *w)` |
@@ -472,15 +472,17 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `ui_render_viewport_w` | function | `gui/bui_export.c:185` | `int ui_render_viewport_w(void)` |
 | `write_doc_pdf` | function | `gui/bui_export.c:26` | `static long write_doc_pdf(browser_window *w, const char *path)` |
 | `write_doc_png` | function | `gui/bui_export.c:348` | `static long write_doc_png(browser_window *w, const char *path)` |
-| `deliver` | function | `gui/bui_ext.c:128` | `static void deliver(browser_window *w, xm_delivery *d)` |
-| `ext_bg_start` | function | `gui/bui_ext.c:12` | `void ext_bg_start(browser_window *w)` |
-| `ext_bg_stop` | function | `gui/bui_ext.c:26` | `void ext_bg_stop(browser_window *w)` |
-| `ext_from_bg` | function | `gui/bui_ext.c:163` | `void ext_from_bg(browser_window *w)` |
-| `ext_route_page` | function | `gui/bui_ext.c:148` | `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,          ...` |
-| `ext_window_gone` | function | `gui/bui_ext.c:183` | `void ext_window_gone(browser_window *w, uint32_t uid)` |
-| `is_tabs_call` | function | `gui/bui_ext.c:85` | `static int is_tabs_call(const char *d, size_t len)` |
-| `notices` | function | `gui/bui_ext.c:141` | `static void notices(browser_window *w, const xm_req *g, size_t n)` |
-| `tabs_to_api` | function | `gui/bui_ext.c:72` | `static void tabs_to_api(browser_window *w)` |
+| `deliver` | function | `gui/bui_ext.c:165` | `static void deliver(browser_window *w, xm_delivery *d)` |
+| `ext_bg_start` | function | `gui/bui_ext.c:47` | `void ext_bg_start(browser_window *w)` |
+| `ext_bg_stop` | function | `gui/bui_ext.c:61` | `void ext_bg_stop(browser_window *w)` |
+| `ext_from_bg` | function | `gui/bui_ext.c:200` | `void ext_from_bg(browser_window *w)` |
+| `ext_route_page` | function | `gui/bui_ext.c:185` | `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,          ...` |
+| `ext_storage_flush` | function | `gui/bui_ext.c:29` | `int ext_storage_flush(browser_window *w, uint64_t now, int force)` |
+| `ext_window_gone` | function | `gui/bui_ext.c:220` | `void ext_window_gone(browser_window *w, uint32_t uid)` |
+| `is_tabs_call` | function | `gui/bui_ext.c:121` | `static int is_tabs_call(const char *d, size_t len)` |
+| `notices` | function | `gui/bui_ext.c:178` | `static void notices(browser_window *w, const xm_req *g, size_t n)` |
+| `storage_restore` | function | `gui/bui_ext.c:15` | `static void storage_restore(browser_window *w, size_t i)` |
+| `tabs_to_api` | function | `gui/bui_ext.c:108` | `static void tabs_to_api(browser_window *w)` |
 | `ALIVE` | function | `gui/bui_fetch.c:930` | `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...` |
 | `_GNU_SOURCE` | macro | `gui/bui_fetch.c:6` | `#define _GNU_SOURCE` |
 | `close_page_worker` | function | `gui/bui_fetch.c:647` | `void close_page_worker(browser_window *w)` |
@@ -494,7 +496,5 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `fetch_launch` | function | `gui/bui_fetch.c:124` | `int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,                       ...` |
 | `fetch_thread` | function | `gui/bui_fetch.c:54` | `static void *fetch_thread(void *arg)` |
 | `fill_canvas_slot` | function | `gui/bui_fetch.c:288` | `void fill_canvas_slot(const rd_doc *doc, const rd_block *b, ui_image *slot)` |
-| `foldback_session_cookies` | function | `gui/bui_fetch.c:592` | `static void foldback_session_cookies(const char *url, const char *jar)` |
-| `fonts_drop` | function | `gui/bui_fetch.c:771` | `void fonts_drop(pgl_fonts *f)` |
 
 Next: [SYMBOLS_p2.md](SYMBOLS_p2.md)

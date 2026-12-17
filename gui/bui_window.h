@@ -446,6 +446,9 @@ typedef struct browser_window {
     xh_group  *xhosts;  /* their backgrounds, one thread + worker each (spec/ext_background.md) */
     xm_router *xmr;     /* runtime messages in flight between pages and backgrounds */
     xa_state  *xapi;    /* storage, registrations, rulesets: the APIs that outlive a worker */
+    uint64_t   xp_dirty;      /* extensions whose storage.local/sync changed since the last save */
+    uint64_t   xp_off;        /* extensions whose sealed file did not open: never written this session */
+    uint64_t   xp_last_ms;    /* when the storage was last saved (spec/ext_background.md 4b) */
     int       impersonate_optin; /* user opt-in: FREEDOM_IMPERSONATE=1 or --impersonate (no file) */
     jsp_mode  js_mode;  /* global JS policy (Secure by Default: JSP_ALLOWLIST) */
     nr_config net_cfg;  /* Tor/I2P routing (Privacy by Default: opt-in, off by default) */

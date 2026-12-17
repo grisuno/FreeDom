@@ -206,6 +206,7 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `FC_FRAME_IMG_MEMO_ENTRIES` (macro, line 184) `#define FC_FRAME_IMG_MEMO_ENTRIES`
   - `FC_FRAME_IMG_MEMO_BYTES` (macro, line 185) `#define FC_FRAME_IMG_MEMO_BYTES`
   - `FC_JS_IMAGE_BYTES` (macro, line 186) `#define FC_JS_IMAGE_BYTES`
+  - `FC_EXT_STORAGE_SAVE_MS` (macro, line 189) `#define FC_EXT_STORAGE_SAVE_MS`
 - Imported by: `fuzz/fuzz_page_view.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/canvas2d.h`, `src/image_loader.c`, `src/js_canvas.c`, `src/js_wasm.c`, `src/page_view_internal.h`, `src/pv_canvas.c`, `src/sheet_cache.c`, `src/svg_paint.c`, `src/tab_internal.h`, `tests/test_sheet_cache.c`, `tests/test_tab.c`
 
 ## include/gl_wire.h
