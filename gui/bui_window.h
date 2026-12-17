@@ -631,6 +631,7 @@ typedef struct browser_window {
     tab_ctx tab_slots[UI_MAX_TABS];
     page_live live;          /* the foreground tab's live page (worker, sockets, frames) */
     uint32_t  next_tab_uid;  /* last uid handed out; 0 is never a tab */
+    struct ext_panel *xpanel; /* the open extension action popup (gui/bui_popup.c), or NULL */
     pl_table  popups;        /* script-opened windows: opener <-> popup (spec/popup_link.md) */
     mp_table  ports;         /* transferred MessagePort ends: which window holds each (spec/msg_port.md) */
     /* Cross-window actions recorded while a page operation is being applied, run from the event
@@ -761,7 +762,7 @@ typedef struct fip_hit {
  * by render_current_ex, the menu and the input listeners above their definition). */
 typedef struct freebug_window freebug_window;
 enum { WIN_ACT_EVENT = 1, WIN_ACT_CLOSE, WIN_ACT_FOCUS, WIN_ACT_NAV, WIN_ACT_TICK, WIN_ACT_OPEN,
-       WIN_ACT_POST };   /* spec/popup_link.md */
+       WIN_ACT_POST, WIN_ACT_RELOAD, WIN_ACT_NEWTAB };   /* spec/popup_link.md, spec/ext_pages.md 8 */
 struct tab_page;
 
 /* Rebuilds the live theme for the current mode and scales the font-driven metrics

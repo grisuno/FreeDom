@@ -1,10 +1,10 @@
 # `gui/bui_oof.c`
 
-> Source: [gui/bui_oof.c:1](../../gui/bui_oof.c#L1) | language `c` | coverage 12.0% | [API index](../index.md)
+> Source: [gui/bui_oof.c:1](../../gui/bui_oof.c#L1) | language `c` | coverage 15.4% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`oof_static_xy`](#oof_static_xy), [`oof_static_note`](#oof_static_note), [`oof_static_shift`](#oof_static_shift), [`band_common_box`](#band_common_box), [`context`](#context), [`row`](#row), [`beside`](#beside), [`width`](#width), [`x`](#x), [`layout_float_band`](#layout_float_band), [`whole`](#whole), [`flow`](#flow), [`it`](#it), [`yet`](#yet), [`layout_doc`](#layout_doc), [`chain`](#chain), [`first`](#first), [`anchor`](#anchor), [`key`](#key), [`inline`](#inline), [`have`](#have), [`standalone`](#standalone), [`line`](#line)
+- **Functions:** [`oof_static_xy`](#oof_static_xy), [`flex_container_of`](#flex_container_of), [`oof_static_note`](#oof_static_note), [`oof_static_shift`](#oof_static_shift), [`band_common_box`](#band_common_box), [`context`](#context), [`row`](#row), [`beside`](#beside), [`width`](#width), [`x`](#x), [`layout_float_band`](#layout_float_band), [`whole`](#whole), [`flow`](#flow), [`it`](#it), [`yet`](#yet), [`layout_doc`](#layout_doc), [`chain`](#chain), [`first`](#first), [`anchor`](#anchor), [`key`](#key), [`inline`](#inline), [`have`](#have), [`standalone`](#standalone), [`line`](#line)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -21,6 +21,7 @@ flowchart LR
     n_gui_bui_oof_c__layout_doc(["layout_doc"])
     n_gui_bui_oof_c__band_common_box(["band_common_box"])
     n_gui_bui_oof_c__chain(["chain"])
+    n_gui_bui_oof_c__flex_container_of(["flex_container_of"])
     n_gui_bui_shared_h__rc_box_context["bui_shared.rc_box_context"]
     n_gui_bui_shared_h__block_leaves_flow["bui_shared.block_leaves_flow"]
     n_gui_bui_shared_h__block_margins["bui_shared.block_margins"]
@@ -34,15 +35,15 @@ flowchart LR
     n_gui_bui_shared_h__flow_text_block["bui_shared.flow_text_block"]
     n_gui_bui_shared_h__flush_line["bui_shared.flush_line"]
     n_gui_bui_shared_h__layout_container["bui_shared.layout_container"]
-    n_gui_bui_shared_h__leave_inline_box["bui_shared.leave_inline_box"]
-    n_gui_bui_shared_h__nested_stop["bui_shared.nested_stop"]
     n_gui_bui_oof_c__layout_float_band --> n_gui_bui_oof_c__oof_static_note
     n_gui_bui_oof_c__layout_float_band --> n_gui_bui_oof_c__oof_static_shift
     n_gui_bui_oof_c__layout_float_band --> n_gui_bui_oof_c__oof_static_xy
     n_gui_bui_oof_c__layout_float_band --> n_gui_bui_oof_c__width
     n_gui_bui_oof_c__layout_doc --> n_gui_bui_oof_c__band_common_box
     n_gui_bui_oof_c__layout_doc --> n_gui_bui_oof_c__layout_float_band
+    n_gui_bui_oof_c__layout_doc --> n_gui_bui_oof_c__oof_static_note
     n_gui_bui_oof_c__layout_doc --> n_gui_bui_oof_c__oof_static_xy
+    n_gui_bui_oof_c__chain --> n_gui_bui_oof_c__flex_container_of
     n_gui_bui_oof_c__chain --> n_gui_bui_oof_c__oof_static_note
     n_gui_bui_oof_c__chain --> n_gui_bui_oof_c__oof_static_xy
     n_gui_bui_oof_c__oof_static_xy -.-> n_gui_bui_shared_h__rc_box_context
@@ -58,8 +59,6 @@ flowchart LR
     n_gui_bui_oof_c__layout_float_band -.-> n_gui_bui_shared_h__flow_text_block
     n_gui_bui_oof_c__layout_float_band -.-> n_gui_bui_shared_h__flush_line
     n_gui_bui_oof_c__layout_float_band -.-> n_gui_bui_shared_h__layout_container
-    n_gui_bui_oof_c__layout_float_band -.-> n_gui_bui_shared_h__leave_inline_box
-    n_gui_bui_oof_c__layout_float_band -.-> n_gui_bui_shared_h__nested_stop
 ```
 
 ## Functions
@@ -95,11 +94,40 @@ Met on an OPEN line it sits on that line at the pen (an inline-level `display:in
 
 ---
 
+<a id="flex_container_of"></a>
+
+### `flex_container_of`
+
+`function` `const` | [gui/bui_oof.c:77](../../gui/bui_oof.c#L77)
+
+```c
+const pv_cont_def *flex_container_of(const rd_doc *doc, int box)
+```
+
+The flex container whose own box is [`box`](src.fmp4.c.md#box), or NULL.
+
+An absolute child of one takes its static position as the container's sole item (Flexbox 4.1), placed by docflow once the box is known.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `doc` | `rd_doc *` |  |  |
+| `box` | `int` |  |  |
+
+**Returns:** `pv_cont_def *`
+
+> **Inherited:** Documentation from [`flex_container_of`](#flex_container_of) (gui/bui_shared.h:329).
+
+*Called by:* [`chain`](#chain)
+
+---
+
 <a id="oof_static_note"></a>
 
 ### `oof_static_note`
 
-`function` | [gui/bui_oof.c:77](../../gui/bui_oof.c#L77)
+`function` | [gui/bui_oof.c:85](../../gui/bui_oof.c#L85)
 
 ```c
 void oof_static_note(rc_layout *L, size_t bid, double x, double y)
@@ -118,7 +146,7 @@ Records the static position of out-of-flow box `bid` (the first one wins).
 
 > **Inherited:** Documentation from [`oof_static_note`](#oof_static_note) (gui/bui_shared.h:326).
 
-*Called by:* [`chain`](#chain), [`layout_float_band`](#layout_float_band)
+*Called by:* [`chain`](#chain), [`layout_doc`](#layout_doc), [`layout_float_band`](#layout_float_band)
 
 ---
 
@@ -126,7 +154,7 @@ Records the static position of out-of-flow box `bid` (the first one wins).
 
 ### `oof_static_shift`
 
-`function` | [gui/bui_oof.c:85](../../gui/bui_oof.c#L85)
+`function` | [gui/bui_oof.c:93](../../gui/bui_oof.c#L93)
 
 ```c
 void oof_static_shift(rc_layout *L, size_t from, double dx, double dy)
@@ -143,7 +171,7 @@ Moves every static position recorded since the log held [`from`](include.smooth_
 | `dx` | `double` |  |  |
 | `dy` | `double` |  |  |
 
-> **Inherited:** Documentation from [`oof_static_shift`](#oof_static_shift) (gui/bui_shared.h:328).
+> **Inherited:** Documentation from [`oof_static_shift`](#oof_static_shift) (gui/bui_shared.h:331).
 
 *Called by:* [`layout_float_band`](#layout_float_band)
 
@@ -153,7 +181,7 @@ Moves every static position recorded since the log held [`from`](include.smooth_
 
 ### `band_common_box`
 
-`function` | [gui/bui_oof.c:137](../../gui/bui_oof.c#L137)
+`function` | [gui/bui_oof.c:145](../../gui/bui_oof.c#L145)
 
 ```c
 int band_common_box(const rd_doc *doc, size_t start, size_t end)
@@ -177,7 +205,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end)
 
 ### `context`
 
-`function` | [gui/bui_oof.c:196](../../gui/bui_oof.c#L196)
+`function` | [gui/bui_oof.c:204](../../gui/bui_oof.c#L204)
 
 ```c
 * side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document order);
@@ -197,7 +225,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end)
 
 ### `row`
 
-`function` | [gui/bui_oof.c:200](../../gui/bui_oof.c#L200)
+`function` | [gui/bui_oof.c:208](../../gui/bui_oof.c#L208)
 
 ```c
 * NEW band row (spec/float.md §7b), so consecutive full-width floats stack. Each * item's blocks flow into its column (a fresh sub-state, like the flex per-item * pass);
@@ -217,7 +245,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end)
 
 ### `beside`
 
-`function` | [gui/bui_oof.c:364](../../gui/bui_oof.c#L364)
+`function` | [gui/bui_oof.c:372](../../gui/bui_oof.c#L372)
 
 ```c
 * margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They still lay out as columns -- the inline band path * does not nest -- but at the pen.
@@ -237,7 +265,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end)
 
 ### `width`
 
-`function` | [gui/bui_oof.c:603](../../gui/bui_oof.c#L603)
+`function` | [gui/bui_oof.c:611](../../gui/bui_oof.c#L611)
 
 ```c
 * box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t = bx_width_cap(bb->float_w, bb->float_w_pct, ctx_w);
@@ -259,7 +287,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end)
 
 ### `x`
 
-`function` | [gui/bui_oof.c:655](../../gui/bui_oof.c#L655)
+`function` | [gui/bui_oof.c:663](../../gui/bui_oof.c#L663)
 
 ```c
 * reported x is already the BORDER x (the §7c.2 rule);
@@ -279,7 +307,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end)
 
 ### `layout_float_band`
 
-`function` | [gui/bui_oof.c:870](../../gui/bui_oof.c#L870)
+`function` | [gui/bui_oof.c:878](../../gui/bui_oof.c#L878)
 
 ```c
 void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, size_t start, size_t end, int band_box, int founder_key, int fml, int fmlpct, int fmr, int fmrpct)
@@ -315,7 +343,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_st
 
 ### `whole`
 
-`function` | [gui/bui_oof.c:1070](../../gui/bui_oof.c#L1070)
+`function` | [gui/bui_oof.c:1078](../../gui/bui_oof.c#L1078)
 
 ```c
 * that no longer fits beside them moves down whole (CSS 2.1 9.5.1). */ double room = ctx_w - fmax(0.0, bx_lp_px(fj->float_ml, fj->float_ml_pct, ctx_w)) - fmax(0.0, bx_lp_px(fj->float_mr, fj->float_mr_
@@ -335,7 +363,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_st
 
 ### `flow`
 
-`function` | [gui/bui_oof.c:1256](../../gui/bui_oof.c#L1256)
+`function` | [gui/bui_oof.c:1264](../../gui/bui_oof.c#L1264)
 
 ```c
 * collapse their vertical margins as in the main flow (CSS 2.1 8.3.1);
@@ -355,7 +383,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_st
 
 ### `it`
 
-`function` | [gui/bui_oof.c:1274](../../gui/bui_oof.c#L1274)
+`function` | [gui/bui_oof.c:1282](../../gui/bui_oof.c#L1282)
 
 ```c
 * already sized it (see col_founder_set), so it is not a cap again. */ int fills_column = (si.col_founder_set && bk->block_id == si.col_founder_box);
@@ -375,7 +403,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_st
 
 ### `yet`
 
-`function` | [gui/bui_oof.c:1362](../../gui/bui_oof.c#L1362)
+`function` | [gui/bui_oof.c:1370](../../gui/bui_oof.c#L1370)
 
 ```c
 * does not carry yet (WPT flex-abspos-staticpos-*). */ static int runs_share_float(const rd_doc *...
@@ -399,7 +427,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_st
 
 ### `layout_doc`
 
-`function` | [gui/bui_oof.c:1377](../../gui/bui_oof.c#L1377)
+`function` | [gui/bui_oof.c:1385](../../gui/bui_oof.c#L1385)
 
 ```c
 void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layout *L)
@@ -414,7 +442,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 | `content_w` | `double` |  |  |
 | `L` | `rc_layout *` |  |  |
 
-*Calls:* [`band_common_box`](#band_common_box), [`layout_float_band`](#layout_float_band), [`oof_static_xy`](#oof_static_xy), [`align_inline_boxes`](gui.bui_shared.h.md#align_inline_boxes), [`balanced_wrap_width`](gui.bui_shared.h.md#balanced_wrap_width), [`band_shared_box`](gui.bui_shared.h.md#band_shared_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`box_path_has`](gui.bui_shared.h.md#box_path_has), [`close_all_boxes`](gui.bui_shared.h.md#close_all_boxes), [`close_top_box`](gui.bui_shared.h.md#close_top_box), [`cont_in_view`](gui.bui_shared.h.md#cont_in_view) and 24 more
+*Calls:* [`band_common_box`](#band_common_box), [`layout_float_band`](#layout_float_band), [`oof_static_note`](#oof_static_note), [`oof_static_xy`](#oof_static_xy), [`align_inline_boxes`](gui.bui_shared.h.md#align_inline_boxes), [`balanced_wrap_width`](gui.bui_shared.h.md#balanced_wrap_width), [`band_shared_box`](gui.bui_shared.h.md#band_shared_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`box_path_has`](gui.bui_shared.h.md#box_path_has), [`close_all_boxes`](gui.bui_shared.h.md#close_all_boxes), [`close_top_box`](gui.bui_shared.h.md#close_top_box) and 25 more
 
 ---
 
@@ -422,7 +450,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `chain`
 
-`function` | [gui/bui_oof.c:1433](../../gui/bui_oof.c#L1433)
+`function` | [gui/bui_oof.c:1441](../../gui/bui_oof.c#L1441)
 
 ```c
 * chain (the box that left the normal flow at this pen position);
@@ -436,7 +464,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 **Returns:** `*`
 
-*Calls:* [`oof_static_note`](#oof_static_note), [`oof_static_xy`](#oof_static_xy)
+*Calls:* [`flex_container_of`](#flex_container_of), [`oof_static_note`](#oof_static_note), [`oof_static_xy`](#oof_static_xy)
 
 ---
 
@@ -444,7 +472,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `first`
 
-`function` | [gui/bui_oof.c:1520](../../gui/bui_oof.c#L1520)
+`function` | [gui/bui_oof.c:1535](../../gui/bui_oof.c#L1535)
 
 ```c
 * flush first (no-op when nothing is deferred). */ /* The open line beside the float is committed where it is BEFORE the * float context ends -- clearing first moved it to the float bottom. */ flush_l
@@ -464,7 +492,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `anchor`
 
-`function` | [gui/bui_oof.c:1553](../../gui/bui_oof.c#L1553)
+`function` | [gui/bui_oof.c:1568](../../gui/bui_oof.c#L1568)
 
 ```c
 * anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is a no-op * for it. Without this a flex header never anchored and pulled * columns te
@@ -484,7 +512,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `key`
 
-`function` | [gui/bui_oof.c:1622](../../gui/bui_oof.c#L1622)
+`function` | [gui/bui_oof.c:1637](../../gui/bui_oof.c#L1637)
 
 ```c
 * founders splits by key (stories, rail, footer nav each take * their column);
@@ -504,7 +532,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `inline`
 
-`function` `inline` | [gui/bui_oof.c:1624](../../gui/bui_oof.c#L1624)
+`function` `inline` | [gui/bui_oof.c:1639](../../gui/bui_oof.c#L1639)
 
 ```c
 * lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr, "[band] [%zu,%zu) cur=%.1f\n", i, j, s.cur_top);
@@ -524,7 +552,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `have`
 
-`function` | [gui/bui_oof.c:1659](../../gui/bui_oof.c#L1659)
+`function` | [gui/bui_oof.c:1674](../../gui/bui_oof.c#L1674)
 
 ```c
 * as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at its own top. */ flush_line(L, &s, th);
@@ -544,7 +572,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `standalone`
 
-`function` | [gui/bui_oof.c:1680](../../gui/bui_oof.c#L1680)
+`function` | [gui/bui_oof.c:1695](../../gui/bui_oof.c#L1695)
 
 ```c
 * must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */ size_t line_mate = replaced_opens_inline_line(doc, i, rd_count(doc));
@@ -564,7 +592,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `line`
 
-`function` | [gui/bui_oof.c:1727](../../gui/bui_oof.c#L1727)
+`function` | [gui/bui_oof.c:1742](../../gui/bui_oof.c#L1742)
 
 ```c
 * line (a dash at the top, a stray box after the last word). */ atom_first = (abd != NULL && ((abd->display == CSS_DISP_INLINE_BLOCK && (empty_atom_continues_line(doc, i, b->block_id) || text_atom_con

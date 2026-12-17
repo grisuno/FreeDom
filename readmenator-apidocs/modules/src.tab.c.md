@@ -819,6 +819,8 @@ void tab_set_css_allowed(tab *t, int allowed)
 | `t` | `tab *` |  |  |
 | `allowed` | `int` |  |  |
 
+*Called by:* [`ext_panel_open`](gui.bui_popup.c.md#ext_panel_open)
+
 ---
 
 <a id="tab_last_subreq_stats"></a>

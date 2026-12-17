@@ -1,6 +1,24 @@
 # Subsystem: tests (page 5 of 11)
 Previous: [KB_tests_p4.md](KB_tests_p4.md)
 
+## tests/test_gpu_proc.c
+- Doc: test_gpu_proc -- the confined GPU process runs a real WebGL stream (spec/webgl.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `sbuf` (struct, line 15)
+  - `begin` (function, line 17) `static void begin(sbuf *s, uint32_t ctx, uint32_t w, uint32_t h)`
+  - `fb` (function, line 28) `static uint32_t fb(float f)`
+  - `run` (function, line 30) `static gpu_status run(gpu_client *g, sbuf *s, glw_reply *out, size_t nout)`
+  - `test_triangle_pixels` (function, line 44) `static void test_triangle_pixels(void **state)`
+  - `test_client_memory_paths_refused` (function, line 98) `static void test_client_memory_paths_refused(void **state)`
+  - `test_draw_work_bounded` (function, line 133) `static void test_draw_work_bounded(void **state)`
+  - `main` (function, line 152) `int main(void)`
+  - `OP` (macro, line 22) `#define OP(s, op, ...)`
+  - `OPB` (macro, line 24) `#define OPB(s, op, blob, bl, ...)`
+  - `OP0` (macro, line 26) `#define OP0(s, op)`
+- Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
+
 ## tests/test_group_index.c
 - Doc: Tests for group_index (spec/group_index.md).
 - Layer: testing

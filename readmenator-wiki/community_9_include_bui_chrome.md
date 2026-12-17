@@ -13,7 +13,7 @@ This community groups 26 file(s) rooted at `include` with dominant language c (c
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/app_menu.h` | h | utility | 25 | no |
-| `include/chrome_layout.h` | h | presentation | 44 | no |
+| `include/chrome_layout.h` | h | presentation | 47 | no |
 | `include/hls.h` | h | utility | 11 | no |
 | `include/psl_data.h` | h | data_access | 7 | no |
 
@@ -22,7 +22,7 @@ This community groups 26 file(s) rooted at `include` with dominant language c (c
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/app_menu.c` | c | utility | 10 | no |
-| `src/chrome_layout.c` | c | presentation | 22 | yes |
+| `src/chrome_layout.c` | c | presentation | 24 | yes |
 | `src/hls.c` | c | utility | 20 | no |
 | `src/render_policy.c` | c | presentation | 5 | no |
 
@@ -40,7 +40,7 @@ This community groups 26 file(s) rooted at `include` with dominant language c (c
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `tests/test_app_menu.c` | c | testing | 8 | yes |
-| `tests/test_chrome_layout.c` | c | testing | 20 | yes |
+| `tests/test_chrome_layout.c` | c | testing | 21 | yes |
 | `tests/test_hls.c` | c | testing | 25 | no |
 | `tests/test_request_policy.c` | c | testing | 17 | no |
 
@@ -81,13 +81,13 @@ This community groups 26 file(s) rooted at `include` with dominant language c (c
 - `BUI_CHROME_FONT_SIZE` (macro, `gui/browser_ui_internal.h:128`) `#define BUI_CHROME_FONT_SIZE`
 - `BUI_URL_FONT_SIZE` (macro, `gui/browser_ui_internal.h:129`) `#define BUI_URL_FONT_SIZE`
 - `bui_chrome_view` (struct, `gui/browser_ui_internal.h:132`) - ui_theme ui_theme_for(int mode);          /* maps a ui_theme_mode to a palette ui_rgb   rgb_from_pac
-- `bui_find_view` (struct, `gui/browser_ui_internal.h:151`) - const char *const *titles;       /* tab_count titles (never NULL entries) const int         *tab_loa
-- `bui_paint_findbar` (function, `gui/browser_ui_internal.h:164`) `void bui_paint_findbar(cairo_t *cr, const bui_find_view *v);`
-- `bui_chrome_font` (function, `gui/browser_ui_internal.h:166`) `void bui_chrome_font(cairo_t *cr, double size);`
-- `bui_paint_chrome` (function, `gui/browser_ui_internal.h:168`) `void bui_paint_chrome(cairo_t *cr, const bui_chrome_view *v);` - const char        *text;        /* query size_t             len, cursor; int                focused;
-- `bui_url_text_x` (function, `gui/browser_ui_internal.h:171`) `double bui_url_text_x(const bui_chrome_view *v, cairo_t *cr, double *shift);` - X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry th
-- `bui_url_index_at` (function, `gui/browser_ui_internal.h:173`) `size_t bui_url_index_at(cairo_t *cr, const bui_chrome_view *v, double x);` - X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry th
-- `bui_round_rect` (function, `gui/browser_ui_internal.h:175`) `void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double` - X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry th
+- `bui_find_view` (struct, `gui/browser_ui_internal.h:153`) - double             phase;        /* spinner phase in [0,1) int                can_back, can_fwd, max
+- `bui_paint_findbar` (function, `gui/browser_ui_internal.h:166`) `void bui_paint_findbar(cairo_t *cr, const bui_find_view *v);`
+- `bui_chrome_font` (function, `gui/browser_ui_internal.h:168`) `void bui_chrome_font(cairo_t *cr, double size);`
+- `bui_paint_chrome` (function, `gui/browser_ui_internal.h:170`) `void bui_paint_chrome(cairo_t *cr, const bui_chrome_view *v);` - const char        *text;        /* query size_t             len, cursor; int                focused;
+- `bui_url_text_x` (function, `gui/browser_ui_internal.h:173`) `double bui_url_text_x(const bui_chrome_view *v, cairo_t *cr, double *shift);` - X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry th
+- `bui_url_index_at` (function, `gui/browser_ui_internal.h:175`) `size_t bui_url_index_at(cairo_t *cr, const bui_chrome_view *v, double x);` - X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry th
+- `bui_round_rect` (function, `gui/browser_ui_internal.h:177`) `void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double` - X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry th
 
 ## Internal vs External Edges
 

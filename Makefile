@@ -1047,6 +1047,7 @@ FREEDOM_GUI_OBJ = $(GUI_DIR)/browser_ui.c \
                   $(GUI_DIR)/bui_freebug.c \
                   $(GUI_DIR)/bui_keys.c \
                   $(GUI_DIR)/bui_ext.c \
+                  $(GUI_DIR)/bui_popup.c \
                   $(BUILD_DIR)/xdg-shell-protocol.c \
                   $(BUILD_DIR)/xdg-decoration-protocol.c
 

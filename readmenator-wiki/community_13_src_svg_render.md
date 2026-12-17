@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 15 file(s) rooted at `src` with dominant language c (cohesion 0.53). Central symbols: `ERR_FILE`, `FREEDOM_BIN`, `FREEDOM_IMAGE_DECODE_H`, `FREEDOM_SVG_PAINT_H`, `FREEDOM_SVG_RASTER_H`, `FREEDOM_SVG_RENDER_H`, `GIF_LZW_MAX_CODES`, `IMG_MAX_DIM`. Core file: `tests/test_freedom.c` (121 symbols). Documented purpose: svg_paint — Cairo back end for the shapes svg_render extracted..
+This community groups 15 file(s) rooted at `src` with dominant language c (cohesion 0.53). Central symbols: `ERR_FILE`, `FREEDOM_BIN`, `FREEDOM_IMAGE_DECODE_H`, `FREEDOM_SVG_PAINT_H`, `FREEDOM_SVG_RASTER_H`, `FREEDOM_SVG_RENDER_H`, `GIF_LZW_MAX_CODES`, `IMG_MAX_DIM`. Core file: `tests/test_freedom.c` (122 symbols). Documented purpose: svg_paint — Cairo back end for the shapes svg_render extracted..
 
 ## Files
 
@@ -21,7 +21,7 @@ This community groups 15 file(s) rooted at `src` with dominant language c (cohes
 | `src/svg_paint.c` | c | utility | 6 | yes |
 | `src/svg_raster.c` | c | utility | 4 | yes |
 | `src/svg_render.c` | c | presentation | 48 | yes |
-| `tests/test_freedom.c` | c | testing | 121 | no |
+| `tests/test_freedom.c` | c | testing | 122 | no |
 | `tests/test_image_decode.c` | c | testing | 38 | no |
 | `tests/test_svg_raster.c` | c | testing | 10 | yes |
 | `tests/test_svg_render.c` | c | testing | 21 | yes |

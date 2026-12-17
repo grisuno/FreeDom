@@ -467,6 +467,33 @@ static void round_button(cairo_t *cr, const bui_chrome_view *v, chl_rect r, chl_
     set_rgba(cr, v->th->chrome_text, enabled ? 1.0 : BUI_DISABLED);
 }
 
+/* An extension's action button: a round badge with the first letter of its name; pressed while
+ * its popup is open (spec/ext_pages.md 7). */
+static void paint_action(cairo_t *cr, const bui_chrome_view *v, int i) {
+    chl_rect r = v->l->actions[i];
+    int hot = v->hot_part == CHL_PART_ACTION && v->hot_tab == i;
+    if (hot || v->action_open == i) {
+        set_rgb(cr, v->th->btn_hover_bg);
+        cairo_new_sub_path(cr);
+        cairo_arc(cr, rcx(r), rcy(r), r.w / 2.0, 0.0, BUI_TWO_PI);
+        cairo_fill(cr);
+    }
+    const char *nm = v->action_names[i];
+    char letter[2] = { (nm != NULL && nm[0] > ' ' && (unsigned char)nm[0] < 0x7f) ? nm[0] : '?', '\0' };
+    if (letter[0] >= 'a' && letter[0] <= 'z') letter[0] = (char)(letter[0] - 'a' + 'A');
+    set_rgb(cr, v->th->chrome_text);
+    cairo_set_line_width(cr, 1.5);
+    cairo_new_sub_path(cr);
+    cairo_arc(cr, rcx(r), rcy(r), 9.0, 0.0, BUI_TWO_PI);
+    cairo_stroke(cr);
+    cairo_select_font_face(cr, "sans-serif", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+    cairo_set_font_size(cr, 11.0);
+    cairo_text_extents_t te;
+    cairo_text_extents(cr, letter, &te);
+    cairo_move_to(cr, rcx(r) - te.x_bearing - te.width / 2.0, rcy(r) - te.y_bearing - te.height / 2.0);
+    cairo_show_text(cr, letter);
+}
+
 static void paint_toolbar(cairo_t *cr, const bui_chrome_view *v) {
     const chl_layout *l = v->l;
     set_rgb(cr, v->th->toolbar_bg);
@@ -482,6 +509,7 @@ static void paint_toolbar(cairo_t *cr, const bui_chrome_view *v) {
     else            icon_reload(cr, rcx(l->reload), rcy(l->reload));
     round_button(cr, v, l->menu, CHL_PART_MENU, 1);
     icon_menu(cr, rcx(l->menu), rcy(l->menu));
+    for (int i = 0; i < l->n_actions && i < (int)CHL_MAX_ACTIONS; ++i) paint_action(cr, v, i);
     paint_url(cr, v);
 }
 

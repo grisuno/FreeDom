@@ -259,7 +259,7 @@ void css_resolve_anim_keyframes(css_style *...`
 - Language: c
 - Symbols:
   - `cch_node` (struct, line 28)
-  - `cch_path` (struct, line 390)
+  - `cch_path` (struct, line 432)
   - `tag` (type_alias, line 28) `typedef struct cch_node { char tag[CCH_TAG_MAX];`
   - `cls_space` (function, line 44) `static int cls_space(char c)`
   - `release_node` (function, line 91) `static void release_node(cch_node *node)`
@@ -267,26 +267,28 @@ void css_resolve_anim_keyframes(css_style *...`
   - `capture_attrs` (function, line 106) `static void capture_attrs(cch_node *node, lxb_dom_element_t *e)`
   - `fill_css_node` (function, line 161) `static void fill_css_node(lxb_dom_element_t *e, cch_node *node)`
   - `sibling_position` (function, line 224) `static void sibling_position(lxb_dom_node_t *n, int *nth, int *nsib)`
-  - `sibling_type_position` (function, line 242) `static void sibling_type_position(lxb_dom_node_t *n, int *nth, int *nsib)`
-  - `count_children` (function, line 270) `static int count_children(lxb_dom_node_t *n)`
-  - `inputs` (function, line 284) `* identical inputs (single source of truth). */
+  - `same_name` (function, line 240) `static int same_name(lxb_dom_node_t *a, const lxb_char_t *name, size_t nl)`
+  - `sibling_types` (function, line 250) `static void sibling_types(lxb_dom_node_t *subj, lxb_dom_node_t *const *sib, cch_node *sn, int ns)`
+  - `sibling_type_position` (function, line 281) `static void sibling_type_position(lxb_dom_node_t *n, int *nth, int *nsib)`
+  - `count_children` (function, line 309) `static int count_children(lxb_dom_node_t *n)`
+  - `inputs` (function, line 323) `* identical inputs (single source of truth). */
 static const css_element *build_chain(lxb_dom_ele...`
-  - `cch_element_style_vars` (function, line 353) `css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet,
+  - `cch_element_style_vars` (function, line 395) `css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet,
                  ...`
-  - `cch_path_new` (function, line 396) `cch_path *cch_path_new(void)`
-  - `path_truncate` (function, line 400) `static void path_truncate(cch_path *pa, int keep)`
-  - `cch_path_free` (function, line 407) `void cch_path_free(cch_path *pa)`
-  - `cch_element_style_path` (function, line 414) `css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet,
+  - `cch_path_new` (function, line 438) `cch_path *cch_path_new(void)`
+  - `path_truncate` (function, line 442) `static void path_truncate(cch_path *pa, int keep)`
+  - `cch_path_free` (function, line 449) `void cch_path_free(cch_path *pa)`
+  - `cch_element_style_path` (function, line 456) `css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet,
    ...`
-  - `cch_pseudo_style` (function, line 484) `css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which,
+  - `cch_pseudo_style` (function, line 529) `css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which,
             ...`
-  - `cch_element_style` (function, line 503) `css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)`
-  - `matches_in` (function, line 508) `static int matches_in(lxb_dom_element_t *el, const css_sel *sel, lxb_dom_element_t *scope)`
-  - `cch_element_matches` (function, line 527) `int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel)`
-  - `cch_element_matches_any` (function, line 531) `int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n)`
-  - `cch_element_matches_any_in` (function, line 535) `int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n,
+  - `cch_element_style` (function, line 548) `css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)`
+  - `matches_in` (function, line 553) `static int matches_in(lxb_dom_element_t *el, const css_sel *sel, lxb_dom_element_t *scope)`
+  - `cch_element_matches` (function, line 572) `int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel)`
+  - `cch_element_matches_any` (function, line 576) `int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n)`
+  - `cch_element_matches_any_in` (function, line 580) `int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n,
             ...`
-  - `cch_set_target` (function, line 549) `int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)`
+  - `cch_set_target` (function, line 594) `int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)`
   - `CCH_TAG_MAX` (macro, line 15) `#define CCH_TAG_MAX`
   - `CCH_ID_MAX` (macro, line 16) `#define CCH_ID_MAX`
   - `CCH_CLASS_BUF` (macro, line 17) `#define CCH_CLASS_BUF`

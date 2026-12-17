@@ -324,6 +324,9 @@ void reconcile_boxes(cairo_t *cr, const browser_window *w,
                             size_t run_i);
 /* Records the static position of out-of-flow box `bid` (the first one wins). */
 void oof_static_note(rc_layout *L, size_t bid, double x, double y);
+/* The flex container whose own box is `box`, or NULL. An absolute child of one takes its static
+ * position as the container's sole item (Flexbox 4.1), placed by docflow once the box is known. */
+const pv_cont_def *flex_container_of(const rd_doc *doc, int box);
 /* Moves every static position recorded since the log held `from` entries. */
 void oof_static_shift(rc_layout *L, size_t from, double dx, double dy);
 void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
@@ -547,6 +550,26 @@ int ext_storage_flush(browser_window *w, uint64_t now, int force);
 void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
                     const char *tab_url, int frame_id, const tab_page *page);
 void ext_from_bg(browser_window *w);
+
+/* Extension action buttons and their popup panel (gui/bui_popup.c, spec/ext_pages.md 7). */
+int ext_action_count(const browser_window *w);
+/* The user invoked ext's action on the page in front: activeTab for that tab (bui_ext.c). */
+void ext_grant_active(browser_window *w, size_t ext);
+const char *ext_action_name(const browser_window *w, int k);
+int ext_panel_action(const browser_window *w);   /* slot of the open popup, -1 none */
+void ext_panel_open(browser_window *w, int action);
+void ext_panel_close(browser_window *w);
+int ext_panel_owns(const browser_window *w, uint32_t uid);
+void ext_panel_event(browser_window *w, int kind, int id, const char *data, size_t len);
+int ext_panel_timeout(const browser_window *w, uint64_t now);
+void ext_panel_step(browser_window *w);
+int ext_panel_press(browser_window *w, double px, double py);
+void ext_panel_paint(cairo_t *cr, browser_window *w);
+/* A view painted at bw wide (height = content, at most max_h); images via fetch. */
+cairo_surface_t *ext_view_surface(const pv_view *view, tab *t, const char *url, tab_fetch_fn fetch,
+                                  void *ctx, int bw, int max_h, long *out_h);
+/* The node under (lx, ly) of a view laid out at bw x bh (the frame/panel hit-test). */
+dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh, double lx, double ly);
 void ext_window_gone(browser_window *w, uint32_t uid);
 /* The installed extension whose own page url is (spec/ext_pages.md), or (size_t)-1. */
 size_t ext_page_index(const browser_window *w, const char *url);

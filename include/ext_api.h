@@ -43,7 +43,17 @@ typedef struct xa_result {
     char    *changes;
     size_t   changes_len;
     int      changes_bg_only;
+    /* tabs.reload/update/create/remove and runtime.openOptionsPage (spec/ext_pages.md 8): what the
+     * window does. tab_url is NULL, an absolute http(s) URL, an extension URL (the caller keeps
+     * only the extension's OWN pages) or a package path (wx_path_ok) of the caller's extension. */
+    int      tab_op;                        /* xa_tab_op */
+    uint32_t tab_id;                        /* the tab it acts on (create: none) */
+    char    *tab_url;
 } xa_result;
+
+typedef enum xa_tab_op {
+    XA_TAB_NONE = 0, XA_TAB_RELOAD, XA_TAB_NAVIGATE, XA_TAB_CREATE, XA_TAB_REMOVE, XA_TAB_OPTIONS
+} xa_tab_op;
 
 /* One tab of the window, as tabs.query sees it (the caller's strings are copied). */
 typedef struct xa_tab {
@@ -97,6 +107,12 @@ int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len
 /* The window's tabs now, for tabs.query/tabs.get (replaces the previous list). 0, or -1 (OOM,
  * more than XA_MAX_TABS: nothing changed). */
 int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);
+
+/* activeTab (spec/ext_pages.md 7): the user invoked ext's action on tab `id` (a uid of the last
+ * xa_set_tabs). With the "activeTab" permission, ext sees that tab's url/title while the tab stays
+ * on the URL it had then; one grant per extension. 0, or -1 (no such tab, bad args). Without the
+ * permission it grants nothing and returns 0. */
+int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id);
 
 int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);
 

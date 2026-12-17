@@ -2,6 +2,7 @@
 Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 
 ## External Imports (continued)
+- `tests/test_json_lite.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_link_nav.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_link_preview.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdlib.h, string.h
 - `tests/test_link_sheets.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h

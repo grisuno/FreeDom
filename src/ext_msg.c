@@ -198,7 +198,12 @@ static size_t json_str(const char *s, char *out, size_t cap) {
 /* The sender as the parent knows it, as JSON; 0 when it does not fit. */
 static size_t sender_json(const xm_sender *s, char *out, size_t cap) {
     char u[XM_URL_JSON / 2], tu[XM_URL_JSON / 2];
-    if (json_str(s->url, u, sizeof u) == 0 || json_str(s->tab_url, tu, sizeof tu) == 0) return 0;
+    if (json_str(s->url, u, sizeof u) == 0) return 0;
+    if (s->tab_uid == 0) {   /* no tab: the sender is only its URL (Chrome, an action popup) */
+        int pl = snprintf(out, cap, "{\"url\":%s}", u);
+        return (pl < 0 || (size_t)pl >= cap) ? 0 : (size_t)pl;
+    }
+    if (json_str(s->tab_url, tu, sizeof tu) == 0) return 0;
     int sl = snprintf(out, cap, "{\"url\":%s,\"tab\":{\"id\":%lu,\"url\":%s},\"frameId\":%d}",
                       u, (unsigned long)s->tab_uid, tu, s->frame_id < 0 ? 0 : s->frame_id);
     return (sl < 0 || (size_t)sl >= cap) ? 0 : (size_t)sl;

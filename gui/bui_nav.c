@@ -596,6 +596,8 @@ static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
         if (tab_ws_event(w->live.tab_worker, a->id, a->kind, 0, a->data, a->len, &page) == TAB_OK)
             (void)apply_click_result(w, &page);
         tab_page_free(&page);
+    } else if (a->act == WIN_ACT_RELOAD) {
+        load_current(w);
     } else if (a->act == WIN_ACT_NAV && a->data != NULL) {
         if (gui_navigate(w, a->data) == BROWSER_OK) do_load_as(w, a->data, NAV_SCRIPT);
     } else if (a->act == WIN_ACT_POST && a->data != NULL) {   /* "url\nbody", gated when queued */
@@ -657,7 +659,13 @@ void win_drain(browser_window *w) {
         memmove(&w->win_q[0], &w->win_q[1], (w->win_qn - 1) * sizeof w->win_q[0]);
         w->win_qn--;
         int idx = tab_index_of_uid(w, a.dest);
-        if (a.act == WIN_ACT_OPEN) {   /* a frame's window.open: the frame is the opener */
+        if (ext_panel_owns(w, a.dest)) {   /* the extension popup: a window, never a tab */
+            if (a.act == WIN_ACT_EVENT) ext_panel_event(w, a.kind, a.id, a.data, a.len);
+            else if (a.act == WIN_ACT_CLOSE) ext_panel_close(w);
+        } else if (a.act == WIN_ACT_NEWTAB) {   /* an extension's tabs.create / options page */
+            ext_panel_close(w);
+            tab_new(w, a.data);
+        } else if (a.act == WIN_ACT_OPEN) {   /* a frame's window.open: the frame is the opener */
             if (frame_owner_tab(w, a.dest) >= 0) popup_open(w, a.dest, a.data, a.id);
         } else if (idx >= 0) {
             if (a.act == WIN_ACT_CLOSE) uitab_close(w, idx);

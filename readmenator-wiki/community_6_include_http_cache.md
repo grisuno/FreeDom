@@ -43,7 +43,7 @@ This community groups 32 file(s) rooted at `include` with dominant language c (c
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `gui/bui_ext.c` | c | utility | 11 | no |
+| `gui/bui_ext.c` | c | utility | 13 | no |
 | `gui/freedom_view.c` | c | presentation | 2 | no |
 | `gui/ui_render.c` | c | presentation | 29 | no |
 
@@ -59,17 +59,19 @@ This community groups 32 file(s) rooted at `include` with dominant language c (c
 ## Key Symbols
 
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_prefs.c:21`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- `storage_restore` (function, `gui/bui_ext.c:15`) `static void storage_restore(browser_window *w, size_t i)` - storage.local/sync of ext i from its sealed file (spec/ext_background.md 4b). A file that does * not
-- `ext_storage_flush` (function, `gui/bui_ext.c:29`) `int ext_storage_flush(browser_window *w, uint64_t now, int force)`
-- `ext_bg_start` (function, `gui/bui_ext.c:47`) `void ext_bg_start(browser_window *w)`
-- `ext_bg_stop` (function, `gui/bui_ext.c:61`) `void ext_bg_stop(browser_window *w)`
-- `tabs_to_api` (function, `gui/bui_ext.c:108`) `static void tabs_to_api(browser_window *w)` - memcpy(text + n, f->inject_css ? "\n" : "\n;\n", f->inject_css ? 1 : 3); n += f->inject_css ? 1 : 3;
-- `is_tabs_call` (function, `gui/bui_ext.c:121`) `static int is_tabs_call(const char *d, size_t len)` - /* The window's tabs as tabs.query sees them (spec/ext_background.md 4b). static void tabs_to_api(br
-- `deliver` (function, `gui/bui_ext.c:168`) `static void deliver(browser_window *w, xm_delivery *d)` - Hands one delivery to its end: a window through the cross-window queue (it may be parked or a * fram
-- `notices` (function, `gui/bui_ext.c:181`) `static void notices(browser_window *w, const xm_req *g, size_t n)`
-- `ext_route_page` (function, `gui/bui_ext.c:188`) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha`
-- `ext_from_bg` (function, `gui/bui_ext.c:203`) `void ext_from_bg(browser_window *w)`
-- `ext_window_gone` (function, `gui/bui_ext.c:223`) `void ext_window_gone(browser_window *w, uint32_t uid)`
+- `storage_restore` (function, `gui/bui_ext.c:16`) `static void storage_restore(browser_window *w, size_t i)` - storage.local/sync of ext i from its sealed file (spec/ext_background.md 4b). A file that does * not
+- `ext_storage_flush` (function, `gui/bui_ext.c:30`) `int ext_storage_flush(browser_window *w, uint64_t now, int force)`
+- `ext_bg_start` (function, `gui/bui_ext.c:48`) `void ext_bg_start(browser_window *w)`
+- `ext_bg_stop` (function, `gui/bui_ext.c:62`) `void ext_bg_stop(browser_window *w)`
+- `tabs_to_api` (function, `gui/bui_ext.c:109`) `static void tabs_to_api(browser_window *w)` - memcpy(text + n, f->inject_css ? "\n" : "\n;\n", f->inject_css ? 1 : 3); n += f->inject_css ? 1 : 3;
+- `is_tabs_call` (function, `gui/bui_ext.c:122`) `static int is_tabs_call(const char *d, size_t len)` - /* The window's tabs as tabs.query sees them (spec/ext_background.md 4b). static void tabs_to_api(br
+- `tab_action` (function, `gui/bui_ext.c:146`) `static void tab_action(browser_window *w, uint16_t ext, const xa_result *f)` - tabs.reload/update/create/remove, runtime.openOptionsPage (spec/ext_pages.md 8): queued for the loop
+- `deliver` (function, `gui/bui_ext.c:207`) `static void deliver(browser_window *w, xm_delivery *d)` - Hands one delivery to its end: a window through the cross-window queue (it may be parked or a * fram
+- `notices` (function, `gui/bui_ext.c:220`) `static void notices(browser_window *w, const xm_req *g, size_t n)`
+- `ext_route_page` (function, `gui/bui_ext.c:227`) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha`
+- `ext_from_bg` (function, `gui/bui_ext.c:243`) `void ext_from_bg(browser_window *w)`
+- `ext_grant_active` (function, `gui/bui_ext.c:263`) `void ext_grant_active(browser_window *w, size_t ext)`
+- `ext_window_gone` (function, `gui/bui_ext.c:270`) `void ext_window_gone(browser_window *w, uint32_t uid)`
 - `_POSIX_C_SOURCE` (macro, `gui/freedom_view.c:10`) `#define _POSIX_C_SOURCE`
 - `main` (function, `gui/freedom_view.c:37`) `int main(int argc, char **argv)`
 - `_GNU_SOURCE` (macro, `gui/ui_render.c:10`) `#define _GNU_SOURCE`
@@ -86,8 +88,6 @@ This community groups 32 file(s) rooted at `include` with dominant language c (c
 - `ensure_buffer` (function, `gui/ui_render.c:128`) `static int ensure_buffer(ui_window *w)`
 - `paint` (function, `gui/ui_render.c:159`) `static void paint(ui_window *w)`
 - `redraw` (function, `gui/ui_render.c:245`) `static void redraw(ui_window *w)`
-- `wm_base_ping` (function, `gui/ui_render.c:260`) `static void wm_base_ping(void *data, struct xdg_wm_base *b, uint32_t serial)`
-- `xdg_surface_configure` (function, `gui/ui_render.c:266`) `static void xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t se`
 
 ## Internal vs External Edges
 

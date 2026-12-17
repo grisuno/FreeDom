@@ -1,6 +1,26 @@
 # Subsystem: include (page 7 of 9)
 Previous: [KB_include_p6.md](KB_include_p6.md)
 
+## include/page_load.h
+- Doc: pgl_css: Contract: spec/page_load.md.
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `pgl_css` (struct, line 17)
+  - `pgl_load` (struct, line 26)
+  - `caller` (type_alias, line 25) `typedef struct pgl_load { /* In. t is configured (grants, identity, cookies, viewport) by the caller;`
+  - `pgl_fonts` (type_alias, line 51) `typedef struct pgl_fonts pgl_fonts;`
+  - `pgl_css_free` (function, line 24) `void pgl_css_free(pgl_css *c);`
+  - `pgl_run` (function, line 48) `void pgl_run(pgl_load *l);`
+  - `scan` (function, line 54) `* there is nothing to scan (css and fetch_ctx are then released too). */ pgl_fonts *pgl_fonts_new(pgl_css *css...`
+  - `pgl_fonts_run` (function, line 57) `void pgl_fonts_run(pgl_fonts *f);`
+  - `pgl_fonts_apply` (function, line 58) `int pgl_fonts_apply(pgl_fonts *f);`
+  - `pgl_fonts_url` (function, line 59) `const char *pgl_fonts_url(const pgl_fonts *f);`
+  - `pgl_fonts_free` (function, line 60) `void pgl_fonts_free(pgl_fonts *f);`
+  - `FREEDOM_PAGE_LOAD_H` (macro, line 6) `#define FREEDOM_PAGE_LOAD_H`
+- Depends on: `include/tab.h`
+- Imported by: `gui/bui_window.h`, `src/page_load.c`, `tests/test_page_load.c`
+
 ## include/page_view.h
 - Doc: Separates the sheets that precede the document's <style> text (extension, <link>, @import) from...
 - Layer: presentation

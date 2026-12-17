@@ -1303,6 +1303,35 @@ static void test_flex_bounds_do_not_shift_the_share(void **state) {
     assert_double_equal(r[1].size, 100, 1e-6);
 }
 
+/* Flexbox 4.1: an absolutely positioned child of a flex container is placed, for its static
+ * position, as if it were the sole flex item: justify-content on the main axis, align-items
+ * on the cross axis (uBlock Origin Lite's slider knob: align-items:center, no top). */
+static void test_abspos_static_in_flex(void **state) {
+    (void)state;
+    double dx = -1, dy = -1;
+    fx_abspos_static(FX_JUSTIFY_START, 0, 0, 243, 60, 60, 30, &dx, &dy);
+    assert_true(dx == 0 && dy == 0);                    /* unset align-items = stretch = start */
+    fx_abspos_static(FX_JUSTIFY_START, 5 /* CSS_AK_CENTER */, 1 /* row */, 243, 60, 60, 30, &dx, &dy);
+    assert_true(dx == 0 && dy == 15);
+    fx_abspos_static(FX_JUSTIFY_CENTER, 5, 0, 243, 60, 60, 30, &dx, &dy);
+    assert_true(dx == 91.5 && dy == 15);
+    fx_abspos_static(FX_JUSTIFY_END, 4 /* CSS_AK_END */, 0, 243, 60, 60, 30, &dx, &dy);
+    assert_true(dx == 183 && dy == 30);
+    fx_abspos_static(FX_JUSTIFY_SPACE_BETWEEN, 0, 0, 243, 60, 60, 30, &dx, &dy);
+    assert_true(dx == 0 && dy == 0);                    /* sole item: space-between = start */
+    fx_abspos_static(FX_JUSTIFY_SPACE_AROUND, 0, 0, 243, 60, 60, 30, &dx, &dy);
+    assert_true(dx == 91.5);                            /* ...space-around/evenly = center */
+    /* column: justify runs down, align-items across */
+    fx_abspos_static(FX_JUSTIFY_CENTER, 5, 3 /* column */, 243, 60, 60, 30, &dx, &dy);
+    assert_true(dx == 91.5 && dy == 15);
+    fx_abspos_static(FX_JUSTIFY_END, 0, 3, 243, 60, 60, 30, &dx, &dy);
+    assert_true(dx == 0 && dy == 30);
+    /* an item bigger than the container overflows on the end side, never negative from start */
+    fx_abspos_static(FX_JUSTIFY_START, 5, 0, 100, 20, 60, 30, &dx, &dy);
+    assert_true(dy == -5);                               /* centred overflow, as Firefox */
+    fx_abspos_static(FX_JUSTIFY_START, 5, 0, 100, 20, 60, 30, NULL, NULL);   /* no crash */
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_flex_bounds_do_not_shift_the_share),
@@ -1383,6 +1412,7 @@ int main(void) {
         cmocka_unit_test(test_grid_line_resolve_table),
         cmocka_unit_test(test_grid_place_fixed_col_auto_row),
         cmocka_unit_test(test_grid_place_fixed_row_auto_col_and_stack),
+        cmocka_unit_test(test_abspos_static_in_flex),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

@@ -34,6 +34,8 @@
 #define CHL_STAR_MIN_URL    160.0 /* narrower pills keep their width for the URL text */
 #define CHL_MORE_W          26.0  /* hidden-tabs indicator at each end of an overflowing strip */
 #define CHL_DRAG_THRESHOLD  6.0   /* px a pressed tab must travel before it is dragged */
+#define CHL_MAX_ACTIONS     6     /* extension action buttons (spec/ext_pages.md 7) */
+#define CHL_ACTIONS_MIN_URL 240.0 /* the pill never gives its width below this to them */
 
 typedef enum chl_status { CHL_OK = 0, CHL_EINVAL = -1 } chl_status;
 
@@ -57,7 +59,8 @@ typedef enum chl_part {
     CHL_PART_URL,
     CHL_PART_MENU,
     CHL_PART_CONTENT,
-    CHL_PART_STAR        /* bookmark star inside the pill (zero-sized when it does not fit) */
+    CHL_PART_STAR,       /* bookmark star inside the pill (zero-sized when it does not fit) */
+    CHL_PART_ACTION      /* an extension's action button; the index comes back in *tab */
 } chl_part;
 
 typedef struct chl_layout {
@@ -77,11 +80,18 @@ typedef struct chl_layout {
     chl_rect win_min, win_max, win_close; /* zero-sized under SSD */
     chl_rect back, fwd, reload, url, identity, menu;
     chl_rect star;         /* bookmark toggle at the pill's right; zero-sized if too narrow */
+    int      n_actions;    /* extension action buttons between the pill and the menu */
+    chl_rect actions[CHL_MAX_ACTIONS];
 } chl_layout;
 
 /* Computes the layout. tab_count >= 1 and 0 <= active < tab_count, else CHL_EINVAL
  * (out untouched). A non-finite or < 1 width is treated as 1. */
 chl_status chl_compute(double width, int csd, int tab_count, int active, chl_layout *out);
+
+/* Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and
+ * its star) give up the width. None when the pill would drop below CHL_ACTIONS_MIN_URL. Calling
+ * it again with another n re-places them (0 gives the pill its width back). */
+void chl_set_actions(chl_layout *l, int n);
 
 /* Tab i's rectangle / its close button. 1 if it exists (visible), else 0. */
 int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);

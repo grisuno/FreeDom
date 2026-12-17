@@ -2,6 +2,7 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/fb_panes.c` -> `include/fb_panes.h`
 - `src/find_text.c` -> `include/find_text.h`
 - `src/flex_layout.c` -> `include/flex_layout.h`
 - `src/fmp4.c` -> `include/fmp4.h`
@@ -495,6 +496,5 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_dom_debug.c` -> `include/dom_debug.h`
 - `tests/test_dom_debug.c` -> `include/flex_layout.h`
 - `tests/test_dom_debug.c` -> `include/page_view.h`
-- `tests/test_dom_debug.c` -> `include/render_doc.h`
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

@@ -239,7 +239,7 @@ graph LR
 
 ## Details
 
-Static architecture map of 684 files (c, h, inc, js, py, sh) in 23 components: include: tab, src: tab_internal, src: page_view_internal, src: css_internal, src: secure_fetch, src: ext_api, include: http_cache, gui. Structure is extracted statically without LLM calls; component prose may be enriched locally.
+Static architecture map of 685 files (c, h, inc, js, py, sh) in 23 components: include: tab, src: tab_internal, src: page_view_internal, src: css_internal, src: secure_fetch, src: ext_api, include: http_cache, gui. Structure is extracted statically without LLM calls; component prose may be enriched locally.
 
 ### include: tab (1)
 
@@ -348,7 +348,7 @@ include: http_cache groups 32 files (c, h) around FREEDOM_LOCAL_STORE_H, LS_KEY_
 
 ### gui (8)
 
-gui groups 30 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. now_ms: Owns the window lifecycle: shm buffers, the redraw entry point, the pointer...
+gui groups 31 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. now_ms: Owns the window lifecycle: shm buffers, the redraw entry point, the pointer...
 
 **Related Classes/Methods**:
 

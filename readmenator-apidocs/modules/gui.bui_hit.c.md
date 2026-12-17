@@ -1,10 +1,10 @@
 # `gui/bui_hit.c`
 
-> Source: [gui/bui_hit.c:1](../../gui/bui_hit.c#L1) | language `c` | coverage 36.0% | [API index](../index.md)
+> Source: [gui/bui_hit.c:1](../../gui/bui_hit.c#L1) | language `c` | coverage 34.6% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`scrolling`](#scrolling), [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`link_at_point`](#link_at_point), [`box`](#box), [`video_at_point`](#video_at_point), [`fragment`](#fragment), [`cursor_at_point`](#cursor_at_point), [`node_at_point`](#node_at_point), [`Firefox`](#firefox), [`frag_at_point`](#frag_at_point), [`frames_after_input`](#frames_after_input), [`frame_press`](#frame_press), [`frame_capture_move`](#frame_capture_move), [`frame_hover`](#frame_hover), [`frame_capture_release`](#frame_capture_release), [`SRQ_SMOOTH`](#srq_smooth), [`started`](#started), [`url_fragment`](#url_fragment), [`frag_hold_check`](#frag_hold_check), [`navigate_fragment_ex`](#navigate_fragment_ex), [`navigate_fragment`](#navigate_fragment)
+- **Functions:** [`scrolling`](#scrolling), [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`link_at_point`](#link_at_point), [`box`](#box), [`video_at_point`](#video_at_point), [`fragment`](#fragment), [`cursor_at_point`](#cursor_at_point), [`node_at_point`](#node_at_point), [`Firefox`](#firefox), [`frag_at_point`](#frag_at_point), [`frame_node_at`](#frame_node_at), [`frames_after_input`](#frames_after_input), [`frame_press`](#frame_press), [`frame_capture_move`](#frame_capture_move), [`frame_hover`](#frame_hover), [`frame_capture_release`](#frame_capture_release), [`SRQ_SMOOTH`](#srq_smooth), [`started`](#started), [`url_fragment`](#url_fragment), [`frag_hold_check`](#frag_hold_check), [`navigate_fragment_ex`](#navigate_fragment_ex), [`navigate_fragment`](#navigate_fragment)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -347,6 +347,35 @@ dom_node_id frag_at_point(browser_window *w, double px, double py, int *out_bloc
 *Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_margin_x`](gui.bui_shared.h.md#content_margin_x), [`content_width`](gui.bui_shared.h.md#content_width), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
 
 *Called by:* [`node_at_point`](#node_at_point)
+
+---
+
+<a id="frame_node_at"></a>
+
+### `frame_node_at`
+
+`function` | [gui/bui_hit.c:389](../../gui/bui_hit.c#L389)
+
+```c
+dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh, double lx, double ly)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `view` | `pv_view *` |  |  |
+| `url` | `char *` |  |  |
+| `bw` | `int` |  |  |
+| `bh` | `int` |  |  |
+| `lx` | `double` |  |  |
+| `ly` | `double` |  |  |
+
+**Returns:** `dom_node_id`
+
+*Calls:* [`input_in_layout`](gui.bui_shared.h.md#input_in_layout), [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`png_content_box`](gui.bui_shared.h.md#png_content_box), [`position_doc`](gui.bui_shared.h.md#position_doc), [`rc_free`](gui.bui_shared.h.md#rc_free), [`ui_theme_for`](gui.bui_theme.c.md#ui_theme_for), [`rdp_caps_safe`](src.render_policy.c.md#rdp_caps_safe)
+
+*Called by:* [`ext_panel_press`](gui.bui_popup.c.md#ext_panel_press)
 
 ---
 

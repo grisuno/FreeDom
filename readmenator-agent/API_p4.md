@@ -3,7 +3,7 @@ Previous: [API_p3.md](API_p3.md)
 
 ## gui/bui_shared.h
 Depends on: `gui/bui_layout.h`
-Imported by: `gui/browser_ui.c`, `gui/bui_border.c`, `gui/bui_boxes.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_docflow.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`, `gui/bui_frame.c`, `gui/bui_freebug.c`, `gui/bui_hit.c`, `gui/bui_items.c`, `gui/bui_keys.c`, `gui/bui_load.c`, `gui/bui_media.c`, `gui/bui_minsize.c`, `gui/bui_mse.c`, `gui/bui_nav.c`, `gui/bui_oof.c`, `gui/bui_paint.c`, `gui/bui_replaced.c`, `gui/bui_stack.c`, `gui/bui_tabs.c`, `gui/bui_text.c`, `gui/bui_valign.c`
+Imported by: `gui/browser_ui.c`, `gui/bui_border.c`, `gui/bui_boxes.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_docflow.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`, `gui/bui_frame.c`, `gui/bui_freebug.c`, `gui/bui_hit.c`, `gui/bui_items.c`, `gui/bui_keys.c`, `gui/bui_load.c`, `gui/bui_media.c`, `gui/bui_minsize.c`, `gui/bui_mse.c`, `gui/bui_nav.c`, `gui/bui_oof.c`, `gui/bui_paint.c`, `gui/bui_popup.c`, `gui/bui_replaced.c`, `gui/bui_stack.c`, `gui/bui_tabs.c`, `gui/bui_text.c`, `gui/bui_valign.c`
 - `now_ms` (function) `gui/bui_shared.h:11` `uint64_t now_ms(void);`
 - `apply_theme` (function) `gui/bui_shared.h:12` `void apply_theme(browser_window *w);`
 - `apply_zoom` (function) `gui/bui_shared.h:13` `void apply_zoom(browser_window *w);`
@@ -209,212 +209,226 @@ Imported by: `gui/browser_ui.c`, `gui/bui_border.c`, `gui/bui_boxes.c`, `gui/bui
 - `reconcile_nested_run` (function) `gui/bui_shared.h:318` `void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const...`
 - `reconcile_boxes` (function) `gui/bui_shared.h:321` `void reconcile_boxes(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const...`
 - `oof_static_note` (function) `gui/bui_shared.h:326` `void oof_static_note(rc_layout *L, size_t bid, double x, double y);` -- const ui_theme *th, const rd_doc *doc, size_t start, int box_id); void reconcile_boxes_below(cairo_t *cr, const...
-- `oof_static_shift` (function) `gui/bui_shared.h:328` `void oof_static_shift(rc_layout *L, size_t from, double dx, double dy);` -- void reconcile_boxes_below(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th...
-- `oof_static_xy` (function) `gui/bui_shared.h:329` `void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w, const pv_box_def *root, double *x...`
-- `band_common_box` (function) `gui/bui_shared.h:331` `int band_common_box(const rd_doc *doc, size_t start, size_t end);`
-- `band_shared_box` (function) `gui/bui_shared.h:332` `int band_shared_box(const rd_doc *doc, const rc_state *s, size_t start, size_t end);`
-- `layout_float_band` (function) `gui/bui_shared.h:334` `void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double...`
-- `layout_doc` (function) `gui/bui_shared.h:339` `void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layout *L);`
-- `position_doc` (function) `gui/bui_shared.h:341` `void position_doc(cairo_t *cr, const browser_window *w, double content_w, double vp_h, rc_layout *L);`
-- `defer_root_of` (function) `gui/bui_shared.h:343` `int defer_root_of(const rc_layout *L, int bid);`
-- `defer_wants` (function) `gui/bui_shared.h:344` `int defer_wants(const rc_layout *L, int bid, int only_root);`
-- `input_box_width` (function) `gui/bui_shared.h:345` `double input_box_width(double content_w);`
-- `input_field_width` (function) `gui/bui_shared.h:346` `double input_field_width(cairo_t *cr, const browser_window *w, const rd_block *b, double content_w);`
-- `field_chars_width` (function) `gui/bui_shared.h:347` `double field_chars_width(cairo_t *cr, const ui_theme *th, const rd_block *b);`
-- `field_text_height` (function) `gui/bui_shared.h:348` `double field_text_height(const rd_block *b, double line_h);`
-- `select_box_width` (function) `gui/bui_shared.h:349` `double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);`
-- `control_content_width` (function) `gui/bui_shared.h:350` `double control_content_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);`
-- `control_atom_box` (function) `gui/bui_shared.h:351` `int control_atom_box(const rd_doc *doc, const rd_block *b);`
-- `control_atom_width` (function) `gui/bui_shared.h:352` `double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);`
-- `control_pad` (function) `gui/bui_shared.h:353` `void control_pad(const browser_window *w, const rd_block *b, double *px, double *py);`
-- `control_font` (function) `gui/bui_shared.h:354` `void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b);`
-- `button_box_width` (function) `gui/bui_shared.h:355` `double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);`
-- `draw_input_row` (function) `gui/bui_shared.h:357` `void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b, double left, double content_w, double ry...`
-- `blit_image_box` (function) `gui/bui_shared.h:360` `void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double dw, double dh);`
-- `image_row_rect` (function) `gui/bui_shared.h:362` `int image_row_rect(const browser_window *w, const rd_block *blk, double left, double ry, double content_w, double...`
-- `paint_image_row` (function) `gui/bui_shared.h:364` `void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w...`
-- `video_stop` (function) `gui/bui_shared.h:366` `void video_stop(browser_window *w);`
-- `video_read_frame` (function) `gui/bui_shared.h:367` `int video_read_frame(browser_window *w);`
-- `video_play` (function) `gui/bui_shared.h:368` `int video_play(browser_window *w, const char *m3u8_url);`
-- `video_seek_to` (function) `gui/bui_shared.h:369` `void video_seek_to(browser_window *w, double t);`
-- `video_position_s` (function) `gui/bui_shared.h:370` `double video_position_s(const browser_window *w);`
-- `video_toggle_pause` (function) `gui/bui_shared.h:371` `void video_toggle_pause(browser_window *w);`
-- `mse_for_tab` (function) `gui/bui_shared.h:372` `msp_hub *mse_for_tab(tab *t);`
-- `mse_for_frame` (function) `gui/bui_shared.h:373` `void *mse_for_frame(tab *t);`
-- `mse_close_frame` (function) `gui/bui_shared.h:374` `void mse_close_frame(void *engine);`
-- `video_display_size` (function) `gui/bui_shared.h:375` `void video_display_size(const browser_window *w, const rd_block *blk, double box_w, double *dw, double *dh);`
-- `video_row_rect` (function) `gui/bui_shared.h:377` `void video_row_rect(const browser_window *w, const rd_block *blk, double left, double ry, double content_w, double...`
-- `paint_mse_frame` (function) `gui/bui_shared.h:379` `int paint_mse_frame(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double wd, double h);`
-- `mse_timeout` (function) `gui/bui_shared.h:381` `int mse_timeout(browser_window *w, uint64_t now);`
-- `mse_step` (function) `gui/bui_shared.h:382` `void mse_step(browser_window *w);`
-- `blit_video_frame` (function) `gui/bui_shared.h:383` `int blit_video_frame(cairo_t *cr, browser_window *w, double x, double y, double wd, double h);`
-- `paint_video_row` (function) `gui/bui_shared.h:385` `void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w...`
-- `row_line_slack` (function) `gui/bui_shared.h:387` `double row_line_slack(const rc_layout *L, const rc_row *r, double content_w);`
-- `row_align_offset` (function) `gui/bui_shared.h:388` `double row_align_offset(const rc_layout *L, const rc_row *r, double content_w);`
-- `align_inline_boxes` (function) `gui/bui_shared.h:389` `void align_inline_boxes(rc_layout *L, double content_w);`
-- `row_justify_gap` (function) `gui/bui_shared.h:390` `double row_justify_gap(const rc_layout *L, const rc_row *r, double content_w);`
-- `box_path4` (function) `gui/bui_shared.h:391` `void box_path4(cairo_t *cr, double x, double y, double w, double h, const double *rc);`
-- `box_path` (function) `gui/bui_shared.h:393` `void box_path(cairo_t *cr, double x, double y, double w, double h, double r);`
-- `box_ink_reach` (function) `gui/bui_shared.h:394` `double box_ink_reach(const rc_box *bx);`
-- `bui_linear_grad` (function) `gui/bui_shared.h:396` `cairo_pattern_t *bui_linear_grad(double x, double y, double w, double h, int angle_deg, const int *cols, const int...`
-- `border_default_color` (function) `gui/bui_shared.h:400` `int border_default_color(const ui_theme *th);` -- double left, double ry, double content_w, double row_h); double row_line_slack(const rc_layout *L, const rc_row *r...
-- `paint_box_borders` (function) `gui/bui_shared.h:401` `void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double w, double h, double rad, const...`
-- `paint_box_decoration` (function) `gui/bui_shared.h:403` `void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy, const ui_bg_image *bgimg, const...`
-- `fip_clear_hits` (function) `gui/bui_shared.h:406` `void fip_clear_hits(browser_window *w);`
-- `fip_sync` (function) `gui/bui_shared.h:407` `void fip_sync(browser_window *w, const rc_layout *L);`
-- `fip_reveal` (function) `gui/bui_shared.h:408` `void fip_reveal(browser_window *w, double content_h);`
-- `paint_content_row` (function) `gui/bui_shared.h:409` `void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_row *r, double left, double ry...`
-- `paint_content_row_ex` (function) `gui/bui_shared.h:412` `void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_row *r, double left, double...`
-- `ov_box_clips` (function) `gui/bui_shared.h:415` `int ov_box_clips(const pv_box_def *d);`
-- `box_is_transformed` (function) `gui/bui_shared.h:416` `int box_is_transformed(const pv_box_def *d);`
-- `box_transform_matrix` (function) `gui/bui_shared.h:417` `int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, double box_w, double box_h...`
-- `repl_fx_begin` (function) `gui/bui_shared.h:421` `int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e, double x, double y, double...`
-- `repl_fx_end` (function) `gui/bui_shared.h:423` `void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx);`
-- `repl_row_shift` (function) `gui/bui_shared.h:424` `double repl_row_shift(const rd_doc *doc, const rd_block *b, double slack);`
-- `valign_note_frag` (function) `gui/bui_shared.h:425` `void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap, double size, const...`
-- `valign_extend_line` (function) `gui/bui_shared.h:427` `void valign_extend_line(const rc_state *s, double *h, double *baseline_off);`
-- `valign_place_line` (function) `gui/bui_shared.h:428` `void valign_place_line(rc_layout *L, const rc_state *s, double h, double baseline_off);`
-- `valign_in_atom` (function) `gui/bui_shared.h:429` `int valign_in_atom(const rc_state *s);`
-- `valign_feed_parent` (function) `gui/bui_shared.h:430` `int valign_feed_parent(rc_state *s, const rc_ibox *ib);`
-- `valign_raise_atom` (function) `gui/bui_shared.h:431` `void valign_raise_atom(const rc_state *s, rc_ibox *ib);`
-- `valign_ibox_offset` (function) `gui/bui_shared.h:432` `void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double *y);`
-- `valign_offset_line` (function) `gui/bui_shared.h:433` `void valign_offset_line(rc_layout *L, const rc_state *s);`
-- `valign_ibox_raise` (function) `gui/bui_shared.h:434` `double valign_ibox_raise(const rc_state *s, const rc_ibox *ib);`
-- `repl_ascent` (function) `gui/bui_shared.h:435` `double repl_ascent(const rd_block *b, double h, double font_px);`
-- `paint_svg_box` (function) `gui/bui_shared.h:436` `void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double ow, double oh...`
-- `ov_collect_chain` (function) `gui/bui_shared.h:438` `int ov_collect_chain(const rd_doc *doc, int block_id, int *out, int cap);`
-- `row_owner_block_id` (function) `gui/bui_shared.h:439` `int row_owner_block_id(const rc_layout *L, const rc_row *r);`
-- `ov_reconcile` (function) `gui/bui_shared.h:440` `void ov_reconcile(cairo_t *cr, int *clip_stack, int *clip_depth, const rd_doc *doc, int block_id, const rc_layout...`
-- `box_forms_stacking_context` (function) `gui/bui_shared.h:443` `int box_forms_stacking_context(const pv_box_def *def);`
-- `bui_paint_backdrop_blur` (function) `gui/bui_shared.h:444` `void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def, double bx, double by, double bw, double bh);`
-- `bui_pop_group_composite` (function) `gui/bui_shared.h:446` `void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms, const rc_box *mbx, double mox...`
-- `paint_box_decoration_grouped` (function) `gui/bui_shared.h:449` `void paint_box_decoration_grouped(cairo_t *cr, browser_window *w, const rc_box *bx, double ox, double oy);`
-- `paint_box_and_direct_rows` (function) `gui/bui_shared.h:451` `void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_box *bx, double left...`
-- `negz_owner_box` (function) `gui/bui_shared.h:456` `int negz_owner_box(const browser_window *w, const rc_layout *L, const bt_positioned *pb);`
-- `pinned_dy_at` (function) `gui/bui_shared.h:457` `double pinned_dy_at(const browser_window *w, int box_index, double pin);`
-- `box_within` (function) `gui/bui_shared.h:458` `int box_within(const rd_doc *doc, int box, int root);`
-- `paint_oof_sub` (function) `gui/bui_shared.h:459` `void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub, int anchor, double left, double origin...`
-- `paint_positioned_one` (function) `gui/bui_shared.h:462` `void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th, const bt_positioned *pb, double left...`
-- `paint_owned_negz` (function) `gui/bui_shared.h:466` `void paint_owned_negz(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin, double content_top...`
-- `paint_nested_children` (function) `gui/bui_shared.h:469` `void paint_nested_children(cairo_t *cr, browser_window *w, const rc_layout *L, int parent_id, double left, double...`
-- `geom_from_layout` (function) `gui/bui_shared.h:474` `void geom_from_layout(const browser_window *w, const rc_layout *L, double left, double top0, double content_w...`
-- `paint_canvas_background` (function) `gui/bui_shared.h:476` `void paint_canvas_background(cairo_t *cr, rc_layout *L);`
-- `paint_positioned_layer` (function) `gui/bui_shared.h:477` `void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, rc_layout *L, double left, double...`
-- `gui_prof_now_ms` (function) `gui/bui_shared.h:481` `double gui_prof_now_ms(void);`
-- `gui_prof_log` (function) `gui/bui_shared.h:482` `void gui_prof_log(const char *what, double ms);`
-- `layout_for_frame` (function) `gui/bui_shared.h:483` `rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w, double content_h);`
-- `layout_cache_free` (function) `gui/bui_shared.h:485` `void layout_cache_free(browser_window *w);`
-- `paint_structured` (function) `gui/bui_shared.h:486` `void paint_structured(cairo_t *cr, browser_window *w, double content_top, double content_h);`
-- `export_pdf` (function) `gui/bui_shared.h:488` `void export_pdf(browser_window *w);`
-- `png_content_box` (function) `gui/bui_shared.h:489` `void png_content_box(const browser_window *w, double page_w, double png_margin, double *left, double *content_w);`
-- `live_frame_view` (function) `gui/bui_shared.h:491` `const pv_view *live_frame_view(const browser_window *w, const char *href, tab **ft, char abs[URL_MAX_LEN + 1]);`
-- `fill_frame_slot` (function) `gui/bui_shared.h:493` `void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot, tab_fetch_fn img_fetch, void *fetch_ctx);`
-- `refresh_canvas_slots` (function) `gui/bui_shared.h:495` `void refresh_canvas_slots(browser_window *w);`
-- `images_land` (function) `gui/bui_shared.h:496` `void images_land(browser_window *w);`
-- `refresh_frame_images` (function) `gui/bui_shared.h:497` `void refresh_frame_images(browser_window *w);`
-- `frame_view_size` (function) `gui/bui_shared.h:498` `void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *bh);`
-- `blit_frame_box` (function) `gui/bui_shared.h:499` `void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh);`
-- `repaint_frames_of` (function) `gui/bui_shared.h:500` `void repaint_frames_of(browser_window *w, const void *engine);`
-- `export_png` (function) `gui/bui_shared.h:501` `void export_png(browser_window *w);`
-- `hit_layout` (function) `gui/bui_shared.h:502` `const rc_layout *hit_layout(cairo_t *cr, browser_window *w, double content_w, double content_h, rc_layout *own, int...`
-- `hit_layout_done` (function) `gui/bui_shared.h:504` `void hit_layout_done(rc_layout *own, int owned);`
-- `hit_scroll` (function) `gui/bui_shared.h:505` `double hit_scroll(const browser_window *w, const rc_layout *L, double content_h);`
-- `link_at_point` (function) `gui/bui_shared.h:506` `const char *link_at_point(browser_window *w, double px, double py);`
-- `video_at_point` (function) `gui/bui_shared.h:507` `const char *video_at_point(browser_window *w, double px, double py, const char **host_out);`
-- `cursor_at_point` (function) `gui/bui_shared.h:509` `int cursor_at_point(browser_window *w, double px, double py);`
-- `submit_proxy_for_box` (function) `gui/bui_shared.h:511` `const rd_block *submit_proxy_for_box(const rd_doc *doc, int bid);`
-- `frames_after_input` (function) `gui/bui_shared.h:514` `void frames_after_input(browser_window *w);`
-- `frame_press` (function) `gui/bui_shared.h:515` `int frame_press(browser_window *w, double px, double py);`
-- `frame_capture_move` (function) `gui/bui_shared.h:516` `int frame_capture_move(browser_window *w, double px, double py);`
-- `frame_hover` (function) `gui/bui_shared.h:517` `void frame_hover(browser_window *w, double px, double py);`
-- `frame_capture_release` (function) `gui/bui_shared.h:518` `int frame_capture_release(browser_window *w, double px, double py);`
-- `scroll_apply_request` (function) `gui/bui_shared.h:519` `int scroll_apply_request(browser_window *w, const srq_req *r, const dom_node_id *h, int allow_anim);`
-- `url_fragment` (function) `gui/bui_shared.h:521` `const char *url_fragment(const char *url);`
-- `scroll_to_url_fragment` (function) `gui/bui_shared.h:522` `void scroll_to_url_fragment(browser_window *w);`
-- `frag_hold_check` (function) `gui/bui_shared.h:523` `void frag_hold_check(browser_window *w);`
-- `navigate_fragment_ex` (function) `gui/bui_shared.h:524` `void navigate_fragment_ex(browser_window *w, const char *fragment, int replace);`
-- `navigate_fragment` (function) `gui/bui_shared.h:525` `void navigate_fragment(browser_window *w, const char *fragment);`
-- `js_same_doc_fragment` (function) `gui/bui_shared.h:526` `const char *js_same_doc_fragment(browser_window *w, const tab_page *p);`
-- `open_internal` (function) `gui/bui_shared.h:527` `void open_internal(browser_window *w, const char *url);`
-- `open_link_background` (function) `gui/bui_shared.h:528` `void open_link_background(browser_window *w, const char *href);`
-- `set_page_url` (function) `gui/bui_shared.h:529` `void set_page_url(browser_window *w, const char *url);`
-- `gui_ws_emit` (function) `gui/bui_shared.h:530` `void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data, size_t len);`
-- `frames_drain` (function) `gui/bui_shared.h:531` `void frames_drain(browser_window *w);`
-- `ws_apply_ops` (function) `gui/bui_shared.h:532` `void ws_apply_ops(browser_window *w, const tab_page *page);`
-- `apply_history_ops` (function) `gui/bui_shared.h:533` `void apply_history_ops(browser_window *w, const tab_page *page);`
-- `history_step` (function) `gui/bui_shared.h:534` `void history_step(browser_window *w, int steps);`
-- `tab_index_of_uid` (function) `gui/bui_shared.h:536` `int tab_index_of_uid(const browser_window *w, uint32_t uid);`
-- `win_enqueue` (function) `gui/bui_shared.h:537` `void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id, const char *data, size_t len);`
-- `win_background_ticks` (function) `gui/bui_shared.h:539` `int win_background_ticks(browser_window *w, uint64_t now);`
-- `win_drain` (function) `gui/bui_shared.h:540` `void win_drain(browser_window *w);`
-- `ext_bg_start` (function) `gui/bui_shared.h:542` `void ext_bg_start(browser_window *w);` -- void open_link_background(browser_window *w, const char *href); void set_page_url(browser_window *w, const char...
-- `ext_bg_stop` (function) `gui/bui_shared.h:543` `void ext_bg_stop(browser_window *w);`
-- `ext_storage_flush` (function) `gui/bui_shared.h:546` `int ext_storage_flush(browser_window *w, uint64_t now, int force);` -- Saves the extensions' changed storage.local/sync, sealed (spec/ext_background.md 4b): at most once * per...
-- `ext_route_page` (function) `gui/bui_shared.h:547` `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url, const char *tab_url, int...`
-- `ext_from_bg` (function) `gui/bui_shared.h:549` `void ext_from_bg(browser_window *w);`
-- `ext_window_gone` (function) `gui/bui_shared.h:550` `void ext_window_gone(browser_window *w, uint32_t uid);`
-- `ext_page_index` (function) `gui/bui_shared.h:552` `size_t ext_page_index(const browser_window *w, const char *url);` -- Saves the extensions' changed storage.local/sync, sealed (spec/ext_background.md 4b): at most once * per...
-- `apply_click_result` (function) `gui/bui_shared.h:553` `int apply_click_result(browser_window *w, tab_page *page);`
-- `focus_follow_page` (function) `gui/bui_shared.h:554` `void focus_follow_page(browser_window *w, dom_node_id node);`
-- `input_pump` (function) `gui/bui_shared.h:555` `void input_pump(browser_window *w);`
-- `input_post` (function) `gui/bui_shared.h:556` `void input_post(browser_window *w, iq_item *it);`
-- `key_wait_step` (function) `gui/bui_shared.h:557` `int key_wait_step(browser_window *w, uint64_t now);`
-- `on_tab_async` (function) `gui/bui_shared.h:558` `void on_tab_async(browser_window *w);`
-- `settle_page` (function) `gui/bui_shared.h:559` `void settle_page(browser_window *w);`
-- `dispatch_click` (function) `gui/bui_shared.h:560` `void dispatch_click(browser_window *w, double px, double py, int submit_node);`
-- `input_in_layout` (function) `gui/bui_shared.h:561` `const rd_block *input_in_layout(cairo_t *cr, const browser_window *w, const rc_layout *Lp, double px, double py...`
-- `input_at_point` (function) `gui/bui_shared.h:564` `const rd_block *input_at_point(browser_window *w, double px, double py);`
-- `do_submit_post` (function) `gui/bui_shared.h:565` `void do_submit_post(browser_window *w, const char *url, const char *body, size_t body_len, const char *content_type...`
-- `do_load_as` (function) `gui/bui_shared.h:567` `void do_load_as(browser_window *w, const char *url, nav_cause why);`
-- `save_current_page` (function) `gui/bui_shared.h:568` `void save_current_page(browser_window *w);`
-- `preview_drop` (function) `gui/bui_shared.h:569` `void preview_drop(browser_window *w);`
-- `preview_step` (function) `gui/bui_shared.h:570` `int preview_step(browser_window *w, uint64_t now);`
-- `deliver_fetch_result` (function) `gui/bui_shared.h:571` `void deliver_fetch_result(browser_window *w, fetch_job *j);`
-- `drain_fetch_results` (function) `gui/bui_shared.h:572` `void drain_fetch_results(browser_window *w);`
-- `click_control` (function) `gui/bui_shared.h:573` `void click_control(browser_window *w, const rd_block *ctl);`
-- `toggle_choice` (function) `gui/bui_shared.h:574` `void toggle_choice(browser_window *w, const rd_block *ctl);`
-- `submit_form` (function) `gui/bui_shared.h:575` `void submit_form(browser_window *w, const rd_block *rep);`
-- `submit_form_now` (function) `gui/bui_shared.h:576` `void submit_form_now(browser_window *w, const rd_block *rep);`
-- `toggle_reader` (function) `gui/bui_shared.h:577` `void toggle_reader(browser_window *w);`
-- `reopen_closed_tab` (function) `gui/bui_shared.h:578` `void reopen_closed_tab(browser_window *w);`
-- `open_site_panel` (function) `gui/bui_shared.h:579` `void open_site_panel(browser_window *w);`
-- `menu_activate` (function) `gui/bui_shared.h:580` `void menu_activate(browser_window *w, int row, am_part part);`
-- `site_panel_now` (function) `gui/bui_shared.h:581` `int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g);`
-- `site_panel_act` (function) `gui/bui_shared.h:582` `void site_panel_act(browser_window *w, sp_action a);`
-- `chrome_view_fill` (function) `gui/bui_shared.h:583` `void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles, int *loading, bui_chrome_view *v);`
-- `redraw` (function) `gui/bui_shared.h:585` `void redraw(browser_window *w);`
-- `update_hover` (function) `gui/bui_shared.h:590` `void update_hover(browser_window *w);`
-- `con_count` (function) `gui/bui_shared.h:591` `size_t con_count(const browser_window *w);`
-- `con_at` (function) `gui/bui_shared.h:592` `const fb_entry *con_at(const browser_window *w, size_t i);`
-- `con_overflow` (function) `gui/bui_shared.h:593` `int con_overflow(const browser_window *w);`
-- `freebug_redraw` (function) `gui/bui_shared.h:594` `void freebug_redraw(browser_window *w);`
-- `freebug_show` (function) `gui/bui_shared.h:595` `void freebug_show(browser_window *w);`
-- `freebug_toggle` (function) `gui/bui_shared.h:596` `void freebug_toggle(browser_window *w);`
-- `freebug_destroy` (function) `gui/bui_shared.h:597` `void freebug_destroy(browser_window *w);`
-- `freebug_owns_surface` (function) `gui/bui_shared.h:598` `int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf);`
-- `freebug_is_open` (function) `gui/bui_shared.h:599` `int freebug_is_open(const browser_window *w);`
-- `freebug_panes_invalidate` (function) `gui/bui_shared.h:600` `void freebug_panes_invalidate(browser_window *w);`
-- `freebug_handle_key` (function) `gui/bui_shared.h:601` `void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift);`
-- `freebug_pointer_button` (function) `gui/bui_shared.h:603` `void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button, uint32_t state);`
-- `freebug_pointer_motion` (function) `gui/bui_shared.h:605` `void freebug_pointer_motion(browser_window *w);`
-- `freebug_pointer_axis` (function) `gui/bui_shared.h:606` `void freebug_pointer_axis(browser_window *w, wl_fixed_t value);`
-- `stop_loading` (function) `gui/bui_shared.h:607` `int stop_loading(browser_window *w);`
-- `load_current` (function) `gui/bui_shared.h:608` `void load_current(browser_window *w);`
-- `go_omnibox` (function) `gui/bui_shared.h:609` `void go_omnibox(browser_window *w);`
-- `scroll_line_px` (function) `gui/bui_shared.h:610` `double scroll_line_px(const browser_window *w);`
-- `scroll_max` (function) `gui/bui_shared.h:611` `double scroll_max(const browser_window *w);`
-- `scroll_goal` (function) `gui/bui_shared.h:612` `double scroll_goal(browser_window *w);`
-- `scroll_animate_to_ms` (function) `gui/bui_shared.h:613` `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms);`
-- `scroll_animate_to` (function) `gui/bui_shared.h:614` `void scroll_animate_to(browser_window *w, double target);`
-- `freebug_copy_console` (function) `gui/bui_shared.h:616` `void freebug_copy_console(browser_window *w);`
-- `dispatch_js_event` (function) `gui/bui_shared.h:617` `void dispatch_js_event(browser_window *w, dom_node_id node_id, const char *event_type, const char *key, int...`
-- `dispatch_mouse_event` (function) `gui/bui_shared.h:620` `void dispatch_mouse_event(browser_window *w, dom_node_id node_id, const char *event_type, int client_x, int...`
-- `held` (function) `gui/bui_shared.h:624` `* press held (spec/input_queue.md "Pulsación"). */ void dispatch_mouse_release(browser_window *w, dom_node_id...`
-- `fip_open_bar` (function) `gui/bui_shared.h:626` `void fip_open_bar(browser_window *w);`
-- `fip_close_bar` (function) `gui/bui_shared.h:627` `void fip_close_bar(browser_window *w);`
-- `fip_click` (function) `gui/bui_shared.h:628` `int fip_click(browser_window *w, double x, double y);`
-- `page_key_default` (function) `gui/bui_shared.h:630` `void page_key_default(browser_window *w, xkb_keysym_t sym);`
-- `key_repeat_fire` (function) `gui/bui_shared.h:631` `void key_repeat_fire(browser_window *w);`
+- `flex_container_of` (function) `gui/bui_shared.h:329` `const pv_cont_def *flex_container_of(const rd_doc *doc, int box);` -- The flex container whose own box is `box`, or NULL.
+- `oof_static_shift` (function) `gui/bui_shared.h:331` `void oof_static_shift(rc_layout *L, size_t from, double dx, double dy);` -- The flex container whose own box is `box`, or NULL.
+- `oof_static_xy` (function) `gui/bui_shared.h:332` `void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w, const pv_box_def *root, double *x...`
+- `band_common_box` (function) `gui/bui_shared.h:334` `int band_common_box(const rd_doc *doc, size_t start, size_t end);`
+- `band_shared_box` (function) `gui/bui_shared.h:335` `int band_shared_box(const rd_doc *doc, const rc_state *s, size_t start, size_t end);`
+- `layout_float_band` (function) `gui/bui_shared.h:337` `void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double...`
+- `layout_doc` (function) `gui/bui_shared.h:342` `void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layout *L);`
+- `position_doc` (function) `gui/bui_shared.h:344` `void position_doc(cairo_t *cr, const browser_window *w, double content_w, double vp_h, rc_layout *L);`
+- `defer_root_of` (function) `gui/bui_shared.h:346` `int defer_root_of(const rc_layout *L, int bid);`
+- `defer_wants` (function) `gui/bui_shared.h:347` `int defer_wants(const rc_layout *L, int bid, int only_root);`
+- `input_box_width` (function) `gui/bui_shared.h:348` `double input_box_width(double content_w);`
+- `input_field_width` (function) `gui/bui_shared.h:349` `double input_field_width(cairo_t *cr, const browser_window *w, const rd_block *b, double content_w);`
+- `field_chars_width` (function) `gui/bui_shared.h:350` `double field_chars_width(cairo_t *cr, const ui_theme *th, const rd_block *b);`
+- `field_text_height` (function) `gui/bui_shared.h:351` `double field_text_height(const rd_block *b, double line_h);`
+- `select_box_width` (function) `gui/bui_shared.h:352` `double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);`
+- `control_content_width` (function) `gui/bui_shared.h:353` `double control_content_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);`
+- `control_atom_box` (function) `gui/bui_shared.h:354` `int control_atom_box(const rd_doc *doc, const rd_block *b);`
+- `control_atom_width` (function) `gui/bui_shared.h:355` `double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);`
+- `control_pad` (function) `gui/bui_shared.h:356` `void control_pad(const browser_window *w, const rd_block *b, double *px, double *py);`
+- `control_font` (function) `gui/bui_shared.h:357` `void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b);`
+- `button_box_width` (function) `gui/bui_shared.h:358` `double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);`
+- `draw_input_row` (function) `gui/bui_shared.h:360` `void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b, double left, double content_w, double ry...`
+- `blit_image_box` (function) `gui/bui_shared.h:363` `void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double dw, double dh);`
+- `image_row_rect` (function) `gui/bui_shared.h:365` `int image_row_rect(const browser_window *w, const rd_block *blk, double left, double ry, double content_w, double...`
+- `paint_image_row` (function) `gui/bui_shared.h:367` `void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w...`
+- `video_stop` (function) `gui/bui_shared.h:369` `void video_stop(browser_window *w);`
+- `video_read_frame` (function) `gui/bui_shared.h:370` `int video_read_frame(browser_window *w);`
+- `video_play` (function) `gui/bui_shared.h:371` `int video_play(browser_window *w, const char *m3u8_url);`
+- `video_seek_to` (function) `gui/bui_shared.h:372` `void video_seek_to(browser_window *w, double t);`
+- `video_position_s` (function) `gui/bui_shared.h:373` `double video_position_s(const browser_window *w);`
+- `video_toggle_pause` (function) `gui/bui_shared.h:374` `void video_toggle_pause(browser_window *w);`
+- `mse_for_tab` (function) `gui/bui_shared.h:375` `msp_hub *mse_for_tab(tab *t);`
+- `mse_for_frame` (function) `gui/bui_shared.h:376` `void *mse_for_frame(tab *t);`
+- `mse_close_frame` (function) `gui/bui_shared.h:377` `void mse_close_frame(void *engine);`
+- `video_display_size` (function) `gui/bui_shared.h:378` `void video_display_size(const browser_window *w, const rd_block *blk, double box_w, double *dw, double *dh);`
+- `video_row_rect` (function) `gui/bui_shared.h:380` `void video_row_rect(const browser_window *w, const rd_block *blk, double left, double ry, double content_w, double...`
+- `paint_mse_frame` (function) `gui/bui_shared.h:382` `int paint_mse_frame(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double wd, double h);`
+- `mse_timeout` (function) `gui/bui_shared.h:384` `int mse_timeout(browser_window *w, uint64_t now);`
+- `mse_step` (function) `gui/bui_shared.h:385` `void mse_step(browser_window *w);`
+- `blit_video_frame` (function) `gui/bui_shared.h:386` `int blit_video_frame(cairo_t *cr, browser_window *w, double x, double y, double wd, double h);`
+- `paint_video_row` (function) `gui/bui_shared.h:388` `void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w...`
+- `row_line_slack` (function) `gui/bui_shared.h:390` `double row_line_slack(const rc_layout *L, const rc_row *r, double content_w);`
+- `row_align_offset` (function) `gui/bui_shared.h:391` `double row_align_offset(const rc_layout *L, const rc_row *r, double content_w);`
+- `align_inline_boxes` (function) `gui/bui_shared.h:392` `void align_inline_boxes(rc_layout *L, double content_w);`
+- `row_justify_gap` (function) `gui/bui_shared.h:393` `double row_justify_gap(const rc_layout *L, const rc_row *r, double content_w);`
+- `box_path4` (function) `gui/bui_shared.h:394` `void box_path4(cairo_t *cr, double x, double y, double w, double h, const double *rc);`
+- `box_path` (function) `gui/bui_shared.h:396` `void box_path(cairo_t *cr, double x, double y, double w, double h, double r);`
+- `box_ink_reach` (function) `gui/bui_shared.h:397` `double box_ink_reach(const rc_box *bx);`
+- `bui_linear_grad` (function) `gui/bui_shared.h:399` `cairo_pattern_t *bui_linear_grad(double x, double y, double w, double h, int angle_deg, const int *cols, const int...`
+- `border_default_color` (function) `gui/bui_shared.h:403` `int border_default_color(const ui_theme *th);` -- double left, double ry, double content_w, double row_h); double row_line_slack(const rc_layout *L, const rc_row *r...
+- `paint_box_borders` (function) `gui/bui_shared.h:404` `void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double w, double h, double rad, const...`
+- `paint_box_decoration` (function) `gui/bui_shared.h:406` `void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy, const ui_bg_image *bgimg, const...`
+- `fip_clear_hits` (function) `gui/bui_shared.h:409` `void fip_clear_hits(browser_window *w);`
+- `fip_sync` (function) `gui/bui_shared.h:410` `void fip_sync(browser_window *w, const rc_layout *L);`
+- `fip_reveal` (function) `gui/bui_shared.h:411` `void fip_reveal(browser_window *w, double content_h);`
+- `paint_content_row` (function) `gui/bui_shared.h:412` `void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_row *r, double left, double ry...`
+- `paint_content_row_ex` (function) `gui/bui_shared.h:415` `void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_row *r, double left, double...`
+- `ov_box_clips` (function) `gui/bui_shared.h:418` `int ov_box_clips(const pv_box_def *d);`
+- `box_is_transformed` (function) `gui/bui_shared.h:419` `int box_is_transformed(const pv_box_def *d);`
+- `box_transform_matrix` (function) `gui/bui_shared.h:420` `int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, double box_w, double box_h...`
+- `repl_fx_begin` (function) `gui/bui_shared.h:424` `int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e, double x, double y, double...`
+- `repl_fx_end` (function) `gui/bui_shared.h:426` `void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx);`
+- `repl_row_shift` (function) `gui/bui_shared.h:427` `double repl_row_shift(const rd_doc *doc, const rd_block *b, double slack);`
+- `valign_note_frag` (function) `gui/bui_shared.h:428` `void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap, double size, const...`
+- `valign_extend_line` (function) `gui/bui_shared.h:430` `void valign_extend_line(const rc_state *s, double *h, double *baseline_off);`
+- `valign_place_line` (function) `gui/bui_shared.h:431` `void valign_place_line(rc_layout *L, const rc_state *s, double h, double baseline_off);`
+- `valign_in_atom` (function) `gui/bui_shared.h:432` `int valign_in_atom(const rc_state *s);`
+- `valign_feed_parent` (function) `gui/bui_shared.h:433` `int valign_feed_parent(rc_state *s, const rc_ibox *ib);`
+- `valign_raise_atom` (function) `gui/bui_shared.h:434` `void valign_raise_atom(const rc_state *s, rc_ibox *ib);`
+- `valign_ibox_offset` (function) `gui/bui_shared.h:435` `void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double *y);`
+- `valign_offset_line` (function) `gui/bui_shared.h:436` `void valign_offset_line(rc_layout *L, const rc_state *s);`
+- `valign_ibox_raise` (function) `gui/bui_shared.h:437` `double valign_ibox_raise(const rc_state *s, const rc_ibox *ib);`
+- `repl_ascent` (function) `gui/bui_shared.h:438` `double repl_ascent(const rd_block *b, double h, double font_px);`
+- `paint_svg_box` (function) `gui/bui_shared.h:439` `void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double ow, double oh...`
+- `ov_collect_chain` (function) `gui/bui_shared.h:441` `int ov_collect_chain(const rd_doc *doc, int block_id, int *out, int cap);`
+- `row_owner_block_id` (function) `gui/bui_shared.h:442` `int row_owner_block_id(const rc_layout *L, const rc_row *r);`
+- `ov_reconcile` (function) `gui/bui_shared.h:443` `void ov_reconcile(cairo_t *cr, int *clip_stack, int *clip_depth, const rd_doc *doc, int block_id, const rc_layout...`
+- `box_forms_stacking_context` (function) `gui/bui_shared.h:446` `int box_forms_stacking_context(const pv_box_def *def);`
+- `bui_paint_backdrop_blur` (function) `gui/bui_shared.h:447` `void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def, double bx, double by, double bw, double bh);`
+- `bui_pop_group_composite` (function) `gui/bui_shared.h:449` `void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms, const rc_box *mbx, double mox...`
+- `paint_box_decoration_grouped` (function) `gui/bui_shared.h:452` `void paint_box_decoration_grouped(cairo_t *cr, browser_window *w, const rc_box *bx, double ox, double oy);`
+- `paint_box_and_direct_rows` (function) `gui/bui_shared.h:454` `void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_box *bx, double left...`
+- `negz_owner_box` (function) `gui/bui_shared.h:459` `int negz_owner_box(const browser_window *w, const rc_layout *L, const bt_positioned *pb);`
+- `pinned_dy_at` (function) `gui/bui_shared.h:460` `double pinned_dy_at(const browser_window *w, int box_index, double pin);`
+- `box_within` (function) `gui/bui_shared.h:461` `int box_within(const rd_doc *doc, int box, int root);`
+- `paint_oof_sub` (function) `gui/bui_shared.h:462` `void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub, int anchor, double left, double origin...`
+- `paint_positioned_one` (function) `gui/bui_shared.h:465` `void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th, const bt_positioned *pb, double left...`
+- `paint_owned_negz` (function) `gui/bui_shared.h:469` `void paint_owned_negz(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin, double content_top...`
+- `paint_nested_children` (function) `gui/bui_shared.h:472` `void paint_nested_children(cairo_t *cr, browser_window *w, const rc_layout *L, int parent_id, double left, double...`
+- `geom_from_layout` (function) `gui/bui_shared.h:477` `void geom_from_layout(const browser_window *w, const rc_layout *L, double left, double top0, double content_w...`
+- `paint_canvas_background` (function) `gui/bui_shared.h:479` `void paint_canvas_background(cairo_t *cr, rc_layout *L);`
+- `paint_positioned_layer` (function) `gui/bui_shared.h:480` `void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, rc_layout *L, double left, double...`
+- `gui_prof_now_ms` (function) `gui/bui_shared.h:484` `double gui_prof_now_ms(void);`
+- `gui_prof_log` (function) `gui/bui_shared.h:485` `void gui_prof_log(const char *what, double ms);`
+- `layout_for_frame` (function) `gui/bui_shared.h:486` `rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w, double content_h);`
+- `layout_cache_free` (function) `gui/bui_shared.h:488` `void layout_cache_free(browser_window *w);`
+- `paint_structured` (function) `gui/bui_shared.h:489` `void paint_structured(cairo_t *cr, browser_window *w, double content_top, double content_h);`
+- `export_pdf` (function) `gui/bui_shared.h:491` `void export_pdf(browser_window *w);`
+- `png_content_box` (function) `gui/bui_shared.h:492` `void png_content_box(const browser_window *w, double page_w, double png_margin, double *left, double *content_w);`
+- `live_frame_view` (function) `gui/bui_shared.h:494` `const pv_view *live_frame_view(const browser_window *w, const char *href, tab **ft, char abs[URL_MAX_LEN + 1]);`
+- `fill_frame_slot` (function) `gui/bui_shared.h:496` `void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot, tab_fetch_fn img_fetch, void *fetch_ctx);`
+- `refresh_canvas_slots` (function) `gui/bui_shared.h:498` `void refresh_canvas_slots(browser_window *w);`
+- `images_land` (function) `gui/bui_shared.h:499` `void images_land(browser_window *w);`
+- `refresh_frame_images` (function) `gui/bui_shared.h:500` `void refresh_frame_images(browser_window *w);`
+- `frame_view_size` (function) `gui/bui_shared.h:501` `void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *bh);`
+- `blit_frame_box` (function) `gui/bui_shared.h:502` `void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh);`
+- `repaint_frames_of` (function) `gui/bui_shared.h:503` `void repaint_frames_of(browser_window *w, const void *engine);`
+- `export_png` (function) `gui/bui_shared.h:504` `void export_png(browser_window *w);`
+- `hit_layout` (function) `gui/bui_shared.h:505` `const rc_layout *hit_layout(cairo_t *cr, browser_window *w, double content_w, double content_h, rc_layout *own, int...`
+- `hit_layout_done` (function) `gui/bui_shared.h:507` `void hit_layout_done(rc_layout *own, int owned);`
+- `hit_scroll` (function) `gui/bui_shared.h:508` `double hit_scroll(const browser_window *w, const rc_layout *L, double content_h);`
+- `link_at_point` (function) `gui/bui_shared.h:509` `const char *link_at_point(browser_window *w, double px, double py);`
+- `video_at_point` (function) `gui/bui_shared.h:510` `const char *video_at_point(browser_window *w, double px, double py, const char **host_out);`
+- `cursor_at_point` (function) `gui/bui_shared.h:512` `int cursor_at_point(browser_window *w, double px, double py);`
+- `submit_proxy_for_box` (function) `gui/bui_shared.h:514` `const rd_block *submit_proxy_for_box(const rd_doc *doc, int bid);`
+- `frames_after_input` (function) `gui/bui_shared.h:517` `void frames_after_input(browser_window *w);`
+- `frame_press` (function) `gui/bui_shared.h:518` `int frame_press(browser_window *w, double px, double py);`
+- `frame_capture_move` (function) `gui/bui_shared.h:519` `int frame_capture_move(browser_window *w, double px, double py);`
+- `frame_hover` (function) `gui/bui_shared.h:520` `void frame_hover(browser_window *w, double px, double py);`
+- `frame_capture_release` (function) `gui/bui_shared.h:521` `int frame_capture_release(browser_window *w, double px, double py);`
+- `scroll_apply_request` (function) `gui/bui_shared.h:522` `int scroll_apply_request(browser_window *w, const srq_req *r, const dom_node_id *h, int allow_anim);`
+- `url_fragment` (function) `gui/bui_shared.h:524` `const char *url_fragment(const char *url);`
+- `scroll_to_url_fragment` (function) `gui/bui_shared.h:525` `void scroll_to_url_fragment(browser_window *w);`
+- `frag_hold_check` (function) `gui/bui_shared.h:526` `void frag_hold_check(browser_window *w);`
+- `navigate_fragment_ex` (function) `gui/bui_shared.h:527` `void navigate_fragment_ex(browser_window *w, const char *fragment, int replace);`
+- `navigate_fragment` (function) `gui/bui_shared.h:528` `void navigate_fragment(browser_window *w, const char *fragment);`
+- `js_same_doc_fragment` (function) `gui/bui_shared.h:529` `const char *js_same_doc_fragment(browser_window *w, const tab_page *p);`
+- `open_internal` (function) `gui/bui_shared.h:530` `void open_internal(browser_window *w, const char *url);`
+- `open_link_background` (function) `gui/bui_shared.h:531` `void open_link_background(browser_window *w, const char *href);`
+- `set_page_url` (function) `gui/bui_shared.h:532` `void set_page_url(browser_window *w, const char *url);`
+- `gui_ws_emit` (function) `gui/bui_shared.h:533` `void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data, size_t len);`
+- `frames_drain` (function) `gui/bui_shared.h:534` `void frames_drain(browser_window *w);`
+- `ws_apply_ops` (function) `gui/bui_shared.h:535` `void ws_apply_ops(browser_window *w, const tab_page *page);`
+- `apply_history_ops` (function) `gui/bui_shared.h:536` `void apply_history_ops(browser_window *w, const tab_page *page);`
+- `history_step` (function) `gui/bui_shared.h:537` `void history_step(browser_window *w, int steps);`
+- `tab_index_of_uid` (function) `gui/bui_shared.h:539` `int tab_index_of_uid(const browser_window *w, uint32_t uid);`
+- `win_enqueue` (function) `gui/bui_shared.h:540` `void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id, const char *data, size_t len);`
+- `win_background_ticks` (function) `gui/bui_shared.h:542` `int win_background_ticks(browser_window *w, uint64_t now);`
+- `win_drain` (function) `gui/bui_shared.h:543` `void win_drain(browser_window *w);`
+- `ext_bg_start` (function) `gui/bui_shared.h:545` `void ext_bg_start(browser_window *w);` -- void open_link_background(browser_window *w, const char *href); void set_page_url(browser_window *w, const char...
+- `ext_bg_stop` (function) `gui/bui_shared.h:546` `void ext_bg_stop(browser_window *w);`
+- `ext_storage_flush` (function) `gui/bui_shared.h:549` `int ext_storage_flush(browser_window *w, uint64_t now, int force);` -- Saves the extensions' changed storage.local/sync, sealed (spec/ext_background.md 4b): at most once * per...
+- `ext_route_page` (function) `gui/bui_shared.h:550` `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url, const char *tab_url, int...`
+- `ext_from_bg` (function) `gui/bui_shared.h:552` `void ext_from_bg(browser_window *w);`
+- `ext_action_count` (function) `gui/bui_shared.h:555` `int ext_action_count(const browser_window *w);` -- Saves the extensions' changed storage.local/sync, sealed (spec/ext_background.md 4b): at most once * per...
+- `ext_grant_active` (function) `gui/bui_shared.h:557` `void ext_grant_active(browser_window *w, size_t ext);` -- Saves the extensions' changed storage.local/sync, sealed (spec/ext_background.md 4b): at most once * per...
+- `ext_action_name` (function) `gui/bui_shared.h:558` `const char *ext_action_name(const browser_window *w, int k);`
+- `ext_panel_action` (function) `gui/bui_shared.h:559` `int ext_panel_action(const browser_window *w);`
+- `ext_panel_open` (function) `gui/bui_shared.h:560` `void ext_panel_open(browser_window *w, int action);` -- Saves the extensions' changed storage.local/sync, sealed (spec/ext_background.md 4b): at most once * per...
+- `ext_panel_close` (function) `gui/bui_shared.h:561` `void ext_panel_close(browser_window *w);`
+- `ext_panel_owns` (function) `gui/bui_shared.h:562` `int ext_panel_owns(const browser_window *w, uint32_t uid);`
+- `ext_panel_event` (function) `gui/bui_shared.h:563` `void ext_panel_event(browser_window *w, int kind, int id, const char *data, size_t len);`
+- `ext_panel_timeout` (function) `gui/bui_shared.h:564` `int ext_panel_timeout(const browser_window *w, uint64_t now);`
+- `ext_panel_step` (function) `gui/bui_shared.h:565` `void ext_panel_step(browser_window *w);`
+- `ext_panel_press` (function) `gui/bui_shared.h:566` `int ext_panel_press(browser_window *w, double px, double py);`
+- `ext_panel_paint` (function) `gui/bui_shared.h:567` `void ext_panel_paint(cairo_t *cr, browser_window *w);`
+- `ext_view_surface` (function) `gui/bui_shared.h:569` `cairo_surface_t *ext_view_surface(const pv_view *view, tab *t, const char *url, tab_fetch_fn fetch, void *ctx, int...` -- int ext_action_count(const browser_window *w); /* The user invoked ext's action on the page in front: activeTab for...
+- `ext_window_gone` (function) `gui/bui_shared.h:573` `void ext_window_gone(browser_window *w, uint32_t uid);`
+- `ext_page_index` (function) `gui/bui_shared.h:575` `size_t ext_page_index(const browser_window *w, const char *url);` -- void ext_panel_close(browser_window *w); int ext_panel_owns(const browser_window *w, uint32_t uid); void...
+- `apply_click_result` (function) `gui/bui_shared.h:576` `int apply_click_result(browser_window *w, tab_page *page);`
+- `focus_follow_page` (function) `gui/bui_shared.h:577` `void focus_follow_page(browser_window *w, dom_node_id node);`
+- `input_pump` (function) `gui/bui_shared.h:578` `void input_pump(browser_window *w);`
+- `input_post` (function) `gui/bui_shared.h:579` `void input_post(browser_window *w, iq_item *it);`
+- `key_wait_step` (function) `gui/bui_shared.h:580` `int key_wait_step(browser_window *w, uint64_t now);`
+- `on_tab_async` (function) `gui/bui_shared.h:581` `void on_tab_async(browser_window *w);`
+- `settle_page` (function) `gui/bui_shared.h:582` `void settle_page(browser_window *w);`
+- `dispatch_click` (function) `gui/bui_shared.h:583` `void dispatch_click(browser_window *w, double px, double py, int submit_node);`
+- `input_in_layout` (function) `gui/bui_shared.h:584` `const rd_block *input_in_layout(cairo_t *cr, const browser_window *w, const rc_layout *Lp, double px, double py...`
+- `input_at_point` (function) `gui/bui_shared.h:587` `const rd_block *input_at_point(browser_window *w, double px, double py);`
+- `do_submit_post` (function) `gui/bui_shared.h:588` `void do_submit_post(browser_window *w, const char *url, const char *body, size_t body_len, const char *content_type...`
+- `do_load_as` (function) `gui/bui_shared.h:590` `void do_load_as(browser_window *w, const char *url, nav_cause why);`
+- `save_current_page` (function) `gui/bui_shared.h:591` `void save_current_page(browser_window *w);`
+- `preview_drop` (function) `gui/bui_shared.h:592` `void preview_drop(browser_window *w);`
+- `preview_step` (function) `gui/bui_shared.h:593` `int preview_step(browser_window *w, uint64_t now);`
+- `deliver_fetch_result` (function) `gui/bui_shared.h:594` `void deliver_fetch_result(browser_window *w, fetch_job *j);`
+- `drain_fetch_results` (function) `gui/bui_shared.h:595` `void drain_fetch_results(browser_window *w);`
+- `click_control` (function) `gui/bui_shared.h:596` `void click_control(browser_window *w, const rd_block *ctl);`
+- `toggle_choice` (function) `gui/bui_shared.h:597` `void toggle_choice(browser_window *w, const rd_block *ctl);`
+- `submit_form` (function) `gui/bui_shared.h:598` `void submit_form(browser_window *w, const rd_block *rep);`
+- `submit_form_now` (function) `gui/bui_shared.h:599` `void submit_form_now(browser_window *w, const rd_block *rep);`
+- `toggle_reader` (function) `gui/bui_shared.h:600` `void toggle_reader(browser_window *w);`
+- `reopen_closed_tab` (function) `gui/bui_shared.h:601` `void reopen_closed_tab(browser_window *w);`
+- `open_site_panel` (function) `gui/bui_shared.h:602` `void open_site_panel(browser_window *w);`
+- `menu_activate` (function) `gui/bui_shared.h:603` `void menu_activate(browser_window *w, int row, am_part part);`
+- `site_panel_now` (function) `gui/bui_shared.h:604` `int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g);`
+- `site_panel_act` (function) `gui/bui_shared.h:605` `void site_panel_act(browser_window *w, sp_action a);`
+- `chrome_view_fill` (function) `gui/bui_shared.h:606` `void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles, int *loading, bui_chrome_view *v);`
+- `redraw` (function) `gui/bui_shared.h:608` `void redraw(browser_window *w);`
+- `update_hover` (function) `gui/bui_shared.h:613` `void update_hover(browser_window *w);`
+- `con_count` (function) `gui/bui_shared.h:614` `size_t con_count(const browser_window *w);`
+- `con_at` (function) `gui/bui_shared.h:615` `const fb_entry *con_at(const browser_window *w, size_t i);`
+- `con_overflow` (function) `gui/bui_shared.h:616` `int con_overflow(const browser_window *w);`
+- `freebug_redraw` (function) `gui/bui_shared.h:617` `void freebug_redraw(browser_window *w);`
+- `freebug_show` (function) `gui/bui_shared.h:618` `void freebug_show(browser_window *w);`
+- `freebug_toggle` (function) `gui/bui_shared.h:619` `void freebug_toggle(browser_window *w);`
+- `freebug_destroy` (function) `gui/bui_shared.h:620` `void freebug_destroy(browser_window *w);`
+- `freebug_owns_surface` (function) `gui/bui_shared.h:621` `int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf);`
+- `freebug_is_open` (function) `gui/bui_shared.h:622` `int freebug_is_open(const browser_window *w);`
+- `freebug_panes_invalidate` (function) `gui/bui_shared.h:623` `void freebug_panes_invalidate(browser_window *w);`
+- `freebug_handle_key` (function) `gui/bui_shared.h:624` `void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift);`
+- `freebug_pointer_button` (function) `gui/bui_shared.h:626` `void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button, uint32_t state);`
+- `freebug_pointer_motion` (function) `gui/bui_shared.h:628` `void freebug_pointer_motion(browser_window *w);`
+- `freebug_pointer_axis` (function) `gui/bui_shared.h:629` `void freebug_pointer_axis(browser_window *w, wl_fixed_t value);`
+- `stop_loading` (function) `gui/bui_shared.h:630` `int stop_loading(browser_window *w);`
+- `load_current` (function) `gui/bui_shared.h:631` `void load_current(browser_window *w);`
+- `go_omnibox` (function) `gui/bui_shared.h:632` `void go_omnibox(browser_window *w);`
+- `scroll_line_px` (function) `gui/bui_shared.h:633` `double scroll_line_px(const browser_window *w);`
+- `scroll_max` (function) `gui/bui_shared.h:634` `double scroll_max(const browser_window *w);`
+- `scroll_goal` (function) `gui/bui_shared.h:635` `double scroll_goal(browser_window *w);`
+- `scroll_animate_to_ms` (function) `gui/bui_shared.h:636` `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms);`
+- `scroll_animate_to` (function) `gui/bui_shared.h:637` `void scroll_animate_to(browser_window *w, double target);`
+- `freebug_copy_console` (function) `gui/bui_shared.h:639` `void freebug_copy_console(browser_window *w);`
+- `dispatch_js_event` (function) `gui/bui_shared.h:640` `void dispatch_js_event(browser_window *w, dom_node_id node_id, const char *event_type, const char *key, int...`
+- `dispatch_mouse_event` (function) `gui/bui_shared.h:643` `void dispatch_mouse_event(browser_window *w, dom_node_id node_id, const char *event_type, int client_x, int...`
+- `held` (function) `gui/bui_shared.h:647` `* press held (spec/input_queue.md "Pulsación"). */ void dispatch_mouse_release(browser_window *w, dom_node_id...`
+- `fip_open_bar` (function) `gui/bui_shared.h:649` `void fip_open_bar(browser_window *w);`
+- `fip_close_bar` (function) `gui/bui_shared.h:650` `void fip_close_bar(browser_window *w);`
+- `fip_click` (function) `gui/bui_shared.h:651` `int fip_click(browser_window *w, double x, double y);`
+- `page_key_default` (function) `gui/bui_shared.h:653` `void page_key_default(browser_window *w, xkb_keysym_t sym);`
+- `key_repeat_fire` (function) `gui/bui_shared.h:654` `void key_repeat_fire(browser_window *w);`
 
 ## gui/bui_stack.c
 Depends on: `gui/bui_shared.h`

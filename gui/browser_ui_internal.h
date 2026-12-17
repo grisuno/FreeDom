@@ -144,6 +144,8 @@ typedef struct bui_chrome_view {
     int                url_focused;
     chl_identity       identity;
     int                star;         /* bookmark star: 0 hidden, 1 empty, 2 bookmarked */
+    const char        *action_names[CHL_MAX_ACTIONS]; /* extension action buttons (NULL = none) */
+    int                action_open;  /* slot whose popup is open, -1 none */
 } bui_chrome_view;
 
 /* Selects the chrome face at `size` on cr. */

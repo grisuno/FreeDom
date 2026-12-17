@@ -74,6 +74,14 @@ static int rc_box_is_open(const rc_state *s, int bid) {
     return 0;
 }
 
+const pv_cont_def *flex_container_of(const rd_doc *doc, int box) {
+    for (size_t i = 0; box >= 0 && i < rd_cont_count(doc); ++i) {
+        const pv_cont_def *c = rd_cont_at(doc, i);
+        if (c != NULL && c->box_own && c->box_id == box && c->display == BX_DISPLAY_FLEX) return c;
+    }
+    return NULL;
+}
+
 void oof_static_note(rc_layout *L, size_t bid, double x, double y) {
     if (bid >= BT_MAX_POSITIONED || L->oof_static_set[bid]) return;
     L->oof_sx[bid] = x;
@@ -1439,12 +1447,19 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                 size_t sbid = (size_t)oroot;
                 if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid]) {
                     const pv_box_def *od = rd_box_at(doc, sbid);
-                    double ox, oy;
-                    oof_static_xy(&s, th, content_w, od, &ox, &oy);
-                    oof_static_note(L, sbid, ox, oy);
-                    if (od != NULL && od->parent_id >= 0 && !rc_box_is_open(&s, od->parent_id)
-                        && noof_pend < RC_OOF_PENDING)
-                        oof_pend[noof_pend++] = oroot;
+                    /* A parent that has not opened yet (the box is its first child): no static
+                     * position here, where the parent is not. The next in-flow run that opens it
+                     * gives it; a flex/grid container never does, and docflow then places it at
+                     * the parent's content box (Flexbox 4.1). */
+                    if (od != NULL && flex_container_of(doc, od->parent_id) != NULL) {
+                        /* Flexbox 4.1: docflow places it once its container's box is known */
+                    } else if (od != NULL && od->parent_id >= 0 && !rc_box_is_open(&s, od->parent_id)) {
+                        if (noof_pend < RC_OOF_PENDING) oof_pend[noof_pend++] = oroot;
+                    } else {
+                        double ox, oy;
+                        oof_static_xy(&s, th, content_w, od, &ox, &oy);
+                        oof_static_note(L, sbid, ox, oy);
+                    }
                 }
                 continue;
             }
@@ -1778,8 +1793,11 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
         for (int k = 0; k < noof_pend; ++k) {
             size_t pb = (size_t)oof_pend[k];
             const pv_box_def *od = rd_box_at(doc, pb);
-            if (od != NULL && rc_box_is_open(&s, od->parent_id))
-                oof_static_xy(&s, th, content_w, od, &L->oof_sx[pb], &L->oof_sy[pb]);
+            if (od != NULL && rc_box_is_open(&s, od->parent_id)) {
+                double ox, oy;
+                oof_static_xy(&s, th, content_w, od, &ox, &oy);
+                oof_static_note(L, pb, ox, oy);
+            }
         }
         noof_pend = 0;
         if (mate_align >= 0 && !s.line_open) s.align = mate_align;

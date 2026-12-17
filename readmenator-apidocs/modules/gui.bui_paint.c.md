@@ -183,7 +183,7 @@ One radius for all four corners: the shape every non-border-radius caller (shado
 
 **Returns:** `the gradient line runs through the rect center, long * enough that the first/last stops land on the corners. Stops at explicit * 0-1000 positions (pos1000, -1 or NULL`
 
-*Called by:* [`CHL_WIDTH_MAX`](src.chrome_layout.c.md#chl_width_max), [`chl_compute`](src.chrome_layout.c.md#chl_compute), [`chl_findbar_compute`](src.chrome_layout.c.md#chl_findbar_compute), [`expand_clip_path`](src.css_expand_fx.c.md#expand_clip_path), [`property`](src.css_expand_fx.c.md#property)
+*Called by:* [`CHL_WIDTH_MAX`](src.chrome_layout.c.md#chl_width_max), [`chl_compute`](src.chrome_layout.c.md#chl_compute), [`chl_findbar_compute`](src.chrome_layout.c.md#chl_findbar_compute), [`chl_set_actions`](src.chrome_layout.c.md#chl_set_actions), [`expand_clip_path`](src.css_expand_fx.c.md#expand_clip_path), [`property`](src.css_expand_fx.c.md#property)
 
 ---
 

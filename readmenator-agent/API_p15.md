@@ -1,6 +1,23 @@
 # API (page 15 of 20)
 Previous: [API_p14.md](API_p14.md)
 
+## src/js_inner_text.c
+Depends on: `include/js_inner_text.h`, `src/js_native_internal.h`
+- `jit_install` (function) `src/js_inner_text.c:69` `int jit_install(js_context *jc)`
+
+## src/js_intl.c
+Depends on: `include/js_intl.h`
+- `ji_install` (function) `src/js_intl.c:423` `int ji_install(js_context *ctx)`
+
+## src/js_link.c
+Depends on: `include/js_link.h`, `include/js_sandbox.h`, `src/js_native_internal.h`
+- `n_reply` (function) `src/js_link.c:16` `static JSValue n_reply(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,
+     ...` -- js_link -- see include/js_link.h and spec/link_sheets.md.  #include "js_link.h" #include <string.h> #include...
+- `jl_install` (function) `src/js_link.c:50` `jd_status jl_install(js_context *ctx, jl_reply_fn fn, void *fn_ctx)`
+- `call_host` (function) `src/js_link.c:69` `static int call_host(JSContext *c, uint32_t which, int argc, JSValue *argv)` -- JSValue hd = JS_NewArrayBufferCopy(c, (const uint8_t *)&hk, sizeof hk); JSValue f = JS_NewCFunctionData(c, n_reply...
+- `jl_start` (function) `src/js_link.c:87` `int jl_start(js_context *ctx, uint32_t id, dom_node_id h, const char *url, const char *dest)`
+- `jl_fire` (function) `src/js_link.c:94` `int jl_fire(js_context *ctx, dom_node_id h, int ok)`
+
 ## src/js_location.c
 Depends on: `include/js_dom.h`, `include/url.h`, `src/js_location_internal.h`, `src/js_native_internal.h`
 - `jd_lp_set` (function) `src/js_location.c:25` `static void jd_lp_set(JSContext *ctx, JSValue obj, const char *name,
@@ -469,30 +486,6 @@ Depends on: `include/mse_wire.h`
 - `rep_head` (function) `src/mse_wire.c:61` `static int rep_head(mw_io io, void *ctx, mw_rep *p)`
 - `mw_write_rep` (function) `src/mse_wire.c:66` `int mw_write_rep(mw_io w, void *ctx, const mw_rep *p)`
 - `mw_read_rep` (function) `src/mse_wire.c:73` `int mw_read_rep(mw_io r, void *ctx, mw_rep *p)`
-
-## src/msg_port.c
-Depends on: `include/msg_port.h`
-- `mp_init` (function) `src/msg_port.c:9` `void mp_init(mp_table *t)`
-- `find` (function) `src/msg_port.c:13` `static mp_chan *find(mp_table *t, uint64_t gid)`
-- `ok_ref` (function) `src/msg_port.c:19` `static int ok_ref(uint64_t gid, int side)`
-- `mp_transfer` (function) `src/msg_port.c:23` `int mp_transfer(mp_table *t, uint32_t from, uint32_t to, uint64_t gid, int side)`
-- `mp_route` (function) `src/msg_port.c:39` `int mp_route(const mp_table *t, uint32_t from, uint64_t gid, int side, uint32_t *dest)`
-- `mp_close` (function) `src/msg_port.c:47` `void mp_close(mp_table *t, uint32_t from, uint64_t gid, int side)`
-- `mp_gone` (function) `src/msg_port.c:53` `void mp_gone(mp_table *t, uint32_t uid)`
-- `mp_parse` (function) `src/msg_port.c:60` `int mp_parse(const char *s, size_t n, mp_ref *out, size_t cap)`
-
-## src/nav_token.c
-Depends on: `include/nav_token.h`
-- `nt_new` (function) `src/nav_token.c:16` `nt_token *nt_new(void)`
-- `nt_ref` (function) `src/nav_token.c:26` `nt_token *nt_ref(nt_token *t)`
-- `nt_unref` (function) `src/nav_token.c:31` `void nt_unref(nt_token **tp)`
-- `nt_cancel` (function) `src/nav_token.c:38` `void nt_cancel(nt_token *t)`
-- `nt_cancelled` (function) `src/nav_token.c:42` `int nt_cancelled(const nt_token *t)`
-- `nt_set_foreground` (function) `src/nav_token.c:47` `void nt_set_foreground(nt_token *t, int on)`
-- `nt_foreground` (function) `src/nav_token.c:51` `int nt_foreground(const nt_token *t)`
-- `nt_id` (function) `src/nav_token.c:56` `uint64_t nt_id(const nt_token *t)`
-- `nt_route` (function) `src/nav_token.c:58` `nt_route_kind nt_route(const nt_token *job, const nt_token *active, nt_token *const *parked,
-    ...`
 
 
 Next: [API_p16.md](API_p16.md)

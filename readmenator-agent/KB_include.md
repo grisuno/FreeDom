@@ -339,28 +339,29 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Imported by: `fuzz/fuzz_canvas2d.c`, `src/canvas2d.c`, `src/js_canvas.c`, `tests/test_canvas2d.c`
 
 ## include/chrome_layout.h
-- Doc: chl_tab_rect: Computes the layout. tab_count >= 1 and 0 <= active < tab_count, else CHL_EINVAL *...
+- Doc: chl_set_actions: Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu...
 - Layer: presentation
 - Language: h
 - Symbols:
-  - `chl_rect` (struct, line 40)
-  - `chl_layout` (struct, line 63)
-  - `chl_findbar` (struct, line 130)
-  - `chl_status` (enum, line 38)
-  - `chl_part` (enum, line 42)
-  - `chl_find_part` (enum, line 121)
-  - `chl_identity` (enum, line 143)
-  - `h` (type_alias, line 39) `typedef struct chl_rect { double x, y, w, h;`
-  - `width` (type_alias, line 62) `typedef struct chl_layout { double width;`
-  - `close` (type_alias, line 129) `typedef struct chl_findbar { chl_rect bar, field, prev, next, count, close;`
-  - `chl_tab_rect` (function, line 87) `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);`
-  - `chl_tab_close_rect` (function, line 88) `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);`
-  - `chl_rect_has` (function, line 91) `int chl_rect_has(chl_rect r, double x, double y);`
-  - `chl_tab_drop_index` (function, line 99) `int chl_tab_drop_index(const chl_layout *l, double x);`
-  - `chl_move_index` (function, line 103) `int chl_move_index(int i, int from, int to);`
-  - `chl_tab_for_digit` (function, line 106) `int chl_tab_for_digit(int digit, int tab_count);`
-  - `chl_tab_fallback_title` (function, line 111) `void chl_tab_fallback_title(const char *url, char *out, size_t cap);`
-  - `chl_identity_label` (function, line 162) `const char *chl_identity_label(chl_identity id);`
+  - `chl_rect` (struct, line 42)
+  - `chl_layout` (struct, line 66)
+  - `chl_findbar` (struct, line 140)
+  - `chl_status` (enum, line 40)
+  - `chl_part` (enum, line 44)
+  - `chl_find_part` (enum, line 131)
+  - `chl_identity` (enum, line 153)
+  - `h` (type_alias, line 41) `typedef struct chl_rect { double x, y, w, h;`
+  - `width` (type_alias, line 65) `typedef struct chl_layout { double width;`
+  - `close` (type_alias, line 139) `typedef struct chl_findbar { chl_rect bar, field, prev, next, count, close;`
+  - `chl_set_actions` (function, line 94) `void chl_set_actions(chl_layout *l, int n);`
+  - `chl_tab_rect` (function, line 97) `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);`
+  - `chl_tab_close_rect` (function, line 98) `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);`
+  - `chl_rect_has` (function, line 101) `int chl_rect_has(chl_rect r, double x, double y);`
+  - `chl_tab_drop_index` (function, line 109) `int chl_tab_drop_index(const chl_layout *l, double x);`
+  - `chl_move_index` (function, line 113) `int chl_move_index(int i, int from, int to);`
+  - `chl_tab_for_digit` (function, line 116) `int chl_tab_for_digit(int digit, int tab_count);`
+  - `chl_tab_fallback_title` (function, line 121) `void chl_tab_fallback_title(const char *url, char *out, size_t cap);`
+  - `chl_identity_label` (function, line 172) `const char *chl_identity_label(chl_identity id);`
   - `FREEDOM_CHROME_LAYOUT_H` (macro, line 2) `#define FREEDOM_CHROME_LAYOUT_H`
   - `CHL_TABBAR_H` (macro, line 17) `#define CHL_TABBAR_H`
   - `CHL_TOOLBAR_H` (macro, line 18) `#define CHL_TOOLBAR_H`
@@ -382,11 +383,13 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `CHL_STAR_MIN_URL` (macro, line 34) `#define CHL_STAR_MIN_URL`
   - `CHL_MORE_W` (macro, line 35) `#define CHL_MORE_W`
   - `CHL_DRAG_THRESHOLD` (macro, line 36) `#define CHL_DRAG_THRESHOLD`
-  - `CHL_FIND_H` (macro, line 115) `#define CHL_FIND_H`
-  - `CHL_FIND_FIELD_W` (macro, line 116) `#define CHL_FIND_FIELD_W`
-  - `CHL_FIND_FIELD_H` (macro, line 117) `#define CHL_FIND_FIELD_H`
-  - `CHL_FIND_BTN` (macro, line 118) `#define CHL_FIND_BTN`
-  - `CHL_FIND_COUNT_W` (macro, line 119) `#define CHL_FIND_COUNT_W`
+  - `CHL_MAX_ACTIONS` (macro, line 37) `#define CHL_MAX_ACTIONS`
+  - `CHL_ACTIONS_MIN_URL` (macro, line 38) `#define CHL_ACTIONS_MIN_URL`
+  - `CHL_FIND_H` (macro, line 125) `#define CHL_FIND_H`
+  - `CHL_FIND_FIELD_W` (macro, line 126) `#define CHL_FIND_FIELD_W`
+  - `CHL_FIND_FIELD_H` (macro, line 127) `#define CHL_FIND_FIELD_H`
+  - `CHL_FIND_BTN` (macro, line 128) `#define CHL_FIND_BTN`
+  - `CHL_FIND_COUNT_W` (macro, line 129) `#define CHL_FIND_COUNT_W`
 - Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`
 
 ## include/compositor.h

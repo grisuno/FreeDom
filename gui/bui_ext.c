@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 /* storage.local/sync of ext i from its sealed file (spec/ext_background.md 4b). A file that does
  * not open or restore is left alone and never written over this session. */
@@ -139,6 +140,43 @@ static void broadcast_changes(browser_window *w, uint16_t ext, const xa_result *
     }
 }
 
+/* tabs.reload/update/create/remove, runtime.openOptionsPage (spec/ext_pages.md 8): queued for the
+ * loop, never run inside the page operation that asked. An extension URL must be ext's own; a
+ * package path becomes one. The tab's id was checked against the window's tabs by ext_api. */
+static void tab_action(browser_window *w, uint16_t ext, const xa_result *f) {
+    const char *own = wxs_ext_id(w->webext, ext);
+    const char *u = f->tab_op == XA_TAB_OPTIONS ? wxs_options(w->webext, ext) : f->tab_url;
+    char url[2048];
+    url[0] = '\0';
+    if (u != NULL && own != NULL) {
+        char id[256], path[1024];
+        int ext_url = strncasecmp(u, "moz-extension://", 16) == 0 || strncasecmp(u, "chrome-extension://", 19) == 0;
+        int r;
+        if (ext_url) {
+            if (wx_ext_url(u, id, sizeof id, path, sizeof path) != 0 || strcmp(id, own) != 0) {
+                fprintf(stderr, "freedom: extension %u: not its own page, not opened\n", (unsigned)ext);
+                return;
+            }
+            r = snprintf(url, sizeof url, "moz-extension://%s/%s", own, path);
+        } else if (f->tab_op == XA_TAB_OPTIONS || (strncasecmp(u, "https://", 8) != 0 && strncasecmp(u, "http://", 7) != 0)) {
+            r = snprintf(url, sizeof url, "moz-extension://%s/%s", own, u);   /* a package path */
+        } else {
+            r = snprintf(url, sizeof url, "%s", u);
+        }
+        if (r < 0 || (size_t)r >= sizeof url) return;
+    } else if (u != NULL || f->tab_op == XA_TAB_OPTIONS) {
+        return;
+    }
+    size_t ul = strlen(url);
+    switch (f->tab_op) {
+    case XA_TAB_RELOAD: win_enqueue(w, WIN_ACT_RELOAD, f->tab_id, 0, 0, NULL, 0); break;
+    case XA_TAB_NAVIGATE: win_enqueue(w, WIN_ACT_NAV, f->tab_id, 0, 0, url, ul); break;
+    case XA_TAB_REMOVE: win_enqueue(w, WIN_ACT_CLOSE, f->tab_id, 0, 0, NULL, 0); break;
+    case XA_TAB_CREATE: case XA_TAB_OPTIONS: win_enqueue(w, WIN_ACT_NEWTAB, 0, 0, 0, ul ? url : NULL, ul); break;
+    default: break;
+    }
+}
+
 /* An API call ("a\t...") from a window or background of ext: run it and answer the asker only.
  * Returns 1 when d was a call (answered or dropped). */
 static int api_call(browser_window *w, uint16_t ext, uint32_t uid, int to_bg, const char *d, size_t len) {
@@ -152,6 +190,7 @@ static int api_call(browser_window *w, uint16_t ext, uint32_t uid, int to_bg, co
     if (f.n_targets > 0) inject(w, ext, &f);   /* before the answer: the asker may wait on it */
     if (f.changes != NULL) broadcast_changes(w, ext, &f);
     if (f.changes != NULL && !f.changes_bg_only && ext < 64) w->xp_dirty |= (uint64_t)1 << ext;
+    if (f.tab_op != XA_TAB_NONE) tab_action(w, ext, &f);
     if (rep != NULL) {
         if (to_bg) (void)xh_group_post(w->xhosts, ext, rep, rl);
         else win_enqueue(w, WIN_ACT_EVENT, uid, TAB_WSE_EXT_MSG, ext, rep, rl);
@@ -193,6 +232,7 @@ void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha
         const tab_ws_op *op = &page->ws[i];
         xm_delivery d;
         if (op->kind != TAB_WS_EXT_MSG || op->id < 0 || op->id > 0xffff) continue;
+        if (getenv("FREEDOM_TRACE_PTR") != NULL) fprintf(stderr, "xmsg uid=%u ext=%d %.*s\n", uid, op->id, (int)(op->len > 200 ? 200 : op->len), op->data);   /* TEMP-DEBUG */
         /* the parent's own test: ext injects into this window's URL, or it cannot speak here */
         if (!wxs_ext_applies(w->webext, (size_t)op->id, url, frame_id != 0)) continue;
         if (api_call(w, (uint16_t)op->id, uid, 0, op->data, op->len)) continue;
@@ -218,6 +258,13 @@ void ext_from_bg(browser_window *w) {
         }
         if (n < sizeof out / sizeof out[0]) break;
     }
+}
+
+void ext_grant_active(browser_window *w, size_t ext) {
+    if (w->xapi == NULL || ext > 0xffff) return;
+    tabs_to_api(w);
+    if (xa_grant_active_tab(w->xapi, (uint16_t)ext, w->live.uid) != 0)
+        fprintf(stderr, "freedom: extension %zu: activeTab not granted\n", ext);
 }
 
 void ext_window_gone(browser_window *w, uint32_t uid) {

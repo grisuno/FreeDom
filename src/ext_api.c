@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #include "dnr_regex.h"
 #include "json_lite.h"
@@ -70,6 +71,8 @@ typedef struct xa_ext {
     xa_cs   *cs;
     size_t   ncs;
     xa_rules dyn, ses;
+    uint32_t grant_id;      /* activeTab: the tab the user invoked the action on (0 none) */
+    char    *grant_url;     /* ...and the URL it had then; the grant ends when it changes */
 } xa_ext;
 
 typedef struct xa_tabrec { uint32_t id; int index, active; char *url, *title; } xa_tabrec;
@@ -156,6 +159,7 @@ static void ext_clear(xa_ext *x) {
     free(x->cs);
     rules_free(&x->dyn);
     rules_free(&x->ses);
+    free(x->grant_url);
     memset(x, 0, sizeof *x);
 }
 
@@ -816,8 +820,11 @@ static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa
 
 /* Chrome: a tab's url and title are the extension's to see with "tabs" or a host permission
  * covering that URL. */
-static int tab_visible(const xa_ext *x, const char *url) {
+static int tab_visible(const xa_ext *x, const xa_tabrec *t) {
+    const char *url = t->url;
     if (sl_has(&x->perms, "tabs")) return 1;
+    if (x->grant_id != 0 && t->id == x->grant_id && x->grant_url != NULL && url != NULL
+        && strcmp(url, x->grant_url) == 0) return 1;   /* activeTab, while the tab stays put */
     for (size_t i = 0; url != NULL && i < x->origins.n; ++i)
         if (wx_match_pattern(x->origins.v[i], url)) return 1;
     return 0;
@@ -829,7 +836,7 @@ static void put_tab(xb *b, const xa_ext *x, const xa_tabrec *t) {
     puts_(b, head);
     puts_(b, t->active ? "\"active\":true,\"highlighted\":true," : "\"active\":false,\"highlighted\":false,");
     puts_(b, "\"pinned\":false,\"incognito\":false,\"discarded\":false,\"audible\":false,\"status\":\"complete\"");
-    if (tab_visible(x, t->url)) {
+    if (tab_visible(x, t)) {
         puts_(b, ",\"url\":");
         put_str(b, t->url, strlen(t->url));
         puts_(b, ",\"title\":");
@@ -851,7 +858,7 @@ static int tab_passes(const xa_ext *x, const xa_tabrec *t, const jsl_doc *d, int
     const char *st = jsl_get_str(d, q, "status");
     if (st != NULL && strcmp(st, "complete") != 0) return 0;
     int u = jsl_get(d, q, "url"), ti = jsl_get(d, q, "title");
-    if ((u >= 0 || ti >= 0) && !tab_visible(x, t->url)) return 0;
+    if ((u >= 0 || ti >= 0) && !tab_visible(x, t)) return 0;
     if (u >= 0) {
         int one = jsl_type_of(d, u) == JSL_STRING, hit = 0;
         for (int c = one ? u : jsl_first(d, u); c >= 0 && !hit; c = one ? -1 : jsl_next(d, c)) {
@@ -865,8 +872,76 @@ static int tab_passes(const xa_ext *x, const xa_tabrec *t, const jsl_doc *d, int
     return 1;
 }
 
+/* The tab a tabs.* call names: its number, or (absent/null) the active tab. NULL: none. */
+static const xa_tabrec *tab_arg(const xa_state *s, const jsl_doc *d, int a) {
+    int t = a >= 0 ? jsl_type_of(d, a) : JSL_NULL;
+    if (t != JSL_NULL && t != JSL_NUMBER) return NULL;
+    for (size_t i = 0; i < s->ntabs; ++i) {
+        if (t == JSL_NULL ? s->tabs[i].active : (double)s->tabs[i].id == jsl_num(d, a)) return &s->tabs[i];
+    }
+    return NULL;
+}
+
+/* A URL an extension may open in a tab (Chrome's tabs.create/update): an absolute http(s) or
+ * extension URL as given, or a path inside its own package (leading '/' dropped). Every other
+ * scheme -- javascript:, file:, data:, about: -- is refused. 0 and *out owned, or -1. */
+static int tab_url(const char *u, size_t n, char **out) {
+    *out = NULL;
+    static const char *const abs[] = { "https://", "http://", "moz-extension://", "chrome-extension://" };
+    for (size_t i = 0; i < sizeof abs / sizeof abs[0]; ++i) {
+        size_t k = strlen(abs[i]);
+        if (n > k && strncasecmp(u, abs[i], k) == 0) return (*out = dupn(u, n)) != NULL ? 0 : -1;
+    }
+    size_t p = 0;
+    while (p < n && u[p] != '?' && u[p] != '#') {
+        if (u[p] == ':') return -1;   /* a scheme of its own */
+        ++p;
+    }
+    size_t lead = (n > 0 && u[0] == '/') ? 1 : 0;
+    char *path = dupn(u + lead, p - lead);
+    int ok = path != NULL && p > lead && wx_path_ok(path);
+    free(path);
+    if (!ok) return -1;
+    return (*out = dupn(u + lead, n - lead)) != NULL ? 0 : -1;
+}
+
+/* The "url" of a tabs.create/update properties object: 0 (absent: *out NULL), or -1 (bad). */
+static int props_url(const jsl_doc *d, int props, char **out) {
+    *out = NULL;
+    int u = props >= 0 ? jsl_get(d, props, "url") : -1;
+    if (u < 0) return 0;
+    size_t n = 0;
+    const char *v = jsl_type_of(d, u) == JSL_STRING ? jsl_str(d, u, &n) : NULL;
+    return v != NULL ? tab_url(v, n, out) : -1;
+}
+
 static int tabs(const xa_state *s, const xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o) {
     int a0 = jsl_at(d, args, 0);
+    if (strcmp(what, "reload") == 0 || strcmp(what, "remove") == 0) {
+        const xa_tabrec *t = tab_arg(s, d, a0);
+        if (t == NULL) return fail(o, "No tab with this id.");
+        o->tab_op = what[2] == 'l' ? XA_TAB_RELOAD : XA_TAB_REMOVE;
+        o->tab_id = t->id;
+        return answer(o, "null");
+    }
+    if (strcmp(what, "update") == 0 || strcmp(what, "create") == 0) {
+        int create = what[0] == 'c';
+        int props = create ? a0 : (a0 >= 0 && jsl_type_of(d, a0) == JSL_OBJECT ? a0 : jsl_at(d, args, 1));
+        const xa_tabrec *t = create ? NULL : tab_arg(s, d, (a0 >= 0 && jsl_type_of(d, a0) == JSL_OBJECT) ? -1 : a0);
+        if (props >= 0 && jsl_type_of(d, props) != JSL_OBJECT) return fail(o, "tabs: the properties must be an object");
+        if (!create && t == NULL) return fail(o, "No tab with this id.");
+        char *url = NULL;
+        if (props_url(d, props, &url) != 0) return fail(o, "Illegal URL");
+        if (create || url != NULL) {
+            o->tab_op = create ? XA_TAB_CREATE : XA_TAB_NAVIGATE;
+            o->tab_id = create ? 0 : t->id;
+            o->tab_url = url;
+        }
+        if (create) return answer(o, "null");
+        xb b = { 0 };
+        put_tab(&b, x, t);
+        return answer_b(o, &b);
+    }
     if (strcmp(what, "query") == 0) {
         if (a0 >= 0 && jsl_type_of(d, a0) != JSL_OBJECT) return fail(o, "tabs.query: the argument must be an object");
         xb b = { 0 };
@@ -916,6 +991,22 @@ int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n) {
     return 0;
 }
 
+int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id) {
+    if (s == NULL || ext >= XA_MAX_EXTS || id == 0) return -1;
+    const xa_tabrec *t = NULL;
+    for (size_t i = 0; i < s->ntabs && t == NULL; ++i)
+        if (s->tabs[i].id == id) t = &s->tabs[i];
+    if (t == NULL) return -1;
+    xa_ext *x = &s->e[ext];
+    if (!x->on || !sl_has(&x->perms, "activeTab")) return 0;
+    char *u = dupn(t->url, strlen(t->url));
+    if (u == NULL) return -1;
+    free(x->grant_url);
+    x->grant_url = u;
+    x->grant_id = id;
+    return 0;
+}
+
 int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out) {
     if (out != NULL) memset(out, 0, sizeof *out);
     if (s == NULL || out == NULL || call == NULL || ext >= XA_MAX_EXTS || !s->e[ext].on) return -1;
@@ -937,6 +1028,10 @@ int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *
         else if (ns == 21 && strncmp(name, "declarativeNetRequest", 21) == 0) rc = dnr(x, what, d, args, out);
         else if (ns == 9 && strncmp(name, "scripting", 9) == 0) rc = scripting(x, what, d, args, out);
         else if (ns == 4 && strncmp(name, "tabs", 4) == 0) rc = tabs(s, x, what, d, args, out);
+        else if (strcmp(name, "runtime.openOptionsPage") == 0) {
+            out->tab_op = XA_TAB_OPTIONS;   /* the window opens the extension's options page */
+            rc = answer(out, "null");
+        }
         else {
             char m[160];
             snprintf(m, sizeof m, "%.100s is not supported", name);
@@ -1010,6 +1105,7 @@ void xa_result_free(xa_result *r) {
     free(r->code);
     free(r->json);
     free(r->changes);
+    free(r->tab_url);
     memset(r, 0, sizeof *r);
 }
 

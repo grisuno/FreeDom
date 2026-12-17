@@ -442,23 +442,25 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Symbols:
   - `rect` (function, line 17) `static chl_rect rect(double x, double y, double w, double h)`
   - `chl_rect_has` (function, line 26) `int chl_rect_has(chl_rect r, double x, double y)`
-  - `chl_compute` (function, line 30) `chl_status chl_compute(double width, int csd, int tab_count, int active, chl_layout *out)`
-  - `chl_tab_rect` (function, line 115) `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r)`
-  - `chl_tab_close_rect` (function, line 125) `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r)`
-  - `chl_hit` (function, line 135) `chl_part chl_hit(const chl_layout *l, double x, double y, int *tab)`
-  - `chl_tab_drop_index` (function, line 169) `int chl_tab_drop_index(const chl_layout *l, double x)`
-  - `chl_move_index` (function, line 179) `int chl_move_index(int i, int from, int to)`
-  - `chl_tab_for_digit` (function, line 186) `int chl_tab_for_digit(int digit, int tab_count)`
-  - `lower` (function, line 194) `static int lower(int c)`
-  - `has_prefix_ci` (function, line 197) `static int has_prefix_ci(const char *s, const char *prefix)`
-  - `host_ends_with` (function, line 204) `static int host_ends_with(const char *h, size_t n, const char *suffix)`
-  - `url_host` (function, line 214) `static size_t url_host(const char *rest, const char **out)`
-  - `chl_identity_of` (function, line 232) `chl_identity chl_identity_of(const char *url, int transport_known, int downgrade,
+  - `place_star` (function, line 31) `static void place_star(chl_layout *l)`
+  - `chl_compute` (function, line 38) `chl_status chl_compute(double width, int csd, int tab_count, int active, chl_layout *out)`
+  - `chl_set_actions` (function, line 121) `void chl_set_actions(chl_layout *l, int n)`
+  - `chl_tab_rect` (function, line 138) `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r)`
+  - `chl_tab_close_rect` (function, line 148) `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r)`
+  - `chl_hit` (function, line 158) `chl_part chl_hit(const chl_layout *l, double x, double y, int *tab)`
+  - `chl_tab_drop_index` (function, line 197) `int chl_tab_drop_index(const chl_layout *l, double x)`
+  - `chl_move_index` (function, line 207) `int chl_move_index(int i, int from, int to)`
+  - `chl_tab_for_digit` (function, line 214) `int chl_tab_for_digit(int digit, int tab_count)`
+  - `lower` (function, line 222) `static int lower(int c)`
+  - `has_prefix_ci` (function, line 225) `static int has_prefix_ci(const char *s, const char *prefix)`
+  - `host_ends_with` (function, line 232) `static int host_ends_with(const char *h, size_t n, const char *suffix)`
+  - `url_host` (function, line 242) `static size_t url_host(const char *rest, const char **out)`
+  - `chl_identity_of` (function, line 260) `chl_identity chl_identity_of(const char *url, int transport_known, int downgrade,
                ...`
-  - `chl_identity_label` (function, line 256) `const char *chl_identity_label(chl_identity id)`
-  - `chl_findbar_compute` (function, line 273) `chl_status chl_findbar_compute(double width, double height, chl_findbar *out)`
-  - `chl_findbar_hit` (function, line 309) `chl_find_part chl_findbar_hit(const chl_findbar *f, double x, double y)`
-  - `chl_tab_fallback_title` (function, line 321) `void chl_tab_fallback_title(const char *url, char *out, size_t cap)`
+  - `chl_identity_label` (function, line 284) `const char *chl_identity_label(chl_identity id)`
+  - `chl_findbar_compute` (function, line 301) `chl_status chl_findbar_compute(double width, double height, chl_findbar *out)`
+  - `chl_findbar_hit` (function, line 337) `chl_find_part chl_findbar_hit(const chl_findbar *f, double x, double y)`
+  - `chl_tab_fallback_title` (function, line 349) `void chl_tab_fallback_title(const char *url, char *out, size_t cap)`
   - `CHL_TAB_CLOSE_INSET` (macro, line 9) `#define CHL_TAB_CLOSE_INSET`
   - `CHL_URL_GAP` (macro, line 11) `#define CHL_URL_GAP`
   - `CHL_ID_INSET` (macro, line 13) `#define CHL_ID_INSET`

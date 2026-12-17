@@ -1,14 +1,14 @@
 # gui
 
-*Community 7 | 30 files | cohesion 0.94*
+*Community 7 | 31 files | cohesion 0.94*
 
 ## Definition
 
-This community groups 30 file(s) rooted at `gui` with dominant language c (cohesion 0.94). Central symbols: `ALIVE`, `BALANCE_MAX_LINES`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`, `FBW_COPY_BTN_H`, `FBW_COPY_BTN_W`, `FBW_GUTTER`, `FBW_H`. Core file: `gui/bui_shared.h` (424 symbols). Documented purpose: bui_border -- the four borders of a box (CSS Backgrounds 3 section 5)..
+This community groups 31 file(s) rooted at `gui` with dominant language c (cohesion 0.94). Central symbols: `ALIVE`, `BALANCE_MAX_LINES`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`, `FBW_COPY_BTN_H`, `FBW_COPY_BTN_W`, `FBW_GUTTER`, `FBW_H`. Core file: `gui/bui_shared.h` (438 symbols). Documented purpose: bui_border -- the four borders of a box (CSS Backgrounds 3 section 5)..
 
 ## Files
 
-### `gui` (30 files)
+### `gui` (31 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -20,7 +20,7 @@ This community groups 30 file(s) rooted at `gui` with dominant language c (cohes
 | `gui/bui_control.c` | c | utility | 19 | yes |
 | `gui/bui_docflow.c` | c | utility | 13 | no |
 | `gui/bui_events.c` | c | infrastructure | 38 | no |
-| `gui/bui_export.c` | c | utility | 33 | no |
+| `gui/bui_export.c` | c | utility | 34 | no |
 | `gui/bui_fetch.c` | c | utility | 50 | no |
 | `gui/bui_flow.c` | c | utility | 21 | no |
 | `gui/bui_frame.c` | c | utility | 24 | no |
@@ -33,7 +33,7 @@ This community groups 30 file(s) rooted at `gui` with dominant language c (cohes
 | `gui/bui_media.c` | c | utility | 20 | no |
 | `gui/bui_minsize.c` | c | utility | 7 | yes |
 
-*... and 10 more files in this community.*
+*... and 11 more files in this community.*
 
 
 ## Key Symbols
@@ -58,20 +58,20 @@ This community groups 30 file(s) rooted at `gui` with dominant language c (cohes
 - `load_current` (function, `gui/browser_ui.c:289`) `void load_current(browser_window *w)`
 - `go_omnibox` (function, `gui/browser_ui.c:302`) `void go_omnibox(browser_window *w)` - Commits the URL bar like a real omnibox: an existing local file is opened as before; otherwise url_o
 - `ptr_button` (function, `gui/browser_ui.c:356`) `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t`
-- `scroll_line_px` (function, `gui/browser_ui.c:630`) `double scroll_line_px(const browser_window *w)` - /* Clicking non-input: dispatch blur on old if any. if (old_nid != DOM_NODE_NONE) dispatch_js_event(
-- `scroll_max` (function, `gui/browser_ui.c:635`) `double scroll_max(const browser_window *w)` - (void)frag_at_point(w, w->ptr_x, w->ptr_y, &hit_bid); const rd_block *proxy = submit_proxy_for_box(w
-- `smooth_scroll_step` (function, `gui/browser_ui.c:651`) `static int smooth_scroll_step(browser_window *w)` - Cancel by observation (spec/smooth_scroll.md): a scroll offset the animation did not write means ano
-- `scroll_goal` (function, `gui/browser_ui.c:662`) `double scroll_goal(browser_window *w)` - Where the page is heading: a running animation's target, else where it is. Steps * accumulate on it,
-- `scroll_animate_to_ms` (function, `gui/browser_ui.c:669`) `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)` - Scrolls the page to target (clamped to the document) over dur_ms, animated unless * disabled.
-- `scroll_animate_to` (function, `gui/browser_ui.c:687`) `void scroll_animate_to(browser_window *w, double target)`
-- `ptr_axis` (function, `gui/browser_ui.c:691`) `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,`
-- `ptr_frame` (function, `gui/browser_ui.c:724`) `static void ptr_frame(void *d, struct wl_pointer *p)`
-- `ptr_axis_source` (function, `gui/browser_ui.c:730`) `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)` - dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y); if (nid != DOM_NODE_NONE) { dispatch_mouse_e
-- `ptr_axis_stop` (function, `gui/browser_ui.c:735`) `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t`
+- `scroll_line_px` (function, `gui/browser_ui.c:636`) `double scroll_line_px(const browser_window *w)` - /* Clicking non-input: dispatch blur on old if any. if (old_nid != DOM_NODE_NONE) dispatch_js_event(
+- `scroll_max` (function, `gui/browser_ui.c:641`) `double scroll_max(const browser_window *w)` - (void)frag_at_point(w, w->ptr_x, w->ptr_y, &hit_bid); const rd_block *proxy = submit_proxy_for_box(w
+- `smooth_scroll_step` (function, `gui/browser_ui.c:657`) `static int smooth_scroll_step(browser_window *w)` - Cancel by observation (spec/smooth_scroll.md): a scroll offset the animation did not write means ano
+- `scroll_goal` (function, `gui/browser_ui.c:668`) `double scroll_goal(browser_window *w)` - Where the page is heading: a running animation's target, else where it is. Steps * accumulate on it,
+- `scroll_animate_to_ms` (function, `gui/browser_ui.c:675`) `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)` - Scrolls the page to target (clamped to the document) over dur_ms, animated unless * disabled.
+- `scroll_animate_to` (function, `gui/browser_ui.c:693`) `void scroll_animate_to(browser_window *w, double target)`
+- `ptr_axis` (function, `gui/browser_ui.c:697`) `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,`
+- `ptr_frame` (function, `gui/browser_ui.c:730`) `static void ptr_frame(void *d, struct wl_pointer *p)`
+- `ptr_axis_source` (function, `gui/browser_ui.c:736`) `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)` - dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y); if (nid != DOM_NODE_NONE) { dispatch_mouse_e
+- `ptr_axis_stop` (function, `gui/browser_ui.c:741`) `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t`
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 29
+- Internal resolved imports (EXTRACTED): 30
 - Cross-boundary resolved imports (EXTRACTED): 2
 
 ## Connections
@@ -89,17 +89,17 @@ This community groups 30 file(s) rooted at `gui` with dominant language c (cohes
 - [dataflow DEAD_STORE] `gui/bui_border.c:201` `convention` `nb`: `nb` assigned at line 201 but never read afterwards.
 - [dataflow DEAD_STORE] `gui/bui_boxes.c:98` `close_top_box` `capped`: `capped` assigned at line 98 but never read afterwards.
 - [dataflow DEAD_STORE] `gui/bui_boxes.c:883` `reconcile_boxes_below` `n`: `n` assigned at line 883 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_container.c:1024` `descriptor` `sb`: `sb` assigned at line 1024 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_container.c:1025` `descriptor` `sr`: `sr` assigned at line 1025 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_container.c:1026` `descriptor` `so`: `so` assigned at line 1026 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_container.c:1244` `own` `ih`: `ih` assigned at line 1244 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_container.c:1027` `descriptor` `sb`: `sb` assigned at line 1027 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_container.c:1028` `descriptor` `sr`: `sr` assigned at line 1028 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_container.c:1029` `descriptor` `so`: `so` assigned at line 1029 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_container.c:1247` `own` `ih`: `ih` assigned at line 1247 but never read afterwards.
 - [dataflow DEAD_STORE] `gui/bui_control.c:260` `draw_area_text` `tw`: `tw` assigned at line 260 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_docflow.c:304` `position_boxes` `gx`: `gx` assigned at line 304 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_docflow.c:305` `position_boxes` `gy`: `gy` assigned at line 305 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_docflow.c:316` `position_boxes` `gx`: `gx` assigned at line 316 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_docflow.c:317` `position_boxes` `gy`: `gy` assigned at line 317 but never read afterwards.
 
 ## Open Questions
 
-- Why do 25 file(s) lack file-level docs (e.g. `gui/browser_ui.c`)? What purpose do they serve?
+- Why do 26 file(s) lack file-level docs (e.g. `gui/browser_ui.c`)? What purpose do they serve?
 - What would break if the most connected file in gui changed?
 - Should gui be split, given cohesion 0.94?
 
@@ -125,4 +125,4 @@ This community groups 30 file(s) rooted at `gui` with dominant language c (cohes
 - `gui/bui_load.c`
 - `gui/bui_media.c`
 - `gui/bui_minsize.c`
-- *... and 10 more*
+- *... and 11 more*

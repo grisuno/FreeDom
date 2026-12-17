@@ -784,6 +784,7 @@ static void test_background_messaging(void **state) {
           "if(m.op==='add'){n+=m.v;reply({sum:n,url:s.url,tab:s.tab.id,id:s.id});return;}"
           "if(m.op==='later'){setTimeout(function(){reply('late:'+n);},30);return true;}"
           "if(m.op==='async')return Promise.resolve('p'+n);"
+          "if(m.op==='orig'){(self.origs=self.origs||[]).push(String(s.origin)+'/'+(s.tab===undefined));return;}"
           "if(m.op==='ping'){browser.tabs.sendMessage(s.tab.id,'hi').then(reply);return true;}});"
           "self.plog=[];chrome.alarms.onAlarm.addListener(function(){});"
           "chrome.storage.onChanged.addListener(function(c){self.chg=Object.keys(c).join(',');});"
@@ -856,6 +857,22 @@ static void test_background_messaging(void **state) {
     tab_page_free(&tk);
     tab_page_free(&pp);
     assert_int_equal(xm_live(&x), 0);
+    /* sender.origin: a web page's is its origin; the extension's own page (its popup, no tab) has
+     * the extension's origin, moz-extension://<id> as in Firefox (URL() would say "null") */
+    {
+        static const char O1[] = "m\t900\t{\"url\":\"https://m.test/p?x\",\"tab\":{\"id\":7,\"url\":\"https://m.test/p?x\"},\"frameId\":0}\t{\"op\":\"orig\"}";
+        static const char O2[] = "m\t901\t{\"url\":\"moz-extension://msg@t/popup.html\"}\t{\"op\":\"orig\"}";
+        tab_page op;
+        assert_int_equal(tab_ws_event(bg, (int)ext, TAB_WSE_EXT_MSG, 0, O1, sizeof O1 - 1, &op), TAB_OK);
+        tab_page_free(&op);
+        assert_int_equal(tab_ws_event(bg, (int)ext, TAB_WSE_EXT_MSG, 0, O2, sizeof O2 - 1, &op), TAB_OK);
+        tab_page_free(&op);
+        static const char OL[] = "self.origs.join(';')";
+        tab_eval_result orr;
+        assert_int_equal(tab_eval(bg, OL, sizeof OL - 1, &orr), TAB_OK);
+        assert_string_equal(orr.value, "https://m.test/false;moz-extension://msg@t/true");
+        tab_eval_result_free(&orr);
+    }
 
     /* runtime.connect: a long-lived port both ways, then disconnect (tanda 135) */
     {

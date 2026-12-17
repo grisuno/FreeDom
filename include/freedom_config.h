@@ -187,5 +187,11 @@
 
 /* Extension storage.local/sync: at most one sealed save per this many ms (spec/ext_background.md 4b). */
 #define FC_EXT_STORAGE_SAVE_MS 1000u
+/* An extension's action popup panel (spec/ext_pages.md 7): fixed width, height = its content. */
+#define FC_EXT_POPUP_W     380.0
+#define FC_EXT_POPUP_MIN_H 60.0
+#define FC_EXT_POPUP_MAX_H 600.0
+#define FC_EXT_POPUP_MIN_W 120.0
+#define FC_EXT_POPUP_PAD   8.0
 
 #endif /* FREEDOM_CONFIG_H */

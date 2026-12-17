@@ -390,6 +390,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
         if (button == UI_BTN_MIDDLE) return;
     }
     if (button != UI_BTN_LEFT) return;
+    if (getenv("FREEDOM_TRACE_PTR") != NULL) fprintf(stderr, "ptr %s %.0f,%.0f\n", state == WL_POINTER_BUTTON_STATE_PRESSED ? "down" : "up", w->ptr_x, w->ptr_y);
     if (state == WL_POINTER_BUTTON_STATE_RELEASED) {
         if (w->dragging_scroll) { w->dragging_scroll = 0; redraw(w); }
         if (w->tab_press >= 0) { w->tab_press = -1; w->tab_dragging = 0; update_hover(w); }
@@ -404,7 +405,9 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
         dispatch_mouse_release(w, up_nid, (int)w->ptr_x, (int)w->ptr_y);
         return;
     }
-    /* state == WL_POINTER_BUTTON_STATE_PRESSED below. */
+    /* state == WL_POINTER_BUTTON_STATE_PRESSED below. An open extension popup takes the press:
+     * inside it goes to its worker, outside it dismisses it (spec/ext_pages.md 7). */
+    if (ext_panel_press(w, w->ptr_x, w->ptr_y)) { redraw(w); return; }
     /* Dispatch mousedown before any chrome logic so JS handlers see the press even
      * when the UI consumes the release (e.g. toolbar click). Only content-area
      * presses get dispatched (chrome has no DOM element). */
@@ -531,6 +534,9 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             case CHL_PART_BACK:   history_step(w, -1); break;
             case CHL_PART_STAR:         /* the pill's bookmark toggle (same as Ctrl+B) */
                 bookmark_toggle_current(w);
+                break;
+            case CHL_PART_ACTION:       /* an extension's popup, anchored under its button */
+                if (hit_tab >= 0) ext_panel_open(w, hit_tab);
                 break;
             case CHL_PART_IDENTITY:     /* the site identity panel (spec/site_panel.md) */
                 open_site_panel(w);
@@ -1207,6 +1213,10 @@ ui_status ui_run_browser(const char *start_url_arg) {
             int tk = (w.live.frames_due_ms > t) ? (int)(w.live.frames_due_ms - t) : 0;
             if (timeout < 0 || tk < timeout) timeout = tk;
         }
+        {   /* the extension popup's own timers */
+            int pk = ext_panel_timeout(&w, t);
+            if (pk >= 0 && (timeout < 0 || pk < timeout)) timeout = pk;
+        }
         /* A pending JS timer tick bounds the wait too (real async timers). */
         if (w.live.js_tick_due_ms != 0) {
             int tk = (w.live.js_tick_due_ms > t) ? (int)(w.live.js_tick_due_ms - t) : 0;
@@ -1373,6 +1383,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
                 w.live.frames_due_ms = (nx < 0) ? 0 : nowv + (uint64_t)(nx < 20 ? 20 : nx);
         }
 
+        ext_panel_step(&w);   /* the extension popup's timers (spec/ext_pages.md 7) */
         mse_step(&w);   /* the pictures of its MediaSources (spec/mse.md) */
 
         /* Images of the page (or of a parked tab's) arrived decoded. */
@@ -1484,6 +1495,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     clear_doc(&w);
     hb_free(w.hosts);
     hb_free(w.js_hosts);
+    ext_panel_close(&w);
     ext_bg_stop(&w);          /* before the store its hosts read */
     wxs_free(w.webext);
     /* impersonate_optin is a plain int flag: nothing to free. */

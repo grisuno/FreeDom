@@ -173,18 +173,19 @@ Imported by: `fuzz/fuzz_exact_key.c`, `gui/bui_window.h`, `src/exact_key.c`, `te
 
 ## include/ext_api.h
 Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`
-- `xa_new` (function) `include/ext_api.h:58` `xa_state *xa_new(void);`
-- `xa_free` (function) `include/ext_api.h:59` `void xa_free(xa_state *s);`
-- `xa_add_ext` (function) `include/ext_api.h:62` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` -- /* One tab of the window, as tabs.query sees it (the caller's strings are copied). typedef struct xa_tab { uint32_t...
-- `xa_call` (function) `include/ext_api.h:66` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` -- Runs one call.
-- `xa_result_free` (function) `include/ext_api.h:67` `void xa_result_free(xa_result *r);`
-- `res` (function) `include/ext_api.h:71` `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
-- `xa_inject_message` (function) `include/ext_api.h:80` `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` -- The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code":"..."}" (2: user origin, taken by...
-- `xa_scripts_manifest` (function) `include/ext_api.h:84` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` -- ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON * array (owned; "[]" when...
-- `rules` (function) `include/ext_api.h:87` `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
-- `xa_storage_restore` (function) `include/ext_api.h:95` `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);` -- Replaces ext's local and sync areas with an image from xa_storage_dump, after checking ALL of it * (known area, key...
-- `xa_set_tabs` (function) `include/ext_api.h:99` `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);` -- The window's tabs now, for tabs.query/tabs.get (replaces the previous list).
-- `xa_net_state` (function) `include/ext_api.h:101` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
+- `xa_new` (function) `include/ext_api.h:68` `xa_state *xa_new(void);`
+- `xa_free` (function) `include/ext_api.h:69` `void xa_free(xa_state *s);`
+- `xa_add_ext` (function) `include/ext_api.h:72` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` -- /* One tab of the window, as tabs.query sees it (the caller's strings are copied). typedef struct xa_tab { uint32_t...
+- `xa_call` (function) `include/ext_api.h:76` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` -- Runs one call.
+- `xa_result_free` (function) `include/ext_api.h:77` `void xa_result_free(xa_result *r);`
+- `res` (function) `include/ext_api.h:81` `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
+- `xa_inject_message` (function) `include/ext_api.h:90` `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` -- The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code":"..."}" (2: user origin, taken by...
+- `xa_scripts_manifest` (function) `include/ext_api.h:94` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` -- ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON * array (owned; "[]" when...
+- `rules` (function) `include/ext_api.h:97` `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
+- `xa_storage_restore` (function) `include/ext_api.h:105` `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);` -- Replaces ext's local and sync areas with an image from xa_storage_dump, after checking ALL of it * (known area, key...
+- `xa_set_tabs` (function) `include/ext_api.h:109` `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);` -- The window's tabs now, for tabs.query/tabs.get (replaces the previous list).
+- `xa_grant_active_tab` (function) `include/ext_api.h:115` `int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id);` -- activeTab (spec/ext_pages.md 7): the user invoked ext's action on tab `id` (a uid of the last xa_set_tabs).
+- `xa_net_state` (function) `include/ext_api.h:117` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
 
 ## include/ext_host.h
 Depends on: `include/webext_store.h`
@@ -255,29 +256,30 @@ Imported by: `fuzz/fuzz_find_text.c`, `gui/bui_window.h`, `src/find_text.c`, `te
 
 ## include/flex_layout.h
 Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_grid_minmax.c`, `include/box_tree.h`, `src/css_internal.h`, `src/dom_debug.c`, `src/flex_layout.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_css.c`, `tests/test_dom_debug.c`, `tests/test_flex_layout.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
-- `fx_hypothetical` (function) `include/flex_layout.h:49` `double fx_hypothetical(double basis, double min, double max);` -- FX_JUSTIFY_SPACE_AROUND, FX_JUSTIFY_SPACE_EVENLY } fx_justify; /* One flex item, all sizes in px.
-- `size` (function) `include/flex_layout.h:64` `* content size (px);`
-- `out` (function) `include/flex_layout.h:66` `* fx_result to out (caller-owned). n == 0 is a no-op (out may be NULL). */ fx_status fx_flex_line(const fx_item...`
-- `fx_grid_cell` (function) `include/flex_layout.h:78` `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col);` -- Row and column of the index-th item placed row-major into ncols columns. * ncols == 0 yields row = col = 0...
-- `shrunk` (function) `include/flex_layout.h:97` `* shrunk (the grid overflows). minv NULL = all zero. Same errors otherwise. */ fx_status...`
-- `number` (function) `include/flex_layout.h:122` `* line number (negative counts from the end). */ #define FX_GL_AUTO 0 #define FX_GL_SPAN_BASE (1 << 20) #define...`
-- `fx_grid_line_parse` (function) `include/flex_layout.h:133` `int fx_grid_line_parse(const char *v, int *start, int *end);` -- The shorthand `<side> [ / <side> ]` (no slash => end is auto).
-- `fx_grid_line_resolve` (function) `include/flex_layout.h:138` `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);` -- Resolves a start/end pair against ntracks explicit tracks: *pos0 = 0-based start track or -1 (auto-place), *span >= 1.
-- `fx_autofill_count` (function) `include/flex_layout.h:145` `size_t fx_autofill_count(double avail, double gap, double minw);` -- repeat(auto-fill, minmax(min, max)): how many min-wide tracks fit in avail (CSS Grid 1 7.2.3.2; one gap between tracks).
-- `fx_grid_column_count` (function) `include/flex_layout.h:155` `int fx_grid_column_count(int flow, int cols, int rows, size_t items);` -- Column count of a grid container (CSS Grid 1 8.5).
-- `fx_grid_area_hash` (function) `include/flex_layout.h:179` `unsigned fx_grid_area_hash(const char *name);` -- FNV-1a of a trimmed, case-sensitive CSS identifier; never returns 0 for a non-empty name (0 is reserved for "unnamed").
-- `offset` (function) `include/flex_layout.h:197` `* offset (from the content start, clamped to >= 0) to out_x[n]. The band does NOT wrap * (v1): an item that would...`
-- `required` (function) `include/flex_layout.h:210` `* out_row is required (NULL with n > 0 yields FX_ERR_NULL_ARG);`
-- `widths` (function) `include/flex_layout.h:220` `* the OUTER widths (width + ml + mr, clamped >= 0, so a negative margin narrows * the slot and a positive one widens...`
-- `stored` (function) `include/flex_layout.h:234` `* stored (a % width travels as per-mille: half a per-mille of its basis). An item * still fits a row when the...`
-- `FX_ERR_NULL_ARG` (function) `include/flex_layout.h:264` `* Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);`
-- `space` (function) `include/flex_layout.h:270` `* line order: positive free space (avail - sizes - gaps) is split equally among every * auto margin...`
-- `fx_auto_min_size` (function) `include/flex_layout.h:301` `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);` -- units as fx_item.basis.
-- `fx_justify_name` (function) `include/flex_layout.h:357` `const char *fx_justify_name(fx_justify j);` -- Stable, short English name of a justify mode for structured/agent output.
-- `height` (function) `include/flex_layout.h:363` `* used height (h_out);`
-- `it` (function) `include/flex_layout.h:380` `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...`
-- `win` (function) `include/flex_layout.h:388` `* margins win (both = centre, left only = end);`
-- `fx_cross_offset` (function) `include/flex_layout.h:390` `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);` -- Cross-axis (horizontal) offset of a column item of width w in avail px. auto margins win (both = centre, left only =...
+- `fx_abspos_static` (function) `include/flex_layout.h:37` `void fx_abspos_static(int justify, int align, int direction, double cw, double ch, double w, double h, double *dx...` -- Flexbox 4.1: the static position of an absolutely positioned child of a flex container, as the offset (*dx, *dy) of...
+- `fx_hypothetical` (function) `include/flex_layout.h:59` `double fx_hypothetical(double basis, double min, double max);` -- FX_JUSTIFY_SPACE_AROUND, FX_JUSTIFY_SPACE_EVENLY } fx_justify; /* One flex item, all sizes in px.
+- `size` (function) `include/flex_layout.h:74` `* content size (px);`
+- `out` (function) `include/flex_layout.h:76` `* fx_result to out (caller-owned). n == 0 is a no-op (out may be NULL). */ fx_status fx_flex_line(const fx_item...`
+- `fx_grid_cell` (function) `include/flex_layout.h:88` `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col);` -- Row and column of the index-th item placed row-major into ncols columns. * ncols == 0 yields row = col = 0...
+- `shrunk` (function) `include/flex_layout.h:107` `* shrunk (the grid overflows). minv NULL = all zero. Same errors otherwise. */ fx_status...`
+- `number` (function) `include/flex_layout.h:132` `* line number (negative counts from the end). */ #define FX_GL_AUTO 0 #define FX_GL_SPAN_BASE (1 << 20) #define...`
+- `fx_grid_line_parse` (function) `include/flex_layout.h:143` `int fx_grid_line_parse(const char *v, int *start, int *end);` -- The shorthand `<side> [ / <side> ]` (no slash => end is auto).
+- `fx_grid_line_resolve` (function) `include/flex_layout.h:148` `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);` -- Resolves a start/end pair against ntracks explicit tracks: *pos0 = 0-based start track or -1 (auto-place), *span >= 1.
+- `fx_autofill_count` (function) `include/flex_layout.h:155` `size_t fx_autofill_count(double avail, double gap, double minw);` -- repeat(auto-fill, minmax(min, max)): how many min-wide tracks fit in avail (CSS Grid 1 7.2.3.2; one gap between tracks).
+- `fx_grid_column_count` (function) `include/flex_layout.h:165` `int fx_grid_column_count(int flow, int cols, int rows, size_t items);` -- Column count of a grid container (CSS Grid 1 8.5).
+- `fx_grid_area_hash` (function) `include/flex_layout.h:189` `unsigned fx_grid_area_hash(const char *name);` -- FNV-1a of a trimmed, case-sensitive CSS identifier; never returns 0 for a non-empty name (0 is reserved for "unnamed").
+- `offset` (function) `include/flex_layout.h:207` `* offset (from the content start, clamped to >= 0) to out_x[n]. The band does NOT wrap * (v1): an item that would...`
+- `required` (function) `include/flex_layout.h:220` `* out_row is required (NULL with n > 0 yields FX_ERR_NULL_ARG);`
+- `widths` (function) `include/flex_layout.h:230` `* the OUTER widths (width + ml + mr, clamped >= 0, so a negative margin narrows * the slot and a positive one widens...`
+- `stored` (function) `include/flex_layout.h:244` `* stored (a % width travels as per-mille: half a per-mille of its basis). An item * still fits a row when the...`
+- `FX_ERR_NULL_ARG` (function) `include/flex_layout.h:274` `* Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);`
+- `space` (function) `include/flex_layout.h:280` `* line order: positive free space (avail - sizes - gaps) is split equally among every * auto margin...`
+- `fx_auto_min_size` (function) `include/flex_layout.h:311` `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);` -- units as fx_item.basis.
+- `fx_justify_name` (function) `include/flex_layout.h:367` `const char *fx_justify_name(fx_justify j);` -- Stable, short English name of a justify mode for structured/agent output.
+- `height` (function) `include/flex_layout.h:373` `* used height (h_out);`
+- `it` (function) `include/flex_layout.h:390` `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...`
+- `win` (function) `include/flex_layout.h:398` `* margins win (both = centre, left only = end);`
+- `fx_cross_offset` (function) `include/flex_layout.h:400` `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);` -- Cross-axis (horizontal) offset of a column item of width w in avail px. auto margins win (both = centre, left only =...
 
 ## include/frame_broker.h
 Imported by: `fuzz/fuzz_frame_broker.c`, `fuzz/fuzz_popup_link.c`, `gui/bui_window.h`, `src/frame_broker.c`, `src/frame_host.c`, `tests/test_frame_broker.c`, `tests/test_frame_host.c`, `tests/test_popup_link.c`

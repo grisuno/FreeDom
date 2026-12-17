@@ -104,7 +104,7 @@ typedef struct xm_delivery {
 /* Where a window's message came from, as the PARENT knows it (never as the worker says). */
 typedef struct xm_sender {
     uint32_t    uid;        /* the window that spoke (tab or frame) */
-    uint32_t    tab_uid;    /* its tab (== uid for a top document) */
+    uint32_t    tab_uid;    /* its tab (== uid for a top document); 0 = no tab (an action popup) */
     const char *url;        /* the window's current URL */
     const char *tab_url;    /* its tab's current URL */
     int         frame_id;   /* 0 for a top document */

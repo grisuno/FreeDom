@@ -27,6 +27,16 @@
  * keeps the fixed-size scratch buffers bounded (anti-DoS; no VLAs). */
 #define FX_MAX_ITEMS 512u
 
+/* Flexbox 4.1: the static position of an absolutely positioned child of a flex container, as
+ * the offset (*dx, *dy) of its border box (w x h) inside the container's content box (cw x ch),
+ * placed as if it were the sole flex item: `justify` (fx_justify) on the main axis, `align`
+ * (css_align_kw: unset/auto/stretch/start/baseline = start, center, end) on the cross axis;
+ * `direction` is a css_flex_direction (column / column-reverse put the main axis down).
+ * A lone item under space-between sits at the start, under space-around/evenly at the center.
+ * NULL outputs are ignored. Pure. */
+void fx_abspos_static(int justify, int align, int direction, double cw, double ch,
+                      double w, double h, double *dx, double *dy);
+
 typedef enum fx_justify {
     FX_JUSTIFY_START = 0,
     FX_JUSTIFY_END,

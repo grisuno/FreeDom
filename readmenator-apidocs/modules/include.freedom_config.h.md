@@ -1,10 +1,10 @@
 # `include/freedom_config.h`
 
-> Source: [include/freedom_config.h:1](../../include/freedom_config.h#L1) | language `h` | coverage 86.0% | [API index](../index.md)
+> Source: [include/freedom_config.h:1](../../include/freedom_config.h#L1) | language `h` | coverage 83.0% | [API index](../index.md)
 
 ## Contents
 
-- **Macros:** [`FC_PNG_PAGE_W`](#fc_png_page_w), [`FC_MONO_DEFAULT_PX`](#fc_mono_default_px), [`FC_SMOOTH_SCROLL_MS`](#fc_smooth_scroll_ms), [`FC_SMOOTH_SCROLL_FRAME_MS`](#fc_smooth_scroll_frame_ms), [`FC_GUI_STALL_LOG_MS`](#fc_gui_stall_log_ms), [`FC_IMG_THREADS`](#fc_img_threads), [`FC_KEY_RESPONSE_MS`](#fc_key_response_ms), [`FC_PREVIEW_SCRIPT_BYTES`](#fc_preview_script_bytes), [`FC_PREVIEW_HOLD_MS`](#fc_preview_hold_ms), [`FC_SMOOTH_SCROLL_ANCHOR_MS`](#fc_smooth_scroll_anchor_ms), [`FC_ANCHOR_HOLD_MS`](#fc_anchor_hold_ms), [`FC_JS_FRAGMENT_DEPTH`](#fc_js_fragment_depth), [`FC_TRUSTED_JS_BUDGET_MS`](#fc_trusted_js_budget_ms), [`FC_TRUSTED_TASK_BUDGET_MS`](#fc_trusted_task_budget_ms), [`FC_WEBEXT_TASK_BUDGET_MS`](#fc_webext_task_budget_ms), [`FC_PNG_MARGIN`](#fc_png_margin), [`FC_FLEX_MEASURE_W`](#fc_flex_measure_w), [`FC_FLEX_MIN_MEASURE_W`](#fc_flex_min_measure_w), [`FC_FONT_CHAIN_MAX`](#fc_font_chain_max), [`FC_MAX_BOXES`](#fc_max_boxes), [`FC_FONT_FALLBACK_PX`](#fc_font_fallback_px), [`FC_UI_FONT_SIZE`](#fc_ui_font_size), [`FC_MAX_AUTHOR_CSS_BYTES`](#fc_max_author_css_bytes), [`FC_SHC_MAX_TEXT_BYTES`](#fc_shc_max_text_bytes), [`FC_SHC_MAX_QUERIES`](#fc_shc_max_queries), [`FC_MASK_CACHE_BYTES`](#fc_mask_cache_bytes), [`FC_MASK_CACHE_ENTRIES`](#fc_mask_cache_entries), [`FC_LAZY_IMAGE_MARGIN_PX`](#fc_lazy_image_margin_px), [`FC_TAB_OP_NET_BUDGET_MS`](#fc_tab_op_net_budget_ms), [`FC_NET_LOAD_SETTLE_MS`](#fc_net_load_settle_ms), [`FC_NET_POLL_MS`](#fc_net_poll_ms), [`FC_NET_TICK_SETTLE_MS`](#fc_net_tick_settle_ms), [`FC_TABLE_TRACK_MAX_PX`](#fc_table_track_max_px), [`FC_WASM_MAX_MODULE_BYTES`](#fc_wasm_max_module_bytes), [`FC_WASM_MAX_PAGES`](#fc_wasm_max_pages), [`FC_WASM_STACK_BYTES`](#fc_wasm_stack_bytes), [`FC_WASM_INSN_PER_CALL`](#fc_wasm_insn_per_call), [`FC_WASM_MAX_IMPORTS`](#fc_wasm_max_imports), [`FC_WORKER_DATA_BYTES`](#fc_worker_data_bytes), [`FC_TRUSTED_JS_HEAP_BYTES`](#fc_trusted_js_heap_bytes), [`FC_WASM_HEAP_BYTES`](#fc_wasm_heap_bytes), [`FC_CANVAS_MAX_PIXELS`](#fc_canvas_max_pixels), [`FC_CANVAS_TOTAL_BYTES`](#fc_canvas_total_bytes), [`FC_CANVAS_MAX_LIVE`](#fc_canvas_max_live), [`FC_CANVAS_VIEW_BYTES`](#fc_canvas_view_bytes), [`FC_FRAME_IMG_MEMO_ENTRIES`](#fc_frame_img_memo_entries), [`FC_FRAME_IMG_MEMO_BYTES`](#fc_frame_img_memo_bytes), [`FC_JS_IMAGE_BYTES`](#fc_js_image_bytes), [`FC_EXT_STORAGE_SAVE_MS`](#fc_ext_storage_save_ms)
+- **Macros:** [`FC_PNG_PAGE_W`](#fc_png_page_w), [`FC_MONO_DEFAULT_PX`](#fc_mono_default_px), [`FC_SMOOTH_SCROLL_MS`](#fc_smooth_scroll_ms), [`FC_SMOOTH_SCROLL_FRAME_MS`](#fc_smooth_scroll_frame_ms), [`FC_GUI_STALL_LOG_MS`](#fc_gui_stall_log_ms), [`FC_IMG_THREADS`](#fc_img_threads), [`FC_KEY_RESPONSE_MS`](#fc_key_response_ms), [`FC_PREVIEW_SCRIPT_BYTES`](#fc_preview_script_bytes), [`FC_PREVIEW_HOLD_MS`](#fc_preview_hold_ms), [`FC_SMOOTH_SCROLL_ANCHOR_MS`](#fc_smooth_scroll_anchor_ms), [`FC_ANCHOR_HOLD_MS`](#fc_anchor_hold_ms), [`FC_JS_FRAGMENT_DEPTH`](#fc_js_fragment_depth), [`FC_TRUSTED_JS_BUDGET_MS`](#fc_trusted_js_budget_ms), [`FC_TRUSTED_TASK_BUDGET_MS`](#fc_trusted_task_budget_ms), [`FC_WEBEXT_TASK_BUDGET_MS`](#fc_webext_task_budget_ms), [`FC_PNG_MARGIN`](#fc_png_margin), [`FC_FLEX_MEASURE_W`](#fc_flex_measure_w), [`FC_FLEX_MIN_MEASURE_W`](#fc_flex_min_measure_w), [`FC_FONT_CHAIN_MAX`](#fc_font_chain_max), [`FC_MAX_BOXES`](#fc_max_boxes), [`FC_FONT_FALLBACK_PX`](#fc_font_fallback_px), [`FC_UI_FONT_SIZE`](#fc_ui_font_size), [`FC_MAX_AUTHOR_CSS_BYTES`](#fc_max_author_css_bytes), [`FC_SHC_MAX_TEXT_BYTES`](#fc_shc_max_text_bytes), [`FC_SHC_MAX_QUERIES`](#fc_shc_max_queries), [`FC_MASK_CACHE_BYTES`](#fc_mask_cache_bytes), [`FC_MASK_CACHE_ENTRIES`](#fc_mask_cache_entries), [`FC_LAZY_IMAGE_MARGIN_PX`](#fc_lazy_image_margin_px), [`FC_TAB_OP_NET_BUDGET_MS`](#fc_tab_op_net_budget_ms), [`FC_NET_LOAD_SETTLE_MS`](#fc_net_load_settle_ms), [`FC_NET_POLL_MS`](#fc_net_poll_ms), [`FC_NET_TICK_SETTLE_MS`](#fc_net_tick_settle_ms), [`FC_TABLE_TRACK_MAX_PX`](#fc_table_track_max_px), [`FC_WASM_MAX_MODULE_BYTES`](#fc_wasm_max_module_bytes), [`FC_WASM_MAX_PAGES`](#fc_wasm_max_pages), [`FC_WASM_STACK_BYTES`](#fc_wasm_stack_bytes), [`FC_WASM_INSN_PER_CALL`](#fc_wasm_insn_per_call), [`FC_WASM_MAX_IMPORTS`](#fc_wasm_max_imports), [`FC_WORKER_DATA_BYTES`](#fc_worker_data_bytes), [`FC_TRUSTED_JS_HEAP_BYTES`](#fc_trusted_js_heap_bytes), [`FC_WASM_HEAP_BYTES`](#fc_wasm_heap_bytes), [`FC_CANVAS_MAX_PIXELS`](#fc_canvas_max_pixels), [`FC_CANVAS_TOTAL_BYTES`](#fc_canvas_total_bytes), [`FC_CANVAS_MAX_LIVE`](#fc_canvas_max_live), [`FC_CANVAS_VIEW_BYTES`](#fc_canvas_view_bytes), [`FC_FRAME_IMG_MEMO_ENTRIES`](#fc_frame_img_memo_entries), [`FC_FRAME_IMG_MEMO_BYTES`](#fc_frame_img_memo_bytes), [`FC_JS_IMAGE_BYTES`](#fc_js_image_bytes), [`FC_EXT_STORAGE_SAVE_MS`](#fc_ext_storage_save_ms), [`FC_EXT_POPUP_W`](#fc_ext_popup_w), [`FC_EXT_POPUP_MIN_W`](#fc_ext_popup_min_w), [`FC_EXT_POPUP_PAD`](#fc_ext_popup_pad)
 
 ## Macros
 
@@ -715,5 +715,43 @@ decoded frame images kept per page
 ```
 
 Extension storage.local/sync: at most one sealed save per this many ms (spec/ext_background.md 4b).
+
+---
+
+<a id="fc_ext_popup_w"></a>
+
+### `FC_EXT_POPUP_W`
+
+`macro` | [include/freedom_config.h:191](../../include/freedom_config.h#L191)
+
+```c
+#define FC_EXT_POPUP_W
+```
+
+An extension's action popup panel (spec/ext_pages.md 7): fixed width, height = its content.
+
+---
+
+<a id="fc_ext_popup_min_w"></a>
+
+### `FC_EXT_POPUP_MIN_W`
+
+`macro` | [include/freedom_config.h:194](../../include/freedom_config.h#L194)
+
+```c
+#define FC_EXT_POPUP_MIN_W
+```
+
+---
+
+<a id="fc_ext_popup_pad"></a>
+
+### `FC_EXT_POPUP_PAD`
+
+`macro` | [include/freedom_config.h:195](../../include/freedom_config.h#L195)
+
+```c
+#define FC_EXT_POPUP_PAD
+```
 
 ---

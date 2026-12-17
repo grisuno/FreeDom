@@ -192,7 +192,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
 
 *Calls:* [`gpu_client_reset`](include.gpu_proc.h.md#gpu_client_reset), [`rqm_rp_from_html`](src.req_meta.c.md#rqm_rp_from_html), [`io_failure`](src.tab.c.md#io_failure), [`read_console`](src.tab_internal.h.md#read_console), [`read_field`](src.tab_internal.h.md#read_field), [`read_view`](src.tab_internal.h.md#read_view), [`tab_read_full`](src.tab_internal.h.md#tab_read_full), [`tab_refresh_alive`](src.tab_internal.h.md#tab_refresh_alive), [`tab_write_full`](#tab_write_full)
 
-*Called by:* [`pgl_run`](src.page_load.c.md#pgl_run), [`tab_load_ex`](#tab_load_ex)
+*Called by:* [`ext_panel_open`](gui.bui_popup.c.md#ext_panel_open), [`pgl_run`](src.page_load.c.md#pgl_run), [`tab_load_ex`](#tab_load_ex)
 
 ---
 
@@ -242,7 +242,7 @@ tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y,
 
 **Returns:** `tab_status`
 
-*Called by:* [`fh_window_click_at`](src.frame_host.c.md#fh_window_click_at), [`tab_click`](#tab_click)
+*Called by:* [`ext_panel_press`](gui.bui_popup.c.md#ext_panel_press), [`fh_window_click_at`](src.frame_host.c.md#fh_window_click_at), [`tab_click`](#tab_click)
 
 ---
 
@@ -265,6 +265,8 @@ tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out)
 | `out` | `tab_page *` |  |  |
 
 **Returns:** `tab_status`
+
+*Called by:* [`ext_panel_step`](gui.bui_popup.c.md#ext_panel_step)
 
 ---
 
@@ -862,7 +864,7 @@ tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, si
 
 **Returns:** `tab_status`
 
-*Called by:* [`gui_ws_emit`](gui.bui_nav.c.md#gui_ws_emit), [`fh_window_event`](src.frame_host.c.md#fh_window_event)
+*Called by:* [`gui_ws_emit`](gui.bui_nav.c.md#gui_ws_emit), [`ext_panel_event`](gui.bui_popup.c.md#ext_panel_event), [`fh_window_event`](src.frame_host.c.md#fh_window_event)
 
 ---
 

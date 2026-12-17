@@ -2,58 +2,59 @@
 Previous: [KB_include_p3.md](KB_include_p3.md)
 
 ## include/flex_layout.h
-- Doc: fx_item: Upper bound on items per flex line / grid columns.
+- Doc: fx_item: NULL outputs are ignored.
 - Layer: presentation
 - Language: h
 - Symbols:
-  - `fx_item` (struct, line 40)
-  - `fx_result` (struct, line 52)
-  - `fx_area_map` (struct, line 170)
-  - `fx_float_rect` (struct, line 250)
-  - `fx_justify` (enum, line 30)
-  - `fx_status` (enum, line 57)
-  - `basis` (type_alias, line 40) `typedef struct fx_item { double basis;`
-  - `pos` (type_alias, line 52) `typedef struct fx_result { double pos;`
-  - `cols` (type_alias, line 170) `typedef struct fx_area_map { int rows, cols;`
-  - `bottom` (type_alias, line 250) `typedef struct fx_float_rect { double top, bottom;`
-  - `fx_hypothetical` (function, line 49) `double fx_hypothetical(double basis, double min, double max);`
-  - `size` (function, line 64) `* content size (px);`
-  - `out` (function, line 66) `* fx_result to out (caller-owned). n == 0 is a no-op (out may be NULL). */ fx_status fx_flex_line(const fx_item...`
-  - `fx_grid_cell` (function, line 78) `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col);`
-  - `shrunk` (function, line 97) `* shrunk (the grid overflows). minv NULL = all zero. Same errors otherwise. */ fx_status...`
-  - `number` (function, line 122) `* line number (negative counts from the end). */ #define FX_GL_AUTO 0 #define FX_GL_SPAN_BASE (1 << 20) #define...`
-  - `fx_grid_line_parse` (function, line 133) `int fx_grid_line_parse(const char *v, int *start, int *end);`
-  - `fx_grid_line_resolve` (function, line 138) `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);`
-  - `fx_autofill_count` (function, line 145) `size_t fx_autofill_count(double avail, double gap, double minw);`
-  - `fx_grid_column_count` (function, line 155) `int fx_grid_column_count(int flow, int cols, int rows, size_t items);`
-  - `fx_grid_area_hash` (function, line 179) `unsigned fx_grid_area_hash(const char *name);`
-  - `offset` (function, line 197) `* offset (from the content start, clamped to >= 0) to out_x[n]. The band does NOT wrap * (v1): an item that would...`
-  - `required` (function, line 210) `* out_row is required (NULL with n > 0 yields FX_ERR_NULL_ARG);`
-  - `widths` (function, line 220) `* the OUTER widths (width + ml + mr, clamped >= 0, so a negative margin narrows * the slot and a positive one widens...`
-  - `stored` (function, line 234) `* stored (a % width travels as per-mille: half a per-mille of its basis). An item * still fits a row when the...`
-  - `FX_ERR_NULL_ARG` (function, line 264) `* Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);`
-  - `space` (function, line 270) `* line order: positive free space (avail - sizes - gaps) is split equally among every * auto margin...`
-  - `fx_auto_min_size` (function, line 301) `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);`
-  - `fx_justify_name` (function, line 357) `const char *fx_justify_name(fx_justify j);`
-  - `height` (function, line 363) `* used height (h_out);`
-  - `it` (function, line 380) `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...`
-  - `win` (function, line 388) `* margins win (both = centre, left only = end);`
-  - `fx_cross_offset` (function, line 390) `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);`
+  - `fx_item` (struct, line 50)
+  - `fx_result` (struct, line 62)
+  - `fx_area_map` (struct, line 180)
+  - `fx_float_rect` (struct, line 260)
+  - `fx_justify` (enum, line 40)
+  - `fx_status` (enum, line 67)
+  - `basis` (type_alias, line 50) `typedef struct fx_item { double basis;`
+  - `pos` (type_alias, line 62) `typedef struct fx_result { double pos;`
+  - `cols` (type_alias, line 180) `typedef struct fx_area_map { int rows, cols;`
+  - `bottom` (type_alias, line 260) `typedef struct fx_float_rect { double top, bottom;`
+  - `fx_abspos_static` (function, line 37) `void fx_abspos_static(int justify, int align, int direction, double cw, double ch, double w, double h, double *dx...`
+  - `fx_hypothetical` (function, line 59) `double fx_hypothetical(double basis, double min, double max);`
+  - `size` (function, line 74) `* content size (px);`
+  - `out` (function, line 76) `* fx_result to out (caller-owned). n == 0 is a no-op (out may be NULL). */ fx_status fx_flex_line(const fx_item...`
+  - `fx_grid_cell` (function, line 88) `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col);`
+  - `shrunk` (function, line 107) `* shrunk (the grid overflows). minv NULL = all zero. Same errors otherwise. */ fx_status...`
+  - `number` (function, line 132) `* line number (negative counts from the end). */ #define FX_GL_AUTO 0 #define FX_GL_SPAN_BASE (1 << 20) #define...`
+  - `fx_grid_line_parse` (function, line 143) `int fx_grid_line_parse(const char *v, int *start, int *end);`
+  - `fx_grid_line_resolve` (function, line 148) `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);`
+  - `fx_autofill_count` (function, line 155) `size_t fx_autofill_count(double avail, double gap, double minw);`
+  - `fx_grid_column_count` (function, line 165) `int fx_grid_column_count(int flow, int cols, int rows, size_t items);`
+  - `fx_grid_area_hash` (function, line 189) `unsigned fx_grid_area_hash(const char *name);`
+  - `offset` (function, line 207) `* offset (from the content start, clamped to >= 0) to out_x[n]. The band does NOT wrap * (v1): an item that would...`
+  - `required` (function, line 220) `* out_row is required (NULL with n > 0 yields FX_ERR_NULL_ARG);`
+  - `widths` (function, line 230) `* the OUTER widths (width + ml + mr, clamped >= 0, so a negative margin narrows * the slot and a positive one widens...`
+  - `stored` (function, line 244) `* stored (a % width travels as per-mille: half a per-mille of its basis). An item * still fits a row when the...`
+  - `FX_ERR_NULL_ARG` (function, line 274) `* Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);`
+  - `space` (function, line 280) `* line order: positive free space (avail - sizes - gaps) is split equally among every * auto margin...`
+  - `fx_auto_min_size` (function, line 311) `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);`
+  - `fx_justify_name` (function, line 367) `const char *fx_justify_name(fx_justify j);`
+  - `height` (function, line 373) `* used height (h_out);`
+  - `it` (function, line 390) `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...`
+  - `win` (function, line 398) `* margins win (both = centre, left only = end);`
+  - `fx_cross_offset` (function, line 400) `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);`
   - `FREEDOM_FLEX_LAYOUT_H` (macro, line 2) `#define FREEDOM_FLEX_LAYOUT_H`
   - `FX_MAX_ITEMS` (macro, line 28) `#define FX_MAX_ITEMS`
-  - `FX_GL_AUTO` (macro, line 123) `#define FX_GL_AUTO`
-  - `FX_GL_SPAN_BASE` (macro, line 124) `#define FX_GL_SPAN_BASE`
-  - `FX_GL_SPAN_MAX` (macro, line 125) `#define FX_GL_SPAN_MAX`
-  - `FX_GL_LINE_MAX` (macro, line 126) `#define FX_GL_LINE_MAX`
-  - `FX_GRID_COLS_MAX` (macro, line 148) `#define FX_GRID_COLS_MAX`
-  - `FX_AREA_MAX_ROWS` (macro, line 162) `#define FX_AREA_MAX_ROWS`
-  - `FX_AREA_MAX_COLS` (macro, line 163) `#define FX_AREA_MAX_COLS`
-  - `FX_AREA_MAX_CELLS` (macro, line 164) `#define FX_AREA_MAX_CELLS`
-  - `FX_AREA_NAME_MAX` (macro, line 165) `#define FX_AREA_NAME_MAX`
-  - `FX_FLOAT_MIN_LINE` (macro, line 244) `#define FX_FLOAT_MIN_LINE`
-  - `FX_MAX_COLUMNS` (macro, line 306) `#define FX_MAX_COLUMNS`
-  - `FX_MAUTO_TOP` (macro, line 373) `#define FX_MAUTO_TOP`
-  - `FX_MAUTO_BOTTOM` (macro, line 374) `#define FX_MAUTO_BOTTOM`
+  - `FX_GL_AUTO` (macro, line 133) `#define FX_GL_AUTO`
+  - `FX_GL_SPAN_BASE` (macro, line 134) `#define FX_GL_SPAN_BASE`
+  - `FX_GL_SPAN_MAX` (macro, line 135) `#define FX_GL_SPAN_MAX`
+  - `FX_GL_LINE_MAX` (macro, line 136) `#define FX_GL_LINE_MAX`
+  - `FX_GRID_COLS_MAX` (macro, line 158) `#define FX_GRID_COLS_MAX`
+  - `FX_AREA_MAX_ROWS` (macro, line 172) `#define FX_AREA_MAX_ROWS`
+  - `FX_AREA_MAX_COLS` (macro, line 173) `#define FX_AREA_MAX_COLS`
+  - `FX_AREA_MAX_CELLS` (macro, line 174) `#define FX_AREA_MAX_CELLS`
+  - `FX_AREA_NAME_MAX` (macro, line 175) `#define FX_AREA_NAME_MAX`
+  - `FX_FLOAT_MIN_LINE` (macro, line 254) `#define FX_FLOAT_MIN_LINE`
+  - `FX_MAX_COLUMNS` (macro, line 316) `#define FX_MAX_COLUMNS`
+  - `FX_MAUTO_TOP` (macro, line 383) `#define FX_MAUTO_TOP`
+  - `FX_MAUTO_BOTTOM` (macro, line 384) `#define FX_MAUTO_BOTTOM`
 - Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_grid_minmax.c`, `include/box_tree.h`, `src/css_internal.h`, `src/dom_debug.c`, `src/flex_layout.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_css.c`, `tests/test_dom_debug.c`, `tests/test_flex_layout.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
 
 ## include/fmp4.h
@@ -263,6 +264,11 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `FC_FRAME_IMG_MEMO_BYTES` (macro, line 185) `#define FC_FRAME_IMG_MEMO_BYTES`
   - `FC_JS_IMAGE_BYTES` (macro, line 186) `#define FC_JS_IMAGE_BYTES`
   - `FC_EXT_STORAGE_SAVE_MS` (macro, line 189) `#define FC_EXT_STORAGE_SAVE_MS`
+  - `FC_EXT_POPUP_W` (macro, line 191) `#define FC_EXT_POPUP_W`
+  - `FC_EXT_POPUP_MIN_H` (macro, line 192) `#define FC_EXT_POPUP_MIN_H`
+  - `FC_EXT_POPUP_MAX_H` (macro, line 193) `#define FC_EXT_POPUP_MAX_H`
+  - `FC_EXT_POPUP_MIN_W` (macro, line 194) `#define FC_EXT_POPUP_MIN_W`
+  - `FC_EXT_POPUP_PAD` (macro, line 195) `#define FC_EXT_POPUP_PAD`
 - Imported by: `fuzz/fuzz_page_view.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/canvas2d.h`, `src/image_loader.c`, `src/js_canvas.c`, `src/js_wasm.c`, `src/page_view_internal.h`, `src/pv_canvas.c`, `src/sheet_cache.c`, `src/svg_paint.c`, `src/tab_internal.h`, `tests/test_sheet_cache.c`, `tests/test_tab.c`
 
 ## include/gl_wire.h
@@ -461,35 +467,6 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `HC_HEURISTIC_CAP` (macro, line 26) `#define HC_HEURISTIC_CAP`
 - Depends on: `include/local_store.h`
 - Imported by: `include/cached_fetch.h`, `src/http_cache.c`, `tests/test_http_cache.c`
-
-## include/identity.h
-- Doc: idn_defaults: typedef struct idn_config { char   user_agent[IDN_UA_MAX];  /* "" = FP_USER_AGENT...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `idn_config` (struct, line 36)
-  - `idn_geo_mode` (enum, line 24)
-  - `user_agent` (type_alias, line 35) `typedef struct idn_config { char user_agent[IDN_UA_MAX];`
-  - `idn_defaults` (function, line 49) `void idn_defaults(idn_config *c);`
-  - `idn_is_default` (function, line 52) `int idn_is_default(const idn_config *c);`
-  - `idn_set_user_agent` (function, line 55) `int idn_set_user_agent(idn_config *c, const char *ua);`
-  - `idn_set_languages` (function, line 56) `int idn_set_languages(idn_config *c, const char *list);`
-  - `idn_set_geo` (function, line 57) `int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m);`
-  - `idn_clear_geo` (function, line 58) `void idn_clear_geo(idn_config *c);`
-  - `idn_user_agent` (function, line 61) `const char *idn_user_agent(const idn_config *c);`
-  - `idn_accept_language` (function, line 62) `size_t idn_accept_language(const idn_config *c, char *out, size_t cap);`
-  - `idn_primary_language` (function, line 63) `size_t idn_primary_language(const idn_config *c, char *out, size_t cap);`
-  - `idn_serialize` (function, line 67) `size_t idn_serialize(const idn_config *c, char *out, size_t cap);`
-  - `idn_parse` (function, line 71) `void idn_parse(idn_config *c, const char *text);`
-  - `idn_apply_query` (function, line 74) `unsigned idn_apply_query(idn_config *c, const char *query);`
-  - `FREEDOM_IDENTITY_H` (macro, line 2) `#define FREEDOM_IDENTITY_H`
-  - `IDN_UA_MAX` (macro, line 16) `#define IDN_UA_MAX`
-  - `IDN_LANG_MAX` (macro, line 17) `#define IDN_LANG_MAX`
-  - `IDN_LANG_TAGS_MAX` (macro, line 18) `#define IDN_LANG_TAGS_MAX`
-  - `IDN_SERIAL_MAX` (macro, line 19) `#define IDN_SERIAL_MAX`
-  - `IDN_GEO_ACC_MIN` (macro, line 21) `#define IDN_GEO_ACC_MIN`
-  - `IDN_GEO_ACC_MAX` (macro, line 22) `#define IDN_GEO_ACC_MAX`
-- Imported by: `fuzz/fuzz_identity.c`, `gui/bui_window.h`, `include/settings_page.h`, `src/freedom.c`, `src/identity.c`, `src/tab_internal.h`, `tests/test_identity.c`
 
 
 Next: [KB_include_p5.md](KB_include_p5.md)

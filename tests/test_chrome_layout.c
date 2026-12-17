@@ -356,6 +356,34 @@ static void test_move_index(void **state) {
     assert_int_equal(chl_move_index(2, 2, 2), 2);
 }
 
+/* Extension action buttons (spec/ext_pages.md 7). */
+static void test_action_buttons(void **state) {
+    (void)state;
+    chl_layout l;
+    assert_int_equal(chl_compute(1200.0, 0, 1, 0, &l), CHL_OK);
+    double url_end0 = l.url.x + l.url.w;
+    chl_set_actions(&l, 2);
+    assert_int_equal(l.n_actions, 2);
+    assert_true(l.actions[1].x + l.actions[1].w <= l.menu.x);        /* left of the menu */
+    assert_true(l.actions[0].x + l.actions[0].w <= l.actions[1].x);  /* in order */
+    assert_true(l.url.x + l.url.w <= l.actions[0].x);               /* the pill ends before them */
+    assert_true(l.url.x + l.url.w < url_end0);
+    assert_true(l.star.w == 0.0 || l.star.x + l.star.w <= l.url.x + l.url.w);
+    int idx = -1;
+    assert_int_equal(chl_hit(&l, l.actions[1].x + 5.0, l.actions[1].y + 5.0, &idx), CHL_PART_ACTION);
+    assert_int_equal(idx, 1);
+    assert_int_equal(chl_hit(&l, l.menu.x + 5.0, l.menu.y + 5.0, &idx), CHL_PART_MENU);
+    chl_set_actions(&l, 9);
+    assert_int_equal(l.n_actions, CHL_MAX_ACTIONS);
+    chl_set_actions(&l, 0);   /* back to none: the pill gets its width back */
+    assert_int_equal(l.n_actions, 0);
+    assert_true(fabs(l.url.x + l.url.w - url_end0) < 1e-9);
+    assert_int_equal(chl_compute(400.0, 0, 1, 0, &l), CHL_OK);
+    chl_set_actions(&l, 2);   /* too narrow: no buttons */
+    assert_int_equal(l.n_actions, 0);
+    chl_set_actions(NULL, 2);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_rejects_bad_input),
@@ -374,6 +402,7 @@ int main(void) {
         cmocka_unit_test(test_tab_drop_index),
         cmocka_unit_test(test_move_index),
         cmocka_unit_test(test_tab_for_digit),
+        cmocka_unit_test(test_action_buttons),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

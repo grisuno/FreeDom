@@ -1,10 +1,10 @@
 # `gui/bui_ext.c`
 
-> Source: [gui/bui_ext.c:1](../../gui/bui_ext.c#L1) | language `c` | coverage 28.6% | [API index](../index.md)
+> Source: [gui/bui_ext.c:1](../../gui/bui_ext.c#L1) | language `c` | coverage 37.5% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`ext_storage_flush`](#ext_storage_flush), [`ext_bg_start`](#ext_bg_start), [`ext_bg_stop`](#ext_bg_stop), [`ext_route_page`](#ext_route_page), [`ext_from_bg`](#ext_from_bg), [`ext_window_gone`](#ext_window_gone)
+- **Functions:** [`ext_storage_flush`](#ext_storage_flush), [`ext_bg_start`](#ext_bg_start), [`ext_bg_stop`](#ext_bg_stop), [`ext_route_page`](#ext_route_page), [`ext_from_bg`](#ext_from_bg), [`ext_grant_active`](#ext_grant_active), [`ext_window_gone`](#ext_window_gone)
 
 ## Call Graph
 
@@ -30,7 +30,7 @@ flowchart LR
 
 ### `ext_storage_flush`
 
-`function` | [gui/bui_ext.c:29](../../gui/bui_ext.c#L29)
+`function` | [gui/bui_ext.c:30](../../gui/bui_ext.c#L30)
 
 ```c
 int ext_storage_flush(browser_window *w, uint64_t now, int force)
@@ -50,7 +50,7 @@ Returns ms until the next save is due, or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_storage_flush`](#ext_storage_flush) (gui/bui_shared.h:546).
+> **Inherited:** Documentation from [`ext_storage_flush`](#ext_storage_flush) (gui/bui_shared.h:549).
 
 *Calls:* [`xa_storage_dump`](src.ext_api.c.md#xa_storage_dump), [`xp_save`](src.ext_persist.c.md#xp_save)
 
@@ -62,7 +62,7 @@ Returns ms until the next save is due, or -1.
 
 ### `ext_bg_start`
 
-`function` | [gui/bui_ext.c:47](../../gui/bui_ext.c#L47)
+`function` | [gui/bui_ext.c:48](../../gui/bui_ext.c#L48)
 
 ```c
 void ext_bg_start(browser_window *w)
@@ -76,7 +76,7 @@ WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_backgrou
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`ext_bg_start`](#ext_bg_start) (gui/bui_shared.h:542).
+> **Inherited:** Documentation from [`ext_bg_start`](#ext_bg_start) (gui/bui_shared.h:545).
 
 ---
 
@@ -84,7 +84,7 @@ WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_backgrou
 
 ### `ext_bg_stop`
 
-`function` | [gui/bui_ext.c:61](../../gui/bui_ext.c#L61)
+`function` | [gui/bui_ext.c:62](../../gui/bui_ext.c#L62)
 
 ```c
 void ext_bg_stop(browser_window *w)
@@ -104,7 +104,7 @@ void ext_bg_stop(browser_window *w)
 
 ### `ext_route_page`
 
-`function` | [gui/bui_ext.c:188](../../gui/bui_ext.c#L188)
+`function` | [gui/bui_ext.c:227](../../gui/bui_ext.c#L227)
 
 ```c
 void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url, const char *tab_url, int frame_id, const tab_page *page)
@@ -128,7 +128,7 @@ void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha
 
 ### `ext_from_bg`
 
-`function` | [gui/bui_ext.c:203](../../gui/bui_ext.c#L203)
+`function` | [gui/bui_ext.c:243](../../gui/bui_ext.c#L243)
 
 ```c
 void ext_from_bg(browser_window *w)
@@ -142,11 +142,34 @@ void ext_from_bg(browser_window *w)
 
 ---
 
+<a id="ext_grant_active"></a>
+
+### `ext_grant_active`
+
+`function` | [gui/bui_ext.c:263](../../gui/bui_ext.c#L263)
+
+```c
+void ext_grant_active(browser_window *w, size_t ext)
+```
+
+The user invoked ext's action on the page in front: activeTab for that tab (bui_ext.c).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+| `ext` | `size_t` |  |  |
+
+> **Inherited:** Documentation from [`ext_grant_active`](#ext_grant_active) (gui/bui_shared.h:557).
+
+---
+
 <a id="ext_window_gone"></a>
 
 ### `ext_window_gone`
 
-`function` | [gui/bui_ext.c:223](../../gui/bui_ext.c#L223)
+`function` | [gui/bui_ext.c:270](../../gui/bui_ext.c#L270)
 
 ```c
 void ext_window_gone(browser_window *w, uint32_t uid)

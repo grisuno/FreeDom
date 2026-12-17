@@ -43,12 +43,12 @@ Depends on: `include/json_lite.h`, `include/webext.h`
 - `wx_buf_take` (function) `src/webext.c:551` `uint8_t *wx_buf_take(wx_buf *b, size_t *len)`
 - `wx_bundle_ext_mask` (function) `src/webext.c:562` `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n)`
 - `wx_bundle_decode` (function) `src/webext.c:579` `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)`
-- `sput` (function) `src/webext.c:757` `static void sput(sbuf *s, const char *t, size_t l)`
-- `ident_ok` (function) `src/webext.c:775` `static int ident_ok(const char *c)`
-- `wx_js_program_ch` (function) `src/webext.c:784` `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
+- `sput` (function) `src/webext.c:758` `static void sput(sbuf *s, const char *t, size_t l)`
+- `ident_ok` (function) `src/webext.c:776` `static int ident_ok(const char *c)`
+- `wx_js_program_ch` (function) `src/webext.c:785` `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
           ...`
-- `SLIT` (function) `src/webext.c:797` `SLIT(&s, "(function()`
-- `wx_js_program` (function) `src/webext.c:826` `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)`
+- `SLIT` (function) `src/webext.c:798` `SLIT(&s, "(function()`
+- `wx_js_program` (function) `src/webext.c:827` `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)`
 
 ## src/webext_store.c
 Depends on: `include/ext_api.h`, `include/json_lite.h`, `include/req_meta.h`, `include/url.h`, `include/webext.h`, `include/webext_store.h`, `include/zip_read.h`

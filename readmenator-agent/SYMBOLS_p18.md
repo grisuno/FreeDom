@@ -3,6 +3,62 @@ Previous: [SYMBOLS_p17.md](SYMBOLS_p17.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `copy_checked` | function | `src/secure_fetch.c:358` | `static int copy_checked(char *dst, size_t dstsz, const char *src)` |
+| `database` | function | `src/secure_fetch.c:584` | `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...` |
+| `fetch_ctx` | struct | `src/secure_fetch.c:534` | `` |
+| `get_negotiated_group_name` | function | `src/secure_fetch.c:580` | `static const char *get_negotiated_group_name(SSL *ssl)` |
+| `group` | function | `src/secure_fetch.c:598` | `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);` |
+| `header_cb` | function | `src/secure_fetch.c:649` | `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)` |
+| `header_value_clean` | function | `src/secure_fetch.c:264` | `static int header_value_clean(const char *s)` |
+| `inspect_chain` | function | `src/secure_fetch.c:748` | `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)` |
+| `list` | function | `src/secure_fetch.c:1047` | `* group list (a test forcing a classical KE) is honoured. */ curl_easy_setopt(curl, CURLOPT_SSL_EC_CURVES...` |
+| `module` | function | `src/secure_fetch.c:432` | `* pure url module (DRY);` |
+| `name_is_pq_sig` | function | `src/secure_fetch.c:738` | `static int name_is_pq_sig(int pknid)` |
+| `progress` | function | `src/secure_fetch.c:518` | `* transfer is in progress (via CURLINFO_TLS_SSL_PTR);` |
+| `rcache_put_ram` | function | `src/secure_fetch.c:1399` | `static int rcache_put_ram(const char *from, const char *to, time_t now)` |
+| `redirect` | function | `src/secure_fetch.c:1096` | `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a      * different orig...` |
+| `refused` | function | `src/secure_fetch.c:806` | `* a private peer is then refused (fail closed). */ static void sf_guard_init(fetch_ctx *ctx, cons...` |
+| `sf_accept_encoding` | function | `src/secure_fetch.c:941` | `static const char *sf_accept_encoding(void)` |
+| `sf_accept_language_or_default` | function | `src/secure_fetch.c:274` | `const char *sf_accept_language_or_default(const char *lang)` |
+| `sf_add_request_meta` | function | `src/secure_fetch.c:956` | `static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const sf_config *local,...` |
+| `sf_attempt_get` | function | `src/secure_fetch.c:1721` | `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,         ...` |
+| `sf_attempt_post` | function | `src/secure_fetch.c:1727` | `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,        ...` |
+| `sf_check_chain_policy` | function | `src/secure_fetch.c:317` | `sf_status sf_check_chain_policy(const sf_chain_info *chain, sf_policy policy)` |
+| `sf_check_group_is_pq` | function | `src/secure_fetch.c:308` | `sf_status sf_check_group_is_pq(const char *negotiated_group)` |
+| `sf_check_tls_version` | function | `src/secure_fetch.c:303` | `sf_status sf_check_tls_version(const char *negotiated_version)` |
+| `sf_ci_prefix` | function | `src/secure_fetch.c:439` | `static int sf_ci_prefix(const char *s, const char *p)` |
+| `sf_config_default` | function | `src/secure_fetch.c:233` | `sf_config sf_config_default(void)` |
+| `sf_cookie_header_for` | function | `src/secure_fetch.c:183` | `size_t sf_cookie_header_for(const char *url, char *out, size_t outsz)` |
+| `sf_cookie_line_matches` | function | `src/secure_fetch.c:113` | `int sf_cookie_line_matches(const char *line, const char *host, const char *path,                 ...` |
+| `sf_cookie_put` | function | `src/secure_fetch.c:212` | `void sf_cookie_put(const char *url, const char *namevalue)` |
+| `sf_document_url` | function | `src/secure_fetch.c:374` | `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap)` |
+| `sf_downgrade_of` | function | `src/secure_fetch.c:1712` | `static int sf_downgrade_of(sf_policy p)` |
+| `sf_enforce_policy` | function | `src/secure_fetch.c:327` | `sf_status sf_enforce_policy(const char *tls_version, const char *group,                          ...` |
+| `sf_fallback_policy` | function | `src/secure_fetch.c:1691` | `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)` |
+| `sf_get` | function | `src/secure_fetch.c:1346` | `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)` |
+| `sf_get_follow` | function | `src/secure_fetch.c:1457` | `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,                 ...` |
+| `sf_get_follow_navigable` | function | `src/secure_fetch.c:1754` | `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,             ...` |
+| `sf_global_init` | function | `src/secure_fetch.c:92` | `void sf_global_init(void)` |
+| `sf_guard_opensocket` | function | `src/secure_fetch.c:833` | `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,                    ...` |
+| `sf_guard_prereq` | function | `src/secure_fetch.c:860` | `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,            ...` |
+| `sf_header_value` | function | `src/secure_fetch.c:387` | `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz)` |
+| `sf_impersonate_kex_groups` | function | `src/secure_fetch.c:278` | `const char *sf_impersonate_kex_groups(void)` |
+| `sf_impersonate_tls13_ciphers` | function | `src/secure_fetch.c:279` | `const char *sf_impersonate_tls13_ciphers(void)` |
+| `sf_is_redirect_code` | function | `src/secure_fetch.c:367` | `int sf_is_redirect_code(long http_code)` |
+| `sf_may_resend` | function | `src/secure_fetch.c:1687` | `int sf_may_resend(int idempotent, int request_sent)` |
+| `sf_navigable` | function | `src/secure_fetch.c:1732` | `static sf_status sf_navigable(sf_attempt_fn attempt, int idempotent, const char *url,            ...` |
+| `sf_parse_location_header` | function | `src/secure_fetch.c:409` | `sf_status sf_parse_location_header(const char *header_line, char *out, size_t outsz)` |
+| `sf_perform` | function | `src/secure_fetch.c:1337` | `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,             ...` |
+| `sf_perform_once` | function | `src/secure_fetch.c:1153` | `static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_response *out,        ...` |
+| `sf_post` | function | `src/secure_fetch.c:1350` | `sf_status sf_post(const char *url, const sf_config *cfg,                   const void *body, size...` |
+| `sf_post_navigable` | function | `src/secure_fetch.c:1759` | `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,                   ...` |
+| `sf_rcache_clear` | function | `src/secure_fetch.c:1380` | `void sf_rcache_clear(void)` |
+| `sf_rcache_entry` | struct | `src/secure_fetch.c:1369` | `` |
+| `sf_rcache_get` | function | `src/secure_fetch.c:1428` | `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)` |
+| `sf_rcache_put` | function | `src/secure_fetch.c:1418` | `int sf_rcache_put(const char *from, const char *to, time_t now)` |
+| `sf_rcache_set_backing` | function | `src/secure_fetch.c:1391` | `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)` |
+| `sf_resolve_redirect` | function | `src/secure_fetch.c:427` | `sf_status sf_resolve_redirect(const char *base_url, const char *location,                        ...` |
+| `sf_response_free` | function | `src/secure_fetch.c:479` | `void sf_response_free(sf_response *resp)` |
 | `sf_setup_handle` | function | `src/secure_fetch.c:1011` | `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,            ...` |
 | `sf_share_lock` | function | `src/secure_fetch.c:79` | `static void sf_share_lock(CURL *handle, curl_lock_data data,                           curl_lock_...` |
 | `sf_share_unlock` | function | `src/secure_fetch.c:85` | `static void sf_share_unlock(CURL *handle, curl_lock_data data, void *userptr)` |
@@ -440,61 +496,5 @@ Previous: [SYMBOLS_p17.md](SYMBOLS_p17.md)
 | `fn` | type_alias | `src/tab_internal.h:377` | `typedef struct tab_net_fn { tab_fetch_fn fn;` |
 | `ignore_sigpipe` | function | `src/tab_internal.h:459` | `void ignore_sigpipe(void);` |
 | `inject_video_into_view` | function | `src/tab_internal.h:444` | `void inject_video_into_view(child_state *cs, pv_view **vp);` |
-| `load` | function | `src/tab_internal.h:301` | `* subresource requests this load (set per page: host in allow.conf AND js.conf);` |
-| `log_external_skip` | function | `src/tab_internal.h:442` | `void log_external_skip(fb_buffer *log, const char *kind, const char *why, const char *src);` |
-| `net_reply` | struct | `src/tab_internal.h:282` | `` |
-| `prof_lap` | function | `src/tab_internal.h:409` | `void prof_lap(const char *what, double *t0);` |
-| `prof_now_ms` | function | `src/tab_internal.h:407` | `double prof_now_ms(void);` |
-| `prof_on` | function | `src/tab_internal.h:408` | `int prof_on(void);` |
-| `read_console` | function | `src/tab_internal.h:463` | `int read_console(int fd, fb_buffer *out);` |
-| `read_field` | function | `src/tab_internal.h:461` | `int read_field(int fd, char **out, size_t *out_len);` |
-| `read_view` | function | `src/tab_internal.h:462` | `int read_view(int fd, pv_view **out);` |
-| `status` | type_alias | `src/tab_internal.h:282` | `typedef struct net_reply { int32_t status;` |
-| `tab` | struct | `src/tab_internal.h:294` | `` |
-| `tab_batch_fill` | function | `src/tab_internal.h:482` | `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs, sqb_res *out);` |
-| `tab_fetch_one` | function | `src/tab_internal.h:474` | `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, size_t blen, const...` |
-| `tab_fetch_with` | function | `src/tab_internal.h:471` | `int tab_fetch_with(tab_fetch_fn fn, void *fctx, rqm_ask ask, const char *method, const char *url, const char *body...` |
-| `tab_iobuf` | struct | `src/tab_internal.h:68` | `` |
-| `tab_net_fn` | struct | `src/tab_internal.h:377` | `` |
-| `tab_net_fn_free` | function | `src/tab_internal.h:481` | `void tab_net_fn_free(void *p);` |
-| `tab_op_budget_us` | function | `src/tab_internal.h:479` | `int64_t tab_op_budget_us(const tab *t);` |
-| `tab_read_full` | function | `src/tab_internal.h:388` | `int tab_read_full(int fd, void *buf, size_t n);` |
-| `tab_read_subreq_fields` | function | `src/tab_internal.h:477` | `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen, char **rawh, size_t *hlen);` |
-| `tab_refresh_alive` | function | `src/tab_internal.h:460` | `void tab_refresh_alive(tab *t);` |
-| `tab_retire_batch` | function | `src/tab_internal.h:467` | `void tab_retire_batch(tab *t);` |
-| `tab_serve_subreq` | function | `src/tab_internal.h:480` | `int tab_serve_subreq(tab *t, int net_granted, int css_granted);` |
-| `tab_spawned` | struct | `src/tab_internal.h:368` | `` |
-| `tab_subreq_permitted` | function | `src/tab_internal.h:468` | `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);` |
-| `tab_url_resolve` | function | `src/tab_internal.h:420` | `int tab_url_resolve(void *ctx, const char *base, const char *ref, char *out, size_t outsz);` |
-| `tab_wflush` | function | `src/tab_internal.h:386` | `int tab_wflush(void);` |
-| `tab_worker_run` | function | `src/tab_internal.h:458` | `void tab_worker_run(int rfd, int wfd);` |
-| `tab_write_full` | function | `src/tab_internal.h:387` | `int tab_write_full(int fd, const void *buf, size_t n);` |
-| `tab_write_reply` | function | `src/tab_internal.h:469` | `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen, const char *rctype, const char...` |
-| `tl_rbuf` | variable | `src/tab_internal.h:384` | `extern _Thread_local tab_iobuf tl_rbuf;` |
-| `tl_wbuf` | variable | `src/tab_internal.h:385` | `extern _Thread_local tab_iobuf tl_wbuf;` |
-| `unchanged` | function | `src/tab_internal.h:244` | `* is unchanged (spec/sheet_cache.md);` |
-| `write_console` | function | `src/tab_internal.h:414` | `int write_console(int wfd, const fb_buffer *log);` |
-| `write_history` | function | `src/tab_internal.h:446` | `int write_history(int wfd, child_state *cs);` |
-| `write_op` | function | `src/tab_internal.h:464` | `int write_op(tab *t, uint8_t op);` |
-| `write_opens` | function | `src/tab_internal.h:455` | `int write_opens(int wfd, child_state *cs);` |
-| `write_scroll` | function | `src/tab_internal.h:448` | `int write_scroll(int wfd, child_state *cs);` |
-| `write_storage` | function | `src/tab_internal.h:454` | `int write_storage(int wfd, child_state *cs);` |
-| `write_view` | function | `src/tab_internal.h:413` | `int write_view(int wfd, const pv_view *v);` |
-| `write_ws` | function | `src/tab_internal.h:453` | `int write_ws(int wfd, child_state *cs);` |
-| `_GNU_SOURCE` | macro | `src/tab_parent.c:6` | `#define _GNU_SOURCE` |
-| `deliver_input` | function | `src/tab_parent.c:1333` | `static tab_status deliver_input(tab *t, const iq_item *in, tab_page *out)` |
-| `dispose_main` | function | `src/tab_parent.c:1189` | `static void *dispose_main(void *arg)` |
-| `do_click_at` | function | `src/tab_parent.c:744` | `static tab_status do_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *...` |
-| `do_submit` | function | `src/tab_parent.c:774` | `static tab_status do_submit(tab *t, dom_node_id node_id, int *prevented)` |
-| `do_ws_event` | function | `src/tab_parent.c:1472` | `static tab_status do_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,  ...` |
-| `fd_read_io` | function | `src/tab_parent.c:174` | `static int fd_read_io(void *c, void *buf, size_t n)` |
-| `gate_js_nav` | function | `src/tab_parent.c:461` | `static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,        ...` |
-| `geometry_encode` | function | `src/tab_parent.c:1274` | `static int32_t *geometry_encode(const jg_table *g, size_t *words_out)` |
-| `hist_ops_free` | function | `src/tab_parent.c:223` | `static void hist_ops_free(tab_hist_op *ops, size_t n)` |
-| `is_activation_event` | function | `src/tab_parent.c:288` | `static int is_activation_event(const char *type)` |
-| `job_discard` | function | `src/tab_parent.c:1298` | `static void job_discard(tab *t)` |
-| `job_main` | function | `src/tab_parent.c:1351` | `static void *job_main(void *arg)` |
-| `job_start` | function | `src/tab_parent.c:1390` | `static tab_status job_start(tab *t)` |
-| `open_urls_free` | function | `src/tab_parent.c:297` | `static void open_urls_free(char **u, size_t n)` |
 
 Next: [SYMBOLS_p19.md](SYMBOLS_p19.md)

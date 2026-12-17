@@ -611,6 +611,8 @@ void chrome_view_fill(browser_window *w, const chl_layout *l, const char **title
     }
     v->identity = page_identity(w);
     v->star = bookmark_star_state(w);
+    for (int i = 0; i < l->n_actions && i < (int)CHL_MAX_ACTIONS; ++i) v->action_names[i] = ext_action_name(w, i);
+    v->action_open = ext_panel_action(w);
 }
 
 static void paint_chrome(cairo_t *cr, browser_window *w) {
@@ -772,6 +774,7 @@ static void paint(browser_window *w) {
     draw_findbar(cr, w);
     draw_menu(cr, w);
     draw_site_panel(cr, w);
+    ext_panel_paint(cr, w);
     draw_omnibox(cr, w);
     double hover_h = draw_hover_url(cr, w);
     draw_toast(cr, w, hover_h);

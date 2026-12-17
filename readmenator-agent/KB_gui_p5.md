@@ -1,6 +1,68 @@
 # Subsystem: gui (page 5 of 5)
 Previous: [KB_gui_p4.md](KB_gui_p4.md)
 
+## gui/bui_stack.c
+- Doc: ov_box_bounds: Fills *out (x/top/w/h only) with the UNION of every rc_box fragment carrying...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ov_box_bounds` (function, line 19) `static int ov_box_bounds(const rd_doc *doc, const rc_layout *L, int bid, rc_box *out)`
+  - `ov_content_rect` (function, line 62) `static void ov_content_rect(const rc_box *bx, const pv_box_def *d,
+                            do...`
+  - `fragment` (function, line 78) `* first fragment (rc_frag.block_id, stamped at flow_emit_frag time) -- using
+ * blk->block_id alo...`
+  - `box_forms_stacking_context` (function, line 134) `int box_forms_stacking_context(const pv_box_def *def)`
+  - `bui_skew_tan` (function, line 178) `static double bui_skew_tan(int deg)`
+  - `box_transform_matrix` (function, line 185) `int box_transform_matrix(const pv_box_def *def, double box_x, double box_y,
+                     ...`
+  - `bui_blend_operator` (function, line 313) `static cairo_operator_t bui_blend_operator(int mix_blend)`
+  - `bui_gaussian_blur_surface` (function, line 339) `static void bui_gaussian_blur_surface(cairo_surface_t *surf, double sigma)`
+  - `bui_paint_backdrop_blur` (function, line 382) `void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,
+                                ...`
+  - `bui_mask_ref_rect` (function, line 438) `static int bui_mask_ref_rect(const rc_layout *L, int ref, rc_box *out)`
+  - `bui_build_mask` (function, line 454) `static cairo_surface_t *bui_build_mask(const pv_box_def *def, const rc_box *bx_in,
+              ...`
+  - `bui_pop_group_composite` (function, line 570) `void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms,
+           ...`
+  - `limits` (function, line 829) `* documents narrower v1 limits (no overflow:hidden, no negative z-index). A box
+ * grouped this w...`
+  - `paint_box_decoration_grouped` (function, line 898) `void paint_box_decoration_grouped(cairo_t *cr, browser_window *w,
+                               ...`
+  - `paint_box_and_direct_rows` (function, line 939) `void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *L,
+              ...`
+  - `bui_pop_group_composite` (function, line 1016) `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,
+             ...`
+  - `pinned_dy_at` (function, line 1073) `double pinned_dy_at(const browser_window *w, int box_index, double pin)`
+  - `pinned_dy` (function, line 1078) `static double pinned_dy(const browser_window *w, int box_index)`
+  - `sub_defer_root` (function, line 1085) `static int sub_defer_root(const rd_doc *doc, int box, int anchor)`
+  - `box_within` (function, line 1097) `int box_within(const rd_doc *doc, int box, int root)`
+  - `paint_oof_sub` (function, line 1108) `void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,
+                       ...`
+  - `box_is_transformed` (function, line 1175) `int box_is_transformed(const pv_box_def *d)`
+  - `apply_ancestor_transforms` (function, line 1186) `static int apply_ancestor_transforms(cairo_t *cr, const browser_window *w, const rc_layout *L,
+  ...`
+  - `paint_positioned_one` (function, line 1215) `void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th,
+                   ...`
+  - `paint_positioned_placed` (function, line 1239) `static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_theme *th,
+         ...`
+  - `box` (function, line 1376) `* content belongs to that box (painted by its own positioned entry). */
+    if (sub == NULL)`
+  - `paint_owned_negz` (function, line 1493) `void paint_owned_negz(cairo_t *cr, browser_window *w, rc_layout *L, double left,
+                ...`
+  - `paint_nested_children` (function, line 1509) `void paint_nested_children(cairo_t *cr, browser_window *w,
+                                   con...`
+  - `bui_pop_group_composite` (function, line 1532) `bui_pop_group_composite(cr, cdef, now_ms() - w->page_load_mono_ms, &L->boxes[j], left, origin,
+  ...`
+  - `rows` (function, line 77) `* RC_IMAGE rows (see its declaration);`
+  - `corner` (function, line 603) `* the shift a filtered box came out displaced by that corner (the window's toolbar). */ cairo_translate(fcr, -x1, -y1);`
+  - `made` (function, line 639) `* its zero channels made (255,255,255,alpha 0) -- an invalid * premultiplied value Cairo composites as ADDITIVE...`
+  - `the` (function, line 743) `* the (already filtered) group with the shadow color, blur it, and * paint it under the group at the declared offset...`
+  - `fill` (function, line 928) `* fill (paint_content_row's r->bg_rgb branch) cascades the SAME author * background-color as the box, but paints in...`
+  - `compositing` (function, line 1032) `* * Group compositing (M1.1 increments 3-4): a box that forms a CSS stacking context * (box_forms_stacking_context...`
+  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
+  - `H2R` (macro, line 695) `#define H2R(p,q,t)`
+- Depends on: `gui/bui_shared.h`
+
 ## gui/bui_tabs.c
 - Doc: forget_history: #define _GNU_SOURCE #include "bui_shared.h" /* --- about:preferences...
 - Layer: utility
@@ -19,25 +81,25 @@ Previous: [KB_gui_p4.md](KB_gui_p4.md)
   - `tab_ctx_release` (function, line 375) `void tab_ctx_release(tab_ctx *c)`
   - `tab_show_ready` (function, line 404) `static void tab_show_ready(browser_window *w)`
   - `tab_switch` (function, line 413) `void tab_switch(browser_window *w, int idx)`
-  - `uitab_close` (function, line 479) `void uitab_close(browser_window *w, int idx)`
-  - `chrome_of` (function, line 536) `chl_layout chrome_of(const browser_window *w)`
-  - `tab_move` (function, line 547) `void tab_move(browser_window *w, int from, int to)`
-  - `tab_title` (function, line 574) `const char *tab_title(const browser_window *w, int i, char *buf, size_t cap)`
-  - `tabbar_top` (function, line 594) `static double tabbar_top(const browser_window *w)`
-  - `toolbar_top` (function, line 601) `double toolbar_top(const browser_window *w)`
-  - `content_geometry` (function, line 605) `void content_geometry(const browser_window *w, double *top, double *height)`
-  - `page_side` (function, line 635) `static double page_side(const browser_window *w, int side)`
-  - `content_margin_x` (function, line 639) `double content_margin_x(const browser_window *w)`
-  - `content_margins_x` (function, line 650) `static double content_margins_x(const browser_window *w)`
-  - `content_width` (function, line 655) `double content_width(const browser_window *w)`
-  - `html_center_offset` (function, line 665) `double html_center_offset(const browser_window *w)`
-  - `scrollbar_metrics` (function, line 679) `int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y,
+  - `uitab_close` (function, line 480) `void uitab_close(browser_window *w, int idx)`
+  - `chrome_of` (function, line 537) `chl_layout chrome_of(const browser_window *w)`
+  - `tab_move` (function, line 549) `void tab_move(browser_window *w, int from, int to)`
+  - `tab_title` (function, line 576) `const char *tab_title(const browser_window *w, int i, char *buf, size_t cap)`
+  - `tabbar_top` (function, line 596) `static double tabbar_top(const browser_window *w)`
+  - `toolbar_top` (function, line 603) `double toolbar_top(const browser_window *w)`
+  - `content_geometry` (function, line 607) `void content_geometry(const browser_window *w, double *top, double *height)`
+  - `page_side` (function, line 637) `static double page_side(const browser_window *w, int side)`
+  - `content_margin_x` (function, line 641) `double content_margin_x(const browser_window *w)`
+  - `content_margins_x` (function, line 652) `static double content_margins_x(const browser_window *w)`
+  - `content_width` (function, line 657) `double content_width(const browser_window *w)`
+  - `html_center_offset` (function, line 667) `double html_center_offset(const browser_window *w)`
+  - `scrollbar_metrics` (function, line 681) `int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y,
                 ...`
-  - `scrollbar_drag_to` (function, line 707) `void scrollbar_drag_to(browser_window *w)`
-  - `draw_scrollbar` (function, line 724) `void draw_scrollbar(cairo_t *cr, const browser_window *w)`
-  - `chrome_hot_at` (function, line 763) `ui_hot chrome_hot_at(const browser_window *w, double px, double py)`
-  - `hot_actionable` (function, line 775) `int hot_actionable(const browser_window *w, ui_hot hot)`
-  - `menu_layout_of` (function, line 787) `am_layout menu_layout_of(const browser_window *w)`
+  - `scrollbar_drag_to` (function, line 709) `void scrollbar_drag_to(browser_window *w)`
+  - `draw_scrollbar` (function, line 726) `void draw_scrollbar(cairo_t *cr, const browser_window *w)`
+  - `chrome_hot_at` (function, line 765) `ui_hot chrome_hot_at(const browser_window *w, double px, double py)`
+  - `hot_actionable` (function, line 777) `int hot_actionable(const browser_window *w, ui_hot hot)`
+  - `menu_layout_of` (function, line 789) `am_layout menu_layout_of(const browser_window *w)`
   - `resolve` (function, line 274) `* origin so its relative references and local images resolve (confined to the * document's directory) -- a local...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
@@ -131,29 +193,29 @@ Previous: [KB_gui_p4.md](KB_gui_p4.md)
   - `tab_ctx` (struct, line 320)
   - `browser_window` (struct, line 347)
   - `sub_defer_item` (struct, line 510)
-  - `win_act` (struct, line 638)
-  - `fip_hit` (struct, line 753)
-  - `tab_page` (struct, line 765)
-  - `repl_edges` (struct, line 797)
-  - `gui_sub_prep` (struct, line 806)
-  - `gui_net_ctx` (struct, line 821)
-  - `fetch_prep` (struct, line 832)
-  - `gui_load` (struct, line 841)
-  - `fetch_job` (struct, line 843)
-  - `gui_load` (struct, line 895)
+  - `win_act` (struct, line 639)
+  - `fip_hit` (struct, line 754)
+  - `tab_page` (struct, line 766)
+  - `repl_edges` (struct, line 798)
+  - `gui_sub_prep` (struct, line 807)
+  - `gui_net_ctx` (struct, line 822)
+  - `fetch_prep` (struct, line 833)
+  - `gui_load` (struct, line 842)
+  - `fetch_job` (struct, line 844)
+  - `gui_load` (struct, line 896)
   - `ui_hot` (type_alias, line 200) `typedef int ui_hot;`
   - `bs` (type_alias, line 319) `typedef struct tab_ctx { browser_state bs;`
-  - `addr` (type_alias, line 752) `typedef struct fip_hit { uintptr_t addr;`
-  - `freebug_window` (type_alias, line 762) `typedef struct freebug_window freebug_window;`
-  - `pl` (type_alias, line 797) `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;`
-  - `ln` (type_alias, line 805) `typedef struct gui_sub_prep { ln_result ln;`
-  - `allowlisted` (type_alias, line 832) `typedef struct fetch_prep { int allowlisted;`
-  - `write_fd` (type_alias, line 842) `typedef struct fetch_job { int write_fd;`
-  - `l` (type_alias, line 895) `typedef struct gui_load { pgl_load l;`
+  - `addr` (type_alias, line 753) `typedef struct fip_hit { uintptr_t addr;`
+  - `freebug_window` (type_alias, line 763) `typedef struct freebug_window freebug_window;`
+  - `pl` (type_alias, line 798) `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;`
+  - `ln` (type_alias, line 806) `typedef struct gui_sub_prep { ln_result ln;`
+  - `allowlisted` (type_alias, line 833) `typedef struct fetch_prep { int allowlisted;`
+  - `write_fd` (type_alias, line 843) `typedef struct fetch_job { int write_fd;`
+  - `l` (type_alias, line 896) `typedef struct gui_load { pgl_load l;`
   - `fields` (function, line 265) `* fields (so the 200+ render/event call sites stay unchanged);`
   - `landed` (function, line 470) `* yet when the document landed (spec/anchor.md);`
   - `delay` (function, line 487) `* timer delay (tab_page.next_timer_ms);`
-  - `main` (function, line 666) `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...`
+  - `main` (function, line 667) `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...`
   - `FREEDOM_BUI_WINDOW_H` (macro, line 7) `#define FREEDOM_BUI_WINDOW_H`
   - `UI_TOOLBAR_H` (macro, line 124) `#define UI_TOOLBAR_H`
   - `UI_MARGIN` (macro, line 125) `#define UI_MARGIN`
@@ -197,9 +259,9 @@ Previous: [KB_gui_p4.md](KB_gui_p4.md)
   - `UI_HOT_TAB` (macro, line 203) `#define UI_HOT_TAB(h)`
   - `UI_IMAGE_MAX_BODY` (macro, line 216) `#define UI_IMAGE_MAX_BODY`
   - `UI_MAX_TABS` (macro, line 261) `#define UI_MAX_TABS`
-  - `UI_READER_COLUMN_W` (macro, line 774) `#define UI_READER_COLUMN_W`
-  - `JS_NAV_MAX` (macro, line 890) `#define JS_NAV_MAX`
-  - `HIST_STEP_DEPTH_MAX` (macro, line 892) `#define HIST_STEP_DEPTH_MAX`
+  - `UI_READER_COLUMN_W` (macro, line 775) `#define UI_READER_COLUMN_W`
+  - `JS_NAV_MAX` (macro, line 891) `#define JS_NAV_MAX`
+  - `HIST_STEP_DEPTH_MAX` (macro, line 893) `#define HIST_STEP_DEPTH_MAX`
 - Depends on: `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/audio_sink.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_hit.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/cached_fetch.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_values.h`, `include/data_url.h`, `include/doc_title.h`, `include/download.h`, `include/exact_key.h`, `include/ext_api.h`, `include/ext_host.h`, `include/ext_msg.h`, `include/fb_cmdline.h`, `include/fb_panes.h`, `include/find_text.h`, `include/form.h`, `include/frame_broker.h`, `include/frame_clock.h`, `include/frame_host.h`, `include/freebug.h`, `include/group_index.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/hostedit.h`, `include/identity.h`, `include/image_decode.h`, `include/image_loader.h`, `include/img_memo.h`, `include/interp.h`, `include/js_policy.h`, `include/lazy_load.h`, `include/link_nav.h`, `include/mask_cache.h`, `include/media_decoder.h`, `include/media_frames.h`, `include/mse_player.h`, `include/msg_port.h`, `include/nav_token.h`, `include/net_realm.h`, `include/page_load.h`, `include/pdf_export.h`, `include/popup_link.h`, `include/prefetch.h`, `include/prefs.h`, `include/profile.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/settings_page.h`, `include/shm_slots.h`, `include/smooth_scroll.h`, `include/svg_paint.h`, `include/svg_render.h`, `include/tab.h`, `include/table_layout.h`, `include/text_case.h`, `include/text_shape.h`, `include/textfield.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/video_controls.h`, `include/video_pick.h`, `include/web_storage.h`, `include/webcaps.h`, `include/webext.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_guard.h`, `include/ws_hub.h`, `include/zoom.h`
 - Imported by: `gui/bui_layout.h`
 

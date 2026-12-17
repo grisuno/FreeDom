@@ -3,6 +3,57 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `dnr_type_from_name` | function | `src/dnr.c:63` | `int dnr_type_from_name(const char *name)` |
+| `dnr_url_filter_match` | function | `src/dnr.c:482` | `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url)` |
+| `eval_rule` | function | `src/dnr.c:554` | `static void eval_rule(const dnr_engine *e, uint32_t i, const ctx *c, best *per_ext, int only_allo...` |
+| `filter_match` | function | `src/dnr.c:468` | `static int filter_match(const char *body, int left, int domain, int right, int cs, const char *u)` |
+| `fnv` | function | `src/dnr.c:335` | `static uint64_t fnv(const char *s, size_t n)` |
+| `fold` | function | `src/dnr.c:425` | `static unsigned char fold(unsigned char c, int cs)` |
+| `glob_at` | function | `src/dnr.c:429` | `static int glob_at(const char *body, size_t m, const char *u, size_t s0, size_t n, int lead, int ...` |
+| `grow` | function | `src/dnr.c:80` | `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)` |
+| `h` | type_alias | `src/dnr.c:37` | `typedef struct hkey { uint64_t h;` |
+| `hindex` | struct | `src/dnr.c:40` | `` |
+| `hindex_free` | function | `src/dnr.c:110` | `static void hindex_free(hindex *x)` |
+| `hkey` | struct | `src/dnr.c:38` | `` |
+| `hkey_cmp` | function | `src/dnr.c:351` | `static int hkey_cmp(const void *a, const void *b)` |
+| `hlower` | function | `src/dnr.c:357` | `static size_t hlower(const hindex *x, uint64_t h)` |
+| `host_of` | function | `src/dnr.c:597` | `static int host_of(const char *url, char *out)` |
+| `host_range` | function | `src/dnr.c:448` | `static int host_range(const char *u, size_t n, size_t *hs, size_t *he)` |
+| `host_suffixes` | function | `src/dnr.c:564` | `static void host_suffixes(const dnr_engine *e, const hindex *x, const char *host, const ctx *c, b...` |
+| `hput` | function | `src/dnr.c:343` | `static int hput(hindex *x, uint64_t h, uint32_t rule_i)` |
+| `int_field` | function | `src/dnr.c:214` | `static int int_field(const jsl_doc *d, int obj, const char *key, int dflt, int *out)` |
+| `is_sep` | function | `src/dnr.c:420` | `static int is_sep(unsigned char c)` |
+| `is_tok` | function | `src/dnr.c:341` | `static int is_tok(char c)` |
+| `list_has` | function | `src/dnr.c:507` | `static int list_has(const dnr_engine *e, const dlist *l, const char *host)` |
+| `lookup` | function | `src/dnr.c:560` | `static void lookup(const dnr_engine *e, const hindex *x, uint64_t h, const ctx *c, best *pe, int ...` |
+| `method_bit` | function | `src/dnr.c:69` | `static unsigned method_bit(const char *m)` |
+| `n` | type_alias | `src/dnr.c:24` | `typedef struct dlist { size_t off, n;` |
+| `parse_domains` | function | `src/dnr.c:136` | `static int parse_domains(dnr_engine *e, const jsl_doc *d, int obj, const char *key, dlist *out, i...` |
+| `parse_methods` | function | `src/dnr.c:195` | `static int parse_methods(const jsl_doc *d, int obj, const char *key, uint32_t *mask)` |
+| `parse_rule` | function | `src/dnr.c:225` | `static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r)` |
+| `parse_types` | function | `src/dnr.c:175` | `static int parse_types(const jsl_doc *d, int obj, const char *key, uint32_t *mask, int *present)` |
+| `priority` | type_alias | `src/dnr.c:26` | `typedef struct rule { int id, ext, priority;` |
+| `rank` | type_alias | `src/dnr.c:540` | `typedef struct best { int set, prio, rank;` |
+| `rule` | struct | `src/dnr.c:27` | `` |
+| `rule_matches` | function | `src/dnr.c:524` | `static int rule_matches(const dnr_engine *e, const rule *r, const ctx *c)` |
+| `str_cmp` | function | `src/dnr.c:133` | `static int str_cmp(const void *a, const void *b)` |
+| `DRX_LITS` | macro | `src/dnr_regex.c:19` | `#define DRX_LITS` |
+| `DRX_STACK_PROG` | macro | `src/dnr_regex.c:493` | `#define DRX_STACK_PROG` |
+| `REP_INF` | macro | `src/dnr_regex.c:18` | `#define REP_INF` |
+| `add` | function | `src/dnr_regex.c:458` | `static int add(vm *v, int *l, size_t *ln, int pc, size_t pos, uint32_t g)` |
+| `arg` | type_alias | `src/dnr_regex.c:26` | `typedef struct instr { uint8_t op, arg;` |
+| `assert_holds` | function | `src/dnr_regex.c:437` | `static int assert_holds(int k, const unsigned char *t, size_t len, size_t pos)` |
+| `bits` | type_alias | `src/dnr_regex.c:28` | `typedef struct cls { uint8_t bits[32];` |
+| `bt` | struct | `src/dnr_regex.c:537` | `` |
+| `bt_cont` | function | `src/dnr_regex.c:574` | `static int bt_cont(bt *b, size_t pos, const kont *k)` |
+| `bt_node` | function | `src/dnr_regex.c:541` | `static int bt_node(bt *b, int ni, size_t pos, const kont *k)` |
+| `bt_rep` | function | `src/dnr_regex.c:565` | `static int bt_rep(bt *b, const node *x, int ni, int count, size_t pos, const kont *next)` |
+| `byte_escape` | function | `src/dnr_regex.c:97` | `static int byte_escape(parser *ps)` |
+| `cls` | struct | `src/dnr_regex.c:29` | `` |
+| `count` | type_alias | `src/dnr_regex.c:535` | `typedef struct kont { int node, count;` |
+| `drx` | struct | `src/dnr_regex.c:31` | `` |
+| `drx_compile` | function | `src/dnr_regex.c:408` | `drx_status drx_compile(const char *pat, size_t len, int case_sensitive, drx **out)` |
+| `drx_free` | function | `src/dnr_regex.c:400` | `void drx_free(drx *r)` |
 | `drx_search` | function | `src/dnr_regex.c:495` | `int drx_search(const drx *r, const char *text, size_t len)` |
 | `drx_search_slow` | function | `src/dnr_regex.c:584` | `int drx_search_slow(const drx *r, const char *text, size_t len)` |
 | `emit` | function | `src/dnr_regex.c:344` | `static int emit(drx *r, uint8_t op, uint8_t arg, int x, int y)` |
@@ -172,79 +223,83 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `ek_put` | function | `src/exact_key.c:19` | `void ek_put(ek_key *k, const void *p, size_t len)` |
 | `ek_reset` | function | `src/exact_key.c:13` | `void ek_reset(ek_key *k)` |
 | `ek_swap` | function | `src/exact_key.c:41` | `void ek_swap(ek_key *a, ek_key *b)` |
-| `XA_IMG_MAGIC` | macro | `src/ext_api.c:1063` | `#define XA_IMG_MAGIC` |
-| `answer` | function | `src/ext_api.c:229` | `static int answer(xa_result *o, const char *json)` |
-| `answer_b` | function | `src/ext_api.c:237` | `static int answer_b(xa_result *o, xb *b)` |
-| `area_drop` | function | `src/ext_api.c:356` | `static void area_drop(xa_area *a, long i)` |
-| `area_find` | function | `src/ext_api.c:245` | `static long area_find(const xa_area *a, const char *k, size_t kl)` |
-| `area_free` | function | `src/ext_api.c:127` | `static void area_free(xa_area *a)` |
-| `covers` | function | `src/ext_api.c:431` | `static int covers(const xa_sl *origins, const char *want)` |
-| `cs_find` | function | `src/ext_api.c:613` | `static long cs_find(const xa_ext *x, const char *id)` |
-| `cs_free` | function | `src/ext_api.c:133` | `static void cs_free(xa_cs *c)` |
-| `cs_register` | function | `src/ext_api.c:669` | `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o)` |
-| `cs_take` | function | `src/ext_api.c:619` | `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)` |
-| `dnr` | function | `src/ext_api.c:556` | `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
-| `dupn` | function | `src/ext_api.c:79` | `static char *dupn(const char *s, size_t n)` |
-| `ext_clear` | function | `src/ext_api.c:149` | `static void ext_clear(xa_ext *x)` |
-| `fail` | function | `src/ext_api.c:220` | `static int fail(xa_result *o, const char *msg)` |
-| `get_u32` | function | `src/ext_api.c:1070` | `static uint32_t get_u32(const uint8_t *p)` |
-| `id` | type_alias | `src/ext_api.c:60` | `typedef struct xa_rule { long id;` |
-| `id` | type_alias | `src/ext_api.c:74` | `typedef struct xa_tabrec { uint32_t id;` |
-| `inject` | function | `src/ext_api.c:733` | `static int inject(const jsl_doc *d, int det, int css, xa_result *o)` |
-| `is_origin` | function | `src/ext_api.c:172` | `static int is_origin(const char *p)` |
-| `is_regex_rule` | function | `src/ext_api.c:491` | `static int is_regex_rule(const char *json)` |
-| `ok_json` | function | `src/ext_api.c:214` | `static void ok_json(xa_result *o, xb *b)` |
-| `on` | type_alias | `src/ext_api.c:63` | `typedef struct xa_ext { int on;` |
-| `permissions` | function | `src/ext_api.c:449` | `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
-| `put` | function | `src/ext_api.c:18` | `static void put(xb *b, const char *s, size_t l)` |
-| `put_change` | function | `src/ext_api.c:297` | `static void put_change(xb *ch, const char *k, size_t kl, const char *ov, size_t ol, const char *n...` |
-| `put_cs` | function | `src/ext_api.c:646` | `static void put_cs(xb *b, const xa_cs *c, int manifest)` |
-| `put_kv` | function | `src/ext_api.c:251` | `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)` |
-| `put_sl` | function | `src/ext_api.c:121` | `static void put_sl(xb *b, const xa_sl *l)` |
-| `put_str` | function | `src/ext_api.c:36` | `static void put_str(xb *b, const char *s, size_t l)` |
-| `put_tab` | function | `src/ext_api.c:826` | `static void put_tab(xb *b, const xa_ext *x, const xa_tabrec *t)` |
-| `put_u32` | function | `src/ext_api.c:1065` | `static void put_u32(xb *b, size_t v)` |
-| `puts_` | function | `src/ext_api.c:34` | `static void puts_(xb *b, const char *s)` |
-| `rules_free` | function | `src/ext_api.c:142` | `static void rules_free(xa_rules *r)` |
-| `rules_get` | function | `src/ext_api.c:473` | `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)` |
-| `rules_has` | function | `src/ext_api.c:468` | `static int rules_has(const xa_rules *r, long id)` |
-| `rules_update` | function | `src/ext_api.c:494` | `static int rules_update(xa_rules *r, const xa_rules *other, const jsl_doc *d, int opt, xa_result *o)` |
-| `scripting` | function | `src/ext_api.c:779` | `static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
-| `sl_add` | function | `src/ext_api.c:95` | `static int sl_add(xa_sl *l, const char *s, size_t n)` |
-| `sl_free` | function | `src/ext_api.c:88` | `static void sl_free(xa_sl *l)` |
-| `sl_from` | function | `src/ext_api.c:110` | `static int sl_from(const jsl_doc *d, int node, xa_sl *l)` |
-| `sl_has` | function | `src/ext_api.c:104` | `static int sl_has(const xa_sl *l, const char *s)` |
-| `st_get` | function | `src/ext_api.c:259` | `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)` |
-| `st_op` | function | `src/ext_api.c:379` | `static int st_op(xa_area *a, const char *what, const jsl_doc *d, int a0, xa_result *o, xb *ch)` |
-| `st_remove` | function | `src/ext_api.c:364` | `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)` |
-| `st_set` | function | `src/ext_api.c:307` | `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)` |
-| `storage` | function | `src/ext_api.c:387` | `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
-| `tab_passes` | function | `src/ext_api.c:842` | `static int tab_passes(const xa_ext *x, const xa_tabrec *t, const jsl_doc *d, int q)` |
-| `tab_visible` | function | `src/ext_api.c:819` | `static int tab_visible(const xa_ext *x, const char *url)` |
-| `tabs` | function | `src/ext_api.c:868` | `static int tabs(const xa_state *s, const xa_ext *x, const char *what, const jsl_doc *d, int args,...` |
-| `wanted` | function | `src/ext_api.c:721` | `static int wanted(const jsl_doc *d, int filter, const char *id)` |
-| `xa_add_ext` | function | `src/ext_api.c:176` | `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)` |
-| `xa_area` | struct | `src/ext_api.c:51` | `` |
-| `xa_call` | function | `src/ext_api.c:919` | `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)` |
-| `xa_cs` | struct | `src/ext_api.c:54` | `` |
-| `xa_ext` | struct | `src/ext_api.c:64` | `` |
-| `xa_free` | function | `src/ext_api.c:164` | `void xa_free(xa_state *s)` |
-| `xa_inject_message` | function | `src/ext_api.c:995` | `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)` |
-| `xa_kv` | struct | `src/ext_api.c:50` | `` |
-| `xa_net_state` | function | `src/ext_api.c:1029` | `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size...` |
-| `xa_new` | function | `src/ext_api.c:162` | `xa_state *xa_new(void)` |
-| `xa_result_free` | function | `src/ext_api.c:1007` | `void xa_result_free(xa_result *r)` |
-| `xa_rule` | struct | `src/ext_api.c:61` | `` |
-| `xa_rules` | struct | `src/ext_api.c:62` | `` |
-| `xa_scripts_manifest` | function | `src/ext_api.c:1016` | `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)` |
-| `xa_set_tabs` | function | `src/ext_api.c:899` | `int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)` |
-| `xa_sl` | struct | `src/ext_api.c:52` | `` |
-| `xa_state` | struct | `src/ext_api.c:77` | `` |
-| `xa_storage_dump` | function | `src/ext_api.c:1074` | `uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len)` |
-| `xa_storage_restore` | function | `src/ext_api.c:1097` | `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len)` |
-| `xa_tabrec` | struct | `src/ext_api.c:75` | `` |
-| `xa_wire` | function | `src/ext_api.c:951` | `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,    ...` |
-| `xb` | struct | `src/ext_api.c:16` | `` |
+| `XA_IMG_MAGIC` | macro | `src/ext_api.c:1159` | `#define XA_IMG_MAGIC` |
+| `answer` | function | `src/ext_api.c:233` | `static int answer(xa_result *o, const char *json)` |
+| `answer_b` | function | `src/ext_api.c:241` | `static int answer_b(xa_result *o, xb *b)` |
+| `area_drop` | function | `src/ext_api.c:360` | `static void area_drop(xa_area *a, long i)` |
+| `area_find` | function | `src/ext_api.c:249` | `static long area_find(const xa_area *a, const char *k, size_t kl)` |
+| `area_free` | function | `src/ext_api.c:130` | `static void area_free(xa_area *a)` |
+| `covers` | function | `src/ext_api.c:435` | `static int covers(const xa_sl *origins, const char *want)` |
+| `cs_find` | function | `src/ext_api.c:617` | `static long cs_find(const xa_ext *x, const char *id)` |
+| `cs_free` | function | `src/ext_api.c:136` | `static void cs_free(xa_cs *c)` |
+| `cs_register` | function | `src/ext_api.c:673` | `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o)` |
+| `cs_take` | function | `src/ext_api.c:623` | `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)` |
+| `dnr` | function | `src/ext_api.c:560` | `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
+| `dupn` | function | `src/ext_api.c:82` | `static char *dupn(const char *s, size_t n)` |
+| `ext_clear` | function | `src/ext_api.c:152` | `static void ext_clear(xa_ext *x)` |
+| `fail` | function | `src/ext_api.c:224` | `static int fail(xa_result *o, const char *msg)` |
+| `get_u32` | function | `src/ext_api.c:1166` | `static uint32_t get_u32(const uint8_t *p)` |
+| `id` | type_alias | `src/ext_api.c:61` | `typedef struct xa_rule { long id;` |
+| `id` | type_alias | `src/ext_api.c:77` | `typedef struct xa_tabrec { uint32_t id;` |
+| `inject` | function | `src/ext_api.c:737` | `static int inject(const jsl_doc *d, int det, int css, xa_result *o)` |
+| `is_origin` | function | `src/ext_api.c:176` | `static int is_origin(const char *p)` |
+| `is_regex_rule` | function | `src/ext_api.c:495` | `static int is_regex_rule(const char *json)` |
+| `ok_json` | function | `src/ext_api.c:218` | `static void ok_json(xa_result *o, xb *b)` |
+| `on` | type_alias | `src/ext_api.c:64` | `typedef struct xa_ext { int on;` |
+| `permissions` | function | `src/ext_api.c:453` | `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
+| `props_url` | function | `src/ext_api.c:909` | `static int props_url(const jsl_doc *d, int props, char **out)` |
+| `put` | function | `src/ext_api.c:19` | `static void put(xb *b, const char *s, size_t l)` |
+| `put_change` | function | `src/ext_api.c:301` | `static void put_change(xb *ch, const char *k, size_t kl, const char *ov, size_t ol, const char *n...` |
+| `put_cs` | function | `src/ext_api.c:650` | `static void put_cs(xb *b, const xa_cs *c, int manifest)` |
+| `put_kv` | function | `src/ext_api.c:255` | `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)` |
+| `put_sl` | function | `src/ext_api.c:124` | `static void put_sl(xb *b, const xa_sl *l)` |
+| `put_str` | function | `src/ext_api.c:37` | `static void put_str(xb *b, const char *s, size_t l)` |
+| `put_tab` | function | `src/ext_api.c:833` | `static void put_tab(xb *b, const xa_ext *x, const xa_tabrec *t)` |
+| `put_u32` | function | `src/ext_api.c:1161` | `static void put_u32(xb *b, size_t v)` |
+| `puts_` | function | `src/ext_api.c:35` | `static void puts_(xb *b, const char *s)` |
+| `rules_free` | function | `src/ext_api.c:145` | `static void rules_free(xa_rules *r)` |
+| `rules_get` | function | `src/ext_api.c:477` | `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)` |
+| `rules_has` | function | `src/ext_api.c:472` | `static int rules_has(const xa_rules *r, long id)` |
+| `rules_update` | function | `src/ext_api.c:498` | `static int rules_update(xa_rules *r, const xa_rules *other, const jsl_doc *d, int opt, xa_result *o)` |
+| `scripting` | function | `src/ext_api.c:783` | `static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
+| `sl_add` | function | `src/ext_api.c:98` | `static int sl_add(xa_sl *l, const char *s, size_t n)` |
+| `sl_free` | function | `src/ext_api.c:91` | `static void sl_free(xa_sl *l)` |
+| `sl_from` | function | `src/ext_api.c:113` | `static int sl_from(const jsl_doc *d, int node, xa_sl *l)` |
+| `sl_has` | function | `src/ext_api.c:107` | `static int sl_has(const xa_sl *l, const char *s)` |
+| `st_get` | function | `src/ext_api.c:263` | `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)` |
+| `st_op` | function | `src/ext_api.c:383` | `static int st_op(xa_area *a, const char *what, const jsl_doc *d, int a0, xa_result *o, xb *ch)` |
+| `st_remove` | function | `src/ext_api.c:368` | `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)` |
+| `st_set` | function | `src/ext_api.c:311` | `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)` |
+| `storage` | function | `src/ext_api.c:391` | `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
+| `tab_arg` | function | `src/ext_api.c:876` | `static const xa_tabrec *tab_arg(const xa_state *s, const jsl_doc *d, int a)` |
+| `tab_passes` | function | `src/ext_api.c:849` | `static int tab_passes(const xa_ext *x, const xa_tabrec *t, const jsl_doc *d, int q)` |
+| `tab_url` | function | `src/ext_api.c:888` | `static int tab_url(const char *u, size_t n, char **out)` |
+| `tab_visible` | function | `src/ext_api.c:823` | `static int tab_visible(const xa_ext *x, const xa_tabrec *t)` |
+| `tabs` | function | `src/ext_api.c:918` | `static int tabs(const xa_state *s, const xa_ext *x, const char *what, const jsl_doc *d, int args,...` |
+| `wanted` | function | `src/ext_api.c:725` | `static int wanted(const jsl_doc *d, int filter, const char *id)` |
+| `xa_add_ext` | function | `src/ext_api.c:180` | `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)` |
+| `xa_area` | struct | `src/ext_api.c:52` | `` |
+| `xa_call` | function | `src/ext_api.c:1010` | `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)` |
+| `xa_cs` | struct | `src/ext_api.c:55` | `` |
+| `xa_ext` | struct | `src/ext_api.c:65` | `` |
+| `xa_free` | function | `src/ext_api.c:168` | `void xa_free(xa_state *s)` |
+| `xa_grant_active_tab` | function | `src/ext_api.c:994` | `int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id)` |
+| `xa_inject_message` | function | `src/ext_api.c:1090` | `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)` |
+| `xa_kv` | struct | `src/ext_api.c:51` | `` |
+| `xa_net_state` | function | `src/ext_api.c:1125` | `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size...` |
+| `xa_new` | function | `src/ext_api.c:166` | `xa_state *xa_new(void)` |
+| `xa_result_free` | function | `src/ext_api.c:1102` | `void xa_result_free(xa_result *r)` |
+| `xa_rule` | struct | `src/ext_api.c:62` | `` |
+| `xa_rules` | struct | `src/ext_api.c:63` | `` |
+| `xa_scripts_manifest` | function | `src/ext_api.c:1112` | `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)` |
+| `xa_set_tabs` | function | `src/ext_api.c:974` | `int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)` |
+| `xa_sl` | struct | `src/ext_api.c:53` | `` |
+| `xa_state` | struct | `src/ext_api.c:80` | `` |
+| `xa_storage_dump` | function | `src/ext_api.c:1170` | `uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len)` |
+| `xa_storage_restore` | function | `src/ext_api.c:1193` | `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len)` |
+| `xa_tabrec` | struct | `src/ext_api.c:78` | `` |
+| `xa_wire` | function | `src/ext_api.c:1046` | `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,    ...` |
+| `xb` | struct | `src/ext_api.c:17` | `` |
 | `_GNU_SOURCE` | macro | `src/ext_host.c:6` | `#define _GNU_SOURCE` |
 | `emit_locked` | function | `src/ext_host.c:66` | `static void emit_locked(xh_group *g, uint16_t ext, const char *data, size_t len)` |
 | `host_main` | function | `src/ext_host.c:138` | `static void *host_main(void *arg)` |
@@ -271,14 +326,14 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `tab_prefix` | function | `src/ext_msg.c:141` | `static uint64_t tab_prefix(const char *j, size_t jl, size_t *rest)` |
 | `xm_bg_gone` | function | `src/ext_msg.c:112` | `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap)` |
 | `xm_close` | function | `src/ext_msg.c:72` | `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out)` |
-| `xm_delivery_free` | function | `src/ext_msg.c:301` | `void xm_delivery_free(xm_delivery *d)` |
+| `xm_delivery_free` | function | `src/ext_msg.c:306` | `void xm_delivery_free(xm_delivery *d)` |
 | `xm_format` | function | `src/ext_msg.c:36` | `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap)` |
-| `xm_from_bg` | function | `src/ext_msg.c:250` | `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)` |
-| `xm_from_window` | function | `src/ext_msg.c:207` | `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,    ...` |
+| `xm_from_bg` | function | `src/ext_msg.c:255` | `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)` |
+| `xm_from_window` | function | `src/ext_msg.c:212` | `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,    ...` |
 | `xm_gone` | function | `src/ext_msg.c:107` | `size_t xm_gone(xm_router *x, uint32_t uid, xm_req *out, size_t cap)` |
 | `xm_init` | function | `src/ext_msg.c:47` | `void xm_init(xm_router *x)` |
 | `xm_live` | function | `src/ext_msg.c:150` | `size_t xm_live(const xm_router *x)` |
-| `xm_notice` | function | `src/ext_msg.c:292` | `int xm_notice(const xm_req *q, xm_delivery *out)` |
+| `xm_notice` | function | `src/ext_msg.c:297` | `int xm_notice(const xm_req *q, xm_delivery *out)` |
 | `xm_open` | function | `src/ext_msg.c:51` | `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local,   ...` |
 | `xm_parse` | function | `src/ext_msg.c:13` | `int xm_parse(const char *d, size_t len, xm_parsed *out)` |
 | `xm_ports_live` | function | `src/ext_msg.c:116` | `size_t xm_ports_live(const xm_router *x)` |
@@ -326,6 +381,7 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `FX_MAX_ITEMS` | function | `src/flex_layout.c:5` | `* bounded by FX_MAX_ITEMS (no VLAs). The flex algorithm follows the CSS single-line * model (9.7): grow distributes...` |
 | `area_token_is_null_cell` | function | `src/flex_layout.c:430` | `static int area_token_is_null_cell(const char *tok, size_t len)` |
 | `float_pack_impl` | function | `src/flex_layout.c:553` | `static fx_status float_pack_impl(const double *width, const int *side, size_t n,                 ...` |
+| `fx_abspos_static` | function | `src/flex_layout.c:1059` | `void fx_abspos_static(int justify, int align, int direction, double cw, double ch,               ...` |
 | `fx_auto_margins` | function | `src/flex_layout.c:704` | `fx_status fx_auto_margins(fx_result *res, size_t n, const unsigned char *auto_l,                 ...` |
 | `fx_auto_min_size` | function | `src/flex_layout.c:727` | `double fx_auto_min_size(double min_content, double basis, double author_min,                     ...` |
 | `fx_autofill_count` | function | `src/flex_layout.c:150` | `size_t fx_autofill_count(double avail, double gap, double minw)` |
@@ -440,61 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `fh_new` | function | `src/frame_host.c:135` | `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,                 fh_top_...` |
 | `fh_set_async` | function | `src/frame_host.c:457` | `void fh_set_async(fh_host *h, int on)` |
 | `fh_set_extensions` | function | `src/frame_host.c:148` | `void fh_set_extensions(fh_host *h, const struct wxs_store *s)` |
-| `fh_set_geometry` | function | `src/frame_host.c:628` | `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)` |
-| `fh_set_media_decoder` | function | `src/frame_host.c:152` | `void fh_set_media_decoder(fh_host *h, tab_media_fn fn)` |
-| `fh_set_media_engine` | function | `src/frame_host.c:156` | `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close)` |
-| `fh_set_port_hook` | function | `src/frame_host.c:786` | `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)` |
-| `fh_set_window_hooks` | function | `src/frame_host.c:713` | `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)` |
-| `fh_slot` | struct | `src/frame_host.c:45` | `` |
-| `fh_tick` | function | `src/frame_host.c:651` | `int fh_tick(fh_host *h, int elapsed_ms)` |
-| `fh_window_click` | function | `src/frame_host.c:740` | `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)` |
-| `fh_window_click_at` | function | `src/frame_host.c:744` | `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)` |
-| `fh_window_event` | function | `src/frame_host.c:793` | `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)` |
-| `fh_window_key` | function | `src/frame_host.c:771` | `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)` |
-| `fh_window_mouse` | function | `src/frame_host.c:757` | `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,               ...` |
-| `fh_window_uids` | function | `src/frame_host.c:301` | `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap)` |
-| `fh_window_url` | function | `src/frame_host.c:735` | `const char *fh_window_url(const fh_host *h, uint32_t uid)` |
-| `find_child` | function | `src/frame_host.c:461` | `static int find_child(const fh_host *h, int parent, int token)` |
-| `frame_names` | function | `src/frame_host.c:360` | `static char *frame_names(const fh_host *h, int id)` |
-| `frame_result` | function | `src/frame_host.c:107` | `static void frame_result(fh_host *h, int id, tab_page *pg)` |
-| `integrate` | function | `src/frame_host.c:325` | `static void integrate(fh_host *h, fh_job *j)` |
-| `job_abandon` | function | `src/frame_host.c:246` | `static void job_abandon(fh_job *j)` |
-| `job_destroy` | function | `src/frame_host.c:182` | `static void job_destroy(fh_job *j)` |
-| `job_main` | function | `src/frame_host.c:234` | `static void *job_main(void *arg)` |
-| `job_run` | function | `src/frame_host.c:195` | `static void job_run(fh_job *j)` |
-| `mu` | type_alias | `src/frame_host.c:24` | `typedef struct fh_job { pthread_mutex_t mu;` |
-| `names_changed` | function | `src/frame_host.c:387` | `static void names_changed(fh_host *h)` |
-| `post_op` | function | `src/frame_host.c:496` | `static void post_op(fh_host *h, int from, const tab_ws_op *op)` |
-| `reap` | function | `src/frame_host.c:258` | `static void reap(fh_host *h)` |
-| `settle_frame` | function | `src/frame_host.c:124` | `static void settle_frame(fh_host *h, int id)` |
-| `slot_close_engine` | function | `src/frame_host.c:163` | `static void slot_close_engine(fh_host *h, fh_slot *sl)` |
-| `slot_of_uid` | function | `src/frame_host.c:720` | `static int slot_of_uid(const fh_host *h, uint32_t uid)` |
-| `slot_release_view` | function | `src/frame_host.c:168` | `static void slot_release_view(fh_slot *sl)` |
-| `sync_names` | function | `src/frame_host.c:391` | `static void sync_names(fh_host *h, int id)` |
-| `thread` | function | `src/frame_host.c:22` | `* thread (fh_set_async);` |
-| `tick_frame` | function | `src/frame_host.c:593` | `static int tick_frame(fh_host *h, int i, int elapsed_ms)` |
-| `token_seen_by` | function | `src/frame_host.c:469` | `static int token_seen_by(const fh_host *h, int dest, int from)` |
-| `uid_of` | function | `src/frame_host.c:475` | `static uint32_t uid_of(const fh_host *h, int id)` |
-| `fb_buffer_at` | function | `src/freebug.c:105` | `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i)` |
-| `fb_buffer_count` | function | `src/freebug.c:101` | `size_t fb_buffer_count(const fb_buffer *b)` |
-| `fb_buffer_free` | function | `src/freebug.c:91` | `void fb_buffer_free(fb_buffer *b)` |
-| `fb_buffer_init` | function | `src/freebug.c:15` | `void fb_buffer_init(fb_buffer *b)` |
-| `fb_buffer_push` | function | `src/freebug.c:19` | `int fb_buffer_push(fb_buffer *b, int level, const char *text, size_t len)` |
-| `fb_buffer_push_loc` | function | `src/freebug.c:23` | `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len,                    ...` |
-| `fb_buffer_reset` | function | `src/freebug.c:78` | `void fb_buffer_reset(fb_buffer *b)` |
-| `fb_level_name` | function | `src/freebug.c:110` | `const char *fb_level_name(int level)` |
-| `whole` | function | `src/freebug.c:5` | `* FB_MAX_TOTAL_BYTES is dropped whole (overflow flag raised, prior entries kept);` |
-| `BLOCKED` | function | `src/freedom.c:1102` | `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);` |
-| `CSS_DROPS_REPORT_MAX` | macro | `src/freedom.c:180` | `#define CSS_DROPS_REPORT_MAX` |
-| `EXIT_ERROR` | macro | `src/freedom.c:57` | `#define EXIT_ERROR` |
-| `EXIT_OK` | macro | `src/freedom.c:56` | `#define EXIT_OK` |
-| `EXIT_USAGE` | macro | `src/freedom.c:58` | `#define EXIT_USAGE` |
-| `HL_FONT_MAX_BYTES` | macro | `src/freedom.c:668` | `#define HL_FONT_MAX_BYTES` |
-| `HL_FONT_MAX_SHEETS` | macro | `src/freedom.c:667` | `#define HL_FONT_MAX_SHEETS` |
-| `HL_JS_NAV_MAX` | macro | `src/freedom.c:1061` | `#define HL_JS_NAV_MAX` |
-| `_DEFAULT_SOURCE` | macro | `src/freedom.c:10` | `#define _DEFAULT_SOURCE` |
-| `_POSIX_C_SOURCE` | macro | `src/freedom.c:9` | `#define _POSIX_C_SOURCE` |
-| `apply_as_gui` | function | `src/freedom.c:295` | `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)` |
-| `apply_identity` | function | `src/freedom.c:290` | `static void apply_identity(sf_config *cfg)` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

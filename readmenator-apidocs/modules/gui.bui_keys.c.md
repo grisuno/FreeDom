@@ -306,7 +306,7 @@ What a key does when no control of the window and no handler of the page took it
 
 ### `key_repeat_fire`
 
-`function` | [gui/bui_keys.c:1127](../../gui/bui_keys.c#L1127)
+`function` | [gui/bui_keys.c:1128](../../gui/bui_keys.c#L1128)
 
 ```c
 void key_repeat_fire(browser_window *w)

@@ -264,6 +264,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`exec`](modules/src.js_webgl.c.md#exec) type_alias in `src/js_webgl.c`
 - [`ext`](modules/include.ext_host.h.md#ext) type_alias in `include/ext_host.h`
 - [`ext`](modules/include.js_ext.h.md#ext) type_alias in `include/js_ext.h`
+- [`ext_panel`](modules/gui.bui_popup.c.md#ext_panel) struct in `gui/bui_popup.c`
 - [`f`](modules/include.frame_broker.h.md#f) type_alias in `include/frame_broker.h`
 - [`f`](modules/include.media_frames.h.md#f) type_alias in `include/media_frames.h`
 - [`f4_init`](modules/include.fmp4.h.md#f4_init) struct in `include/fmp4.h`
@@ -974,6 +975,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`xa_state`](modules/include.webext_store.h.md#xa_state) struct in `include/webext_store.h`
 - [`xa_state`](modules/src.ext_api.c.md#xa_state) struct in `src/ext_api.c`
 - [`xa_tab`](modules/include.ext_api.h.md#xa_tab) struct in `include/ext_api.h`
+- [`xa_tab_op`](modules/include.ext_api.h.md#xa_tab_op) enum in `include/ext_api.h`
 - [`xa_tabrec`](modules/src.ext_api.c.md#xa_tabrec) struct in `src/ext_api.c`
 - [`xb`](modules/src.ext_api.c.md#xb) struct in `src/ext_api.c`
 - [`xh_group`](modules/include.ext_host.h.md#xh_group) type_alias in `include/ext_host.h`

@@ -2560,6 +2560,32 @@ static void test_dump_layout_no_wrapper_fragmentation(void **state) {
  * viewport (1000x768, both insets declared on each axis) and centres its 280px
  * meter on both axes; the meter's 6px track -- a decorated EMPTY descendant the
  * old approximation dropped -- is a box of the sub-layout. */
+/* Flexbox 4.1: an absolute box that is the FIRST child of a flex container and has no top/left
+ * sits where the container's sole item would (uBlock Origin Lite's slider knob). It used to be
+ * noted before the container opened: at the page origin. Firefox: x=91.5 (92), y=75. */
+static void test_dump_layout_abspos_static_in_flex(void **state) {
+    (void)state;
+    const char *html =
+        "<!doctype html><html><head><style>body{margin:0}.top{height:48px}"
+        ".s{display:flex;align-items:center;justify-content:center;height:60px;position:relative;"
+        "width:243px;margin:12px 0}.b{height:30px;position:absolute;width:60px;background:#25b}"
+        "</style></head><body><div class=top></div><div class=s><div class=b></div><span>x</span></div>"
+        "</body></html>";
+    const char *path = "__freedom_absflex.html";
+    FILE *f = fopen(path, "w");
+    assert_non_null(f);
+    assert_int_equal(fwrite(html, 1, strlen(html), f), strlen(html));
+    fclose(f);
+    char out[8192];
+    int rc;
+    char args[256];
+    assert_true((size_t)snprintf(args, sizeof args, "--author-css --dump-layout %s", path) < sizeof args);
+    assert_int_equal(run_freedom(args, out, sizeof out, &rc), 0);
+    assert_int_equal(rc, 0);
+    assert_non_null(strstr(out, "pos[0] box=1 z=0 x=91.5 y=75.0 w=60.0 h=30.0"));
+    remove(path);
+}
+
 static void test_dump_layout_oof_subtree_real_layout(void **state) {
     (void)state;
     const char *html =
@@ -4712,6 +4738,7 @@ int main(void) {
         cmocka_unit_test(test_dump_dom_prints_render_tree),
         cmocka_unit_test(test_dump_timings_prints_stages),
         cmocka_unit_test(test_dump_layout_no_wrapper_fragmentation),
+        cmocka_unit_test(test_dump_layout_abspos_static_in_flex),
         cmocka_unit_test(test_dump_layout_oof_subtree_real_layout),
         cmocka_unit_test(test_dump_layout_flex_item_sibling_boxes),
         cmocka_unit_test(test_dump_layout_flex_row_item_vmargin),

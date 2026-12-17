@@ -86,9 +86,10 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `fuzz/fuzz_zip_read.c` -> stddef.h, stdint.h, stdlib.h, string.h, zlib.h
 - `gui/browser_ui_internal.h` -> cairo/cairo.h, site_panel.h, stddef.h
 - `gui/bui_chrome.c` -> math.h, stdio.h, string.h
-- `gui/bui_ext.c` -> stdio.h, stdlib.h, string.h
+- `gui/bui_ext.c` -> stdio.h, stdlib.h, string.h, strings.h
 - `gui/bui_mask_img.c` -> cairo.h
 - `gui/bui_menu.c` -> stdio.h, string.h
+- `gui/bui_popup.c` -> math.h, stdio.h, stdlib.h, string.h
 - `gui/bui_window.h` -> cairo/cairo-pdf.h, cairo/cairo.h, errno.h, fcntl.h, fontconfig/fontconfig.h, limits.h, math.h, poll.h, pthread.h, signal.h, site_panel.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, sys/mman.h, sys/random.h, sys/stat.h, sys/timerfd.h, sys/wait.h, time.h, unistd.h, wayland-client.h, wayland-cursor.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h, xkbcommon/xkbcommon.h
 - `gui/freedom_view.c` -> stdio.h, stdlib.h, string.h
 - `gui/ui_render.c` -> cairo/cairo.h, stdio.h, stdlib.h, string.h, sys/mman.h, unistd.h, wayland-client.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h
@@ -276,7 +277,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/dom_debug.c` -> stdarg.h, stddef.h, stdio.h
 - `src/download.c` -> ctype.h, string.h
 - `src/exact_key.c` -> stdlib.h, string.h
-- `src/ext_api.c` -> stdio.h, stdlib.h, string.h
+- `src/ext_api.c` -> stdio.h, stdlib.h, string.h, strings.h
 - `src/ext_host.c` -> errno.h, pthread.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, time.h, unistd.h
 - `src/ext_msg.c` -> stdio.h, stdlib.h, string.h
 - `src/ext_persist.c` -> errno.h, openssl/evp.h, openssl/hmac.h, stdio.h, string.h, sys/stat.h
@@ -495,6 +496,5 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `tests/test_js_reflect.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_js_sandbox.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_js_wasm.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
-- `tests/test_json_lite.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 
 Next: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)

@@ -1,13 +1,13 @@
 # Second Brain
 
-*Last synthesized: 2026-12-17 | 684 files | 24 concept pages | offline, zero tokens*
+*Last synthesized: 2026-12-17 | 685 files | 24 concept pages | offline, zero tokens*
 
 > Raw sources -> readmenator wiki -> links (Karpathy LLM Wiki Pattern, deterministic).
 > Start here, then open one community page. Prefer grep over full reads.
 
 ## Vault Overview
 
-The codebase centres on `bui_window.h`, `tab_internal.h`, `css.h`. Architecturally it is 6 layers, dominant utility (454 files) across 24 import-based communities. Recorded risk surface: 0 security findings and 1 dependency cycles.
+The codebase centres on `bui_window.h`, `tab_internal.h`, `css.h`. Architecturally it is 6 layers, dominant utility (455 files) across 24 import-based communities. Recorded risk surface: 0 security findings and 1 dependency cycles.
 
 Surprising tissue lives between include: tab, src: tab_internal, src: page_view_internal: 20 extracted cross-community imports and 0 inferred bridges. Follow `connections.json` sorted by strength before refactoring.
 
@@ -17,14 +17,14 @@ Open work clusters around documentation (28% file coverage), 0 security findings
 
 | Metric | Value |
 |--------|-------|
-| Files | 684 |
-| Symbols | 13209 |
-| Resolved imports | 1190 |
+| Files | 685 |
+| Symbols | 13270 |
+| Resolved imports | 1191 |
 | Languages | c, h, inc, js, py, sh |
 | Communities | 24 |
-| Doc coverage | 28% (193/684 files) |
+| Doc coverage | 28% (193/685 files) |
 | Security findings | 0 |
-| Estimated read cost | ~373383 tokens (chars/4, offline so $0) |
+| Estimated read cost | ~375990 tokens (chars/4, offline so $0) |
 | Large files (>256KB, maybe generated) | 4: `test_css.c`, `test_js_dom.c`, `test_page_view.c`, `test_tab.c` |
 
 ## Reading Order
@@ -47,7 +47,7 @@ readmenator query "<question>" --target freedom-0.0.3
 - [src: secure_fetch (45 files, cohesion 0.70)](./community_4_src_secure_fetch.md)
 - [src: ext_api (44 files, cohesion 0.66)](./community_5_src_ext_api.md)
 - [include: http_cache (32 files, cohesion 0.78)](./community_6_include_http_cache.md)
-- [gui (30 files, cohesion 0.94)](./community_7_gui.md)
+- [gui (31 files, cohesion 0.94)](./community_7_gui.md)
 - [include: mse_player (28 files, cohesion 0.57)](./community_8_include_mse_player.md)
 - [include: bui_chrome (26 files, cohesion 0.59)](./community_9_include_bui_chrome.md)
 - [src: tab_parent (26 files, cohesion 0.69)](./community_10_src_tab_parent.md)
@@ -72,7 +72,7 @@ readmenator query "<question>" --target freedom-0.0.3
 | `gui/bui_window.h` | 185.6 |
 | `src/tab_internal.h` | 113.1 |
 | `include/css.h` | 109.2 |
-| `gui/bui_shared.h` | 102.4 |
+| `gui/bui_shared.h` | 105.8 |
 | `include/js_sandbox.h` | 79.8 |
 
 ## Strongest Connections

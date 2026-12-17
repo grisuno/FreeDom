@@ -216,8 +216,8 @@ const rd_block *submit_proxy_for_...`
                               ...`
   - `box_rects` (function, line 342) `static size_t box_rects(const browser_window *w, const rc_layout *L, double origin, double left,
 ...`
-  - `frame_node_at` (function, line 389) `static dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh,
-          ...`
+  - `frame_node_at` (function, line 389) `dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh,
+                 ...`
   - `frame_row_hit` (function, line 423) `static int frame_row_hit(browser_window *w, const rc_layout *L, double px, double py,
            ...`
   - `frame_box_above` (function, line 451) `static int frame_box_above(const rd_doc *doc, int fbox, int occ)`
@@ -375,15 +375,15 @@ static d...`
   - `focus_next_field` (function, line 652) `static void focus_next_field(browser_window *w, int dir)`
   - `handle_key_press` (function, line 670) `static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *utf8,
              ...`
-  - `key_is_repeatable` (function, line 1087) `static int key_is_repeatable(xkb_keysym_t sym, int n, int ctrl)`
-  - `key_repeat_arm` (function, line 1103) `static void key_repeat_arm(browser_window *w, uint32_t key)`
-  - `key_repeat_stop` (function, line 1116) `static void key_repeat_stop(browser_window *w)`
-  - `key_repeat_fire` (function, line 1127) `void key_repeat_fire(browser_window *w)`
-  - `keyboard_key` (function, line 1141) `static void keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial,
+  - `key_is_repeatable` (function, line 1088) `static int key_is_repeatable(xkb_keysym_t sym, int n, int ctrl)`
+  - `key_repeat_arm` (function, line 1104) `static void key_repeat_arm(browser_window *w, uint32_t key)`
+  - `key_repeat_stop` (function, line 1117) `static void key_repeat_stop(browser_window *w)`
+  - `key_repeat_fire` (function, line 1128) `void key_repeat_fire(browser_window *w)`
+  - `keyboard_key` (function, line 1142) `static void keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial,
                   ...`
-  - `keyboard_modifiers` (function, line 1183) `static void keyboard_modifiers(void *data, struct wl_keyboard *kbd, uint32_t s,
+  - `keyboard_modifiers` (function, line 1184) `static void keyboard_modifiers(void *data, struct wl_keyboard *kbd, uint32_t s,
                  ...`
-  - `keyboard_repeat_info` (function, line 1192) `static void keyboard_repeat_info(void *d, struct wl_keyboard *kbd, int32_t rate, int32_t delay)`
+  - `keyboard_repeat_info` (function, line 1193) `static void keyboard_repeat_info(void *d, struct wl_keyboard *kbd, int32_t rate, int32_t delay)`
   - `control` (function, line 3) `* bar control (spec/find_text.md). */ #define _GNU_SOURCE #include "bui_shared.h" static void...`
   - `loop` (function, line 189) `* we return to the event loop (without this, the clipboard offer stays queued * and a paste that follows immediately...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`

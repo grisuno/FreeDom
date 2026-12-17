@@ -16,7 +16,7 @@ This community groups 82 file(s) rooted at `src` with dominant language c (cohes
 | `src/box_tree.c` | c | utility | 35 | no |
 | `src/compositor.c` | c | utility | 10 | no |
 | `src/css_atrule.c` | c | utility | 12 | no |
-| `src/css_chain.c` | c | utility | 32 | no |
+| `src/css_chain.c` | c | utility | 34 | no |
 
 ### `include` (24 files)
 

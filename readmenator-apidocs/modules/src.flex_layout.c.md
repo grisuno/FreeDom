@@ -1,10 +1,10 @@
 # `src/flex_layout.c`
 
-> Source: [src/flex_layout.c:1](../../src/flex_layout.c#L1) | language `c` | coverage 38.7% | [API index](../index.md)
+> Source: [src/flex_layout.c:1](../../src/flex_layout.c#L1) | language `c` | coverage 40.6% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`FX_MAX_ITEMS`](#fx_max_items), [`fx_hypothetical`](#fx_hypothetical), [`fx_flex_line`](#fx_flex_line), [`fx_grid_columns`](#fx_grid_columns), [`fx_grid_column_count`](#fx_grid_column_count), [`fx_autofill_count`](#fx_autofill_count), [`fx_grid_columns_weighted`](#fx_grid_columns_weighted), [`fx_grid_columns_minmax`](#fx_grid_columns_minmax), [`fx_grid_place_span`](#fx_grid_place_span), [`fx_grid_area_hash`](#fx_grid_area_hash), [`fx_grid_areas_parse`](#fx_grid_areas_parse), [`fx_grid_area_rect`](#fx_grid_area_rect), [`fx_float_insets`](#fx_float_insets), [`fx_float_pack`](#fx_float_pack), [`fx_float_pack_wrap`](#fx_float_pack_wrap), [`fx_float_pack_mq`](#fx_float_pack_mq), [`fx_grid_cell`](#fx_grid_cell), [`fx_auto_margins`](#fx_auto_margins), [`fx_auto_min_size`](#fx_auto_min_size), [`fx_multicol_used`](#fx_multicol_used), [`fx_multicol_balance`](#fx_multicol_balance), [`fx_justify_name`](#fx_justify_name), [`fx_column_place`](#fx_column_place), [`fx_column_place_m`](#fx_column_place_m), [`fx_cross_offset`](#fx_cross_offset), [`fx_grid_line_side`](#fx_grid_line_side), [`fx_grid_line_parse`](#fx_grid_line_parse), [`fx_grid_line_resolve`](#fx_grid_line_resolve), [`fx_col_free_split`](#fx_col_free_split)
+- **Functions:** [`FX_MAX_ITEMS`](#fx_max_items), [`fx_hypothetical`](#fx_hypothetical), [`fx_flex_line`](#fx_flex_line), [`fx_grid_columns`](#fx_grid_columns), [`fx_grid_column_count`](#fx_grid_column_count), [`fx_autofill_count`](#fx_autofill_count), [`fx_grid_columns_weighted`](#fx_grid_columns_weighted), [`fx_grid_columns_minmax`](#fx_grid_columns_minmax), [`fx_grid_place_span`](#fx_grid_place_span), [`fx_grid_area_hash`](#fx_grid_area_hash), [`fx_grid_areas_parse`](#fx_grid_areas_parse), [`fx_grid_area_rect`](#fx_grid_area_rect), [`fx_float_insets`](#fx_float_insets), [`fx_float_pack`](#fx_float_pack), [`fx_float_pack_wrap`](#fx_float_pack_wrap), [`fx_float_pack_mq`](#fx_float_pack_mq), [`fx_grid_cell`](#fx_grid_cell), [`fx_auto_margins`](#fx_auto_margins), [`fx_auto_min_size`](#fx_auto_min_size), [`fx_multicol_used`](#fx_multicol_used), [`fx_multicol_balance`](#fx_multicol_balance), [`fx_justify_name`](#fx_justify_name), [`fx_column_place`](#fx_column_place), [`fx_column_place_m`](#fx_column_place_m), [`fx_cross_offset`](#fx_cross_offset), [`fx_grid_line_side`](#fx_grid_line_side), [`fx_grid_line_parse`](#fx_grid_line_parse), [`fx_grid_line_resolve`](#fx_grid_line_resolve), [`fx_col_free_split`](#fx_col_free_split), [`fx_abspos_static`](#fx_abspos_static)
 - **Macros:** [`FX_EPS`](#fx_eps)
 
 ## Call Graph
@@ -74,7 +74,7 @@ Hypothetical main size (CSS Flexbox 9.2.3): basis held to its maximum, then to i
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`fx_hypothetical`](#fx_hypothetical) (include/flex_layout.h:49).
+> **Inherited:** Documentation from [`fx_hypothetical`](#fx_hypothetical) (include/flex_layout.h:59).
 
 ---
 
@@ -154,7 +154,7 @@ With `grid-auto-flow: column` (flow == 2, css_grid_flow) and no explicit rows, i
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fx_grid_column_count`](#fx_grid_column_count) (include/flex_layout.h:155).
+> **Inherited:** Documentation from [`fx_grid_column_count`](#fx_grid_column_count) (include/flex_layout.h:165).
 
 ---
 
@@ -182,7 +182,7 @@ Pure: floor((avail+gap)/(min+gap)) clamped to [1, FX_MAX_ITEMS]. Non-positive/Na
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`fx_autofill_count`](#fx_autofill_count) (include/flex_layout.h:145).
+> **Inherited:** Documentation from [`fx_autofill_count`](#fx_autofill_count) (include/flex_layout.h:155).
 
 ---
 
@@ -292,7 +292,7 @@ NULL/empty/blank -> 0. Comparing hashes rather than strings is what lets an item
 
 **Returns:** `unsigned`
 
-> **Inherited:** Documentation from [`fx_grid_area_hash`](#fx_grid_area_hash) (include/flex_layout.h:179).
+> **Inherited:** Documentation from [`fx_grid_area_hash`](#fx_grid_area_hash) (include/flex_layout.h:189).
 
 *Called by:* [`fx_grid_areas_parse`](#fx_grid_areas_parse)
 
@@ -479,7 +479,7 @@ Row and column of the index-th item placed row-major into ncols columns. ncols =
 | `row` | `size_t *` |  |  |
 | `col` | `size_t *` |  |  |
 
-> **Inherited:** Documentation from [`fx_grid_cell`](#fx_grid_cell) (include/flex_layout.h:78).
+> **Inherited:** Documentation from [`fx_grid_cell`](#fx_grid_cell) (include/flex_layout.h:88).
 
 ---
 
@@ -556,7 +556,7 @@ Pure, total, no allocation. The result is never negative.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`fx_auto_min_size`](#fx_auto_min_size) (include/flex_layout.h:301).
+> **Inherited:** Documentation from [`fx_auto_min_size`](#fx_auto_min_size) (include/flex_layout.h:311).
 
 ---
 
@@ -635,7 +635,7 @@ Never NULL; an unknown enum value yields "start".
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fx_justify_name`](#fx_justify_name) (include/flex_layout.h:357).
+> **Inherited:** Documentation from [`fx_justify_name`](#fx_justify_name) (include/flex_layout.h:367).
 
 ---
 
@@ -728,7 +728,7 @@ Never negative.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`fx_cross_offset`](#fx_cross_offset) (include/flex_layout.h:390).
+> **Inherited:** Documentation from [`fx_cross_offset`](#fx_cross_offset) (include/flex_layout.h:400).
 
 ---
 
@@ -779,7 +779,7 @@ The shorthand `<side> [ / <side> ]` (no slash => end is auto).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fx_grid_line_parse`](#fx_grid_line_parse) (include/flex_layout.h:133).
+> **Inherited:** Documentation from [`fx_grid_line_parse`](#fx_grid_line_parse) (include/flex_layout.h:143).
 
 ---
 
@@ -807,7 +807,7 @@ Never fails: anything unresolvable falls back to auto placement.
 | `pos0` | `int *` |  |  |
 | `span` | `int *` |  |  |
 
-> **Inherited:** Documentation from [`fx_grid_line_resolve`](#fx_grid_line_resolve) (include/flex_layout.h:138).
+> **Inherited:** Documentation from [`fx_grid_line_resolve`](#fx_grid_line_resolve) (include/flex_layout.h:148).
 
 ---
 
@@ -834,6 +834,34 @@ fx_status fx_col_free_split(double free_px, const int *grow, const int *mauto, s
 | `after` | `double *` |  |  |
 
 **Returns:** `fx_status`
+
+---
+
+<a id="fx_abspos_static"></a>
+
+### `fx_abspos_static`
+
+`function` | [src/flex_layout.c:1059](../../src/flex_layout.c#L1059)
+
+```c
+void fx_abspos_static(int justify, int align, int direction, double cw, double ch, double w, double h, double *dx, double *dy)
+```
+
+Flexbox 4.1 static position (see the header). css_align_kw and css_flex_direction values are taken by number so this pure module stays free of the cascade's headers: center 5, end 4, column 3, column-reverse 4.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `justify` | `int` |  |  |
+| `align` | `int` |  |  |
+| `direction` | `int` |  |  |
+| `cw` | `double` |  |  |
+| `ch` | `double` |  |  |
+| `w` | `double` |  |  |
+| `h` | `double` |  |  |
+| `dx` | `double *` |  |  |
+| `dy` | `double *` |  |  |
 
 ---
 

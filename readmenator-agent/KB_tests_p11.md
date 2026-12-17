@@ -78,9 +78,9 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
   - `wfile` (function, line 740) `static void wfile(const char *dir, const char *rel, const char *text)`
   - `pump` (function, line 753) `static void pump(xm_router *x, tab *t, tab *bg, tab_page *pg, int from_bg, int depth)`
   - `test_background_messaging` (function, line 772) `static void test_background_messaging(void **state)`
-  - `test_store_dynamic_scripts` (function, line 977) `static void test_store_dynamic_scripts(void **state)`
-  - `test_worker_storage_on_changed` (function, line 1020) `static void test_worker_storage_on_changed(void **state)`
-  - `main` (function, line 1068) `int main(int argc, char **argv)`
+  - `test_store_dynamic_scripts` (function, line 994) `static void test_store_dynamic_scripts(void **state)`
+  - `test_worker_storage_on_changed` (function, line 1037) `static void test_worker_storage_on_changed(void **state)`
+  - `main` (function, line 1085) `int main(int argc, char **argv)`
   - `_GNU_SOURCE` (macro, line 1) `#define _GNU_SOURCE`
 - Depends on: `include/ext_msg.h`, `include/js_ext.h`, `include/req_meta.h`, `include/tab.h`, `include/webext.h`, `include/webext_store.h`
 

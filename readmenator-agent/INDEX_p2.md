@@ -3,6 +3,7 @@ Previous: [INDEX.md](INDEX.md)
 
 | File | Purpose | Subsystem | Symbols | Used by |
 |------|---------|-----------|---------|---------|
+| `src/url_whatwg.c` | url_whatwg -- see include/url_whatwg.h and spec/url_whatwg.md. | src | 24 | 0 |
 | `src/video_controls.c` | - | src | 11 | 0 |
 | `src/video_pick.c` | Only an absolute http(s) URL names a stream the decoder can fetch; anything else a script stored... | src | 3 | 0 |
 | `src/video_scan.c` | vsc_document: Scans a body buffer for `.m3u8` (HLS) or `.mp4` (progressive) video URLs. | src | 1 | 0 |
@@ -36,7 +37,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_browser.c` | nav: #include <stdarg.h> #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include... | tests | 28 | 0 |
 | `tests/test_cached_fetch.c` | - | tests | 14 | 0 |
 | `tests/test_canvas2d.c` | test_dash_work_is_bounded: A dash pattern with tiny segments over a huge path must not explode... | tests | 21 | 0 |
-| `tests/test_chrome_layout.c` | Suite for chrome_layout (spec/chrome_layout.md). | tests | 20 | 0 |
+| `tests/test_chrome_layout.c` | Suite for chrome_layout (spec/chrome_layout.md). | tests | 21 | 0 |
 | `tests/test_compositor.c` | test_sort_matches_zindex_only_ordering: The positioned subset the painter already orders by... | tests | 24 | 0 |
 | `tests/test_css.c` | test_inline_font_size_absolute_flag: 2026-07-31: a font-size carries whether its percent is OF... | tests | 381 | 0 |
 | `tests/test_css_atrule.c` | test_css_atrule -- @supports evaluation and @layer ranks (spec/css_atrule.md). | tests | 10 | 0 |
@@ -64,7 +65,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_dom_debug.c` | build: #include "dom_debug.h" #include "page_view.h" #include "render_doc.h" #include... | tests | 11 | 0 |
 | `tests/test_download.c` | - | tests | 21 | 0 |
 | `tests/test_exact_key.c` | - | tests | 6 | 0 |
-| `tests/test_ext_api.c` | call: #include <string.h> #include <cmocka.h> #include "ext_api.h" static const char MANIFEST[]... | tests | 12 | 0 |
+| `tests/test_ext_api.c` | call: #include <string.h> #include <cmocka.h> #include "ext_api.h" static const char MANIFEST[]... | tests | 14 | 0 |
 | `tests/test_ext_msg.c` | win: /* a tab that owes an answer goes away: the bg hears "x" assert_int_equal(xm_from_bg(&x, 2... | tests | 8 | 0 |
 | `tests/test_ext_persist.c` | only_file: static int setup(void **state) { (void)state; strcpy(g_dir... | tests | 7 | 0 |
 | `tests/test_fb_cmdline.c` | - | tests | 7 | 0 |
@@ -76,7 +77,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_frame_clock.c` | - | tests | 4 | 0 |
 | `tests/test_frame_host.c` | on_top_msg: static const char FRAME_PAGE[] = "<html><body><script>"... | tests | 44 | 0 |
 | `tests/test_freebug.c` | - | tests | 13 | 0 |
-| `tests/test_freedom.c` | run_freedom_raw: Runs the binary with a raw argument string (no implicit --headless), capturing... | tests | 121 | 0 |
+| `tests/test_freedom.c` | run_freedom_raw: Runs the binary with a raw argument string (no implicit --headless), capturing... | tests | 122 | 0 |
 | `tests/test_gl_wire.c` | test_gl_wire -- CMocka suite for the WebGL command stream codec (spec/webgl.md). | tests | 8 | 0 |
 | `tests/test_gpu_proc.c` | test_gpu_proc -- the confined GPU process runs a real WebGL stream (spec/webgl.md). | tests | 11 | 0 |
 | `tests/test_group_index.c` | Tests for group_index (spec/group_index.md). | tests | 5 | 0 |
@@ -120,7 +121,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_net_realm.c` | test_classify_host_lookalikes: static void test_classify_host_i2p(void **state) { (void)state... | tests | 13 | 0 |
 | `tests/test_os_sandbox.c` | test_policy_denies_io_uring: io_uring is a seccomp-bypass primitive (its IORING_OP_* operations... | tests | 24 | 0 |
 | `tests/test_page_load.c` | test_page_load -- page_load, image_loader and the tab's non-waiting calls (spec/page_load.md) | tests | 18 | 0 |
-| `tests/test_page_view.c` | ids_probe: spec/page_view.md "Los ids de la vista son handles del DOM vivo": with a resolver the... | tests | 265 | 0 |
+| `tests/test_page_view.c` | ids_probe: spec/page_view.md "Los ids de la vista son handles del DOM vivo": with a resolver the... | tests | 266 | 0 |
 | `tests/test_pdf_export.c` | - | tests | 30 | 0 |
 | `tests/test_perf_trace.c` | - | tests | 12 | 0 |
 | `tests/test_popup_link.c` | test_popup_link -- CMocka suite for the pure opener/popup registry (spec/popup_link.md). | tests | 8 | 0 |

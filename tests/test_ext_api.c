@@ -333,6 +333,82 @@ static void test_storage_changes(void **state) {
 }
 
 /* tabs.query / tabs.get over the window's real tabs; url/title only with the right permission. */
+/* activeTab (spec/ext_pages.md 7): the user's click on the action button grants the url of THAT
+ * tab, as it is now; navigating away or another tab does not inherit it. */
+static void test_active_tab(void **state) {
+    (void)state;
+    xa_state *s = xa_new();
+    static const char M[] = "{\"manifest_version\":3,\"name\":\"U\",\"version\":\"1\",\"permissions\":[\"activeTab\"]}";
+    static const char N[] = "{\"manifest_version\":3,\"name\":\"N\",\"version\":\"1\",\"permissions\":[\"storage\"]}";
+    assert_int_equal(xa_add_ext(s, 0, M, sizeof M - 1), 0);
+    assert_int_equal(xa_add_ext(s, 1, N, sizeof N - 1), 0);
+    xa_tab t[2] = { { 11, 0, 0, "https://a.test/x", "A" }, { 12, 1, 1, "https://b.test/y", "B" } };
+    assert_int_equal(xa_set_tabs(s, t, 2), 0);
+    assert_null(strstr(call(s, "[\"tabs.query\",[{\"active\":true}]]"), "\"url\""));   /* not yet */
+    assert_int_equal(xa_grant_active_tab(s, 0, 12), 0);
+    assert_non_null(strstr(call(s, "[\"tabs.query\",[{\"active\":true}]]"), "\"url\":\"https://b.test/y\""));
+    assert_null(strstr(call(s, "[\"tabs.query\",[{}]]"), "a.test"));   /* only that tab */
+    assert_int_equal(xa_grant_active_tab(s, 1, 12), 0);   /* no activeTab permission: nothing */
+    xa_result r;
+    static const char Q[] = "[\"tabs.query\",[{\"active\":true}]]";
+    assert_int_equal(xa_call(s, 1, Q, sizeof Q - 1, &r), 0);
+    assert_null(strstr(r.json, "\"url\""));
+    xa_result_free(&r);
+    t[1].url = "https://c.test/";   /* the tab navigated: the grant is gone */
+    assert_int_equal(xa_set_tabs(s, t, 2), 0);
+    assert_null(strstr(call(s, "[\"tabs.query\",[{\"active\":true}]]"), "\"url\""));
+    assert_int_equal(xa_grant_active_tab(s, 0, 99), -1);   /* no such tab */
+    assert_int_equal(xa_grant_active_tab(NULL, 0, 12), -1);
+    xa_free(s);
+}
+
+/* tabs.reload/update/create/remove + runtime.openOptionsPage: actions for the window, the URL
+ * checked here (http(s), an extension URL, or a package path; never javascript:/file:/data:). */
+static void test_tab_actions(void **state) {
+    (void)state;
+    xa_state *s = fresh();
+    xa_tab t[2] = { { 11, 0, 0, "https://a.test/x", "A" }, { 12, 1, 1, "https://b.test/y", "B" } };
+    assert_int_equal(xa_set_tabs(s, t, 2), 0);
+    xa_result r;
+    struct { const char *call; int op; uint32_t id; const char *url; } ok[] = {
+        { "[\"tabs.reload\",[11]]", XA_TAB_RELOAD, 11, NULL },
+        { "[\"tabs.reload\",[]]", XA_TAB_RELOAD, 12, NULL },                 /* no id: the active tab */
+        { "[\"tabs.update\",[11,{\"url\":\"https://c.test/\"}]]", XA_TAB_NAVIGATE, 11, "https://c.test/" },
+        { "[\"tabs.update\",[{\"url\":\"/dash.html#x\"}]]", XA_TAB_NAVIGATE, 12, "dash.html#x" },
+        { "[\"tabs.update\",[12,{\"active\":true}]]", XA_TAB_NONE, 0, NULL },   /* nothing to load */
+        { "[\"tabs.create\",[{\"url\":\"moz-extension://e/p.html\"}]]", XA_TAB_CREATE, 0, "moz-extension://e/p.html" },
+        { "[\"tabs.create\",[{}]]", XA_TAB_CREATE, 0, NULL },                /* an empty new tab */
+        { "[\"tabs.remove\",[11]]", XA_TAB_REMOVE, 11, NULL },
+        { "[\"runtime.openOptionsPage\",[]]", XA_TAB_OPTIONS, 0, NULL },
+    };
+    for (size_t i = 0; i < sizeof ok / sizeof ok[0]; ++i) {
+        assert_int_equal(xa_call(s, 0, ok[i].call, strlen(ok[i].call), &r), 0);
+        assert_int_equal(r.error, 0);
+        assert_int_equal(r.tab_op, ok[i].op);
+        assert_int_equal(r.tab_id, ok[i].id);
+        if (ok[i].url == NULL) assert_null(r.tab_url);
+        else assert_string_equal(r.tab_url, ok[i].url);
+        xa_result_free(&r);
+    }
+    const char *bad[] = {
+        "[\"tabs.update\",[11,{\"url\":\"javascript:alert(1)\"}]]",
+        "[\"tabs.create\",[{\"url\":\"file:///etc/passwd\"}]]",
+        "[\"tabs.create\",[{\"url\":\"data:text/html,x\"}]]",
+        "[\"tabs.create\",[{\"url\":\"../x.html\"}]]",
+        "[\"tabs.update\",[99,{\"url\":\"https://c.test/\"}]]",      /* no such tab */
+        "[\"tabs.reload\",[99]]",
+        "[\"tabs.remove\",[\"x\"]]",
+        "[\"tabs.create\",[{\"url\":7}]]",
+    };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) {
+        assert_int_equal(xa_call(s, 0, bad[i], strlen(bad[i]), &r), 0);
+        assert_int_equal(r.error, 1);
+        assert_int_equal(r.tab_op, XA_TAB_NONE);
+        xa_result_free(&r);
+    }
+    xa_free(s);
+}
+
 static void test_tabs(void **state) {
     (void)state;
     xa_state *s = fresh();   /* host_permissions <all_urls> */
@@ -432,6 +508,8 @@ int main(void) {
         cmocka_unit_test(test_inject),
         cmocka_unit_test(test_storage_changes),
         cmocka_unit_test(test_tabs),
+        cmocka_unit_test(test_active_tab),
+        cmocka_unit_test(test_tab_actions),
         cmocka_unit_test(test_storage_persist),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

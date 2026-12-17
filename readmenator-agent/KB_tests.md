@@ -382,7 +382,8 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `test_tab_drop_index` (function, line 308) `static void test_tab_drop_index(void **state)`
   - `test_tab_for_digit` (function, line 329) `static void test_tab_for_digit(void **state)`
   - `test_move_index` (function, line 342) `static void test_move_index(void **state)`
-  - `main` (function, line 359) `int main(void)`
+  - `test_action_buttons` (function, line 360) `static void test_action_buttons(void **state)`
+  - `main` (function, line 387) `int main(void)`
 - Depends on: `include/chrome_layout.h`
 
 ## tests/test_compositor.c

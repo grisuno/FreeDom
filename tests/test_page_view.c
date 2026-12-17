@@ -5685,6 +5685,38 @@ static void test_build_pseudo_classes_and_siblings(void **state) {
  * tr:nth-child(even){background} / tr:first-child{font-weight} were silently
  * lost while every non-table run got them). The cell's own style and its
  * row/table ancestors' inherited style must land on the collected run. */
+/* A structural pseudo-class on a PREVIOUS sibling (`X:nth-of-type(2) ~ Y`): the sibling's
+ * own of-type position, not only the subject's (uBlock Origin Lite's filtering slider greys
+ * the segments after the current level this way). */
+static void test_build_of_type_on_sibling(void **state) {
+    (void)state;
+    hp_document *doc = parse(
+        "<head><style>"
+        "span:nth-of-type(2) ~ span { color:#0a0a0a }"
+        "b:last-of-type ~ i { color:#0b0b0b }"
+        "</style></head><body><p>"
+        "<i>i0</i><span>s1</span><b>b1</b><span>s2</span><span>s3</span><b>b2</b><i>i1</i><span>s4</span>"
+        "</p></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    const char *grey[] = { "s3", "s4" }, *plain[] = { "s1", "s2", "i0" };
+    for (size_t i = 0; i < 2; ++i) {
+        const pv_run *r = find_text(v, grey[i]);
+        assert_non_null(r);
+        assert_int_equal(r->fg_rgb, 0x0a0a0a);
+    }
+    for (size_t i = 0; i < 3; ++i) {
+        const pv_run *r = find_text(v, plain[i]);
+        assert_non_null(r);
+        assert_int_equal(r->fg_rgb, -1);
+    }
+    const pv_run *i1 = find_text(v, "i1");   /* b2 is the last <b>, and comes before i1 */
+    assert_non_null(i1);
+    assert_int_equal(i1->fg_rgb, 0x0b0b0b);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 static void test_build_table_cell_author_styles(void **state) {
     (void)state;
     hp_document *doc = parse(
@@ -7167,6 +7199,7 @@ int main(void) {
         cmocka_unit_test(test_build_attr_selectors_and_important),
         cmocka_unit_test(test_style_path_matches_uncached_chain),
         cmocka_unit_test(test_build_pseudo_classes_and_siblings),
+        cmocka_unit_test(test_build_of_type_on_sibling),
         cmocka_unit_test(test_build_table_cell_author_styles),
         cmocka_unit_test(test_build_prefers_color_scheme),
         cmocka_unit_test(test_build_text_align_and_font_size),

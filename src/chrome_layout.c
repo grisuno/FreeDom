@@ -27,6 +27,14 @@ int chl_rect_has(chl_rect r, double x, double y) {
     return r.w > 0.0 && r.h > 0.0 && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
 }
 
+/* The bookmark star at the pill's right, or zero-sized when the pill is too narrow. */
+static void place_star(chl_layout *l) {
+    l->star = (chl_rect){ 0.0, 0.0, 0.0, 0.0 };
+    if (l->url.w >= CHL_STAR_MIN_URL)
+        l->star = rect(l->url.x + l->url.w - CHL_ID_INSET - CHL_STAR_W, l->url.y + CHL_ID_INSET,
+                       CHL_STAR_W, CHL_URL_H - 2.0 * CHL_ID_INSET);
+}
+
 chl_status chl_compute(double width, int csd, int tab_count, int active, chl_layout *out) {
     if (out == NULL || tab_count < 1 || active < 0 || active >= tab_count) return CHL_EINVAL;
     if (!isfinite(width) || width < 1.0) width = 1.0;
@@ -104,12 +112,27 @@ chl_status chl_compute(double width, int csd, int tab_count, int active, chl_lay
     double iw = l.url.w - 2.0 * CHL_ID_INSET;
     if (iw > CHL_ID_W) iw = CHL_ID_W;
     l.identity = rect(l.url.x + CHL_ID_INSET, uy + CHL_ID_INSET, iw, CHL_URL_H - 2.0 * CHL_ID_INSET);
-    if (l.url.w >= CHL_STAR_MIN_URL)
-        l.star = rect(l.url.x + l.url.w - CHL_ID_INSET - CHL_STAR_W, uy + CHL_ID_INSET,
-                      CHL_STAR_W, CHL_URL_H - 2.0 * CHL_ID_INSET);
+    place_star(&l);
 
     *out = l;
     return CHL_OK;
+}
+
+void chl_set_actions(chl_layout *l, int n) {
+    if (l == NULL) return;
+    if (n < 0) n = 0;
+    if (n > (int)CHL_MAX_ACTIONS) n = (int)CHL_MAX_ACTIONS;
+    double full = l->menu.x - CHL_URL_GAP - l->url.x;   /* the pill's width with no buttons */
+    double need = (double)n * (CHL_BTN + CHL_BTN_GAP);
+    if (n > 0 && full - need < CHL_ACTIONS_MIN_URL) n = 0, need = 0.0;
+    memset(l->actions, 0, sizeof l->actions);
+    l->n_actions = n;
+    l->url.w = full - need;
+    double by = l->menu.y;
+    for (int i = 0; i < n; ++i)
+        l->actions[i] = rect(l->url.x + l->url.w + CHL_URL_GAP - CHL_BTN_GAP + (double)i * (CHL_BTN + CHL_BTN_GAP)
+                             + CHL_BTN_GAP, by, CHL_BTN, CHL_BTN);
+    place_star(l);
 }
 
 int chl_tab_rect(const chl_layout *l, int i, chl_rect *r) {
@@ -163,6 +186,11 @@ chl_part chl_hit(const chl_layout *l, double x, double y, int *tab) {
     if (chl_rect_has(l->star, x, y))     return CHL_PART_STAR;
     if (chl_rect_has(l->url, x, y))      return CHL_PART_URL;
     if (chl_rect_has(l->menu, x, y))     return CHL_PART_MENU;
+    for (int i = 0; i < l->n_actions && i < (int)CHL_MAX_ACTIONS; ++i)
+        if (chl_rect_has(l->actions[i], x, y)) {
+            if (tab != NULL) *tab = i;
+            return CHL_PART_ACTION;
+        }
     return CHL_PART_NONE;
 }
 

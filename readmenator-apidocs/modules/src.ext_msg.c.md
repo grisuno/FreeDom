@@ -269,7 +269,7 @@ size_t xm_live(const xm_router *x)
 
 ### `xm_from_window`
 
-`function` | [src/ext_msg.c:207](../../src/ext_msg.c#L207)
+`function` | [src/ext_msg.c:212](../../src/ext_msg.c#L212)
 
 ```c
 int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out)
@@ -302,7 +302,7 @@ Returns 1 with *out filled, or 0 when the message is dropped. A request the tabl
 
 ### `xm_from_bg`
 
-`function` | [src/ext_msg.c:250](../../src/ext_msg.c#L250)
+`function` | [src/ext_msg.c:255](../../src/ext_msg.c#L255)
 
 ```c
 int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)
@@ -334,7 +334,7 @@ Same contract.
 
 ### `xm_notice`
 
-`function` | [src/ext_msg.c:292](../../src/ext_msg.c#L292)
+`function` | [src/ext_msg.c:297](../../src/ext_msg.c#L297)
 
 ```c
 int xm_notice(const xm_req *q, xm_delivery *out)
@@ -359,7 +359,7 @@ The notice for what xm_gone/xm_bg_gone closed: "x" (no answer) to whoever asked 
 
 ### `xm_delivery_free`
 
-`function` | [src/ext_msg.c:301](../../src/ext_msg.c#L301)
+`function` | [src/ext_msg.c:306](../../src/ext_msg.c#L306)
 
 ```c
 void xm_delivery_free(xm_delivery *d)

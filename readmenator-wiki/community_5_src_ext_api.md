@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 44 file(s) rooted at `src` with dominant language c (cohesion 0.66). Central symbols: `ACCEPT_DOC`, `ACCEPT_FONT`, `ACCEPT_IMAGE`, `ACCEPT_MEDIA`, `DNR_HOST_MAX`, `DNR_MAX_DOMAIN_ENTRIES`, `DNR_MAX_EXTS`, `DNR_MAX_EXT_PATH`. Core file: `src/ext_api.c` (73 symbols). Documented purpose: Request metadata (spec/req_meta.md) over two hostile URLs. Oracle: what is written is one header.
+This community groups 44 file(s) rooted at `src` with dominant language c (cohesion 0.66). Central symbols: `ACCEPT_DOC`, `ACCEPT_FONT`, `ACCEPT_IMAGE`, `ACCEPT_MEDIA`, `DNR_HOST_MAX`, `DNR_MAX_DOMAIN_ENTRIES`, `DNR_MAX_EXTS`, `DNR_MAX_EXT_PATH`. Core file: `src/ext_api.c` (77 symbols). Documented purpose: Request metadata (spec/req_meta.md) over two hostile URLs. Oracle: what is written is one header.
 
 ## Files
 
@@ -14,7 +14,7 @@ This community groups 44 file(s) rooted at `src` with dominant language c (cohes
 |------|----------|-------|---------|-----|
 | `src/dnr.c` | c | utility | 58 | yes |
 | `src/dnr_regex.c` | c | utility | 50 | no |
-| `src/ext_api.c` | c | presentation | 73 | no |
+| `src/ext_api.c` | c | presentation | 77 | no |
 | `src/ext_host.c` | c | utility | 14 | no |
 | `src/ext_msg.c` | c | utility | 23 | no |
 
@@ -24,7 +24,7 @@ This community groups 44 file(s) rooted at `src` with dominant language c (cohes
 |------|----------|-------|---------|-----|
 | `include/dnr.h` | h | utility | 17 | no |
 | `include/dnr_regex.h` | h | utility | 10 | no |
-| `include/ext_api.h` | h | presentation | 28 | no |
+| `include/ext_api.h` | h | presentation | 30 | no |
 | `include/ext_host.h` | h | utility | 12 | no |
 | `include/ext_msg.h` | h | utility | 33 | no |
 
@@ -34,7 +34,7 @@ This community groups 44 file(s) rooted at `src` with dominant language c (cohes
 |------|----------|-------|---------|-----|
 | `tests/test_dnr.c` | c | testing | 10 | no |
 | `tests/test_dnr_regex.c` | c | testing | 6 | no |
-| `tests/test_ext_api.c` | c | testing | 12 | no |
+| `tests/test_ext_api.c` | c | testing | 14 | no |
 | `tests/test_ext_msg.c` | c | testing | 8 | no |
 | `tests/test_json_lite.c` | c | testing | 8 | no |
 

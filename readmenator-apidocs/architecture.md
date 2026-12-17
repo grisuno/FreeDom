@@ -4,7 +4,7 @@
 
 ## Architecture Overview
 
-26 components stacked in 8 dependency tiers (weighted Eades-Lin-Smyth ordering: arrows point from dependent to dependency, top to bottom). Labels are import counts, thick arrows the top quartile; 28 transitively implied edges are omitted. Dashed red arrows are upward dependencies: the smallest set of imports that closes every cycle and breaks the layering. Cyan components hold entry points. Interactive version: `readmenator-apidocs/index.html#/flows`.
+26 components stacked in 8 dependency tiers (weighted Eades-Lin-Smyth ordering: arrows point from dependent to dependency, top to bottom). Labels are import counts, thick arrows the top quartile; 29 transitively implied edges are omitted. Dashed red arrows are upward dependencies: the smallest set of imports that closes every cycle and breaks the layering. Cyan components hold entry points. Interactive version: `readmenator-apidocs/index.html#/flows`.
 
 Upward dependencies to fix first: `src: page_view_internal` -> `src: tab_internal` (12 imports); `src: tab_internal` -> `include: tab` (8 imports); `src: page_view_internal` -> `include: tab` (6 imports); `src: page_view_internal` -> `src: css_internal` (6 imports); `src: prefetch` -> `src: tab_internal` (4 imports); `src: ext_api` -> `include: tab` (4 imports); `src: svg_render` -> `src: tab_internal` (3 imports); `src: svg_render` -> `src: css_internal` (3 imports); `src: ext_api` -> `src: page_view_internal` (3 imports); `include: bui_chrome` -> `src: page_view_internal` (3 imports); `src: tab_internal` -> `src: tab_parent` (2 imports); `src: text_shape` -> `src: page_view_internal` (2 imports); `src: svg_render` -> `src: page_view_internal` (2 imports); `src: tab_child_ev` -> `src: tab_internal` (2 imports); `src: secure_fetch` -> `src: tab_internal` (2 imports); `src: ext_api` -> `src: tab_internal` (2 imports); `include: http_cache` -> `src: page_view_internal` (2 imports); `src: text_shape` -> `include: tab` (1 imports); `src: text_shape` -> `src: tab_internal` (1 imports); `src: text_shape` -> `src: ext_api` (1 imports); `src: prefetch` -> `include: tab` (1 imports); `include: pres_hints` -> `src: page_view_internal` (1 imports); `include: pres_hints` -> `src: css_internal` (1 imports); `src: page_view_internal` -> `src: tab_parent` (1 imports); `src: secure_fetch` -> `src: page_view_internal` (1 imports); `include: http_cache` -> `src: tab_internal` (1 imports); `gui` -> `include: tab` (1 imports); `include: mse_player` -> `src: tab_internal` (1 imports); `include: mse_player` -> `src: page_view_internal` (1 imports); `include: bui_chrome` -> `src: prefetch` (1 imports); `include: bui_chrome` -> `src: css_internal` (1 imports)
 
@@ -39,7 +39,7 @@ flowchart TB
     end
     subgraph lane_3["Tier 4"]
         direction LR
-        n_c2["src: page_view_internal<br/>61 files, 1652 symbols<br/>Core / utility"]:::cycle
+        n_c2["src: page_view_internal<br/>61 files, 1661 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_4["Tier 5"]
         direction LR
@@ -51,13 +51,13 @@ flowchart TB
     end
     subgraph lane_5["Tier 6"]
         direction LR
-        n_c5["src: ext_api<br/>35 files, 755 symbols<br/>Core / utility"]:::cycle
-        n_c6["include: http_cache<br/>23 files, 286 symbols<br/>Core / utility"]:::cycle
+        n_c5["src: ext_api<br/>35 files, 761 symbols<br/>Core / utility"]:::cycle
+        n_c6["include: http_cache<br/>23 files, 288 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_6["Tier 7"]
         direction LR
-        n_c9["include: bui_chrome<br/>21 files, 332 symbols<br/>Core / utility"]:::cycle
-        n_c7["gui<br/>30 files, 1326 symbols<br/>Core / utility"]:::cycle
+        n_c9["include: bui_chrome<br/>21 files, 337 symbols<br/>Core / utility"]:::cycle
+        n_c7["gui<br/>31 files, 1360 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_7["Tier 8 - foundation"]
         direction LR
@@ -72,7 +72,6 @@ flowchart TB
     n_c1 -->|"1"| n_c22
     n_c1 -->|"1"| n_c3
     n_c10 ==>|"6"| n_c1
-    n_c12 -->|"1"| n_c11
     n_c12 -->|"1"| n_c5
     n_c13 -->|"1"| n_c11
     n_c17 -->|"1"| n_c2
@@ -118,7 +117,7 @@ flowchart TB
     n_c12 <-.-|"1 upward"| n_c9
     n_c2 <-.-|"3 upward"| n_c9
     n_c3 <-.-|"1 upward"| n_c9
-    linkStyle 24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54 stroke:#f87171,stroke-width:2px;
+    linkStyle 23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53 stroke:#f87171,stroke-width:2px;
     n_c17 ~~~ n_c1
     n_c1 ~~~ n_c3
     n_c3 ~~~ n_c2

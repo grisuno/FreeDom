@@ -417,7 +417,7 @@ Gathers what the chrome painter shows; titles/loading must hold UI_MAX_TABS.
 | `loading` | `int *` |  |  |
 | `v` | `bui_chrome_view *` |  |  |
 
-*Calls:* [`bookmark_star_state`](gui.bui_shared.h.md#bookmark_star_state), [`now_ms`](gui.bui_shared.h.md#now_ms), [`tab_title`](gui.bui_shared.h.md#tab_title), [`UI_HOT_PART`](gui.bui_window.h.md#ui_hot_part), [`UI_HOT_TAB`](gui.bui_window.h.md#ui_hot_tab)
+*Calls:* [`bookmark_star_state`](gui.bui_shared.h.md#bookmark_star_state), [`ext_action_name`](gui.bui_shared.h.md#ext_action_name), [`ext_panel_action`](gui.bui_shared.h.md#ext_panel_action), [`now_ms`](gui.bui_shared.h.md#now_ms), [`tab_title`](gui.bui_shared.h.md#tab_title), [`UI_HOT_PART`](gui.bui_window.h.md#ui_hot_part), [`UI_HOT_TAB`](gui.bui_window.h.md#ui_hot_tab)
 
 ---
 
@@ -425,7 +425,7 @@ Gathers what the chrome painter shows; titles/loading must hold UI_MAX_TABS.
 
 ### `redraw`
 
-`function` | [gui/bui_events.c:783](../../gui/bui_events.c#L783)
+`function` | [gui/bui_events.c:786](../../gui/bui_events.c#L786)
 
 ```c
 void redraw(browser_window *w)
@@ -447,7 +447,7 @@ void redraw(browser_window *w)
 
 ### `resizes`
 
-`function` | [gui/bui_events.c:859](../../gui/bui_events.c#L859)
+`function` | [gui/bui_events.c:862](../../gui/bui_events.c#L862)
 
 ```c
 * when the window resizes (a no-op for the other modes). */ if (w->reader) apply_theme(w);
@@ -467,7 +467,7 @@ void redraw(browser_window *w)
 
 ### `wl_array_for_each`
 
-`function` | [gui/bui_events.c:867](../../gui/bui_events.c#L867)
+`function` | [gui/bui_events.c:870](../../gui/bui_events.c#L870)
 
 ```c
 wl_array_for_each(st, states)

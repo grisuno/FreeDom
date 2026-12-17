@@ -371,7 +371,7 @@ static int looks_like_host(const c...`
 - Language: c
 - Symbols:
   - `url_parts` (struct, line 74)
-  - `sbuf` (struct, line 755)
+  - `sbuf` (struct, line 756)
   - `dup_n` (function, line 16) `static char *dup_n(const char *s, size_t n)`
   - `lower` (function, line 25) `static char lower(char c)`
   - `eq_ci` (function, line 27) `static int eq_ci(const char *a, size_t al, const char *b, size_t bl)`
@@ -412,18 +412,18 @@ static int looks_like_host(const c...`
   - `wx_buf_take` (function, line 551) `uint8_t *wx_buf_take(wx_buf *b, size_t *len)`
   - `wx_bundle_ext_mask` (function, line 562) `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n)`
   - `wx_bundle_decode` (function, line 579) `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)`
-  - `sput` (function, line 757) `static void sput(sbuf *s, const char *t, size_t l)`
-  - `ident_ok` (function, line 775) `static int ident_ok(const char *c)`
-  - `wx_js_program_ch` (function, line 784) `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
+  - `sput` (function, line 758) `static void sput(sbuf *s, const char *t, size_t l)`
+  - `ident_ok` (function, line 776) `static int ident_ok(const char *c)`
+  - `wx_js_program_ch` (function, line 785) `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
           ...`
-  - `SLIT` (function, line 797) `SLIT(&s, "(function()`
-  - `wx_js_program` (function, line 826) `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)`
+  - `SLIT` (function, line 798) `SLIT(&s, "(function()`
+  - `wx_js_program` (function, line 827) `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)`
   - `WX_MAX_PATTERN_LEN` (macro, line 8) `#define WX_MAX_PATTERN_LEN`
   - `WX_MAX_PATH_LEN` (macro, line 9) `#define WX_MAX_PATH_LEN`
   - `WX_ID_MAX` (macro, line 10) `#define WX_ID_MAX`
   - `WX_HDR` (macro, line 11) `#define WX_HDR`
   - `WX_ITEM_HDR` (macro, line 12) `#define WX_ITEM_HDR`
-  - `SLIT` (macro, line 773) `#define SLIT(s, lit)`
+  - `SLIT` (macro, line 774) `#define SLIT(s, lit)`
 - Depends on: `include/json_lite.h`, `include/webext.h`
 
 ## src/webext_store.c

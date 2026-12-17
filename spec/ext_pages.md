@@ -70,3 +70,26 @@ Abierto (hito b): botón de la acción en la barra y popup como panel anclado; m
 en una pestaña, la pestaña activa es él mismo (uBOL dice «not a website», como Firefox al abrir el
 popup en una pestaña). `web_accessible_resources`, red de una página de extensión con permisos de
 host, CSP de extensión (los scripts en línea de una página de extensión corren).
+
+## 7. Hito b (tanda 139): botón de la acción y popup como panel
+
+**Barra.** Cada extensión con `popup` tiene un botón redondo entre la píldora de la URL y el menú
+(como los botones de acción fijados de Firefox), a lo sumo `CHL_MAX_ACTIONS` (6); la píldora cede
+su ancho, y si quedara por debajo de `CHL_ACTIONS_MIN_URL` los botones no se muestran.
+`chl_set_actions` (puro) los coloca y `chl_hit` responde `CHL_PART_ACTION` con su índice: pintor y
+puntero leen la MISMA geometría.
+
+**Panel.** Un clic en el botón abre el popup en un worker confinado propio (paquete de página, red =
+el paquete) y lo pinta en un panel anclado bajo el botón, alineado a su derecha, de
+`EXT_POPUP_W`×(alto del contenido, entre `EXT_POPUP_MIN_H` y `EXT_POPUP_MAX_H`). El popup es una
+ventana con uid propio pero **no** una pestaña: `tabs.query({active:true})` sigue siendo la página
+que el usuario mira (lo que uBOL necesita). Un clic dentro va a su worker (hit-test sobre la misma
+maquetación que lo pinta); un clic fuera, `Esc`, otro botón o cambiar de pestaña lo cierran; al
+cerrarse, sus peticiones y puertos se cierran (`ext_window_gone`).
+
+| Dado | Cuando | Entonces |
+| :-- | :-- | :-- |
+| barra de 1200 px, 2 acciones | `chl_set_actions` | dos botones a la izquierda del menú, la píldora termina antes del primero |
+| barra de 400 px, 2 acciones | `chl_set_actions` | ningún botón (la píldora no cede por debajo del mínimo) |
+| un punto sobre el 2.º botón | `chl_hit` | `CHL_PART_ACTION`, índice 1 |
+| 9 acciones | `chl_set_actions` | 6 botones |

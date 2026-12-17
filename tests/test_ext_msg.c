@@ -108,6 +108,15 @@ static void test_round_trips(void **state) {
     assert_string_equal(d.data, "r\t3\t5");
     xm_delivery_free(&d);
     assert_int_equal(xm_from_bg(&x, 2, "r\t1\t5", 5, &d), 0);     /* only once */
+    /* a window that is no tab (an extension's popup, tab_uid 0): Chrome's sender has no tab */
+    xm_router xp;
+    xm_init(&xp);
+    xm_sender pop = { 9, 0, "moz-extension://e/popup.html", NULL, 0 };
+    assert_int_equal(xm_from_window(&xp, &pop, 2, m1, sizeof m1 - 1, &d), 1);
+    assert_true(d.to_bg);
+    assert_non_null(strstr(d.data, "{\"url\":\"moz-extension://e/popup.html\"}\t{\"q\":1}"));
+    assert_null(strstr(d.data, "\"tab\""));
+    xm_delivery_free(&d);
     /* a window cannot answer a bg request it was not asked, nor send bg-only kinds */
     assert_int_equal(xm_from_window(&x, &s, 2, "r\t1\t5", 5, &d), 0);
     assert_int_equal(xm_from_window(&x, &s, 2, "R\t1\t5", 5, &d), 0);

@@ -1,12 +1,12 @@
 # GraphRAG Community Reports
 
-Entities: 14064 | Relationships: 26402 | Communities: 24 | Themes: 6 | Text units: 13256
+Entities: 14126 | Relationships: 26497 | Communities: 24 | Themes: 6 | Text units: 13317
 
 Query with `readmenator . ask "<question>"` (local: BM25 + Personalized PageRank; global: map-reduce over these reports) or the MCP tool `readmenator.graphrag`.
 
 ## Project overview (`root`, root, rating 7.0)
 
-684 files in 24 communities and 6 themes. Highest-impact communities: src: tab_internal (7.0), src: page_view_internal (6.4), include: tab (6.0). God nodes: gui/bui_window.h, src/tab_internal.h, include/css.h, gui/bui_shared.h, include/js_sandbox.h.
+685 files in 24 communities and 6 themes. Highest-impact communities: src: tab_internal (7.0), src: page_view_internal (6.4), include: tab (6.0). God nodes: gui/bui_window.h, src/tab_internal.h, include/css.h, gui/bui_shared.h, include/js_sandbox.h.
 
 - [src: tab_internal] rating 7.0: `include/js_sandbox.h` ranks 1 by PageRank, 38 importers, 38 symbols: js_limits: Per-evaluation resource limits.
 - [src: page_view_internal] rating 6.4: `include/css.h` ranks 1 by PageRank, 44 importers, 152 symbols: css_style: A resolved presentation.
@@ -14,7 +14,7 @@ Query with `readmenator . ask "<question>"` (local: BM25 + Personalized PageRank
 - [src: css_internal] rating 3.2: `include/css_color.h` ranks 1 by PageRank, 15 importers, 7 symbols: cc_pack: Packs a color into a non-negative 0x00RRGGBB integer (suitable for transport * and for the pipeline's "no color" sentinel of -1).
 - [src: secure_fetch] rating 2.5: `include/secure_fetch.h` ranks 1 by PageRank, 8 importers, 50 symbols: sf_chain_info: Minimal view of the verified certificate chain, used by sf_check_chain_policy. * Kept as plain data so the policy check is a pure, directly testable function.
 - [src: ext_api] rating 2.3: `include/req_meta.h` ranks 1 by PageRank, 10 importers, 18 symbols: req_meta -- the request headers that say what a request is for and who asks (spec/req_meta.md).
-- [gui] rating 2.3: `gui/bui_shared.h` ranks 1 by PageRank, 29 importers, 424 symbols: repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const rc_layout *L); void fip_reveal(browser_window *w, double content_h); void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L...
+- [gui] rating 2.3: `gui/bui_shared.h` ranks 1 by PageRank, 30 importers, 438 symbols: repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const rc_layout *L); void fip_reveal(browser_window *w, double content_h); void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L...
 - [include: http_cache] rating 2.0: `include/local_store.h` ranks 1 by PageRank, 9 importers, 11 symbols: ls_free: Passphrase variant: generates a random salt, derives the key with Argon2id, * and stores the salt in the container so ls_open_passphrase can re-derive. ls_status ls_seal_passphrase(const uint8_t *passphrase, size_t pass_len...
 - Key entities: file:tests/test_js_dom.c, file:src/tab_internal.h, file:tests/test_css.c, file:tests/test_page_view.c, file:gui/bui_window.h, file:include/tab.h
 - Children: t0, t1, t2, t3, t4, t5
@@ -54,13 +54,13 @@ Theme of 5 communities and 155 files: src: page_view_internal (82 files, rating 
 
 ## include: tab + src: secure_fetch +3 (`t0`, theme, rating 6.0)
 
-Theme of 5 communities and 219 files: include: tab (104 files, rating 6.0); src: secure_fetch (45 files, rating 2.5); gui (30 files, rating 2.3); include: http_cache (32 files, rating 2.0); include: download (8 files, rating 0.4).
+Theme of 5 communities and 220 files: include: tab (104 files, rating 6.0); src: secure_fetch (45 files, rating 2.5); gui (31 files, rating 2.3); include: http_cache (32 files, rating 2.0); include: download (8 files, rating 0.4).
 
 - [include: tab] `gui/bui_window.h` ranks 1 by PageRank, 1 importers, 76 symbols: ui_input_state: Live editable state for one form text control, aliasing a block of the current rd_doc (not owned; valid until the doc is replaced).
 - [include: tab] `include/freebug.h` ranks 2 by PageRank, 15 importers, 18 symbols: fb_entry: One captured console message. text and file are owned by the buffer (NUL-terminated). file/line/col are an optional source location (developer aid): file is NULL and line/col 0 when the location is unknown (e.g. a plain *...
 - [src: secure_fetch] `include/secure_fetch.h` ranks 1 by PageRank, 8 importers, 50 symbols: sf_chain_info: Minimal view of the verified certificate chain, used by sf_check_chain_policy. * Kept as plain data so the policy check is a pure, directly testable function.
 - [src: secure_fetch] `include/anti_fp.h` ranks 2 by PageRank, 8 importers, 30 symbols: fp_accept_language_header: #define FP_USER_AGENT \ "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0" #define FP_ACCEPT_LANGUAGE        "en-US,en"       /* list form (navigator.languages) #define...
-- [gui] `gui/bui_shared.h` ranks 1 by PageRank, 29 importers, 424 symbols: repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const rc_layout *L); void fip_reveal(browser_window *w, double content_h); void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L...
+- [gui] `gui/bui_shared.h` ranks 1 by PageRank, 30 importers, 438 symbols: repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const rc_layout *L); void fip_reveal(browser_window *w, double content_h); void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L...
 - [gui] `gui/bui_layout.h` ranks 2 by PageRank, 1 importers, 82 symbols: rc_box: One painted block box (Hito 23b-8 Step C): a border-box rectangle in layout space with its author decoration, painted behind the rows it encloses.
 - [include: http_cache] `include/local_store.h` ranks 1 by PageRank, 9 importers, 11 symbols: ls_free: Passphrase variant: generates a random salt, derives the key with Argon2id, * and stores the salt in the container so ls_open_passphrase can re-derive. ls_status ls_seal_passphrase(const uint8_t *passphrase, size_t pass_len...
 - [include: http_cache] `include/prefs.h` ranks 2 by PageRank, 7 importers, 18 symbols: prefs_init: Safe defaults (a virgin session: everything private/off, zoom 100%, * remember_history on).
@@ -70,7 +70,7 @@ Theme of 5 communities and 219 files: include: tab (104 files, rating 6.0); src:
 
 ## src: ext_api + include: bui_chrome +2 (`t3`, theme, rating 2.3)
 
-Theme of 4 communities and 104 files: src: ext_api (44 files, rating 2.3); include: bui_chrome (26 files, rating 1.4); src: text_shape (17 files, rating 0.9); src: prefetch (17 files, rating 0.8).
+Theme of 4 communities and 104 files: src: ext_api (44 files, rating 2.3); include: bui_chrome (26 files, rating 1.5); src: text_shape (17 files, rating 0.9); src: prefetch (17 files, rating 0.8).
 
 - [src: ext_api] `include/req_meta.h` ranks 1 by PageRank, 10 importers, 18 symbols: req_meta -- the request headers that say what a request is for and who asks (spec/req_meta.md).
 - [src: ext_api] `include/json_lite.h` ranks 2 by PageRank, 9 importers, 22 symbols: jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else).
@@ -100,7 +100,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 
 - [tools] `tools/guitime.py` ranks 1 by PageRank, 3 importers, 3 symbols: guitime -- how long the REAL Freedom window takes from "navigate" to "painted and idle".
 - [tools] `tools/guiscroll.py` ranks 2 by PageRank, 0 importers, 4 symbols: guiscroll -- what one frame costs in the REAL Freedom window while the user scrolls.  guitime measures "navigate -> painted and idle"; this measures the frames AFTER that: the page is loaded in a nested weston (Xvfb + weston, pixman...
-- Key entities: file:tools/guitime.py, file:tools/guishot.py
+- Key entities: file:tools/guitime.py, file:tools/guistall.py
 - Children: c20
 - Theme rating = highest child community rating.
 
@@ -112,7 +112,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - `include/html_parse.h` ranks 2 by PageRank, 28 importers, 26 symbols: hp_script: One executable <script>.
 - `include/dom.h` ranks 3 by PageRank, 26 importers, 35 symbols: dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: * "after this node" and "first" cannot be expressed by an element-only reference).
 - Hotspot `src/tab_internal.h`: 111 symbols, 112 connections (score 0.43).
-- Hotspot `tests/test_js_dom.c`: 316 symbols, 34 connections (score 0.40).
+- Hotspot `tests/test_js_dom.c`: 316 symbols, 34 connections (score 0.39).
 - Dependency cycle: js_dom.h -> js_location.h -> js_dom.h.
 - Taint: 3 paths reach this group via input.
 - Key entities: file:tests/test_js_dom.c, file:src/tab_internal.h, file:src/js_dom.c, file:src/js_sandbox.c, file:include/js_sandbox.h, file:include/dom.h, file:tests/test_js_sandbox.c, file:tests/test_url.c
@@ -125,7 +125,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - `include/css.h` ranks 1 by PageRank, 44 importers, 152 symbols: css_style: A resolved presentation.
 - `include/css_counter.h` ranks 2 by PageRank, 4 importers, 20 symbols: cnt_hash: FNV-1a over `len` bytes of an identifier, ASCII case preserved (identifiers are * case-sensitive).
 - `include/css_select.h` ranks 3 by PageRank, 16 importers, 45 symbols: css_attr_match: Sub-selector for :not()/:is()/:where(): simple compounds with only * tag/.class/#id/[attr]/simple pseudo-classes, joined by descendant/child combinators.
-- Hotspot `tests/test_css.c`: 381 symbols, 19 connections (score 0.41).
+- Hotspot `tests/test_css.c`: 381 symbols, 19 connections (score 0.40).
 - Hotspot `src/page_view_internal.h`: 201 symbols, 52 connections (score 0.34).
 - 16 layer violations, e.g. render_doc.c (presentation) -> data_url.h (data_access).
 - Taint: 3 paths reach this group via input.
@@ -134,13 +134,13 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 
 ## include: tab (`c0`, community, rating 6.0)
 
-104 files under include (c 73, h 31), mostly utility. Core file gui/bui_window.h (PageRank 0.0146, imported by 1 files): ui_input_state: Live editable state for one form text control, aliasing a block of the current rd_doc (not owned; valid until the doc is replaced). Key abstractions: ui_input_state, ui_image, ui_bg_image, page_live, tab_ctx, browser_window. Depends on src: page_view_internal (14), src: secure_fetch (8), src: tab_internal (7). Used by src: tab_internal (10), src: page_view_internal (6), src: ext_api (5).
+104 files under include (c 73, h 31), mostly utility. Core file gui/bui_window.h (PageRank 0.0150, imported by 1 files): ui_input_state: Live editable state for one form text control, aliasing a block of the current rd_doc (not owned; valid until the doc is replaced). Key abstractions: ui_input_state, ui_image, ui_bg_image, page_live, tab_ctx, browser_window. Depends on src: page_view_internal (14), src: secure_fetch (8), src: tab_internal (7). Used by src: tab_internal (10), src: page_view_internal (6), src: ext_api (5).
 
 - `gui/bui_window.h` ranks 1 by PageRank, 1 importers, 76 symbols: ui_input_state: Live editable state for one form text control, aliasing a block of the current rd_doc (not owned; valid until the doc is replaced).
 - `include/freebug.h` ranks 2 by PageRank, 15 importers, 18 symbols: fb_entry: One captured console message. text and file are owned by the buffer (NUL-terminated). file/line/col are an optional source location (developer aid): file is NULL and line/col 0 when the location is unknown (e.g. a plain *...
 - `include/tab.h` ranks 3 by PageRank, 13 importers, 80 symbols: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState (replace == 0) or replaceState (replace == 1) to url, an absolute same-origin URL * the parent re-validated against the page URL.
 - Hotspot `gui/bui_window.h`: 76 symbols, 206 connections (score 0.67).
-- Hotspot `include/tab.h`: 80 symbols, 28 connections (score 0.16).
+- Hotspot `include/tab.h`: 80 symbols, 28 connections (score 0.15).
 - 2 layer violations, e.g. test_js_adopt.c (testing) -> page_view.h (presentation).
 - Taint: 9 paths reach this group via input.
 - Dataflow: 2 INFERRED issues (first: UNCHECKED_ALLOC in LLVMFuzzerTestOneInput).
@@ -149,12 +149,12 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 
 ## src: css_internal (`c3`, community, rating 3.2)
 
-46 files under src (c 32, h 14), mostly utility. Core file include/css_color.h (PageRank 0.0126, imported by 15 files): cc_pack: Packs a color into a non-negative 0x00RRGGBB integer (suitable for transport * and for the pipeline's "no color" sentinel of -1). Key abstractions: cc_rgb, cc_status, FREEDOM_CSS_COLOR_H, b, cc_pack, CC_COLOR_CURRENT. Depends on src: page_view_internal (21), src: text_shape (1). Used by src: page_view_internal (6), include: tab (5), src: svg_render (3).
+46 files under src (c 32, h 14), mostly utility. Core file include/css_color.h (PageRank 0.0125, imported by 15 files): cc_pack: Packs a color into a non-negative 0x00RRGGBB integer (suitable for transport * and for the pipeline's "no color" sentinel of -1). Key abstractions: cc_rgb, cc_status, FREEDOM_CSS_COLOR_H, b, cc_pack, CC_COLOR_CURRENT. Depends on src: page_view_internal (21), src: text_shape (1). Used by src: page_view_internal (6), include: tab (5), src: svg_render (3).
 
 - `include/css_color.h` ranks 1 by PageRank, 15 importers, 7 symbols: cc_pack: Packs a color into a non-negative 0x00RRGGBB integer (suitable for transport * and for the pipeline's "no color" sentinel of -1).
 - `include/css_mq.h` ranks 2 by PageRank, 5 importers, 12 symbols: cmq_container: @container condition s[0,len) (optionally led by a container name) is SURELY true for every container no wider than max_width: it must be a pure width interval (width/inline-size comparisons joined by `and`) true at width...
 - `include/css_decl.h` ranks 3 by PageRank, 12 importers, 15 symbols: The sheet's two string pools -- background url()s, and the ::before/::after
-- Hotspot `src/css_internal.h`: 198 symbols, 48 connections (score 0.33).
+- Hotspot `src/css_internal.h`: 198 symbols, 48 connections (score 0.32).
 - Hotspot `src/canvas2d.c`: 80 symbols, 12 connections (score 0.11).
 - Taint: 2 paths reach this group via input.
 - Key entities: file:src/css_internal.h, file:src/css.c, file:src/canvas2d.c, file:src/css_box.c, file:include/canvas2d.h, file:src/css_expand.c, file:src/css_expand_fx.c, file:src/css_mq.c
@@ -168,7 +168,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - `include/anti_fp.h` ranks 2 by PageRank, 8 importers, 30 symbols: fp_accept_language_header: #define FP_USER_AGENT \ "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0" #define FP_ACCEPT_LANGUAGE        "en-US,en"       /* list form (navigator.languages) #define...
 - `include/identity.h` ranks 3 by PageRank, 7 importers, 22 symbols: idn_defaults: typedef struct idn_config { char   user_agent[IDN_UA_MAX];  /* "" = FP_USER_AGENT char   languages[IDN_LANG_MAX]; /* "" = the anti_fp default; comma-separated tags int    geo_mode;                /* idn_geo_mode double...
 - Hotspot `src/secure_fetch.c`: 91 symbols, 27 connections (score 0.16).
-- Hotspot `tests/test_secure_fetch.c`: 64 symbols, 19 connections (score 0.12).
+- Hotspot `tests/test_secure_fetch.c`: 64 symbols, 19 connections (score 0.11).
 - 2 layer violations, e.g. test_about_page.c (testing) -> about_page.h (presentation).
 - Surprising bridge: fuzz_style_set.c <-> fuzz_wire_identity.c (11 hops across communities).
 - Key entities: file:src/secure_fetch.c, file:tests/test_secure_fetch.c, file:include/secure_fetch.h, file:src/browser.c, file:include/anti_fp.h, file:include/browser.h, file:src/settings_page.c, file:tests/test_browser.c
@@ -182,23 +182,23 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - `include/json_lite.h` ranks 2 by PageRank, 9 importers, 22 symbols: jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else).
 - `include/dnr.h` ranks 3 by PageRank, 4 importers, 17 symbols: dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the load order).
 - Hotspot `src/webext_store.c`: 57 symbols, 23 connections (score 0.12).
-- Hotspot `tests/test_webext.c`: 37 symbols, 23 connections (score 0.10).
+- Hotspot `src/ext_api.c`: 77 symbols, 12 connections (score 0.11).
 - 1 layer violations, e.g. test_ext_api.c (testing) -> ext_api.h (presentation).
 - Key entities: file:src/ext_api.c, file:src/webext_store.c, file:src/dnr.c, file:src/frame_host.c, file:src/webext.c, file:src/dnr_regex.c, file:include/webext.h, file:tests/test_webext.c
 - Rating 2.3/10 = 7 x PageRank share 0.32 + 3 x risk 0.00. Internal imports: 57.
 
 ## gui (`c7`, community, rating 2.3)
 
-30 files under gui (c 28, h 2), mostly utility. Core file gui/bui_shared.h (PageRank 0.0183, imported by 29 files): repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const rc_layout *L); void fip_reveal(browser_window *w, double content_h); void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L... Key abstractions: repl_fx, FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. Depends on include: tab (1). Used by include: http_cache (1).
+31 files under gui (c 29, h 2), mostly utility. Core file gui/bui_shared.h (PageRank 0.0188, imported by 30 files): repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const rc_layout *L); void fip_reveal(browser_window *w, double content_h); void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L... Key abstractions: repl_fx, FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. Depends on include: tab (1). Used by include: http_cache (1).
 
-- `gui/bui_shared.h` ranks 1 by PageRank, 29 importers, 424 symbols: repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const rc_layout *L); void fip_reveal(browser_window *w, double content_h); void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L...
+- `gui/bui_shared.h` ranks 1 by PageRank, 30 importers, 438 symbols: repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const rc_layout *L); void fip_reveal(browser_window *w, double content_h); void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L...
 - `gui/bui_layout.h` ranks 2 by PageRank, 1 importers, 82 symbols: rc_box: One painted block box (Hito 23b-8 Step C): a border-box rectangle in layout space with its author decoration, painted behind the rows it encloses.
 - `gui/browser_ui.c` ranks 3 by PageRank, 0 importers, 47 symbols: now_ms: Owns the window lifecycle: shm buffers, the redraw entry point, the pointer, the seat/registry wiring and the public API (include/ui.h).
-- Hotspot `gui/bui_shared.h`: 424 symbols, 31 connections (score 0.49).
-- Hotspot `gui/bui_layout.h`: 82 symbols, 3 connections (score 0.09).
+- Hotspot `gui/bui_shared.h`: 438 symbols, 32 connections (score 0.49).
+- Hotspot `gui/bui_layout.h`: 82 symbols, 3 connections (score 0.08).
 - Dataflow: 48 INFERRED issues (first: DEAD_STORE in paint_box_borders).
 - Key entities: file:gui/bui_shared.h, file:gui/bui_layout.h, file:gui/bui_load.c, file:gui/bui_fetch.c, file:gui/bui_items.c, file:gui/bui_nav.c, file:gui/bui_keys.c, file:gui/browser_ui.c
-- Rating 2.3/10 = 7 x PageRank share 0.32 + 3 x risk 0.00. Internal imports: 29.
+- Rating 2.3/10 = 7 x PageRank share 0.33 + 3 x risk 0.00. Internal imports: 30.
 
 ## include: http_cache (`c6`, community, rating 2.0)
 
@@ -208,7 +208,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - `include/prefs.h` ranks 2 by PageRank, 7 importers, 18 symbols: prefs_init: Safe defaults (a virgin session: everything private/off, zoom 100%, * remember_history on).
 - `include/zoom.h` ranks 3 by PageRank, 5 importers, 10 symbols: zm_clamp: stops (50..300) so Ctrl + / Ctrl - land on predictable values, like a mainstream browser.
 - Hotspot `src/http_cache.c`: 38 symbols, 20 connections (score 0.09).
-- Hotspot `gui/ui_render.c`: 29 symbols, 13 connections (score 0.07).
+- Hotspot `gui/ui_render.c`: 29 symbols, 13 connections (score 0.06).
 - 4 layer violations, e.g. http_cache.h (presentation) -> local_store.h (data_access).
 - Key entities: file:src/http_cache.c, file:gui/ui_render.c, file:src/local_store.c, file:src/prefs.c, file:include/ui.h, file:include/prefs.h, file:include/http_cache.h, file:tests/test_profile.c
 - Rating 2.0/10 = 7 x PageRank share 0.28 + 3 x risk 0.00. Internal imports: 39.
@@ -220,13 +220,13 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - `include/mse_store.h` ranks 1 by PageRank, 4 importers, 20 symbols: mst_remove: Copies a media segment in.
 - `include/mse_wire.h` ranks 2 by PageRank, 6 importers, 22 symbols: mw_req_ok: #define MW_F_SEEKING 8u typedef struct mw_rep { int32_t   status;             /* 0, or a positive mst_status, or -1: no player here uint32_t  flags; int64_t   pos_us; uint64_t  bytes;              /* held by the named...
 - `include/media_frames.h` ranks 3 by PageRank, 9 importers, 20 symbols: mf_frame: media_frames -- bounded decoded video frames for drawImage(video) on trusted pages (spec/media_frames.md).
-- Hotspot `tests/test_tab.c`: 233 symbols, 35 connections (score 0.32).
+- Hotspot `tests/test_tab.c`: 233 symbols, 35 connections (score 0.31).
 - Hotspot `src/mse_player.c`: 51 symbols, 15 connections (score 0.09).
 - Taint: 2 paths reach this group via input.
 - Key entities: file:tests/test_tab.c, file:src/mse_player.c, file:src/fmp4.c, file:include/media_frames.h, file:include/mse_wire.h, file:tests/test_css_import.c, file:include/css_import.h, file:include/mse_store.h
 - Rating 1.5/10 = 7 x PageRank share 0.22 + 3 x risk 0.00. Internal imports: 31.
 
-## include: bui_chrome (`c9`, community, rating 1.4)
+## include: bui_chrome (`c9`, community, rating 1.5)
 
 26 files under include (c 19, h 7), mostly utility. Core file include/hls.h (PageRank 0.0048, imported by 6 files): hls_segment: or variant info. Key abstractions: hls_status, hls_segment, hls_variant, hls_playlist, FREEDOM_HLS_H, hls_select_variant. Depends on src: page_view_internal (3), src: css_internal (1), src: text_shape (1). Used by include: tab (5), src: page_view_internal (3), src: ext_api (2).
 
@@ -236,8 +236,8 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - Hotspot `gui/bui_chrome.c`: 71 symbols, 5 connections (score 0.08).
 - Hotspot `gui/browser_ui_internal.h`: 28 symbols, 18 connections (score 0.08).
 - 2 layer violations, e.g. render_policy.c (presentation) -> data_url.h (data_access).
-- Key entities: file:gui/bui_chrome.c, file:include/chrome_layout.h, file:gui/browser_ui_internal.h, file:include/app_menu.h, file:include/video_controls.h, file:tests/test_hls.c, file:src/hls.c, file:src/chrome_layout.c
-- Rating 1.4/10 = 7 x PageRank share 0.21 + 3 x risk 0.00. Internal imports: 26.
+- Key entities: file:gui/bui_chrome.c, file:include/chrome_layout.h, file:gui/browser_ui_internal.h, file:include/app_menu.h, file:include/video_controls.h, file:tests/test_hls.c, file:src/chrome_layout.c, file:src/hls.c
+- Rating 1.5/10 = 7 x PageRank share 0.21 + 3 x risk 0.00. Internal imports: 26.
 
 ## src: tab_parent (`c10`, community, rating 1.2)
 
@@ -283,7 +283,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - `include/image_decode.h` ranks 1 by PageRank, 8 importers, 14 symbols: img_pixels: A decoded bitmap that owns its pixel buffer.
 - `include/svg_render.h` ranks 2 by PageRank, 7 importers, 19 symbols: sv_shape: One paintable shape, already resolved: presentation attributes inherited from the <g> chain, and `m` the flattened affine transform of that chain (a,b,c,d,e,f in Cairo order).
 - `include/svg_raster.h` ranks 3 by PageRank, 5 importers, 5 symbols: sr_sniff: 1 when the first element of the document (after BOM, whitespace, the XML * declaration, comments and a doctype) is <svg; 0 otherwise.
-- Hotspot `tests/test_freedom.c`: 121 symbols, 13 connections (score 0.15).
+- Hotspot `tests/test_freedom.c`: 122 symbols, 13 connections (score 0.15).
 - Hotspot `src/js_canvas.c`: 43 symbols, 21 connections (score 0.10).
 - 1 layer violations, e.g. test_svg_render.c (testing) -> svg_render.h (presentation).
 - Key entities: file:tests/test_freedom.c, file:src/svg_render.c, file:src/js_canvas.c, file:tests/test_image_decode.c, file:src/image_decode.c, file:tests/test_svg_render.c, file:include/svg_render.h, file:include/image_decode.h
@@ -299,7 +299,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - Hotspot `tools/idl_dump.js`: 1 symbols, 13 connections (score 0.04).
 - Hotspot `tests/test_site_panel.c`: 13 symbols, 7 connections (score 0.03).
 - Taint: 1 paths reach this group via subprocess.
-- Key entities: file:tools/pngdiff.c, file:tests/test_site_panel.c, file:tools/ffgeom.py, file:tools/gen_psl.c, file:tools/fbench.py, file:tools/mutate.py, file:tools/csplit.py, file:tools/snapshot.py
+- Key entities: file:tools/pngdiff.c, file:tests/test_site_panel.c, file:tools/ffgeom.py, file:tools/gen_psl.c, file:tools/fbench.py, file:tools/mutate.py, file:tools/snapshot.py, file:tools/csplit.py
 - Rating 0.7/10 = 7 x PageRank share 0.11 + 3 x risk 0.00. Internal imports: 0.
 
 ## include: download (`c14`, community, rating 0.4)
@@ -311,7 +311,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - `fuzz/fuzz_download.c` ranks 3 by PageRank, 0 importers, 1 symbols.
 - Hotspot `tests/test_pdf_export.c`: 30 symbols, 8 connections (score 0.05).
 - Hotspot `tests/test_download.c`: 21 symbols, 8 connections (score 0.04).
-- Key entities: file:tests/test_pdf_export.c, file:tests/test_download.c, file:src/download.c, file:include/pdf_export.h, file:include/download.h, file:src/pdf_export.c, file:fuzz/fuzz_download.c, file:fuzz/fuzz_pdf_export.c
+- Key entities: file:tests/test_pdf_export.c, file:tests/test_download.c, file:src/download.c, file:include/pdf_export.h, file:include/download.h, file:src/pdf_export.c, file:fuzz/fuzz_pdf_export.c, file:fuzz/fuzz_download.c
 - Rating 0.4/10 = 7 x PageRank share 0.06 + 3 x risk 0.00. Internal imports: 7.
 
 ## include: pres_hints (`c15`, community, rating 0.3)
@@ -346,7 +346,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - `include/style_set.h` ranks 1 by PageRank, 4 importers, 2 symbols: Which of the n <style> texts reach the cascade (spec/style_set.md). keep[i] = 0 when a LATER
 - `fuzz/fuzz_style_set.c` ranks 2 by PageRank, 0 importers, 3 symbols: libFuzzer: sts_keep_mask over hostile texts (spec/style_set.md).
 - `src/page_view.c` ranks 3 by PageRank, 0 importers, 112 symbols: round_pct: Rounds a font-size percent to int, clamped to the same window one declaration gets.
-- Hotspot `src/page_view.c`: 112 symbols, 4 connections (score 0.12).
+- Hotspot `src/page_view.c`: 112 symbols, 4 connections (score 0.11).
 - Hotspot `tests/test_style_set.c`: 6 symbols, 9 connections (score 0.03).
 - Surprising bridge: fuzz_style_set.c <-> fuzz_wire_identity.c (11 hops across communities).
 - Key entities: file:src/page_view.c, file:tests/test_style_set.c, file:src/style_set.c, file:include/style_set.h, file:fuzz/fuzz_style_set.c, sym:src/page_view.c::_POSIX_C_SOURCE@7, sym:src/page_view.c::adopted_tail@1603, sym:src/page_view.c::annotate_replaced_run@1507
@@ -385,7 +385,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - `tools/guishot.py` ranks 3 by PageRank, 0 importers, 2 symbols: guishot -- a picture of the REAL Freedom window for the README.
 - Hotspot `tools/guitime.py`: 3 symbols, 11 connections (score 0.03).
 - Hotspot `tools/guistall.py`: 5 symbols, 10 connections (score 0.03).
-- Key entities: file:tools/guitime.py, file:tools/guishot.py, file:tools/guistall.py, file:tools/guiscroll.py, sym:tools/guiscroll.py::one_page@48, sym:tools/guiscroll.py::main@95, sym:tools/guistall.py::main@95, sym:tools/guitime.py::main@96
+- Key entities: file:tools/guitime.py, file:tools/guistall.py, file:tools/guishot.py, file:tools/guiscroll.py, sym:tools/guiscroll.py::one_page@48, sym:tools/guiscroll.py::main@95, sym:tools/guistall.py::main@95, sym:tools/guitime.py::main@96
 - Rating 0.2/10 = 7 x PageRank share 0.03 + 3 x risk 0.00. Internal imports: 3.
 
 ## include: sha2 (`c21`, community, rating 0.1)

@@ -3,6 +3,57 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `build` | function | `src/css_index.c:47` | `static void build(const css_sel *arr, css_sel *const *ptrs, size_t n, cix_index *idx)` |
+| `cix_build` | function | `src/css_index.c:166` | `void cix_build(const css_sel *sels, size_t n, cix_index *idx)` |
+| `cix_build_ptrs` | function | `src/css_index.c:168` | `void cix_build_ptrs(css_sel *const *sels, size_t n, cix_index *idx)` |
+| `cix_candidates` | function | `src/css_index.c:129` | `size_t cix_candidates(const cix_index *idx, const css_element *el,                       uint32_t...` |
+| `cix_free` | function | `src/css_index.c:40` | `void cix_free(cix_index *idx)` |
+| `cix_run` | struct | `src/css_index.c:98` | `` |
+| `entry_cmp` | function | `src/css_index.c:34` | `static int entry_cmp(const void *a, const void *b)` |
+| `key_of` | function | `src/css_index.c:11` | `static uint64_t key_of(int kind, const char *s, size_t n, int lower)` |
+| `key_of_token` | function | `src/css_index.c:26` | `static uint64_t key_of_token(int kind, const char *tok)` |
+| `lower_bound` | function | `src/css_index.c:86` | `static size_t lower_bound(const cix_index *idx, uint64_t k)` |
+| `push` | function | `src/css_index.c:114` | `static int push(uint32_t **buf, size_t *cap, size_t *n, uint32_t v)` |
+| `run_head` | function | `src/css_index.c:104` | `static uint32_t run_head(const cix_run *r)` |
+| `AUTO_REJECT` | macro | `src/css_internal.h:221` | `#define AUTO_REJECT` |
+| `AUTO_RESET` | macro | `src/css_internal.h:223` | `#define AUTO_RESET` |
+| `AUTO_RESET_NONE` | macro | `src/css_internal.h:224` | `#define AUTO_RESET_NONE` |
+| `AUTO_VALUE` | macro | `src/css_internal.h:222` | `#define AUTO_VALUE` |
+| `CSS_ANIM_ITERS_FINITE_MAX` | macro | `src/css_internal.h:229` | `#define CSS_ANIM_ITERS_FINITE_MAX` |
+| `CSS_ATTR_MARK` | macro | `src/css_internal.h:239` | `#define CSS_ATTR_MARK` |
+| `CSS_ATTR_SEP` | macro | `src/css_internal.h:240` | `#define CSS_ATTR_SEP` |
+| `CSS_CQ_TEXT_MAX` | macro | `src/css_internal.h:253` | `#define CSS_CQ_TEXT_MAX` |
+| `CSS_DECL_SLOTS_MIN` | macro | `src/css_internal.h:69` | `#define CSS_DECL_SLOTS_MIN` |
+| `CSS_INIT_DECLS` | macro | `src/css_internal.h:54` | `#define CSS_INIT_DECLS` |
+| `CSS_INIT_RULES` | macro | `src/css_internal.h:70` | `#define CSS_INIT_RULES` |
+| `CSS_INIT_SELS` | macro | `src/css_internal.h:53` | `#define CSS_INIT_SELS` |
+| `CSS_INLINE_DECLS` | macro | `src/css_internal.h:72` | `#define CSS_INLINE_DECLS` |
+| `CSS_MAX_CQ` | macro | `src/css_internal.h:252` | `#define CSS_MAX_CQ` |
+| `CSS_MAX_FONT_FACES` | macro | `src/css_internal.h:178` | `#define CSS_MAX_FONT_FACES` |
+| `CSS_MAX_RAW` | macro | `src/css_internal.h:93` | `#define CSS_MAX_RAW` |
+| `CSS_MEDIA_MAX_DEPTH` | macro | `src/css_internal.h:257` | `#define CSS_MEDIA_MAX_DEPTH` |
+| `CSS_SELS_PER_GROUP` | macro | `src/css_internal.h:71` | `#define CSS_SELS_PER_GROUP` |
+| `CSS_VAR_POOL` | macro | `src/css_internal.h:281` | `#define CSS_VAR_POOL` |
+| `CSS_WIDE_RESET` | macro | `src/css_internal.h:202` | `#define CSS_WIDE_RESET` |
+| `FREEDOM_CSS_INTERNAL_H` | macro | `src/css_internal.h:7` | `#define FREEDOM_CSS_INTERNAL_H` |
+| `P_META_CQSRC` | macro | `src/css_internal.h:90` | `#define P_META_CQSRC` |
+| `P_META_CUSTOM` | macro | `src/css_internal.h:85` | `#define P_META_CUSTOM` |
+| `P_META_VARSRC` | macro | `src/css_internal.h:86` | `#define P_META_VARSRC` |
+| `anim_easing_iv` | function | `src/css_internal.h:402` | `int anim_easing_iv(const char *tok);` |
+| `anim_iters` | function | `src/css_internal.h:308` | `int anim_iters(double d);` |
+| `apply_decl` | function | `src/css_internal.h:476` | `void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, const css_decl *d, int spec, int layer...` |
+| `bg_alpha_of` | function | `src/css_internal.h:289` | `int bg_alpha_of(const char *v);` |
+| `collect_custom_props_scoped` | function | `src/css_internal.h:466` | `void collect_custom_props_scoped(const char *s, size_t start, size_t end, const css_media *m, const char...` |
+| `color_ok` | function | `src/css_internal.h:287` | `int color_ok(int c);` |
+| `computed_font_size` | function | `src/css_internal.h:481` | `double computed_font_size(const css_style *o, const css_element *el);` |
+| `copy_trim` | function | `src/css_internal.h:433` | `size_t copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap);` |
+| `cq_holds` | function | `src/css_internal.h:465` | `int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope);` |
+| `css_cand` | struct | `src/css_internal.h:274` | `` |
+| `css_cq` | struct | `src/css_internal.h:147` | `` |
+| `css_decl` | function | `src/css_internal.h:97` | `* text and stores the INDEX in the css_decl (int-only, see P_BG_IMAGE_URL);` |
+| `css_keyframe_stop` | struct | `src/css_internal.h:157` | `` |
+| `css_match` | struct | `src/css_internal.h:268` | `` |
+| `css_media_height` | function | `src/css_internal.h:471` | `int css_media_height(const css_media *m);` |
 | `css_rule` | struct | `src/css_internal.h:108` | `` |
 | `css_sheet` | struct | `src/css_internal.h:110` | `` |
 | `css_wide_keyword` | function | `src/css_internal.h:288` | `int css_wide_keyword(const char *v);` |
@@ -445,56 +496,5 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `dnr_new` | function | `src/dnr.c:106` | `dnr_engine *dnr_new(void)` |
 | `dnr_redirect_paths` | function | `src/dnr.c:667` | `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap)` |
 | `dnr_rule_count` | function | `src/dnr.c:108` | `size_t dnr_rule_count(const dnr_engine *e)` |
-| `dnr_type_from_name` | function | `src/dnr.c:63` | `int dnr_type_from_name(const char *name)` |
-| `dnr_url_filter_match` | function | `src/dnr.c:482` | `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url)` |
-| `eval_rule` | function | `src/dnr.c:554` | `static void eval_rule(const dnr_engine *e, uint32_t i, const ctx *c, best *per_ext, int only_allo...` |
-| `filter_match` | function | `src/dnr.c:468` | `static int filter_match(const char *body, int left, int domain, int right, int cs, const char *u)` |
-| `fnv` | function | `src/dnr.c:335` | `static uint64_t fnv(const char *s, size_t n)` |
-| `fold` | function | `src/dnr.c:425` | `static unsigned char fold(unsigned char c, int cs)` |
-| `glob_at` | function | `src/dnr.c:429` | `static int glob_at(const char *body, size_t m, const char *u, size_t s0, size_t n, int lead, int ...` |
-| `grow` | function | `src/dnr.c:80` | `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)` |
-| `h` | type_alias | `src/dnr.c:37` | `typedef struct hkey { uint64_t h;` |
-| `hindex` | struct | `src/dnr.c:40` | `` |
-| `hindex_free` | function | `src/dnr.c:110` | `static void hindex_free(hindex *x)` |
-| `hkey` | struct | `src/dnr.c:38` | `` |
-| `hkey_cmp` | function | `src/dnr.c:351` | `static int hkey_cmp(const void *a, const void *b)` |
-| `hlower` | function | `src/dnr.c:357` | `static size_t hlower(const hindex *x, uint64_t h)` |
-| `host_of` | function | `src/dnr.c:597` | `static int host_of(const char *url, char *out)` |
-| `host_range` | function | `src/dnr.c:448` | `static int host_range(const char *u, size_t n, size_t *hs, size_t *he)` |
-| `host_suffixes` | function | `src/dnr.c:564` | `static void host_suffixes(const dnr_engine *e, const hindex *x, const char *host, const ctx *c, b...` |
-| `hput` | function | `src/dnr.c:343` | `static int hput(hindex *x, uint64_t h, uint32_t rule_i)` |
-| `int_field` | function | `src/dnr.c:214` | `static int int_field(const jsl_doc *d, int obj, const char *key, int dflt, int *out)` |
-| `is_sep` | function | `src/dnr.c:420` | `static int is_sep(unsigned char c)` |
-| `is_tok` | function | `src/dnr.c:341` | `static int is_tok(char c)` |
-| `list_has` | function | `src/dnr.c:507` | `static int list_has(const dnr_engine *e, const dlist *l, const char *host)` |
-| `lookup` | function | `src/dnr.c:560` | `static void lookup(const dnr_engine *e, const hindex *x, uint64_t h, const ctx *c, best *pe, int ...` |
-| `method_bit` | function | `src/dnr.c:69` | `static unsigned method_bit(const char *m)` |
-| `n` | type_alias | `src/dnr.c:24` | `typedef struct dlist { size_t off, n;` |
-| `parse_domains` | function | `src/dnr.c:136` | `static int parse_domains(dnr_engine *e, const jsl_doc *d, int obj, const char *key, dlist *out, i...` |
-| `parse_methods` | function | `src/dnr.c:195` | `static int parse_methods(const jsl_doc *d, int obj, const char *key, uint32_t *mask)` |
-| `parse_rule` | function | `src/dnr.c:225` | `static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r)` |
-| `parse_types` | function | `src/dnr.c:175` | `static int parse_types(const jsl_doc *d, int obj, const char *key, uint32_t *mask, int *present)` |
-| `priority` | type_alias | `src/dnr.c:26` | `typedef struct rule { int id, ext, priority;` |
-| `rank` | type_alias | `src/dnr.c:540` | `typedef struct best { int set, prio, rank;` |
-| `rule` | struct | `src/dnr.c:27` | `` |
-| `rule_matches` | function | `src/dnr.c:524` | `static int rule_matches(const dnr_engine *e, const rule *r, const ctx *c)` |
-| `str_cmp` | function | `src/dnr.c:133` | `static int str_cmp(const void *a, const void *b)` |
-| `DRX_LITS` | macro | `src/dnr_regex.c:19` | `#define DRX_LITS` |
-| `DRX_STACK_PROG` | macro | `src/dnr_regex.c:493` | `#define DRX_STACK_PROG` |
-| `REP_INF` | macro | `src/dnr_regex.c:18` | `#define REP_INF` |
-| `add` | function | `src/dnr_regex.c:458` | `static int add(vm *v, int *l, size_t *ln, int pc, size_t pos, uint32_t g)` |
-| `arg` | type_alias | `src/dnr_regex.c:26` | `typedef struct instr { uint8_t op, arg;` |
-| `assert_holds` | function | `src/dnr_regex.c:437` | `static int assert_holds(int k, const unsigned char *t, size_t len, size_t pos)` |
-| `bits` | type_alias | `src/dnr_regex.c:28` | `typedef struct cls { uint8_t bits[32];` |
-| `bt` | struct | `src/dnr_regex.c:537` | `` |
-| `bt_cont` | function | `src/dnr_regex.c:574` | `static int bt_cont(bt *b, size_t pos, const kont *k)` |
-| `bt_node` | function | `src/dnr_regex.c:541` | `static int bt_node(bt *b, int ni, size_t pos, const kont *k)` |
-| `bt_rep` | function | `src/dnr_regex.c:565` | `static int bt_rep(bt *b, const node *x, int ni, int count, size_t pos, const kont *next)` |
-| `byte_escape` | function | `src/dnr_regex.c:97` | `static int byte_escape(parser *ps)` |
-| `cls` | struct | `src/dnr_regex.c:29` | `` |
-| `count` | type_alias | `src/dnr_regex.c:535` | `typedef struct kont { int node, count;` |
-| `drx` | struct | `src/dnr_regex.c:31` | `` |
-| `drx_compile` | function | `src/dnr_regex.c:408` | `drx_status drx_compile(const char *pat, size_t len, int case_sensitive, drx **out)` |
-| `drx_free` | function | `src/dnr_regex.c:400` | `void drx_free(drx *r)` |
 
 Next: [SYMBOLS_p13.md](SYMBOLS_p13.md)

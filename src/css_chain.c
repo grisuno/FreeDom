@@ -237,6 +237,45 @@ static void sibling_position(lxb_dom_node_t *n, int *nth, int *nsib) {
     *nsib = before + 1 + after;
 }
 
+static int same_name(lxb_dom_node_t *a, const lxb_char_t *name, size_t nl) {
+    size_t pl = 0;
+    const lxb_char_t *pn = lxb_dom_element_local_name(lxb_dom_interface_element(a), &pl);
+    return pn != NULL && name != NULL && pl == nl && memcmp(name, pn, nl) == 0;
+}
+
+/* :nth-of-type() and friends on the previous siblings a `~`/`+` selector reads (sib[k] is the
+ * k-th element before subj). One walk beyond the farthest one and one after subj, each element
+ * compared with at most CCH_SIB_MAX names: re-running sibling_type_position per sibling would
+ * rescan the whole list for each. A walk past CCH_NTH_MAX elements leaves them unknown (0). */
+static void sibling_types(lxb_dom_node_t *subj, lxb_dom_node_t *const *sib, cch_node *sn, int ns) {
+    const lxb_char_t *nm[CCH_SIB_MAX];
+    size_t nl[CCH_SIB_MAX];
+    int before[CCH_SIB_MAX], after[CCH_SIB_MAX];
+    for (int k = 0; k < ns; ++k) {
+        nm[k] = lxb_dom_element_local_name(lxb_dom_interface_element(sib[k]), &nl[k]);
+        before[k] = 0;
+        after[k] = same_name(subj, nm[k], nl[k]);
+        for (int j = k + 1; j < ns; ++j) before[k] += same_name(sib[j], nm[k], nl[k]);
+        for (int j = 0; j < k; ++j) after[k] += same_name(sib[j], nm[k], nl[k]);
+    }
+    int seen = 0;
+    for (lxb_dom_node_t *p = ns > 0 ? sib[ns - 1]->prev : NULL; p != NULL; p = p->prev) {
+        if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        if (++seen > CCH_NTH_MAX) return;
+        for (int k = 0; k < ns; ++k) before[k] += same_name(p, nm[k], nl[k]);
+    }
+    for (lxb_dom_node_t *p = subj->next; p != NULL; p = p->next) {
+        if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        if (++seen > CCH_NTH_MAX) return;
+        for (int k = 0; k < ns; ++k) after[k] += same_name(p, nm[k], nl[k]);
+    }
+    for (int k = 0; k < ns; ++k) {
+        if (nm[k] == NULL || nl[k] == 0) continue;
+        sn[k].el.nth_of_type = before[k] + 1;
+        sn[k].el.nsib_of_type = before[k] + 1 + after[k];
+    }
+}
+
 /* Like sibling_position but only counts siblings with the SAME local name as n.
  * R2: for :nth-of-type() / :first-of-type / etc. */
 static void sibling_type_position(lxb_dom_node_t *n, int *nth, int *nsib) {
@@ -318,10 +357,12 @@ static const css_element *build_chain(lxb_dom_element_t *el,
         chain[i].el.child_count = count_children(nodes[i]);
     }
     int ns = 0;
+    lxb_dom_node_t *sibn[CCH_SIB_MAX] = { 0 };
     if (structural && n > 0) {
         for (lxb_dom_node_t *p = nodes[0]->prev; p != NULL && ns < CCH_SIB_MAX;
              p = p->prev) {
             if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+            sibn[ns] = p;
             fill_css_node(lxb_dom_interface_element(p), &sibs[ns]);
             sibs[ns].el.parent = chain[0].el.parent;
             if (chain[0].el.nth > ns + 1) {
@@ -331,6 +372,7 @@ static const css_element *build_chain(lxb_dom_element_t *el,
             sibs[ns].el.child_count = count_children(p);
             ++ns;
         }
+        sibling_types(nodes[0], sibn, sibs, ns);
         chain[0].el.prev = (ns > 0) ? &sibs[0].el : NULL;
         for (int i = 0; i + 1 < ns; ++i)
             sibs[i].el.prev = &sibs[i + 1].el;
@@ -451,9 +493,11 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
     }
     cch_node *subj = &pa->nodes[d - 1];
     cch_node sibs[CCH_SIB_MAX];
+    lxb_dom_node_t *sibn[CCH_SIB_MAX] = { 0 };
     int ns = 0;
     for (lxb_dom_node_t *p = pa->dom[d - 1]->prev; p != NULL && ns < CCH_SIB_MAX; p = p->prev) {
         if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        sibn[ns] = p;
         fill_css_node(lxb_dom_interface_element(p), &sibs[ns]);
         sibs[ns].el.parent = subj->el.parent;
         if (subj->el.nth > ns + 1) {
@@ -463,6 +507,7 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
         sibs[ns].el.child_count = count_children(p);
         ++ns;
     }
+    sibling_types(pa->dom[d - 1], sibn, sibs, ns);
     subj->el.prev = (ns > 0) ? &sibs[0].el : NULL;
     for (int i = 0; i + 1 < ns; ++i) sibs[i].el.prev = &sibs[i + 1].el;
     subj->el.font_size = parent_font_size;

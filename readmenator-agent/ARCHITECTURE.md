@@ -158,6 +158,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_nav.c` -> `gui/bui_shared.h`
 - `gui/bui_oof.c` -> `gui/bui_shared.h`
 - `gui/bui_paint.c` -> `gui/bui_shared.h`
+- `gui/bui_popup.c` -> `gui/bui_shared.h`
 - `gui/bui_replaced.c` -> `gui/bui_shared.h`
 - `gui/bui_shared.h` -> `gui/bui_layout.h`
 - `gui/bui_stack.c` -> `gui/bui_shared.h`
@@ -495,6 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/fb_cmdline.c` -> `include/fb_cmdline.h`
 - `src/fb_cmdline.c` -> `include/fb_panes.h`
 - `src/fb_cmdline.c` -> `include/freebug.h`
-- `src/fb_panes.c` -> `include/fb_panes.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

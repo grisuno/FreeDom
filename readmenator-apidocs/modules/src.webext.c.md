@@ -35,7 +35,7 @@ flowchart LR
     n_src_webext_c__wx_buf_free(["wx_buf_free"])
     n_src_webext_c__wx_js_program_ch(["wx_js_program_ch"])
     n_src_webext_c__SLIT(["SLIT"])
-    n_src_webext_c__SLIT_797(["SLIT"])
+    n_src_webext_c__SLIT_798(["SLIT"])
     n_src_webext_c__wx_js_program(["wx_js_program"])
     n_src_webext_c__WX_ITEM_HDR(["WX_ITEM_HDR"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
@@ -57,7 +57,7 @@ flowchart LR
     n_src_webext_c__wx_manifest_parse --> n_src_webext_c__wx_manifest_free
     n_src_webext_c__wx_buf_take --> n_src_webext_c__wx_buf_free
     n_src_webext_c__wx_js_program_ch --> n_src_webext_c__SLIT
-    n_src_webext_c__SLIT_797 --> n_src_webext_c__SLIT
+    n_src_webext_c__SLIT_798 --> n_src_webext_c__SLIT
     n_src_webext_c__wx_js_program --> n_src_webext_c__wx_js_program_ch
     n_src_webext_c__WX_ITEM_HDR -.-> n_src_wamr_glue_c__memcpy
     n_src_webext_c__wx_match_pattern -.-> n_gui_bui_tabs_c__strcmp
@@ -97,7 +97,7 @@ typedef struct url_parts
 
 ### `sbuf`
 
-`struct` | [src/webext.c:755](../../src/webext.c#L755)
+`struct` | [src/webext.c:756](../../src/webext.c#L756)
 
 ```c
 typedef struct sbuf { char *p; size_t n, cap; int bad; } sbuf;
@@ -532,7 +532,7 @@ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, siz
 
 ### `wx_js_program_ch`
 
-`function` | [src/webext.c:784](../../src/webext.c#L784)
+`function` | [src/webext.c:785](../../src/webext.c#L785)
 
 ```c
 char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len)
@@ -565,7 +565,7 @@ wx_js_program whose code receives the messaging channel offered under the global
 
 ### `SLIT`
 
-`function` | [src/webext.c:797](../../src/webext.c#L797)
+`function` | [src/webext.c:798](../../src/webext.c#L798)
 
 ```c
 SLIT(&s, "(function()
@@ -586,7 +586,7 @@ SLIT(&s, "(function()
 
 ### `wx_js_program`
 
-`function` | [src/webext.c:826](../../src/webext.c#L826)
+`function` | [src/webext.c:827](../../src/webext.c#L827)
 
 ```c
 char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)
@@ -678,7 +678,7 @@ char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_
 
 ### `SLIT`
 
-`macro` | [src/webext.c:773](../../src/webext.c#L773)
+`macro` | [src/webext.c:774](../../src/webext.c#L774)
 
 ```c
 #define SLIT(s, lit)

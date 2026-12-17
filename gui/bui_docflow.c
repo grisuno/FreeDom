@@ -27,6 +27,9 @@ static int oof_depth(const rd_doc *doc, size_t a) {
     return d;
 }
 
+_Static_assert(CSS_AK_CENTER == 5 && CSS_AK_END == 4 && CSS_FD_COLUMN == 3 && CSS_FD_COLUMN_REVERSE == 4,
+               "fx_abspos_static takes these by number");
+
 /* Stage 2f: lays out every out-of-flow subtree with layout_doc itself (outermost
  * first) and records its geometry for the solver. On return gw/gh hold the
  * anchors' real border boxes, the sub-layouts' own boxes are placed (gx..gh,
@@ -207,10 +210,19 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
              * static position is the content corner of its laid-out parent. */
             if (!L->oof_static_set[a] && bd->parent_id >= 0 && (size_t)bd->parent_id < nbox &&
                 placed[bd->parent_id]) {
-                const pv_box_def *pd = rd_box_at(doc, (size_t)bd->parent_id);
-                oof_static_note(L, a,
-                    gx[bd->parent_id] + box_edge_px(pd->bord_lw) + box_pad_px(pd->pad_l, pd->pad_l_pct, gw[bd->parent_id]),
-                    gy[bd->parent_id] + box_edge_px(pd->bord_tw) + box_pad_px(pd->pad_t, pd->pad_t_pct, gw[bd->parent_id]));
+                size_t p = (size_t)bd->parent_id;
+                const pv_box_def *pd = rd_box_at(doc, p);
+                double l = box_edge_px(pd->bord_lw) + box_pad_px(pd->pad_l, pd->pad_l_pct, gw[p]);
+                double t = box_edge_px(pd->bord_tw) + box_pad_px(pd->pad_t, pd->pad_t_pct, gw[p]);
+                double ax = 0.0, ay = 0.0;
+                const pv_cont_def *fc = flex_container_of(doc, (int)p);
+                if (fc != NULL) {   /* Flexbox 4.1: placed as the container's sole item */
+                    double cw = gw[p] - l - box_edge_px(pd->bord_rw) - box_pad_px(pd->pad_r, pd->pad_r_pct, gw[p]);
+                    double ch = gh[p] - t - box_edge_px(pd->bord_bw) - box_pad_px(pd->pad_b, pd->pad_b_pct, gw[p]);
+                    fx_abspos_static(fc->justify, fc->align_items, fc->direction, cw, ch,
+                                     bx1 - bx0, by1 - by0, &ax, &ay);
+                }
+                oof_static_note(L, a, gx[p] + l + ax, gy[p] + t + ay);
             }
             double px = 0.0, py = 0.0;
             (void)bt_position_of(doc->boxes, nbox, a, gx, gy, gw, gh, L->oof_sx, L->oof_sy, placed,

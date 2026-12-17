@@ -116,7 +116,7 @@ The single place that maps the theme mode to a palette.
 
 *Calls:* [`ui_theme_dark`](#ui_theme_dark), [`ui_theme_default`](#ui_theme_default), [`ui_theme_sepia`](#ui_theme_sepia)
 
-*Called by:* [`apply_theme`](gui.browser_ui.c.md#apply_theme), [`caller`](gui.bui_export.c.md#caller), [`origin`](gui.bui_export.c.md#origin), [`ui_dump_layout`](gui.bui_export.c.md#ui_dump_layout), [`ui_render_png`](gui.bui_export.c.md#ui_render_png)
+*Called by:* [`apply_theme`](gui.browser_ui.c.md#apply_theme), [`caller`](gui.bui_export.c.md#caller), [`ext_view_surface`](gui.bui_export.c.md#ext_view_surface), [`origin`](gui.bui_export.c.md#origin), [`ui_dump_layout`](gui.bui_export.c.md#ui_dump_layout), [`ui_render_png`](gui.bui_export.c.md#ui_render_png), [`frame_node_at`](gui.bui_hit.c.md#frame_node_at)
 
 ---
 

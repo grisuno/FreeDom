@@ -61,6 +61,10 @@ def main():
                     help="use this HOME and keep it (a second run sees what the first saved); --profile only seeds it once")
     ap.add_argument("--reload", action="store_true",
                     help="reload the first tab after --wait (content scripts an extension registers at start-up)")
+    ap.add_argument("--click", action="append", default=[],
+                    help="X,Y: left click there after the pages loaded (repeatable, in order)")
+    ap.add_argument("--rootshot", default=None,
+                    help="also save the whole nested screen here before the clicks (to find click targets)")
     ap.add_argument("urls", nargs="+")
     a = ap.parse_args()
     if shutil.which("xdotool") is None:
@@ -79,7 +83,7 @@ def main():
         home = os.path.abspath(a.home) if a.home else os.path.join(tmp, "home")
         os.makedirs(home, exist_ok=True)
         shot = os.path.join(tmp, "shot.png")
-        renv = dict(env, HOME=home, FREEDOM_GUI_SHOT=shot,
+        renv = dict(env, FREEDOM_TRACE_PTR="1", HOME=home, FREEDOM_GUI_SHOT=shot,
                     FREEDOM_SMOOTH_SCROLL="0")   # one frame per scroll: the shot must land on the settled one
         if a.profile:
             renv.pop("FREEDOM_HOSTS_DIR", None)
@@ -106,6 +110,13 @@ def main():
         xdo(xenv, "key", "ctrl+1")
         xdo(xenv, "mousemove", *POINTER_PARK)
         time.sleep(a.wait / 2)
+        if a.rootshot:
+            subprocess.run(["import", "-window", "root", a.rootshot], env=xenv, check=False)
+        for c in a.click:
+            x, y = c.split(",")
+            xdo(xenv, "mousemove", x, y)
+            xdo(xenv, "click", "1")
+            time.sleep(a.wait / 2)
         # The painter writes at most one shot every 3 s: one scroll notch down and back up
         # forces two fresh frames of the settled first tab.
         xdo(xenv, "mousemove", "650", "450")

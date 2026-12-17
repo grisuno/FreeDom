@@ -221,26 +221,26 @@ Previous: [KB_gui_p2.md](KB_gui_p2.md)
              ...`
   - `win_enqueue_msg` (function, line 492) `static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const char *a, const char...`
   - `win_apply_ops_as` (function, line 508) `static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable...`
-  - `has_live_popup` (function, line 624) `static int has_live_popup(const browser_window *w, uint32_t uid)`
-  - `win_background_ticks` (function, line 633) `int win_background_ticks(browser_window *w, uint64_t now)`
-  - `win_drain` (function, line 652) `void win_drain(browser_window *w)`
-  - `focus_follow_page` (function, line 681) `void focus_follow_page(browser_window *w, dom_node_id node)`
-  - `apply_click_result` (function, line 697) `int apply_click_result(browser_window *w, tab_page *page)`
-  - `control_of_node` (function, line 776) `static const rd_block *control_of_node(const browser_window *w, int node, int type)`
-  - `form_has_password` (function, line 784) `static int form_has_password(const browser_window *w, int node)`
-  - `input_pump` (function, line 794) `void input_pump(browser_window *w)`
-  - `input_post` (function, line 804) `void input_post(browser_window *w, iq_item *it)`
-  - `input_default` (function, line 812) `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)`
-  - `key_wait_step` (function, line 849) `int key_wait_step(browser_window *w, uint64_t now)`
-  - `on_tab_async` (function, line 865) `void on_tab_async(browser_window *w)`
-  - `settle_page` (function, line 905) `void settle_page(browser_window *w)`
-  - `input_at_point` (function, line 1001) `const rd_block *input_at_point(browser_window *w, double px, double py)`
-  - `GET` (function, line 1030) `* the network under weaker rules than a GET (Zero Trust). */
+  - `has_live_popup` (function, line 626) `static int has_live_popup(const browser_window *w, uint32_t uid)`
+  - `win_background_ticks` (function, line 635) `int win_background_ticks(browser_window *w, uint64_t now)`
+  - `win_drain` (function, line 654) `void win_drain(browser_window *w)`
+  - `focus_follow_page` (function, line 689) `void focus_follow_page(browser_window *w, dom_node_id node)`
+  - `apply_click_result` (function, line 705) `int apply_click_result(browser_window *w, tab_page *page)`
+  - `control_of_node` (function, line 784) `static const rd_block *control_of_node(const browser_window *w, int node, int type)`
+  - `form_has_password` (function, line 792) `static int form_has_password(const browser_window *w, int node)`
+  - `input_pump` (function, line 802) `void input_pump(browser_window *w)`
+  - `input_post` (function, line 812) `void input_post(browser_window *w, iq_item *it)`
+  - `input_default` (function, line 820) `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)`
+  - `key_wait_step` (function, line 857) `int key_wait_step(browser_window *w, uint64_t now)`
+  - `on_tab_async` (function, line 873) `void on_tab_async(browser_window *w)`
+  - `settle_page` (function, line 913) `void settle_page(browser_window *w)`
+  - `input_at_point` (function, line 1009) `const rd_block *input_at_point(browser_window *w, double px, double py)`
+  - `GET` (function, line 1038) `* the network under weaker rules than a GET (Zero Trust). */
 void do_submit_post(browser_window *...`
   - `load` (function, line 64) `* without a load (spec/anchor.md);`
   - `sf_ws_url_check` (function, line 210) `&& sf_ws_url_check(op->data) == SF_OK && rp_host_of(op->data, host, sizeof host) == 0 &&...`
-  - `more` (function, line 651) `* more (a reply, a close);`
-  - `vcl_layout` (function, line 923) `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);`
+  - `more` (function, line 653) `* more (a reply, a close);`
+  - `vcl_layout` (function, line 931) `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
@@ -253,46 +253,47 @@ void do_submit_post(browser_window *...`
   - `oof_static_xy` (function, line 44) `void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
                      ...`
   - `rc_box_is_open` (function, line 71) `static int rc_box_is_open(const rc_state *s, int bid)`
-  - `oof_static_note` (function, line 77) `void oof_static_note(rc_layout *L, size_t bid, double x, double y)`
-  - `oof_static_shift` (function, line 85) `void oof_static_shift(rc_layout *L, size_t from, double dx, double dy)`
-  - `opens_inline_block` (function, line 93) `static int opens_inline_block(const rc_state *s, const rd_doc *doc, int bid)`
-  - `band_parent_box` (function, line 105) `static int band_parent_box(const rd_doc *doc, const rd_block *bk)`
-  - `band_common_box_ex` (function, line 112) `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)`
-  - `band_common_box` (function, line 137) `int band_common_box(const rd_doc *doc, size_t start, size_t end)`
-  - `block_in_table_caption` (function, line 207) `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)`
-  - `defer_key_block` (function, line 222) `static int defer_key_block(const rd_block *bk)`
-  - `defer_split` (function, line 254) `static int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end,
+  - `flex_container_of` (function, line 77) `const pv_cont_def *flex_container_of(const rd_doc *doc, int box)`
+  - `oof_static_note` (function, line 85) `void oof_static_note(rc_layout *L, size_t bid, double x, double y)`
+  - `oof_static_shift` (function, line 93) `void oof_static_shift(rc_layout *L, size_t from, double dx, double dy)`
+  - `opens_inline_block` (function, line 101) `static int opens_inline_block(const rc_state *s, const rd_doc *doc, int bid)`
+  - `band_parent_box` (function, line 113) `static int band_parent_box(const rd_doc *doc, const rd_block *bk)`
+  - `band_common_box_ex` (function, line 120) `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)`
+  - `band_common_box` (function, line 145) `int band_common_box(const rd_doc *doc, size_t start, size_t end)`
+  - `block_in_table_caption` (function, line 215) `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)`
+  - `defer_key_block` (function, line 230) `static int defer_key_block(const rd_block *bk)`
+  - `defer_split` (function, line 262) `static int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end,
                 ...`
-  - `defer_append` (function, line 410) `static int defer_append(rc_defer *d, int key, int side,
+  - `defer_append` (function, line 418) `static int defer_append(rc_defer *d, int key, int side,
                         int ml, int mlpct...`
-  - `float_founder_edges` (function, line 475) `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)`
-  - `defer_col_shrink_w` (function, line 490) `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
+  - `float_founder_edges` (function, line 483) `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)`
+  - `defer_col_shrink_w` (function, line 498) `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
       ...`
-  - `run_width_in_float` (function, line 536) `static int run_width_in_float(const rd_doc *doc, const rd_block *b)`
-  - `defer_flush` (function, line 573) `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
+  - `run_width_in_float` (function, line 544) `static int run_width_in_float(const rd_doc *doc, const rd_block *b)`
+  - `defer_flush` (function, line 581) `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
                      ...`
-  - `layout_float_band` (function, line 870) `void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
+  - `layout_float_band` (function, line 878) `void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                       ...`
-  - `yet` (function, line 1362) `* does not carry yet (WPT flex-abspos-staticpos-*). */
+  - `yet` (function, line 1370) `* does not carry yet (WPT flex-abspos-staticpos-*). */
 static int runs_share_float(const rd_doc *...`
-  - `layout_doc` (function, line 1377) `void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
+  - `layout_doc` (function, line 1385) `void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                        rc...`
-  - `context` (function, line 196) `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...`
-  - `row` (function, line 200) `* NEW band row (spec/float.md §7b), so consecutive full-width floats stack. Each * item's blocks flow into its...`
-  - `beside` (function, line 364) `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...`
-  - `width` (function, line 603) `* box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t =...`
-  - `x` (function, line 655) `* reported x is already the BORDER x (the §7c.2 rule);`
-  - `whole` (function, line 1070) `* that no longer fits beside them moves down whole (CSS 2.1 9.5.1). */ double room = ctx_w - fmax(0.0...`
-  - `flow` (function, line 1256) `* collapse their vertical margins as in the main flow (CSS 2.1 8.3.1);`
-  - `it` (function, line 1274) `* already sized it (see col_founder_set), so it is not a cap again. */ int fills_column = (si.col_founder_set &&...`
-  - `chain` (function, line 1433) `* chain (the box that left the normal flow at this pen position);`
-  - `first` (function, line 1520) `* flush first (no-op when nothing is deferred). */ /* The open line beside the float is committed where it is BEFORE...`
-  - `anchor` (function, line 1553) `* anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is...`
-  - `key` (function, line 1622) `* founders splits by key (stories, rail, footer nav each take * their column);`
-  - `inline` (function, line 1624) `* lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr...`
-  - `have` (function, line 1659) `* as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at...`
-  - `standalone` (function, line 1680) `* must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */...`
-  - `line` (function, line 1727) `* line (a dash at the top, a stray box after the last word). */ atom_first = (abd != NULL && ((abd->display ==...`
+  - `context` (function, line 204) `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...`
+  - `row` (function, line 208) `* NEW band row (spec/float.md §7b), so consecutive full-width floats stack. Each * item's blocks flow into its...`
+  - `beside` (function, line 372) `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...`
+  - `width` (function, line 611) `* box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t =...`
+  - `x` (function, line 663) `* reported x is already the BORDER x (the §7c.2 rule);`
+  - `whole` (function, line 1078) `* that no longer fits beside them moves down whole (CSS 2.1 9.5.1). */ double room = ctx_w - fmax(0.0...`
+  - `flow` (function, line 1264) `* collapse their vertical margins as in the main flow (CSS 2.1 8.3.1);`
+  - `it` (function, line 1282) `* already sized it (see col_founder_set), so it is not a cap again. */ int fills_column = (si.col_founder_set &&...`
+  - `chain` (function, line 1441) `* chain (the box that left the normal flow at this pen position);`
+  - `first` (function, line 1535) `* flush first (no-op when nothing is deferred). */ /* The open line beside the float is committed where it is BEFORE...`
+  - `anchor` (function, line 1568) `* anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is...`
+  - `key` (function, line 1637) `* founders splits by key (stories, rail, footer nav each take * their column);`
+  - `inline` (function, line 1639) `* lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr...`
+  - `have` (function, line 1674) `* as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at...`
+  - `standalone` (function, line 1695) `* must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */...`
+  - `line` (function, line 1742) `* line (a dash at the top, a stray box after the last word). */ atom_first = (abd != NULL && ((abd->display ==...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
@@ -353,6 +354,32 @@ static void bui_paint_conic(cairo_t *cr, double x, dou...`
   - `exactly` (function, line 721) `* the resolved size exactly (like the SVG path above): routing through * paint_image_row would re-resolve a % width...`
   - `bg` (function, line 943) `* its own DISTINCT bg (an inline span highlight) still paints. */ int own_bid = row_owner_block_id(L, r);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
+- Depends on: `gui/bui_shared.h`
+
+## gui/bui_popup.c
+- Doc: action_ext: gui_net_ctx      net;      /* package-only fetcher context: top = the popup's own...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ext_panel` (struct, line 15)
+  - `action_ext` (function, line 31) `static size_t action_ext(const browser_window *w, int k)`
+  - `ext_action_count` (function, line 41) `int ext_action_count(const browser_window *w)`
+  - `ext_action_name` (function, line 47) `const char *ext_action_name(const browser_window *w, int k)`
+  - `ext_panel_action` (function, line 52) `int ext_panel_action(const browser_window *w)`
+  - `panel_rect` (function, line 57) `static void panel_rect(const browser_window *w, const struct ext_panel *p,
+                      ...`
+  - `painted_width` (function, line 71) `static int painted_width(cairo_surface_t *s)`
+  - `panel_repaint` (function, line 91) `static void panel_repaint(browser_window *w, struct ext_panel *p)`
+  - `panel_apply` (function, line 106) `static void panel_apply(browser_window *w, struct ext_panel *p, tab_page *pg)`
+  - `ext_panel_close` (function, line 121) `void ext_panel_close(browser_window *w)`
+  - `ext_panel_open` (function, line 134) `void ext_panel_open(browser_window *w, int action)`
+  - `ext_panel_owns` (function, line 184) `int ext_panel_owns(const browser_window *w, uint32_t uid)`
+  - `ext_panel_event` (function, line 188) `void ext_panel_event(browser_window *w, int kind, int id, const char *data, size_t len)`
+  - `ext_panel_timeout` (function, line 197) `int ext_panel_timeout(const browser_window *w, uint64_t now)`
+  - `ext_panel_step` (function, line 203) `void ext_panel_step(browser_window *w)`
+  - `ext_panel_press` (function, line 216) `int ext_panel_press(browser_window *w, double px, double py)`
+  - `ext_panel_paint` (function, line 239) `void ext_panel_paint(cairo_t *cr, browser_window *w)`
+  - `_GNU_SOURCE` (macro, line 7) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
 ## gui/bui_replaced.c

@@ -355,6 +355,34 @@ static long write_doc_png(browser_window *w, const char *path) {
     return (st == CAIRO_STATUS_SUCCESS) ? img_h : -1;
 }
 
+cairo_surface_t *ext_view_surface(const pv_view *view, tab *t, const char *url, tab_fetch_fn fetch,
+                                  void *ctx, int bw, int max_h, long *out_h) {
+    *out_h = 0;
+    rdp_caps caps = rdp_caps_safe();
+    caps.images = true;
+    caps.css = true;
+    rd_doc *doc = NULL;
+    cairo_surface_t *s = NULL;
+    if (rd_build(view, caps, url, &doc) == RD_OK && rd_count(doc) > 0) {
+        browser_window fw;
+        memset(&fw, 0, sizeof fw);
+        fw.theme = ui_theme_for(UI_THEME_LIGHT);
+        fw.doc = doc;
+        fw.focused_input = -1;
+        fw.cur_top = strdup(url);
+        if (t != NULL && fetch != NULL) {
+            load_images(&fw, t, fetch, ctx, 0);
+            load_bg_images(&fw, t, fetch, ctx, 0);
+        }
+        s = paint_doc_surface(&fw, (double)bw, 0.0, (double)max_h, max_h, out_h);
+        free_images(&fw);
+        free_bg_images(&fw);
+        free(fw.cur_top);
+    }
+    rd_free(doc);
+    return s;
+}
+
 /* Renders a frame's document at its box size: a white canvas bw x bh with the page laid out at
  * that width from the top-left, clipped to the box (what an <iframe> with no scrolling shows). */
 static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const char *url,

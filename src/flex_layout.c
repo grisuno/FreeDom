@@ -1052,3 +1052,21 @@ fx_status fx_col_free_split(double free_px, const int *grow, const int *mauto, s
     }
     return FX_OK;
 }
+
+/* Flexbox 4.1 static position (see the header). css_align_kw and css_flex_direction values are
+ * taken by number so this pure module stays free of the cascade's headers: center 5, end 4,
+ * column 3, column-reverse 4. */
+void fx_abspos_static(int justify, int align, int direction, double cw, double ch,
+                      double w, double h, double *dx, double *dy) {
+    int column = (direction == 3 || direction == 4);
+    double main_free = column ? ch - h : cw - w;
+    double cross_free = column ? cw - w : ch - h;
+    double m = 0.0, c = 0.0;
+    if (justify == FX_JUSTIFY_END) m = main_free;
+    else if (justify == FX_JUSTIFY_CENTER || justify == FX_JUSTIFY_SPACE_AROUND
+             || justify == FX_JUSTIFY_SPACE_EVENLY) m = main_free / 2.0;
+    if (align == 5) c = cross_free / 2.0;
+    else if (align == 4) c = cross_free;
+    if (dx != NULL) *dx = column ? c : m;
+    if (dy != NULL) *dy = column ? m : c;
+}

@@ -2,10 +2,10 @@
  "schema_version": 1,
  "format": "jsonl",
  "meta": {
-  "modules": 534,
-  "entities": 7667,
+  "modules": 535,
+  "entities": 7711,
   "languages": {
-   "c": 315,
+   "c": 316,
    "h": 191,
    "inc": 3,
    "js": 1,
@@ -15,12 +15,12 @@
   "kinds": {
    "class": 4,
    "constant": 40,
-   "enum": 199,
-   "function": 4784,
-   "macro": 1271,
+   "enum": 200,
+   "function": 4819,
+   "macro": 1277,
    "method": 29,
-   "module": 534,
-   "struct": 502,
+   "module": 535,
+   "struct": 503,
    "type_alias": 283,
    "variable": 21
   },
@@ -30,8 +30,8 @@
  },
  "coverage": {
   "overall": {
-   "documented": 3162,
-   "total": 7606,
+   "documented": 3182,
+   "total": 7650,
    "percent": 41.6
   },
   "by_kind": {
@@ -42,18 +42,18 @@
    },
    "enum": {
     "documented": 82,
-    "total": 199,
-    "percent": 41.2
+    "total": 200,
+    "percent": 41.0
    },
    "function": {
-    "documented": 2045,
-    "total": 4784,
-    "percent": 42.7
+    "documented": 2061,
+    "total": 4819,
+    "percent": 42.8
    },
    "macro": {
-    "documented": 543,
-    "total": 1271,
-    "percent": 42.7
+    "documented": 547,
+    "total": 1277,
+    "percent": 42.8
    },
    "method": {
     "documented": 0,
@@ -62,13 +62,13 @@
    },
    "module": {
     "documented": 131,
-    "total": 534,
+    "total": 535,
     "percent": 24.5
    },
    "struct": {
     "documented": 182,
-    "total": 502,
-    "percent": 36.3
+    "total": 503,
+    "percent": 36.2
    },
    "type_alias": {
     "documented": 178,
@@ -548,14 +548,14 @@
     "percent": 50.0
    },
    "gui/bui_export.c": {
-    "documented": 9,
-    "total": 23,
-    "percent": 39.1
+    "documented": 10,
+    "total": 24,
+    "percent": 41.7
    },
    "gui/bui_ext.c": {
-    "documented": 2,
-    "total": 7,
-    "percent": 28.6
+    "documented": 3,
+    "total": 8,
+    "percent": 37.5
    },
    "gui/bui_fetch.c": {
     "documented": 22,
@@ -579,8 +579,8 @@
    },
    "gui/bui_hit.c": {
     "documented": 9,
-    "total": 25,
-    "percent": 36.0
+    "total": 26,
+    "percent": 34.6
    },
    "gui/bui_items.c": {
     "documented": 17,
@@ -633,14 +633,19 @@
     "percent": 58.6
    },
    "gui/bui_oof.c": {
-    "documented": 3,
-    "total": 25,
-    "percent": 12.0
+    "documented": 4,
+    "total": 26,
+    "percent": 15.4
    },
    "gui/bui_paint.c": {
     "documented": 5,
     "total": 23,
     "percent": 21.7
+   },
+   "gui/bui_popup.c": {
+    "documented": 3,
+    "total": 14,
+    "percent": 21.4
    },
    "gui/bui_replaced.c": {
     "documented": 3,
@@ -648,9 +653,9 @@
     "percent": 33.3
    },
    "gui/bui_shared.h": {
-    "documented": 10,
-    "total": 413,
-    "percent": 2.4
+    "documented": 15,
+    "total": 427,
+    "percent": 3.5
    },
    "gui/bui_stack.c": {
     "documented": 8,
@@ -758,9 +763,9 @@
     "percent": 25.0
    },
    "include/chrome_layout.h": {
-    "documented": 21,
-    "total": 39,
-    "percent": 53.8
+    "documented": 24,
+    "total": 42,
+    "percent": 57.1
    },
    "include/compositor.h": {
     "documented": 10,
@@ -908,9 +913,9 @@
     "percent": 88.9
    },
    "include/ext_api.h": {
-    "documented": 13,
-    "total": 28,
-    "percent": 46.4
+    "documented": 14,
+    "total": 30,
+    "percent": 46.7
    },
    "include/ext_host.h": {
     "documented": 10,
@@ -943,9 +948,9 @@
     "percent": 44.4
    },
    "include/flex_layout.h": {
-    "documented": 26,
-    "total": 48,
-    "percent": 54.2
+    "documented": 27,
+    "total": 49,
+    "percent": 55.1
    },
    "include/fmp4.h": {
     "documented": 2,
@@ -978,9 +983,9 @@
     "percent": 72.2
    },
    "include/freedom_config.h": {
-    "documented": 43,
-    "total": 50,
-    "percent": 86.0
+    "documented": 44,
+    "total": 53,
+    "percent": 83.0
    },
    "include/gl_wire.h": {
     "documented": 16,
@@ -1658,9 +1663,9 @@
     "percent": 20.3
    },
    "src/chrome_layout.c": {
-    "documented": 13,
-    "total": 18,
-    "percent": 72.2
+    "documented": 14,
+    "total": 19,
+    "percent": 73.7
    },
    "src/compositor.c": {
     "documented": 6,
@@ -1833,9 +1838,9 @@
     "percent": 85.7
    },
    "src/ext_api.c": {
-    "documented": 6,
-    "total": 27,
-    "percent": 22.2
+    "documented": 7,
+    "total": 28,
+    "percent": 25.0
    },
    "src/ext_host.c": {
     "documented": 7,
@@ -1868,9 +1873,9 @@
     "percent": 71.4
    },
    "src/flex_layout.c": {
-    "documented": 12,
-    "total": 31,
-    "percent": 38.7
+    "documented": 13,
+    "total": 32,
+    "percent": 40.6
    },
    "src/fmp4.c": {
     "documented": 2,
@@ -3223,12 +3228,12 @@
   {
    "uid": "gui/bui_export.c",
    "path": "modules/gui.bui_export.c.jsonl",
-   "entities": 23
+   "entities": 24
   },
   {
    "uid": "gui/bui_ext.c",
    "path": "modules/gui.bui_ext.c.jsonl",
-   "entities": 7
+   "entities": 8
   },
   {
    "uid": "gui/bui_fetch.c",
@@ -3253,7 +3258,7 @@
   {
    "uid": "gui/bui_hit.c",
    "path": "modules/gui.bui_hit.c.jsonl",
-   "entities": 25
+   "entities": 26
   },
   {
    "uid": "gui/bui_items.c",
@@ -3308,12 +3313,17 @@
   {
    "uid": "gui/bui_oof.c",
    "path": "modules/gui.bui_oof.c.jsonl",
-   "entities": 25
+   "entities": 26
   },
   {
    "uid": "gui/bui_paint.c",
    "path": "modules/gui.bui_paint.c.jsonl",
    "entities": 23
+  },
+  {
+   "uid": "gui/bui_popup.c",
+   "path": "modules/gui.bui_popup.c.jsonl",
+   "entities": 14
   },
   {
    "uid": "gui/bui_replaced.c",
@@ -3323,7 +3333,7 @@
   {
    "uid": "gui/bui_shared.h",
    "path": "modules/gui.bui_shared.h.jsonl",
-   "entities": 424
+   "entities": 438
   },
   {
    "uid": "gui/bui_stack.c",
@@ -3433,7 +3443,7 @@
   {
    "uid": "include/chrome_layout.h",
    "path": "modules/include.chrome_layout.h.jsonl",
-   "entities": 39
+   "entities": 42
   },
   {
    "uid": "include/compositor.h",
@@ -3583,7 +3593,7 @@
   {
    "uid": "include/ext_api.h",
    "path": "modules/include.ext_api.h.jsonl",
-   "entities": 28
+   "entities": 30
   },
   {
    "uid": "include/ext_host.h",
@@ -3618,7 +3628,7 @@
   {
    "uid": "include/flex_layout.h",
    "path": "modules/include.flex_layout.h.jsonl",
-   "entities": 48
+   "entities": 49
   },
   {
    "uid": "include/fmp4.h",
@@ -3653,7 +3663,7 @@
   {
    "uid": "include/freedom_config.h",
    "path": "modules/include.freedom_config.h.jsonl",
-   "entities": 50
+   "entities": 53
   },
   {
    "uid": "include/gl_wire.h",
@@ -4333,7 +4343,7 @@
   {
    "uid": "src/chrome_layout.c",
    "path": "modules/src.chrome_layout.c.jsonl",
-   "entities": 18
+   "entities": 19
   },
   {
    "uid": "src/compositor.c",
@@ -4508,7 +4518,7 @@
   {
    "uid": "src/ext_api.c",
    "path": "modules/src.ext_api.c.jsonl",
-   "entities": 27
+   "entities": 28
   },
   {
    "uid": "src/ext_host.c",
@@ -4543,7 +4553,7 @@
   {
    "uid": "src/flex_layout.c",
    "path": "modules/src.flex_layout.c.jsonl",
-   "entities": 31
+   "entities": 32
   },
   {
    "uid": "src/fmp4.c",
@@ -5423,7 +5433,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 4445
+  "total": 4469
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

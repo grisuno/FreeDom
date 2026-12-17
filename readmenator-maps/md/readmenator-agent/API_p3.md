@@ -125,15 +125,15 @@ Depends on: `gui/bui_shared.h`
 - `focus_next_field` (function) `gui/bui_keys.c:652` `static void focus_next_field(browser_window *w, int dir)` -- const char *text) { if (!w->caps.js || w->live.tab_worker == NULL || nid == DOM_NODE_NONE || key == NULL) return...
 - `handle_key_press` (function) `gui/bui_keys.c:670` `static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *utf8,
              ...` -- Performs the effect of a single key press.
-- `key_is_repeatable` (function) `gui/bui_keys.c:1087` `static int key_is_repeatable(xkb_keysym_t sym, int n, int ctrl)` -- Keys whose held-down auto-repeat is safe and useful: text editing, cursor motion and scrolling.
-- `key_repeat_arm` (function) `gui/bui_keys.c:1103` `static void key_repeat_arm(browser_window *w, uint32_t key)` -- Arms the repeat timer for key: first fire after repeat_delay ms, then every * 1/repeat_rate s.
-- `key_repeat_stop` (function) `gui/bui_keys.c:1116` `static void key_repeat_stop(browser_window *w)` -- 1/repeat_rate s.
-- `key_repeat_fire` (function) `gui/bui_keys.c:1127` `void key_repeat_fire(browser_window *w)` -- Re-fires the currently held key.
-- `keyboard_key` (function) `gui/bui_keys.c:1141` `static void keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial,
+- `key_is_repeatable` (function) `gui/bui_keys.c:1088` `static int key_is_repeatable(xkb_keysym_t sym, int n, int ctrl)` -- Keys whose held-down auto-repeat is safe and useful: text editing, cursor motion and scrolling.
+- `key_repeat_arm` (function) `gui/bui_keys.c:1104` `static void key_repeat_arm(browser_window *w, uint32_t key)` -- Arms the repeat timer for key: first fire after repeat_delay ms, then every * 1/repeat_rate s.
+- `key_repeat_stop` (function) `gui/bui_keys.c:1117` `static void key_repeat_stop(browser_window *w)` -- 1/repeat_rate s.
+- `key_repeat_fire` (function) `gui/bui_keys.c:1128` `void key_repeat_fire(browser_window *w)` -- Re-fires the currently held key.
+- `keyboard_key` (function) `gui/bui_keys.c:1142` `static void keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial,
                   ...`
-- `keyboard_modifiers` (function) `gui/bui_keys.c:1183` `static void keyboard_modifiers(void *data, struct wl_keyboard *kbd, uint32_t s,
+- `keyboard_modifiers` (function) `gui/bui_keys.c:1184` `static void keyboard_modifiers(void *data, struct wl_keyboard *kbd, uint32_t s,
                  ...`
-- `keyboard_repeat_info` (function) `gui/bui_keys.c:1192` `static void keyboard_repeat_info(void *d, struct wl_keyboard *kbd, int32_t rate, int32_t delay)`
+- `keyboard_repeat_info` (function) `gui/bui_keys.c:1193` `static void keyboard_repeat_info(void *d, struct wl_keyboard *kbd, int32_t rate, int32_t delay)`
 
 ## gui/bui_layout.h
 Depends on: `gui/bui_window.h`
@@ -324,23 +324,23 @@ Depends on: `gui/bui_shared.h`
              ...` -- mp_ref r[MP_MAX_PER_MSG]; int k = mp_parse(ports, len, r, MP_MAX_PER_MSG); size_t n = 0; for (int i = 0; i < k; ++i)...
 - `win_enqueue_msg` (function) `gui/bui_nav.c:492` `static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const char *a, const char...` -- const char **rest, size_t *rl) { const char *a = memchr(d, '\n', n); if (a == NULL) return -1; hl = (size_t)(a - d)...
 - `win_apply_ops_as` (function) `gui/bui_nav.c:508` `static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable...`
-- `has_live_popup` (function) `gui/bui_nav.c:624` `static int has_live_popup(const browser_window *w, uint32_t uid)` -- memset(&page, 0, sizeof page); if (tab_tick(w->live.tab_worker, w->live.js_tick_elapsed, &page) == TAB_OK)...
-- `win_background_ticks` (function) `gui/bui_nav.c:633` `int win_background_ticks(browser_window *w, uint64_t now)` -- A parked tab waiting on its popup keeps its timers (an OAuth opener closes the popup from a setTimeout, polls...
-- `more` (function) `gui/bui_nav.c:651` `* more (a reply, a close);`
-- `win_drain` (function) `gui/bui_nav.c:652` `void win_drain(browser_window *w)` -- Runs the queued cross-window actions from the event loop, oldest first.
-- `focus_follow_page` (function) `gui/bui_nav.c:681` `void focus_follow_page(browser_window *w, dom_node_id node)` -- The page's focus moved (a script's focus(), a label): the control painted for it takes the keyboard, natively.
-- `apply_click_result` (function) `gui/bui_nav.c:697` `int apply_click_result(browser_window *w, tab_page *page)`
-- `control_of_node` (function) `gui/bui_nav.c:776` `static const rd_block *control_of_node(const browser_window *w, int node, int type)` -- location.hash= / href='#x' (spec/anchor.md 3b): a same-document fragment navigation, after the view the handler...
-- `form_has_password` (function) `gui/bui_nav.c:784` `static int form_has_password(const browser_window *w, int node)`
-- `input_pump` (function) `gui/bui_nav.c:794` `void input_pump(browser_window *w)` -- } return NULL; } static int form_has_password(const browser_window *w, int node) { const rd_block *b =...
-- `input_post` (function) `gui/bui_nav.c:804` `void input_post(browser_window *w, iq_item *it)` -- return 0; } /* Starts the next queued event on the page's worker, unless it is busy. void input_pump(browser_window...
-- `input_default` (function) `gui/bui_nav.c:812` `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)` -- What the window does after the page saw the event (activation behavior). navigated: a handler * already left this...
-- `key_wait_step` (function) `gui/bui_nav.c:849` `int key_wait_step(browser_window *w, uint64_t now)` -- Keys a busy page did not answer in time act on the window anyway (spec/input_queue.md).
-- `on_tab_async` (function) `gui/bui_nav.c:865` `void on_tab_async(browser_window *w)` -- Completion of the tab's background job (a tick, geometry or an input event).
-- `settle_page` (function) `gui/bui_nav.c:905` `void settle_page(browser_window *w)` -- size_t lines_after = fb_buffer_count(&tp.console); int handled = apply_click_result(w, &tp); if (same_doc &&...
-- `vcl_layout` (function) `gui/bui_nav.c:923` `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);`
-- `input_at_point` (function) `gui/bui_nav.c:1001` `const rd_block *input_at_point(browser_window *w, double px, double py)`
-- `GET` (function) `gui/bui_nav.c:1030` `* the network under weaker rules than a GET (Zero Trust). */
+- `has_live_popup` (function) `gui/bui_nav.c:626` `static int has_live_popup(const browser_window *w, uint32_t uid)` -- memset(&page, 0, sizeof page); if (tab_tick(w->live.tab_worker, w->live.js_tick_elapsed, &page) == TAB_OK)...
+- `win_background_ticks` (function) `gui/bui_nav.c:635` `int win_background_ticks(browser_window *w, uint64_t now)` -- A parked tab waiting on its popup keeps its timers (an OAuth opener closes the popup from a setTimeout, polls...
+- `more` (function) `gui/bui_nav.c:653` `* more (a reply, a close);`
+- `win_drain` (function) `gui/bui_nav.c:654` `void win_drain(browser_window *w)` -- Runs the queued cross-window actions from the event loop, oldest first.
+- `focus_follow_page` (function) `gui/bui_nav.c:689` `void focus_follow_page(browser_window *w, dom_node_id node)` -- The page's focus moved (a script's focus(), a label): the control painted for it takes the keyboard, natively.
+- `apply_click_result` (function) `gui/bui_nav.c:705` `int apply_click_result(browser_window *w, tab_page *page)`
+- `control_of_node` (function) `gui/bui_nav.c:784` `static const rd_block *control_of_node(const browser_window *w, int node, int type)` -- location.hash= / href='#x' (spec/anchor.md 3b): a same-document fragment navigation, after the view the handler...
+- `form_has_password` (function) `gui/bui_nav.c:792` `static int form_has_password(const browser_window *w, int node)`
+- `input_pump` (function) `gui/bui_nav.c:802` `void input_pump(browser_window *w)` -- } return NULL; } static int form_has_password(const browser_window *w, int node) { const rd_block *b =...
+- `input_post` (function) `gui/bui_nav.c:812` `void input_post(browser_window *w, iq_item *it)` -- return 0; } /* Starts the next queued event on the page's worker, unless it is busy. void input_pump(browser_window...
+- `input_default` (function) `gui/bui_nav.c:820` `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)` -- What the window does after the page saw the event (activation behavior). navigated: a handler * already left this...
+- `key_wait_step` (function) `gui/bui_nav.c:857` `int key_wait_step(browser_window *w, uint64_t now)` -- Keys a busy page did not answer in time act on the window anyway (spec/input_queue.md).
+- `on_tab_async` (function) `gui/bui_nav.c:873` `void on_tab_async(browser_window *w)` -- Completion of the tab's background job (a tick, geometry or an input event).
+- `settle_page` (function) `gui/bui_nav.c:913` `void settle_page(browser_window *w)` -- size_t lines_after = fb_buffer_count(&tp.console); int handled = apply_click_result(w, &tp); if (same_doc &&...
+- `vcl_layout` (function) `gui/bui_nav.c:931` `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);`
+- `input_at_point` (function) `gui/bui_nav.c:1009` `const rd_block *input_at_point(browser_window *w, double px, double py)`
+- `GET` (function) `gui/bui_nav.c:1038` `* the network under weaker rules than a GET (Zero Trust). */
 void do_submit_post(browser_window *...`
 
 ## gui/bui_oof.c
@@ -349,46 +349,47 @@ Depends on: `gui/bui_shared.h`
 - `oof_static_xy` (function) `gui/bui_oof.c:44` `void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
                      ...` -- Static position of an out-of-flow run met in the flow (CSS 2.1 10.3.7, 10.6.4): where a `position:static` box would...
 - `rc_box_is_open` (function) `gui/bui_oof.c:71` `static int rc_box_is_open(const rc_state *s, int bid)` -- (the padded heading the text before it belongs to) is a sibling, not its * container. for (int k = s->box_depth - 1...
-- `oof_static_note` (function) `gui/bui_oof.c:77` `void oof_static_note(rc_layout *L, size_t bid, double x, double y)`
-- `oof_static_shift` (function) `gui/bui_oof.c:85` `void oof_static_shift(rc_layout *L, size_t from, double dx, double dy)`
-- `opens_inline_block` (function) `gui/bui_oof.c:93` `static int opens_inline_block(const rc_state *s, const rd_doc *doc, int bid)` -- L->oof_sx[bid] = x; L->oof_sy[bid] = y; L->oof_static_set[bid] = 1; if (L->noof_log < BT_MAX_POSITIONED)...
-- `band_parent_box` (function) `gui/bui_oof.c:105` `static int band_parent_box(const rd_doc *doc, const rd_block *bk)` -- The box a run's OUTERMOST float founder sits in (its parent box), or -2 when the * founder carries no box of its own...
-- `band_common_box_ex` (function) `gui/bui_oof.c:112` `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)`
-- `band_common_box` (function) `gui/bui_oof.c:137` `int band_common_box(const rd_doc *doc, size_t start, size_t end)`
-- `context` (function) `gui/bui_oof.c:196` `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...`
-- `row` (function) `gui/bui_oof.c:200` `* NEW band row (spec/float.md §7b), so consecutive full-width floats stack. Each * item's blocks flow into its...`
-- `block_in_table_caption` (function) `gui/bui_oof.c:207` `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)` -- True when a block sits inside a `display: table-caption` box.
-- `defer_key_block` (function) `gui/bui_oof.c:222` `static int defer_key_block(const rd_block *bk)` -- The defer key of one block: its outermost founder id, else its own id (a single-level float is its own column).
-- `defer_split` (function) `gui/bui_oof.c:254` `static int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end,
+- `flex_container_of` (function) `gui/bui_oof.c:77` `const pv_cont_def *flex_container_of(const rd_doc *doc, int box)`
+- `oof_static_note` (function) `gui/bui_oof.c:85` `void oof_static_note(rc_layout *L, size_t bid, double x, double y)`
+- `oof_static_shift` (function) `gui/bui_oof.c:93` `void oof_static_shift(rc_layout *L, size_t from, double dx, double dy)`
+- `opens_inline_block` (function) `gui/bui_oof.c:101` `static int opens_inline_block(const rc_state *s, const rd_doc *doc, int bid)` -- L->oof_sx[bid] = x; L->oof_sy[bid] = y; L->oof_static_set[bid] = 1; if (L->noof_log < BT_MAX_POSITIONED)...
+- `band_parent_box` (function) `gui/bui_oof.c:113` `static int band_parent_box(const rd_doc *doc, const rd_block *bk)` -- The box a run's OUTERMOST float founder sits in (its parent box), or -2 when the * founder carries no box of its own...
+- `band_common_box_ex` (function) `gui/bui_oof.c:120` `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)`
+- `band_common_box` (function) `gui/bui_oof.c:145` `int band_common_box(const rd_doc *doc, size_t start, size_t end)`
+- `context` (function) `gui/bui_oof.c:204` `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...`
+- `row` (function) `gui/bui_oof.c:208` `* NEW band row (spec/float.md §7b), so consecutive full-width floats stack. Each * item's blocks flow into its...`
+- `block_in_table_caption` (function) `gui/bui_oof.c:215` `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)` -- True when a block sits inside a `display: table-caption` box.
+- `defer_key_block` (function) `gui/bui_oof.c:230` `static int defer_key_block(const rd_block *bk)` -- The defer key of one block: its outermost founder id, else its own id (a single-level float is its own column).
+- `defer_split` (function) `gui/bui_oof.c:262` `static int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end,
                 ...`
-- `beside` (function) `gui/bui_oof.c:364` `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...`
-- `defer_append` (function) `gui/bui_oof.c:410` `static int defer_append(rc_defer *d, int key, int side,
+- `beside` (function) `gui/bui_oof.c:372` `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...`
+- `defer_append` (function) `gui/bui_oof.c:418` `static int defer_append(rc_defer *d, int key, int side,
                         int ml, int mlpct...`
-- `float_founder_edges` (function) `gui/bui_oof.c:475` `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)` -- The border+padding a floated founder's box adds around its content: the shrink-to-fit width is the founder's BORDER...
-- `defer_col_shrink_w` (function) `gui/bui_oof.c:490` `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
+- `float_founder_edges` (function) `gui/bui_oof.c:483` `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)` -- The border+padding a floated founder's box adds around its content: the shrink-to-fit width is the founder's BORDER...
+- `defer_col_shrink_w` (function) `gui/bui_oof.c:498` `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
       ...` -- Shrink-to-fit width of an outer float whose content is ONLY floats (a `ul{float:right}` holding `li{float:left}`...
-- `run_width_in_float` (function) `gui/bui_oof.c:536` `static int run_width_in_float(const rd_doc *doc, const rd_block *b)` -- Whether the declared width a float's run carries was declared inside the float: the run inherits the nearest one...
-- `defer_flush` (function) `gui/bui_oof.c:573` `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
+- `run_width_in_float` (function) `gui/bui_oof.c:544` `static int run_width_in_float(const rd_doc *doc, const rd_block *b)` -- Whether the declared width a float's run carries was declared inside the float: the run inherits the nearest one...
+- `defer_flush` (function) `gui/bui_oof.c:581` `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
                      ...` -- Places every deferred column: each lays its inner bands (reused, not forked) at the column's border width, stacked...
-- `width` (function) `gui/bui_oof.c:603` `* box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t =...`
-- `x` (function) `gui/bui_oof.c:655` `* reported x is already the BORDER x (the §7c.2 rule);`
-- `layout_float_band` (function) `gui/bui_oof.c:870` `void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
+- `width` (function) `gui/bui_oof.c:611` `* box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t =...`
+- `x` (function) `gui/bui_oof.c:663` `* reported x is already the BORDER x (the §7c.2 rule);`
+- `layout_float_band` (function) `gui/bui_oof.c:878` `void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                       ...`
-- `whole` (function) `gui/bui_oof.c:1070` `* that no longer fits beside them moves down whole (CSS 2.1 9.5.1). */ double room = ctx_w - fmax(0.0...`
-- `flow` (function) `gui/bui_oof.c:1256` `* collapse their vertical margins as in the main flow (CSS 2.1 8.3.1);`
-- `it` (function) `gui/bui_oof.c:1274` `* already sized it (see col_founder_set), so it is not a cap again. */ int fills_column = (si.col_founder_set &&...`
-- `yet` (function) `gui/bui_oof.c:1362` `* does not carry yet (WPT flex-abspos-staticpos-*). */
+- `whole` (function) `gui/bui_oof.c:1078` `* that no longer fits beside them moves down whole (CSS 2.1 9.5.1). */ double room = ctx_w - fmax(0.0...`
+- `flow` (function) `gui/bui_oof.c:1264` `* collapse their vertical margins as in the main flow (CSS 2.1 8.3.1);`
+- `it` (function) `gui/bui_oof.c:1282` `* already sized it (see col_founder_set), so it is not a cap again. */ int fills_column = (si.col_founder_set &&...`
+- `yet` (function) `gui/bui_oof.c:1370` `* does not carry yet (WPT flex-abspos-staticpos-*). */
 static int runs_share_float(const rd_doc *...`
-- `layout_doc` (function) `gui/bui_oof.c:1377` `void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
+- `layout_doc` (function) `gui/bui_oof.c:1385` `void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                        rc...`
-- `chain` (function) `gui/bui_oof.c:1433` `* chain (the box that left the normal flow at this pen position);`
-- `first` (function) `gui/bui_oof.c:1520` `* flush first (no-op when nothing is deferred). */ /* The open line beside the float is committed where it is BEFORE...`
-- `anchor` (function) `gui/bui_oof.c:1553` `* anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is...`
-- `key` (function) `gui/bui_oof.c:1622` `* founders splits by key (stories, rail, footer nav each take * their column);`
-- `inline` (function) `gui/bui_oof.c:1624` `* lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr...`
-- `have` (function) `gui/bui_oof.c:1659` `* as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at...`
-- `standalone` (function) `gui/bui_oof.c:1680` `* must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */...`
-- `line` (function) `gui/bui_oof.c:1727` `* line (a dash at the top, a stray box after the last word). */ atom_first = (abd != NULL && ((abd->display ==...`
+- `chain` (function) `gui/bui_oof.c:1441` `* chain (the box that left the normal flow at this pen position);`
+- `first` (function) `gui/bui_oof.c:1535` `* flush first (no-op when nothing is deferred). */ /* The open line beside the float is committed where it is BEFORE...`
+- `anchor` (function) `gui/bui_oof.c:1568` `* anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is...`
+- `key` (function) `gui/bui_oof.c:1637` `* founders splits by key (stories, rail, footer nav each take * their column);`
+- `inline` (function) `gui/bui_oof.c:1639` `* lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr...`
+- `have` (function) `gui/bui_oof.c:1674` `* as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at...`
+- `standalone` (function) `gui/bui_oof.c:1695` `* must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */...`
+- `line` (function) `gui/bui_oof.c:1742` `* line (a dash at the top, a stray box after the last word). */ atom_first = (abd != NULL && ((abd->display ==...`
 
 ## gui/bui_paint.c
 Depends on: `gui/bui_shared.h`
@@ -443,6 +444,26 @@ static void bui_paint_conic(cairo_t *cr, double x, dou...`
                    ...`
 - `bg` (function) `gui/bui_paint.c:943` `* its own DISTINCT bg (an inline span highlight) still paints. */ int own_bid = row_owner_block_id(L, r);`
 - `ov_box_clips` (function) `gui/bui_paint.c:1101` `int ov_box_clips(const pv_box_def *d)` -- Returns nonzero if a box clips content on either axis (single predicate with * the layout path's close_top_box...
+
+## gui/bui_popup.c
+Depends on: `gui/bui_shared.h`
+- `action_ext` (function) `gui/bui_popup.c:31` `static size_t action_ext(const browser_window *w, int k)` -- gui_net_ctx      net;      /* package-only fetcher context: top = the popup's own URL char             url[2048]...
+- `ext_action_count` (function) `gui/bui_popup.c:41` `int ext_action_count(const browser_window *w)`
+- `ext_action_name` (function) `gui/bui_popup.c:47` `const char *ext_action_name(const browser_window *w, int k)`
+- `ext_panel_action` (function) `gui/bui_popup.c:52` `int ext_panel_action(const browser_window *w)`
+- `panel_rect` (function) `gui/bui_popup.c:57` `static void panel_rect(const browser_window *w, const struct ext_panel *p,
+                      ...` -- while (c < (int)CHL_MAX_ACTIONS && action_ext(w, c) != (size_t)-1) ++c; return c; } const char...
+- `painted_width` (function) `gui/bui_popup.c:71` `static int painted_width(cairo_surface_t *s)` -- A popup is as wide as what it paints (Firefox sizes it to its content): the rightmost column * that differs from the...
+- `panel_repaint` (function) `gui/bui_popup.c:91` `static void panel_repaint(browser_window *w, struct ext_panel *p)`
+- `panel_apply` (function) `gui/bui_popup.c:106` `static void panel_apply(browser_window *w, struct ext_panel *p, tab_page *pg)` -- if (p->surf != NULL) cairo_surface_destroy(p->surf); p->surf = NULL; if (p->view == NULL) return; long h = 0...
+- `ext_panel_close` (function) `gui/bui_popup.c:121` `void ext_panel_close(browser_window *w)`
+- `ext_panel_open` (function) `gui/bui_popup.c:134` `void ext_panel_open(browser_window *w, int action)`
+- `ext_panel_owns` (function) `gui/bui_popup.c:184` `int ext_panel_owns(const browser_window *w, uint32_t uid)`
+- `ext_panel_event` (function) `gui/bui_popup.c:188` `void ext_panel_event(browser_window *w, int kind, int id, const char *data, size_t len)`
+- `ext_panel_timeout` (function) `gui/bui_popup.c:197` `int ext_panel_timeout(const browser_window *w, uint64_t now)`
+- `ext_panel_step` (function) `gui/bui_popup.c:203` `void ext_panel_step(browser_window *w)`
+- `ext_panel_press` (function) `gui/bui_popup.c:216` `int ext_panel_press(browser_window *w, double px, double py)`
+- `ext_panel_paint` (function) `gui/bui_popup.c:239` `void ext_panel_paint(cairo_t *cr, browser_window *w)`
 
 ## gui/bui_replaced.c
 Depends on: `gui/bui_shared.h`

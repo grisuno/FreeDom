@@ -673,6 +673,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
      * main window regardless of which field is focused; closing it from inside is handled
      * in freebug_handle_key. */
      if (sym == XKB_KEY_F12) { freebug_toggle(w); return; }
+    if (sym == XKB_KEY_Escape && ext_panel_action(w) >= 0) { ext_panel_close(w); return; }
 
     /* Alt+Left / Alt+Right walk the session history from any focus, as in Firefox. */
     if (!ctrl && (sym == XKB_KEY_Left || sym == XKB_KEY_Right)

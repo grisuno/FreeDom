@@ -412,6 +412,7 @@ static void tab_show_ready(browser_window *w) {
 /* Brings tab idx to the foreground (no network: the cached doc is restored). */
 void tab_switch(browser_window *w, int idx) {
     if (idx < 0 || idx >= w->tab_count || idx == w->active_tab) return;
+    ext_panel_close(w);   /* an action popup belongs to the page it was opened over */
     /* Leaving a tab does NOT abandon its load (spec/nav_token.md): its navigation moves
      * into the slot with its provisional history entry and keeps downloading; a result
      * that lands meanwhile is kept and shown when the tab comes back. */
@@ -539,6 +540,7 @@ chl_layout chrome_of(const browser_window *w) {
     int a = (w->active_tab >= 0 && w->active_tab < n) ? w->active_tab : 0;
     if (chl_compute((double)w->width, w->use_csd, n, a, &l) != CHL_OK)
         (void)chl_compute((double)w->width, w->use_csd, 1, 0, &l);
+    chl_set_actions(&l, ext_action_count(w));
     return l;
 }
 

@@ -495,7 +495,10 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 /* One that sits INSIDE an item has that item's flow for a static position
                  * (recorded below, when the item is laid out), not the container's. */
                 const pv_box_def *od = rd_box_at(doc, sbid);
-                if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid] &&
+                /* A child of a flex container is placed as its sole item once the
+                 * container's box is known (Flexbox 4.1, docflow), not at this row's top. */
+                int flex_child = od != NULL && flex_container_of(doc, od->parent_id) != NULL;
+                if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid] && !flex_child &&
                     (od == NULL || !box_inside_item(doc, od->parent_id, item_cbox))) {
                     double ox, oy;
                     oof_static_xy(s, th, content_w, od, &ox, &oy);

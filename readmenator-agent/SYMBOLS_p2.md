@@ -3,6 +3,9 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `ext_page_index` | function | `gui/bui_fetch.c:535` | `size_t ext_page_index(const browser_window *w, const char *url)` |
+| `fetch_decode_image` | function | `gui/bui_fetch.c:185` | `static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_fn img_fetch,     ...` |
+| `fetch_decode_image_now` | function | `gui/bui_fetch.c:222` | `static img_fail_reason fetch_decode_image_now(browser_window *w, tab *t, tab_fetch_fn img_fetch, ...` |
 | `fetch_job_cancelled` | function | `gui/bui_fetch.c:46` | `static int fetch_job_cancelled(void *ctx)` |
 | `fetch_job_free` | function | `gui/bui_fetch.c:19` | `void fetch_job_free(fetch_job *j)` |
 | `fetch_launch` | function | `gui/bui_fetch.c:124` | `int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,                       ...` |
@@ -141,7 +144,7 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `frame_capture_move` | function | `gui/bui_hit.c:544` | `int frame_capture_move(browser_window *w, double px, double py)` |
 | `frame_capture_release` | function | `gui/bui_hit.c:586` | `int frame_capture_release(browser_window *w, double px, double py)` |
 | `frame_hover` | function | `gui/bui_hit.c:558` | `void frame_hover(browser_window *w, double px, double py)` |
-| `frame_node_at` | function | `gui/bui_hit.c:389` | `static dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh,           ...` |
+| `frame_node_at` | function | `gui/bui_hit.c:389` | `dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh,                  ...` |
 | `frame_press` | function | `gui/bui_hit.c:518` | `int frame_press(browser_window *w, double px, double py)` |
 | `frame_row_hit` | function | `gui/bui_hit.c:423` | `static int frame_row_hit(browser_window *w, const rc_layout *L, double px, double py,            ...` |
 | `frame_target_at` | function | `gui/bui_hit.c:473` | `static int frame_target_at(browser_window *w, double px, double py, frame_tgt *out)` |
@@ -244,20 +247,20 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `freebug_copy_console` | function | `gui/bui_keys.c:130` | `void freebug_copy_console(browser_window *w)` |
 | `handle_key_press` | function | `gui/bui_keys.c:670` | `static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *utf8,              ...` |
 | `insert_pasted_text` | function | `gui/bui_keys.c:198` | `static void insert_pasted_text(browser_window *w, const char *text, size_t len)` |
-| `key_is_repeatable` | function | `gui/bui_keys.c:1087` | `static int key_is_repeatable(xkb_keysym_t sym, int n, int ctrl)` |
+| `key_is_repeatable` | function | `gui/bui_keys.c:1088` | `static int key_is_repeatable(xkb_keysym_t sym, int n, int ctrl)` |
 | `key_mark_sent` | function | `gui/bui_keys.c:609` | `static void key_mark_sent(browser_window *w)` |
 | `key_released` | function | `gui/bui_keys.c:613` | `static void key_released(browser_window *w, uint32_t key)` |
-| `key_repeat_arm` | function | `gui/bui_keys.c:1103` | `static void key_repeat_arm(browser_window *w, uint32_t key)` |
-| `key_repeat_fire` | function | `gui/bui_keys.c:1127` | `void key_repeat_fire(browser_window *w)` |
-| `key_repeat_stop` | function | `gui/bui_keys.c:1116` | `static void key_repeat_stop(browser_window *w)` |
+| `key_repeat_arm` | function | `gui/bui_keys.c:1104` | `static void key_repeat_arm(browser_window *w, uint32_t key)` |
+| `key_repeat_fire` | function | `gui/bui_keys.c:1128` | `void key_repeat_fire(browser_window *w)` |
+| `key_repeat_stop` | function | `gui/bui_keys.c:1117` | `static void key_repeat_stop(browser_window *w)` |
 | `key_sym_to_js_key` | function | `gui/bui_keys.c:346` | `static const char *key_sym_to_js_key(xkb_keysym_t sym)` |
 | `key_sym_to_keycode` | function | `gui/bui_keys.c:372` | `static int key_sym_to_keycode(xkb_keysym_t sym)` |
 | `keyboard_enter` | function | `gui/bui_keys.c:331` | `static void keyboard_enter(void *d, struct wl_keyboard *kbd, uint32_t s,                         ...` |
-| `keyboard_key` | function | `gui/bui_keys.c:1141` | `static void keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial,                   ...` |
+| `keyboard_key` | function | `gui/bui_keys.c:1142` | `static void keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial,                   ...` |
 | `keyboard_keymap` | function | `gui/bui_keys.c:310` | `static void keyboard_keymap(void *data, struct wl_keyboard *kbd,                             uint...` |
 | `keyboard_leave` | function | `gui/bui_keys.c:338` | `static void keyboard_leave(void *d, struct wl_keyboard *kbd, uint32_t s, struct wl_surface *sf)` |
-| `keyboard_modifiers` | function | `gui/bui_keys.c:1183` | `static void keyboard_modifiers(void *data, struct wl_keyboard *kbd, uint32_t s,                  ...` |
-| `keyboard_repeat_info` | function | `gui/bui_keys.c:1192` | `static void keyboard_repeat_info(void *d, struct wl_keyboard *kbd, int32_t rate, int32_t delay)` |
+| `keyboard_modifiers` | function | `gui/bui_keys.c:1184` | `static void keyboard_modifiers(void *data, struct wl_keyboard *kbd, uint32_t s,                  ...` |
+| `keyboard_repeat_info` | function | `gui/bui_keys.c:1193` | `static void keyboard_repeat_info(void *d, struct wl_keyboard *kbd, int32_t rate, int32_t delay)` |
 | `loop` | function | `gui/bui_keys.c:189` | `* we return to the event loop (without this, the clipboard offer stays queued * and a paste that follows immediately...` |
 | `mime_is_text` | function | `gui/bui_keys.c:16` | `static int mime_is_text(const char *mime)` |
 | `mouse_item` | function | `gui/bui_keys.c:419` | `static void mouse_item(browser_window *w, iq_item *it, dom_node_id node_id, const char *event_typ...` |
@@ -462,15 +465,15 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `paint_mse_frame` | function | `gui/bui_mse.c:33` | `int paint_mse_frame(cairo_t *cr, browser_window *w, const rd_block *blk,                     doub...` |
 | `video_display_size` | function | `gui/bui_mse.c:97` | `void video_display_size(const browser_window *w, const rd_block *blk, double box_w,              ...` |
 | `video_row_rect` | function | `gui/bui_mse.c:119` | `void video_row_rect(const browser_window *w, const rd_block *blk, double left, double ry,        ...` |
-| `GET` | function | `gui/bui_nav.c:1030` | `* the network under weaker rules than a GET (Zero Trust). */ void do_submit_post(browser_window *...` |
+| `GET` | function | `gui/bui_nav.c:1038` | `* the network under weaker rules than a GET (Zero Trust). */ void do_submit_post(browser_window *...` |
 | `_GNU_SOURCE` | macro | `gui/bui_nav.c:6` | `#define _GNU_SOURCE` |
-| `apply_click_result` | function | `gui/bui_nav.c:697` | `int apply_click_result(browser_window *w, tab_page *page)` |
+| `apply_click_result` | function | `gui/bui_nav.c:705` | `int apply_click_result(browser_window *w, tab_page *page)` |
 | `apply_history_ops` | function | `gui/bui_nav.c:240` | `void apply_history_ops(browser_window *w, const tab_page *page)` |
-| `control_of_node` | function | `gui/bui_nav.c:776` | `static const rd_block *control_of_node(const browser_window *w, int node, int type)` |
+| `control_of_node` | function | `gui/bui_nav.c:784` | `static const rd_block *control_of_node(const browser_window *w, int node, int type)` |
 | `do_load_as` | function | `gui/bui_nav.c:31` | `void do_load_as(browser_window *w, const char *url, nav_cause why)` |
-| `focus_follow_page` | function | `gui/bui_nav.c:681` | `void focus_follow_page(browser_window *w, dom_node_id node)` |
+| `focus_follow_page` | function | `gui/bui_nav.c:689` | `void focus_follow_page(browser_window *w, dom_node_id node)` |
 | `follow_link` | function | `gui/bui_nav.c:49` | `static void follow_link(browser_window *w, const char *href)` |
-| `form_has_password` | function | `gui/bui_nav.c:784` | `static int form_has_password(const browser_window *w, int node)` |
+| `form_has_password` | function | `gui/bui_nav.c:792` | `static int form_has_password(const browser_window *w, int node)` |
 | `frame_owner_tab` | function | `gui/bui_nav.c:386` | `static int frame_owner_tab(const browser_window *w, uint32_t uid)` |
 | `frames_apply` | function | `gui/bui_nav.c:176` | `static void frames_apply(browser_window *w, const tab_page *page)` |
 | `frames_drain` | function | `gui/bui_nav.c:162` | `void frames_drain(browser_window *w)` |
@@ -480,21 +483,18 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `gui_navigate` | function | `gui/bui_nav.c:311` | `browser_status gui_navigate(browser_window *w, const char *url)` |
 | `gui_port_hook` | function | `gui/bui_nav.c:458` | `static size_t gui_port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,...` |
 | `gui_ws_emit` | function | `gui/bui_nav.c:118` | `void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data, size_t len)` |
-| `has_live_popup` | function | `gui/bui_nav.c:624` | `static int has_live_popup(const browser_window *w, uint32_t uid)` |
+| `has_live_popup` | function | `gui/bui_nav.c:626` | `static int has_live_popup(const browser_window *w, uint32_t uid)` |
 | `history_step` | function | `gui/bui_nav.c:252` | `void history_step(browser_window *w, int steps)` |
-| `input_at_point` | function | `gui/bui_nav.c:1001` | `const rd_block *input_at_point(browser_window *w, double px, double py)` |
-| `input_default` | function | `gui/bui_nav.c:812` | `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)` |
-| `input_post` | function | `gui/bui_nav.c:804` | `void input_post(browser_window *w, iq_item *it)` |
-| `input_pump` | function | `gui/bui_nav.c:794` | `void input_pump(browser_window *w)` |
-| `key_wait_step` | function | `gui/bui_nav.c:849` | `int key_wait_step(browser_window *w, uint64_t now)` |
+| `input_at_point` | function | `gui/bui_nav.c:1009` | `const rd_block *input_at_point(browser_window *w, double px, double py)` |
+| `input_default` | function | `gui/bui_nav.c:820` | `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)` |
+| `input_post` | function | `gui/bui_nav.c:812` | `void input_post(browser_window *w, iq_item *it)` |
+| `input_pump` | function | `gui/bui_nav.c:802` | `void input_pump(browser_window *w)` |
+| `key_wait_step` | function | `gui/bui_nav.c:857` | `int key_wait_step(browser_window *w, uint64_t now)` |
 | `load` | function | `gui/bui_nav.c:64` | `* without a load (spec/anchor.md);` |
-| `more` | function | `gui/bui_nav.c:651` | `* more (a reply, a close);` |
-| `on_tab_async` | function | `gui/bui_nav.c:865` | `void on_tab_async(browser_window *w)` |
+| `more` | function | `gui/bui_nav.c:653` | `* more (a reply, a close);` |
+| `on_tab_async` | function | `gui/bui_nav.c:873` | `void on_tab_async(browser_window *w)` |
 | `open_link_background` | function | `gui/bui_nav.c:88` | `void open_link_background(browser_window *w, const char *href)` |
 | `page_render_caps` | function | `gui/bui_nav.c:319` | `static rdp_caps page_render_caps(const browser_window *w)` |
 | `popup_open` | function | `gui/bui_nav.c:358` | `static void popup_open(browser_window *w, uint32_t opener, const char *url, int token)` |
-| `reference` | function | `gui/bui_nav.c:23` | `* reference (downgrade, foreign scheme, no resolvable base) navigates nowhere:  * hostile content...` |
-| `refresh_fragment_target` | function | `gui/bui_nav.c:294` | `static void refresh_fragment_target(browser_window *w)` |
-| `set_page_url` | function | `gui/bui_nav.c:111` | `void set_page_url(browser_window *w, const char *url)` |
 
 Next: [SYMBOLS_p3.md](SYMBOLS_p3.md)

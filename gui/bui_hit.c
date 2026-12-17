@@ -386,8 +386,8 @@ static dom_node_id box_node_at(const browser_window *w, const rc_layout *L, doub
     free(r);
     return hit;
 }
-static dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh,
-                                 double lx, double ly) {
+dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh,
+                          double lx, double ly) {
     rdp_caps caps = rdp_caps_safe();
     caps.images = true;
     caps.css = true;

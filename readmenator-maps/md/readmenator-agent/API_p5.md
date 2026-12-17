@@ -17,25 +17,25 @@ Depends on: `gui/bui_shared.h`
 - `tab_ctx_release` (function) `gui/bui_tabs.c:375` `void tab_ctx_release(tab_ctx *c)` -- } /* Frees the LIVE page's owned state (used when closing the foreground tab). static void...
 - `tab_show_ready` (function) `gui/bui_tabs.c:404` `static void tab_show_ready(browser_window *w)` -- if (c->bg_images[i].surface != NULL) cairo_surface_destroy(c->bg_images[i].surface); free(c->bg_images[i].url); }...
 - `tab_switch` (function) `gui/bui_tabs.c:413` `void tab_switch(browser_window *w, int idx)` -- browser_free(&c->bs); memset(c, 0, sizeof *c); } /* The tab just brought to the foreground finished loading while...
-- `uitab_close` (function) `gui/bui_tabs.c:479` `void uitab_close(browser_window *w, int idx)`
-- `chrome_of` (function) `gui/bui_tabs.c:536` `chl_layout chrome_of(const browser_window *w)` -- browser_set_url_bar(&w->bs, (u != NULL) ? u : ""); w->menu_open = 0; w->url_bar_focused = 0; tab_show_ready(w); }...
-- `tab_move` (function) `gui/bui_tabs.c:547` `void tab_move(browser_window *w, int from, int to)` -- Moves tab `from` to slot `to`; the others shift (chl_move_index is the one remapping).
-- `tab_title` (function) `gui/bui_tabs.c:574` `const char *tab_title(const browser_window *w, int i, char *buf, size_t cap)` -- void tab_drag_motion(browser_window *w) { if (!w->tab_dragging) { if (fabs(w->ptr_x - w->tab_press_x) <...
-- `tabbar_top` (function) `gui/bui_tabs.c:594` `static double tabbar_top(const browser_window *w)` -- Top of the tab strip: directly under the client-side titlebar (or at the surface * top under server-side decorations).
-- `toolbar_top` (function) `gui/bui_tabs.c:601` `double toolbar_top(const browser_window *w)` -- Top of the toolbar: under the tab strip, which is always reserved.
-- `content_geometry` (function) `gui/bui_tabs.c:605` `void content_geometry(const browser_window *w, double *top, double *height)`
-- `page_side` (function) `gui/bui_tabs.c:635` `static double page_side(const browser_window *w, int side)`
-- `content_margin_x` (function) `gui/bui_tabs.c:639` `double content_margin_x(const browser_window *w)`
-- `content_margins_x` (function) `gui/bui_tabs.c:650` `static double content_margins_x(const browser_window *w)` -- return (w->doc != NULL) ?
-- `content_width` (function) `gui/bui_tabs.c:655` `double content_width(const browser_window *w)`
-- `html_center_offset` (function) `gui/bui_tabs.c:665` `double html_center_offset(const browser_window *w)`
-- `scrollbar_metrics` (function) `gui/bui_tabs.c:679` `int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y,
+- `uitab_close` (function) `gui/bui_tabs.c:480` `void uitab_close(browser_window *w, int idx)`
+- `chrome_of` (function) `gui/bui_tabs.c:537` `chl_layout chrome_of(const browser_window *w)` -- browser_set_url_bar(&w->bs, (u != NULL) ? u : ""); w->menu_open = 0; w->url_bar_focused = 0; tab_show_ready(w); }...
+- `tab_move` (function) `gui/bui_tabs.c:549` `void tab_move(browser_window *w, int from, int to)` -- Moves tab `from` to slot `to`; the others shift (chl_move_index is the one remapping).
+- `tab_title` (function) `gui/bui_tabs.c:576` `const char *tab_title(const browser_window *w, int i, char *buf, size_t cap)` -- void tab_drag_motion(browser_window *w) { if (!w->tab_dragging) { if (fabs(w->ptr_x - w->tab_press_x) <...
+- `tabbar_top` (function) `gui/bui_tabs.c:596` `static double tabbar_top(const browser_window *w)` -- Top of the tab strip: directly under the client-side titlebar (or at the surface * top under server-side decorations).
+- `toolbar_top` (function) `gui/bui_tabs.c:603` `double toolbar_top(const browser_window *w)` -- Top of the toolbar: under the tab strip, which is always reserved.
+- `content_geometry` (function) `gui/bui_tabs.c:607` `void content_geometry(const browser_window *w, double *top, double *height)`
+- `page_side` (function) `gui/bui_tabs.c:637` `static double page_side(const browser_window *w, int side)`
+- `content_margin_x` (function) `gui/bui_tabs.c:641` `double content_margin_x(const browser_window *w)`
+- `content_margins_x` (function) `gui/bui_tabs.c:652` `static double content_margins_x(const browser_window *w)` -- return (w->doc != NULL) ?
+- `content_width` (function) `gui/bui_tabs.c:657` `double content_width(const browser_window *w)`
+- `html_center_offset` (function) `gui/bui_tabs.c:667` `double html_center_offset(const browser_window *w)`
+- `scrollbar_metrics` (function) `gui/bui_tabs.c:681` `int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y,
                 ...` -- Geometry of the vertical scrollbar in surface coordinates, plus the current thumb position.
-- `scrollbar_drag_to` (function) `gui/bui_tabs.c:707` `void scrollbar_drag_to(browser_window *w)` -- Maps the current pointer Y (less the grab offset) to a scroll offset while the * thumb is being dragged, then repaints.
-- `draw_scrollbar` (function) `gui/bui_tabs.c:724` `void draw_scrollbar(cairo_t *cr, const browser_window *w)` -- Paints the scrollbar track and thumb.
-- `chrome_hot_at` (function) `gui/bui_tabs.c:763` `ui_hot chrome_hot_at(const browser_window *w, double px, double py)` -- The chrome part under (px, py), packed with its tab (ui_hot).
-- `hot_actionable` (function) `gui/bui_tabs.c:775` `int hot_actionable(const browser_window *w, ui_hot hot)` -- A hovered chrome part is "actionable" (gets the hand cursor) when clicking it would * do something: Back/Forward...
-- `menu_layout_of` (function) `gui/bui_tabs.c:787` `am_layout menu_layout_of(const browser_window *w)` -- The application menu's geometry (spec/app_menu.md): one am_layout for the painter, * the pointer and the keyboard...
+- `scrollbar_drag_to` (function) `gui/bui_tabs.c:709` `void scrollbar_drag_to(browser_window *w)` -- Maps the current pointer Y (less the grab offset) to a scroll offset while the * thumb is being dragged, then repaints.
+- `draw_scrollbar` (function) `gui/bui_tabs.c:726` `void draw_scrollbar(cairo_t *cr, const browser_window *w)` -- Paints the scrollbar track and thumb.
+- `chrome_hot_at` (function) `gui/bui_tabs.c:765` `ui_hot chrome_hot_at(const browser_window *w, double px, double py)` -- The chrome part under (px, py), packed with its tab (ui_hot).
+- `hot_actionable` (function) `gui/bui_tabs.c:777` `int hot_actionable(const browser_window *w, ui_hot hot)` -- A hovered chrome part is "actionable" (gets the hand cursor) when clicking it would * do something: Back/Forward...
+- `menu_layout_of` (function) `gui/bui_tabs.c:789` `am_layout menu_layout_of(const browser_window *w)` -- The application menu's geometry (spec/app_menu.md): one am_layout for the painter, * the pointer and the keyboard...
 
 ## gui/bui_text.c
 Depends on: `gui/bui_shared.h`
@@ -107,7 +107,7 @@ Imported by: `gui/bui_layout.h`
 - `fields` (function) `gui/bui_window.h:265` `* fields (so the 200+ render/event call sites stay unchanged);`
 - `landed` (function) `gui/bui_window.h:470` `* yet when the document landed (spec/anchor.md);`
 - `delay` (function) `gui/bui_window.h:487` `* timer delay (tab_page.next_timer_ms);`
-- `main` (function) `gui/bui_window.h:666` `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...`
+- `main` (function) `gui/bui_window.h:667` `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...`
 
 ## gui/freedom_view.c
 Depends on: `include/html_parse.h`, `include/ui.h`
@@ -328,14 +328,15 @@ Imported by: `fuzz/fuzz_canvas2d.c`, `src/canvas2d.c`, `src/js_canvas.c`, `tests
 
 ## include/chrome_layout.h
 Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`
-- `chl_tab_rect` (function) `include/chrome_layout.h:87` `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);` -- Computes the layout. tab_count >= 1 and 0 <= active < tab_count, else CHL_EINVAL * (out untouched).
-- `chl_tab_close_rect` (function) `include/chrome_layout.h:88` `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);`
-- `chl_rect_has` (function) `include/chrome_layout.h:91` `int chl_rect_has(chl_rect r, double x, double y);` -- Computes the layout. tab_count >= 1 and 0 <= active < tab_count, else CHL_EINVAL * (out untouched).
-- `chl_tab_drop_index` (function) `include/chrome_layout.h:99` `int chl_tab_drop_index(const chl_layout *l, double x);` -- Absolute index of the visible tab slot under x (clamped to the visible tabs): where a * dragged tab dropped at x...
-- `chl_move_index` (function) `include/chrome_layout.h:103` `int chl_move_index(int i, int from, int to);` -- Where element i ends up after the element at `from` moves to `to` (the others shift to * close the gap and open the...
-- `chl_tab_for_digit` (function) `include/chrome_layout.h:106` `int chl_tab_for_digit(int digit, int tab_count);` -- Where element i ends up after the element at `from` moves to `to` (the others shift to * close the gap and open the...
-- `chl_tab_fallback_title` (function) `include/chrome_layout.h:111` `void chl_tab_fallback_title(const char *url, char *out, size_t cap);` -- A tab label for a page without <title> (Firefox): a file's name for file: URLs and local paths, otherwise the URL...
-- `chl_identity_label` (function) `include/chrome_layout.h:162` `const char *chl_identity_label(chl_identity id);` -- CHL_ID_CLASSICAL,   /* https, TLS 1.3 classical key exchange CHL_ID_WEAK,        /* https under the per-host...
+- `chl_set_actions` (function) `include/chrome_layout.h:94` `void chl_set_actions(chl_layout *l, int n);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
+- `chl_tab_rect` (function) `include/chrome_layout.h:97` `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
+- `chl_tab_close_rect` (function) `include/chrome_layout.h:98` `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);`
+- `chl_rect_has` (function) `include/chrome_layout.h:101` `int chl_rect_has(chl_rect r, double x, double y);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
+- `chl_tab_drop_index` (function) `include/chrome_layout.h:109` `int chl_tab_drop_index(const chl_layout *l, double x);` -- Absolute index of the visible tab slot under x (clamped to the visible tabs): where a * dragged tab dropped at x...
+- `chl_move_index` (function) `include/chrome_layout.h:113` `int chl_move_index(int i, int from, int to);` -- Where element i ends up after the element at `from` moves to `to` (the others shift to * close the gap and open the...
+- `chl_tab_for_digit` (function) `include/chrome_layout.h:116` `int chl_tab_for_digit(int digit, int tab_count);` -- Where element i ends up after the element at `from` moves to `to` (the others shift to * close the gap and open the...
+- `chl_tab_fallback_title` (function) `include/chrome_layout.h:121` `void chl_tab_fallback_title(const char *url, char *out, size_t cap);` -- A tab label for a page without <title> (Firefox): a file's name for file: URLs and local paths, otherwise the URL...
+- `chl_identity_label` (function) `include/chrome_layout.h:172` `const char *chl_identity_label(chl_identity id);` -- CHL_ID_CLASSICAL,   /* https, TLS 1.3 classical key exchange CHL_ID_WEAK,        /* https under the per-host...
 
 ## include/compositor.h
 Imported by: `gui/bui_window.h`, `src/box_tree.c`, `src/compositor.c`, `tests/test_compositor.c`
