@@ -555,7 +555,7 @@ $(BUILD_DIR)/test_web_storage: $(TEST_DIR)/test_web_storage.c $(BUILD_DIR)/web_s
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_json_lite: $(TEST_DIR)/test_json_lite.c $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
-	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lm $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_zip_read: $(TEST_DIR)/test_zip_read.c $(BUILD_DIR)/zip_read.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(ZLIB_LIBS) -lm $(CMOCKA_LIBS)

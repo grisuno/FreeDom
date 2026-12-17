@@ -42,6 +42,9 @@ main{padding:12px 24px 60px;max-width:1500px;margin:0 auto}
 .fv-dim .fv-on{opacity:1}
 .fv-toc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .fv-toc a{background:var(--chip);border-radius:999px;padding:3px 11px;font-size:13px}
+.fv-edge,.fv-node{animation:fv-in .5s ease both}
+@keyframes fv-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fv-edge,.fv-node{animation:none}}
 
 #rm-cfg-scrim{position:fixed;inset:0;z-index:90;background:rgba(2,6,23,.6);opacity:0;pointer-events:none;transition:opacity .2s}
 #rm-cfg-scrim.open{opacity:1;pointer-events:auto}
@@ -84,6 +87,7 @@ function shapePath(n){var x=n.x-n.w/2,y=n.y-n.h/2,w=n.w,hh=n.h,r;
   r=(n.s==="terminal"||n.s==="stop")?hh/2:(n.s==="component"?10:7);
   return "M"+(x+r)+" "+y+" H"+(x+w-r)+" A"+r+" "+r+" 0 0 1 "+(x+w)+" "+(y+r)+" V"+(y+hh-r)+" A"+r+" "+r+" 0 0 1 "+(x+w-r)+" "+(y+hh)+" H"+(x+r)+" A"+r+" "+r+" 0 0 1 "+x+" "+(y+hh-r)+" V"+(y+r)+" A"+r+" "+r+" 0 0 1 "+(x+r)+" "+y+" Z";}
 function bez(p,t){var u=1-t;return [u*u*u*p[0][0]+3*u*u*t*p[1][0]+3*u*t*t*p[2][0]+t*t*t*p[3][0],u*u*u*p[0][1]+3*u*u*t*p[1][1]+3*u*t*t*p[2][1]+t*t*t*p[3][1]];}
+var MOTION=!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 function drawGraph(G,svg,onPick){
   var defs=el("defs",{},svg);
   ["n","r","m"].forEach(function(k){var mk=el("marker",{id:"fv-arrow-"+k+"-"+G.uid,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},defs);
@@ -96,6 +100,7 @@ function drawGraph(G,svg,onPick){
   G.edges.forEach(function(e,i){if(!e.p||e.p.length<4)return;var p=e.p;
     var red=e.y==="back"||e.y==="upward",kind=red?"r":(e.y==="dashed"?"m":"n");
     var g=el("g",{"class":"fv-edge"},gEdges);
+    if(MOTION)g.style.animationDelay=((i%20)*22)+"ms";
     var d="M"+p[0][0]+" "+p[0][1]+" C"+p[1][0]+" "+p[1][1]+" "+p[2][0]+" "+p[2][1]+" "+p[3][0]+" "+p[3][1];
     var path=el("path",{d:d,fill:"none",stroke:red?cssv("--bad"):(e.y==="dashed"?cssv("--muted"):cssv("--accent2")),"stroke-width":e.y==="heavy"?3.4:1.6,"stroke-opacity":e.y==="dashed"?0.7:0.9},g);
     if(e.y==="dashed"||red)path.setAttribute("stroke-dasharray","6 5");
@@ -113,7 +118,8 @@ function drawGraph(G,svg,onPick){
     var tip=el("title",{},g);tip.textContent=n.t+(n.d&&n.d.doc?"\n"+n.d.doc:"");
     g.addEventListener("mouseenter",function(){svg.classList.add("fv-dim");g.classList.add("fv-on");(edgesOf[n.id]||[]).forEach(function(x){x.classList.add("fv-on");});});
     g.addEventListener("mouseleave",function(){svg.classList.remove("fv-dim");g.classList.remove("fv-on");(edgesOf[n.id]||[]).forEach(function(x){x.classList.remove("fv-on");});});
-    g.addEventListener("click",function(ev){ev.stopPropagation();onPick(n);});});
+    g.addEventListener("click",function(ev){ev.stopPropagation();onPick(n);});
+    g.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();onPick(n);}});});
 }
 function drawSequence(G,svg,onPick){
   var defs=el("defs",{},svg),mk=el("marker",{id:"fv-arrow-s-"+G.uid,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto"},defs);
@@ -122,8 +128,10 @@ function drawSequence(G,svg,onPick){
   (G.participants||[]).forEach(function(p,i){el("line",{x1:p.x,y1:58,x2:p.x,y2:G.h-12,stroke:cssv("--line"),"stroke-dasharray":"4 5"},svg);
     el("rect",{x:p.x-p.w/2,y:14,width:p.w,height:40,rx:9,fill:cssv(i?"--fv-ext":"--fv-entry"),stroke:cssv(i?"--fv-purple":"--accent")},svg);
     var t=el("text",{x:p.x,y:39,"text-anchor":"middle","class":"fv-svg-text","font-size":"13","font-weight":"700",fill:cssv("--text")},svg);t.textContent=p.t;});
-  (G.messages||[]).forEach(function(m){var g=el("g",{"class":"fv-node"},svg),dir=m.x2>m.x1?1:-1;
+  (G.messages||[]).forEach(function(m,mi){var g=el("g",{"class":"fv-node"},svg),dir=m.x2>m.x1?1:-1;
     el("line",{x1:m.x1,y1:m.y,x2:m.x2-dir*4,y2:m.y,stroke:cssv("--accent2"),"stroke-width":1.6,"marker-end":"url(#fv-arrow-s-"+G.uid+")"},g);
+    if(MOTION&&mi<60){var dot=el("circle",{r:"2.6",fill:cssv("--accent")},g);
+      el("animateMotion",{dur:Math.min(3.2,Math.max(1.1,Math.abs(m.x2-m.x1)/140))+"s",repeatCount:"indefinite",path:"M"+m.x1+" "+m.y+" L"+m.x2+" "+m.y},dot);}
     var t=el("text",{x:(m.x1+m.x2)/2,y:m.y-6,"text-anchor":"middle","class":"fv-svg-text","font-size":"11.5",fill:cssv("--text")},g);t.textContent=m.n+". "+m.l;
     var tip=el("title",{},g);tip.textContent=m.l+(m.d&&m.d.doc?"\n"+m.d.doc:"");
     g.addEventListener("click",function(ev){ev.stopPropagation();onPick({t:m.l,d:m.d||{}});});});
@@ -162,14 +170,14 @@ function mount(host,graphs,opts){
     function pick(n){panel.innerHTML=panelHtml(n,opts.apiHref||"");panel.classList.add("open");var x=panel.querySelector(".x");if(x)x.addEventListener("click",function(){panel.classList.remove("open");});}
     if(G.kind==="sequence")drawSequence(G,svg,pick);else drawGraph(G,svg,pick);
     var S={k:1,x:0,y:0};
-    function apply(){svg.style.transform="translate("+S.x+"px,"+S.y+"px) scale("+S.k+")";}
+    function apply(smooth){svg.style.transition=smooth?"transform .16s ease-out":"none";svg.style.transform="translate("+S.x+"px,"+S.y+"px) scale("+S.k+")";}
     function clampPan(){var W=stage.clientWidth,H=stage.clientHeight,cw=G.w*S.k,ch=G.h*S.k;
       S.x=cw<=W?(W-cw)/2:Math.min(0,Math.max(W-cw,S.x));S.y=ch<=H?Math.max(0,Math.min((H-ch)/2,12)):Math.min(0,Math.max(H-ch,S.y));}
     function fit(){var W=Math.max(320,stage.clientWidth||host.clientWidth||900);S.k=Math.max(opts.minScale||0.8,Math.min(1.15,(W-16)/G.w));
       var want=G.h*S.k+24,max=card.classList.contains("full")?99999:Math.round(window.innerHeight*0.8);
       if(!card.classList.contains("full"))stage.style.height=Math.max(260,Math.min(want,max))+"px";S.x=0;S.y=0;clampPan();apply();}
     function zoom(f,cx,cy){var nk=Math.max(0.25,Math.min(3,S.k*f));cx=cx==null?stage.clientWidth/2:cx;cy=cy==null?stage.clientHeight/2:cy;
-      S.x=cx-(cx-S.x)*nk/S.k;S.y=cy-(cy-S.y)*nk/S.k;S.k=nk;clampPan();apply();}
+      S.x=cx-(cx-S.x)*nk/S.k;S.y=cy-(cy-S.y)*nk/S.k;S.k=nk;clampPan();apply(true);}
     function btn(label,title,fn){var b=h("button",null,label);b.title=title;b.addEventListener("click",fn);bar.appendChild(b);}
     btn("Fit width","Scale the diagram to the card width",fit);
     btn("100%","Actual size",function(){S.k=1;clampPan();apply();});

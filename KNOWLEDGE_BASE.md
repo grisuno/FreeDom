@@ -12,7 +12,7 @@
 **Total Files Parsed:** 657 | **Total Symbols Extracted:** 12639 | **Total Imports:** 3375
  | **Resolved Imports:** 1132
 
-<!-- ranking_model: v1.0 | weights: {ppr:0.45,auth:0.2,test:0.15,doc:0.1,fresh:0.1} | alpha:0.85 | commit:784fdb66 | date:2026-07-18 -->
+<!-- ranking_model: v1.0 | weights: {ppr:0.45,auth:0.2,test:0.15,doc:0.1,fresh:0.1} | alpha:0.85 | commit:5b510aa9 | date:2026-07-18 -->
 
 
 ## Table of Contents
@@ -608,12 +608,12 @@ Files ranked by composite score for the current query context. The ranking combi
 | 9 | `js_inner_text.h` | 0.1002 | 0.0000 | 0.0011 | 0.00 | 1.00 |
 | 10 | `tiny_mp4.h` | 0.1002 | 0.0000 | 0.0011 | 0.00 | 1.00 |
 
-**Query anchors:** tests/test_webext.c, include/webext.h
+**Query anchors:** include/webext.h, tests/test_webext.c
 
 **Top result justification paths:**
 
-  `test_webext.c -> webext.h`
   `webext.h`
+  `test_webext.c -> webext.h`
 
 ---
 
@@ -1136,22 +1136,22 @@ Taint analysis traces how dangerous imports propagate through the codebase via t
   Path: tab.h -> js_geom.h
 - `tab.h` imports `input` (1 hop to `freebug.h`) [medium]
   Path: tab.h -> freebug.h
+- `tab.h` imports `input` (1 hop to `mse_wire.h`) [medium]
+  Path: tab.h -> mse_wire.h
+- `tab.h` imports `input` (1 hop to `input_queue.h`) [medium]
+  Path: tab.h -> input_queue.h
 - `tab.h` imports `input` (1 hop to `scroll_req.h`) [medium]
   Path: tab.h -> scroll_req.h
 - `tab.h` imports `input` (1 hop to `page_view.h`) [medium]
   Path: tab.h -> page_view.h
-- `tab.h` imports `input` (1 hop to `input_queue.h`) [medium]
-  Path: tab.h -> input_queue.h
-- `tab.h` imports `input` (1 hop to `mse_wire.h`) [medium]
-  Path: tab.h -> mse_wire.h
 - `tab.h` imports `input` (2 hops to `dom.h`) [medium]
   Path: tab.h -> js_geom.h -> dom.h
+- `tab.h` imports `input` (2 hops to `mse_store.h`) [medium]
+  Path: tab.h -> mse_wire.h -> mse_store.h
 - `tab.h` imports `input` (2 hops to `css.h`) [medium]
   Path: tab.h -> page_view.h -> css.h
 - `tab.h` imports `input` (2 hops to `html_parse.h`) [medium]
   Path: tab.h -> page_view.h -> html_parse.h
-- `tab.h` imports `input` (2 hops to `mse_store.h`) [medium]
-  Path: tab.h -> mse_wire.h -> mse_store.h
 - `tab.h` imports `input` (3 hops to `css_color.h`) [medium]
   Path: tab.h -> page_view.h -> css.h -> css_color.h
 - `tab.h` imports `input` (3 hops to `css_mq.h`) [medium]
@@ -1364,7 +1364,7 @@ Files sorted by how many other files would be affected if they changed. High-imp
 | `mse_store.h` | 4 | 50 | 61 |
 | `box_style.h` | 12 | 46 | 58 |
 | `mse_wire.h` | 6 | 50 | 58 |
-| `css_color.h` | 15 | 41 | 56 |
+| `css_color.h` | 15 | 42 | 57 |
 | `req_meta.h` | 8 | 47 | 55 |
 | `anti_fp.h` | 8 | 46 | 54 |
 | `css.h` | 42 | 12 | 54 |

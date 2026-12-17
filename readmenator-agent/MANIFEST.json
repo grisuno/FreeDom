@@ -1,10 +1,10 @@
 {
   "tool": "readmenator",
   "schema_version": 2,
-  "generated_at": "2026-12-17T04:42:33Z",
+  "generated_at": "2026-12-17T04:53:26Z",
   "project_root": ".",
   "project_name": "freedom-0.0.3",
-  "git_commit": "784fdb6645fadebee26fdd4bbecba906be39705e",
+  "git_commit": "5b510aa9275c45665d9d23a00f8b212dad4454b8",
   "git_branch": "main",
   "source_fingerprint": "15bc702f3649591aa973374e6edc09ba7940dca493a0b326e445ed19f2eac630",
   "freshness_check": "readmenator . fresh  # exit 0 = docs match sources, exit 1 = run: readmenator . --rebuild",
