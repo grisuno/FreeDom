@@ -3,6 +3,24 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_aspect_ratio` | function | `tests/test_css_text.c:44` | `static void test_aspect_ratio(void **state)` |
+| `test_aspect_ratio_large_keeps_shape` | function | `tests/test_css_text.c:59` | `static void test_aspect_ratio_large_keeps_shape(void **state)` |
+| `test_fontfamily_bucket` | function | `tests/test_css_text.c:10` | `static void test_fontfamily_bucket(void **state)` |
+| `test_opacity_shapes` | function | `tests/test_css_text.c:18` | `static void test_opacity_shapes(void **state)` |
+| `test_shadow_needs_both_offsets` | function | `tests/test_css_text.c:34` | `static void test_shadow_needs_both_offsets(void **state)` |
+| `test_whitespace_direction` | function | `tests/test_css_text.c:26` | `static void test_whitespace_direction(void **state)` |
+| `digit` | function | `tests/test_css_values.c:43` | `* digit(s) -- the minifier writes `transparent` as #0000. */ assert_int_equal(cv_bg_alpha_of("#0000"), 0);` |
+| `main` | function | `tests/test_css_values.c:133` | `int main(void)` |
+| `test_alpha` | function | `tests/test_css_values.c:33` | `static void test_alpha(void **state)` |
+| `test_alpha_modern_functions` | function | `tests/test_css_values.c:70` | `static void test_alpha_modern_functions(void **state)` |
+| `test_bg_skips_url` | function | `tests/test_css_values.c:113` | `static void test_bg_skips_url(void **state)` |
+| `test_filter_scale_neutral_when_undeclared` | function | `tests/test_css_values.c:120` | `static void test_filter_scale_neutral_when_undeclared(void **state)` |
+| `test_junk_fails_closed` | function | `tests/test_css_values.c:24` | `static void test_junk_fails_closed(void **state)` |
+| `test_light_dark_takes_the_light_branch` | function | `tests/test_css_values.c:56` | `static void test_light_dark_takes_the_light_branch(void **state)` |
+| `test_parse_named` | function | `tests/test_css_values.c:9` | `static void test_parse_named(void **state)` |
+| `test_sentinels_ok` | function | `tests/test_css_values.c:16` | `static void test_sentinels_ok(void **state)` |
+| `get` | function | `tests/test_css_vars.c:19` | `static const char *get(const cvr_table *t, const char *n)` |
+| `main` | function | `tests/test_css_vars.c:219` | `int main(void)` |
 | `set` | function | `tests/test_css_vars.c:15` | `static int set(cvr_table *t, const char *n, const char *v)` |
 | `test_bounds_drop_whole` | function | `tests/test_css_vars.c:46` | `static void test_bounds_drop_whole(void **state)` |
 | `test_collect_keeps_semicolon_inside_url` | function | `tests/test_css_vars.c:98` | `static void test_collect_keeps_semicolon_inside_url(void **state)` |
@@ -478,23 +496,5 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 | `test_dump_layout_inline_input_shares_line` | function | `tests/test_freedom.c:4404` | `static void test_dump_layout_inline_input_shares_line(void **state)` |
 | `test_dump_layout_line_opening_image_is_inline` | function | `tests/test_freedom.c:3825` | `static void test_dump_layout_line_opening_image_is_inline(void **state)` |
 | `test_dump_layout_margin_before_container_in_wrapper` | function | `tests/test_freedom.c:2704` | `static void test_dump_layout_margin_before_container_in_wrapper(void **state)` |
-| `test_dump_layout_nested_column_takes_max` | function | `tests/test_freedom.c:3994` | `static void test_dump_layout_nested_column_takes_max(void **state)` |
-| `test_dump_layout_nested_padded_item_opens_once` | function | `tests/test_freedom.c:3119` | `static void test_dump_layout_nested_padded_item_opens_once(void **state)` |
-| `test_dump_layout_oof_label_does_not_widen_nested_container` | function | `tests/test_freedom.c:4450` | `static void test_dump_layout_oof_label_does_not_widen_nested_container(void **state)` |
-| `test_dump_layout_oof_subtree_real_layout` | function | `tests/test_freedom.c:2563` | `static void test_dump_layout_oof_subtree_real_layout(void **state)` |
-| `test_dump_layout_pulled_rail_single_margin` | function | `tests/test_freedom.c:3585` | `static void test_dump_layout_pulled_rail_single_margin(void **state)` |
-| `test_dump_layout_relative_offset_moves_content` | function | `tests/test_freedom.c:3263` | `static void test_dump_layout_relative_offset_moves_content(void **state)` |
-| `test_dump_layout_root_box_survives_replaced_run` | function | `tests/test_freedom.c:3492` | `static void test_dump_layout_root_box_survives_replaced_run(void **state)` |
-| `test_dump_layout_row_nested_in_column` | function | `tests/test_freedom.c:3702` | `static void test_dump_layout_row_nested_in_column(void **state)` |
-| `test_dump_layout_shrink_pill_nested_container` | function | `tests/test_freedom.c:4367` | `static void test_dump_layout_shrink_pill_nested_container(void **state)` |
-| `test_dump_layout_sticky_footer` | function | `tests/test_freedom.c:3457` | `static void test_dump_layout_sticky_footer(void **state)` |
-| `test_dump_layout_table_cells_do_not_reopen_wrappers` | function | `tests/test_freedom.c:2679` | `static void test_dump_layout_table_cells_do_not_reopen_wrappers(void **state)` |
-| `test_dump_layout_total_h_covers_overflowing_content` | function | `tests/test_freedom.c:2607` | `static void test_dump_layout_total_h_covers_overflowing_content(void **state)` |
-| `test_dump_layout_two_auto_floats_shrink_to_fit` | function | `tests/test_freedom.c:3002` | `static void test_dump_layout_two_auto_floats_shrink_to_fit(void **state)` |
-| `test_dump_layout_ua_margin_scales_with_font_size` | function | `tests/test_freedom.c:4591` | `static void test_dump_layout_ua_margin_scales_with_font_size(void **state)` |
-| `test_dump_timings_prints_stages` | function | `tests/test_freedom.c:4337` | `static void test_dump_timings_prints_stages(void **state)` |
-| `test_grid_item_nested_box_keeps_padding` | function | `tests/test_freedom.c:645` | `static void test_grid_item_nested_box_keeps_padding(void **state)` |
-| `test_heading_colour_matches_body_text` | function | `tests/test_freedom.c:1351` | `static void test_heading_colour_matches_body_text(void **state)` |
-| `test_headless_intersection_observer_reveals_visible_only` | function | `tests/test_freedom.c:191` | `static void test_headless_intersection_observer_reveals_visible_only(void **state)` |
 
 Next: [SYMBOLS_p23.md](SYMBOLS_p23.md)

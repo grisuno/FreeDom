@@ -3,46 +3,47 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `fetch_job_cancelled` | function | `gui/bui_fetch.c:46` | `static int fetch_job_cancelled(void *ctx)` |
 | `fetch_job_free` | function | `gui/bui_fetch.c:19` | `void fetch_job_free(fetch_job *j)` |
 | `fetch_launch` | function | `gui/bui_fetch.c:124` | `int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,                       ...` |
 | `fetch_thread` | function | `gui/bui_fetch.c:54` | `static void *fetch_thread(void *arg)` |
 | `fill_canvas_slot` | function | `gui/bui_fetch.c:288` | `void fill_canvas_slot(const rd_doc *doc, const rd_block *b, ui_image *slot)` |
-| `foldback_session_cookies` | function | `gui/bui_fetch.c:592` | `static void foldback_session_cookies(const char *url, const char *jar)` |
-| `fonts_drop` | function | `gui/bui_fetch.c:772` | `void fonts_drop(pgl_fonts *f)` |
-| `fonts_sync` | function | `gui/bui_fetch.c:781` | `void fonts_sync(browser_window *w)` |
+| `foldback_session_cookies` | function | `gui/bui_fetch.c:601` | `static void foldback_session_cookies(const char *url, const char *jar)` |
+| `fonts_drop` | function | `gui/bui_fetch.c:781` | `void fonts_drop(pgl_fonts *f)` |
+| `fonts_sync` | function | `gui/bui_fetch.c:790` | `void fonts_sync(browser_window *w)` |
 | `frame_image_ask` | function | `gui/bui_fetch.c:313` | `static void frame_image_ask(browser_window *w, const char *href)` |
-| `gui_load_free` | function | `gui/bui_fetch.c:690` | `static void gui_load_free(gui_load *g)` |
-| `gui_load_new` | function | `gui/bui_fetch.c:704` | `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)` |
-| `gui_seed_extensions` | function | `gui/bui_fetch.c:534` | `void gui_seed_extensions(browser_window *w, tab *t, const char *url)` |
-| `gui_viewport_w` | function | `gui/bui_fetch.c:665` | `int gui_viewport_w(const browser_window *w)` |
-| `identity_load` | function | `gui/bui_fetch.c:1133` | `void identity_load(browser_window *w)` |
+| `gui_load_free` | function | `gui/bui_fetch.c:699` | `static void gui_load_free(gui_load *g)` |
+| `gui_load_new` | function | `gui/bui_fetch.c:713` | `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)` |
+| `gui_seed_extensions` | function | `gui/bui_fetch.c:541` | `void gui_seed_extensions(browser_window *w, tab *t, const char *url)` |
+| `gui_viewport_w` | function | `gui/bui_fetch.c:674` | `int gui_viewport_w(const browser_window *w)` |
+| `identity_load` | function | `gui/bui_fetch.c:1142` | `void identity_load(browser_window *w)` |
 | `image_ask` | function | `gui/bui_fetch.c:326` | `void image_ask(browser_window *w, const char *href, int *state)` |
 | `is_canvas_href` | function | `gui/bui_fetch.c:284` | `int is_canvas_href(const char *href)` |
 | `is_frame_href` | function | `gui/bui_fetch.c:281` | `int is_frame_href(const char *href)` |
-| `live_close` | function | `gui/bui_fetch.c:607` | `static void live_close(page_live *l)` |
-| `live_release` | function | `gui/bui_fetch.c:640` | `void live_release(page_live *l)` |
+| `live_close` | function | `gui/bui_fetch.c:616` | `static void live_close(page_live *l)` |
+| `live_release` | function | `gui/bui_fetch.c:649` | `void live_release(page_live *l)` |
 | `load_images` | function | `gui/bui_fetch.c:339` | `void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx,             ...` |
 | `memo_surface_free` | function | `gui/bui_fetch.c:184` | `void memo_surface_free(void *v)` |
 | `nav_supersede` | function | `gui/bui_fetch.c:116` | `void nav_supersede(browser_window *w)` |
 | `page_images` | function | `gui/bui_fetch.c:306` | `static il_loader *page_images(browser_window *w)` |
 | `page_js_host_allowlisted` | function | `gui/bui_fetch.c:500` | `int page_js_host_allowlisted(const browser_window *w)` |
 | `page_wc` | function | `gui/bui_fetch.c:521` | `wc_caps page_wc(const browser_window *w)` |
-| `post_preview` | function | `gui/bui_fetch.c:974` | `static void post_preview(void *ctx, char *title, pv_view *view)` |
+| `post_preview` | function | `gui/bui_fetch.c:983` | `static void post_preview(void *ctx, char *title, pv_view *view)` |
 | `records` | function | `gui/bui_fetch.c:3` | `* completion records (spec/page_load.md, spec/image_loader.md). */ #define _GNU_SOURCE #include "bui_shared.h"...` |
-| `render_current` | function | `gui/bui_fetch.c:1024` | `void render_current(browser_window *w)` |
-| `render_current_ex` | function | `gui/bui_fetch.c:961` | `void render_current_ex(browser_window *w, int allow_js_nav)` |
-| `schedule_js_tick` | function | `gui/bui_fetch.c:679` | `void schedule_js_tick(browser_window *w, int next_ms)` |
-| `seed_local_storage` | function | `gui/bui_fetch.c:567` | `void seed_local_storage(browser_window *w, tab *t, int trusted)` |
-| `seed_session_cookies` | function | `gui/bui_fetch.c:543` | `void seed_session_cookies(tab *t, int trusted, const char *url)` |
-| `show_busy` | function | `gui/bui_fetch.c:1057` | `void show_busy(browser_window *w)` |
-| `show_fetch_error` | function | `gui/bui_fetch.c:1066` | `void show_fetch_error(browser_window *w, const char *url, sf_status ss,                          ...` |
-| `show_images` | function | `gui/bui_fetch.c:825` | `void show_images(browser_window *w)` |
-| `stage_launch` | function | `gui/bui_fetch.c:761` | `static int stage_launch(browser_window *w, fetch_job *j)` |
-| `stage_thread` | function | `gui/bui_fetch.c:753` | `static void *stage_thread(void *arg)` |
+| `render_current` | function | `gui/bui_fetch.c:1033` | `void render_current(browser_window *w)` |
+| `render_current_ex` | function | `gui/bui_fetch.c:970` | `void render_current_ex(browser_window *w, int allow_js_nav)` |
+| `schedule_js_tick` | function | `gui/bui_fetch.c:688` | `void schedule_js_tick(browser_window *w, int next_ms)` |
+| `seed_local_storage` | function | `gui/bui_fetch.c:576` | `void seed_local_storage(browser_window *w, tab *t, int trusted)` |
+| `seed_session_cookies` | function | `gui/bui_fetch.c:552` | `void seed_session_cookies(tab *t, int trusted, const char *url)` |
+| `show_busy` | function | `gui/bui_fetch.c:1066` | `void show_busy(browser_window *w)` |
+| `show_fetch_error` | function | `gui/bui_fetch.c:1075` | `void show_fetch_error(browser_window *w, const char *url, sf_status ss,                          ...` |
+| `show_images` | function | `gui/bui_fetch.c:834` | `void show_images(browser_window *w)` |
+| `stage_launch` | function | `gui/bui_fetch.c:770` | `static int stage_launch(browser_window *w, fetch_job *j)` |
+| `stage_thread` | function | `gui/bui_fetch.c:762` | `static void *stage_thread(void *arg)` |
 | `string` | function | `gui/bui_fetch.c:427` | `* or an empty string (unset, blocked, or off by caps.images), so there is no * decision to re-check, unlike...` |
 | `toggle` | function | `gui/bui_fetch.c:489` | `* No network: a capability toggle (images/CSS) re-renders from cache. Does nothing * when there is no cached source...` |
 | `wc_derive` | function | `gui/bui_fetch.c:522` | `return wc_derive((wc_input)` |
-| `window` | function | `gui/bui_fetch.c:714` | `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...` |
+| `window` | function | `gui/bui_fetch.c:723` | `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...` |
 | `_GNU_SOURCE` | macro | `gui/bui_flow.c:6` | `#define _GNU_SOURCE` |
 | `block` | function | `gui/bui_flow.c:3` | `* style of a block (CSS 2.1 9.4.2, 10.8). */ #define _GNU_SOURCE #include "bui_shared.h" /* Places the words of text...` |
 | `block_text_style` | function | `gui/bui_flow.c:773` | `void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b,            ...` |
@@ -354,6 +355,7 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `build_impersonate_optin` | function | `gui/bui_load.c:85` | `int build_impersonate_optin(void)` |
 | `build_js_filter` | function | `gui/bui_load.c:82` | `hb_set *build_js_filter(void)` |
 | `clear_doc` | function | `gui/bui_load.c:695` | `void clear_doc(browser_window *w)` |
+| `ext_page_prepare` | function | `gui/bui_load.c:908` | `static int ext_page_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p)` |
 | `fetch_follow_navigable` | function | `gui/bui_load.c:792` | `sf_status fetch_follow_navigable(const char *url, sf_config *cfg,                                ...` |
 | `fetch_post_navigable` | function | `gui/bui_load.c:798` | `sf_status fetch_post_navigable(const char *url, sf_config *cfg,                                  ...` |
 | `find_bg_image` | function | `gui/bui_load.c:485` | `const ui_bg_image *find_bg_image(const browser_window *w, const char *url)` |
@@ -362,18 +364,18 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `free_images` | function | `gui/bui_load.c:446` | `void free_images(browser_window *w)` |
 | `free_inputs` | function | `gui/bui_load.c:438` | `static void free_inputs(browser_window *w)` |
 | `freedom_write_dir` | function | `gui/bui_load.c:94` | `int freedom_write_dir(char *out, size_t cap)` |
-| `gui_async_fetch` | function | `gui/bui_load.c:1041` | `int gui_async_fetch(void *vctx, const char *method, const char *url,                            c...` |
-| `gui_image_fetch` | function | `gui/bui_load.c:1094` | `int gui_image_fetch(void *vctx, const char *method, const char *url,                            c...` |
-| `gui_image_fetch_bg` | function | `gui/bui_load.c:1109` | `int gui_image_fetch_bg(void *vctx, const char *method, const char *url,                          ...` |
-| `gui_net_ctx_free` | function | `gui/bui_load.c:1013` | `void gui_net_ctx_free(void *p)` |
-| `gui_net_ctx_new` | function | `gui/bui_load.c:1020` | `gui_net_ctx *gui_net_ctx_new(browser_window *w)` |
-| `gui_net_ctx_retire` | function | `gui/bui_load.c:1034` | `void gui_net_ctx_retire(gui_net_ctx *c)` |
+| `gui_async_fetch` | function | `gui/bui_load.c:1068` | `int gui_async_fetch(void *vctx, const char *method, const char *url,                            c...` |
+| `gui_image_fetch` | function | `gui/bui_load.c:1122` | `int gui_image_fetch(void *vctx, const char *method, const char *url,                            c...` |
+| `gui_image_fetch_bg` | function | `gui/bui_load.c:1137` | `int gui_image_fetch_bg(void *vctx, const char *method, const char *url,                          ...` |
+| `gui_net_ctx_free` | function | `gui/bui_load.c:1040` | `void gui_net_ctx_free(void *p)` |
+| `gui_net_ctx_new` | function | `gui/bui_load.c:1047` | `gui_net_ctx *gui_net_ctx_new(browser_window *w)` |
+| `gui_net_ctx_retire` | function | `gui/bui_load.c:1061` | `void gui_net_ctx_retire(gui_net_ctx *c)` |
 | `gui_sub_from` | function | `gui/bui_load.c:893` | `static void gui_sub_from(gui_sub_prep *p, const char *top, int trusted, int top_rpolicy)` |
 | `gui_sub_own` | function | `gui/bui_load.c:878` | `static int gui_sub_own(gui_sub_prep *p)` |
-| `gui_sub_perform` | function | `gui/bui_load.c:949` | `static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len...` |
-| `gui_sub_prepare` | function | `gui/bui_load.c:906` | `static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,     ...` |
-| `gui_subresource_fetch` | function | `gui/bui_load.c:999` | `int gui_subresource_fetch(void *vctx, const char *method, const char *url,                       ...` |
-| `hb_is_allowlisted` | function | `gui/bui_load.c:1189` | `have_host && hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);` |
+| `gui_sub_perform` | function | `gui/bui_load.c:961` | `static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len...` |
+| `gui_sub_prepare` | function | `gui/bui_load.c:917` | `static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,     ...` |
+| `gui_subresource_fetch` | function | `gui/bui_load.c:1026` | `int gui_subresource_fetch(void *vctx, const char *method, const char *url,                       ...` |
+| `hb_is_allowlisted` | function | `gui/bui_load.c:1217` | `have_host && hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);` |
 | `host_from_url` | function | `gui/bui_load.c:393` | `int host_from_url(const char *url, char *out, size_t outsz)` |
 | `image_display_size` | function | `gui/bui_load.c:513` | `int image_display_size(const browser_window *w, const rd_block *blk,                             ...` |
 | `img_css_h` | function | `gui/bui_load.c:731` | `uint32_t img_css_h(const tab_image *img)` |
@@ -391,8 +393,8 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `omni_refresh` | function | `gui/bui_load.c:266` | `void omni_refresh(browser_window *w)` |
 | `page_host_allowlisted` | function | `gui/bui_load.c:822` | `int page_host_allowlisted(const browser_window *w)` |
 | `placeholder_display_size` | function | `gui/bui_load.c:590` | `int placeholder_display_size(const rd_doc *doc, const rd_block *blk, double box_w,               ...` |
-| `prepare_fetch` | function | `gui/bui_load.c:1135` | `int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,                          fe...` |
-| `proceed` | function | `gui/bui_load.c:1132` | `* may proceed (cfg and pr->allowlisted are then set);` |
+| `prepare_fetch` | function | `gui/bui_load.c:1163` | `int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,                          fe...` |
+| `proceed` | function | `gui/bui_load.c:1160` | `* may proceed (cfg and pr->allowlisted are then set);` |
 | `profile_sync` | function | `gui/bui_load.c:297` | `void profile_sync(browser_window *w)` |
 | `proxy` | function | `gui/bui_load.c:365` | `* and enable each proxy ("1" => the default port);` |
 | `proxy_addr_from_env` | function | `gui/bui_load.c:354` | `static int proxy_addr_from_env(const char *envname, const char *deflt,                           ...` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `reference` | function | `gui/bui_nav.c:23` | `* reference (downgrade, foreign scheme, no resolvable base) navigates nowhere:  * hostile content...` |
 | `refresh_fragment_target` | function | `gui/bui_nav.c:294` | `static void refresh_fragment_target(browser_window *w)` |
 | `set_page_url` | function | `gui/bui_nav.c:111` | `void set_page_url(browser_window *w, const char *url)` |
-| `settle_page` | function | `gui/bui_nav.c:905` | `void settle_page(browser_window *w)` |
-| `sf_ws_url_check` | function | `gui/bui_nav.c:210` | `&& sf_ws_url_check(op->data) == SF_OK && rp_host_of(op->data, host, sizeof host) == 0 &&...` |
 
 Next: [SYMBOLS_p3.md](SYMBOLS_p3.md)

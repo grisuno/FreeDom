@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `elsewhere` | function | `src/freedom.c:1143` | `* page whose script immediately forwards elsewhere (e.g. a search engine's  * JS-capability inter...` |
+| `fetch_and_render_one` | function | `src/freedom.c:1065` | `static int fetch_and_render_one(const char *url, char **out_nav)` |
+| `first` | function | `src/freedom.c:845` | `* always cleared first (fetch_and_render may paint several pages per      * process). A NULL top_...` |
+| `foldback_cookies` | function | `src/freedom.c:609` | `static void foldback_cookies(const char *url, const char *jar)` |
+| `gets` | function | `src/freedom.c:491` | `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...` |
+| `headless_fetch` | function | `src/freedom.c:495` | `static int headless_fetch(void *ctx, const char *method, const char *url,                        ...` |
+| `headless_load_hosts` | function | `src/freedom.c:269` | `static void headless_load_hosts(void)` |
+| `hl_css_sink` | function | `src/freedom.c:691` | `static void hl_css_sink(void *vctx, const char *url,                         const char *body, si...` |
+| `hl_font_fetch` | function | `src/freedom.c:728` | `static int hl_font_fetch(void *vctx, const char *url,                          int *out_status, c...` |
 | `hl_font_stash` | struct | `src/freedom.c:670` | `` |
 | `hl_font_stash_free` | function | `src/freedom.c:678` | `static void hl_font_stash_free(hl_font_stash *s)` |
 | `hl_frame_top_msg` | function | `src/freedom.c:223` | `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)` |
@@ -487,14 +496,5 @@ Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 | `m_get_by_tag` | function | `src/js_dom.c:102` | `static JSValue m_get_by_tag(JSContext *ctx, JSValueConst this_val,                             in...` |
 | `m_get_element_by_id` | function | `src/js_dom.c:61` | `static JSValue m_get_element_by_id(JSContext *ctx, JSValueConst this_val,                        ...` |
 | `m_get_inner_html` | function | `src/js_dom.c:383` | `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,                           ...` |
-| `m_get_title` | function | `src/js_dom.c:233` | `static JSValue m_get_title(JSContext *ctx, JSValueConst this_val,                            int ...` |
-| `m_insert_before` | function | `src/js_dom.c:318` | `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,                            ...` |
-| `m_matches` | function | `src/js_dom.c:562` | `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,                          int argc...` |
-| `m_move_children` | function | `src/js_dom.c:277` | `static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_next_sibling` | function | `src/js_dom.c:190` | `static JSValue m_next_sibling(JSContext *ctx, JSValueConst this_val,                             ...` |
-| `m_node_count` | function | `src/js_dom.c:55` | `static JSValue m_node_count(JSContext *ctx, JSValueConst this_val,                             in...` |
-| `m_node_kind` | function | `src/js_dom.c:154` | `static JSValue m_node_kind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_parent` | function | `src/js_dom.c:137` | `static JSValue m_parent(JSContext *ctx, JSValueConst this_val,                         int argc, ...` |
-| `m_precedes` | function | `src/js_dom.c:198` | `static JSValue m_precedes(JSContext *ctx, JSValueConst this_val,                           int ar...` |
 
 Next: [SYMBOLS_p15.md](SYMBOLS_p15.md)

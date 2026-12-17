@@ -82,7 +82,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `fuzz/fuzz_wasm.c` | fuzz_wasm -- hostile bytes into WAMR's loader, then instantiate and run every nullary export... | fuzz | 1 | 0 |
 | `fuzz/fuzz_web_storage.c` | - | fuzz | 0 | 0 |
 | `fuzz/fuzz_webcrypto.c` | webcrypto (spec/webcrypto.md) over hostile key material and ciphertext -- what a page hands to | fuzz | 4 | 0 |
-| `fuzz/fuzz_webext.c` | ref_glob: 0 manifest (every kept path is safe, lists are bounded), 1 match pattern + URL (the... | fuzz | 3 | 0 |
+| `fuzz/fuzz_webext.c` | ref_glob: 1 match pattern + URL (the fragment never changes the verdict), 2 glob vs a recursive... | fuzz | 3 | 0 |
 | `fuzz/fuzz_webfont.c` | libFuzzer harness for the webfont lookahead scanner (spec/webfont.md). | fuzz | 1 | 0 |
 | `fuzz/fuzz_webfont_register.c` | - | fuzz | 2 | 0 |
 | `fuzz/fuzz_wire_identity.c` | wire_identity (spec/wire_identity.md) over hostile header lists and extension bodies. | fuzz | 2 | 0 |
@@ -99,7 +99,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `gui/bui_events.c` | ensure_download_dir: Builds ~/Downloads/freedom into out and creates both levels (best effort... | gui | 38 | 0 |
 | `gui/bui_export.c` | write_doc_pdf: Writes the window's current laid-out document to a vector PDF at `path`... | gui | 33 | 0 |
 | `gui/bui_ext.c` | storage_restore: storage.local/sync of ext i from its sealed file (spec/ext_background.md 4b). | gui | 11 | 0 |
-| `gui/bui_fetch.c` | fetch_job_cancelled: Polled by libcurl on the fetch thread: a job whose navigation was... | gui | 49 | 0 |
+| `gui/bui_fetch.c` | fetch_job_cancelled: Polled by libcurl on the fetch thread: a job whose navigation was... | gui | 50 | 0 |
 | `gui/bui_flow.c` | ibx_advance: Advances the pen by the inter-word space `adv` before a word. | gui | 21 | 0 |
 | `gui/bui_frame.c` | geom_add_layout: The rows and boxes of one layout (the page's or an out-of-flow subtree's own)... | gui | 24 | 0 |
 | `gui/bui_freebug.c` | fbw_split_y: bui_freebug — Freebug, the developer console in its own Wayland window... | gui | 37 | 0 |
@@ -107,7 +107,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `gui/bui_items.c` | run_is_content: Whether a run is real content, as opposed to the empty or whitespace-only... | gui | 49 | 0 |
 | `gui/bui_keys.c` | mime_is_text: bui_keys — clipboard (wl_data_device), keyboard input through xkbcommon and the... | gui | 48 | 0 |
 | `gui/bui_layout.h` | rc_box: One painted block box (Hito 23b-8 Step C): a border-box rectangle in layout space with... | gui | 82 | 1 |
-| `gui/bui_load.c` | build_file_origin: Builds a "file:///<canonical absolute path>" origin from a local path (or... | gui | 63 | 0 |
+| `gui/bui_load.c` | build_file_origin: Builds a "file:///<canonical absolute path>" origin from a local path (or... | gui | 64 | 0 |
 | `gui/bui_mask_img.c` | bui_mask_img -- paints a mask-image: url() layer into a mask surface. | gui | 1 | 0 |
 | `gui/bui_media.c` | v_read: EINTR/EAGAIN-safe pipe read — loops until all bytes arrive or hard error. | gui | 20 | 0 |
 | `gui/bui_menu.c` | - | gui | 12 | 0 |
@@ -117,7 +117,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `gui/bui_oof.c` | box_path_of: Box path root..block_id via the box-def parent_id chain (root first), written into... | gui | 37 | 0 |
 | `gui/bui_paint.c` | row_align_offset: Horizontal shift a row's text gets from author text-align (center/right): the... | gui | 37 | 0 |
 | `gui/bui_replaced.c` | repl_ascent: The part of an inline picture h px tall (margin box) above the baseline: all of it... | gui | 10 | 0 |
-| `gui/bui_shared.h` | repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const... | gui | 423 | 29 |
+| `gui/bui_shared.h` | repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const... | gui | 424 | 29 |
 | `gui/bui_stack.c` | ov_box_bounds: Fills *out (x/top/w/h only) with the UNION of every rc_box fragment carrying... | gui | 37 | 0 |
 | `gui/bui_tabs.c` | forget_history: #define _GNU_SOURCE #include "bui_shared.h" /* --- about:preferences... | gui | 32 | 0 |
 | `gui/bui_text.c` | rc_float_bottom: bui_text — text primitives of the content layout: fonts, shaped slices... | gui | 32 | 0 |
@@ -282,7 +282,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/textfield.h` | tf_init: typedef struct tf_field { char   buf[TF_CAP]; /* content, always NUL-terminated at... | include | 15 | 3 |
 | `include/tls_impersonate.h` | ti_req: Request: parent -> helper. | include | 23 | 5 |
 | `include/ui.h` | ui_line: A laid-out line is a contiguous slice [offset, offset+len) of the source * text (no... | include | 20 | 6 |
-| `include/url.h` | url_parts: Components of a validated absolute https URL, sliced for a JS location object. | include | 16 | 23 |
+| `include/url.h` | url_parts: Components of a validated absolute https URL, sliced for a JS location object. | include | 16 | 25 |
 | `include/url_whatwg.h` | uw_url: #include <stddef.h> #define UW_MAX_LEN ((size_t)32 * 1024 * 1024) typedef enum uw_status... | include | 9 | 4 |
 | `include/util.h` | — shared pure helpers (no I/O except where noted). | include | 6 | 11 |
 | `include/video_controls.h` | vcl_layout: Lays out the bar inside the video rect (x,y,w,h). | include | 23 | 5 |
@@ -292,8 +292,8 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/web_storage.h` | wst_new: web_storage — in-MEMORY localStorage for trusted hosts (owner decision: nothing... | include | 13 | 10 |
 | `include/webcaps.h` | wc_caps: Full capability table for one page. | include | 8 | 4 |
 | `include/webcrypto.h` | webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes. | include | 26 | 5 |
-| `include/webext.h` | wx_cscript: WX_OK = 0, WX_ERR_NULL, WX_ERR_JSON, WX_ERR_VERSION, WX_ERR_SHAPE, WX_ERR_OOM }... | include | 37 | 9 |
-| `include/webext_store.h` | wxs_load_root: Loads every extension under root (a directory whose subdirectories are... | include | 25 | 7 |
+| `include/webext.h` | wx_cscript: } wx_status; /* WX_RUN_BG: a background script (spec/ext_background.md), run in the... | include | 38 | 10 |
+| `include/webext_store.h` | wxs_load_root: Loads every extension under root (a directory whose subdirectories are... | include | 30 | 7 |
 | `include/webfont.h` | wf_name_hash: FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names. | include | 17 | 13 |
 | `include/webfont_load.h` | wf_sheet: One collected stylesheet: text plus the URL it was fetched from (the * resolution base... | include | 8 | 5 |
 | `include/wire_identity.h` | The connection says what the User-Agent says (spec/wire_identity.md): Firefox 153's TLS | include | 27 | 5 |

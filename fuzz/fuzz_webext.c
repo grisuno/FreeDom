@@ -8,6 +8,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -52,12 +53,25 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
                 for (size_t k = 0; k < c->js.n; ++k) if (!wx_path_ok(c->js.v[k])) abort();
                 (void)wx_cscript_applies(c, "https://a.test/x?y#z", (int)(i & 1));
             }
+            if (m.popup != NULL && !wx_path_ok(m.popup)) abort();      /* spec/ext_pages.md */
+            if (m.options != NULL && !wx_path_ok(m.options)) abort();
             wx_manifest_free(&m);
         }
         return 0;
     }
     char *s = cstr(p, n);
     if (s == NULL) return 0;
+    {   /* extension page addresses: a split is a safe path and an id of its alphabet, and the
+         * same URL rebuilt splits to the same two parts */
+        char id[160], path[300];
+        if (wx_ext_url(s, id, sizeof id, path, sizeof path) == 0) {
+            if (id[0] == '\0' || strspn(id, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._@-{}") != strlen(id)
+                || !wx_path_ok(path)) abort();
+            char re[600], id2[160], p2[300];
+            snprintf(re, sizeof re, "moz-extension://%s/%s", id, path);
+            if (wx_ext_url(re, id2, sizeof id2, p2, sizeof p2) != 0 || strcmp(id, id2) != 0 || strcmp(path, p2) != 0) abort();
+        }
+    }
     if (mode == 1 || mode == 2) {
         char *nl = strchr(s, '\n');
         const char *a = s, *b = "";

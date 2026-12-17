@@ -103,4 +103,19 @@ const char *wxs_ext_id(const wxs_store *s, size_t ext);
  * when it has none (spec/ext_background.md). Free with free(). */
 uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len);
 
+/* Extension pages (spec/ext_pages.md). The index of the extension with that id, or (size_t)-1. */
+size_t wxs_ext_index(const wxs_store *s, const char *id);
+
+/* The extension's popup / options page path, or NULL. */
+const char *wxs_popup(const wxs_store *s, size_t ext);
+const char *wxs_options(const wxs_store *s, size_t ext);
+
+/* The worker bundle of one of ext's own pages: META + the API as globals at WX_RUN_PAGE. */
+uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, size_t *len);
+
+/* What the parent serves to the page at page_url when it asks for url: a file of the page's
+ * OWN extension package, and only when page_url is itself that extension's page. Anything else
+ * (network, another extension, a web page asking) is NULL. *mime is a static string. */
+char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const char **mime);
+
 #endif /* FREEDOM_WEBEXT_STORE_H */

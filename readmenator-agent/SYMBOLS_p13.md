@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `drx_search` | function | `src/dnr_regex.c:495` | `int drx_search(const drx *r, const char *text, size_t len)` |
+| `drx_search_slow` | function | `src/dnr_regex.c:584` | `int drx_search_slow(const drx *r, const char *text, size_t len)` |
+| `emit` | function | `src/dnr_regex.c:344` | `static int emit(drx *r, uint8_t op, uint8_t arg, int x, int y)` |
+| `find_literal` | function | `src/dnr_regex.c:322` | `static void find_literal(drx *r)` |
+| `fold_class` | function | `src/dnr_regex.c:121` | `static void fold_class(cls *c)` |
+| `gen` | function | `src/dnr_regex.c:350` | `static int gen(drx *r, int ni)` |
+| `greedy` | type_alias | `src/dnr_regex.c:20` | `typedef struct node { uint8_t type, c, greedy;` |
+| `has_bit` | function | `src/dnr_regex.c:74` | `static int has_bit(const cls *c, int b)` |
+| `has_literal` | function | `src/dnr_regex.c:487` | `static int has_literal(const drx *r, const unsigned char *t, size_t len)` |
 | `has_run` | function | `src/dnr_regex.c:478` | `static int has_run(const drx *r, const char *lit, size_t ln, const unsigned char *t, size_t len)` |
 | `hexv` | function | `src/dnr_regex.c:90` | `static int hexv(char c)` |
 | `instr` | struct | `src/dnr_regex.c:27` | `` |
@@ -487,14 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `_POSIX_C_SOURCE` | macro | `src/freedom.c:9` | `#define _POSIX_C_SOURCE` |
 | `apply_as_gui` | function | `src/freedom.c:295` | `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)` |
 | `apply_identity` | function | `src/freedom.c:290` | `static void apply_identity(sf_config *cfg)` |
-| `elsewhere` | function | `src/freedom.c:1143` | `* page whose script immediately forwards elsewhere (e.g. a search engine's  * JS-capability inter...` |
-| `fetch_and_render_one` | function | `src/freedom.c:1065` | `static int fetch_and_render_one(const char *url, char **out_nav)` |
-| `first` | function | `src/freedom.c:845` | `* always cleared first (fetch_and_render may paint several pages per      * process). A NULL top_...` |
-| `foldback_cookies` | function | `src/freedom.c:609` | `static void foldback_cookies(const char *url, const char *jar)` |
-| `gets` | function | `src/freedom.c:491` | `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...` |
-| `headless_fetch` | function | `src/freedom.c:495` | `static int headless_fetch(void *ctx, const char *method, const char *url,                        ...` |
-| `headless_load_hosts` | function | `src/freedom.c:269` | `static void headless_load_hosts(void)` |
-| `hl_css_sink` | function | `src/freedom.c:691` | `static void hl_css_sink(void *vctx, const char *url,                         const char *body, si...` |
-| `hl_font_fetch` | function | `src/freedom.c:728` | `static int hl_font_fetch(void *vctx, const char *url,                          int *out_status, c...` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

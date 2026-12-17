@@ -3,6 +3,9 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `hcf_load_filter` | function | `include/host_conf.h:42` | `hb_set *hcf_load_filter(const hcf_dirs *dirs);` |
+| `hcf_search_dirs` | function | `include/host_conf.h:35` | `void hcf_search_dirs(const char *env, const char *home, const char *exe, hcf_dirs *out);` |
+| `hcf_search_dirs_from_env` | function | `include/host_conf.h:38` | `void hcf_search_dirs_from_env(hcf_dirs *out);` |
 | `hcf_shipped_dir` | function | `include/host_conf.h:29` | `int hcf_shipped_dir(const char *exe, char *out, size_t cap);` |
 | `FREEDOM_HOSTBLOCK_H` | macro | `include/hostblock.h:2` | `#define FREEDOM_HOSTBLOCK_H` |
 | `hb_count` | function | `include/hostblock.h:85` | `size_t hb_count(const hb_set *s, hb_list list);` |
@@ -493,8 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `mpr_container` | enum | `include/media_probe.h:21` | `` |
 | `mpr_info` | struct | `include/media_probe.h:23` | `` |
 | `mpr_status` | enum | `include/media_probe.h:30` | `` |
-| `FREEDOM_MSE_PLAYER_H` | macro | `include/mse_player.h:2` | `#define FREEDOM_MSE_PLAYER_H` |
-| `msp_advance` | function | `include/mse_player.h:37` | `int msp_advance(msp_hub *h);` |
-| `msp_hub` | type_alias | `include/mse_player.h:20` | `typedef struct msp_hub msp_hub;` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

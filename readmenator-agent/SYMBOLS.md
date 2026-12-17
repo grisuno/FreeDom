@@ -164,59 +164,59 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `MAXN` | macro | `fuzz/fuzz_webcrypto.c:12` | `#define MAXN` |
 | `check_ciphers` | function | `fuzz/fuzz_webcrypto.c:41` | `static void check_ciphers(const uint8_t *data, size_t size)` |
 | `check_keys` | function | `fuzz/fuzz_webcrypto.c:14` | `static void check_keys(const uint8_t *data, size_t size)` |
-| `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_webext.c:40` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
-| `cstr` | function | `fuzz/fuzz_webext.c:31` | `static char *cstr(const uint8_t *d, size_t n)` |
-| `ref_glob` | function | `fuzz/fuzz_webext.c:17` | `static int ref_glob(const char *p, const char *s)` |
+| `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_webext.c:41` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
+| `cstr` | function | `fuzz/fuzz_webext.c:32` | `static char *cstr(const uint8_t *d, size_t n)` |
+| `ref_glob` | function | `fuzz/fuzz_webext.c:18` | `static int ref_glob(const char *p, const char *s)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_webfont.c:11` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
 | `FZ_GLYPHS` | macro | `fuzz/fuzz_webfont_register.c:24` | `#define FZ_GLYPHS` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_webfont_register.c:26` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_wire_identity.c:12` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
 | `MAXH` | macro | `fuzz/fuzz_wire_identity.c:10` | `#define MAXH` |
 | `_GNU_SOURCE` | macro | `gui/browser_ui.c:10` | `#define _GNU_SOURCE` |
-| `absolute_start` | function | `gui/browser_ui.c:883` | `static const char *absolute_start(const char *start, char *abs, size_t cap)` |
+| `absolute_start` | function | `gui/browser_ui.c:894` | `static const char *absolute_start(const char *start, char *abs, size_t cap)` |
 | `apply_theme` | function | `gui/browser_ui.c:24` | `void apply_theme(browser_window *w)` |
 | `apply_zoom` | function | `gui/browser_ui.c:38` | `void apply_zoom(browser_window *w)` |
 | `buffer_release` | function | `gui/browser_ui.c:49` | `static void buffer_release(void *data, struct wl_buffer *wl_buffer)` |
-| `cost` | function | `gui/browser_ui.c:1403` | `* measured cost (floor 33 ms = the existing ~30 fps ceiling):              * cheap pages paint at...` |
+| `cost` | function | `gui/browser_ui.c:1414` | `* measured cost (floor 33 ms = the existing ~30 fps ceiling):              * cheap pages paint at...` |
 | `destroy_buffer` | function | `gui/browser_ui.c:63` | `static void destroy_buffer(browser_window *w)` |
 | `element` | function | `gui/browser_ui.c:149` | `* cursor:pointer element (a JS-driven button/div, not just an <a>) shows the hand  * even without...` |
 | `ensure_buffer` | function | `gui/browser_ui.c:98` | `int ensure_buffer(browser_window *w)` |
-| `eval_dump_console` | function | `gui/browser_ui.c:796` | `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)` |
+| `eval_dump_console` | function | `gui/browser_ui.c:807` | `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)` |
 | `fb_buffer_release` | function | `gui/browser_ui.c:60` | `static void fb_buffer_release(void *data, struct wl_buffer *wl_buffer)` |
-| `flow` | function | `gui/browser_ui.c:1381` | `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...` |
+| `flow` | function | `gui/browser_ui.c:1392` | `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...` |
 | `go_omnibox` | function | `gui/browser_ui.c:302` | `void go_omnibox(browser_window *w)` |
-| `gui_eval_step` | function | `gui/browser_ui.c:830` | `static int gui_eval_step(browser_window *w, uint64_t now)` |
-| `gui_is_idle` | function | `gui/browser_ui.c:807` | `static int gui_is_idle(const browser_window *w)` |
-| `gui_timing_step` | function | `gui/browser_ui.c:813` | `static int gui_timing_step(browser_window *w, uint64_t now)` |
+| `gui_eval_step` | function | `gui/browser_ui.c:841` | `static int gui_eval_step(browser_window *w, uint64_t now)` |
+| `gui_is_idle` | function | `gui/browser_ui.c:818` | `static int gui_is_idle(const browser_window *w)` |
+| `gui_timing_step` | function | `gui/browser_ui.c:824` | `static int gui_timing_step(browser_window *w, uint64_t now)` |
 | `load_current` | function | `gui/browser_ui.c:289` | `void load_current(browser_window *w)` |
 | `make_slot` | function | `gui/browser_ui.c:73` | `static int make_slot(browser_window *w, int i, size_t size, int stride)` |
-| `moves` | function | `gui/browser_ui.c:1033` | `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...` |
+| `moves` | function | `gui/browser_ui.c:1044` | `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...` |
 | `now_ms` | function | `gui/browser_ui.c:18` | `uint64_t now_ms(void)` |
-| `ptr_axis` | function | `gui/browser_ui.c:680` | `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,                      uint32...` |
-| `ptr_axis_discrete` | function | `gui/browser_ui.c:728` | `static void ptr_axis_discrete(void *d, struct wl_pointer *p, uint32_t axis, int32_t discrete)` |
-| `ptr_axis_source` | function | `gui/browser_ui.c:719` | `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)` |
-| `ptr_axis_stop` | function | `gui/browser_ui.c:724` | `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t axis)` |
-| `ptr_button` | function | `gui/browser_ui.c:345` | `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,               ...` |
+| `ptr_axis` | function | `gui/browser_ui.c:691` | `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,                      uint32...` |
+| `ptr_axis_discrete` | function | `gui/browser_ui.c:739` | `static void ptr_axis_discrete(void *d, struct wl_pointer *p, uint32_t axis, int32_t discrete)` |
+| `ptr_axis_source` | function | `gui/browser_ui.c:730` | `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)` |
+| `ptr_axis_stop` | function | `gui/browser_ui.c:735` | `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t axis)` |
+| `ptr_button` | function | `gui/browser_ui.c:356` | `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,               ...` |
 | `ptr_enter` | function | `gui/browser_ui.c:210` | `static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,                       struct wl_...` |
-| `ptr_frame` | function | `gui/browser_ui.c:713` | `static void ptr_frame(void *d, struct wl_pointer *p)` |
+| `ptr_frame` | function | `gui/browser_ui.c:724` | `static void ptr_frame(void *d, struct wl_pointer *p)` |
 | `ptr_leave` | function | `gui/browser_ui.c:228` | `static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *sf)` |
 | `ptr_motion` | function | `gui/browser_ui.c:246` | `static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, wl_fixed_t y)` |
-| `redraws` | function | `gui/browser_ui.c:1020` | `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...` |
-| `registry_global` | function | `gui/browser_ui.c:764` | `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,                  ...` |
-| `registry_remove` | function | `gui/browser_ui.c:786` | `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)` |
-| `saving` | function | `gui/browser_ui.c:914` | `* disables saving (never clobber);` |
-| `scroll_animate_to` | function | `gui/browser_ui.c:676` | `void scroll_animate_to(browser_window *w, double target)` |
-| `scroll_animate_to_ms` | function | `gui/browser_ui.c:658` | `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)` |
-| `scroll_goal` | function | `gui/browser_ui.c:651` | `double scroll_goal(browser_window *w)` |
-| `scroll_line_px` | function | `gui/browser_ui.c:619` | `double scroll_line_px(const browser_window *w)` |
-| `scroll_max` | function | `gui/browser_ui.c:624` | `double scroll_max(const browser_window *w)` |
-| `seat_caps` | function | `gui/browser_ui.c:746` | `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)` |
-| `seat_name` | function | `gui/browser_ui.c:757` | `static void seat_name(void *d, struct wl_seat *s, const char *name)` |
+| `redraws` | function | `gui/browser_ui.c:1031` | `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...` |
+| `registry_global` | function | `gui/browser_ui.c:775` | `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,                  ...` |
+| `registry_remove` | function | `gui/browser_ui.c:797` | `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)` |
+| `saving` | function | `gui/browser_ui.c:925` | `* disables saving (never clobber);` |
+| `scroll_animate_to` | function | `gui/browser_ui.c:687` | `void scroll_animate_to(browser_window *w, double target)` |
+| `scroll_animate_to_ms` | function | `gui/browser_ui.c:669` | `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)` |
+| `scroll_goal` | function | `gui/browser_ui.c:662` | `double scroll_goal(browser_window *w)` |
+| `scroll_line_px` | function | `gui/browser_ui.c:630` | `double scroll_line_px(const browser_window *w)` |
+| `scroll_max` | function | `gui/browser_ui.c:635` | `double scroll_max(const browser_window *w)` |
+| `seat_caps` | function | `gui/browser_ui.c:757` | `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)` |
+| `seat_name` | function | `gui/browser_ui.c:768` | `static void seat_name(void *d, struct wl_seat *s, const char *name)` |
 | `set_cursor` | function | `gui/browser_ui.c:119` | `static void set_cursor(browser_window *w, int cur_kind)` |
-| `smooth_scroll_step` | function | `gui/browser_ui.c:640` | `static int smooth_scroll_step(browser_window *w)` |
-| `startup_abort_release` | function | `gui/browser_ui.c:868` | `static void startup_abort_release(browser_window *w)` |
+| `smooth_scroll_step` | function | `gui/browser_ui.c:651` | `static int smooth_scroll_step(browser_window *w)` |
+| `startup_abort_release` | function | `gui/browser_ui.c:879` | `static void startup_abort_release(browser_window *w)` |
 | `stop_loading` | function | `gui/browser_ui.c:277` | `int stop_loading(browser_window *w)` |
-| `ui_run_browser` | function | `gui/browser_ui.c:889` | `ui_status ui_run_browser(const char *start_url_arg)` |
+| `ui_run_browser` | function | `gui/browser_ui.c:900` | `ui_status ui_run_browser(const char *start_url_arg)` |
 | `update_hover` | function | `gui/browser_ui.c:161` | `void update_hover(browser_window *w)` |
 | `update_hover_inner` | function | `gui/browser_ui.c:167` | `static void update_hover_inner(browser_window *w)` |
 | `BUI_CHROME_FONT` | macro | `gui/browser_ui_internal.h:127` | `#define BUI_CHROME_FONT` |
@@ -487,14 +487,14 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `notices` | function | `gui/bui_ext.c:181` | `static void notices(browser_window *w, const xm_req *g, size_t n)` |
 | `storage_restore` | function | `gui/bui_ext.c:15` | `static void storage_restore(browser_window *w, size_t i)` |
 | `tabs_to_api` | function | `gui/bui_ext.c:108` | `static void tabs_to_api(browser_window *w)` |
-| `ALIVE` | function | `gui/bui_fetch.c:931` | `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...` |
+| `ALIVE` | function | `gui/bui_fetch.c:940` | `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...` |
 | `_GNU_SOURCE` | macro | `gui/bui_fetch.c:6` | `#define _GNU_SOURCE` |
-| `close_page_worker` | function | `gui/bui_fetch.c:647` | `void close_page_worker(browser_window *w)` |
-| `collect_local_storage` | function | `gui/bui_fetch.c:582` | `void collect_local_storage(browser_window *w, const tab_page *page)` |
+| `close_page_worker` | function | `gui/bui_fetch.c:656` | `void close_page_worker(browser_window *w)` |
+| `collect_local_storage` | function | `gui/bui_fetch.c:591` | `void collect_local_storage(browser_window *w, const tab_page *page)` |
 | `compute_page_js` | function | `gui/bui_fetch.c:506` | `int compute_page_js(const browser_window *w)` |
-| `drop_repl_worker` | function | `gui/bui_fetch.c:653` | `void drop_repl_worker(browser_window *w)` |
+| `drop_repl_worker` | function | `gui/bui_fetch.c:662` | `void drop_repl_worker(browser_window *w)` |
+| `ext_page_index` | function | `gui/bui_fetch.c:535` | `size_t ext_page_index(const browser_window *w, const char *url)` |
 | `fetch_decode_image` | function | `gui/bui_fetch.c:185` | `static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_fn img_fetch,     ...` |
 | `fetch_decode_image_now` | function | `gui/bui_fetch.c:222` | `static img_fail_reason fetch_decode_image_now(browser_window *w, tab *t, tab_fetch_fn img_fetch, ...` |
-| `fetch_job_cancelled` | function | `gui/bui_fetch.c:46` | `static int fetch_job_cancelled(void *ctx)` |
 
 Next: [SYMBOLS_p2.md](SYMBOLS_p2.md)

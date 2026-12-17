@@ -1009,7 +1009,7 @@ void net_ctx_unlock(browser_window *w)
 
 ### `gui_subresource_fetch`
 
-`function` | [gui/bui_load.c:999](../../gui/bui_load.c#L999)
+`function` | [gui/bui_load.c:1026](../../gui/bui_load.c#L1026)
 
 ```c
 int gui_subresource_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_body_len, char **out_ctype)
@@ -1039,7 +1039,7 @@ int gui_subresource_fetch(void *vctx, const char *method, const char *url, const
 
 ### `gui_net_ctx_free`
 
-`function` | [gui/bui_load.c:1013](../../gui/bui_load.c#L1013)
+`function` | [gui/bui_load.c:1040](../../gui/bui_load.c#L1040)
 
 ```c
 void gui_net_ctx_free(void *p)
@@ -1057,7 +1057,7 @@ void gui_net_ctx_free(void *p)
 
 ### `gui_net_ctx_new`
 
-`function` | [gui/bui_load.c:1020](../../gui/bui_load.c#L1020)
+`function` | [gui/bui_load.c:1047](../../gui/bui_load.c#L1047)
 
 ```c
 gui_net_ctx *gui_net_ctx_new(browser_window *w)
@@ -1079,7 +1079,7 @@ gui_net_ctx *gui_net_ctx_new(browser_window *w)
 
 ### `gui_net_ctx_retire`
 
-`function` | [gui/bui_load.c:1034](../../gui/bui_load.c#L1034)
+`function` | [gui/bui_load.c:1061](../../gui/bui_load.c#L1061)
 
 ```c
 void gui_net_ctx_retire(gui_net_ctx *c)
@@ -1099,7 +1099,7 @@ GUI thread: the page is leaving; requests still in flight are on their own from 
 
 ### `gui_async_fetch`
 
-`function` | [gui/bui_load.c:1041](../../gui/bui_load.c#L1041)
+`function` | [gui/bui_load.c:1068](../../gui/bui_load.c#L1068)
 
 ```c
 int gui_async_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_body_len, char **out_ctype)
@@ -1127,7 +1127,7 @@ int gui_async_fetch(void *vctx, const char *method, const char *url, const char 
 
 ### `gui_image_fetch`
 
-`function` | [gui/bui_load.c:1094](../../gui/bui_load.c#L1094)
+`function` | [gui/bui_load.c:1122](../../gui/bui_load.c#L1122)
 
 ```c
 int gui_image_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_len, char **out_ctype)
@@ -1155,7 +1155,7 @@ int gui_image_fetch(void *vctx, const char *method, const char *url, const char 
 
 ### `gui_image_fetch_bg`
 
-`function` | [gui/bui_load.c:1109](../../gui/bui_load.c#L1109)
+`function` | [gui/bui_load.c:1137](../../gui/bui_load.c#L1137)
 
 ```c
 int gui_image_fetch_bg(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_len, char **out_ctype)
@@ -1189,7 +1189,7 @@ A local page's images are files, confined to its directory by rd_build.
 
 ### `proceed`
 
-`function` | [gui/bui_load.c:1132](../../gui/bui_load.c#L1132)
+`function` | [gui/bui_load.c:1160](../../gui/bui_load.c#L1160)
 
 ```c
 * may proceed (cfg and pr->allowlisted are then set);
@@ -1209,7 +1209,7 @@ A local page's images are files, confined to its directory by rd_build.
 
 ### `prepare_fetch`
 
-`function` | [gui/bui_load.c:1135](../../gui/bui_load.c#L1135)
+`function` | [gui/bui_load.c:1163](../../gui/bui_load.c#L1163)
 
 ```c
 int prepare_fetch(browser_window *w, const char *url, sf_config *cfg, fetch_prep *pr)
@@ -1238,7 +1238,7 @@ Returns nonzero when the fetch may proceed (cfg and pr->allowlisted are then set
 
 ### `hb_is_allowlisted`
 
-`function` | [gui/bui_load.c:1189](../../gui/bui_load.c#L1189)
+`function` | [gui/bui_load.c:1217](../../gui/bui_load.c#L1217)
 
 ```c
 have_host && hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);

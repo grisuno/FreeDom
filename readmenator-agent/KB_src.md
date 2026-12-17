@@ -266,59 +266,59 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Layer: utility
 - Language: c
 - Symbols:
-  - `free_page` (function, line 17) `static void free_page(browser_state *bs)`
-  - `clear_status` (function, line 27) `static void clear_status(browser_state *bs)`
-  - `free_history` (function, line 32) `static void free_history(browser_state *bs)`
-  - `free_stash` (function, line 48) `static void free_stash(browser_state *bs)`
-  - `free_pending` (function, line 60) `static void free_pending(browser_state *bs)`
-  - `begin_pending` (function, line 73) `static void begin_pending(browser_state *bs, int kind)`
-  - `free_exceptions` (function, line 84) `static void free_exceptions(browser_state *bs)`
-  - `is_https_url` (function, line 93) `static int is_https_url(const char *s)`
-  - `is_local_path` (function, line 97) `static int is_local_path(const char *s)`
-  - `url_is_allowed` (function, line 102) `static int url_is_allowed(const char *url)`
-  - `xstrdup` (function, line 116) `static char *xstrdup(const char *s)`
-  - `cp1252_to_ucs` (function, line 130) `static unsigned int cp1252_to_ucs(unsigned char c)`
-  - `utf8_encode` (function, line 144) `static size_t utf8_encode(unsigned int cp, char *out)`
-  - `browser_init` (function, line 198) `browser_status browser_init(browser_state *bs)`
-  - `browser_free` (function, line 209) `void browser_free(browser_state *bs)`
-  - `browser_set_url_bar` (function, line 221) `browser_status browser_set_url_bar(browser_state *bs, const char *url)`
-  - `browser_commit_url_bar` (function, line 233) `browser_status browser_commit_url_bar(browser_state *bs)`
-  - `browser_navigate` (function, line 289) `browser_status browser_navigate(browser_state *bs, const char *url)`
-  - `browser_push_state` (function, line 321) `browser_status browser_push_state(browser_state *bs, const char *url)`
-  - `browser_replace_state` (function, line 329) `browser_status browser_replace_state(browser_state *bs, const char *url)`
-  - `browser_set_entry_scroll` (function, line 342) `void browser_set_entry_scroll(browser_state *bs, double scroll)`
-  - `browser_entry_scroll` (function, line 347) `double browser_entry_scroll(const browser_state *bs)`
-  - `browser_entry_doc` (function, line 352) `int browser_entry_doc(const browser_state *bs, size_t pos)`
-  - `browser_doc_index` (function, line 357) `int browser_doc_index(const browser_state *bs)`
-  - `browser_back` (function, line 365) `browser_status browser_back(browser_state *bs)`
-  - `browser_forward` (function, line 378) `browser_status browser_forward(browser_state *bs)`
-  - `browser_can_back` (function, line 391) `int browser_can_back(const browser_state *bs)`
-  - `browser_can_forward` (function, line 395) `int browser_can_forward(const browser_state *bs)`
-  - `browser_current_url` (function, line 399) `const char *browser_current_url(const browser_state *bs)`
-  - `browser_url_bar_selection` (function, line 404) `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
-  - `browser_url_bar_delete_selection` (function, line 415) `int browser_url_bar_delete_selection(browser_state *bs)`
-  - `browser_url_bar_insert` (function, line 425) `browser_status browser_url_bar_insert(browser_state *bs, char c)`
-  - `browser_url_bar_backspace` (function, line 440) `browser_status browser_url_bar_backspace(browser_state *bs)`
-  - `browser_url_bar_delete` (function, line 454) `browser_status browser_url_bar_delete(browser_state *bs)`
-  - `browser_url_bar_move_cursor` (function, line 465) `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
-  - `browser_url_bar_extend_cursor` (function, line 475) `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
-  - `browser_url_bar_set_cursor` (function, line 484) `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
-  - `browser_url_bar_select_all` (function, line 492) `browser_status browser_url_bar_select_all(browser_state *bs)`
-  - `browser_url_bar_clear` (function, line 499) `browser_status browser_url_bar_clear(browser_state *bs)`
-  - `browser_set_page` (function, line 508) `browser_status browser_set_page(browser_state *bs, const char *title,
+  - `free_page` (function, line 18) `static void free_page(browser_state *bs)`
+  - `clear_status` (function, line 28) `static void clear_status(browser_state *bs)`
+  - `free_history` (function, line 33) `static void free_history(browser_state *bs)`
+  - `free_stash` (function, line 49) `static void free_stash(browser_state *bs)`
+  - `free_pending` (function, line 61) `static void free_pending(browser_state *bs)`
+  - `begin_pending` (function, line 74) `static void begin_pending(browser_state *bs, int kind)`
+  - `free_exceptions` (function, line 85) `static void free_exceptions(browser_state *bs)`
+  - `is_https_url` (function, line 94) `static int is_https_url(const char *s)`
+  - `is_local_path` (function, line 98) `static int is_local_path(const char *s)`
+  - `url_is_allowed` (function, line 103) `static int url_is_allowed(const char *url)`
+  - `xstrdup` (function, line 118) `static char *xstrdup(const char *s)`
+  - `cp1252_to_ucs` (function, line 132) `static unsigned int cp1252_to_ucs(unsigned char c)`
+  - `utf8_encode` (function, line 146) `static size_t utf8_encode(unsigned int cp, char *out)`
+  - `browser_init` (function, line 200) `browser_status browser_init(browser_state *bs)`
+  - `browser_free` (function, line 211) `void browser_free(browser_state *bs)`
+  - `browser_set_url_bar` (function, line 223) `browser_status browser_set_url_bar(browser_state *bs, const char *url)`
+  - `browser_commit_url_bar` (function, line 235) `browser_status browser_commit_url_bar(browser_state *bs)`
+  - `browser_navigate` (function, line 291) `browser_status browser_navigate(browser_state *bs, const char *url)`
+  - `browser_push_state` (function, line 323) `browser_status browser_push_state(browser_state *bs, const char *url)`
+  - `browser_replace_state` (function, line 331) `browser_status browser_replace_state(browser_state *bs, const char *url)`
+  - `browser_set_entry_scroll` (function, line 344) `void browser_set_entry_scroll(browser_state *bs, double scroll)`
+  - `browser_entry_scroll` (function, line 349) `double browser_entry_scroll(const browser_state *bs)`
+  - `browser_entry_doc` (function, line 354) `int browser_entry_doc(const browser_state *bs, size_t pos)`
+  - `browser_doc_index` (function, line 359) `int browser_doc_index(const browser_state *bs)`
+  - `browser_back` (function, line 367) `browser_status browser_back(browser_state *bs)`
+  - `browser_forward` (function, line 380) `browser_status browser_forward(browser_state *bs)`
+  - `browser_can_back` (function, line 393) `int browser_can_back(const browser_state *bs)`
+  - `browser_can_forward` (function, line 397) `int browser_can_forward(const browser_state *bs)`
+  - `browser_current_url` (function, line 401) `const char *browser_current_url(const browser_state *bs)`
+  - `browser_url_bar_selection` (function, line 406) `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
+  - `browser_url_bar_delete_selection` (function, line 417) `int browser_url_bar_delete_selection(browser_state *bs)`
+  - `browser_url_bar_insert` (function, line 427) `browser_status browser_url_bar_insert(browser_state *bs, char c)`
+  - `browser_url_bar_backspace` (function, line 442) `browser_status browser_url_bar_backspace(browser_state *bs)`
+  - `browser_url_bar_delete` (function, line 456) `browser_status browser_url_bar_delete(browser_state *bs)`
+  - `browser_url_bar_move_cursor` (function, line 467) `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
+  - `browser_url_bar_extend_cursor` (function, line 477) `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
+  - `browser_url_bar_set_cursor` (function, line 486) `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
+  - `browser_url_bar_select_all` (function, line 494) `browser_status browser_url_bar_select_all(browser_state *bs)`
+  - `browser_url_bar_clear` (function, line 501) `browser_status browser_url_bar_clear(browser_state *bs)`
+  - `browser_set_page` (function, line 510) `browser_status browser_set_page(browser_state *bs, const char *title,
                            ...`
-  - `browser_set_status` (function, line 530) `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
-  - `browser_status_text` (function, line 544) `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
-  - `host_equal` (function, line 552) `static int host_equal(const char *a, const char *b)`
-  - `browser_is_exception` (function, line 563) `int browser_is_exception(const browser_state *bs, const char *host)`
-  - `browser_add_exception` (function, line 571) `browser_status browser_add_exception(browser_state *bs, const char *host)`
-  - `browser_closed_push` (function, line 589) `browser_status browser_closed_push(browser_closed *c, const char *url)`
-  - `browser_closed_pop` (function, line 604) `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
-  - `browser_commit_pending` (function, line 616) `void browser_commit_pending(browser_state *bs)`
-  - `browser_abort_pending` (function, line 621) `int browser_abort_pending(browser_state *bs)`
-  - `browser_has_pending` (function, line 651) `int browser_has_pending(const browser_state *bs)`
+  - `browser_set_status` (function, line 532) `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
+  - `browser_status_text` (function, line 546) `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
+  - `host_equal` (function, line 554) `static int host_equal(const char *a, const char *b)`
+  - `browser_is_exception` (function, line 565) `int browser_is_exception(const browser_state *bs, const char *host)`
+  - `browser_add_exception` (function, line 573) `browser_status browser_add_exception(browser_state *bs, const char *host)`
+  - `browser_closed_push` (function, line 591) `browser_status browser_closed_push(browser_closed *c, const char *url)`
+  - `browser_closed_pop` (function, line 606) `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
+  - `browser_commit_pending` (function, line 618) `void browser_commit_pending(browser_state *bs)`
+  - `browser_abort_pending` (function, line 623) `int browser_abort_pending(browser_state *bs)`
+  - `browser_has_pending` (function, line 653) `int browser_has_pending(const browser_state *bs)`
   - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
-- Depends on: `include/about_page.h`, `include/browser.h`, `include/util.h`
+- Depends on: `include/about_page.h`, `include/browser.h`, `include/url.h`, `include/util.h`
 
 ## src/cached_fetch.c
 - Doc: trace: fetcher, and so the same policy, as an uncached request.  #define _POSIX_C_SOURCE 200809L...

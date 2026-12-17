@@ -248,6 +248,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_window.h` -> `include/video_pick.h`
 - `gui/bui_window.h` -> `include/web_storage.h`
 - `gui/bui_window.h` -> `include/webcaps.h`
+- `gui/bui_window.h` -> `include/webext.h`
 - `gui/bui_window.h` -> `include/webext_store.h`
 - `gui/bui_window.h` -> `include/webfont.h`
 - `gui/bui_window.h` -> `include/webfont_load.h`
@@ -375,6 +376,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/box_tree.c` -> `include/css.h`
 - `src/browser.c` -> `include/about_page.h`
 - `src/browser.c` -> `include/browser.h`
+- `src/browser.c` -> `include/url.h`
 - `src/browser.c` -> `include/util.h`
 - `src/cached_fetch.c` -> `include/cached_fetch.h`
 - `src/canvas2d.c` -> `include/canvas2d.h`
@@ -494,7 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/fb_cmdline.c` -> `include/fb_panes.h`
 - `src/fb_cmdline.c` -> `include/freebug.h`
 - `src/fb_panes.c` -> `include/fb_panes.h`
-- `src/find_text.c` -> `include/find_text.h`
-- `src/flex_layout.c` -> `include/flex_layout.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

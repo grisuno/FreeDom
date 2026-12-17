@@ -10,32 +10,32 @@ Depends on: `gui/bui_shared.h`
 - `arrives` (function) `gui/bui_tabs.c:120` `* on screen until the result arrives (deliver_fetch_result renders it). about:blank
  * and local ...`
 - `strcmp` (function) `gui/bui_tabs.c:207` `&& strcmp(auth_host_buf, w->auth_host) != 0)`
-- `resolve` (function) `gui/bui_tabs.c:244` `* origin so its relative references and local images resolve (confined to the * document's directory) -- a local...`
-- `tab_save` (function) `gui/bui_tabs.c:281` `void tab_save(browser_window *w)` -- Parks the active tab's live state into its slot (a shallow move: the slot and the live fields briefly alias the same...
-- `tab_restore` (function) `gui/bui_tabs.c:309` `void tab_restore(browser_window *w)` -- The page's JS realm moves with its tab (spec/popup_link.md 1): a full move, the window * keeps none of it.
-- `free_live_page` (function) `gui/bui_tabs.c:334` `static void free_live_page(browser_window *w)` -- w->cur_rpolicy = c->cur_rpolicy; w->conn_known = c->conn_known; w->conn_downgrade = c->conn_downgrade...
-- `tab_ctx_release` (function) `gui/bui_tabs.c:345` `void tab_ctx_release(tab_ctx *c)` -- } /* Frees the LIVE page's owned state (used when closing the foreground tab). static void...
-- `tab_show_ready` (function) `gui/bui_tabs.c:374` `static void tab_show_ready(browser_window *w)` -- if (c->bg_images[i].surface != NULL) cairo_surface_destroy(c->bg_images[i].surface); free(c->bg_images[i].url); }...
-- `tab_switch` (function) `gui/bui_tabs.c:383` `void tab_switch(browser_window *w, int idx)` -- browser_free(&c->bs); memset(c, 0, sizeof *c); } /* The tab just brought to the foreground finished loading while...
-- `uitab_close` (function) `gui/bui_tabs.c:449` `void uitab_close(browser_window *w, int idx)`
-- `chrome_of` (function) `gui/bui_tabs.c:506` `chl_layout chrome_of(const browser_window *w)` -- browser_set_url_bar(&w->bs, (u != NULL) ? u : ""); w->menu_open = 0; w->url_bar_focused = 0; tab_show_ready(w); }...
-- `tab_move` (function) `gui/bui_tabs.c:517` `void tab_move(browser_window *w, int from, int to)` -- Moves tab `from` to slot `to`; the others shift (chl_move_index is the one remapping).
-- `tab_title` (function) `gui/bui_tabs.c:544` `const char *tab_title(const browser_window *w, int i, char *buf, size_t cap)` -- void tab_drag_motion(browser_window *w) { if (!w->tab_dragging) { if (fabs(w->ptr_x - w->tab_press_x) <...
-- `tabbar_top` (function) `gui/bui_tabs.c:564` `static double tabbar_top(const browser_window *w)` -- Top of the tab strip: directly under the client-side titlebar (or at the surface * top under server-side decorations).
-- `toolbar_top` (function) `gui/bui_tabs.c:571` `double toolbar_top(const browser_window *w)` -- Top of the toolbar: under the tab strip, which is always reserved.
-- `content_geometry` (function) `gui/bui_tabs.c:575` `void content_geometry(const browser_window *w, double *top, double *height)`
-- `page_side` (function) `gui/bui_tabs.c:605` `static double page_side(const browser_window *w, int side)`
-- `content_margin_x` (function) `gui/bui_tabs.c:609` `double content_margin_x(const browser_window *w)`
-- `content_margins_x` (function) `gui/bui_tabs.c:620` `static double content_margins_x(const browser_window *w)` -- return (w->doc != NULL) ?
-- `content_width` (function) `gui/bui_tabs.c:625` `double content_width(const browser_window *w)`
-- `html_center_offset` (function) `gui/bui_tabs.c:635` `double html_center_offset(const browser_window *w)`
-- `scrollbar_metrics` (function) `gui/bui_tabs.c:649` `int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y,
+- `resolve` (function) `gui/bui_tabs.c:274` `* origin so its relative references and local images resolve (confined to the * document's directory) -- a local...`
+- `tab_save` (function) `gui/bui_tabs.c:311` `void tab_save(browser_window *w)` -- Parks the active tab's live state into its slot (a shallow move: the slot and the live fields briefly alias the same...
+- `tab_restore` (function) `gui/bui_tabs.c:339` `void tab_restore(browser_window *w)` -- The page's JS realm moves with its tab (spec/popup_link.md 1): a full move, the window * keeps none of it.
+- `free_live_page` (function) `gui/bui_tabs.c:364` `static void free_live_page(browser_window *w)` -- w->cur_rpolicy = c->cur_rpolicy; w->conn_known = c->conn_known; w->conn_downgrade = c->conn_downgrade...
+- `tab_ctx_release` (function) `gui/bui_tabs.c:375` `void tab_ctx_release(tab_ctx *c)` -- } /* Frees the LIVE page's owned state (used when closing the foreground tab). static void...
+- `tab_show_ready` (function) `gui/bui_tabs.c:404` `static void tab_show_ready(browser_window *w)` -- if (c->bg_images[i].surface != NULL) cairo_surface_destroy(c->bg_images[i].surface); free(c->bg_images[i].url); }...
+- `tab_switch` (function) `gui/bui_tabs.c:413` `void tab_switch(browser_window *w, int idx)` -- browser_free(&c->bs); memset(c, 0, sizeof *c); } /* The tab just brought to the foreground finished loading while...
+- `uitab_close` (function) `gui/bui_tabs.c:479` `void uitab_close(browser_window *w, int idx)`
+- `chrome_of` (function) `gui/bui_tabs.c:536` `chl_layout chrome_of(const browser_window *w)` -- browser_set_url_bar(&w->bs, (u != NULL) ? u : ""); w->menu_open = 0; w->url_bar_focused = 0; tab_show_ready(w); }...
+- `tab_move` (function) `gui/bui_tabs.c:547` `void tab_move(browser_window *w, int from, int to)` -- Moves tab `from` to slot `to`; the others shift (chl_move_index is the one remapping).
+- `tab_title` (function) `gui/bui_tabs.c:574` `const char *tab_title(const browser_window *w, int i, char *buf, size_t cap)` -- void tab_drag_motion(browser_window *w) { if (!w->tab_dragging) { if (fabs(w->ptr_x - w->tab_press_x) <...
+- `tabbar_top` (function) `gui/bui_tabs.c:594` `static double tabbar_top(const browser_window *w)` -- Top of the tab strip: directly under the client-side titlebar (or at the surface * top under server-side decorations).
+- `toolbar_top` (function) `gui/bui_tabs.c:601` `double toolbar_top(const browser_window *w)` -- Top of the toolbar: under the tab strip, which is always reserved.
+- `content_geometry` (function) `gui/bui_tabs.c:605` `void content_geometry(const browser_window *w, double *top, double *height)`
+- `page_side` (function) `gui/bui_tabs.c:635` `static double page_side(const browser_window *w, int side)`
+- `content_margin_x` (function) `gui/bui_tabs.c:639` `double content_margin_x(const browser_window *w)`
+- `content_margins_x` (function) `gui/bui_tabs.c:650` `static double content_margins_x(const browser_window *w)` -- return (w->doc != NULL) ?
+- `content_width` (function) `gui/bui_tabs.c:655` `double content_width(const browser_window *w)`
+- `html_center_offset` (function) `gui/bui_tabs.c:665` `double html_center_offset(const browser_window *w)`
+- `scrollbar_metrics` (function) `gui/bui_tabs.c:679` `int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y,
                 ...` -- Geometry of the vertical scrollbar in surface coordinates, plus the current thumb position.
-- `scrollbar_drag_to` (function) `gui/bui_tabs.c:677` `void scrollbar_drag_to(browser_window *w)` -- Maps the current pointer Y (less the grab offset) to a scroll offset while the * thumb is being dragged, then repaints.
-- `draw_scrollbar` (function) `gui/bui_tabs.c:694` `void draw_scrollbar(cairo_t *cr, const browser_window *w)` -- Paints the scrollbar track and thumb.
-- `chrome_hot_at` (function) `gui/bui_tabs.c:733` `ui_hot chrome_hot_at(const browser_window *w, double px, double py)` -- The chrome part under (px, py), packed with its tab (ui_hot).
-- `hot_actionable` (function) `gui/bui_tabs.c:745` `int hot_actionable(const browser_window *w, ui_hot hot)` -- A hovered chrome part is "actionable" (gets the hand cursor) when clicking it would * do something: Back/Forward...
-- `menu_layout_of` (function) `gui/bui_tabs.c:757` `am_layout menu_layout_of(const browser_window *w)` -- The application menu's geometry (spec/app_menu.md): one am_layout for the painter, * the pointer and the keyboard...
+- `scrollbar_drag_to` (function) `gui/bui_tabs.c:707` `void scrollbar_drag_to(browser_window *w)` -- Maps the current pointer Y (less the grab offset) to a scroll offset while the * thumb is being dragged, then repaints.
+- `draw_scrollbar` (function) `gui/bui_tabs.c:724` `void draw_scrollbar(cairo_t *cr, const browser_window *w)` -- Paints the scrollbar track and thumb.
+- `chrome_hot_at` (function) `gui/bui_tabs.c:763` `ui_hot chrome_hot_at(const browser_window *w, double px, double py)` -- The chrome part under (px, py), packed with its tab (ui_hot).
+- `hot_actionable` (function) `gui/bui_tabs.c:775` `int hot_actionable(const browser_window *w, ui_hot hot)` -- A hovered chrome part is "actionable" (gets the hand cursor) when clicking it would * do something: Back/Forward...
+- `menu_layout_of` (function) `gui/bui_tabs.c:787` `am_layout menu_layout_of(const browser_window *w)` -- The application menu's geometry (spec/app_menu.md): one am_layout for the painter, * the pointer and the keyboard...
 
 ## gui/bui_text.c
 Depends on: `gui/bui_shared.h`
@@ -102,12 +102,12 @@ Depends on: `gui/bui_shared.h`
 - `valign_in_atom` (function) `gui/bui_valign.c:118` `int valign_in_atom(const rc_state *s)` -- An atom directly inside another one (an icon in a button) is a line of THAT box: it sets the * outer baseline (CSS...
 
 ## gui/bui_window.h
-Depends on: `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/audio_sink.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_hit.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/cached_fetch.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_values.h`, `include/data_url.h`, `include/doc_title.h`, `include/download.h`, `include/exact_key.h`, `include/ext_api.h`, `include/ext_host.h`, `include/ext_msg.h`, `include/fb_cmdline.h`, `include/fb_panes.h`, `include/find_text.h`, `include/form.h`, `include/frame_broker.h`, `include/frame_clock.h`, `include/frame_host.h`, `include/freebug.h`, `include/group_index.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/hostedit.h`, `include/identity.h`, `include/image_decode.h`, `include/image_loader.h`, `include/img_memo.h`, `include/interp.h`, `include/js_policy.h`, `include/lazy_load.h`, `include/link_nav.h`, `include/mask_cache.h`, `include/media_decoder.h`, `include/media_frames.h`, `include/mse_player.h`, `include/msg_port.h`, `include/nav_token.h`, `include/net_realm.h`, `include/page_load.h`, `include/pdf_export.h`, `include/popup_link.h`, `include/prefetch.h`, `include/prefs.h`, `include/profile.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/settings_page.h`, `include/shm_slots.h`, `include/smooth_scroll.h`, `include/svg_paint.h`, `include/svg_render.h`, `include/tab.h`, `include/table_layout.h`, `include/text_case.h`, `include/text_shape.h`, `include/textfield.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/video_controls.h`, `include/video_pick.h`, `include/web_storage.h`, `include/webcaps.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_guard.h`, `include/ws_hub.h`, `include/zoom.h`
+Depends on: `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/audio_sink.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_hit.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/cached_fetch.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_values.h`, `include/data_url.h`, `include/doc_title.h`, `include/download.h`, `include/exact_key.h`, `include/ext_api.h`, `include/ext_host.h`, `include/ext_msg.h`, `include/fb_cmdline.h`, `include/fb_panes.h`, `include/find_text.h`, `include/form.h`, `include/frame_broker.h`, `include/frame_clock.h`, `include/frame_host.h`, `include/freebug.h`, `include/group_index.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/hostedit.h`, `include/identity.h`, `include/image_decode.h`, `include/image_loader.h`, `include/img_memo.h`, `include/interp.h`, `include/js_policy.h`, `include/lazy_load.h`, `include/link_nav.h`, `include/mask_cache.h`, `include/media_decoder.h`, `include/media_frames.h`, `include/mse_player.h`, `include/msg_port.h`, `include/nav_token.h`, `include/net_realm.h`, `include/page_load.h`, `include/pdf_export.h`, `include/popup_link.h`, `include/prefetch.h`, `include/prefs.h`, `include/profile.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/settings_page.h`, `include/shm_slots.h`, `include/smooth_scroll.h`, `include/svg_paint.h`, `include/svg_render.h`, `include/tab.h`, `include/table_layout.h`, `include/text_case.h`, `include/text_shape.h`, `include/textfield.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/video_controls.h`, `include/video_pick.h`, `include/web_storage.h`, `include/webcaps.h`, `include/webext.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_guard.h`, `include/ws_hub.h`, `include/zoom.h`
 Imported by: `gui/bui_layout.h`
-- `fields` (function) `gui/bui_window.h:264` `* fields (so the 200+ render/event call sites stay unchanged);`
-- `landed` (function) `gui/bui_window.h:469` `* yet when the document landed (spec/anchor.md);`
-- `delay` (function) `gui/bui_window.h:486` `* timer delay (tab_page.next_timer_ms);`
-- `main` (function) `gui/bui_window.h:665` `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...`
+- `fields` (function) `gui/bui_window.h:265` `* fields (so the 200+ render/event call sites stay unchanged);`
+- `landed` (function) `gui/bui_window.h:470` `* yet when the document landed (spec/anchor.md);`
+- `delay` (function) `gui/bui_window.h:487` `* timer delay (tab_page.next_timer_ms);`
+- `main` (function) `gui/bui_window.h:666` `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...`
 
 ## gui/freedom_view.c
 Depends on: `include/html_parse.h`, `include/ui.h`

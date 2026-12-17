@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `m_get_title` | function | `src/js_dom.c:233` | `static JSValue m_get_title(JSContext *ctx, JSValueConst this_val,                            int ...` |
+| `m_insert_before` | function | `src/js_dom.c:318` | `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,                            ...` |
+| `m_matches` | function | `src/js_dom.c:562` | `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,                          int argc...` |
+| `m_move_children` | function | `src/js_dom.c:277` | `static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
+| `m_next_sibling` | function | `src/js_dom.c:190` | `static JSValue m_next_sibling(JSContext *ctx, JSValueConst this_val,                             ...` |
+| `m_node_count` | function | `src/js_dom.c:55` | `static JSValue m_node_count(JSContext *ctx, JSValueConst this_val,                             in...` |
+| `m_node_kind` | function | `src/js_dom.c:154` | `static JSValue m_node_kind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
+| `m_parent` | function | `src/js_dom.c:137` | `static JSValue m_parent(JSContext *ctx, JSValueConst this_val,                         int argc, ...` |
+| `m_precedes` | function | `src/js_dom.c:198` | `static JSValue m_precedes(JSContext *ctx, JSValueConst this_val,                           int ar...` |
 | `m_query_selector` | function | `src/js_dom.c:501` | `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,                           ...` |
 | `m_query_selector_all` | function | `src/js_dom.c:528` | `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,                       ...` |
 | `m_rect` | function | `src/js_dom.c:426` | `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
@@ -487,14 +496,5 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `decoder_close` | function | `src/media_decoder.c:150` | `static void decoder_close(decoder_ctx *dc)` |
 | `decoder_confine` | function | `src/media_decoder.c:434` | `static int decoder_confine(void)` |
 | `decoder_ctx` | struct | `src/media_decoder.c:124` | `` |
-| `decoder_init` | function | `src/media_decoder.c:189` | `static int decoder_init(decoder_ctx *dc, const uint8_t *data, size_t len)` |
-| `drain` | function | `src/media_decoder.c:397` | `static void drain(decoder_ctx *dc)` |
-| `dropped` | function | `src/media_decoder.c:388` | `* the codec in permanent EOF state: every segment after the first decoded * one was silently dropped ("plays a...` |
-| `fd` | function | `src/media_decoder.c:531` | `* prevent the Wayland display fd (inherited from the parent) from * surviving the exec. An inherited Wayland fd...` |
-| `frame_pts_us` | function | `src/media_decoder.c:250` | `static int64_t frame_pts_us(const AVFrame *f, AVRational tb, int64_t fallback)` |
-| `media_decoder_run` | function | `src/media_decoder.c:446` | `void media_decoder_run(int out_fd, int cmd_fd)` |
-| `media_decoder_spawn` | function | `src/media_decoder.c:511` | `int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd)` |
-| `mem_close` | function | `src/media_decoder.c:89` | `static void mem_close(AVFormatContext **f)` |
-| `mem_open` | function | `src/media_decoder.c:97` | `static AVFormatContext *mem_open(const uint8_t *data, size_t len)` |
 
 Next: [SYMBOLS_p16.md](SYMBOLS_p16.md)

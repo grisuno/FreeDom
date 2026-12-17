@@ -116,7 +116,7 @@ NULL => 0.
 
 **Returns:** `int`
 
-*Called by:* [`ln_resolve`](src.link_nav.c.md#ln_resolve)
+*Called by:* [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`wxs_page_read`](src.webext_store.c.md#wxs_page_read)
 
 ---
 
@@ -288,6 +288,8 @@ moz-extension://<id>/path (spec/ext_background.md): an extension page's own pack
 | `s` | `char *` |  |  |
 
 **Returns:** `int`
+
+*Called by:* [`wxs_page_read`](src.webext_store.c.md#wxs_page_read)
 
 ---
 

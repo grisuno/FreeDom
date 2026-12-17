@@ -4,10 +4,10 @@
 
 These files have the most connections. Changes here have high blast radius.
 
-- `gui/bui_window.h` (score: 183.60, imported by 1 files)
+- `gui/bui_window.h` (score: 185.60, imported by 1 files)
 - `src/tab_internal.h` (score: 113.10, imported by 6 files)
 - `include/css.h` (score: 109.20, imported by 44 files)
-- `gui/bui_shared.h` (score: 102.30, imported by 29 files)
+- `gui/bui_shared.h` (score: 102.40, imported by 29 files)
 - `include/js_sandbox.h` (score: 79.80, imported by 38 files)
 - `src/freedom.c` (score: 71.10)
 - `src/page_view_internal.h` (score: 70.10, imported by 8 files)
@@ -21,13 +21,13 @@ Editing these files can break the listed number of dependents. Run their tests a
 - `include/css_decl.h` -- 12 direct, 69 total dependents
 - `include/freedom_config.h` -- 15 direct, 68 total dependents
 - `include/flex_layout.h` -- 13 direct, 67 total dependents
-- `include/css_color.h` -- 15 direct, 66 total dependents
 - `include/mse_store.h` -- 4 direct, 64 total dependents
 - `include/mse_wire.h` -- 6 direct, 61 total dependents
 - `include/box_style.h` -- 12 direct, 59 total dependents
 - `include/req_meta.h` -- 10 direct, 58 total dependents
 - `include/input_queue.h` -- 4 direct, 57 total dependents
 - `include/scroll_req.h` -- 6 direct, 57 total dependents
+- `include/dom.h` -- 25 direct, 56 total dependents
 
 ## Hotspots (complexity + centrality)
 

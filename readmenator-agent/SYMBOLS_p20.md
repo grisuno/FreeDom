@@ -3,6 +3,24 @@ Previous: [SYMBOLS_p19.md](SYMBOLS_p19.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `WH_READS_PER_PUMP` | macro | `src/ws_hub.c:21` | `#define WH_READS_PER_PUMP` |
+| `WH_RECV_CHUNK` | macro | `src/ws_hub.c:22` | `#define WH_RECV_CHUNK` |
+| `_POSIX_C_SOURCE` | macro | `src/ws_hub.c:6` | `#define _POSIX_C_SOURCE` |
+| `conn_clear` | function | `src/ws_hub.c:98` | `static void conn_clear(wh_conn *c)` |
+| `dup_str` | function | `src/ws_hub.c:54` | `static char *dup_str(const char *s)` |
+| `fail_conn` | function | `src/ws_hub.c:257` | `static void fail_conn(wh_conn *c, int id, wh_emit_fn emit, void *ctx)` |
+| `find_id` | function | `src/ws_hub.c:104` | `static wh_conn *find_id(wh_hub *h, int id)` |
+| `find_token` | function | `src/ws_hub.c:110` | `static wh_conn *find_token(wh_hub *h, uint64_t token)` |
+| `job_free` | function | `src/ws_hub.c:63` | `static void job_free(wh_job *j)` |
+| `job_str` | function | `src/ws_hub.c:71` | `static int job_str(wh_job *j, size_t slot, const char **field)` |
+| `open_thread` | function | `src/ws_hub.c:79` | `static void *open_thread(void *arg)` |
+| `used` | type_alias | `src/ws_hub.c:23` | `typedef struct wh_conn { int used;` |
+| `wfd` | type_alias | `src/ws_hub.c:43` | `typedef struct wh_job { int wfd;` |
+| `wh_close` | function | `src/ws_hub.c:227` | `void wh_close(wh_hub *h, int id)` |
+| `wh_close_all` | function | `src/ws_hub.c:233` | `void wh_close_all(wh_hub *h)` |
+| `wh_conn` | struct | `src/ws_hub.c:24` | `` |
+| `wh_count` | function | `src/ws_hub.c:313` | `size_t wh_count(const wh_hub *h)` |
+| `wh_free` | function | `src/ws_hub.c:129` | `void wh_free(wh_hub *h)` |
 | `wh_hub` | struct | `src/ws_hub.c:35` | `` |
 | `wh_job` | struct | `src/ws_hub.c:43` | `` |
 | `wh_new` | function | `src/ws_hub.c:116` | `wh_hub *wh_new(void)` |
@@ -257,32 +275,32 @@ Previous: [SYMBOLS_p19.md](SYMBOLS_p19.md)
 | `test_tree_order_matches_recursive_walk` | function | `tests/test_box_tree.c:1368` | `static void test_tree_order_matches_recursive_walk(void **state)` |
 | `_POSIX_C_SOURCE` | macro | `tests/test_browser.c:8` | `#define _POSIX_C_SOURCE` |
 | `back` | function | `tests/test_browser.c:28` | `static browser_status back(browser_state *bs)` |
-| `entry` | function | `tests/test_browser.c:522` | `* returns to the COMMITTED entry (c), with its whole history intact. */ assert_int_equal(browser_back(&bs), BROWSER_OK);` |
+| `entry` | function | `tests/test_browser.c:525` | `* returns to the COMMITTED entry (c), with its whole history intact. */ assert_int_equal(browser_back(&bs), BROWSER_OK);` |
 | `fwd` | function | `tests/test_browser.c:33` | `static browser_status fwd(browser_state *bs)` |
-| `main` | function | `tests/test_browser.c:594` | `int main(void)` |
+| `main` | function | `tests/test_browser.c:597` | `int main(void)` |
 | `nav` | function | `tests/test_browser.c:23` | `static browser_status nav(browser_state *bs, const char *url)` |
-| `test_accepts_https_and_file` | function | `tests/test_browser.c:127` | `static void test_accepts_https_and_file(void **state)` |
+| `test_accepts_https_and_file` | function | `tests/test_browser.c:129` | `static void test_accepts_https_and_file(void **state)` |
 | `test_back_forward_bounds` | function | `tests/test_browser.c:98` | `static void test_back_forward_bounds(void **state)` |
-| `test_closed_tabs` | function | `tests/test_browser.c:397` | `static void test_closed_tabs(void **state)` |
-| `test_commit_keeps_entry` | function | `tests/test_browser.c:460` | `static void test_commit_keeps_entry(void **state)` |
-| `test_entry_scroll` | function | `tests/test_browser.c:560` | `static void test_entry_scroll(void **state)` |
-| `test_exceptions` | function | `tests/test_browser.c:271` | `static void test_exceptions(void **state)` |
+| `test_closed_tabs` | function | `tests/test_browser.c:400` | `static void test_closed_tabs(void **state)` |
+| `test_commit_keeps_entry` | function | `tests/test_browser.c:463` | `static void test_commit_keeps_entry(void **state)` |
+| `test_entry_scroll` | function | `tests/test_browser.c:563` | `static void test_entry_scroll(void **state)` |
+| `test_exceptions` | function | `tests/test_browser.c:274` | `static void test_exceptions(void **state)` |
 | `test_init` | function | `tests/test_browser.c:39` | `static void test_init(void **state)` |
-| `test_multi_step_back_is_one_pending` | function | `tests/test_browser.c:506` | `static void test_multi_step_back_is_one_pending(void **state)` |
+| `test_multi_step_back_is_one_pending` | function | `tests/test_browser.c:509` | `static void test_multi_step_back_is_one_pending(void **state)` |
 | `test_navigate_from_middle_discards_future` | function | `tests/test_browser.c:80` | `static void test_navigate_from_middle_discards_future(void **state)` |
 | `test_navigate_history` | function | `tests/test_browser.c:50` | `static void test_navigate_history(void **state)` |
-| `test_navigate_replaces_pending` | function | `tests/test_browser.c:478` | `static void test_navigate_replaces_pending(void **state)` |
-| `test_pending_guards_push_state` | function | `tests/test_browser.c:531` | `static void test_pending_guards_push_state(void **state)` |
-| `test_push_state_rejects_and_guards` | function | `tests/test_browser.c:380` | `static void test_push_state_rejects_and_guards(void **state)` |
-| `test_push_state_same_document` | function | `tests/test_browser.c:347` | `static void test_push_state_same_document(void **state)` |
+| `test_navigate_replaces_pending` | function | `tests/test_browser.c:481` | `static void test_navigate_replaces_pending(void **state)` |
+| `test_pending_guards_push_state` | function | `tests/test_browser.c:534` | `static void test_pending_guards_push_state(void **state)` |
+| `test_push_state_rejects_and_guards` | function | `tests/test_browser.c:383` | `static void test_push_state_rejects_and_guards(void **state)` |
+| `test_push_state_same_document` | function | `tests/test_browser.c:350` | `static void test_push_state_same_document(void **state)` |
 | `test_rejects_invalid_url` | function | `tests/test_browser.c:114` | `static void test_rejects_invalid_url(void **state)` |
-| `test_set_page` | function | `tests/test_browser.c:215` | `static void test_set_page(void **state)` |
-| `test_set_page_sanitizes_invalid_utf8` | function | `tests/test_browser.c:237` | `static void test_set_page_sanitizes_invalid_utf8(void **state)` |
-| `test_status_toast` | function | `tests/test_browser.c:296` | `static void test_status_toast(void **state)` |
-| `test_status_truncates` | function | `tests/test_browser.c:328` | `static void test_status_truncates(void **state)` |
-| `test_stop_restores_history` | function | `tests/test_browser.c:432` | `static void test_stop_restores_history(void **state)` |
-| `test_url_bar_editing` | function | `tests/test_browser.c:141` | `static void test_url_bar_editing(void **state)` |
-| `test_url_bar_selection` | function | `tests/test_browser.c:171` | `static void test_url_bar_selection(void **state)` |
+| `test_set_page` | function | `tests/test_browser.c:218` | `static void test_set_page(void **state)` |
+| `test_set_page_sanitizes_invalid_utf8` | function | `tests/test_browser.c:240` | `static void test_set_page_sanitizes_invalid_utf8(void **state)` |
+| `test_status_toast` | function | `tests/test_browser.c:299` | `static void test_status_toast(void **state)` |
+| `test_status_truncates` | function | `tests/test_browser.c:331` | `static void test_status_truncates(void **state)` |
+| `test_stop_restores_history` | function | `tests/test_browser.c:435` | `static void test_stop_restores_history(void **state)` |
+| `test_url_bar_editing` | function | `tests/test_browser.c:144` | `static void test_url_bar_editing(void **state)` |
+| `test_url_bar_selection` | function | `tests/test_browser.c:174` | `static void test_url_bar_selection(void **state)` |
 | `NOW` | macro | `tests/test_cached_fetch.c:12` | `#define NOW` |
 | `_GNU_SOURCE` | macro | `tests/test_cached_fetch.c:1` | `#define _GNU_SOURCE` |
 | `fake_fetch` | function | `tests/test_cached_fetch.c:23` | `static sf_status fake_fetch(const char *url, sf_config *cfg, sf_response *out, int *dg, int al)` |
@@ -478,23 +496,5 @@ Previous: [SYMBOLS_p19.md](SYMBOLS_p19.md)
 | `test_conic_gradient_pie_hard_stop` | function | `tests/test_css.c:5548` | `static void test_conic_gradient_pie_hard_stop(void **state)` |
 | `test_container_block_still_skipped` | function | `tests/test_css.c:1174` | `static void test_container_block_still_skipped(void **state)` |
 | `test_container_cascade_inline_wins` | function | `tests/test_css.c:387` | `static void test_container_cascade_inline_wins(void **state)` |
-| `test_container_fail_closed_and_bounds` | function | `tests/test_css.c:402` | `static void test_container_fail_closed_and_bounds(void **state)` |
-| `test_container_query_real_width` | function | `tests/test_css.c:6211` | `static void test_container_query_real_width(void **state)` |
-| `test_container_query_surely_true_applies` | function | `tests/test_css.c:4102` | `static void test_container_query_surely_true_applies(void **state)` |
-| `test_container_unset` | function | `tests/test_css.c:495` | `static void test_container_unset(void **state)` |
-| `test_content_list_alt_and_line_breaks` | function | `tests/test_css.c:2074` | `static void test_content_list_alt_and_line_breaks(void **state)` |
-| `test_cursor` | function | `tests/test_css.c:3559` | `static void test_cursor(void **state)` |
-| `test_custom_prop_attr_scoped_skipped_without_matcher` | function | `tests/test_css.c:993` | `static void test_custom_prop_attr_scoped_skipped_without_matcher(void **state)` |
-| `test_custom_prop_attr_scoped_via_root_matcher` | function | `tests/test_css.c:981` | `static void test_custom_prop_attr_scoped_via_root_matcher(void **state)` |
-| `test_custom_prop_chain_eight_deep` | function | `tests/test_css.c:946` | `static void test_custom_prop_chain_eight_deep(void **state)` |
-| `test_custom_prop_class_scoped_applies_with_root_scope` | function | `tests/test_css.c:851` | `static void test_custom_prop_class_scoped_applies_with_root_scope(void **state)` |
-| `test_custom_prop_class_scoped_skipped_without_scope` | function | `tests/test_css.c:839` | `static void test_custom_prop_class_scoped_skipped_without_scope(void **state)` |
-| `test_custom_prop_dark_media_collected_in_dark` | function | `tests/test_css.c:826` | `static void test_custom_prop_dark_media_collected_in_dark(void **state)` |
-| `test_custom_prop_dark_media_not_collected_in_light` | function | `tests/test_css.c:811` | `static void test_custom_prop_dark_media_not_collected_in_light(void **state)` |
-| `test_custom_prop_descendant_scoped_skipped` | function | `tests/test_css.c:864` | `static void test_custom_prop_descendant_scoped_skipped(void **state)` |
-| `test_custom_prop_fanout_bounded` | function | `tests/test_css.c:954` | `static void test_custom_prop_fanout_bounded(void **state)` |
-| `test_custom_prop_long_name_survives` | function | `tests/test_css.c:915` | `static void test_custom_prop_long_name_survives(void **state)` |
-| `test_custom_prop_long_value_survives` | function | `tests/test_css.c:900` | `static void test_custom_prop_long_value_survives(void **state)` |
-| `test_custom_prop_root_matcher_rejects_descendant` | function | `tests/test_css.c:1024` | `static void test_custom_prop_root_matcher_rejects_descendant(void **state)` |
 
 Next: [SYMBOLS_p21.md](SYMBOLS_p21.md)

@@ -48,6 +48,7 @@
 #include "pdf_export.h"
 #include "prefetch.h"
 #include "webext_store.h"
+#include "webext.h"
 #include "ext_api.h"
 #include "ext_host.h"
 #include "ext_msg.h"
@@ -810,6 +811,8 @@ typedef struct gui_sub_prep {
     char       own[5][512];        /* what cfg points at: the window may change it meanwhile */
     char       from[RQM_REFERER_MAX]; /* cfg.referrer_url: the document that asks */
     const wxs_store *wx;           /* the extensions' network rules (read-only after load) */
+    char       ext_top[2048];      /* an extension page asks (spec/ext_pages.md): served from its package */
+    char       ext_url[2048];
 } gui_sub_prep;
 
 /* The page's DEFERRED XHR/fetch (tab_set_async_fetcher, spec/subreq_async.md): one per page,

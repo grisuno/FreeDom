@@ -33,7 +33,8 @@ typedef enum {
 } wx_status;
 
 /* WX_RUN_BG: a background script (spec/ext_background.md), run in the extension's own worker. */
-typedef enum { WX_RUN_START = 0, WX_RUN_END = 1, WX_RUN_IDLE = 2, WX_RUN_BG = 3 } wx_run_at;
+/* WX_RUN_PAGE: the extension's own page (popup, options; spec/ext_pages.md), before its scripts. */
+typedef enum { WX_RUN_START = 0, WX_RUN_END = 1, WX_RUN_IDLE = 2, WX_RUN_BG = 3, WX_RUN_PAGE = 4 } wx_run_at;
 
 typedef enum { WX_ITEM_CSS = 1, WX_ITEM_JS = 2, WX_ITEM_META = 3 } wx_item_kind;
 
@@ -62,6 +63,8 @@ typedef struct wx_manifest {
     int         dnr_perm;           /* the manifest asks for declarativeNetRequest* */
     wx_list     bg_scripts;         /* background.scripts or a service_worker, in order */
     int         bg_module;          /* background type "module": the scripts are ES modules */
+    char       *popup;              /* action/browser_action/page_action default_popup (spec/ext_pages.md) */
+    char       *options;            /* options_ui.page, else options_page */
     char       *json;               /* canonical manifest text (runtime.getManifest) */
     size_t      json_len;
 } wx_manifest;
@@ -74,6 +77,11 @@ wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_i
 
 /* Idempotent; leaves *m zeroed. */
 void wx_manifest_free(wx_manifest *m);
+
+/* Splits moz-extension://<id>/<path>[?q][#f] (or chrome-extension://) into id and path; the id
+ * uses only the characters of a sanitized id, the path passes wx_path_ok. 0, or -1 (nothing
+ * written that the caller may use) when malformed or a buffer is too small. */
+int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path_cap);
 
 /* 1 when rel is a safe relative path inside the extension: non-empty, <= 255 bytes, no NUL,
  * no leading '/', no '\\', no empty / "." / ".." component. A leading "./" is allowed. */

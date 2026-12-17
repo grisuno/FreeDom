@@ -1,14 +1,14 @@
 # include: tab
 
-*Community 0 | 110 files | cohesion 0.58*
+*Community 0 | 104 files | cohesion 0.56*
 
 ## Definition
 
-This community groups 110 file(s) rooted at `include` with dominant language c (cohesion 0.58). Central symbols: `AA_QUEUE_MAX`, `ABSENT`, `BB_BOX_MAX`, `BB_MAX_PIXELS`, `DT_MAX_CP`, `DT_REF_DIGITS`, `DT_REPLACEMENT`, `DT_SCAN_MAX`. Core file: `include/tab.h` (80 symbols). Documented purpose: libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma.
+This community groups 104 file(s) rooted at `include` with dominant language c (cohesion 0.56). Central symbols: `AA_QUEUE_MAX`, `ABSENT`, `BB_BOX_MAX`, `BB_MAX_PIXELS`, `DT_MAX_CP`, `DT_REF_DIGITS`, `DT_REPLACEMENT`, `DT_SCAN_MAX`. Core file: `include/tab.h` (80 symbols). Documented purpose: libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma.
 
 ## Files
 
-### `include` (32 files)
+### `include` (30 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -18,7 +18,7 @@ This community groups 110 file(s) rooted at `include` with dominant language c (
 | `include/doc_title.h` | h | utility | 3 | yes |
 | `include/exact_key.h` | h | utility | 9 | yes |
 
-### `tests` (31 files)
+### `tests` (30 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -28,7 +28,7 @@ This community groups 110 file(s) rooted at `include` with dominant language c (
 | `tests/test_doc_title.c` | c | testing | 7 | yes |
 | `tests/test_exact_key.c` | c | testing | 6 | no |
 
-### `src` (28 files)
+### `src` (25 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -53,7 +53,7 @@ This community groups 110 file(s) rooted at `include` with dominant language c (
 |------|----------|-------|---------|-----|
 | `gui/bui_window.h` | h | utility | 76 | no |
 
-*... and 90 more files in this community.*
+*... and 84 more files in this community.*
 
 
 ## Key Symbols
@@ -86,25 +86,25 @@ This community groups 110 file(s) rooted at `include` with dominant language c (
 - `take` (function, `fuzz/fuzz_smooth_scroll.c:11`) `static double take(const uint8_t **d, size_t *n)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_smooth_scroll.c:18`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `FREEDOM_BUI_WINDOW_H` (macro, `gui/bui_window.h:7`) `#define FREEDOM_BUI_WINDOW_H`
-- `UI_TOOLBAR_H` (macro, `gui/bui_window.h:123`) `#define UI_TOOLBAR_H`
-- `UI_MARGIN` (macro, `gui/bui_window.h:124`) `#define UI_MARGIN`
+- `UI_TOOLBAR_H` (macro, `gui/bui_window.h:124`) `#define UI_TOOLBAR_H`
+- `UI_MARGIN` (macro, `gui/bui_window.h:125`) `#define UI_MARGIN`
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 127
-- Cross-boundary resolved imports (EXTRACTED): 93
+- Internal resolved imports (EXTRACTED): 118
+- Cross-boundary resolved imports (EXTRACTED): 94
 
 ## Connections
 
-- [EXTRACTED] depends_on community 8 <-> 0 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
+- [EXTRACTED] depends_on community 7 <-> 0 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
 - [EXTRACTED] depends_on community 0 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/anchor.h.
 - [EXTRACTED] depends_on community 0 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/browser.h.
-- [EXTRACTED] depends_on community 0 <-> 14 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/table_layout.h.
+- [EXTRACTED] depends_on community 0 <-> 15 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/table_layout.h.
 - [EXTRACTED] depends_on community 0 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.
-- [EXTRACTED] depends_on community 0 <-> 12 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/svg_paint.h.
+- [EXTRACTED] depends_on community 0 <-> 13 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/svg_paint.h.
 - [EXTRACTED] depends_on community 0 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/css_color.h.
-- [EXTRACTED] depends_on community 0 <-> 5 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/data_url.h.
-- [EXTRACTED] depends_on community 0 <-> 13 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/download.h.
+- [EXTRACTED] depends_on community 0 <-> 11 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/data_url.h.
+- [EXTRACTED] depends_on community 0 <-> 14 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/download.h.
 - [EXTRACTED] depends_on community 0 <-> 9 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/app_menu.h.
 
 ## Risks
@@ -113,24 +113,24 @@ This community groups 110 file(s) rooted at `include` with dominant language c (
 - [taint medium] `fuzz/fuzz_input_queue.c` -> `include/input_queue.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/tab.h` via `input` (0 hops)
 - [taint medium] `include/tab.h` -> `include/input_queue.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/page_view.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/mse_wire.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/page_view.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/scroll_req.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/css.h` via `input` (2 hops)
-- [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
-- [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/mse_store.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/css.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
 - [taint medium] `include/tab.h` -> `include/css_counter.h` via `input` (3 hops)
 - [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
 
 ## Open Questions
 
-- Why do 73 file(s) lack file-level docs (e.g. `fuzz/fuzz_box_hit.c`)? What purpose do they serve?
+- Why do 70 file(s) lack file-level docs (e.g. `fuzz/fuzz_box_hit.c`)? What purpose do they serve?
 - Is the dangerous import `input` in `fuzz/fuzz_input_queue.c` still required, or can it be isolated?
 - What would break if the most connected file in include: tab changed?
-- Should include: tab be split, given cohesion 0.58?
+- Should include: tab be split, given cohesion 0.56?
 
 ## Sources
 
@@ -154,4 +154,4 @@ This community groups 110 file(s) rooted at `include` with dominant language c (
 - `fuzz/fuzz_tls_impersonate.c`
 - `gui/bui_window.h`
 - `include/block_flow.h`
-- *... and 90 more*
+- *... and 84 more*

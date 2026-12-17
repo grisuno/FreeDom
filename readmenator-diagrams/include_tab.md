@@ -1,6 +1,6 @@
 # include: tab
 
-include: tab groups 110 files (c, h) around FREEDOM_BUI_WINDOW_H, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT, UI_BTN_MIDDLE. libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
+include: tab groups 104 files (c, h) around FREEDOM_BUI_WINDOW_H, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT, UI_BTN_MIDDLE. libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
 
 ```mermaid
 graph LR
@@ -28,15 +28,15 @@ gui groups 1 files (h) around FREEDOM_BUI_WINDOW_H, UI_TOOLBAR_H, UI_MARGIN, UI_
 
 ## include (1.3)
 
-include groups 32 files (h) around FREEDOM_FREEBUG_H, fb_level, fb_entry, level, fb_buffer. block_flow (bf_) -- vertical margin collapsing for block-level boxes.
+include groups 30 files (h) around FREEDOM_FREEBUG_H, fb_level, fb_entry, level, fb_buffer. block_flow (bf_) -- vertical margin collapsing for block-level boxes.
 
 ## src (1.4)
 
-src groups 28 files (c) around finite_or_zero, bf_collapse_n, bf_collapse, bf_margins_adjoin, bb_box_sizes. block_flow (bf_) -- vertical margin collapsing.
+src groups 25 files (c) around finite_or_zero, bf_collapse_n, bf_collapse, bf_margins_adjoin, bb_box_sizes. block_flow (bf_) -- vertical margin collapsing.
 
 ## tests (1.5)
 
-tests groups 31 files (c) around dbl_eq, test_two_positive_collapse_to_max, test_two_negative_take_the_most_negative, test_non_finite_is_absent, test_collapse_n_matches_binary. test_two_positive_collapse_to_max: Two positive margins collapse to the LARGER, never...
+tests groups 30 files (c) around dbl_eq, test_two_positive_collapse_to_max, test_two_negative_take_the_most_negative, test_non_finite_is_absent, test_collapse_n_matches_binary. test_two_positive_collapse_to_max: Two positive margins collapse to the LARGER, never...
 
 **Files**:
 
@@ -88,8 +88,6 @@ tests groups 31 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - include/tab.h
 - include/textfield.h
 - include/tls_impersonate.h
-- include/video_pick.h
-- include/video_scan.h
 - include/wl_guard.h
 - src/block_flow.c
 - src/box_blur.c
@@ -102,7 +100,6 @@ tests groups 31 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - src/form.c
 - src/frame_broker.c
 - src/frame_clock.c
-- src/frame_host.c
 - src/freebug.c
 - src/group_index.c
 - src/img_memo.c
@@ -116,8 +113,6 @@ tests groups 31 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - src/smooth_scroll.c
 - src/textfield.c
 - src/tls_impersonate.c
-- src/video_pick.c
-- src/video_scan.c
 - src/wl_guard.c
 - tests/test_block_flow.c
 - tests/test_box_blur.c
@@ -148,5 +143,4 @@ tests groups 31 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - tests/test_smooth_scroll.c
 - tests/test_textfield.c
 - tests/test_tls_impersonate.c
-- tests/test_video_pick.c
 - tests/test_wl_guard.c

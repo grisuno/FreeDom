@@ -64,6 +64,8 @@ typedef struct wc_input {
     int      user_images;
     int      internal;   /* the browser's own about: page: js + css, never net/images */
     int      ext_styles; /* a user's WebExtension has CSS for this page (wxs_styles) */
+    int      ext_page;   /* an installed extension's own page (spec/ext_pages.md): js, css, images,
+                          * net -- the parent serves only its package */
 } wc_input;
 
 /* The safe default: every capability off. Identical to (wc_caps){0}. */

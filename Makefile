@@ -1089,7 +1089,7 @@ $(BUILD_DIR)/freedom: $(SRC_DIR)/freedom.c $(TAB_OBJ) $(BUILD_DIR)/input_queue.o
                        $(BUILD_DIR)/xdg-decoration-client-protocol.h
 	$(CC) $(CFLAGS) -I$(BUILD_DIR) $(AV_CFLAGS) $(WL_CFLAGS) $(TSH_CFLAGS) $^ -o $@ $(LDFLAGS) $(AV_LIBS) $(SF_LIBS) $(JS_LIBS) $(HP_LIBS) $(IMG_LIBS) $(WL_LIBS) $(TSH_LIBS)
 
-$(BUILD_DIR)/test_browser: $(TEST_DIR)/test_browser.c $(BUILD_DIR)/browser.o $(BUILD_DIR)/about_page.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_browser: $(TEST_DIR)/test_browser.c $(BUILD_DIR)/browser.o $(BUILD_DIR)/about_page.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
 
 # image_decode.o is linked in (not just the freedom binary dependency) so the
@@ -1529,7 +1529,7 @@ fuzz-wx: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
 	  $(FUZZ_DIR)/fuzz_webext.c $(SRC_DIR)/webext.c $(SRC_DIR)/json_lite.c \
 	  -o $(BUILD_DIR)/fuzz_webext -lm
-	./$(BUILD_DIR)/fuzz_webext -max_total_time=30 -rss_limit_mb=2048
+	./$(BUILD_DIR)/fuzz_webext -max_total_time=30 -rss_limit_mb=2048 $(FUZZ_DIR)/corpus_wx
 
 fuzz-dnr: $(BUILD_DIR)/psl_data.c | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \

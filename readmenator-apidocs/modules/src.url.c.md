@@ -529,7 +529,7 @@ url_status url_resolve_extension(const char *base, const char *ref, char *out, s
 
 *Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`url_has_scheme`](#url_has_scheme), [`url_is_extension`](#url_is_extension), [`url_remove_dot_segments`](#url_remove_dot_segments), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`tab_url_resolve`](src.tab_child_js.c.md#tab_url_resolve)
+*Called by:* [`tab_url_resolve`](src.tab_child_js.c.md#tab_url_resolve), [`wxs_page_read`](src.webext_store.c.md#wxs_page_read)
 
 ---
 

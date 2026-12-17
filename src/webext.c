@@ -285,6 +285,8 @@ void wx_manifest_free(wx_manifest *m) {
     list_free(&m->dnr_ids);
     free(m->dnr_on);
     list_free(&m->bg_scripts);
+    free(m->popup);
+    free(m->options);
     free(m->json);
     memset(m, 0, sizeof *m);
 }
@@ -358,6 +360,60 @@ static int read_bg(const jsl_doc *d, int root, wx_list *l, int *module) {
     return 0;
 }
 
+/* A page of the package named at obj.key: a copy without a leading '/' or "./", or NULL when
+ * absent or unsafe. *oom on allocation failure. */
+static char *page_path(const jsl_doc *d, int obj, const char *key, int *oom) {
+    size_t sl = 0;
+    const char *s = jsl_str(d, jsl_get(d, obj, key), &sl);
+    if (s == NULL || strlen(s) != sl) return NULL;
+    if (s[0] == '/') { ++s; --sl; }
+    if (!wx_path_ok(s)) return NULL;
+    if (s[0] == '.' && s[1] == '/') { s += 2; sl -= 2; }
+    char *c = dup_n(s, sl);
+    if (c == NULL) *oom = 1;
+    return c;
+}
+
+static int read_pages(const jsl_doc *d, int root, wx_manifest *m) {
+    static const char *const actions[] = { "action", "browser_action", "page_action" };
+    int oom = 0;
+    for (size_t i = 0; i < 3 && m->popup == NULL && !oom; ++i) {
+        int a = jsl_get(d, root, actions[i]);
+        if (jsl_type_of(d, a) == JSL_OBJECT) m->popup = page_path(d, a, "default_popup", &oom);
+    }
+    int o = jsl_get(d, root, "options_ui");
+    if (!oom && jsl_type_of(d, o) == JSL_OBJECT) m->options = page_path(d, o, "page", &oom);
+    if (!oom && m->options == NULL) m->options = page_path(d, root, "options_page", &oom);
+    return oom ? -1 : 0;
+}
+
+int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path_cap) {
+    static const char *const schemes[] = { "moz-extension://", "chrome-extension://" };
+    if (url == NULL || id == NULL || path == NULL || id_cap == 0 || path_cap == 0) return -1;
+    const char *p = NULL;
+    for (size_t i = 0; i < 2 && p == NULL; ++i)
+        if (strncmp(url, schemes[i], strlen(schemes[i])) == 0) p = url + strlen(schemes[i]);
+    if (p == NULL) return -1;
+    size_t il = 0;
+    while (p[il] != '\0' && p[il] != '/') {
+        char c = p[il];
+        int ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+              || c == '.' || c == '_' || c == '@' || c == '-' || c == '{' || c == '}';
+        if (!ok) return -1;
+        ++il;
+    }
+    if (il == 0 || il > WX_ID_MAX || p[il] != '/' || il >= id_cap) return -1;
+    const char *r = p + il + 1;
+    size_t rl = strcspn(r, "?#");
+    if (rl == 0 || rl >= path_cap) return -1;
+    memcpy(path, r, rl);
+    path[rl] = '\0';
+    if (!wx_path_ok(path)) return -1;
+    memcpy(id, p, il);
+    id[il] = '\0';
+    return 0;
+}
+
 wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out) {
     if (out == NULL) return WX_ERR_NULL;
     memset(out, 0, sizeof *out);
@@ -389,7 +445,8 @@ wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_i
         for (size_t i = 0; i < n; ++i)
             if (read_cscript(d, jsl_at(d, cs, i), &out->scripts[out->n_scripts]) == 0) out->n_scripts++;
     }
-    if (read_dnr(d, r, out) != 0 || read_bg(d, r, &out->bg_scripts, &out->bg_module) != 0) { st = WX_ERR_OOM; goto done; }
+    if (read_dnr(d, r, out) != 0 || read_bg(d, r, &out->bg_scripts, &out->bg_module) != 0
+        || read_pages(d, r, out) != 0) { st = WX_ERR_OOM; goto done; }
     out->json = jsl_write(d, r, &out->json_len);
     if (out->json == NULL) st = WX_ERR_OOM;
 done:
@@ -454,7 +511,7 @@ void wx_buf_free(wx_buf *b) { if (b) { free(b->p); memset(b, 0, sizeof *b); } }
 
 int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len) {
     if (b == NULL || (data == NULL && len != 0)) return -1;
-    if (kind < WX_ITEM_CSS || kind > WX_ITEM_META || run_at > WX_RUN_BG) return -1;
+    if (kind < WX_ITEM_CSS || kind > WX_ITEM_META || run_at > WX_RUN_PAGE) return -1;
     if (b->count >= WX_MAX_ITEMS) return -1;
     size_t base = b->n ? b->n : WX_HDR;
     if (len > WX_MAX_BUNDLE || base + WX_ITEM_HDR > WX_MAX_BUNDLE - len) return -1;
@@ -529,7 +586,7 @@ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, siz
         if (n - off < WX_ITEM_HDR) return -1;
         const uint8_t *h = p + off;
         uint32_t len = rd32(h + 4);
-        if (h[0] < WX_ITEM_CSS || h[0] > WX_ITEM_META || h[1] > WX_RUN_BG) return -1;
+        if (h[0] < WX_ITEM_CSS || h[0] > WX_ITEM_META || h[1] > WX_RUN_PAGE) return -1;
         if (len > n - off - WX_ITEM_HDR) return -1;
         items[i].kind = (wx_item_kind)h[0];
         items[i].run_at = (wx_run_at)h[1];
@@ -553,7 +610,7 @@ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, siz
 
 /* The browser/chrome object of one extension, from its META (spec/webext.md section 6). */
 static const char WX_FACTORY[] =
-"function(m,ch,bg){"
+"function(m,ch,bg){var page=bg===2;if(page)bg=0;"
 "var own=Object.prototype.hasOwnProperty,id=String(m.id),base='moz-extension://'+id+'/',low={},msgs=m.messages||{};"
 "for(var k in msgs)if(own.call(msgs,k))low[k.toLowerCase()]=msgs[k];"
 "function gm(name,subs){var e=low[String(name).toLowerCase()];if(!e||typeof e.message!=='string')return '';"
@@ -656,7 +713,7 @@ static const char WX_FACTORY[] =
 "storage:{local:sarea('local'),sync:sarea('sync'),session:sarea('session'),managed:{get:nop({}),onChanged:ev()},onChanged:ev()},"
 "permissions:ns('permissions',['getAll','contains','request','remove'],{onAdded:ev(),onRemoved:ev()}),"
 "extension:{getURL:url,inIncognitoContext:false}};"
-"if(bg){api.tabs={sendMessage:function(tab,msg){var a=Array.prototype.slice.call(arguments,2),cb;if(typeof a[a.length-1]==='function')cb=a.pop();"
+"if(bg||page){api.tabs={sendMessage:function(tab,msg){var a=Array.prototype.slice.call(arguments,2),cb;if(typeof a[a.length-1]==='function')cb=a.pop();"
 "return ask('t',(Number(tab)>>>0)+'\\t',msg,cb);},"
 "connect:function(tab,info){var nm=String(info&&info.name!==undefined?info.name:''),key=4503599627370496+ch(),p=mkport(key,nm);"
 "if(!ch('o\\t'+key+'\\t'+(Number(tab)>>>0)+'\\t'+JSON.stringify(nm))){delete ports[key];pclosed(p,NOCONN);}return p;},onUpdated:ev(),onRemoved:ev(),onActivated:ev(),onCreated:ev(),"
@@ -752,6 +809,7 @@ char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at r
     SLIT(&s, ")(");
     sput(&s, meta->data, meta->len);
     if (run_at == WX_RUN_BG) SLIT(&s, ",__freedomCh,1);");
+    else if (run_at == WX_RUN_PAGE) SLIT(&s, ",__freedomCh,2);");
     else SLIT(&s, ",__freedomCh,0);");
     SLIT(&s, "__freedomCh=null;(function(browser,chrome){\n");
     for (size_t i = 0; i < n; ++i) {

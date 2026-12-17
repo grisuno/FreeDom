@@ -345,9 +345,9 @@ Depends on: `include/webcrypto.h`
 
 ## fuzz/fuzz_webext.c
 Depends on: `include/webext.h`
-- `ref_glob` (function) `fuzz/fuzz_webext.c:17` `static int ref_glob(const char *p, const char *s)` -- 0 manifest (every kept path is safe, lists are bounded), 1 match pattern + URL (the fragment never changes the...
-- `cstr` (function) `fuzz/fuzz_webext.c:31` `static char *cstr(const uint8_t *d, size_t n)`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_webext.c:40` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `ref_glob` (function) `fuzz/fuzz_webext.c:18` `static int ref_glob(const char *p, const char *s)` -- 1 match pattern + URL (the fragment never changes the verdict), 2 glob vs a recursive reference matcher...
+- `cstr` (function) `fuzz/fuzz_webext.c:32` `static char *cstr(const uint8_t *d, size_t n)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_webext.c:41` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_webfont.c
 Depends on: `include/webfont.h`
@@ -383,37 +383,37 @@ Depends on: `gui/bui_shared.h`
 - `stop_loading` (function) `gui/browser_ui.c:277` `int stop_loading(browser_window *w)` -- Stop (spec/browser.md 3c): the in-flight navigation is superseded -- its transfer aborts at the next libcurl poll...
 - `load_current` (function) `gui/browser_ui.c:289` `void load_current(browser_window *w)`
 - `go_omnibox` (function) `gui/browser_ui.c:302` `void go_omnibox(browser_window *w)` -- Commits the URL bar like a real omnibox: an existing local file is opened as before; otherwise url_omnibox (pure)...
-- `ptr_button` (function) `gui/browser_ui.c:345` `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,
+- `ptr_button` (function) `gui/browser_ui.c:356` `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,
               ...`
-- `scroll_line_px` (function) `gui/browser_ui.c:619` `double scroll_line_px(const browser_window *w)` -- /* Clicking non-input: dispatch blur on old if any. if (old_nid != DOM_NODE_NONE) dispatch_js_event(w, old_nid...
-- `scroll_max` (function) `gui/browser_ui.c:624` `double scroll_max(const browser_window *w)` -- (void)frag_at_point(w, w->ptr_x, w->ptr_y, &hit_bid); const rd_block *proxy = submit_proxy_for_box(w->doc, hit_bid)...
-- `smooth_scroll_step` (function) `gui/browser_ui.c:640` `static int smooth_scroll_step(browser_window *w)` -- Cancel by observation (spec/smooth_scroll.md): a scroll offset the animation did not write means another path moved...
-- `scroll_goal` (function) `gui/browser_ui.c:651` `double scroll_goal(browser_window *w)` -- Where the page is heading: a running animation's target, else where it is.
-- `scroll_animate_to_ms` (function) `gui/browser_ui.c:658` `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)` -- Scrolls the page to target (clamped to the document) over dur_ms, animated unless * disabled.
-- `scroll_animate_to` (function) `gui/browser_ui.c:676` `void scroll_animate_to(browser_window *w, double target)`
-- `ptr_axis` (function) `gui/browser_ui.c:680` `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
+- `scroll_line_px` (function) `gui/browser_ui.c:630` `double scroll_line_px(const browser_window *w)` -- /* Clicking non-input: dispatch blur on old if any. if (old_nid != DOM_NODE_NONE) dispatch_js_event(w, old_nid...
+- `scroll_max` (function) `gui/browser_ui.c:635` `double scroll_max(const browser_window *w)` -- (void)frag_at_point(w, w->ptr_x, w->ptr_y, &hit_bid); const rd_block *proxy = submit_proxy_for_box(w->doc, hit_bid)...
+- `smooth_scroll_step` (function) `gui/browser_ui.c:651` `static int smooth_scroll_step(browser_window *w)` -- Cancel by observation (spec/smooth_scroll.md): a scroll offset the animation did not write means another path moved...
+- `scroll_goal` (function) `gui/browser_ui.c:662` `double scroll_goal(browser_window *w)` -- Where the page is heading: a running animation's target, else where it is.
+- `scroll_animate_to_ms` (function) `gui/browser_ui.c:669` `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)` -- Scrolls the page to target (clamped to the document) over dur_ms, animated unless * disabled.
+- `scroll_animate_to` (function) `gui/browser_ui.c:687` `void scroll_animate_to(browser_window *w, double target)`
+- `ptr_axis` (function) `gui/browser_ui.c:691` `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
                      uint32...`
-- `ptr_frame` (function) `gui/browser_ui.c:713` `static void ptr_frame(void *d, struct wl_pointer *p)`
-- `ptr_axis_source` (function) `gui/browser_ui.c:719` `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)` -- dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y); if (nid != DOM_NODE_NONE) { dispatch_mouse_event(w, nid...
-- `ptr_axis_stop` (function) `gui/browser_ui.c:724` `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t axis)`
-- `ptr_axis_discrete` (function) `gui/browser_ui.c:728` `static void ptr_axis_discrete(void *d, struct wl_pointer *p, uint32_t axis, int32_t discrete)`
-- `seat_caps` (function) `gui/browser_ui.c:746` `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
-- `seat_name` (function) `gui/browser_ui.c:757` `static void seat_name(void *d, struct wl_seat *s, const char *name)`
-- `registry_global` (function) `gui/browser_ui.c:764` `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,
+- `ptr_frame` (function) `gui/browser_ui.c:724` `static void ptr_frame(void *d, struct wl_pointer *p)`
+- `ptr_axis_source` (function) `gui/browser_ui.c:730` `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)` -- dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y); if (nid != DOM_NODE_NONE) { dispatch_mouse_event(w, nid...
+- `ptr_axis_stop` (function) `gui/browser_ui.c:735` `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t axis)`
+- `ptr_axis_discrete` (function) `gui/browser_ui.c:739` `static void ptr_axis_discrete(void *d, struct wl_pointer *p, uint32_t axis, int32_t discrete)`
+- `seat_caps` (function) `gui/browser_ui.c:757` `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
+- `seat_name` (function) `gui/browser_ui.c:768` `static void seat_name(void *d, struct wl_seat *s, const char *name)`
+- `registry_global` (function) `gui/browser_ui.c:775` `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,
                  ...`
-- `registry_remove` (function) `gui/browser_ui.c:786` `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)`
-- `eval_dump_console` (function) `gui/browser_ui.c:796` `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)`
-- `gui_is_idle` (function) `gui/browser_ui.c:807` `static int gui_is_idle(const browser_window *w)` -- The page has nothing left to do: loaded, no background job, no JS tick due, no deferred repaint.
-- `gui_timing_step` (function) `gui/browser_ui.c:813` `static int gui_timing_step(browser_window *w, uint64_t now)`
-- `gui_eval_step` (function) `gui/browser_ui.c:830` `static int gui_eval_step(browser_window *w, uint64_t now)`
-- `startup_abort_release` (function) `gui/browser_ui.c:868` `static void startup_abort_release(browser_window *w)` -- Release what ui_run_browser opened before the window exists (profile, sealed cache, prefs) so a * failed start -- no...
-- `absolute_start` (function) `gui/browser_ui.c:883` `static const char *absolute_start(const char *start, char *abs, size_t cap)` -- A relative local path on the command line becomes its canonical absolute path, as in Firefox: the URL bar, the link...
-- `ui_run_browser` (function) `gui/browser_ui.c:889` `ui_status ui_run_browser(const char *start_url_arg)`
-- `saving` (function) `gui/browser_ui.c:914` `* disables saving (never clobber);`
-- `redraws` (function) `gui/browser_ui.c:1020` `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
-- `moves` (function) `gui/browser_ui.c:1033` `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-- `flow` (function) `gui/browser_ui.c:1381` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
-- `cost` (function) `gui/browser_ui.c:1403` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+- `registry_remove` (function) `gui/browser_ui.c:797` `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)`
+- `eval_dump_console` (function) `gui/browser_ui.c:807` `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)`
+- `gui_is_idle` (function) `gui/browser_ui.c:818` `static int gui_is_idle(const browser_window *w)` -- The page has nothing left to do: loaded, no background job, no JS tick due, no deferred repaint.
+- `gui_timing_step` (function) `gui/browser_ui.c:824` `static int gui_timing_step(browser_window *w, uint64_t now)`
+- `gui_eval_step` (function) `gui/browser_ui.c:841` `static int gui_eval_step(browser_window *w, uint64_t now)`
+- `startup_abort_release` (function) `gui/browser_ui.c:879` `static void startup_abort_release(browser_window *w)` -- Release what ui_run_browser opened before the window exists (profile, sealed cache, prefs) so a * failed start -- no...
+- `absolute_start` (function) `gui/browser_ui.c:894` `static const char *absolute_start(const char *start, char *abs, size_t cap)` -- A relative local path on the command line becomes its canonical absolute path, as in Firefox: the URL bar, the link...
+- `ui_run_browser` (function) `gui/browser_ui.c:900` `ui_status ui_run_browser(const char *start_url_arg)`
+- `saving` (function) `gui/browser_ui.c:925` `* disables saving (never clobber);`
+- `redraws` (function) `gui/browser_ui.c:1031` `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
+- `moves` (function) `gui/browser_ui.c:1044` `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
+- `flow` (function) `gui/browser_ui.c:1392` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+- `cost` (function) `gui/browser_ui.c:1414` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
 
 ## gui/browser_ui_internal.h

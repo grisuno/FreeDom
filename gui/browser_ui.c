@@ -330,6 +330,17 @@ void go_omnibox(browser_window *w) {
         return;
     }
 
+    /* An extension page address is an internal name: it opens (or says it does not exist) and
+     * never leaves as a search (spec/ext_pages.md). */
+    {
+        char xid[160], xpath[300];
+        char xurl[700];
+        if (wx_ext_url(raw, xid, sizeof xid, xpath, sizeof xpath) == 0) {
+            int xl = snprintf(xurl, sizeof xurl, "moz-extension://%s/%s", xid, xpath);   /* one spelling */
+            if (xl > 0 && (size_t)xl < sizeof xurl && gui_navigate(w, xurl) == BROWSER_OK) do_load(w, xurl);
+            return;
+        }
+    }
     char target[URL_MAX_LEN];
     url_omni_kind kind;
     if (url_omnibox(raw, &kind, target, sizeof target) == URL_OK &&

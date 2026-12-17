@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p17.md](SYMBOLS_p17.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `sf_setup_handle` | function | `src/secure_fetch.c:1011` | `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,            ...` |
+| `sf_share_lock` | function | `src/secure_fetch.c:79` | `static void sf_share_lock(CURL *handle, curl_lock_data data,                           curl_lock_...` |
+| `sf_share_unlock` | function | `src/secure_fetch.c:85` | `static void sf_share_unlock(CURL *handle, curl_lock_data data, void *userptr)` |
+| `sf_ssl_ctx_cb` | function | `src/secure_fetch.c:993` | `static CURLcode sf_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)` |
+| `sf_trace_headers` | function | `src/secure_fetch.c:981` | `static int sf_trace_headers(CURL *h, curl_infotype type, char *data, size_t size, void *u)` |
+| `sf_url_host_path` | function | `src/secure_fetch.c:168` | `static int sf_url_host_path(const char *url, char *host, size_t hostsz,                          ...` |
+| `sf_url_is_http` | function | `src/secure_fetch.c:291` | `static int sf_url_is_http(const char *url)` |
+| `sf_user_agent_or_default` | function | `src/secure_fetch.c:270` | `const char *sf_user_agent_or_default(const char *ua)` |
+| `sf_validate_url` | function | `src/secure_fetch.c:283` | `sf_status sf_validate_url(const char *url)` |
 | `sf_ws` | struct | `src/secure_fetch.c:1537` | `` |
 | `sf_ws_close` | function | `src/secure_fetch.c:1676` | `void sf_ws_close(sf_ws *ws)` |
 | `sf_ws_fd` | function | `src/secure_fetch.c:1669` | `int sf_ws_fd(const sf_ws *ws)` |
@@ -341,24 +350,24 @@ Previous: [SYMBOLS_p17.md](SYMBOLS_p17.md)
 | `write_opens` | function | `src/tab_child_ev.c:59` | `int write_opens(int wfd, child_state *cs)` |
 | `write_storage` | function | `src/tab_child_ev.c:45` | `int write_storage(int wfd, child_state *cs)` |
 | `write_ws` | function | `src/tab_child_ev.c:18` | `int write_ws(int wfd, child_state *cs)` |
-| `WHERE` | function | `src/tab_child_js.c:608` | `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...` |
+| `WHERE` | function | `src/tab_child_js.c:609` | `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...` |
 | `_GNU_SOURCE` | macro | `src/tab_child_js.c:6` | `#define _GNU_SOURCE` |
-| `buffer` | function | `src/tab_child_js.c:486` | `* longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script...` |
+| `buffer` | function | `src/tab_child_js.c:487` | `* longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script...` |
 | `child_ext_decode` | function | `src/tab_child_js.c:216` | `wx_item *child_ext_decode(child_state *cs, size_t *n)` |
 | `child_ext_run` | function | `src/tab_child_js.c:246` | `void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at)` |
 | `child_handle_load` | function | `src/tab_child_js.c:283` | `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,                   ...` |
 | `child_prescript_view` | function | `src/tab_child_js.c:162` | `static pv_view *child_prescript_view(child_state *cs, const char *html, size_t len,              ...` |
 | `child_send_preview` | function | `src/tab_child_js.c:194` | `static void child_send_preview(int wfd, child_state *cs, const hp_script *scripts, size_t n)` |
-| `content` | function | `src/tab_child_js.c:688` | `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...` |
+| `content` | function | `src/tab_child_js.c:689` | `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...` |
 | `does` | function | `src/tab_child_js.c:387` | `* native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);` |
 | `libraries` | function | `src/tab_child_js.c:417` | `* load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget...` |
-| `once` | function | `src/tab_child_js.c:752` | `* ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);` |
-| `page` | function | `src/tab_child_js.c:696` | `* threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js...` |
-| `swap` | function | `src/tab_child_js.c:761` | `* display:none hiding an element via class swap (CSS, not      * DOM removal). */     if (ok && v...` |
+| `once` | function | `src/tab_child_js.c:754` | `* ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);` |
+| `page` | function | `src/tab_child_js.c:697` | `* threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js...` |
+| `swap` | function | `src/tab_child_js.c:763` | `* display:none hiding an element via class swap (CSS, not      * DOM removal). */     if (ok && v...` |
 | `tab_mod_fetch` | function | `src/tab_child_js.c:59` | `static char *tab_mod_fetch(void *host, const char *url, size_t *len)` |
 | `tab_mod_resolve` | function | `src/tab_child_js.c:29` | `static int tab_mod_resolve(void *host, const char *base, const char *spec,                       ...` |
 | `tab_url_resolve` | function | `src/tab_child_js.c:15` | `int tab_url_resolve(void *ctx, const char *base, const char *ref,                     char *out, ...` |
-| `tab_write_full` | function | `src/tab_child_js.c:782` | `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 \|\| tab_write_full(wfd, text, xl) == 0) && write_view(wfd...` |
+| `tab_write_full` | function | `src/tab_child_js.c:784` | `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 \|\| tab_write_full(wfd, text, xl) == 0) && write_view(wfd...` |
 | `write_history` | function | `src/tab_child_js.c:81` | `int write_history(int wfd, child_state *cs)` |
 | `write_scroll` | function | `src/tab_child_js.c:113` | `int write_scroll(int wfd, child_state *cs)` |
 | `FREEDOM_TAB_INTERNAL_H` | macro | `src/tab_internal.h:7` | `#define FREEDOM_TAB_INTERNAL_H` |
@@ -487,14 +496,5 @@ Previous: [SYMBOLS_p17.md](SYMBOLS_p17.md)
 | `job_main` | function | `src/tab_parent.c:1351` | `static void *job_main(void *arg)` |
 | `job_start` | function | `src/tab_parent.c:1390` | `static tab_status job_start(tab *t)` |
 | `open_urls_free` | function | `src/tab_parent.c:297` | `static void open_urls_free(char **u, size_t n)` |
-| `read_opens` | function | `src/tab_parent.c:308` | `static tab_status read_opens(tab *t, const char *page_url, int gesture,                          ...` |
-| `read_scroll` | function | `src/tab_parent.c:431` | `static tab_status read_scroll(tab *t, tab_page *out)` |
-| `read_ws` | function | `src/tab_parent.c:363` | `static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout)` |
-| `tab_alive` | function | `src/tab_parent.c:1156` | `int tab_alive(const tab *t)` |
-| `tab_anchor_free` | function | `src/tab_parent.c:1510` | `void tab_anchor_free(tab_anchor *a)` |
-| `tab_anchor_query` | function | `src/tab_parent.c:1516` | `tab_status tab_anchor_query(tab *t, const char *fragment, const char *push_url,                  ...` |
-| `tab_anchor_query_ex` | function | `src/tab_parent.c:1521` | `tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_url,               ...` |
-| `tab_async_busy` | function | `src/tab_parent.c:1379` | `int tab_async_busy(const tab *t)` |
-| `tab_async_done` | function | `src/tab_parent.c:1383` | `int tab_async_done(const tab *t)` |
 
 Next: [SYMBOLS_p19.md](SYMBOLS_p19.md)

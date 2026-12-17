@@ -295,7 +295,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `buffer`
 
-`function` | [src/tab_child_js.c:486](../../src/tab_child_js.c#L486)
+`function` | [src/tab_child_js.c:487](../../src/tab_child_js.c#L487)
 
 ```c
 * longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script synthetic data: name. */ int r = snprintf(sname, sizeof sname, "%s", scripts[i].src);
@@ -315,7 +315,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `WHERE`
 
-`function` | [src/tab_child_js.c:608](../../src/tab_child_js.c#L608)
+`function` | [src/tab_child_js.c:609](../../src/tab_child_js.c#L609)
 
 ```c
 * the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value != NULL) fb_buffer_push_loc(&cs->log, FB_ERROR, r.value, r.value_len, r.file != NUL
@@ -335,7 +335,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `content`
 
-`function` | [src/tab_child_js.c:688](../../src/tab_child_js.c#L688)
+`function` | [src/tab_child_js.c:689](../../src/tab_child_js.c#L689)
 
 ```c
 * content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video> elements in the DOM for any * found. */ if (cs->idx != NULL && !cs->live_frames) jd_proces
@@ -355,7 +355,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `page`
 
-`function` | [src/tab_child_js.c:696](../../src/tab_child_js.c#L696)
+`function` | [src/tab_child_js.c:697](../../src/tab_child_js.c#L697)
 
 ```c
 * threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js, cs->last_net ? (uint64_t)FC_TRUSTED_TASK_BUDGET_MS : JS_DEFAULT_TIME_BUDGET);
@@ -375,7 +375,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `once`
 
-`function` | [src/tab_child_js.c:752](../../src/tab_child_js.c#L752)
+`function` | [src/tab_child_js.c:754](../../src/tab_child_js.c#L754)
 
 ```c
 * ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);
@@ -395,7 +395,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `swap`
 
-`function` | [src/tab_child_js.c:761](../../src/tab_child_js.c#L761)
+`function` | [src/tab_child_js.c:763](../../src/tab_child_js.c#L763)
 
 ```c
 * display:none hiding an element via class swap (CSS, not * DOM removal). */ if (ok && v...
@@ -415,7 +415,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `tab_write_full`
 
-`function` | [src/tab_child_js.c:782](../../src/tab_child_js.c#L782)
+`function` | [src/tab_child_js.c:784](../../src/tab_child_js.c#L784)
 
 ```c
 && tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd, write_which) == 0 && tab_write_full(wfd, &nlen, sizeof nlen) == 0 && (nlen == 0 || tab

@@ -1,10 +1,10 @@
 # `gui/bui_fetch.c`
 
-> Source: [gui/bui_fetch.c:1](../../gui/bui_fetch.c#L1) | language `c` | coverage 56.8% | [API index](../index.md)
+> Source: [gui/bui_fetch.c:1](../../gui/bui_fetch.c#L1) | language `c` | coverage 57.9% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`records`](#records), [`fetch_job_free`](#fetch_job_free), [`nav_supersede`](#nav_supersede), [`fetch_launch`](#fetch_launch), [`memo_surface_free`](#memo_surface_free), [`is_frame_href`](#is_frame_href), [`is_canvas_href`](#is_canvas_href), [`fill_canvas_slot`](#fill_canvas_slot), [`image_ask`](#image_ask), [`load_images`](#load_images), [`string`](#string), [`toggle`](#toggle), [`page_js_host_allowlisted`](#page_js_host_allowlisted), [`compute_page_js`](#compute_page_js), [`page_wc`](#page_wc), [`wc_derive`](#wc_derive), [`gui_seed_extensions`](#gui_seed_extensions), [`seed_session_cookies`](#seed_session_cookies), [`seed_local_storage`](#seed_local_storage), [`collect_local_storage`](#collect_local_storage), [`live_release`](#live_release), [`close_page_worker`](#close_page_worker), [`drop_repl_worker`](#drop_repl_worker), [`gui_viewport_w`](#gui_viewport_w), [`schedule_js_tick`](#schedule_js_tick), [`window`](#window), [`fonts_drop`](#fonts_drop), [`fonts_sync`](#fonts_sync), [`show_images`](#show_images), [`ALIVE`](#alive), [`render_current_ex`](#render_current_ex), [`render_current`](#render_current), [`show_busy`](#show_busy), [`show_fetch_error`](#show_fetch_error), [`identity_load`](#identity_load)
+- **Functions:** [`records`](#records), [`fetch_job_free`](#fetch_job_free), [`nav_supersede`](#nav_supersede), [`fetch_launch`](#fetch_launch), [`memo_surface_free`](#memo_surface_free), [`is_frame_href`](#is_frame_href), [`is_canvas_href`](#is_canvas_href), [`fill_canvas_slot`](#fill_canvas_slot), [`image_ask`](#image_ask), [`load_images`](#load_images), [`string`](#string), [`toggle`](#toggle), [`page_js_host_allowlisted`](#page_js_host_allowlisted), [`compute_page_js`](#compute_page_js), [`page_wc`](#page_wc), [`wc_derive`](#wc_derive), [`ext_page_index`](#ext_page_index), [`gui_seed_extensions`](#gui_seed_extensions), [`seed_session_cookies`](#seed_session_cookies), [`seed_local_storage`](#seed_local_storage), [`collect_local_storage`](#collect_local_storage), [`live_release`](#live_release), [`close_page_worker`](#close_page_worker), [`drop_repl_worker`](#drop_repl_worker), [`gui_viewport_w`](#gui_viewport_w), [`schedule_js_tick`](#schedule_js_tick), [`window`](#window), [`fonts_drop`](#fonts_drop), [`fonts_sync`](#fonts_sync), [`show_images`](#show_images), [`ALIVE`](#alive), [`render_current_ex`](#render_current_ex), [`render_current`](#render_current), [`show_busy`](#show_busy), [`show_fetch_error`](#show_fetch_error), [`identity_load`](#identity_load)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -24,6 +24,8 @@ flowchart LR
     n_gui_bui_fetch_c__compute_page_js(["compute_page_js"])
     n_gui_bui_fetch_c__page_js_host_allowlisted(["page_js_host_allowlisted"])
     n_gui_bui_fetch_c__wc_derive(["wc_derive"])
+    n_gui_bui_fetch_c__ext_page_index(["ext_page_index"])
+    n_gui_bui_fetch_c__gui_seed_extensions(["gui_seed_extensions"])
     n_gui_bui_fetch_c__drop_repl_worker(["drop_repl_worker"])
     n_gui_bui_fetch_c__close_page_worker(["close_page_worker"])
     n_gui_bui_fetch_c__show_images(["show_images"])
@@ -39,8 +41,6 @@ flowchart LR
     n_gui_bui_fetch_c__string(["string"])
     n_gui_bui_shared_h__load_bg_images["bui_shared.load_bg_images"]
     n_gui_bui_shared_h__page_policy_host["bui_shared.page_policy_host"]
-    n_src_js_policy_c__jsp_enabled["js_policy.jsp_enabled"]
-    n_gui_bui_shared_h__page_host_allowlisted["bui_shared.page_host_allowlisted"]
     n_gui_bui_fetch_c__fetch_launch --> n_gui_bui_fetch_c__fetch_job_free
     n_gui_bui_fetch_c__fetch_launch --> n_gui_bui_fetch_c__nav_supersede
     n_gui_bui_fetch_c__load_images --> n_gui_bui_fetch_c__fill_canvas_slot
@@ -48,7 +48,9 @@ flowchart LR
     n_gui_bui_fetch_c__load_images --> n_gui_bui_fetch_c__is_canvas_href
     n_gui_bui_fetch_c__load_images --> n_gui_bui_fetch_c__is_frame_href
     n_gui_bui_fetch_c__compute_page_js --> n_gui_bui_fetch_c__page_js_host_allowlisted
+    n_gui_bui_fetch_c__wc_derive --> n_gui_bui_fetch_c__ext_page_index
     n_gui_bui_fetch_c__wc_derive --> n_gui_bui_fetch_c__page_js_host_allowlisted
+    n_gui_bui_fetch_c__gui_seed_extensions --> n_gui_bui_fetch_c__ext_page_index
     n_gui_bui_fetch_c__drop_repl_worker --> n_gui_bui_fetch_c__close_page_worker
     n_gui_bui_fetch_c__show_images --> n_gui_bui_fetch_c__load_images
     n_gui_bui_fetch_c__render_current --> n_gui_bui_fetch_c__render_current_ex
@@ -63,8 +65,6 @@ flowchart LR
     n_gui_bui_fetch_c__string -.-> n_gui_bui_shared_h__load_bg_images
     n_gui_bui_fetch_c__string -.-> n_gui_bui_tabs_c__strcmp
     n_gui_bui_fetch_c__page_js_host_allowlisted -.-> n_gui_bui_shared_h__page_policy_host
-    n_gui_bui_fetch_c__compute_page_js -.-> n_src_js_policy_c__jsp_enabled
-    n_gui_bui_fetch_c__wc_derive -.-> n_gui_bui_shared_h__page_host_allowlisted
 ```
 
 ## Functions
@@ -449,7 +449,34 @@ return wc_derive((wc_input)
 
 **Returns:** `return`
 
-*Calls:* [`page_js_host_allowlisted`](#page_js_host_allowlisted), [`page_host_allowlisted`](gui.bui_shared.h.md#page_host_allowlisted)
+*Calls:* [`ext_page_index`](#ext_page_index), [`page_js_host_allowlisted`](#page_js_host_allowlisted), [`page_host_allowlisted`](gui.bui_shared.h.md#page_host_allowlisted)
+
+---
+
+<a id="ext_page_index"></a>
+
+### `ext_page_index`
+
+`function` | [gui/bui_fetch.c:535](../../gui/bui_fetch.c#L535)
+
+```c
+size_t ext_page_index(const browser_window *w, const char *url)
+```
+
+The installed extension whose own page url is (spec/ext_pages.md), or (size_t)-1.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+| `url` | `char *` |  |  |
+
+**Returns:** `size_t`
+
+> **Inherited:** Documentation from [`ext_page_index`](#ext_page_index) (gui/bui_shared.h:552).
+
+*Called by:* [`gui_seed_extensions`](#gui_seed_extensions), [`wc_derive`](#wc_derive)
 
 ---
 
@@ -457,7 +484,7 @@ return wc_derive((wc_input)
 
 ### `gui_seed_extensions`
 
-`function` | [gui/bui_fetch.c:534](../../gui/bui_fetch.c#L534)
+`function` | [gui/bui_fetch.c:541](../../gui/bui_fetch.c#L541)
 
 ```c
 void gui_seed_extensions(browser_window *w, tab *t, const char *url)
@@ -475,13 +502,15 @@ The user's WebExtension content scripts for a top document at url (spec/webext.m
 
 > **Inherited:** Documentation from [`gui_seed_extensions`](#gui_seed_extensions) (gui/bui_shared.h:121).
 
+*Calls:* [`ext_page_index`](#ext_page_index)
+
 ---
 
 <a id="seed_session_cookies"></a>
 
 ### `seed_session_cookies`
 
-`function` | [gui/bui_fetch.c:543](../../gui/bui_fetch.c#L543)
+`function` | [gui/bui_fetch.c:552](../../gui/bui_fetch.c#L552)
 
 ```c
 void seed_session_cookies(tab *t, int trusted, const char *url)
@@ -505,7 +534,7 @@ Seeds document.cookie for the next load from the ephemeral network jar (trusted 
 
 ### `seed_local_storage`
 
-`function` | [gui/bui_fetch.c:567](../../gui/bui_fetch.c#L567)
+`function` | [gui/bui_fetch.c:576](../../gui/bui_fetch.c#L576)
 
 ```c
 void seed_local_storage(browser_window *w, tab *t, int trusted)
@@ -527,7 +556,7 @@ Seeds the next load's localStorage from the window's in-memory store (trusted ho
 
 ### `collect_local_storage`
 
-`function` | [gui/bui_fetch.c:582](../../gui/bui_fetch.c#L582)
+`function` | [gui/bui_fetch.c:591](../../gui/bui_fetch.c#L591)
 
 ```c
 void collect_local_storage(browser_window *w, const tab_page *page)
@@ -548,7 +577,7 @@ Takes the page's changed localStorage (already validated by the tab reader) into
 
 ### `live_release`
 
-`function` | [gui/bui_fetch.c:640](../../gui/bui_fetch.c#L640)
+`function` | [gui/bui_fetch.c:649](../../gui/bui_fetch.c#L649)
 
 ```c
 void live_release(page_live *l)
@@ -568,7 +597,7 @@ The tab itself goes away: its worker, sockets, frames and console with it.
 
 ### `close_page_worker`
 
-`function` | [gui/bui_fetch.c:647](../../gui/bui_fetch.c#L647)
+`function` | [gui/bui_fetch.c:656](../../gui/bui_fetch.c#L656)
 
 ```c
 void close_page_worker(browser_window *w)
@@ -590,7 +619,7 @@ void close_page_worker(browser_window *w)
 
 ### `drop_repl_worker`
 
-`function` | [gui/bui_fetch.c:653](../../gui/bui_fetch.c#L653)
+`function` | [gui/bui_fetch.c:662](../../gui/bui_fetch.c#L662)
 
 ```c
 void drop_repl_worker(browser_window *w)
@@ -610,7 +639,7 @@ void drop_repl_worker(browser_window *w)
 
 ### `gui_viewport_w`
 
-`function` | [gui/bui_fetch.c:665](../../gui/bui_fetch.c#L665)
+`function` | [gui/bui_fetch.c:674](../../gui/bui_fetch.c#L674)
 
 ```c
 int gui_viewport_w(const browser_window *w)
@@ -634,7 +663,7 @@ Firefox at a 1012 px window matches min-width:1012px and never max-width:1000px;
 
 ### `schedule_js_tick`
 
-`function` | [gui/bui_fetch.c:679](../../gui/bui_fetch.c#L679)
+`function` | [gui/bui_fetch.c:688](../../gui/bui_fetch.c#L688)
 
 ```c
 void schedule_js_tick(browser_window *w, int next_ms)
@@ -659,7 +688,7 @@ The event loop fires it through the poll timeout; a 16 ms floor keeps a 0 ms cha
 
 ### `window`
 
-`function` | [gui/bui_fetch.c:714](../../gui/bui_fetch.c#L714)
+`function` | [gui/bui_fetch.c:723](../../gui/bui_fetch.c#L723)
 
 ```c
 * after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx = gui_net_ctx_new(w);
@@ -679,7 +708,7 @@ The event loop fires it through the poll timeout; a 16 ms floor keeps a 0 ms cha
 
 ### `fonts_drop`
 
-`function` | [gui/bui_fetch.c:772](../../gui/bui_fetch.c#L772)
+`function` | [gui/bui_fetch.c:781](../../gui/bui_fetch.c#L781)
 
 ```c
 void fonts_drop(pgl_fonts *f)
@@ -697,7 +726,7 @@ void fonts_drop(pgl_fonts *f)
 
 ### `fonts_sync`
 
-`function` | [gui/bui_fetch.c:781](../../gui/bui_fetch.c#L781)
+`function` | [gui/bui_fetch.c:790](../../gui/bui_fetch.c#L790)
 
 ```c
 void fonts_sync(browser_window *w)
@@ -719,7 +748,7 @@ Never opens the network.
 
 ### `show_images`
 
-`function` | [gui/bui_fetch.c:825](../../gui/bui_fetch.c#L825)
+`function` | [gui/bui_fetch.c:834](../../gui/bui_fetch.c#L834)
 
 ```c
 void show_images(browser_window *w)
@@ -741,7 +770,7 @@ Asks for the page's images; they land as they arrive, backgrounds near the viewp
 
 ### `ALIVE`
 
-`function` | [gui/bui_fetch.c:931](../../gui/bui_fetch.c#L931)
+`function` | [gui/bui_fetch.c:940](../../gui/bui_fetch.c#L940)
 
 ```c
 * keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */ fb_buffer_free(&w->live.console);
@@ -755,7 +784,7 @@ Asks for the page's images; they land as they arrive, backgrounds near the viewp
 
 ### `render_current_ex`
 
-`function` | [gui/bui_fetch.c:961](../../gui/bui_fetch.c#L961)
+`function` | [gui/bui_fetch.c:970](../../gui/bui_fetch.c#L970)
 
 ```c
 void render_current_ex(browser_window *w, int allow_js_nav)
@@ -782,7 +811,7 @@ For a page without network (about:, a local file): it lands before the call retu
 
 ### `render_current`
 
-`function` | [gui/bui_fetch.c:1024](../../gui/bui_fetch.c#L1024)
+`function` | [gui/bui_fetch.c:1033](../../gui/bui_fetch.c#L1033)
 
 ```c
 void render_current(browser_window *w)
@@ -806,7 +835,7 @@ A network page re-runs off this thread and swaps in when ready, keeping its scro
 
 ### `show_busy`
 
-`function` | [gui/bui_fetch.c:1057](../../gui/bui_fetch.c#L1057)
+`function` | [gui/bui_fetch.c:1066](../../gui/bui_fetch.c#L1066)
 
 ```c
 void show_busy(browser_window *w)
@@ -830,7 +859,7 @@ The fetch now runs on a worker thread, so the event loop keeps animating the spi
 
 ### `show_fetch_error`
 
-`function` | [gui/bui_fetch.c:1066](../../gui/bui_fetch.c#L1066)
+`function` | [gui/bui_fetch.c:1075](../../gui/bui_fetch.c#L1075)
 
 ```c
 void show_fetch_error(browser_window *w, const char *url, sf_status ss, int allowlisted)
@@ -857,7 +886,7 @@ Shared by the GET and POST async-result handlers so the message stays in one pla
 
 ### `identity_load`
 
-`function` | [gui/bui_fetch.c:1133](../../gui/bui_fetch.c#L1133)
+`function` | [gui/bui_fetch.c:1142](../../gui/bui_fetch.c#L1142)
 
 ```c
 void identity_load(browser_window *w)

@@ -548,6 +548,8 @@ void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha
                     const char *tab_url, int frame_id, const tab_page *page);
 void ext_from_bg(browser_window *w);
 void ext_window_gone(browser_window *w, uint32_t uid);
+/* The installed extension whose own page url is (spec/ext_pages.md), or (size_t)-1. */
+size_t ext_page_index(const browser_window *w, const char *url);
 int apply_click_result(browser_window *w, tab_page *page);
 void focus_follow_page(browser_window *w, dom_node_id node);
 void input_pump(browser_window *w);

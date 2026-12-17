@@ -1,12 +1,12 @@
 # `include/webext_store.h`
 
-> Source: [include/webext_store.h:1](../../include/webext_store.h#L1) | language `h` | coverage 64.0% | [API index](../index.md)
+> Source: [include/webext_store.h:1](../../include/webext_store.h#L1) | language `h` | coverage 66.7% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`xa_state`](#xa_state), [`xa_result`](#xa_result)
 - **Type Aliases:** [`wxs_store`](#wxs_store)
-- **Functions:** [`wxs_load_root`](#wxs_load_root), [`wxs_load_dirs`](#wxs_load_dirs), [`wxs_count`](#wxs_count), [`wxs_id`](#wxs_id), [`wxs_name`](#wxs_name), [`wxs_bundle_for`](#wxs_bundle_for), [`wxs_styles`](#wxs_styles), [`make`](#make), [`wxs_redirect_body`](#wxs_redirect_body), [`wxs_mime_of`](#wxs_mime_of), [`wxs_set_net`](#wxs_set_net), [`wxs_apply_api`](#wxs_apply_api), [`wxs_net_rule_count`](#wxs_net_rule_count), [`wxs_free`](#wxs_free), [`wxs_set_dynamic`](#wxs_set_dynamic), [`wxs_ext_applies`](#wxs_ext_applies), [`wxs_manifest_json`](#wxs_manifest_json), [`wxs_read`](#wxs_read), [`wxs_bg_doc`](#wxs_bg_doc), [`wxs_ext_id`](#wxs_ext_id), [`none`](#none)
+- **Functions:** [`wxs_load_root`](#wxs_load_root), [`wxs_load_dirs`](#wxs_load_dirs), [`wxs_count`](#wxs_count), [`wxs_id`](#wxs_id), [`wxs_name`](#wxs_name), [`wxs_bundle_for`](#wxs_bundle_for), [`wxs_styles`](#wxs_styles), [`make`](#make), [`wxs_redirect_body`](#wxs_redirect_body), [`wxs_mime_of`](#wxs_mime_of), [`wxs_set_net`](#wxs_set_net), [`wxs_apply_api`](#wxs_apply_api), [`wxs_net_rule_count`](#wxs_net_rule_count), [`wxs_free`](#wxs_free), [`wxs_set_dynamic`](#wxs_set_dynamic), [`wxs_ext_applies`](#wxs_ext_applies), [`wxs_manifest_json`](#wxs_manifest_json), [`wxs_read`](#wxs_read), [`wxs_bg_doc`](#wxs_bg_doc), [`wxs_ext_id`](#wxs_ext_id), [`none`](#none), [`wxs_ext_index`](#wxs_ext_index), [`wxs_popup`](#wxs_popup), [`wxs_options`](#wxs_options), [`wxs_page_bundle`](#wxs_page_bundle), [`wxs_page_read`](#wxs_page_read)
 
 ## Type Diagram
 
@@ -566,5 +566,126 @@ The id of extension ext, or NULL.
 | `md` | `spec/ext_background.` |  |  |
 
 **Returns:** `* when it has`
+
+---
+
+<a id="wxs_ext_index"></a>
+
+### `wxs_ext_index`
+
+`function` | [include/webext_store.h:107](../../include/webext_store.h#L107)
+
+```c
+size_t wxs_ext_index(const wxs_store *s, const char *id);
+```
+
+Extension pages (spec/ext_pages.md).
+
+The index of the extension with that id, or (size_t)-1.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `id` | `char *` |  |  |
+
+**Returns:** `size_t`
+
+---
+
+<a id="wxs_popup"></a>
+
+### `wxs_popup`
+
+`function` `const` | [include/webext_store.h:110](../../include/webext_store.h#L110)
+
+```c
+const char *wxs_popup(const wxs_store *s, size_t ext);
+```
+
+The extension's popup / options page path, or NULL.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+
+**Returns:** `char *`
+
+---
+
+<a id="wxs_options"></a>
+
+### `wxs_options`
+
+`function` `const` | [include/webext_store.h:111](../../include/webext_store.h#L111)
+
+```c
+const char *wxs_options(const wxs_store *s, size_t ext);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+
+**Returns:** `char *`
+
+---
+
+<a id="wxs_page_bundle"></a>
+
+### `wxs_page_bundle`
+
+`function` | [include/webext_store.h:114](../../include/webext_store.h#L114)
+
+```c
+uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, size_t *len);
+```
+
+The worker bundle of one of ext's own pages: META + the API as globals at WX_RUN_PAGE.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `uint8_t *`
+
+---
+
+<a id="wxs_page_read"></a>
+
+### `wxs_page_read`
+
+`function` | [include/webext_store.h:119](../../include/webext_store.h#L119)
+
+```c
+char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const char **mime);
+```
+
+What the parent serves to the page at page_url when it asks for url: a file of the page's OWN extension package, and only when page_url is itself that extension's page.
+
+Anything else (network, another extension, a web page asking) is NULL. *mime is a static string.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `page_url` | `char *` |  |  |
+| `url` | `char *` |  |  |
+| `len` | `size_t *` |  |  |
+| `mime` | `char **` |  |  |
+
+**Returns:** `char *`
 
 ---

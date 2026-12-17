@@ -14,6 +14,7 @@
 #include "ext_api.h"
 #include "json_lite.h"
 #include "req_meta.h"
+#include "url.h"
 #include "webext.h"
 #include "zip_read.h"
 
@@ -52,6 +53,7 @@ typedef struct wxs_ext {
 
 #define WXS_MAX_RULES_FILE ((size_t)(16u * 1024u * 1024u))
 #define WXS_MAX_REDIRECTS  256u
+#define WXS_ID_CAP         136u   /* an extension id (<= 128) + NUL */
 
 /* Content scripts an extension registered at run time (scripting.registerContentScripts): a
  * second manifest-shaped layer, replaced whole under dmu (bundles are built on other threads). */
@@ -478,6 +480,9 @@ int wxs_styles(const wxs_store *s, const char *url, int is_frame) {
 
 int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame) {
     if (s == NULL || url == NULL || ext >= s->n || ext > 0xffff) return 0;
+    char id[WXS_ID_CAP], path[300];
+    if (wx_ext_url(url, id, sizeof id, path, sizeof path) == 0)   /* its own page speaks for it */
+        return !is_frame && s->e[ext].m.id != NULL && strcmp(id, s->e[ext].m.id) == 0;
     pthread_mutex_lock((pthread_mutex_t *)&s->dmu);
     int yes = add_layer(NULL, 0, &s->e[ext].m, s->e[ext].entries, url, is_frame, NULL, 0) == 1
               || (s->dyn[ext].on && add_layer(NULL, 0, &s->dyn[ext].m, s->dyn[ext].entries, url, is_frame, NULL, 0) == 1);
@@ -678,6 +683,54 @@ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len) {
         ok = wx_buf_add(&b, WX_ITEM_JS, WX_RUN_BG, (uint16_t)ext, x->bg[i].data, x->bg[i].len) == 0;
     if (!ok) { wx_buf_free(&b); return NULL; }
     return wx_buf_take(&b, len);
+}
+
+size_t wxs_ext_index(const wxs_store *s, const char *id) {
+    if (s == NULL || id == NULL) return (size_t)-1;
+    for (size_t i = 0; i < s->n; ++i)
+        if (s->e[i].m.id != NULL && strcmp(s->e[i].m.id, id) == 0) return i;
+    return (size_t)-1;
+}
+
+const char *wxs_popup(const wxs_store *s, size_t ext) {
+    return (s != NULL && ext < s->n) ? s->e[ext].m.popup : NULL;
+}
+
+const char *wxs_options(const wxs_store *s, size_t ext) {
+    return (s != NULL && ext < s->n) ? s->e[ext].m.options : NULL;
+}
+
+uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, size_t *len) {
+    if (len) *len = 0;
+    if (s == NULL || ext >= s->n || ext > 0xffff) return NULL;
+    const wxs_ext *x = &s->e[ext];
+    static const char globals[] = "window.browser=browser;window.chrome=chrome;";
+    wx_buf b;
+    wx_buf_init(&b);
+    if (wx_buf_add(&b, WX_ITEM_META, WX_RUN_IDLE, (uint16_t)ext, x->meta, x->meta_len) != 0
+        || wx_buf_add(&b, WX_ITEM_JS, WX_RUN_PAGE, (uint16_t)ext, globals, sizeof globals - 1) != 0) {
+        wx_buf_free(&b);
+        return NULL;
+    }
+    return wx_buf_take(&b, len);
+}
+
+char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const char **mime) {
+    char pid[WXS_ID_CAP], rid[WXS_ID_CAP], pp[300], rp[300], abs[2048];
+    if (len) *len = 0;
+    if (mime) *mime = NULL;
+    if (s == NULL || len == NULL || mime == NULL || page_url == NULL || url == NULL) return NULL;
+    if (url_is_extension(page_url) && !url_has_scheme(url)) {   /* "p.js", "/a/b.css", "../x" */
+        if (url_resolve_extension(page_url, url, abs, sizeof abs) != URL_OK) return NULL;
+        url = abs;
+    }
+    if (wx_ext_url(page_url, pid, sizeof pid, pp, sizeof pp) != 0
+        || wx_ext_url(url, rid, sizeof rid, rp, sizeof rp) != 0 || strcmp(pid, rid) != 0) return NULL;
+    size_t ext = wxs_ext_index(s, rid);
+    if (ext == (size_t)-1) return NULL;
+    char *b = wxs_read(s, ext, rp, len);
+    if (b != NULL) *mime = wxs_mime_of(rp);
+    return b;
 }
 
 char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len) {

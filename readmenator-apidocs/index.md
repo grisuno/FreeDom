@@ -1,6 +1,6 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 534 modules, 7652 documented entities, documentation coverage 41.5% (3150/7591 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 534 modules, 7667 documented entities, documentation coverage 41.6% (3162/7606 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
@@ -120,7 +120,7 @@ Languages: c (315), h (191), inc (3), js (1), py (19), sh (5)
 | [`gui/bui_events.c`](modules/gui.bui_events.c.md) |  | 0 | 19 | 50.0% |
 | [`gui/bui_export.c`](modules/gui.bui_export.c.md) |  | 0 | 22 | 39.1% |
 | [`gui/bui_ext.c`](modules/gui.bui_ext.c.md) |  | 0 | 6 | 28.6% |
-| [`gui/bui_fetch.c`](modules/gui.bui_fetch.c.md) |  | 0 | 36 | 56.8% |
+| [`gui/bui_fetch.c`](modules/gui.bui_fetch.c.md) |  | 0 | 37 | 57.9% |
 | [`gui/bui_flow.c`](modules/gui.bui_flow.c.md) |  | 0 | 12 | 38.5% |
 | [`gui/bui_frame.c`](modules/gui.bui_frame.c.md) |  | 0 | 10 | 36.4% |
 | [`gui/bui_freebug.c`](modules/gui.bui_freebug.c.md) |  | 0 | 16 | 11.8% |
@@ -138,7 +138,7 @@ Languages: c (315), h (191), inc (3), js (1), py (19), sh (5)
 | [`gui/bui_oof.c`](modules/gui.bui_oof.c.md) |  | 0 | 24 | 12.0% |
 | [`gui/bui_paint.c`](modules/gui.bui_paint.c.md) |  | 0 | 22 | 21.7% |
 | [`gui/bui_replaced.c`](modules/gui.bui_replaced.c.md) |  | 0 | 8 | 33.3% |
-| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 1 | 410 | 2.2% |
+| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 1 | 411 | 2.4% |
 | [`gui/bui_stack.c`](modules/gui.bui_stack.c.md) |  | 0 | 26 | 29.6% |
 | [`gui/bui_tabs.c`](modules/gui.bui_tabs.c.md) |  | 0 | 23 | 58.3% |
 | [`gui/bui_text.c`](modules/gui.bui_text.c.md) |  | 0 | 26 | 44.4% |
@@ -318,8 +318,8 @@ Languages: c (315), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/web_storage.h`](modules/include.web_storage.h.md) |  | 1 | 11 | 61.5% |
 | [`include/webcaps.h`](modules/include.webcaps.h.md) |  | 4 | 3 | 75.0% |
 | [`include/webcrypto.h`](modules/include.webcrypto.h.md) | webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes. | 0 | 25 | 61.5% |
-| [`include/webext.h`](modules/include.webext.h.md) |  | 8 | 28 | 43.2% |
-| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 3 | 21 | 64.0% |
+| [`include/webext.h`](modules/include.webext.h.md) |  | 8 | 29 | 44.7% |
+| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 3 | 26 | 66.7% |
 | [`include/webfont.h`](modules/include.webfont.h.md) |  | 3 | 13 | 17.6% |
 | [`include/webfont_load.h`](modules/include.webfont_load.h.md) |  | 1 | 6 | 25.0% |
 | [`include/wire_identity.h`](modules/include.wire_identity.h.md) | The connection says what the User-Agent says (spec/wire_identity.md): Firefox 153's TLS | 2 | 23 | 46.2% |
@@ -532,8 +532,8 @@ Languages: c (315), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/web_storage.c`](modules/src.web_storage.c.md) |  | 3 | 8 | 50.0% |
 | [`src/webcaps.c`](modules/src.webcaps.c.md) |  | 0 | 5 | 16.7% |
 | [`src/webcrypto.c`](modules/src.webcrypto.c.md) | webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). | 0 | 21 | 68.2% |
-| [`src/webext.c`](modules/src.webext.c.md) | --- small helpers --- | 2 | 24 | 48.1% |
-| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 9 | 24 | 55.9% |
+| [`src/webext.c`](modules/src.webext.c.md) | --- small helpers --- | 2 | 25 | 50.0% |
+| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 9 | 30 | 57.5% |
 | [`src/webfont.c`](modules/src.webfont.c.md) |  | 0 | 6 | 0.0% |
 | [`src/webfont_load.c`](modules/src.webfont_load.c.md) |  | 4 | 5 | 60.0% |
 | [`src/wire_h2.c`](modules/src.wire_h2.c.md) |  | 0 | 5 | 16.7% |

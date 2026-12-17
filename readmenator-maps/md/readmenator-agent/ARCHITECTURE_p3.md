@@ -2,6 +2,9 @@
 Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 
 ## Internal Dependencies (continued)
+- `tests/test_dom_debug.c` -> `include/render_policy.h`
+- `tests/test_download.c` -> `include/download.h`
+- `tests/test_exact_key.c` -> `include/exact_key.h`
 - `tests/test_ext_api.c` -> `include/ext_api.h`
 - `tests/test_ext_msg.c` -> `include/ext_msg.h`
 - `tests/test_ext_persist.c` -> `include/ext_persist.h`

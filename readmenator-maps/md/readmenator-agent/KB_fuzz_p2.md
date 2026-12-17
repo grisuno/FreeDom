@@ -158,13 +158,13 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
 - Depends on: `include/webcrypto.h`
 
 ## fuzz/fuzz_webext.c
-- Doc: ref_glob: 0 manifest (every kept path is safe, lists are bounded), 1 match pattern + URL (the...
+- Doc: ref_glob: 1 match pattern + URL (the fragment never changes the verdict), 2 glob vs a recursive...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `ref_glob` (function, line 17) `static int ref_glob(const char *p, const char *s)`
-  - `cstr` (function, line 31) `static char *cstr(const uint8_t *d, size_t n)`
-  - `LLVMFuzzerTestOneInput` (function, line 40) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `ref_glob` (function, line 18) `static int ref_glob(const char *p, const char *s)`
+  - `cstr` (function, line 32) `static char *cstr(const uint8_t *d, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 41) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/webext.h`
 
 ## fuzz/fuzz_webfont.c

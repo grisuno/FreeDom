@@ -60,25 +60,26 @@ Previous: [KB_gui_p2.md](KB_gui_p2.md)
   - `net_ctx_unlock` (function, line 875) `void net_ctx_unlock(browser_window *w)`
   - `gui_sub_own` (function, line 878) `static int gui_sub_own(gui_sub_prep *p)`
   - `gui_sub_from` (function, line 893) `static void gui_sub_from(gui_sub_prep *p, const char *top, int trusted, int top_rpolicy)`
-  - `gui_sub_prepare` (function, line 906) `static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,
+  - `ext_page_prepare` (function, line 908) `static int ext_page_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p)`
+  - `gui_sub_prepare` (function, line 917) `static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,
     ...`
-  - `gui_sub_perform` (function, line 949) `static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len...`
-  - `gui_subresource_fetch` (function, line 999) `int gui_subresource_fetch(void *vctx, const char *method, const char *url,
+  - `gui_sub_perform` (function, line 961) `static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len...`
+  - `gui_subresource_fetch` (function, line 1026) `int gui_subresource_fetch(void *vctx, const char *method, const char *url,
                       ...`
-  - `gui_net_ctx_free` (function, line 1013) `void gui_net_ctx_free(void *p)`
-  - `gui_net_ctx_new` (function, line 1020) `gui_net_ctx *gui_net_ctx_new(browser_window *w)`
-  - `gui_net_ctx_retire` (function, line 1034) `void gui_net_ctx_retire(gui_net_ctx *c)`
-  - `gui_async_fetch` (function, line 1041) `int gui_async_fetch(void *vctx, const char *method, const char *url,
+  - `gui_net_ctx_free` (function, line 1040) `void gui_net_ctx_free(void *p)`
+  - `gui_net_ctx_new` (function, line 1047) `gui_net_ctx *gui_net_ctx_new(browser_window *w)`
+  - `gui_net_ctx_retire` (function, line 1061) `void gui_net_ctx_retire(gui_net_ctx *c)`
+  - `gui_async_fetch` (function, line 1068) `int gui_async_fetch(void *vctx, const char *method, const char *url,
                            c...`
-  - `gui_image_fetch` (function, line 1094) `int gui_image_fetch(void *vctx, const char *method, const char *url,
+  - `gui_image_fetch` (function, line 1122) `int gui_image_fetch(void *vctx, const char *method, const char *url,
                            c...`
-  - `gui_image_fetch_bg` (function, line 1109) `int gui_image_fetch_bg(void *vctx, const char *method, const char *url,
+  - `gui_image_fetch_bg` (function, line 1137) `int gui_image_fetch_bg(void *vctx, const char *method, const char *url,
                          ...`
-  - `prepare_fetch` (function, line 1135) `int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
+  - `prepare_fetch` (function, line 1163) `int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
                          fe...`
   - `proxy` (function, line 365) `* and enable each proxy ("1" => the default port);`
-  - `proceed` (function, line 1132) `* may proceed (cfg and pr->allowlisted are then set);`
-  - `hb_is_allowlisted` (function, line 1189) `have_host && hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);`
+  - `proceed` (function, line 1160) `* may proceed (cfg and pr->allowlisted are then set);`
+  - `hb_is_allowlisted` (function, line 1217) `have_host && hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 

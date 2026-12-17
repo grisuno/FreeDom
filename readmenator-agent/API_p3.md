@@ -198,24 +198,25 @@ Depends on: `gui/bui_shared.h`
 - `net_ctx_unlock` (function) `gui/bui_load.c:875` `void net_ctx_unlock(browser_window *w)`
 - `gui_sub_own` (function) `gui/bui_load.c:878` `static int gui_sub_own(gui_sub_prep *p)` -- Everything a subresource fetch decides from the window, taken BEFORE the network: the resolved URL, its policy and...
 - `gui_sub_from` (function) `gui/bui_load.c:893` `static void gui_sub_from(gui_sub_prep *p, const char *top, int trusted, int top_rpolicy)` -- Who asks: the document the caller published (an iframe's, spec/req_meta.md) or the page itself. * One that does not...
-- `gui_sub_prepare` (function) `gui/bui_load.c:906` `static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,
+- `ext_page_prepare` (function) `gui/bui_load.c:908` `static int ext_page_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p)` -- An extension's own page asks (spec/ext_pages.md): gui_sub_perform serves its package, never * the network.
+- `gui_sub_prepare` (function) `gui/bui_load.c:917` `static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,
     ...`
-- `gui_sub_perform` (function) `gui/bui_load.c:949` `static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len...` -- RSA-2048 leaf) at the relaxed strength: without it the page loads unstyled while * the user's explicit sovereignty...
-- `gui_subresource_fetch` (function) `gui/bui_load.c:999` `int gui_subresource_fetch(void *vctx, const char *method, const char *url,
+- `gui_sub_perform` (function) `gui/bui_load.c:961` `static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len...` -- RSA-2048 leaf) at the relaxed strength: without it the page loads unstyled while * the user's explicit sovereignty...
+- `gui_subresource_fetch` (function) `gui/bui_load.c:1026` `int gui_subresource_fetch(void *vctx, const char *method, const char *url,
                       ...`
-- `gui_net_ctx_free` (function) `gui/bui_load.c:1013` `void gui_net_ctx_free(void *p)`
-- `gui_net_ctx_new` (function) `gui/bui_load.c:1020` `gui_net_ctx *gui_net_ctx_new(browser_window *w)`
-- `gui_net_ctx_retire` (function) `gui/bui_load.c:1034` `void gui_net_ctx_retire(gui_net_ctx *c)` -- gui_net_ctx *gui_net_ctx_new(browser_window *w) { if (w == NULL || w->cur_top == NULL) return NULL; gui_net_ctx *c =...
-- `gui_async_fetch` (function) `gui/bui_load.c:1041` `int gui_async_fetch(void *vctx, const char *method, const char *url,
+- `gui_net_ctx_free` (function) `gui/bui_load.c:1040` `void gui_net_ctx_free(void *p)`
+- `gui_net_ctx_new` (function) `gui/bui_load.c:1047` `gui_net_ctx *gui_net_ctx_new(browser_window *w)`
+- `gui_net_ctx_retire` (function) `gui/bui_load.c:1061` `void gui_net_ctx_retire(gui_net_ctx *c)` -- gui_net_ctx *gui_net_ctx_new(browser_window *w) { if (w == NULL || w->cur_top == NULL) return NULL; gui_net_ctx *c =...
+- `gui_async_fetch` (function) `gui/bui_load.c:1068` `int gui_async_fetch(void *vctx, const char *method, const char *url,
                            c...`
-- `gui_image_fetch` (function) `gui/bui_load.c:1094` `int gui_image_fetch(void *vctx, const char *method, const char *url,
+- `gui_image_fetch` (function) `gui/bui_load.c:1122` `int gui_image_fetch(void *vctx, const char *method, const char *url,
                            c...`
-- `gui_image_fetch_bg` (function) `gui/bui_load.c:1109` `int gui_image_fetch_bg(void *vctx, const char *method, const char *url,
+- `gui_image_fetch_bg` (function) `gui/bui_load.c:1137` `int gui_image_fetch_bg(void *vctx, const char *method, const char *url,
                          ...` -- The same fetch for the page's image_loader threads: a gui_net_ctx names the page.
-- `proceed` (function) `gui/bui_load.c:1132` `* may proceed (cfg and pr->allowlisted are then set);`
-- `prepare_fetch` (function) `gui/bui_load.c:1135` `int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
+- `proceed` (function) `gui/bui_load.c:1160` `* may proceed (cfg and pr->allowlisted are then set);`
+- `prepare_fetch` (function) `gui/bui_load.c:1163` `int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
                          fe...` -- Builds cfg for url and applies the pre-fetch gates.
-- `hb_is_allowlisted` (function) `gui/bui_load.c:1189` `have_host && hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);`
+- `hb_is_allowlisted` (function) `gui/bui_load.c:1217` `have_host && hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);`
 
 ## gui/bui_mask_img.c
 Depends on: `gui/browser_ui_internal.h`, `include/box_style.h`, `include/css.h`

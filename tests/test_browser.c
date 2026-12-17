@@ -119,6 +119,8 @@ static void test_rejects_invalid_url(void **state) {
 
     assert_int_equal(nav(&bs, "http://example.com"), BROWSER_ERR_INVALID_URL);
     assert_int_equal(nav(&bs, "javascript:alert(1)"), BROWSER_ERR_INVALID_URL);
+    assert_int_equal(nav(&bs, "chrome-extension://a/p.html"), BROWSER_ERR_INVALID_URL);   /* normalized first */
+    assert_int_equal(nav(&bs, "moz-extension:///p.html"), BROWSER_ERR_INVALID_URL);
     assert_int_equal(nav(&bs, ""), BROWSER_ERR_INVALID_URL);
 
     browser_free(&bs);
@@ -134,6 +136,7 @@ static void test_accepts_https_and_file(void **state) {
     assert_string_equal(browser_current_url(&bs), "https://example.com");
     assert_int_equal(nav(&bs, "/tmp/page.html"), BROWSER_OK);
     assert_int_equal(nav(&bs, "./page.html"), BROWSER_OK);
+    assert_int_equal(nav(&bs, "moz-extension://a@b/popup.html"), BROWSER_OK);   /* spec/ext_pages.md */
 
     browser_free(&bs);
 }

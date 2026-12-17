@@ -528,12 +528,21 @@ wc_caps page_wc(const browser_window *w) {
         .user_images   = w->caps.images,
         .internal      = w->config_page,
         .ext_styles    = w->cur_top != NULL && wxs_styles(w->webext, w->cur_top, 0),
+        .ext_page      = ext_page_index(w, w->cur_top) != (size_t)-1,
     });
+}
+
+size_t ext_page_index(const browser_window *w, const char *url) {
+    char id[160], path[300];
+    if (w == NULL || url == NULL || wx_ext_url(url, id, sizeof id, path, sizeof path) != 0) return (size_t)-1;
+    return wxs_ext_index(w->webext, id);
 }
 
 void gui_seed_extensions(browser_window *w, tab *t, const char *url) {
     size_t n = 0;
-    uint8_t *b = (url != NULL) ? wxs_bundle_for(w->webext, url, 0, &n) : NULL;
+    size_t pe = ext_page_index(w, url);
+    uint8_t *b = pe != (size_t)-1 ? wxs_page_bundle(w->webext, pe, &n)   /* its own page: the API */
+               : (url != NULL) ? wxs_bundle_for(w->webext, url, 0, &n) : NULL;
     tab_set_extensions(t, b, n);
     free(b);
 }

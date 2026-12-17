@@ -26,38 +26,38 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
   - `stop_loading` (function, line 277) `int stop_loading(browser_window *w)`
   - `load_current` (function, line 289) `void load_current(browser_window *w)`
   - `go_omnibox` (function, line 302) `void go_omnibox(browser_window *w)`
-  - `ptr_button` (function, line 345) `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,
+  - `ptr_button` (function, line 356) `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,
               ...`
-  - `scroll_line_px` (function, line 619) `double scroll_line_px(const browser_window *w)`
-  - `scroll_max` (function, line 624) `double scroll_max(const browser_window *w)`
-  - `smooth_scroll_step` (function, line 640) `static int smooth_scroll_step(browser_window *w)`
-  - `scroll_goal` (function, line 651) `double scroll_goal(browser_window *w)`
-  - `scroll_animate_to_ms` (function, line 658) `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)`
-  - `scroll_animate_to` (function, line 676) `void scroll_animate_to(browser_window *w, double target)`
-  - `ptr_axis` (function, line 680) `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
+  - `scroll_line_px` (function, line 630) `double scroll_line_px(const browser_window *w)`
+  - `scroll_max` (function, line 635) `double scroll_max(const browser_window *w)`
+  - `smooth_scroll_step` (function, line 651) `static int smooth_scroll_step(browser_window *w)`
+  - `scroll_goal` (function, line 662) `double scroll_goal(browser_window *w)`
+  - `scroll_animate_to_ms` (function, line 669) `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)`
+  - `scroll_animate_to` (function, line 687) `void scroll_animate_to(browser_window *w, double target)`
+  - `ptr_axis` (function, line 691) `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
                      uint32...`
-  - `ptr_frame` (function, line 713) `static void ptr_frame(void *d, struct wl_pointer *p)`
-  - `ptr_axis_source` (function, line 719) `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)`
-  - `ptr_axis_stop` (function, line 724) `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t axis)`
-  - `ptr_axis_discrete` (function, line 728) `static void ptr_axis_discrete(void *d, struct wl_pointer *p, uint32_t axis, int32_t discrete)`
-  - `seat_caps` (function, line 746) `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
-  - `seat_name` (function, line 757) `static void seat_name(void *d, struct wl_seat *s, const char *name)`
-  - `registry_global` (function, line 764) `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,
+  - `ptr_frame` (function, line 724) `static void ptr_frame(void *d, struct wl_pointer *p)`
+  - `ptr_axis_source` (function, line 730) `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)`
+  - `ptr_axis_stop` (function, line 735) `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t axis)`
+  - `ptr_axis_discrete` (function, line 739) `static void ptr_axis_discrete(void *d, struct wl_pointer *p, uint32_t axis, int32_t discrete)`
+  - `seat_caps` (function, line 757) `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
+  - `seat_name` (function, line 768) `static void seat_name(void *d, struct wl_seat *s, const char *name)`
+  - `registry_global` (function, line 775) `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,
                  ...`
-  - `registry_remove` (function, line 786) `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)`
-  - `eval_dump_console` (function, line 796) `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)`
-  - `gui_is_idle` (function, line 807) `static int gui_is_idle(const browser_window *w)`
-  - `gui_timing_step` (function, line 813) `static int gui_timing_step(browser_window *w, uint64_t now)`
-  - `gui_eval_step` (function, line 830) `static int gui_eval_step(browser_window *w, uint64_t now)`
-  - `startup_abort_release` (function, line 868) `static void startup_abort_release(browser_window *w)`
-  - `absolute_start` (function, line 883) `static const char *absolute_start(const char *start, char *abs, size_t cap)`
-  - `ui_run_browser` (function, line 889) `ui_status ui_run_browser(const char *start_url_arg)`
-  - `cost` (function, line 1403) `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+  - `registry_remove` (function, line 797) `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)`
+  - `eval_dump_console` (function, line 807) `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)`
+  - `gui_is_idle` (function, line 818) `static int gui_is_idle(const browser_window *w)`
+  - `gui_timing_step` (function, line 824) `static int gui_timing_step(browser_window *w, uint64_t now)`
+  - `gui_eval_step` (function, line 841) `static int gui_eval_step(browser_window *w, uint64_t now)`
+  - `startup_abort_release` (function, line 879) `static void startup_abort_release(browser_window *w)`
+  - `absolute_start` (function, line 894) `static const char *absolute_start(const char *start, char *abs, size_t cap)`
+  - `ui_run_browser` (function, line 900) `ui_status ui_run_browser(const char *start_url_arg)`
+  - `cost` (function, line 1414) `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
-  - `saving` (function, line 914) `* disables saving (never clobber);`
-  - `redraws` (function, line 1020) `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
-  - `moves` (function, line 1033) `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-  - `flow` (function, line 1381) `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+  - `saving` (function, line 925) `* disables saving (never clobber);`
+  - `redraws` (function, line 1031) `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
+  - `moves` (function, line 1044) `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
+  - `flow` (function, line 1392) `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
   - `_GNU_SOURCE` (macro, line 10) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 

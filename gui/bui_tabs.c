@@ -240,6 +240,36 @@ void do_load(browser_window *w, const char *url) {
         return;
     }
 
+    /* An installed extension's own page (spec/ext_pages.md): its HTML from its package, its
+     * scripts and files served by the parent from the same package, never the network. Only
+     * the user gets here: a page's link/form/script never resolves to this scheme. */
+    {
+        char id[160], path[300];
+        if (wx_ext_url(url, id, sizeof id, path, sizeof path) == 0) {
+            clear_doc(w);
+            w->scroll = 0.0; w->focused_input = -1;
+            w->loading = 0;
+            size_t ext = wxs_ext_index(w->webext, id), hl = 0;
+            char *html = ext != (size_t)-1 ? wxs_read(w->webext, ext, path, &hl) : NULL;
+            if (html == NULL) {
+                set_cache(w, NULL, 0, NULL);
+                browser_set_page(&w->bs, NULL, "No installed extension has this page.", 1);
+                return;
+            }
+            char top[700];
+            int tl = snprintf(top, sizeof top, "moz-extension://%s/%s", id, path);
+            if (tl < 0 || (size_t)tl >= sizeof top) { free(html); return; }
+            set_cache(w, html, hl, top);
+            browser_set_url_bar(&w->bs, top);
+            render_current_ex(w, 1);
+            return;
+        }
+        if (url_is_extension(url) || strncmp(url, "chrome-extension:", 17) == 0) {
+            browser_set_page(&w->bs, NULL, "Not a valid extension page address.", 1);
+            return;
+        }
+    }
+
     /* Local file: synchronous (no network, instant). The page is given a file://
      * origin so its relative references and local images resolve (confined to the
      * document's directory) -- a local page "acts like https" for resolution. */

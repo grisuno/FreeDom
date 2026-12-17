@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `css_rule` | struct | `src/css_internal.h:108` | `` |
+| `css_sheet` | struct | `src/css_internal.h:110` | `` |
+| `css_wide_keyword` | function | `src/css_internal.h:288` | `int css_wide_keyword(const char *v);` |
+| `drop_record` | function | `src/css_internal.h:457` | `void drop_record(css_drop_log *log, const char *prop, const char *val, int cause);` |
+| `emit` | function | `src/css_internal.h:66` | `* * It must exceed the most slots ANY single declaration can emit (the widest today * is the `background` shorthand...` |
+| `emit_len` | function | `src/css_internal.h:295` | `int emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);` |
+| `emit_mask_image` | function | `src/css_internal.h:356` | `int emit_mask_image(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t...` |
+| `emit_radius_corner` | function | `src/css_internal.h:387` | `int emit_radius_corner(css_decl *dst, int cap, int slot, const char *val);` |
+| `emit_spacing` | function | `src/css_internal.h:329` | `int emit_spacing(css_decl *dst, int cap, int slot, const char *val);` |
 | `expand_animation` | function | `src/css_internal.h:403` | `int expand_animation(const char *val, css_decl *dst, int cap);` |
 | `expand_backdrop_filter` | function | `src/css_internal.h:406` | `int expand_backdrop_filter(const char *val, css_decl *dst, int cap);` |
 | `expand_background` | function | `src/css_internal.h:293` | `int expand_background(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...` |
@@ -487,14 +496,5 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `drx` | struct | `src/dnr_regex.c:31` | `` |
 | `drx_compile` | function | `src/dnr_regex.c:408` | `drx_status drx_compile(const char *pat, size_t len, int case_sensitive, drx **out)` |
 | `drx_free` | function | `src/dnr_regex.c:400` | `void drx_free(drx *r)` |
-| `drx_search` | function | `src/dnr_regex.c:495` | `int drx_search(const drx *r, const char *text, size_t len)` |
-| `drx_search_slow` | function | `src/dnr_regex.c:584` | `int drx_search_slow(const drx *r, const char *text, size_t len)` |
-| `emit` | function | `src/dnr_regex.c:344` | `static int emit(drx *r, uint8_t op, uint8_t arg, int x, int y)` |
-| `find_literal` | function | `src/dnr_regex.c:322` | `static void find_literal(drx *r)` |
-| `fold_class` | function | `src/dnr_regex.c:121` | `static void fold_class(cls *c)` |
-| `gen` | function | `src/dnr_regex.c:350` | `static int gen(drx *r, int ni)` |
-| `greedy` | type_alias | `src/dnr_regex.c:20` | `typedef struct node { uint8_t type, c, greedy;` |
-| `has_bit` | function | `src/dnr_regex.c:74` | `static int has_bit(const cls *c, int b)` |
-| `has_literal` | function | `src/dnr_regex.c:487` | `static int has_literal(const drx *r, const unsigned char *t, size_t len)` |
 
 Next: [SYMBOLS_p13.md](SYMBOLS_p13.md)

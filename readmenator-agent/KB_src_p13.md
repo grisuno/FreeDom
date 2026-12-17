@@ -220,17 +220,17 @@ void child_fetch_stylesheets(child_state *cs)`
   - `child_ext_run` (function, line 246) `void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at)`
   - `child_handle_load` (function, line 283) `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                   ...`
-  - `swap` (function, line 761) `* display:none hiding an element via class swap (CSS, not
+  - `swap` (function, line 763) `* display:none hiding an element via class swap (CSS, not
      * DOM removal). */
     if (ok && v...`
   - `does` (function, line 387) `* native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);`
   - `libraries` (function, line 417) `* load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget...`
-  - `buffer` (function, line 486) `* longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script...`
-  - `WHERE` (function, line 608) `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...`
-  - `content` (function, line 688) `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...`
-  - `page` (function, line 696) `* threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js...`
-  - `once` (function, line 752) `* ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);`
-  - `tab_write_full` (function, line 782) `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd...`
+  - `buffer` (function, line 487) `* longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script...`
+  - `WHERE` (function, line 609) `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...`
+  - `content` (function, line 689) `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...`
+  - `page` (function, line 697) `* threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js...`
+  - `once` (function, line 754) `* ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);`
+  - `tab_write_full` (function, line 784) `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/data_url.h`, `include/js_webgl.h`, `src/tab_internal.h`
 

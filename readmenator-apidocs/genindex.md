@@ -1935,6 +1935,8 @@
 - [`ext_bg_stop`](modules/gui.bui_shared.h.md#ext_bg_stop) function in `gui/bui_shared.h`
 - [`ext_from_bg`](modules/gui.bui_ext.c.md#ext_from_bg) function in `gui/bui_ext.c`
 - [`ext_from_bg`](modules/gui.bui_shared.h.md#ext_from_bg) function in `gui/bui_shared.h`
+- [`ext_page_index`](modules/gui.bui_fetch.c.md#ext_page_index) function in `gui/bui_fetch.c`
+- [`ext_page_index`](modules/gui.bui_shared.h.md#ext_page_index) function in `gui/bui_shared.h`
 - [`ext_route_page`](modules/gui.bui_ext.c.md#ext_route_page) function in `gui/bui_ext.c`
 - [`ext_route_page`](modules/gui.bui_shared.h.md#ext_route_page) function in `gui/bui_shared.h`
 - [`ext_storage_flush`](modules/gui.bui_ext.c.md#ext_storage_flush) function in `gui/bui_ext.c`
@@ -6979,6 +6981,8 @@
 - [`wx_cscript`](modules/include.webext.h.md#wx_cscript) struct in `include/webext.h`
 - [`wx_cscript_applies`](modules/include.webext.h.md#wx_cscript_applies) function in `include/webext.h`
 - [`wx_cscript_applies`](modules/src.webext.c.md#wx_cscript_applies) function in `src/webext.c`
+- [`wx_ext_url`](modules/include.webext.h.md#wx_ext_url) function in `include/webext.h`
+- [`wx_ext_url`](modules/src.webext.c.md#wx_ext_url) function in `src/webext.c`
 - [`wx_glob`](modules/include.webext.h.md#wx_glob) function in `include/webext.h`
 - [`wx_glob`](modules/src.webext.c.md#wx_glob) function in `src/webext.c`
 - [`WX_HDR`](modules/src.webext.c.md#wx_hdr) macro in `src/webext.c`
@@ -7029,11 +7033,14 @@
 - [`wxs_ext_applies`](modules/src.webext_store.c.md#wxs_ext_applies) function in `src/webext_store.c`
 - [`wxs_ext_id`](modules/include.webext_store.h.md#wxs_ext_id) function in `include/webext_store.h`
 - [`wxs_ext_id`](modules/src.webext_store.c.md#wxs_ext_id) function in `src/webext_store.c`
+- [`wxs_ext_index`](modules/include.webext_store.h.md#wxs_ext_index) function in `include/webext_store.h`
+- [`wxs_ext_index`](modules/src.webext_store.c.md#wxs_ext_index) function in `src/webext_store.c`
 - [`wxs_file`](modules/src.webext_store.c.md#wxs_file) struct in `src/webext_store.c`
 - [`wxs_free`](modules/include.webext_store.h.md#wxs_free) function in `include/webext_store.h`
 - [`wxs_free`](modules/src.webext_store.c.md#wxs_free) function in `src/webext_store.c`
 - [`wxs_id`](modules/include.webext_store.h.md#wxs_id) function in `include/webext_store.h`
 - [`wxs_id`](modules/src.webext_store.c.md#wxs_id) function in `src/webext_store.c`
+- [`WXS_ID_CAP`](modules/src.webext_store.c.md#wxs_id_cap) macro in `src/webext_store.c`
 - [`wxs_load_dirs`](modules/include.webext_store.h.md#wxs_load_dirs) function in `include/webext_store.h`
 - [`wxs_load_dirs`](modules/src.webext_store.c.md#wxs_load_dirs) function in `src/webext_store.c`
 - [`wxs_load_root`](modules/include.webext_store.h.md#wxs_load_root) function in `include/webext_store.h`
@@ -7049,6 +7056,14 @@
 - [`wxs_net_decide`](modules/src.webext_store.c.md#wxs_net_decide) function in `src/webext_store.c`
 - [`wxs_net_rule_count`](modules/include.webext_store.h.md#wxs_net_rule_count) function in `include/webext_store.h`
 - [`wxs_net_rule_count`](modules/src.webext_store.c.md#wxs_net_rule_count) function in `src/webext_store.c`
+- [`wxs_options`](modules/include.webext_store.h.md#wxs_options) function in `include/webext_store.h`
+- [`wxs_options`](modules/src.webext_store.c.md#wxs_options) function in `src/webext_store.c`
+- [`wxs_page_bundle`](modules/include.webext_store.h.md#wxs_page_bundle) function in `include/webext_store.h`
+- [`wxs_page_bundle`](modules/src.webext_store.c.md#wxs_page_bundle) function in `src/webext_store.c`
+- [`wxs_page_read`](modules/include.webext_store.h.md#wxs_page_read) function in `include/webext_store.h`
+- [`wxs_page_read`](modules/src.webext_store.c.md#wxs_page_read) function in `src/webext_store.c`
+- [`wxs_popup`](modules/include.webext_store.h.md#wxs_popup) function in `include/webext_store.h`
+- [`wxs_popup`](modules/src.webext_store.c.md#wxs_popup) function in `src/webext_store.c`
 - [`wxs_read`](modules/include.webext_store.h.md#wxs_read) function in `include/webext_store.h`
 - [`wxs_read`](modules/src.webext_store.c.md#wxs_read) function in `src/webext_store.c`
 - [`wxs_redirect_body`](modules/include.webext_store.h.md#wxs_redirect_body) function in `include/webext_store.h`

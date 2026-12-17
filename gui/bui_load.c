@@ -903,9 +903,21 @@ static void gui_sub_from(gui_sub_prep *p, const char *top, int trusted, int top_
     p->cfg.referrer_url = p->from;
 }
 
+/* An extension's own page asks (spec/ext_pages.md): gui_sub_perform serves its package, never
+ * the network. */
+static int ext_page_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p) {
+    size_t tl = strlen(top), ul = strlen(url);
+    if (tl >= sizeof p->ext_top || ul >= sizeof p->ext_url) return -1;
+    memcpy(p->ext_top, top, tl + 1);
+    memcpy(p->ext_url, url, ul + 1);
+    p->wx = w->webext;
+    return 0;
+}
+
 static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,
                            const char *url, gui_sub_prep *p) {
     if (w == NULL || url == NULL || top == NULL) return -1;
+    if (url_is_extension(top)) return ext_page_prepare(w, top, url, p);
     if (ln_resolve(top, url, &p->ln) != LN_OK
         || p->ln.action != LN_NAVIGATE || p->ln.kind != LN_TARGET_HTTPS) return -1;
     const char *abs = p->ln.target;
@@ -949,6 +961,21 @@ static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int 
 static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len,
                            int *out_status, char **out_body, size_t *out_body_len,
                            char **out_ctype) {
+    if (p->ext_top[0] != '\0') {
+        const char *mime = NULL;
+        size_t n = 0;
+        char *b = (method == NULL || strcmp(method, "GET") == 0)
+                ? wxs_page_read(p->wx, p->ext_top, p->ext_url, &n, &mime) : NULL;
+        char *ct = b != NULL ? strdup(mime) : NULL;
+        if (getenv("FREEDOM_TRACE_FETCH") != NULL)
+            fprintf(stderr, "fetch[ext-page] %s -> %s\n", p->ext_url, ct != NULL ? "package" : "refused");
+        if (ct == NULL) { free(b); return -1; }
+        *out_status = 200;
+        *out_body = b;
+        *out_body_len = n;
+        *out_ctype = ct;
+        return 0;
+    }
     const char *abs = p->ln.target;
     int dg = 0;
     /* The extensions' declarativeNetRequest rules (spec/dnr.md): a blocked request never leaves;
@@ -1062,6 +1089,7 @@ int gui_async_fetch(void *vctx, const char *method, const char *url,
  * which is stable while the image pass runs on the GUI thread. */
 static int gui_image_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p) {
     if (w == NULL || url == NULL || top == NULL) return -1;
+    if (url_is_extension(top)) return ext_page_prepare(w, top, url, p);
     if (url_resolve_https(top, url, p->ln.target, sizeof p->ln.target) != URL_OK) return -1;
     const char *abs = p->ln.target;
     p->cfg = sf_config_default();

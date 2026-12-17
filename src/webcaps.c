@@ -40,6 +40,13 @@ wc_caps wc_derive(wc_input in) {
         own.css = true;
         return own;
     }
+    /* The user's extension's own page: its code and files are the user's opt-in; its "network"
+     * is its package, served by the parent (gui_sub_perform), never a socket. */
+    if (in.ext_page != 0) {
+        wc_caps ep = {0};
+        ep.js = ep.css = ep.images = ep.net = true;
+        return ep;
+    }
     return c;
 }
 

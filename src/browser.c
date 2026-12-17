@@ -8,6 +8,7 @@
 
 #include "browser.h"
 #include "about_page.h"
+#include "url.h"
 #include "util.h"
 
 #include <stdlib.h>
@@ -103,6 +104,7 @@ static int url_is_allowed(const char *url) {
     if (url == NULL || url[0] == '\0') return 0;
     if (ab_classify(url, NULL) != AB_NONE) return 1;   /* the browser's own pages */
     if (is_https_url(url)) return 1;
+    if (url_is_extension(url)) return 1;   /* an extension's own page (spec/ext_pages.md) */
 
     /* Any colon before the first slash means a non-https scheme (http:,
      * javascript:, data:, file:, etc.) — reject it. */

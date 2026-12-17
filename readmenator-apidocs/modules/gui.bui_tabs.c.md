@@ -85,7 +85,7 @@ flowchart LR
 
 **Returns:** `* on screen until the result`
 
-*Calls:* [`build_file_origin`](gui.bui_shared.h.md#build_file_origin), [`clear_doc`](gui.bui_shared.h.md#clear_doc), [`do_load`](gui.bui_shared.h.md#do_load), [`fetch_launch`](gui.bui_shared.h.md#fetch_launch), [`is_https_url`](gui.bui_shared.h.md#is_https_url), [`is_overlay_http_url`](gui.bui_shared.h.md#is_overlay_http_url), [`nav_supersede`](gui.bui_shared.h.md#nav_supersede), [`now_ms`](gui.bui_shared.h.md#now_ms), [`prepare_fetch`](gui.bui_shared.h.md#prepare_fetch), [`read_file`](gui.bui_shared.h.md#read_file), [`remember_visit`](gui.bui_shared.h.md#remember_visit), [`render_current`](gui.bui_shared.h.md#render_current) and 10 more
+*Calls:* [`build_file_origin`](gui.bui_shared.h.md#build_file_origin), [`clear_doc`](gui.bui_shared.h.md#clear_doc), [`do_load`](gui.bui_shared.h.md#do_load), [`fetch_launch`](gui.bui_shared.h.md#fetch_launch), [`is_https_url`](gui.bui_shared.h.md#is_https_url), [`is_overlay_http_url`](gui.bui_shared.h.md#is_overlay_http_url), [`nav_supersede`](gui.bui_shared.h.md#nav_supersede), [`now_ms`](gui.bui_shared.h.md#now_ms), [`prepare_fetch`](gui.bui_shared.h.md#prepare_fetch), [`read_file`](gui.bui_shared.h.md#read_file), [`remember_visit`](gui.bui_shared.h.md#remember_visit), [`render_current`](gui.bui_shared.h.md#render_current) and 11 more
 
 ---
 
@@ -107,7 +107,7 @@ flowchart LR
 
 **Returns:** `&&`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_dnr.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_identity.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_req_meta.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_site_panel.c.md#llvmfuzzertestoneinput), [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row), [`toggle_choice`](gui.bui_events.c.md#toggle_choice), [`image_ask`](gui.bui_fetch.c.md#image_ask), [`string`](gui.bui_fetch.c.md#string), [`once`](gui.bui_frame.c.md#once) and 74 more
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_dnr.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_identity.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_req_meta.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_site_panel.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row), [`toggle_choice`](gui.bui_events.c.md#toggle_choice), [`image_ask`](gui.bui_fetch.c.md#image_ask), [`string`](gui.bui_fetch.c.md#string) and 78 more
 
 ---
 
@@ -115,7 +115,7 @@ flowchart LR
 
 ### `resolve`
 
-`function` | [gui/bui_tabs.c:244](../../gui/bui_tabs.c#L244)
+`function` | [gui/bui_tabs.c:274](../../gui/bui_tabs.c#L274)
 
 ```c
 * origin so its relative references and local images resolve (confined to the * document's directory) -- a local page "acts like https" for resolution. */ clear_doc(w);
@@ -137,7 +137,7 @@ flowchart LR
 
 ### `tab_save`
 
-`function` | [gui/bui_tabs.c:281](../../gui/bui_tabs.c#L281)
+`function` | [gui/bui_tabs.c:311](../../gui/bui_tabs.c#L311)
 
 ```c
 void tab_save(browser_window *w)
@@ -161,7 +161,7 @@ Parks the active tab's live state into its slot (a shallow move: the slot and th
 
 ### `tab_restore`
 
-`function` | [gui/bui_tabs.c:309](../../gui/bui_tabs.c#L309)
+`function` | [gui/bui_tabs.c:339](../../gui/bui_tabs.c#L339)
 
 ```c
 void tab_restore(browser_window *w)
@@ -185,7 +185,7 @@ Loads the active tab's slot into the live fields (the inverse move).
 
 ### `tab_ctx_release`
 
-`function` | [gui/bui_tabs.c:345](../../gui/bui_tabs.c#L345)
+`function` | [gui/bui_tabs.c:375](../../gui/bui_tabs.c#L375)
 
 ```c
 void tab_ctx_release(tab_ctx *c)
@@ -209,7 +209,7 @@ Frees a parked (inactive) tab's owned state.
 
 ### `tab_switch`
 
-`function` | [gui/bui_tabs.c:383](../../gui/bui_tabs.c#L383)
+`function` | [gui/bui_tabs.c:413](../../gui/bui_tabs.c#L413)
 
 ```c
 void tab_switch(browser_window *w, int idx)
@@ -234,7 +234,7 @@ Brings tab idx to the foreground (no network: the cached doc is restored).
 
 ### `uitab_close`
 
-`function` | [gui/bui_tabs.c:449](../../gui/bui_tabs.c#L449)
+`function` | [gui/bui_tabs.c:479](../../gui/bui_tabs.c#L479)
 
 ```c
 void uitab_close(browser_window *w, int idx)
@@ -255,7 +255,7 @@ void uitab_close(browser_window *w, int idx)
 
 ### `chrome_of`
 
-`function` | [gui/bui_tabs.c:506](../../gui/bui_tabs.c#L506)
+`function` | [gui/bui_tabs.c:536](../../gui/bui_tabs.c#L536)
 
 ```c
 chl_layout chrome_of(const browser_window *w)
@@ -281,7 +281,7 @@ The chrome geometry for the window as it is now (spec/chrome_layout.md).
 
 ### `tab_move`
 
-`function` | [gui/bui_tabs.c:517](../../gui/bui_tabs.c#L517)
+`function` | [gui/bui_tabs.c:547](../../gui/bui_tabs.c#L547)
 
 ```c
 void tab_move(browser_window *w, int from, int to)
@@ -305,7 +305,7 @@ The live tab's fields stay in the window: only the parked slots and the active i
 
 ### `tab_title`
 
-`function` `const` | [gui/bui_tabs.c:544](../../gui/bui_tabs.c#L544)
+`function` `const` | [gui/bui_tabs.c:574](../../gui/bui_tabs.c#L574)
 
 ```c
 const char *tab_title(const browser_window *w, int i, char *buf, size_t cap)
@@ -330,7 +330,7 @@ Title shown on a tab: the page title, else the URL, else a placeholder.
 
 ### `toolbar_top`
 
-`function` | [gui/bui_tabs.c:571](../../gui/bui_tabs.c#L571)
+`function` | [gui/bui_tabs.c:601](../../gui/bui_tabs.c#L601)
 
 ```c
 double toolbar_top(const browser_window *w)
@@ -356,7 +356,7 @@ The whole content area derives from this, so adding the strip reflows everything
 
 ### `content_geometry`
 
-`function` | [gui/bui_tabs.c:575](../../gui/bui_tabs.c#L575)
+`function` | [gui/bui_tabs.c:605](../../gui/bui_tabs.c#L605)
 
 ```c
 void content_geometry(const browser_window *w, double *top, double *height)
@@ -380,7 +380,7 @@ void content_geometry(const browser_window *w, double *top, double *height)
 
 ### `content_margin_x`
 
-`function` | [gui/bui_tabs.c:609](../../gui/bui_tabs.c#L609)
+`function` | [gui/bui_tabs.c:639](../../gui/bui_tabs.c#L639)
 
 ```c
 double content_margin_x(const browser_window *w)
@@ -400,7 +400,7 @@ double content_margin_x(const browser_window *w)
 
 ### `content_width`
 
-`function` | [gui/bui_tabs.c:625](../../gui/bui_tabs.c#L625)
+`function` | [gui/bui_tabs.c:655](../../gui/bui_tabs.c#L655)
 
 ```c
 double content_width(const browser_window *w)
@@ -420,7 +420,7 @@ double content_width(const browser_window *w)
 
 ### `html_center_offset`
 
-`function` | [gui/bui_tabs.c:635](../../gui/bui_tabs.c#L635)
+`function` | [gui/bui_tabs.c:665](../../gui/bui_tabs.c#L665)
 
 ```c
 double html_center_offset(const browser_window *w)
@@ -440,7 +440,7 @@ double html_center_offset(const browser_window *w)
 
 ### `scrollbar_metrics`
 
-`function` | [gui/bui_tabs.c:649](../../gui/bui_tabs.c#L649)
+`function` | [gui/bui_tabs.c:679](../../gui/bui_tabs.c#L679)
 
 ```c
 int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y, double *track_h, double *thumb_y, double *thumb_h)
@@ -473,7 +473,7 @@ Returns 0 (and leaves outputs untouched) when the content fits and no scrollbar 
 
 ### `scrollbar_drag_to`
 
-`function` | [gui/bui_tabs.c:677](../../gui/bui_tabs.c#L677)
+`function` | [gui/bui_tabs.c:707](../../gui/bui_tabs.c#L707)
 
 ```c
 void scrollbar_drag_to(browser_window *w)
@@ -497,7 +497,7 @@ No-op when there is no scrollbar.
 
 ### `draw_scrollbar`
 
-`function` | [gui/bui_tabs.c:694](../../gui/bui_tabs.c#L694)
+`function` | [gui/bui_tabs.c:724](../../gui/bui_tabs.c#L724)
 
 ```c
 void draw_scrollbar(cairo_t *cr, const browser_window *w)
@@ -522,7 +522,7 @@ The thumb highlights while hovered or dragged, the same affordance the toolbar b
 
 ### `chrome_hot_at`
 
-`function` | [gui/bui_tabs.c:733](../../gui/bui_tabs.c#L733)
+`function` | [gui/bui_tabs.c:763](../../gui/bui_tabs.c#L763)
 
 ```c
 ui_hot chrome_hot_at(const browser_window *w, double px, double py)
@@ -550,7 +550,7 @@ Shared by the hover highlight and the cursor shape so they cannot drift from the
 
 ### `hot_actionable`
 
-`function` | [gui/bui_tabs.c:745](../../gui/bui_tabs.c#L745)
+`function` | [gui/bui_tabs.c:775](../../gui/bui_tabs.c#L775)
 
 ```c
 int hot_actionable(const browser_window *w, ui_hot hot)
@@ -575,7 +575,7 @@ A hovered chrome part is "actionable" (gets the hand cursor) when clicking it wo
 
 ### `menu_layout_of`
 
-`function` | [gui/bui_tabs.c:757](../../gui/bui_tabs.c#L757)
+`function` | [gui/bui_tabs.c:787](../../gui/bui_tabs.c#L787)
 
 ```c
 am_layout menu_layout_of(const browser_window *w)

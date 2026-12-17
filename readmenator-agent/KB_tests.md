@@ -288,25 +288,25 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `test_navigate_from_middle_discards_future` (function, line 80) `static void test_navigate_from_middle_discards_future(void **state)`
   - `test_back_forward_bounds` (function, line 98) `static void test_back_forward_bounds(void **state)`
   - `test_rejects_invalid_url` (function, line 114) `static void test_rejects_invalid_url(void **state)`
-  - `test_accepts_https_and_file` (function, line 127) `static void test_accepts_https_and_file(void **state)`
-  - `test_url_bar_editing` (function, line 141) `static void test_url_bar_editing(void **state)`
-  - `test_url_bar_selection` (function, line 171) `static void test_url_bar_selection(void **state)`
-  - `test_set_page` (function, line 215) `static void test_set_page(void **state)`
-  - `test_set_page_sanitizes_invalid_utf8` (function, line 237) `static void test_set_page_sanitizes_invalid_utf8(void **state)`
-  - `test_exceptions` (function, line 271) `static void test_exceptions(void **state)`
-  - `test_status_toast` (function, line 296) `static void test_status_toast(void **state)`
-  - `test_status_truncates` (function, line 328) `static void test_status_truncates(void **state)`
-  - `test_push_state_same_document` (function, line 347) `static void test_push_state_same_document(void **state)`
-  - `test_push_state_rejects_and_guards` (function, line 380) `static void test_push_state_rejects_and_guards(void **state)`
-  - `test_closed_tabs` (function, line 397) `static void test_closed_tabs(void **state)`
-  - `test_stop_restores_history` (function, line 432) `static void test_stop_restores_history(void **state)`
-  - `test_commit_keeps_entry` (function, line 460) `static void test_commit_keeps_entry(void **state)`
-  - `test_navigate_replaces_pending` (function, line 478) `static void test_navigate_replaces_pending(void **state)`
-  - `test_multi_step_back_is_one_pending` (function, line 506) `static void test_multi_step_back_is_one_pending(void **state)`
-  - `test_pending_guards_push_state` (function, line 531) `static void test_pending_guards_push_state(void **state)`
-  - `test_entry_scroll` (function, line 560) `static void test_entry_scroll(void **state)`
-  - `main` (function, line 594) `int main(void)`
-  - `entry` (function, line 522) `* returns to the COMMITTED entry (c), with its whole history intact. */ assert_int_equal(browser_back(&bs), BROWSER_OK);`
+  - `test_accepts_https_and_file` (function, line 129) `static void test_accepts_https_and_file(void **state)`
+  - `test_url_bar_editing` (function, line 144) `static void test_url_bar_editing(void **state)`
+  - `test_url_bar_selection` (function, line 174) `static void test_url_bar_selection(void **state)`
+  - `test_set_page` (function, line 218) `static void test_set_page(void **state)`
+  - `test_set_page_sanitizes_invalid_utf8` (function, line 240) `static void test_set_page_sanitizes_invalid_utf8(void **state)`
+  - `test_exceptions` (function, line 274) `static void test_exceptions(void **state)`
+  - `test_status_toast` (function, line 299) `static void test_status_toast(void **state)`
+  - `test_status_truncates` (function, line 331) `static void test_status_truncates(void **state)`
+  - `test_push_state_same_document` (function, line 350) `static void test_push_state_same_document(void **state)`
+  - `test_push_state_rejects_and_guards` (function, line 383) `static void test_push_state_rejects_and_guards(void **state)`
+  - `test_closed_tabs` (function, line 400) `static void test_closed_tabs(void **state)`
+  - `test_stop_restores_history` (function, line 435) `static void test_stop_restores_history(void **state)`
+  - `test_commit_keeps_entry` (function, line 463) `static void test_commit_keeps_entry(void **state)`
+  - `test_navigate_replaces_pending` (function, line 481) `static void test_navigate_replaces_pending(void **state)`
+  - `test_multi_step_back_is_one_pending` (function, line 509) `static void test_multi_step_back_is_one_pending(void **state)`
+  - `test_pending_guards_push_state` (function, line 534) `static void test_pending_guards_push_state(void **state)`
+  - `test_entry_scroll` (function, line 563) `static void test_entry_scroll(void **state)`
+  - `main` (function, line 597) `int main(void)`
+  - `entry` (function, line 525) `* returns to the COMMITTED entry (c), with its whole history intact. */ assert_int_equal(browser_back(&bs), BROWSER_OK);`
   - `_POSIX_C_SOURCE` (macro, line 8) `#define _POSIX_C_SOURCE`
 - Depends on: `include/browser.h`
 

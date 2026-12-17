@@ -4,7 +4,7 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 ## Suggested
 
-### Q: What does bui_window.h depend on, and what depends on it? (88 connections)
+### Q: What does bui_window.h depend on, and what depends on it? (89 connections)
 
 - Status: unanswered
 
@@ -16,7 +16,7 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 - Status: unanswered
 
-### Q: How are the 110 files in 'include: tab' related to each other?
+### Q: How are the 104 files in 'include: tab' related to each other?
 
 - Status: unanswered
 

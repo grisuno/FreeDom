@@ -609,6 +609,132 @@ static void test_worker_user_origin_css(void **state) {
     wxs_free(s);
 }
 
+/* --- extension pages: popup and options (spec/ext_pages.md) --- */
+
+static void wfile(const char *dir, const char *rel, const char *text);
+
+static void test_manifest_pages(void **state) {
+    (void)state;
+    static const char A[] = "{\"manifest_version\":3,\"name\":\"n\",\"version\":\"1\","
+        "\"action\":{\"default_popup\":\"/ui/p.html\"},\"options_ui\":{\"page\":\"o.html\"},\"options_page\":\"old.html\"}";
+    static const char B[] = "{\"manifest_version\":2,\"name\":\"n\",\"version\":\"1\","
+        "\"browser_action\":{\"default_popup\":\"../x.html\"},\"options_page\":\"old.html\"}";
+    static const char C[] = "{\"manifest_version\":2,\"name\":\"n\",\"version\":\"1\","
+        "\"page_action\":{\"default_popup\":\"pa.html\"}}";
+    wx_manifest m;
+    assert_int_equal(wx_manifest_parse(A, sizeof A - 1, "d", &m), WX_OK);
+    assert_string_equal(m.popup, "ui/p.html");
+    assert_string_equal(m.options, "o.html");
+    wx_manifest_free(&m);
+    assert_int_equal(wx_manifest_parse(B, sizeof B - 1, "d", &m), WX_OK);   /* unsafe popup: dropped */
+    assert_null(m.popup);
+    assert_string_equal(m.options, "old.html");
+    wx_manifest_free(&m);
+    assert_int_equal(wx_manifest_parse(C, sizeof C - 1, "d", &m), WX_OK);
+    assert_string_equal(m.popup, "pa.html");
+    assert_null(m.options);
+    wx_manifest_free(&m);
+}
+
+static void test_ext_url(void **state) {
+    (void)state;
+    char id[128], path[300];
+    assert_int_equal(wx_ext_url("moz-extension://a@b.c/ui/p.html?x=1#f", id, sizeof id, path, sizeof path), 0);
+    assert_string_equal(id, "a@b.c");
+    assert_string_equal(path, "ui/p.html");
+    assert_int_equal(wx_ext_url("chrome-extension://abc/p.html", id, sizeof id, path, sizeof path), 0);
+    assert_string_equal(id, "abc");
+    assert_int_equal(wx_ext_url("moz-extension://a/../x", id, sizeof id, path, sizeof path), -1);
+    assert_int_equal(wx_ext_url("moz-extension://a/", id, sizeof id, path, sizeof path), -1);
+    assert_int_equal(wx_ext_url("moz-extension://a b/p", id, sizeof id, path, sizeof path), -1);
+    assert_int_equal(wx_ext_url("https://a/p.html", id, sizeof id, path, sizeof path), -1);
+    assert_int_equal(wx_ext_url(NULL, id, sizeof id, path, sizeof path), -1);
+    assert_int_equal(wx_ext_url("moz-extension://a/p.html", id, 1, path, sizeof path), -1);
+}
+
+static wxs_store *g_pstore;
+static size_t g_pext;
+
+static int page_fetch(void *ctx, const char *method, const char *url, const char *body, size_t body_len,
+                      int *st, char **out, size_t *ol, char **ct) {
+    (void)ctx; (void)method; (void)body; (void)body_len;
+    const char *mime = NULL;
+    char *b = wxs_page_read(g_pstore, "moz-extension://pg@t/p.html", url, ol, &mime);
+    if (b == NULL) return -1;
+    *st = 200;
+    *out = b;
+    *ct = strdup(mime);
+    return 0;
+}
+
+static void test_ext_page_worker(void **state) {
+    (void)state;
+    char root[64] = "/tmp/freedom-wxp-XXXXXX";
+    assert_non_null(mkdtemp(root));
+    char d[128];
+    snprintf(d, sizeof d, "%s/pg", root);
+    mkdir(d, 0700);
+    wfile(d, "manifest.json", "{\"manifest_version\":3,\"name\":\"P\",\"version\":\"1\","
+          "\"browser_specific_settings\":{\"gecko\":{\"id\":\"pg@t\"}},\"permissions\":[\"storage\"],"
+          "\"action\":{\"default_popup\":\"p.html\"}}");
+    wfile(d, "p.html", "<!doctype html><title>x</title><p id=o>?</p><script src=\"p.js\"></script>");
+    wfile(d, "p.js", "document.getElementById('o').textContent=typeof chrome.tabs.query+'/'+typeof browser.runtime.connect;"
+                     "document.title='ran';chrome.runtime.sendMessage({hi:1});");
+    snprintf(d, sizeof d, "%s/other", root);
+    mkdir(d, 0700);
+    wfile(d, "manifest.json", "{\"manifest_version\":3,\"name\":\"O\",\"version\":\"1\","
+          "\"browser_specific_settings\":{\"gecko\":{\"id\":\"o@t\"}}}");
+    wfile(d, "secret.js", "1");
+    wxs_store *s = wxs_load_root(root);
+    assert_int_equal(wxs_count(s), 2);
+    g_pstore = s;
+    g_pext = wxs_ext_index(s, "pg@t");
+    assert_true(g_pext < 2);
+    assert_int_equal(wxs_ext_index(s, "nope@t"), (size_t)-1);
+    assert_string_equal(wxs_popup(s, g_pext), "p.html");
+    assert_true(wxs_ext_applies(s, g_pext, "moz-extension://pg@t/p.html", 0));       /* its page speaks for it */
+    assert_false(wxs_ext_applies(s, 1 - g_pext, "moz-extension://pg@t/p.html", 0));  /* not for another */
+    /* the parent's rule: an extension page reads its OWN package, nothing else */
+    const char *mime = NULL;
+    size_t n = 0;
+    char *b = wxs_page_read(s, "moz-extension://pg@t/p.html", "moz-extension://pg@t/p.js", &n, &mime);
+    assert_non_null(b);
+    assert_string_equal(mime, "text/javascript");
+    free(b);
+    assert_null(wxs_page_read(s, "moz-extension://pg@t/p.html", "moz-extension://o@t/secret.js", &n, &mime));
+    assert_null(wxs_page_read(s, "moz-extension://pg@t/p.html", "https://x.test/", &n, &mime));
+    assert_null(wxs_page_read(s, "https://web.test/", "moz-extension://pg@t/p.js", &n, &mime));
+    assert_null(wxs_page_read(s, "moz-extension://pg@t/p.html", "moz-extension://pg@t/missing.js", &n, &mime));
+
+    size_t hl = 0, bl = 0;
+    char *html = wxs_read(s, g_pext, "p.html", &hl);
+    uint8_t *bun = wxs_page_bundle(s, g_pext, &bl);
+    assert_non_null(html);
+    assert_non_null(bun);
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_extensions(t, bun, bl);
+    tab_set_net_allowed(t, 1);
+    tab_set_fetcher(t, page_fetch, NULL);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, html, hl, "moz-extension://pg@t/p.html", 1, 0, 0, &p), TAB_OK);
+    assert_string_equal(p.title, "ran");
+    size_t nm = 0;
+    for (size_t i = 0; i < p.nws; ++i)
+        if (p.ws[i].kind == TAB_WS_EXT_MSG && strncmp(p.ws[i].data, "m\t", 2) == 0) ++nm;
+    assert_int_equal(nm, 1);   /* runtime.sendMessage leaves as a window's message to the background */
+    tab_page_free(&p);
+    static const char Q[] = "document.getElementById('o').textContent";
+    tab_eval_result r;
+    assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
+    assert_string_equal(r.value, "function/function");
+    tab_eval_result_free(&r);
+    tab_close(t);
+    free(html);
+    free(bun);
+    wxs_free(s);
+}
+
 /* --- background + runtime messaging, two real workers (spec/ext_background.md) --- */
 
 static void wfile(const char *dir, const char *rel, const char *text) {
@@ -960,6 +1086,9 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_store_loads_packages),
         cmocka_unit_test(test_store_network_rules),
         cmocka_unit_test(test_background_messaging),
+        cmocka_unit_test(test_manifest_pages),
+        cmocka_unit_test(test_ext_url),
+        cmocka_unit_test(test_ext_page_worker),
     };
     return cmocka_run_group_tests(tests, setup_store, teardown_store);
 }

@@ -29,36 +29,37 @@ Previous: [KB_gui.md](KB_gui.md)
   - `compute_page_js` (function, line 506) `int compute_page_js(const browser_window *w)`
   - `page_wc` (function, line 521) `wc_caps page_wc(const browser_window *w)`
   - `wc_derive` (function, line 522) `return wc_derive((wc_input)`
-  - `gui_seed_extensions` (function, line 534) `void gui_seed_extensions(browser_window *w, tab *t, const char *url)`
-  - `seed_session_cookies` (function, line 543) `void seed_session_cookies(tab *t, int trusted, const char *url)`
-  - `seed_local_storage` (function, line 567) `void seed_local_storage(browser_window *w, tab *t, int trusted)`
-  - `collect_local_storage` (function, line 582) `void collect_local_storage(browser_window *w, const tab_page *page)`
-  - `foldback_session_cookies` (function, line 592) `static void foldback_session_cookies(const char *url, const char *jar)`
-  - `live_close` (function, line 607) `static void live_close(page_live *l)`
-  - `live_release` (function, line 640) `void live_release(page_live *l)`
-  - `close_page_worker` (function, line 647) `void close_page_worker(browser_window *w)`
-  - `drop_repl_worker` (function, line 653) `void drop_repl_worker(browser_window *w)`
-  - `gui_viewport_w` (function, line 665) `int gui_viewport_w(const browser_window *w)`
-  - `schedule_js_tick` (function, line 679) `void schedule_js_tick(browser_window *w, int next_ms)`
-  - `gui_load_free` (function, line 690) `static void gui_load_free(gui_load *g)`
-  - `gui_load_new` (function, line 704) `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)`
-  - `stage_thread` (function, line 753) `static void *stage_thread(void *arg)`
-  - `stage_launch` (function, line 761) `static int stage_launch(browser_window *w, fetch_job *j)`
-  - `fonts_drop` (function, line 772) `void fonts_drop(pgl_fonts *f)`
-  - `fonts_sync` (function, line 781) `void fonts_sync(browser_window *w)`
-  - `show_images` (function, line 825) `void show_images(browser_window *w)`
-  - `render_current_ex` (function, line 961) `void render_current_ex(browser_window *w, int allow_js_nav)`
-  - `post_preview` (function, line 974) `static void post_preview(void *ctx, char *title, pv_view *view)`
-  - `render_current` (function, line 1024) `void render_current(browser_window *w)`
-  - `show_busy` (function, line 1057) `void show_busy(browser_window *w)`
-  - `show_fetch_error` (function, line 1066) `void show_fetch_error(browser_window *w, const char *url, sf_status ss,
+  - `ext_page_index` (function, line 535) `size_t ext_page_index(const browser_window *w, const char *url)`
+  - `gui_seed_extensions` (function, line 541) `void gui_seed_extensions(browser_window *w, tab *t, const char *url)`
+  - `seed_session_cookies` (function, line 552) `void seed_session_cookies(tab *t, int trusted, const char *url)`
+  - `seed_local_storage` (function, line 576) `void seed_local_storage(browser_window *w, tab *t, int trusted)`
+  - `collect_local_storage` (function, line 591) `void collect_local_storage(browser_window *w, const tab_page *page)`
+  - `foldback_session_cookies` (function, line 601) `static void foldback_session_cookies(const char *url, const char *jar)`
+  - `live_close` (function, line 616) `static void live_close(page_live *l)`
+  - `live_release` (function, line 649) `void live_release(page_live *l)`
+  - `close_page_worker` (function, line 656) `void close_page_worker(browser_window *w)`
+  - `drop_repl_worker` (function, line 662) `void drop_repl_worker(browser_window *w)`
+  - `gui_viewport_w` (function, line 674) `int gui_viewport_w(const browser_window *w)`
+  - `schedule_js_tick` (function, line 688) `void schedule_js_tick(browser_window *w, int next_ms)`
+  - `gui_load_free` (function, line 699) `static void gui_load_free(gui_load *g)`
+  - `gui_load_new` (function, line 713) `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)`
+  - `stage_thread` (function, line 762) `static void *stage_thread(void *arg)`
+  - `stage_launch` (function, line 770) `static int stage_launch(browser_window *w, fetch_job *j)`
+  - `fonts_drop` (function, line 781) `void fonts_drop(pgl_fonts *f)`
+  - `fonts_sync` (function, line 790) `void fonts_sync(browser_window *w)`
+  - `show_images` (function, line 834) `void show_images(browser_window *w)`
+  - `render_current_ex` (function, line 970) `void render_current_ex(browser_window *w, int allow_js_nav)`
+  - `post_preview` (function, line 983) `static void post_preview(void *ctx, char *title, pv_view *view)`
+  - `render_current` (function, line 1033) `void render_current(browser_window *w)`
+  - `show_busy` (function, line 1066) `void show_busy(browser_window *w)`
+  - `show_fetch_error` (function, line 1075) `void show_fetch_error(browser_window *w, const char *url, sf_status ss,
                          ...`
-  - `identity_load` (function, line 1133) `void identity_load(browser_window *w)`
+  - `identity_load` (function, line 1142) `void identity_load(browser_window *w)`
   - `records` (function, line 3) `* completion records (spec/page_load.md, spec/image_loader.md). */ #define _GNU_SOURCE #include "bui_shared.h"...`
   - `string` (function, line 427) `* or an empty string (unset, blocked, or off by caps.images), so there is no * decision to re-check, unlike...`
   - `toggle` (function, line 489) `* No network: a capability toggle (images/CSS) re-renders from cache. Does nothing * when there is no cached source...`
-  - `window` (function, line 714) `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...`
-  - `ALIVE` (function, line 931) `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...`
+  - `window` (function, line 723) `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...`
+  - `ALIVE` (function, line 940) `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 

@@ -1,10 +1,10 @@
 # src: secure_fetch
 
-*Community 4 | 45 files | cohesion 0.71*
+*Community 4 | 45 files | cohesion 0.70*
 
 ## Definition
 
-This community groups 45 file(s) rooted at `src` with dominant language c (cohesion 0.71). Central symbols: `BROWSER_CLOSED_MAX`, `BROWSER_STATUS_DURATION_MS`, `BROWSER_STATUS_MAX`, `BROWSER_URL_MAX`, `CHECK`, `EXCLUDED`, `FP_ACCEPT_LANGUAGE`, `FP_ACCEPT_LANGUAGE_HEADER`. Core file: `src/secure_fetch.c` (91 symbols). Documented purpose: libFuzzer harness for identity (spec/identity.md) and he_cdn_kind (spec/hostedit.md):.
+This community groups 45 file(s) rooted at `src` with dominant language c (cohesion 0.70). Central symbols: `BROWSER_CLOSED_MAX`, `BROWSER_STATUS_DURATION_MS`, `BROWSER_STATUS_MAX`, `BROWSER_URL_MAX`, `CHECK`, `EXCLUDED`, `FP_ACCEPT_LANGUAGE`, `FP_ACCEPT_LANGUAGE_HEADER`. Core file: `src/secure_fetch.c` (91 symbols). Documented purpose: libFuzzer harness for identity (spec/identity.md) and he_cdn_kind (spec/hostedit.md):.
 
 ## Files
 
@@ -87,7 +87,7 @@ This community groups 45 file(s) rooted at `src` with dominant language c (cohes
 ## Internal vs External Edges
 
 - Internal resolved imports (EXTRACTED): 46
-- Cross-boundary resolved imports (EXTRACTED): 19
+- Cross-boundary resolved imports (EXTRACTED): 20
 
 ## Connections
 
@@ -102,7 +102,7 @@ This community groups 45 file(s) rooted at `src` with dominant language c (cohes
 
 - Why do 30 file(s) lack file-level docs (e.g. `fuzz/fuzz_browser.c`)? What purpose do they serve?
 - What would break if the most connected file in src: secure_fetch changed?
-- Should src: secure_fetch be split, given cohesion 0.71?
+- Should src: secure_fetch be split, given cohesion 0.70?
 
 ## Sources
 

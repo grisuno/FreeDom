@@ -3,7 +3,7 @@
  "format": "jsonl",
  "meta": {
   "modules": 534,
-  "entities": 7652,
+  "entities": 7667,
   "languages": {
    "c": 315,
    "h": 191,
@@ -16,8 +16,8 @@
    "class": 4,
    "constant": 40,
    "enum": 199,
-   "function": 4770,
-   "macro": 1270,
+   "function": 4784,
+   "macro": 1271,
    "method": 29,
    "module": 534,
    "struct": 502,
@@ -30,9 +30,9 @@
  },
  "coverage": {
   "overall": {
-   "documented": 3150,
-   "total": 7591,
-   "percent": 41.5
+   "documented": 3162,
+   "total": 7606,
+   "percent": 41.6
   },
   "by_kind": {
    "class": {
@@ -46,14 +46,14 @@
     "percent": 41.2
    },
    "function": {
-    "documented": 2033,
-    "total": 4770,
-    "percent": 42.6
+    "documented": 2045,
+    "total": 4784,
+    "percent": 42.7
    },
    "macro": {
     "documented": 543,
-    "total": 1270,
-    "percent": 42.8
+    "total": 1271,
+    "percent": 42.7
    },
    "method": {
     "documented": 0,
@@ -558,9 +558,9 @@
     "percent": 28.6
    },
    "gui/bui_fetch.c": {
-    "documented": 21,
-    "total": 37,
-    "percent": 56.8
+    "documented": 22,
+    "total": 38,
+    "percent": 57.9
    },
    "gui/bui_flow.c": {
     "documented": 5,
@@ -648,9 +648,9 @@
     "percent": 33.3
    },
    "gui/bui_shared.h": {
-    "documented": 9,
-    "total": 412,
-    "percent": 2.2
+    "documented": 10,
+    "total": 413,
+    "percent": 2.4
    },
    "gui/bui_stack.c": {
     "documented": 8,
@@ -1523,14 +1523,14 @@
     "percent": 61.5
    },
    "include/webext.h": {
-    "documented": 16,
-    "total": 37,
-    "percent": 43.2
+    "documented": 17,
+    "total": 38,
+    "percent": 44.7
    },
    "include/webext_store.h": {
-    "documented": 16,
-    "total": 25,
-    "percent": 64.0
+    "documented": 20,
+    "total": 30,
+    "percent": 66.7
    },
    "include/webfont.h": {
     "documented": 3,
@@ -2578,14 +2578,14 @@
     "percent": 68.2
    },
    "src/webext.c": {
-    "documented": 13,
-    "total": 27,
-    "percent": 48.1
+    "documented": 14,
+    "total": 28,
+    "percent": 50.0
    },
    "src/webext_store.c": {
-    "documented": 19,
-    "total": 34,
-    "percent": 55.9
+    "documented": 23,
+    "total": 40,
+    "percent": 57.5
    },
    "src/webfont.c": {
     "documented": 0,
@@ -3233,7 +3233,7 @@
   {
    "uid": "gui/bui_fetch.c",
    "path": "modules/gui.bui_fetch.c.jsonl",
-   "entities": 37
+   "entities": 38
   },
   {
    "uid": "gui/bui_flow.c",
@@ -3323,7 +3323,7 @@
   {
    "uid": "gui/bui_shared.h",
    "path": "modules/gui.bui_shared.h.jsonl",
-   "entities": 423
+   "entities": 424
   },
   {
    "uid": "gui/bui_stack.c",
@@ -4198,12 +4198,12 @@
   {
    "uid": "include/webext.h",
    "path": "modules/include.webext.h.jsonl",
-   "entities": 37
+   "entities": 38
   },
   {
    "uid": "include/webext_store.h",
    "path": "modules/include.webext_store.h.jsonl",
-   "entities": 25
+   "entities": 30
   },
   {
    "uid": "include/webfont.h",
@@ -5253,12 +5253,12 @@
   {
    "uid": "src/webext.c",
    "path": "modules/src.webext.c.jsonl",
-   "entities": 27
+   "entities": 28
   },
   {
    "uid": "src/webext_store.c",
    "path": "modules/src.webext_store.c.jsonl",
-   "entities": 34
+   "entities": 40
   },
   {
    "uid": "src/webfont.c",
@@ -5423,7 +5423,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 4442
+  "total": 4445
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

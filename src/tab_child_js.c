@@ -439,6 +439,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             js_result_free(&pr);
         }
         child_ext_run(cs, wxi, wxn, WX_RUN_BG);   /* only a background bundle has these */
+        child_ext_run(cs, wxi, wxn, WX_RUN_PAGE); /* only an extension page's bundle has these */
         child_ext_run(cs, wxi, wxn, WX_RUN_START);
         /* Document line of each inline script, found in document order (hp_line_of). */
         size_t *slines = (size_t *)calloc(nscripts > 0 ? nscripts : 1, sizeof *slines);
@@ -709,6 +710,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
          * javascript.enabled=false: their code is the user's opt-in, not the page's. */
         if (ok) {
             child_ext_run(cs, wxi, wxn, WX_RUN_BG);
+            child_ext_run(cs, wxi, wxn, WX_RUN_PAGE);
             child_ext_run(cs, wxi, wxn, WX_RUN_START);
             child_ext_run(cs, wxi, wxn, WX_RUN_END);
             child_ext_run(cs, wxi, wxn, WX_RUN_IDLE);

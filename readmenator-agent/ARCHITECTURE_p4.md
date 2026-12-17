@@ -79,7 +79,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `fuzz/fuzz_wasm.c` -> stddef.h, stdint.h, string.h, wasm_c_api.h
 - `fuzz/fuzz_web_storage.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_webcrypto.c` -> stdint.h, stdlib.h, string.h
-- `fuzz/fuzz_webext.c` -> stddef.h, stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_webext.c` -> stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `fuzz/fuzz_webfont.c` -> stddef.h, stdint.h
 - `fuzz/fuzz_webfont_register.c` -> stddef.h, stdint.h, stdlib.h
 - `fuzz/fuzz_wire_identity.c` -> stdint.h, stdlib.h, string.h

@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `interp_empty_cells` | function | `src/css.c:335` | `int interp_empty_cells(const char *v)` |
+| `interp_float` | function | `src/css.c:191` | `int interp_float(const char *v)` |
+| `interp_font_kerning` | function | `src/css.c:781` | `int interp_font_kerning(const char *v)` |
+| `interp_font_stretch` | function | `src/css.c:796` | `int interp_font_stretch(const char *v)` |
+| `interp_font_variant` | function | `src/css.c:356` | `int interp_font_variant(const char *v)` |
+| `interp_fontfamily` | function | `src/css.c:159` | `int interp_fontfamily(const char *v)` |
+| `interp_fontsize_ex` | function | `src/css.c:116` | `int interp_fontsize_ex(const char *v, int *abs_out)` |
+| `interp_forced_color_adjust` | function | `src/css.c:694` | `int interp_forced_color_adjust(const char *v)` |
+| `interp_gap` | function | `src/css.c:145` | `int interp_gap(const char *v)` |
 | `interp_hyphens` | function | `src/css.c:364` | `int interp_hyphens(const char *v)` |
 | `interp_image_rendering` | function | `src/css.c:658` | `int interp_image_rendering(const char *v)` |
 | `interp_isolation` | function | `src/css.c:624` | `int interp_isolation(const char *v)` |
@@ -487,14 +496,5 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 | `css_keyframe_stop` | struct | `src/css_internal.h:157` | `` |
 | `css_match` | struct | `src/css_internal.h:268` | `` |
 | `css_media_height` | function | `src/css_internal.h:471` | `int css_media_height(const css_media *m);` |
-| `css_rule` | struct | `src/css_internal.h:108` | `` |
-| `css_sheet` | struct | `src/css_internal.h:110` | `` |
-| `css_wide_keyword` | function | `src/css_internal.h:288` | `int css_wide_keyword(const char *v);` |
-| `drop_record` | function | `src/css_internal.h:457` | `void drop_record(css_drop_log *log, const char *prop, const char *val, int cause);` |
-| `emit` | function | `src/css_internal.h:66` | `* * It must exceed the most slots ANY single declaration can emit (the widest today * is the `background` shorthand...` |
-| `emit_len` | function | `src/css_internal.h:295` | `int emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);` |
-| `emit_mask_image` | function | `src/css_internal.h:356` | `int emit_mask_image(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t...` |
-| `emit_radius_corner` | function | `src/css_internal.h:387` | `int emit_radius_corner(css_decl *dst, int cap, int slot, const char *val);` |
-| `emit_spacing` | function | `src/css_internal.h:329` | `int emit_spacing(css_decl *dst, int cap, int slot, const char *val);` |
 
 Next: [SYMBOLS_p12.md](SYMBOLS_p12.md)

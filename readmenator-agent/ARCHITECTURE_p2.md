@@ -2,6 +2,8 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/find_text.c` -> `include/find_text.h`
+- `src/flex_layout.c` -> `include/flex_layout.h`
 - `src/fmp4.c` -> `include/fmp4.h`
 - `src/form.c` -> `include/form.h`
 - `src/frame_broker.c` -> `include/frame_broker.h`
@@ -409,6 +411,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/webext_store.c` -> `include/ext_api.h`
 - `src/webext_store.c` -> `include/json_lite.h`
 - `src/webext_store.c` -> `include/req_meta.h`
+- `src/webext_store.c` -> `include/url.h`
 - `src/webext_store.c` -> `include/webext.h`
 - `src/webext_store.c` -> `include/webext_store.h`
 - `src/webext_store.c` -> `include/zip_read.h`
@@ -493,8 +496,5 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_dom_debug.c` -> `include/flex_layout.h`
 - `tests/test_dom_debug.c` -> `include/page_view.h`
 - `tests/test_dom_debug.c` -> `include/render_doc.h`
-- `tests/test_dom_debug.c` -> `include/render_policy.h`
-- `tests/test_download.c` -> `include/download.h`
-- `tests/test_exact_key.c` -> `include/exact_key.h`
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

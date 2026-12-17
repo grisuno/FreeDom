@@ -276,7 +276,7 @@ So "example.com" becomes https://example.com and "best linux distro" becomes a s
 
 ### `scroll_line_px`
 
-`function` | [gui/browser_ui.c:619](../../gui/browser_ui.c#L619)
+`function` | [gui/browser_ui.c:630](../../gui/browser_ui.c#L630)
 
 ```c
 double scroll_line_px(const browser_window *w)
@@ -298,7 +298,7 @@ One body line of scroll, in pixels (the common step unit).
 
 ### `scroll_max`
 
-`function` | [gui/browser_ui.c:624](../../gui/browser_ui.c#L624)
+`function` | [gui/browser_ui.c:635](../../gui/browser_ui.c#L635)
 
 ```c
 double scroll_max(const browser_window *w)
@@ -324,7 +324,7 @@ Largest scroll offset of the current document (0 when it fits).
 
 ### `scroll_goal`
 
-`function` | [gui/browser_ui.c:651](../../gui/browser_ui.c#L651)
+`function` | [gui/browser_ui.c:662](../../gui/browser_ui.c#L662)
 
 ```c
 double scroll_goal(browser_window *w)
@@ -348,7 +348,7 @@ Steps accumulate on it, so three presses of Down are three lines.
 
 ### `scroll_animate_to_ms`
 
-`function` | [gui/browser_ui.c:658](../../gui/browser_ui.c#L658)
+`function` | [gui/browser_ui.c:669](../../gui/browser_ui.c#L669)
 
 ```c
 void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)
@@ -374,7 +374,7 @@ Scrolls the page to target (clamped to the document) over dur_ms, animated unles
 
 ### `scroll_animate_to`
 
-`function` | [gui/browser_ui.c:676](../../gui/browser_ui.c#L676)
+`function` | [gui/browser_ui.c:687](../../gui/browser_ui.c#L687)
 
 ```c
 void scroll_animate_to(browser_window *w, double target)
@@ -395,7 +395,7 @@ void scroll_animate_to(browser_window *w, double target)
 
 ### `ui_run_browser`
 
-`function` | [gui/browser_ui.c:889](../../gui/browser_ui.c#L889)
+`function` | [gui/browser_ui.c:900](../../gui/browser_ui.c#L900)
 
 ```c
 ui_status ui_run_browser(const char *start_url_arg)
@@ -419,7 +419,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `saving`
 
-`function` | [gui/browser_ui.c:914](../../gui/browser_ui.c#L914)
+`function` | [gui/browser_ui.c:925](../../gui/browser_ui.c#L925)
 
 ```c
 * disables saving (never clobber);
@@ -439,7 +439,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `redraws`
 
-`function` | [gui/browser_ui.c:1020](../../gui/browser_ui.c#L1020)
+`function` | [gui/browser_ui.c:1031](../../gui/browser_ui.c#L1031)
 
 ```c
 * so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A 4 KiB buffer overflows when * accumulated messages exceed that, since manual flushes
@@ -460,7 +460,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `moves`
 
-`function` | [gui/browser_ui.c:1033](../../gui/browser_ui.c#L1033)
+`function` | [gui/browser_ui.c:1044](../../gui/browser_ui.c#L1044)
 
 ```c
 * client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if (getenv("FREEDOM_NO_WL_GUARD") == NULL) w.wl_guard = wlg_start(w.display);
@@ -480,7 +480,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `flow`
 
-`function` | [gui/browser_ui.c:1381](../../gui/browser_ui.c#L1381)
+`function` | [gui/browser_ui.c:1392](../../gui/browser_ui.c#L1392)
 
 ```c
 * flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player frame drop);
@@ -500,7 +500,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `cost`
 
-`function` | [gui/browser_ui.c:1403](../../gui/browser_ui.c#L1403)
+`function` | [gui/browser_ui.c:1414](../../gui/browser_ui.c#L1414)
 
 ```c
 * measured cost (floor 33 ms = the existing ~30 fps ceiling): * cheap pages paint at...

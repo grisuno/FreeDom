@@ -3,6 +3,24 @@ Previous: [SYMBOLS_p26.md](SYMBOLS_p26.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_draw_paints` | function | `tests/test_text_shape.c:133` | `static void test_draw_paints(void **state)` |
+| `test_empty_slice_is_ok` | function | `tests/test_text_shape.c:60` | `static void test_empty_slice_is_ok(void **state)` |
+| `test_face_generation_moves_with_faces` | function | `tests/test_text_shape.c:535` | `static void test_face_generation_moves_with_faces(void **state)` |
+| `test_generic_keywords` | function | `tests/test_text_shape.c:371` | `static void test_generic_keywords(void **state)` |
+| `test_local_handle_real_fontconfig` | function | `tests/test_text_shape.c:444` | `static void test_local_handle_real_fontconfig(void **state)` |
+| `test_measure_matches_shape` | function | `tests/test_text_shape.c:111` | `static void test_measure_matches_shape(void **state)` |
+| `test_measure_uses_fallback_face` | function | `tests/test_text_shape.c:522` | `static void test_measure_uses_fallback_face(void **state)` |
+| `test_null_and_bad_inputs` | function | `tests/test_text_shape.c:30` | `static void test_null_and_bad_inputs(void **state)` |
+| `test_overflow_cap` | function | `tests/test_text_shape.c:123` | `static void test_overflow_cap(void **state)` |
+| `test_pick_family_strong_vs_weak` | function | `tests/test_text_shape.c:420` | `static void test_pick_family_strong_vs_weak(void **state)` |
+| `test_pick_from_list_order_and_generic_stop` | function | `tests/test_text_shape.c:393` | `static void test_pick_from_list_order_and_generic_stop(void **state)` |
+| `test_reregistered_faces_still_draw` | function | `tests/test_text_shape.c:576` | `static void test_reregistered_faces_still_draw(void **state)` |
+| `test_segment_runs` | function | `tests/test_text_shape.c:497` | `static void test_segment_runs(void **state)` |
+| `test_shape_ascii` | function | `tests/test_text_shape.c:73` | `static void test_shape_ascii(void **state)` |
+| `test_uncovered_pua_draws_nothing` | function | `tests/test_text_shape.c:161` | `static void test_uncovered_pua_draws_nothing(void **state)` |
+| `test_webfont_optical_size` | function | `tests/test_text_shape.c:281` | `static void test_webfont_optical_size(void **state)` |
+| `test_webfont_register_find_clear` | function | `tests/test_text_shape.c:323` | `static void test_webfont_register_find_clear(void **state)` |
+| `test_webfont_rejects_bad_input` | function | `tests/test_text_shape.c:179` | `static void test_webfont_rejects_bad_input(void **state)` |
 | `test_webfont_variable_weight` | function | `tests/test_text_shape.c:253` | `static void test_webfont_variable_weight(void **state)` |
 | `test_webfont_woff2_container` | function | `tests/test_text_shape.c:241` | `static void test_webfont_woff2_container(void **state)` |
 | `test_webfont_woff_container` | function | `tests/test_text_shape.c:246` | `static void test_webfont_woff_container(void **state)` |
@@ -152,33 +170,37 @@ Previous: [SYMBOLS_p26.md](SYMBOLS_p26.md)
 | `assert_true` | function | `tests/test_webext.c:239` | `assert_true(strncmp(src, "(function()` |
 | `assert_true` | function | `tests/test_webext.c:249` | `assert_true(strncmp(src, "(function()` |
 | `b` | type_alias | `tests/test_webext.c:353` | `typedef struct mz { uint8_t b[8192];` |
-| `main` | function | `tests/test_webext.c:942` | `int main(int argc, char **argv)` |
+| `main` | function | `tests/test_webext.c:1068` | `int main(int argc, char **argv)` |
 | `mz` | struct | `tests/test_webext.c:354` | `` |
 | `mz16` | function | `tests/test_webext.c:356` | `static void mz16(uint8_t *p, unsigned v)` |
 | `mz32` | function | `tests/test_webext.c:357` | `static void mz32(uint8_t *p, uint32_t v)` |
 | `mz_add` | function | `tests/test_webext.c:359` | `static void mz_add(mz *z, const char *name, const char *text)` |
 | `mz_add` | function | `tests/test_webext.c:468` | `mz_add(&x, "war/noop.js", "(function()` |
 | `mz_finish` | function | `tests/test_webext.c:379` | `static void mz_finish(mz *z)` |
-| `pump` | function | `tests/test_webext.c:627` | `static void pump(xm_router *x, tab *t, tab *bg, tab_page *pg, int from_bg, int depth)` |
+| `page_fetch` | function | `tests/test_webext.c:658` | `static int page_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bo...` |
+| `pump` | function | `tests/test_webext.c:753` | `static void pump(xm_router *x, tab *t, tab *bg, tab_page *pg, int from_bg, int depth)` |
 | `put` | function | `tests/test_webext.c:277` | `static void put(const char *rel, const char *text)` |
 | `setup_store` | function | `tests/test_webext.c:286` | `static int setup_store(void **state)` |
 | `teardown_store` | function | `tests/test_webext.c:315` | `static int teardown_store(void **state)` |
-| `test_background_messaging` | function | `tests/test_webext.c:646` | `static void test_background_messaging(void **state)` |
+| `test_background_messaging` | function | `tests/test_webext.c:772` | `static void test_background_messaging(void **state)` |
 | `test_bundle_round_trip_and_corruption` | function | `tests/test_webext.c:143` | `static void test_bundle_round_trip_and_corruption(void **state)` |
+| `test_ext_page_worker` | function | `tests/test_webext.c:670` | `static void test_ext_page_worker(void **state)` |
+| `test_ext_url` | function | `tests/test_webext.c:639` | `static void test_ext_url(void **state)` |
 | `test_i18n_expand` | function | `tests/test_webext.c:129` | `static void test_i18n_expand(void **state)` |
 | `test_js_program_wraps_without_globals` | function | `tests/test_webext.c:183` | `static void test_js_program_wraps_without_globals(void **state)` |
 | `test_manifest_background` | function | `tests/test_webext.c:200` | `static void test_manifest_background(void **state)` |
+| `test_manifest_pages` | function | `tests/test_webext.c:616` | `static void test_manifest_pages(void **state)` |
 | `test_manifest_rejects` | function | `tests/test_webext.c:115` | `static void test_manifest_rejects(void **state)` |
 | `test_match_patterns` | function | `tests/test_webext.c:27` | `static void test_match_patterns(void **state)` |
 | `test_path_ok` | function | `tests/test_webext.c:67` | `static void test_path_ok(void **state)` |
 | `test_program_takes_channel_first` | function | `tests/test_webext.c:229` | `static void test_program_takes_channel_first(void **state)` |
-| `test_store_dynamic_scripts` | function | `tests/test_webext.c:851` | `static void test_store_dynamic_scripts(void **state)` |
+| `test_store_dynamic_scripts` | function | `tests/test_webext.c:977` | `static void test_store_dynamic_scripts(void **state)` |
 | `test_store_loads_and_selects` | function | `tests/test_webext.c:322` | `static void test_store_loads_and_selects(void **state)` |
 | `test_store_loads_packages` | function | `tests/test_webext.c:400` | `static void test_store_loads_packages(void **state)` |
 | `test_store_network_rules` | function | `tests/test_webext.c:451` | `static void test_store_network_rules(void **state)` |
 | `test_worker_injects_css_and_js` | function | `tests/test_webext.c:533` | `static void test_worker_injects_css_and_js(void **state)` |
-| `test_worker_storage_on_changed` | function | `tests/test_webext.c:894` | `static void test_worker_storage_on_changed(void **state)` |
-| `wfile` | function | `tests/test_webext.c:614` | `static void wfile(const char *dir, const char *rel, const char *text)` |
+| `test_worker_storage_on_changed` | function | `tests/test_webext.c:1020` | `static void test_worker_storage_on_changed(void **state)` |
+| `wfile` | function | `tests/test_webext.c:740` | `static void wfile(const char *dir, const char *rel, const char *text)` |
 | `write_bytes` | function | `tests/test_webext.c:390` | `static void write_bytes(const char *dir, const char *name, const void *pre, size_t pl, const void...` |
 | `main` | function | `tests/test_webfont.c:251` | `int main(void)` |
 | `test_data_url_decodes_at_scan` | function | `tests/test_webfont.c:187` | `static void test_data_url_decodes_at_scan(void **state)` |

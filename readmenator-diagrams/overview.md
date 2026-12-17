@@ -5,13 +5,14 @@ graph LR
     src_page_view_internal["src: page_view_internal"]
     src_css_internal["src: css_internal"]
     src_secure_fetch["src: secure_fetch"]
-    src_text_shape["src: text_shape"]
-    include_ext_api["include: ext_api"]
+    src_ext_api["src: ext_api"]
     include_http_cache["include: http_cache"]
     gui["gui"]
+    include_mse_player["include: mse_player"]
     include_bui_chrome["include: bui_chrome"]
-    src_mse_player["src: mse_player"]
     src_tab_parent["src: tab_parent"]
+    src_text_shape["src: text_shape"]
+    src_prefetch["src: prefetch"]
     src_svg_render["src: svg_render"]
     include_download["include: download"]
     include_pres_hints["include: pres_hints"]
@@ -23,84 +24,99 @@ graph LR
     include_sha2["include: sha2"]
     include_subreq_batch["include: subreq_batch"]
     include_tab -- "calls into" --> include_bui_chrome
-    include_tab -- "depends on" --> src_mse_player
     include_tab -- "calls into" --> src_tab_parent
+    include_tab -- "calls into" --> src_text_shape
+    include_tab -- "depends on" --> src_prefetch
     include_tab -- "depends on" --> src_svg_render
     include_tab -- "depends on" --> include_download
     include_tab -- "depends on" --> include_pres_hints
     include_tab -- "calls into" --> src_tab_child_ev
-    include_tab -- "calls into" --> src_page_view
     include_tab -- "calls into" --> src_tab_internal
     include_tab -- "depends on" --> src_page_view_internal
     include_tab -- "calls into" --> src_css_internal
     include_tab -- "depends on" --> src_secure_fetch
-    include_tab -- "calls into" --> src_text_shape
-    include_tab -- "calls into" --> include_ext_api
+    include_tab -- "depends on" --> src_ext_api
     include_tab -- "depends on" --> include_http_cache
     include_tab -- "calls into" --> gui
-    include_bui_chrome -- "calls into" --> src_mse_player
+    include_tab -- "calls into" --> include_mse_player
+    include_bui_chrome -- "calls into" --> src_text_shape
+    include_bui_chrome -- "calls into" --> src_prefetch
     include_bui_chrome -- "calls into" --> src_tab_internal
     include_bui_chrome -- "calls into" --> src_page_view_internal
     include_bui_chrome -- "calls into" --> src_css_internal
-    include_bui_chrome -- "calls into" --> src_text_shape
-    src_mse_player -- "calls into" --> include_bui_chrome
-    src_mse_player -- "calls into" --> src_tab_parent
-    src_mse_player -- "calls into" --> src_tab_internal
-    src_mse_player -- "calls into" --> src_page_view_internal
-    src_mse_player -- "calls into" --> src_css_internal
-    src_mse_player -- "calls into" --> include_ext_api
-    src_mse_player -- "calls into" --> gui
+    include_bui_chrome -- "calls into" --> gui
+    include_bui_chrome -- "calls into" --> include_mse_player
     src_tab_parent -- "calls into" --> include_tab
     src_tab_parent -- "calls into" --> include_bui_chrome
-    src_tab_parent -- "calls into" --> src_mse_player
+    src_tab_parent -- "calls into" --> src_text_shape
+    src_tab_parent -- "calls into" --> src_prefetch
     src_tab_parent -- "calls into" --> src_svg_render
     src_tab_parent -- "calls into" --> src_page_view
     src_tab_parent -- "calls into" --> src_tab_internal
     src_tab_parent -- "calls into" --> src_page_view_internal
     src_tab_parent -- "calls into" --> src_css_internal
     src_tab_parent -- "calls into" --> src_secure_fetch
-    src_tab_parent -- "calls into" --> src_text_shape
-    src_tab_parent -- "calls into" --> include_ext_api
+    src_tab_parent -- "calls into" --> src_ext_api
     src_tab_parent -- "calls into" --> gui
+    src_tab_parent -- "calls into" --> include_mse_player
+    src_text_shape -- "calls into" --> include_tab
+    src_text_shape -- "calls into" --> src_tab_parent
+    src_text_shape -- "calls into" --> src_prefetch
+    src_text_shape -- "calls into" --> src_tab_internal
+    src_text_shape -- "depends on" --> src_page_view_internal
+    src_text_shape -- "calls into" --> src_css_internal
+    src_text_shape -- "calls into" --> src_secure_fetch
+    src_text_shape -- "calls into" --> src_ext_api
+    src_text_shape -- "calls into" --> gui
+    src_text_shape -- "calls into" --> include_mse_player
+    src_prefetch -- "calls into" --> include_tab
+    src_prefetch -- "calls into" --> src_tab_parent
+    src_prefetch -- "calls into" --> src_text_shape
+    src_prefetch -- "calls into" --> src_tab_internal
+    src_prefetch -- "calls into" --> src_css_internal
+    src_prefetch -- "calls into" --> src_ext_api
+    src_prefetch -- "calls into" --> gui
+    src_prefetch -- "calls into" --> include_mse_player
     src_svg_render -- "calls into" --> include_tab
     src_svg_render -- "calls into" --> include_bui_chrome
-    src_svg_render -- "calls into" --> src_mse_player
+    src_svg_render -- "calls into" --> src_text_shape
+    src_svg_render -- "calls into" --> src_prefetch
     src_svg_render -- "calls into" --> src_tab_child_ev
     src_svg_render -- "calls into" --> src_tab_internal
     src_svg_render -- "calls into" --> include_subreq_batch
     src_svg_render -- "calls into" --> src_page_view_internal
     src_svg_render -- "calls into" --> src_css_internal
     src_svg_render -- "calls into" --> src_secure_fetch
-    src_svg_render -- "calls into" --> src_text_shape
-    src_svg_render -- "calls into" --> include_ext_api
+    src_svg_render -- "calls into" --> src_ext_api
     src_svg_render -- "calls into" --> gui
+    src_svg_render -- "calls into" --> include_mse_player
     include_download -- "calls into" --> src_tab_internal
     include_download -- "calls into" --> src_css_internal
     include_download -- "calls into" --> gui
+    include_download -- "calls into" --> include_mse_player
     include_pres_hints -- "calls into" --> src_tab_internal
     include_pres_hints -- "depends on" --> src_page_view_internal
     include_pres_hints -- "calls into" --> src_css_internal
     include_pres_hints -- "calls into" --> gui
     src_tab_child_ev -- "calls into" --> include_tab
     src_tab_child_ev -- "calls into" --> src_tab_parent
+    src_tab_child_ev -- "calls into" --> src_text_shape
     src_tab_child_ev -- "calls into" --> src_svg_render
     src_tab_child_ev -- "calls into" --> src_tab_internal
     src_tab_child_ev -- "calls into" --> src_page_view_internal
     src_tab_child_ev -- "calls into" --> src_css_internal
     src_tab_child_ev -- "calls into" --> src_secure_fetch
-    src_tab_child_ev -- "calls into" --> src_text_shape
-    src_tab_child_ev -- "calls into" --> include_ext_api
+    src_tab_child_ev -- "calls into" --> src_ext_api
     src_tab_child_ev -- "calls into" --> gui
     src_page_view -- "calls into" --> src_tab_internal
     src_page_view -- "calls into" --> src_page_view_internal
     src_page_view -- "calls into" --> src_css_internal
     include_media_probe -- "calls into" --> src_tab_internal
-    include_sel_syntax -- "calls into" --> src_tab_internal
-    include_sel_syntax -- "calls into" --> src_page_view_internal
     src_tab_internal -- "calls into" --> include_tab
     src_tab_internal -- "calls into" --> include_bui_chrome
-    src_tab_internal -- "calls into" --> src_mse_player
     src_tab_internal -- "calls into" --> src_tab_parent
+    src_tab_internal -- "calls into" --> src_text_shape
+    src_tab_internal -- "calls into" --> src_prefetch
     src_tab_internal -- "calls into" --> src_svg_render
     src_tab_internal -- "calls into" --> src_tab_child_ev
     src_tab_internal -- "calls into" --> src_page_view
@@ -111,22 +127,26 @@ graph LR
     src_tab_internal -- "calls into" --> src_page_view_internal
     src_tab_internal -- "calls into" --> src_css_internal
     src_tab_internal -- "calls into" --> src_secure_fetch
-    src_tab_internal -- "calls into" --> src_text_shape
-    src_tab_internal -- "calls into" --> include_ext_api
+    src_tab_internal -- "calls into" --> src_ext_api
     src_tab_internal -- "calls into" --> gui
-    tools -- "calls into" --> src_mse_player
+    src_tab_internal -- "calls into" --> include_mse_player
+    include_sel_syntax -- "calls into" --> src_tab_internal
+    include_sel_syntax -- "calls into" --> src_page_view_internal
     tools -- "calls into" --> include_download
-    tools -- "calls into" --> src_tab_internal
     tools -- "calls into" --> src_css_internal
     tools -- "calls into" --> src_secure_fetch
     tools -- "calls into" --> gui
+    tools -- "calls into" --> include_mse_player
     include_sha2 -- "calls into" --> src_tab_internal
+    include_sha2 -- "calls into" --> include_mse_player
     include_subreq_batch -- "calls into" --> include_tab
     include_subreq_batch -- "calls into" --> src_tab_internal
+    include_subreq_batch -- "calls into" --> include_mse_player
     src_page_view_internal -- "calls into" --> include_tab
     src_page_view_internal -- "calls into" --> include_bui_chrome
-    src_page_view_internal -- "calls into" --> src_mse_player
     src_page_view_internal -- "calls into" --> src_tab_parent
+    src_page_view_internal -- "calls into" --> src_text_shape
+    src_page_view_internal -- "calls into" --> src_prefetch
     src_page_view_internal -- "calls into" --> src_svg_render
     src_page_view_internal -- "depends on" --> include_pres_hints
     src_page_view_internal -- "calls into" --> src_tab_child_ev
@@ -134,58 +154,52 @@ graph LR
     src_page_view_internal -- "calls into" --> src_tab_internal
     src_page_view_internal -- "calls into" --> src_css_internal
     src_page_view_internal -- "calls into" --> src_secure_fetch
-    src_page_view_internal -- "calls into" --> src_text_shape
-    src_page_view_internal -- "calls into" --> include_ext_api
+    src_page_view_internal -- "calls into" --> src_ext_api
     src_page_view_internal -- "calls into" --> include_http_cache
     src_page_view_internal -- "calls into" --> gui
-    src_css_internal -- "calls into" --> src_mse_player
+    src_page_view_internal -- "calls into" --> include_mse_player
+    src_css_internal -- "calls into" --> src_text_shape
     src_css_internal -- "calls into" --> src_tab_internal
     src_css_internal -- "calls into" --> src_page_view_internal
-    src_css_internal -- "calls into" --> src_text_shape
-    src_css_internal -- "calls into" --> include_ext_api
+    src_css_internal -- "calls into" --> src_ext_api
     src_css_internal -- "calls into" --> include_http_cache
     src_css_internal -- "calls into" --> gui
+    src_css_internal -- "calls into" --> include_mse_player
     src_secure_fetch -- "calls into" --> include_tab
     src_secure_fetch -- "calls into" --> include_bui_chrome
-    src_secure_fetch -- "calls into" --> src_mse_player
     src_secure_fetch -- "calls into" --> src_tab_parent
     src_secure_fetch -- "calls into" --> include_download
     src_secure_fetch -- "calls into" --> src_tab_internal
     src_secure_fetch -- "calls into" --> src_page_view_internal
     src_secure_fetch -- "calls into" --> src_css_internal
-    src_secure_fetch -- "calls into" --> src_text_shape
+    src_secure_fetch -- "calls into" --> src_ext_api
     src_secure_fetch -- "calls into" --> include_http_cache
     src_secure_fetch -- "calls into" --> gui
-    src_text_shape -- "calls into" --> include_tab
-    src_text_shape -- "calls into" --> include_bui_chrome
-    src_text_shape -- "calls into" --> src_tab_parent
-    src_text_shape -- "calls into" --> src_tab_internal
-    src_text_shape -- "calls into" --> src_page_view_internal
-    src_text_shape -- "calls into" --> src_css_internal
-    src_text_shape -- "calls into" --> src_secure_fetch
-    src_text_shape -- "calls into" --> include_ext_api
-    src_text_shape -- "calls into" --> gui
-    include_ext_api -- "calls into" --> include_tab
-    include_ext_api -- "calls into" --> include_bui_chrome
-    include_ext_api -- "calls into" --> src_mse_player
-    include_ext_api -- "calls into" --> src_tab_parent
-    include_ext_api -- "calls into" --> src_tab_internal
-    include_ext_api -- "calls into" --> src_page_view_internal
-    include_ext_api -- "calls into" --> src_css_internal
-    include_ext_api -- "calls into" --> src_text_shape
-    include_ext_api -- "calls into" --> gui
+    src_secure_fetch -- "calls into" --> include_mse_player
+    src_ext_api -- "calls into" --> include_tab
+    src_ext_api -- "calls into" --> include_bui_chrome
+    src_ext_api -- "calls into" --> src_tab_parent
+    src_ext_api -- "calls into" --> src_text_shape
+    src_ext_api -- "calls into" --> src_page_view
+    src_ext_api -- "calls into" --> src_tab_internal
+    src_ext_api -- "calls into" --> src_page_view_internal
+    src_ext_api -- "calls into" --> src_css_internal
+    src_ext_api -- "calls into" --> gui
+    src_ext_api -- "calls into" --> include_mse_player
     include_http_cache -- "calls into" --> include_bui_chrome
+    include_http_cache -- "calls into" --> src_text_shape
     include_http_cache -- "calls into" --> src_tab_internal
     include_http_cache -- "calls into" --> src_page_view_internal
     include_http_cache -- "calls into" --> src_css_internal
     include_http_cache -- "calls into" --> src_secure_fetch
-    include_http_cache -- "calls into" --> src_text_shape
-    include_http_cache -- "calls into" --> include_ext_api
+    include_http_cache -- "calls into" --> src_ext_api
     include_http_cache -- "calls into" --> gui
+    include_http_cache -- "calls into" --> include_mse_player
     gui -- "calls into" --> include_tab
     gui -- "calls into" --> include_bui_chrome
-    gui -- "calls into" --> src_mse_player
     gui -- "calls into" --> src_tab_parent
+    gui -- "calls into" --> src_text_shape
+    gui -- "calls into" --> src_prefetch
     gui -- "calls into" --> src_svg_render
     gui -- "calls into" --> include_download
     gui -- "calls into" --> include_pres_hints
@@ -193,20 +207,30 @@ graph LR
     gui -- "calls into" --> src_page_view_internal
     gui -- "calls into" --> src_css_internal
     gui -- "calls into" --> src_secure_fetch
-    gui -- "calls into" --> src_text_shape
-    gui -- "calls into" --> include_ext_api
+    gui -- "calls into" --> src_ext_api
     gui -- "calls into" --> include_http_cache
+    gui -- "calls into" --> include_mse_player
+    include_mse_player -- "calls into" --> include_tab
+    include_mse_player -- "calls into" --> include_bui_chrome
+    include_mse_player -- "calls into" --> src_tab_parent
+    include_mse_player -- "calls into" --> src_prefetch
+    include_mse_player -- "calls into" --> src_tab_internal
+    include_mse_player -- "calls into" --> src_page_view_internal
+    include_mse_player -- "calls into" --> src_css_internal
+    include_mse_player -- "calls into" --> src_ext_api
+    include_mse_player -- "calls into" --> gui
     click include_tab href "./include_tab.md" "Details"
     click src_tab_internal href "./src_tab_internal.md" "Details"
     click src_page_view_internal href "./src_page_view_internal.md" "Details"
     click src_css_internal href "./src_css_internal.md" "Details"
     click src_secure_fetch href "./src_secure_fetch.md" "Details"
-    click src_text_shape href "./src_text_shape.md" "Details"
-    click include_ext_api href "./include_ext_api.md" "Details"
+    click src_ext_api href "./src_ext_api.md" "Details"
     click include_http_cache href "./include_http_cache.md" "Details"
+    click include_mse_player href "./include_mse_player.md" "Details"
     click include_bui_chrome href "./include_bui_chrome.md" "Details"
-    click src_mse_player href "./src_mse_player.md" "Details"
     click src_tab_parent href "./src_tab_parent.md" "Details"
+    click src_text_shape href "./src_text_shape.md" "Details"
+    click src_prefetch href "./src_prefetch.md" "Details"
     click src_svg_render href "./src_svg_render.md" "Details"
     click include_download href "./include_download.md" "Details"
     click include_pres_hints href "./include_pres_hints.md" "Details"
@@ -215,26 +239,26 @@ graph LR
 
 ## Details
 
-Static architecture map of 684 files (c, h, inc, js, py, sh) in 22 components: include: tab, src: tab_internal, src: page_view_internal, src: css_internal, src: secure_fetch, src: text_shape, include: ext_api, include: http_cache. Structure is extracted statically without LLM calls; component prose may be enriched locally.
+Static architecture map of 684 files (c, h, inc, js, py, sh) in 23 components: include: tab, src: tab_internal, src: page_view_internal, src: css_internal, src: secure_fetch, src: ext_api, include: http_cache, gui. Structure is extracted statically without LLM calls; component prose may be enriched locally.
 
 ### include: tab (1)
 
-include: tab groups 110 files (c, h) around FREEDOM_BUI_WINDOW_H, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT, UI_BTN_MIDDLE. libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
+include: tab groups 104 files (c, h) around FREEDOM_BUI_WINDOW_H, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT, UI_BTN_MIDDLE. libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
 
 **Related Classes/Methods**:
 
-- <a href="../gui/bui_window.h#L7-L122">gui/bui_window.h::FREEDOM_BUI_WINDOW_H</a>
+- <a href="../gui/bui_window.h#L7-L123">gui/bui_window.h::FREEDOM_BUI_WINDOW_H</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_TOOLBAR_H</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_MARGIN</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_BTN_LEFT</a>
-- <a href="../gui/bui_window.h#L126-L129">gui/bui_window.h::UI_BTN_MIDDLE</a>
-- <a href="../gui/bui_window.h#L130-L134">gui/bui_window.h::UI_LIST_INDENT</a>
+- <a href="../gui/bui_window.h#L127-L130">gui/bui_window.h::UI_BTN_MIDDLE</a>
+- <a href="../gui/bui_window.h#L131-L135">gui/bui_window.h::UI_LIST_INDENT</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_SCROLLBAR_W</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_SCROLLBAR_MIN</a>
 
 ### src: tab_internal (2)
 
-src: tab_internal groups 107 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
+src: tab_internal groups 102 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
 **Related Classes/Methods**:
 
@@ -292,9 +316,9 @@ src: secure_fetch groups 45 files (c, h) around FREEDOM_SECURE_FETCH_H, validato
 - <a href="../include/secure_fetch.h">include/secure_fetch.h::SF_META_MAX</a>
 - <a href="../include/secure_fetch.h">include/secure_fetch.h::SF_RESPONSE_HEADERS_MAX</a>
 
-### src: text_shape (6)
+### src: ext_api (6)
 
-src: text_shape groups 44 files (c, h) around FREEDOM_REQ_META_H, RQM_REFERER_MAX, RQM_ORIGIN_MAX, rqm_accept, rqm_dest_token. libFuzzer harness for hls (spec/hls.md): hostile playlist text, hostile
+src: ext_api groups 44 files (c, h) around FREEDOM_REQ_META_H, RQM_REFERER_MAX, RQM_ORIGIN_MAX, rqm_accept, rqm_dest_token. ref_glob: #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include...
 
 **Related Classes/Methods**:
 
@@ -307,22 +331,7 @@ src: text_shape groups 44 files (c, h) around FREEDOM_REQ_META_H, RQM_REFERER_MA
 - <a href="../include/req_meta.h">include/req_meta.h::rqm_priority</a>
 - <a href="../include/req_meta.h#L26-L29">include/req_meta.h::rqm_is_navigation</a>
 
-### include: ext_api (7)
-
-include: ext_api groups 34 files (c, h) around FREEDOM_JSON_LITE_H, JSL_MAX_TEXT, JSL_MAX_NODES, JSL_MAX_NODES_LARGE, JSL_MAX_DEPTH. ref_glob: #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include...
-
-**Related Classes/Methods**:
-
-- <a href="../include/json_lite.h#L2-L17">include/json_lite.h::FREEDOM_JSON_LITE_H</a>
-- <a href="../include/json_lite.h">include/json_lite.h::JSL_MAX_TEXT</a>
-- <a href="../include/json_lite.h">include/json_lite.h::JSL_MAX_NODES</a>
-- <a href="../include/json_lite.h">include/json_lite.h::JSL_MAX_NODES_LARGE</a>
-- <a href="../include/json_lite.h#L21-L27">include/json_lite.h::JSL_MAX_DEPTH</a>
-- <a href="../include/json_lite.h">include/json_lite.h::JSL_COMMENTS</a>
-- <a href="../include/json_lite.h">include/json_lite.h::JSL_LARGE</a>
-- <a href="../include/json_lite.h#L30-L34">include/json_lite.h::jsl_doc</a>
-
-### include: http_cache (8)
+### include: http_cache (7)
 
 include: http_cache groups 32 files (c, h) around FREEDOM_LOCAL_STORE_H, LS_KEY_LEN, LS_SALT_LEN, LS_NONCE_LEN, LS_TAG_LEN. storage_restore: storage.local/sync of ext i from its sealed file...
 
@@ -337,7 +346,7 @@ include: http_cache groups 32 files (c, h) around FREEDOM_LOCAL_STORE_H, LS_KEY_
 - <a href="../include/local_store.h">include/local_store.h::LS_OVERHEAD</a>
 - <a href="../include/local_store.h#L32-L33">include/local_store.h::LS_MAX_PLAINTEXT</a>
 
-### gui (9)
+### gui (8)
 
 gui groups 30 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. now_ms: Owns the window lifecycle: shm buffers, the redraw entry point, the pointer...
 
@@ -352,24 +361,9 @@ gui groups 30 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, app
 - <a href="../gui/bui_shared.h">gui/bui_shared.h::read_file</a>
 - <a href="../gui/bui_shared.h">gui/bui_shared.h::read_file_bounded</a>
 
-### include: bui_chrome (10)
+### include: mse_player (9)
 
-include: bui_chrome groups 24 files (c, h) around FREEDOM_APP_MENU_H, AM_PANEL_W, AM_ROW_H, AM_ROW_MIN_H, AM_ZOOM_H. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
-
-**Related Classes/Methods**:
-
-- <a href="../include/app_menu.h#L2-L14">include/app_menu.h::FREEDOM_APP_MENU_H</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_PANEL_W</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_ROW_H</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_ROW_MIN_H</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_ZOOM_H</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_SEP_H</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_PAD</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_GAP_Y</a>
-
-### src: mse_player (11)
-
-src: mse_player groups 24 files (c, h) around FREEDOM_MSE_STORE_H, MST_MAX_SEGS, MST_MAX_INITS, MST_MAX_INIT_BYTES, MST_MAX_BYTES_VIDEO. fuzz_media_convert -- one converter across frames of hostile geometry and pixel format
+include: mse_player groups 28 files (c, h) around FREEDOM_MSE_STORE_H, MST_MAX_SEGS, MST_MAX_INITS, MST_MAX_INIT_BYTES, MST_MAX_BYTES_VIDEO. fuzz_css_import -- hostile stylesheet text through the @import prelude reader
 
 **Related Classes/Methods**:
 
@@ -382,9 +376,24 @@ src: mse_player groups 24 files (c, h) around FREEDOM_MSE_STORE_H, MST_MAX_SEGS,
 - <a href="../include/mse_store.h#L23-L24">include/mse_store.h::MST_GAP_US</a>
 - <a href="../include/mse_store.h">include/mse_store.h::mst_init</a>
 
-### src: tab_parent (12)
+### include: bui_chrome (10)
 
-src: tab_parent groups 21 files (c, h) around FREEDOM_GL_WIRE_H, GLW_MAX_STREAM, GLW_MAX_ARGS, GLW_MAX_OBJECTS, GLW_MAX_DIM. fuzz_gl_wire -- hostile WebGL command streams (spec/webgl.md).
+include: bui_chrome groups 26 files (c, h) around FREEDOM_HLS_H, hls_status, hls_segment, hls_variant, hls_playlist. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
+
+**Related Classes/Methods**:
+
+- <a href="../include/hls.h#L2-L20">include/hls.h::FREEDOM_HLS_H</a>
+- <a href="../include/hls.h#L21-L28">include/hls.h::hls_status</a>
+- <a href="../include/hls.h#L29-L35">include/hls.h::hls_segment</a>
+- <a href="../include/hls.h#L36-L44">include/hls.h::hls_variant</a>
+- <a href="../include/hls.h#L45-L64">include/hls.h::hls_playlist</a>
+- <a href="../include/hls.h#L65-L67">include/hls.h::hls_select_variant</a>
+- <a href="../include/hls.h#L68-L73">include/hls.h::resolved</a>
+- <a href="../include/hls.h#L74-L76">include/hls.h::hls_playlist_free</a>
+
+### src: tab_parent (11)
+
+src: tab_parent groups 26 files (c, h) around FREEDOM_GL_WIRE_H, GLW_MAX_STREAM, GLW_MAX_ARGS, GLW_MAX_OBJECTS, GLW_MAX_DIM. fuzz_gl_wire -- hostile WebGL command streams (spec/webgl.md).
 
 **Related Classes/Methods**:
 
@@ -397,7 +406,37 @@ src: tab_parent groups 21 files (c, h) around FREEDOM_GL_WIRE_H, GLW_MAX_STREAM,
 - <a href="../include/gl_wire.h">include/gl_wire.h::GLW_MAX_NAME</a>
 - <a href="../include/gl_wire.h">include/gl_wire.h::GLW_MAX_BUFFER</a>
 
-### src: svg_render (13)
+### src: text_shape (12)
+
+src: text_shape groups 17 files (c, h) around FREEDOM_DATA_URL_H, allocation, du_status, DU_MAX_ENCODED_LEN, du_is_data_url. libFuzzer harness for the webfont lookahead scanner (spec/webfont.md).
+
+**Related Classes/Methods**:
+
+- <a href="../include/data_url.h#L2-L20">include/data_url.h::FREEDOM_DATA_URL_H</a>
+- <a href="../include/data_url.h#L21-L26">include/data_url.h::allocation</a>
+- <a href="../include/data_url.h#L27-L42">include/data_url.h::du_status</a>
+- <a href="../include/data_url.h#L43-L45">include/data_url.h::DU_MAX_ENCODED_LEN</a>
+- <a href="../include/data_url.h#L46-L58">include/data_url.h::du_is_data_url</a>
+- <a href="../include/data_url.h#L59-L64">include/data_url.h::worker</a>
+- <a href="../include/data_url.h#L65-L78">include/data_url.h::closed</a>
+- <a href="../include/webfont.h#L2-L19">include/webfont.h::FREEDOM_WEBFONT_H</a>
+
+### src: prefetch (13)
+
+src: prefetch groups 17 files (c, h) around FREEDOM_LINK_NAV_H, LN_MAX_TARGET, dropped, LN_MAX_FRAGMENT, ln_action. Fuzzer for link_preview (spec/link_preview.md): input = base NUL href.
+
+**Related Classes/Methods**:
+
+- <a href="../include/link_nav.h#L2-L32">include/link_nav.h::FREEDOM_LINK_NAV_H</a>
+- <a href="../include/link_nav.h#L33-L35">include/link_nav.h::LN_MAX_TARGET</a>
+- <a href="../include/link_nav.h#L36-L37">include/link_nav.h::dropped</a>
+- <a href="../include/link_nav.h#L38-L39">include/link_nav.h::LN_MAX_FRAGMENT</a>
+- <a href="../include/link_nav.h#L40-L45">include/link_nav.h::ln_action</a>
+- <a href="../include/link_nav.h#L46-L53">include/link_nav.h::ln_target_kind</a>
+- <a href="../include/link_nav.h#L54-L60">include/link_nav.h::ln_block_reason</a>
+- <a href="../include/link_nav.h">include/link_nav.h::action</a>
+
+### src: svg_render (14)
 
 src: svg_render groups 15 files (c, h) around FREEDOM_IMAGE_DECODE_H, guards, img_format, img_status, img_pixels. poke_and_free: Touch every claimed pixel corner so the sanitizer flags an...
 
@@ -412,7 +451,7 @@ src: svg_render groups 15 files (c, h) around FREEDOM_IMAGE_DECODE_H, guards, im
 - <a href="../include/image_decode.h#L67-L70">include/image_decode.h::IMG_MAX_SCALE</a>
 - <a href="../include/image_decode.h">include/image_decode.h::IMG_MAX_DIM</a>
 
-### include: download (14)
+### include: download (15)
 
 include: download groups 8 files (c, h) around FREEDOM_PDF_EXPORT_H, PE_NAME_MAX, PE_EXT, PE_EXT_PNG, PE_FALLBACK_NAME. dl_should_download: 1 if the response should be saved (attachment, or a non-renderable...
 
@@ -427,7 +466,7 @@ include: download groups 8 files (c, h) around FREEDOM_PDF_EXPORT_H, PE_NAME_MAX
 - <a href="../include/pdf_export.h#L46-L50">include/pdf_export.h::fallback</a>
 - <a href="../include/pdf_export.h">include/pdf_export.h::trusted</a>
 
-### include: pres_hints (15)
+### include: pres_hints (16)
 
 include: pres_hints groups 7 files (c, h) around FREEDOM_TABLE_LAYOUT_H, TL_MAX_COLS, TL_WIDTH_MAX, TL_PER_MILLE, col. libFuzzer harness for table_layout and pres_hints (spec/table_layout.md...
 
@@ -442,7 +481,7 @@ include: pres_hints groups 7 files (c, h) around FREEDOM_TABLE_LAYOUT_H, TL_MAX_
 - <a href="../include/table_layout.h#L41-L52">include/table_layout.h::px</a>
 - <a href="../include/table_layout.h#L53-L56">include/table_layout.h::tl_intrinsic</a>
 
-### src: tab_child_ev (16)
+### src: tab_child_ev (17)
 
 src: tab_child_ev groups 7 files (c, h) around FREEDOM_WEBCRYPTO_H, WCR_MAX_SCALAR, WCR_MAX_POINT, WCR_MAX_DER, WCR_MAX_DIGEST. webcrypto (spec/webcrypto.md) over hostile key material and ciphertext -- what a page...
 
@@ -457,7 +496,7 @@ src: tab_child_ev groups 7 files (c, h) around FREEDOM_WEBCRYPTO_H, WCR_MAX_SCAL
 - <a href="../include/webcrypto.h">include/webcrypto.h::wcr_point_len</a>
 - <a href="../include/webcrypto.h#L21-L22">include/webcrypto.h::wcr_hash_len</a>
 
-### src: page_view (17)
+### src: page_view (18)
 
 src: page_view groups 5 files (c, h) around FREEDOM_STYLE_SET_H, sts_keep_mask, lower_ascii, oracle_layer, LLVMFuzzerTestOneInput. libFuzzer: sts_keep_mask over hostile texts (spec/style_set.md).
 
@@ -472,7 +511,7 @@ src: page_view groups 5 files (c, h) around FREEDOM_STYLE_SET_H, sts_keep_mask, 
 - <a href="../src/page_view.c#L32-L50">src/page_view.c::round_pct</a>
 - <a href="../src/page_view.c#L51-L64">src/page_view.c::cp1252_to_ucs</a>
 
-### include: media_probe (18)
+### include: media_probe (19)
 
 include: media_probe groups 4 files (c, h) around FREEDOM_MEDIA_PROBE_H, MPR_MAX_DEPTH, MPR_MAX_BOXES, MPR_MAX_DIM, MPR_MAX_DURATION_S. mp4_walk: typedef struct walk { int boxes; mpr_info *out; int have_meta; } walk...
 
@@ -487,7 +526,7 @@ include: media_probe groups 4 files (c, h) around FREEDOM_MEDIA_PROBE_H, MPR_MAX
 - <a href="../include/media_probe.h">include/media_probe.h::container</a>
 - <a href="../include/media_probe.h#L23-L29">include/media_probe.h::mpr_info</a>
 
-### include: sel_syntax (19)
+### include: sel_syntax (20)
 
 include: sel_syntax groups 4 files (c, h) around FREEDOM_SEL_SYNTAX_H, SX_MAX_DEPTH, sx_valid, LLVMFuzzerTestOneInput, FAIL. sel_syntax (spec/sel_syntax.md) over hostile selector strings.
 
@@ -502,7 +541,7 @@ include: sel_syntax groups 4 files (c, h) around FREEDOM_SEL_SYNTAX_H, SX_MAX_DE
 - <a href="../src/sel_syntax.c">src/sel_syntax.c::is_ws</a>
 - <a href="../src/sel_syntax.c#L14-L16">src/sel_syntax.c::is_hex</a>
 
-### tools (20)
+### tools (21)
 
 tools groups 4 files (py) around start_display, one_run, main, phase_ms, one_page. guiscroll -- what one frame costs in the REAL Freedom window while the user scrolls....
 
@@ -517,7 +556,7 @@ tools groups 4 files (py) around start_display, one_run, main, phase_ms, one_pag
 - <a href="../tools/guiscroll.py#L149-L156">tools/guiscroll.py::procs_display</a>
 - <a href="../tools/guishot.py#L47-L51">tools/guishot.py::xdo</a>
 
-### include: sha2 (21)
+### include: sha2 (22)
 
 include: sha2 groups 3 files (c, h) around FREEDOM_SHA2_H, sha_alg, SHA_MAX_DIGEST, sha_digest_len, sha_alg_from_name. sha_digest_len: sha2 -- one-shot SHA-1 / SHA-256 / SHA-384 / SHA-512 (FIPS 180-4)...
 
@@ -532,7 +571,7 @@ include: sha2 groups 3 files (c, h) around FREEDOM_SHA2_H, sha_alg, SHA_MAX_DIGE
 - <a href="../src/sha2.c">src/sha2.c::ROR32</a>
 - <a href="../src/sha2.c">src/sha2.c::ROL32</a>
 
-### include: subreq_batch (22)
+### include: subreq_batch (23)
 
 include: subreq_batch groups 3 files (c, h) around SUBREQ_BATCH_H, SQB_MAX_JOBS, sqb_req, ok, sqb_res. sqb_res: #include <stddef.h> #define SQB_MAX_JOBS 64 typedef struct sqb_req { const...
 
