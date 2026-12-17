@@ -2,6 +2,7 @@
 Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 
 ## Internal Dependencies (continued)
+- `tests/test_frame_host.c` -> `include/frame_broker.h`
 - `tests/test_frame_host.c` -> `include/frame_host.h`
 - `tests/test_frame_host.c` -> `include/media_frames.h`
 - `tests/test_frame_host.c` -> `include/msg_port.h`

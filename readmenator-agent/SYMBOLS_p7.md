@@ -3,6 +3,13 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `hp_get_title` | function | `include/html_parse.h:73` | `char *hp_get_title(const hp_document *doc, size_t *out_len);` |
+| `hp_line_of` | function | `include/html_parse.h:94` | `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from);` |
+| `hp_script` | struct | `include/html_parse.h:79` | `` |
+| `hp_script_count` | function | `include/html_parse.h:67` | `size_t hp_script_count(const hp_document *doc);` |
+| `hp_status` | enum | `include/html_parse.h:22` | `` |
+| `hp_stylesheet` | struct | `include/html_parse.h:127` | `` |
+| `max_bytes` | type_alias | `include/html_parse.h:31` | `typedef struct hp_config { size_t max_bytes;` |
 | `modules` | function | `include/html_parse.h:102` | `* ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html...` |
 | `src` | function | `include/html_parse.h:98` | `* carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present...` |
 | `FREEDOM_HTTP_CACHE_H` | macro | `include/http_cache.h:2` | `#define FREEDOM_HTTP_CACHE_H` |
@@ -489,12 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `MW_MAX_PAYLOAD` | macro | `include/mse_wire.h:21` | `#define MW_MAX_PAYLOAD` |
 | `MW_MAX_PLAYERS` | macro | `include/mse_wire.h:18` | `#define MW_MAX_PLAYERS` |
 | `MW_MAX_RANGES` | macro | `include/mse_wire.h:20` | `#define MW_MAX_RANGES` |
-| `MW_MAX_RATE` | macro | `include/mse_wire.h:24` | `#define MW_MAX_RATE` |
-| `MW_MAX_SB` | macro | `include/mse_wire.h:19` | `#define MW_MAX_SB` |
-| `MW_MAX_TIME_US` | macro | `include/mse_wire.h:22` | `#define MW_MAX_TIME_US` |
-| `MW_RATE_ONE` | macro | `include/mse_wire.h:23` | `#define MW_RATE_ONE` |
-| `mw_op` | enum | `include/mse_wire.h:26` | `` |
-| `mw_read_rep` | function | `include/mse_wire.h:72` | `int mw_read_rep(mw_io r, void *ctx, mw_rep *p);` |
-| `mw_read_req` | function | `include/mse_wire.h:70` | `int mw_read_req(mw_io r, void *ctx, mw_req *q);` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

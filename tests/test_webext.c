@@ -465,6 +465,7 @@ static void test_store_network_rules(void **state) {
     mz_add(&x, "rules/b.json",
            "[{\"id\":9,\"action\":{\"type\":\"block\"},\"condition\":{\"urlFilter\":\"||off.test^\"}}]");
     mz_add(&x, "war/noop.js", "(function(){})();");
+    mz_add(&x, "war/dyn.js", "dyn();");
     mz_finish(&x);
     write_bytes(root, "blocker.zip", NULL, 0, x.b, x.n);
     mz y = {0};       /* the same rules without the permission: ignored */
@@ -492,6 +493,33 @@ static void test_store_network_rules(void **state) {
     assert_memory_equal(body, "(function(){})();", 17);
     assert_null(wxs_redirect_body(s, r.ext, "war/other.js", &n));
     assert_int_equal(wxs_net_decide(NULL, "https://x.ads.test/", page, RQM_IMAGE, NULL).verdict, DNR_PASS);
+
+    /* run time (spec/dnr.md 1b): b on, a off, plus a dynamic block and a dynamic redirect */
+    static const char ids[] = "[\"b\"]";
+    static const char rules[] =
+        "[{\"id\":5,\"action\":{\"type\":\"block\"},\"condition\":{\"urlFilter\":\"||dyn.test^\"}},"
+        " {\"id\":6,\"action\":{\"type\":\"redirect\",\"redirect\":{\"extensionPath\":\"/war/dyn.js\"}},"
+        "  \"condition\":{\"urlFilter\":\"/w.js\",\"resourceTypes\":[\"script\"]}}]";
+    assert_int_equal(wxs_set_net(s, 0, "[\"zz\"]", 6, "[]", 2), -1);   /* undeclared ruleset */
+    assert_int_equal(wxs_net_decide(s, "https://x.ads.test/a.png", page, RQM_IMAGE, NULL).verdict, DNR_BLOCK);
+    assert_int_equal(wxs_set_net(s, 0, ids, sizeof ids - 1, rules, sizeof rules - 1), 0);
+    assert_int_equal(wxs_net_decide(s, "https://x.ads.test/a.png", page, RQM_IMAGE, NULL).verdict, DNR_PASS);
+    assert_int_equal(wxs_net_decide(s, "https://off.test/a.png", page, RQM_IMAGE, NULL).verdict, DNR_BLOCK);
+    assert_int_equal(wxs_net_decide(s, "https://a.dyn.test/p", page, RQM_IMAGE, NULL).verdict, DNR_BLOCK);
+    r = wxs_net_decide(s, "https://cdn.test/w.js", page, RQM_SCRIPT, NULL);
+    assert_int_equal(r.verdict, DNR_REDIRECT);
+    body = wxs_redirect_body(s, r.ext, r.path, &n);
+    assert_non_null(body);
+    assert_memory_equal(body, "dyn();", 6);
+    assert_non_null(wxs_redirect_body(s, 0, "war/noop.js", &n));       /* never dropped */
+    assert_int_equal(wxs_net_rule_count(s), 3);
+    /* the extension without the permission gets nothing */
+    assert_int_equal(wxs_set_net(s, 1, "[]", 2, rules, sizeof rules - 1), 0);
+    assert_int_equal(wxs_net_rule_count(s), 3);
+    /* back to nothing at all */
+    assert_int_equal(wxs_set_net(s, 0, "[]", 2, "[]", 2), 0);
+    assert_int_equal(wxs_net_rule_count(s), 0);
+    assert_int_equal(wxs_net_decide(s, "https://off.test/a.png", page, RQM_IMAGE, NULL).verdict, DNR_PASS);
     wxs_free(s);
     char cmd[128];
     snprintf(cmd, sizeof cmd, "rm -rf '%s'", root);
@@ -762,6 +790,56 @@ static void test_store_dynamic_scripts(void **state) {
     wxs_free(s);
 }
 
+/* storage.onChanged reaches the extension's own content script through its channel, as
+ * "c\t0\t{...}" from the parent; another extension's index gets nothing (spec/ext_background.md 4b). */
+static void test_worker_storage_on_changed(void **state) {
+    (void)state;
+    char root[64];
+    strcpy(root, "/tmp/freedom-wxc-XXXXXX");
+    assert_non_null(mkdtemp(root));
+    char p[128];
+    snprintf(p, sizeof p, "%s/chg", root);
+    assert_int_equal(mkdir(p, 0700), 0);
+    wfile(p, "manifest.json",
+          "{\"manifest_version\":3,\"name\":\"Chg\",\"version\":\"1\",\"permissions\":[\"storage\"],"
+          "\"content_scripts\":[{\"matches\":[\"https://c.test/*\"],\"js\":[\"c.js\"],\"run_at\":\"document_start\"}]}");
+    wfile(p, "c.js",
+          "var seen=[];function show(){document.documentElement.setAttribute('data-chg',seen.join(';'));}"
+          "chrome.storage.onChanged.addListener(function(ch,area){seen.push('all:'+area+':'+JSON.stringify(ch));show();});"
+          "chrome.storage.local.onChanged.addListener(function(ch){seen.push('local:'+Object.keys(ch).join(','));show();});"
+          "chrome.storage.sync.onChanged.addListener(function(ch){seen.push('sync!');show();});");
+    wxs_store *s = wxs_load_root(root);
+    assert_non_null(s);
+    size_t n = 0;
+    uint8_t *b = wxs_bundle_for(s, "https://c.test/", 0, &n);
+    assert_non_null(b);
+    tab *t = NULL;
+    tab_page pg;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_extensions(t, b, n);
+    static const char DOC[] = "<title>C</title><p>c</p>";
+    assert_int_equal(tab_load_full(t, DOC, sizeof DOC - 1, "https://c.test/", 0, 0, 0, &pg), TAB_OK);
+    tab_page_free(&pg);
+    static const char MSG[] = "c\t0\t{\"area\":\"local\",\"changes\":{\"k\":{\"newValue\":2}}}";
+    memset(&pg, 0, sizeof pg);
+    assert_int_equal(tab_ws_event(t, 3, TAB_WSE_EXT_MSG, 0, MSG, sizeof MSG - 1, &pg), TAB_OK);   /* not given */
+    tab_page_free(&pg);
+    memset(&pg, 0, sizeof pg);
+    assert_int_equal(tab_ws_event(t, 0, TAB_WSE_EXT_MSG, 0, MSG, sizeof MSG - 1, &pg), TAB_OK);
+    tab_page_free(&pg);
+    static const char Q[] = "document.documentElement.getAttribute('data-chg')";
+    tab_eval_result r;
+    assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
+    assert_string_equal(r.value, "all:local:{\"k\":{\"newValue\":2}};local:k");
+    tab_eval_result_free(&r);
+    tab_close(t);
+    free(b);
+    wxs_free(s);
+    char cmd[128];
+    snprintf(cmd, sizeof cmd, "rm -rf '%s'", root);
+    assert_int_equal(system(cmd), 0);
+}
+
 int main(int argc, char **argv) {
     tab_worker_dispatch(argc, argv);
     const struct CMUnitTest tests[] = {
@@ -779,6 +857,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_store_dynamic_scripts),
         cmocka_unit_test(test_worker_injects_css_and_js),
         cmocka_unit_test(test_worker_user_origin_css),
+        cmocka_unit_test(test_worker_storage_on_changed),
         cmocka_unit_test(test_store_loads_packages),
         cmocka_unit_test(test_store_network_rules),
         cmocka_unit_test(test_background_messaging),

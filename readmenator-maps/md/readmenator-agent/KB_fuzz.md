@@ -185,8 +185,8 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Language: c
 - Symbols:
   - `kv` (struct, line 24)
-  - `run` (function, line 26) `static char *run(xa_state *s, const char *c)`
-  - `LLVMFuzzerTestOneInput` (function, line 36) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+  - `run` (function, line 28) `static char *run(xa_state *s, const char *c)`
+  - `LLVMFuzzerTestOneInput` (function, line 45) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - Depends on: `include/css.h`, `include/ext_api.h`, `include/json_lite.h`
 
 ## fuzz/fuzz_ext_msg.c

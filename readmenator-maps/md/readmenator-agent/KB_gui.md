@@ -439,18 +439,20 @@ static void oof_s...`
 - Depends on: `gui/bui_shared.h`
 
 ## gui/bui_ext.c
-- Doc: deliver: Hands one delivery to its end: a window through the cross-window queue (it may be...
+- Doc: tabs_to_api: memcpy(text + n, f->inject_css ? "\n" : "\n;\n", f->inject_css ?
 - Layer: utility
 - Language: c
 - Symbols:
   - `ext_bg_start` (function, line 12) `void ext_bg_start(browser_window *w)`
   - `ext_bg_stop` (function, line 26) `void ext_bg_stop(browser_window *w)`
-  - `deliver` (function, line 99) `static void deliver(browser_window *w, xm_delivery *d)`
-  - `notices` (function, line 112) `static void notices(browser_window *w, const xm_req *g, size_t n)`
-  - `ext_route_page` (function, line 119) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
+  - `tabs_to_api` (function, line 72) `static void tabs_to_api(browser_window *w)`
+  - `is_tabs_call` (function, line 85) `static int is_tabs_call(const char *d, size_t len)`
+  - `deliver` (function, line 128) `static void deliver(browser_window *w, xm_delivery *d)`
+  - `notices` (function, line 141) `static void notices(browser_window *w, const xm_req *g, size_t n)`
+  - `ext_route_page` (function, line 148) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
          ...`
-  - `ext_from_bg` (function, line 134) `void ext_from_bg(browser_window *w)`
-  - `ext_window_gone` (function, line 154) `void ext_window_gone(browser_window *w, uint32_t uid)`
+  - `ext_from_bg` (function, line 163) `void ext_from_bg(browser_window *w)`
+  - `ext_window_gone` (function, line 183) `void ext_window_gone(browser_window *w, uint32_t uid)`
 - Depends on: `gui/bui_shared.h`
 
 

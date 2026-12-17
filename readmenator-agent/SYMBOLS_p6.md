@@ -3,6 +3,8 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `dnr_engine` | type_alias | `include/dnr.h:28` | `typedef struct dnr_engine dnr_engine;` |
+| `dnr_finish` | function | `include/dnr.h:54` | `int dnr_finish(dnr_engine *e);` |
 | `dnr_free` | function | `include/dnr.h:75` | `void dnr_free(dnr_engine *e);` |
 | `dnr_new` | function | `include/dnr.h:45` | `dnr_engine *dnr_new(void);` |
 | `dnr_redirect_paths` | function | `include/dnr.h:64` | `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);` |
@@ -82,17 +84,22 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `XA_MAX_KEYS` | macro | `include/ext_api.h:15` | `#define XA_MAX_KEYS` |
 | `XA_MAX_RULES` | macro | `include/ext_api.h:17` | `#define XA_MAX_RULES` |
 | `XA_MAX_SCRIPTS` | macro | `include/ext_api.h:16` | `#define XA_MAX_SCRIPTS` |
+| `XA_MAX_TABS` | macro | `include/ext_api.h:55` | `#define XA_MAX_TABS` |
 | `XA_MAX_TARGETS` | macro | `include/ext_api.h:19` | `#define XA_MAX_TARGETS` |
-| `res` | function | `include/ext_api.h:55` | `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...` |
-| `xa_add_ext` | function | `include/ext_api.h:46` | `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` |
-| `xa_call` | function | `include/ext_api.h:50` | `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` |
-| `xa_free` | function | `include/ext_api.h:43` | `void xa_free(xa_state *s);` |
-| `xa_inject_message` | function | `include/ext_api.h:64` | `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` |
-| `xa_new` | function | `include/ext_api.h:42` | `xa_state *xa_new(void);` |
+| `id` | type_alias | `include/ext_api.h:48` | `typedef struct xa_tab { uint32_t id;` |
+| `res` | function | `include/ext_api.h:70` | `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...` |
+| `rules` | function | `include/ext_api.h:86` | `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The window's...` |
+| `xa_add_ext` | function | `include/ext_api.h:61` | `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` |
+| `xa_call` | function | `include/ext_api.h:65` | `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` |
+| `xa_free` | function | `include/ext_api.h:58` | `void xa_free(xa_state *s);` |
+| `xa_inject_message` | function | `include/ext_api.h:79` | `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` |
+| `xa_net_state` | function | `include/ext_api.h:91` | `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);` |
+| `xa_new` | function | `include/ext_api.h:57` | `xa_state *xa_new(void);` |
 | `xa_result` | struct | `include/ext_api.h:25` | `` |
-| `xa_result_free` | function | `include/ext_api.h:51` | `void xa_result_free(xa_result *r);` |
-| `xa_scripts_manifest` | function | `include/ext_api.h:68` | `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` |
+| `xa_result_free` | function | `include/ext_api.h:66` | `void xa_result_free(xa_result *r);` |
+| `xa_scripts_manifest` | function | `include/ext_api.h:83` | `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` |
 | `xa_state` | type_alias | `include/ext_api.h:22` | `typedef struct xa_state xa_state;` |
+| `xa_tab` | struct | `include/ext_api.h:48` | `` |
 | `FREEDOM_EXT_HOST_H` | macro | `include/ext_host.h:2` | `#define FREEDOM_EXT_HOST_H` |
 | `XH_MAX_INBOX` | macro | `include/ext_host.h:17` | `#define XH_MAX_INBOX` |
 | `XH_MAX_OUTBOX` | macro | `include/ext_host.h:18` | `#define XH_MAX_OUTBOX` |
@@ -489,12 +496,5 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `hp_free` | function | `include/html_parse.h:145` | `void hp_free(char *buf);` |
 | `hp_free_scripts` | function | `include/html_parse.h:119` | `void hp_free_scripts(hp_script *scripts, size_t count);` |
 | `hp_free_stylesheets` | function | `include/html_parse.h:142` | `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);` |
-| `hp_get_title` | function | `include/html_parse.h:73` | `char *hp_get_title(const hp_document *doc, size_t *out_len);` |
-| `hp_line_of` | function | `include/html_parse.h:94` | `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from);` |
-| `hp_script` | struct | `include/html_parse.h:79` | `` |
-| `hp_script_count` | function | `include/html_parse.h:67` | `size_t hp_script_count(const hp_document *doc);` |
-| `hp_status` | enum | `include/html_parse.h:22` | `` |
-| `hp_stylesheet` | struct | `include/html_parse.h:127` | `` |
-| `max_bytes` | type_alias | `include/html_parse.h:31` | `typedef struct hp_config { size_t max_bytes;` |
 
 Next: [SYMBOLS_p7.md](SYMBOLS_p7.md)

@@ -3,6 +3,28 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `jx_port_push` | function | `src/js_ext.c:129` | `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len)` |
+| `jx_port_seq` | function | `src/js_ext.c:48` | `int32_t jx_port_seq(const jx_port *p)` |
+| `jx_port_set_seq` | function | `src/js_ext.c:57` | `void jx_port_set_seq(jx_port *p, int32_t seq)` |
+| `jx_port_take` | function | `src/js_ext.c:141` | `size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap)` |
+| `_GNU_SOURCE` | macro | `src/js_fetch.c:6` | `#define _GNU_SOURCE` |
+| `jd_body_arg` | function | `src/js_fetch.c:71` | `static const char *jd_body_arg(JSContext *ctx, JSValueConst v, size_t *len, const char **owned)` |
+| `jd_install_xhr` | function | `src/js_fetch.c:373` | `jd_status jd_install_xhr(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx)` |
+| `jd_install_xhr_ex` | function | `src/js_fetch.c:400` | `jd_status jd_install_xhr_ex(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx,                    ...` |
+| `jd_net_deliver` | function | `src/js_fetch.c:377` | `jd_status jd_net_deliver(js_context *ctx, int pos, int rc, int status, const char *body, size_t l...` |
+| `jd_pack_ptr` | function | `src/js_fetch.c:29` | `static void jd_pack_ptr(JSContext *ctx, JSValue *out2, const void *p)` |
+| `jd_reply_object` | function | `src/js_fetch.c:44` | `static JSValue jd_reply_object(JSContext *ctx, int rc, int status, const char *rbody,            ...` |
+| `jd_unpack_ptr` | function | `src/js_fetch.c:34` | `static void *jd_unpack_ptr(JSContext *ctx, JSValueConst lo, JSValueConst hi)` |
+| `m_host_fetch` | function | `src/js_fetch.c:83` | `static JSValue m_host_fetch(JSContext *ctx, JSValueConst this_val,                             in...` |
+| `m_host_fetch_async` | function | `src/js_fetch.c:114` | `static JSValue m_host_fetch_async(JSContext *ctx, JSValueConst this_val,                         ...` |
+| `send` | function | `src/js_fetch.c:137` | `* callbacks fire right after send();` |
+| `task` | function | `src/js_fetch.c:349` | `* current task (the page never waits on it);` |
+| `JG_EMPTY` | macro | `src/js_geom.c:45` | `#define JG_EMPTY` |
+| `JG_INDEX_SLOTS` | macro | `src/js_geom.c:14` | `#define JG_INDEX_SLOTS` |
+| `JG_SLOT_EMPTY` | macro | `src/js_geom.c:15` | `#define JG_SLOT_EMPTY` |
+| `add` | function | `src/js_geom.c:54` | `static int add(jg_table *t, dom_node_id node, double x, double y, double w, double h, int32_t flags)` |
+| `clamp_coord` | function | `src/js_geom.c:27` | `static int32_t clamp_coord(double v, double lo)` |
+| `cmp_node` | function | `src/js_geom.c:111` | `static int cmp_node(const void *pa, const void *pb)` |
 | `fnv` | function | `src/js_geom.c:254` | `static uint64_t fnv(uint64_t h, int32_t v)` |
 | `grow` | function | `src/js_geom.c:33` | `static int grow(jg_table *t)` |
 | `in_range` | function | `src/js_geom.c:223` | `static int in_range(int32_t v, int32_t lo)` |
@@ -474,27 +496,5 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `mw_read_rep` | function | `src/mse_wire.c:73` | `int mw_read_rep(mw_io r, void *ctx, mw_rep *p)` |
 | `mw_read_req` | function | `src/mse_wire.c:43` | `int mw_read_req(mw_io r, void *ctx, mw_req *q)` |
 | `mw_req_ok` | function | `src/mse_wire.c:11` | `int mw_req_ok(const mw_req *q)` |
-| `mw_write_rep` | function | `src/mse_wire.c:66` | `int mw_write_rep(mw_io w, void *ctx, const mw_rep *p)` |
-| `mw_write_req` | function | `src/mse_wire.c:36` | `int mw_write_req(mw_io w, void *ctx, const mw_req *q)` |
-| `rep_head` | function | `src/mse_wire.c:61` | `static int rep_head(mw_io io, void *ctx, mw_rep *p)` |
-| `rep_ok` | function | `src/mse_wire.c:55` | `static int rep_ok(const mw_rep *p)` |
-| `time_ok` | function | `src/mse_wire.c:9` | `static int time_ok(int64_t t)` |
-| `find` | function | `src/msg_port.c:13` | `static mp_chan *find(mp_table *t, uint64_t gid)` |
-| `mp_close` | function | `src/msg_port.c:47` | `void mp_close(mp_table *t, uint32_t from, uint64_t gid, int side)` |
-| `mp_gone` | function | `src/msg_port.c:53` | `void mp_gone(mp_table *t, uint32_t uid)` |
-| `mp_init` | function | `src/msg_port.c:9` | `void mp_init(mp_table *t)` |
-| `mp_parse` | function | `src/msg_port.c:60` | `int mp_parse(const char *s, size_t n, mp_ref *out, size_t cap)` |
-| `mp_route` | function | `src/msg_port.c:39` | `int mp_route(const mp_table *t, uint32_t from, uint64_t gid, int side, uint32_t *dest)` |
-| `mp_transfer` | function | `src/msg_port.c:23` | `int mp_transfer(mp_table *t, uint32_t from, uint32_t to, uint64_t gid, int side)` |
-| `ok_ref` | function | `src/msg_port.c:19` | `static int ok_ref(uint64_t gid, int side)` |
-| `nt_cancel` | function | `src/nav_token.c:38` | `void nt_cancel(nt_token *t)` |
-| `nt_cancelled` | function | `src/nav_token.c:42` | `int nt_cancelled(const nt_token *t)` |
-| `nt_foreground` | function | `src/nav_token.c:51` | `int nt_foreground(const nt_token *t)` |
-| `nt_id` | function | `src/nav_token.c:56` | `uint64_t nt_id(const nt_token *t)` |
-| `nt_new` | function | `src/nav_token.c:16` | `nt_token *nt_new(void)` |
-| `nt_ref` | function | `src/nav_token.c:26` | `nt_token *nt_ref(nt_token *t)` |
-| `nt_route` | function | `src/nav_token.c:58` | `nt_route_kind nt_route(const nt_token *job, const nt_token *active, nt_token *const *parked,     ...` |
-| `nt_set_foreground` | function | `src/nav_token.c:47` | `void nt_set_foreground(nt_token *t, int on)` |
-| `nt_token` | struct | `src/nav_token.c:7` | `` |
 
 Next: [SYMBOLS_p16.md](SYMBOLS_p16.md)

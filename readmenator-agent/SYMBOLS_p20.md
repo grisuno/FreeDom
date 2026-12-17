@@ -3,6 +3,32 @@ Previous: [SYMBOLS_p19.md](SYMBOLS_p19.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `ref_line` | function | `tests/test_box_blur.c:134` | `static void ref_line(unsigned char *p, int n, int step, int bw, unsigned char *tmp)` |
+| `rng_next` | function | `tests/test_box_blur.c:159` | `static unsigned rng_next(unsigned *s)` |
+| `test_blur_matches_reference_byte_for_byte` | function | `tests/test_box_blur.c:161` | `static void test_blur_matches_reference_byte_for_byte(void **state)` |
+| `test_box_sizes` | function | `tests/test_box_blur.c:17` | `static void test_box_sizes(void **state)` |
+| `test_impulse_conserves_mass_and_is_symmetric` | function | `tests/test_box_blur.c:34` | `static void test_impulse_conserves_mass_and_is_symmetric(void **state)` |
+| `test_ink_rect_covers_every_pixel_the_blur_can_touch` | function | `tests/test_box_blur.c:112` | `static void test_ink_rect_covers_every_pixel_the_blur_can_touch(void **state)` |
+| `test_ink_rect_empty_surface_has_no_ink` | function | `tests/test_box_blur.c:85` | `static void test_ink_rect_empty_surface_has_no_ink(void **state)` |
+| `test_ink_rect_grows_by_the_blur_reach_and_clamps` | function | `tests/test_box_blur.c:93` | `static void test_ink_rect_grows_by_the_blur_reach_and_clamps(void **state)` |
+| `test_invalid_arguments` | function | `tests/test_box_blur.c:69` | `static void test_invalid_arguments(void **state)` |
+| `test_uniform_interior_unchanged` | function | `tests/test_box_blur.c:58` | `static void test_uniform_interior_unchanged(void **state)` |
+| `test_zero_sigma_is_identity` | function | `tests/test_box_blur.c:50` | `static void test_zero_sigma_is_identity(void **state)` |
+| `main` | function | `tests/test_box_hit.c:84` | `int main(void)` |
+| `test_degenerate_skipped` | function | `tests/test_box_hit.c:50` | `static void test_degenerate_skipped(void **state)` |
+| `test_descendant_beats_smaller_ancestor` | function | `tests/test_box_hit.c:68` | `static void test_descendant_beats_smaller_ancestor(void **state)` |
+| `test_half_open_edges` | function | `tests/test_box_hit.c:28` | `static void test_half_open_edges(void **state)` |
+| `test_innermost_wins` | function | `tests/test_box_hit.c:14` | `static void test_innermost_wins(void **state)` |
+| `test_ties_layer_then_order` | function | `tests/test_box_hit.c:37` | `static void test_ties_layer_then_order(void **state)` |
+| `assert_edges` | function | `tests/test_box_style.c:28` | `static void assert_edges(bx_edges e, double t, double r, double b, double l)` |
+| `dbl_eq` | function | `tests/test_box_style.c:23` | `static int dbl_eq(double a, double b)` |
+| `main` | function | `tests/test_box_style.c:732` | `int main(void)` |
+| `percentage` | function | `tests/test_box_style.c:549` | `* percentage (a plain `width:50%` leaves the px half UNSET, a plain `width:300px`  * leaves the p...` |
+| `test_block_ua_box_heading_level_wins` | function | `tests/test_box_style.c:206` | `static void test_block_ua_box_heading_level_wins(void **state)` |
+| `test_block_ua_box_is_content_independent` | function | `tests/test_box_style.c:195` | `static void test_block_ua_box_is_content_independent(void **state)` |
+| `test_block_ua_box_is_total` | function | `tests/test_box_style.c:228` | `static void test_block_ua_box_is_total(void **state)` |
+| `test_block_ua_box_list_item_wins_over_ancestor` | function | `tests/test_box_style.c:219` | `static void test_block_ua_box_list_item_wins_over_ancestor(void **state)` |
+| `test_blockquote` | function | `tests/test_box_style.c:77` | `static void test_blockquote(void **state)` |
 | `test_body_has_no_margin` | function | `tests/test_box_style.c:35` | `static void test_body_has_no_margin(void **state)` |
 | `test_border_box_height` | function | `tests/test_box_style.c:481` | `static void test_border_box_height(void **state)` |
 | `test_border_span` | function | `tests/test_box_style.c:652` | `static void test_border_span(void **state)` |
@@ -470,31 +496,5 @@ Previous: [SYMBOLS_p19.md](SYMBOLS_p19.md)
 | `test_inline_scroll_behavior` | function | `tests/test_css.c:5277` | `static void test_inline_scroll_behavior(void **state)` |
 | `test_inline_scroll_margin_padding` | function | `tests/test_css.c:5158` | `static void test_inline_scroll_margin_padding(void **state)` |
 | `test_inline_tab_size` | function | `tests/test_css.c:3439` | `static void test_inline_tab_size(void **state)` |
-| `test_inline_table_layout` | function | `tests/test_css.c:4625` | `static void test_inline_table_layout(void **state)` |
-| `test_inline_text_align` | function | `tests/test_css.c:37` | `static void test_inline_text_align(void **state)` |
-| `test_inline_text_decoration` | function | `tests/test_css.c:116` | `static void test_inline_text_decoration(void **state)` |
-| `test_inline_text_decoration_color_style` | function | `tests/test_css.c:3342` | `static void test_inline_text_decoration_color_style(void **state)` |
-| `test_inline_text_decoration_thickness` | function | `tests/test_css.c:3371` | `static void test_inline_text_decoration_thickness(void **state)` |
-| `test_inline_text_rendering` | function | `tests/test_css.c:5242` | `static void test_inline_text_rendering(void **state)` |
-| `test_inline_touch_action` | function | `tests/test_css.c:5285` | `static void test_inline_touch_action(void **state)` |
-| `test_inline_transform_independent_cascade_combines` | function | `tests/test_css.c:5125` | `static void test_inline_transform_independent_cascade_combines(void **state)` |
-| `test_inline_transform_rotate` | function | `tests/test_css.c:4974` | `static void test_inline_transform_rotate(void **state)` |
-| `test_inline_transform_scale` | function | `tests/test_css.c:4934` | `static void test_inline_transform_scale(void **state)` |
-| `test_inline_transform_skew` | function | `tests/test_css.c:5004` | `static void test_inline_transform_skew(void **state)` |
-| `test_inline_transform_translate` | function | `tests/test_css.c:4883` | `static void test_inline_transform_translate(void **state)` |
-| `test_inline_user_select` | function | `tests/test_css.c:4653` | `static void test_inline_user_select(void **state)` |
-| `test_justify_self_parsed` | function | `tests/test_css.c:2180` | `static void test_justify_self_parsed(void **state)` |
-| `test_keyframes_content_does_not_crash` | function | `tests/test_css.c:1183` | `static void test_keyframes_content_does_not_crash(void **state)` |
-| `test_keyframes_overflow_skips_block_not_sheet` | function | `tests/test_css.c:5821` | `static void test_keyframes_overflow_skips_block_not_sheet(void **state)` |
-| `test_layer_block_applies` | function | `tests/test_css.c:1087` | `static void test_layer_block_applies(void **state)` |
-| `test_layer_important_reverses` | function | `tests/test_css.c:1122` | `static void test_layer_important_reverses(void **state)` |
-| `test_layer_inline_still_wins` | function | `tests/test_css.c:1165` | `static void test_layer_inline_still_wins(void **state)` |
-| `test_layer_lists_take_first` | function | `tests/test_css.c:3974` | `static void test_layer_lists_take_first(void **state)` |
-| `test_layer_order_statement` | function | `tests/test_css.c:1109` | `static void test_layer_order_statement(void **state)` |
-| `test_layout_sheet_cascade_and_unset` | function | `tests/test_css.c:4520` | `static void test_layout_sheet_cascade_and_unset(void **state)` |
-| `test_letter_word_spacing` | function | `tests/test_css.c:178` | `static void test_letter_word_spacing(void **state)` |
-| `test_linear_gradient_basic` | function | `tests/test_css.c:543` | `static void test_linear_gradient_basic(void **state)` |
-| `test_linear_gradient_directions` | function | `tests/test_css.c:554` | `static void test_linear_gradient_directions(void **state)` |
-| `test_linear_gradient_fail_closed` | function | `tests/test_css.c:591` | `static void test_linear_gradient_fail_closed(void **state)` |
 
 Next: [SYMBOLS_p21.md](SYMBOLS_p21.md)

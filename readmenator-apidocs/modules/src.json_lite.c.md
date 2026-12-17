@@ -187,7 +187,7 @@ jsl_type jsl_type_of(const jsl_doc *d, int node)
 
 **Returns:** `jsl_type`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`jsl_key_at`](#jsl_key_at), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`jsl_key_at`](#jsl_key_at), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic), [`wxs_set_net`](src.webext_store.c.md#wxs_set_net)
 
 ---
 

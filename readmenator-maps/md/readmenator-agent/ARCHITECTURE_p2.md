@@ -397,6 +397,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/webcrypto.c` -> `include/webcrypto.h`
 - `src/webext.c` -> `include/json_lite.h`
 - `src/webext.c` -> `include/webext.h`
+- `src/webext_store.c` -> `include/ext_api.h`
 - `src/webext_store.c` -> `include/json_lite.h`
 - `src/webext_store.c` -> `include/req_meta.h`
 - `src/webext_store.c` -> `include/webext.h`
@@ -495,6 +496,5 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_form.c` -> `include/form.h`
 - `tests/test_frame_broker.c` -> `include/frame_broker.h`
 - `tests/test_frame_clock.c` -> `include/frame_clock.h`
-- `tests/test_frame_host.c` -> `include/frame_broker.h`
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

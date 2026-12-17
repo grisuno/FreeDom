@@ -1,0 +1,2 @@
+[{"id":1,"ondition":{"type":"allow"},"condition":{"requestDomains":["x"]}},{"id":4,"action":{"type":"redirect","rediršct":{"extensionPath":"/n5js"}},"condition":{"urlFilter":"/lock"},"condition":{"type":"allow"},"condition":{"requesains":["x"]}},{"id":4,"action":{"type":"redirect","rediršct":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x.ads.test/lib1

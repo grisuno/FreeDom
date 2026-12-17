@@ -3,6 +3,8 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `win_apply_ops_as` | function | `gui/bui_nav.c:508` | `static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable...` |
+| `win_background_ticks` | function | `gui/bui_nav.c:633` | `int win_background_ticks(browser_window *w, uint64_t now)` |
 | `win_drain` | function | `gui/bui_nav.c:652` | `void win_drain(browser_window *w)` |
 | `win_enqueue` | function | `gui/bui_nav.c:341` | `void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,                    ...` |
 | `win_enqueue_msg` | function | `gui/bui_nav.c:492` | `static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const char *a, const char...` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `valign_feed_parent` | function | `gui/bui_shared.h:430` | `int valign_feed_parent(rc_state *s, const rc_ibox *ib);` |
 | `valign_ibox_offset` | function | `gui/bui_shared.h:432` | `void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double *y);` |
 | `valign_ibox_raise` | function | `gui/bui_shared.h:434` | `double valign_ibox_raise(const rc_state *s, const rc_ibox *ib);` |
-| `valign_in_atom` | function | `gui/bui_shared.h:429` | `int valign_in_atom(const rc_state *s);` |
-| `valign_note_frag` | function | `gui/bui_shared.h:425` | `void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap, double size, const...` |
 
 Next: [SYMBOLS_p4.md](SYMBOLS_p4.md)

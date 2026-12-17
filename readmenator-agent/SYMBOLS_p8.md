@@ -3,6 +3,13 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `MW_MAX_RATE` | macro | `include/mse_wire.h:24` | `#define MW_MAX_RATE` |
+| `MW_MAX_SB` | macro | `include/mse_wire.h:19` | `#define MW_MAX_SB` |
+| `MW_MAX_TIME_US` | macro | `include/mse_wire.h:22` | `#define MW_MAX_TIME_US` |
+| `MW_RATE_ONE` | macro | `include/mse_wire.h:23` | `#define MW_RATE_ONE` |
+| `mw_op` | enum | `include/mse_wire.h:26` | `` |
+| `mw_read_rep` | function | `include/mse_wire.h:72` | `int mw_read_rep(mw_io r, void *ctx, mw_rep *p);` |
+| `mw_read_req` | function | `include/mse_wire.h:70` | `int mw_read_req(mw_io r, void *ctx, mw_req *q);` |
 | `mw_rep` | struct | `include/mse_wire.h:55` | `` |
 | `mw_req` | struct | `include/mse_wire.h:42` | `` |
 | `mw_req_ok` | function | `include/mse_wire.h:67` | `int mw_req_ok(const mw_req *q);` |
@@ -489,12 +496,5 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `stp_changes` | struct | `include/settings_page.h:68` | `` |
 | `stp_js` | enum | `include/settings_page.h:32` | `` |
 | `stp_parse` | function | `include/settings_page.h:85` | `void stp_parse(const char *query, const char *token, stp_changes *out);` |
-| `stp_render` | function | `include/settings_page.h:81` | `size_t stp_render(const stp_state *s, char *out, size_t cap);` |
-| `stp_state` | struct | `include/settings_page.h:35` | `` |
-| `stp_theme` | enum | `include/settings_page.h:31` | `` |
-| `stp_token_from_bytes` | function | `include/settings_page.h:99` | `void stp_token_from_bytes(const unsigned char bytes[STP_TOKEN_LEN / 2], char out[STP_TOKEN_LEN + 1]);` |
-| `stp_token_ok` | function | `include/settings_page.h:95` | `int stp_token_ok(const char *a, const char *b);` |
-| `token_ok` | type_alias | `include/settings_page.h:68` | `typedef struct stp_changes { int token_ok;` |
-| `FREEDOM_SHA2_H` | macro | `include/sha2.h:2` | `#define FREEDOM_SHA2_H` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

@@ -3,6 +3,18 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `layer_register` | function | `src/css.c:1372` | `static int layer_register(css_sheet *sh, const char *s, size_t a, size_t b,                      ...` |
+| `lp_can_be_nonneg` | function | `src/css.c:104` | `int lp_can_be_nonneg(int px_val, int pct_pm)` |
+| `next_ws_token` | function | `src/css.c:108` | `int next_ws_token(const char **p, char *tok, size_t cap)` |
+| `number` | function | `src/css.c:310` | `* number (no unit) as px (common in shorthand context like "10 5"). */ int interp_border_spacing(...` |
+| `parse_block` | function | `src/css.c:1493` | `void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,                         ...` |
+| `parse_color` | function | `src/css.c:29` | `static int parse_color(const char *v)` |
+| `parse_num` | function | `src/css.c:18` | `int parse_num(const char *s, double *out, const char **endp)` |
+| `remap_to_mask` | function | `src/css.c:548` | `static int remap_to_mask(css_decl *dst, int n)` |
+| `sheet_pools_reserve` | function | `src/css.c:1068` | `static void sheet_pools_reserve(css_sheet *sh)` |
+| `skip_at_rule` | function | `src/css.c:1200` | `static size_t skip_at_rule(const char *s, size_t i, size_t n)` |
+| `supports_matches` | function | `src/css.c:1283` | `static int supports_matches(const char *s, size_t a, size_t b)` |
+| `supports_selector_ok` | function | `src/css.c:1274` | `static int supports_selector_ok(void *ctx, const char *sel)` |
 | `CAR_TEXT_MAX` | macro | `src/css_atrule.c:14` | `#define CAR_TEXT_MAX` |
 | `car_effective_spec` | function | `src/css_atrule.c:183` | `int car_effective_spec(int spec, int layer, int important)` |
 | `car_layer_rank` | function | `src/css_atrule.c:149` | `int car_layer_rank(car_layers *L, const char *name, size_t len)` |
@@ -484,17 +496,5 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 | `expand_transform` | function | `src/css_internal.h:440` | `int expand_transform(const char *val, css_decl *dst, int cap);` |
 | `expand_transform_origin` | function | `src/css_internal.h:441` | `int expand_transform_origin(const char *val, css_decl *dst, int cap);` |
 | `expand_transition` | function | `src/css_internal.h:404` | `int expand_transition(const char *val, css_decl *dst, int cap);` |
-| `expand_valign` | function | `src/css_internal.h:320` | `int expand_valign(const char *val, css_decl *dst, int cap);` |
-| `first_comma_item` | function | `src/css_internal.h:401` | `void first_comma_item(const char *val, char *buf, size_t cap);` |
-| `font_list_alias` | function | `src/css_internal.h:446` | `void font_list_alias(const css_sheet *sheet, const char *ls, char *out, size_t cap);` |
-| `has_double_dash` | function | `src/css_internal.h:435` | `int has_double_dash(const char *p, size_t n);` |
-| `idx` | type_alias | `src/css_internal.h:274` | `typedef struct css_cand { int imp, espec, ord, idx;` |
-| `interp_accent_color` | function | `src/css_internal.h:367` | `int interp_accent_color(const char *v);` |
-| `interp_align` | function | `src/css_internal.h:306` | `int interp_align(const char *v);` |
-| `interp_align_kw` | function | `src/css_internal.h:426` | `int interp_align_kw(const char *v, int allow_auto, int allow_dist);` |
-| `interp_appearance` | function | `src/css_internal.h:351` | `int interp_appearance(const char *v);` |
-| `interp_aspect_ratio` | function | `src/css_internal.h:326` | `int interp_aspect_ratio(const char *v, int *num, int *den);` |
-| `interp_backface_visibility` | function | `src/css_internal.h:381` | `int interp_backface_visibility(const char *v);` |
-| `interp_bc_tok` | function | `src/css_internal.h:391` | `int interp_bc_tok(const char *t, int *o);` |
 
 Next: [SYMBOLS_p12.md](SYMBOLS_p12.md)

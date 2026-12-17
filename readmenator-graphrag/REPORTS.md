@@ -1,6 +1,6 @@
 # GraphRAG Community Reports
 
-Entities: 13879 | Relationships: 26032 | Communities: 25 | Themes: 6 | Text units: 13083
+Entities: 13910 | Relationships: 26106 | Communities: 25 | Themes: 6 | Text units: 13113
 
 Query with `readmenator . ask "<question>"` (local: BM25 + Personalized PageRank; global: map-reduce over these reports) or the MCP tool `readmenator.graphrag`.
 
@@ -70,17 +70,17 @@ Theme of 5 communities and 211 files: include: tab (99 files, rating 5.7); src: 
 
 ## src: frame_host + include: bui_chrome +3 (`t3`, theme, rating 1.6)
 
-Theme of 5 communities and 109 files: src: frame_host (29 files, rating 1.6); include: bui_chrome (26 files, rating 1.4); src: dnr (20 files, rating 1.0); src: text_shape (17 files, rating 0.9); src: prefetch (17 files, rating 0.8).
+Theme of 5 communities and 109 files: src: frame_host (29 files, rating 1.6); include: bui_chrome (26 files, rating 1.4); src: ext_api (20 files, rating 1.0); src: text_shape (17 files, rating 0.9); src: prefetch (17 files, rating 0.8).
 
 - [src: frame_host] `include/freebug.h` ranks 1 by PageRank, 15 importers, 18 symbols: fb_entry: One captured console message. text and file are owned by the buffer (NUL-terminated). file/line/col are an optional source location (developer aid): file is NULL and line/col 0 when the location is unknown (e.g. a plain *...
 - [src: frame_host] `include/req_meta.h` ranks 2 by PageRank, 10 importers, 18 symbols: req_meta -- the request headers that say what a request is for and who asks (spec/req_meta.md).
 - [include: bui_chrome] `include/hls.h` ranks 1 by PageRank, 6 importers, 11 symbols: hls_segment: or variant info.
 - [include: bui_chrome] `include/request_policy.h` ranks 2 by PageRank, 12 importers, 11 symbols: rp_headers_have: 1 when the sanitized block `lines` carries a header called `name` (case-insensitive).
-- [src: dnr] `include/json_lite.h` ranks 1 by PageRank, 9 importers, 22 symbols: jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else).
-- [src: dnr] `include/dnr.h` ranks 2 by PageRank, 4 importers, 17 symbols: dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the load order).
+- [src: ext_api] `include/json_lite.h` ranks 1 by PageRank, 9 importers, 22 symbols: jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else).
+- [src: ext_api] `include/dnr.h` ranks 2 by PageRank, 4 importers, 17 symbols: dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the load order).
 - [src: text_shape] `include/data_url.h` ranks 1 by PageRank, 13 importers, 7 symbols: du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/ logo/image, bounding the allocation before decoding a payload whose size a * remote, hostile document controls. #define DU_MAX_ENCODED_LEN...
 - [src: text_shape] `include/webfont.h` ranks 2 by PageRank, 13 importers, 17 symbols: wf_name_hash: FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names.
-- Key entities: file:src/frame_host.c, file:src/req_meta.c, file:gui/bui_chrome.c, file:include/chrome_layout.h, file:src/dnr.c, file:src/ext_api.c, file:src/text_shape.c, file:tests/test_text_shape.c
+- Key entities: file:src/frame_host.c, file:src/req_meta.c, file:gui/bui_chrome.c, file:include/chrome_layout.h, file:src/ext_api.c, file:src/dnr.c, file:src/text_shape.c, file:tests/test_text_shape.c
 - Children: c6, c9, c11, c12, c13
 - Theme rating = highest child community rating.
 
@@ -100,7 +100,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 
 - [tools] `tools/guitime.py` ranks 1 by PageRank, 3 importers, 3 symbols: guitime -- how long the REAL Freedom window takes from "navigate" to "painted and idle".
 - [tools] `tools/guiscroll.py` ranks 2 by PageRank, 0 importers, 4 symbols: guiscroll -- what one frame costs in the REAL Freedom window while the user scrolls.  guitime measures "navigate -> painted and idle"; this measures the frames AFTER that: the page is loaded in a nested weston (Xvfb + weston, pixman...
-- Key entities: file:tools/guitime.py, file:tools/guishot.py
+- Key entities: file:tools/guitime.py, file:tools/guistall.py
 - Children: c21
 - Theme rating = highest child community rating.
 
@@ -143,7 +143,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - Hotspot `include/tab.h`: 80 symbols, 28 connections (score 0.16).
 - 2 layer violations, e.g. test_js_adopt.c (testing) -> page_view.h (presentation).
 - Taint: 8 paths reach this group via input.
-- Key entities: file:gui/bui_window.h, file:include/tab.h, file:tests/test_frame_host.c, file:include/frame_host.h, file:tests/test_webext.c, file:include/ext_msg.h, file:include/webext_store.h, file:include/tls_impersonate.h
+- Key entities: file:gui/bui_window.h, file:include/tab.h, file:tests/test_frame_host.c, file:include/frame_host.h, file:tests/test_webext.c, file:include/webext_store.h, file:include/ext_msg.h, file:include/tls_impersonate.h
 - Rating 5.7/10 = 7 x PageRank share 0.81 + 3 x risk 0.00. Internal imports: 113.
 
 ## src: css_internal (`c3`, community, rating 3.2)
@@ -252,18 +252,18 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - Key entities: file:src/tab_parent.c, file:src/tab.c, file:src/os_sandbox.c, file:include/gl_wire.h, file:tests/test_os_sandbox.c, file:src/media_decoder.c, file:src/gpu_exec.c, file:src/gl_wire.c
 - Rating 1.2/10 = 7 x PageRank share 0.17 + 3 x risk 0.00. Internal imports: 29.
 
-## src: dnr (`c11`, community, rating 1.0)
+## src: ext_api (`c11`, community, rating 1.0)
 
 20 files under src (c 15, h 5), mostly utility. Core file include/json_lite.h (PageRank 0.0037, imported by 9 files): jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else). Key abstractions: FREEDOM_JSON_LITE_H, JSL_MAX_TEXT, JSL_MAX_NODES, JSL_MAX_NODES_LARGE, JSL_MAX_DEPTH, JSL_COMMENTS. Depends on include: tab (1), src: page_view_internal (1), src: frame_host (1). Used by include: tab (4), src: tab_internal (2), src: page_view_internal (1).
 
 - `include/json_lite.h` ranks 1 by PageRank, 9 importers, 22 symbols: jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else).
 - `include/dnr.h` ranks 2 by PageRank, 4 importers, 17 symbols: dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the load order).
-- `include/webext.h` ranks 3 by PageRank, 9 importers, 36 symbols: wx_cscript: WX_OK = 0, WX_ERR_NULL, WX_ERR_JSON, WX_ERR_VERSION, WX_ERR_SHAPE, WX_ERR_OOM } wx_status; /* WX_RUN_BG: a background script (spec/ext_background.md), run in the extension's own worker. typedef enum { WX_RUN_START = 0...
-- Hotspot `src/webext_store.c`: 47 symbols, 19 connections (score 0.10).
-- Hotspot `src/dnr.c`: 57 symbols, 9 connections (score 0.08).
+- `include/webext.h` ranks 3 by PageRank, 9 importers, 37 symbols: wx_cscript: WX_OK = 0, WX_ERR_NULL, WX_ERR_JSON, WX_ERR_VERSION, WX_ERR_SHAPE, WX_ERR_OOM } wx_status; /* WX_RUN_BG: a background script (spec/ext_background.md), run in the extension's own worker. typedef enum { WX_RUN_START = 0...
+- Hotspot `src/webext_store.c`: 51 symbols, 21 connections (score 0.11).
+- Hotspot `src/ext_api.c`: 67 symbols, 9 connections (score 0.09).
 - 1 layer violations, e.g. test_ext_api.c (testing) -> ext_api.h (presentation).
-- Key entities: file:src/dnr.c, file:src/ext_api.c, file:src/webext_store.c, file:src/webext.c, file:include/webext.h, file:src/json_lite.c, file:include/json_lite.h, file:include/ext_api.h
-- Rating 1.0/10 = 7 x PageRank share 0.14 + 3 x risk 0.00. Internal imports: 24.
+- Key entities: file:src/ext_api.c, file:src/dnr.c, file:src/webext_store.c, file:src/webext.c, file:include/webext.h, file:src/json_lite.c, file:include/ext_api.h, file:include/json_lite.h
+- Rating 1.0/10 = 7 x PageRank share 0.14 + 3 x risk 0.00. Internal imports: 25.
 
 ## src: text_shape (`c12`, community, rating 0.9)
 
@@ -398,7 +398,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - `tools/guishot.py` ranks 3 by PageRank, 0 importers, 2 symbols: guishot -- a picture of the REAL Freedom window for the README.
 - Hotspot `tools/guitime.py`: 3 symbols, 11 connections (score 0.04).
 - Hotspot `tools/guistall.py`: 5 symbols, 10 connections (score 0.03).
-- Key entities: file:tools/guitime.py, file:tools/guishot.py, file:tools/guistall.py, file:tools/guiscroll.py, sym:tools/guiscroll.py::one_page@48, sym:tools/guiscroll.py::main@95, sym:tools/guistall.py::main@95, sym:tools/guitime.py::main@96
+- Key entities: file:tools/guitime.py, file:tools/guistall.py, file:tools/guishot.py, file:tools/guiscroll.py, sym:tools/guiscroll.py::one_page@48, sym:tools/guiscroll.py::main@95, sym:tools/guistall.py::main@95, sym:tools/guitime.py::main@96
 - Rating 0.2/10 = 7 x PageRank share 0.03 + 3 x risk 0.00. Internal imports: 3.
 
 ## include: sha2 (`c22`, community, rating 0.1)

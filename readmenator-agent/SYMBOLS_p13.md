@@ -3,6 +3,18 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `handle_of` | function | `src/dom.c:1092` | `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)` |
+| `id_of` | function | `src/dom.c:451` | `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)` |
+| `idx_push` | function | `src/dom.c:765` | `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)` |
+| `ih_acc` | struct | `src/dom.c:923` | `` |
+| `ih_append` | function | `src/dom.c:931` | `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)` |
+| `ih_block` | struct | `src/dom.c:918` | `` |
+| `ih_free` | function | `src/dom.c:958` | `static void ih_free(ih_acc *a)` |
+| `index_element` | function | `src/dom.c:258` | `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)` |
+| `index_subtree` | function | `src/dom.c:867` | `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)` |
+| `node_in_document` | function | `src/dom.c:365` | `static int node_in_document(const lxb_dom_node_t *node)` |
+| `node_matches_any` | function | `src/dom.c:503` | `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,          ...` |
+| `node_next` | function | `src/dom.c:236` | `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` |
 | `parse_selector_list` | function | `src/dom.c:461` | `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)` |
 | `pm_entry` | struct | `src/dom.c:154` | `` |
 | `pm_free` | function | `src/dom.c:211` | `static void pm_free(ptrmap *m)` |
@@ -62,62 +74,72 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `ek_put` | function | `src/exact_key.c:19` | `void ek_put(ek_key *k, const void *p, size_t len)` |
 | `ek_reset` | function | `src/exact_key.c:13` | `void ek_reset(ek_key *k)` |
 | `ek_swap` | function | `src/exact_key.c:41` | `void ek_swap(ek_key *a, ek_key *b)` |
-| `answer` | function | `src/ext_api.c:225` | `static int answer(xa_result *o, const char *json)` |
-| `answer_b` | function | `src/ext_api.c:233` | `static int answer_b(xa_result *o, xb *b)` |
-| `area_drop` | function | `src/ext_api.c:327` | `static void area_drop(xa_area *a, long i)` |
-| `area_find` | function | `src/ext_api.c:241` | `static long area_find(const xa_area *a, const char *k, size_t kl)` |
-| `area_free` | function | `src/ext_api.c:124` | `static void area_free(xa_area *a)` |
-| `covers` | function | `src/ext_api.c:378` | `static int covers(const xa_sl *origins, const char *want)` |
-| `cs_find` | function | `src/ext_api.c:535` | `static long cs_find(const xa_ext *x, const char *id)` |
-| `cs_free` | function | `src/ext_api.c:130` | `static void cs_free(xa_cs *c)` |
-| `cs_register` | function | `src/ext_api.c:591` | `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o)` |
-| `cs_take` | function | `src/ext_api.c:541` | `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)` |
-| `dnr` | function | `src/ext_api.c:488` | `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
-| `dupn` | function | `src/ext_api.c:76` | `static char *dupn(const char *s, size_t n)` |
-| `ext_clear` | function | `src/ext_api.c:146` | `static void ext_clear(xa_ext *x)` |
-| `fail` | function | `src/ext_api.c:216` | `static int fail(xa_result *o, const char *msg)` |
+| `answer` | function | `src/ext_api.c:228` | `static int answer(xa_result *o, const char *json)` |
+| `answer_b` | function | `src/ext_api.c:236` | `static int answer_b(xa_result *o, xb *b)` |
+| `area_drop` | function | `src/ext_api.c:355` | `static void area_drop(xa_area *a, long i)` |
+| `area_find` | function | `src/ext_api.c:244` | `static long area_find(const xa_area *a, const char *k, size_t kl)` |
+| `area_free` | function | `src/ext_api.c:126` | `static void area_free(xa_area *a)` |
+| `covers` | function | `src/ext_api.c:430` | `static int covers(const xa_sl *origins, const char *want)` |
+| `cs_find` | function | `src/ext_api.c:588` | `static long cs_find(const xa_ext *x, const char *id)` |
+| `cs_free` | function | `src/ext_api.c:132` | `static void cs_free(xa_cs *c)` |
+| `cs_register` | function | `src/ext_api.c:644` | `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o)` |
+| `cs_take` | function | `src/ext_api.c:594` | `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)` |
+| `dnr` | function | `src/ext_api.c:541` | `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
+| `dupn` | function | `src/ext_api.c:78` | `static char *dupn(const char *s, size_t n)` |
+| `ext_clear` | function | `src/ext_api.c:148` | `static void ext_clear(xa_ext *x)` |
+| `fail` | function | `src/ext_api.c:219` | `static int fail(xa_result *o, const char *msg)` |
 | `id` | type_alias | `src/ext_api.c:59` | `typedef struct xa_rule { long id;` |
-| `inject` | function | `src/ext_api.c:655` | `static int inject(const jsl_doc *d, int det, int css, xa_result *o)` |
-| `is_origin` | function | `src/ext_api.c:168` | `static int is_origin(const char *p)` |
-| `ok_json` | function | `src/ext_api.c:210` | `static void ok_json(xa_result *o, xb *b)` |
+| `id` | type_alias | `src/ext_api.c:73` | `typedef struct xa_tabrec { uint32_t id;` |
+| `inject` | function | `src/ext_api.c:708` | `static int inject(const jsl_doc *d, int det, int css, xa_result *o)` |
+| `is_origin` | function | `src/ext_api.c:171` | `static int is_origin(const char *p)` |
+| `ok_json` | function | `src/ext_api.c:213` | `static void ok_json(xa_result *o, xb *b)` |
 | `on` | type_alias | `src/ext_api.c:62` | `typedef struct xa_ext { int on;` |
-| `permissions` | function | `src/ext_api.c:396` | `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
+| `permissions` | function | `src/ext_api.c:448` | `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
 | `put` | function | `src/ext_api.c:17` | `static void put(xb *b, const char *s, size_t l)` |
-| `put_cs` | function | `src/ext_api.c:568` | `static void put_cs(xb *b, const xa_cs *c, int manifest)` |
-| `put_kv` | function | `src/ext_api.c:247` | `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)` |
-| `put_sl` | function | `src/ext_api.c:118` | `static void put_sl(xb *b, const xa_sl *l)` |
+| `put_change` | function | `src/ext_api.c:296` | `static void put_change(xb *ch, const char *k, size_t kl, const char *ov, size_t ol, const char *n...` |
+| `put_cs` | function | `src/ext_api.c:621` | `static void put_cs(xb *b, const xa_cs *c, int manifest)` |
+| `put_kv` | function | `src/ext_api.c:250` | `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)` |
+| `put_sl` | function | `src/ext_api.c:120` | `static void put_sl(xb *b, const xa_sl *l)` |
 | `put_str` | function | `src/ext_api.c:35` | `static void put_str(xb *b, const char *s, size_t l)` |
+| `put_tab` | function | `src/ext_api.c:801` | `static void put_tab(xb *b, const xa_ext *x, const xa_tabrec *t)` |
 | `puts_` | function | `src/ext_api.c:33` | `static void puts_(xb *b, const char *s)` |
-| `rules_free` | function | `src/ext_api.c:139` | `static void rules_free(xa_rules *r)` |
-| `rules_get` | function | `src/ext_api.c:420` | `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)` |
-| `rules_has` | function | `src/ext_api.c:415` | `static int rules_has(const xa_rules *r, long id)` |
-| `rules_update` | function | `src/ext_api.c:438` | `static int rules_update(xa_rules *r, const jsl_doc *d, int opt, xa_result *o)` |
-| `scripting` | function | `src/ext_api.c:701` | `static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
-| `sl_add` | function | `src/ext_api.c:92` | `static int sl_add(xa_sl *l, const char *s, size_t n)` |
-| `sl_free` | function | `src/ext_api.c:85` | `static void sl_free(xa_sl *l)` |
-| `sl_from` | function | `src/ext_api.c:107` | `static int sl_from(const jsl_doc *d, int node, xa_sl *l)` |
-| `sl_has` | function | `src/ext_api.c:101` | `static int sl_has(const xa_sl *l, const char *s)` |
-| `st_get` | function | `src/ext_api.c:255` | `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)` |
-| `st_remove` | function | `src/ext_api.c:335` | `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o)` |
-| `st_set` | function | `src/ext_api.c:292` | `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o)` |
-| `storage` | function | `src/ext_api.c:348` | `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
-| `wanted` | function | `src/ext_api.c:643` | `static int wanted(const jsl_doc *d, int filter, const char *id)` |
-| `xa_add_ext` | function | `src/ext_api.c:172` | `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)` |
+| `rules_free` | function | `src/ext_api.c:141` | `static void rules_free(xa_rules *r)` |
+| `rules_get` | function | `src/ext_api.c:472` | `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)` |
+| `rules_has` | function | `src/ext_api.c:467` | `static int rules_has(const xa_rules *r, long id)` |
+| `rules_update` | function | `src/ext_api.c:490` | `static int rules_update(xa_rules *r, const jsl_doc *d, int opt, xa_result *o)` |
+| `scripting` | function | `src/ext_api.c:754` | `static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
+| `sl_add` | function | `src/ext_api.c:94` | `static int sl_add(xa_sl *l, const char *s, size_t n)` |
+| `sl_free` | function | `src/ext_api.c:87` | `static void sl_free(xa_sl *l)` |
+| `sl_from` | function | `src/ext_api.c:109` | `static int sl_from(const jsl_doc *d, int node, xa_sl *l)` |
+| `sl_has` | function | `src/ext_api.c:103` | `static int sl_has(const xa_sl *l, const char *s)` |
+| `st_get` | function | `src/ext_api.c:258` | `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)` |
+| `st_op` | function | `src/ext_api.c:378` | `static int st_op(xa_area *a, const char *what, const jsl_doc *d, int a0, xa_result *o, xb *ch)` |
+| `st_remove` | function | `src/ext_api.c:363` | `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)` |
+| `st_set` | function | `src/ext_api.c:306` | `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)` |
+| `storage` | function | `src/ext_api.c:386` | `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
+| `tab_passes` | function | `src/ext_api.c:817` | `static int tab_passes(const xa_ext *x, const xa_tabrec *t, const jsl_doc *d, int q)` |
+| `tab_visible` | function | `src/ext_api.c:794` | `static int tab_visible(const xa_ext *x, const char *url)` |
+| `tabs` | function | `src/ext_api.c:843` | `static int tabs(const xa_state *s, const xa_ext *x, const char *what, const jsl_doc *d, int args,...` |
+| `wanted` | function | `src/ext_api.c:696` | `static int wanted(const jsl_doc *d, int filter, const char *id)` |
+| `xa_add_ext` | function | `src/ext_api.c:175` | `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)` |
 | `xa_area` | struct | `src/ext_api.c:50` | `` |
-| `xa_call` | function | `src/ext_api.c:737` | `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)` |
+| `xa_call` | function | `src/ext_api.c:894` | `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)` |
 | `xa_cs` | struct | `src/ext_api.c:53` | `` |
 | `xa_ext` | struct | `src/ext_api.c:63` | `` |
-| `xa_free` | function | `src/ext_api.c:161` | `void xa_free(xa_state *s)` |
-| `xa_inject_message` | function | `src/ext_api.c:813` | `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)` |
+| `xa_free` | function | `src/ext_api.c:163` | `void xa_free(xa_state *s)` |
+| `xa_inject_message` | function | `src/ext_api.c:970` | `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)` |
 | `xa_kv` | struct | `src/ext_api.c:49` | `` |
-| `xa_new` | function | `src/ext_api.c:159` | `xa_state *xa_new(void)` |
-| `xa_result_free` | function | `src/ext_api.c:825` | `void xa_result_free(xa_result *r)` |
+| `xa_net_state` | function | `src/ext_api.c:1004` | `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size...` |
+| `xa_new` | function | `src/ext_api.c:161` | `xa_state *xa_new(void)` |
+| `xa_result_free` | function | `src/ext_api.c:982` | `void xa_result_free(xa_result *r)` |
 | `xa_rule` | struct | `src/ext_api.c:60` | `` |
 | `xa_rules` | struct | `src/ext_api.c:61` | `` |
-| `xa_scripts_manifest` | function | `src/ext_api.c:833` | `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)` |
+| `xa_scripts_manifest` | function | `src/ext_api.c:991` | `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)` |
+| `xa_set_tabs` | function | `src/ext_api.c:874` | `int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)` |
 | `xa_sl` | struct | `src/ext_api.c:51` | `` |
-| `xa_state` | struct | `src/ext_api.c:74` | `` |
-| `xa_wire` | function | `src/ext_api.c:769` | `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,    ...` |
+| `xa_state` | struct | `src/ext_api.c:76` | `` |
+| `xa_tabrec` | struct | `src/ext_api.c:74` | `` |
+| `xa_wire` | function | `src/ext_api.c:926` | `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,    ...` |
 | `xb` | struct | `src/ext_api.c:15` | `` |
 | `_GNU_SOURCE` | macro | `src/ext_host.c:6` | `#define _GNU_SOURCE` |
 | `collect` | function | `src/ext_host.c:79` | `static int collect(xh_host *h, tab_page *p)` |
@@ -376,7 +398,7 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `is_http_url` | function | `src/freedom.c:94` | `static int is_http_url(const char *s)` |
 | `is_https_url` | function | `src/freedom.c:90` | `static int is_https_url(const char *s)` |
 | `is_overlay_http` | function | `src/freedom.c:99` | `static int is_overlay_http(const char *s)` |
-| `main` | function | `src/freedom.c:1423` | `int main(int argc, char **argv)` |
+| `main` | function | `src/freedom.c:1422` | `int main(int argc, char **argv)` |
 | `now_us` | function | `src/freedom.c:155` | `static uint64_t now_us(void)` |
 | `only` | function | `src/freedom.c:917` | `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...` |
 | `parent` | function | `src/freedom.c:1169` | `* gated by the parent (ln_resolve: a local target stays under the document's  * directory, a remo...` |
@@ -474,27 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `hls_mirror_url` | function | `src/hls.c:348` | `size_t hls_mirror_url(const hls_playlist *pl, const char *seg_abs, size_t k,                     ...` |
 | `hls_parse` | function | `src/hls.c:85` | `hls_status hls_parse(const char *text, size_t len, hls_playlist **out)` |
 | `hls_playlist_free` | function | `src/hls.c:266` | `void hls_playlist_free(hls_playlist *pl)` |
-| `hls_resolve_url` | function | `src/hls.c:236` | `size_t hls_resolve_url(const char *base_url, const char *segment_url,                        char...` |
-| `hls_segment_payload` | function | `src/hls.c:290` | `long hls_segment_payload(long http_code, const unsigned char *body, size_t len)` |
-| `hls_select_variant` | function | `src/hls.c:215` | `size_t hls_select_variant(const hls_playlist *pl, int max_w, int max_h)` |
-| `host_parts` | function | `src/hls.c:321` | `static int host_parts(const char *a, size_t alen, char host[HLS_HOST_MAX], char site[HLS_HOST_MAX...` |
-| `https_authority` | function | `src/hls.c:309` | `static int https_authority(const char *url, const char **a, size_t *alen)` |
-| `last_char` | function | `src/hls.c:43` | `static const char *last_char(const char *s, size_t n, int c)` |
-| `name` | function | `src/hls.c:51` | `* attr is the attribute name (e.g. "BANDWIDTH=");` |
-| `parse_attr_long` | function | `src/hls.c:53` | `static int parse_attr_long(const char *attrs, const char *end,                            const c...` |
-| `parse_attr_resolution` | function | `src/hls.c:67` | `static void parse_attr_resolution(const char *attrs, const char *end,                            ...` |
-| `ts_sync_at` | function | `src/hls.c:281` | `static int ts_sync_at(const unsigned char *b, size_t len, size_t off)` |
-| `HCF_BIN_DIR` | macro | `src/host_conf.c:10` | `#define HCF_BIN_DIR` |
-| `HCF_DATA_SUBDIR` | macro | `src/host_conf.c:11` | `#define HCF_DATA_SUBDIR` |
-| `HCF_REPO_SUBDIR` | macro | `src/host_conf.c:12` | `#define HCF_REPO_SUBDIR` |
-| `HCF_SELF_EXE` | macro | `src/host_conf.c:13` | `#define HCF_SELF_EXE` |
-| `HCF_USER_SUBDIR` | macro | `src/host_conf.c:9` | `#define HCF_USER_SUBDIR` |
-| `_DEFAULT_SOURCE` | macro | `src/host_conf.c:1` | `#define _DEFAULT_SOURCE` |
-| `add_dir` | function | `src/host_conf.c:15` | `static void add_dir(hcf_dirs *out, const char *path)` |
-| `hcf_load_allowlist` | function | `src/host_conf.c:102` | `hb_set *hcf_load_allowlist(const hcf_dirs *dirs, const char *fname)` |
-| `hcf_load_filter` | function | `src/host_conf.c:91` | `hb_set *hcf_load_filter(const hcf_dirs *dirs)` |
-| `hcf_search_dirs` | function | `src/host_conf.c:41` | `void hcf_search_dirs(const char *env, const char *home, const char *exe, hcf_dirs *out)` |
-| `hcf_search_dirs_from_env` | function | `src/host_conf.c:54` | `void hcf_search_dirs_from_env(hcf_dirs *out)` |
-| `hcf_shipped_dir` | function | `src/host_conf.c:25` | `int hcf_shipped_dir(const char *exe, char *out, size_t cap)` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

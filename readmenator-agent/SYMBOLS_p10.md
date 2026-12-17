@@ -3,6 +3,18 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `wid_h2_order` | function | `include/wire_identity.h:77` | `size_t wid_h2_order(const wid_h2_hdr *in, size_t n, wid_h2_hdr *out, size_t cap);` |
+| `wid_h2_rank` | function | `include/wire_identity.h:72` | `int wid_h2_rank(const uint8_t *name, size_t len);` |
+| `wid_h2_setting` | struct | `include/wire_identity.h:46` | `` |
+| `wid_h2_settings` | function | `include/wire_identity.h:69` | `size_t wid_h2_settings(wid_h2_setting *out, size_t cap);` |
+| `wid_rsl_parse` | function | `include/wire_identity.h:81` | `int wid_rsl_parse(const uint8_t *in, size_t len, unsigned *fragment);` |
+| `FREEDOM_WIRE_TLS_H` | macro | `include/wire_tls.h:2` | `#define FREEDOM_WIRE_TLS_H` |
+| `closed` | function | `include/wire_tls.h:19` | `* 0 when OpenSSL refused a part: the caller fails closed (no connection with a half profile). */ int wtl_apply(void...` |
+| `wtl_opts` | struct | `include/wire_tls.h:10` | `` |
+| `FREEDOM_WL_DISPLAY_H` | macro | `include/wl_display.h:6` | `#define FREEDOM_WL_DISPLAY_H` |
+| `WD_NONE` | macro | `include/wl_display.h:11` | `#define WD_NONE` |
+| `WD_OK` | macro | `include/wl_display.h:10` | `#define WD_OK` |
+| `pure` | function | `include/wl_display.h:3` | `* wd_pick is pure (no I/O);` |
 | `wd_pick` | function | `include/wl_display.h:16` | `int wd_pick(const char *const *names, size_t n, char *out, size_t cap);` |
 | `wd_resolve_env` | function | `include/wl_display.h:20` | `int wd_resolve_env(void);` |
 | `FREEDOM_WL_GUARD_H` | macro | `include/wl_guard.h:2` | `#define FREEDOM_WL_GUARD_H` |
@@ -484,17 +496,5 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 | `interp_word_break` | function | `src/css.c:285` | `int interp_word_break(const char *v)` |
 | `interpret_decls` | function | `src/css.c:1010` | `size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap,                       ...` |
 | `layer` | function | `src/css.c:455` | `* first layer (the one painted) -- so `background: url(x) no-repeat` stops tiling  * and a later ...` |
-| `layer_register` | function | `src/css.c:1372` | `static int layer_register(css_sheet *sh, const char *s, size_t a, size_t b,                      ...` |
-| `lp_can_be_nonneg` | function | `src/css.c:104` | `int lp_can_be_nonneg(int px_val, int pct_pm)` |
-| `next_ws_token` | function | `src/css.c:108` | `int next_ws_token(const char **p, char *tok, size_t cap)` |
-| `number` | function | `src/css.c:310` | `* number (no unit) as px (common in shorthand context like "10 5"). */ int interp_border_spacing(...` |
-| `parse_block` | function | `src/css.c:1493` | `void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,                         ...` |
-| `parse_color` | function | `src/css.c:29` | `static int parse_color(const char *v)` |
-| `parse_num` | function | `src/css.c:18` | `int parse_num(const char *s, double *out, const char **endp)` |
-| `remap_to_mask` | function | `src/css.c:548` | `static int remap_to_mask(css_decl *dst, int n)` |
-| `sheet_pools_reserve` | function | `src/css.c:1068` | `static void sheet_pools_reserve(css_sheet *sh)` |
-| `skip_at_rule` | function | `src/css.c:1200` | `static size_t skip_at_rule(const char *s, size_t i, size_t n)` |
-| `supports_matches` | function | `src/css.c:1283` | `static int supports_matches(const char *s, size_t a, size_t b)` |
-| `supports_selector_ok` | function | `src/css.c:1274` | `static int supports_selector_ok(void *ctx, const char *sel)` |
 
 Next: [SYMBOLS_p11.md](SYMBOLS_p11.md)

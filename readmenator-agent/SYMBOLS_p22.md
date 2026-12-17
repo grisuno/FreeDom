@@ -3,6 +3,32 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_query_selector_scope_is_descendants_only` | function | `tests/test_dom.c:586` | `static void test_query_selector_scope_is_descendants_only(void **state)` |
+| `test_query_selector_type_class_id` | function | `tests/test_dom.c:501` | `static void test_query_selector_type_class_id(void **state)` |
+| `test_remove_attribute` | function | `tests/test_dom.c:299` | `static void test_remove_attribute(void **state)` |
+| `test_remove_child` | function | `tests/test_dom.c:274` | `static void test_remove_child(void **state)` |
+| `test_set_and_get_document_title` | function | `tests/test_dom.c:234` | `static void test_set_and_get_document_title(void **state)` |
+| `test_set_attribute_reindexes_id` | function | `tests/test_dom.c:286` | `static void test_set_attribute_reindexes_id(void **state)` |
+| `test_set_inner_html` | function | `tests/test_dom.c:316` | `static void test_set_inner_html(void **state)` |
+| `test_set_text_content_changes_tree` | function | `tests/test_dom.c:201` | `static void test_set_text_content_changes_tree(void **state)` |
+| `test_set_text_content_empty_clears` | function | `tests/test_dom.c:219` | `static void test_set_text_content_empty_clears(void **state)` |
+| `test_set_text_content_invalid_node` | function | `tests/test_dom.c:229` | `static void test_set_text_content_invalid_node(void **state)` |
+| `test_take_template_content` | function | `tests/test_dom.c:748` | `static void test_take_template_content(void **state)` |
+| `test_text_content_read` | function | `tests/test_dom.c:190` | `static void test_text_content_read(void **state)` |
+| `build` | function | `tests/test_dom_debug.c:36` | `static rd_doc *build(pv_view *v, rdp_caps caps)` |
+| `caps_css_on` | function | `tests/test_dom_debug.c:29` | `static rdp_caps caps_css_on(void)` |
+| `main` | function | `tests/test_dom_debug.c:269` | `int main(void)` |
+| `test_box_tree_width_cap` | function | `tests/test_dom_debug.c:116` | `static void test_box_tree_width_cap(void **state)` |
+| `test_control_bytes_kept_on_one_line` | function | `tests/test_dom_debug.c:245` | `static void test_control_bytes_kept_on_one_line(void **state)` |
+| `test_grid_container_annotation` | function | `tests/test_dom_debug.c:92` | `static void test_grid_container_annotation(void **state)` |
+| `test_heading_paragraph_link` | function | `tests/test_dom_debug.c:59` | `static void test_heading_paragraph_link(void **state)` |
+| `test_no_box_tree_without_css` | function | `tests/test_dom_debug.c:197` | `static void test_no_box_tree_without_css(void **state)` |
+| `test_null_doc_is_empty_header` | function | `tests/test_dom_debug.c:45` | `static void test_null_doc_is_empty_header(void **state)` |
+| `test_truncation_no_overflow` | function | `tests/test_dom_debug.c:217` | `static void test_truncation_no_overflow(void **state)` |
+| `test_visibility_overflow_cursor_and_text_wrap` | function | `tests/test_dom_debug.c:154` | `static void test_visibility_overflow_cursor_and_text_wrap(void **state)` |
+| `builder` | function | `tests/test_download.c:8` | `* builder (join, separator rejection, overflow, NULL), and the size cap.  */  #include <setjmp.h>...` |
+| `main` | function | `tests/test_download.c:204` | `int main(void)` |
+| `test_build_path_basic` | function | `tests/test_download.c:158` | `static void test_build_path_basic(void **state)` |
 | `test_build_path_null_args` | function | `tests/test_download.c:186` | `static void test_build_path_null_args(void **state)` |
 | `test_build_path_overflow` | function | `tests/test_download.c:179` | `static void test_build_path_overflow(void **state)` |
 | `test_build_path_rejects_separator_in_name` | function | `tests/test_download.c:172` | `static void test_build_path_rejects_separator_in_name(void **state)` |
@@ -28,13 +54,16 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 | `test_same_puts_equal` | function | `tests/test_exact_key.c:11` | `static void test_same_puts_equal(void **state)` |
 | `test_swap_and_null_safety` | function | `tests/test_exact_key.c:94` | `static void test_swap_and_null_safety(void **state)` |
 | `call` | function | `tests/test_ext_api.c:24` | `static const char *call(xa_state *s, const char *c)` |
+| `changes` | function | `tests/test_ext_api.c:256` | `static const char *changes(xa_state *s, const char *c, int *bg_only)` |
 | `fresh` | function | `tests/test_ext_api.c:33` | `static xa_state *fresh(void)` |
-| `main` | function | `tests/test_ext_api.c:239` | `int main(void)` |
-| `test_inject` | function | `tests/test_ext_api.c:181` | `static void test_inject(void **state)` |
+| `main` | function | `tests/test_ext_api.c:355` | `int main(void)` |
+| `test_inject` | function | `tests/test_ext_api.c:197` | `static void test_inject(void **state)` |
 | `test_permissions_and_rulesets` | function | `tests/test_ext_api.c:75` | `static void test_permissions_and_rulesets(void **state)` |
-| `test_registered_content_scripts` | function | `tests/test_ext_api.c:106` | `static void test_registered_content_scripts(void **state)` |
+| `test_registered_content_scripts` | function | `tests/test_ext_api.c:120` | `static void test_registered_content_scripts(void **state)` |
 | `test_storage` | function | `tests/test_ext_api.c:41` | `static void test_storage(void **state)` |
-| `test_wire` | function | `tests/test_ext_api.c:141` | `static void test_wire(void **state)` |
+| `test_storage_changes` | function | `tests/test_ext_api.c:266` | `static void test_storage_changes(void **state)` |
+| `test_tabs` | function | `tests/test_ext_api.c:311` | `static void test_tabs(void **state)` |
+| `test_wire` | function | `tests/test_ext_api.c:155` | `static void test_wire(void **state)` |
 | `main` | function | `tests/test_ext_msg.c:142` | `int main(void)` |
 | `test_capacity` | function | `tests/test_ext_msg.c:75` | `static void test_capacity(void **state)` |
 | `test_parse_and_format` | function | `tests/test_ext_msg.c:11` | `static void test_parse_and_format(void **state)` |
@@ -467,34 +496,5 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 | `test_extract_stylesheets_basic` | function | `tests/test_html_parse.c:323` | `static void test_extract_stylesheets_basic(void **state)` |
 | `test_extract_stylesheets_caps` | function | `tests/test_html_parse.c:424` | `static void test_extract_stylesheets_caps(void **state)` |
 | `test_extract_stylesheets_media_kept` | function | `tests/test_html_parse.c:377` | `static void test_extract_stylesheets_media_kept(void **state)` |
-| `test_extract_stylesheets_none_and_null` | function | `tests/test_html_parse.c:407` | `static void test_extract_stylesheets_none_and_null(void **state)` |
-| `test_extract_stylesheets_rel_tokens` | function | `tests/test_html_parse.c:350` | `static void test_extract_stylesheets_rel_tokens(void **state)` |
-| `test_free_null_and_double` | function | `tests/test_html_parse.c:463` | `static void test_free_null_and_double(void **state)` |
-| `test_parse_malformed_does_not_crash` | function | `tests/test_html_parse.c:451` | `static void test_parse_malformed_does_not_crash(void **state)` |
-| `test_parse_rejects_null_args` | function | `tests/test_html_parse.c:72` | `static void test_parse_rejects_null_args(void **state)` |
-| `test_parse_rejects_oversize` | function | `tests/test_html_parse.c:80` | `static void test_parse_rejects_oversize(void **state)` |
-| `test_parse_simple_document` | function | `tests/test_html_parse.c:91` | `static void test_parse_simple_document(void **state)` |
-| `test_script_line_of` | function | `tests/test_html_parse.c:529` | `static void test_script_line_of(void **state)` |
-| `test_scripts_kept_when_disabled` | function | `tests/test_html_parse.c:131` | `static void test_scripts_kept_when_disabled(void **state)` |
-| `test_scripts_stripped_by_default` | function | `tests/test_html_parse.c:116` | `static void test_scripts_stripped_by_default(void **state)` |
-| `test_validate_accepts_within_cap` | function | `tests/test_html_parse.c:64` | `static void test_validate_accepts_within_cap(void **state)` |
-| `test_validate_rejects_empty` | function | `tests/test_html_parse.c:51` | `static void test_validate_rejects_empty(void **state)` |
-| `test_validate_rejects_null` | function | `tests/test_html_parse.c:45` | `static void test_validate_rejects_null(void **state)` |
-| `test_validate_rejects_oversize` | function | `tests/test_html_parse.c:57` | `static void test_validate_rejects_oversize(void **state)` |
-| `NOW` | macro | `tests/test_http_cache.c:16` | `#define NOW` |
-| `_GNU_SOURCE` | macro | `tests/test_http_cache.c:1` | `#define _GNU_SOURCE` |
-| `count_files` | function | `tests/test_http_cache.c:105` | `static size_t count_files(const char *skip)` |
-| `main` | function | `tests/test_http_cache.c:220` | `int main(void)` |
-| `meta_of` | function | `tests/test_http_cache.c:18` | `static hc_meta meta_of(const char *cc, const char *etag, const char *lm, const char *date,       ...` |
-| `setup` | function | `tests/test_http_cache.c:93` | `static int setup(void **state)` |
-| `teardown` | function | `tests/test_http_cache.c:98` | `static int teardown(void **state)` |
-| `test_classify_fresh_revalidate_unusable` | function | `tests/test_http_cache.c:63` | `static void test_classify_fresh_revalidate_unusable(void **state)` |
-| `test_clear_removes_every_entry` | function | `tests/test_http_cache.c:207` | `static void test_clear_removes_every_entry(void **state)` |
-| `test_foreign_profile_key_empties_the_cache` | function | `tests/test_http_cache.c:175` | `static void test_foreign_profile_key_empties_the_cache(void **state)` |
-| `test_http_date_parses_imf_fixdate` | function | `tests/test_http_cache.c:35` | `static void test_http_date_parses_imf_fixdate(void **state)` |
-| `test_lifetime_rules_in_order` | function | `tests/test_http_cache.c:44` | `static void test_lifetime_rules_in_order(void **state)` |
-| `test_partitions_do_not_share_entries` | function | `tests/test_http_cache.c:138` | `static void test_partitions_do_not_share_entries(void **state)` |
-| `test_put_get_roundtrip_and_no_plaintext_on_disk` | function | `tests/test_http_cache.c:115` | `static void test_put_get_roundtrip_and_no_plaintext_on_disk(void **state)` |
-| `test_redirect_memory_persists_and_expires` | function | `tests/test_http_cache.c:189` | `static void test_redirect_memory_persists_and_expires(void **state)` |
 
 Next: [SYMBOLS_p23.md](SYMBOLS_p23.md)

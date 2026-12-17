@@ -1399,13 +1399,12 @@ static int run_ext_backgrounds(long ms) {
             if (out[i].data == NULL) fprintf(stderr, "freedom: extension %u: background ended\n", (unsigned)out[i].ext);
             else if (xa_wire(api, out[i].ext, out[i].data, out[i].len, &rep, &rl, &f) == 1) {
                 fprintf(stderr, "freedom: extension %u calls: %.160s -> %.120s\n", (unsigned)out[i].ext, out[i].data, rep ? rep : "(dropped)");
-                if (f.scripts_changed) {
-                    size_t ml = 0;
-                    char *m = xa_scripts_manifest(api, out[i].ext, &ml);
-                    if (m != NULL) fprintf(stderr, "freedom: extension %u registered: %s (%s)\n", (unsigned)out[i].ext, m,
-                                           wxs_set_dynamic(g_webext, out[i].ext, m, ml) == 0 ? "applied" : "NOT applied");
-                    free(m);
-                }
+                if (f.scripts_changed || f.rulesets_changed)
+                    fprintf(stderr, "freedom: extension %u %s%s: %s, %zu network rules\n", (unsigned)out[i].ext,
+                            f.scripts_changed ? "registered scripts" : "", f.rulesets_changed ? " network rules" : "",
+                            wxs_apply_api(g_webext, api, out[i].ext, &f) == 0 ? "applied" : "NOT applied",
+                            wxs_net_rule_count(g_webext));
+                if (f.changes != NULL) (void)xh_group_post(g, out[i].ext, f.changes, f.changes_len);
                 if (f.n_targets > 0) fprintf(stderr, "freedom: extension %u injects %zu file(s) (no windows here)\n", (unsigned)out[i].ext, f.n_files);
                 if (rep != NULL) (void)xh_group_post(g, out[i].ext, rep, rl);
                 free(rep);

@@ -251,50 +251,58 @@ Depends on: `include/ext_api.h`, `include/json_lite.h`, `include/webext.h`
 - `put` (function) `src/ext_api.c:17` `static void put(xb *b, const char *s, size_t l)`
 - `puts_` (function) `src/ext_api.c:33` `static void puts_(xb *b, const char *s)`
 - `put_str` (function) `src/ext_api.c:35` `static void put_str(xb *b, const char *s, size_t l)`
-- `dupn` (function) `src/ext_api.c:76` `static char *dupn(const char *s, size_t n)`
-- `sl_free` (function) `src/ext_api.c:85` `static void sl_free(xa_sl *l)`
-- `sl_add` (function) `src/ext_api.c:92` `static int sl_add(xa_sl *l, const char *s, size_t n)`
-- `sl_has` (function) `src/ext_api.c:101` `static int sl_has(const xa_sl *l, const char *s)`
-- `sl_from` (function) `src/ext_api.c:107` `static int sl_from(const jsl_doc *d, int node, xa_sl *l)` -- char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1; l->v = g; if ((l->v[l->n] =...
-- `put_sl` (function) `src/ext_api.c:118` `static void put_sl(xb *b, const xa_sl *l)`
-- `area_free` (function) `src/ext_api.c:124` `static void area_free(xa_area *a)`
-- `cs_free` (function) `src/ext_api.c:130` `static void cs_free(xa_cs *c)`
-- `rules_free` (function) `src/ext_api.c:139` `static void rules_free(xa_rules *r)`
-- `ext_clear` (function) `src/ext_api.c:146` `static void ext_clear(xa_ext *x)`
-- `xa_new` (function) `src/ext_api.c:159` `xa_state *xa_new(void)`
-- `xa_free` (function) `src/ext_api.c:161` `void xa_free(xa_state *s)`
-- `is_origin` (function) `src/ext_api.c:168` `static int is_origin(const char *p)` -- rules_free(&x->dyn); rules_free(&x->ses); memset(x, 0, sizeof *x); } xa_state *xa_new(void) { return (xa_state...
-- `xa_add_ext` (function) `src/ext_api.c:172` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)`
-- `ok_json` (function) `src/ext_api.c:210` `static void ok_json(xa_result *o, xb *b)`
-- `fail` (function) `src/ext_api.c:216` `static int fail(xa_result *o, const char *msg)`
-- `answer` (function) `src/ext_api.c:225` `static int answer(xa_result *o, const char *json)`
-- `answer_b` (function) `src/ext_api.c:233` `static int answer_b(xa_result *o, xb *b)`
-- `area_find` (function) `src/ext_api.c:241` `static long area_find(const xa_area *a, const char *k, size_t kl)`
-- `put_kv` (function) `src/ext_api.c:247` `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)`
-- `st_get` (function) `src/ext_api.c:255` `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
-- `st_set` (function) `src/ext_api.c:292` `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
-- `area_drop` (function) `src/ext_api.c:327` `static void area_drop(xa_area *a, long i)`
-- `st_remove` (function) `src/ext_api.c:335` `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
-- `storage` (function) `src/ext_api.c:348` `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-- `covers` (function) `src/ext_api.c:378` `static int covers(const xa_sl *origins, const char *want)`
-- `permissions` (function) `src/ext_api.c:396` `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-- `rules_has` (function) `src/ext_api.c:415` `static int rules_has(const xa_rules *r, long id)`
-- `rules_get` (function) `src/ext_api.c:420` `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)`
-- `rules_update` (function) `src/ext_api.c:438` `static int rules_update(xa_rules *r, const jsl_doc *d, int opt, xa_result *o)`
-- `dnr` (function) `src/ext_api.c:488` `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-- `cs_find` (function) `src/ext_api.c:535` `static long cs_find(const xa_ext *x, const char *id)`
-- `cs_take` (function) `src/ext_api.c:541` `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)` -- if (strcmp(what, "getAvailableStaticRuleCount") == 0) return answer(o, "30000"); if (strcmp(what, "getMatchedRules")...
-- `put_cs` (function) `src/ext_api.c:568` `static void put_cs(xb *b, const xa_cs *c, int manifest)`
-- `cs_register` (function) `src/ext_api.c:591` `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o)` -- if (c->run_at[0]) { puts_(b, ",\"run_at\":"); put_str(b, c->run_at, strlen(c->run_at)); } } else { int any = 0; if...
-- `wanted` (function) `src/ext_api.c:643` `static int wanted(const jsl_doc *d, int filter, const char *id)`
-- `inject` (function) `src/ext_api.c:655` `static int inject(const jsl_doc *d, int det, int css, xa_result *o)` -- executeScript / insertCSS: Chrome's InjectionDetails / CSSInjection. "code" is what the worker * built from...
-- `scripting` (function) `src/ext_api.c:701` `static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-- `xa_call` (function) `src/ext_api.c:737` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)`
-- `xa_wire` (function) `src/ext_api.c:769` `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,
+- `dupn` (function) `src/ext_api.c:78` `static char *dupn(const char *s, size_t n)`
+- `sl_free` (function) `src/ext_api.c:87` `static void sl_free(xa_sl *l)`
+- `sl_add` (function) `src/ext_api.c:94` `static int sl_add(xa_sl *l, const char *s, size_t n)`
+- `sl_has` (function) `src/ext_api.c:103` `static int sl_has(const xa_sl *l, const char *s)`
+- `sl_from` (function) `src/ext_api.c:109` `static int sl_from(const jsl_doc *d, int node, xa_sl *l)` -- char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1; l->v = g; if ((l->v[l->n] =...
+- `put_sl` (function) `src/ext_api.c:120` `static void put_sl(xb *b, const xa_sl *l)`
+- `area_free` (function) `src/ext_api.c:126` `static void area_free(xa_area *a)`
+- `cs_free` (function) `src/ext_api.c:132` `static void cs_free(xa_cs *c)`
+- `rules_free` (function) `src/ext_api.c:141` `static void rules_free(xa_rules *r)`
+- `ext_clear` (function) `src/ext_api.c:148` `static void ext_clear(xa_ext *x)`
+- `xa_new` (function) `src/ext_api.c:161` `xa_state *xa_new(void)`
+- `xa_free` (function) `src/ext_api.c:163` `void xa_free(xa_state *s)`
+- `is_origin` (function) `src/ext_api.c:171` `static int is_origin(const char *p)` -- rules_free(&x->ses); memset(x, 0, sizeof *x); } xa_state *xa_new(void) { return (xa_state *)calloc(1...
+- `xa_add_ext` (function) `src/ext_api.c:175` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)`
+- `ok_json` (function) `src/ext_api.c:213` `static void ok_json(xa_result *o, xb *b)`
+- `fail` (function) `src/ext_api.c:219` `static int fail(xa_result *o, const char *msg)`
+- `answer` (function) `src/ext_api.c:228` `static int answer(xa_result *o, const char *json)`
+- `answer_b` (function) `src/ext_api.c:236` `static int answer_b(xa_result *o, xb *b)`
+- `area_find` (function) `src/ext_api.c:244` `static long area_find(const xa_area *a, const char *k, size_t kl)`
+- `put_kv` (function) `src/ext_api.c:250` `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)`
+- `st_get` (function) `src/ext_api.c:258` `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
+- `put_change` (function) `src/ext_api.c:296` `static void put_change(xb *ch, const char *k, size_t kl, const char *ov, size_t ol, const char *n...` -- if (v == NULL) { free(b.p); return -1; } put_kv(&b, &first, k, kl, v, vl); free(v); } } } else { free(b.p); return...
+- `st_set` (function) `src/ext_api.c:306` `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)`
+- `area_drop` (function) `src/ext_api.c:355` `static void area_drop(xa_area *a, long i)`
+- `st_remove` (function) `src/ext_api.c:363` `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)`
+- `st_op` (function) `src/ext_api.c:378` `static int st_op(xa_area *a, const char *what, const jsl_doc *d, int a0, xa_result *o, xb *ch)`
+- `storage` (function) `src/ext_api.c:386` `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+- `covers` (function) `src/ext_api.c:430` `static int covers(const xa_sl *origins, const char *want)`
+- `permissions` (function) `src/ext_api.c:448` `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+- `rules_has` (function) `src/ext_api.c:467` `static int rules_has(const xa_rules *r, long id)`
+- `rules_get` (function) `src/ext_api.c:472` `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)`
+- `rules_update` (function) `src/ext_api.c:490` `static int rules_update(xa_rules *r, const jsl_doc *d, int opt, xa_result *o)`
+- `dnr` (function) `src/ext_api.c:541` `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+- `cs_find` (function) `src/ext_api.c:588` `static long cs_find(const xa_ext *x, const char *id)`
+- `cs_take` (function) `src/ext_api.c:594` `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)` -- if (strcmp(what, "getAvailableStaticRuleCount") == 0) return answer(o, "30000"); if (strcmp(what, "getMatchedRules")...
+- `put_cs` (function) `src/ext_api.c:621` `static void put_cs(xb *b, const xa_cs *c, int manifest)`
+- `cs_register` (function) `src/ext_api.c:644` `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o)` -- if (c->run_at[0]) { puts_(b, ",\"run_at\":"); put_str(b, c->run_at, strlen(c->run_at)); } } else { int any = 0; if...
+- `wanted` (function) `src/ext_api.c:696` `static int wanted(const jsl_doc *d, int filter, const char *id)`
+- `inject` (function) `src/ext_api.c:708` `static int inject(const jsl_doc *d, int det, int css, xa_result *o)` -- executeScript / insertCSS: Chrome's InjectionDetails / CSSInjection. "code" is what the worker * built from...
+- `scripting` (function) `src/ext_api.c:754` `static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+- `tab_visible` (function) `src/ext_api.c:794` `static int tab_visible(const xa_ext *x, const char *url)` -- Chrome: a tab's url and title are the extension's to see with "tabs" or a host permission * covering that URL.
+- `put_tab` (function) `src/ext_api.c:801` `static void put_tab(xb *b, const xa_ext *x, const xa_tabrec *t)`
+- `tab_passes` (function) `src/ext_api.c:817` `static int tab_passes(const xa_ext *x, const xa_tabrec *t, const jsl_doc *d, int q)` -- snprintf(head, sizeof head, "{\"id\":%u,\"index\":%d,\"windowId\":1,", (unsigned)t->id, t->index); puts_(b, head)...
+- `tabs` (function) `src/ext_api.c:843` `static int tabs(const xa_state *s, const xa_ext *x, const char *what, const jsl_doc *d, int args,...`
+- `xa_set_tabs` (function) `src/ext_api.c:874` `int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)`
+- `xa_call` (function) `src/ext_api.c:894` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)`
+- `xa_wire` (function) `src/ext_api.c:926` `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,
    ...`
-- `xa_inject_message` (function) `src/ext_api.c:813` `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)`
-- `xa_result_free` (function) `src/ext_api.c:825` `void xa_result_free(xa_result *r)`
-- `xa_scripts_manifest` (function) `src/ext_api.c:833` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)`
+- `xa_inject_message` (function) `src/ext_api.c:970` `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)`
+- `xa_result_free` (function) `src/ext_api.c:982` `void xa_result_free(xa_result *r)`
+- `xa_scripts_manifest` (function) `src/ext_api.c:991` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)`
+- `xa_net_state` (function) `src/ext_api.c:1004` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size...`
 
 ## src/ext_host.c
 Depends on: `include/ext_host.h`, `include/tab.h`, `include/webext.h`, `include/webext_store.h`
@@ -474,22 +482,6 @@ Depends on: `include/form.h`
                         ...` -- Resolves the cleaned action into a validated absolute https URL R, or returns a * block reason.
 - `fm_build` (function) `src/form.c:120` `fm_status fm_build(const char *base, const char *action, fm_method method,
                    con...`
-
-## src/frame_broker.c
-Depends on: `include/frame_broker.h`
-- `lc` (function) `src/frame_broker.c:9` `static char lc(char c)`
-- `host_char_ok` (function) `src/frame_broker.c:11` `static int host_char_ok(char c)`
-- `fbk_origin_of` (function) `src/frame_broker.c:15` `int fbk_origin_of(const char *url, char *out, size_t cap)`
-- `fbk_init` (function) `src/frame_broker.c:54` `int fbk_init(fbk_table *t, const char *top_url)`
-- `live` (function) `src/frame_broker.c:63` `static int live(const fbk_table *t, int id)`
-- `fbk_add` (function) `src/frame_broker.c:67` `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id)`
-- `fbk_set_url` (function) `src/frame_broker.c:87` `int fbk_set_url(fbk_table *t, int id, const char *url)`
-- `fbk_remove` (function) `src/frame_broker.c:92` `void fbk_remove(fbk_table *t, int id)`
-- `fbk_serial` (function) `src/frame_broker.c:104` `int fbk_serial(const fbk_table *t, int id)`
-- `fbk_origin` (function) `src/frame_broker.c:108` `const char *fbk_origin(const fbk_table *t, int id)`
-- `fbk_target_admits` (function) `src/frame_broker.c:112` `int fbk_target_admits(const char *target, const char *snd, const char *recv)`
-- `fbk_route` (function) `src/frame_broker.c:122` `fbk_verdict fbk_route(const fbk_table *t, int from, fbk_rel rel, int child,
-                     ...`
 
 
 Next: [API_p13.md](API_p13.md)

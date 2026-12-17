@@ -389,8 +389,10 @@ Project types nested under the project types they derive from. External bases ar
 - [`hp_script`](modules/include.html_parse.h.md#hp_script) struct in `include/html_parse.h`
 - [`hp_status`](modules/include.html_parse.h.md#hp_status) enum in `include/html_parse.h`
 - [`hp_stylesheet`](modules/include.html_parse.h.md#hp_stylesheet) struct in `include/html_parse.h`
+- [`id`](modules/include.ext_api.h.md#id) type_alias in `include/ext_api.h`
 - [`id`](modules/include.ext_msg.h.md#id) type_alias in `include/ext_msg.h`
 - [`id`](modules/include.link_sheets.h.md#id) type_alias in `include/link_sheets.h`
+- [`id`](modules/src.ext_api.c.md#id) type_alias in `src/ext_api.c`
 - [`id`](modules/src.ext_api.c.md#id) type_alias in `src/ext_api.c`
 - [`idn_config`](modules/include.identity.h.md#idn_config) struct in `include/identity.h`
 - [`idn_geo_mode`](modules/include.identity.h.md#idn_geo_mode) enum in `include/identity.h`
@@ -948,11 +950,15 @@ Project types nested under the project types they derive from. External bases ar
 - [`xa_ext`](modules/src.ext_api.c.md#xa_ext) struct in `src/ext_api.c`
 - [`xa_kv`](modules/src.ext_api.c.md#xa_kv) struct in `src/ext_api.c`
 - [`xa_result`](modules/include.ext_api.h.md#xa_result) struct in `include/ext_api.h`
+- [`xa_result`](modules/include.webext_store.h.md#xa_result) struct in `include/webext_store.h`
 - [`xa_rule`](modules/src.ext_api.c.md#xa_rule) struct in `src/ext_api.c`
 - [`xa_rules`](modules/src.ext_api.c.md#xa_rules) struct in `src/ext_api.c`
 - [`xa_sl`](modules/src.ext_api.c.md#xa_sl) struct in `src/ext_api.c`
 - [`xa_state`](modules/include.ext_api.h.md#xa_state) type_alias in `include/ext_api.h`
+- [`xa_state`](modules/include.webext_store.h.md#xa_state) struct in `include/webext_store.h`
 - [`xa_state`](modules/src.ext_api.c.md#xa_state) struct in `src/ext_api.c`
+- [`xa_tab`](modules/include.ext_api.h.md#xa_tab) struct in `include/ext_api.h`
+- [`xa_tabrec`](modules/src.ext_api.c.md#xa_tabrec) struct in `src/ext_api.c`
 - [`xb`](modules/src.ext_api.c.md#xb) struct in `src/ext_api.c`
 - [`xh_group`](modules/include.ext_host.h.md#xh_group) type_alias in `include/ext_host.h`
 - [`xh_group`](modules/src.ext_host.c.md#xh_group) struct in `src/ext_host.c`

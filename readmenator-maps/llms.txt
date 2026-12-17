@@ -1,6 +1,6 @@
 # freedom-0.0.3
 
-> Static analysis knowledge base for freedom-0.0.3: 24 communities, 677 files, 3499 imports, 6 languages, 13031 symbols.
+> Static analysis knowledge base for freedom-0.0.3: 24 communities, 677 files, 3500 imports, 6 languages, 13062 symbols.
 
 Generated offline by readmenator (zero LLM tokens). Start with the wiki index for the big picture, then the agent INDEX for file lookup.
 
@@ -12,7 +12,7 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/API_p10.md](md/readmenator-agent/API_p10.md): Depends on: src/cssinternal.h
 - [readmenator-agent/API_p11.md](md/readmenator-agent/API_p11.md): Depends on: include/csscolor.h, include/cssdecl.h, include/cssgradient.h, include/csslength.h, include/cssselect.h, include/cssvalues.h
 - [readmenator-agent/API_p12.md](md/readmenator-agent/API_p12.md): Depends on: include/cssselect.h, include/cssvars.h
-- [readmenator-agent/API_p13.md](md/readmenator-agent/API_p13.md): Depends on: include/frameclock.h
+- [readmenator-agent/API_p13.md](md/readmenator-agent/API_p13.md): Depends on: include/framebroker.h
 - [readmenator-agent/API_p14.md](md/readmenator-agent/API_p14.md): Depends on: include/canvas2d.h, include/dataurl.h, include/freedomconfig.h, include/imagedecode.h, include/jscanvas.h, include/jssandbox.h...
 - [readmenator-agent/API_p15.md](md/readmenator-agent/API_p15.md): Depends on: include/jssandbox.h
 - [readmenator-agent/API_p16.md](md/readmenator-agent/API_p16.md): Depends on: include/linknav.h, include/pageload.h, include/prefetch.h, include/url.h, include/webfontload.h
@@ -20,17 +20,17 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/API_p18.md](md/readmenator-agent/API_p18.md): Depends on: include/settingspage.h
 - [readmenator-agent/API_p19.md](md/readmenator-agent/API_p19.md): Depends on: include/glwire.h, include/gpuproc.h, src/tabinternal.h
 - [readmenator-agent/API_p2.md](md/readmenator-agent/API_p2.md): Depends on: gui/browseruiinternal.h
-- [readmenator-agent/API_p20.md](md/readmenator-agent/API_p20.md): Depends on: include/dataurl.h, include/reqmeta.h, include/textshape.h, include/url.h, include/webfont.h, include/webfontload.h
+- [readmenator-agent/API_p20.md](md/readmenator-agent/API_p20.md): Depends on: include/dataurl.h, include/webfont.h
 - [readmenator-agent/API_p3.md](md/readmenator-agent/API_p3.md): Depends on: gui/buishared.h
 - [readmenator-agent/API_p4.md](md/readmenator-agent/API_p4.md): Depends on: gui/builayout.h
 - [readmenator-agent/API_p5.md](md/readmenator-agent/API_p5.md): Depends on: gui/buishared.h
 - [readmenator-agent/API_p6.md](md/readmenator-agent/API_p6.md): Depends on: include/cssdecl.h
-- [readmenator-agent/API_p7.md](md/readmenator-agent/API_p7.md): Imported by: src/jscrypto.c, src/jsenv.c
-- [readmenator-agent/API_p8.md](md/readmenator-agent/API_p8.md): Depends on: include/localstore.h, include/prefs.h
-- [readmenator-agent/API_p9.md](md/readmenator-agent/API_p9.md): Depends on: include/securefetch.h
+- [readmenator-agent/API_p7.md](md/readmenator-agent/API_p7.md): Depends on: include/jsdom.h
+- [readmenator-agent/API_p8.md](md/readmenator-agent/API_p8.md): Depends on: include/css.h
+- [readmenator-agent/API_p9.md](md/readmenator-agent/API_p9.md): Imported by: src/freedom.c, src/wldisplay.c, tests/testwldisplay.c
 - [readmenator-agent/ARCHITECTURE.md](md/readmenator-agent/ARCHITECTURE.md): fuzz/fuzzanchor.c -> include/anchor.h
 - [readmenator-agent/ARCHITECTURE_p2.md](md/readmenator-agent/ARCHITECTURE_p2.md): src/framehost.c -> include/webextstore.h
-- [readmenator-agent/ARCHITECTURE_p3.md](md/readmenator-agent/ARCHITECTURE_p3.md): tests/testframehost.c -> include/framehost.h
+- [readmenator-agent/ARCHITECTURE_p3.md](md/readmenator-agent/ARCHITECTURE_p3.md): tests/testframehost.c -> include/framebroker.h
 - [readmenator-agent/ARCHITECTURE_p4.md](md/readmenator-agent/ARCHITECTURE_p4.md): app.py -> logging, mcp.server.fastmcp, os, subprocess, sys
 - [readmenator-agent/ARCHITECTURE_p5.md](md/readmenator-agent/ARCHITECTURE_p5.md): tests/testmediaframes.c -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/wait.h, unistd.h
 - [readmenator-agent/CONCEPTS.md](md/readmenator-agent/CONCEPTS.md): Nouns map atomically to file sets (EXTRACTED); verbs aggregate structural edges (INFERRED).
@@ -45,9 +45,9 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/KB_include.md](md/readmenator-agent/KB_include.md): Doc: abquerylen: Classifies url (case-insensitive name).
 - [readmenator-agent/KB_include_p2.md](md/readmenator-agent/KB_include_p2.md): Doc: cssstyle: A resolved presentation.
 - [readmenator-agent/KB_include_p3.md](md/readmenator-agent/KB_include_p3.md): Doc: cssattrmatch: Sub-selector for :not()/:is()/:where(): simple compounds with only ...
-- [readmenator-agent/KB_include_p4.md](md/readmenator-agent/KB_include_p4.md): Doc: fmfield: One named control. value == NULL is treated as the empty value; name == NULL is ...
-- [readmenator-agent/KB_include_p5.md](md/readmenator-agent/KB_include_p5.md): Doc: iqpush: } iqitem; typedef struct iqqueue { iqitem v; / IQMAX slots, allocated...
-- [readmenator-agent/KB_include_p6.md](md/readmenator-agent/KB_include_p6.md): Doc: lnblockreason: Why a reference was blocked, for a precise user-facing notice and for ...
+- [readmenator-agent/KB_include_p4.md](md/readmenator-agent/KB_include_p4.md): Doc: defaultdur: fmp4 -- cuts an ISO BMFF byte stream (Media Source Extensions) into initialization...
+- [readmenator-agent/KB_include_p5.md](md/readmenator-agent/KB_include_p5.md): Doc: imresolve: Resolves specifier as imported from base (the importing module's URL).
+- [readmenator-agent/KB_include_p6.md](md/readmenator-agent/KB_include_p6.md): Doc: jslparse: Parses one JSON value (surrounding whitespace allowed, nothing else).
 - [readmenator-agent/KB_include_p7.md](md/readmenator-agent/KB_include_p7.md): Doc: Separates the sheets that precede the document's <style> text (extension, <link>, @import) from...
 - [readmenator-agent/KB_include_p8.md](md/readmenator-agent/KB_include_p8.md): Doc: sfchaininfo: Minimal view of the verified certificate chain, used by sfcheckchainpolicy. ...
 - [readmenator-agent/KB_include_p9.md](md/readmenator-agent/KB_include_p9.md): Doc: uwurl: #include <stddef.h> #define UWMAXLEN ((sizet)32 1024 1024) typedef enum uwstatus...

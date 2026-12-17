@@ -3,7 +3,7 @@
  "format": "jsonl",
  "meta": {
   "modules": 529,
-  "entities": 7570,
+  "entities": 7586,
   "languages": {
    "c": 312,
    "h": 189,
@@ -16,12 +16,12 @@
    "class": 4,
    "constant": 40,
    "enum": 197,
-   "function": 4739,
-   "macro": 1248,
+   "function": 4747,
+   "macro": 1250,
    "method": 29,
    "module": 529,
-   "struct": 488,
-   "type_alias": 275,
+   "struct": 492,
+   "type_alias": 277,
    "variable": 21
   },
   "truncated": false,
@@ -30,8 +30,8 @@
  },
  "coverage": {
   "overall": {
-   "documented": 3112,
-   "total": 7509,
+   "documented": 3119,
+   "total": 7525,
    "percent": 41.4
   },
   "by_kind": {
@@ -46,13 +46,13 @@
     "percent": 41.6
    },
    "function": {
-    "documented": 2015,
-    "total": 4739,
+    "documented": 2019,
+    "total": 4747,
     "percent": 42.5
    },
    "macro": {
-    "documented": 530,
-    "total": 1248,
+    "documented": 531,
+    "total": 1250,
     "percent": 42.5
    },
    "method": {
@@ -66,14 +66,14 @@
     "percent": 24.8
    },
    "struct": {
-    "documented": 179,
-    "total": 488,
-    "percent": 36.7
+    "documented": 180,
+    "total": 492,
+    "percent": 36.6
    },
    "type_alias": {
-    "documented": 174,
-    "total": 275,
-    "percent": 63.3
+    "documented": 175,
+    "total": 277,
+    "percent": 63.2
    }
   },
   "by_module": {
@@ -898,8 +898,8 @@
     "percent": 88.9
    },
    "include/ext_api.h": {
-    "documented": 8,
-    "total": 20,
+    "documented": 10,
+    "total": 25,
     "percent": 40.0
    },
    "include/ext_host.h": {
@@ -1508,14 +1508,14 @@
     "percent": 61.5
    },
    "include/webext.h": {
-    "documented": 15,
-    "total": 36,
-    "percent": 41.7
+    "documented": 16,
+    "total": 37,
+    "percent": 43.2
    },
    "include/webext_store.h": {
-    "documented": 14,
-    "total": 21,
-    "percent": 66.7
+    "documented": 16,
+    "total": 25,
+    "percent": 64.0
    },
    "include/webfont.h": {
     "documented": 3,
@@ -1814,8 +1814,8 @@
    },
    "src/ext_api.c": {
     "documented": 4,
-    "total": 20,
-    "percent": 20.0
+    "total": 24,
+    "percent": 16.7
    },
    "src/ext_host.c": {
     "documented": 7,
@@ -2558,9 +2558,9 @@
     "percent": 48.1
    },
    "src/webext_store.c": {
-    "documented": 17,
-    "total": 32,
-    "percent": 53.1
+    "documented": 19,
+    "total": 34,
+    "percent": 55.9
    },
    "src/webfont.c": {
     "documented": 0,
@@ -3548,7 +3548,7 @@
   {
    "uid": "include/ext_api.h",
    "path": "modules/include.ext_api.h.jsonl",
-   "entities": 20
+   "entities": 25
   },
   {
    "uid": "include/ext_host.h",
@@ -4158,12 +4158,12 @@
   {
    "uid": "include/webext.h",
    "path": "modules/include.webext.h.jsonl",
-   "entities": 36
+   "entities": 37
   },
   {
    "uid": "include/webext_store.h",
    "path": "modules/include.webext_store.h.jsonl",
-   "entities": 21
+   "entities": 25
   },
   {
    "uid": "include/webfont.h",
@@ -4463,7 +4463,7 @@
   {
    "uid": "src/ext_api.c",
    "path": "modules/src.ext_api.c.jsonl",
-   "entities": 20
+   "entities": 24
   },
   {
    "uid": "src/ext_host.c",
@@ -5208,7 +5208,7 @@
   {
    "uid": "src/webext_store.c",
    "path": "modules/src.webext_store.c.jsonl",
-   "entities": 32
+   "entities": 34
   },
   {
    "uid": "src/webfont.c",
@@ -5373,7 +5373,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 4398
+  "total": 4407
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

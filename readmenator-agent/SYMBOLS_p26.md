@@ -3,6 +3,35 @@ Previous: [SYMBOLS_p25.md](SYMBOLS_p25.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `p_color` | function | `tests/test_sheet_cache.c:21` | `static int p_color(const shc_sheet *s)` |
+| `stats_of` | function | `tests/test_sheet_cache.c:30` | `static shc_stats stats_of(const shc_cache *c)` |
+| `test_a_bypassed_parse_does_not_evict_the_retained_entry` | function | `tests/test_sheet_cache.c:252` | `static void test_a_bypassed_parse_does_not_evict_the_retained_entry(void **state)` |
+| `test_a_hit_replays_the_matcher_and_needs_the_same_answers` | function | `tests/test_sheet_cache.c:154` | `static void test_a_hit_replays_the_matcher_and_needs_the_same_answers(void **state)` |
+| `test_a_reference_outlives_replacement_and_the_cache` | function | `tests/test_sheet_cache.c:282` | `static void test_a_reference_outlives_replacement_and_the_cache(void **state)` |
+| `test_fails_closed_on_bad_arguments` | function | `tests/test_sheet_cache.c:308` | `static void test_fails_closed_on_bad_arguments(void **state)` |
+| `test_matcher_presence_is_part_of_the_key` | function | `tests/test_sheet_cache.c:205` | `static void test_matcher_presence_is_part_of_the_key(void **state)` |
+| `test_media_inputs_are_part_of_the_key` | function | `tests/test_sheet_cache.c:81` | `static void test_media_inputs_are_part_of_the_key(void **state)` |
+| `test_no_cache_parses_without_retaining` | function | `tests/test_sheet_cache.c:296` | `static void test_no_cache_parses_without_retaining(void **state)` |
+| `test_one_byte_of_text_changes_the_result` | function | `tests/test_sheet_cache.c:66` | `static void test_one_byte_of_text_changes_the_result(void **state)` |
+| `test_oversized_text_is_parsed_but_not_retained` | function | `tests/test_sheet_cache.c:267` | `static void test_oversized_text_is_parsed_but_not_retained(void **state)` |
+| `test_root_scope_is_part_of_the_key` | function | `tests/test_sheet_cache.c:136` | `static void test_root_scope_is_part_of_the_key(void **state)` |
+| `test_root_style_is_part_of_the_key` | function | `tests/test_sheet_cache.c:121` | `static void test_root_style_is_part_of_the_key(void **state)` |
+| `test_same_key_is_a_hit_and_returns_the_same_sheet` | function | `tests/test_sheet_cache.c:45` | `static void test_same_key_is_a_hit_and_returns_the_same_sheet(void **state)` |
+| `test_structural_root_selector_is_replayed_too` | function | `tests/test_sheet_cache.c:185` | `static void test_structural_root_selector_is_replayed_too(void **state)` |
+| `test_too_many_matcher_questions_are_never_reused` | function | `tests/test_sheet_cache.c:221` | `static void test_too_many_matcher_questions_are_never_reused(void **state)` |
+| `test_viewport_height_is_part_of_the_key` | function | `tests/test_sheet_cache.c:108` | `static void test_viewport_height_is_part_of_the_key(void **state)` |
+| `main` | function | `tests/test_shm_slots.c:42` | `int main(void)` |
+| `test_alternates_and_never_paints_a_held_slot` | function | `tests/test_shm_slots.c:8` | `static void test_alternates_and_never_paints_a_held_slot(void **state)` |
+| `test_release_of_unknown_or_idle_slot_is_ignored` | function | `tests/test_shm_slots.c:23` | `static void test_release_of_unknown_or_idle_slot_is_ignored(void **state)` |
+| `test_repaint_before_commit_reuses_the_same_free_slot` | function | `tests/test_shm_slots.c:34` | `static void test_repaint_before_commit_reuses_the_same_free_slot(void **state)` |
+| `main` | function | `tests/test_site_panel.c:218` | `int main(void)` |
+| `pq_facts` | function | `tests/test_site_panel.c:11` | `static sp_facts pq_facts(void)` |
+| `row` | function | `tests/test_site_panel.c:23` | `static const sp_row *row(const sp_panel *p, const char *label)` |
+| `test_classical_weak_unverified` | function | `tests/test_site_panel.c:96` | `static void test_classical_weak_unverified(void **state)` |
+| `test_hostile_host_sanitized` | function | `tests/test_site_panel.c:160` | `static void test_hostile_host_sanitized(void **state)` |
+| `test_insecure_http` | function | `tests/test_site_panel.c:146` | `static void test_insecure_http(void **state)` |
+| `test_layout_fits_and_hits` | function | `tests/test_site_panel.c:185` | `static void test_layout_fits_and_hits(void **state)` |
+| `test_local_and_internal` | function | `tests/test_site_panel.c:124` | `static void test_local_and_internal(void **state)` |
 | `test_pq_page` | function | `tests/test_site_panel.c:37` | `static void test_pq_page(void **state)` |
 | `test_rejects_null` | function | `tests/test_site_panel.c:29` | `static void test_rejects_null(void **state)` |
 | `test_trusted_site_offers_nothing` | function | `tests/test_site_panel.c:59` | `static void test_trusted_site_offers_nothing(void **state)` |
@@ -467,34 +496,5 @@ Previous: [SYMBOLS_p25.md](SYMBOLS_p25.md)
 | `test_bad_mode_fails_closed` | function | `tests/test_webcaps.c:154` | `static void test_bad_mode_fails_closed(void **state)` |
 | `test_extension_styles_open_presentation_only` | function | `tests/test_webcaps.c:226` | `static void test_extension_styles_open_presentation_only(void **state)` |
 | `test_from_flags_headless` | function | `tests/test_webcaps.c:180` | `static void test_from_flags_headless(void **state)` |
-| `test_internal_page_js_css_no_network` | function | `tests/test_webcaps.c:129` | `static void test_internal_page_js_css_no_network(void **state)` |
-| `test_jspon_alone_is_not_trust` | function | `tests/test_webcaps.c:85` | `static void test_jspon_alone_is_not_trust(void **state)` |
-| `test_present_trust_css_images_only` | function | `tests/test_webcaps.c:56` | `static void test_present_trust_css_images_only(void **state)` |
-| `test_render_caps_projection` | function | `tests/test_webcaps.c:165` | `static void test_render_caps_projection(void **state)` |
-| `test_safe_is_all_off` | function | `tests/test_webcaps.c:29` | `static void test_safe_is_all_off(void **state)` |
-| `test_tick_quota` | function | `tests/test_webcaps.c:211` | `static void test_tick_quota(void **state)` |
-| `test_trusted_host_gets_all_caps` | function | `tests/test_webcaps.c:38` | `static void test_trusted_host_gets_all_caps(void **state)` |
-| `test_user_toggles_grant_leakfree` | function | `tests/test_webcaps.c:100` | `static void test_user_toggles_grant_leakfree(void **state)` |
-| `main` | function | `tests/test_webcrypto.c:156` | `int main(void)` |
-| `test_aes_cbc_ctr` | function | `tests/test_webcrypto.c:85` | `static void test_aes_cbc_ctr(void **st)` |
-| `test_aes_gcm` | function | `tests/test_webcrypto.c:65` | `static void test_aes_gcm(void **st)` |
-| `test_der` | function | `tests/test_webcrypto.c:137` | `static void test_der(void **st)` |
-| `test_ecdh_agree` | function | `tests/test_webcrypto.c:105` | `static void test_ecdh_agree(void **st)` |
-| `test_ecdsa` | function | `tests/test_webcrypto.c:126` | `static void test_ecdsa(void **st)` |
-| `test_hkdf` | function | `tests/test_webcrypto.c:43` | `static void test_hkdf(void **st)` |
-| `test_hmac` | function | `tests/test_webcrypto.c:33` | `static void test_hmac(void **st)` |
-| `test_pbkdf2` | function | `tests/test_webcrypto.c:55` | `static void test_pbkdf2(void **st)` |
-| `test_sizes` | function | `tests/test_webcrypto.c:23` | `static void test_sizes(void **st)` |
-| `unhex` | function | `tests/test_webcrypto.c:12` | `static size_t unhex(const char *h, uint8_t *out)` |
-| `_GNU_SOURCE` | macro | `tests/test_webext.c:1` | `#define _GNU_SOURCE` |
-| `assert_memory_equal` | function | `tests/test_webext.c:492` | `assert_memory_equal(body, "(function()` |
-| `assert_true` | function | `tests/test_webext.c:238` | `assert_true(strncmp(src, "(function()` |
-| `assert_true` | function | `tests/test_webext.c:248` | `assert_true(strncmp(src, "(function()` |
-| `b` | type_alias | `tests/test_webext.c:352` | `typedef struct mz { uint8_t b[8192];` |
-| `mz` | struct | `tests/test_webext.c:353` | `` |
-| `mz16` | function | `tests/test_webext.c:355` | `static void mz16(uint8_t *p, unsigned v)` |
-| `mz32` | function | `tests/test_webext.c:356` | `static void mz32(uint8_t *p, uint32_t v)` |
-| `mz_add` | function | `tests/test_webext.c:358` | `static void mz_add(mz *z, const char *name, const char *text)` |
-| `mz_add` | function | `tests/test_webext.c:467` | `mz_add(&x, "war/noop.js", "(function()` |
 
 Next: [SYMBOLS_p27.md](SYMBOLS_p27.md)

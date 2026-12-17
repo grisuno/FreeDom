@@ -1,12 +1,12 @@
 # `src/ext_api.c`
 
-> Source: [src/ext_api.c:1](../../src/ext_api.c#L1) | language `c` | coverage 20.0% | [API index](../index.md)
+> Source: [src/ext_api.c:1](../../src/ext_api.c#L1) | language `c` | coverage 16.7% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`xb`](#xb), [`xa_kv`](#xa_kv), [`xa_area`](#xa_area), [`xa_sl`](#xa_sl), [`xa_cs`](#xa_cs), [`xa_rule`](#xa_rule), [`xa_rules`](#xa_rules), [`xa_ext`](#xa_ext), [`xa_state`](#xa_state)
-- **Type Aliases:** [`id`](#id), [`on`](#on)
-- **Functions:** [`xa_new`](#xa_new), [`xa_free`](#xa_free), [`xa_add_ext`](#xa_add_ext), [`xa_call`](#xa_call), [`xa_wire`](#xa_wire), [`xa_inject_message`](#xa_inject_message), [`xa_result_free`](#xa_result_free), [`xa_scripts_manifest`](#xa_scripts_manifest)
+- **Structs:** [`xb`](#xb), [`xa_kv`](#xa_kv), [`xa_area`](#xa_area), [`xa_sl`](#xa_sl), [`xa_cs`](#xa_cs), [`xa_rule`](#xa_rule), [`xa_rules`](#xa_rules), [`xa_ext`](#xa_ext), [`xa_tabrec`](#xa_tabrec), [`xa_state`](#xa_state)
+- **Type Aliases:** [`id`](#id), [`on`](#on), [`id`](#id)
+- **Functions:** [`xa_new`](#xa_new), [`xa_free`](#xa_free), [`xa_add_ext`](#xa_add_ext), [`xa_set_tabs`](#xa_set_tabs), [`xa_call`](#xa_call), [`xa_wire`](#xa_wire), [`xa_inject_message`](#xa_inject_message), [`xa_result_free`](#xa_result_free), [`xa_scripts_manifest`](#xa_scripts_manifest), [`xa_net_state`](#xa_net_state)
 
 ## Type Diagram
 
@@ -33,6 +33,10 @@ classDiagram
     <<type_alias>> on
     class xa_ext
     <<struct>> xa_ext
+    class id
+    <<type_alias>> id
+    class xa_tabrec
+    <<struct>> xa_tabrec
     class xa_state
     <<struct>> xa_state
 ```
@@ -43,6 +47,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_src_ext_api_c__xa_free(["xa_free"])
+    n_src_ext_api_c__xa_set_tabs(["xa_set_tabs"])
     n_src_ext_api_c__xa_call(["xa_call"])
     n_src_ext_api_c__xa_result_free(["xa_result_free"])
     n_src_ext_api_c__xa_wire(["xa_wire"])
@@ -56,13 +62,14 @@ flowchart LR
     n_include_json_lite_h__jsl_root["json_lite.jsl_root"]
     n_include_json_lite_h__jsl_str["json_lite.jsl_str"]
     n_src_json_lite_c__jsl_type_of["json_lite.jsl_type_of"]
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_json_lite_h__jsl_at["json_lite.jsl_at"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_ext_api_c__xa_inject_message(["xa_inject_message"])
     n_src_css_nest_c__put_357["css_nest.put"]
     n_src_ext_api_c__xa_scripts_manifest(["xa_scripts_manifest"])
+    n_src_ext_api_c__xa_net_state(["xa_net_state"])
+    n_src_ext_api_c__xa_free --> n_src_ext_api_c__xa_set_tabs
     n_src_ext_api_c__xa_call --> n_src_ext_api_c__xa_result_free
     n_src_ext_api_c__xa_wire --> n_src_ext_api_c__xa_call
     n_src_ext_api_c__xa_add_ext -.-> n_include_json_lite_h__jsl_first
@@ -74,7 +81,6 @@ flowchart LR
     n_src_ext_api_c__xa_add_ext -.-> n_include_json_lite_h__jsl_root
     n_src_ext_api_c__xa_add_ext -.-> n_include_json_lite_h__jsl_str
     n_src_ext_api_c__xa_add_ext -.-> n_src_json_lite_c__jsl_type_of
-    n_src_ext_api_c__xa_call -.-> n_gui_bui_tabs_c__strcmp
     n_src_ext_api_c__xa_call -.-> n_include_json_lite_h__jsl_at
     n_src_ext_api_c__xa_call -.-> n_include_json_lite_h__jsl_free
     n_src_ext_api_c__xa_call -.-> n_include_json_lite_h__jsl_parse
@@ -85,6 +91,7 @@ flowchart LR
     n_src_ext_api_c__xa_wire -.-> n_src_wamr_glue_c__memcpy
     n_src_ext_api_c__xa_inject_message -.-> n_src_css_nest_c__put_357
     n_src_ext_api_c__xa_scripts_manifest -.-> n_src_css_nest_c__put_357
+    n_src_ext_api_c__xa_net_state -.-> n_src_css_nest_c__put_357
 ```
 
 ## Structs
@@ -185,14 +192,26 @@ typedef struct xa_ext
 
 ---
 
-<a id="xa_state"></a>
+<a id="xa_tabrec"></a>
 
-### `xa_state`
+### `xa_tabrec`
 
 `struct` | [src/ext_api.c:74](../../src/ext_api.c#L74)
 
 ```c
-struct xa_state { xa_ext e[XA_MAX_EXTS]; };
+typedef struct xa_tabrec { uint32_t id; int index, active; char *url, *title; } xa_tabrec;
+```
+
+---
+
+<a id="xa_state"></a>
+
+### `xa_state`
+
+`struct` | [src/ext_api.c:76](../../src/ext_api.c#L76)
+
+```c
+struct xa_state { xa_ext e[XA_MAX_EXTS]; xa_tabrec *tabs; size_t ntabs; };
 ```
 
 ---
@@ -223,13 +242,25 @@ typedef struct xa_ext { int on;
 
 ---
 
+<a id="id"></a>
+
+### `id`
+
+`type_alias` | [src/ext_api.c:73](../../src/ext_api.c#L73)
+
+```c
+typedef struct xa_tabrec { uint32_t id;
+```
+
+---
+
 ## Functions
 
 <a id="xa_new"></a>
 
 ### `xa_new`
 
-`function` | [src/ext_api.c:159](../../src/ext_api.c#L159)
+`function` | [src/ext_api.c:161](../../src/ext_api.c#L161)
 
 ```c
 xa_state *xa_new(void)
@@ -243,7 +274,7 @@ xa_state *xa_new(void)
 
 ### `xa_free`
 
-`function` | [src/ext_api.c:161](../../src/ext_api.c#L161)
+`function` | [src/ext_api.c:163](../../src/ext_api.c#L163)
 
 ```c
 void xa_free(xa_state *s)
@@ -255,13 +286,15 @@ void xa_free(xa_state *s)
 |---|---|---|---|
 | `s` | `xa_state *` |  |  |
 
+*Calls:* [`xa_set_tabs`](#xa_set_tabs)
+
 ---
 
 <a id="xa_add_ext"></a>
 
 ### `xa_add_ext`
 
-`function` | [src/ext_api.c:172](../../src/ext_api.c#L172)
+`function` | [src/ext_api.c:175](../../src/ext_api.c#L175)
 
 ```c
 int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)
@@ -282,9 +315,33 @@ Declares extension ext from its manifest JSON.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xa_add_ext`](#xa_add_ext) (include/ext_api.h:46).
+> **Inherited:** Documentation from [`xa_add_ext`](#xa_add_ext) (include/ext_api.h:61).
 
 *Calls:* [`jsl_first`](include.json_lite.h.md#jsl_first), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_get`](include.json_lite.h.md#jsl_get), [`jsl_len`](include.json_lite.h.md#jsl_len), [`jsl_next`](include.json_lite.h.md#jsl_next), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
+
+---
+
+<a id="xa_set_tabs"></a>
+
+### `xa_set_tabs`
+
+`function` | [src/ext_api.c:874](../../src/ext_api.c#L874)
+
+```c
+int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `xa_state *` |  |  |
+| `t` | `xa_tab *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`xa_free`](#xa_free)
 
 ---
 
@@ -292,7 +349,7 @@ Declares extension ext from its manifest JSON.
 
 ### `xa_call`
 
-`function` | [src/ext_api.c:737](../../src/ext_api.c#L737)
+`function` | [src/ext_api.c:894](../../src/ext_api.c#L894)
 
 ```c
 int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)
@@ -314,9 +371,9 @@ Runs one call.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xa_call`](#xa_call) (include/ext_api.h:50).
+> **Inherited:** Documentation from [`xa_call`](#xa_call) (include/ext_api.h:65).
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`jsl_at`](include.json_lite.h.md#jsl_at), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`strncmp`](src.css_color.c.md#strncmp), [`xa_result_free`](#xa_result_free), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
+*Calls:* [`jsl_at`](include.json_lite.h.md#jsl_at), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`strncmp`](src.css_color.c.md#strncmp), [`xa_result_free`](#xa_result_free), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
 
 *Called by:* [`xa_wire`](#xa_wire)
 
@@ -326,7 +383,7 @@ Runs one call.
 
 ### `xa_wire`
 
-`function` | [src/ext_api.c:769](../../src/ext_api.c#L769)
+`function` | [src/ext_api.c:926](../../src/ext_api.c#L926)
 
 ```c
 int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen, xa_result *res)
@@ -356,7 +413,7 @@ int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, 
 
 ### `xa_inject_message`
 
-`function` | [src/ext_api.c:813](../../src/ext_api.c#L813)
+`function` | [src/ext_api.c:970](../../src/ext_api.c#L970)
 
 ```c
 char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)
@@ -375,7 +432,7 @@ The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`xa_inject_message`](#xa_inject_message) (include/ext_api.h:64).
+> **Inherited:** Documentation from [`xa_inject_message`](#xa_inject_message) (include/ext_api.h:79).
 
 *Calls:* [`put`](src.css_nest.c.md#put)
 
@@ -385,7 +442,7 @@ The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code
 
 ### `xa_result_free`
 
-`function` | [src/ext_api.c:825](../../src/ext_api.c#L825)
+`function` | [src/ext_api.c:982](../../src/ext_api.c#L982)
 
 ```c
 void xa_result_free(xa_result *r)
@@ -405,7 +462,7 @@ void xa_result_free(xa_result *r)
 
 ### `xa_scripts_manifest`
 
-`function` | [src/ext_api.c:833](../../src/ext_api.c#L833)
+`function` | [src/ext_api.c:991](../../src/ext_api.c#L991)
 
 ```c
 char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)
@@ -425,7 +482,34 @@ For the store's dynamic layer. NULL on OOM.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`xa_scripts_manifest`](#xa_scripts_manifest) (include/ext_api.h:68).
+> **Inherited:** Documentation from [`xa_scripts_manifest`](#xa_scripts_manifest) (include/ext_api.h:83).
+
+*Calls:* [`put`](src.css_nest.c.md#put)
+
+---
+
+<a id="xa_net_state"></a>
+
+### `xa_net_state`
+
+`function` | [src/ext_api.c:1004](../../src/ext_api.c#L1004)
+
+```c
+int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `xa_state *` |  |  |
+| `ext` | `uint16_t` |  |  |
+| `ids` | `char **` |  |  |
+| `ids_len` | `size_t *` |  |  |
+| `rules` | `char **` |  |  |
+| `rules_len` | `size_t *` |  |  |
+
+**Returns:** `int`
 
 *Calls:* [`put`](src.css_nest.c.md#put)
 

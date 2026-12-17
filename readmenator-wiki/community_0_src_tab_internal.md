@@ -99,8 +99,8 @@ This community groups 104 file(s) rooted at `src` with dominant language c (cohe
 ## Risks
 
 - [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
 - [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
 - [cycle] `include/js_dom.h` -> `include/js_location.h` -> `include/js_dom.h`
 
 ## Open Questions

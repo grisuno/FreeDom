@@ -11,7 +11,7 @@ graph LR
     include_http_cache["include: http_cache"]
     include_bui_chrome["include: bui_chrome"]
     src_tab_parent["src: tab_parent"]
-    src_dnr["src: dnr"]
+    src_ext_api["src: ext_api"]
     src_text_shape["src: text_shape"]
     src_prefetch["src: prefetch"]
     src_svg_render["src: svg_render"]
@@ -26,7 +26,7 @@ graph LR
     include_subreq_batch["include: subreq_batch"]
     src_tab_internal -- "calls into" --> include_bui_chrome
     src_tab_internal -- "calls into" --> src_tab_parent
-    src_tab_internal -- "calls into" --> src_dnr
+    src_tab_internal -- "calls into" --> src_ext_api
     src_tab_internal -- "calls into" --> src_text_shape
     src_tab_internal -- "calls into" --> src_prefetch
     src_tab_internal -- "calls into" --> src_svg_render
@@ -52,7 +52,7 @@ graph LR
     include_bui_chrome -- "calls into" --> include_mse_player
     src_tab_parent -- "calls into" --> src_tab_internal
     src_tab_parent -- "calls into" --> include_bui_chrome
-    src_tab_parent -- "calls into" --> src_dnr
+    src_tab_parent -- "calls into" --> src_ext_api
     src_tab_parent -- "calls into" --> src_text_shape
     src_tab_parent -- "calls into" --> src_prefetch
     src_tab_parent -- "calls into" --> src_svg_render
@@ -64,16 +64,16 @@ graph LR
     src_tab_parent -- "calls into" --> gui
     src_tab_parent -- "calls into" --> src_frame_host
     src_tab_parent -- "calls into" --> include_mse_player
-    src_dnr -- "calls into" --> src_tab_internal
-    src_dnr -- "calls into" --> include_bui_chrome
-    src_dnr -- "calls into" --> src_tab_parent
-    src_dnr -- "calls into" --> src_text_shape
-    src_dnr -- "calls into" --> include_tab
-    src_dnr -- "calls into" --> src_page_view_internal
-    src_dnr -- "calls into" --> src_css_internal
-    src_dnr -- "calls into" --> gui
-    src_dnr -- "depends on" --> src_frame_host
-    src_dnr -- "calls into" --> include_mse_player
+    src_ext_api -- "calls into" --> src_tab_internal
+    src_ext_api -- "calls into" --> include_bui_chrome
+    src_ext_api -- "calls into" --> src_tab_parent
+    src_ext_api -- "calls into" --> src_text_shape
+    src_ext_api -- "calls into" --> include_tab
+    src_ext_api -- "calls into" --> src_page_view_internal
+    src_ext_api -- "calls into" --> src_css_internal
+    src_ext_api -- "calls into" --> gui
+    src_ext_api -- "depends on" --> src_frame_host
+    src_ext_api -- "calls into" --> include_mse_player
     src_text_shape -- "calls into" --> src_tab_internal
     src_text_shape -- "calls into" --> src_tab_parent
     src_text_shape -- "calls into" --> src_prefetch
@@ -94,7 +94,7 @@ graph LR
     src_prefetch -- "calls into" --> include_mse_player
     src_svg_render -- "calls into" --> src_tab_internal
     src_svg_render -- "calls into" --> include_bui_chrome
-    src_svg_render -- "calls into" --> src_dnr
+    src_svg_render -- "calls into" --> src_ext_api
     src_svg_render -- "calls into" --> src_text_shape
     src_svg_render -- "calls into" --> src_prefetch
     src_svg_render -- "calls into" --> src_tab_child_ev
@@ -115,7 +115,7 @@ graph LR
     include_pres_hints -- "calls into" --> gui
     src_tab_child_ev -- "calls into" --> src_tab_internal
     src_tab_child_ev -- "calls into" --> src_tab_parent
-    src_tab_child_ev -- "calls into" --> src_dnr
+    src_tab_child_ev -- "calls into" --> src_ext_api
     src_tab_child_ev -- "calls into" --> src_text_shape
     src_tab_child_ev -- "calls into" --> src_svg_render
     src_tab_child_ev -- "calls into" --> include_tab
@@ -129,7 +129,7 @@ graph LR
     include_tab -- "calls into" --> src_tab_internal
     include_tab -- "calls into" --> include_bui_chrome
     include_tab -- "calls into" --> src_tab_parent
-    include_tab -- "calls into" --> src_dnr
+    include_tab -- "calls into" --> src_ext_api
     include_tab -- "depends on" --> src_text_shape
     include_tab -- "depends on" --> src_prefetch
     include_tab -- "depends on" --> src_svg_render
@@ -159,7 +159,7 @@ graph LR
     src_page_view_internal -- "calls into" --> src_tab_internal
     src_page_view_internal -- "calls into" --> include_bui_chrome
     src_page_view_internal -- "calls into" --> src_tab_parent
-    src_page_view_internal -- "calls into" --> src_dnr
+    src_page_view_internal -- "calls into" --> src_ext_api
     src_page_view_internal -- "calls into" --> src_text_shape
     src_page_view_internal -- "calls into" --> src_prefetch
     src_page_view_internal -- "calls into" --> src_svg_render
@@ -174,7 +174,7 @@ graph LR
     src_page_view_internal -- "calls into" --> include_mse_player
     src_page_view_internal -- "calls into" --> include_http_cache
     src_css_internal -- "calls into" --> src_tab_internal
-    src_css_internal -- "calls into" --> src_dnr
+    src_css_internal -- "calls into" --> src_ext_api
     src_css_internal -- "calls into" --> src_text_shape
     src_css_internal -- "calls into" --> include_tab
     src_css_internal -- "calls into" --> src_page_view_internal
@@ -195,7 +195,7 @@ graph LR
     gui -- "calls into" --> src_tab_internal
     gui -- "calls into" --> include_bui_chrome
     gui -- "calls into" --> src_tab_parent
-    gui -- "calls into" --> src_dnr
+    gui -- "calls into" --> src_ext_api
     gui -- "calls into" --> src_text_shape
     gui -- "calls into" --> src_prefetch
     gui -- "calls into" --> src_svg_render
@@ -211,7 +211,7 @@ graph LR
     src_frame_host -- "calls into" --> src_tab_internal
     src_frame_host -- "calls into" --> include_bui_chrome
     src_frame_host -- "calls into" --> src_tab_parent
-    src_frame_host -- "calls into" --> src_dnr
+    src_frame_host -- "calls into" --> src_ext_api
     src_frame_host -- "calls into" --> src_text_shape
     src_frame_host -- "calls into" --> src_page_view
     src_frame_host -- "calls into" --> include_tab
@@ -222,7 +222,7 @@ graph LR
     include_mse_player -- "calls into" --> src_tab_internal
     include_mse_player -- "calls into" --> include_bui_chrome
     include_mse_player -- "calls into" --> src_tab_parent
-    include_mse_player -- "calls into" --> src_dnr
+    include_mse_player -- "calls into" --> src_ext_api
     include_mse_player -- "calls into" --> src_prefetch
     include_mse_player -- "calls into" --> include_tab
     include_mse_player -- "calls into" --> src_page_view_internal
@@ -246,7 +246,7 @@ graph LR
     click include_http_cache href "./include_http_cache.md" "Details"
     click include_bui_chrome href "./include_bui_chrome.md" "Details"
     click src_tab_parent href "./src_tab_parent.md" "Details"
-    click src_dnr href "./src_dnr.md" "Details"
+    click src_ext_api href "./src_ext_api.md" "Details"
     click src_text_shape href "./src_text_shape.md" "Details"
     click src_prefetch href "./src_prefetch.md" "Details"
     click src_svg_render href "./src_svg_render.md" "Details"
@@ -424,9 +424,9 @@ src: tab_parent groups 26 files (c, h) around FREEDOM_GL_WIRE_H, GLW_MAX_STREAM,
 - <a href="../include/gl_wire.h">include/gl_wire.h::GLW_MAX_NAME</a>
 - <a href="../include/gl_wire.h">include/gl_wire.h::GLW_MAX_BUFFER</a>
 
-### src: dnr (12)
+### src: ext_api (12)
 
-src: dnr groups 20 files (c, h) around FREEDOM_JSON_LITE_H, JSL_MAX_TEXT, JSL_MAX_NODES, JSL_MAX_NODES_LARGE, JSL_MAX_DEPTH. ref_glob: #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include...
+src: ext_api groups 20 files (c, h) around FREEDOM_JSON_LITE_H, JSL_MAX_TEXT, JSL_MAX_NODES, JSL_MAX_NODES_LARGE, JSL_MAX_DEPTH. ref_glob: #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include...
 
 **Related Classes/Methods**:
 

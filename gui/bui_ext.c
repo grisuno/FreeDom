@@ -68,21 +68,50 @@ static void inject(browser_window *w, uint16_t ext, const xa_result *f) {
     free(text);
 }
 
+/* The window's tabs as tabs.query sees them (spec/ext_background.md 4b). */
+static void tabs_to_api(browser_window *w) {
+    xa_tab t[UI_MAX_TABS];
+    size_t n = 0;
+    for (int i = 0; i < w->tab_count && n < UI_MAX_TABS; ++i) {
+        const browser_state *bs = i == w->active_tab ? &w->bs : &w->tab_slots[i].bs;
+        uint32_t uid = i == w->active_tab ? w->live.uid : w->tab_slots[i].live.uid;
+        const char *u = browser_current_url(bs);
+        t[n++] = (xa_tab){ uid, i, i == w->active_tab, u ? u : "", bs->page_title ? bs->page_title : "" };
+    }
+    (void)xa_set_tabs(w->xapi, t, n);
+}
+
+/* "a\t<n>\t[\"tabs.…": the call reads the tab list. */
+static int is_tabs_call(const char *d, size_t len) {
+    size_t i = 2;
+    if (len < 4 || d[0] != 'a' || d[1] != '\t') return 0;
+    while (i < len && d[i] != '\t') ++i;
+    return len - i > 8 && memcmp(d + i + 1, "[\"tabs.", 7) == 0;
+}
+
+/* storage.onChanged to every context of ext: its background and, unless the area is session,
+ * every tab (a tab where ext does not inject has no channel and drops it). */
+static void broadcast_changes(browser_window *w, uint16_t ext, const xa_result *f) {
+    (void)xh_group_post(w->xhosts, ext, f->changes, f->changes_len);
+    if (f->changes_bg_only) return;
+    for (int i = 0; i < w->tab_count; ++i) {
+        uint32_t uid = i == w->active_tab ? w->live.uid : w->tab_slots[i].live.uid;
+        if (uid != 0) win_enqueue(w, WIN_ACT_EVENT, uid, TAB_WSE_EXT_MSG, ext, f->changes, f->changes_len);
+    }
+}
+
 /* An API call ("a\t...") from a window or background of ext: run it and answer the asker only.
  * Returns 1 when d was a call (answered or dropped). */
 static int api_call(browser_window *w, uint16_t ext, uint32_t uid, int to_bg, const char *d, size_t len) {
     char *rep = NULL;
     size_t rl = 0;
     xa_result f;
+    if (is_tabs_call(d, len)) tabs_to_api(w);
     if (xa_wire(w->xapi, ext, d, len, &rep, &rl, &f) == 0) return 0;
-    if (f.scripts_changed) {   /* later loads carry the registered scripts */
-        size_t ml = 0;
-        char *m = xa_scripts_manifest(w->xapi, ext, &ml);
-        if (m != NULL && wxs_set_dynamic(w->webext, ext, m, ml) != 0)
-            fprintf(stderr, "freedom: extension %u: registered content scripts not applied\n", (unsigned)ext);
-        free(m);
-    }
+    if ((f.scripts_changed || f.rulesets_changed) && wxs_apply_api(w->webext, w->xapi, ext, &f) != 0)
+        fprintf(stderr, "freedom: extension %u: registered scripts or network rules not applied\n", (unsigned)ext);
     if (f.n_targets > 0) inject(w, ext, &f);   /* before the answer: the asker may wait on it */
+    if (f.changes != NULL) broadcast_changes(w, ext, &f);
     if (rep != NULL) {
         if (to_bg) (void)xh_group_post(w->xhosts, ext, rep, rl);
         else win_enqueue(w, WIN_ACT_EVENT, uid, TAB_WSE_EXT_MSG, ext, rep, rl);

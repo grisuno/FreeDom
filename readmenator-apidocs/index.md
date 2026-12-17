@@ -1,6 +1,6 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 529 modules, 7570 documented entities, documentation coverage 41.4% (3112/7509 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 529 modules, 7586 documented entities, documentation coverage 41.4% (3119/7525 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
@@ -193,7 +193,7 @@ Languages: c (312), h (189), inc (3), js (1), py (19), sh (5)
 | [`include/dom_debug.h`](modules/include.dom_debug.h.md) |  | 0 | 3 | 75.0% |
 | [`include/download.h`](modules/include.download.h.md) |  | 1 | 7 | 11.1% |
 | [`include/exact_key.h`](modules/include.exact_key.h.md) | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | 1 | 7 | 88.9% |
-| [`include/ext_api.h`](modules/include.ext_api.h.md) |  | 2 | 17 | 40.0% |
+| [`include/ext_api.h`](modules/include.ext_api.h.md) |  | 4 | 20 | 40.0% |
 | [`include/ext_host.h`](modules/include.ext_host.h.md) |  | 3 | 8 | 83.3% |
 | [`include/ext_msg.h`](modules/include.ext_msg.h.md) |  | 10 | 16 | 63.0% |
 | [`include/fb_cmdline.h`](modules/include.fb_cmdline.h.md) |  | 2 | 15 | 61.1% |
@@ -315,8 +315,8 @@ Languages: c (312), h (189), inc (3), js (1), py (19), sh (5)
 | [`include/web_storage.h`](modules/include.web_storage.h.md) |  | 1 | 11 | 61.5% |
 | [`include/webcaps.h`](modules/include.webcaps.h.md) |  | 4 | 3 | 75.0% |
 | [`include/webcrypto.h`](modules/include.webcrypto.h.md) | webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes. | 0 | 25 | 61.5% |
-| [`include/webext.h`](modules/include.webext.h.md) |  | 8 | 27 | 41.7% |
-| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 1 | 19 | 66.7% |
+| [`include/webext.h`](modules/include.webext.h.md) |  | 8 | 28 | 43.2% |
+| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 3 | 21 | 64.0% |
 | [`include/webfont.h`](modules/include.webfont.h.md) |  | 3 | 13 | 17.6% |
 | [`include/webfont_load.h`](modules/include.webfont_load.h.md) |  | 1 | 6 | 25.0% |
 | [`include/wire_identity.h`](modules/include.wire_identity.h.md) | The connection says what the User-Agent says (spec/wire_identity.md): Firefox 153's TLS | 2 | 23 | 46.2% |
@@ -379,7 +379,7 @@ Languages: c (312), h (189), inc (3), js (1), py (19), sh (5)
 | [`src/dom_debug.c`](modules/src.dom_debug.c.md) |  | 1 | 2 | 75.0% |
 | [`src/download.c`](modules/src.download.c.md) |  | 0 | 5 | 16.7% |
 | [`src/exact_key.c`](modules/src.exact_key.c.md) |  | 0 | 6 | 85.7% |
-| [`src/ext_api.c`](modules/src.ext_api.c.md) |  | 11 | 8 | 20.0% |
+| [`src/ext_api.c`](modules/src.ext_api.c.md) |  | 13 | 10 | 16.7% |
 | [`src/ext_host.c`](modules/src.ext_host.c.md) |  | 3 | 7 | 63.6% |
 | [`src/ext_msg.c`](modules/src.ext_msg.c.md) |  | 0 | 13 | 57.1% |
 | [`src/fb_cmdline.c`](modules/src.fb_cmdline.c.md) |  | 0 | 11 | 66.7% |
@@ -528,7 +528,7 @@ Languages: c (312), h (189), inc (3), js (1), py (19), sh (5)
 | [`src/webcaps.c`](modules/src.webcaps.c.md) |  | 0 | 5 | 16.7% |
 | [`src/webcrypto.c`](modules/src.webcrypto.c.md) | webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). | 0 | 21 | 68.2% |
 | [`src/webext.c`](modules/src.webext.c.md) | --- small helpers --- | 2 | 24 | 48.1% |
-| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 9 | 22 | 53.1% |
+| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 9 | 24 | 55.9% |
 | [`src/webfont.c`](modules/src.webfont.c.md) |  | 0 | 6 | 0.0% |
 | [`src/webfont_load.c`](modules/src.webfont_load.c.md) |  | 4 | 5 | 60.0% |
 | [`src/wire_h2.c`](modules/src.wire_h2.c.md) |  | 0 | 5 | 16.7% |

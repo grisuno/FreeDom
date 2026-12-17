@@ -93,9 +93,17 @@ extensión.
 | `permissions.getAll/contains/request/remove` | lo que declara el manifest (`permissions` + `host_permissions`); `request` concede solo lo ya declarado (sin diálogo); `remove` ⇒ `false` | — |
 | `scripting.registerContentScripts/getRegisteredContentScripts/unregisterContentScripts/updateContentScripts` | ids únicos (error `Duplicate script ID`); los registrados entran en el paquete de cada carga **siguiente** igual que los del manifest (`wxs_set_dynamic`) | 256 por extensión |
 | `declarativeNetRequest.getEnabledRulesets/updateEnabledRulesets` | conjunto inicial = `enabled` del manifest; id desconocido ⇒ error | — |
-| `declarativeNetRequest.{get,update}{Dynamic,Session}Rules` | se guardan con id único; **todavía no se aplican al motor** (abierto) | 30 000 |
+| `declarativeNetRequest.{get,update}{Dynamic,Session}Rules` | id único; tras cada cambio el padre reconstruye el motor (`spec/dnr.md` §1b, tanda 133) | 30 000 |
 | `declarativeNetRequest.isRegexSupported` | `{isSupported:false}` en el propio worker (sin viaje: uBOL pregunta cientos de veces por turno): `regexFilter` no está implementado | — |
-| `tabs.query` | `[]` en el grupo; la ventana responde con sus pestañas | — |
+| `tabs.query(info)` / `tabs.get(id)` (tanda 133) | las pestañas reales que la ventana entrega al padre antes de la llamada (`xa_set_tabs`): `id` (uid estable), `index`, `active`, `windowId` 1, `status` `complete`; filtros `active`, `index`, `url` (patrón o lista), `currentWindow`/`lastFocusedWindow`/`windowId` (una ventana). `url`/`title` **solo** con el permiso `tabs` o un permiso de host que cubra esa URL (Chrome), si no se omiten y el filtro `url` no casa nada | `UI_MAX_TABS` |
+
+**`storage.onChanged` (tanda 133).** Un `set`/`remove`/`clear` que cambia algo produce
+`c\t0\t{"area":"local","changes":{"k":{"oldValue":…,"newValue":…}}}` (claves cuyo valor no cambió,
+omitidas; `set` valida la cuota de TODO el objeto antes de escribir: o se escribe entero o nada). El
+padre lo manda al fondo y a cada pestaña; el worker solo lo entrega al canal de ESA extensión (una
+pestaña donde no inyecta no tiene canal y lo descarta). El área `session` va solo al fondo (Chrome:
+`session` no es accesible a content scripts por defecto). En JS: `storage.onChanged(changes, area)`
+y `storage.<area>.onChanged(changes)`.
 
 `scripting.executeScript({files|func,args,target})` e `insertCSS({css|files,origin,target})`: el
 fondo convierte `func`+`args` en texto (`(func).apply(null, args)`; el padre nunca ve una función),
@@ -141,3 +149,12 @@ ajena a la carga, no), `test_css` `test_user_origin` (rojo con mutante). `fuzz-x
 de `storage` (mutante «remove no borra» muerto). Ventana real (weston): el fondo de módulo de uBOL
 registra sus scripts cosméticos y slashdot.org oculta `#slashdot_deals`, `.deals-wrapper` y los
 `article-nel-*` (HEAD: visibles, `display:block`), altura del documento 10 383 → 9 829 px.
+
+**Tanda 133 (2026-12-17).** `test_ext_api` 7/7 (`test_storage_changes`: cambios por clave, valor
+igual omitido, `remove`/`clear`, `session` solo al fondo, cuota de todo el objeto — mutante muerto;
+`test_tabs`: filtros, visibilidad de `url`/`title` por permiso, `tabs.get`), `test_webext` 18/18
+(`test_worker_storage_on_changed`: el `c` llega al content script de esa extensión, no al de otra —
+mutante muerto). `fuzz-xa` con oráculo de cambios contra el modelo sombra (mutante «todo `set` cambia»
+muerto). Ventana real: dos pestañas (slashdot, lobste.rs) con un content script que cuenta visitas:
+la pestaña aparcada recibe el `onChanged` de la otra (`visits=2`) y su fondo lista
+`1 slashdot.org | 2* lobste.rs` con `tabs.query`.

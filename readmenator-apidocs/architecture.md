@@ -6,7 +6,7 @@
 
 27 components stacked in 9 dependency tiers (weighted Eades-Lin-Smyth ordering: arrows point from dependent to dependency, top to bottom). Labels are import counts, thick arrows the top quartile; 31 transitively implied edges are omitted. Dashed red arrows are upward dependencies: the smallest set of imports that closes every cycle and breaks the layering. Cyan components hold entry points. Interactive version: `readmenator-apidocs/index.html#/flows`.
 
-Upward dependencies to fix first: `src: page_view_internal` -> `src: tab_internal` (12 imports); `src: page_view_internal` -> `include: tab` (8 imports); `src: tab_parent` -> `src: tab_internal` (6 imports); `src: page_view_internal` -> `src: css_internal` (6 imports); `src: prefetch` -> `src: tab_internal` (4 imports); `src: svg_render` -> `src: tab_internal` (3 imports); `src: svg_render` -> `src: css_internal` (3 imports); `include: bui_chrome` -> `src: page_view_internal` (3 imports); `src: tab_internal` -> `include: tab` (2 imports); `src: text_shape` -> `src: page_view_internal` (2 imports); `src: svg_render` -> `src: page_view_internal` (2 imports); `src: tab_child_ev` -> `src: tab_internal` (2 imports); `src: frame_host` -> `include: tab` (2 imports); `include: http_cache` -> `src: page_view_internal` (2 imports); `src: dnr` -> `include: tab` (1 imports); `src: dnr` -> `src: page_view_internal` (1 imports); `src: text_shape` -> `src: tab_internal` (1 imports); `src: text_shape` -> `include: tab` (1 imports); `src: prefetch` -> `include: tab` (1 imports); `include: pres_hints` -> `src: page_view_internal` (1 imports); `include: pres_hints` -> `src: css_internal` (1 imports); `src: page_view_internal` -> `src: tab_parent` (1 imports); `src: secure_fetch` -> `src: tab_internal` (1 imports); `src: secure_fetch` -> `src: page_view_internal` (1 imports); `src: frame_host` -> `src: page_view_internal` (1 imports); `include: mse_player` -> `src: tab_internal` (1 imports); `include: mse_player` -> `src: page_view_internal` (1 imports); `include: http_cache` -> `src: tab_internal` (1 imports); `include: bui_chrome` -> `src: text_shape` (1 imports); `include: bui_chrome` -> `src: prefetch` (1 imports); `include: bui_chrome` -> `src: css_internal` (1 imports)
+Upward dependencies to fix first: `src: page_view_internal` -> `src: tab_internal` (12 imports); `src: page_view_internal` -> `include: tab` (8 imports); `src: tab_parent` -> `src: tab_internal` (6 imports); `src: page_view_internal` -> `src: css_internal` (6 imports); `src: prefetch` -> `src: tab_internal` (4 imports); `src: svg_render` -> `src: tab_internal` (3 imports); `src: svg_render` -> `src: css_internal` (3 imports); `include: bui_chrome` -> `src: page_view_internal` (3 imports); `src: tab_internal` -> `include: tab` (2 imports); `src: text_shape` -> `src: page_view_internal` (2 imports); `src: svg_render` -> `src: page_view_internal` (2 imports); `src: tab_child_ev` -> `src: tab_internal` (2 imports); `src: frame_host` -> `include: tab` (2 imports); `include: http_cache` -> `src: page_view_internal` (2 imports); `src: ext_api` -> `include: tab` (1 imports); `src: ext_api` -> `src: page_view_internal` (1 imports); `src: text_shape` -> `src: tab_internal` (1 imports); `src: text_shape` -> `include: tab` (1 imports); `src: prefetch` -> `include: tab` (1 imports); `include: pres_hints` -> `src: page_view_internal` (1 imports); `include: pres_hints` -> `src: css_internal` (1 imports); `src: page_view_internal` -> `src: tab_parent` (1 imports); `src: secure_fetch` -> `src: tab_internal` (1 imports); `src: secure_fetch` -> `src: page_view_internal` (1 imports); `src: frame_host` -> `src: page_view_internal` (1 imports); `include: mse_player` -> `src: tab_internal` (1 imports); `include: mse_player` -> `src: page_view_internal` (1 imports); `include: http_cache` -> `src: tab_internal` (1 imports); `include: bui_chrome` -> `src: text_shape` (1 imports); `include: bui_chrome` -> `src: prefetch` (1 imports); `include: bui_chrome` -> `src: css_internal` (1 imports)
 
 ```mermaid
 flowchart TB
@@ -16,7 +16,7 @@ flowchart TB
     subgraph lane_0["Tier 1 - entry / orchestration"]
         direction LR
         n_c18["src: page_view<br/>4 files, 121 symbols<br/>Core / utility"]:::default
-        n_c5["gui<br/>31 files, 1329 symbols<br/>Core / utility"]:::default
+        n_c5["gui<br/>31 files, 1331 symbols<br/>Core / utility"]:::default
         n_d_tools["tools<br/>17 files, 78 symbols<br/>Core / utility"]:::default
         n_d_fuzz["fuzz<br/>1 files, 4 symbols<br/>Core / utility"]:::default
         n_d__root_["(root)<br/>6 files, 3 symbols<br/>Core / utility"]:::entry
@@ -24,7 +24,7 @@ flowchart TB
     end
     subgraph lane_1["Tier 2"]
         direction LR
-        n_c1["include: tab<br/>70 files, 783 symbols<br/>Core / utility"]:::cycle
+        n_c1["include: tab<br/>70 files, 787 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_2["Tier 3"]
         direction LR
@@ -47,7 +47,7 @@ flowchart TB
     end
     subgraph lane_5["Tier 6"]
         direction LR
-        n_c11["src: dnr<br/>16 files, 384 symbols<br/>Core / utility"]:::cycle
+        n_c11["src: ext_api<br/>16 files, 404 symbols<br/>Core / utility"]:::cycle
         n_c14["src: svg_render<br/>11 files, 172 symbols<br/>Core / utility"]:::cycle
         n_c4["src: secure_fetch<br/>32 files, 551 symbols<br/>Core / utility"]:::cycle
         n_c13["src: prefetch<br/>13 files, 146 symbols<br/>Core / utility"]:::cycle
@@ -212,7 +212,7 @@ sequenceDiagram
 
 ### `freedom.main`
 
-`src/freedom.c:1423`, score 11: `main` in a compiled-language file; entry-style name `main`.
+`src/freedom.c:1422`, score 11: `main` in a compiled-language file; entry-style name `main`.
 
 Call tree:
 
@@ -221,7 +221,7 @@ flowchart LR
     classDef default fill:#111827,stroke:#38bdf8,color:#e5e7eb;
     classDef entry fill:#0e7490,stroke:#22d3ee,color:#ecfeff,stroke-width:2px;
     classDef external fill:#1a1530,stroke:#a78bfa,color:#ede9fe;
-    n_src_freedom_c__main["freedom.main<br/>freedom.c:1423"]:::entry
+    n_src_freedom_c__main["freedom.main<br/>freedom.c:1422"]:::entry
     n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp<br/>bui_tabs.c:207"]:::external
     n_gui_bui_shared_h__prepare_fetch["bui_shared.prepare_fetch<br/>bui_shared.h:99"]:::external
     n_gui_bui_shared_h__clear_doc["bui_shared.clear_doc<br/>bui_shared.h:58"]:::external

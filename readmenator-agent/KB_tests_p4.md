@@ -10,10 +10,13 @@ Previous: [KB_tests_p3.md](KB_tests_p3.md)
   - `fresh` (function, line 33) `static xa_state *fresh(void)`
   - `test_storage` (function, line 41) `static void test_storage(void **state)`
   - `test_permissions_and_rulesets` (function, line 75) `static void test_permissions_and_rulesets(void **state)`
-  - `test_registered_content_scripts` (function, line 106) `static void test_registered_content_scripts(void **state)`
-  - `test_wire` (function, line 141) `static void test_wire(void **state)`
-  - `test_inject` (function, line 181) `static void test_inject(void **state)`
-  - `main` (function, line 239) `int main(void)`
+  - `test_registered_content_scripts` (function, line 120) `static void test_registered_content_scripts(void **state)`
+  - `test_wire` (function, line 155) `static void test_wire(void **state)`
+  - `test_inject` (function, line 197) `static void test_inject(void **state)`
+  - `changes` (function, line 256) `static const char *changes(xa_state *s, const char *c, int *bg_only)`
+  - `test_storage_changes` (function, line 266) `static void test_storage_changes(void **state)`
+  - `test_tabs` (function, line 311) `static void test_tabs(void **state)`
+  - `main` (function, line 355) `int main(void)`
 - Depends on: `include/ext_api.h`
 
 ## tests/test_ext_msg.c

@@ -52,6 +52,20 @@ const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, siz
 /* The Content-Type a redirect target is served with, by its file extension. */
 const char *wxs_mime_of(const char *path);
 
+/* Replaces extension ext's network rules at run time (spec/dnr.md 1b): the declared rulesets
+ * whose ids are in enabled_ids (a JSON array of strings) plus rules (a JSON array of dynamic and
+ * session rules). Rebuilds the engine and swaps it in; concurrent wxs_net_decide calls see the
+ * old or the new engine, never a partial one. An extension without the DNR permission keeps no
+ * rules. Returns 0, or -1 (unknown ruleset id, bad JSON, OOM) with nothing changed. */
+int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len,
+                const char *rules, size_t rules_len);
+
+struct xa_state;
+struct xa_result;
+/* Applies what an ext_api call changed to the store: registered content scripts (later loads
+ * carry them) and network rules (the next request sees them). 0, or -1 if a part failed. */
+int wxs_apply_api(wxs_store *s, const struct xa_state *api, size_t ext, const struct xa_result *res);
+
 /* Number of network rules the extensions brought. */
 size_t wxs_net_rule_count(const wxs_store *s);
 

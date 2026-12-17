@@ -410,88 +410,71 @@ Depends on: `include/json_lite.h`, `include/webext.h`
 - `text_field` (function) `src/webext.c:262` `static char *text_field(const jsl_doc *d, int root, const char *key)`
 - `gecko_id` (function) `src/webext.c:269` `static const char *gecko_id(const jsl_doc *d, int root)`
 - `wx_manifest_free` (function) `src/webext.c:279` `void wx_manifest_free(wx_manifest *m)`
-- `has_permission` (function) `src/webext.c:290` `static int has_permission(const jsl_doc *d, int root, const char *a, const char *b)`
-- `read_dnr` (function) `src/webext.c:301` `static int read_dnr(const jsl_doc *d, int root, wx_list *l)` -- memset(m, 0, sizeof *m); } static int has_permission(const jsl_doc *d, int root, const char *a, const char *b) { int...
-- `wx_manifest_parse` (function) `src/webext.c:345` `wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)`
-- `name_char` (function) `src/webext.c:387` `static int name_char(char c)`
-- `message_of` (function) `src/webext.c:391` `static const char *message_of(const jsl_doc *d, const char *name, size_t nl)`
-- `wx_i18n_expand` (function) `src/webext.c:401` `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)`
-- `le32` (function) `src/webext.c:432` `static void le32(uint8_t *p, uint32_t v)`
-- `rd32` (function) `src/webext.c:433` `static uint32_t rd32(const uint8_t *p)`
-- `wx_buf_init` (function) `src/webext.c:435` `void wx_buf_init(wx_buf *b)`
-- `wx_buf_free` (function) `src/webext.c:437` `void wx_buf_free(wx_buf *b)`
-- `wx_buf_add` (function) `src/webext.c:439` `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, si...`
-- `wx_buf_mark` (function) `src/webext.c:467` `size_t wx_buf_mark(const wx_buf *b, uint32_t *count)`
-- `wx_buf_rollback` (function) `src/webext.c:472` `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)`
-- `wx_buf_take` (function) `src/webext.c:478` `uint8_t *wx_buf_take(wx_buf *b, size_t *len)`
-- `wx_bundle_ext_mask` (function) `src/webext.c:489` `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n)`
-- `wx_bundle_decode` (function) `src/webext.c:506` `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)`
-- `sput` (function) `src/webext.c:661` `static void sput(sbuf *s, const char *t, size_t l)`
-- `ident_ok` (function) `src/webext.c:679` `static int ident_ok(const char *c)`
-- `wx_js_program_ch` (function) `src/webext.c:688` `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
+- `has_permission` (function) `src/webext.c:292` `static int has_permission(const jsl_doc *d, int root, const char *a, const char *b)`
+- `read_dnr` (function) `src/webext.c:304` `static int read_dnr(const jsl_doc *d, int root, wx_manifest *m)` -- The declared static rulesets of declarative_net_request, with their ids and which are enabled * (the first...
+- `wx_manifest_parse` (function) `src/webext.c:361` `wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)`
+- `name_char` (function) `src/webext.c:403` `static int name_char(char c)`
+- `message_of` (function) `src/webext.c:407` `static const char *message_of(const jsl_doc *d, const char *name, size_t nl)`
+- `wx_i18n_expand` (function) `src/webext.c:417` `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)`
+- `le32` (function) `src/webext.c:448` `static void le32(uint8_t *p, uint32_t v)`
+- `rd32` (function) `src/webext.c:449` `static uint32_t rd32(const uint8_t *p)`
+- `wx_buf_init` (function) `src/webext.c:451` `void wx_buf_init(wx_buf *b)`
+- `wx_buf_free` (function) `src/webext.c:453` `void wx_buf_free(wx_buf *b)`
+- `wx_buf_add` (function) `src/webext.c:455` `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, si...`
+- `wx_buf_mark` (function) `src/webext.c:483` `size_t wx_buf_mark(const wx_buf *b, uint32_t *count)`
+- `wx_buf_rollback` (function) `src/webext.c:488` `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)`
+- `wx_buf_take` (function) `src/webext.c:494` `uint8_t *wx_buf_take(wx_buf *b, size_t *len)`
+- `wx_bundle_ext_mask` (function) `src/webext.c:505` `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n)`
+- `wx_bundle_decode` (function) `src/webext.c:522` `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)`
+- `sput` (function) `src/webext.c:682` `static void sput(sbuf *s, const char *t, size_t l)`
+- `ident_ok` (function) `src/webext.c:700` `static int ident_ok(const char *c)`
+- `wx_js_program_ch` (function) `src/webext.c:709` `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
           ...`
-- `SLIT` (function) `src/webext.c:701` `SLIT(&s, "(function()`
-- `wx_js_program` (function) `src/webext.c:729` `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)`
+- `SLIT` (function) `src/webext.c:722` `SLIT(&s, "(function()`
+- `wx_js_program` (function) `src/webext.c:750` `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)`
 
 ## src/webext_store.c
-Depends on: `include/json_lite.h`, `include/req_meta.h`, `include/webext.h`, `include/webext_store.h`, `include/zip_read.h`
-- `read_beneath` (function) `src/webext_store.c:70` `static char *read_beneath(int dirfd, const char *rel, size_t cap, size_t *len)` -- Opens rel (a wx_path_ok path) beneath dirfd without following any symlink, and reads it * whole when it is a regular...
-- `src_read` (function) `src/webext_store.c:115` `static char *src_read(const wxs_src *s, const char *rel, size_t cap, size_t *len)`
-- `files_free` (function) `src/webext_store.c:124` `static void files_free(wxs_file *f, size_t n)`
-- `entries_free` (function) `src/webext_store.c:132` `static void entries_free(wxs_entry *en, const wx_manifest *m)`
-- `dyn_free` (function) `src/webext_store.c:140` `static void dyn_free(wxs_dyn *d)`
-- `ext_free` (function) `src/webext_store.c:147` `static void ext_free(wxs_ext *x)`
-- `read_list` (function) `src/webext_store.c:161` `static wxs_file *read_list(const wxs_src *src, const wx_list *l)`
-- `messages_of` (function) `src/webext_store.c:174` `static char *messages_of(const wxs_src *src, const wx_manifest *m, size_t *len)` -- static wxs_file *read_list(const wxs_src *src, const wx_list *l) { if (l->n == 0) return NULL; wxs_file *f =...
-- `package_suffix` (function) `src/webext_store.c:191` `static const char *package_suffix(const char *name)`
-- `src_close` (function) `src/webext_store.c:228` `static void src_close(wxs_src *src, char *pkg)`
-- `load_dnr` (function) `src/webext_store.c:236` `static void load_dnr(wxs_store *s, const wxs_src *src, const char *name, int ext, wxs_ext *x)` -- The extension's enabled rulesets into the store's engine as extension ext, and the files * its redirects name.
-- `load_one` (function) `src/webext_store.c:264` `static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x)`
-- `name_cmp` (function) `src/webext_store.c:328` `static int name_cmp(const void *a, const void *b)`
-- `load_into` (function) `src/webext_store.c:330` `static void load_into(wxs_store *s, const char *root)`
-- `store_new` (function) `src/webext_store.c:352` `static wxs_store *store_new(void)`
-- `wxs_load_root` (function) `src/webext_store.c:364` `wxs_store *wxs_load_root(const char *root)`
-- `wxs_load_dirs` (function) `src/webext_store.c:372` `wxs_store *wxs_load_dirs(const hcf_dirs *dirs)`
-- `wxs_count` (function) `src/webext_store.c:385` `size_t wxs_count(const wxs_store *s)`
-- `wxs_id` (function) `src/webext_store.c:386` `const char *wxs_id(const wxs_store *s, size_t i)`
-- `wxs_name` (function) `src/webext_store.c:387` `const char *wxs_name(const wxs_store *s, size_t i)`
-- `wxs_bundle_for` (function) `src/webext_store.c:407` `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len)`
-- `wxs_styles` (function) `src/webext_store.c:428` `int wxs_styles(const wxs_store *s, const char *url, int is_frame)`
-- `wxs_ext_applies` (function) `src/webext_store.c:439` `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame)`
-- `wxs_manifest_json` (function) `src/webext_store.c:448` `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len)`
-- `wxs_set_dynamic` (function) `src/webext_store.c:455` `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len)`
-- `dnr_type_of` (function) `src/webext_store.c:491` `static dnr_type dnr_type_of(int dest)`
-- `wxs_net_decide` (function) `src/webext_store.c:507` `dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, c...`
-- `wxs_redirect_body` (function) `src/webext_store.c:512` `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len)`
-- `wxs_mime_of` (function) `src/webext_store.c:521` `const char *wxs_mime_of(const char *path)`
-- `wxs_net_rule_count` (function) `src/webext_store.c:537` `size_t wxs_net_rule_count(const wxs_store *s)`
-- `wxs_free` (function) `src/webext_store.c:539` `void wxs_free(wxs_store *s)`
-- `wxs_ext_id` (function) `src/webext_store.c:550` `const char *wxs_ext_id(const wxs_store *s, size_t ext)`
-- `wxs_read` (function) `src/webext_store.c:554` `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len)`
-- `wxs_bg_bundle` (function) `src/webext_store.c:563` `uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len)`
-- `wxs_bg_doc` (function) `src/webext_store.c:580` `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len)`
-
-## src/webfont.c
-Depends on: `include/data_url.h`, `include/webfont.h`
-- `candidates` (function) `src/webfont.c:7` `* understanding just far enough to find candidates (family + first url() per * src entry + weight/style descriptors);`
-- `is_ws` (function) `src/webfont.c:19` `static int is_ws(char c)`
-- `lower_ch` (function) `src/webfont.c:23` `static int lower_ch(char c)`
-- `ci_eq_span` (function) `src/webfont.c:28` `static int ci_eq_span(const char *s, size_t n, const char *kw)` -- #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c) { return c == ' ' || c == '\t'...
-- `wf_list_free` (function) `src/webfont.c:49` `void wf_list_free(wf_list *l)`
-- `wf_ref_move` (function) `src/webfont.c:64` `void wf_ref_move(wf_ref *dst, wf_ref *src)`
-- `wf_supported_format` (function) `src/webfont.c:74` `int wf_supported_format(const char *fmt)`
-- `emit_slot` (function) `src/webfont.c:86` `static wf_ref *emit_slot(wf_list *out)` -- The base token: `woff2-variations` and `woff2 supports variations` (which the * scanner may have truncated) name the...
-- `emit_family_format` (function) `src/webfont.c:101` `static void emit_family_format(wf_ref *r, const char *family, const char *format)`
-- `span_is_data` (function) `src/webfont.c:117` `static int span_is_data(const char *span, size_t slen)` -- if (fl >= WF_FAMILY_MAX) fl = WF_FAMILY_MAX - 1; memcpy(r->family, family, fl); r->family[fl] = '\0'; if (format !=...
-- `emit` (function) `src/webfont.c:129` `static void emit(wf_list *out, const char *family,
-                 const char *url, size_t ulen,...` -- /* True when span[0,slen) is a data: URL (case-insensitive scheme). static int span_is_data(const char *span, size_t...
-- `emit_data` (function) `src/webfont.c:145` `static void emit_data(wf_list *out, const char *family,
-                      const char *span, s...` -- Appends one data: ref, decoding the bytes NOW (a data: URL never fits url[]; * the bytes ride the ref instead).
-- `scan_face_block` (function) `src/webfont.c:182` `static void scan_face_block(const char *s, size_t bstart, size_t bend,
-                          ...` -- Parses one @font-face {...} body (bstart..bend, braces excluded) into the block's family/weight/style, then emits...
-- `lower_ch` (function) `src/webfont.c:313` `&& lower_ch(s[k]) == 's' && k + 3 < bend
-                && lower_ch(s[k + 1]) == 'r' && lower_ch...`
-- `wf_scan` (function) `src/webfont.c:429` `int wf_scan(const char *css, size_t len, wf_list *out)`
+Depends on: `include/ext_api.h`, `include/json_lite.h`, `include/req_meta.h`, `include/webext.h`, `include/webext_store.h`, `include/zip_read.h`
+- `read_beneath` (function) `src/webext_store.c:75` `static char *read_beneath(int dirfd, const char *rel, size_t cap, size_t *len)` -- Opens rel (a wx_path_ok path) beneath dirfd without following any symlink, and reads it * whole when it is a regular...
+- `src_read` (function) `src/webext_store.c:120` `static char *src_read(const wxs_src *s, const char *rel, size_t cap, size_t *len)`
+- `files_free` (function) `src/webext_store.c:129` `static void files_free(wxs_file *f, size_t n)`
+- `entries_free` (function) `src/webext_store.c:137` `static void entries_free(wxs_entry *en, const wx_manifest *m)`
+- `dyn_free` (function) `src/webext_store.c:145` `static void dyn_free(wxs_dyn *d)`
+- `ext_free` (function) `src/webext_store.c:152` `static void ext_free(wxs_ext *x)`
+- `read_list` (function) `src/webext_store.c:168` `static wxs_file *read_list(const wxs_src *src, const wx_list *l)`
+- `messages_of` (function) `src/webext_store.c:181` `static char *messages_of(const wxs_src *src, const wx_manifest *m, size_t *len)` -- static wxs_file *read_list(const wxs_src *src, const wx_list *l) { if (l->n == 0) return NULL; wxs_file *f =...
+- `package_suffix` (function) `src/webext_store.c:198` `static const char *package_suffix(const char *name)`
+- `src_close` (function) `src/webext_store.c:235` `static void src_close(wxs_src *src, char *pkg)`
+- `net_build` (function) `src/webext_store.c:243` `static dnr_engine *net_build(const wxs_store *s, int verbose)` -- A new engine from every extension's enabled rulesets and run-time rules (spec/dnr.md 1b), * read again from its package.
+- `war_extend` (function) `src/webext_store.c:267` `static void war_extend(wxs_store *s, const dnr_engine *e)` -- The files the engine's redirects name, read from each package and appended to its table. * Only this (the writer)...
+- `net_start` (function) `src/webext_store.c:292` `static void net_start(wxs_store *s)` -- char *b = src_read(&x->src, paths[k], WX_MAX_FILE_BYTES, &n); char *p = b ? strdup(paths[k]) : NULL; if (p == NULL)...
+- `load_one` (function) `src/webext_store.c:297` `static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x)`
+- `name_cmp` (function) `src/webext_store.c:366` `static int name_cmp(const void *a, const void *b)`
+- `load_into` (function) `src/webext_store.c:368` `static void load_into(wxs_store *s, const char *root)`
+- `store_new` (function) `src/webext_store.c:390` `static wxs_store *store_new(void)`
+- `wxs_load_root` (function) `src/webext_store.c:404` `wxs_store *wxs_load_root(const char *root)`
+- `wxs_load_dirs` (function) `src/webext_store.c:412` `wxs_store *wxs_load_dirs(const hcf_dirs *dirs)`
+- `wxs_count` (function) `src/webext_store.c:425` `size_t wxs_count(const wxs_store *s)`
+- `wxs_id` (function) `src/webext_store.c:426` `const char *wxs_id(const wxs_store *s, size_t i)`
+- `wxs_name` (function) `src/webext_store.c:427` `const char *wxs_name(const wxs_store *s, size_t i)`
+- `wxs_bundle_for` (function) `src/webext_store.c:447` `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len)`
+- `wxs_styles` (function) `src/webext_store.c:468` `int wxs_styles(const wxs_store *s, const char *url, int is_frame)`
+- `wxs_ext_applies` (function) `src/webext_store.c:479` `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame)`
+- `wxs_manifest_json` (function) `src/webext_store.c:488` `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len)`
+- `wxs_set_dynamic` (function) `src/webext_store.c:495` `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len)`
+- `dnr_type_of` (function) `src/webext_store.c:531` `static dnr_type dnr_type_of(int dest)`
+- `wxs_net_decide` (function) `src/webext_store.c:547` `dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, c...`
+- `wxs_redirect_body` (function) `src/webext_store.c:557` `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len)`
+- `wxs_mime_of` (function) `src/webext_store.c:570` `const char *wxs_mime_of(const char *path)`
+- `wxs_net_rule_count` (function) `src/webext_store.c:586` `size_t wxs_net_rule_count(const wxs_store *s)`
+- `wxs_set_net` (function) `src/webext_store.c:595` `int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len,
+              ...`
+- `wxs_free` (function) `src/webext_store.c:641` `void wxs_free(wxs_store *s)`
+- `wxs_ext_id` (function) `src/webext_store.c:653` `const char *wxs_ext_id(const wxs_store *s, size_t ext)`
+- `wxs_read` (function) `src/webext_store.c:657` `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len)`
+- `wxs_bg_bundle` (function) `src/webext_store.c:666` `uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len)`
+- `wxs_bg_doc` (function) `src/webext_store.c:683` `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len)`
+- `wxs_apply_api` (function) `src/webext_store.c:716` `int wxs_apply_api(wxs_store *s, const xa_state *api, size_t ext, const xa_result *res)`
 
 
 Next: [API_p20.md](API_p20.md)

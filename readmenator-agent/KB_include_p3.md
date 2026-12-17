@@ -267,20 +267,24 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Imported by: `fuzz/fuzz_exact_key.c`, `gui/bui_window.h`, `src/exact_key.c`, `tests/test_exact_key.c`
 
 ## include/ext_api.h
-- Doc: xa_add_ext: the package and sends xa_inject_message to every target window). n_targets 0...
+- Doc: xa_tab: storage.onChanged: "c\t0\t{"area":...,"changes":{...}}" to broadcast...
 - Layer: presentation
 - Language: h
 - Symbols:
   - `xa_result` (struct, line 25)
+  - `xa_tab` (struct, line 48)
   - `xa_state` (type_alias, line 22) `typedef struct xa_state xa_state;`
-  - `xa_new` (function, line 42) `xa_state *xa_new(void);`
-  - `xa_free` (function, line 43) `void xa_free(xa_state *s);`
-  - `xa_add_ext` (function, line 46) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);`
-  - `xa_call` (function, line 50) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);`
-  - `xa_result_free` (function, line 51) `void xa_result_free(xa_result *r);`
-  - `res` (function, line 55) `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
-  - `xa_inject_message` (function, line 64) `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);`
-  - `xa_scripts_manifest` (function, line 68) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);`
+  - `id` (type_alias, line 48) `typedef struct xa_tab { uint32_t id;`
+  - `xa_new` (function, line 57) `xa_state *xa_new(void);`
+  - `xa_free` (function, line 58) `void xa_free(xa_state *s);`
+  - `xa_add_ext` (function, line 61) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);`
+  - `xa_call` (function, line 65) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);`
+  - `xa_result_free` (function, line 66) `void xa_result_free(xa_result *r);`
+  - `res` (function, line 70) `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
+  - `xa_inject_message` (function, line 79) `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);`
+  - `xa_scripts_manifest` (function, line 83) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);`
+  - `rules` (function, line 86) `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The window's...`
+  - `xa_net_state` (function, line 91) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
   - `FREEDOM_EXT_API_H` (macro, line 8) `#define FREEDOM_EXT_API_H`
   - `XA_MAX_EXTS` (macro, line 13) `#define XA_MAX_EXTS`
   - `XA_MAX_AREA` (macro, line 14) `#define XA_MAX_AREA`
@@ -291,7 +295,8 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `XA_MAX_TARGETS` (macro, line 19) `#define XA_MAX_TARGETS`
   - `XA_MAX_FILES` (macro, line 20) `#define XA_MAX_FILES`
   - `XA_MAX_INJECT` (macro, line 21) `#define XA_MAX_INJECT`
-- Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `tests/test_ext_api.c`
+  - `XA_MAX_TABS` (macro, line 55) `#define XA_MAX_TABS`
+- Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`
 
 ## include/ext_host.h
 - Doc: xh_out: A message a background produced; data == NULL means that background is gone (crashed or...
@@ -470,27 +475,6 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FX_MAUTO_TOP` (macro, line 373) `#define FX_MAUTO_TOP`
   - `FX_MAUTO_BOTTOM` (macro, line 374) `#define FX_MAUTO_BOTTOM`
 - Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_grid_minmax.c`, `include/box_tree.h`, `src/css_internal.h`, `src/dom_debug.c`, `src/flex_layout.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_css.c`, `tests/test_dom_debug.c`, `tests/test_flex_layout.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
-
-## include/fmp4.h
-- Doc: default_dur: fmp4 -- cuts an ISO BMFF byte stream (Media Source Extensions) into initialization...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `f4_track` (struct, line 24)
-  - `f4_init` (struct, line 30)
-  - `f4_seg` (struct, line 45)
-  - `f4_kind` (enum, line 37)
-  - `default_dur` (type_alias, line 23) `typedef struct f4_track { uint32_t id, timescale, default_dur;`
-  - `t` (type_alias, line 29) `typedef struct f4_init { f4_track t[F4_MAX_TRACKS];`
-  - `len` (type_alias, line 44) `typedef struct f4_seg { size_t len;`
-  - `FREEDOM_FMP4_H` (macro, line 2) `#define FREEDOM_FMP4_H`
-  - `F4_MAX_TRACKS` (macro, line 16) `#define F4_MAX_TRACKS`
-  - `F4_MAX_DEPTH` (macro, line 17) `#define F4_MAX_DEPTH`
-  - `F4_MAX_BOXES` (macro, line 18) `#define F4_MAX_BOXES`
-  - `F4_MAX_DIM` (macro, line 19) `#define F4_MAX_DIM`
-  - `F4_MAX_TIME_US` (macro, line 20) `#define F4_MAX_TIME_US`
-  - `F4_MAX_SEGMENT` (macro, line 22) `#define F4_MAX_SEGMENT`
-- Imported by: `fuzz/fuzz_fmp4.c`, `src/fmp4.c`, `src/js_mse.c`, `tests/test_mse.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

@@ -21,7 +21,7 @@ This community groups 31 file(s) rooted at `gui` with dominant language c (cohes
 | `gui/bui_docflow.c` | c | utility | 13 | no |
 | `gui/bui_events.c` | c | infrastructure | 38 | no |
 | `gui/bui_export.c` | c | utility | 33 | no |
-| `gui/bui_ext.c` | c | utility | 7 | no |
+| `gui/bui_ext.c` | c | utility | 9 | no |
 | `gui/bui_fetch.c` | c | utility | 49 | no |
 | `gui/bui_flow.c` | c | utility | 21 | no |
 | `gui/bui_frame.c` | c | utility | 24 | no |

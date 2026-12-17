@@ -1,0 +1,3 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":4,"priority":2,"action":{"type":"allow"},"condition":{"requestMethods":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|htiii˜Î€ijs|"}}]
+https://x.a
+https

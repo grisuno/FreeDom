@@ -27,7 +27,7 @@ typedef struct xa_result {
     size_t len;
     int    error;
     int    scripts_changed;  /* registered content scripts changed: refresh the store's layer */
-    int    rulesets_changed;
+    int    rulesets_changed; /* enabled rulesets or dynamic/session rules changed: rebuild (xa_net_state) */
     /* scripting.executeScript / insertCSS: what to inject where (the caller reads the files from
      * the package and sends xa_inject_message to every target window). n_targets 0: nothing. */
     int      inject_css;                    /* 0: JavaScript; 1: author CSS; 2: user-origin CSS */
@@ -37,7 +37,22 @@ typedef struct xa_result {
     size_t   n_files;
     char    *code;                          /* func source + call, or the css text; NULL if none */
     size_t   code_len;
+    /* storage.onChanged: "c\t0\t{"area":...,"changes":{...}}" to broadcast (spec/ext_background.md
+     * 4b), NULL when the call changed nothing. bg_only: the session area (background only). */
+    char    *changes;
+    size_t   changes_len;
+    int      changes_bg_only;
 } xa_result;
+
+/* One tab of the window, as tabs.query sees it (the caller's strings are copied). */
+typedef struct xa_tab {
+    uint32_t    id;        /* the stable tab uid */
+    int         index;
+    int         active;
+    const char *url;
+    const char *title;
+} xa_tab;
+#define XA_MAX_TABS 256u
 
 xa_state *xa_new(void);
 void xa_free(xa_state *s);
@@ -66,5 +81,13 @@ char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);
 /* ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON
  * array (owned; "[]" when none). For the store's dynamic layer. NULL on OOM. */
 char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);
+
+/* ext's network rules now (spec/dnr.md 1b): *ids the enabled ruleset ids (JSON array of strings)
+ * and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */
+/* The window's tabs now, for tabs.query/tabs.get (replaces the previous list). 0, or -1 (OOM,
+ * more than XA_MAX_TABS: nothing changed). */
+int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);
+
+int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);
 
 #endif

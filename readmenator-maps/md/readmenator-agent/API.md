@@ -110,8 +110,8 @@ Depends on: `include/exact_key.h`
 
 ## fuzz/fuzz_ext_api.c
 Depends on: `include/css.h`, `include/ext_api.h`, `include/json_lite.h`
-- `run` (function) `fuzz/fuzz_ext_api.c:26` `static char *run(xa_state *s, const char *c)`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_ext_api.c:36` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- `run` (function) `fuzz/fuzz_ext_api.c:28` `static char *run(xa_state *s, const char *c)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_ext_api.c:45` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 
 ## fuzz/fuzz_ext_msg.c
 Depends on: `include/ext_msg.h`

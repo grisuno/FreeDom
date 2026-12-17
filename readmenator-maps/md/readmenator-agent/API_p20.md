@@ -1,6 +1,28 @@
 # API (page 20 of 20)
 Previous: [API_p19.md](API_p19.md)
 
+## src/webfont.c
+Depends on: `include/data_url.h`, `include/webfont.h`
+- `candidates` (function) `src/webfont.c:7` `* understanding just far enough to find candidates (family + first url() per * src entry + weight/style descriptors);`
+- `is_ws` (function) `src/webfont.c:19` `static int is_ws(char c)`
+- `lower_ch` (function) `src/webfont.c:23` `static int lower_ch(char c)`
+- `ci_eq_span` (function) `src/webfont.c:28` `static int ci_eq_span(const char *s, size_t n, const char *kw)` -- #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c) { return c == ' ' || c == '\t'...
+- `wf_list_free` (function) `src/webfont.c:49` `void wf_list_free(wf_list *l)`
+- `wf_ref_move` (function) `src/webfont.c:64` `void wf_ref_move(wf_ref *dst, wf_ref *src)`
+- `wf_supported_format` (function) `src/webfont.c:74` `int wf_supported_format(const char *fmt)`
+- `emit_slot` (function) `src/webfont.c:86` `static wf_ref *emit_slot(wf_list *out)` -- The base token: `woff2-variations` and `woff2 supports variations` (which the * scanner may have truncated) name the...
+- `emit_family_format` (function) `src/webfont.c:101` `static void emit_family_format(wf_ref *r, const char *family, const char *format)`
+- `span_is_data` (function) `src/webfont.c:117` `static int span_is_data(const char *span, size_t slen)` -- if (fl >= WF_FAMILY_MAX) fl = WF_FAMILY_MAX - 1; memcpy(r->family, family, fl); r->family[fl] = '\0'; if (format !=...
+- `emit` (function) `src/webfont.c:129` `static void emit(wf_list *out, const char *family,
+                 const char *url, size_t ulen,...` -- /* True when span[0,slen) is a data: URL (case-insensitive scheme). static int span_is_data(const char *span, size_t...
+- `emit_data` (function) `src/webfont.c:145` `static void emit_data(wf_list *out, const char *family,
+                      const char *span, s...` -- Appends one data: ref, decoding the bytes NOW (a data: URL never fits url[]; * the bytes ride the ref instead).
+- `scan_face_block` (function) `src/webfont.c:182` `static void scan_face_block(const char *s, size_t bstart, size_t bend,
+                          ...` -- Parses one @font-face {...} body (bstart..bend, braces excluded) into the block's family/weight/style, then emits...
+- `lower_ch` (function) `src/webfont.c:313` `&& lower_ch(s[k]) == 's' && k + 3 < bend
+                && lower_ch(s[k + 1]) == 'r' && lower_ch...`
+- `wf_scan` (function) `src/webfont.c:429` `int wf_scan(const char *css, size_t len, wf_list *out)`
+
 ## src/webfont_load.c
 Depends on: `include/data_url.h`, `include/req_meta.h`, `include/text_shape.h`, `include/url.h`, `include/webfont.h`, `include/webfont_load.h`
 - `here` (function) `src/webfont_load.c:23` `* filtered here (a "" hint may still name one);`

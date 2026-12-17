@@ -4,10 +4,10 @@
 
 ## Contents
 
-- **Structs:** [`xa_result`](#xa_result)
-- **Type Aliases:** [`xa_state`](#xa_state)
-- **Functions:** [`xa_new`](#xa_new), [`xa_free`](#xa_free), [`xa_add_ext`](#xa_add_ext), [`xa_call`](#xa_call), [`xa_result_free`](#xa_result_free), [`res`](#res), [`xa_inject_message`](#xa_inject_message), [`xa_scripts_manifest`](#xa_scripts_manifest)
-- **Macros:** [`XA_MAX_EXTS`](#xa_max_exts), [`XA_MAX_AREA`](#xa_max_area), [`XA_MAX_KEYS`](#xa_max_keys), [`XA_MAX_SCRIPTS`](#xa_max_scripts), [`XA_MAX_RULES`](#xa_max_rules), [`XA_MAX_CALL`](#xa_max_call), [`XA_MAX_TARGETS`](#xa_max_targets), [`XA_MAX_FILES`](#xa_max_files), [`XA_MAX_INJECT`](#xa_max_inject)
+- **Structs:** [`xa_result`](#xa_result), [`xa_tab`](#xa_tab)
+- **Type Aliases:** [`xa_state`](#xa_state), [`id`](#id)
+- **Functions:** [`xa_new`](#xa_new), [`xa_free`](#xa_free), [`xa_add_ext`](#xa_add_ext), [`xa_call`](#xa_call), [`xa_result_free`](#xa_result_free), [`res`](#res), [`xa_inject_message`](#xa_inject_message), [`xa_scripts_manifest`](#xa_scripts_manifest), [`rules`](#rules), [`xa_net_state`](#xa_net_state)
+- **Macros:** [`XA_MAX_EXTS`](#xa_max_exts), [`XA_MAX_AREA`](#xa_max_area), [`XA_MAX_KEYS`](#xa_max_keys), [`XA_MAX_SCRIPTS`](#xa_max_scripts), [`XA_MAX_RULES`](#xa_max_rules), [`XA_MAX_CALL`](#xa_max_call), [`XA_MAX_TARGETS`](#xa_max_targets), [`XA_MAX_FILES`](#xa_max_files), [`XA_MAX_INJECT`](#xa_max_inject), [`XA_MAX_TABS`](#xa_max_tabs)
 
 ## Type Diagram
 
@@ -18,6 +18,10 @@ classDiagram
     <<type_alias>> xa_state
     class xa_result
     <<struct>> xa_result
+    class id
+    <<type_alias>> id
+    class xa_tab
+    <<struct>> xa_tab
 ```
 
 ## Structs
@@ -31,6 +35,20 @@ classDiagram
 ```c
 typedef struct xa_result
 ```
+
+---
+
+<a id="xa_tab"></a>
+
+### `xa_tab`
+
+`struct` | [include/ext_api.h:48](../../include/ext_api.h#L48)
+
+```c
+typedef struct xa_tab
+```
+
+One tab of the window, as tabs.query sees it (the caller's strings are copied).
 
 ---
 
@@ -50,13 +68,27 @@ code or CSS of one injection
 
 ---
 
+<a id="id"></a>
+
+### `id`
+
+`type_alias` | [include/ext_api.h:48](../../include/ext_api.h#L48)
+
+```c
+typedef struct xa_tab { uint32_t id;
+```
+
+One tab of the window, as tabs.query sees it (the caller's strings are copied).
+
+---
+
 ## Functions
 
 <a id="xa_new"></a>
 
 ### `xa_new`
 
-`function` | [include/ext_api.h:42](../../include/ext_api.h#L42)
+`function` | [include/ext_api.h:57](../../include/ext_api.h#L57)
 
 ```c
 xa_state *xa_new(void);
@@ -72,7 +104,7 @@ xa_state *xa_new(void);
 
 ### `xa_free`
 
-`function` | [include/ext_api.h:43](../../include/ext_api.h#L43)
+`function` | [include/ext_api.h:58](../../include/ext_api.h#L58)
 
 ```c
 void xa_free(xa_state *s);
@@ -92,7 +124,7 @@ void xa_free(xa_state *s);
 
 ### `xa_add_ext`
 
-`function` | [include/ext_api.h:46](../../include/ext_api.h#L46)
+`function` | [include/ext_api.h:61](../../include/ext_api.h#L61)
 
 ```c
 int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);
@@ -121,7 +153,7 @@ Declares extension ext from its manifest JSON.
 
 ### `xa_call`
 
-`function` | [include/ext_api.h:50](../../include/ext_api.h#L50)
+`function` | [include/ext_api.h:65](../../include/ext_api.h#L65)
 
 ```c
 int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);
@@ -143,13 +175,15 @@ Runs one call.
 
 **Returns:** `int`
 
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput)
+
 ---
 
 <a id="xa_result_free"></a>
 
 ### `xa_result_free`
 
-`function` | [include/ext_api.h:51](../../include/ext_api.h#L51)
+`function` | [include/ext_api.h:66](../../include/ext_api.h#L66)
 
 ```c
 void xa_result_free(xa_result *r);
@@ -169,7 +203,7 @@ void xa_result_free(xa_result *r);
 
 ### `res`
 
-`function` | [include/ext_api.h:55](../../include/ext_api.h#L55)
+`function` | [include/ext_api.h:70](../../include/ext_api.h#L70)
 
 ```c
 * the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call returns 0 (route it as a runtime message). A malformed call returns 1 with *reply * NULL:
@@ -189,7 +223,7 @@ void xa_result_free(xa_result *r);
 
 ### `xa_inject_message`
 
-`function` | [include/ext_api.h:64](../../include/ext_api.h#L64)
+`function` | [include/ext_api.h:79](../../include/ext_api.h#L79)
 
 ```c
 char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);
@@ -214,7 +248,7 @@ The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code
 
 ### `xa_scripts_manifest`
 
-`function` | [include/ext_api.h:68](../../include/ext_api.h#L68)
+`function` | [include/ext_api.h:83](../../include/ext_api.h#L83)
 
 ```c
 char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);
@@ -234,7 +268,54 @@ For the store's dynamic layer. NULL on OOM.
 
 **Returns:** `char *`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`wxs_apply_api`](src.webext_store.c.md#wxs_apply_api)
+
+---
+
+<a id="rules"></a>
+
+### `rules`
+
+`function` | [include/ext_api.h:86](../../include/ext_api.h#L86)
+
+```c
+* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The window's tabs now, for tabs.query/tabs.get (replaces the previous list). 0, or -1 (OOM, * more t
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `array` | `JSON` |  |  |
+
+**Returns:** `* and *`
+
+---
+
+<a id="xa_net_state"></a>
+
+### `xa_net_state`
+
+`function` | [include/ext_api.h:91](../../include/ext_api.h#L91)
+
+```c
+int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `xa_state *` |  |  |
+| `ext` | `uint16_t` |  |  |
+| `ids` | `char **` |  |  |
+| `ids_len` | `size_t *` |  |  |
+| `rules` | `char **` |  |  |
+| `rules_len` | `size_t *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`wxs_apply_api`](src.webext_store.c.md#wxs_apply_api)
 
 ---
 
@@ -350,6 +431,18 @@ windows one executeScript/insertCSS reaches
 
 ```c
 #define XA_MAX_INJECT
+```
+
+---
+
+<a id="xa_max_tabs"></a>
+
+### `XA_MAX_TABS`
+
+`macro` | [include/ext_api.h:55](../../include/ext_api.h#L55)
+
+```c
+#define XA_MAX_TABS
 ```
 
 ---

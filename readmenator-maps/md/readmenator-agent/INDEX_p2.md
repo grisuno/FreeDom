@@ -6,7 +6,7 @@ Previous: [INDEX.md](INDEX.md)
 | `src/webcaps.c` | - | src | 5 | 0 |
 | `src/webcrypto.c` | webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). | src | 26 | 0 |
 | `src/webext.c` | --- small helpers --- | src | 50 | 0 |
-| `src/webext_store.c` | wxs_src: Where an extension's files come from: its directory, or the ZIP of a .xpi/.crx/.zip *... | src | 47 | 0 |
+| `src/webext_store.c` | wxs_src: Where an extension's files come from: its directory, or the ZIP of a .xpi/.crx/.zip *... | src | 51 | 0 |
 | `src/webfont.c` | ci_eq_span: #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c)... | src | 15 | 0 |
 | `src/webfont_load.c` | wf_key: size_t k = 0; while (PREF[i][k] != '\0') ++k; size_t j = 0; for (; j < k; ++j) { char a... | src | 13 | 0 |
 | `src/wire_h2.c` | Firefox 153's HTTP/2 shape under libcurl (spec/wire_identity.md section 2.2). | src | 6 | 0 |
@@ -58,7 +58,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_dom_debug.c` | build: #include "dom_debug.h" #include "page_view.h" #include "render_doc.h" #include... | tests | 11 | 0 |
 | `tests/test_download.c` | - | tests | 21 | 0 |
 | `tests/test_exact_key.c` | - | tests | 6 | 0 |
-| `tests/test_ext_api.c` | call: #include <string.h> #include <cmocka.h> #include "ext_api.h" static const char MANIFEST[]... | tests | 8 | 0 |
+| `tests/test_ext_api.c` | call: #include <string.h> #include <cmocka.h> #include "ext_api.h" static const char MANIFEST[]... | tests | 11 | 0 |
 | `tests/test_ext_msg.c` | - | tests | 5 | 0 |
 | `tests/test_fb_cmdline.c` | - | tests | 7 | 0 |
 | `tests/test_fb_panes.c` | test_net_pane_shows_timing_and_headers: assert_int_equal(fbp_expr(FBP_CONSOLE, "", 0, out... | tests | 11 | 0 |
@@ -154,7 +154,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_web_storage.c` | - | tests | 9 | 0 |
 | `tests/test_webcaps.c` | mk: projection, and the headless operator-flag path.  #include <setjmp.h> #include <stdarg.h>... | tests | 14 | 0 |
 | `tests/test_webcrypto.c` | test_webcrypto -- spec/webcrypto.md. | tests | 11 | 0 |
-| `tests/test_webext.c` | assert_true: }; size_t n = 0; char *src = wx_js_program_ch(it, 3, 0, WX_RUN_BG, "__fx0123", &n)... | tests | 31 | 0 |
+| `tests/test_webext.c` | assert_true: }; size_t n = 0; char *src = wx_js_program_ch(it, 3, 0, WX_RUN_BG, "__fx0123", &n)... | tests | 33 | 0 |
 | `tests/test_webfont.c` | - | tests | 13 | 0 |
 | `tests/test_webfont_load.c` | test_b64: if (b == NULL) { fclose(f); return NULL; } if (fread(b, 1, (size_t)sz, f) !=... | tests | 16 | 0 |
 | `tests/test_wire_identity.c` | wire_identity: Firefox 153's ClientHello and HTTP/2 shape (spec/wire_identity.md). | tests | 10 | 0 |

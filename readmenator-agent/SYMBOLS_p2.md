@@ -3,6 +3,8 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `fonts_sync` | function | `gui/bui_fetch.c:780` | `void fonts_sync(browser_window *w)` |
+| `frame_image_ask` | function | `gui/bui_fetch.c:313` | `static void frame_image_ask(browser_window *w, const char *href)` |
 | `gui_load_free` | function | `gui/bui_fetch.c:689` | `static void gui_load_free(gui_load *g)` |
 | `gui_load_new` | function | `gui/bui_fetch.c:703` | `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)` |
 | `gui_seed_extensions` | function | `gui/bui_fetch.c:534` | `void gui_seed_extensions(browser_window *w, tab *t, const char *url)` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `tab_top_url` | function | `gui/bui_nav.c:335` | `static const char *tab_top_url(const browser_window *w, int idx)` |
 | `vcl_layout` | function | `gui/bui_nav.c:921` | `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);` |
 | `win_apply_ops` | function | `gui/bui_nav.c:394` | `static void win_apply_ops(browser_window *w, const tab_page *page)` |
-| `win_apply_ops_as` | function | `gui/bui_nav.c:508` | `static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable...` |
-| `win_background_ticks` | function | `gui/bui_nav.c:633` | `int win_background_ticks(browser_window *w, uint64_t now)` |
 
 Next: [SYMBOLS_p3.md](SYMBOLS_p3.md)

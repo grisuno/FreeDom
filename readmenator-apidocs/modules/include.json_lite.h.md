@@ -50,7 +50,7 @@ NULL on any syntax error, bound overrun or OOM.
 
 **Returns:** `jsl_doc *`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`child_user_css`](src.tab_child_css.c.md#child_user_css), [`wx_i18n_expand`](src.webext.c.md#wx_i18n_expand), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`child_user_css`](src.tab_child_css.c.md#child_user_css), [`wx_i18n_expand`](src.webext.c.md#wx_i18n_expand), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic), [`wxs_set_net`](src.webext_store.c.md#wxs_set_net)
 
 ---
 
@@ -74,7 +74,7 @@ The root node (always 0 for a parsed document); -1 for NULL.
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`child_user_css`](src.tab_child_css.c.md#child_user_css), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`child_user_css`](src.tab_child_css.c.md#child_user_css), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic), [`wxs_set_net`](src.webext_store.c.md#wxs_set_net)
 
 ---
 
@@ -100,7 +100,7 @@ String value (decoded, NUL-terminated) and its byte length; NULL when not a stri
 
 **Returns:** `char *`
 
-*Called by:* [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`child_user_css`](src.tab_child_css.c.md#child_user_css)
+*Called by:* [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`child_user_css`](src.tab_child_css.c.md#child_user_css), [`wxs_set_net`](src.webext_store.c.md#wxs_set_net)
 
 ---
 
@@ -201,7 +201,7 @@ O(1) iteration over an array's elements / an object's member values: the first c
 
 **Returns:** `int`
 
-*Called by:* [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext)
+*Called by:* [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`wxs_set_net`](src.webext_store.c.md#wxs_set_net)
 
 ---
 
@@ -224,7 +224,7 @@ int jsl_next(const jsl_doc *d, int child);
 
 **Returns:** `int`
 
-*Called by:* [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext)
+*Called by:* [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`wxs_set_net`](src.webext_store.c.md#wxs_set_net)
 
 ---
 
@@ -366,7 +366,7 @@ Idempotent on NULL.
 |---|---|---|---|
 | `d` | `jsl_doc *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`child_user_css`](src.tab_child_css.c.md#child_user_css), [`wx_i18n_expand`](src.webext.c.md#wx_i18n_expand), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`child_user_css`](src.tab_child_css.c.md#child_user_css), [`wx_i18n_expand`](src.webext.c.md#wx_i18n_expand), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic), [`wxs_set_net`](src.webext_store.c.md#wxs_set_net)
 
 ---
 

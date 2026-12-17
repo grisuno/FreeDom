@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condmtion":{"urlFilainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"Condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"all"},"conditiooyamazaki.kn":{"urlFilter":"|https://a.test/","resourceTypes":["maiÿ_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extunsionPath":"/n.js"}},"conditio~":{"urlFilter":"/ib*.js|"}}]
+https:/s?q
+https://a.test/p
+

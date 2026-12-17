@@ -3,6 +3,8 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `valign_in_atom` | function | `gui/bui_shared.h:429` | `int valign_in_atom(const rc_state *s);` |
+| `valign_note_frag` | function | `gui/bui_shared.h:425` | `void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap, double size, const...` |
 | `valign_offset_line` | function | `gui/bui_shared.h:433` | `void valign_offset_line(rc_layout *L, const rc_state *s);` |
 | `valign_place_line` | function | `gui/bui_shared.h:428` | `void valign_place_line(rc_layout *L, const rc_state *s, double h, double baseline_off);` |
 | `valign_raise_atom` | function | `gui/bui_shared.h:431` | `void valign_raise_atom(const rc_state *s, rc_ibox *ib);` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `CHL_FIND_H` | macro | `include/chrome_layout.h:115` | `#define CHL_FIND_H` |
 | `CHL_ID_W` | macro | `include/chrome_layout.h:32` | `#define CHL_ID_W` |
 | `CHL_MORE_W` | macro | `include/chrome_layout.h:35` | `#define CHL_MORE_W` |
-| `CHL_NEWTAB_W` | macro | `include/chrome_layout.h:26` | `#define CHL_NEWTAB_W` |
-| `CHL_PAD` | macro | `include/chrome_layout.h:19` | `#define CHL_PAD` |
 
 Next: [SYMBOLS_p5.md](SYMBOLS_p5.md)

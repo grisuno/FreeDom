@@ -3,12 +3,42 @@ Previous: [SYMBOLS_p26.md](SYMBOLS_p26.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_internal_page_js_css_no_network` | function | `tests/test_webcaps.c:129` | `static void test_internal_page_js_css_no_network(void **state)` |
+| `test_jspon_alone_is_not_trust` | function | `tests/test_webcaps.c:85` | `static void test_jspon_alone_is_not_trust(void **state)` |
+| `test_present_trust_css_images_only` | function | `tests/test_webcaps.c:56` | `static void test_present_trust_css_images_only(void **state)` |
+| `test_render_caps_projection` | function | `tests/test_webcaps.c:165` | `static void test_render_caps_projection(void **state)` |
+| `test_safe_is_all_off` | function | `tests/test_webcaps.c:29` | `static void test_safe_is_all_off(void **state)` |
+| `test_tick_quota` | function | `tests/test_webcaps.c:211` | `static void test_tick_quota(void **state)` |
+| `test_trusted_host_gets_all_caps` | function | `tests/test_webcaps.c:38` | `static void test_trusted_host_gets_all_caps(void **state)` |
+| `test_user_toggles_grant_leakfree` | function | `tests/test_webcaps.c:100` | `static void test_user_toggles_grant_leakfree(void **state)` |
+| `main` | function | `tests/test_webcrypto.c:156` | `int main(void)` |
+| `test_aes_cbc_ctr` | function | `tests/test_webcrypto.c:85` | `static void test_aes_cbc_ctr(void **st)` |
+| `test_aes_gcm` | function | `tests/test_webcrypto.c:65` | `static void test_aes_gcm(void **st)` |
+| `test_der` | function | `tests/test_webcrypto.c:137` | `static void test_der(void **st)` |
+| `test_ecdh_agree` | function | `tests/test_webcrypto.c:105` | `static void test_ecdh_agree(void **st)` |
+| `test_ecdsa` | function | `tests/test_webcrypto.c:126` | `static void test_ecdsa(void **st)` |
+| `test_hkdf` | function | `tests/test_webcrypto.c:43` | `static void test_hkdf(void **st)` |
+| `test_hmac` | function | `tests/test_webcrypto.c:33` | `static void test_hmac(void **st)` |
+| `test_pbkdf2` | function | `tests/test_webcrypto.c:55` | `static void test_pbkdf2(void **st)` |
+| `test_sizes` | function | `tests/test_webcrypto.c:23` | `static void test_sizes(void **st)` |
+| `unhex` | function | `tests/test_webcrypto.c:12` | `static size_t unhex(const char *h, uint8_t *out)` |
+| `_GNU_SOURCE` | macro | `tests/test_webext.c:1` | `#define _GNU_SOURCE` |
+| `assert_memory_equal` | function | `tests/test_webext.c:493` | `assert_memory_equal(body, "(function()` |
+| `assert_true` | function | `tests/test_webext.c:238` | `assert_true(strncmp(src, "(function()` |
+| `assert_true` | function | `tests/test_webext.c:248` | `assert_true(strncmp(src, "(function()` |
+| `b` | type_alias | `tests/test_webext.c:352` | `typedef struct mz { uint8_t b[8192];` |
+| `main` | function | `tests/test_webext.c:843` | `int main(int argc, char **argv)` |
+| `mz` | struct | `tests/test_webext.c:353` | `` |
+| `mz16` | function | `tests/test_webext.c:355` | `static void mz16(uint8_t *p, unsigned v)` |
+| `mz32` | function | `tests/test_webext.c:356` | `static void mz32(uint8_t *p, uint32_t v)` |
+| `mz_add` | function | `tests/test_webext.c:358` | `static void mz_add(mz *z, const char *name, const char *text)` |
+| `mz_add` | function | `tests/test_webext.c:467` | `mz_add(&x, "war/noop.js", "(function()` |
 | `mz_finish` | function | `tests/test_webext.c:378` | `static void mz_finish(mz *z)` |
-| `pump` | function | `tests/test_webext.c:598` | `static void pump(xm_router *x, tab *t, tab *bg, tab_page *pg, int from_bg, int depth)` |
+| `pump` | function | `tests/test_webext.c:626` | `static void pump(xm_router *x, tab *t, tab *bg, tab_page *pg, int from_bg, int depth)` |
 | `put` | function | `tests/test_webext.c:276` | `static void put(const char *rel, const char *text)` |
 | `setup_store` | function | `tests/test_webext.c:285` | `static int setup_store(void **state)` |
 | `teardown_store` | function | `tests/test_webext.c:314` | `static int teardown_store(void **state)` |
-| `test_background_messaging` | function | `tests/test_webext.c:617` | `static void test_background_messaging(void **state)` |
+| `test_background_messaging` | function | `tests/test_webext.c:645` | `static void test_background_messaging(void **state)` |
 | `test_bundle_round_trip_and_corruption` | function | `tests/test_webext.c:142` | `static void test_bundle_round_trip_and_corruption(void **state)` |
 | `test_i18n_expand` | function | `tests/test_webext.c:128` | `static void test_i18n_expand(void **state)` |
 | `test_js_program_wraps_without_globals` | function | `tests/test_webext.c:182` | `static void test_js_program_wraps_without_globals(void **state)` |
@@ -17,12 +47,13 @@ Previous: [SYMBOLS_p26.md](SYMBOLS_p26.md)
 | `test_match_patterns` | function | `tests/test_webext.c:26` | `static void test_match_patterns(void **state)` |
 | `test_path_ok` | function | `tests/test_webext.c:66` | `static void test_path_ok(void **state)` |
 | `test_program_takes_channel_first` | function | `tests/test_webext.c:228` | `static void test_program_takes_channel_first(void **state)` |
-| `test_store_dynamic_scripts` | function | `tests/test_webext.c:724` | `static void test_store_dynamic_scripts(void **state)` |
+| `test_store_dynamic_scripts` | function | `tests/test_webext.c:752` | `static void test_store_dynamic_scripts(void **state)` |
 | `test_store_loads_and_selects` | function | `tests/test_webext.c:321` | `static void test_store_loads_and_selects(void **state)` |
 | `test_store_loads_packages` | function | `tests/test_webext.c:399` | `static void test_store_loads_packages(void **state)` |
 | `test_store_network_rules` | function | `tests/test_webext.c:450` | `static void test_store_network_rules(void **state)` |
-| `test_worker_injects_css_and_js` | function | `tests/test_webext.c:504` | `static void test_worker_injects_css_and_js(void **state)` |
-| `wfile` | function | `tests/test_webext.c:585` | `static void wfile(const char *dir, const char *rel, const char *text)` |
+| `test_worker_injects_css_and_js` | function | `tests/test_webext.c:532` | `static void test_worker_injects_css_and_js(void **state)` |
+| `test_worker_storage_on_changed` | function | `tests/test_webext.c:795` | `static void test_worker_storage_on_changed(void **state)` |
+| `wfile` | function | `tests/test_webext.c:613` | `static void wfile(const char *dir, const char *rel, const char *text)` |
 | `write_bytes` | function | `tests/test_webext.c:389` | `static void write_bytes(const char *dir, const char *name, const void *pre, size_t pl, const void...` |
 | `main` | function | `tests/test_webfont.c:251` | `int main(void)` |
 | `test_data_url_decodes_at_scan` | function | `tests/test_webfont.c:187` | `static void test_data_url_decodes_at_scan(void **state)` |

@@ -23,10 +23,19 @@ static const char MANIFEST[] =
 
 typedef struct { char k; int v; int on; } kv;
 
+static int last_changed;   /* the last call produced a storage.onChanged message */
+
 static char *run(xa_state *s, const char *c) {
     xa_result r;
     if (xa_call(s, 0, c, strlen(c), &r) != 0) return NULL;
     assert(r.json != NULL);
+    last_changed = r.changes != NULL;
+    if (r.changes != NULL) {
+        assert(memcmp(r.changes, "c\t0\t{\"area\":\"", 13) == 0);
+        jsl_doc *cd = jsl_parse(r.changes + 4, r.changes_len - 4, 0);
+        assert(cd != NULL && jsl_type_of(cd, jsl_get(cd, jsl_root(cd), "changes")) == JSL_OBJECT);
+        jsl_free(cd);
+    }
     char *j = r.json;
     r.json = NULL;
     xa_result_free(&r);
@@ -67,6 +76,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n) {
             free(run(s, c));
             size_t j = 0;
             while (j < nm && m[j].k != k) ++j;
+            assert(last_changed == (j == nm || m[j].v != v));
             if (j == nm) m[nm++] = (kv){ k, v, 1 };
             else m[j].v = v;
             break;
@@ -74,12 +84,14 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n) {
         case 1: {   /* remove */
             snprintf(c, sizeof c, "[\"storage.local.remove\",[\"%c\"]]", k);
             free(run(s, c));
+            int had = 0;
             for (size_t j = 0; j < nm; ++j)
-                if (m[j].k == k) { memmove(&m[j], &m[j + 1], (nm - j - 1) * sizeof m[0]); --nm; break; }
+                if (m[j].k == k) { memmove(&m[j], &m[j + 1], (nm - j - 1) * sizeof m[0]); --nm; had = 1; break; }
+            assert(last_changed == had);
             break;
         }
         case 2:
-            if ((v & 7) == 0) { free(run(s, "[\"storage.local.clear\",[]]")); nm = 0; }
+            if ((v & 7) == 0) { free(run(s, "[\"storage.local.clear\",[]]")); assert(last_changed == (nm > 0)); nm = 0; }
             else {
                 snprintf(c, sizeof c, "[\"scripting.registerContentScripts\",[[{\"id\":\"s%zu\",\"js\":[\"a.js\"],"
                          "\"matches\":[\"<all_urls>\"]}]]]", regs);
@@ -102,6 +114,29 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n) {
             free(got);
             break;
         }
+        }
+    }
+    /* tabs: any tab list and any queryInfo answer a JSON array */
+    xa_tab tb[4];
+    static const char *const urls[] = { "https://a.test/x", "about:blank", "http://b.test/", "" };
+    size_t ntb = n % 5;
+    for (size_t i = 0; i < ntb && i < 4; ++i)
+        tb[i] = (xa_tab){ (uint32_t)(i + 1), (int)i, i == 0, urls[(n + i) % 4], n > i ? "T\"<" : "" };
+    assert(xa_set_tabs(s, tb, ntb < 4 ? ntb : 4) == 0);
+    if (n > 2 && d[0] == '{') {
+        char *q = (char *)malloc(n + 32);
+        if (q != NULL) {
+            memcpy(q, "[\"tabs.query\",[", 15);
+            memcpy(q + 15, d, n);
+            memcpy(q + 15 + n, "]]", 3);
+            xa_result tr;
+            if (xa_call(s, 0, q, n + 17, &tr) == 0 && !tr.error) {
+                jsl_doc *td = jsl_parse(tr.json, tr.len, 0);
+                assert(td != NULL && jsl_type_of(td, jsl_root(td)) == JSL_ARRAY && jsl_len(td, jsl_root(td)) <= 4);
+                jsl_free(td);
+            }
+            xa_result_free(&tr);
+            free(q);
         }
     }
     size_t ml = 0;

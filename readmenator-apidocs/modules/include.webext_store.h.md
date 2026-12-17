@@ -1,11 +1,51 @@
 # `include/webext_store.h`
 
-> Source: [include/webext_store.h:1](../../include/webext_store.h#L1) | language `h` | coverage 66.7% | [API index](../index.md)
+> Source: [include/webext_store.h:1](../../include/webext_store.h#L1) | language `h` | coverage 64.0% | [API index](../index.md)
 
 ## Contents
 
+- **Structs:** [`xa_state`](#xa_state), [`xa_result`](#xa_result)
 - **Type Aliases:** [`wxs_store`](#wxs_store)
-- **Functions:** [`wxs_load_root`](#wxs_load_root), [`wxs_load_dirs`](#wxs_load_dirs), [`wxs_count`](#wxs_count), [`wxs_id`](#wxs_id), [`wxs_name`](#wxs_name), [`wxs_bundle_for`](#wxs_bundle_for), [`wxs_styles`](#wxs_styles), [`make`](#make), [`wxs_redirect_body`](#wxs_redirect_body), [`wxs_mime_of`](#wxs_mime_of), [`wxs_net_rule_count`](#wxs_net_rule_count), [`wxs_free`](#wxs_free), [`wxs_set_dynamic`](#wxs_set_dynamic), [`wxs_ext_applies`](#wxs_ext_applies), [`wxs_manifest_json`](#wxs_manifest_json), [`wxs_read`](#wxs_read), [`wxs_bg_doc`](#wxs_bg_doc), [`wxs_ext_id`](#wxs_ext_id), [`none`](#none)
+- **Functions:** [`wxs_load_root`](#wxs_load_root), [`wxs_load_dirs`](#wxs_load_dirs), [`wxs_count`](#wxs_count), [`wxs_id`](#wxs_id), [`wxs_name`](#wxs_name), [`wxs_bundle_for`](#wxs_bundle_for), [`wxs_styles`](#wxs_styles), [`make`](#make), [`wxs_redirect_body`](#wxs_redirect_body), [`wxs_mime_of`](#wxs_mime_of), [`wxs_set_net`](#wxs_set_net), [`wxs_apply_api`](#wxs_apply_api), [`wxs_net_rule_count`](#wxs_net_rule_count), [`wxs_free`](#wxs_free), [`wxs_set_dynamic`](#wxs_set_dynamic), [`wxs_ext_applies`](#wxs_ext_applies), [`wxs_manifest_json`](#wxs_manifest_json), [`wxs_read`](#wxs_read), [`wxs_bg_doc`](#wxs_bg_doc), [`wxs_ext_id`](#wxs_ext_id), [`none`](#none)
+
+## Type Diagram
+
+```mermaid
+classDiagram
+    direction LR
+    class wxs_store
+    <<type_alias>> wxs_store
+    class xa_state
+    <<struct>> xa_state
+    class xa_result
+    <<struct>> xa_result
+```
+
+## Structs
+
+<a id="xa_state"></a>
+
+### `xa_state`
+
+`struct` | [include/webext_store.h:63](../../include/webext_store.h#L63)
+
+```c
+struct xa_state;
+```
+
+---
+
+<a id="xa_result"></a>
+
+### `xa_result`
+
+`struct` | [include/webext_store.h:64](../../include/webext_store.h#L64)
+
+```c
+struct xa_result;
+```
+
+---
 
 ## Type Aliases
 
@@ -259,11 +299,67 @@ The Content-Type a redirect target is served with, by its file extension.
 
 ---
 
+<a id="wxs_set_net"></a>
+
+### `wxs_set_net`
+
+`function` | [include/webext_store.h:60](../../include/webext_store.h#L60)
+
+```c
+int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len, const char *rules, size_t rules_len);
+```
+
+Replaces extension ext's network rules at run time (spec/dnr.md 1b): the declared rulesets whose ids are in enabled_ids (a JSON array of strings) plus rules (a JSON array of dynamic and session rules).
+
+Rebuilds the engine and swaps it in; concurrent wxs_net_decide calls see the old or the new engine, never a partial one. An extension without the DNR permission keeps no rules. Returns 0, or -1 (unknown ruleset id, bad JSON, OOM) with nothing changed.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+| `enabled_ids` | `char *` |  |  |
+| `ids_len` | `size_t` |  |  |
+| `rules` | `char *` |  |  |
+| `rules_len` | `size_t` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="wxs_apply_api"></a>
+
+### `wxs_apply_api`
+
+`function` | [include/webext_store.h:67](../../include/webext_store.h#L67)
+
+```c
+int wxs_apply_api(wxs_store *s, const struct xa_state *api, size_t ext, const struct xa_result *res);
+```
+
+Applies what an ext_api call changed to the store: registered content scripts (later loads carry them) and network rules (the next request sees them).
+
+0, or -1 if a part failed.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `api` | `struct xa_state *` |  |  |
+| `ext` | `size_t` |  |  |
+| `res` | `struct xa_result *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="wxs_net_rule_count"></a>
 
 ### `wxs_net_rule_count`
 
-`function` | [include/webext_store.h:56](../../include/webext_store.h#L56)
+`function` | [include/webext_store.h:70](../../include/webext_store.h#L70)
 
 ```c
 size_t wxs_net_rule_count(const wxs_store *s);
@@ -285,7 +381,7 @@ Number of network rules the extensions brought.
 
 ### `wxs_free`
 
-`function` | [include/webext_store.h:59](../../include/webext_store.h#L59)
+`function` | [include/webext_store.h:73](../../include/webext_store.h#L73)
 
 ```c
 void wxs_free(wxs_store *s);
@@ -305,7 +401,7 @@ Idempotent on NULL.
 
 ### `wxs_set_dynamic`
 
-`function` | [include/webext_store.h:69](../../include/webext_store.h#L69)
+`function` | [include/webext_store.h:83](../../include/webext_store.h#L83)
 
 ```c
 int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len);
@@ -332,7 +428,7 @@ Later wxs_bundle_for/wxs_styles include them. 0, or -1 (nothing changed). Thread
 
 ### `wxs_ext_applies`
 
-`function` | [include/webext_store.h:73](../../include/webext_store.h#L73)
+`function` | [include/webext_store.h:87](../../include/webext_store.h#L87)
 
 ```c
 int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame);
@@ -357,7 +453,7 @@ int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_fram
 
 ### `wxs_manifest_json`
 
-`function` `const` | [include/webext_store.h:76](../../include/webext_store.h#L76)
+`function` `const` | [include/webext_store.h:90](../../include/webext_store.h#L90)
 
 ```c
 const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len);
@@ -381,7 +477,7 @@ ext's manifest as canonical JSON (borrowed), or NULL.
 
 ### `wxs_read`
 
-`function` | [include/webext_store.h:78](../../include/webext_store.h#L78)
+`function` | [include/webext_store.h:92](../../include/webext_store.h#L92)
 
 ```c
 char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);
@@ -404,7 +500,7 @@ char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);
 
 ### `wxs_bg_doc`
 
-`function` | [include/webext_store.h:83](../../include/webext_store.h#L83)
+`function` | [include/webext_store.h:97](../../include/webext_store.h#L97)
 
 ```c
 char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len);
@@ -432,7 +528,7 @@ Owned; NULL on OOM or a bad index.
 
 ### `wxs_ext_id`
 
-`function` `const` | [include/webext_store.h:86](../../include/webext_store.h#L86)
+`function` `const` | [include/webext_store.h:100](../../include/webext_store.h#L100)
 
 ```c
 const char *wxs_ext_id(const wxs_store *s, size_t ext);
@@ -457,7 +553,7 @@ The id of extension ext, or NULL.
 
 ### `none`
 
-`function` | [include/webext_store.h:89](../../include/webext_store.h#L89)
+`function` | [include/webext_store.h:103](../../include/webext_store.h#L103)
 
 ```c
 * when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len);

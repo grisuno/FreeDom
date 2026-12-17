@@ -266,7 +266,7 @@ typedef struct
 
 ### `main`
 
-`function` | [src/freedom.c:1423](../../src/freedom.c#L1423)
+`function` | [src/freedom.c:1422](../../src/freedom.c#L1422)
 
 ```c
 int main(int argc, char **argv)

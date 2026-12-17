@@ -51,7 +51,7 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
                      ...`
   - `run_dump_video` (function, line 1354) `static int run_dump_video(const char *url)`
   - `run_ext_backgrounds` (function, line 1375) `static int run_ext_backgrounds(long ms)`
-  - `main` (function, line 1423) `int main(int argc, char **argv)`
+  - `main` (function, line 1422) `int main(int argc, char **argv)`
   - `gets` (function, line 491) `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...`
   - `pool` (function, line 831) `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
   - `only` (function, line 917) `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`

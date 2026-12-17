@@ -21,8 +21,35 @@ Dentro:
 Fuera (la regla se **descarta** al cargar, la extensión sigue): `regexFilter` (RE2 no está;
 un intérprete con backtracking en el lado confiable sería un ReDoS a manos de una URL
 hostil), `redirect` a `url`/`transform`/`regexSubstitution`, `modifyHeaders`, `tabIds`,
-reglas dinámicas/de sesión (`updateDynamicRules`: necesitan `background`), conjuntos
-activados en tiempo de ejecución (`updateEnabledRulesets`).
+y, hasta la tanda 132, las reglas dinámicas/de sesión y los conjuntos activados en tiempo de
+ejecución (ahora §1b).
+
+## 1b. Reglas en tiempo de ejecución (tanda 133)
+
+El fondo de la extensión cambia sus reglas con `updateEnabledRulesets`, `updateDynamicRules` y
+`updateSessionRules`; el estado lo guarda el padre (`ext_api`, `spec/ext_background.md` §4b) y,
+tras cada cambio que responde con éxito, el padre **reconstruye** el motor del almacén
+(`wxs_set_net(s, ext, ids, reglas)`): los conjuntos declarados en el manifest cuyo `id` está
+activo (leídos otra vez del paquete) más las reglas dinámicas y de sesión, con la misma gramática
+y las mismas reglas descartadas que un archivo estático. El motor nuevo se construye fuera del
+cerrojo y se intercambia bajo un `rwlock`: una decisión en curso termina con el motor viejo, la
+siguiente ve el nuevo; nunca se decide con un motor a medio construir.
+
+- Sin el permiso `declarativeNetRequest*` no se aplica nada (igual que los estáticos).
+- Un `id` de conjunto que el manifest no declara rechaza la llamada entera (`ext_api` ya lo hace)
+  y `wxs_set_net` devuelve -1 sin tocar el motor; también si falla una asignación.
+- Las rutas de `redirect.extensionPath` nuevas se leen del paquete y se **añaden** a la tabla de
+  la extensión (nunca se borra un cuerpo: un fetch en vuelo puede estar sirviéndolo), hasta
+  `WXS_MAX_REDIRECTS`.
+- Las reglas de sesión no sobreviven al cierre (RAM); las dinámicas tampoco por ahora (la
+  persistencia de extensiones es otro hito).
+
+| Dado | Cuando | Entonces |
+| :-- | :-- | :-- |
+| conjunto `a` activo y `b` inactivo | `updateEnabledRulesets({enableRulesetIds:["b"],disableRulesetIds:["a"]})` | bloquea lo de `b`, deja pasar lo de `a` |
+| sin reglas dinámicas | `updateDynamicRules({addRules:[{…||dyn.test^…}]})` | `dyn.test` bloqueado en la siguiente petición |
+| una regla dinámica redirige a `/war/dyn.js` del paquete | se pide el recurso | se sirve ese archivo |
+| extensión sin permiso DNR | cualquier `update*` | no cambia ninguna decisión |
 
 ## 2. Semántica (la de Chrome)
 
@@ -122,3 +149,9 @@ con `scripting.registerContentScripts`).
 - Fuzzeado (`fuzz-dnr`): parser de reglas + decisión con oráculo de referencia (matcher
   recursivo por programación dinámica sobre `urlFilter`, decisión por fuerza bruta sobre
   todas las reglas sin índices).
+
+**Verificado (tanda 133).** `test_webext` `test_store_network_rules`: id desconocido ⇒ -1 sin cambio;
+`b` activo/`a` inactivo, bloqueo y redirección dinámicos, cuerpo viejo conservado, extensión sin
+permiso sin reglas, vuelta a cero (rojo con el mutante «no intercambia el motor»). Ventana real
+(weston): una extensión cuyo fondo añade `||fsdn.com^` (imágenes) con `updateDynamicRules` quita el
+logo de slashdot y el icono del artículo; sin la extensión se ven.

@@ -166,15 +166,17 @@ Imported by: `fuzz/fuzz_exact_key.c`, `gui/bui_window.h`, `src/exact_key.c`, `te
 - `ek_free` (function) `include/exact_key.h:40` `void ek_free(ek_key *k);` -- Appends len bytes of p.
 
 ## include/ext_api.h
-Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `tests/test_ext_api.c`
-- `xa_new` (function) `include/ext_api.h:42` `xa_state *xa_new(void);`
-- `xa_free` (function) `include/ext_api.h:43` `void xa_free(xa_state *s);`
-- `xa_add_ext` (function) `include/ext_api.h:46` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` -- the package and sends xa_inject_message to every target window). n_targets 0: nothing. int      inject_css...
-- `xa_call` (function) `include/ext_api.h:50` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` -- Runs one call.
-- `xa_result_free` (function) `include/ext_api.h:51` `void xa_result_free(xa_result *r);`
-- `res` (function) `include/ext_api.h:55` `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
-- `xa_inject_message` (function) `include/ext_api.h:64` `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` -- The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code":"..."}" (2: user origin, taken by...
-- `xa_scripts_manifest` (function) `include/ext_api.h:68` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` -- ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON * array (owned; "[]" when...
+Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`
+- `xa_new` (function) `include/ext_api.h:57` `xa_state *xa_new(void);`
+- `xa_free` (function) `include/ext_api.h:58` `void xa_free(xa_state *s);`
+- `xa_add_ext` (function) `include/ext_api.h:61` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` -- /* One tab of the window, as tabs.query sees it (the caller's strings are copied). typedef struct xa_tab { uint32_t...
+- `xa_call` (function) `include/ext_api.h:65` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` -- Runs one call.
+- `xa_result_free` (function) `include/ext_api.h:66` `void xa_result_free(xa_result *r);`
+- `res` (function) `include/ext_api.h:70` `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
+- `xa_inject_message` (function) `include/ext_api.h:79` `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` -- The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code":"..."}" (2: user origin, taken by...
+- `xa_scripts_manifest` (function) `include/ext_api.h:83` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` -- ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON * array (owned; "[]" when...
+- `rules` (function) `include/ext_api.h:86` `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The window's...`
+- `xa_net_state` (function) `include/ext_api.h:91` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
 
 ## include/ext_host.h
 Depends on: `include/webext_store.h`
@@ -488,12 +490,6 @@ Imported by: `src/js_adopt.c`, `src/js_dom.c`, `src/tab_child_css.c`
 - `jad_install` (function) `include/js_adopt.h:19` `int jad_install(js_context *ctx);` -- document or on a shadow root.
 - `text` (function) `include/js_adopt.h:22` `* composed text (owned, NUL-terminated, possibly empty: *out may be NULL with *len 0);`
 - `change` (function) `include/js_adopt.h:23` `* change (nothing allocated). Shadow-root sheets come out rewritten to their scope. */ int jad_take(js_context *ctx...`
-
-## include/js_canvas.h
-Depends on: `include/js_dom.h`
-Imported by: `src/js_canvas.c`, `src/tab_internal.h`
-- `jc_take_dirty` (function) `include/js_canvas.h:23` `int jc_take_dirty(js_context *ctx);` -- Installs the 2D context for every scripted page; with load_images != 0 (a trusted page, * where fetch exists) <img>...
-- `jc_canvas_pixels` (function) `include/js_canvas.h:28` `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h);` -- The pixels of the canvas whose element is live handle `node`: premultiplied ARGB32 with stride == width*4, valid...
 
 
 Next: [API_p7.md](API_p7.md)

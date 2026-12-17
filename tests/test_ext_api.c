@@ -100,6 +100,20 @@ static void test_permissions_and_rulesets(void **state) {
     assert_string_equal(call(s, "[\"declarativeNetRequest.getSessionRules\",[]]"), "[]");
     assert_string_equal(call(s, "[\"declarativeNetRequest.isRegexSupported\",[{\"regex\":\"a+\"}]]"),
                         "{\"isSupported\":false,\"reason\":\"syntaxError\"}");
+    /* the state the store rebuilds from (spec/dnr.md 1b): enabled ids, then dynamic + session rules */
+    assert_string_equal(call(s, "[\"declarativeNetRequest.updateSessionRules\",[{\"addRules\":[{\"id\":7,\"action\":{\"type\":\"block\"},\"condition\":{}}]}]]"), "null");
+    char *ids = NULL, *rules = NULL;
+    size_t il = 0, rl = 0;
+    assert_int_equal(xa_net_state(s, 0, &ids, &il, &rules, &rl), 0);
+    assert_string_equal(ids, "[\"extra\"]");
+    assert_string_equal(rules, "[{\"id\":4,\"action\":{\"type\":\"block\"},\"condition\":{}},"
+                               "{\"id\":7,\"action\":{\"type\":\"block\"},\"condition\":{}}]");
+    assert_int_equal(il, strlen(ids));
+    assert_int_equal(rl, strlen(rules));
+    free(ids);
+    free(rules);
+    assert_int_equal(xa_net_state(s, 9, &ids, &il, &rules, &rl), -1);
+    assert_null(ids);
     xa_free(s);
 }
 
@@ -148,7 +162,9 @@ static void test_wire(void **state) {
     assert_int_equal(xa_wire(s, 0, c, strlen(c), &rep, &rl, &f), 1);
     assert_string_equal(rep, "b\t7\tnull");
     assert_int_equal(rl, 8);
+    assert_non_null(f.changes);        /* the result owns the onChanged message */
     free(rep);
+    xa_result_free(&f);
     c = "a\t8\t[\"storage.local.get\",[\"k\"]]";
     assert_int_equal(xa_wire(s, 0, c, strlen(c), &rep, &rl, &f), 1);
     assert_string_equal(rep, "b\t8\t{\"k\":1}");
@@ -236,6 +252,106 @@ static void test_inject(void **state) {
     xa_free(s);
 }
 
+/* storage.onChanged (spec/ext_background.md 4b): the change set of each write, ready to broadcast. */
+static const char *changes(xa_state *s, const char *c, int *bg_only) {
+    static char buf[4096];
+    xa_result r;
+    assert_int_equal(xa_call(s, 0, c, strlen(c), &r), 0);
+    snprintf(buf, sizeof buf, "%.*s", (int)r.changes_len, r.changes ? r.changes : "");
+    if (bg_only) *bg_only = r.changes_bg_only;
+    xa_result_free(&r);
+    return buf;
+}
+
+static void test_storage_changes(void **state) {
+    (void)state;
+    xa_state *s = fresh();
+    int bg = -1;
+    assert_string_equal(changes(s, "[\"storage.local.set\",[{\"a\":1,\"b\":\"x\"}]]", &bg),
+        "c\t0\t{\"area\":\"local\",\"changes\":{\"a\":{\"newValue\":1},\"b\":{\"newValue\":\"x\"}}}");
+    assert_int_equal(bg, 0);
+    /* same value: no change for that key */
+    assert_string_equal(changes(s, "[\"storage.local.set\",[{\"a\":1,\"b\":\"y\"}]]", NULL),
+        "c\t0\t{\"area\":\"local\",\"changes\":{\"b\":{\"oldValue\":\"x\",\"newValue\":\"y\"}}}");
+    assert_string_equal(changes(s, "[\"storage.local.set\",[{\"a\":1}]]", NULL), "");
+    assert_string_equal(changes(s, "[\"storage.local.remove\",[[\"a\",\"zz\"]]]", NULL),
+        "c\t0\t{\"area\":\"local\",\"changes\":{\"a\":{\"oldValue\":1}}}");
+    assert_string_equal(changes(s, "[\"storage.local.clear\",[]]", NULL),
+        "c\t0\t{\"area\":\"local\",\"changes\":{\"b\":{\"oldValue\":\"y\"}}}");
+    assert_string_equal(changes(s, "[\"storage.local.clear\",[]]", NULL), "");
+    assert_string_equal(changes(s, "[\"storage.session.set\",[{\"k\":true}]]", &bg),
+        "c\t0\t{\"area\":\"session\",\"changes\":{\"k\":{\"newValue\":true}}}");
+    assert_int_equal(bg, 1);
+    assert_string_equal(changes(s, "[\"storage.local.get\",[null]]", NULL), "");
+    /* a set over quota writes nothing at all, not the keys before the one that overflows */
+    size_t chunk = (size_t)7 << 20;   /* under JSL_MAX_TEXT */
+    char *big = (char *)malloc(chunk + 128);
+    assert_non_null(big);
+    xa_result r;
+    for (int k = 0; k < 10; ++k) {   /* 9 x 7 MiB fit in 64 MiB; the 10th object must not */
+        int n = k < 9 ? snprintf(big, 128, "[\"storage.sync.set\",[{\"f%d\":\"", k)
+                      : snprintf(big, 128, "[\"storage.sync.set\",[{\"small\":1,\"huge\":\"");
+        memset(big + n, 'q', chunk);
+        strcpy(big + n + chunk, "\"}]]");
+        assert_int_equal(xa_call(s, 0, big, strlen(big), &r), 0);
+        assert_int_equal(r.error, k == 9);
+        if (k == 9) assert_null(r.changes);
+        xa_result_free(&r);
+    }
+    free(big);
+    assert_string_equal(call(s, "[\"storage.sync.getKeys\",[]]"), "[\"f0\",\"f1\",\"f2\",\"f3\",\"f4\",\"f5\",\"f6\",\"f7\",\"f8\"]");
+    static const char CLR[] = "[\"storage.sync.clear\",[]]";
+    assert_int_equal(xa_call(s, 0, CLR, sizeof CLR - 1, &r), 0);
+    xa_result_free(&r);
+    assert_string_equal(call(s, "[\"storage.sync.get\",[null]]"), "{}");
+    xa_free(s);
+}
+
+/* tabs.query / tabs.get over the window's real tabs; url/title only with the right permission. */
+static void test_tabs(void **state) {
+    (void)state;
+    xa_state *s = fresh();   /* host_permissions <all_urls> */
+    xa_tab t[3] = { { 11, 0, 0, "https://a.test/x", "A" }, { 12, 1, 1, "https://b.test/y", "B\"q" },
+                    { 13, 2, 0, "about:preferences", "Settings" } };
+    assert_int_equal(xa_set_tabs(s, t, 3), 0);
+    assert_string_equal(call(s, "[\"tabs.query\",[{\"active\":true,\"currentWindow\":true}]]"),
+        "[{\"id\":12,\"index\":1,\"windowId\":1,\"active\":true,\"highlighted\":true,\"pinned\":false,"
+        "\"incognito\":false,\"discarded\":false,\"audible\":false,\"status\":\"complete\","
+        "\"url\":\"https://b.test/y\",\"title\":\"B\\\"q\"}]");
+    const char *all = call(s, "[\"tabs.query\",[{}]]");
+    assert_non_null(strstr(all, "\"id\":11"));
+    assert_non_null(strstr(all, "\"id\":13"));
+    assert_null(strstr(all, "about:preferences"));     /* <all_urls> does not cover about: */
+    assert_string_equal(call(s, "[\"tabs.query\",[{\"url\":\"*://a.test/*\"}]]"),
+        "[{\"id\":11,\"index\":0,\"windowId\":1,\"active\":false,\"highlighted\":false,\"pinned\":false,"
+        "\"incognito\":false,\"discarded\":false,\"audible\":false,\"status\":\"complete\","
+        "\"url\":\"https://a.test/x\",\"title\":\"A\"}]");
+    assert_string_equal(call(s, "[\"tabs.query\",[{\"url\":[\"*://none.test/*\",\"*://b.test/*\"],\"index\":1}]]") + 0,
+        call(s, "[\"tabs.query\",[{\"active\":true}]]"));
+    assert_string_equal(call(s, "[\"tabs.query\",[{\"windowId\":7}]]"), "[]");
+    assert_true(strncmp(call(s, "[\"tabs.get\",[12]]"), "{\"id\":12,", 9) == 0);
+    assert_string_equal(call(s, "[\"tabs.get\",[99]]"), "E:\"No tab with id: 99.\"");
+    xa_free(s);
+    /* no tabs permission and no host permission: ids, but neither url nor title */
+    s = xa_new();
+    static const char M2[] = "{\"manifest_version\":3,\"name\":\"B\",\"version\":\"1\",\"permissions\":[\"storage\"]}";
+    assert_int_equal(xa_add_ext(s, 0, M2, sizeof M2 - 1), 0);
+    assert_int_equal(xa_set_tabs(s, t, 3), 0);
+    all = call(s, "[\"tabs.query\",[{}]]");
+    assert_non_null(strstr(all, "\"id\":12"));
+    assert_null(strstr(all, "\"url\""));
+    assert_null(strstr(all, "\"title\""));
+    assert_string_equal(call(s, "[\"tabs.query\",[{\"url\":\"*://a.test/*\"}]]"), "[]");
+    xa_free(s);
+    /* the tabs permission shows them all */
+    s = xa_new();
+    static const char M3[] = "{\"manifest_version\":3,\"name\":\"C\",\"version\":\"1\",\"permissions\":[\"tabs\"]}";
+    assert_int_equal(xa_add_ext(s, 0, M3, sizeof M3 - 1), 0);
+    assert_int_equal(xa_set_tabs(s, t, 3), 0);
+    assert_non_null(strstr(call(s, "[\"tabs.query\",[{}]]"), "about:preferences"));
+    xa_free(s);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_storage),
@@ -243,6 +359,8 @@ int main(void) {
         cmocka_unit_test(test_registered_content_scripts),
         cmocka_unit_test(test_wire),
         cmocka_unit_test(test_inject),
+        cmocka_unit_test(test_storage_changes),
+        cmocka_unit_test(test_tabs),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

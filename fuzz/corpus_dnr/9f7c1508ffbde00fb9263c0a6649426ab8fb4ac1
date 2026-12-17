@@ -1,0 +1,3 @@
+[{"id":1,"acôion":{"type":"block"},"conditn":{"urlFilter":"||hirdParty"}},{"id":1,"prioritycid":4,"action":{"type":"redirect","redirect":{"extensionPath":"n/.js"}},"condition":{"urlFilter":"/lib~.js|"}}]
+httpps://
+

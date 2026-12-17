@@ -1,6 +1,42 @@
 # Subsystem: include (page 6 of 9)
 Previous: [KB_include_p5.md](KB_include_p5.md)
 
+## include/json_lite.h
+- Doc: jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jsl_doc` (type_alias, line 30) `typedef struct jsl_doc jsl_doc;`
+  - `jsl_parse` (function, line 35) `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);`
+  - `jsl_root` (function, line 38) `int jsl_root(const jsl_doc *d);`
+  - `jsl_str` (function, line 44) `const char *jsl_str(const jsl_doc *d, int node, size_t *len);`
+  - `jsl_num` (function, line 47) `double jsl_num(const jsl_doc *d, int node);`
+  - `jsl_len` (function, line 50) `size_t jsl_len(const jsl_doc *d, int node);`
+  - `jsl_at` (function, line 53) `int jsl_at(const jsl_doc *d, int node, size_t i);`
+  - `jsl_first` (function, line 57) `int jsl_first(const jsl_doc *d, int node);`
+  - `jsl_next` (function, line 58) `int jsl_next(const jsl_doc *d, int child);`
+  - `jsl_key_at` (function, line 61) `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);`
+  - `jsl_key_of` (function, line 65) `const char *jsl_key_of(const jsl_doc *d, int child, size_t *len);`
+  - `jsl_get` (function, line 68) `int jsl_get(const jsl_doc *d, int node, const char *key);`
+  - `jsl_get_str` (function, line 71) `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);`
+  - `expression` (function, line 74) `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...`
+  - `jsl_free` (function, line 79) `void jsl_free(jsl_doc *d);`
+  - `FREEDOM_JSON_LITE_H` (macro, line 2) `#define FREEDOM_JSON_LITE_H`
+  - `JSL_MAX_TEXT` (macro, line 18) `#define JSL_MAX_TEXT`
+  - `JSL_MAX_NODES` (macro, line 19) `#define JSL_MAX_NODES`
+  - `JSL_MAX_NODES_LARGE` (macro, line 20) `#define JSL_MAX_NODES_LARGE`
+  - `JSL_MAX_DEPTH` (macro, line 21) `#define JSL_MAX_DEPTH`
+  - `JSL_COMMENTS` (macro, line 28) `#define JSL_COMMENTS`
+  - `JSL_LARGE` (macro, line 29) `#define JSL_LARGE`
+- Imported by: `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_json_lite.c`, `src/dnr.c`, `src/ext_api.c`, `src/json_lite.c`, `src/tab_child_css.c`, `src/webext.c`, `src/webext_store.c`, `tests/test_json_lite.c`
+
+## include/lazy_load.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `FREEDOM_LAZY_LOAD_H` (macro, line 2) `#define FREEDOM_LAZY_LOAD_H`
+- Imported by: `gui/bui_window.h`, `tests/test_ui.c`
+
 ## include/link_nav.h
 - Doc: ln_block_reason: Why a reference was blocked, for a precise user-facing notice and for *...
 - Layer: utility

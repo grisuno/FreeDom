@@ -3,6 +3,8 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `CHL_NEWTAB_W` | macro | `include/chrome_layout.h:26` | `#define CHL_NEWTAB_W` |
+| `CHL_PAD` | macro | `include/chrome_layout.h:19` | `#define CHL_PAD` |
 | `CHL_STAR_MIN_URL` | macro | `include/chrome_layout.h:34` | `#define CHL_STAR_MIN_URL` |
 | `CHL_STAR_W` | macro | `include/chrome_layout.h:33` | `#define CHL_STAR_W` |
 | `CHL_TABBAR_H` | macro | `include/chrome_layout.h:17` | `#define CHL_TABBAR_H` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `DNR_MAX_FILTER` | macro | `include/dnr.h:17` | `#define DNR_MAX_FILTER` |
 | `DNR_MAX_RULES` | macro | `include/dnr.h:16` | `#define DNR_MAX_RULES` |
 | `FREEDOM_DNR_H` | macro | `include/dnr.h:2` | `#define FREEDOM_DNR_H` |
-| `dnr_engine` | type_alias | `include/dnr.h:28` | `typedef struct dnr_engine dnr_engine;` |
-| `dnr_finish` | function | `include/dnr.h:54` | `int dnr_finish(dnr_engine *e);` |
 
 Next: [SYMBOLS_p6.md](SYMBOLS_p6.md)

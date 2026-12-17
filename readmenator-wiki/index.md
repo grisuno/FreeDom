@@ -18,13 +18,13 @@ Open work clusters around documentation (29% file coverage), 0 security findings
 | Metric | Value |
 |--------|-------|
 | Files | 677 |
-| Symbols | 13031 |
-| Resolved imports | 1174 |
+| Symbols | 13062 |
+| Resolved imports | 1175 |
 | Languages | c, h, inc, js, py, sh |
 | Communities | 25 |
 | Doc coverage | 29% (193/677 files) |
 | Security findings | 0 |
-| Estimated read cost | ~368767 tokens (chars/4, offline so $0) |
+| Estimated read cost | ~369996 tokens (chars/4, offline so $0) |
 | Large files (>256KB, maybe generated) | 4: `test_css.c`, `test_js_dom.c`, `test_page_view.c`, `test_tab.c` |
 
 ## Reading Order
@@ -51,7 +51,7 @@ readmenator query "<question>" --target freedom-0.0.3
 - [include: http_cache (28 files, cohesion 0.77)](./community_8_include_http_cache.md)
 - [include: bui_chrome (26 files, cohesion 0.59)](./community_9_include_bui_chrome.md)
 - [src: tab_parent (26 files, cohesion 0.69)](./community_10_src_tab_parent.md)
-- [src: dnr (20 files, cohesion 0.69)](./community_11_src_dnr.md)
+- [src: ext_api (20 files, cohesion 0.69)](./community_11_src_ext_api.md)
 - [src: text_shape (17 files, cohesion 0.48)](./community_12_src_text_shape.md)
 - [src: prefetch (17 files, cohesion 0.55)](./community_13_src_prefetch.md)
 - [src: svg_render (15 files, cohesion 0.53)](./community_14_src_svg_render.md)

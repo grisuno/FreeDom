@@ -1,6 +1,22 @@
 # API (page 13 of 20)
 Previous: [API_p12.md](API_p12.md)
 
+## src/frame_broker.c
+Depends on: `include/frame_broker.h`
+- `lc` (function) `src/frame_broker.c:9` `static char lc(char c)`
+- `host_char_ok` (function) `src/frame_broker.c:11` `static int host_char_ok(char c)`
+- `fbk_origin_of` (function) `src/frame_broker.c:15` `int fbk_origin_of(const char *url, char *out, size_t cap)`
+- `fbk_init` (function) `src/frame_broker.c:54` `int fbk_init(fbk_table *t, const char *top_url)`
+- `live` (function) `src/frame_broker.c:63` `static int live(const fbk_table *t, int id)`
+- `fbk_add` (function) `src/frame_broker.c:67` `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id)`
+- `fbk_set_url` (function) `src/frame_broker.c:87` `int fbk_set_url(fbk_table *t, int id, const char *url)`
+- `fbk_remove` (function) `src/frame_broker.c:92` `void fbk_remove(fbk_table *t, int id)`
+- `fbk_serial` (function) `src/frame_broker.c:104` `int fbk_serial(const fbk_table *t, int id)`
+- `fbk_origin` (function) `src/frame_broker.c:108` `const char *fbk_origin(const fbk_table *t, int id)`
+- `fbk_target_admits` (function) `src/frame_broker.c:112` `int fbk_target_admits(const char *target, const char *snd, const char *recv)`
+- `fbk_route` (function) `src/frame_broker.c:122` `fbk_verdict fbk_route(const fbk_table *t, int from, fbk_rel rel, int child,
+                     ...`
+
 ## src/frame_clock.c
 Depends on: `include/frame_clock.h`
 - `fc_set_active` (function) `src/frame_clock.c:16` `void fc_set_active(fc_clock *c, int active)`
@@ -122,7 +138,7 @@ Depends on: `include/dom_debug.h`, `include/ext_api.h`, `include/ext_host.h`, `i
                      ...` -- Fetches a URL with TLS fallbacks (PQ-hybrid -> classical KE -> allowlisted insecure), same chain as...
 - `run_dump_video` (function) `src/freedom.c:1354` `static int run_dump_video(const char *url)` -- -dump-video handler: fetches a video URL and writes the stream to a file * or stdout.
 - `run_ext_backgrounds` (function) `src/freedom.c:1375` `static int run_ext_backgrounds(long ms)` -- -ext-backgrounds=MS: runs the user's extension backgrounds for MS milliseconds and reports what * they printed...
-- `main` (function) `src/freedom.c:1423` `int main(int argc, char **argv)`
+- `main` (function) `src/freedom.c:1422` `int main(int argc, char **argv)`
 
 ## src/gl_wire.c
 Depends on: `include/gl_wire.h`

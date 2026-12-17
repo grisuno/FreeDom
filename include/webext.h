@@ -20,6 +20,7 @@
 #define WX_MAX_PATTERNS   32u
 #define WX_MAX_FILES      32u
 #define WX_MAX_RULESETS   50u   /* enabled static rulesets per extension (Chrome's limit) */
+#define WX_MAX_DECLARED_RULESETS 100u   /* declared static rulesets per extension (Chrome's limit) */
 #define WX_MAX_FILE_BYTES ((size_t)(4u * 1024u * 1024u))
 #define WX_MAX_BUNDLE     ((size_t)(8u * 1024u * 1024u))
 #define WX_MAX_ITEMS      4096u
@@ -55,7 +56,10 @@ typedef struct wx_manifest {
     char       *name, *version, *description, *default_locale;   /* raw (may hold __MSG_x__) */
     wx_cscript *scripts;
     size_t      n_scripts;
-    wx_list     dnr_paths;          /* enabled declarative_net_request rule files (spec/dnr.md) */
+    wx_list     dnr_paths;          /* declared declarative_net_request rule files (spec/dnr.md) */
+    wx_list     dnr_ids;            /* their ruleset ids, parallel */
+    unsigned char *dnr_on;          /* parallel: enabled in the manifest (at most WX_MAX_RULESETS) */
+    int         dnr_perm;           /* the manifest asks for declarativeNetRequest* */
     wx_list     bg_scripts;         /* background.scripts or a service_worker, in order */
     int         bg_module;          /* background type "module": the scripts are ES modules */
     char       *json;               /* canonical manifest text (runtime.getManifest) */

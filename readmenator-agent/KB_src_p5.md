@@ -77,56 +77,66 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `xa_rule` (struct, line 60)
   - `xa_rules` (struct, line 61)
   - `xa_ext` (struct, line 63)
-  - `xa_state` (struct, line 74)
+  - `xa_tabrec` (struct, line 74)
+  - `xa_state` (struct, line 76)
   - `id` (type_alias, line 59) `typedef struct xa_rule { long id;`
   - `on` (type_alias, line 62) `typedef struct xa_ext { int on;`
+  - `id` (type_alias, line 73) `typedef struct xa_tabrec { uint32_t id;`
   - `put` (function, line 17) `static void put(xb *b, const char *s, size_t l)`
   - `puts_` (function, line 33) `static void puts_(xb *b, const char *s)`
   - `put_str` (function, line 35) `static void put_str(xb *b, const char *s, size_t l)`
-  - `dupn` (function, line 76) `static char *dupn(const char *s, size_t n)`
-  - `sl_free` (function, line 85) `static void sl_free(xa_sl *l)`
-  - `sl_add` (function, line 92) `static int sl_add(xa_sl *l, const char *s, size_t n)`
-  - `sl_has` (function, line 101) `static int sl_has(const xa_sl *l, const char *s)`
-  - `sl_from` (function, line 107) `static int sl_from(const jsl_doc *d, int node, xa_sl *l)`
-  - `put_sl` (function, line 118) `static void put_sl(xb *b, const xa_sl *l)`
-  - `area_free` (function, line 124) `static void area_free(xa_area *a)`
-  - `cs_free` (function, line 130) `static void cs_free(xa_cs *c)`
-  - `rules_free` (function, line 139) `static void rules_free(xa_rules *r)`
-  - `ext_clear` (function, line 146) `static void ext_clear(xa_ext *x)`
-  - `xa_new` (function, line 159) `xa_state *xa_new(void)`
-  - `xa_free` (function, line 161) `void xa_free(xa_state *s)`
-  - `is_origin` (function, line 168) `static int is_origin(const char *p)`
-  - `xa_add_ext` (function, line 172) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)`
-  - `ok_json` (function, line 210) `static void ok_json(xa_result *o, xb *b)`
-  - `fail` (function, line 216) `static int fail(xa_result *o, const char *msg)`
-  - `answer` (function, line 225) `static int answer(xa_result *o, const char *json)`
-  - `answer_b` (function, line 233) `static int answer_b(xa_result *o, xb *b)`
-  - `area_find` (function, line 241) `static long area_find(const xa_area *a, const char *k, size_t kl)`
-  - `put_kv` (function, line 247) `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)`
-  - `st_get` (function, line 255) `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
-  - `st_set` (function, line 292) `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
-  - `area_drop` (function, line 327) `static void area_drop(xa_area *a, long i)`
-  - `st_remove` (function, line 335) `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
-  - `storage` (function, line 348) `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-  - `covers` (function, line 378) `static int covers(const xa_sl *origins, const char *want)`
-  - `permissions` (function, line 396) `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-  - `rules_has` (function, line 415) `static int rules_has(const xa_rules *r, long id)`
-  - `rules_get` (function, line 420) `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)`
-  - `rules_update` (function, line 438) `static int rules_update(xa_rules *r, const jsl_doc *d, int opt, xa_result *o)`
-  - `dnr` (function, line 488) `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-  - `cs_find` (function, line 535) `static long cs_find(const xa_ext *x, const char *id)`
-  - `cs_take` (function, line 541) `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)`
-  - `put_cs` (function, line 568) `static void put_cs(xb *b, const xa_cs *c, int manifest)`
-  - `cs_register` (function, line 591) `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o)`
-  - `wanted` (function, line 643) `static int wanted(const jsl_doc *d, int filter, const char *id)`
-  - `inject` (function, line 655) `static int inject(const jsl_doc *d, int det, int css, xa_result *o)`
-  - `scripting` (function, line 701) `static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-  - `xa_call` (function, line 737) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)`
-  - `xa_wire` (function, line 769) `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,
+  - `dupn` (function, line 78) `static char *dupn(const char *s, size_t n)`
+  - `sl_free` (function, line 87) `static void sl_free(xa_sl *l)`
+  - `sl_add` (function, line 94) `static int sl_add(xa_sl *l, const char *s, size_t n)`
+  - `sl_has` (function, line 103) `static int sl_has(const xa_sl *l, const char *s)`
+  - `sl_from` (function, line 109) `static int sl_from(const jsl_doc *d, int node, xa_sl *l)`
+  - `put_sl` (function, line 120) `static void put_sl(xb *b, const xa_sl *l)`
+  - `area_free` (function, line 126) `static void area_free(xa_area *a)`
+  - `cs_free` (function, line 132) `static void cs_free(xa_cs *c)`
+  - `rules_free` (function, line 141) `static void rules_free(xa_rules *r)`
+  - `ext_clear` (function, line 148) `static void ext_clear(xa_ext *x)`
+  - `xa_new` (function, line 161) `xa_state *xa_new(void)`
+  - `xa_free` (function, line 163) `void xa_free(xa_state *s)`
+  - `is_origin` (function, line 171) `static int is_origin(const char *p)`
+  - `xa_add_ext` (function, line 175) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)`
+  - `ok_json` (function, line 213) `static void ok_json(xa_result *o, xb *b)`
+  - `fail` (function, line 219) `static int fail(xa_result *o, const char *msg)`
+  - `answer` (function, line 228) `static int answer(xa_result *o, const char *json)`
+  - `answer_b` (function, line 236) `static int answer_b(xa_result *o, xb *b)`
+  - `area_find` (function, line 244) `static long area_find(const xa_area *a, const char *k, size_t kl)`
+  - `put_kv` (function, line 250) `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)`
+  - `st_get` (function, line 258) `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
+  - `put_change` (function, line 296) `static void put_change(xb *ch, const char *k, size_t kl, const char *ov, size_t ol, const char *n...`
+  - `st_set` (function, line 306) `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)`
+  - `area_drop` (function, line 355) `static void area_drop(xa_area *a, long i)`
+  - `st_remove` (function, line 363) `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)`
+  - `st_op` (function, line 378) `static int st_op(xa_area *a, const char *what, const jsl_doc *d, int a0, xa_result *o, xb *ch)`
+  - `storage` (function, line 386) `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+  - `covers` (function, line 430) `static int covers(const xa_sl *origins, const char *want)`
+  - `permissions` (function, line 448) `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+  - `rules_has` (function, line 467) `static int rules_has(const xa_rules *r, long id)`
+  - `rules_get` (function, line 472) `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)`
+  - `rules_update` (function, line 490) `static int rules_update(xa_rules *r, const jsl_doc *d, int opt, xa_result *o)`
+  - `dnr` (function, line 541) `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+  - `cs_find` (function, line 588) `static long cs_find(const xa_ext *x, const char *id)`
+  - `cs_take` (function, line 594) `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)`
+  - `put_cs` (function, line 621) `static void put_cs(xb *b, const xa_cs *c, int manifest)`
+  - `cs_register` (function, line 644) `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o)`
+  - `wanted` (function, line 696) `static int wanted(const jsl_doc *d, int filter, const char *id)`
+  - `inject` (function, line 708) `static int inject(const jsl_doc *d, int det, int css, xa_result *o)`
+  - `scripting` (function, line 754) `static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+  - `tab_visible` (function, line 794) `static int tab_visible(const xa_ext *x, const char *url)`
+  - `put_tab` (function, line 801) `static void put_tab(xb *b, const xa_ext *x, const xa_tabrec *t)`
+  - `tab_passes` (function, line 817) `static int tab_passes(const xa_ext *x, const xa_tabrec *t, const jsl_doc *d, int q)`
+  - `tabs` (function, line 843) `static int tabs(const xa_state *s, const xa_ext *x, const char *what, const jsl_doc *d, int args,...`
+  - `xa_set_tabs` (function, line 874) `int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)`
+  - `xa_call` (function, line 894) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)`
+  - `xa_wire` (function, line 926) `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,
    ...`
-  - `xa_inject_message` (function, line 813) `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)`
-  - `xa_result_free` (function, line 825) `void xa_result_free(xa_result *r)`
-  - `xa_scripts_manifest` (function, line 833) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)`
+  - `xa_inject_message` (function, line 970) `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)`
+  - `xa_result_free` (function, line 982) `void xa_result_free(xa_result *r)`
+  - `xa_scripts_manifest` (function, line 991) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)`
+  - `xa_net_state` (function, line 1004) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size...`
 - Depends on: `include/ext_api.h`, `include/json_lite.h`, `include/webext.h`
 
 ## src/ext_host.c

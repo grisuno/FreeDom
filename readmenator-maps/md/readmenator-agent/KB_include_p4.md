@@ -1,6 +1,27 @@
 # Subsystem: include (page 4 of 9)
 Previous: [KB_include_p3.md](KB_include_p3.md)
 
+## include/fmp4.h
+- Doc: default_dur: fmp4 -- cuts an ISO BMFF byte stream (Media Source Extensions) into initialization...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `f4_track` (struct, line 24)
+  - `f4_init` (struct, line 30)
+  - `f4_seg` (struct, line 45)
+  - `f4_kind` (enum, line 37)
+  - `default_dur` (type_alias, line 23) `typedef struct f4_track { uint32_t id, timescale, default_dur;`
+  - `t` (type_alias, line 29) `typedef struct f4_init { f4_track t[F4_MAX_TRACKS];`
+  - `len` (type_alias, line 44) `typedef struct f4_seg { size_t len;`
+  - `FREEDOM_FMP4_H` (macro, line 2) `#define FREEDOM_FMP4_H`
+  - `F4_MAX_TRACKS` (macro, line 16) `#define F4_MAX_TRACKS`
+  - `F4_MAX_DEPTH` (macro, line 17) `#define F4_MAX_DEPTH`
+  - `F4_MAX_BOXES` (macro, line 18) `#define F4_MAX_BOXES`
+  - `F4_MAX_DIM` (macro, line 19) `#define F4_MAX_DIM`
+  - `F4_MAX_TIME_US` (macro, line 20) `#define F4_MAX_TIME_US`
+  - `F4_MAX_SEGMENT` (macro, line 22) `#define F4_MAX_SEGMENT`
+- Imported by: `fuzz/fuzz_fmp4.c`, `src/fmp4.c`, `src/js_mse.c`, `tests/test_mse.c`
+
 ## include/form.h
 - Doc: fm_field: One named control. value == NULL is treated as the empty value; name == NULL is *...
 - Layer: utility
@@ -468,23 +489,6 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `FREEDOM_IMG_MEMO_H` (macro, line 2) `#define FREEDOM_IMG_MEMO_H`
   - `IMC_KEY_MAX` (macro, line 15) `#define IMC_KEY_MAX`
 - Imported by: `fuzz/fuzz_img_memo.c`, `gui/bui_window.h`, `src/img_memo.c`, `tests/test_img_memo.c`
-
-## include/import_map.h
-- Doc: im_resolve: Resolves specifier as imported from base (the importing module's URL).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `im_map` (type_alias, line 23) `typedef struct im_map im_map;`
-  - `algorithm` (function, line 13) `* resolution algorithm (scopes, exact and prefix matches). URL resolution is the * caller's (the same resolver the...`
-  - `map` (function, line 28) `* map (fail closed = no mapping). NULL only on OOM. */ im_map *im_parse(const char *json, size_t len, const char...`
-  - `im_resolve` (function, line 33) `int im_resolve(const im_map *m, const char *base, const char *specifier, im_url_fn resolve, void *ctx, char *out...`
-  - `im_count` (function, line 37) `size_t im_count(const im_map *m);`
-  - `im_free` (function, line 40) `void im_free(im_map *m);`
-  - `FREEDOM_IMPORT_MAP_H` (macro, line 2) `#define FREEDOM_IMPORT_MAP_H`
-  - `IM_MAX_TEXT` (macro, line 17) `#define IM_MAX_TEXT`
-  - `IM_MAX_ENTRIES` (macro, line 18) `#define IM_MAX_ENTRIES`
-  - `IM_MAX_SCOPES` (macro, line 19) `#define IM_MAX_SCOPES`
-- Imported by: `fuzz/fuzz_import_map.c`, `src/import_map.c`, `src/prefetch.c`, `src/tab_internal.h`, `tests/test_import_map.c`
 
 
 Next: [KB_include_p5.md](KB_include_p5.md)

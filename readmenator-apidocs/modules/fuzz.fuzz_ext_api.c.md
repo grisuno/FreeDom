@@ -16,6 +16,7 @@ flowchart LR
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput(["LLVMFuzzerTestOneInput"])
     n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_ext_api_h__xa_add_ext["ext_api.xa_add_ext"]
+    n_include_ext_api_h__xa_call["ext_api.xa_call"]
     n_include_ext_api_h__xa_free["ext_api.xa_free"]
     n_include_ext_api_h__xa_new["ext_api.xa_new"]
     n_include_ext_api_h__xa_result_free["ext_api.xa_result_free"]
@@ -25,11 +26,13 @@ flowchart LR
     n_include_json_lite_h__jsl_parse["json_lite.jsl_parse"]
     n_include_json_lite_h__jsl_root["json_lite.jsl_root"]
     n_src_css_atrule_c__css_defang_origin["css_atrule.css_defang_origin"]
+    n_src_ext_api_c__xa_set_tabs["ext_api.xa_set_tabs"]
     n_src_ext_api_c__xa_wire["ext_api.xa_wire"]
     n_src_json_lite_c__jsl_type_of["json_lite.jsl_type_of"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_gui_bui_tabs_c__strcmp
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_include_ext_api_h__xa_add_ext
+    n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_include_ext_api_h__xa_call
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_include_ext_api_h__xa_free
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_include_ext_api_h__xa_new
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_include_ext_api_h__xa_result_free
@@ -39,6 +42,7 @@ flowchart LR
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_include_json_lite_h__jsl_parse
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_include_json_lite_h__jsl_root
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_src_css_atrule_c__css_defang_origin
+    n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_src_ext_api_c__xa_set_tabs
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_src_ext_api_c__xa_wire
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_src_json_lite_c__jsl_type_of
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
@@ -64,7 +68,7 @@ typedef struct { char k; int v; int on; } kv;
 
 ### `LLVMFuzzerTestOneInput`
 
-`function` | [fuzz/fuzz_ext_api.c:36](../../fuzz/fuzz_ext_api.c#L36)
+`function` | [fuzz/fuzz_ext_api.c:45](../../fuzz/fuzz_ext_api.c#L45)
 
 ```c
 int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
@@ -79,6 +83,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`xa_add_ext`](include.ext_api.h.md#xa_add_ext), [`xa_free`](include.ext_api.h.md#xa_free), [`xa_new`](include.ext_api.h.md#xa_new), [`xa_result_free`](include.ext_api.h.md#xa_result_free), [`xa_scripts_manifest`](include.ext_api.h.md#xa_scripts_manifest), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_len`](include.json_lite.h.md#jsl_len), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`css_defang_origin`](src.css_atrule.c.md#css_defang_origin), [`xa_wire`](src.ext_api.c.md#xa_wire) and 2 more
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`xa_add_ext`](include.ext_api.h.md#xa_add_ext), [`xa_call`](include.ext_api.h.md#xa_call), [`xa_free`](include.ext_api.h.md#xa_free), [`xa_new`](include.ext_api.h.md#xa_new), [`xa_result_free`](include.ext_api.h.md#xa_result_free), [`xa_scripts_manifest`](include.ext_api.h.md#xa_scripts_manifest), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_len`](include.json_lite.h.md#jsl_len), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`css_defang_origin`](src.css_atrule.c.md#css_defang_origin) and 4 more
 
 ---

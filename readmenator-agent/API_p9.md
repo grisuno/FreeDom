@@ -1,6 +1,17 @@
 # API (page 9 of 20)
 Previous: [API_p8.md](API_p8.md)
 
+## include/wl_display.h
+Imported by: `src/freedom.c`, `src/wl_display.c`, `tests/test_wl_display.c`
+- `pure` (function) `include/wl_display.h:3` `* wd_pick is pure (no I/O);`
+- `wd_pick` (function) `include/wl_display.h:16` `int wd_pick(const char *const *names, size_t n, char *out, size_t cap);` -- Choose the lowest-numbered "wayland-N" (N = digits only) from names[0..n).
+- `wd_resolve_env` (function) `include/wl_display.h:20` `int wd_resolve_env(void);` -- If WAYLAND_DISPLAY is unset/empty, set it from the sockets found in XDG_RUNTIME_DIR. * Returns WD_OK if the variable...
+
+## include/wl_guard.h
+Imported by: `gui/bui_window.h`, `src/wl_guard.c`, `tests/test_wl_guard.c`
+- `wlg_start` (function) `include/wl_guard.h:25` `wl_guard *wlg_start(struct wl_display *display);` -- wl_guard -- keeps the Wayland connection drained while the GUI thread is busy.
+- `wlg_stop` (function) `include/wl_guard.h:28` `void wlg_stop(wl_guard *g);` -- client that does not read for a few seconds while the pointer moves gets DISCONNECTED ("libwayland: Data too big for...
+
 ## include/ws_hub.h
 Depends on: `include/secure_fetch.h`
 Imported by: `gui/bui_window.h`, `src/ws_hub.c`, `tests/test_ws_hub.c`
