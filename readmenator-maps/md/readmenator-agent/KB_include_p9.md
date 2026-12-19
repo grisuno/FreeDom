@@ -1,6 +1,57 @@
 # Subsystem: include (page 9 of 9)
 Previous: [KB_include_p8.md](KB_include_p8.md)
 
+## include/ui.h
+- Doc: ui_line: A laid-out line is a contiguous slice [offset, offset+len) of the source * text (no...
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `ui_line` (struct, line 30)
+  - `ui_layout` (struct, line 35)
+  - `rd_doc` (struct, line 74)
+  - `jg_table` (struct, line 100)
+  - `tab` (struct, line 110)
+  - `fh_host` (struct, line 130)
+  - `ui_status` (enum, line 20)
+  - `offset` (type_alias, line 30) `typedef struct ui_line { size_t offset;`
+  - `space` (function, line 44) `* Breaks at the last fitting space (the break space is consumed), hard-breaks * words longer than max_cols, and...`
+  - `ui_layout_free` (function, line 52) `void ui_layout_free(ui_layout *lay);`
+  - `ui_clamp_scroll` (function, line 55) `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines);`
+  - `shortcut` (function, line 71) `* from a keyboard shortcut (Ctrl+Shift+E only relaxes a weak-but-valid certificate). */ void...`
+  - `available` (function, line 91) `* cheapest artifact to inspect a render where no display is available (CI, an AI * agent): export, then read the PNG...`
+  - `out` (function, line 103) `* ui_render_png does and fills *out (jg_init'ed by the caller) with one rect per * element in document coordinates...`
+  - `placeholders` (function, line 113) `* above always draw image placeholders (no worker to decode hostile bytes);`
+  - `disk` (function, line 118) `* images are read from disk (confined to the document directory by render_doc). * top_url is the page origin (https...`
+  - `images` (function, line 120) `* fetcher loads no images (placeholders, as before). Any image that fails falls back * to its placeholder...`
+  - `ui_render_viewport_w` (function, line 156) `int ui_render_viewport_w(void);`
+  - `ui_persisted_prefs` (function, line 161) `int ui_persisted_prefs(prefs_state *out);`
+  - `FREEDOM_UI_H` (macro, line 2) `#define FREEDOM_UI_H`
+- Depends on: `include/prefs.h`
+- Imported by: `gui/bui_window.h`, `gui/freedom_view.c`, `gui/ui_render.c`, `src/freedom.c`, `src/ui_layout.c`, `tests/test_ui.c`
+
+## include/url.h
+- Doc: url_parts: Components of a validated absolute https URL, sliced for a JS location object.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `url_parts` (struct, line 129)
+  - `url_status` (enum, line 32)
+  - `url_omni_kind` (enum, line 78)
+  - `url_is_https` (function, line 42) `int url_is_https(const char *s);`
+  - `url_has_scheme` (function, line 46) `int url_has_scheme(const char *s);`
+  - `url_authority_len` (function, line 51) `size_t url_authority_len(const char *url);`
+  - `URL_ERR_NOT_HTTPS` (function, line 109) `* URL_ERR_NOT_HTTPS (out untouched);`
+  - `path` (function, line 115) `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);`
+  - `url_file_path` (function, line 121) `const char *url_file_path(const char *s);`
+  - `url` (function, line 126) `* Every field ALIASES the input url (not owned, valid while url is alive);`
+  - `url_split` (function, line 153) `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...`
+  - `password` (function, line 159) `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...`
+  - `url_is_extension` (function, line 183) `int url_is_extension(const char *s);`
+  - `FREEDOM_URL_H` (macro, line 2) `#define FREEDOM_URL_H`
+  - `URL_MAX_LEN` (macro, line 30) `#define URL_MAX_LEN`
+  - `URL_SEARCH_ENDPOINT` (macro, line 76) `#define URL_SEARCH_ENDPOINT`
+- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `include/form.h`, `include/js_dom.h`, `include/js_location.h`, `src/browser.c`, `src/freedom.c`, `src/js_location.c`, `src/link_nav.c`, `src/page_load.c`, `src/prefetch.c`, `src/render_doc.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `src/url.c`, `src/url_whatwg.c`, `src/webext_store.c`, `src/webfont_load.c`, `tests/test_js_dom.c`, `tests/test_js_event_target.c`, `tests/test_js_reflect.c`, `tests/test_tab.c`, `tests/test_url.c`
+
 ## include/url_whatwg.h
 - Doc: uw_url: #include <stddef.h> #define UW_MAX_LEN ((size_t)32 * 1024 * 1024) typedef enum uw_status...
 - Layer: utility
@@ -16,6 +67,17 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
   - `FREEDOM_URL_WHATWG_H` (macro, line 6) `#define FREEDOM_URL_WHATWG_H`
   - `UW_MAX_LEN` (macro, line 14) `#define UW_MAX_LEN`
 - Imported by: `fuzz/fuzz_url_whatwg.c`, `src/js_url.c`, `src/url_whatwg.c`, `tests/test_url_whatwg.c`
+
+## include/utf8_step.h
+- Doc: u8_prev: utf8_step (u8_) -- one caret step over UTF-8 text: every editable line of the browser...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `u8_prev` (function, line 21) `static inline size_t u8_prev(const char *s, size_t pos)`
+  - `u8_next` (function, line 29) `static inline size_t u8_next(const char *s, size_t len, size_t pos)`
+  - `FREEDOM_UTF8_STEP_H` (macro, line 2) `#define FREEDOM_UTF8_STEP_H`
+  - `U8_MAX` (macro, line 16) `#define U8_MAX`
+- Imported by: `gui/bui_settings.c`, `src/browser.c`, `src/settings_page.c`, `src/textfield.c`
 
 ## include/util.h
 - Doc: — shared pure helpers (no I/O except where noted).
@@ -130,10 +192,10 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
   - `wc_input` (struct, line 58)
   - `js` (type_alias, line 38) `typedef struct wc_caps { /* leak-free (global): granted by user toggle or allow.conf presentation-trust. */ bool js;`
   - `js_mode` (type_alias, line 58) `typedef struct wc_input { jsp_mode js_mode;`
-  - `wc_tick_quota` (function, line 94) `int wc_tick_quota(const wc_caps *c);`
+  - `wc_tick_quota` (function, line 93) `int wc_tick_quota(const wc_caps *c);`
   - `FREEDOM_WEBCAPS_H` (macro, line 2) `#define FREEDOM_WEBCAPS_H`
-  - `WC_TICKS_UNTRUSTED` (macro, line 92) `#define WC_TICKS_UNTRUSTED`
-  - `WC_TICKS_UNLIMITED` (macro, line 93) `#define WC_TICKS_UNLIMITED`
+  - `WC_TICKS_UNTRUSTED` (macro, line 91) `#define WC_TICKS_UNTRUSTED`
+  - `WC_TICKS_UNLIMITED` (macro, line 92) `#define WC_TICKS_UNLIMITED`
 - Depends on: `include/js_policy.h`, `include/render_policy.h`
 - Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/webcaps.c`, `tests/test_webcaps.c`
 
@@ -220,36 +282,38 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
 - Layer: data_access
 - Language: h
 - Symbols:
-  - `xa_state` (struct, line 63)
-  - `xa_result` (struct, line 64)
+  - `xa_state` (struct, line 68)
+  - `xa_result` (struct, line 69)
   - `wxs_store` (type_alias, line 20) `typedef struct wxs_store wxs_store;`
   - `wxs_load_root` (function, line 26) `wxs_store *wxs_load_root(const char *root);`
-  - `wxs_load_dirs` (function, line 29) `wxs_store *wxs_load_dirs(const hcf_dirs *dirs);`
-  - `wxs_count` (function, line 31) `size_t wxs_count(const wxs_store *s);`
-  - `wxs_id` (function, line 32) `const char *wxs_id(const wxs_store *s, size_t i);`
-  - `wxs_name` (function, line 33) `const char *wxs_name(const wxs_store *s, size_t i);`
-  - `wxs_bundle_for` (function, line 37) `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len);`
-  - `wxs_styles` (function, line 41) `int wxs_styles(const wxs_store *s, const char *url, int is_frame);`
-  - `make` (function, line 44) `* parent is about to make (spec/dnr.md): dest is an rqm_dest, initiator the asking document * (NULL = the user)...`
-  - `wxs_redirect_body` (function, line 50) `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len);`
-  - `wxs_mime_of` (function, line 53) `const char *wxs_mime_of(const char *path);`
-  - `wxs_set_net` (function, line 60) `int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len, const char *rules, size_t rules_len);`
-  - `wxs_apply_api` (function, line 67) `int wxs_apply_api(wxs_store *s, const struct xa_state *api, size_t ext, const struct xa_result *res);`
-  - `wxs_net_rule_count` (function, line 70) `size_t wxs_net_rule_count(const wxs_store *s);`
-  - `wxs_free` (function, line 73) `void wxs_free(wxs_store *s);`
-  - `wxs_set_dynamic` (function, line 83) `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len);`
-  - `wxs_ext_applies` (function, line 87) `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame);`
-  - `wxs_manifest_json` (function, line 90) `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len);`
-  - `wxs_read` (function, line 92) `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);`
-  - `wxs_bg_doc` (function, line 97) `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len);`
-  - `wxs_ext_id` (function, line 100) `const char *wxs_ext_id(const wxs_store *s, size_t ext);`
-  - `none` (function, line 103) `* when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t...`
-  - `wxs_ext_index` (function, line 107) `size_t wxs_ext_index(const wxs_store *s, const char *id);`
-  - `wxs_popup` (function, line 110) `const char *wxs_popup(const wxs_store *s, size_t ext);`
-  - `wxs_options` (function, line 111) `const char *wxs_options(const wxs_store *s, size_t ext);`
-  - `wxs_page_bundle` (function, line 114) `uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, size_t *len);`
-  - `wxs_page_read` (function, line 119) `char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const char **mime);`
+  - `wxs_is_disabled` (function, line 31) `int wxs_is_disabled(const char *name);`
+  - `wxs_load_dirs` (function, line 34) `wxs_store *wxs_load_dirs(const hcf_dirs *dirs);`
+  - `wxs_count` (function, line 36) `size_t wxs_count(const wxs_store *s);`
+  - `wxs_id` (function, line 37) `const char *wxs_id(const wxs_store *s, size_t i);`
+  - `wxs_name` (function, line 38) `const char *wxs_name(const wxs_store *s, size_t i);`
+  - `wxs_bundle_for` (function, line 42) `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len);`
+  - `wxs_styles` (function, line 46) `int wxs_styles(const wxs_store *s, const char *url, int is_frame);`
+  - `make` (function, line 49) `* parent is about to make (spec/dnr.md): dest is an rqm_dest, initiator the asking document * (NULL = the user)...`
+  - `wxs_redirect_body` (function, line 55) `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len);`
+  - `wxs_mime_of` (function, line 58) `const char *wxs_mime_of(const char *path);`
+  - `wxs_set_net` (function, line 65) `int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len, const char *rules, size_t rules_len);`
+  - `wxs_apply_api` (function, line 72) `int wxs_apply_api(wxs_store *s, const struct xa_state *api, size_t ext, const struct xa_result *res);`
+  - `wxs_net_rule_count` (function, line 75) `size_t wxs_net_rule_count(const wxs_store *s);`
+  - `wxs_free` (function, line 78) `void wxs_free(wxs_store *s);`
+  - `wxs_set_dynamic` (function, line 88) `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len);`
+  - `wxs_ext_applies` (function, line 92) `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame);`
+  - `wxs_manifest_json` (function, line 95) `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len);`
+  - `wxs_read` (function, line 97) `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);`
+  - `wxs_bg_doc` (function, line 102) `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len);`
+  - `wxs_ext_id` (function, line 105) `const char *wxs_ext_id(const wxs_store *s, size_t ext);`
+  - `none` (function, line 108) `* when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t...`
+  - `wxs_ext_index` (function, line 112) `size_t wxs_ext_index(const wxs_store *s, const char *id);`
+  - `wxs_popup` (function, line 115) `const char *wxs_popup(const wxs_store *s, size_t ext);`
+  - `wxs_options` (function, line 116) `const char *wxs_options(const wxs_store *s, size_t ext);`
+  - `wxs_page_bundle` (function, line 119) `uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, size_t *len);`
+  - `wxs_page_read` (function, line 124) `char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const char **mime);`
   - `FREEDOM_WEBEXT_STORE_H` (macro, line 2) `#define FREEDOM_WEBEXT_STORE_H`
+  - `WXS_DISABLED_EXT` (macro, line 30) `#define WXS_DISABLED_EXT`
 - Depends on: `include/dnr.h`, `include/host_conf.h`
 - Imported by: `gui/bui_window.h`, `include/ext_host.h`, `src/ext_host.c`, `src/frame_host.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_webext.c`
 
@@ -259,14 +323,15 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
 - Language: h
 - Symbols:
   - `wf_ref` (struct, line 31)
-  - `wf_list` (struct, line 46)
+  - `wf_list` (struct, line 48)
   - `family` (type_alias, line 30) `typedef struct wf_ref { char family[WF_FAMILY_MAX];`
-  - `wf_name_hash` (function, line 69) `static inline unsigned wf_name_hash(const char *s, size_t n)`
-  - `here` (function, line 38) `* set with the decoded bytes owned here (freed by wf_list_free);`
-  - `wf_scan` (function, line 52) `int wf_scan(const char *css, size_t len, wf_list *out);`
-  - `wf_list_free` (function, line 53) `void wf_list_free(wf_list *l);`
-  - `boundaries` (function, line 57) `* boundaries (scan_inline accumulation, loader collection). */ void wf_ref_move(wf_ref *dst, wf_ref *src);`
-  - `wf_supported_format` (function, line 60) `int wf_supported_format(const char *fmt);`
+  - `wf_name_hash` (function, line 71) `static inline unsigned wf_name_hash(const char *s, size_t n)`
+  - `wf_weight_face` (function, line 85) `static inline unsigned wf_weight_face(unsigned h, int weight)`
+  - `here` (function, line 40) `* set with the decoded bytes owned here (freed by wf_list_free);`
+  - `wf_scan` (function, line 54) `int wf_scan(const char *css, size_t len, wf_list *out);`
+  - `wf_list_free` (function, line 55) `void wf_list_free(wf_list *l);`
+  - `boundaries` (function, line 59) `* boundaries (scan_inline accumulation, loader collection). */ void wf_ref_move(wf_ref *dst, wf_ref *src);`
+  - `wf_supported_format` (function, line 62) `int wf_supported_format(const char *fmt);`
   - `FREEDOM_WEBFONT_H` (macro, line 2) `#define FREEDOM_WEBFONT_H`
   - `WF_FAMILY_MAX` (macro, line 20) `#define WF_FAMILY_MAX`
   - `WF_URL_MAX` (macro, line 21) `#define WF_URL_MAX`
@@ -275,7 +340,7 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
   - `WF_MAX_FACE_BYTES` (macro, line 24) `#define WF_MAX_FACE_BYTES`
   - `WF_MAX_TOTAL_BYTES` (macro, line 25) `#define WF_MAX_TOTAL_BYTES`
   - `WF_DATA_URL_MAX` (macro, line 29) `#define WF_DATA_URL_MAX`
-- Imported by: `fuzz/fuzz_webfont.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/css_internal.h`, `src/freedom.c`, `src/text_shape.c`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_css.c`, `tests/test_page_view.c`, `tests/test_text_shape.c`, `tests/test_webfont.c`, `tests/test_webfont_load.c`
+- Imported by: `fuzz/fuzz_webfont.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/css_internal.h`, `src/freedom.c`, `src/page_view.c`, `src/text_shape.c`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_css.c`, `tests/test_page_view.c`, `tests/test_text_shape.c`, `tests/test_webfont.c`, `tests/test_webfont_load.c`
 
 ## include/webfont_load.h
 - Doc: wf_sheet: One collected stylesheet: text plus the URL it was fetched from (the * resolution base...

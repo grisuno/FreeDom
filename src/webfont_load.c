@@ -95,10 +95,11 @@ static int resolve_ref(const char *base, const char *ref,
 /* Processes one scanned ref list against base_url (the sheet's own URL, or
  * the page URL for inline <style>): first supported format wins per key with
  * in-list fallback, https/data:-only resolution, caps on everything. */
-static void process_refs(wf_cursor *cur, const wf_ref *refs, size_t nrefs,
-                         const char *base_url) {
+static void process_pass(wf_cursor *cur, const wf_ref *refs, size_t nrefs,
+                         const char *base_url, int subset, int exact) {
     for (size_t r = 0; r < nrefs; ++r) {
         const wf_ref *ref = &refs[r];
+        if (ref->subset != subset || ref->exact != exact) continue;
         /* data: refs carry bytes with an empty url slot (by design). */
         if (ref->family[0] == '\0') continue;
         if (!ref->is_data && ref->url[0] == '\0') continue;
@@ -172,6 +173,16 @@ static void process_refs(wf_cursor *cur, const wf_ref *refs, size_t nrefs,
          * their ref (the register call copies what it keeps). */
         if (!is_data) free(fbytes);
     }
+}
+
+/* The registry keeps one face per family, weight and slant: the one that holds the letters wins
+ * over a script or symbol subset, and the real 400 or 700 over a light, medium or black one,
+ * wherever the sheet lists it. */
+static void process_refs(wf_cursor *cur, const wf_ref *refs, size_t nrefs, const char *base_url) {
+    process_pass(cur, refs, nrefs, base_url, 0, 1);
+    process_pass(cur, refs, nrefs, base_url, 0, 0);
+    process_pass(cur, refs, nrefs, base_url, 1, 1);
+    process_pass(cur, refs, nrefs, base_url, 1, 0);
 }
 
 /* Finds inline <style>...</style> bodies in html (case-insensitive tags) and

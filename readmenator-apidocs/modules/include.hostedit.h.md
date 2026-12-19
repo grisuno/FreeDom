@@ -1,10 +1,10 @@
 # `include/hostedit.h`
 
-> Source: [include/hostedit.h:1](../../include/hostedit.h#L1) | language `h` | coverage 57.1% | [API index](../index.md)
+> Source: [include/hostedit.h:1](../../include/hostedit.h#L1) | language `h` | coverage 62.5% | [API index](../index.md)
 
 ## Contents
 
-- **Enums:** [`he_status`](#he_status), [`he_cdn_kind_t`](#he_cdn_kind_t)
+- **Enums:** [`he_status`](#he_status), [`he_edit`](#he_edit), [`he_cdn_kind_t`](#he_cdn_kind_t)
 - **Functions:** [`he_text_has_host`](#he_text_has_host), [`he_suggest`](#he_suggest), [`he_cdn_kind`](#he_cdn_kind)
 - **Macros:** [`HE_MAX_HOST`](#he_max_host)
 
@@ -15,6 +15,8 @@ classDiagram
     direction LR
     class he_status
     <<enum>> he_status
+    class he_edit
+    <<enum>> he_edit
     class he_cdn_kind_t
     <<enum>> he_cdn_kind_t
 ```
@@ -33,11 +35,27 @@ typedef enum he_status
 
 ---
 
+<a id="he_edit"></a>
+
+### `he_edit`
+
+`enum` | [include/hostedit.h:52](../../include/hostedit.h#L52)
+
+```c
+typedef enum he_edit { HE_EDIT_DROP = 0, HE_EDIT_ADD, HE_EDIT_OFF } he_edit;
+```
+
+Rewrites a hosts-format text without any mention of host (nor of "!host"), then appends what op says: nothing, "host" or "!host" (taken out wherever it came from, spec/hostblock.md).
+
+A line that was only about host goes whole; comments and every other line stay byte for byte. out needs strlen(text) + strlen(host) + 4 bytes; on error its content is not a list.
+
+---
+
 <a id="he_cdn_kind_t"></a>
 
 ### `he_cdn_kind_t`
 
-`enum` | [include/hostedit.h:61](../../include/hostedit.h#L61)
+`enum` | [include/hostedit.h:68](../../include/hostedit.h#L68)
 
 ```c
 typedef enum he_cdn_kind_t { HE_CDN_CSS = 0, HE_CDN_JS = 1, HE_CDN_RES = 2 } he_cdn_kind_t;
@@ -80,7 +98,7 @@ NULL args -> 0. Lets the orchestrator skip a duplicate append.
 
 ### `he_suggest`
 
-`function` | [include/hostedit.h:55](../../include/hostedit.h#L55)
+`function` | [include/hostedit.h:62](../../include/hostedit.h#L62)
 
 ```c
 int he_suggest(const char *text, const char *query, char results[][HE_MAX_HOST + 1], int max);
@@ -107,7 +125,7 @@ Fills results[0..max) with up to max distinct domain tokens of text that match q
 
 ### `he_cdn_kind`
 
-`function` | [include/hostedit.h:62](../../include/hostedit.h#L62)
+`function` | [include/hostedit.h:69](../../include/hostedit.h#L69)
 
 ```c
 he_cdn_kind_t he_cdn_kind(const char *url);

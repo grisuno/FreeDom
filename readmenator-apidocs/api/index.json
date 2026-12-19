@@ -2,11 +2,11 @@
  "schema_version": 1,
  "format": "jsonl",
  "meta": {
-  "modules": 535,
-  "entities": 7711,
+  "modules": 551,
+  "entities": 8015,
   "languages": {
-   "c": 316,
-   "h": 191,
+   "c": 326,
+   "h": 197,
    "inc": 3,
    "js": 1,
    "py": 19,
@@ -15,13 +15,13 @@
   "kinds": {
    "class": 4,
    "constant": 40,
-   "enum": 200,
-   "function": 4819,
-   "macro": 1277,
+   "enum": 210,
+   "function": 5001,
+   "macro": 1335,
    "method": 29,
-   "module": 535,
-   "struct": 503,
-   "type_alias": 283,
+   "module": 551,
+   "struct": 527,
+   "type_alias": 297,
    "variable": 21
   },
   "truncated": false,
@@ -30,9 +30,9 @@
  },
  "coverage": {
   "overall": {
-   "documented": 3182,
-   "total": 7650,
-   "percent": 41.6
+   "documented": 3346,
+   "total": 7954,
+   "percent": 42.1
   },
   "by_kind": {
    "class": {
@@ -41,18 +41,18 @@
     "percent": 25.0
    },
    "enum": {
-    "documented": 82,
-    "total": 200,
-    "percent": 41.0
+    "documented": 88,
+    "total": 210,
+    "percent": 41.9
    },
    "function": {
-    "documented": 2061,
-    "total": 4819,
-    "percent": 42.8
+    "documented": 2175,
+    "total": 5001,
+    "percent": 43.5
    },
    "macro": {
-    "documented": 547,
-    "total": 1277,
+    "documented": 571,
+    "total": 1335,
     "percent": 42.8
    },
    "method": {
@@ -61,19 +61,19 @@
     "percent": 0.0
    },
    "module": {
-    "documented": 131,
-    "total": 535,
-    "percent": 24.5
+    "documented": 134,
+    "total": 551,
+    "percent": 24.3
    },
    "struct": {
-    "documented": 182,
-    "total": 503,
-    "percent": 36.2
+    "documented": 192,
+    "total": 527,
+    "percent": 36.4
    },
    "type_alias": {
-    "documented": 178,
-    "total": 283,
-    "percent": 62.9
+    "documented": 185,
+    "total": 297,
+    "percent": 62.3
    }
   },
   "by_module": {
@@ -498,24 +498,29 @@
     "percent": 0.0
    },
    "gui/browser_ui.c": {
-    "documented": 10,
-    "total": 22,
-    "percent": 45.5
+    "documented": 11,
+    "total": 23,
+    "percent": 47.8
    },
    "gui/browser_ui_internal.h": {
     "documented": 15,
     "total": 28,
     "percent": 53.6
    },
+   "gui/bui_bfc.c": {
+    "documented": 5,
+    "total": 9,
+    "percent": 55.6
+   },
    "gui/bui_border.c": {
     "documented": 3,
-    "total": 9,
-    "percent": 33.3
+    "total": 8,
+    "percent": 37.5
    },
    "gui/bui_boxes.c": {
-    "documented": 5,
-    "total": 20,
-    "percent": 25.0
+    "documented": 7,
+    "total": 24,
+    "percent": 29.2
    },
    "gui/bui_chrome.c": {
     "documented": 19,
@@ -524,8 +529,8 @@
    },
    "gui/bui_clamp.c": {
     "documented": 2,
-    "total": 3,
-    "percent": 66.7
+    "total": 4,
+    "percent": 50.0
    },
    "gui/bui_container.c": {
     "documented": 2,
@@ -536,6 +541,11 @@
     "documented": 14,
     "total": 16,
     "percent": 87.5
+   },
+   "gui/bui_defer.c": {
+    "documented": 4,
+    "total": 10,
+    "percent": 40.0
    },
    "gui/bui_docflow.c": {
     "documented": 3,
@@ -549,8 +559,8 @@
    },
    "gui/bui_export.c": {
     "documented": 10,
-    "total": 24,
-    "percent": 41.7
+    "total": 25,
+    "percent": 40.0
    },
    "gui/bui_ext.c": {
     "documented": 3,
@@ -569,13 +579,18 @@
    },
    "gui/bui_frame.c": {
     "documented": 4,
-    "total": 11,
-    "percent": 36.4
+    "total": 12,
+    "percent": 33.3
    },
    "gui/bui_freebug.c": {
     "documented": 2,
     "total": 17,
     "percent": 11.8
+   },
+   "gui/bui_grow.c": {
+    "documented": 2,
+    "total": 3,
+    "percent": 66.7
    },
    "gui/bui_hit.c": {
     "documented": 9,
@@ -583,9 +598,9 @@
     "percent": 34.6
    },
    "gui/bui_items.c": {
-    "documented": 17,
-    "total": 40,
-    "percent": 42.5
+    "documented": 18,
+    "total": 42,
+    "percent": 42.9
    },
    "gui/bui_keys.c": {
     "documented": 6,
@@ -593,14 +608,14 @@
     "percent": 46.2
    },
    "gui/bui_layout.h": {
-    "documented": 43,
-    "total": 78,
-    "percent": 55.1
+    "documented": 45,
+    "total": 82,
+    "percent": 54.9
    },
    "gui/bui_load.c": {
-    "documented": 30,
-    "total": 52,
-    "percent": 57.7
+    "documented": 31,
+    "total": 53,
+    "percent": 58.5
    },
    "gui/bui_mask_img.c": {
     "documented": 1,
@@ -633,14 +648,14 @@
     "percent": 58.6
    },
    "gui/bui_oof.c": {
-    "documented": 4,
-    "total": 26,
-    "percent": 15.4
+    "documented": 5,
+    "total": 25,
+    "percent": 20.0
    },
    "gui/bui_paint.c": {
-    "documented": 5,
-    "total": 23,
-    "percent": 21.7
+    "documented": 6,
+    "total": 24,
+    "percent": 25.0
    },
    "gui/bui_popup.c": {
     "documented": 3,
@@ -649,18 +664,23 @@
    },
    "gui/bui_replaced.c": {
     "documented": 3,
-    "total": 9,
-    "percent": 33.3
+    "total": 10,
+    "percent": 30.0
+   },
+   "gui/bui_settings.c": {
+    "documented": 7,
+    "total": 28,
+    "percent": 25.0
    },
    "gui/bui_shared.h": {
-    "documented": 15,
-    "total": 427,
-    "percent": 3.5
+    "documented": 32,
+    "total": 470,
+    "percent": 6.8
    },
    "gui/bui_stack.c": {
-    "documented": 8,
-    "total": 27,
-    "percent": 29.6
+    "documented": 11,
+    "total": 32,
+    "percent": 34.4
    },
    "gui/bui_tabs.c": {
     "documented": 14,
@@ -668,9 +688,9 @@
     "percent": 58.3
    },
    "gui/bui_text.c": {
-    "documented": 12,
-    "total": 27,
-    "percent": 44.4
+    "documented": 13,
+    "total": 28,
+    "percent": 46.4
    },
    "gui/bui_theme.c": {
     "documented": 6,
@@ -683,9 +703,9 @@
     "percent": 100.0
    },
    "gui/bui_window.h": {
-    "documented": 41,
-    "total": 74,
-    "percent": 55.4
+    "documented": 42,
+    "total": 76,
+    "percent": 55.3
    },
    "gui/freedom_view.c": {
     "documented": 0,
@@ -743,9 +763,9 @@
     "percent": 65.6
    },
    "include/box_tree.h": {
-    "documented": 15,
-    "total": 36,
-    "percent": 41.7
+    "documented": 16,
+    "total": 37,
+    "percent": 43.2
    },
    "include/browser.h": {
     "documented": 14,
@@ -773,9 +793,9 @@
     "percent": 90.9
    },
    "include/css.h": {
-    "documented": 109,
-    "total": 152,
-    "percent": 71.7
+    "documented": 115,
+    "total": 169,
+    "percent": 68.0
    },
    "include/css_atrule.h": {
     "documented": 7,
@@ -783,14 +803,14 @@
     "percent": 63.6
    },
    "include/css_box.h": {
-    "documented": 0,
-    "total": 28,
-    "percent": 0.0
+    "documented": 1,
+    "total": 29,
+    "percent": 3.4
    },
    "include/css_chain.h": {
-    "documented": 4,
-    "total": 14,
-    "percent": 28.6
+    "documented": 7,
+    "total": 17,
+    "percent": 41.2
    },
    "include/css_color.h": {
     "documented": 3,
@@ -848,9 +868,9 @@
     "percent": 57.1
    },
    "include/css_select.h": {
-    "documented": 28,
-    "total": 45,
-    "percent": 62.2
+    "documented": 30,
+    "total": 48,
+    "percent": 62.5
    },
    "include/css_text.h": {
     "documented": 0,
@@ -893,9 +913,9 @@
     "percent": 100.0
    },
    "include/dom.h": {
-    "documented": 18,
-    "total": 35,
-    "percent": 51.4
+    "documented": 20,
+    "total": 37,
+    "percent": 54.1
    },
    "include/dom_debug.h": {
     "documented": 3,
@@ -947,6 +967,11 @@
     "total": 18,
     "percent": 44.4
    },
+   "include/flat_tree.h": {
+    "documented": 5,
+    "total": 8,
+    "percent": 62.5
+   },
    "include/flex_layout.h": {
     "documented": 27,
     "total": 49,
@@ -983,9 +1008,9 @@
     "percent": 72.2
    },
    "include/freedom_config.h": {
-    "documented": 44,
-    "total": 53,
-    "percent": 83.0
+    "documented": 47,
+    "total": 56,
+    "percent": 83.9
    },
    "include/gl_wire.h": {
     "documented": 16,
@@ -996,6 +1021,11 @@
     "documented": 8,
     "total": 12,
     "percent": 66.7
+   },
+   "include/grid_tracks.h": {
+    "documented": 3,
+    "total": 6,
+    "percent": 50.0
    },
    "include/group_index.h": {
     "documented": 1,
@@ -1013,14 +1043,14 @@
     "percent": 60.0
    },
    "include/hostblock.h": {
-    "documented": 5,
-    "total": 10,
+    "documented": 6,
+    "total": 12,
     "percent": 50.0
    },
    "include/hostedit.h": {
-    "documented": 4,
-    "total": 7,
-    "percent": 57.1
+    "documented": 5,
+    "total": 8,
+    "percent": 62.5
    },
    "include/html_parse.h": {
     "documented": 13,
@@ -1086,6 +1116,11 @@
     "documented": 2,
     "total": 2,
     "percent": 100.0
+   },
+   "include/js_cssrule.h": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
    },
    "include/js_doc_all.h": {
     "documented": 1,
@@ -1157,6 +1192,11 @@
     "total": 5,
     "percent": 20.0
    },
+   "include/js_named.h": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
    "include/js_native.h": {
     "documented": 0,
     "total": 2,
@@ -1166,6 +1206,11 @@
     "documented": 3,
     "total": 7,
     "percent": 42.9
+   },
+   "include/js_range.h": {
+    "documented": 2,
+    "total": 2,
+    "percent": 100.0
    },
    "include/js_reflect.h": {
     "documented": 2,
@@ -1303,9 +1348,9 @@
     "percent": 41.7
    },
    "include/page_view.h": {
-    "documented": 73,
-    "total": 131,
-    "percent": 55.7
+    "documented": 78,
+    "total": 139,
+    "percent": 56.1
    },
    "include/pdf_export.h": {
     "documented": 3,
@@ -1353,9 +1398,9 @@
     "percent": 0.0
    },
    "include/render_doc.h": {
-    "documented": 13,
-    "total": 28,
-    "percent": 46.4
+    "documented": 14,
+    "total": 29,
+    "percent": 48.3
    },
    "include/render_policy.h": {
     "documented": 7,
@@ -1393,9 +1438,9 @@
     "percent": 66.7
    },
    "include/settings_page.h": {
-    "documented": 10,
-    "total": 15,
-    "percent": 66.7
+    "documented": 22,
+    "total": 34,
+    "percent": 64.7
    },
    "include/sha2.h": {
     "documented": 3,
@@ -1403,9 +1448,9 @@
     "percent": 50.0
    },
    "include/sheet_cache.h": {
-    "documented": 8,
-    "total": 12,
-    "percent": 66.7
+    "documented": 9,
+    "total": 13,
+    "percent": 69.2
    },
    "include/shm_slots.h": {
     "documented": 3,
@@ -1428,24 +1473,24 @@
     "percent": 64.7
    },
    "include/svg_paint.h": {
-    "documented": 1,
-    "total": 3,
-    "percent": 33.3
+    "documented": 2,
+    "total": 4,
+    "percent": 50.0
    },
    "include/svg_raster.h": {
-    "documented": 3,
-    "total": 5,
-    "percent": 60.0
+    "documented": 4,
+    "total": 6,
+    "percent": 66.7
    },
    "include/svg_render.h": {
-    "documented": 7,
-    "total": 18,
-    "percent": 38.9
+    "documented": 14,
+    "total": 31,
+    "percent": 45.2
    },
    "include/tab.h": {
-    "documented": 43,
-    "total": 80,
-    "percent": 53.8
+    "documented": 44,
+    "total": 81,
+    "percent": 54.3
    },
    "include/table_layout.h": {
     "documented": 6,
@@ -1486,6 +1531,11 @@
     "documented": 3,
     "total": 9,
     "percent": 33.3
+   },
+   "include/utf8_step.h": {
+    "documented": 2,
+    "total": 4,
+    "percent": 50.0
    },
    "include/util.h": {
     "documented": 2,
@@ -1533,14 +1583,14 @@
     "percent": 44.7
    },
    "include/webext_store.h": {
-    "documented": 20,
-    "total": 30,
-    "percent": 66.7
+    "documented": 22,
+    "total": 32,
+    "percent": 68.8
    },
    "include/webfont.h": {
-    "documented": 3,
-    "total": 17,
-    "percent": 17.6
+    "documented": 4,
+    "total": 18,
+    "percent": 22.2
    },
    "include/webfont_load.h": {
     "documented": 2,
@@ -1643,9 +1693,9 @@
     "percent": 32.6
    },
    "src/box_tree.c": {
-    "documented": 10,
-    "total": 21,
-    "percent": 47.6
+    "documented": 11,
+    "total": 22,
+    "percent": 50.0
    },
    "src/browser.c": {
     "documented": 11,
@@ -1674,8 +1724,8 @@
    },
    "src/css.c": {
     "documented": 42,
-    "total": 96,
-    "percent": 43.8
+    "total": 95,
+    "percent": 44.2
    },
    "src/css_atrule.c": {
     "documented": 4,
@@ -1683,19 +1733,19 @@
     "percent": 66.7
    },
    "src/css_box.c": {
-    "documented": 15,
-    "total": 34,
-    "percent": 44.1
+    "documented": 16,
+    "total": 36,
+    "percent": 44.4
    },
    "src/css_cascade.c": {
-    "documented": 4,
-    "total": 12,
-    "percent": 33.3
+    "documented": 5,
+    "total": 13,
+    "percent": 38.5
    },
    "src/css_chain.c": {
-    "documented": 10,
-    "total": 23,
-    "percent": 43.5
+    "documented": 12,
+    "total": 25,
+    "percent": 48.0
    },
    "src/css_color.c": {
     "documented": 7,
@@ -1704,8 +1754,8 @@
    },
    "src/css_computed.c": {
     "documented": 3,
-    "total": 8,
-    "percent": 37.5
+    "total": 9,
+    "percent": 33.3
    },
    "src/css_counter.c": {
     "documented": 6,
@@ -1769,13 +1819,13 @@
    },
    "src/css_rebase.c": {
     "documented": 5,
-    "total": 17,
-    "percent": 29.4
+    "total": 18,
+    "percent": 27.8
    },
    "src/css_select.c": {
-    "documented": 13,
-    "total": 24,
-    "percent": 54.2
+    "documented": 15,
+    "total": 27,
+    "percent": 55.6
    },
    "src/css_text.c": {
     "documented": 10,
@@ -1818,9 +1868,9 @@
     "percent": 33.3
    },
    "src/dom.c": {
-    "documented": 13,
-    "total": 58,
-    "percent": 22.4
+    "documented": 15,
+    "total": 60,
+    "percent": 25.0
    },
    "src/dom_debug.c": {
     "documented": 3,
@@ -1871,6 +1921,11 @@
     "documented": 5,
     "total": 7,
     "percent": 71.4
+   },
+   "src/flat_tree.c": {
+    "documented": 2,
+    "total": 5,
+    "percent": 40.0
    },
    "src/flex_layout.c": {
     "documented": 13,
@@ -1927,6 +1982,11 @@
     "total": 9,
     "percent": 44.4
    },
+   "src/grid_tracks.c": {
+    "documented": 2,
+    "total": 8,
+    "percent": 25.0
+   },
    "src/group_index.c": {
     "documented": 2,
     "total": 2,
@@ -1943,14 +2003,14 @@
     "percent": 41.7
    },
    "src/hostblock.c": {
-    "documented": 5,
-    "total": 12,
-    "percent": 41.7
+    "documented": 6,
+    "total": 14,
+    "percent": 42.9
    },
    "src/hostedit.c": {
     "documented": 2,
-    "total": 6,
-    "percent": 33.3
+    "total": 7,
+    "percent": 28.6
    },
    "src/html_parse.c": {
     "documented": 9,
@@ -2018,6 +2078,11 @@
     "percent": 20.0
    },
    "src/js_cssom.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
+   "src/js_cssrule.c": {
     "documented": 1,
     "total": 2,
     "percent": 50.0
@@ -2147,6 +2212,11 @@
     "total": 10,
     "percent": 10.0
    },
+   "src/js_named.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
    "src/js_native.c": {
     "documented": 1,
     "total": 6,
@@ -2160,6 +2230,11 @@
    "src/js_policy.c": {
     "documented": 3,
     "total": 6,
+    "percent": 50.0
+   },
+   "src/js_range.c": {
+    "documented": 1,
+    "total": 2,
     "percent": 50.0
    },
    "src/js_reflect.c": {
@@ -2303,14 +2378,14 @@
     "percent": 38.5
    },
    "src/page_view.c": {
-    "documented": 51,
-    "total": 91,
-    "percent": 56.0
+    "documented": 52,
+    "total": 92,
+    "percent": 56.5
    },
    "src/page_view_internal.h": {
-    "documented": 62,
-    "total": 201,
-    "percent": 30.8
+    "documented": 64,
+    "total": 204,
+    "percent": 31.4
    },
    "src/pdf_export.c": {
     "documented": 1,
@@ -2358,19 +2433,24 @@
     "percent": 14.3
    },
    "src/pv_container.c": {
-    "documented": 24,
-    "total": 42,
-    "percent": 57.1
+    "documented": 25,
+    "total": 43,
+    "percent": 58.1
    },
    "src/pv_inline.c": {
     "documented": 7,
-    "total": 22,
-    "percent": 31.8
+    "total": 25,
+    "percent": 28.0
+   },
+   "src/pv_links.c": {
+    "documented": 3,
+    "total": 6,
+    "percent": 50.0
    },
    "src/pv_live.c": {
-    "documented": 0,
-    "total": 18,
-    "percent": 0.0
+    "documented": 3,
+    "total": 20,
+    "percent": 15.0
    },
    "src/pv_media.c": {
     "documented": 7,
@@ -2378,19 +2458,19 @@
     "percent": 41.2
    },
    "src/pv_style.c": {
-    "documented": 13,
-    "total": 24,
-    "percent": 54.2
+    "documented": 14,
+    "total": 25,
+    "percent": 56.0
    },
    "src/pv_svg_markup.c": {
     "documented": 0,
-    "total": 3,
+    "total": 4,
     "percent": 0.0
    },
    "src/render_doc.c": {
-    "documented": 9,
-    "total": 20,
-    "percent": 45.0
+    "documented": 10,
+    "total": 21,
+    "percent": 47.6
    },
    "src/render_policy.c": {
     "documented": 3,
@@ -2428,9 +2508,9 @@
     "percent": 50.0
    },
    "src/settings_page.c": {
-    "documented": 6,
-    "total": 14,
-    "percent": 42.9
+    "documented": 14,
+    "total": 27,
+    "percent": 51.9
    },
    "src/sha2.c": {
     "documented": 3,
@@ -2438,9 +2518,9 @@
     "percent": 42.9
    },
    "src/sheet_cache.c": {
-    "documented": 9,
-    "total": 11,
-    "percent": 81.8
+    "documented": 10,
+    "total": 12,
+    "percent": 83.3
    },
    "src/smooth_scroll.c": {
     "documented": 1,
@@ -2458,19 +2538,19 @@
     "percent": 66.7
    },
    "src/svg_paint.c": {
-    "documented": 2,
-    "total": 3,
-    "percent": 66.7
+    "documented": 3,
+    "total": 4,
+    "percent": 75.0
    },
    "src/svg_raster.c": {
-    "documented": 2,
-    "total": 3,
-    "percent": 66.7
+    "documented": 3,
+    "total": 4,
+    "percent": 75.0
    },
    "src/svg_render.c": {
-    "documented": 6,
-    "total": 14,
-    "percent": 42.9
+    "documented": 8,
+    "total": 21,
+    "percent": 38.1
    },
    "src/tab.c": {
     "documented": 31,
@@ -2478,9 +2558,9 @@
     "percent": 53.4
    },
    "src/tab_child.c": {
-    "documented": 11,
-    "total": 25,
-    "percent": 44.0
+    "documented": 14,
+    "total": 28,
+    "percent": 50.0
    },
    "src/tab_child_css.c": {
     "documented": 3,
@@ -2498,9 +2578,9 @@
     "percent": 29.4
    },
    "src/tab_internal.h": {
-    "documented": 36,
-    "total": 108,
-    "percent": 33.3
+    "documented": 39,
+    "total": 111,
+    "percent": 35.1
    },
    "src/tab_parent.c": {
     "documented": 9,
@@ -2588,9 +2668,9 @@
     "percent": 50.0
    },
    "src/webext_store.c": {
-    "documented": 23,
-    "total": 40,
-    "percent": 57.5
+    "documented": 24,
+    "total": 41,
+    "percent": 58.5
    },
    "src/webfont.c": {
     "documented": 0,
@@ -3178,7 +3258,7 @@
   {
    "uid": "gui/browser_ui.c",
    "path": "modules/gui.browser_ui.c.jsonl",
-   "entities": 22
+   "entities": 23
   },
   {
    "uid": "gui/browser_ui_internal.h",
@@ -3186,14 +3266,19 @@
    "entities": 28
   },
   {
+   "uid": "gui/bui_bfc.c",
+   "path": "modules/gui.bui_bfc.c.jsonl",
+   "entities": 9
+  },
+  {
    "uid": "gui/bui_border.c",
    "path": "modules/gui.bui_border.c.jsonl",
-   "entities": 9
+   "entities": 8
   },
   {
    "uid": "gui/bui_boxes.c",
    "path": "modules/gui.bui_boxes.c.jsonl",
-   "entities": 20
+   "entities": 24
   },
   {
    "uid": "gui/bui_chrome.c",
@@ -3203,7 +3288,7 @@
   {
    "uid": "gui/bui_clamp.c",
    "path": "modules/gui.bui_clamp.c.jsonl",
-   "entities": 3
+   "entities": 4
   },
   {
    "uid": "gui/bui_container.c",
@@ -3214,6 +3299,11 @@
    "uid": "gui/bui_control.c",
    "path": "modules/gui.bui_control.c.jsonl",
    "entities": 16
+  },
+  {
+   "uid": "gui/bui_defer.c",
+   "path": "modules/gui.bui_defer.c.jsonl",
+   "entities": 10
   },
   {
    "uid": "gui/bui_docflow.c",
@@ -3228,7 +3318,7 @@
   {
    "uid": "gui/bui_export.c",
    "path": "modules/gui.bui_export.c.jsonl",
-   "entities": 24
+   "entities": 25
   },
   {
    "uid": "gui/bui_ext.c",
@@ -3248,12 +3338,17 @@
   {
    "uid": "gui/bui_frame.c",
    "path": "modules/gui.bui_frame.c.jsonl",
-   "entities": 11
+   "entities": 12
   },
   {
    "uid": "gui/bui_freebug.c",
    "path": "modules/gui.bui_freebug.c.jsonl",
    "entities": 17
+  },
+  {
+   "uid": "gui/bui_grow.c",
+   "path": "modules/gui.bui_grow.c.jsonl",
+   "entities": 3
   },
   {
    "uid": "gui/bui_hit.c",
@@ -3263,7 +3358,7 @@
   {
    "uid": "gui/bui_items.c",
    "path": "modules/gui.bui_items.c.jsonl",
-   "entities": 40
+   "entities": 42
   },
   {
    "uid": "gui/bui_keys.c",
@@ -3273,12 +3368,12 @@
   {
    "uid": "gui/bui_layout.h",
    "path": "modules/gui.bui_layout.h.jsonl",
-   "entities": 78
+   "entities": 82
   },
   {
    "uid": "gui/bui_load.c",
    "path": "modules/gui.bui_load.c.jsonl",
-   "entities": 52
+   "entities": 53
   },
   {
    "uid": "gui/bui_mask_img.c",
@@ -3313,12 +3408,12 @@
   {
    "uid": "gui/bui_oof.c",
    "path": "modules/gui.bui_oof.c.jsonl",
-   "entities": 26
+   "entities": 25
   },
   {
    "uid": "gui/bui_paint.c",
    "path": "modules/gui.bui_paint.c.jsonl",
-   "entities": 23
+   "entities": 24
   },
   {
    "uid": "gui/bui_popup.c",
@@ -3328,17 +3423,22 @@
   {
    "uid": "gui/bui_replaced.c",
    "path": "modules/gui.bui_replaced.c.jsonl",
-   "entities": 9
+   "entities": 10
+  },
+  {
+   "uid": "gui/bui_settings.c",
+   "path": "modules/gui.bui_settings.c.jsonl",
+   "entities": 28
   },
   {
    "uid": "gui/bui_shared.h",
    "path": "modules/gui.bui_shared.h.jsonl",
-   "entities": 438
+   "entities": 481
   },
   {
    "uid": "gui/bui_stack.c",
    "path": "modules/gui.bui_stack.c.jsonl",
-   "entities": 27
+   "entities": 32
   },
   {
    "uid": "gui/bui_tabs.c",
@@ -3348,7 +3448,7 @@
   {
    "uid": "gui/bui_text.c",
    "path": "modules/gui.bui_text.c.jsonl",
-   "entities": 27
+   "entities": 28
   },
   {
    "uid": "gui/bui_theme.c",
@@ -3363,7 +3463,7 @@
   {
    "uid": "gui/bui_window.h",
    "path": "modules/gui.bui_window.h.jsonl",
-   "entities": 74
+   "entities": 76
   },
   {
    "uid": "gui/freedom_view.c",
@@ -3423,7 +3523,7 @@
   {
    "uid": "include/box_tree.h",
    "path": "modules/include.box_tree.h.jsonl",
-   "entities": 36
+   "entities": 37
   },
   {
    "uid": "include/browser.h",
@@ -3453,7 +3553,7 @@
   {
    "uid": "include/css.h",
    "path": "modules/include.css.h.jsonl",
-   "entities": 152
+   "entities": 169
   },
   {
    "uid": "include/css_atrule.h",
@@ -3463,12 +3563,12 @@
   {
    "uid": "include/css_box.h",
    "path": "modules/include.css_box.h.jsonl",
-   "entities": 28
+   "entities": 29
   },
   {
    "uid": "include/css_chain.h",
    "path": "modules/include.css_chain.h.jsonl",
-   "entities": 14
+   "entities": 17
   },
   {
    "uid": "include/css_color.h",
@@ -3528,7 +3628,7 @@
   {
    "uid": "include/css_select.h",
    "path": "modules/include.css_select.h.jsonl",
-   "entities": 45
+   "entities": 48
   },
   {
    "uid": "include/css_text.h",
@@ -3573,7 +3673,7 @@
   {
    "uid": "include/dom.h",
    "path": "modules/include.dom.h.jsonl",
-   "entities": 35
+   "entities": 37
   },
   {
    "uid": "include/dom_debug.h",
@@ -3626,6 +3726,11 @@
    "entities": 18
   },
   {
+   "uid": "include/flat_tree.h",
+   "path": "modules/include.flat_tree.h.jsonl",
+   "entities": 8
+  },
+  {
    "uid": "include/flex_layout.h",
    "path": "modules/include.flex_layout.h.jsonl",
    "entities": 49
@@ -3663,7 +3768,7 @@
   {
    "uid": "include/freedom_config.h",
    "path": "modules/include.freedom_config.h.jsonl",
-   "entities": 53
+   "entities": 56
   },
   {
    "uid": "include/gl_wire.h",
@@ -3674,6 +3779,11 @@
    "uid": "include/gpu_proc.h",
    "path": "modules/include.gpu_proc.h.jsonl",
    "entities": 12
+  },
+  {
+   "uid": "include/grid_tracks.h",
+   "path": "modules/include.grid_tracks.h.jsonl",
+   "entities": 6
   },
   {
    "uid": "include/group_index.h",
@@ -3693,12 +3803,12 @@
   {
    "uid": "include/hostblock.h",
    "path": "modules/include.hostblock.h.jsonl",
-   "entities": 10
+   "entities": 12
   },
   {
    "uid": "include/hostedit.h",
    "path": "modules/include.hostedit.h.jsonl",
-   "entities": 7
+   "entities": 8
   },
   {
    "uid": "include/html_parse.h",
@@ -3763,6 +3873,11 @@
   {
    "uid": "include/js_cssom.h",
    "path": "modules/include.js_cssom.h.jsonl",
+   "entities": 2
+  },
+  {
+   "uid": "include/js_cssrule.h",
+   "path": "modules/include.js_cssrule.h.jsonl",
    "entities": 2
   },
   {
@@ -3836,6 +3951,11 @@
    "entities": 5
   },
   {
+   "uid": "include/js_named.h",
+   "path": "modules/include.js_named.h.jsonl",
+   "entities": 2
+  },
+  {
    "uid": "include/js_native.h",
    "path": "modules/include.js_native.h.jsonl",
    "entities": 2
@@ -3844,6 +3964,11 @@
    "uid": "include/js_policy.h",
    "path": "modules/include.js_policy.h.jsonl",
    "entities": 7
+  },
+  {
+   "uid": "include/js_range.h",
+   "path": "modules/include.js_range.h.jsonl",
+   "entities": 2
   },
   {
    "uid": "include/js_reflect.h",
@@ -3983,7 +4108,7 @@
   {
    "uid": "include/page_view.h",
    "path": "modules/include.page_view.h.jsonl",
-   "entities": 131
+   "entities": 139
   },
   {
    "uid": "include/pdf_export.h",
@@ -4033,7 +4158,7 @@
   {
    "uid": "include/render_doc.h",
    "path": "modules/include.render_doc.h.jsonl",
-   "entities": 28
+   "entities": 29
   },
   {
    "uid": "include/render_policy.h",
@@ -4073,7 +4198,7 @@
   {
    "uid": "include/settings_page.h",
    "path": "modules/include.settings_page.h.jsonl",
-   "entities": 15
+   "entities": 34
   },
   {
    "uid": "include/sha2.h",
@@ -4083,7 +4208,7 @@
   {
    "uid": "include/sheet_cache.h",
    "path": "modules/include.sheet_cache.h.jsonl",
-   "entities": 12
+   "entities": 13
   },
   {
    "uid": "include/shm_slots.h",
@@ -4108,22 +4233,22 @@
   {
    "uid": "include/svg_paint.h",
    "path": "modules/include.svg_paint.h.jsonl",
-   "entities": 3
+   "entities": 4
   },
   {
    "uid": "include/svg_raster.h",
    "path": "modules/include.svg_raster.h.jsonl",
-   "entities": 5
+   "entities": 6
   },
   {
    "uid": "include/svg_render.h",
    "path": "modules/include.svg_render.h.jsonl",
-   "entities": 18
+   "entities": 31
   },
   {
    "uid": "include/tab.h",
    "path": "modules/include.tab.h.jsonl",
-   "entities": 80
+   "entities": 81
   },
   {
    "uid": "include/table_layout.h",
@@ -4164,6 +4289,11 @@
    "uid": "include/url_whatwg.h",
    "path": "modules/include.url_whatwg.h.jsonl",
    "entities": 9
+  },
+  {
+   "uid": "include/utf8_step.h",
+   "path": "modules/include.utf8_step.h.jsonl",
+   "entities": 4
   },
   {
    "uid": "include/util.h",
@@ -4213,12 +4343,12 @@
   {
    "uid": "include/webext_store.h",
    "path": "modules/include.webext_store.h.jsonl",
-   "entities": 30
+   "entities": 32
   },
   {
    "uid": "include/webfont.h",
    "path": "modules/include.webfont.h.jsonl",
-   "entities": 17
+   "entities": 18
   },
   {
    "uid": "include/webfont_load.h",
@@ -4323,7 +4453,7 @@
   {
    "uid": "src/box_tree.c",
    "path": "modules/src.box_tree.c.jsonl",
-   "entities": 21
+   "entities": 22
   },
   {
    "uid": "src/browser.c",
@@ -4353,7 +4483,7 @@
   {
    "uid": "src/css.c",
    "path": "modules/src.css.c.jsonl",
-   "entities": 96
+   "entities": 95
   },
   {
    "uid": "src/css_atrule.c",
@@ -4363,17 +4493,17 @@
   {
    "uid": "src/css_box.c",
    "path": "modules/src.css_box.c.jsonl",
-   "entities": 34
+   "entities": 36
   },
   {
    "uid": "src/css_cascade.c",
    "path": "modules/src.css_cascade.c.jsonl",
-   "entities": 12
+   "entities": 13
   },
   {
    "uid": "src/css_chain.c",
    "path": "modules/src.css_chain.c.jsonl",
-   "entities": 23
+   "entities": 25
   },
   {
    "uid": "src/css_color.c",
@@ -4383,7 +4513,7 @@
   {
    "uid": "src/css_computed.c",
    "path": "modules/src.css_computed.c.jsonl",
-   "entities": 8
+   "entities": 9
   },
   {
    "uid": "src/css_counter.c",
@@ -4448,12 +4578,12 @@
   {
    "uid": "src/css_rebase.c",
    "path": "modules/src.css_rebase.c.jsonl",
-   "entities": 17
+   "entities": 18
   },
   {
    "uid": "src/css_select.c",
    "path": "modules/src.css_select.c.jsonl",
-   "entities": 24
+   "entities": 27
   },
   {
    "uid": "src/css_text.c",
@@ -4498,7 +4628,7 @@
   {
    "uid": "src/dom.c",
    "path": "modules/src.dom.c.jsonl",
-   "entities": 58
+   "entities": 60
   },
   {
    "uid": "src/dom_debug.c",
@@ -4549,6 +4679,11 @@
    "uid": "src/find_text.c",
    "path": "modules/src.find_text.c.jsonl",
    "entities": 7
+  },
+  {
+   "uid": "src/flat_tree.c",
+   "path": "modules/src.flat_tree.c.jsonl",
+   "entities": 5
   },
   {
    "uid": "src/flex_layout.c",
@@ -4606,6 +4741,11 @@
    "entities": 9
   },
   {
+   "uid": "src/grid_tracks.c",
+   "path": "modules/src.grid_tracks.c.jsonl",
+   "entities": 8
+  },
+  {
    "uid": "src/group_index.c",
    "path": "modules/src.group_index.c.jsonl",
    "entities": 2
@@ -4623,12 +4763,12 @@
   {
    "uid": "src/hostblock.c",
    "path": "modules/src.hostblock.c.jsonl",
-   "entities": 12
+   "entities": 14
   },
   {
    "uid": "src/hostedit.c",
    "path": "modules/src.hostedit.c.jsonl",
-   "entities": 6
+   "entities": 7
   },
   {
    "uid": "src/html_parse.c",
@@ -4698,6 +4838,11 @@
   {
    "uid": "src/js_cssom.c",
    "path": "modules/src.js_cssom.c.jsonl",
+   "entities": 2
+  },
+  {
+   "uid": "src/js_cssrule.c",
+   "path": "modules/src.js_cssrule.c.jsonl",
    "entities": 2
   },
   {
@@ -4826,6 +4971,11 @@
    "entities": 10
   },
   {
+   "uid": "src/js_named.c",
+   "path": "modules/src.js_named.c.jsonl",
+   "entities": 2
+  },
+  {
    "uid": "src/js_native.c",
    "path": "modules/src.js_native.c.jsonl",
    "entities": 6
@@ -4839,6 +4989,11 @@
    "uid": "src/js_policy.c",
    "path": "modules/src.js_policy.c.jsonl",
    "entities": 6
+  },
+  {
+   "uid": "src/js_range.c",
+   "path": "modules/src.js_range.c.jsonl",
+   "entities": 2
   },
   {
    "uid": "src/js_reflect.c",
@@ -4983,12 +5138,12 @@
   {
    "uid": "src/page_view.c",
    "path": "modules/src.page_view.c.jsonl",
-   "entities": 91
+   "entities": 92
   },
   {
    "uid": "src/page_view_internal.h",
    "path": "modules/src.page_view_internal.h.jsonl",
-   "entities": 201
+   "entities": 204
   },
   {
    "uid": "src/pdf_export.c",
@@ -5038,17 +5193,22 @@
   {
    "uid": "src/pv_container.c",
    "path": "modules/src.pv_container.c.jsonl",
-   "entities": 42
+   "entities": 43
   },
   {
    "uid": "src/pv_inline.c",
    "path": "modules/src.pv_inline.c.jsonl",
-   "entities": 22
+   "entities": 25
+  },
+  {
+   "uid": "src/pv_links.c",
+   "path": "modules/src.pv_links.c.jsonl",
+   "entities": 6
   },
   {
    "uid": "src/pv_live.c",
    "path": "modules/src.pv_live.c.jsonl",
-   "entities": 18
+   "entities": 20
   },
   {
    "uid": "src/pv_media.c",
@@ -5058,17 +5218,17 @@
   {
    "uid": "src/pv_style.c",
    "path": "modules/src.pv_style.c.jsonl",
-   "entities": 24
+   "entities": 25
   },
   {
    "uid": "src/pv_svg_markup.c",
    "path": "modules/src.pv_svg_markup.c.jsonl",
-   "entities": 3
+   "entities": 4
   },
   {
    "uid": "src/render_doc.c",
    "path": "modules/src.render_doc.c.jsonl",
-   "entities": 20
+   "entities": 21
   },
   {
    "uid": "src/render_policy.c",
@@ -5108,7 +5268,7 @@
   {
    "uid": "src/settings_page.c",
    "path": "modules/src.settings_page.c.jsonl",
-   "entities": 14
+   "entities": 27
   },
   {
    "uid": "src/sha2.c",
@@ -5118,7 +5278,7 @@
   {
    "uid": "src/sheet_cache.c",
    "path": "modules/src.sheet_cache.c.jsonl",
-   "entities": 11
+   "entities": 12
   },
   {
    "uid": "src/smooth_scroll.c",
@@ -5138,17 +5298,17 @@
   {
    "uid": "src/svg_paint.c",
    "path": "modules/src.svg_paint.c.jsonl",
-   "entities": 3
+   "entities": 4
   },
   {
    "uid": "src/svg_raster.c",
    "path": "modules/src.svg_raster.c.jsonl",
-   "entities": 3
+   "entities": 4
   },
   {
    "uid": "src/svg_render.c",
    "path": "modules/src.svg_render.c.jsonl",
-   "entities": 14
+   "entities": 21
   },
   {
    "uid": "src/tab.c",
@@ -5158,7 +5318,7 @@
   {
    "uid": "src/tab_child.c",
    "path": "modules/src.tab_child.c.jsonl",
-   "entities": 25
+   "entities": 28
   },
   {
    "uid": "src/tab_child_css.c",
@@ -5178,7 +5338,7 @@
   {
    "uid": "src/tab_internal.h",
    "path": "modules/src.tab_internal.h.jsonl",
-   "entities": 110
+   "entities": 113
   },
   {
    "uid": "src/tab_parent.c",
@@ -5268,7 +5428,7 @@
   {
    "uid": "src/webext_store.c",
    "path": "modules/src.webext_store.c.jsonl",
-   "entities": 40
+   "entities": 41
   },
   {
    "uid": "src/webfont.c",
@@ -5433,7 +5593,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 4469
+  "total": 4609
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

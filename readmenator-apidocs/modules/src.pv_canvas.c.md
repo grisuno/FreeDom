@@ -154,7 +154,7 @@ The node id a canvas src names, or -1 when src is not a well-formed PV_CANVAS_SC
 
 **Returns:** `int32_t`
 
-> **Inherited:** Documentation from [`pv_canvas_src_node`](#pv_canvas_src_node) (include/page_view.h:1437).
+> **Inherited:** Documentation from [`pv_canvas_src_node`](#pv_canvas_src_node) (include/page_view.h:1465).
 
 *Calls:* [`strncmp`](src.css_color.c.md#strncmp)
 

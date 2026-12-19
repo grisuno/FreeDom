@@ -5,6 +5,7 @@
  */
 
 #include "css_chain.h"
+#include "flat_tree.h"
 #include "css_select.h"
 
 #include <stdlib.h>
@@ -156,6 +157,38 @@ static void capture_attrs(cch_node *node, lxb_dom_element_t *e) {
     node->el.nattrs = nat;
 }
 
+/* n is a direct child of a shadow root that document rules must not reach. A root styled by a <link>
+ * of its own is left open: that sheet joins the document's and carries no scope. */
+static int shadow_top_encapsulated(const lxb_dom_node_t *n) {
+    if (!ft_is_top(n)) return 0;
+    const lxb_dom_node_t *host = ft_logical_parent(n);
+    for (const lxb_dom_node_t *s = (host != NULL) ? host->first_child : NULL; s != NULL; s = s->next)
+        if (s->type == LXB_DOM_NODE_TYPE_ELEMENT && s->local_name == LXB_TAG_LINK && ft_is_top(s)) return 0;
+    return 1;
+}
+
+/* True when e is el or an ancestor of it: the elements :hover, :active and :focus-within cover. */
+static int covers(const lxb_dom_element_t *e, const void *el) {
+    for (const lxb_dom_node_t *n = (const lxb_dom_node_t *)el; n != NULL; n = n->parent)
+        if (n == lxb_dom_interface_node(e)) return 1;
+    return 0;
+}
+
+static unsigned state_bits(const cch_state *s, const lxb_dom_element_t *e) {
+    unsigned b = 0;
+    if (s->target == e) b |= CSEL_STATE_TARGET;
+    if (s->focus == e) b |= CSEL_STATE_FOCUS | (s->focus_visible ? CSEL_STATE_FOCUS_VISIBLE : 0u);
+    if (s->focus != NULL && covers(e, s->focus)) b |= CSEL_STATE_FOCUS_WITHIN;
+    if (s->hover != NULL && covers(e, s->hover)) b |= CSEL_STATE_HOVER;
+    if (s->active != NULL && covers(e, s->active)) b |= CSEL_STATE_ACTIVE;
+    return b;
+}
+
+static unsigned dynamic_bits(lxb_dom_element_t *e) {
+    const lxb_dom_document_t *owner = lxb_dom_interface_node(e)->owner_document;
+    return (owner != NULL && owner->user != NULL) ? state_bits((const cch_state *)owner->user, e) : 0u;
+}
+
 /* Fills *node with element e's tag/id/class tokens (no style=, no parent link yet).
  * Over-long tokens are simply absent, which fails closed (does not match). */
 static void fill_css_node(lxb_dom_element_t *e, cch_node *node) {
@@ -172,10 +205,10 @@ static void fill_css_node(lxb_dom_element_t *e, cch_node *node) {
      * the ASan build did not. Zero-init by construction so the next field added to
      * css_element cannot repeat it. */
     node->el = (css_element){ 0 };
-    lxb_dom_document_t *owner = lxb_dom_interface_node(e)->owner_document;
-    if (owner != NULL && owner->user == (void *)e) node->el.state |= CSEL_STATE_TARGET;
+    node->el.state = dynamic_bits(e);
     lxb_dom_node_t *up = lxb_dom_interface_node(e)->parent;   /* unscoped :scope is :root */
     if (up != NULL && up->type == LXB_DOM_NODE_TYPE_DOCUMENT) node->el.state |= CSEL_STATE_SCOPE;
+    if (shadow_top_encapsulated(lxb_dom_interface_node(e))) node->el.state |= CSEL_STATE_SHADOW_TOP;
     size_t nl = 0;
     const lxb_char_t *ln = lxb_dom_element_local_name(e, &nl);
     size_t tn = (ln != NULL && nl > 0 && nl < sizeof node->tag) ? nl : 0;
@@ -329,7 +362,7 @@ static const css_element *build_chain(lxb_dom_element_t *el,
     int n = 0;
     for (lxb_dom_node_t *p = (lxb_dom_node_t *)el;
          p != NULL && p->type == LXB_DOM_NODE_TYPE_ELEMENT && n < CCH_CHAIN_MAX;
-         p = p->parent) {
+         p = ft_logical_parent(p)) {
         fill_css_node(lxb_dom_interface_element(p), &chain[n]);
         nodes[n] = p;
         ++n;
@@ -461,7 +494,7 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
     int d = 0;
     int overflow = 0;
     for (lxb_dom_node_t *p = (lxb_dom_node_t *)el;
-         p != NULL && p->type == LXB_DOM_NODE_TYPE_ELEMENT; p = p->parent) {
+         p != NULL && p->type == LXB_DOM_NODE_TYPE_ELEMENT; p = ft_logical_parent(p)) {
         if (d == CCH_CHAIN_MAX) { overflow = 1; break; }
         up[d++] = p;
     }
@@ -593,9 +626,37 @@ int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_
 
 int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el) {
     if (doc_node == NULL) return 0;
+    cch_state *s = cch_state_of(doc_node);
+    if (s == NULL || s->target == (void *)el) return 0;
+    s->target = el;
+    ++s->serial;
+    return 1;
+}
+
+cch_state *cch_state_of(lxb_dom_node_t *doc_node) {
+    if (doc_node == NULL) return NULL;
     lxb_dom_document_t *d = (doc_node->type == LXB_DOM_NODE_TYPE_DOCUMENT)
                           ? lxb_dom_interface_document(doc_node) : doc_node->owner_document;
-    if (d == NULL || d->user == (void *)el) return 0;
-    d->user = (void *)el;
-    return 1;
+    if (d == NULL) return NULL;
+    if (d->user == NULL) d->user = lexbor_mraw_calloc(d->mraw, sizeof(cch_state));
+    return (cch_state *)d->user;
+}
+
+int cch_state_matters(const css_sheet *sheet, const cch_state *was, const cch_state *now) {
+    if (sheet == NULL) return was->focus != now->focus;   /* unknown rules: only the focus is worth it */
+    const void *const start[] = { was->hover, now->hover, was->active, now->active, was->focus, now->focus };
+    for (size_t i = 0; i < sizeof start / sizeof *start; ++i) {
+        for (lxb_dom_node_t *n = (lxb_dom_node_t *)start[i]; n != NULL; n = n->parent) {
+            if (n->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+            lxb_dom_element_t *e = lxb_dom_interface_element(n);
+            unsigned diff = state_bits(was, e) ^ state_bits(now, e);
+            if (diff == 0) continue;
+            cch_node self;
+            fill_css_node(e, &self);
+            int hit = css_sheet_state_hit(sheet, diff, &self.el);
+            release_node(&self);
+            if (hit) return 1;
+        }
+    }
+    return 0;
 }

@@ -1,5 +1,304 @@
-# Subsystem: src (page 12 of 15)
+# Subsystem: src (page 12 of 16)
 Previous: [KB_src_p11.md](KB_src_p11.md)
+
+## src/pv_inline.c
+- Doc: is_bold_tag: Tags the user-agent sheet renders bold.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `is_bold_tag` (function, line 20) `static int is_bold_tag(lxb_tag_id_t t)`
+  - `is_italic_tag` (function, line 25) `static int is_italic_tag(lxb_tag_id_t t)`
+  - `is_mono_tag` (function, line 31) `static int is_mono_tag(lxb_tag_id_t t)`
+  - `mono_generic_size` (function, line 38) `void mono_generic_size(const pv_text_ext *ext, int *font_scale)`
+  - `is_inline_level_style` (function, line 47) `static int is_inline_level_style(lxb_tag_id_t t, const css_style *cs)`
+  - `inline_raise` (function, line 56) `static void inline_raise(const lxb_dom_node_t *p, const css_style *cs,
+                         c...`
+  - `inline_rel_shift` (function, line 82) `static void inline_rel_shift(const css_style *cs, pv_text_ext *ext)`
+  - `in_mixed_line` (function, line 91) `static int in_mixed_line(const lxb_dom_node_t *p, const css_sheet *sheet,
+                       ...`
+  - `is_float_container_style` (function, line 112) `static int is_float_container_style(const css_style *cs)`
+  - `row_lone_float_side` (function, line 120) `static int row_lone_float_side(const lxb_dom_node_t *p, const css_sheet *sheet,
+                 ...`
+  - `children_all_inline_block` (function, line 139) `static int children_all_inline_block(const lxb_dom_node_t *p, const css_sheet *sheet,
+           ...`
+  - `it` (function, line 167) `* without it (minified markup) keeps the row gapless -- the mixed case is a known limit. */
+stati...`
+  - `col_has_free_space` (function, line 192) `static int col_has_free_space(const css_style *cs)`
+  - `flex_column_flows_as_block` (function, line 197) `int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs,
+                   ...`
+  - `flex_column_flows_as_block_uncached` (function, line 206) `static int flex_column_flows_as_block_uncached(const lxb_dom_node_t *el, const css_style *cs,
+   ...`
+  - `fold_column_gap` (function, line 274) `static void fold_column_gap(const lxb_dom_node_t *el, css_style *cs,
+                            ...`
+  - `column_gap_candidate` (function, line 299) `static int column_gap_candidate(const lxb_dom_node_t *el, const css_sheet *sheet,
+               ...`
+  - `is_layout_container` (function, line 309) `int is_layout_container(const lxb_dom_node_t *el, const css_style *cs,
+                          ...`
+  - `css_has_hmargin` (function, line 341) `static int css_has_hmargin(const css_style *cs)`
+  - `stops_decoration` (function, line 352) `static int stops_decoration(const lxb_dom_node_t *p, const css_style *cs,
+                       ...`
+  - `item_sizes_itself` (function, line 388) `static int item_sizes_itself(const lxb_dom_node_t *el, const css_style *cs,
+                     ...`
+  - `li_is_list_item` (function, line 404) `int li_is_list_item(const lxb_dom_node_t *li, const css_sheet *sheet,
+                           ...`
+  - `pv_element_has_before` (function, line 481) `int pv_element_has_before(lxb_dom_node_t *n, const css_sheet *sheet,
+                            ...`
+  - `has_flow_content` (function, line 494) `int has_flow_content(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet,...`
+  - `subtree_has_own_text` (function, line 517) `int subtree_has_own_text(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+                   ...`
+  - `is_plain_wrapper` (function, line 539) `static int is_plain_wrapper(const lxb_dom_node_t *c, const css_style *cs)`
+  - `element_is_content_leaf_d` (function, line 551) `static int element_is_content_leaf_d(const lxb_dom_node_t *n, const css_sheet *sheet,
+           ...`
+  - `media_has_source` (function, line 577) `int media_has_source(const lxb_dom_node_t *n)`
+  - `element_is_content_leaf` (function, line 591) `int element_is_content_leaf(const lxb_dom_node_t *n, const css_sheet *sheet,
+                    ...`
+  - `resolve_context` (function, line 596) `void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+                       ...`
+  - `opens` (function, line 961) `* painter applies it when the box opens (band/shared context) — seeding
+             * it onto ru...`
+  - `css_inline_boxdeco` (function, line 1018) `css_inline_boxdeco(cs) &&
+                           !is_layout_item(p, sheet, style_cache))`
+  - `margins` (function, line 1061) `* margins (boxdef_from_style) and the painter applies them when
+                         * it ope...`
+  - `container` (function, line 1197) `* membership in this container (and none in any container further out,
+                 * since i...`
+  - `walk` (function, line 1321) `* far on this walk (they are all inside this element). */
+
+                        /* The innermo...`
+  - `float` (function, line 1467) `* genuinely nested float (oid != id) takes the deferred-column path. */
+    if (cont->float_oid =...`
+  - `collapse_ws` (function, line 1518) `char *collapse_ws(const char *s, size_t n)`
+  - `pv_frame_marked` (function, line 1539) `int pv_frame_marked(const lxb_dom_node_t *n)`
+  - `parse_dim` (function, line 1548) `int parse_dim(const lxb_char_t *s, size_t len)`
+  - `node_tag` (function, line 744) `&& node_tag(p) != LXB_TAG_TD && node_tag(p) != LXB_TAG_TH && is_inline_level_style(t, cs);`
+  - `outermost` (function, line 902) `* nearest IS the outermost (single-level float, old path). */ cont->float_oid = container_id(float_reg, p);`
+  - `context` (function, line 1041) `* context (Flexbox 3, 4): only a box keeps the margins inside. */ want_box = sized || is_flow_column_item(p, sheet...`
+  - `_POSIX_C_SOURCE` (macro, line 6) `#define _POSIX_C_SOURCE`
+- Depends on: `src/page_view_internal.h`
+
+## src/pv_links.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `pv_links_clear` (function, line 16) `void pv_links_clear(pv_links *l)`
+  - `pv_links_href` (function, line 24) `int pv_links_href(pv_links *l, const char *href, size_t len)`
+  - `pv_links_add` (function, line 41) `int pv_links_add(pv_links *l, dom_node_id node, int32_t href)`
+  - `pv_links_find` (function, line 54) `const char *pv_links_find(const pv_links *l, dom_node_id node)`
+  - `pv_links_copy` (function, line 60) `int pv_links_copy(pv_links *dst, const pv_links *src)`
+- Depends on: `include/freedom_config.h`, `include/page_view.h`
+
+## src/pv_live.c
+- Doc: oof_line: The line state of the flow while an out-of-flow region is walked: the region takes no...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `oof_line` (struct, line 14)
+  - `pending` (type_alias, line 14) `typedef struct oof_line { int in, pending;`
+  - `oof_line_step` (function, line 17) `static int oof_line_step(oof_line *o, int oof, int *pending_break, const lxb_dom_node_t **prev_bl...`
+  - `pv_build_live` (function, line 31) `pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
+                     ...`
+  - `build_tree` (function, line 42) `static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
+                 ...`
+  - `px` (function, line 674) `* the viewBox extent for intrinsic px (slashdot social-icon balloon). */
+                if (iw <...`
+  - `engine` (function, line 1749) `* layout engine (contiguous item gather) drops every cell onto its own row and
+         * a 2-col...`
+  - `url` (function, line 67) `* fetches and drops url()/@-rules). A NULL sheet is treated as empty by the css * module, so OOM here degrades to...`
+  - `inside` (function, line 159) `* page inside (the top one collapses with the first child's margin), so a * margin-only body stays box-less. */...`
+  - `control` (function, line 479) `* caret_color tints the caret of the focused control (2026-07-10). */ pv_set_text_ext(v, &ctl_ext);`
+  - `height` (function, line 760) `* times its height (jkanime's donghuas/ovas panes). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
+  - `it` (function, line 801) `* pipeline never fetches it (render_doc/the painter look the frame up). */ int fr = snprintf(frame_src, sizeof...`
+  - `downstream` (function, line 833) `* downstream (rp_evaluate rejects it). A bare <img> * with nothing to show keeps the old skip. */ const css_style...`
+  - `block_id` (function, line 946) `* box block_id (spec/float.md §7d, slashdot rail): without an * anchor the layout layer cannot position it and it...`
+  - `URL` (function, line 1089) `* path resolves it against the page URL (ln_resolve). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
+  - `content` (function, line 1159) `* gate is the SAME as for elements with content (is_block_like + * css_has_boxdeco): whether a box exists is decided...`
+  - `block` (function, line 1392) `* block (Gecko): it never resolves as its own block here. */ if (!br_oof) (void)oof_line_step(&oofl, 0...`
+  - `would` (function, line 1569) `* one its text would (bg), like the element's own text. */ pv_set_bgcolor(v, bg);`
+  - `flow` (function, line 1616) `* it is removed from flow (CSS 2.1 9.7), so neither a block change nor * a pending break may flush the band through...`
+  - `line` (function, line 1758) `* to paint an empty line (Wikipedia: 412 such runs = ~11000px of blank page);`
+  - `_POSIX_C_SOURCE` (macro, line 5) `#define _POSIX_C_SOURCE`
+- Depends on: `include/flat_tree.h`, `src/page_view_internal.h`
+
+## src/pv_media.c
+- Doc: srcset_slot_width: Parses a sizes attribute ("(max-width: 600px) 100vw, 50vw") and returns the...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `present` (function, line 15) `* when no width descriptors are present (density-only or bare URLs). */
+void srcset_best_url(cons...`
+  - `srcset_slot_width` (function, line 110) `int srcset_slot_width(const lxb_char_t *sizes, size_t slen,
+                              int vie...`
+  - `dimensions` (function, line 156) `* viewport dimensions (data: inline detection, <picture> <source> scanning). */
+void srcset_first...`
+  - `find_body` (function, line 188) `lxb_dom_node_t *find_body(lxb_dom_node_t *root)`
+  - `find_root_els` (function, line 195) `pv_root_els find_root_els(lxb_dom_node_t *root)`
+  - `root_style_dup` (function, line 208) `char *root_style_dup(const pv_root_els *roots)`
+  - `attributes` (function, line 224) `* carries those attributes (spec/css.md, "Root matcher"). */
+int root_els_match(void *ctx, const ...`
+  - `string` (function, line 235) `* Returns a heap string (caller frees) or NULL when neither carries a class —
+ * NULL simply mean...`
+  - `acquire_page_sheet` (function, line 271) `shc_sheet *acquire_page_sheet(lxb_dom_node_t *root, const char *extern_css,
+                     ...`
+  - `forms_free` (function, line 310) `void forms_free(form_table *ft)`
+  - `ascii_ieq` (function, line 317) `static int ascii_ieq(const char *s, const char *lit)`
+  - `attr_dup` (function, line 329) `char *attr_dup(lxb_dom_element_t *el, const char *name, size_t namelen)`
+  - `forms_add` (function, line 338) `int forms_add(form_table *ft, const lxb_dom_node_t *node)`
+  - `form_for` (function, line 358) `int form_for(const form_table *ft, const lxb_dom_node_t *n,
+                    const lxb_dom_nod...`
+  - `under_unrendered` (function, line 374) `static int under_unrendered(const lxb_dom_node_t *n, const lxb_dom_node_t *el)`
+  - `collect_text` (function, line 387) `char *collect_text(const lxb_dom_node_t *el)`
+  - `classify_input` (function, line 411) `pv_input_type classify_input(const char *type)`
+  - `_POSIX_C_SOURCE` (macro, line 6) `#define _POSIX_C_SOURCE`
+- Depends on: `src/page_view_internal.h`
+
+## src/pv_style.c
+- Doc: ua_face: if (cs->margin_bottom != CSS_LEN_UNSET) h -= (double)cs->margin_bottom; return (h >...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ua_face` (enum, line 400)
+  - `pseudo_is_oof` (function, line 11) `int pseudo_is_oof(const css_style *ps)`
+  - `pseudo_inline_box` (function, line 20) `int pseudo_inline_box(const css_style *ps)`
+  - `pseudo_is_block` (function, line 38) `int pseudo_is_block(const css_style *ps)`
+  - `pseudo_key` (function, line 44) `const void *pseudo_key(const lxb_dom_node_t *el, int which)`
+  - `pv_ptr_hash` (function, line 48) `static size_t pv_ptr_hash(const void *p)`
+  - `pv_cache_reindex` (function, line 56) `static void pv_cache_reindex(pv_style_cache *c)`
+  - `pv_style_cache_init` (function, line 66) `int pv_style_cache_init(pv_style_cache *c)`
+  - `pv_style_cache_free` (function, line 88) `void pv_style_cache_free(pv_style_cache *c)`
+  - `pv_style_cache_reserve` (function, line 109) `void pv_style_cache_reserve(pv_style_cache *c, size_t n)`
+  - `pv_cache_find` (function, line 134) `static long pv_cache_find(const pv_style_cache *cache, const lxb_dom_node_t *node)`
+  - `pv_cached_font_px` (function, line 149) `double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node)`
+  - `pv_cache_put` (function, line 154) `static void pv_cache_put(pv_style_cache *cache, const lxb_dom_node_t *node,
+                     ...`
+  - `pv_var_push` (function, line 204) `static const cvr_chain *pv_var_push(pv_style_cache *cache, cvr_table *own,
+                      ...`
+  - `pv_cq_push` (function, line 227) `static const cmq_container *pv_cq_push(pv_style_cache *cache, const lxb_dom_node_t *node,
+       ...`
+  - `pv_parent_element` (function, line 266) `lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el)`
+  - `pv_hint_attr` (function, line 273) `static const char *pv_hint_attr(void *ctx, const char *name, size_t *len)`
+  - `pv_cell_table` (function, line 294) `static lxb_dom_element_t *pv_cell_table(lxb_dom_element_t *el)`
+  - `pv_apply_pres_hints` (function, line 310) `static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs)`
+  - `css_width_declared` (function, line 390) `static int css_width_declared(const css_style *cs)`
+  - `attr_type_is` (function, line 395) `static int attr_type_is(const char *type, size_t tl, const char *want)`
+  - `input_face` (function, line 402) `static ua_face input_face(lxb_dom_element_t *el, lxb_tag_id_t t)`
+  - `ua_control_box` (function, line 420) `static void ua_control_box(css_style *cs, ua_face face)`
+  - `column_stretches` (function, line 455) `static int column_stretches(const css_style *cs)`
+  - `blockify_column_item` (function, line 463) `static void blockify_column_item(lxb_dom_element_t *el, css_style *cs)`
+  - `ua_fieldset` (function, line 482) `static void ua_fieldset(css_style *cs, double font)`
+  - `pv_resolve_block_sizes` (function, line 507) `static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in)`
+  - `cached_element_style_ref` (function, line 589) `const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet *sheet,
+        ...`
+  - `cached_element_style` (function, line 706) `css_style cached_element_style(lxb_dom_element_t *el, const css_sheet *sheet,
+                   ...`
+  - `inherited_text_color` (function, line 771) `int inherited_text_color(const lxb_dom_node_t *node, const css_sheet *sheet,
+                    ...`
+  - `is_inline_container_style` (function, line 784) `int is_inline_container_style(const css_style *cs)`
+  - `parent_is_author_container` (function, line 795) `int parent_is_author_container(const lxb_dom_node_t *node, const css_sheet *sheet,
+              ...`
+  - `settle_current_color` (function, line 826) `static void settle_current_color(pv_box_def *d, const lxb_dom_node_t *node,
+                     ...`
+  - `clears_floats` (function, line 838) `static int clears_floats(const css_style *cs)`
+  - `contains_floats` (function, line 843) `static int contains_floats(const lxb_dom_node_t *node, const css_style *cs,
+                     ...`
+  - `box_reg_id_ex` (function, line 866) `int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
+               ...`
+  - `cached_pseudo_style` (function, line 936) `css_style cached_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet,
+                    ...`
+  - `subtree_is_oof` (function, line 956) `int subtree_is_oof(const lxb_dom_node_t *el, const css_sheet *sheet,
+                          pv...`
+  - `px_or_0` (function, line 968) `static int px_or_0(int v)`
+  - `size` (function, line 978) `* viewBox natural size (~100px) instead of the CSS 40px, blowing up flex rows. */
+void apply_css_...`
+  - `css_replaced_h_fixed` (function, line 1007) `int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet,
+                         ...`
+  - `builder` (function, line 1025) `* unresolvable in this flat builder (no containing width in hand). box-sizing:border-box
+ * (the ...`
+  - `css_to_fx_justify` (function, line 1054) `int css_to_fx_justify(css_justify j)`
+  - `none` (function, line 871) `* inherited when it declares none (every hamburger bar and divider drawn as * a coloured empty box). A box cannot...`
+  - `_POSIX_C_SOURCE` (macro, line 6) `#define _POSIX_C_SOURCE`
+- Depends on: `src/page_view_internal.h`
+
+## src/pv_svg_markup.c
+- Doc: svm_escaped: while (nc < o->n + n + 1) nc *= 2; char *g = (char *)realloc(o->b, nc); if (g ==...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `svm_buf` (struct, line 16)
+  - `svm_put` (function, line 22) `static void svm_put(svm_buf *o, const char *s, size_t n)`
+  - `svm_puts` (function, line 38) `static void svm_puts(svm_buf *o, const char *s)`
+  - `svm_escaped` (function, line 41) `static void svm_escaped(svm_buf *o, const lxb_char_t *s, size_t n, int attr)`
+  - `svm_paint` (function, line 62) `static void svm_paint(svm_buf *o, const char *name, int v)`
+  - `svm_node` (function, line 74) `static void svm_node(svm_buf *o, const lxb_dom_node_t *n, int root, int depth,
+                  ...`
+  - `svm_href_id` (function, line 129) `static const lxb_char_t *svm_href_id(lxb_dom_element_t *el, size_t *n)`
+  - `svm_next` (function, line 139) `static const lxb_dom_node_t *svm_next(const lxb_dom_node_t *n, const lxb_dom_node_t *root)`
+  - `svm_by_id` (function, line 145) `static const lxb_dom_node_t *svm_by_id(const lxb_dom_node_t *root, const lxb_char_t *id, size_t n)`
+  - `svm_foreign_defs` (function, line 158) `static void svm_foreign_defs(svm_buf *o, const lxb_dom_node_t *svg, const css_sheet *sheet,
+     ...`
+  - `pv_svg_markup` (function, line 182) `char *pv_svg_markup(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache,
+     ...`
+  - `SVM_MAX_DEFS` (macro, line 60) `#define SVM_MAX_DEFS`
+- Depends on: `src/page_view_internal.h`
+
+## src/render_doc.c
+- Doc: rd_push: Appends one block, taking owned copies of text (required) and href (optional). *...
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `utf8_sanitized_dup` (function, line 28) `static char *utf8_sanitized_dup(const char *s)`
+  - `rd_push` (function, line 60) `static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
+                 ...`
+  - `rd_copy_font` (function, line 217) `static int rd_copy_font(rd_block *lb, const pv_run *r)`
+  - `rd_push_input` (function, line 229) `static int rd_push_input(rd_doc *d, int block_break, const pv_run *r)`
+  - `resolve_image_decision` (function, line 267) `static rdp_img_decision resolve_image_decision(rdp_caps caps, const char *top_level_url,
+        ...`
+  - `too` (function, line 301) `* that would not fit is cleared too (never truncated-and-fetched). */
+static void gate_box_image_...`
+  - `rd_build` (function, line 313) `rd_status rd_build(const pv_view *view, rdp_caps caps,
+                   const char *top_level_u...`
+  - `rd_free` (function, line 784) `void rd_free(rd_doc *d)`
+  - `rd_canvas_find` (function, line 802) `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href)`
+  - `rd_link_of` (function, line 807) `const char *rd_link_of(const rd_doc *d, dom_node_id node)`
+  - `rd_count` (function, line 811) `size_t rd_count(const rd_doc *d)`
+  - `rd_at` (function, line 815) `const rd_block *rd_at(const rd_doc *d, size_t i)`
+  - `rd_box_count` (function, line 820) `size_t rd_box_count(const rd_doc *d)`
+  - `rd_box_at` (function, line 824) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)`
+  - `rd_cont_count` (function, line 829) `size_t rd_cont_count(const rd_doc *d)`
+  - `rd_cont_at` (function, line 833) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)`
+  - `rd_kind_name` (function, line 838) `const char *rd_kind_name(rd_kind k)`
+  - `rd_block_heading_level` (function, line 852) `int rd_block_heading_level(const rd_block *b)`
+  - `rd_block_tag` (function, line 863) `const char *rd_block_tag(const rd_block *b)`
+  - `rd_input_label` (function, line 894) `const char *rd_input_label(int input_type)`
+  - `rd_input_invisible` (function, line 914) `int rd_input_invisible(int input_type)`
+  - `rd_image_label` (function, line 918) `const char *rd_image_label(rdp_img_decision d)`
+  - `rd_image_fail_label` (function, line 929) `const char *rd_image_fail_label(img_fail_reason reason)`
+  - `place` (function, line 257) `* judges it under the exact same policy an <img> already goes through: a data: * URI is judged in place (never...`
+  - `unset` (function, line 746) `* background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not...`
+- Depends on: `include/box_style.h`, `include/css.h`, `include/data_url.h`, `include/render_doc.h`, `include/url.h`, `include/util.h`
+
+## src/render_policy.c
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `rdp_caps_safe` (function, line 17) `rdp_caps rdp_caps_safe(void)`
+  - `rdp_is_tracking_pixel` (function, line 22) `int rdp_is_tracking_pixel(int w, int h)`
+  - `rdp_image_decision` (function, line 28) `rdp_img_decision rdp_image_decision(rdp_caps caps,
+                                    const char...`
+  - `rdp_img_reason` (function, line 60) `const char *rdp_img_reason(rdp_img_decision d)`
+  - `rdp_images_warning` (function, line 71) `const char *rdp_images_warning(void)`
+- Depends on: `include/data_url.h`, `include/render_policy.h`, `include/request_policy.h`
+
+## src/renderer.c
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `child_render` (function, line 25) `static void child_render(int wfd, const char *html, size_t len)`
+  - `read_field` (function, line 53) `static int read_field(int fd, char **out, size_t *out_len)`
+  - `rd_render_html` (function, line 70) `rd_status rd_render_html(const char *html, size_t len, rd_result *out)`
+  - `rd_result_free` (function, line 120) `void rd_result_free(rd_result *out)`
+  - `write_full` (function, line 40) `&& write_full(wfd, &tl, sizeof tl) == 0 && (tl == 0 || write_full(wfd, title, tl) == 0) && write_full(wfd, &xl...`
+  - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
+- Depends on: `include/html_parse.h`, `include/os_sandbox.h`, `include/renderer.h`, `include/util.h`
 
 ## src/req_meta.c
 - Doc: req_meta -- see include/req_meta.h and spec/req_meta.md.
@@ -80,377 +379,6 @@ Previous: [KB_src_p11.md](KB_src_p11.md)
             ...`
   - `srq_smooth` (function, line 110) `int srq_smooth(const srq_req *r, int root_smooth)`
 - Depends on: `include/scroll_req.h`
-
-## src/secure_fetch.c
-- Doc: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `body_sink` (struct, line 509)
-  - `tls_capture` (struct, line 522)
-  - `fetch_ctx` (struct, line 534)
-  - `sf_ws` (struct, line 1537)
-  - `sf_rcache_entry` (struct, line 1369)
-  - `sink` (type_alias, line 533) `typedef struct fetch_ctx { body_sink sink;`
-  - `ci_starts_with` (function, line 51) `static int ci_starts_with(const char *haystack, const char *prefix)`
-  - `ci_index` (function, line 63) `static long ci_index(const char *haystack, const char *needle)`
-  - `sf_share_lock` (function, line 79) `static void sf_share_lock(CURL *handle, curl_lock_data data,
-                          curl_lock_...`
-  - `sf_share_unlock` (function, line 85) `static void sf_share_unlock(CURL *handle, curl_lock_data data, void *userptr)`
-  - `sf_global_init` (function, line 92) `void sf_global_init(void)`
-  - `sf_cookie_line_matches` (function, line 113) `int sf_cookie_line_matches(const char *line, const char *host, const char *path,
-                ...`
-  - `sf_url_host_path` (function, line 168) `static int sf_url_host_path(const char *url, char *host, size_t hostsz,
-                         ...`
-  - `sf_cookie_header_for` (function, line 183) `size_t sf_cookie_header_for(const char *url, char *out, size_t outsz)`
-  - `sf_cookie_put` (function, line 212) `void sf_cookie_put(const char *url, const char *namevalue)`
-  - `sf_config_default` (function, line 233) `sf_config sf_config_default(void)`
-  - `header_value_clean` (function, line 264) `static int header_value_clean(const char *s)`
-  - `sf_user_agent_or_default` (function, line 270) `const char *sf_user_agent_or_default(const char *ua)`
-  - `sf_accept_language_or_default` (function, line 274) `const char *sf_accept_language_or_default(const char *lang)`
-  - `sf_impersonate_kex_groups` (function, line 278) `const char *sf_impersonate_kex_groups(void)`
-  - `sf_impersonate_tls13_ciphers` (function, line 279) `const char *sf_impersonate_tls13_ciphers(void)`
-  - `sf_validate_url` (function, line 283) `sf_status sf_validate_url(const char *url)`
-  - `sf_url_is_http` (function, line 291) `static int sf_url_is_http(const char *url)`
-  - `sf_check_tls_version` (function, line 303) `sf_status sf_check_tls_version(const char *negotiated_version)`
-  - `sf_check_group_is_pq` (function, line 308) `sf_status sf_check_group_is_pq(const char *negotiated_group)`
-  - `sf_check_chain_policy` (function, line 317) `sf_status sf_check_chain_policy(const sf_chain_info *chain, sf_policy policy)`
-  - `sf_enforce_policy` (function, line 327) `sf_status sf_enforce_policy(const char *tls_version, const char *group,
-                         ...`
-  - `copy_checked` (function, line 358) `static int copy_checked(char *dst, size_t dstsz, const char *src)`
-  - `sf_is_redirect_code` (function, line 367) `int sf_is_redirect_code(long http_code)`
-  - `sf_document_url` (function, line 374) `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap)`
-  - `sf_header_value` (function, line 387) `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz)`
-  - `sf_parse_location_header` (function, line 409) `sf_status sf_parse_location_header(const char *header_line, char *out, size_t outsz)`
-  - `sf_resolve_redirect` (function, line 427) `sf_status sf_resolve_redirect(const char *base_url, const char *location,
-                       ...`
-  - `sf_ci_prefix` (function, line 439) `static int sf_ci_prefix(const char *s, const char *p)`
-  - `sf_response_free` (function, line 479) `void sf_response_free(sf_response *resp)`
-  - `copy_bounded` (function, line 569) `static void copy_bounded(char *dst, size_t dstsz, const char *src)`
-  - `get_negotiated_group_name` (function, line 580) `static const char *get_negotiated_group_name(SSL *ssl)`
-  - `tls_capture_try` (function, line 613) `static void tls_capture_try(tls_capture *cap)`
-  - `tls_capture_from_ssl` (function, line 623) `static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl)`
-  - `header_cb` (function, line 649) `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)`
-  - `write_cb` (function, line 706) `static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)`
-  - `name_is_pq_sig` (function, line 738) `static int name_is_pq_sig(int pknid)`
-  - `inspect_chain` (function, line 748) `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)`
-  - `refused` (function, line 806) `* a private peer is then refused (fail closed). */
-static void sf_guard_init(fetch_ctx *ctx, cons...`
-  - `sf_guard_opensocket` (function, line 833) `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,
-                   ...`
-  - `sf_guard_prereq` (function, line 860) `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,
-           ...`
-  - `add_header` (function, line 933) `static int add_header(struct curl_slist **h, const char *line)`
-  - `sf_accept_encoding` (function, line 941) `static const char *sf_accept_encoding(void)`
-  - `add_header_kv` (function, line 947) `static int add_header_kv(struct curl_slist **h, const char *name, const char *value)`
-  - `sf_add_request_meta` (function, line 956) `static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const sf_config *local,...`
-  - `sf_trace_headers` (function, line 981) `static int sf_trace_headers(CURL *h, curl_infotype type, char *data, size_t size, void *u)`
-  - `sf_ssl_ctx_cb` (function, line 993) `static CURLcode sf_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)`
-  - `sf_setup_handle` (function, line 1011) `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,
-           ...`
-  - `redirect` (function, line 1096) `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a
-     * different orig...`
-  - `sf_perform_once` (function, line 1153) `static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_response *out,
-       ...`
-  - `sf_perform` (function, line 1337) `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,
-            ...`
-  - `sf_get` (function, line 1346) `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)`
-  - `sf_post` (function, line 1350) `sf_status sf_post(const char *url, const sf_config *cfg,
-                  const void *body, size...`
-  - `sf_rcache_clear` (function, line 1380) `void sf_rcache_clear(void)`
-  - `sf_rcache_set_backing` (function, line 1391) `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)`
-  - `rcache_put_ram` (function, line 1399) `static int rcache_put_ram(const char *from, const char *to, time_t now)`
-  - `sf_rcache_put` (function, line 1418) `int sf_rcache_put(const char *from, const char *to, time_t now)`
-  - `sf_rcache_get` (function, line 1428) `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)`
-  - `sf_get_follow` (function, line 1457) `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
-                ...`
-  - `ws_ssl_info_cb` (function, line 1529) `static void ws_ssl_info_cb(const SSL *ssl, int where, int ret)`
-  - `sf_ws_url_check` (function, line 1544) `sf_status sf_ws_url_check(const char *url)`
-  - `ws_free` (function, line 1556) `static void ws_free(sf_ws *ws)`
-  - `sf_ws_open` (function, line 1565) `sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)`
-  - `sf_ws_send` (function, line 1624) `sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)`
-  - `sf_ws_recv` (function, line 1647) `sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)`
-  - `sf_ws_fd` (function, line 1669) `int sf_ws_fd(const sf_ws *ws)`
-  - `sf_ws_close` (function, line 1676) `void sf_ws_close(sf_ws *ws)`
-  - `sf_may_resend` (function, line 1687) `int sf_may_resend(int idempotent, int request_sent)`
-  - `sf_fallback_policy` (function, line 1691) `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)`
-  - `sf_downgrade_of` (function, line 1712) `static int sf_downgrade_of(sf_policy p)`
-  - `sf_attempt_get` (function, line 1721) `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,
-        ...`
-  - `sf_attempt_post` (function, line 1727) `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,
-       ...`
-  - `sf_navigable` (function, line 1732) `static sf_status sf_navigable(sf_attempt_fn attempt, int idempotent, const char *url,
-           ...`
-  - `sf_get_follow_navigable` (function, line 1754) `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,
-            ...`
-  - `sf_post_navigable` (function, line 1759) `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
-                  ...`
-  - `module` (function, line 432) `* pure url module (DRY);`
-  - `progress` (function, line 518) `* transfer is in progress (via CURLINFO_TLS_SSL_PTR);`
-  - `database` (function, line 584) `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...`
-  - `group` (function, line 598) `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);`
-  - `this` (function, line 630) `* We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and...`
-  - `list` (function, line 1047) `* group list (a test forcing a classical KE) is honoured. */ curl_easy_setopt(curl, CURLOPT_SSL_EC_CURVES...`
-  - `configuration` (function, line 1242) `* configuration (version, curves, ciphers, verification) matches, and sf_enforce_policy still * runs on the live...`
-  - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
-  - `SF_GUARD_HOST_MAX` (macro, line 532) `#define SF_GUARD_HOST_MAX`
-  - `SF_RCACHE_SLOTS` (macro, line 1366) `#define SF_RCACHE_SLOTS`
-  - `SF_RCACHE_TTL_S` (macro, line 1367) `#define SF_RCACHE_TTL_S`
-- Depends on: `include/anti_fp.h`, `include/net_guard.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/url.h`, `include/wire_tls.h`, `include/xfer_loop.h`
-
-## src/sel_syntax.c
-- Doc: sel_syntax (sx_) -- is a selectors string well formed?
-- Layer: utility
-- Language: c
-- Symbols:
-  - `sx_in` (struct, line 11)
-  - `is_ws` (function, line 13) `static bool is_ws(unsigned char c)`
-  - `is_hex` (function, line 14) `static bool is_hex(unsigned char c)`
-  - `name_start` (function, line 17) `static bool name_start(unsigned char c)`
-  - `name_ch` (function, line 20) `static bool name_ch(unsigned char c)`
-  - `skip_ws` (function, line 23) `static size_t skip_ws(const sx_in *in, size_t p)`
-  - `escape` (function, line 37) `static size_t escape(const sx_in *in, size_t p)`
-  - `starts_escape` (function, line 51) `static bool starts_escape(const sx_in *in, size_t p)`
-  - `ident` (function, line 56) `static size_t ident(const sx_in *in, size_t p)`
-  - `string` (function, line 73) `static size_t string(const sx_in *in, size_t p)`
-  - `balanced` (function, line 86) `static size_t balanced(sx_in *in, size_t p, bool *nonempty)`
-  - `name_is` (function, line 106) `static bool name_is(const sx_in *in, size_t a, size_t b, const char *w)`
-  - `pseudo` (function, line 116) `static size_t pseudo(sx_in *in, size_t p)`
-  - `attribute` (function, line 139) `static size_t attribute(const sx_in *in, size_t p)`
-  - `ends_compound` (function, line 175) `static bool ends_compound(const sx_in *in, size_t p)`
-  - `compound` (function, line 182) `static size_t compound(sx_in *in, size_t p)`
-  - `complex_sel` (function, line 207) `static size_t complex_sel(sx_in *in, size_t p, bool relative)`
-  - `list` (function, line 227) `static size_t list(sx_in *in, size_t p, bool nested, bool relative)`
-  - `sx_valid` (function, line 237) `int sx_valid(const char *s, size_t n)`
-  - `FAIL` (macro, line 9) `#define FAIL`
-- Depends on: `include/sel_syntax.h`
-
-## src/settings_page.c
-- Doc: decode: Percent-decodes s[0..n) into out (cap bytes, terminated); '+' is a space.
-- Layer: presentation
-- Language: c
-- Symbols:
-  - `stp_buf` (struct, line 18)
-  - `stp_cat_info` (struct, line 60)
-  - `stp_box` (struct, line 458)
-  - `put` (function, line 24) `static void put(stp_buf *o, const char *s)`
-  - `putf` (function, line 33) `static void putf(stp_buf *o, const char *fmt, ...)`
-  - `put_esc` (function, line 44) `static void put_esc(stp_buf *o, const char *s)`
-  - `stp_cat_from_name` (function, line 85) `stp_cat stp_cat_from_name(const char *name, size_t n)`
-  - `stp_cat_name` (function, line 92) `const char *stp_cat_name(stp_cat c)`
-  - `is_lower_hex` (function, line 98) `static int is_lower_hex(char c)`
-  - `token_shape` (function, line 100) `static int token_shape(const char *t)`
-  - `stp_token_ok` (function, line 107) `int stp_token_ok(const char *a, const char *b)`
-  - `stp_token_from_bytes` (function, line 114) `void stp_token_from_bytes(const unsigned char bytes[STP_TOKEN_LEN / 2], char out[STP_TOKEN_LEN + 1])`
-  - `open_form` (function, line 202) `static void open_form(stp_buf *o, const stp_state *s, const char *marker)`
-  - `checkbox` (function, line 209) `static void checkbox(stp_buf *o, const char *name, int on, const char *label, const char *sub)`
-  - `radio` (function, line 216) `static void radio(stp_buf *o, const char *name, const char *value, int on, const char *label,
-   ...`
-  - `open_section` (function, line 224) `static void open_section(stp_buf *o, const stp_state *s, stp_cat c)`
-  - `section_general` (function, line 230) `static void section_general(stp_buf *o, const stp_state *s)`
-  - `section_privacy` (function, line 255) `static void section_privacy(stp_buf *o, const stp_state *s, const idn_config *id)`
-  - `section_network` (function, line 306) `static void section_network(stp_buf *o, const stp_state *s)`
-  - `text_field` (function, line 319) `static void text_field(stp_buf *o, const char *label, const char *name, const char *value)`
-  - `section_identity` (function, line 325) `static void section_identity(stp_buf *o, const stp_state *s, const idn_config *id)`
-  - `section_about` (function, line 362) `static void section_about(stp_buf *o, const stp_state *s)`
-  - `stp_render` (function, line 389) `size_t stp_render(const stp_state *s, char *out, size_t cap)`
-  - `hexval` (function, line 430) `static int hexval(char c)`
-  - `decode` (function, line 439) `static int decode(const char *s, size_t n, char *out, size_t cap)`
-  - `box_field` (function, line 475) `static int *box_field(stp_changes *c, unsigned bit)`
-  - `is_identity_key` (function, line 487) `static int is_identity_key(const char *k)`
-  - `stp_parse` (function, line 498) `void stp_parse(const char *query, const char *token, stp_changes *out)`
-  - `STP_OK` (macro, line 199) `#define STP_OK`
-  - `STP_NBOX` (macro, line 473) `#define STP_NBOX`
-  - `STP_KEY_MAX` (macro, line 495) `#define STP_KEY_MAX`
-  - `STP_VAL_MAX` (macro, line 496) `#define STP_VAL_MAX`
-- Depends on: `include/settings_page.h`
-
-## src/sha2.c
-- Doc: pad_tail: Pads the tail of a message into at most two blocks of `bs` bytes with a...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `sha_digest_len` (function, line 12) `size_t sha_digest_len(sha_alg alg)`
-  - `ieq` (function, line 22) `static int ieq(const char *a, const char *b)`
-  - `sha_alg_from_name` (function, line 31) `int sha_alg_from_name(const char *name, sha_alg *out)`
-  - `be32` (function, line 40) `static uint32_t be32(const uint8_t *p)`
-  - `be64` (function, line 43) `static uint64_t be64(const uint8_t *p)`
-  - `put32` (function, line 44) `static void put32(uint8_t *p, uint32_t v)`
-  - `put64` (function, line 45) `static void put64(uint8_t *p, uint64_t v)`
-  - `pad_tail` (function, line 49) `static size_t pad_tail(uint8_t *blk, size_t bs, size_t lenbytes, const uint8_t *tail, size_t tl,
-...`
-  - `sha1_block` (function, line 61) `static void sha1_block(uint32_t h[5], const uint8_t *p)`
-  - `sha256_block` (function, line 88) `static void sha256_block(uint32_t h[8], const uint8_t *p)`
-  - `sha512_block` (function, line 131) `static void sha512_block(uint64_t h[8], const uint8_t *p)`
-  - `sha_digest` (function, line 152) `int sha_digest(sha_alg alg, const void *data, size_t len, uint8_t *out)`
-  - `ROR32` (macro, line 8) `#define ROR32(x, n)`
-  - `ROL32` (macro, line 9) `#define ROL32(x, n)`
-  - `ROR64` (macro, line 10) `#define ROR64(x, n)`
-- Depends on: `include/sha2.h`
-
-## src/sheet_cache.c
-- Doc: sheet_cache -- see include/sheet_cache.h and spec/sheet_cache.md.
-- Layer: infrastructure
-- Language: c
-- Symbols:
-  - `shc_query` (struct, line 12)
-  - `shc_sheet` (struct, line 17)
-  - `shc_cache` (struct, line 31)
-  - `shc_probe` (struct, line 40)
-  - `shc_probe_match` (function, line 48) `static int shc_probe_match(void *ctx, const struct css_sel *sel)`
-  - `shc_queries_free` (function, line 68) `static void shc_queries_free(shc_query *q, size_t n)`
-  - `shc_dup` (function, line 73) `static char *shc_dup(const char *src, size_t len)`
-  - `shc_sheet_destroy` (function, line 82) `static void shc_sheet_destroy(shc_sheet *s)`
-  - `shc_new` (function, line 91) `shc_cache *shc_new(size_t max_text_bytes)`
-  - `shc_release` (function, line 98) `void shc_release(shc_sheet *s)`
-  - `shc_free` (function, line 103) `void shc_free(shc_cache *c)`
-  - `shc_css` (function, line 109) `const css_sheet *shc_css(const shc_sheet *s)`
-  - `shc_stats_get` (function, line 113) `void shc_stats_get(const shc_cache *c, shc_stats *out)`
-  - `shc_key_matches` (function, line 119) `static int shc_key_matches(const shc_sheet *s, const shc_key *k)`
-  - `shc_key_store` (function, line 141) `static int shc_key_store(shc_sheet *s, const shc_key *k)`
-  - `shc_acquire` (function, line 165) `shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key)`
-- Depends on: `include/css_select.h`, `include/freedom_config.h`, `include/sheet_cache.h`
-
-## src/smooth_scroll.c
-- Doc: smooth_scroll (sms_) -- spec/smooth_scroll.md.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `sms_init` (function, line 7) `void sms_init(sms_state *s, double pos)`
-  - `sms_jump` (function, line 15) `void sms_jump(sms_state *s, double pos)`
-  - `sms_retarget` (function, line 21) `void sms_retarget(sms_state *s, double target, double now_ms, double dur_ms)`
-  - `sms_sample` (function, line 35) `double sms_sample(sms_state *s, double now_ms)`
-  - `sms_goal` (function, line 59) `double sms_goal(const sms_state *s)`
-  - `sms_active` (function, line 64) `int sms_active(const sms_state *s)`
-- Depends on: `include/smooth_scroll.h`
-
-## src/style_set.c
-- Doc: has_layer: #include <stdlib.h> #include <string.h> static uint64_t fnv1a(const char *s, size_t...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `fnv1a` (function, line 7) `static uint64_t fnv1a(const char *s, size_t n)`
-  - `lower_ascii` (function, line 13) `static int lower_ascii(int c)`
-  - `has_layer` (function, line 18) `static int has_layer(const char *s, size_t n)`
-  - `sts_keep_mask` (function, line 30) `size_t sts_keep_mask(const char *const *txt, const size_t *len, size_t n, unsigned char *keep)`
-- Depends on: `include/style_set.h`
-
-## src/subreq_batch.c
-- Doc: subreq_batch -- see include/subreq_batch.h and spec/subreq_async.md.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `sqb_job` (struct, line 11)
-  - `sqb` (struct, line 24)
-  - `dup_n` (function, line 38) `static char *dup_n(const char *s, size_t n)`
-  - `res_clear` (function, line 47) `static void res_clear(sqb_res *r)`
-  - `job_free` (function, line 52) `static void job_free(sqb_job *j)`
-  - `batch_destroy` (function, line 59) `static void batch_destroy(sqb *b)`
-  - `job_main` (function, line 66) `static void *job_main(void *arg)`
-  - `sqb_new` (function, line 99) `sqb *sqb_new(int max_threads, sqb_run_fn run, void *ctx)`
-  - `sqb_new_owned` (function, line 103) `sqb *sqb_new_owned(int max_threads, sqb_run_fn run, void *ctx, void (*free_ctx)(void *))`
-  - `sqb_submit` (function, line 129) `int sqb_submit(sqb *b, int refused, const sqb_req *req)`
-  - `sqb_count` (function, line 160) `size_t sqb_count(const sqb *b)`
-  - `sqb_wait_all` (function, line 162) `void sqb_wait_all(sqb *b)`
-  - `all_done_locked` (function, line 170) `static int all_done_locked(const sqb *b)`
-  - `sqb_wait_ready` (function, line 175) `size_t sqb_wait_ready(sqb *b, long wait_ms, size_t *idx, size_t cap)`
-  - `sqb_remove` (function, line 197) `void sqb_remove(sqb *b, const size_t *idx, size_t k)`
-  - `sqb_result` (function, line 219) `const sqb_res *sqb_result(const sqb *b, size_t i)`
-  - `sqb_reset` (function, line 223) `void sqb_reset(sqb *b)`
-  - `sqb_abandon` (function, line 230) `void sqb_abandon(sqb *b)`
-  - `sqb_free` (function, line 253) `void sqb_free(sqb *b)`
-  - `_GNU_SOURCE` (macro, line 2) `#define _GNU_SOURCE`
-- Depends on: `include/subreq_batch.h`
-
-## src/svg_paint.c
-- Doc: svg_paint — Cairo back end for the shapes svg_render extracted.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `svp_alpha` (function, line 31) `static double svp_alpha(int opacity, int paint_opacity)`
-  - `svp_rect_path` (function, line 38) `static void svp_rect_path(cairo_t *cr, const sv_shape *sh)`
-  - `svp_shape_path` (function, line 73) `static void svp_shape_path(cairo_t *cr, const sv_image *img, const sv_shape *sh)`
-  - `svp_draw_text` (function, line 126) `static void svp_draw_text(cairo_t *cr, const sv_shape *sh, int current_rgb)`
-  - `svp_draw` (function, line 139) `void svp_draw(cairo_t *cr, const sv_image *img,
-              double x, double y, double w, doubl...`
-  - `svp_draw_ex` (function, line 144) `void svp_draw_ex(cairo_t *cr, const sv_image *img,
-                 double x, double y, double w,...`
-- Depends on: `include/css_color.h`, `include/freedom_config.h`, `include/svg_paint.h`
-
-## src/svg_raster.c
-- Doc: svg_raster -- SVG served as an image, rasterized inside the confined worker. spec/svg_raster.md.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `sr_ws` (function, line 14) `static int sr_ws(uint8_t c)`
-  - `sr_skip_past` (function, line 18) `static size_t sr_skip_past(const uint8_t *b, size_t i, size_t n, const char *end)`
-  - `sr_sniff` (function, line 25) `int sr_sniff(const uint8_t *bytes, size_t len)`
-  - `sr_rasterize` (function, line 50) `img_status sr_rasterize(const uint8_t *bytes, size_t len, img_pixels *out)`
-- Depends on: `include/svg_paint.h`, `include/svg_raster.h`, `include/svg_render.h`
-
-## src/svg_render.c
-- Doc: svg_render — inline <svg> markup -> a bounded list of geometric shapes.
-- Layer: presentation
-- Language: c
-- Symbols:
-  - `sv_attr` (struct, line 93)
-  - `sv_ctx` (struct, line 153)
-  - `sv_rule` (struct, line 318)
-  - `sv_sheet` (struct, line 326)
-  - `stroke` (type_alias, line 153) `typedef struct sv_ctx { int fill, stroke;`
-  - `r` (type_alias, line 325) `typedef struct sv_sheet { sv_rule r[SV_MAX_RULES];`
-  - `sv_is_space` (function, line 23) `static int sv_is_space(char c)`
-  - `sv_is_digit` (function, line 27) `static int sv_is_digit(char c)`
-  - `sv_lower` (function, line 29) `static char sv_lower(char c)`
-  - `sv_span_eq` (function, line 34) `static int sv_span_eq(const char *s, size_t n, const char *lit)`
-  - `sv_sep` (function, line 84) `static void sv_sep(const char *s, size_t n, size_t *i)`
-  - `sv_attr_get` (function, line 101) `static const char *sv_attr_get(const sv_attr *at, size_t nat, const char *name, size_t *len)`
-  - `sv_attr_num` (function, line 110) `static double sv_attr_num(const sv_attr *at, size_t nat, const char *name, double dflt)`
-  - `sv_mat_identity` (function, line 163) `static void sv_mat_identity(double *m)`
-  - `sv_mat_mul` (function, line 168) `static void sv_mat_mul(const double *a, const double *b, double *out)`
-  - `sv_parse_transform` (function, line 181) `static void sv_parse_transform(const char *s, size_t n, double *m)`
-  - `sv_style_next` (function, line 240) `static int sv_style_next(const char *s, size_t n, size_t *i,
-                         const char ...`
-  - `sv_apply_prop` (function, line 266) `static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
-                          const...`
-  - `sv_ident_ch` (function, line 331) `static int sv_ident_ch(char c)`
-  - `sv_rule_selector` (function, line 337) `static int sv_rule_selector(const char *s, size_t n, sv_rule *r)`
-  - `sv_sheet_parse` (function, line 361) `static void sv_sheet_parse(sv_sheet *sh, const char *s, size_t n)`
-  - `sv_sheet_collect` (function, line 404) `static void sv_sheet_collect(sv_sheet *sh, const char *m, size_t n)`
-  - `sv_has_token` (function, line 421) `static int sv_has_token(const char *l, size_t ln, const char *t, size_t tl)`
-  - `sv_rule_matches` (function, line 432) `static int sv_rule_matches(const sv_rule *r, const char *name, size_t nl,
-                       ...`
-  - `sv_apply_decls` (function, line 452) `static void sv_apply_decls(sv_ctx *ctx, const char *st, size_t sl)`
-  - `sv_ctx_from_attrs` (function, line 464) `static void sv_ctx_from_attrs(sv_ctx *ctx, const sv_attr *at, size_t nat,
-                       ...`
-  - `sv_ctx_from_inline_root` (function, line 489) `static void sv_ctx_from_inline_root(sv_ctx *ctx, const sv_attr *at, size_t nat, const sv_sheet *sh)`
-  - `sv_new_shape` (function, line 503) `static sv_shape *sv_new_shape(sv_image *im, int kind, const sv_ctx *ctx)`
-  - `sv_parse_points` (function, line 522) `static void sv_parse_points(sv_image *im, sv_shape *sh, const char *s, size_t n)`
-  - `sv_new_seg` (function, line 542) `static sv_seg *sv_new_seg(sv_image *im, sv_shape *sh)`
-  - `sv_seg_move` (function, line 550) `static int sv_seg_move(sv_image *im, sv_shape *sh, double x, double y)`
-  - `sv_seg_line` (function, line 557) `static int sv_seg_line(sv_image *im, sv_shape *sh, double x, double y)`
-  - `sv_seg_cubic` (function, line 564) `static int sv_seg_cubic(sv_image *im, sv_shape *sh,
-                        double x1, double y1,...`
-  - `sv_arc_to_cubics` (function, line 578) `static int sv_arc_to_cubics(sv_image *im, sv_shape *sh,
-                            double x0, do...`
-  - `sv_flag` (function, line 656) `static int sv_flag(const char *s, size_t n, size_t *i, double *out)`
-  - `sv_parse_path` (function, line 667) `static void sv_parse_path(sv_image *im, sv_shape *sh, const char *s, size_t n)`
-  - `sv_is_dropped_element` (function, line 825) `static int sv_is_dropped_element(const char *name, size_t n)`
-  - `sv_scan_attrs` (function, line 837) `static void sv_scan_attrs(const char *s, size_t n, size_t *i,
-                          sv_attr *...`
-  - `sv_skip_subtree` (function, line 883) `static void sv_skip_subtree(const char *s, size_t n, size_t *i, const char *name, size_t nlen)`
-  - `sv_collect_text` (function, line 915) `static void sv_collect_text(const char *s, size_t n, size_t *i, char *dst, size_t cap)`
-  - `sv_fit` (function, line 933) `void sv_fit(const sv_image *img, double dw, double dh,
-            double *scale, double *off_x, ...`
-  - `sv_parse` (function, line 957) `sv_status sv_parse(const char *markup, size_t len, sv_image *out)`
-  - `sv_parse_ex` (function, line 961) `sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fill)`
-  - `sv_parse_root` (function, line 965) `static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, int root_fill,
-    ...`
-  - `id` (function, line 312) `* one optional class and one optional id (comma lists split);`
-  - `point` (function, line 746) `* current point (SVG 8.3.6). */ int had = (prev == 'C' || prev == 'c' || prev == 'S' || prev == 's');`
-  - `SV_MAX_ATTRS` (macro, line 98) `#define SV_MAX_ATTRS`
-  - `SV_MAX_RULES` (macro, line 316) `#define SV_MAX_RULES`
-- Depends on: `include/css_color.h`, `include/svg_render.h`
 
 
 Next: [KB_src_p13.md](KB_src_p13.md)

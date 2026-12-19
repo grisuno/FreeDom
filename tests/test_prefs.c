@@ -37,6 +37,9 @@ static void test_init_defaults(void **state) {
     assert_int_equal(p.torify, 0);
     assert_int_equal(p.zoom_pct, 100);
     assert_int_equal(p.remember_history, 1);
+    assert_int_equal(p.smooth, 1);
+    assert_int_equal(p.disk_cache, 1);
+    assert_int_equal(p.impersonate, 0);
     assert_int_equal(p.bookmarks_len, 0);
     assert_int_equal(p.history_len, 0);
     prefs_free(&p);
@@ -92,6 +95,9 @@ static void test_roundtrip(void **state) {
     p.torify = 1;
     p.zoom_pct = 125;
     p.remember_history = 0;
+    p.smooth = 0;
+    p.disk_cache = 0;
+    p.impersonate = 1;
     int added = -1;
     assert_int_equal(prefs_bookmark_toggle(&p, "https://example.com/a",
                                            "Example A", &added), PREFS_OK);
@@ -121,6 +127,9 @@ static void test_roundtrip(void **state) {
     assert_int_equal(q.torify, 1);
     assert_int_equal(q.zoom_pct, 125);
     assert_int_equal(q.remember_history, 0);
+    assert_int_equal(q.smooth, 0);
+    assert_int_equal(q.disk_cache, 0);
+    assert_int_equal(q.impersonate, 1);
     assert_int_equal(q.bookmarks_len, 2);
     assert_string_equal(q.bookmarks[0].url, "https://example.com/a");
     assert_string_equal(q.bookmarks[0].title, "Example A");

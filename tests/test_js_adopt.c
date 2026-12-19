@@ -97,6 +97,36 @@ static void test_shadow_root_adopts_scoped(void **state) {
     tab_close(t);
 }
 
+/* Components that share one large sheet (every Lit + Tailwind site): the sheet is composed once, so
+ * the page's adopted CSS stays the sum of its sheets, and each list keeps its own order. */
+static void test_shared_sheet_is_composed_once(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    load(t, "<div id=w></div><script>"
+            "var big='.late{display:none}'; for(var i=0;i<3000;i++) big+='.u'+i+'{color:red;padding:'+(i%9)+'px;margin:0;border:0 solid blue}';"
+            "var sh=new CSSStyleSheet(); sh.replaceSync(big); var w=document.getElementById('w');"
+            "for(var k=0;k<60;k++){ var h=document.createElement('div'), sr=h.attachShadow({mode:'open'}), own=new CSSStyleSheet();"
+            " own.replaceSync('.p'+k+'{display:none} .late{display:block} :host{position:relative}');"
+            " sr.adoptedStyleSheets=[own,sh]; sr.innerHTML='<p class=p'+k+'>HID'+k+'</p><p class=p'+(k+1)+'>SEEN'+k+'</p><b class=late>LATE</b>';"
+            " w.appendChild(h); }</script>", &p);
+    assert_true(view_has_text(p.view, "SEEN0"));
+    assert_true(view_has_text(p.view, "SEEN59"));
+    assert_false(view_has_text(p.view, "HID0"));
+    assert_false(view_has_text(p.view, "HID59"));
+    assert_false(view_has_text(p.view, "LATE"));   /* the shared sheet comes last in every list */
+    tab_page_free(&p);
+    /* Adopting is not a DOM mutation, yet it restyles. */
+    run(t, "var s9=new CSSStyleSheet(); s9.replaceSync('p{display:none}');"
+           "w.firstChild.shadowRoot.adoptedStyleSheets=[s9]; 1");
+    assert_int_equal(tab_tick(t, 1, &p), TAB_OK);
+    assert_false(view_has_text(p.view, "SEEN0"));
+    assert_true(view_has_text(p.view, "SEEN59"));
+    tab_page_free(&p);
+    tab_close(t);
+}
+
 static void test_contract_errors(void **state) {
     (void)state;
     tab *t = NULL;
@@ -116,12 +146,95 @@ static void test_contract_errors(void **state) {
     tab_close(t);
 }
 
+static void check_title(const char *html, const char *want) {
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    load(t, html, &p);
+    assert_string_equal(p.title, want);
+    tab_page_free(&p);
+    tab_close(t);
+}
+
+/* spec/js_cssrule.md */
+static void test_rules_are_objects(void **state) {
+    (void)state;
+    check_title("<title>T</title><style>a{color:red}@media print{b{color:blue}}@supports (x:y){}</style><script>"
+                "var s=document.querySelector('style').sheet,r=s.cssRules;"
+                "document.title=[r.length,r[0] instanceof CSSStyleRule,r[0] instanceof CSSRule,r[0]===s.cssRules[0],"
+                " r[0].selectorText,r[0].style.color,r[0].type,r[0].cssText,r[1] instanceof CSSMediaRule,r[1].conditionText,"
+                " r[1].cssRules[0].style.color,r[1].cssRules[0].parentRule===r[1],r[1].cssRules[0].parentStyleSheet===s,"
+                " r[2] instanceof CSSSupportsRule,String(r),s instanceof CSSStyleSheet,s.ownerNode.tagName,"
+                " Array.from(r).length].join('|')</script>",
+                "3|true|true|true|a|red|1|a { color: red; }|true|print|blue|true|true|true|[object CSSRuleList]|true|STYLE|3");
+}
+
+static void test_rule_edits_reach_the_render(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    load(t, "<style>.a{color:red}@media all{.b{color:red}}</style><style id=e></style>"
+            "<p class=a>ALPHA</p><p class=b>BRAVO</p><p class=c>CHARLIE</p><p>KEEP</p>", &p);
+    assert_true(view_has_text(p.view, "ALPHA") && view_has_text(p.view, "BRAVO"));
+    tab_page_free(&p);
+    run(t, "var r=document.querySelector('style').sheet.cssRules; r[0].style.display='none';"
+           "r[1].cssRules[0].style.setProperty('display','none');"
+           "var i=document.getElementById('e').sheet.insertRule('.c{display:none}'); if(i!==0) throw 1; 1");
+    assert_int_equal(tab_tick(t, 1, &p), TAB_OK);
+    assert_non_null(p.view);
+    assert_false(view_has_text(p.view, "ALPHA"));
+    assert_false(view_has_text(p.view, "BRAVO"));
+    assert_false(view_has_text(p.view, "CHARLIE"));
+    assert_true(view_has_text(p.view, "KEEP"));
+    tab_page_free(&p);
+    run(t, "document.querySelector('style').sheet.cssRules[0].selectorText='.none';"
+           "document.getElementById('e').sheet.deleteRule(0); 1");
+    assert_int_equal(tab_tick(t, 1, &p), TAB_OK);
+    assert_non_null(p.view);
+    assert_true(view_has_text(p.view, "ALPHA"));
+    assert_true(view_has_text(p.view, "CHARLIE"));
+    tab_page_free(&p);
+    tab_close(t);
+}
+
+static void test_sheet_errors_and_owner(void **state) {
+    (void)state;
+    check_title("<title>T</title><style id=x></style><script>function e(f){try{f();return 'none'}catch(x){return x.name}}"
+                "var D=document.implementation.createHTMLDocument(''),b=D.createElement('style');"
+                "var loose=document.createElement('style').sheet; D.head.appendChild(b); b.sheet.insertRule('a{color:red}',0);"
+                "var s=document.getElementById('x').sheet, n=s.cssRules, c=new CSSStyleSheet();"
+                "document.title=[loose,b.sheet.cssRules[0] instanceof CSSStyleRule,b.sheet.cssRules.length,"
+                " e(function(){s.insertRule('a{}',9)}),e(function(){s.insertRule('')}),e(function(){s.insertRule('a{}b{}')}),"
+                " e(function(){s.insertRule('a')}),e(function(){s.deleteRule(0)}),n.length,s.insertRule('i{}'),n.length,"
+                " e(function(){new CSSStyleRule()}),e(function(){document.adoptedStyleSheets=[s]}),"
+                " document.styleSheets.length,document.styleSheets[0]===s].join('|')</script>",
+                "|true|1|IndexSizeError|SyntaxError|SyntaxError|SyntaxError|IndexSizeError|0|0|1|TypeError|NotAllowedError|1|true");
+}
+
+static void test_group_and_keyframes(void **state) {
+    (void)state;
+    check_title("<title>T</title><style>@keyframes k{from{top:0}to{top:9px}}@layer a,b;@media (min-width:1px){}"
+                ".p{color:red;& .q{color:blue}}@font-face{font-family:F;src:url(x)}</style><script>"
+                "var s=document.querySelector('style').sheet,r=s.cssRules;"
+                "r[2].insertRule('i{color:red}'); r[0].appendRule('50%{top:3px}'); r[0].deleteRule('from');"
+                "document.title=[r[0].name,r[0].cssRules.length,r[0].findRule('50%').style.top,r[1].nameList.join('+'),"
+                " r[2].cssRules.length,r[2].media.mediaText,r[3].style.length,r[3].cssRules.length,r[4].constructor.name,"
+                " r[4].style.getPropertyValue('font-family'),s.ownerNode.textContent.indexOf('i{color:red}')>0].join('|')</script>",
+                "k|2|3px|a+b|1|(min-width:1px)|1|1|CSSFontFaceRule|F|true");
+}
+
 int main(int argc, char **argv) {
     tab_worker_dispatch(argc, argv);
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_document_adopts_and_reacts),
+        cmocka_unit_test(test_rules_are_objects),
+        cmocka_unit_test(test_rule_edits_reach_the_render),
+        cmocka_unit_test(test_sheet_errors_and_owner),
+        cmocka_unit_test(test_group_and_keyframes),
         cmocka_unit_test(test_adopted_sheets_come_after_document_sheets),
         cmocka_unit_test(test_shadow_root_adopts_scoped),
+        cmocka_unit_test(test_shared_sheet_is_composed_once),
         cmocka_unit_test(test_contract_errors),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

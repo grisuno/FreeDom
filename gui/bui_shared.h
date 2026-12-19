@@ -22,6 +22,21 @@ int build_impersonate_optin(void);
 int freedom_write_dir(char *out, size_t cap);
 void aa_commit(browser_window *w);
 int add_current_host_to_list(browser_window *w, int sel);
+int host_list_edit(browser_window *w, int sel, const char *host, int add);
+void http_cache_enable(browser_window *w, int on);
+
+/* bui_settings.c: the native settings panel (spec/settings_page.md). */
+int settings_open(browser_window *w, const char *query);   /* query names the category; 0 ok */
+void settings_free(browser_window *w);
+int settings_shown(const browser_window *w);                /* this tab shows it */
+void settings_paint(cairo_t *cr, browser_window *w, double top, double h);
+void settings_press(browser_window *w, double x, double y);
+int settings_hover(browser_window *w, double x, double y);  /* returns the css_cursor */
+int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl); /* 1 = used */
+void settings_focus_search(browser_window *w);
+tf_field *settings_field(browser_window *w);                /* the field that has the keyboard, or NULL */
+void settings_field_changed(browser_window *w);
+
 void load_favorites(browser_window *w);
 void omni_refresh(browser_window *w);
 void profile_sync(browser_window *w);
@@ -166,12 +181,20 @@ ui_hot chrome_hot_at(const browser_window *w, double px, double py);
 int hot_actionable(const browser_window *w, ui_hot hot);
 am_layout menu_layout_of(const browser_window *w);
 void rc_float_clear(rc_state *s);
+int rc_box_is_open(const rc_state *s, int block_id);
+/* `clear` (css_clear) of an element whose collapsed top margin is `margin`: forgets the floats it
+ * clears and puts cur_top where the margin ends at their bottom, if that is lower (CSS 2.1 9.5.2).
+ * 1 when the clearance moved it. */
+int rc_float_clear_side(rc_state *s, int clear, double margin);
 double line_limit(const rc_state *s, double content_w);
 void rc_free(rc_layout *L);
+void snap_to_device(cairo_t *cr, double *x, double *y, double *w, double *h);
+void print_layout(FILE *fp, const rd_doc *doc, const rc_layout *Lp, double content_w);
 rc_box *rc_add_box(rc_layout *L);
 rc_frag *rc_add_frag(rc_layout *L);
 /* Keeps the first `lines` rows of a block whose content is rows [row0, nrow) and boxes
  * [box0, nbox), ending the last one with an ellipsis before x = right. */
+void drop_rows_past(rc_layout *L, size_t row0, size_t box0, double bottom);
 void clamp_lines(rc_layout *L, rc_state *s, size_t row0, size_t box0, int lines, double right);
 rc_row *rc_add_row(rc_layout *L);
 void content_font_ex(cairo_t *cr, double size, int bold, int italic, int family,
@@ -251,11 +274,15 @@ double item_inner_inset_max(const rd_doc *doc, size_t b0, size_t b1, int root);
 double measure_item_content_w(cairo_t *cr, const browser_window *w,
                                      const ui_theme *th, const rd_doc *doc,
                                      size_t b0, size_t b1);
+/* run_width_cap for a run flowing in the innermost open box: 0 (no cap) when that box is the run's own
+ * element, which already took the percentage. */
+double run_cap_in_box(const rc_state *s, const rd_doc *doc, const rd_block *b, double avail_w);
 double run_width_cap(const rd_block *b, double avail_w);
 double def_width_cap(const pv_box_def *d, double avail_w);
 double def_declared_width(const pv_box_def *d, double avail_w);
 double cont_gap_px(cairo_t *cr, const browser_window *w, const ui_theme *th,
                           const rd_doc *doc, const pv_cont_def *cd, size_t first_run);
+double item_least_w(const item_sides *sd);
 double item_declared_basis(const rd_doc *doc, const item_sides *sd,
                                   double content_w);
 double nested_cont_basis(cairo_t *cr, const browser_window *w,
@@ -275,12 +302,17 @@ size_t item_segment_end(const rd_doc *doc, size_t k, size_t end, int cid, int *s
 int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e);
 int empty_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
 void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th);
+void grow_record(rc_layout *L, const rc_grow_cont *c, const rc_grow_item *items);
+/* Spends `extra` px of new cross space inside the recorded flex container `cont_id` (its own box
+ * already grew). 0 = no such container. */
+int grow_container(rc_layout *L, int cont_id, double extra, unsigned depth);
 int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate);
 int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
 int item_at_level(const rd_doc *doc, const rd_block *bk, int cid);
 int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid);
 int cont_in_view(const rd_doc *doc, int cid);
 int root_cont_of(const rd_doc *doc, int cid);
+int collapse_into_parent(rc_layout *L, rc_state *s, double mt);
 int box_under(const rd_doc *doc, int child, int anc);
 /* Box `bid` lies strictly below the box `cbox` a container lays its items out in. */
 int box_inside_item(const rd_doc *doc, int bid, int cbox);
@@ -307,6 +339,41 @@ int box_path_has(const rd_doc *doc, int block_id, int want);
 int deepest_open_on_path(const rc_state *outer, const rd_doc *doc, int block_id);
 int float_in_pulled_column(const rd_block *bk, int founder_key);
 int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop);
+/* The box of float `key` when [start, end) is its subtree, else -1. */
+int float_founder_box(const rd_doc *doc, size_t start, size_t end, int key);
+/* Deferred float columns (bui_defer.c), shared with the band layout of bui_oof.c. */
+int defer_key_block(const rd_block *bk);
+int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end, const int *outer, int nouter);
+double float_group_pref_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t g0, size_t g1, double ctx_w);
+double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w);
+int run_width_in_float(const rd_doc *doc, const rd_block *b);
+void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, rc_defer *d);
+/* A run of collapsible white space outside any float: between two floats, or where a line would
+ * start, it makes no box (CSS 2.1 9.2.2.1, 16.6.1). */
+int blank_gap_run(const rd_block *b);
+/* One past the gap runs that start at k when another float of the same block follows them, else k. */
+size_t float_gap_end(const rd_doc *doc, size_t k);
+/* Lays runs [start, end), the subtree of box fbx (a float of group `key`, or an inline-block whose
+ * runs all have it), out as a block formatting context col_w wide at column-local `top` and merges
+ * it into L. valign: the css_valign of an inline-block, -1 for a float. Its height, margins included, or
+ * -1 (nothing emitted) on allocation failure. */
+double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc,
+                  size_t start, size_t end, int key, int fbx, double col_w, double top, int valign);
+/* An inline-block that run i starts and whose content takes several lines: laid out on its own and
+ * put on the open line as one atom. One past its last run, or i with nothing emitted when run i is
+ * not one (the one-line atoms of reconcile_boxes_below are cheaper and stay there). */
+size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
+                      const ui_theme *th, double content_w, const rd_doc *doc, size_t i);
+/* Moves such an atom from 0,0 to its place on the line that closes as row host_row (1-based). */
+void place_line_atom(rc_layout *L, const rc_ibox *ib, double x, double baseline_y, int host_row);
+/* Horizontal padding + border of a box in a line cb_w wide, and its whole border-box width. */
+double atom_edges(const pv_box_def *d, double cb_w);
+double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                        const rd_doc *doc, size_t run_i, int box_id, double cb_w);
+/* Places the float [start, end), met in the middle of a line, at the top of that line when it fits
+ * beside what the line already holds (CSS 2.1 9.5.1). 0 with nothing changed when it does not. */
+int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
+                      const ui_theme *th, double content_w, const rd_doc *doc, size_t start, size_t end);
 int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at);
 double box_shrink_width(cairo_t *cr, const browser_window *w,
                                const ui_theme *th, const rd_doc *doc,
@@ -334,6 +401,7 @@ void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
 int band_common_box(const rd_doc *doc, size_t start, size_t end);
 int band_shared_box(const rd_doc *doc, const rc_state *s,
                            size_t start, size_t end);
+int runs_share_float(const rd_doc *doc, size_t i, size_t j, int fid);
 void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                               rc_state *s, const ui_theme *th, double content_w,
                               const rd_doc *doc, size_t start, size_t end,
@@ -363,9 +431,9 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
 void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
                            double x, double y, double dw, double dh);
 int image_row_rect(const browser_window *w, const rd_block *blk, double left, double ry,
-                   double content_w, double *x, double *y, double *dw, double *dh, int *pending);
+                   double content_w, int flexed, double *x, double *y, double *dw, double *dh, int *pending);
 void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
-                            double left, double ry, double content_w, double row_h);
+                            double left, double ry, double content_w, double row_h, int flexed);
 void video_stop(browser_window *w);
 int video_read_frame(browser_window *w);
 int video_play(browser_window *w, const char *m3u8_url);
@@ -424,6 +492,10 @@ typedef struct repl_fx { const pv_box_def *def; rc_box box; } repl_fx;
 int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e,
                   double x, double y, double cw, double ch, repl_fx *fx);
 void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx);
+/* The width a replaced element of a content_w column is sized in: its own edges out, and such that its
+ * percentage width of it is its content width (CSS 2.1 10.3.2, box-sizing honoured). flexed: content_w is
+ * already the used width a flex container gave it. */
+double repl_avail(const rd_doc *doc, const rd_block *b, const repl_edges *e, double content_w, int flexed);
 double repl_row_shift(const rd_doc *doc, const rd_block *b, double slack);
 void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap,
                       double size, const rc_ext *x);
@@ -446,6 +518,11 @@ void ov_reconcile(cairo_t *cr, int *clip_stack, int *clip_depth,
 int box_forms_stacking_context(const pv_box_def *def);
 void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,
                                     double bx, double by, double bw, double bh);
+/* Opacity of the boxes around a flat-painted box or row (bui_stack.c). */
+int flow_row_transparent(const browser_window *w, int box, int stop);
+int flow_group_open(cairo_t *cr, const browser_window *w, int box, int stop, double *alpha);
+int flow_group_open_self(cairo_t *cr, const pv_box_def *def, const browser_window *w, double *alpha);
+void flow_group_close(cairo_t *cr, double alpha);
 void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms,
                                     const rc_box *mbx, double mox, double moy,
                                     const bui_mask_ctx *mc);

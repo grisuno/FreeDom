@@ -89,7 +89,7 @@ Extension action buttons and their popup panel (gui/bui_popup.c, spec/ext_pages.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_action_count`](#ext_action_count) (gui/bui_shared.h:555).
+> **Inherited:** Documentation from [`ext_action_count`](#ext_action_count) (gui/bui_shared.h:632).
 
 ---
 
@@ -175,7 +175,7 @@ slot of the open popup, -1 none
 | `w` | `browser_window *` |  |  |
 | `action` | `int` |  |  |
 
-> **Inherited:** Documentation from [`ext_panel_open`](#ext_panel_open) (gui/bui_shared.h:560).
+> **Inherited:** Documentation from [`ext_panel_open`](#ext_panel_open) (gui/bui_shared.h:637).
 
 *Calls:* [`ext_panel_close`](#ext_panel_close), [`ext_grant_active`](gui.bui_shared.h.md#ext_grant_active), [`gui_seed_extensions`](gui.bui_shared.h.md#gui_seed_extensions), [`now_ms`](gui.bui_shared.h.md#now_ms), [`redraw`](gui.bui_shared.h.md#redraw), [`tab_set_css_allowed`](src.tab.c.md#tab_set_css_allowed), [`tab_load_full`](src.tab_parent.c.md#tab_load_full)
 

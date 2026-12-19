@@ -143,6 +143,43 @@ static int list_append_host(const char *filename, const char *host) {
     return LIST_APPENDED;
 }
 
+/* The whole of one of the user's lists, NUL-terminated ("" when there is none). NULL: unreadable or OOM. */
+static char *list_text(const char *path) {
+    size_t len = 0;
+    uint8_t *raw = read_file_bounded(path, HCF_MAX_FILE_BYTES, &len);
+    if (raw == NULL && access(path, F_OK) == 0) return NULL;   /* there, but not readable: never replaced */
+    char *txt = (len <= HCF_MAX_FILE_BYTES) ? (char *)malloc(len + 1) : NULL;
+    if (txt != NULL) {
+        if (raw != NULL) memcpy(txt, raw, len);
+        txt[raw != NULL ? len : 0] = '\0';
+    }
+    free(raw);
+    return txt;
+}
+
+/* Replaces path with txt: a temporary beside it, then rename. */
+static int list_replace(const char *path, const char *txt) {
+    char tmp[PATH_MAX + 8];
+    int n = snprintf(tmp, sizeof tmp, "%s.XXXXXX", path);
+    if (n <= 0 || (size_t)n >= sizeof tmp) return LIST_ERR_PATH;
+    int fd = mkostemp(tmp, O_CLOEXEC);                /* 0600 */
+    if (fd < 0) return LIST_ERR_WRITE;
+    size_t left = strlen(txt);
+    const char *p = txt;
+    while (left > 0) {
+        ssize_t w = write(fd, p, left);
+        if (w < 0 && errno == EINTR) continue;
+        if (w <= 0) break;
+        p += w;
+        left -= (size_t)w;
+    }
+    int ok = (left == 0 && fsync(fd) == 0);
+    ok = (close(fd) == 0) && ok;
+    if (ok && rename(tmp, path) == 0) return LIST_APPENDED;
+    unlink(tmp);
+    return LIST_ERR_WRITE;
+}
+
 static void reload_host_list(browser_window *w, int sel) {
     net_ctx_lock(w);   /* the live page's deferred requests read the lists (gui_async_fetch) */
     if (sel == HOSTLIST_JS) {
@@ -154,6 +191,44 @@ static void reload_host_list(browser_window *w, int sel) {
     }
     net_ctx_unlock(w);
     if (sel == HOSTLIST_ALLOW) load_favorites(w);  /* refresh omnibox favorites */
+}
+
+static int rewrite_list(const char *file, const char *host, he_edit op) {
+    char real[PATH_MAX];                              /* a linked list keeps its link */
+    const char *path = realpath(file, real) != NULL ? real : file;
+    char *old = list_text(path);
+    if (old == NULL) return LIST_ERR_WRITE;
+    size_t cap = strlen(old) + strlen(host) + 4;
+    char *now = (char *)malloc(cap);
+    int r = LIST_ERR_WRITE;
+    if (now != NULL) {
+        he_status st = he_rewrite(old, host, op, now, cap);
+        r = st == HE_OK ? list_replace(path, now) : st == HE_ERR_INVALID_HOST ? LIST_ERR_HOST : LIST_ERR_WRITE;
+    }
+    free(now);
+    free(old);
+    return r;
+}
+
+/* Adds host to one of the lists, or takes it out of it, and reloads the filter. A host a
+ * read-only list still carries after that is taken out with "!host" (spec/hostblock.md). */
+int host_list_edit(browser_window *w, int sel, const char *host, int add) {
+    const char *file = (sel == HOSTLIST_BLOCK) ? "block.conf" : (sel == HOSTLIST_ALLOW) ? "allow.conf" : "js.conf";
+    hb_list side = (sel == HOSTLIST_BLOCK) ? HB_LIST_BLOCK : HB_LIST_ALLOW;
+    char line[HE_MAX_HOST + 2], dir[PATH_MAX], path[PATH_MAX];
+    if (he_make_line(host, line, sizeof line) != HE_OK) return LIST_ERR_HOST;
+    if (add && hb_lists(sel == HOSTLIST_JS ? w->js_hosts : w->hosts, side, host)) return LIST_DUPLICATE;
+    if (freedom_write_dir(dir, sizeof dir) != 0) return LIST_ERR_DIR;
+    int n = snprintf(path, sizeof path, "%s/%s", dir, file);
+    if (n <= 0 || (size_t)n >= sizeof path) return LIST_ERR_PATH;
+    int r = rewrite_list(path, host, add ? HE_EDIT_ADD : HE_EDIT_DROP);
+    if (r != LIST_APPENDED) return r;
+    reload_host_list(w, sel);
+    if (!add && hb_lists(sel == HOSTLIST_JS ? w->js_hosts : w->hosts, side, host)) {
+        r = rewrite_list(path, host, HE_EDIT_OFF);
+        reload_host_list(w, sel);
+    }
+    return r;
 }
 
 /* Commits the queued auto-allow hosts to allow.conf and reloads the filter. GUI thread only, and
@@ -202,7 +277,7 @@ int add_current_host_to_list(browser_window *w, int sel) {
         return 0;
     }
     char msg[HE_MAX_HOST + 80];
-    int r = list_append_host(filename, host);
+    int r = host_list_edit(w, sel, host, 1);
     if (r == LIST_DUPLICATE) {
         snprintf(msg, sizeof msg, "%s is already in %s.", host, filename);
         browser_set_status(&w->bs, msg, now_ms());
@@ -216,7 +291,6 @@ int add_current_host_to_list(browser_window *w, int sel) {
                                : "Cannot edit lists: write failed.", now_ms());
         return 0;
     }
-    reload_host_list(w, sel);
     snprintf(msg, sizeof msg, "Added %s to %s. Reload to apply.", host, filename);
     browser_set_status(&w->bs, msg, now_ms());
     render_current(w);

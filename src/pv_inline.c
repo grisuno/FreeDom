@@ -38,8 +38,8 @@ static int is_mono_tag(lxb_tag_id_t t) {
 void mono_generic_size(const pv_text_ext *ext, int *font_scale) {
     if (!ext->size_from_medium || ext->font_family != CSS_FF_MONO) return;
     if (ext->font_list[0] != '\0' && strcmp(ext->font_list, "monospace") != 0) return;
-    double pct = (*font_scale != 0) ? (double)*font_scale : 100.0;
-    *font_scale = round_pct(pct * FC_MONO_DEFAULT_PX / CL_INITIAL_FONT_SIZE);
+    double pct = (*font_scale != 0) ? (double)*font_scale : (double)CSS_FONT_ONE;
+    *font_scale = round_font(pct * FC_MONO_DEFAULT_PX / CL_INITIAL_FONT_SIZE);
 }
 
 /* Inline-level box (CSS 2.1 9.2.2): display inline or inline-block, or a tag the UA
@@ -194,8 +194,8 @@ static int col_has_free_space(const css_style *cs) {
     return cs->height > 0 && cs->height != CSS_LEN_AUTO && !CSS_LEN_IS_INTRINSIC(cs->height);
 }
 
-static int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs,
-                                      const css_sheet *sheet, pv_style_cache *cache) {
+int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs,
+                               const css_sheet *sheet, pv_style_cache *cache) {
     int verdict;
     if (cache != NULL && pv_ptrmap_get(&cache->flowcol, el, &verdict)) return verdict;
     verdict = flex_column_flows_as_block_uncached(el, cs, sheet, cache);
@@ -491,6 +491,23 @@ int pv_element_has_before(lxb_dom_node_t *n, const css_sheet *sheet,
     return bps.display != CSS_DISP_NONE && pseudo_generates_box(&bps);
 }
 
+int has_flow_content(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet,
+                     pv_style_cache *cache, int js_enabled, int reader, int depth) {
+    if (depth > PV_TEXTLESS_DEPTH_MAX) return 0;
+    for (lxb_dom_node_t *c = n->first_child; c != NULL; c = c->next) {
+        if (c->type == LXB_DOM_NODE_TYPE_TEXT) {
+            if (!text_node_is_blank(c)) return 1;
+            continue;
+        }
+        if (c->type != LXB_DOM_NODE_TYPE_ELEMENT || in_skipped_subtree(c, base, js_enabled) ||
+            in_hidden_subtree(c, base, sheet, cache, js_enabled) || in_closed_details_subtree(c, base) ||
+            (reader && in_boilerplate_subtree(c, base)) || subtree_is_oof(c, sheet, cache)) continue;
+        if (c->local_name == LXB_TAG_IMG || c->local_name == LXB_TAG_SVG || c->local_name == LXB_TAG_INPUT ||
+            has_flow_content(c, base, sheet, cache, js_enabled, reader, depth + 1)) return 1;
+    }
+    return 0;
+}
+
 /* True when the subtree holds no non-blank text of its own outside skipped /
  * hidden / closed-details subtrees -- exactly the text the walk could ever visit
  * (blank text is skipped at emit, hidden/skipped/closed text never is). Lets an
@@ -701,29 +718,12 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
             lxb_tag_id_t t = lxb_dom_element_tag_id(el);
             /* A read-only view of the memoized style (7 KB: copying it at every ancestor of every
              * run was the single biggest cost of the cascade). A private copy exists only for the
-             * levels this walk adjusts: a column-flex gap fold, or a <fieldset>'s UA defaults. */
+             * level this walk adjusts: a column-flex gap fold. */
             const css_style *cs = cached_element_style_ref(el, sheet, style_cache);
             css_style cs_own;
-            if (column_gap_candidate(p, sheet, style_cache) ||
-                (t == LXB_TAG_FIELDSET &&
-                 (cs->border_top_width == CSS_LEN_UNSET || cs->border_top_width <= 0 ||
-                  cs->pad_top == CSS_LEN_UNSET || cs->pad_top <= 0))) {
+            if (column_gap_candidate(p, sheet, style_cache)) {
                 cs_own = *cs;
                 fold_column_gap(p, &cs_own, sheet, style_cache);
-                if (t == LXB_TAG_FIELDSET) {
-                    if (cs_own.border_top_width == CSS_LEN_UNSET || cs_own.border_top_width <= 0) {
-                        cs_own.border_top_width = 1;  cs_own.border_right_width = 1;
-                        cs_own.border_bottom_width = 1; cs_own.border_left_width = 1;
-                        cs_own.border_top_style = CSS_BST_SOLID; cs_own.border_right_style = CSS_BST_SOLID;
-                        cs_own.border_bottom_style = CSS_BST_SOLID; cs_own.border_left_style = CSS_BST_SOLID;
-                        cs_own.border_top_color = 0xCCCCCC; cs_own.border_right_color = 0xCCCCCC;
-                        cs_own.border_bottom_color = 0xCCCCCC; cs_own.border_left_color = 0xCCCCCC;
-                    }
-                    if (cs_own.pad_top == CSS_LEN_UNSET || cs_own.pad_top <= 0) {
-                        cs_own.pad_top = 8; cs_own.pad_right = 8;
-                        cs_own.pad_bottom = 8; cs_own.pad_left = 8;
-                    }
-                }
                 cs = &cs_own;
             }
             /* The UA monospace of code/kbd/samp/tt sits below the element's own author
@@ -1037,7 +1037,11 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                                   (cs->bg_alpha == CSS_LEN_UNSET || cs->bg_alpha > 0)) ||
                                  cs->bg_grad_n >= 2 || cs->bg_image_url[0] != '\0';
                     /* A table cell laid out as a grid item is one too (tcell == p). */
-                    want_box = sized ||
+                    /* A flex column the block flow lays out, and each of its items, is a formatting
+                     * context (Flexbox 3, 4): only a box keeps the margins inside. */
+                    want_box = sized || is_flow_column_item(p, sheet, style_cache) ||
+                               (cs->display == CSS_DISP_FLEX &&
+                                flex_column_flows_as_block(p, cs, sheet, style_cache)) ||
                                ((has_deco || has_bg || css_has_hmargin(cs)) &&
                                 (is_layout_item(p, sheet, style_cache) || tcell == p));
                 }
@@ -1122,7 +1126,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
             if (!got_fs && cs->font_scale != 0) {
                 if (heading_here) heading_fs_own = 1;
                 if (cs->font_abs) {
-                    *font_scale = round_pct(cs->font_scale * fs_rel);
+                    *font_scale = round_font(cs->font_scale * fs_rel);
                     /* An absolute font-size REPLACES the user-agent heading scale
                      * only when the author declared it ON the heading (or inside
                      * it): that is a declaration for the same property on the same
@@ -1138,11 +1142,11 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                      * document lost its heading hierarchy. The multiplier is exact
                      * rather than approximate because font_scale is already a
                      * percent of the same 16px root that the UA base is built from,
-                     * so base(= scale x 16) x font_scale/100(= px/16) == scale x px. */
+                     * so base(= scale x 16) x font_scale(= px/16) == scale x px. */
                     *font_abs = (got_heading && !heading_here && !heading_fs_own) ? 0 : 1;
                     got_fs = 1;
                 } else {
-                    fs_rel *= (double)cs->font_scale / 100.0;
+                    fs_rel *= (double)cs->font_scale / CSS_FONT_ONE;
                     /* Clamp every step, not just the product: a hostile page nesting
                      * hundreds of `font-size:2em` must not overflow the accumulator. */
                     if (fs_rel > PV_FONT_REL_MAX) fs_rel = PV_FONT_REL_MAX;
@@ -1158,8 +1162,9 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
              * `none` = 0, which drops a link underline). -1 means still unset. */
             if (!got_deco && cs->text_decoration != -1) { *deco = cs->text_decoration; got_deco = 1; }
             if (!got_deco && stops_decoration(p, cs, sheet, style_cache)) {
-                /* A link's own UA underline is still its own: -1 leaves it to the painter. */
-                *deco = (node_tag(p) == LXB_TAG_A) ? -1 : 0;
+                /* The UA underline of the link the run is in -- this element or one inside it -- is
+                 * the link's own: -1 leaves it to the painter. */
+                *deco = (node_tag(p) == LXB_TAG_A || *href != NULL) ? -1 : 0;
                 got_deco = 1;
             }
             /* Nearest flex/grid container: derived from the SAME resolved css_style
@@ -1209,7 +1214,8 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                             cd->display = (cs->display == CSS_DISP_FLEX) ? BX_DISPLAY_FLEX
                                                                         : BX_DISPLAY_GRID;
                             cd->gap = (cs->gap >= 0) ? cs->gap : 0;
-                            cd->justify = css_to_fx_justify(cs->justify);
+                            cd->justify = (cs->display == CSS_DISP_GRID && cs->justify == CSS_JUSTIFY_UNSET)
+                                          ? FX_JUSTIFY_NORMAL : css_to_fx_justify(cs->justify);
                             /* grid_cols < 0 is the repeat(auto-fill) marker
                              * (-min_px, spec/css.md 2026-10-09): it MUST survive
                              * to layout_container, which counts tracks itself.
@@ -1471,7 +1477,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
      * stays RELATIVE to the block's user-agent size, which is exactly right for an
      * inline inside a heading (`<h1>big <span style="font-size:.5em">small</span>`). */
     if (!got_fs && fs_rel_any) {
-        *font_scale = round_pct(100.0 * fs_rel);
+        *font_scale = round_font(CSS_FONT_ONE * fs_rel);
         *font_abs = heading_fs_own;
     }
     ext->size_from_medium = !got_fs;
@@ -1497,8 +1503,15 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
         if (reg != NULL && cont->id >= 0 && (size_t)cont->id < reg->count)
             reg->def[cont->id].justify = cont->justify;
     }
-    if (box != NULL)
-        box->block_node = (reg != NULL) ? pv_node_map_id(reg->nodes, *block) : DOM_NODE_NONE;
+    if (box != NULL) {
+        /* A float is blockified (CSS 2.1 9.7): a run of a floated <span> is the span's, not the
+         * surrounding <p>'s, while a <p> inside a floated <div> is its own block. */
+        const lxb_dom_node_t *b = *block;
+        for (const lxb_dom_node_t *a = b; float_el != NULL && a != NULL; a = a->parent)
+            if (a == float_el) float_el = NULL;
+        if (float_el != NULL) b = float_el;
+        box->block_node = (reg != NULL) ? pv_node_map_id(reg->nodes, b) : DOM_NODE_NONE;
+    }
 }
 
 /* Collapses ASCII whitespace runs to a single space into a fresh buffer. */

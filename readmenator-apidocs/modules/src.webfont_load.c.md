@@ -129,7 +129,7 @@ Loader cursor: keys, budgets and counters shared across sheets so first-wins and
 
 ### `ref`
 
-`function` | [src/webfont_load.c:172](../../src/webfont_load.c#L172)
+`function` | [src/webfont_load.c:173](../../src/webfont_load.c#L173)
 
 ```c
 * their ref (the register call copies what it keeps). */ if (!is_data) free(fbytes);
@@ -149,7 +149,7 @@ Loader cursor: keys, budgets and counters shared across sheets so first-wins and
 
 ### `wf_load_document`
 
-`function` | [src/webfont_load.c:269](../../src/webfont_load.c#L269)
+`function` | [src/webfont_load.c:280](../../src/webfont_load.c#L280)
 
 ```c
 int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t nextern, const char *html, size_t html_len)
@@ -177,7 +177,7 @@ int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const 
 
 ### `wf_prefetch_document`
 
-`function` | [src/webfont_load.c:275](../../src/webfont_load.c#L275)
+`function` | [src/webfont_load.c:286](../../src/webfont_load.c#L286)
 
 ```c
 int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t nextern, const char *html, size_t html_len)

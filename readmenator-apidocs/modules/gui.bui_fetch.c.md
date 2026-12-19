@@ -411,13 +411,13 @@ int compute_page_js(const browser_window *w)
 
 ### `page_wc`
 
-`function` | [gui/bui_fetch.c:521](../../gui/bui_fetch.c#L521)
+`function` | [gui/bui_fetch.c:520](../../gui/bui_fetch.c#L520)
 
 ```c
 wc_caps page_wc(const browser_window *w)
 ```
 
-The capabilities of THIS page (webcaps): the user's toggles widened by the host's trust, or the browser's own internal page (js + css, never network).
+The capabilities of THIS page (webcaps): the user's toggles widened by the host's trust, or an extension's own page.
 
 One derivation for the load, every re-render and the Freebug REPL worker.
 
@@ -435,7 +435,7 @@ One derivation for the load, every re-render and the Freebug REPL worker.
 
 ### `wc_derive`
 
-`function` | [gui/bui_fetch.c:522](../../gui/bui_fetch.c#L522)
+`function` | [gui/bui_fetch.c:521](../../gui/bui_fetch.c#L521)
 
 ```c
 return wc_derive((wc_input)
@@ -457,7 +457,7 @@ return wc_derive((wc_input)
 
 ### `ext_page_index`
 
-`function` | [gui/bui_fetch.c:535](../../gui/bui_fetch.c#L535)
+`function` | [gui/bui_fetch.c:533](../../gui/bui_fetch.c#L533)
 
 ```c
 size_t ext_page_index(const browser_window *w, const char *url)
@@ -474,7 +474,7 @@ The installed extension whose own page url is (spec/ext_pages.md), or (size_t)-1
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`ext_page_index`](#ext_page_index) (gui/bui_shared.h:575).
+> **Inherited:** Documentation from [`ext_page_index`](#ext_page_index) (gui/bui_shared.h:652).
 
 *Called by:* [`gui_seed_extensions`](#gui_seed_extensions), [`wc_derive`](#wc_derive)
 
@@ -484,7 +484,7 @@ The installed extension whose own page url is (spec/ext_pages.md), or (size_t)-1
 
 ### `gui_seed_extensions`
 
-`function` | [gui/bui_fetch.c:541](../../gui/bui_fetch.c#L541)
+`function` | [gui/bui_fetch.c:539](../../gui/bui_fetch.c#L539)
 
 ```c
 void gui_seed_extensions(browser_window *w, tab *t, const char *url)
@@ -500,7 +500,7 @@ The user's WebExtension content scripts for a top document at url (spec/webext.m
 | `t` | `tab *` |  |  |
 | `url` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`gui_seed_extensions`](#gui_seed_extensions) (gui/bui_shared.h:121).
+> **Inherited:** Documentation from [`gui_seed_extensions`](#gui_seed_extensions) (gui/bui_shared.h:136).
 
 *Calls:* [`ext_page_index`](#ext_page_index)
 
@@ -510,7 +510,7 @@ The user's WebExtension content scripts for a top document at url (spec/webext.m
 
 ### `seed_session_cookies`
 
-`function` | [gui/bui_fetch.c:552](../../gui/bui_fetch.c#L552)
+`function` | [gui/bui_fetch.c:550](../../gui/bui_fetch.c#L550)
 
 ```c
 void seed_session_cookies(tab *t, int trusted, const char *url)
@@ -534,7 +534,7 @@ Seeds document.cookie for the next load from the ephemeral network jar (trusted 
 
 ### `seed_local_storage`
 
-`function` | [gui/bui_fetch.c:576](../../gui/bui_fetch.c#L576)
+`function` | [gui/bui_fetch.c:574](../../gui/bui_fetch.c#L574)
 
 ```c
 void seed_local_storage(browser_window *w, tab *t, int trusted)
@@ -556,7 +556,7 @@ Seeds the next load's localStorage from the window's in-memory store (trusted ho
 
 ### `collect_local_storage`
 
-`function` | [gui/bui_fetch.c:591](../../gui/bui_fetch.c#L591)
+`function` | [gui/bui_fetch.c:589](../../gui/bui_fetch.c#L589)
 
 ```c
 void collect_local_storage(browser_window *w, const tab_page *page)
@@ -577,7 +577,7 @@ Takes the page's changed localStorage (already validated by the tab reader) into
 
 ### `live_release`
 
-`function` | [gui/bui_fetch.c:649](../../gui/bui_fetch.c#L649)
+`function` | [gui/bui_fetch.c:647](../../gui/bui_fetch.c#L647)
 
 ```c
 void live_release(page_live *l)
@@ -597,7 +597,7 @@ The tab itself goes away: its worker, sockets, frames and console with it.
 
 ### `close_page_worker`
 
-`function` | [gui/bui_fetch.c:656](../../gui/bui_fetch.c#L656)
+`function` | [gui/bui_fetch.c:654](../../gui/bui_fetch.c#L654)
 
 ```c
 void close_page_worker(browser_window *w)
@@ -619,7 +619,7 @@ void close_page_worker(browser_window *w)
 
 ### `drop_repl_worker`
 
-`function` | [gui/bui_fetch.c:662](../../gui/bui_fetch.c#L662)
+`function` | [gui/bui_fetch.c:660](../../gui/bui_fetch.c#L660)
 
 ```c
 void drop_repl_worker(browser_window *w)
@@ -639,7 +639,7 @@ void drop_repl_worker(browser_window *w)
 
 ### `gui_viewport_w`
 
-`function` | [gui/bui_fetch.c:674](../../gui/bui_fetch.c#L674)
+`function` | [gui/bui_fetch.c:672](../../gui/bui_fetch.c#L672)
 
 ```c
 int gui_viewport_w(const browser_window *w)
@@ -663,7 +663,7 @@ Firefox at a 1012 px window matches min-width:1012px and never max-width:1000px;
 
 ### `schedule_js_tick`
 
-`function` | [gui/bui_fetch.c:688](../../gui/bui_fetch.c#L688)
+`function` | [gui/bui_fetch.c:686](../../gui/bui_fetch.c#L686)
 
 ```c
 void schedule_js_tick(browser_window *w, int next_ms)
@@ -688,7 +688,7 @@ The event loop fires it through the poll timeout; a 16 ms floor keeps a 0 ms cha
 
 ### `window`
 
-`function` | [gui/bui_fetch.c:723](../../gui/bui_fetch.c#L723)
+`function` | [gui/bui_fetch.c:721](../../gui/bui_fetch.c#L721)
 
 ```c
 * after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx = gui_net_ctx_new(w);
@@ -708,7 +708,7 @@ The event loop fires it through the poll timeout; a 16 ms floor keeps a 0 ms cha
 
 ### `fonts_drop`
 
-`function` | [gui/bui_fetch.c:781](../../gui/bui_fetch.c#L781)
+`function` | [gui/bui_fetch.c:779](../../gui/bui_fetch.c#L779)
 
 ```c
 void fonts_drop(pgl_fonts *f)
@@ -726,7 +726,7 @@ void fonts_drop(pgl_fonts *f)
 
 ### `fonts_sync`
 
-`function` | [gui/bui_fetch.c:790](../../gui/bui_fetch.c#L790)
+`function` | [gui/bui_fetch.c:788](../../gui/bui_fetch.c#L788)
 
 ```c
 void fonts_sync(browser_window *w)
@@ -748,7 +748,7 @@ Never opens the network.
 
 ### `show_images`
 
-`function` | [gui/bui_fetch.c:834](../../gui/bui_fetch.c#L834)
+`function` | [gui/bui_fetch.c:832](../../gui/bui_fetch.c#L832)
 
 ```c
 void show_images(browser_window *w)
@@ -770,7 +770,7 @@ Asks for the page's images; they land as they arrive, backgrounds near the viewp
 
 ### `ALIVE`
 
-`function` | [gui/bui_fetch.c:940](../../gui/bui_fetch.c#L940)
+`function` | [gui/bui_fetch.c:938](../../gui/bui_fetch.c#L938)
 
 ```c
 * keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */ fb_buffer_free(&w->live.console);
@@ -784,7 +784,7 @@ Asks for the page's images; they land as they arrive, backgrounds near the viewp
 
 ### `render_current_ex`
 
-`function` | [gui/bui_fetch.c:970](../../gui/bui_fetch.c#L970)
+`function` | [gui/bui_fetch.c:968](../../gui/bui_fetch.c#L968)
 
 ```c
 void render_current_ex(browser_window *w, int allow_js_nav)
@@ -811,7 +811,7 @@ For a page without network (about:, a local file): it lands before the call retu
 
 ### `render_current`
 
-`function` | [gui/bui_fetch.c:1033](../../gui/bui_fetch.c#L1033)
+`function` | [gui/bui_fetch.c:1031](../../gui/bui_fetch.c#L1031)
 
 ```c
 void render_current(browser_window *w)
@@ -835,7 +835,7 @@ A network page re-runs off this thread and swaps in when ready, keeping its scro
 
 ### `show_busy`
 
-`function` | [gui/bui_fetch.c:1066](../../gui/bui_fetch.c#L1066)
+`function` | [gui/bui_fetch.c:1064](../../gui/bui_fetch.c#L1064)
 
 ```c
 void show_busy(browser_window *w)
@@ -859,7 +859,7 @@ The fetch now runs on a worker thread, so the event loop keeps animating the spi
 
 ### `show_fetch_error`
 
-`function` | [gui/bui_fetch.c:1075](../../gui/bui_fetch.c#L1075)
+`function` | [gui/bui_fetch.c:1073](../../gui/bui_fetch.c#L1073)
 
 ```c
 void show_fetch_error(browser_window *w, const char *url, sf_status ss, int allowlisted)
@@ -886,7 +886,7 @@ Shared by the GET and POST async-result handlers so the message stays in one pla
 
 ### `identity_load`
 
-`function` | [gui/bui_fetch.c:1142](../../gui/bui_fetch.c#L1142)
+`function` | [gui/bui_fetch.c:1140](../../gui/bui_fetch.c#L1140)
 
 ```c
 void identity_load(browser_window *w)

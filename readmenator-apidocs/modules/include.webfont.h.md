@@ -1,12 +1,12 @@
 # `include/webfont.h`
 
-> Source: [include/webfont.h:1](../../include/webfont.h#L1) | language `h` | coverage 17.6% | [API index](../index.md)
+> Source: [include/webfont.h:1](../../include/webfont.h#L1) | language `h` | coverage 22.2% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`wf_ref`](#wf_ref), [`wf_list`](#wf_list)
 - **Type Aliases:** [`family`](#family)
-- **Functions:** [`wf_scan`](#wf_scan), [`wf_list_free`](#wf_list_free), [`boundaries`](#boundaries), [`wf_supported_format`](#wf_supported_format), [`wf_name_hash`](#wf_name_hash)
+- **Functions:** [`wf_scan`](#wf_scan), [`wf_list_free`](#wf_list_free), [`boundaries`](#boundaries), [`wf_supported_format`](#wf_supported_format), [`wf_name_hash`](#wf_name_hash), [`wf_weight_face`](#wf_weight_face)
 - **Macros:** [`WF_FAMILY_MAX`](#wf_family_max), [`WF_URL_MAX`](#wf_url_max), [`WF_FORMAT_MAX`](#wf_format_max), [`WF_MAX_REFS`](#wf_max_refs), [`WF_MAX_FACE_BYTES`](#wf_max_face_bytes), [`WF_MAX_TOTAL_BYTES`](#wf_max_total_bytes), [`WF_DATA_URL_MAX`](#wf_data_url_max)
 
 ## Type Diagram
@@ -45,7 +45,7 @@ typedef struct wf_ref
 
 #### `wf_ref.here`
 
-`method` | [include/webfont.h:38](../../include/webfont.h#L38)
+`method` | [include/webfont.h:40](../../include/webfont.h#L40)
 
 ```c
 * set with the decoded bytes owned here (freed by wf_list_free);
@@ -65,7 +65,7 @@ typedef struct wf_ref
 
 ### `wf_list`
 
-`struct` | [include/webfont.h:46](../../include/webfont.h#L46)
+`struct` | [include/webfont.h:48](../../include/webfont.h#L48)
 
 ```c
 typedef struct wf_list
@@ -97,7 +97,7 @@ Longer is rejected before * decoding (fail closed, no big allocation). define WF
 
 ### `wf_scan`
 
-`function` | [include/webfont.h:52](../../include/webfont.h#L52)
+`function` | [include/webfont.h:54](../../include/webfont.h#L54)
 
 ```c
 int wf_scan(const char *css, size_t len, wf_list *out);
@@ -121,7 +121,7 @@ int wf_scan(const char *css, size_t len, wf_list *out);
 
 ### `wf_list_free`
 
-`function` | [include/webfont.h:53](../../include/webfont.h#L53)
+`function` | [include/webfont.h:55](../../include/webfont.h#L55)
 
 ```c
 void wf_list_free(wf_list *l);
@@ -141,7 +141,7 @@ void wf_list_free(wf_list *l);
 
 ### `boundaries`
 
-`function` | [include/webfont.h:57](../../include/webfont.h#L57)
+`function` | [include/webfont.h:59](../../include/webfont.h#L59)
 
 ```c
 * boundaries (scan_inline accumulation, loader collection). */ void wf_ref_move(wf_ref *dst, wf_ref *src);
@@ -162,7 +162,7 @@ void wf_list_free(wf_list *l);
 
 ### `wf_supported_format`
 
-`function` | [include/webfont.h:60](../../include/webfont.h#L60)
+`function` | [include/webfont.h:62](../../include/webfont.h#L62)
 
 ```c
 int wf_supported_format(const char *fmt);
@@ -184,7 +184,7 @@ int wf_supported_format(const char *fmt);
 
 ### `wf_name_hash`
 
-`function` `inline` `static` | [include/webfont.h:69](../../include/webfont.h#L69)
+`function` `inline` `static` | [include/webfont.h:71](../../include/webfont.h#L71)
 
 ```c
 static inline unsigned wf_name_hash(const char *s, size_t n)
@@ -203,7 +203,32 @@ The worker hashes the cascaded first-name, the parent hashes scanned @font-face 
 
 **Returns:** `unsigned`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webfont_register.c.md#llvmfuzzertestoneinput), [`apply_decl`](src.css_rebase.c.md#apply_decl), [`tsh_webfont_register`](src.text_shape.c.md#tsh_webfont_register), [`WF_DATA_URL_MAX`](src.webfont_load.c.md#wf_data_url_max)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webfont_register.c.md#llvmfuzzertestoneinput), [`tsh_webfont_register`](src.text_shape.c.md#tsh_webfont_register), [`WF_DATA_URL_MAX`](src.webfont_load.c.md#wf_data_url_max)
+
+---
+
+<a id="wf_weight_face"></a>
+
+### `wf_weight_face`
+
+`function` `inline` `static` | [include/webfont.h:85](../../include/webfont.h#L85)
+
+```c
+static inline unsigned wf_weight_face(unsigned h, int weight)
+```
+
+The face of family `h` (a wf_name_hash) at a weight that is neither of the registry's two, 400 and 700: another name for the same family, which text_shape undoes (weights go by hundreds).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `h` | `unsigned` |  |  |
+| `weight` | `int` |  |  |
+
+**Returns:** `unsigned`
+
+*Called by:* [`pv_settle_weights`](src.page_view.c.md#pv_settle_weights)
 
 ---
 

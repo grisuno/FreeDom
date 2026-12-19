@@ -128,7 +128,7 @@ static int span_is_data(const char *span, size_t slen) {
 /* Appends one https ref; drops silently past WF_MAX_REFS (bounded, fail closed). */
 static void emit(wf_list *out, const char *family,
                  const char *url, size_t ulen,
-                 const char *format, int bold, int italic) {
+                 const char *format, int bold, int italic, int subset) {
     if (family == NULL || family[0] == '\0') return;
     if (url == NULL || ulen == 0 || ulen >= WF_URL_MAX) return;
     wf_ref *r = emit_slot(out);
@@ -138,13 +138,14 @@ static void emit(wf_list *out, const char *family,
     r->url[ulen] = '\0';
     r->bold = bold ? 1 : 0;
     r->italic = italic ? 1 : 0;
+    r->subset = subset;
 }
 
 /* Appends one data: ref, decoding the bytes NOW (a data: URL never fits url[];
  * the bytes ride the ref instead). Garbage/oversize decodes emit nothing. */
 static void emit_data(wf_list *out, const char *family,
                       const char *span, size_t slen,
-                      const char *format, int bold, int italic) {
+                      const char *format, int bold, int italic, int subset) {
     if (family == NULL || family[0] == '\0') return;
     if (span == NULL || slen == 0 || slen > WF_DATA_URL_MAX) return;
     char *tmp = (char *)malloc(slen + 1);
@@ -170,9 +171,56 @@ static void emit_data(wf_list *out, const char *family,
     r->url[0] = '\0';
     r->bold = bold ? 1 : 0;
     r->italic = italic ? 1 : 0;
+    r->subset = subset;
     r->is_data = 1;
     r->data_bytes = bytes;
     r->data_len = bn;
+}
+
+/* One hexadecimal run of a unicode-range token; '?' is a wildcard digit (lo takes 0, hi F). */
+static size_t range_hex(const char *s, size_t n, unsigned long *lo, unsigned long *hi) {
+    size_t i = 0;
+    *lo = *hi = 0;
+    for (; i < n && i < 6; ++i) {
+        int c = lower_ch(s[i]);
+        unsigned v;
+        if (c >= '0' && c <= '9') v = (unsigned)(c - '0');
+        else if (c >= 'a' && c <= 'f') v = (unsigned)(c - 'a') + 10u;
+        else if (c == '?') { *lo *= 16u; *hi = *hi * 16u + 15u; continue; }
+        else break;
+        *lo = *lo * 16u + v;
+        *hi = *hi * 16u + v;
+    }
+    return i;
+}
+
+/* Whether a unicode-range value (CSS Fonts 4 4.5) holds cp. One with no readable range is invalid,
+ * so the descriptor does not apply and every character is covered. */
+static int range_covers(const char *s, size_t n, unsigned long cp) {
+    int any = 0;
+    size_t i = 0;
+    while (i < n) {
+        if (lower_ch(s[i]) != 'u' || i + 1 >= n || s[i + 1] != '+') { ++i; continue; }
+        i += 2;
+        unsigned long lo, hi, lo2, hi2;
+        size_t k = range_hex(s + i, n - i, &lo, &hi);
+        if (k == 0) continue;
+        i += k;
+        if (i < n && s[i] == '-') {
+            k = range_hex(s + i + 1, n - i - 1, &lo2, &hi2);
+            if (k != 0) { hi = hi2; i += 1 + k; }
+        }
+        any = 1;
+        if (cp >= lo && cp <= hi) return 1;
+    }
+    return !any;
+}
+
+static int has_face(const wf_list *l, const char *family, int bold, int italic) {
+    for (size_t i = 0; i < l->count; ++i)
+        if (l->refs[i].bold == bold && l->refs[i].italic == italic &&
+            strcmp(l->refs[i].family, family) == 0) return 1;
+    return 0;
 }
 
 /* Parses one @font-face {...} body (bstart..bend, braces excluded) into the
@@ -180,10 +228,10 @@ static void emit_data(wf_list *out, const char *family,
  * A block without a usable family emits nothing. Malformed pieces are skipped,
  * never aborting the scan. */
 static void scan_face_block(const char *s, size_t bstart, size_t bend,
-                            wf_list *out) {
+                            wf_list *out, int *exact_out) {
     char family[WF_FAMILY_MAX];
     family[0] = '\0';
-    int bold = 0, italic = 0;
+    int bold = 0, italic = 0, subset = 0, exact = 1;
     size_t j = bstart;
     /* Pass 1: descriptors (family first, so src entries below inherit them). */
     while (j < bend) {
@@ -294,14 +342,21 @@ static void scan_face_block(const char *s, size_t bstart, size_t bend,
                         ++q;
                         digits = 1;
                     }
-                    if (digits && tmp[q] == '\0' && v >= 600) bold = 1;
+                    if (digits && tmp[q] == '\0') {
+                        bold = v >= 600;
+                        exact = v == 400 || v == 700;
+                    }
                 }
             }
             /* Any other 11-char name: not tracked, still consumed. */
+        } else if (nlen == 13 && ci_eq_span(s + na, 13, "unicode-range")) {
+            subset = !range_covers(s + vstart, vend - vstart, 'a');
         }
         j = (vend < bend) ? vend + 1 : bend;
     }
+    *exact_out = exact;
     if (family[0] == '\0') return;
+    if (subset && has_face(out, family, bold, italic)) return;
     /* Pass 2: every url() in src:, in order, with its format() hint. */
     j = bstart;
     while (j < bend) {
@@ -416,9 +471,9 @@ static void scan_face_block(const char *s, size_t bstart, size_t bend,
             }
             if (ub > ua) {
                 if (span_is_data(s + ua, ub - ua))
-                    emit_data(out, family, s + ua, ub - ua, fmt, bold, italic);
+                    emit_data(out, family, s + ua, ub - ua, fmt, bold, italic, subset);
                 else
-                    emit(out, family, s + ua, ub - ua, fmt, bold, italic);
+                    emit(out, family, s + ua, ub - ua, fmt, bold, italic, subset);
             }
             if (out->count >= WF_MAX_REFS) return;
         }
@@ -484,7 +539,10 @@ int wf_scan(const char *css, size_t len, wf_list *out) {
             }
             if (depth != 0) break;   /* unclosed: nothing more to scan safely */
         }
-        scan_face_block(css, bs + 1, be - 1, out);
+        size_t had = out->count;
+        int exact = 1;
+        scan_face_block(css, bs + 1, be - 1, out, &exact);
+        for (; had < out->count; ++had) out->refs[had].exact = exact;
         if (out->count >= WF_MAX_REFS) break;
         i = be;
     }

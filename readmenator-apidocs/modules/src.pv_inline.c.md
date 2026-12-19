@@ -1,10 +1,10 @@
 # `src/pv_inline.c`
 
-> Source: [src/pv_inline.c:1](../../src/pv_inline.c#L1) | language `c` | coverage 31.8% | [API index](../index.md)
+> Source: [src/pv_inline.c:1](../../src/pv_inline.c#L1) | language `c` | coverage 28.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`mono_generic_size`](#mono_generic_size), [`it`](#it), [`is_layout_container`](#is_layout_container), [`li_is_list_item`](#li_is_list_item), [`pv_element_has_before`](#pv_element_has_before), [`subtree_has_own_text`](#subtree_has_own_text), [`media_has_source`](#media_has_source), [`element_is_content_leaf`](#element_is_content_leaf), [`resolve_context`](#resolve_context), [`node_tag`](#node_tag), [`outermost`](#outermost), [`opens`](#opens), [`css_inline_boxdeco`](#css_inline_boxdeco), [`margins`](#margins), [`container`](#container), [`walk`](#walk), [`float`](#float), [`collapse_ws`](#collapse_ws), [`pv_frame_marked`](#pv_frame_marked), [`parse_dim`](#parse_dim)
+- **Functions:** [`mono_generic_size`](#mono_generic_size), [`it`](#it), [`flex_column_flows_as_block`](#flex_column_flows_as_block), [`is_layout_container`](#is_layout_container), [`li_is_list_item`](#li_is_list_item), [`pv_element_has_before`](#pv_element_has_before), [`has_flow_content`](#has_flow_content), [`subtree_has_own_text`](#subtree_has_own_text), [`media_has_source`](#media_has_source), [`element_is_content_leaf`](#element_is_content_leaf), [`resolve_context`](#resolve_context), [`node_tag`](#node_tag), [`outermost`](#outermost), [`opens`](#opens), [`css_inline_boxdeco`](#css_inline_boxdeco), [`context`](#context), [`margins`](#margins), [`container`](#container), [`walk`](#walk), [`float`](#float), [`collapse_ws`](#collapse_ws), [`pv_frame_marked`](#pv_frame_marked), [`parse_dim`](#parse_dim)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -13,57 +13,53 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_src_pv_inline_c__is_layout_container(["is_layout_container"])
+    n_src_pv_inline_c__flex_column_flows_as_block(["flex_column_flows_as_block"])
     n_src_pv_inline_c__media_has_source(["media_has_source"])
     n_src_pv_inline_c__node_tag(["node_tag"])
     n_src_pv_inline_c__resolve_context(["resolve_context"])
-    n_src_pv_inline_c__is_layout_container(["is_layout_container"])
     n_src_pv_inline_c__mono_generic_size(["mono_generic_size"])
     n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_pv_inline_c__it(["it"])
     n_src_page_view_internal_h__cached_element_style_ref["page_view_internal.cached_element_style_ref"]
     n_src_page_view_internal_h__text_node_is_blank["page_view_internal.text_node_is_blank"]
+    n_src_page_view_internal_h__pv_ptrmap_get["page_view_internal.pv_ptrmap_get"]
+    n_src_page_view_internal_h__pv_ptrmap_put["page_view_internal.pv_ptrmap_put"]
     n_src_pv_inline_c__li_is_list_item(["li_is_list_item"])
     n_src_pv_inline_c__pv_element_has_before(["pv_element_has_before"])
     n_src_page_view_internal_h__pseudo_generates_box["page_view_internal.pseudo_generates_box"]
     n_src_pv_style_c__cached_pseudo_style["pv_style.cached_pseudo_style"]
-    n_src_pv_inline_c__subtree_has_own_text(["subtree_has_own_text"])
+    n_src_pv_inline_c__has_flow_content(["has_flow_content"])
     n_src_page_view_internal_h__in_boilerplate_subtree["page_view_internal.in_boilerplate_subtree"]
     n_src_page_view_internal_h__in_closed_details_subtree["page_view_internal.in_closed_details_subtree"]
     n_src_page_view_internal_h__in_hidden_subtree["page_view_internal.in_hidden_subtree"]
     n_src_page_view_internal_h__in_skipped_subtree["page_view_internal.in_skipped_subtree"]
-    n_include_css_h__CSS_LEN_IS_INTRINSIC["css.CSS_LEN_IS_INTRINSIC"]
-    n_include_page_view_h__PV_RAISE["page_view.PV_RAISE"]
-    n_src_page_view_c__node_table_role["page_view.node_table_role"]
-    n_src_page_view_internal_h__box_reg_id_ex["page_view_internal.box_reg_id_ex"]
-    n_src_page_view_internal_h__causes_block_break["page_view_internal.causes_block_break"]
-    n_src_page_view_internal_h__cell_is_grid_item["page_view_internal.cell_is_grid_item"]
-    n_src_page_view_internal_h__container_id["page_view_internal.container_id"]
-    n_src_page_view_internal_h__css_has_boxdeco["page_view_internal.css_has_boxdeco"]
-    n_src_page_view_internal_h__font_color_attr["page_view_internal.font_color_attr"]
+    n_src_page_view_internal_h__subtree_is_oof["page_view_internal.subtree_is_oof"]
+    n_src_pv_inline_c__subtree_has_own_text(["subtree_has_own_text"])
+    n_src_pv_inline_c__is_layout_container --> n_src_pv_inline_c__flex_column_flows_as_block
     n_src_pv_inline_c__media_has_source --> n_src_pv_inline_c__node_tag
+    n_src_pv_inline_c__resolve_context --> n_src_pv_inline_c__flex_column_flows_as_block
     n_src_pv_inline_c__resolve_context --> n_src_pv_inline_c__is_layout_container
     n_src_pv_inline_c__mono_generic_size -.-> n_gui_bui_tabs_c__strcmp
     n_src_pv_inline_c__it -.-> n_src_page_view_internal_h__cached_element_style_ref
     n_src_pv_inline_c__it -.-> n_src_page_view_internal_h__text_node_is_blank
+    n_src_pv_inline_c__flex_column_flows_as_block -.-> n_src_page_view_internal_h__pv_ptrmap_get
+    n_src_pv_inline_c__flex_column_flows_as_block -.-> n_src_page_view_internal_h__pv_ptrmap_put
     n_src_pv_inline_c__li_is_list_item -.-> n_src_page_view_internal_h__cached_element_style_ref
     n_src_pv_inline_c__pv_element_has_before -.-> n_src_page_view_internal_h__cached_element_style_ref
     n_src_pv_inline_c__pv_element_has_before -.-> n_src_page_view_internal_h__pseudo_generates_box
     n_src_pv_inline_c__pv_element_has_before -.-> n_src_pv_style_c__cached_pseudo_style
+    n_src_pv_inline_c__has_flow_content -.-> n_src_page_view_internal_h__in_boilerplate_subtree
+    n_src_pv_inline_c__has_flow_content -.-> n_src_page_view_internal_h__in_closed_details_subtree
+    n_src_pv_inline_c__has_flow_content -.-> n_src_page_view_internal_h__in_hidden_subtree
+    n_src_pv_inline_c__has_flow_content -.-> n_src_page_view_internal_h__in_skipped_subtree
+    n_src_pv_inline_c__has_flow_content -.-> n_src_page_view_internal_h__subtree_is_oof
+    n_src_pv_inline_c__has_flow_content -.-> n_src_page_view_internal_h__text_node_is_blank
     n_src_pv_inline_c__subtree_has_own_text -.-> n_src_page_view_internal_h__in_boilerplate_subtree
     n_src_pv_inline_c__subtree_has_own_text -.-> n_src_page_view_internal_h__in_closed_details_subtree
     n_src_pv_inline_c__subtree_has_own_text -.-> n_src_page_view_internal_h__in_hidden_subtree
     n_src_pv_inline_c__subtree_has_own_text -.-> n_src_page_view_internal_h__in_skipped_subtree
     n_src_pv_inline_c__subtree_has_own_text -.-> n_src_page_view_internal_h__text_node_is_blank
-    n_src_pv_inline_c__resolve_context -.-> n_include_css_h__CSS_LEN_IS_INTRINSIC
-    n_src_pv_inline_c__resolve_context -.-> n_include_page_view_h__PV_RAISE
-    n_src_pv_inline_c__resolve_context -.-> n_src_page_view_c__node_table_role
-    n_src_pv_inline_c__resolve_context -.-> n_src_page_view_internal_h__box_reg_id_ex
-    n_src_pv_inline_c__resolve_context -.-> n_src_page_view_internal_h__cached_element_style_ref
-    n_src_pv_inline_c__resolve_context -.-> n_src_page_view_internal_h__causes_block_break
-    n_src_pv_inline_c__resolve_context -.-> n_src_page_view_internal_h__cell_is_grid_item
-    n_src_pv_inline_c__resolve_context -.-> n_src_page_view_internal_h__container_id
-    n_src_pv_inline_c__resolve_context -.-> n_src_page_view_internal_h__css_has_boxdeco
-    n_src_pv_inline_c__resolve_context -.-> n_src_page_view_internal_h__font_color_attr
 ```
 
 ## Functions
@@ -113,6 +109,33 @@ A bare generic monospace (the UA family of code/kbd/samp/tt/pre, or an author li
 
 ---
 
+<a id="flex_column_flows_as_block"></a>
+
+### `flex_column_flows_as_block`
+
+`function` | [src/pv_inline.c:197](../../src/pv_inline.c#L197)
+
+```c
+int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache *cache)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `el` | `lxb_dom_node_t *` |  |  |
+| `cs` | `css_style *` |  |  |
+| `sheet` | `css_sheet *` |  |  |
+| `cache` | `pv_style_cache *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`pv_ptrmap_get`](src.page_view_internal.h.md#pv_ptrmap_get), [`pv_ptrmap_put`](src.page_view_internal.h.md#pv_ptrmap_put)
+
+*Called by:* [`is_layout_container`](#is_layout_container), [`resolve_context`](#resolve_context)
+
+---
+
 <a id="is_layout_container"></a>
 
 ### `is_layout_container`
@@ -135,6 +158,8 @@ A flex/grid container that lays its children out itself (see above).
 | `cache` | `pv_style_cache *` |  |  |
 
 **Returns:** `int`
+
+*Calls:* [`flex_column_flows_as_block`](#flex_column_flows_as_block)
 
 *Called by:* [`resolve_context`](#resolve_context)
 
@@ -194,11 +219,39 @@ BEFORE-only by design: ::before has no pending mechanism, so entry emission (whi
 
 ---
 
+<a id="has_flow_content"></a>
+
+### `has_flow_content`
+
+`function` | [src/pv_inline.c:494](../../src/pv_inline.c#L494)
+
+```c
+int has_flow_content(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache *cache, int js_enabled, int reader, int depth)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `n` | `lxb_dom_node_t *` |  |  |
+| `base` | `lxb_dom_node_t *` |  |  |
+| `sheet` | `css_sheet *` |  |  |
+| `cache` | `pv_style_cache *` |  |  |
+| `js_enabled` | `int` |  |  |
+| `reader` | `int` |  |  |
+| `depth` | `int` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`in_boilerplate_subtree`](src.page_view_internal.h.md#in_boilerplate_subtree), [`in_closed_details_subtree`](src.page_view_internal.h.md#in_closed_details_subtree), [`in_hidden_subtree`](src.page_view_internal.h.md#in_hidden_subtree), [`in_skipped_subtree`](src.page_view_internal.h.md#in_skipped_subtree), [`subtree_is_oof`](src.page_view_internal.h.md#subtree_is_oof), [`text_node_is_blank`](src.page_view_internal.h.md#text_node_is_blank)
+
+---
+
 <a id="subtree_has_own_text"></a>
 
 ### `subtree_has_own_text`
 
-`function` | [src/pv_inline.c:500](../../src/pv_inline.c#L500)
+`function` | [src/pv_inline.c:517](../../src/pv_inline.c#L517)
 
 ```c
 int subtree_has_own_text(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache *cache, int js_enabled, int reader, int depth)
@@ -230,7 +283,7 @@ Lets an element whose only content would be generated (::before on an icon wrapp
 
 ### `media_has_source`
 
-`function` | [src/pv_inline.c:560](../../src/pv_inline.c#L560)
+`function` | [src/pv_inline.c:577](../../src/pv_inline.c#L577)
 
 ```c
 int media_has_source(const lxb_dom_node_t *n)
@@ -256,7 +309,7 @@ A source-less element has no frame to show but still has its CSS BOX (a `backgro
 
 ### `element_is_content_leaf`
 
-`function` | [src/pv_inline.c:574](../../src/pv_inline.c#L574)
+`function` | [src/pv_inline.c:591](../../src/pv_inline.c#L591)
 
 ```c
 int element_is_content_leaf(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache)
@@ -278,7 +331,7 @@ int element_is_content_leaf(const lxb_dom_node_t *n, const css_sheet *sheet, pv_
 
 ### `resolve_context`
 
-`function` | [src/pv_inline.c:579](../../src/pv_inline.c#L579)
+`function` | [src/pv_inline.c:596](../../src/pv_inline.c#L596)
 
 ```c
 void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, const char **href, size_t *href_len, const lxb_dom_node_t **block, int *heading, int *fg, int *bg, int *bold, int *italic, int *align, int *font_scale, int *font_abs, int *line_scale, int *deco, const lxb_dom_node_t **li, int *list_depth, int *ordered, pv_container_reg *reg, pv_cont_info *cont, pv_box_info *box, pv_text_ext *ext, pv_box_reg *box_reg, pv_container_reg *float_reg, int *block_id_out, pv_style_cache *style_cache, struct pv_flow_reg *flowreg)
@@ -317,7 +370,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const 
 | `style_cache` | `pv_style_cache *` |  |  |
 | `flowreg` | `struct pv_flow_reg *` |  |  |
 
-*Calls:* [`CSS_LEN_IS_INTRINSIC`](include.css.h.md#css_len_is_intrinsic), [`PV_RAISE`](include.page_view.h.md#pv_raise), [`node_table_role`](src.page_view.c.md#node_table_role), [`box_reg_id_ex`](src.page_view_internal.h.md#box_reg_id_ex), [`cached_element_style_ref`](src.page_view_internal.h.md#cached_element_style_ref), [`causes_block_break`](src.page_view_internal.h.md#causes_block_break), [`cell_is_grid_item`](src.page_view_internal.h.md#cell_is_grid_item), [`container_id`](src.page_view_internal.h.md#container_id), [`css_has_boxdeco`](src.page_view_internal.h.md#css_has_boxdeco), [`font_color_attr`](src.page_view_internal.h.md#font_color_attr), [`generates_box_style`](src.page_view_internal.h.md#generates_box_style), [`heading_level`](src.page_view_internal.h.md#heading_level) and 9 more
+*Calls:* [`CSS_LEN_IS_INTRINSIC`](include.css.h.md#css_len_is_intrinsic), [`PV_RAISE`](include.page_view.h.md#pv_raise), [`node_table_role`](src.page_view.c.md#node_table_role), [`box_reg_id_ex`](src.page_view_internal.h.md#box_reg_id_ex), [`cached_element_style_ref`](src.page_view_internal.h.md#cached_element_style_ref), [`causes_block_break`](src.page_view_internal.h.md#causes_block_break), [`cell_is_grid_item`](src.page_view_internal.h.md#cell_is_grid_item), [`container_id`](src.page_view_internal.h.md#container_id), [`css_has_boxdeco`](src.page_view_internal.h.md#css_has_boxdeco), [`font_color_attr`](src.page_view_internal.h.md#font_color_attr), [`generates_box_style`](src.page_view_internal.h.md#generates_box_style), [`heading_level`](src.page_view_internal.h.md#heading_level) and 10 more
 
 ---
 
@@ -394,11 +447,32 @@ css_inline_boxdeco(cs) && !is_layout_item(p, sheet, style_cache))
 
 ---
 
+<a id="context"></a>
+
+### `context`
+
+`function` | [src/pv_inline.c:1041](../../src/pv_inline.c#L1041)
+
+```c
+* context (Flexbox 3, 4): only a box keeps the margins inside. */ want_box = sized || is_flow_column_item(p, sheet, style_cache) || (cs->display == CSS_DISP_FLEX && flex_column_flows_as_block(p, cs, s
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `Flexbox` |  |  |  |
+| `4` |  |  |  |
+
+**Returns:** `only a box keeps the margins inside. */ want_box`
+
+---
+
 <a id="margins"></a>
 
 ### `margins`
 
-`function` | [src/pv_inline.c:1057](../../src/pv_inline.c#L1057)
+`function` | [src/pv_inline.c:1061](../../src/pv_inline.c#L1061)
 
 ```c
 * margins (boxdef_from_style) and the painter applies them when * it ope...
@@ -414,7 +488,7 @@ css_inline_boxdeco(cs) && !is_layout_item(p, sheet, style_cache))
 
 ### `container`
 
-`function` | [src/pv_inline.c:1192](../../src/pv_inline.c#L1192)
+`function` | [src/pv_inline.c:1197](../../src/pv_inline.c#L1197)
 
 ```c
 * membership in this container (and none in any container further out, * since it is out of flow with respect to those too), while the * container itself is still registered by the in-flow siblings that DO * belong to it. Without this an absolutely positioned sibling ate a * full item share and starved the growing items beside it. */ if (reg != NULL && (is_real || is_anon) && !oof_below)
@@ -437,7 +511,7 @@ css_inline_boxdeco(cs) && !is_layout_item(p, sheet, style_cache))
 
 ### `walk`
 
-`function` | [src/pv_inline.c:1315](../../src/pv_inline.c#L1315)
+`function` | [src/pv_inline.c:1321](../../src/pv_inline.c#L1321)
 
 ```c
 * far on this walk (they are all inside this element). */ /* The innermo...
@@ -459,7 +533,7 @@ css_inline_boxdeco(cs) && !is_layout_item(p, sheet, style_cache))
 
 ### `float`
 
-`function` | [src/pv_inline.c:1461](../../src/pv_inline.c#L1461)
+`function` | [src/pv_inline.c:1467](../../src/pv_inline.c#L1467)
 
 ```c
 * genuinely nested float (oid != id) takes the deferred-column path. */ if (cont->float_oid =...
@@ -479,7 +553,7 @@ css_inline_boxdeco(cs) && !is_layout_item(p, sheet, style_cache))
 
 ### `collapse_ws`
 
-`function` | [src/pv_inline.c:1505](../../src/pv_inline.c#L1505)
+`function` | [src/pv_inline.c:1518](../../src/pv_inline.c#L1518)
 
 ```c
 char *collapse_ws(const char *s, size_t n)
@@ -502,7 +576,7 @@ Collapses ASCII whitespace runs to a single space into a fresh buffer.
 
 ### `pv_frame_marked`
 
-`function` | [src/pv_inline.c:1526](../../src/pv_inline.c#L1526)
+`function` | [src/pv_inline.c:1539](../../src/pv_inline.c#L1539)
 
 ```c
 int pv_frame_marked(const lxb_dom_node_t *n)
@@ -522,7 +596,7 @@ int pv_frame_marked(const lxb_dom_node_t *n)
 
 ### `parse_dim`
 
-`function` | [src/pv_inline.c:1535](../../src/pv_inline.c#L1535)
+`function` | [src/pv_inline.c:1548](../../src/pv_inline.c#L1548)
 
 ```c
 int parse_dim(const lxb_char_t *s, size_t len)

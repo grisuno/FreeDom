@@ -59,7 +59,50 @@ shc_cache *child_sheets(child_state *cs) {
     return cs->sheets;
 }
 
+/* The document's dynamic state, or NULL without a document. */
+static cch_state *child_state_now(child_state *cs) {
+    return (cs->doc != NULL) ? cch_state_of((lxb_dom_node_t *)hp_document_root(cs->doc)) : NULL;
+}
+
+static unsigned child_state_serial(child_state *cs) {
+    const cch_state *s = child_state_now(cs);
+    return (s != NULL) ? s->serial : 0u;
+}
+
+void child_state_drawn(child_state *cs, double ms) {
+    const cch_state *s = child_state_now(cs);
+    if (s != NULL) cs->state_drawn = *s;
+    cs->view_ms = ms;
+}
+
+int child_state_stale(child_state *cs) {
+    const cch_state *s = child_state_now(cs);
+    if (s == NULL || s->serial == cs->state_drawn.serial || cs->hover_left) return 0;
+    int moved = cch_state_matters(shc_current(cs->sheets), &cs->state_drawn, s);
+    if (!moved) cs->state_drawn = *s;
+    return moved;
+}
+
+void child_pointer_state(child_state *cs, const char *events, dom_node_id node, int last) {
+    cch_state *s = child_state_now(cs);
+    if (s == NULL || cs->idx == NULL) return;
+    /* A page whose view takes long to derive keeps its resting look: a late hover is worse than none. */
+    const void *el = (cs->view_ms <= FC_HOVER_VIEW_MS) ? dom_native_node(cs->idx, node) : NULL;
+    const void *hover = s->hover, *active = s->active;
+    cs->hover_left = 0;
+    if (strstr(events, "mouseover") != NULL) hover = el;
+    else if (strstr(events, "mouseout") != NULL) { hover = NULL; cs->hover_left = !last; }
+    else if (strstr(events, "mousedown") != NULL) active = el;
+    else if (strstr(events, "mouseup") != NULL) active = NULL;
+    if (hover == s->hover && active == s->active) return;
+    s->hover = hover;
+    s->active = active;
+    ++s->serial;
+}
+
 void child_reset_page(child_state *cs) {
+    memset(&cs->state_drawn, 0, sizeof cs->state_drawn);
+    cs->hover_left = 0;
     pv_computed_free(cs->computed);
     cs->computed = NULL;
     if (cs->xport != NULL) cs->xseq = jx_port_seq(cs->xport);
@@ -146,10 +189,18 @@ static uint64_t computed_signature(dom_index *idx) {
  * retained sheet is a snapshot, so it is rebuilt when its inputs changed (a script added a
  * <style>, flipped a root theme class). 0 on success, -1 when any piece is missing. */
 int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
-                                double *font_px, int *inherited) {
+                                double *font_px, int *inherited, int *item) {
     if (cs->doc == NULL || cs->idx == NULL) return -1;
     /* An unchanged mutation count proves an unchanged tree, hence the same signature. */
     uint64_t gen = dom_mutation_count(cs->idx);
+    if (cs->computed_last.ok && cs->computed_last.node == h && cs->computed_last.gen == gen
+        && cs->computed_last.state == child_state_serial(cs)) {
+        *st = cs->computed_last.st;
+        *font_px = cs->computed_last.font_px;
+        *inherited = cs->computed_last.inherited;
+        *item = cs->computed_last.item;
+        return 0;
+    }
     uint64_t sig = (cs->computed != NULL && gen == cs->computed_gen) ? cs->computed_sig
                                                                       : computed_signature(cs->idx);
     cs->computed_gen = gen;
@@ -162,7 +213,15 @@ int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
     }
     const void *native = dom_native_node(cs->idx, h);
     if (cs->computed == NULL || native == NULL
-        || pv_computed_get(cs->computed, native, st, font_px, inherited) != 0) return -1;
+        || pv_computed_get(cs->computed, native, st, font_px, inherited, item) != 0) return -1;
+    cs->computed_last.ok = 1;
+    cs->computed_last.node = h;
+    cs->computed_last.gen = gen;
+    cs->computed_last.state = child_state_serial(cs);
+    cs->computed_last.st = *st;
+    cs->computed_last.font_px = *font_px;
+    cs->computed_last.inherited = *inherited;
+    cs->computed_last.item = *item;
     return 0;
 }
 
@@ -191,7 +250,8 @@ int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t
     css_style st;
     double font_px = 0.0;
     int inherited = -1;
-    if (child_computed_style(cs, h, &st, &font_px, &inherited) != 0) return 0;
+    int item = 0;
+    if (child_computed_style(cs, h, &st, &font_px, &inherited, &item) != 0) return 0;
     /* HTML 15.3.1: `[hidden]{display:none}` is a UA rule -- an author display wins over it,
      * exactly as the renderer applies it (page_view in_hidden_subtree). */
     if (st.display == CSS_DISP_UNSET && dom_get_attribute(cs->idx, h, "hidden", NULL) != NULL)
@@ -202,7 +262,7 @@ int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t
     if (tag != NULL && tl < sizeof tagbuf) { memcpy(tagbuf, tag, tl); tagbuf[tl] = '\0'; }
     else tagbuf[0] = '\0';
     for (char *c = tagbuf; *c != '\0'; ++c) if (*c >= 'A' && *c <= 'Z') *c = (char)(*c + 32);
-    ccm_input in = { &st, font_px, inherited, tagbuf[0] != '\0' ? tagbuf : NULL };
+    ccm_input in = { &st, font_px, inherited, tagbuf[0] != '\0' ? tagbuf : NULL, item };
     return (int)ccm_get(&in, prop, out, cap);
 }
 
@@ -576,7 +636,7 @@ int child_load(child_state *cs, const char *html, size_t len, int run_js,
     prof_lap("js-net-install", &pt);
     /* A page whose scripts will run is sealed later, after the trusted runtime is enabled
      * (child_handle_load); one that runs none is sealed here, for the REPL. */
-    if (!run_js) (void)jn_seal(js);
+    if (!run_js) { (void)jn_seal(js); (void)jnm_install(js); }
 
     cs->doc = doc; cs->idx = idx; cs->js = js;
     return 0;
@@ -590,6 +650,19 @@ static int write_field(int fd, const char *s) {
     if (len != 0 && tab_write_full(fd, s, len) != 0) return -1;
     return 0;
 }
+
+static int write_links(int wfd, const pv_links *l) {
+    uint32_t h[2] = { (uint32_t)l->nhref, (uint32_t)l->n };
+    if (tab_write_full(wfd, h, sizeof h) != 0) return -1;
+    for (size_t i = 0; i < l->nhref; ++i)
+        if (write_field(wfd, l->href[i]) != 0) return -1;
+    for (size_t i = 0; i < l->n; ++i) {
+        int32_t e[2] = { (int32_t)l->entry[i].node, l->entry[i].href };
+        if (tab_write_full(wfd, e, sizeof e) != 0) return -1;
+    }
+    return 0;
+}
+
 int write_view(int wfd, const pv_view *v) {
     int saved_armed = tl_wbuf.armed, saved_fd = tl_wbuf.fd;
     tl_wbuf.fd = wfd;
@@ -601,6 +674,7 @@ int write_view(int wfd, const pv_view *v) {
     tl_wbuf.fd = saved_fd;
     return rc;
 }
+
 static int write_view_raw(int wfd, const pv_view *v) {
     size_t n = pv_count(v);
     if (tab_write_full(wfd, &n, sizeof n) != 0) return -1;
@@ -962,6 +1036,7 @@ static int write_view_raw(int wfd, const pv_view *v) {
             (int32_t)bd->vcenter,
             /* the box reaches below its floats, tanda 126 */
             (int32_t)bd->holds_floats,
+            (int32_t)bd->clear,
         };
         if (tab_write_full(wfd, f, sizeof f) != 0) return -1;
         /* background-image url() text, 2026-07-16: length-prefixed like the run
@@ -990,7 +1065,7 @@ static int write_view_raw(int wfd, const pv_view *v) {
     if (tab_write_full(wfd, &nc, sizeof nc) != 0) return -1;
     for (size_t ci = 0; ci < nc; ++ci) {
         const pv_cont_def *cd = pv_cont_at(v, ci);
-        int32_t cf[30 + 3 * PV_GRID_TRACKS];
+        int32_t cf[31 + 3 * PV_GRID_TRACKS];
         size_t k = 0;
         cf[k++] = (int32_t)cd->parent_id;
         cf[k++] = (int32_t)cd->parent_item;
@@ -1010,6 +1085,7 @@ static int write_view_raw(int wfd, const pv_view *v) {
         cf[k++] = (int32_t)cd->anon_row;
         cf[k++] = (int32_t)cd->is_table;
         cf[k++] = (int32_t)cd->box_own;
+        cf[k++] = (int32_t)cd->is_item;
         /* item flex props of a nested container (2026-08-01; read_view mirrors). */
         cf[k++] = (int32_t)cd->item_grow;
         cf[k++] = (int32_t)cd->item_shrink;
@@ -1053,7 +1129,7 @@ static int write_view_raw(int wfd, const pv_view *v) {
                 || tab_write_full(wfd, c->data, (size_t)c->stride * c->h) != 0) return -1;
         }
     }
-    return 0;
+    return write_links(wfd, &v->links);
 }
 
 /* Console section (Freebug): [n:int32] then per entry

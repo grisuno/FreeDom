@@ -993,7 +993,7 @@ static void settle_wide_font(const char *val, css_decl *d, int n) {
     for (int k = 0; k < n; ++k) {
         if (d[k].wide != 1) continue;
         switch (d[k].prop) {
-            case P_FONTSIZE:   d[k].ival = 100; d[k].wide = 2; break;
+            case P_FONTSIZE:   d[k].ival = CSS_FONT_ONE; d[k].wide = 2; break;
             case P_FONTABS:    d[k].ival = initial; d[k].wide = 2; break;
             case P_LINEHEIGHT: if (initial) { d[k].ival = CSS_LINE_NORMAL; d[k].wide = 2; } break;
             case P_WEIGHT:
@@ -1108,5 +1108,7 @@ int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap,
     int n = interpret_prop_value(prop, val, dst, cap, urltab, nurl, urlcap,
                                  contenttab, ncontent, contentcap, known);
     if (n > 0) settle_wide_font(val, dst, n);
+    if ((val[0] == 'i' || val[0] == 'I') && csel_ci_eq(val, "inherit"))
+        for (int k = 0; k < n; ++k) dst[k].inherit = dst[k].wide != 0;
     return n;
 }

@@ -1,495 +1,477 @@
-# API (page 5 of 20)
+# API (page 5 of 22)
 Previous: [API_p4.md](API_p4.md)
 
-## gui/bui_tabs.c
-Depends on: `gui/bui_shared.h`
-- `forget_history` (function) `gui/bui_tabs.c:19` `static void forget_history(browser_window *w)` -- #define _GNU_SOURCE #include "bui_shared.h" /* --- about:preferences (spec/settings_page.md)...
-- `apply_settings` (function) `gui/bui_tabs.c:27` `static void apply_settings(browser_window *w, const stp_changes *c)` -- _Static_assert((int)STP_THEME_LIGHT == (int)UI_THEME_LIGHT && (int)STP_THEME_DARK == (int)UI_THEME_DARK &&...
-- `settings_state_of` (function) `gui/bui_tabs.c:49` `static void settings_state_of(const browser_window *w, stp_state *st)` -- w->net_cfg.tor_enabled = c->tor; w->net_cfg.torify_clearnet = c->tor; } if (c->set & STP_SET_I2P)...
-- `load_settings_page` (function) `gui/bui_tabs.c:73` `static void load_settings_page(browser_window *w, const char *query, double keep_scroll)` -- Shows about:preferences, first applying a submission whose token matches. keep_scroll >= 0 * is the scroll of the...
-- `arrives` (function) `gui/bui_tabs.c:120` `* on screen until the result arrives (deliver_fetch_result renders it). about:blank
- * and local ...`
-- `strcmp` (function) `gui/bui_tabs.c:207` `&& strcmp(auth_host_buf, w->auth_host) != 0)`
-- `resolve` (function) `gui/bui_tabs.c:274` `* origin so its relative references and local images resolve (confined to the * document's directory) -- a local...`
-- `tab_save` (function) `gui/bui_tabs.c:311` `void tab_save(browser_window *w)` -- Parks the active tab's live state into its slot (a shallow move: the slot and the live fields briefly alias the same...
-- `tab_restore` (function) `gui/bui_tabs.c:339` `void tab_restore(browser_window *w)` -- The page's JS realm moves with its tab (spec/popup_link.md 1): a full move, the window * keeps none of it.
-- `free_live_page` (function) `gui/bui_tabs.c:364` `static void free_live_page(browser_window *w)` -- w->cur_rpolicy = c->cur_rpolicy; w->conn_known = c->conn_known; w->conn_downgrade = c->conn_downgrade...
-- `tab_ctx_release` (function) `gui/bui_tabs.c:375` `void tab_ctx_release(tab_ctx *c)` -- } /* Frees the LIVE page's owned state (used when closing the foreground tab). static void...
-- `tab_show_ready` (function) `gui/bui_tabs.c:404` `static void tab_show_ready(browser_window *w)` -- if (c->bg_images[i].surface != NULL) cairo_surface_destroy(c->bg_images[i].surface); free(c->bg_images[i].url); }...
-- `tab_switch` (function) `gui/bui_tabs.c:413` `void tab_switch(browser_window *w, int idx)` -- browser_free(&c->bs); memset(c, 0, sizeof *c); } /* The tab just brought to the foreground finished loading while...
-- `uitab_close` (function) `gui/bui_tabs.c:480` `void uitab_close(browser_window *w, int idx)`
-- `chrome_of` (function) `gui/bui_tabs.c:537` `chl_layout chrome_of(const browser_window *w)` -- browser_set_url_bar(&w->bs, (u != NULL) ? u : ""); w->menu_open = 0; w->url_bar_focused = 0; tab_show_ready(w); }...
-- `tab_move` (function) `gui/bui_tabs.c:549` `void tab_move(browser_window *w, int from, int to)` -- Moves tab `from` to slot `to`; the others shift (chl_move_index is the one remapping).
-- `tab_title` (function) `gui/bui_tabs.c:576` `const char *tab_title(const browser_window *w, int i, char *buf, size_t cap)` -- void tab_drag_motion(browser_window *w) { if (!w->tab_dragging) { if (fabs(w->ptr_x - w->tab_press_x) <...
-- `tabbar_top` (function) `gui/bui_tabs.c:596` `static double tabbar_top(const browser_window *w)` -- Top of the tab strip: directly under the client-side titlebar (or at the surface * top under server-side decorations).
-- `toolbar_top` (function) `gui/bui_tabs.c:603` `double toolbar_top(const browser_window *w)` -- Top of the toolbar: under the tab strip, which is always reserved.
-- `content_geometry` (function) `gui/bui_tabs.c:607` `void content_geometry(const browser_window *w, double *top, double *height)`
-- `page_side` (function) `gui/bui_tabs.c:637` `static double page_side(const browser_window *w, int side)`
-- `content_margin_x` (function) `gui/bui_tabs.c:641` `double content_margin_x(const browser_window *w)`
-- `content_margins_x` (function) `gui/bui_tabs.c:652` `static double content_margins_x(const browser_window *w)` -- return (w->doc != NULL) ?
-- `content_width` (function) `gui/bui_tabs.c:657` `double content_width(const browser_window *w)`
-- `html_center_offset` (function) `gui/bui_tabs.c:667` `double html_center_offset(const browser_window *w)`
-- `scrollbar_metrics` (function) `gui/bui_tabs.c:681` `int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y,
-                ...` -- Geometry of the vertical scrollbar in surface coordinates, plus the current thumb position.
-- `scrollbar_drag_to` (function) `gui/bui_tabs.c:709` `void scrollbar_drag_to(browser_window *w)` -- Maps the current pointer Y (less the grab offset) to a scroll offset while the * thumb is being dragged, then repaints.
-- `draw_scrollbar` (function) `gui/bui_tabs.c:726` `void draw_scrollbar(cairo_t *cr, const browser_window *w)` -- Paints the scrollbar track and thumb.
-- `chrome_hot_at` (function) `gui/bui_tabs.c:765` `ui_hot chrome_hot_at(const browser_window *w, double px, double py)` -- The chrome part under (px, py), packed with its tab (ui_hot).
-- `hot_actionable` (function) `gui/bui_tabs.c:777` `int hot_actionable(const browser_window *w, ui_hot hot)` -- A hovered chrome part is "actionable" (gets the hand cursor) when clicking it would * do something: Back/Forward...
-- `menu_layout_of` (function) `gui/bui_tabs.c:789` `am_layout menu_layout_of(const browser_window *w)` -- The application menu's geometry (spec/app_menu.md): one am_layout for the painter, * the pointer and the keyboard...
-
-## gui/bui_text.c
-Depends on: `gui/bui_shared.h`
-- `rc_float_bottom` (function) `gui/bui_text.c:12` `static double rc_float_bottom(const rc_state *s)` -- bui_text — text primitives of the content layout: fonts, shaped slices, fragments, the open line, float exclusions...
-- `rc_float_clear` (function) `gui/bui_text.c:21` `void rc_float_clear(rc_state *s)` -- Ends the float context: drops every exclusion and moves cur_top below the tallest one.
-- `rc_float_refresh` (function) `gui/bui_text.c:34` `static void rc_float_refresh(rc_state *s, double line_h)` -- Recomputes the open line's float insets for its own cur_top, discarding exclusions the flow has already passed.
-- `rc_float_fit_line` (function) `gui/bui_text.c:80` `static void rc_float_fit_line(rc_state *s, double line_h)` -- CSS 2.1 9.5: "if there is not enough horizontal room for the line box beside the float, it is shifted downward until...
-- `line_limit` (function) `gui/bui_text.c:99` `double line_limit(const rc_state *s, double content_w)` -- The right edge available to the open line: the block's content width minus what a float steals from the right at...
-- `rc_free` (function) `gui/bui_text.c:107` `void rc_free(rc_layout *L)`
-- `rc_add_box` (function) `gui/bui_text.c:127` `rc_box *rc_add_box(rc_layout *L)`
-- `rc_add_frag` (function) `gui/bui_text.c:140` `rc_frag *rc_add_frag(rc_layout *L)`
-- `rc_add_row` (function) `gui/bui_text.c:155` `rc_row *rc_add_row(rc_layout *L)`
-- `family_face` (function) `gui/bui_text.c:167` `static const char *family_face(int family)` -- Maps an author font-family bucket (css_font_family) to a Cairo toy-font family. * The engine matches no exact...
-- `HarfBuzz` (function) `gui/bui_text.c:178` `* descriptor via HarfBuzz (text_shape);`
-- `content_font_ex` (function) `gui/bui_text.c:189` `void content_font_ex(cairo_t *cr, double size, int bold, int italic, int family,
-                ...` -- Selects the slice font: the toy face (for the fallback path and chrome) plus the HarfBuzz descriptor the shapers...
-- `sites` (function) `gui/bui_text.c:202` `* sites (wfh 0, local 0) get the bucket face, which is the toy face's twin. */
-    if (wfh != 0u ...`
-- `content_font` (function) `gui/bui_text.c:211` `void content_font(cairo_t *cr, double size, int bold, int italic, int family,
-                   ...`
-- `set_rgb_alpha` (function) `gui/bui_text.c:218` `void set_rgb_alpha(cairo_t *cr, ui_rgb c, int opacity)` -- Sets the source color, applying an author opacity (0..100) as an alpha when set * (-1 = fully opaque).
-- `utf8_clen` (function) `gui/bui_text.c:227` `size_t utf8_clen(const char *s, size_t n)` -- Bytes in the UTF-8 cluster starting at s[0] (1 for a stray/continuation byte), * clamped to n.
-- `draw_slice` (function) `gui/bui_text.c:260` `void draw_slice(cairo_t *cr, double x, double baseline, const char *s, size_t n)` -- Draws a text slice at (x, baseline) in the current content font/source.
-- `frag_styled` (function) `gui/bui_text.c:278` `int frag_styled(const rc_frag *f)` -- True if a fragment needs the per-cluster path (text-transform other than none/unset, or a non-zero letter-spacing).
-- `styled_advance` (function) `gui/bui_text.c:285` `double styled_advance(cairo_t *cr, const rc_frag *f)` -- Advance (px) of a fragment's text under its text-transform + letter-spacing.
-- `styled_draw` (function) `gui/bui_text.c:307` `void styled_draw(cairo_t *cr, double x, double baseline, const rc_frag *f)` -- Draws a fragment's text starting at (x, baseline) under its text-transform + * letter-spacing.
-- `block_style` (function) `gui/bui_text.c:330` `void block_style(const ui_theme *th, const rd_block *b,
-                        double *size, int...`
-- `block_margins` (function) `gui/bui_text.c:358` `void block_margins(const ui_theme *th, const rd_block *b,
-                          double cb_w, ...` -- cb_w is the containing block's content width: a PERCENTAGE vertical margin * resolves against it, not against any...
-- `area` (function) `gui/bui_text.c:393` `* box spans its CONTENT area (the font's ascent + descent plus its vertical padding
- * and border...`
-- `leave_inline_box` (function) `gui/bui_text.c:449` `void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id)`
-- `atoms_extend_line` (function) `gui/bui_text.c:478` `static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,
-                       ...` -- A sized inline-block is part of the line box (CSS 2.1 10.8): the line grows to hold it, above the baseline for an...
-- `line_owner` (function) `gui/bui_text.c:534` `static int line_owner(const rc_layout *L, const rc_state *s)` -- The box around every fragment of the line: the first fragment's, or the parent of the outermost * inline-level box...
-- `flush_line` (function) `gui/bui_text.c:545` `void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)`
-- `open_line_height` (function) `gui/bui_text.c:626` `double open_line_height(const rc_state *s, const ui_theme *th)` -- Height the currently open line WILL have when it flushes (same formula flush_line uses): an out-of-flow static...
-- `open_line` (function) `gui/bui_text.c:641` `void open_line(rc_layout *L, rc_state *s)`
-- `flow_emit_frag` (function) `gui/bui_text.c:660` `void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe,
-                        ...`
-- `flow_smallcaps_word` (function) `gui/bui_text.c:733` `double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s,
-                              ...` -- One word under synthesized small caps (spec/text_case.md): its lowercase runs are capitals at TC_SMALLCAPS_SCALE of...
-
-## gui/bui_theme.c
-Depends on: `gui/browser_ui_internal.h`, `include/css.h`, `include/css_color.h`
-- `ui_theme_default` (function) `gui/bui_theme.c:15` `ui_theme ui_theme_default(void)` -- bui_theme — presentation palettes for the Wayland/Cairo GUI.
-- `ui_theme_dark` (function) `gui/bui_theme.c:91` `ui_theme ui_theme_dark(void)` -- Dark reading palette.
-- `ui_theme_sepia` (function) `gui/bui_theme.c:137` `ui_theme ui_theme_sepia(void)` -- Sepia reading palette: warm paper background and dark-brown ink, easier on the eyes for long-form text.
-- `ui_theme_for` (function) `gui/bui_theme.c:189` `ui_theme ui_theme_for(int mode)` -- t.menu_bg        = (ui_rgb){ 0.95, 0.90, 0.80 }; t.menu_border    = (ui_rgb){ 0.55, 0.46, 0.32 }; t.menu_text      =...
-- `rgb_from_packed` (function) `gui/bui_theme.c:198` `ui_rgb rgb_from_packed(int packed)` -- t.scrollbar_thumb_hot = (ui_rgb){ 0.44, 0.35, 0.22 }; return t; } /* The single place that maps the theme mode to a...
-- `set_rgb` (function) `gui/bui_theme.c:203` `void set_rgb(cairo_t *cr, ui_rgb c)`
-
-## gui/bui_valign.c
-Depends on: `gui/bui_shared.h`
-- `valign_note_frag` (function) `gui/bui_valign.c:10` `void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap,
- ...` -- A shifted fragment never sets the line's own ascent/descent/leading: its line-height box counts * where it ends up...
-- `valign_extend_line` (function) `gui/bui_valign.c:27` `void valign_extend_line(const rc_state *s, double *h, double *baseline_off)` -- : fe->ascent + fe->descent + 2.0 * half_gap; double half = (lead - fe->ascent - fe->descent) / 2.0; double up =...
-- `valign_place_line` (function) `gui/bui_valign.c:43` `void valign_place_line(rc_layout *L, const rc_state *s, double h, double baseline_off)` -- The line box is final: the fragments that hang from its edges get their shift, and the ones * inside a raised atom...
-- `valign_raise_atom` (function) `gui/bui_valign.c:60` `void valign_raise_atom(const rc_state *s, rc_ibox *ib)` -- An atom with text stands with its first baseline on the line's unless vertical-align says * otherwise. up/down are...
-- `valign_ibox_raise` (function) `gui/bui_valign.c:73` `double valign_ibox_raise(const rc_state *s, const rc_ibox *ib)` -- otherwise. up/down are its border box around that baseline, and come back moved. void valign_raise_atom(const...
-- `valign_ibox_offset` (function) `gui/bui_valign.c:85` `void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double *y)` -- position:relative of an inline-level box and of the ones it sits in (CSS 2.1 9.4.3): the rect is * painted off its...
-- `valign_offset_line` (function) `gui/bui_valign.c:97` `void valign_offset_line(rc_layout *L, const rc_state *s)` -- position:relative of an inline-level box and of the ones it sits in (CSS 2.1 9.4.3): the rect is * painted off its...
-- `valign_in_atom` (function) `gui/bui_valign.c:118` `int valign_in_atom(const rc_state *s)` -- An atom directly inside another one (an icon in a button) is a line of THAT box: it sets the * outer baseline (CSS...
-
-## gui/bui_window.h
-Depends on: `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/audio_sink.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_hit.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/cached_fetch.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_values.h`, `include/data_url.h`, `include/doc_title.h`, `include/download.h`, `include/exact_key.h`, `include/ext_api.h`, `include/ext_host.h`, `include/ext_msg.h`, `include/fb_cmdline.h`, `include/fb_panes.h`, `include/find_text.h`, `include/form.h`, `include/frame_broker.h`, `include/frame_clock.h`, `include/frame_host.h`, `include/freebug.h`, `include/group_index.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/hostedit.h`, `include/identity.h`, `include/image_decode.h`, `include/image_loader.h`, `include/img_memo.h`, `include/interp.h`, `include/js_policy.h`, `include/lazy_load.h`, `include/link_nav.h`, `include/mask_cache.h`, `include/media_decoder.h`, `include/media_frames.h`, `include/mse_player.h`, `include/msg_port.h`, `include/nav_token.h`, `include/net_realm.h`, `include/page_load.h`, `include/pdf_export.h`, `include/popup_link.h`, `include/prefetch.h`, `include/prefs.h`, `include/profile.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/settings_page.h`, `include/shm_slots.h`, `include/smooth_scroll.h`, `include/svg_paint.h`, `include/svg_render.h`, `include/tab.h`, `include/table_layout.h`, `include/text_case.h`, `include/text_shape.h`, `include/textfield.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/video_controls.h`, `include/video_pick.h`, `include/web_storage.h`, `include/webcaps.h`, `include/webext.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_guard.h`, `include/ws_hub.h`, `include/zoom.h`
-Imported by: `gui/bui_layout.h`
-- `fields` (function) `gui/bui_window.h:265` `* fields (so the 200+ render/event call sites stay unchanged);`
-- `landed` (function) `gui/bui_window.h:470` `* yet when the document landed (spec/anchor.md);`
-- `delay` (function) `gui/bui_window.h:487` `* timer delay (tab_page.next_timer_ms);`
-- `main` (function) `gui/bui_window.h:667` `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...`
-
-## gui/freedom_view.c
-Depends on: `include/html_parse.h`, `include/ui.h`
-- `main` (function) `gui/freedom_view.c:37` `int main(int argc, char **argv)`
-
-## gui/ui_render.c
-Depends on: `include/freedom_config.h`, `include/ui.h`
-- `sanitize_utf8_inplace` (function) `gui/ui_render.c:39` `static void sanitize_utf8_inplace(char *s)` -- Rewrites s in place to well-formed UTF-8, replacing any byte that is not part of a valid sequence with '?'....
-- `button_rects` (function) `gui/ui_render.c:107` `static void button_rects(const ui_window *w, double *min_x, double *max_x, double *close_x)` -- int    use_csd;    /* draw our own titlebar/controls (compositor has no SSD) int    maximized; double ptr_x, ptr_y...
-- `buffer_release` (function) `gui/ui_render.c:115` `static void buffer_release(void *data, struct wl_buffer *wl_buffer)`
-- `destroy_buffer` (function) `gui/ui_render.c:122` `static void destroy_buffer(ui_window *w)`
-- `ensure_buffer` (function) `gui/ui_render.c:128` `static int ensure_buffer(ui_window *w)`
-- `paint` (function) `gui/ui_render.c:159` `static void paint(ui_window *w)`
-- `redraw` (function) `gui/ui_render.c:245` `static void redraw(ui_window *w)`
-- `wm_base_ping` (function) `gui/ui_render.c:260` `static void wm_base_ping(void *data, struct xdg_wm_base *b, uint32_t serial)`
-- `xdg_surface_configure` (function) `gui/ui_render.c:266` `static void xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)`
-- `toplevel_configure` (function) `gui/ui_render.c:274` `static void toplevel_configure(void *data, struct xdg_toplevel *t,
-                              ...`
-- `toplevel_close` (function) `gui/ui_render.c:283` `static void toplevel_close(void *data, struct xdg_toplevel *t)`
-- `deco_configure` (function) `gui/ui_render.c:294` `static void deco_configure(void *data, struct zxdg_toplevel_decoration_v1 *d, uint32_t mode)` -- The compositor tells us the actual decoration mode it granted.
-- `ptr_enter` (function) `gui/ui_render.c:305` `static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
-                      struct wl_...`
-- `ptr_leave` (function) `gui/ui_render.c:312` `static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *sf)`
-- `ptr_motion` (function) `gui/ui_render.c:315` `static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, wl_fixed_t y)`
-- `ptr_button` (function) `gui/ui_render.c:322` `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,
-              ...` -- ui_window *w = (ui_window *)d; w->ptr_x = wl_fixed_to_double(x); w->ptr_y = wl_fixed_to_double(y); } static void...
-- `ptr_axis` (function) `gui/ui_render.c:344` `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
-                     uint32...`
-- `seat_caps` (function) `gui/ui_render.c:367` `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
-- `seat_name` (function) `gui/ui_render.c:376` `static void seat_name(void *d, struct wl_seat *s, const char *name)`
-- `registry_global` (function) `gui/ui_render.c:383` `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,
-                 ...`
-- `registry_remove` (function) `gui/ui_render.c:401` `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)`
-- `ui_run_text_view` (function) `gui/ui_render.c:410` `ui_status ui_run_text_view(const char *title, const char *text, size_t text_len)`
-
-## include/about_page.h
-Imported by: `fuzz/fuzz_settings_page.c`, `gui/bui_window.h`, `src/about_page.c`, `src/browser.c`, `tests/test_about_page.c`
-- `ab_query_len` (function) `include/about_page.h:28` `unsigned long ab_query_len(const char *query);` -- Classifies url (case-insensitive name).
-- `ab_canonical` (function) `include/about_page.h:31` `const char *ab_canonical(ab_page p);` -- Classifies url (case-insensitive name).
-
-## include/anchor.h
-Depends on: `include/dom.h`, `include/js_geom.h`
-Imported by: `fuzz/fuzz_anchor.c`, `gui/bui_window.h`, `src/anchor.c`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_tab.c`
-- `fit` (function) `include/anchor.h:35` `* result does not fit (out is then "" when cap > 0). */ size_t anc_percent_decode(const char *in, char *out, size_t...`
-- `anc_collect` (function) `include/anchor.h:50` `size_t anc_collect(const dom_index *idx, dom_node_id target, dom_node_id *out, size_t cap, size_t *nsub);` -- Writes target and its element subtree in preorder (*nsub handles), then the elements that follow the subtree in tree...
-- `anc_target_top` (function) `include/anchor.h:57` `int anc_target_top(const jg_table *g, const dom_node_id *h, size_t n, size_t nsub, double *top);` -- The document offset of the target from a FINISHED geometry table (jg_finish): the smallest y among the rects of h[0...
-- `anc_target_box` (function) `include/anchor.h:63` `int anc_target_box(const jg_table *g, const dom_node_id *h, size_t n, size_t nsub, double *top, double *bottom);` -- As anc_target_top, plus the target's bottom: the largest y + h among the subtree's rects (= *top when the position...
-- `anc_scroll_for` (function) `include/anchor.h:68` `double anc_scroll_for(double top, double max_scroll);` -- The scroll offset that puts top at the top of the viewport, clamped to * [0, max_scroll].
-
-## include/anti_fp.h
-Imported by: `include/secure_fetch.h`, `src/anti_fp.c`, `src/identity.c`, `src/js_env.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/test_anti_fp.c`, `tests/test_identity.c`
-- `fp_timer_resolution_ms` (function) `include/anti_fp.h:38` `uint64_t fp_timer_resolution_ms(void);`
-- `fp_coarsen_time_ms` (function) `include/anti_fp.h:39` `uint64_t fp_coarsen_time_ms(uint64_t raw_ms);`
-- `fp_user_agent` (function) `include/anti_fp.h:43` `const char *fp_user_agent(void);`
-- `fp_accept_language` (function) `include/anti_fp.h:44` `const char *fp_accept_language(void);`
-- `fp_accept_language_header` (function) `include/anti_fp.h:45` `const char *fp_accept_language_header(void);` -- #define FP_USER_AGENT \ "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0" #define...
-- `fp_timezone` (function) `include/anti_fp.h:46` `const char *fp_timezone(void);` -- "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0" #define FP_ACCEPT_LANGUAGE...
-- `fp_platform` (function) `include/anti_fp.h:47` `const char *fp_platform(void);` -- #define FP_ACCEPT_LANGUAGE        "en-US,en"       /* list form (navigator.languages) #define...
-- `fp_vendor` (function) `include/anti_fp.h:48` `const char *fp_vendor(void);` -- #define FP_ACCEPT_LANGUAGE_HEADER "en-US,en;q=0.9" /* HTTP Accept-Language header value /* --- clocks: coarse...
-- `fp_hardware_concurrency` (function) `include/anti_fp.h:49` `int fp_hardware_concurrency(void);` -- /* --- clocks: coarse granularity against high-resolution timing --- uint64_t fp_timer_resolution_ms(void); uint64_t...
-- `fp_device_memory_gb` (function) `include/anti_fp.h:50` `int fp_device_memory_gb(void);`
-- `properties` (function) `include/anti_fp.h:53` `* Legacy navigator properties (Hito 30b): normalized Firefox values shared by * js_env and the network layer so JS...`
-- `fp_app_code_name` (function) `include/anti_fp.h:57` `const char *fp_app_code_name(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
-- `fp_product` (function) `include/anti_fp.h:58` `const char *fp_product(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
-- `fp_app_name` (function) `include/anti_fp.h:59` `const char *fp_app_name(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
-- `fp_product_sub` (function) `include/anti_fp.h:60` `const char *fp_product_sub(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
-- `fp_oscpu` (function) `include/anti_fp.h:61` `const char *fp_oscpu(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
-- `fp_build_id` (function) `include/anti_fp.h:62` `const char *fp_build_id(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
-- `fp_max_touch_points` (function) `include/anti_fp.h:63` `int fp_max_touch_points(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
-- `fp_on_line` (function) `include/anti_fp.h:64` `int fp_on_line(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
-- `fp_cookie_enabled` (function) `include/anti_fp.h:65` `int fp_cookie_enabled(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
-- `fp_bucket_screen` (function) `include/anti_fp.h:69` `void fp_bucket_screen(int w, int h, int *out_w, int *out_h);` -- Snaps a screen size to a standard bucket (cuts entropy). out_w/out_h non-NULL. * Picks the largest-area bucket that...
-- `fp_perturb` (function) `include/anti_fp.h:74` `void fp_perturb(uint8_t *buf, size_t len, uint64_t session_key);` -- Deterministic per-session readback poisoning (canvas/audio): flips only the least-significant bit of a sparse...
-- `domain` (function) `include/anti_fp.h:77` `* registrable domain (eTLD+1). Same (session_key, domain) => same key (poisoning * is stable within a site);`
-- `probability` (function) `include/anti_fp.h:79` `* keys with overwhelming probability (canvas/audio noise is not linkable across * sites, defeating cross-origin...`
-- `fp_origin_key` (function) `include/anti_fp.h:84` `uint64_t fp_origin_key(uint64_t session_key, const char *registrable_domain);` -- Derives the per-origin readback key from the per-session secret and a site's registrable domain (eTLD+1).
-
-## include/app_menu.h
-Imported by: `fuzz/fuzz_app_menu.c`, `gui/browser_ui_internal.h`, `gui/bui_window.h`, `src/app_menu.c`, `tests/test_app_menu.c`
-- `am_count` (function) `include/app_menu.h:68` `int am_count(void);` -- const char *shortcut;   /* "" when none int         checkable;  /* draws a check mark when the caller says it is on...
-- `am_item_at` (function) `include/app_menu.h:71` `const am_item *am_item_at(int row);` -- typedef struct am_rect { double x, y, w, h; } am_rect; typedef struct am_layout { am_rect panel; int     n...
-- `am_row_of` (function) `include/app_menu.h:74` `int am_row_of(am_action a);` -- typedef struct am_layout { am_rect panel; int     n;                        /* rows, separators included am_rect...
-- `height` (function) `include/app_menu.h:77` `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...`
-- `am_hit` (function) `include/app_menu.h:84` `int am_hit(const am_layout *l, double x, double y, am_part *part);` -- The row under (x, y), or -1 outside the panel. *part (may be NULL) receives which part: AM_PART_ROW for an action...
-- `am_step` (function) `include/app_menu.h:88` `int am_step(int row, int dir);` -- Keyboard focus: the next row in direction dir (+1 / -1) after `row` that is not a * separator, wrapping around. row...
-
-## include/audio_sink.h
-Imported by: `gui/bui_window.h`, `src/audio_sink.c`, `src/mse_player.c`
-- `aus_init` (function) `include/audio_sink.h:31` `void aus_init(aus_sink *s, int pipe_bytes);`
-- `aus_play` (function) `include/audio_sink.h:33` `void aus_play(aus_sink *s, const uint8_t *pcm, size_t len, int rate, int ch, uint64_t now_ms);` -- #define AUS_PIPE_HLS (1 << 20)      /* ~6 s of 44.1 kHz stereo: absorbs catch-up bursts #define AUS_PIPE_LIVE (1 <<...
-- `aus_stop` (function) `include/audio_sink.h:35` `void aus_stop(aus_sink *s);` -- typedef struct aus_sink { pid_t    pid;          /* player child, 0 = none int      fd;           /* its stdin, -1 =...
-
-## include/block_flow.h
-Imported by: `gui/bui_window.h`, `src/block_flow.c`, `tests/test_block_flow.c`
-- `ABSENT` (function) `include/block_flow.h:26` `* as ABSENT (0) rather than propagated: a poisoned length must not spread into * the geometry of the rest of the...`
-- `bf_collapse_n` (function) `include/block_flow.h:33` `* bf_collapse_n((double[])`
-- `bf_margins_adjoin` (function) `include/block_flow.h:43` `int bf_margins_adjoin(double border_px, double padding_px);` -- Whether two vertical margins separated by this much border and padding ADJOIN, i.e. whether they collapse at all...
-
-## include/box_blur.h
-Imported by: `fuzz/fuzz_box_blur.c`, `gui/bui_window.h`, `src/box_blur.c`, `tests/test_box_blur.c`
-- `bb_box_sizes` (function) `include/box_blur.h:16` `int bb_box_sizes(double sigma, int sizes[3]);` -- The three odd box widths approximating a Gaussian of standard deviation sigma. * Returns 0 (sizes untouched) when...
-- `wider` (function) `include/box_blur.h:21` `* BB_BOX_MAX px or wider (buffer untouched). One scratch copy of w x h bytes. */ int bb_blur_a8(unsigned char *buf...`
-- `alpha` (function) `include/box_blur.h:27` `* no pixel has alpha (nothing to blur), 1 otherwise. Everything outside rect stays 0 after the blur, * so blurring...`
-
-## include/box_style.h
-Depends on: `include/css.h`
-Imported by: `gui/bui_mask_img.c`, `gui/bui_window.h`, `include/box_tree.h`, `src/box_style.c`, `src/box_tree.c`, `src/dom_debug.c`, `src/page_view_internal.h`, `src/render_doc.c`, `tests/test_box_style.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
-- `box` (function) `include/box_style.h:115` `* in_list nonzero when the block sits inside a list item: it then takes * the <li> box (zero margin), keeping items...`
-- `BX_TROLE_NONE` (function) `include/box_style.h:144` `* BX_TROLE_NONE (an unrecognised element joins no table -- fail closed). */ bx_table_role bx_table_role_of(const...`
-- `bx_display_name` (function) `include/box_style.h:156` `const char *bx_display_name(bx_display d);` -- Stable, short English name of a display type for structured/agent output.
-- `bx_width_cap` (function) `include/box_style.h:183` `double bx_width_cap(int w_px, int w_pct, double avail_w);` -- Effective width cap combining the px cap (w_px, 0 = none) with a symbolic per-mille cap (w_pct, 0 = none; Hito 32)...
-- `bx_width_cap2` (function) `include/box_style.h:188` `double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w);` -- The used width cap of an element: the tighter of its `width` (w_px, w_pct) and its `max-width` (mw_px, mw_pct), each...
-- `bx_replaced_box` (function) `include/box_style.h:207` `int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den, double avail_w, double *out_w, double *out_h);` -- CSS Sizing 4 section 4: when one axis is definite and an aspect-ratio is present, the ratio supplies the other.
-- `bx_border_box_h` (function) `include/box_style.h:221` `double bx_border_box_h(double declared_h, int border_box, double pad_t, double pad_b, double bord_t, double bord_b);` -- Border-box height for a DECLARED height under box-sizing (CSS 2.1 10.6.3, CSS Box Sizing 3 section 4).
-- `block` (function) `include/box_style.h:227` `* indefinite containing block (cb_h < 0) the value behaves as auto: -1. * Without a percentage it is px_val...`
-- `bx_line_height_px` (function) `include/box_style.h:240` `double bx_line_height_px(int line_scale, double font_px);` -- The used line-height in px of text at font_px for a css line_scale value (spec/box_style.md 4c): 0 = normal (returns...
-- `bx_definite_content_h` (function) `include/box_style.h:242` `double bx_definite_content_h(double h, double min_h, double max_h, int border_box, double v_edges);`
-- `page` (function) `include/box_style.h:246` `* instead of letting it extend the page (CSS 2.1 section 10.7 + 11.1.1). That * is the case unless BOTH overflow...`
-- `bx_lp_px` (function) `include/box_style.h:268` `double bx_lp_px(int px_val, int pct_pm, double basis);` -- half plus pct_pm per-mille of `basis`.
-- `bx_rel_shift` (function) `include/box_style.h:274` `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis);` -- position:relative (CSS 2.1 9.4.3): the shift of one axis from its two insets (px + per-mille, the pair of a...
-- `bx_content_cap` (function) `include/box_style.h:282` `double bx_content_cap(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);` -- Content-width cap adjusted for box-sizing (2026-07-11).
-- `bx_border_span` (function) `include/box_style.h:293` `double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);` -- The border-inclusive span the painter lays a box out with (its content plus left/right border; padding sits outside it).
-- `bx_flex_max_clamp` (function) `include/box_style.h:299` `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h);` -- Flexbox 1 9.2.3: an item's OUTER flex base size clamped by its max-width (the hypothetical main size). mw_cap <= 0 =...
-- `bx_flex_min_clamp` (function) `include/box_style.h:305` `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h);` -- The min-width half of the same clamp (Flexbox 9.2.3): an outer base below the item's min-width (converted to the...
-- `bx_background_layer` (function) `include/box_style.h:338` `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y);`
-
-## include/box_tree.h
-Depends on: `include/box_style.h`, `include/flex_layout.h`, `include/page_view.h`
-Imported by: `fuzz/fuzz_box_tree.c`, `gui/bui_window.h`, `src/box_tree.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_box_tree.c`
-- `closed` (function) `include/box_tree.h:34` `* fails closed (BT_ERR_RANGE) instead of overflowing the stack. */ #define BT_MAX_DEPTH 64u #define BT_MAX_CHILDREN...`
-- `one` (function) `include/box_tree.h:101` `* of forcing them all onto one (flex-wrap);`
-- `line` (function) `include/box_tree.h:118` `* its line (already resolved from align-self / the * container's align-items by the caller). */ /* this node as a...`
-- `node` (function) `include/box_tree.h:165` `* node (x/y parent-relative, w/h border-box). display:none nodes get a zero rect and * take no space. The caller...`
-- `bt_position_of` (function) `include/box_tree.h:205` `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const...` -- Border-box origin of the single positioned box i, by the rules of bt_resolve_positioning_ex and without its paint...
-- `flow` (function) `include/box_tree.h:213` `* position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);`
-- `bottom` (function) `include/box_tree.h:220` `* bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in...`
-- `placed` (function) `include/box_tree.h:227` `* box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour)....`
-- `bt_box_hidden` (function) `include/box_tree.h:245` `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);` -- Stage 2b visibility gate: 1 when the box at `bid` or any ancestor on the parent_id chain has visibility...
-- `bt_in_subtree` (function) `include/box_tree.h:251` `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);` -- 1 when box `bid` is `root` or a descendant of it on the parent_id chain, else 0 (ancestors, siblings, out-of-range...
-- `bt_oof_anchor` (function) `include/box_tree.h:265` `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);` -- Stage 2d out-of-flow subtree classification (spec/box_engine.md).
-- `bt_oof_root` (function) `include/box_tree.h:266` `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);`
-- `bt_fixed_pinned` (function) `include/box_tree.h:278` `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);` -- Viewport pinning (spec/box_engine.md "Fixed pinned to the viewport"): 1 when box `bid` is position:fixed or lies...
-- `insets` (function) `include/box_tree.h:282` `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
-- `bt_containing_block` (function) `include/box_tree.h:292` `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...` -- The containing block of box i as the positioning solver resolves it: the viewport for FIXED (and for ABSOLUTE with...
-- `bt_defer_roots` (function) `include/box_tree.h:315` `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...` -- (an absolute backdrop, say) comes EARLIER in the tree than S, S must paint above it -- but the painter draws all...
-
-## include/browser.h
-Imported by: `fuzz/fuzz_browser.c`, `gui/bui_window.h`, `src/browser.c`, `tests/test_browser.c`
-- `state` (function) `include/browser.h:76` `* state (frees old history and page buffers). */ browser_status browser_init(browser_state *bs);`
-- `browser_free` (function) `include/browser.h:80` `void browser_free(browser_state *bs);` -- Zero-initialise or reset a state.
-- `browser_set_page` (function) `include/browser.h:85` `* browser_set_page() with the result. */ browser_status browser_navigate(browser_state *bs, const char *url);`
-- `one` (function) `include/browser.h:104` `* A navigate while pending first aborts the pending one (the new one replaces it);`
-- `browser_commit_pending` (function) `include/browser.h:107` `void browser_commit_pending(browser_state *bs);` -- Provisional navigation (spec/browser.md 3c). commit: the document (or its error page) landed -- the entry stays and...
-- `browser_abort_pending` (function) `include/browser.h:108` `int browser_abort_pending(browser_state *bs);`
-- `browser_has_pending` (function) `include/browser.h:109` `int browser_has_pending(const browser_state *bs);`
-- `browser_entry_doc` (function) `include/browser.h:112` `int browser_entry_doc(const browser_state *bs, size_t pos);` -- Provisional navigation (spec/browser.md 3c). commit: the document (or its error page) landed -- the entry stays and...
-- `browser_doc_index` (function) `include/browser.h:116` `int browser_doc_index(const browser_state *bs);` -- Index of the current entry within its document's contiguous run of entries (0 for * the entry the document was...
-- `browser_set_entry_scroll` (function) `include/browser.h:122` `void browser_set_entry_scroll(browser_state *bs, double scroll);` -- Scroll offset of the CURRENT entry (spec/anchor.md 3): set it when leaving an entry, read it when a same-document...
-- `browser_entry_scroll` (function) `include/browser.h:123` `double browser_entry_scroll(const browser_state *bs);`
-- `browser_can_back` (function) `include/browser.h:126` `int browser_can_back(const browser_state *bs);` -- Scroll offset of the CURRENT entry (spec/anchor.md 3): set it when leaving an entry, read it when a same-document...
-- `browser_can_forward` (function) `include/browser.h:127` `int browser_can_forward(const browser_state *bs);`
-- `browser_current_url` (function) `include/browser.h:128` `const char *browser_current_url(const browser_state *bs);`
-- `browser_is_exception` (function) `include/browser.h:131` `int browser_is_exception(const browser_state *bs, const char *host);` -- Scroll offset of the CURRENT entry (spec/anchor.md 3): set it when leaving an entry, read it when a same-document...
-- `browser_url_bar_selection` (function) `include/browser.h:163` `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len);` -- If a selection exists, writes its start offset and length and returns 1; else 0. * Lets the GUI copy/cut the...
-- `browser_url_bar_delete_selection` (function) `include/browser.h:167` `int browser_url_bar_delete_selection(browser_state *bs);` -- Removes the selected range (if any), placing the cursor at its start; returns 1 if * something was removed, else 0.
-- `copied` (function) `include/browser.h:175` `* copied (truncated to fit) and shown until now_ms reaches the expiry * (now_ms + BROWSER_STATUS_DURATION_MS). A...`
-- `browser_status_text` (function) `include/browser.h:182` `const char *browser_status_text(const browser_state *bs, uint64_t now_ms);` -- Transient status line (a toast, e.g. "blocked: insecure http link"). msg is copied (truncated to fit) and shown...
-- `browser_closed_pop` (function) `include/browser.h:197` `int browser_closed_pop(browser_closed *c, char *out, size_t cap);` -- Takes the most recently closed URL into out[cap].
-
-## include/cached_fetch.h
-Depends on: `include/http_cache.h`, `include/secure_fetch.h`
-Imported by: `gui/bui_window.h`, `src/cached_fetch.c`, `tests/test_cached_fetch.c`
-- `cf_set_store` (function) `include/cached_fetch.h:30` `void cf_set_store(hc_store *store);` -- Cache-aware GET.
-- `cf_store` (function) `include/cached_fetch.h:31` `hc_store *cf_store(void);`
-- `cf_attach_redirect_memory` (function) `include/cached_fetch.h:38` `void cf_attach_redirect_memory(hc_store *store);` -- conditional GET is sent to the stored FINAL url and a 304 serves the stored body. sf_status cf_get_with(hc_store...
-
-## include/canvas2d.h
-Depends on: `include/freedom_config.h`
-Imported by: `fuzz/fuzz_canvas2d.c`, `src/canvas2d.c`, `src/js_canvas.c`, `tests/test_canvas2d.c`
-- `c2d_free` (function) `include/canvas2d.h:51` `void c2d_free(c2d_canvas *c);`
-- `c2d_width` (function) `include/canvas2d.h:55` `uint32_t c2d_width(const c2d_canvas *c);`
-- `c2d_height` (function) `include/canvas2d.h:56` `uint32_t c2d_height(const c2d_canvas *c);`
-- `c2d_save` (function) `include/canvas2d.h:59` `void c2d_save(c2d_canvas *c);` -- Setting width/height: cleared to transparent and the context state reset (also for the * same size).
-- `c2d_restore` (function) `include/canvas2d.h:60` `void c2d_restore(c2d_canvas *c);`
-- `c2d_set_transform` (function) `include/canvas2d.h:61` `void c2d_set_transform(c2d_canvas *c, double a, double b, double cc, double d, double e, double f);`
-- `c2d_transform` (function) `include/canvas2d.h:62` `void c2d_transform(c2d_canvas *c, double a, double b, double cc, double d, double e, double f);`
-- `c2d_get_transform` (function) `include/canvas2d.h:63` `void c2d_get_transform(const c2d_canvas *c, double m[6]);`
-- `c2d_set_global_alpha` (function) `include/canvas2d.h:64` `void c2d_set_global_alpha(c2d_canvas *c, double a);`
-- `c2d_global_alpha` (function) `include/canvas2d.h:65` `double c2d_global_alpha(const c2d_canvas *c);`
-- `c2d_composite` (function) `include/canvas2d.h:69` `const char *c2d_composite(const c2d_canvas *c);`
-- `c2d_set_line_width` (function) `include/canvas2d.h:70` `void c2d_set_line_width(c2d_canvas *c, double w);`
-- `c2d_set_line_cap` (function) `include/canvas2d.h:71` `void c2d_set_line_cap(c2d_canvas *c, c2d_cap cap);`
-- `c2d_set_line_join` (function) `include/canvas2d.h:72` `void c2d_set_line_join(c2d_canvas *c, c2d_join join);`
-- `c2d_set_miter_limit` (function) `include/canvas2d.h:73` `void c2d_set_miter_limit(c2d_canvas *c, double m);`
-- `c2d_set_smoothing` (function) `include/canvas2d.h:76` `void c2d_set_smoothing(c2d_canvas *c, int on);`
-- `c2d_set_color` (function) `include/canvas2d.h:79` `void c2d_set_color(c2d_canvas *c, int which, const double rgba[4]);` -- A Compositing 1 operation name ("source-over", "multiply", ...).
-- `c2d_set_none` (function) `include/canvas2d.h:85` `void c2d_set_none(c2d_canvas *c, int which);` -- Gradients: stops are (offset, r, g, b, a) quintuples, offsets in [0,1], n <= C2D_MAX_STOPS. * kind 0 = linear...
-- `c2d_begin_path` (function) `include/canvas2d.h:88` `void c2d_begin_path(c2d_canvas *c);` -- Gradients: stops are (offset, r, g, b, a) quintuples, offsets in [0,1], n <= C2D_MAX_STOPS. * kind 0 = linear...
-- `c2d_move_to` (function) `include/canvas2d.h:89` `void c2d_move_to(c2d_canvas *c, double x, double y);`
-- `c2d_line_to` (function) `include/canvas2d.h:90` `void c2d_line_to(c2d_canvas *c, double x, double y);`
-- `c2d_close_path` (function) `include/canvas2d.h:91` `void c2d_close_path(c2d_canvas *c);`
-- `c2d_quad_to` (function) `include/canvas2d.h:92` `void c2d_quad_to(c2d_canvas *c, double cx, double cy, double x, double y);`
-- `c2d_bezier_to` (function) `include/canvas2d.h:93` `void c2d_bezier_to(c2d_canvas *c, double c1x, double c1y, double c2x, double c2y, double x, double y);`
-- `c2d_rect` (function) `include/canvas2d.h:99` `void c2d_rect(c2d_canvas *c, double x, double y, double w, double h);`
-- `c2d_fill` (function) `include/canvas2d.h:100` `void c2d_fill(c2d_canvas *c, int evenodd);`
-- `c2d_stroke` (function) `include/canvas2d.h:101` `void c2d_stroke(c2d_canvas *c);`
-- `c2d_clip` (function) `include/canvas2d.h:102` `void c2d_clip(c2d_canvas *c, int evenodd);`
-- `c2d_is_point_in_path` (function) `include/canvas2d.h:103` `int c2d_is_point_in_path(c2d_canvas *c, double x, double y, int evenodd);`
-- `c2d_path_stash` (function) `include/canvas2d.h:107` `void c2d_path_stash(c2d_canvas *c);` -- Path2D support: set the current path aside (one level), replay another, then bring it back.
-- `c2d_path_unstash` (function) `include/canvas2d.h:108` `void c2d_path_unstash(c2d_canvas *c);`
-- `c2d_fill_rect` (function) `include/canvas2d.h:111` `void c2d_fill_rect(c2d_canvas *c, double x, double y, double w, double h);` -- Path2D support: set the current path aside (one level), replay another, then bring it back.
-- `c2d_stroke_rect` (function) `include/canvas2d.h:112` `void c2d_stroke_rect(c2d_canvas *c, double x, double y, double w, double h);`
-- `c2d_clear_rect` (function) `include/canvas2d.h:113` `void c2d_clear_rect(c2d_canvas *c, double x, double y, double w, double h);`
-- `c2d_pixels` (function) `include/canvas2d.h:135` `const uint8_t *c2d_pixels(c2d_canvas *c, uint32_t *w, uint32_t *h, uint32_t *stride);` -- The surface as premultiplied ARGB32 (flushed), valid until the next operation.
-- `c2d_take_dirty` (function) `include/canvas2d.h:137` `int c2d_take_dirty(c2d_canvas *c);` -- The surface as premultiplied ARGB32 (flushed), valid until the next operation.
-- `c2d_parse_color` (function) `include/canvas2d.h:141` `int c2d_parse_color(const char *s, double rgba[4]);` -- The surface as premultiplied ARGB32 (flushed), valid until the next operation.
-- `written` (function) `include/canvas2d.h:143` `* written (cap >= 32 always suffices) or 0 when it does not fit. */ size_t c2d_serialize_color(const double rgba[4]...`
-
-## include/chrome_layout.h
-Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`
-- `chl_set_actions` (function) `include/chrome_layout.h:94` `void chl_set_actions(chl_layout *l, int n);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
-- `chl_tab_rect` (function) `include/chrome_layout.h:97` `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
-- `chl_tab_close_rect` (function) `include/chrome_layout.h:98` `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);`
-- `chl_rect_has` (function) `include/chrome_layout.h:101` `int chl_rect_has(chl_rect r, double x, double y);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
-- `chl_tab_drop_index` (function) `include/chrome_layout.h:109` `int chl_tab_drop_index(const chl_layout *l, double x);` -- Absolute index of the visible tab slot under x (clamped to the visible tabs): where a * dragged tab dropped at x...
-- `chl_move_index` (function) `include/chrome_layout.h:113` `int chl_move_index(int i, int from, int to);` -- Where element i ends up after the element at `from` moves to `to` (the others shift to * close the gap and open the...
-- `chl_tab_for_digit` (function) `include/chrome_layout.h:116` `int chl_tab_for_digit(int digit, int tab_count);` -- Where element i ends up after the element at `from` moves to `to` (the others shift to * close the gap and open the...
-- `chl_tab_fallback_title` (function) `include/chrome_layout.h:121` `void chl_tab_fallback_title(const char *url, char *out, size_t cap);` -- A tab label for a page without <title> (Firefox): a file's name for file: URLs and local paths, otherwise the URL...
-- `chl_identity_label` (function) `include/chrome_layout.h:172` `const char *chl_identity_label(chl_identity id);` -- CHL_ID_CLASSICAL,   /* https, TLS 1.3 classical key exchange CHL_ID_WEAK,        /* https under the per-host...
-
-## include/compositor.h
-Imported by: `gui/bui_window.h`, `src/box_tree.c`, `src/compositor.c`, `tests/test_compositor.c`
-- `cx_forms_stacking_context` (function) `include/compositor.h:60` `int cx_forms_stacking_context(const cx_style *s);` -- Does this box establish a stacking context?
-- `cx_item_compare` (function) `include/compositor.h:80` `int cx_item_compare(const cx_item *a, const cx_item *b);` -- Total paint order: layer ascending, then z-index ascending (auto == 0), then document order ascending.
-- `cx_sort` (function) `include/compositor.h:84` `void cx_sort(cx_item *items, size_t n);` -- Stable in-place sort of `items` into paint order (uses cx_item_compare).
-- `cx_ink_reach` (function) `include/compositor.h:91` `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset);` -- How far (px, >= 0) a box's paint may reach beyond its border box (spec/compositor.md, tanda 95): each outset...
-- `cx_span_visible` (function) `include/compositor.h:95` `int cx_span_visible(double top, double h, double reach, double view_top, double view_h);` -- 1 when [top - reach, top + h + reach] touches [view_top, view_top + view_h] (edges * included), else 0.
-
-## include/css.h
-Depends on: `include/css_color.h`, `include/css_counter.h`, `include/css_mq.h`
-Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_text_case.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`, `gui/bui_window.h`, `include/box_style.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_decl.h`, `include/css_select.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `src/box_tree.c`, `src/compositor.c`, `src/css_atrule.c`, `src/css_box.c`, `src/css_internal.h`, `src/css_length.c`, `src/css_text.c`, `src/css_values.c`, `src/dom_debug.c`, `src/js_native.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/tab_internal.h`, `src/text_case.c`, `src/text_shape.c`, `tests/test_box_tree.c`, `tests/test_compositor.c`, `tests/test_css.c`, `tests/test_css_drops.c`, `tests/test_css_gradient.c`, `tests/test_css_length.c`, `tests/test_css_text.c`, `tests/test_css_values.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`, `tests/test_tab.c`, `tests/test_text_case.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
-- `verbatim` (function) `include/css.h:100` `* the quoted row strings verbatim (flex_layout parses them);`
-- `POINTER` (function) `include/css.h:244` `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);`
-- `container` (function) `include/css.h:687` `* container (Display 3 section 2);`
-- `family` (function) `include/css.h:740` `* LOCAL family (spec/text_shape.md section 7);`
-- `translate` (function) `include/css.h:914` `* translate()/translateX()/translateY();`
-- `scaleY` (function) `include/css.h:915` `* scaleY() as a PERCENT of identity (100 = scale(1), matching font_scale's * convention);`
-- `declared` (function) `include/css.h:919` `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...`
-- `element` (function) `include/css.h:924` `* so two different rules matching the same element (e.g. one setting * translate, a more specific one setting...`
-- `slots` (function) `include/css.h:931` `* parse time into ALL seven slots (singular matrices fail closed);`
-- `css_sheet_uses_counters` (function) `include/css.h:1083` `int css_sheet_uses_counters(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
-- `css_sheet_viewport_h` (function) `include/css.h:1086` `double css_sheet_viewport_h(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
-- `css_sheet_uses_containers` (function) `include/css.h:1090` `int css_sheet_uses_containers(const css_sheet *sheet);` -- 1 when the sheet holds any rule gated by an @container condition: only then does * the engine need to track query...
-- `palette` (function) `include/css.h:1107` `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...`
-- `them` (function) `include/css.h:1159` `* all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */ #define...`
-- `css_free` (function) `include/css.h:1167` `void css_free(css_sheet *s);` -- Replaces every U+FFFF in s[0,n) (UTF-8 EF BF BF) by U+FFFD in place, so hostile text can never * spell...
-- `order` (function) `include/css.h:1170` `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
-- `inherited_px` (function) `include/css.h:1287` `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
-- `css_ua_heading_em` (function) `include/css.h:1299` `double css_ua_heading_em(int level);` -- The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HTML Rendering 15.3.6: 2em, 1.5em...
-- `name` (function) `include/css.h:1304` `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
-- `css_font_face_count` (function) `include/css.h:1314` `size_t css_font_face_count(const css_sheet *sheet);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
-- `css_font_face_at` (function) `include/css.h:1315` `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
-- `css_resolve_anim_keyframes` (function) `include/css.h:1323` `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);` -- Resolve @keyframes: scans sheet->keyframes[] for a name matching s->anim_name (first-char match).
-
-## include/css_atrule.h
-Imported by: `src/css_atrule.c`, `src/css_internal.h`, `tests/test_css_atrule.c`
-- `car_supports` (function) `include/css_atrule.h:30` `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops);` -- The questions @supports asks the caller's own engine. prop is lowercased and * both strings are trimmed and...
-- `car_layer_rank` (function) `include/css_atrule.h:41` `int car_layer_rank(car_layers *L, const char *name, size_t len);` -- Rank (1..CAR_MAX_LAYERS) of the layer whose full dotted name is name[0,len), registering it on first sight. len == 0...
-- `car_effective_spec` (function) `include/css_atrule.h:45` `int car_effective_spec(int spec, int layer, int important);` -- Folds layer rank and specificity into one comparable value (layer first). layer * 0 = unlayered.
-
-## include/css_box.h
-Depends on: `include/css_decl.h`
-Imported by: `src/css_box.c`, `src/css_internal.h`, `src/css_mq.c`, `src/css_text.c`, `tests/test_css_box.c`
-- `cb_length_px` (function) `include/css_box.h:15` `int cb_length_px(const char *v, double *px);`
-- `block` (function) `include/css_box.h:19` `* For contexts with no element and no containing block (media query values). */ int cb_math_length_px(const char *v...`
-- `cb_interp_len` (function) `include/css_box.h:21` `int cb_interp_len(const char *v, int allow_auto, int *out);`
-- `cb_emit_len` (function) `include/css_box.h:22` `int cb_emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);`
-- `cb_expand_box4` (function) `include/css_box.h:24` `int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap);`
-- `cb_expand_box2` (function) `include/css_box.h:26` `int cb_expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int...`
-- `cb_interp_lp` (function) `include/css_box.h:28` `int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm);`
-- `cb_value_em_milli` (function) `include/css_box.h:30` `int cb_value_em_milli(const char *v);`
-- `rectangle` (function) `include/css_box.h:32` `* rectangle (top, right, bottom, left): px[i] + pm[i]/1000 of the border box (height for * top/bottom, width for...`
-- `cb_lp_can_be_nonneg` (function) `include/css_box.h:36` `int cb_lp_can_be_nonneg(int px_val, int pct_pm);`
-- `cb_next_ws_token` (function) `include/css_box.h:37` `int cb_next_ws_token(const char **p, char *tok, size_t cap);`
-- `cb_interp_align` (function) `include/css_box.h:38` `int cb_interp_align(const char *v);`
-- `cb_interp_fontsize_ex` (function) `include/css_box.h:39` `int cb_interp_fontsize_ex(const char *v, int *abs_out);`
-- `cb_interp_lineheight` (function) `include/css_box.h:40` `int cb_interp_lineheight(const char *v);`
-- `cb_interp_weight` (function) `include/css_box.h:41` `int cb_interp_weight(const char *v);`
-- `cb_interp_style` (function) `include/css_box.h:42` `int cb_interp_style(const char *v);`
-- `cb_interp_textdeco` (function) `include/css_box.h:43` `int cb_interp_textdeco(const char *v);`
-- `cb_interp_display` (function) `include/css_box.h:44` `int cb_interp_display(const char *v);`
-- `cb_interp_gap` (function) `include/css_box.h:45` `int cb_interp_gap(const char *v);`
-- `cb_interp_justify` (function) `include/css_box.h:46` `int cb_interp_justify(const char *v);`
-- `cb_interp_gridcols` (function) `include/css_box.h:47` `int cb_interp_gridcols(const char *v);`
-- `cb_expand_grid_template_cols` (function) `include/css_box.h:48` `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap);`
-- `strings` (function) `include/css_box.h:50` `* Quoted area strings (the grid-template shorthand's row half) are skipped. */ int...`
-
-## include/css_chain.h
-Depends on: `include/css.h`, `include/css_select.h`
-Imported by: `src/css_chain.c`, `src/dom.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_page_view.c`
-- `cch_path_new` (function) `include/css_chain.h:70` `cch_path *cch_path_new(void);`
-- `cch_path_free` (function) `include/css_chain.h:71` `void cch_path_free(cch_path *pa);`
-- `cch_element_matches` (function) `include/css_chain.h:82` `int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel);` -- Nonzero iff the parsed selector *sel matches element `el`, built against the same bounded ancestor/sibling/attribute...
-- `lacks` (function) `include/css_chain.h:86` `* the element lacks (csel's subj_req) is rejected before the ancestor chain is built: on a * query that scans a...`
-- `cch_element_matches_any_in` (function) `include/css_chain.h:93` `int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n, lxb_dom_element_t *scope);` -- As cch_element_matches_any, with :scope bound to `scope` (Element.querySelector/matches/closest); * NULL keeps the...
-- `COMPARED` (function) `include/css_chain.h:99` `* pointer is only ever COMPARED (a detached element is never freed while the document * lives). Returns 1 when the...`
-- `box` (function) `include/css_chain.h:104` `* generated box (css_resolve_pseudo) against the same element context. * font_size is el's own COMPUTED font-size...`
-
-## include/css_color.h
-Imported by: `gui/bui_theme.c`, `gui/bui_window.h`, `include/css.h`, `src/canvas2d.c`, `src/css_box.c`, `src/css_color.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_text.c`, `src/css_values.c`, `src/page_view_internal.h`, `src/pres_hints.c`, `src/svg_paint.c`, `src/svg_render.c`, `tests/test_css_color.c`
-- `cc_pack` (function) `include/css_color.h:49` `int cc_pack(cc_rgb c);` -- Packs a color into a non-negative 0x00RRGGBB integer (suitable for transport * and for the pipeline's "no color"...
-
-## include/css_computed.h
-Depends on: `include/css.h`
-Imported by: `src/css_computed.c`, `src/js_cssom.c`, `src/tab_internal.h`, `tests/test_css_computed.c`
-- `ccm_get` (function) `include/css_computed.h:29` `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap);` -- Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL terminated).
-- `ccm_ua_display` (function) `include/css_computed.h:32` `const char *ccm_ua_display(const char *tag);` -- Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL terminated).
-- `ccm_property_count` (function) `include/css_computed.h:35` `size_t ccm_property_count(void);` -- Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL terminated).
-- `ccm_property_name` (function) `include/css_computed.h:36` `const char *ccm_property_name(size_t i);`
-
-## include/css_counter.h
-Imported by: `fuzz/fuzz_css_counter.c`, `include/css.h`, `src/css_counter.c`, `tests/test_css_counter.c`
-- `cnt_hash` (function) `include/css_counter.h:34` `unsigned cnt_hash(const char *name, size_t len);` -- FNV-1a over `len` bytes of an identifier, ASCII case preserved (identifiers are * case-sensitive).
-- `written` (function) `include/css_counter.h:37` `* written (0 for `none`) or -1 when invalid. `dflt` is the value of an entry with no * integer: 0 for reset, 1 for...`
-- `cnt_parse_content` (function) `include/css_counter.h:44` `int cnt_parse_content(const char *val, char *out, size_t cap);` -- Parses a `content` value that uses counter()/counters().
-- `cnt_is_marker` (function) `include/css_counter.h:45` `int cnt_is_marker(const char *s);`
-- `cnt_format` (function) `include/css_counter.h:49` `size_t cnt_format(int style, long value, char *out, size_t cap);` -- Formats `value` in `style` (unknown or unrepresentable falls back to decimal). * Returns the length written; always...
-- `cnt_state_new` (function) `include/css_counter.h:52` `cnt_state *cnt_state_new(void);`
-- `cnt_state_free` (function) `include/css_counter.h:53` `void cnt_state_free(cnt_state *s);`
-- `cnt_reset` (function) `include/css_counter.h:58` `void cnt_reset(cnt_state *s, int depth, const cnt_decl *d, int n);` -- An element at tree depth `depth` runs these in order: reset, increment, then set (CSS Lists 3 section 4.3)....
-- `cnt_increment` (function) `include/css_counter.h:59` `void cnt_increment(cnt_state *s, int depth, const cnt_decl *d, int n);`
-- `cnt_set` (function) `include/css_counter.h:60` `void cnt_set(cnt_state *s, int depth, const cnt_decl *d, int n);`
-- `cnt_leave` (function) `include/css_counter.h:63` `void cnt_leave(cnt_state *s, int depth);` -- The children of an element have all been walked: drop what they created * (instances created at depth >= `depth`...
-- `cnt_resolve` (function) `include/css_counter.h:70` `size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx, char *out, size_t cap);` -- Expands a marker against the live state.
-
-## include/css_decl.h
-Depends on: `include/css.h`, `include/css_select.h`
-Imported by: `include/css_box.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_text.h`, `src/css_box.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_text.c`, `src/css_values.c`, `src/page_view_internal.h`, `tests/test_css_box.c`, `tests/test_css_text.c`
-- `order` (function) `include/css_decl.h:50` `* The four margin slots are contiguous in CSS shorthand order (top,right,bottom, * left);`
-- `contiguous` (function) `include/css_decl.h:65` `* contiguous (dx,dy,color) so expand_shadow writes them as a group. */ P_FONTFAMILY, P_TEXTTRANSFORM...`
-- `part` (function) `include/css_decl.h:220` `* each P_CLIP_* edge adds to its px part (the other half of a <length-percentage>). */ P_CLIP_TOP_PM...`
-
-## include/css_gradient.h
-Depends on: `include/css_decl.h`
-Imported by: `gui/bui_window.h`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_mask.c`, `src/tab_internal.h`, `tests/test_css_gradient.c`
-- `cg_first_url` (function) `include/css_gradient.h:13` `int cg_first_url(const char *val, char *out, size_t outcap);` -- The first url(...) token of val, unquoted and trimmed, into out.
-- `cg_expand_bg_image` (function) `include/css_gradient.h:15` `int cg_expand_bg_image(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...`
-- `cg_expand_background` (function) `include/css_gradient.h:17` `int cg_expand_background(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...`
-- `width` (function) `include/css_gradient.h:21` `* width (x, rx) or height (y, ry);`
-- `out` (function) `include/css_gradient.h:36` `* Returns 1 and fills *out (defaults first) when seg is a valid prelude, 0 when seg is not * one (it is a colour...`
-- `cg_radial_len_px` (function) `include/css_gradient.h:41` `double cg_radial_len_px(int enc, double dim);` -- The first comma segment of a radial-gradient() argument list, when it is a prelude.
-- `zero` (function) `include/css_gradient.h:45` `* floored at a hair above zero (the spec paints the last colour for a degenerate size) and * never non-finite. Pure....`
-- `cg_parse_linear` (function) `include/css_gradient.h:55` `int cg_parse_linear(const char *fn, int *angle, int *colors, int *positions);` -- Parses one `linear-gradient(...)` function (the whole text, nothing around it) into its angle (CSS degrees), packed...
-
-## include/css_import.h
-Imported by: `fuzz/fuzz_css_import.c`, `fuzz/fuzz_html_parse.c`, `src/css_import.c`, `src/tab_internal.h`, `tests/test_css_import.c`, `tests/test_tab.c`
-- `ci_scan` (function) `include/css_import.h:36` `size_t ci_scan(const char *css, size_t len, ci_import *out, size_t cap);` -- Reads the leading @import rules of css[0,len) into out (at most cap).
-- `ci_wrap` (function) `include/css_import.h:41` `int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t ccap);` -- Builds the wrapper for one import: open = "@layer N {@supports (S) {@media M {" (only the parts present) and close =...
-- `ci_link_media` (function) `include/css_import.h:53` `int ci_link_media(const char *m, size_t len, char *out, size_t cap);` -- Classifies a <link media> attribute m[0,len) and, for CI_LM_WRAP, copies the whitespace-trimmed list into out...
-- `ci_balanced` (function) `include/css_import.h:57` `int ci_balanced(const char *css, size_t len);` -- 1 iff every comment and string in css[0,len) terminates and the braces outside * them never go negative and end at...
-- `zero` (function) `include/css_import.h:60` `* outside comments and strings that would take the depth below zero (a stray closer, which * the parser folds into...`
-- `url` (function) `include/css_import.h:75` `* rewritten to url("ABS"), ABS = resolve(base, ref) (spec/css_import.md, "Rebase"). * Fragment-only, schemed, empty...`
-
-## include/css_index.h
-Depends on: `include/css_select.h`
-Imported by: `src/css_index.c`, `src/css_internal.h`, `tests/test_css_index.c`
-- `cix_build` (function) `include/css_index.h:34` `void cix_build(const css_sel *sels, size_t n, cix_index *idx);` -- Builds the index over sels[0,n) into *idx, overwriting it (a built index must be * cix_free'd first).
-- `cix_build_ptrs` (function) `include/css_index.h:37` `void cix_build_ptrs(css_sel *const *sels, size_t n, cix_index *idx);` -- Builds the index over sels[0,n) into *idx, overwriting it (a built index must be * cix_free'd first).
-- `cix_free` (function) `include/css_index.h:40` `void cix_free(cix_index *idx);` -- Builds the index over sels[0,n) into *idx, overwriting it (a built index must be * cix_free'd first).
-- `index` (function) `include/css_index.h:44` `* index (the caller then scans linearly). */ size_t cix_candidates(const cix_index *idx, const css_element *el...`
-
-## include/css_length.h
-Imported by: `src/css_box.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_length.c`, `src/css_mq.c`, `src/css_text.c`, `src/css_values.c`, `src/page_view_internal.h`, `tests/test_css_length.c`
-- `prelude` (function) `include/css_length.h:106` `* correct context for a media query prelude (whose `em` is defined to use the * initial font size, never the...`
-- `cl_unit_is_font_relative` (function) `include/css_length.h:164` `* cl_unit_is_font_relative() draws. */ /* * Re-fits a resolved length to a different font-size: * * used = px + em *...`
-- `cl_unit_font_ratio` (function) `include/css_length.h:189` `double cl_unit_font_ratio(const char *unit, size_t unit_len);` -- How many px one of `unit` is worth per 1px of font-size -- the per-unit derivative behind cl_lp.em.
-- `here` (function) `include/css_length.h:193` `* Every input cl_resolve accepts resolves identically here (with has_pct 0);`
-- `length` (function) `include/css_length.h:213` `* * A basis that is not a usable length (negative, zero, non-finite) contributes * nothing, but the absolute...`
-- `cl_number` (function) `include/css_length.h:237` `int cl_number(const char *s, double *out, const char **endp);` -- Returns 1 on success, writing *out and pointing *endp at the first unconsumed character; 0 if there is no number there.
-- `cl_is_length_unit` (function) `include/css_length.h:253` `int cl_is_length_unit(const char *unit, size_t unit_len);` -- Non-zero when `unit` names a <length> unit at all (any of the three families * plus px).
-- `cl_cq_rewrite` (function) `include/css_length.h:275` `size_t cl_cq_rewrite(const char *s, double w, double h, double fw, double fh, char *out, size_t cap);` -- Container query length units (CSS Contain 3 section 6; spec/css_length.md section 12).
-- `cl_has_cq_units` (function) `include/css_length.h:279` `int cl_has_cq_units(const char *s);` -- Container query length units (CSS Contain 3 section 6; spec/css_length.md section 12).
+## gui/bui_shared.h
+Depends on: `gui/bui_layout.h`
+Imported by: `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_boxes.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_docflow.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`, `gui/bui_frame.c`, `gui/bui_freebug.c`, `gui/bui_grow.c`, `gui/bui_hit.c`, `gui/bui_items.c`, `gui/bui_keys.c`, `gui/bui_load.c`, `gui/bui_media.c`, `gui/bui_minsize.c`, `gui/bui_mse.c`, `gui/bui_nav.c`, `gui/bui_oof.c`, `gui/bui_paint.c`, `gui/bui_popup.c`, `gui/bui_replaced.c`, `gui/bui_settings.c`, `gui/bui_stack.c`, `gui/bui_tabs.c`, `gui/bui_text.c`, `gui/bui_valign.c`
+- `now_ms` (function) `gui/bui_shared.h:11` `uint64_t now_ms(void);`
+- `apply_theme` (function) `gui/bui_shared.h:12` `void apply_theme(browser_window *w);`
+- `apply_zoom` (function) `gui/bui_shared.h:13` `void apply_zoom(browser_window *w);`
+- `ensure_buffer` (function) `gui/bui_shared.h:15` `int ensure_buffer(browser_window *w);`
+- `read_file` (function) `gui/bui_shared.h:16` `char *read_file(const char *path, size_t *out_len);`
+- `read_file_bounded` (function) `gui/bui_shared.h:17` `uint8_t *read_file_bounded(const char *path, size_t cap, size_t *out_len);`
+- `build_file_origin` (function) `gui/bui_shared.h:18` `int build_file_origin(const char *path_or_url, char *out, size_t outsz);`
+- `build_host_filter` (function) `gui/bui_shared.h:19` `hb_set *build_host_filter(void);`
+- `build_js_filter` (function) `gui/bui_shared.h:20` `hb_set *build_js_filter(void);`
+- `build_impersonate_optin` (function) `gui/bui_shared.h:21` `int build_impersonate_optin(void);`
+- `freedom_write_dir` (function) `gui/bui_shared.h:22` `int freedom_write_dir(char *out, size_t cap);`
+- `aa_commit` (function) `gui/bui_shared.h:23` `void aa_commit(browser_window *w);`
+- `add_current_host_to_list` (function) `gui/bui_shared.h:24` `int add_current_host_to_list(browser_window *w, int sel);`
+- `host_list_edit` (function) `gui/bui_shared.h:25` `int host_list_edit(browser_window *w, int sel, const char *host, int add);`
+- `http_cache_enable` (function) `gui/bui_shared.h:26` `void http_cache_enable(browser_window *w, int on);`
+- `settings_open` (function) `gui/bui_shared.h:29` `int settings_open(browser_window *w, const char *query);` -- int ensure_buffer(browser_window *w); char *read_file(const char *path, size_t *out_len); uint8_t...
+- `settings_free` (function) `gui/bui_shared.h:30` `void settings_free(browser_window *w);` -- char *read_file(const char *path, size_t *out_len); uint8_t *read_file_bounded(const char *path, size_t cap, size_t...
+- `settings_shown` (function) `gui/bui_shared.h:31` `int settings_shown(const browser_window *w);`
+- `settings_paint` (function) `gui/bui_shared.h:32` `void settings_paint(cairo_t *cr, browser_window *w, double top, double h);` -- int build_file_origin(const char *path_or_url, char *out, size_t outsz); hb_set *build_host_filter(void); hb_set...
+- `settings_press` (function) `gui/bui_shared.h:33` `void settings_press(browser_window *w, double x, double y);`
+- `settings_hover` (function) `gui/bui_shared.h:34` `int settings_hover(browser_window *w, double x, double y);`
+- `settings_key` (function) `gui/bui_shared.h:35` `int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl);` -- int build_impersonate_optin(void); int freedom_write_dir(char *out, size_t cap); void aa_commit(browser_window *w)...
+- `settings_focus_search` (function) `gui/bui_shared.h:36` `void settings_focus_search(browser_window *w);` -- int freedom_write_dir(char *out, size_t cap); void aa_commit(browser_window *w); int...
+- `settings_field` (function) `gui/bui_shared.h:37` `tf_field *settings_field(browser_window *w);`
+- `settings_field_changed` (function) `gui/bui_shared.h:38` `void settings_field_changed(browser_window *w);` -- int add_current_host_to_list(browser_window *w, int sel); int host_list_edit(browser_window *w, int sel, const char...
+- `load_favorites` (function) `gui/bui_shared.h:40` `void load_favorites(browser_window *w);`
+- `omni_refresh` (function) `gui/bui_shared.h:41` `void omni_refresh(browser_window *w);`
+- `profile_sync` (function) `gui/bui_shared.h:42` `void profile_sync(browser_window *w);`
+- `remember_visit` (function) `gui/bui_shared.h:43` `void remember_visit(browser_window *w, const char *url);`
+- `bookmark_star_state` (function) `gui/bui_shared.h:44` `int bookmark_star_state(const browser_window *w);`
+- `bookmark_toggle_current` (function) `gui/bui_shared.h:45` `void bookmark_toggle_current(browser_window *w);`
+- `init_net_config` (function) `gui/bui_shared.h:46` `void init_net_config(browser_window *w);`
+- `is_https_url` (function) `gui/bui_shared.h:47` `int is_https_url(const char *s);`
+- `is_overlay_http_url` (function) `gui/bui_shared.h:48` `int is_overlay_http_url(const char *s);`
+- `host_from_url` (function) `gui/bui_shared.h:49` `int host_from_url(const char *url, char *out, size_t outsz);`
+- `toggle_fullscreen` (function) `gui/bui_shared.h:50` `void toggle_fullscreen(browser_window *w);`
+- `input_is_editable` (function) `gui/bui_shared.h:51` `int input_is_editable(int input_type);`
+- `free_images` (function) `gui/bui_shared.h:52` `void free_images(browser_window *w);`
+- `find_image` (function) `gui/bui_shared.h:53` `const ui_image *find_image(const browser_window *w, const char *href);`
+- `free_bg_images` (function) `gui/bui_shared.h:54` `void free_bg_images(browser_window *w);`
+- `find_bg_image` (function) `gui/bui_shared.h:55` `const ui_bg_image *find_bg_image(const browser_window *w, const char *url);`
+- `repl_edges_x` (function) `gui/bui_shared.h:57` `double repl_edges_x(const repl_edges *e);`
+- `repl_edges_y` (function) `gui/bui_shared.h:58` `double repl_edges_y(const repl_edges *e);`
+- `set_packed_rgba` (function) `gui/bui_shared.h:59` `void set_packed_rgba(cairo_t *cr, int col);`
+- `paint_replaced_frame` (function) `gui/bui_shared.h:60` `void paint_replaced_frame(cairo_t *cr, const rd_doc *doc, const rd_block *b, const repl_edges *e, double x, double...`
+- `image_display_size` (function) `gui/bui_shared.h:63` `int image_display_size(const browser_window *w, const rd_block *blk, double box_w, double *dw, double *dh);`
+- `image_is_alt_text` (function) `gui/bui_shared.h:65` `int image_is_alt_text(const rd_block *blk);`
+- `image_alt_flows` (function) `gui/bui_shared.h:66` `int image_alt_flows(const browser_window *w, const rd_block *blk, double box_w);`
+- `placeholder_display_size` (function) `gui/bui_shared.h:67` `int placeholder_display_size(const rd_doc *doc, const rd_block *blk, double box_w, double *dw, double *dh);`
+- `rebuild_inputs` (function) `gui/bui_shared.h:69` `void rebuild_inputs(browser_window *w);`
+- `refresh_inputs` (function) `gui/bui_shared.h:70` `void refresh_inputs(browser_window *w, const rd_doc *old_doc);`
+- `find_input_state` (function) `gui/bui_shared.h:71` `ui_input_state *find_input_state(browser_window *w, const rd_block *blk);`
+- `set_doc` (function) `gui/bui_shared.h:72` `void set_doc(browser_window *w, rd_doc *d);`
+- `clear_doc` (function) `gui/bui_shared.h:73` `void clear_doc(browser_window *w);`
+- `load_requests_reset` (function) `gui/bui_shared.h:74` `void load_requests_reset(browser_window *w);`
+- `set_cache` (function) `gui/bui_shared.h:75` `void set_cache(browser_window *w, char *html, size_t len, const char *top);`
+- `img_css_w` (function) `gui/bui_shared.h:76` `uint32_t img_css_w(const tab_image *img);`
+- `img_css_h` (function) `gui/bui_shared.h:77` `uint32_t img_css_h(const tab_image *img);`
+- `surface_from_pixels` (function) `gui/bui_shared.h:78` `cairo_surface_t *surface_from_pixels(const tab_image *img);`
+- `apply_auth` (function) `gui/bui_shared.h:80` `void apply_auth(const browser_window *w, const char *url, sf_config *cfg);`
+- `page_policy_host` (function) `gui/bui_shared.h:88` `int page_policy_host(const browser_window *w, char *out, size_t cap);`
+- `page_host_allowlisted` (function) `gui/bui_shared.h:89` `int page_host_allowlisted(const browser_window *w);`
+- `apply_operator_override` (function) `gui/bui_shared.h:91` `void apply_operator_override(sf_config *cfg);`
+- `net_ctx_lock` (function) `gui/bui_shared.h:93` `void net_ctx_lock(browser_window *w);`
+- `net_ctx_unlock` (function) `gui/bui_shared.h:94` `void net_ctx_unlock(browser_window *w);`
+- `gui_subresource_fetch` (function) `gui/bui_shared.h:95` `int gui_subresource_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
+- `gui_net_ctx_free` (function) `gui/bui_shared.h:99` `void gui_net_ctx_free(void *p);`
+- `gui_net_ctx_new` (function) `gui/bui_shared.h:100` `gui_net_ctx *gui_net_ctx_new(browser_window *w);`
+- `gui_net_ctx_retire` (function) `gui/bui_shared.h:101` `void gui_net_ctx_retire(gui_net_ctx *c);`
+- `gui_async_fetch` (function) `gui/bui_shared.h:102` `int gui_async_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
+- `gui_image_fetch` (function) `gui/bui_shared.h:106` `int gui_image_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
+- `gui_image_fetch_bg` (function) `gui/bui_shared.h:110` `int gui_image_fetch_bg(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
+- `prepare_fetch` (function) `gui/bui_shared.h:114` `int prepare_fetch(browser_window *w, const char *url, sf_config *cfg, fetch_prep *pr);`
+- `fetch_job_free` (function) `gui/bui_shared.h:116` `void fetch_job_free(fetch_job *j);`
+- `nav_supersede` (function) `gui/bui_shared.h:117` `void nav_supersede(browser_window *w);`
+- `fetch_launch` (function) `gui/bui_shared.h:118` `int fetch_launch(browser_window *w, const char *url, const sf_config *cfg, int allowlisted, int is_post, const void...`
+- `memo_surface_free` (function) `gui/bui_shared.h:121` `void memo_surface_free(void *v);`
+- `is_frame_href` (function) `gui/bui_shared.h:122` `int is_frame_href(const char *href);`
+- `is_canvas_href` (function) `gui/bui_shared.h:123` `int is_canvas_href(const char *href);`
+- `fill_canvas_slot` (function) `gui/bui_shared.h:124` `void fill_canvas_slot(const rd_doc *doc, const rd_block *b, ui_image *slot);`
+- `image_ask` (function) `gui/bui_shared.h:125` `void image_ask(browser_window *w, const char *href, int *state);`
+- `load_images` (function) `gui/bui_shared.h:126` `void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx, int defer);`
+- `load_bg_images` (function) `gui/bui_shared.h:128` `void load_bg_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx, int lazy);`
+- `page_js_host_allowlisted` (function) `gui/bui_shared.h:130` `int page_js_host_allowlisted(const browser_window *w);`
+- `compute_page_js` (function) `gui/bui_shared.h:131` `int compute_page_js(const browser_window *w);`
+- `page_trusted` (function) `gui/bui_shared.h:132` `int page_trusted(const browser_window *w);`
+- `seed_session_cookies` (function) `gui/bui_shared.h:134` `void seed_session_cookies(tab *t, int trusted, const char *url);`
+- `gui_seed_extensions` (function) `gui/bui_shared.h:136` `void gui_seed_extensions(browser_window *w, tab *t, const char *url);` -- int is_frame_href(const char *href); int is_canvas_href(const char *href); void fill_canvas_slot(const rd_doc *doc...
+- `seed_local_storage` (function) `gui/bui_shared.h:137` `void seed_local_storage(browser_window *w, tab *t, int trusted);`
+- `collect_local_storage` (function) `gui/bui_shared.h:138` `void collect_local_storage(browser_window *w, const tab_page *page);`
+- `live_release` (function) `gui/bui_shared.h:139` `void live_release(page_live *l);`
+- `close_page_worker` (function) `gui/bui_shared.h:140` `void close_page_worker(browser_window *w);`
+- `drop_repl_worker` (function) `gui/bui_shared.h:141` `void drop_repl_worker(browser_window *w);`
+- `gui_viewport_w` (function) `gui/bui_shared.h:142` `int gui_viewport_w(const browser_window *w);`
+- `gui_viewport_h` (function) `gui/bui_shared.h:143` `int gui_viewport_h(const browser_window *w);`
+- `schedule_js_tick` (function) `gui/bui_shared.h:144` `void schedule_js_tick(browser_window *w, int next_ms);`
+- `fonts_drop` (function) `gui/bui_shared.h:145` `void fonts_drop(pgl_fonts *f);`
+- `fonts_sync` (function) `gui/bui_shared.h:146` `void fonts_sync(browser_window *w);`
+- `page_leave` (function) `gui/bui_shared.h:147` `void page_leave(browser_window *w);`
+- `show_images` (function) `gui/bui_shared.h:148` `void show_images(browser_window *w);`
+- `render_apply` (function) `gui/bui_shared.h:149` `void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep);`
+- `render_current_ex` (function) `gui/bui_shared.h:150` `void render_current_ex(browser_window *w, int allow_js_nav);`
+- `load_launch` (function) `gui/bui_shared.h:151` `int load_launch(browser_window *w, fetch_job *j);`
+- `render_current` (function) `gui/bui_shared.h:152` `void render_current(browser_window *w);`
+- `show_busy` (function) `gui/bui_shared.h:153` `void show_busy(browser_window *w);`
+- `show_fetch_error` (function) `gui/bui_shared.h:154` `void show_fetch_error(browser_window *w, const char *url, sf_status ss, int allowlisted);`
+- `identity_commit` (function) `gui/bui_shared.h:156` `void identity_commit(browser_window *w);`
+- `identity_load` (function) `gui/bui_shared.h:157` `void identity_load(browser_window *w);`
+- `do_load` (function) `gui/bui_shared.h:158` `void do_load(browser_window *w, const char *url);`
+- `tab_save` (function) `gui/bui_shared.h:159` `void tab_save(browser_window *w);`
+- `tab_restore` (function) `gui/bui_shared.h:160` `void tab_restore(browser_window *w);`
+- `tab_ctx_release` (function) `gui/bui_shared.h:161` `void tab_ctx_release(tab_ctx *c);`
+- `tab_switch` (function) `gui/bui_shared.h:162` `void tab_switch(browser_window *w, int idx);`
+- `tab_new` (function) `gui/bui_shared.h:163` `void tab_new(browser_window *w, const char *url);`
+- `uitab_close` (function) `gui/bui_shared.h:164` `void uitab_close(browser_window *w, int idx);`
+- `tab_move` (function) `gui/bui_shared.h:166` `void tab_move(browser_window *w, int from, int to);`
+- `tab_drag_motion` (function) `gui/bui_shared.h:167` `void tab_drag_motion(browser_window *w);`
+- `tab_title` (function) `gui/bui_shared.h:168` `const char *tab_title(const browser_window *w, int i, char *buf, size_t cap);`
+- `toolbar_top` (function) `gui/bui_shared.h:169` `double toolbar_top(const browser_window *w);`
+- `content_geometry` (function) `gui/bui_shared.h:170` `void content_geometry(const browser_window *w, double *top, double *height);`
+- `page_gutter` (function) `gui/bui_shared.h:171` `double page_gutter(const browser_window *w);`
+- `content_margin_x` (function) `gui/bui_shared.h:172` `double content_margin_x(const browser_window *w);`
+- `content_width` (function) `gui/bui_shared.h:173` `double content_width(const browser_window *w);`
+- `html_center_offset` (function) `gui/bui_shared.h:174` `double html_center_offset(const browser_window *w);`
+- `scrollbar_metrics` (function) `gui/bui_shared.h:175` `int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y, double *track_h, double *thumb_y...`
+- `scrollbar_drag_to` (function) `gui/bui_shared.h:177` `void scrollbar_drag_to(browser_window *w);`
+- `draw_scrollbar` (function) `gui/bui_shared.h:178` `void draw_scrollbar(cairo_t *cr, const browser_window *w);`
+- `resize_edge_at` (function) `gui/bui_shared.h:179` `uint32_t resize_edge_at(const browser_window *w, double x, double y);`
+- `hot_actionable` (function) `gui/bui_shared.h:181` `int hot_actionable(const browser_window *w, ui_hot hot);`
+- `rc_float_clear` (function) `gui/bui_shared.h:183` `void rc_float_clear(rc_state *s);`
+- `rc_box_is_open` (function) `gui/bui_shared.h:184` `int rc_box_is_open(const rc_state *s, int block_id);`
+- `rc_float_clear_side` (function) `gui/bui_shared.h:188` `int rc_float_clear_side(rc_state *s, int clear, double margin);` -- `clear` (css_clear) of an element whose collapsed top margin is `margin`: forgets the floats it clears and puts...
+- `line_limit` (function) `gui/bui_shared.h:189` `double line_limit(const rc_state *s, double content_w);`
+- `rc_free` (function) `gui/bui_shared.h:190` `void rc_free(rc_layout *L);`
+- `snap_to_device` (function) `gui/bui_shared.h:191` `void snap_to_device(cairo_t *cr, double *x, double *y, double *w, double *h);`
+- `print_layout` (function) `gui/bui_shared.h:192` `void print_layout(FILE *fp, const rd_doc *doc, const rc_layout *Lp, double content_w);`
+- `rc_add_box` (function) `gui/bui_shared.h:193` `rc_box *rc_add_box(rc_layout *L);`
+- `rc_add_frag` (function) `gui/bui_shared.h:194` `rc_frag *rc_add_frag(rc_layout *L);`
+- `drop_rows_past` (function) `gui/bui_shared.h:197` `void drop_rows_past(rc_layout *L, size_t row0, size_t box0, double bottom);` -- Keeps the first `lines` rows of a block whose content is rows [row0, nrow) and boxes * [box0, nbox), ending the last...
+- `clamp_lines` (function) `gui/bui_shared.h:198` `void clamp_lines(rc_layout *L, rc_state *s, size_t row0, size_t box0, int lines, double right);`
+- `rc_add_row` (function) `gui/bui_shared.h:199` `rc_row *rc_add_row(rc_layout *L);`
+- `content_font_ex` (function) `gui/bui_shared.h:200` `void content_font_ex(cairo_t *cr, double size, int bold, int italic, int family, unsigned wfh, int local);`
+- `content_font` (function) `gui/bui_shared.h:202` `void content_font(cairo_t *cr, double size, int bold, int italic, int family, unsigned wfh);`
+- `set_rgb_alpha` (function) `gui/bui_shared.h:204` `void set_rgb_alpha(cairo_t *cr, ui_rgb c, int opacity);`
+- `utf8_clen` (function) `gui/bui_shared.h:205` `size_t utf8_clen(const char *s, size_t n);`
+- `measure_slice` (function) `gui/bui_shared.h:206` `double measure_slice(cairo_t *cr, const char *s, size_t n);`
+- `draw_slice` (function) `gui/bui_shared.h:207` `void draw_slice(cairo_t *cr, double x, double baseline, const char *s, size_t n);`
+- `frag_styled` (function) `gui/bui_shared.h:208` `int frag_styled(const rc_frag *f);`
+- `styled_advance` (function) `gui/bui_shared.h:209` `double styled_advance(cairo_t *cr, const rc_frag *f);`
+- `styled_draw` (function) `gui/bui_shared.h:210` `void styled_draw(cairo_t *cr, double x, double baseline, const rc_frag *f);`
+- `block_style` (function) `gui/bui_shared.h:211` `void block_style(const ui_theme *th, const rd_block *b, double *size, int *bold, int *italic, int *underline, ui_rgb...`
+- `block_margins` (function) `gui/bui_shared.h:213` `void block_margins(const ui_theme *th, const rd_block *b, double cb_w, double *top_px, double *bottom_px);`
+- `leave_inline_box` (function) `gui/bui_shared.h:215` `void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id);`
+- `flush_line` (function) `gui/bui_shared.h:216` `void flush_line(rc_layout *L, rc_state *s, const ui_theme *th);`
+- `open_line_height` (function) `gui/bui_shared.h:217` `double open_line_height(const rc_state *s, const ui_theme *th);`
+- `open_line` (function) `gui/bui_shared.h:218` `void open_line(rc_layout *L, rc_state *s);`
+- `flow_emit_frag` (function) `gui/bui_shared.h:219` `void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *text, size_t len, double width...`
+- `flow_smallcaps_word` (function) `gui/bui_shared.h:224` `double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *w, size_t...`
+- `svg_intrinsic_size` (function) `gui/bui_shared.h:231` `void svg_intrinsic_size(const rd_block *b, double *out_w, double *out_h);`
+- `replaced_is_inline_level` (function) `gui/bui_shared.h:232` `int replaced_is_inline_level(const rc_state *s, const rd_block *b);`
+- `line_mate_box` (function) `gui/bui_shared.h:233` `int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align);`
+- `replaced_opens_inline_line` (function) `gui/bui_shared.h:234` `size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end);`
+- `place_inline_replaced` (function) `gui/bui_shared.h:235` `int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th, const browser_window *w, const...`
+- `shift_relative_images` (function) `gui/bui_shared.h:238` `void shift_relative_images(rc_layout *L, const rd_doc *doc, double content_w);`
+- `emit_replaced_row` (function) `gui/bui_shared.h:239` `int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const...`
+- `block_text_style` (function) `gui/bui_shared.h:242` `void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b, double *size, int *bold, int...`
+- `flow_text_block` (function) `gui/bui_shared.h:245` `void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const...`
+- `flow_nested_block` (function) `gui/bui_shared.h:248` `void flow_nested_block(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const...`
+- `css_align_to_bt` (function) `gui/bui_shared.h:251` `int css_align_to_bt(int align_kw);`
+- `box_edge_px` (function) `gui/bui_shared.h:252` `double box_edge_px(int wpx);`
+- `box_pad_px` (function) `gui/bui_shared.h:253` `double box_pad_px(int px_val, int pct_pm, double cb_w);`
+- `rc_box_copy_decoration` (function) `gui/bui_shared.h:254` `void rc_box_copy_decoration(rc_box *bx, const pv_box_def *def);`
+- `nested_wrap_outer` (function) `gui/bui_shared.h:255` `double nested_wrap_outer(const rd_doc *doc, int child_cid, int item_box, int outer_box, double inner);`
+- `container_box_of` (function) `gui/bui_shared.h:260` `int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid);`
+- `empty_atom_outer_w` (function) `gui/bui_shared.h:261` `double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk);`
+- `measure_cell_w` (function) `gui/bui_shared.h:262` `double measure_cell_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t...`
+- `measure_item_w_ex` (function) `gui/bui_shared.h:264` `double measure_item_w_ex(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+- `measure_item_w_at` (function) `gui/bui_shared.h:267` `double measure_item_w_at(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+- `balanced_wrap_width` (function) `gui/bui_shared.h:270` `double balanced_wrap_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_block *b, double W);`
+- `item_inner_inset` (function) `gui/bui_shared.h:272` `double item_inner_inset(const rd_doc *doc, size_t b0, size_t b1, int root);`
+- `item_inner_inset_max` (function) `gui/bui_shared.h:273` `double item_inner_inset_max(const rd_doc *doc, size_t b0, size_t b1, int root);`
+- `measure_item_content_w` (function) `gui/bui_shared.h:274` `double measure_item_content_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t...`
+- `run_cap_in_box` (function) `gui/bui_shared.h:279` `double run_cap_in_box(const rc_state *s, const rd_doc *doc, const rd_block *b, double avail_w);` -- run_width_cap for a run flowing in the innermost open box: 0 (no cap) when that box is the run's own * element...
+- `run_width_cap` (function) `gui/bui_shared.h:280` `double run_width_cap(const rd_block *b, double avail_w);`
+- `def_width_cap` (function) `gui/bui_shared.h:281` `double def_width_cap(const pv_box_def *d, double avail_w);`
+- `def_declared_width` (function) `gui/bui_shared.h:282` `double def_declared_width(const pv_box_def *d, double avail_w);`
+- `cont_gap_px` (function) `gui/bui_shared.h:283` `double cont_gap_px(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, const pv_cont_def...`
+- `item_least_w` (function) `gui/bui_shared.h:285` `double item_least_w(const item_sides *sd);`
+- `item_declared_basis` (function) `gui/bui_shared.h:286` `double item_declared_basis(const rd_doc *doc, const item_sides *sd, double content_w);`
+- `nested_cont_basis` (function) `gui/bui_shared.h:288` `double nested_cont_basis(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+- `flex_item_basis` (function) `gui/bui_shared.h:292` `double flex_item_basis(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+- `flex_item_min_main` (function) `gui/bui_shared.h:296` `double flex_item_min_main(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+- `box_declared_content_w` (function) `gui/bui_shared.h:300` `double box_declared_content_w(const pv_box_def *d);`
+- `item_segment_end` (function) `gui/bui_shared.h:301` `size_t item_segment_end(const rd_doc *doc, size_t k, size_t end, int cid, int *seg_cont);`
+- `cont_next_item` (function) `gui/bui_shared.h:302` `int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e);`
+- `empty_atom_continues_line` (function) `gui/bui_shared.h:303` `int empty_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);`
+- `close_top_box` (function) `gui/bui_shared.h:304` `void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th);`
+- `grow_record` (function) `gui/bui_shared.h:305` `void grow_record(rc_layout *L, const rc_grow_cont *c, const rc_grow_item *items);`
+- `grow_container` (function) `gui/bui_shared.h:308` `int grow_container(rc_layout *L, int cont_id, double extra, unsigned depth);` -- Spends `extra` px of new cross space inside the recorded flex container `cont_id` (its own box * already grew).
+- `icon_atom_box` (function) `gui/bui_shared.h:309` `int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate);`
+- `text_atom_continues_line` (function) `gui/bui_shared.h:310` `int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);`
+- `item_at_level` (function) `gui/bui_shared.h:311` `int item_at_level(const rd_doc *doc, const rd_block *bk, int cid);`
+- `child_cont_at_level` (function) `gui/bui_shared.h:312` `int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid);`
+- `cont_in_view` (function) `gui/bui_shared.h:313` `int cont_in_view(const rd_doc *doc, int cid);`
+- `root_cont_of` (function) `gui/bui_shared.h:314` `int root_cont_of(const rd_doc *doc, int cid);`
+- `collapse_into_parent` (function) `gui/bui_shared.h:315` `int collapse_into_parent(rc_layout *L, rc_state *s, double mt);`
+- `box_under` (function) `gui/bui_shared.h:316` `int box_under(const rd_doc *doc, int child, int anc);`
+- `box_inside_item` (function) `gui/bui_shared.h:318` `int box_inside_item(const rd_doc *doc, int bid, int cbox);` -- Spends `extra` px of new cross space inside the recorded flex container `cont_id` (its own box * already grew).
+- `root_cont_in` (function) `gui/bui_shared.h:319` `int root_cont_in(const rd_doc *doc, int cid, int float_box);`
+- `item_order_at` (function) `gui/bui_shared.h:320` `int item_order_at(const rd_doc *doc, size_t b0, int cid);`
+- `block_leaves_flow` (function) `gui/bui_shared.h:321` `int block_leaves_flow(const rd_doc *doc, const rd_block *bk);`
+- `item_segments_basis` (function) `gui/bui_shared.h:322` `double item_segments_basis(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+- `table_solve` (function) `gui/bui_shared.h:326` `double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t...`
+- `layout_container` (function) `gui/bui_shared.h:330` `void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double...`
+- `box_line_visible` (function) `gui/bui_shared.h:334` `int box_line_visible(int style);`
+- `close_all_boxes` (function) `gui/bui_shared.h:335` `void close_all_boxes(rc_layout *L, rc_state *s, const ui_theme *th);`
+- `rc_box_context` (function) `gui/bui_shared.h:336` `void rc_box_context(const rc_state *s, double content_w, double *ctx_left, double *ctx_w);`
+- `box_path_has` (function) `gui/bui_shared.h:338` `int box_path_has(const rd_doc *doc, int block_id, int want);`
+- `deepest_open_on_path` (function) `gui/bui_shared.h:339` `int deepest_open_on_path(const rc_state *outer, const rd_doc *doc, int block_id);`
+- `float_in_pulled_column` (function) `gui/bui_shared.h:340` `int float_in_pulled_column(const rd_block *bk, int founder_key);`
+- `float_item_stop` (function) `gui/bui_shared.h:341` `int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop);`
+- `float_founder_box` (function) `gui/bui_shared.h:343` `int float_founder_box(const rd_doc *doc, size_t start, size_t end, int key);` -- double *min_out, double *max_out, int depth); void layout_container(cairo_t *cr, const browser_window *w, rc_layout...
+- `defer_key_block` (function) `gui/bui_shared.h:345` `int defer_key_block(const rd_block *bk);` -- rc_state *s, const ui_theme *th, double origin_x, double content_w, const rd_doc *doc, size_t start, size_t end, int...
+- `defer_split` (function) `gui/bui_shared.h:346` `int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end, const int *outer, int nouter);`
+- `float_group_pref_w` (function) `gui/bui_shared.h:347` `double float_group_pref_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t g0...`
+- `float_founder_edges` (function) `gui/bui_shared.h:348` `double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w);`
+- `run_width_in_float` (function) `gui/bui_shared.h:349` `int run_width_in_float(const rd_doc *doc, const rd_block *b);`
+- `defer_flush` (function) `gui/bui_shared.h:350` `void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double...`
+- `blank_gap_run` (function) `gui/bui_shared.h:353` `int blank_gap_run(const rd_block *b);` -- A run of collapsible white space outside any float: between two floats, or where a line would * start, it makes no...
+- `float_gap_end` (function) `gui/bui_shared.h:355` `size_t float_gap_end(const rd_doc *doc, size_t k);` -- A run of collapsible white space outside any float: between two floats, or where a line would * start, it makes no...
+- `layout_bfc` (function) `gui/bui_shared.h:360` `double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc, size_t start, size_t end...` -- Lays runs [start, end), the subtree of box fbx (a float of group `key`, or an inline-block whose runs all have it)...
+- `one` (function) `gui/bui_shared.h:364` `* not one (the one-line atoms of reconcile_boxes_below are cheaper and stay there). */ size_t flow_line_atom(cairo_t...`
+- `place_line_atom` (function) `gui/bui_shared.h:368` `void place_line_atom(rc_layout *L, const rc_ibox *ib, double x, double baseline_y, int host_row);` -- An inline-block that run i starts and whose content takes several lines: laid out on its own and put on the open...
+- `atom_edges` (function) `gui/bui_shared.h:370` `double atom_edges(const pv_box_def *d, double cb_w);` -- An inline-block that run i starts and whose content takes several lines: laid out on its own and put on the open...
+- `atom_outer_width` (function) `gui/bui_shared.h:371` `double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t run_i...`
+- `holds` (function) `gui/bui_shared.h:374` `* beside what the line already holds (CSS 2.1 9.5.1). 0 with nothing changed when it does not. */ int...`
+- `nested_stop` (function) `gui/bui_shared.h:377` `int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at);`
+- `box_shrink_width` (function) `gui/bui_shared.h:378` `double box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t start...`
+- `reconcile_boxes_below` (function) `gui/bui_shared.h:381` `void reconcile_boxes_below(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th...`
+- `reconcile_nested_run` (function) `gui/bui_shared.h:385` `void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const...`
+- `reconcile_boxes` (function) `gui/bui_shared.h:388` `void reconcile_boxes(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const...`
+- `oof_static_note` (function) `gui/bui_shared.h:393` `void oof_static_note(rc_layout *L, size_t bid, double x, double y);` -- const ui_theme *th, const rd_doc *doc, size_t start, int box_id); void reconcile_boxes_below(cairo_t *cr, const...
+- `flex_container_of` (function) `gui/bui_shared.h:396` `const pv_cont_def *flex_container_of(const rd_doc *doc, int box);` -- The flex container whose own box is `box`, or NULL.
+- `oof_static_shift` (function) `gui/bui_shared.h:398` `void oof_static_shift(rc_layout *L, size_t from, double dx, double dy);` -- The flex container whose own box is `box`, or NULL.
+- `oof_static_xy` (function) `gui/bui_shared.h:399` `void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w, const pv_box_def *root, double *x...`
+- `band_common_box` (function) `gui/bui_shared.h:401` `int band_common_box(const rd_doc *doc, size_t start, size_t end);`
+- `band_shared_box` (function) `gui/bui_shared.h:402` `int band_shared_box(const rd_doc *doc, const rc_state *s, size_t start, size_t end);`
+- `runs_share_float` (function) `gui/bui_shared.h:404` `int runs_share_float(const rd_doc *doc, size_t i, size_t j, int fid);`
+- `layout_float_band` (function) `gui/bui_shared.h:405` `void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double...`
+- `layout_doc` (function) `gui/bui_shared.h:410` `void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layout *L);`
+- `position_doc` (function) `gui/bui_shared.h:412` `void position_doc(cairo_t *cr, const browser_window *w, double content_w, double vp_h, rc_layout *L);`
+- `defer_root_of` (function) `gui/bui_shared.h:414` `int defer_root_of(const rc_layout *L, int bid);`
+- `defer_wants` (function) `gui/bui_shared.h:415` `int defer_wants(const rc_layout *L, int bid, int only_root);`
+- `input_box_width` (function) `gui/bui_shared.h:416` `double input_box_width(double content_w);`
+- `input_field_width` (function) `gui/bui_shared.h:417` `double input_field_width(cairo_t *cr, const browser_window *w, const rd_block *b, double content_w);`
+- `field_chars_width` (function) `gui/bui_shared.h:418` `double field_chars_width(cairo_t *cr, const ui_theme *th, const rd_block *b);`
+- `field_text_height` (function) `gui/bui_shared.h:419` `double field_text_height(const rd_block *b, double line_h);`
+- `select_box_width` (function) `gui/bui_shared.h:420` `double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);`
+- `control_content_width` (function) `gui/bui_shared.h:421` `double control_content_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);`
+- `control_atom_box` (function) `gui/bui_shared.h:422` `int control_atom_box(const rd_doc *doc, const rd_block *b);`
+- `control_atom_width` (function) `gui/bui_shared.h:423` `double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);`
+- `control_pad` (function) `gui/bui_shared.h:424` `void control_pad(const browser_window *w, const rd_block *b, double *px, double *py);`
+- `control_font` (function) `gui/bui_shared.h:425` `void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b);`
+- `button_box_width` (function) `gui/bui_shared.h:426` `double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);`
+- `draw_input_row` (function) `gui/bui_shared.h:428` `void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b, double left, double content_w, double ry...`
+- `blit_image_box` (function) `gui/bui_shared.h:431` `void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double dw, double dh);`
+- `image_row_rect` (function) `gui/bui_shared.h:433` `int image_row_rect(const browser_window *w, const rd_block *blk, double left, double ry, double content_w, int...`
+- `paint_image_row` (function) `gui/bui_shared.h:435` `void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w...`
+- `video_stop` (function) `gui/bui_shared.h:437` `void video_stop(browser_window *w);`
+- `video_read_frame` (function) `gui/bui_shared.h:438` `int video_read_frame(browser_window *w);`
+- `video_play` (function) `gui/bui_shared.h:439` `int video_play(browser_window *w, const char *m3u8_url);`
+- `video_seek_to` (function) `gui/bui_shared.h:440` `void video_seek_to(browser_window *w, double t);`
+- `video_position_s` (function) `gui/bui_shared.h:441` `double video_position_s(const browser_window *w);`
+- `video_toggle_pause` (function) `gui/bui_shared.h:442` `void video_toggle_pause(browser_window *w);`
+- `mse_for_tab` (function) `gui/bui_shared.h:443` `msp_hub *mse_for_tab(tab *t);`
+- `mse_for_frame` (function) `gui/bui_shared.h:444` `void *mse_for_frame(tab *t);`
+- `mse_close_frame` (function) `gui/bui_shared.h:445` `void mse_close_frame(void *engine);`
+- `video_display_size` (function) `gui/bui_shared.h:446` `void video_display_size(const browser_window *w, const rd_block *blk, double box_w, double *dw, double *dh);`
+- `video_row_rect` (function) `gui/bui_shared.h:448` `void video_row_rect(const browser_window *w, const rd_block *blk, double left, double ry, double content_w, double...`
+- `paint_mse_frame` (function) `gui/bui_shared.h:450` `int paint_mse_frame(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double wd, double h);`
+- `mse_timeout` (function) `gui/bui_shared.h:452` `int mse_timeout(browser_window *w, uint64_t now);`
+- `mse_step` (function) `gui/bui_shared.h:453` `void mse_step(browser_window *w);`
+- `blit_video_frame` (function) `gui/bui_shared.h:454` `int blit_video_frame(cairo_t *cr, browser_window *w, double x, double y, double wd, double h);`
+- `paint_video_row` (function) `gui/bui_shared.h:456` `void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w...`
+- `row_line_slack` (function) `gui/bui_shared.h:458` `double row_line_slack(const rc_layout *L, const rc_row *r, double content_w);`
+- `row_align_offset` (function) `gui/bui_shared.h:459` `double row_align_offset(const rc_layout *L, const rc_row *r, double content_w);`
+- `align_inline_boxes` (function) `gui/bui_shared.h:460` `void align_inline_boxes(rc_layout *L, double content_w);`
+- `row_justify_gap` (function) `gui/bui_shared.h:461` `double row_justify_gap(const rc_layout *L, const rc_row *r, double content_w);`
+- `box_path4` (function) `gui/bui_shared.h:462` `void box_path4(cairo_t *cr, double x, double y, double w, double h, const double *rc);`
+- `box_path` (function) `gui/bui_shared.h:464` `void box_path(cairo_t *cr, double x, double y, double w, double h, double r);`
+- `box_ink_reach` (function) `gui/bui_shared.h:465` `double box_ink_reach(const rc_box *bx);`
+- `bui_linear_grad` (function) `gui/bui_shared.h:467` `cairo_pattern_t *bui_linear_grad(double x, double y, double w, double h, int angle_deg, const int *cols, const int...`
+- `border_default_color` (function) `gui/bui_shared.h:471` `int border_default_color(const ui_theme *th);` -- double left, double ry, double content_w, double row_h); double row_line_slack(const rc_layout *L, const rc_row *r...
+- `paint_box_borders` (function) `gui/bui_shared.h:472` `void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double w, double h, double rad, const...`
+- `paint_box_decoration` (function) `gui/bui_shared.h:474` `void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy, const ui_bg_image *bgimg, const...`
+- `fip_clear_hits` (function) `gui/bui_shared.h:477` `void fip_clear_hits(browser_window *w);`
+- `fip_sync` (function) `gui/bui_shared.h:478` `void fip_sync(browser_window *w, const rc_layout *L);`
+- `fip_reveal` (function) `gui/bui_shared.h:479` `void fip_reveal(browser_window *w, double content_h);`
+- `paint_content_row` (function) `gui/bui_shared.h:480` `void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_row *r, double left, double ry...`
+- `paint_content_row_ex` (function) `gui/bui_shared.h:483` `void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_row *r, double left, double...`
+- `ov_box_clips` (function) `gui/bui_shared.h:486` `int ov_box_clips(const pv_box_def *d);`
+- `box_is_transformed` (function) `gui/bui_shared.h:487` `int box_is_transformed(const pv_box_def *d);`
+- `box_transform_matrix` (function) `gui/bui_shared.h:488` `int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, double box_w, double box_h...`
+- `repl_fx_begin` (function) `gui/bui_shared.h:492` `int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e, double x, double y, double...`
+- `repl_fx_end` (function) `gui/bui_shared.h:494` `void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx);`
+- `width` (function) `gui/bui_shared.h:496` `* percentage width of it is its content width (CSS 2.1 10.3.2, box-sizing honoured). flexed: content_w is * already...`
+- `repl_row_shift` (function) `gui/bui_shared.h:499` `double repl_row_shift(const rd_doc *doc, const rd_block *b, double slack);`
+- `valign_note_frag` (function) `gui/bui_shared.h:500` `void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap, double size, const...`
+- `valign_extend_line` (function) `gui/bui_shared.h:502` `void valign_extend_line(const rc_state *s, double *h, double *baseline_off);`
+- `valign_place_line` (function) `gui/bui_shared.h:503` `void valign_place_line(rc_layout *L, const rc_state *s, double h, double baseline_off);`
+- `valign_in_atom` (function) `gui/bui_shared.h:504` `int valign_in_atom(const rc_state *s);`
+- `valign_feed_parent` (function) `gui/bui_shared.h:505` `int valign_feed_parent(rc_state *s, const rc_ibox *ib);`
+- `valign_raise_atom` (function) `gui/bui_shared.h:506` `void valign_raise_atom(const rc_state *s, rc_ibox *ib);`
+- `valign_ibox_offset` (function) `gui/bui_shared.h:507` `void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double *y);`
+- `valign_offset_line` (function) `gui/bui_shared.h:508` `void valign_offset_line(rc_layout *L, const rc_state *s);`
+- `valign_ibox_raise` (function) `gui/bui_shared.h:509` `double valign_ibox_raise(const rc_state *s, const rc_ibox *ib);`
+- `repl_ascent` (function) `gui/bui_shared.h:510` `double repl_ascent(const rd_block *b, double h, double font_px);`
+- `paint_svg_box` (function) `gui/bui_shared.h:511` `void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double ow, double oh...`
+- `ov_collect_chain` (function) `gui/bui_shared.h:513` `int ov_collect_chain(const rd_doc *doc, int block_id, int *out, int cap);`
+- `row_owner_block_id` (function) `gui/bui_shared.h:514` `int row_owner_block_id(const rc_layout *L, const rc_row *r);`
+- `ov_reconcile` (function) `gui/bui_shared.h:515` `void ov_reconcile(cairo_t *cr, int *clip_stack, int *clip_depth, const rd_doc *doc, int block_id, const rc_layout...`
+- `box_forms_stacking_context` (function) `gui/bui_shared.h:518` `int box_forms_stacking_context(const pv_box_def *def);`
+- `bui_paint_backdrop_blur` (function) `gui/bui_shared.h:519` `void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def, double bx, double by, double bw, double bh);`
+- `flow_row_transparent` (function) `gui/bui_shared.h:522` `int flow_row_transparent(const browser_window *w, int box, int stop);` -- void valign_offset_line(rc_layout *L, const rc_state *s); double valign_ibox_raise(const rc_state *s, const rc_ibox...
+- `flow_group_open` (function) `gui/bui_shared.h:523` `int flow_group_open(cairo_t *cr, const browser_window *w, int box, int stop, double *alpha);`
+- `flow_group_open_self` (function) `gui/bui_shared.h:524` `int flow_group_open_self(cairo_t *cr, const pv_box_def *def, const browser_window *w, double *alpha);`
+- `flow_group_close` (function) `gui/bui_shared.h:525` `void flow_group_close(cairo_t *cr, double alpha);`
+- `bui_pop_group_composite` (function) `gui/bui_shared.h:526` `void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms, const rc_box *mbx, double mox...`
+- `paint_box_decoration_grouped` (function) `gui/bui_shared.h:529` `void paint_box_decoration_grouped(cairo_t *cr, browser_window *w, const rc_box *bx, double ox, double oy);`
+- `paint_box_and_direct_rows` (function) `gui/bui_shared.h:531` `void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_box *bx, double left...`
+- `negz_owner_box` (function) `gui/bui_shared.h:536` `int negz_owner_box(const browser_window *w, const rc_layout *L, const bt_positioned *pb);`
+- `pinned_dy_at` (function) `gui/bui_shared.h:537` `double pinned_dy_at(const browser_window *w, int box_index, double pin);`
+- `box_within` (function) `gui/bui_shared.h:538` `int box_within(const rd_doc *doc, int box, int root);`
+- `paint_oof_sub` (function) `gui/bui_shared.h:539` `void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub, int anchor, double left, double origin...`
+- `paint_positioned_one` (function) `gui/bui_shared.h:542` `void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th, const bt_positioned *pb, double left...`
+- `paint_owned_negz` (function) `gui/bui_shared.h:546` `void paint_owned_negz(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin, double content_top...`
+- `paint_nested_children` (function) `gui/bui_shared.h:549` `void paint_nested_children(cairo_t *cr, browser_window *w, const rc_layout *L, int parent_id, double left, double...`
+- `geom_from_layout` (function) `gui/bui_shared.h:554` `void geom_from_layout(const browser_window *w, const rc_layout *L, double left, double top0, double content_w...`
+- `paint_canvas_background` (function) `gui/bui_shared.h:556` `void paint_canvas_background(cairo_t *cr, rc_layout *L);`
+- `paint_positioned_layer` (function) `gui/bui_shared.h:557` `void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, rc_layout *L, double left, double...`
+- `gui_prof_now_ms` (function) `gui/bui_shared.h:561` `double gui_prof_now_ms(void);`
+- `gui_prof_log` (function) `gui/bui_shared.h:562` `void gui_prof_log(const char *what, double ms);`
+- `layout_for_frame` (function) `gui/bui_shared.h:563` `rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w, double content_h);`
+- `layout_cache_free` (function) `gui/bui_shared.h:565` `void layout_cache_free(browser_window *w);`
+- `paint_structured` (function) `gui/bui_shared.h:566` `void paint_structured(cairo_t *cr, browser_window *w, double content_top, double content_h);`
+- `export_pdf` (function) `gui/bui_shared.h:568` `void export_pdf(browser_window *w);`
+- `png_content_box` (function) `gui/bui_shared.h:569` `void png_content_box(const browser_window *w, double page_w, double png_margin, double *left, double *content_w);`
+- `live_frame_view` (function) `gui/bui_shared.h:571` `const pv_view *live_frame_view(const browser_window *w, const char *href, tab **ft, char abs[URL_MAX_LEN + 1]);`
+- `fill_frame_slot` (function) `gui/bui_shared.h:573` `void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot, tab_fetch_fn img_fetch, void *fetch_ctx);`
+- `refresh_canvas_slots` (function) `gui/bui_shared.h:575` `void refresh_canvas_slots(browser_window *w);`
+- `images_land` (function) `gui/bui_shared.h:576` `void images_land(browser_window *w);`
+- `refresh_frame_images` (function) `gui/bui_shared.h:577` `void refresh_frame_images(browser_window *w);`
+- `frame_view_size` (function) `gui/bui_shared.h:578` `void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *bh);`
+- `blit_frame_box` (function) `gui/bui_shared.h:579` `void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh);`
+- `repaint_frames_of` (function) `gui/bui_shared.h:580` `void repaint_frames_of(browser_window *w, const void *engine);`
+- `export_png` (function) `gui/bui_shared.h:581` `void export_png(browser_window *w);`
+- `hit_layout` (function) `gui/bui_shared.h:582` `const rc_layout *hit_layout(cairo_t *cr, browser_window *w, double content_w, double content_h, rc_layout *own, int...`
+- `hit_layout_done` (function) `gui/bui_shared.h:584` `void hit_layout_done(rc_layout *own, int owned);`
+- `hit_scroll` (function) `gui/bui_shared.h:585` `double hit_scroll(const browser_window *w, const rc_layout *L, double content_h);`
+- `link_at_point` (function) `gui/bui_shared.h:586` `const char *link_at_point(browser_window *w, double px, double py);`
+- `video_at_point` (function) `gui/bui_shared.h:587` `const char *video_at_point(browser_window *w, double px, double py, const char **host_out);`
+- `cursor_at_point` (function) `gui/bui_shared.h:589` `int cursor_at_point(browser_window *w, double px, double py);`
+- `submit_proxy_for_box` (function) `gui/bui_shared.h:591` `const rd_block *submit_proxy_for_box(const rd_doc *doc, int bid);`
+- `frames_after_input` (function) `gui/bui_shared.h:594` `void frames_after_input(browser_window *w);`
+- `frame_press` (function) `gui/bui_shared.h:595` `int frame_press(browser_window *w, double px, double py);`
+- `frame_capture_move` (function) `gui/bui_shared.h:596` `int frame_capture_move(browser_window *w, double px, double py);`
+- `frame_hover` (function) `gui/bui_shared.h:597` `void frame_hover(browser_window *w, double px, double py);`
+- `frame_capture_release` (function) `gui/bui_shared.h:598` `int frame_capture_release(browser_window *w, double px, double py);`
+- `scroll_apply_request` (function) `gui/bui_shared.h:599` `int scroll_apply_request(browser_window *w, const srq_req *r, const dom_node_id *h, int allow_anim);`
+- `url_fragment` (function) `gui/bui_shared.h:601` `const char *url_fragment(const char *url);`
+- `scroll_to_url_fragment` (function) `gui/bui_shared.h:602` `void scroll_to_url_fragment(browser_window *w);`
+- `frag_hold_check` (function) `gui/bui_shared.h:603` `void frag_hold_check(browser_window *w);`
+- `navigate_fragment_ex` (function) `gui/bui_shared.h:604` `void navigate_fragment_ex(browser_window *w, const char *fragment, int replace);`
+- `navigate_fragment` (function) `gui/bui_shared.h:605` `void navigate_fragment(browser_window *w, const char *fragment);`
+- `js_same_doc_fragment` (function) `gui/bui_shared.h:606` `const char *js_same_doc_fragment(browser_window *w, const tab_page *p);`
+- `open_internal` (function) `gui/bui_shared.h:607` `void open_internal(browser_window *w, const char *url);`
+- `open_link_background` (function) `gui/bui_shared.h:608` `void open_link_background(browser_window *w, const char *href);`
+- `set_page_url` (function) `gui/bui_shared.h:609` `void set_page_url(browser_window *w, const char *url);`
+- `gui_ws_emit` (function) `gui/bui_shared.h:610` `void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data, size_t len);`
+- `frames_drain` (function) `gui/bui_shared.h:611` `void frames_drain(browser_window *w);`
+- `ws_apply_ops` (function) `gui/bui_shared.h:612` `void ws_apply_ops(browser_window *w, const tab_page *page);`
+- `apply_history_ops` (function) `gui/bui_shared.h:613` `void apply_history_ops(browser_window *w, const tab_page *page);`
+- `history_step` (function) `gui/bui_shared.h:614` `void history_step(browser_window *w, int steps);`
+- `tab_index_of_uid` (function) `gui/bui_shared.h:616` `int tab_index_of_uid(const browser_window *w, uint32_t uid);`
+- `win_enqueue` (function) `gui/bui_shared.h:617` `void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id, const char *data, size_t len);`
+- `win_background_ticks` (function) `gui/bui_shared.h:619` `int win_background_ticks(browser_window *w, uint64_t now);`
+- `win_drain` (function) `gui/bui_shared.h:620` `void win_drain(browser_window *w);`
+- `ext_bg_start` (function) `gui/bui_shared.h:622` `void ext_bg_start(browser_window *w);` -- void open_link_background(browser_window *w, const char *href); void set_page_url(browser_window *w, const char...
+- `ext_bg_stop` (function) `gui/bui_shared.h:623` `void ext_bg_stop(browser_window *w);`
+- `ext_storage_flush` (function) `gui/bui_shared.h:626` `int ext_storage_flush(browser_window *w, uint64_t now, int force);` -- Saves the extensions' changed storage.local/sync, sealed (spec/ext_background.md 4b): at most once * per...
+- `ext_route_page` (function) `gui/bui_shared.h:627` `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url, const char *tab_url, int...`
+- `ext_from_bg` (function) `gui/bui_shared.h:629` `void ext_from_bg(browser_window *w);`
+- `ext_action_count` (function) `gui/bui_shared.h:632` `int ext_action_count(const browser_window *w);` -- Saves the extensions' changed storage.local/sync, sealed (spec/ext_background.md 4b): at most once * per...
+- `ext_grant_active` (function) `gui/bui_shared.h:634` `void ext_grant_active(browser_window *w, size_t ext);` -- Saves the extensions' changed storage.local/sync, sealed (spec/ext_background.md 4b): at most once * per...
+- `ext_action_name` (function) `gui/bui_shared.h:635` `const char *ext_action_name(const browser_window *w, int k);`
+- `ext_panel_action` (function) `gui/bui_shared.h:636` `int ext_panel_action(const browser_window *w);`
+- `ext_panel_open` (function) `gui/bui_shared.h:637` `void ext_panel_open(browser_window *w, int action);` -- Saves the extensions' changed storage.local/sync, sealed (spec/ext_background.md 4b): at most once * per...
+- `ext_panel_close` (function) `gui/bui_shared.h:638` `void ext_panel_close(browser_window *w);`
+- `ext_panel_owns` (function) `gui/bui_shared.h:639` `int ext_panel_owns(const browser_window *w, uint32_t uid);`
+- `ext_panel_event` (function) `gui/bui_shared.h:640` `void ext_panel_event(browser_window *w, int kind, int id, const char *data, size_t len);`
+- `ext_panel_timeout` (function) `gui/bui_shared.h:641` `int ext_panel_timeout(const browser_window *w, uint64_t now);`
+- `ext_panel_step` (function) `gui/bui_shared.h:642` `void ext_panel_step(browser_window *w);`
+- `ext_panel_press` (function) `gui/bui_shared.h:643` `int ext_panel_press(browser_window *w, double px, double py);`
+- `ext_panel_paint` (function) `gui/bui_shared.h:644` `void ext_panel_paint(cairo_t *cr, browser_window *w);`
+- `ext_view_surface` (function) `gui/bui_shared.h:646` `cairo_surface_t *ext_view_surface(const pv_view *view, tab *t, const char *url, tab_fetch_fn fetch, void *ctx, int...` -- int ext_action_count(const browser_window *w); /* The user invoked ext's action on the page in front: activeTab for...
+- `ext_window_gone` (function) `gui/bui_shared.h:650` `void ext_window_gone(browser_window *w, uint32_t uid);`
+- `ext_page_index` (function) `gui/bui_shared.h:652` `size_t ext_page_index(const browser_window *w, const char *url);` -- void ext_panel_close(browser_window *w); int ext_panel_owns(const browser_window *w, uint32_t uid); void...
+- `apply_click_result` (function) `gui/bui_shared.h:653` `int apply_click_result(browser_window *w, tab_page *page);`
+- `focus_follow_page` (function) `gui/bui_shared.h:654` `void focus_follow_page(browser_window *w, dom_node_id node);`
+- `input_pump` (function) `gui/bui_shared.h:655` `void input_pump(browser_window *w);`
+- `input_post` (function) `gui/bui_shared.h:656` `void input_post(browser_window *w, iq_item *it);`
+- `key_wait_step` (function) `gui/bui_shared.h:657` `int key_wait_step(browser_window *w, uint64_t now);`
+- `on_tab_async` (function) `gui/bui_shared.h:658` `void on_tab_async(browser_window *w);`
+- `settle_page` (function) `gui/bui_shared.h:659` `void settle_page(browser_window *w);`
+- `dispatch_click` (function) `gui/bui_shared.h:660` `void dispatch_click(browser_window *w, double px, double py, int submit_node);`
+- `input_in_layout` (function) `gui/bui_shared.h:661` `const rd_block *input_in_layout(cairo_t *cr, const browser_window *w, const rc_layout *Lp, double px, double py...`
+- `input_at_point` (function) `gui/bui_shared.h:664` `const rd_block *input_at_point(browser_window *w, double px, double py);`
+- `do_submit_post` (function) `gui/bui_shared.h:665` `void do_submit_post(browser_window *w, const char *url, const char *body, size_t body_len, const char *content_type...`
+- `do_load_as` (function) `gui/bui_shared.h:667` `void do_load_as(browser_window *w, const char *url, nav_cause why);`
+- `save_current_page` (function) `gui/bui_shared.h:668` `void save_current_page(browser_window *w);`
+- `preview_drop` (function) `gui/bui_shared.h:669` `void preview_drop(browser_window *w);`
+- `preview_step` (function) `gui/bui_shared.h:670` `int preview_step(browser_window *w, uint64_t now);`
+- `deliver_fetch_result` (function) `gui/bui_shared.h:671` `void deliver_fetch_result(browser_window *w, fetch_job *j);`
+- `drain_fetch_results` (function) `gui/bui_shared.h:672` `void drain_fetch_results(browser_window *w);`
+- `click_control` (function) `gui/bui_shared.h:673` `void click_control(browser_window *w, const rd_block *ctl);`
+- `toggle_choice` (function) `gui/bui_shared.h:674` `void toggle_choice(browser_window *w, const rd_block *ctl);`
+- `submit_form` (function) `gui/bui_shared.h:675` `void submit_form(browser_window *w, const rd_block *rep);`
+- `submit_form_now` (function) `gui/bui_shared.h:676` `void submit_form_now(browser_window *w, const rd_block *rep);`
+- `toggle_reader` (function) `gui/bui_shared.h:677` `void toggle_reader(browser_window *w);`
+- `reopen_closed_tab` (function) `gui/bui_shared.h:678` `void reopen_closed_tab(browser_window *w);`
+- `open_site_panel` (function) `gui/bui_shared.h:679` `void open_site_panel(browser_window *w);`
+- `menu_activate` (function) `gui/bui_shared.h:680` `void menu_activate(browser_window *w, int row, am_part part);`
+- `site_panel_now` (function) `gui/bui_shared.h:681` `int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g);`
+- `site_panel_act` (function) `gui/bui_shared.h:682` `void site_panel_act(browser_window *w, sp_action a);`
+- `chrome_view_fill` (function) `gui/bui_shared.h:683` `void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles, int *loading, bui_chrome_view *v);`
+- `redraw` (function) `gui/bui_shared.h:685` `void redraw(browser_window *w);`
+- `update_hover` (function) `gui/bui_shared.h:690` `void update_hover(browser_window *w);`
+- `con_count` (function) `gui/bui_shared.h:691` `size_t con_count(const browser_window *w);`
+- `con_at` (function) `gui/bui_shared.h:692` `const fb_entry *con_at(const browser_window *w, size_t i);`
+- `con_overflow` (function) `gui/bui_shared.h:693` `int con_overflow(const browser_window *w);`
+- `freebug_redraw` (function) `gui/bui_shared.h:694` `void freebug_redraw(browser_window *w);`
+- `freebug_show` (function) `gui/bui_shared.h:695` `void freebug_show(browser_window *w);`
+- `freebug_toggle` (function) `gui/bui_shared.h:696` `void freebug_toggle(browser_window *w);`
+- `freebug_destroy` (function) `gui/bui_shared.h:697` `void freebug_destroy(browser_window *w);`
+- `freebug_owns_surface` (function) `gui/bui_shared.h:698` `int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf);`
+- `freebug_is_open` (function) `gui/bui_shared.h:699` `int freebug_is_open(const browser_window *w);`
+- `freebug_panes_invalidate` (function) `gui/bui_shared.h:700` `void freebug_panes_invalidate(browser_window *w);`
+- `freebug_handle_key` (function) `gui/bui_shared.h:701` `void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift);`
+- `freebug_pointer_button` (function) `gui/bui_shared.h:703` `void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button, uint32_t state);`
+- `freebug_pointer_motion` (function) `gui/bui_shared.h:705` `void freebug_pointer_motion(browser_window *w);`
+- `freebug_pointer_axis` (function) `gui/bui_shared.h:706` `void freebug_pointer_axis(browser_window *w, wl_fixed_t value);`
+- `stop_loading` (function) `gui/bui_shared.h:707` `int stop_loading(browser_window *w);`
+- `load_current` (function) `gui/bui_shared.h:708` `void load_current(browser_window *w);`
+- `go_omnibox` (function) `gui/bui_shared.h:709` `void go_omnibox(browser_window *w);`
+- `scroll_line_px` (function) `gui/bui_shared.h:710` `double scroll_line_px(const browser_window *w);`
+- `scroll_max` (function) `gui/bui_shared.h:711` `double scroll_max(const browser_window *w);`
+- `scroll_goal` (function) `gui/bui_shared.h:712` `double scroll_goal(browser_window *w);`
+- `scroll_animate_to_ms` (function) `gui/bui_shared.h:713` `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms);`
+- `scroll_animate_to` (function) `gui/bui_shared.h:714` `void scroll_animate_to(browser_window *w, double target);`
+- `freebug_copy_console` (function) `gui/bui_shared.h:716` `void freebug_copy_console(browser_window *w);`
+- `dispatch_js_event` (function) `gui/bui_shared.h:717` `void dispatch_js_event(browser_window *w, dom_node_id node_id, const char *event_type, const char *key, int...`
+- `dispatch_mouse_event` (function) `gui/bui_shared.h:720` `void dispatch_mouse_event(browser_window *w, dom_node_id node_id, const char *event_type, int client_x, int...`
+- `held` (function) `gui/bui_shared.h:724` `* press held (spec/input_queue.md "Pulsación"). */ void dispatch_mouse_release(browser_window *w, dom_node_id...`
+- `fip_open_bar` (function) `gui/bui_shared.h:726` `void fip_open_bar(browser_window *w);`
+- `fip_close_bar` (function) `gui/bui_shared.h:727` `void fip_close_bar(browser_window *w);`
+- `fip_click` (function) `gui/bui_shared.h:728` `int fip_click(browser_window *w, double x, double y);`
+- `page_key_default` (function) `gui/bui_shared.h:730` `void page_key_default(browser_window *w, xkb_keysym_t sym);`
+- `key_repeat_fire` (function) `gui/bui_shared.h:731` `void key_repeat_fire(browser_window *w);`
 
 
 Next: [API_p6.md](API_p6.md)

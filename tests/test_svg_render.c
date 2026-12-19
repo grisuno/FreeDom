@@ -409,8 +409,97 @@ static void test_internal_style_sheet_cmocka(void **state) {
     test_internal_style_sheet();
 }
 
+static sv_image *parse_ok(const char *m) {
+    sv_image *im = (sv_image *)calloc(1, sizeof *im);
+    assert_non_null(im);
+    assert_int_equal(sv_parse(m, strlen(m), im), SV_OK);
+    return im;
+}
+
+/* fill="url(#g)": the gradient with what its href chain declares; a missing one falls back. */
+static void test_gradients(void **state) {
+    (void)state;
+    sv_image *im = parse_ok(
+        "<svg viewBox='0 0 10 10'><path fill='url(#b)' d='M0 0L9 0L9 9z'/>"
+        "<rect width='100%' height='50%' fill='url(#none) red'/><circle r='3' style='fill:url(\"#r\")'/>"
+        "<defs><linearGradient id='a'><stop offset='0' stop-color='#f00'/>"
+        "<stop offset='50%' style='stop-color:#0f0;stop-opacity:.5'/></linearGradient>"
+        "<linearGradient id='b' href='#a' x2='0' y2='100%' gradientUnits='userSpaceOnUse'/>"
+        "<radialGradient id='r' xlink:href='#a'/></defs></svg>");
+    assert_int_equal(im->nshape, 3);
+    assert_int_equal(im->ngrad, 2);
+    const sv_grad *g = &im->grads[im->shapes[0].fill_grad];
+    assert_int_equal(g->user_space, 1);
+    assert_int_equal(g->nstop, 2);
+    assert_int_equal(g->stop[1].color, 0x00ff00);
+    assert_true(g->stop[1].offset == 0.5 && g->stop[1].opacity == 0.5);
+    assert_true(g->c[2] == 0.0 && g->c[3] == 10.0);
+    assert_int_equal(im->shapes[1].fill_grad, -1);
+    assert_int_equal(im->shapes[1].fill, 0xff0000);
+    assert_true(im->shapes[1].c == 10.0 && im->shapes[1].d == 5.0);
+    assert_int_equal(im->grads[im->shapes[2].fill_grad].radial, 1);
+    assert_true(im->grads[im->shapes[2].fill_grad].c[3] == 0.5);
+    free(im);
+}
+
+/* <use> draws a symbol fitted to its box, or a plain element; what it inherits reaches the copy. */
+static void test_use(void **state) {
+    (void)state;
+    sv_image *im = parse_ok(
+        "<svg viewBox='0 0 24 24'><symbol id='s' viewBox='0 0 100 50'><rect width='100' height='50'/></symbol>"
+        "<defs><g id='g'><circle r='2'/><circle r='3'/></g></defs>"
+        "<use href='#s' x='4' y='2' width='10' height='10' fill='blue'/><use xlink:href='#g' x='1'/></svg>");
+    assert_int_equal(im->nshape, 3);
+    assert_int_equal(im->shapes[0].fill, 0x0000ff);
+    assert_true(im->shapes[0].m[0] == 0.1 && im->shapes[0].m[4] == 4.0);
+    assert_true(im->shapes[0].m[5] == 2.0 + 2.5);
+    assert_true(im->shapes[2].c == 3.0 && im->shapes[2].m[4] == 1.0);
+    free(im);
+}
+
+/* References that multiply or loop stay bounded. */
+static void test_use_bomb(void **state) {
+    (void)state;
+    char m[8192];
+    size_t n = (size_t)snprintf(m, sizeof m, "<svg><rect width='1' height='1'/><g id='l'><use href='#l'/></g>");
+    for (int i = 0; i < 12; ++i) {
+        n += (size_t)snprintf(m + n, sizeof m - n, "<g id='k%d'>", i);
+        for (int k = 0; k < 10; ++k) n += (size_t)snprintf(m + n, sizeof m - n, "<use href='#k%d'/>", i + 1);
+        n += (size_t)snprintf(m + n, sizeof m - n, "</g>");
+    }
+    (void)snprintf(m + n, sizeof m - n, "</svg>");
+    sv_image *im = parse_ok(m);
+    assert_int_equal(im->nshape, 1);
+    free(im);
+}
+
+static void test_clip_mask_image(void **state) {
+    (void)state;
+    static const char m[] =
+        "<svg width='20' height='20'><clipPath id='c'><circle r='5'/></clipPath>"
+        "<mask id='m'><rect width='9' height='9' fill='black'/><rect width='4' height='4' fill='#fff'/></mask>"
+        "<g clip-path='url(#c)'><rect width='9' height='9' mask='url(#m)'/></g>"
+        "<image width='5' height='5' href='data:image/png;base64,AAAA'/>"
+        "<image width='5' height='5' href='https://x.test/a.png'/><rect width='2' height='2'/></svg>";
+    sv_image *im = parse_ok(m);
+    assert_int_equal(im->nclip, 2);
+    assert_int_equal(im->nshape, 5);                   /* 2 of clips, rect, data image, rect */
+    assert_int_equal(im->shapes[0].clip_geometry, 1);
+    assert_true(im->shapes[1].clip_geometry && im->shapes[1].c == 4.0);   /* black masks nothing in */
+    assert_int_equal(im->shapes[2].clip, 1);
+    assert_int_equal(im->clips[1].parent, 0);
+    assert_int_equal(im->shapes[3].kind, SV_IMAGE);
+    assert_memory_equal(m + im->shapes[3].first, "data:image/png", 14);
+    assert_int_equal(im->shapes[4].clip, -1);
+    free(im);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_gradients),
+        cmocka_unit_test(test_use),
+        cmocka_unit_test(test_use_bomb),
+        cmocka_unit_test(test_clip_mask_image),
         cmocka_unit_test(test_null_args),
         cmocka_unit_test(test_empty_and_garbage_do_not_parse),
         cmocka_unit_test(test_dimensions_and_viewbox),

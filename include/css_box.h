@@ -13,6 +13,8 @@
 #define CB_AUTO_RESET_NONE 3
 
 int cb_length_px(const char *v, double *px);
+/* A <length>, math functions included, unrounded; 0 when v is not one. */
+int cb_interp_len_px(const char *v, double *px);
 /* A whole value that is ONE math function (calc/min/max/clamp) evaluating to a pure
  * <length> at the initial font size: 1 and *px. A percentage term, a dimensionless
  * result, a syntax error or a value that is not a math function: 0, *px untouched.

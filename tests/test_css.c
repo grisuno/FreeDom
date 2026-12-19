@@ -25,6 +25,8 @@
 #include "css_vars.h"
 #include "webfont.h"
 
+#define CSS_FONT_PCT (CSS_FONT_ONE / 100)   /* one percent of a font-size */
+
 /* --- inline declarations --- */
 
 static void test_inline_color_and_bg(void **state) {
@@ -44,11 +46,11 @@ static void test_inline_text_align(void **state) {
 
 static void test_inline_font_size(void **state) {
     (void)state;
-    assert_int_equal(css_parse_inline("font-size:32px", 0).font_scale, 200);   /* 32/16 */
-    assert_int_equal(css_parse_inline("font-size:2em", 0).font_scale, 200);
-    assert_int_equal(css_parse_inline("font-size:150%", 0).font_scale, 150);
-    assert_int_equal(css_parse_inline("font-size:large", 0).font_scale, 120);
-    assert_int_equal(css_parse_inline("font-size:x-large", 0).font_scale, 150);
+    assert_int_equal(css_parse_inline("font-size:32px", 0).font_scale, 200 * CSS_FONT_PCT);   /* 32/16 */
+    assert_int_equal(css_parse_inline("font-size:2em", 0).font_scale, 200 * CSS_FONT_PCT);
+    assert_int_equal(css_parse_inline("font-size:150%", 0).font_scale, 150 * CSS_FONT_PCT);
+    assert_int_equal(css_parse_inline("font-size:large", 0).font_scale, 11250);
+    assert_int_equal(css_parse_inline("font-size:x-large", 0).font_scale, 150 * CSS_FONT_PCT);
     assert_int_equal(css_parse_inline("color:red", 0).font_scale, 0);          /* unset */
 }
 
@@ -61,10 +63,10 @@ static void test_inline_font_size_absolute_flag(void **state) {
     (void)state;
     /* Absolute units: percent is of the 16px root, font_abs set. */
     assert_int_equal(css_parse_inline("font-size:40px", 0).font_abs, 1);
-    assert_int_equal(css_parse_inline("font-size:40px", 0).font_scale, 250);
+    assert_int_equal(css_parse_inline("font-size:40px", 0).font_scale, 250 * CSS_FONT_PCT);
     assert_int_equal(css_parse_inline("font-size:12pt", 0).font_abs, 1);
     assert_int_equal(css_parse_inline("font-size:1.5rem", 0).font_abs, 1);
-    assert_int_equal(css_parse_inline("font-size:1.5rem", 0).font_scale, 150);
+    assert_int_equal(css_parse_inline("font-size:1.5rem", 0).font_scale, 150 * CSS_FONT_PCT);
     assert_int_equal(css_parse_inline("font-size:4vw", 0).font_abs, 1);
 
     /* Absolute keywords. */
@@ -74,7 +76,7 @@ static void test_inline_font_size_absolute_flag(void **state) {
 
     /* Relative: em/% and the relative keywords keep multiplying the inherited size. */
     assert_int_equal(css_parse_inline("font-size:2em", 0).font_abs, 0);
-    assert_int_equal(css_parse_inline("font-size:2em", 0).font_scale, 200);
+    assert_int_equal(css_parse_inline("font-size:2em", 0).font_scale, 200 * CSS_FONT_PCT);
     assert_int_equal(css_parse_inline("font-size:150%", 0).font_abs, 0);
     assert_int_equal(css_parse_inline("font-size:smaller", 0).font_abs, 0);
     assert_int_equal(css_parse_inline("font-size:larger", 0).font_abs, 0);
@@ -177,17 +179,20 @@ static void test_text_transform(void **state) {
 
 static void test_letter_word_spacing(void **state) {
     (void)state;
-    assert_int_equal(css_parse_inline("letter-spacing:2px", 0).letter_spacing, 2);
-    assert_int_equal(css_parse_inline("letter-spacing:-1px", 0).letter_spacing, -1);
+    assert_int_equal(css_parse_inline("letter-spacing:2px", 0).letter_spacing, 2 * CSS_SPACING_ONE);
+    assert_int_equal(css_parse_inline("letter-spacing:-1px", 0).letter_spacing, -CSS_SPACING_ONE);
     assert_int_equal(css_parse_inline("letter-spacing:normal", 0).letter_spacing, 0);
-    assert_int_equal(css_parse_inline("word-spacing:4px", 0).word_spacing, 4);
-    assert_int_equal(css_parse_inline("word-spacing:1em", 0).word_spacing, 16);
+    assert_int_equal(css_parse_inline("word-spacing:4px", 0).word_spacing, 4 * CSS_SPACING_ONE);
+    assert_int_equal(css_parse_inline("word-spacing:1em", 0).word_spacing, 16 * CSS_SPACING_ONE);
     /* %/calc/bare numbers are dropped (fail closed) -> unset sentinel. */
     assert_int_equal(css_parse_inline("letter-spacing:5%", 0).letter_spacing, CSS_LEN_UNSET);
     assert_int_equal(css_parse_inline("color:red", 0).letter_spacing, CSS_LEN_UNSET);
     assert_int_equal(css_parse_inline("color:red", 0).word_spacing, CSS_LEN_UNSET);
     /* Anti-DoS clamp. */
-    assert_int_equal(css_parse_inline("letter-spacing:9999px", 0).letter_spacing, CSS_SPACING_MAX);
+    assert_int_equal(css_parse_inline("letter-spacing:9999px", 0).letter_spacing, CSS_SPACING_MAX * CSS_SPACING_ONE);
+    /* a fraction survives, and an em is the element's own */
+    assert_int_equal(css_parse_inline("letter-spacing:.28px", 0).letter_spacing, 28);
+    assert_int_equal(css_parse_inline("font-size:48px;letter-spacing:-.02em", 0).letter_spacing, -96);
 }
 
 static void test_text_shadow(void **state) {
@@ -452,10 +457,12 @@ static void test_grid_track_sizes_resolved(void **state) {
     assert_int_equal(s.grid_cols, 12);
     assert_int_equal(s.grid_col_w[0], -200);
     assert_int_equal(s.grid_col_w[CSS_GRID_TRACKS_MAX - 1], -200);
-    /* fractional fr and unknown tokens */
+    /* fractional fr, content keywords and unknown tokens */
     s = css_parse_inline("grid-template-columns: 1.5fr min-content", 0);
     assert_int_equal(s.grid_cols, 2);
     assert_int_equal(s.grid_col_w[0], -150);
+    assert_int_equal(s.grid_col_w[1], CSS_TRACK_MIN_CONTENT);   /* content keyword */
+    s = css_parse_inline("grid-template-columns: 1fr bogus", 0);
     assert_int_equal(s.grid_col_w[1], 0);   /* unknown -> auto share */
 }
 
@@ -1296,16 +1303,16 @@ static css_element cls_el(const char *tag, const char *const *cl, size_t n,
 static void test_font_wide_keywords_have_a_value(void **state) {
     (void)state;
     css_style a = css_parse_inline("font:inherit", 0);
-    assert_int_equal(a.font_scale, 100);
+    assert_int_equal(a.font_scale, 100 * CSS_FONT_PCT);
     assert_int_equal(a.font_abs, 0);
     assert_int_equal(a.bold, -1);
     a = css_parse_inline("font-size:initial;line-height:initial;font-weight:initial", 0);
-    assert_int_equal(a.font_scale, 100);
+    assert_int_equal(a.font_scale, 100 * CSS_FONT_PCT);
     assert_int_equal(a.font_abs, 1);
     assert_int_equal(a.line_scale, CSS_LINE_NORMAL);
     assert_int_equal(a.bold, 0);
     assert_int_equal(css_parse_inline("font-size:revert", 0).font_scale, 0);
-    assert_int_equal(css_parse_inline("font-size:unset", 0).font_scale, 100);
+    assert_int_equal(css_parse_inline("font-size:unset", 0).font_scale, 100 * CSS_FONT_PCT);
 }
 
 /* `a{text-decoration:inherit}` (every CSS reset, Tailwind preflight) takes the
@@ -3206,9 +3213,9 @@ static void test_viewport_units_in_calc_and_mathfn(void **state) {
 static void test_viewport_units_font_size(void **state) {
     (void)state;
     /* Responsive typography: 4vw = 76.8px over the 16px base = 480%. */
-    assert_int_equal(css_parse_inline("font-size: 4vw", 0).font_scale, 480);
+    assert_int_equal(css_parse_inline("font-size: 4vw", 0).font_scale, 480 * CSS_FONT_PCT);
     /* 2vmin = 21.6px -> 135%. */
-    assert_int_equal(css_parse_inline("font-size: 2vmin", 0).font_scale, 135);
+    assert_int_equal(css_parse_inline("font-size: 2vmin", 0).font_scale, 135 * CSS_FONT_PCT);
 }
 
 static void test_viewport_units_junk_fail_closed(void **state) {
@@ -3872,13 +3879,13 @@ static void test_placeholder_pseudo_element(void **state) {
 static void test_font_size_math_functions(void **state) {
     (void)state;
     css_style a = css_parse_inline("font-size:calc(1.375rem + 15px)", 0);
-    assert_int_equal(a.font_scale, 231);   /* (22 + 15) / 16 */
+    assert_int_equal(a.font_scale, 23125);   /* (22 + 15) / 16 */
     assert_int_equal(a.font_abs, 1);
     css_style b = css_parse_inline("font-size:min(140px, 72px)", 0);
-    assert_int_equal(b.font_scale, 450);
+    assert_int_equal(b.font_scale, 450 * CSS_FONT_PCT);
     assert_int_equal(b.font_abs, 1);
     css_style c = css_parse_inline("font-size:calc(1.5em)", 0);
-    assert_int_equal(c.font_scale, 150);
+    assert_int_equal(c.font_scale, 150 * CSS_FONT_PCT);
     assert_int_equal(c.font_abs, 0);
     css_style d = css_parse_inline("font-size:calc(1em + 2px)", 0);
     assert_int_equal(d.font_scale, 0);     /* mixed: dropped, fail closed */
@@ -4162,7 +4169,7 @@ static void test_bare_ms_box_sizing_drops(void **state) {
 static void test_font_without_family_drops(void **state) {
     (void)state;
     assert_int_equal(css_parse_inline("font: normal 24px/1.5", 0).font_scale, 0);
-    assert_int_equal(css_parse_inline("font: 16px sans-serif", 0).font_scale, 100);
+    assert_int_equal(css_parse_inline("font: 16px sans-serif", 0).font_scale, 100 * CSS_FONT_PCT);
 }
 
 static void test_text_overflow_and_word_break(void **state) {
@@ -4304,7 +4311,7 @@ static void test_ua_heading_font_size(void **state) {
     assert_true(fabs(css_computed_font_size_for_tag(&none, 16.0, NULL) - 16.0) < 1e-9);
     assert_true(fabs(css_computed_font_size_for_tag(&none, 16.0, "h7") - 16.0) < 1e-9);
     css_style own = { 0 };
-    own.font_scale = 125;   /* the author declared a size: it replaces the UA's */
+    own.font_scale = 125 * CSS_FONT_PCT;   /* the author declared a size: it replaces the UA's */
     assert_true(fabs(css_computed_font_size_for_tag(&own, 16.0, "h2") - 20.0) < 1e-9);
 }
 
@@ -5441,17 +5448,17 @@ static void test_font_shorthand(void **state) {
     css_style s = css_parse_inline("font:italic bold 32px/1.5 monospace", 0);
     assert_int_equal(s.italic, 1);
     assert_int_equal(s.bold, 1);
-    assert_int_equal(s.font_scale, 200);   /* 32px on the 16px base */
+    assert_int_equal(s.font_scale, 200 * CSS_FONT_PCT);   /* 32px on the 16px base */
     assert_int_equal(s.line_scale, 150);
     assert_int_equal(s.font_family, CSS_FF_MONO);
     s = css_parse_inline("font:16px sans-serif", 0);
-    assert_int_equal(s.font_scale, 100);
+    assert_int_equal(s.font_scale, 100 * CSS_FONT_PCT);
     assert_int_equal(s.font_family, CSS_FF_SANS);
     assert_int_equal(s.bold, 0);           /* an unmentioned weight/style resets to normal */
     assert_int_equal(s.italic, 0);
     s = css_parse_inline("font:inherit", 0);   /* the parent's size, not the UA's */
     assert_int_equal(s.bold, -1);
-    assert_int_equal(s.font_scale, 100);
+    assert_int_equal(s.font_scale, 100 * CSS_FONT_PCT);
     s = css_parse_inline("font:small-caps 16px serif", 0);
     assert_int_equal(s.font_variant, CSS_FV_SMALL_CAPS);
     assert_int_equal(s.font_family, CSS_FF_SERIF);
@@ -5897,7 +5904,7 @@ static void test_rem_rebased_on_root_font_size(void **state) {
                               0, &sh), CSS_OK);
     /* root = 8px, so 2rem = 16px = 100% of the 16px base, not 200%. */
     css_style s = css_resolve(sh, "p", NULL, NULL, 0, NULL, 0);
-    assert_int_equal(s.font_scale, 100);
+    assert_int_equal(s.font_scale, 100 * CSS_FONT_PCT);
     assert_int_equal(s.font_abs, 1);       /* rem stays ABSOLUTE after rebasing */
     css_free(sh);
 }
@@ -5923,7 +5930,7 @@ static void test_rem_rebase_absent_root_declaration_is_byte_identical(void **sta
      * must not run at all, so the default path is unchanged. */
     assert_int_equal(css_parse("p { font-size: 1.5rem; padding: 1rem }", 0, &sh), CSS_OK);
     css_style s = css_resolve(sh, "p", NULL, NULL, 0, NULL, 0);
-    assert_int_equal(s.font_scale, 150);
+    assert_int_equal(s.font_scale, 150 * CSS_FONT_PCT);
     assert_int_equal(s.pad_top, 16);
     css_free(sh);
 }
@@ -5990,15 +5997,14 @@ static void test_rem_rebase_ignores_identifier_lookalikes(void **state) {
 static void test_rem_rebase_62_5_percent_idiom(void **state) {
     (void)state;
     css_sheet *sh = NULL;
-    /* The real-world idiom. The root percent round-trips through an integer
-     * (62.5% -> 63%), so the target is 100% within the documented <=0.5%
-     * quantization -- but nowhere near the 160% of the unrebased engine. */
+    /* The real-world idiom. 62.5% is exact in CSS_FONT_ONE units, so 1.6rem is the
+     * initial 16px again. */
     assert_int_equal(css_parse("html { font-size: 62.5% } body { font-size: 1.6rem } "
                               "h1 { font-size: 3.2rem }", 0, &sh), CSS_OK);
     int body = css_resolve(sh, "body", NULL, NULL, 0, NULL, 0).font_scale;
     int h1   = css_resolve(sh, "h1", NULL, NULL, 0, NULL, 0).font_scale;
-    assert_true(body >= 99 && body <= 102);
-    assert_true(h1 >= 198 && h1 <= 204);
+    assert_true(body >= 9990 && body <= 10010);
+    assert_true(h1 >= 19980 && h1 <= 20020);
     css_free(sh);
 }
 

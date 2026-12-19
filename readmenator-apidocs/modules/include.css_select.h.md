@@ -1,12 +1,12 @@
 # `include/css_select.h`
 
-> Source: [include/css_select.h:1](../../include/css_select.h#L1) | language `h` | coverage 62.2% | [API index](../index.md)
+> Source: [include/css_select.h:1](../../include/css_select.h#L1) | language `h` | coverage 62.5% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`css_attr_match`](#css_attr_match), [`css_sub_sel`](#css_sub_sel), [`css_pseudo_match`](#css_pseudo_match), [`css_compound`](#css_compound), [`css_sel`](#css_sel), [`csel_is_alt`](#csel_is_alt)
 - **Type Aliases:** [`tag`](#tag), [`comb`](#comb)
-- **Functions:** [`csel_compact_size`](#csel_compact_size), [`csel_compact_dup`](#csel_compact_dup), [`csel_parse`](#csel_parse), [`csel_expand_is`](#csel_expand_is), [`csel_matches`](#csel_matches), [`csel_element_feature_bits`](#csel_element_feature_bits), [`csel_anc_reject`](#csel_anc_reject), [`conservative`](#conservative), [`identifier`](#identifier), [`csel_emit_utf8`](#csel_emit_utf8), [`csel_unescape`](#csel_unescape), [`csel_escape_len`](#csel_escape_len), [`csel_ident_fold`](#csel_ident_fold), [`csel_ident_eq`](#csel_ident_eq), [`csel_read_ident`](#csel_read_ident), [`csel_decl_end`](#csel_decl_end), [`csel_lower_ch`](#csel_lower_ch), [`csel_ci_eq`](#csel_ci_eq), [`csel_ci_starts`](#csel_ci_starts), [`csel_span_eq`](#csel_span_eq), [`csel_substr`](#csel_substr), [`csel_ident_ch`](#csel_ident_ch)
+- **Functions:** [`csel_compact_size`](#csel_compact_size), [`csel_compact_dup`](#csel_compact_dup), [`csel_parse`](#csel_parse), [`csel_expand_is`](#csel_expand_is), [`csel_is_shadow_scoped`](#csel_is_shadow_scoped), [`document`](#document), [`csel_state_hit`](#csel_state_hit), [`csel_matches`](#csel_matches), [`csel_element_feature_bits`](#csel_element_feature_bits), [`csel_anc_reject`](#csel_anc_reject), [`conservative`](#conservative), [`identifier`](#identifier), [`csel_emit_utf8`](#csel_emit_utf8), [`csel_unescape`](#csel_unescape), [`csel_escape_len`](#csel_escape_len), [`csel_ident_fold`](#csel_ident_fold), [`csel_ident_eq`](#csel_ident_eq), [`csel_read_ident`](#csel_read_ident), [`csel_decl_end`](#csel_decl_end), [`csel_lower_ch`](#csel_lower_ch), [`csel_ci_eq`](#csel_ci_eq), [`csel_ci_starts`](#csel_ci_starts), [`csel_span_eq`](#csel_span_eq), [`csel_substr`](#csel_substr), [`csel_ident_ch`](#csel_ident_ch)
 - **Macros:** [`CSS_TOK_MAX`](#css_tok_max), [`CSS_MAX_CLASSES_PER_SEL`](#css_max_classes_per_sel), [`CSS_MAX_SUB_SELS`](#css_max_sub_sels), [`CSS_SUB_MAX_ATTRS`](#css_sub_max_attrs), [`CSS_SUB_MAX_PSEUDOS`](#css_sub_max_pseudos), [`CSEL_IS_TEXT_MAX`](#csel_is_text_max), [`CSEL_IS_MAX_ALT`](#csel_is_max_alt), [`CSEL_FOLD_PREFIX`](#csel_fold_prefix), [`CSEL_FOLD_MARK`](#csel_fold_mark), [`CSEL_IDENT_SCRATCH`](#csel_ident_scratch)
 
 ## Type Diagram
@@ -63,7 +63,7 @@ flowchart LR
 
 ### `css_attr_match`
 
-`struct` | [include/css_select.h:92](../../include/css_select.h#L92)
+`struct` | [include/css_select.h:93](../../include/css_select.h#L93)
 
 ```c
 typedef struct css_attr_match
@@ -81,7 +81,7 @@ One attribute selector inside a compound: name OP value, with a case flag.
 
 #### `css_attr_match.name`
 
-`type_alias` | [include/css_select.h:92](../../include/css_select.h#L92)
+`type_alias` | [include/css_select.h:93](../../include/css_select.h#L93)
 
 ```c
 typedef struct css_attr_match { char name[CSS_TOK_MAX];
@@ -95,7 +95,7 @@ One attribute selector inside a compound: name OP value, with a case flag.
 
 ### `css_sub_sel`
 
-`struct` | [include/css_select.h:99](../../include/css_select.h#L99)
+`struct` | [include/css_select.h:100](../../include/css_select.h#L100)
 
 ```c
 typedef struct css_sub_sel
@@ -107,7 +107,7 @@ typedef struct css_sub_sel
 
 ### `css_pseudo_match`
 
-`struct` | [include/css_select.h:120](../../include/css_select.h#L120)
+`struct` | [include/css_select.h:121](../../include/css_select.h#L121)
 
 ```c
 typedef struct css_pseudo_match
@@ -125,7 +125,7 @@ One pseudo-class inside a compound. a/b are the An+B coefficients of the nth-chi
 
 #### `css_pseudo_match.kind`
 
-`type_alias` | [include/css_select.h:120](../../include/css_select.h#L120)
+`type_alias` | [include/css_select.h:121](../../include/css_select.h#L121)
 
 ```c
 typedef struct css_pseudo_match { int kind;
@@ -139,7 +139,7 @@ One pseudo-class inside a compound. a/b are the An+B coefficients of the nth-chi
 
 ### `css_compound`
 
-`struct` | [include/css_select.h:130](../../include/css_select.h#L130)
+`struct` | [include/css_select.h:131](../../include/css_select.h#L131)
 
 ```c
 typedef struct css_compound
@@ -157,7 +157,7 @@ One compound selector: optional type, optional id, zero+ classes, zero+ [attr], 
 
 #### `css_compound.tag`
 
-`type_alias` | [include/css_select.h:130](../../include/css_select.h#L130)
+`type_alias` | [include/css_select.h:131](../../include/css_select.h#L131)
 
 ```c
 typedef struct css_compound { char tag[CSS_TOK_MAX];
@@ -171,7 +171,7 @@ One compound selector: optional type, optional id, zero+ classes, zero+ [attr], 
 
 ### `css_sel`
 
-`struct` | [include/css_select.h:147](../../include/css_select.h#L147)
+`struct` | [include/css_select.h:148](../../include/css_select.h#L148)
 
 ```c
 typedef struct css_sel
@@ -187,7 +187,7 @@ A single compound is nparts == 1. subs[] holds sub-selectors for :not()/:is()/:w
 
 ### `csel_is_alt`
 
-`struct` | [include/css_select.h:201](../../include/css_select.h#L201)
+`struct` | [include/css_select.h:203](../../include/css_select.h#L203)
 
 ```c
 typedef struct csel_is_alt
@@ -207,7 +207,7 @@ When the FIRST compound of the complex selector s[a,b) holds `:is(...)` or `:whe
 
 #### `csel_is_alt.text`
 
-`type_alias` | [include/css_select.h:201](../../include/css_select.h#L201)
+`type_alias` | [include/css_select.h:203](../../include/css_select.h#L203)
 
 ```c
 typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];
@@ -225,7 +225,7 @@ When the FIRST compound of the complex selector s[a,b) holds `:is(...)` or `:whe
 
 ### `tag`
 
-`type_alias` | [include/css_select.h:98](../../include/css_select.h#L98)
+`type_alias` | [include/css_select.h:99](../../include/css_select.h#L99)
 
 ```c
 typedef struct css_sub_sel { char tag[CSS_TOK_MAX];
@@ -237,7 +237,7 @@ typedef struct css_sub_sel { char tag[CSS_TOK_MAX];
 
 ### `comb`
 
-`type_alias` | [include/css_select.h:147](../../include/css_select.h#L147)
+`type_alias` | [include/css_select.h:148](../../include/css_select.h#L148)
 
 ```c
 typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];
@@ -255,7 +255,7 @@ A single compound is nparts == 1. subs[] holds sub-selectors for :not()/:is()/:w
 
 ### `csel_compact_size`
 
-`function` | [include/css_select.h:176](../../include/css_select.h#L176)
+`function` | [include/css_select.h:178](../../include/css_select.h#L178)
 
 ```c
 size_t csel_compact_size(int nparts);
@@ -279,7 +279,7 @@ A full css_sel is ~12.8 KiB; a typical rule selector (1-3 compounds) needs a thi
 
 ### `csel_compact_dup`
 
-`function` | [include/css_select.h:181](../../include/css_select.h#L181)
+`function` | [include/css_select.h:183](../../include/css_select.h#L183)
 
 ```c
 css_sel *csel_compact_dup(const css_sel *sel);
@@ -303,7 +303,7 @@ The copy is read-only for matching: parts[k] for k >= nparts is not backed by me
 
 ### `csel_parse`
 
-`function` | [include/css_select.h:185](../../include/css_select.h#L185)
+`function` | [include/css_select.h:187](../../include/css_select.h#L187)
 
 ```c
 int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);
@@ -330,7 +330,7 @@ Returns 1 if supported, 0 to drop the selector (fail closed).
 
 ### `csel_expand_is`
 
-`function` | [include/css_select.h:205](../../include/css_select.h#L205)
+`function` | [include/css_select.h:207](../../include/css_select.h#L207)
 
 ```c
 int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);
@@ -351,11 +351,77 @@ int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t c
 
 ---
 
+<a id="csel_is_shadow_scoped"></a>
+
+### `csel_is_shadow_scoped`
+
+`function` | [include/css_select.h:211](../../include/css_select.h#L211)
+
+```c
+int csel_is_shadow_scoped(const css_sel *sel);
+```
+
+True when sel is a shadow root's own rule: the scope attribute spec/js_dom.md 7k.1 writes into it.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sel` | `css_sel *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="document"></a>
+
+### `document`
+
+`function` | [include/css_select.h:214](../../include/css_select.h#L214)
+
+```c
+* of the document (css_sel.pierces == 0) does not style it. */ int csel_in_shadow(const css_element *el);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `pierces` | `css_sel.` | `= 0` |  |
+
+**Returns:** `* of the`
+
+---
+
+<a id="csel_state_hit"></a>
+
+### `csel_state_hit`
+
+`function` | [include/css_select.h:218](../../include/css_select.h#L218)
+
+```c
+int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el);
+```
+
+css_sheet_state_hit for one selector (include/css.h).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sel` | `css_sel *` |  |  |
+| `bits` | `unsigned` |  |  |
+| `el` | `css_element *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="csel_matches"></a>
 
 ### `csel_matches`
 
-`function` | [include/css_select.h:215](../../include/css_select.h#L215)
+`function` | [include/css_select.h:227](../../include/css_select.h#L227)
 
 ```c
 int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int *pseudo_kind);
@@ -381,7 +447,7 @@ True if *sel matches element *el against its ancestor chain. target_id (optional
 
 ### `csel_element_feature_bits`
 
-`function` | [include/css_select.h:223](../../include/css_select.h#L223)
+`function` | [include/css_select.h:235](../../include/css_select.h#L235)
 
 ```c
 unsigned long long csel_element_feature_bits(const css_element *e);
@@ -407,7 +473,7 @@ Conservative by construction: no bloom (anc_bloom_valid == 0) or no requirement 
 
 ### `csel_anc_reject`
 
-`function` `inline` `static` | [include/css_select.h:224](../../include/css_select.h#L224)
+`function` `inline` `static` | [include/css_select.h:236](../../include/css_select.h#L236)
 
 ```c
 static inline int csel_anc_reject(const css_sel *sel, const css_element *el)
@@ -428,7 +494,7 @@ static inline int csel_anc_reject(const css_sel *sel, const css_element *el)
 
 ### `conservative`
 
-`function` | [include/css_select.h:231](../../include/css_select.h#L231)
+`function` | [include/css_select.h:243](../../include/css_select.h#L243)
 
 ```c
 * Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's own tag/id/classes/attributes and its ancestors alone, so the caller can * skip scanni
@@ -448,7 +514,7 @@ static inline int csel_anc_reject(const css_sel *sel, const css_element *el)
 
 ### `identifier`
 
-`function` | [include/css_select.h:237](../../include/css_select.h#L237)
+`function` | [include/css_select.h:249](../../include/css_select.h#L249)
 
 ```c
 * A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex") and stored in a CSS_TOK_MAX slot. One that * does not fit is FOLDED: its first CSEL_F
@@ -469,7 +535,7 @@ static inline int csel_anc_reject(const css_sel *sel, const css_element *el)
 
 ### `csel_emit_utf8`
 
-`function` | [include/css_select.h:249](../../include/css_select.h#L249)
+`function` | [include/css_select.h:261](../../include/css_select.h#L261)
 
 ```c
 size_t csel_emit_utf8(unsigned int cp, char *out);
@@ -490,7 +556,7 @@ size_t csel_emit_utf8(unsigned int cp, char *out);
 
 ### `csel_unescape`
 
-`function` | [include/css_select.h:251](../../include/css_select.h#L251)
+`function` | [include/css_select.h:263](../../include/css_select.h#L263)
 
 ```c
 void csel_unescape(char *dst, size_t cap, const char *src, size_t n);
@@ -513,7 +579,7 @@ Decodes CSS escapes in src[0,n) into dst (cap bytes, NUL-terminated, truncates).
 
 ### `csel_escape_len`
 
-`function` | [include/css_select.h:253](../../include/css_select.h#L253)
+`function` | [include/css_select.h:265](../../include/css_select.h#L265)
 
 ```c
 size_t csel_escape_len(const char *s, size_t i, size_t b);
@@ -537,7 +603,7 @@ Bytes the escape starting at s[i] occupies (0 when s[i] does not start one).
 
 ### `csel_ident_fold`
 
-`function` | [include/css_select.h:255](../../include/css_select.h#L255)
+`function` | [include/css_select.h:267](../../include/css_select.h#L267)
 
 ```c
 void csel_ident_fold(const char *src, size_t len, char *dst);
@@ -559,7 +625,7 @@ dst (CSS_TOK_MAX bytes) receives src[0,len) as-is, or folded when too long.
 
 ### `csel_ident_eq`
 
-`function` | [include/css_select.h:257](../../include/css_select.h#L257)
+`function` | [include/css_select.h:269](../../include/css_select.h#L269)
 
 ```c
 int csel_ident_eq(const char *stored, const char *tok, size_t tlen);
@@ -583,7 +649,7 @@ A stored (possibly folded) identifier against an element token of tlen bytes.
 
 ### `csel_read_ident`
 
-`function` | [include/css_select.h:260](../../include/css_select.h#L260)
+`function` | [include/css_select.h:272](../../include/css_select.h#L272)
 
 ```c
 int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);
@@ -611,7 +677,7 @@ Returns 0, *ip untouched, when none.
 
 ### `csel_decl_end`
 
-`function` | [include/css_select.h:265](../../include/css_select.h#L265)
+`function` | [include/css_select.h:277](../../include/css_select.h#L277)
 
 ```c
 size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);
@@ -638,7 +704,7 @@ Index of the ';' ending the declaration that starts at s[i] (or of a '}' when st
 
 ### `csel_lower_ch`
 
-`function` `inline` `static` | [include/css_select.h:269](../../include/css_select.h#L269)
+`function` `inline` `static` | [include/css_select.h:281](../../include/css_select.h#L281)
 
 ```c
 static inline char csel_lower_ch(char c)
@@ -660,7 +726,7 @@ static inline char csel_lower_ch(char c)
 
 ### `csel_ci_eq`
 
-`function` `inline` `static` | [include/css_select.h:273](../../include/css_select.h#L273)
+`function` `inline` `static` | [include/css_select.h:285](../../include/css_select.h#L285)
 
 ```c
 static inline int csel_ci_eq(const char *a, const char *b)
@@ -685,7 +751,7 @@ static inline int csel_ci_eq(const char *a, const char *b)
 
 ### `csel_ci_starts`
 
-`function` `inline` `static` | [include/css_select.h:282](../../include/css_select.h#L282)
+`function` `inline` `static` | [include/css_select.h:294](../../include/css_select.h#L294)
 
 ```c
 static inline int csel_ci_starts(const char *a, const char *p)
@@ -712,7 +778,7 @@ True if a starts with the (lowercase) prefix p, case-insensitively.
 
 ### `csel_span_eq`
 
-`function` `inline` `static` | [include/css_select.h:291](../../include/css_select.h#L291)
+`function` `inline` `static` | [include/css_select.h:303](../../include/css_select.h#L303)
 
 ```c
 static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)
@@ -741,7 +807,7 @@ True if a[0,n) equals b[0,n) up to n chars (b NUL-terminated), case-folded when 
 
 ### `csel_substr`
 
-`function` `inline` `static` | [include/css_select.h:302](../../include/css_select.h#L302)
+`function` `inline` `static` | [include/css_select.h:314](../../include/css_select.h#L314)
 
 ```c
 static inline int csel_substr(const char *hay, const char *needle, int ci)
@@ -771,7 +837,7 @@ A non-empty needle only; an empty one never matches.
 
 ### `csel_ident_ch`
 
-`function` `inline` `static` | [include/css_select.h:310](../../include/css_select.h#L310)
+`function` `inline` `static` | [include/css_select.h:322](../../include/css_select.h#L322)
 
 ```c
 static inline int csel_ident_ch(char c)
@@ -821,7 +887,7 @@ Bounds shared with the cascade side (css.c token buffers reuse CSS_TOK_MAX).
 
 ### `CSS_MAX_SUB_SELS`
 
-`macro` | [include/css_select.h:87](../../include/css_select.h#L87)
+`macro` | [include/css_select.h:88](../../include/css_select.h#L88)
 
 ```c
 #define CSS_MAX_SUB_SELS
@@ -837,7 +903,7 @@ Bounded: CSS_MAX_SUB_SELS per selector, one level deep.
 
 ### `CSS_SUB_MAX_ATTRS`
 
-`macro` | [include/css_select.h:88](../../include/css_select.h#L88)
+`macro` | [include/css_select.h:89](../../include/css_select.h#L89)
 
 ```c
 #define CSS_SUB_MAX_ATTRS
@@ -849,7 +915,7 @@ Bounded: CSS_MAX_SUB_SELS per selector, one level deep.
 
 ### `CSS_SUB_MAX_PSEUDOS`
 
-`macro` | [include/css_select.h:89](../../include/css_select.h#L89)
+`macro` | [include/css_select.h:90](../../include/css_select.h#L90)
 
 ```c
 #define CSS_SUB_MAX_PSEUDOS
@@ -861,7 +927,7 @@ Bounded: CSS_MAX_SUB_SELS per selector, one level deep.
 
 ### `CSEL_IS_TEXT_MAX`
 
-`macro` | [include/css_select.h:199](../../include/css_select.h#L199)
+`macro` | [include/css_select.h:201](../../include/css_select.h#L201)
 
 ```c
 #define CSEL_IS_TEXT_MAX
@@ -877,7 +943,7 @@ When the FIRST compound of the complex selector s[a,b) holds `:is(...)` or `:whe
 
 ### `CSEL_IS_MAX_ALT`
 
-`macro` | [include/css_select.h:200](../../include/css_select.h#L200)
+`macro` | [include/css_select.h:202](../../include/css_select.h#L202)
 
 ```c
 #define CSEL_IS_MAX_ALT
@@ -889,7 +955,7 @@ When the FIRST compound of the complex selector s[a,b) holds `:is(...)` or `:whe
 
 ### `CSEL_FOLD_PREFIX`
 
-`macro` | [include/css_select.h:244](../../include/css_select.h#L244)
+`macro` | [include/css_select.h:256](../../include/css_select.h#L256)
 
 ```c
 #define CSEL_FOLD_PREFIX
@@ -910,7 +976,7 @@ instead of being truncated and never matching.
 
 ### `CSEL_FOLD_MARK`
 
-`macro` | [include/css_select.h:245](../../include/css_select.h#L245)
+`macro` | [include/css_select.h:257](../../include/css_select.h#L257)
 
 ```c
 #define CSEL_FOLD_MARK
@@ -922,7 +988,7 @@ instead of being truncated and never matching.
 
 ### `CSEL_IDENT_SCRATCH`
 
-`macro` | [include/css_select.h:246](../../include/css_select.h#L246)
+`macro` | [include/css_select.h:258](../../include/css_select.h#L258)
 
 ```c
 #define CSEL_IDENT_SCRATCH

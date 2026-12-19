@@ -1,10 +1,10 @@
 # include: bui_chrome
 
-*Community 9 | 26 files | cohesion 0.59*
+*Community 9 | 27 files | cohesion 0.59*
 
 ## Definition
 
-This community groups 26 file(s) rooted at `include` with dominant language c (cohesion 0.59). Central symbols: `AM_GAP_Y`, `AM_MAX_ROWS`, `AM_N`, `AM_PAD`, `AM_PANEL_W`, `AM_ROW_H`, `AM_ROW_MIN_H`, `AM_SEP_H`. Core file: `gui/bui_chrome.c` (71 symbols). Documented purpose: libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,.
+This community groups 27 file(s) rooted at `include` with dominant language c (cohesion 0.59). Central symbols: `AM_GAP_Y`, `AM_MAX_ROWS`, `AM_N`, `AM_PAD`, `AM_PANEL_W`, `AM_ROW_H`, `AM_ROW_MIN_H`, `AM_SEP_H`. Core file: `gui/bui_chrome.c` (71 symbols). Documented purpose: libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,.
 
 ## Files
 
@@ -35,6 +35,15 @@ This community groups 26 file(s) rooted at `include` with dominant language c (c
 | `fuzz/fuzz_hls.c` | c | utility | 1 | yes |
 | `fuzz/fuzz_request_headers.c` | c | utility | 0 | no |
 
+### `gui` (5 files)
+
+| File | Language | Layer | Symbols | Doc |
+|------|----------|-------|---------|-----|
+| `gui/browser_ui_internal.h` | h | presentation | 28 | no |
+| `gui/bui_chrome.c` | c | utility | 71 | no |
+| `gui/bui_mask_img.c` | c | utility | 1 | yes |
+| `gui/bui_menu.c` | c | utility | 12 | no |
+
 ### `tests` (5 files)
 
 | File | Language | Layer | Symbols | Doc |
@@ -44,16 +53,7 @@ This community groups 26 file(s) rooted at `include` with dominant language c (c
 | `tests/test_hls.c` | c | testing | 25 | no |
 | `tests/test_request_policy.c` | c | testing | 17 | no |
 
-### `gui` (4 files)
-
-| File | Language | Layer | Symbols | Doc |
-|------|----------|-------|---------|-----|
-| `gui/browser_ui_internal.h` | h | presentation | 28 | no |
-| `gui/bui_chrome.c` | c | utility | 71 | no |
-| `gui/bui_menu.c` | c | utility | 12 | no |
-| `gui/bui_theme.c` | c | utility | 6 | no |
-
-*... and 6 more files in this community.*
+*... and 7 more files in this community.*
 
 
 ## Key Symbols
@@ -91,15 +91,15 @@ This community groups 26 file(s) rooted at `include` with dominant language c (c
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 26
-- Cross-boundary resolved imports (EXTRACTED): 18
+- Internal resolved imports (EXTRACTED): 27
+- Cross-boundary resolved imports (EXTRACTED): 19
 
 ## Connections
 
-- [EXTRACTED] depends_on community 9 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
+- [EXTRACTED] depends_on community 9 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
 - [EXTRACTED] depends_on community 9 <-> 12 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/link_preview.h.
-- [EXTRACTED] depends_on community 9 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_theme.c imports include/css_color.h.
-- [EXTRACTED] depends_on community 0 <-> 9 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/app_menu.h.
+- [EXTRACTED] depends_on community 9 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
+- [EXTRACTED] depends_on community 1 <-> 9 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/app_menu.h.
 
 ## Risks
 
@@ -121,6 +121,7 @@ This community groups 26 file(s) rooted at `include` with dominant language c (c
 - `fuzz/fuzz_video_controls.c`
 - `gui/browser_ui_internal.h`
 - `gui/bui_chrome.c`
+- `gui/bui_mask_img.c`
 - `gui/bui_menu.c`
 - `gui/bui_theme.c`
 - `include/app_menu.h`
@@ -133,5 +134,4 @@ This community groups 26 file(s) rooted at `include` with dominant language c (c
 - `src/chrome_layout.c`
 - `src/hls.c`
 - `src/render_policy.c`
-- `src/request_policy.c`
-- *... and 6 more*
+- *... and 7 more*

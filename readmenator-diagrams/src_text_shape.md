@@ -1,6 +1,6 @@
 # src: text_shape
 
-src: text_shape groups 17 files (c, h) around FREEDOM_DATA_URL_H, allocation, du_status, DU_MAX_ENCODED_LEN, du_is_data_url. libFuzzer harness for the webfont lookahead scanner (spec/webfont.md).
+src: text_shape groups 36 files (c, h) around FREEDOM_IMAGE_DECODE_H, guards, img_format, img_status, img_pixels. poke_and_free: Touch every claimed pixel corner so the sanitizer flags an...
 
 ```mermaid
 graph LR
@@ -16,38 +16,57 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (12.1)
+## fuzz (6.1)
 
-fuzz groups 4 files (c) around worker, FZ_CAP, LLVMFuzzerTestOneInput, glyph, ASCII. libFuzzer harness for the webfont lookahead scanner (spec/webfont.md).
+fuzz groups 7 files (c) around num, LLVMFuzzerTestOneInput, worker, poke_and_free, LLVMFuzzerTestOneInput. poke_and_free: Touch every claimed pixel corner so the sanitizer flags an...
 
-## include (12.2)
+## include (6.2)
 
-include groups 4 files (h) around FREEDOM_DATA_URL_H, allocation, du_status, DU_MAX_ENCODED_LEN, du_is_data_url. du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real...
+include groups 9 files (h) around FREEDOM_IMAGE_DECODE_H, guards, img_format, img_status, img_pixels. c2d_save: Setting width/height: cleared to transparent and the context state reset...
 
-## src (12.3)
+## src (6.3)
 
-src groups 5 files (c) around lower, ci_starts_with, du_is_data_url, du_base64_payload, du_shape_ok. b64_val: 0-63 for a base64 alphabet character, -1 otherwise.
+src groups 11 files (c) around _GNU_SOURCE, C2D_COORD_LIMIT, kind, c2d_style, m. singular: Degenerate (draws nothing): not invertible, or scaling past C2D_MAX_SCALE...
 
-## tests (12.4)
+## tests (6.4)
 
-tests groups 4 files (c) around test_is_data_url_true, test_is_data_url_false, test_payload_basic, test_payload_no_mediatype, test_payload_empty. inked_pixels: Given a Private Use Area code point that no installed face covers (an...
+tests groups 9 files (c) around _GNU_SOURCE, px, assert_px, mk, set_fill. test_dash_work_is_bounded: A dash pattern with tiny segments over a huge path must not...
 
 **Files**:
 
+- fuzz/fuzz_canvas2d.c
 - fuzz/fuzz_data_url.c
+- fuzz/fuzz_image_decode.c
+- fuzz/fuzz_svg_render.c
 - fuzz/fuzz_text_shape.c
 - fuzz/fuzz_webfont.c
 - fuzz/fuzz_webfont_register.c
+- include/canvas2d.h
 - include/data_url.h
+- include/image_decode.h
+- include/svg_paint.h
+- include/svg_raster.h
+- include/svg_render.h
 - include/text_shape.h
 - include/webfont.h
 - include/webfont_load.h
+- src/canvas2d.c
 - src/data_url.c
+- src/image_decode.c
 - src/image_loader.c
+- src/js_canvas.c
+- src/svg_paint.c
+- src/svg_raster.c
+- src/svg_render.c
 - src/text_shape.c
 - src/webfont.c
 - src/webfont_load.c
+- tests/test_canvas2d.c
 - tests/test_data_url.c
+- tests/test_freedom.c
+- tests/test_image_decode.c
+- tests/test_svg_raster.c
+- tests/test_svg_render.c
 - tests/test_text_shape.c
 - tests/test_webfont.c
 - tests/test_webfont_load.c

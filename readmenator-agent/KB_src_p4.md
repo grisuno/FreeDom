@@ -1,4 +1,4 @@
-# Subsystem: src (page 4 of 15)
+# Subsystem: src (page 4 of 16)
 Previous: [KB_src_p3.md](KB_src_p3.md)
 
 ## src/css_mq.c
@@ -101,26 +101,28 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
   - `sheet_index` (function, line 193) `static void sheet_index(css_sheet *sh)`
   - `sheet_rewind` (function, line 198) `static void sheet_rewind(css_sheet *sh)`
   - `sheet_root_font_px` (function, line 239) `static double sheet_root_font_px(const css_sheet *sh, const css_media *m)`
-  - `strip_comments` (function, line 250) `char *strip_comments(const char *text, size_t len, size_t *outlen)`
-  - `var` (function, line 260) `* collected and forty var() declarations -- font sizes, widths, radii, the
+  - `strip_comments` (function, line 245) `char *strip_comments(const char *text, size_t len, size_t *outlen)`
+  - `var` (function, line 255) `* collected and forty var() declarations -- font sizes, widths, radii, the
      * whole theme -- ...`
-  - `css_parse` (function, line 291) `css_status css_parse(const char *text, size_t len, css_sheet **out)`
-  - `css_parse_media` (function, line 295) `css_status css_parse_media(const char *text, size_t len, const css_media *media,
+  - `css_parse` (function, line 286) `css_status css_parse(const char *text, size_t len, css_sheet **out)`
+  - `css_parse_media` (function, line 290) `css_status css_parse_media(const char *text, size_t len, const css_media *media,
                 ...`
-  - `css_parse_scoped` (function, line 300) `css_status css_parse_scoped(const char *text, size_t len, const css_media *media,
+  - `css_parse_scoped` (function, line 295) `css_status css_parse_scoped(const char *text, size_t len, const css_media *media,
                ...`
-  - `css_parse_logged` (function, line 305) `css_status css_parse_logged(const char *text, size_t len, const css_media *media,
+  - `css_parse_logged` (function, line 300) `css_status css_parse_logged(const char *text, size_t len, const css_media *media,
                ...`
-  - `css_free` (function, line 412) `void css_free(css_sheet *s)`
-  - `content_attr_of` (function, line 437) `static const char *content_attr_of(const css_element *el, const char *name)`
-  - `apply_decl` (function, line 446) `void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
-                     ...`
-  - `parent` (function, line 486) `* property from the parent (`inherit`), and an unset non-inherited one
-         * stands at its i...`
-  - `css_ua_heading_em` (function, line 950) `double css_ua_heading_em(int level)`
-  - `css_computed_font_size_for_tag` (function, line 955) `double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)`
-  - `computed_font_size` (function, line 963) `double computed_font_size(const css_style *o, const css_element *el)`
-  - `page_view` (function, line 453) `* the generated text reaches page_view (which materialises it as a synthetic * run);`
+  - `css_free` (function, line 407) `void css_free(css_sheet *s)`
+  - `content_attr_of` (function, line 432) `static const char *content_attr_of(const css_element *el, const char *name)`
+  - `inherit_bit` (function, line 442) `static unsigned inherit_bit(int slot)`
+  - `css_inherit_from` (function, line 468) `void css_inherit_from(css_style *st, const css_style *parent)`
+  - `INH_LEN` (function, line 477) `INH_LEN(CSS_INH_WIDTH, width, CSS_PCT_WIDTH)
+    INH_LEN(CSS_INH_HEIGHT, height, CSS_PCT_HEIGHT)
+...`
+  - `css_ua_heading_em` (function, line 1006) `double css_ua_heading_em(int level)`
+  - `css_computed_font_size_for_tag` (function, line 1011) `double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)`
+  - `computed_font_size` (function, line 1019) `double computed_font_size(const css_style *o, const css_element *el)`
+  - `page_view` (function, line 504) `* the generated text reaches page_view (which materialises it as a synthetic * run);`
+  - `INH_LEN` (macro, line 472) `#define INH_LEN(bit, field, slot)`
 - Depends on: `src/css_internal.h`
 
 ## src/css_select.c
@@ -128,9 +130,9 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `sel_buf` (struct, line 1348)
-  - `is_site` (struct, line 1358)
-  - `ce` (type_alias, line 1357) `typedef struct is_site { size_t cs, ce;`
+  - `sel_buf` (struct, line 1406)
+  - `is_site` (struct, line 1416)
+  - `ce` (type_alias, line 1415) `typedef struct is_site { size_t cs, ce;`
   - `csel_hex_val` (function, line 25) `int csel_hex_val(char c)`
   - `csel_emit_utf8` (function, line 32) `size_t csel_emit_utf8(unsigned int cp, char *out)`
   - `csel_unescape` (function, line 54) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n)`
@@ -172,25 +174,29 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
  * through that com...`
   - `pseudo_is_local` (function, line 1229) `static int pseudo_is_local(int kind)`
   - `csel_needs_structure` (function, line 1242) `int csel_needs_structure(const css_sel *sel)`
-  - `csel_matches` (function, line 1265) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,
+  - `csel_is_shadow_scoped` (function, line 1265) `int csel_is_shadow_scoped(const css_sel *sel)`
+  - `csel_in_shadow` (function, line 1273) `int csel_in_shadow(const css_element *el)`
+  - `pseudo_state` (function, line 1279) `static unsigned pseudo_state(int kind)`
+  - `csel_state_hit` (function, line 1303) `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el)`
+  - `csel_matches` (function, line 1323) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,
               ...`
-  - `is_sel_ws` (function, line 1275) `static int is_sel_ws(char c)`
-  - `compound_end` (function, line 1279) `static size_t compound_end(const char *s, size_t i, size_t b)`
-  - `close_paren` (function, line 1296) `static size_t close_paren(const char *s, size_t i, size_t b)`
-  - `trim_span` (function, line 1326) `static void trim_span(const char *s, size_t *x, size_t *y)`
-  - `type_len` (function, line 1332) `static size_t type_len(const char *t, size_t n)`
-  - `sb_put` (function, line 1350) `static void sb_put(sel_buf *w, const char *t, size_t n)`
-  - `arg_is_complex` (function, line 1365) `static int arg_is_complex(const char *s, size_t x, size_t y)`
-  - `find_is_site` (function, line 1374) `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)`
-  - `site_spec` (function, line 1436) `static int site_spec(const char *s, size_t b, const is_site *st, int depth)`
-  - `text_spec` (function, line 1477) `static int text_spec(const char *t, size_t n, int depth)`
-  - `complex_alt` (function, line 1497) `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,
+  - `is_sel_ws` (function, line 1333) `static int is_sel_ws(char c)`
+  - `compound_end` (function, line 1337) `static size_t compound_end(const char *s, size_t i, size_t b)`
+  - `close_paren` (function, line 1354) `static size_t close_paren(const char *s, size_t i, size_t b)`
+  - `trim_span` (function, line 1384) `static void trim_span(const char *s, size_t *x, size_t *y)`
+  - `type_len` (function, line 1390) `static size_t type_len(const char *t, size_t n)`
+  - `sb_put` (function, line 1408) `static void sb_put(sel_buf *w, const char *t, size_t n)`
+  - `arg_is_complex` (function, line 1423) `static int arg_is_complex(const char *s, size_t x, size_t y)`
+  - `find_is_site` (function, line 1432) `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)`
+  - `site_spec` (function, line 1494) `static int site_spec(const char *s, size_t b, const is_site *st, int depth)`
+  - `text_spec` (function, line 1535) `static int text_spec(const char *t, size_t n, int depth)`
+  - `complex_alt` (function, line 1555) `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,
           ...`
-  - `push_alt` (function, line 1523) `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,
+  - `push_alt` (function, line 1581) `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,
          ...`
-  - `expand_is_depth` (function, line 1548) `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+  - `expand_is_depth` (function, line 1606) `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
      ...`
-  - `csel_expand_is` (function, line 1619) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+  - `csel_expand_is` (function, line 1677) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
              ...`
   - `take_sub_arg` (function, line 295) `static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict, int chain);`
   - `between` (function, line 386) `* between ( and ) is split on commas (not inside [] or ());`
@@ -219,8 +225,8 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
   - `ct_liststyle_kw` (function, line 277) `static int ct_liststyle_kw(const char *t)`
   - `ct_liststyle_unknown_name` (function, line 298) `static int ct_liststyle_unknown_name(const char *t)`
   - `ct_interp_liststyle` (function, line 309) `int ct_interp_liststyle(const char *v)`
-  - `ct_emit_spacing` (function, line 344) `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)`
-  - `ct_expand_shadow` (function, line 357) `int ct_expand_shadow(const char *val, css_decl *dst, int cap)`
+  - `ct_emit_spacing` (function, line 343) `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)`
+  - `ct_expand_shadow` (function, line 358) `int ct_expand_shadow(const char *val, css_decl *dst, int cap)`
 - Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_select.h`, `include/css_text.h`, `include/css_values.h`
 
 ## src/css_values.c

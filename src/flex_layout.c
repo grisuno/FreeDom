@@ -22,6 +22,7 @@ static double nn(double v) {
 }
 
 double fx_hypothetical(double basis, double min, double max) {
+    if (basis < 0.0 && isfinite(basis) && !(min > 0.0)) return basis;
     double v = nn(basis);
     if (max > 0.0 && v > max) v = max;
     return (v < nn(min)) ? nn(min) : v;
@@ -817,6 +818,7 @@ const char *fx_justify_name(fx_justify j) {
         case FX_JUSTIFY_SPACE_BETWEEN: return "space-between";
         case FX_JUSTIFY_SPACE_AROUND:  return "space-around";
         case FX_JUSTIFY_SPACE_EVENLY:  return "space-evenly";
+        case FX_JUSTIFY_NORMAL:        return "normal";
     }
     return "start";
 }

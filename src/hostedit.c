@@ -96,6 +96,7 @@ static int he_scan(const char *text, int (*fn)(const char *, size_t, void *), vo
                                 *q == '\f' || *q == '\v')) ++q;
             if (q == ts) continue;
             if (is_ip_token(ts, q)) continue;            /* ignore the "0.0.0.0" field */
+            if (*ts == '!') continue;                    /* an entry taken out is not one */
             if (fn(ts, (size_t)(q - ts), ctx)) return 1;
         }
     }
@@ -109,6 +110,60 @@ static int has_host_cb(const char *ts, size_t tl, void *ctx) {
 int he_text_has_host(const char *text, const char *host) {
     if (text == NULL || host == NULL || host[0] == '\0') return 0;
     return he_scan(text, has_host_cb, (void *)host);
+}
+
+/* Bounded appender of he_rewrite: -1 once something did not fit. */
+static int emit(char *out, size_t cap, size_t *n, const char *s, size_t l) {
+    if (*n >= cap || l >= cap - *n) return -1;
+    memcpy(out + *n, s, l);
+    *n += l;
+    out[*n] = '\0';
+    return 0;
+}
+
+static int is_blank(char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\f' || c == '\v'; }
+
+he_status he_rewrite(const char *text, const char *host, he_edit op, char *out, size_t cap) {
+    if (text == NULL || host == NULL || out == NULL || cap == 0) return HE_ERR_NULL_ARG;
+    out[0] = '\0';
+    char line[HE_MAX_HOST + 2];
+    he_status st = he_make_line(host, line, sizeof line);
+    if (st != HE_OK) return st;
+    size_t n = 0;
+    for (const char *p = text; *p != '\0';) {
+        size_t ll = strcspn(p, "\n"), body = 0;
+        while (body < ll && p[body] != '#') ++body;
+        size_t start = n;
+        int cut = 0, kept = 0;
+        size_t from = 0;                          /* copied up to here */
+        for (size_t i = 0; i < body;) {
+            while (i < body && is_blank(p[i])) ++i;
+            size_t ts = i;
+            while (i < body && !is_blank(p[i])) ++i;
+            if (i == ts) break;
+            size_t neg = (p[ts] == '!');
+            if (token_eq_host(p + ts + neg, p + i, host)) {
+                if (emit(out, cap, &n, p + from, ts - from) != 0) return HE_ERR_RANGE;
+                while (i < body && is_blank(p[i])) ++i;
+                from = i;
+                cut = 1;
+            } else if (!is_ip_token(p + ts, p + i)) {
+                kept = 1;
+            }
+        }
+        size_t end = ll + (p[ll] == '\n');
+        if (cut && !kept) {                       /* the line was about this host: it goes whole */
+            n = start;
+            out[n] = '\0';
+        } else if (emit(out, cap, &n, p + from, end - from) != 0) {
+            return HE_ERR_RANGE;
+        }
+        p += end;
+    }
+    if (op == HE_EDIT_DROP) return HE_OK;
+    if (n > 0 && out[n - 1] != '\n' && emit(out, cap, &n, "\n", 1) != 0) return HE_ERR_RANGE;
+    if (op == HE_EDIT_OFF && emit(out, cap, &n, "!", 1) != 0) return HE_ERR_RANGE;
+    return emit(out, cap, &n, line, strlen(line)) == 0 ? HE_OK : HE_ERR_RANGE;
 }
 
 /* Lowercase substring search: 1 if needle (lowercased) occurs in [hs,he). */

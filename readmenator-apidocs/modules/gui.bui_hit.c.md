@@ -161,7 +161,7 @@ The scroll the last frame was painted at: w->scroll clamped to the page, exactly
 
 ### `link_at_point`
 
-`function` `const` | [gui/bui_hit.c:106](../../gui/bui_hit.c#L106)
+`function` `const` | [gui/bui_hit.c:169](../../gui/bui_hit.c#L169)
 
 ```c
 const char *link_at_point(browser_window *w, double px, double py)
@@ -185,7 +185,7 @@ const char *link_at_point(browser_window *w, double px, double py)
 
 ### `box`
 
-`function` | [gui/bui_hit.c:149](../../gui/bui_hit.c#L149)
+`function` | [gui/bui_hit.c:214](../../gui/bui_hit.c#L214)
 
 ```c
 * frame box (an embedded player) whose frame -- else the top document -- carries a video. * *host_out is the frame block's href the playback paints in (NULL for a <video> row);
@@ -205,7 +205,7 @@ const char *link_at_point(browser_window *w, double px, double py)
 
 ### `video_at_point`
 
-`function` `const` | [gui/bui_hit.c:152](../../gui/bui_hit.c#L152)
+`function` `const` | [gui/bui_hit.c:217](../../gui/bui_hit.c#L217)
 
 ```c
 const char *video_at_point(browser_window *w, double px, double py, const char **host_out)
@@ -234,7 +234,7 @@ The video a click at (px,py) plays, or NULL: a <video> row under the cursor, or 
 
 ### `fragment`
 
-`function` | [gui/bui_hit.c:227](../../gui/bui_hit.c#L227)
+`function` | [gui/bui_hit.c:292](../../gui/bui_hit.c#L292)
 
 ```c
 * fragment (not just linked ones): cursor:pointer commonly styles a non-link * clickable element (a JS-driven button/div). A separate layout+hit-test walk from * link_at_point/node_at_point (matching
@@ -254,7 +254,7 @@ The video a click at (px,py) plays, or NULL: a <video> row under the cursor, or 
 
 ### `cursor_at_point`
 
-`function` | [gui/bui_hit.c:236](../../gui/bui_hit.c#L236)
+`function` | [gui/bui_hit.c:301](../../gui/bui_hit.c#L301)
 
 ```c
 int cursor_at_point(browser_window *w, double px, double py)
@@ -278,7 +278,7 @@ int cursor_at_point(browser_window *w, double px, double py)
 
 ### `node_at_point`
 
-`function` | [gui/bui_hit.c:273](../../gui/bui_hit.c#L273)
+`function` | [gui/bui_hit.c:338](../../gui/bui_hit.c#L338)
 
 ```c
 dom_node_id node_at_point(browser_window *w, double px, double py)
@@ -304,7 +304,7 @@ dom_node_id node_at_point(browser_window *w, double px, double py)
 
 ### `Firefox`
 
-`function` | [gui/bui_hit.c:281](../../gui/bui_hit.c#L281)
+`function` | [gui/bui_hit.c:346](../../gui/bui_hit.c#L346)
 
 ```c
 * on its face does in Firefox (spec/page_view.md, tanda 40). */ const rd_block *submit_proxy_for_...
@@ -327,7 +327,7 @@ dom_node_id node_at_point(browser_window *w, double px, double py)
 
 ### `frag_at_point`
 
-`function` | [gui/bui_hit.c:309](../../gui/bui_hit.c#L309)
+`function` | [gui/bui_hit.c:374](../../gui/bui_hit.c#L374)
 
 ```c
 dom_node_id frag_at_point(browser_window *w, double px, double py, int *out_block_id)
@@ -354,7 +354,7 @@ dom_node_id frag_at_point(browser_window *w, double px, double py, int *out_bloc
 
 ### `frame_node_at`
 
-`function` | [gui/bui_hit.c:389](../../gui/bui_hit.c#L389)
+`function` | [gui/bui_hit.c:454](../../gui/bui_hit.c#L454)
 
 ```c
 dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh, double lx, double ly)
@@ -383,7 +383,7 @@ dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh, 
 
 ### `frames_after_input`
 
-`function` | [gui/bui_hit.c:511](../../gui/bui_hit.c#L511)
+`function` | [gui/bui_hit.c:576](../../gui/bui_hit.c#L576)
 
 ```c
 void frames_after_input(browser_window *w)
@@ -407,7 +407,7 @@ After a worker call into a frame: its timers may be armed (hCaptcha: setTimeout(
 
 ### `frame_press`
 
-`function` | [gui/bui_hit.c:518](../../gui/bui_hit.c#L518)
+`function` | [gui/bui_hit.c:583](../../gui/bui_hit.c#L583)
 
 ```c
 int frame_press(browser_window *w, double px, double py)
@@ -431,7 +431,7 @@ int frame_press(browser_window *w, double px, double py)
 
 ### `frame_capture_move`
 
-`function` | [gui/bui_hit.c:544](../../gui/bui_hit.c#L544)
+`function` | [gui/bui_hit.c:609](../../gui/bui_hit.c#L609)
 
 ```c
 int frame_capture_move(browser_window *w, double px, double py)
@@ -457,7 +457,7 @@ A move while a frame holds the pointer: frame-local, to the pressed node (it bub
 
 ### `frame_hover`
 
-`function` | [gui/bui_hit.c:558](../../gui/bui_hit.c#L558)
+`function` | [gui/bui_hit.c:623](../../gui/bui_hit.c#L623)
 
 ```c
 void frame_hover(browser_window *w, double px, double py)
@@ -483,7 +483,7 @@ Throttled to one worker call per 30 ms: each one re-lays out the frame for its h
 
 ### `frame_capture_release`
 
-`function` | [gui/bui_hit.c:586](../../gui/bui_hit.c#L586)
+`function` | [gui/bui_hit.c:651](../../gui/bui_hit.c#L651)
 
 ```c
 int frame_capture_release(browser_window *w, double px, double py)
@@ -509,7 +509,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 ### `SRQ_SMOOTH`
 
-`function` | [gui/bui_hit.c:602](../../gui/bui_hit.c#L602)
+`function` | [gui/bui_hit.c:667](../../gui/bui_hit.c#L667)
 
 ```c
 * lets SRQ_SMOOTH (or SRQ_AUTO under root scroll-behavior: smooth) animate. Returns 1 when * the...
@@ -531,7 +531,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 ### `started`
 
-`function` | [gui/bui_hit.c:652](../../gui/bui_hit.c#L652)
+`function` | [gui/bui_hit.c:717](../../gui/bui_hit.c#L717)
 
 ```c
 * fragment navigation they started (the hash set again) supersedes this one. */ static void scrol...
@@ -553,7 +553,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 ### `url_fragment`
 
-`function` `const` | [gui/bui_hit.c:691](../../gui/bui_hit.c#L691)
+`function` `const` | [gui/bui_hit.c:756](../../gui/bui_hit.c#L756)
 
 ```c
 const char *url_fragment(const char *url)
@@ -575,7 +575,7 @@ The fragment of url (after the first '#', bounded), or NULL when it has none.
 
 ### `frag_hold_check`
 
-`function` | [gui/bui_hit.c:748](../../gui/bui_hit.c#L748)
+`function` | [gui/bui_hit.c:813](../../gui/bui_hit.c#L813)
 
 ```c
 void frag_hold_check(browser_window *w)
@@ -597,7 +597,7 @@ Called after every frame: re-applies a held fragment when the document height mo
 
 ### `navigate_fragment_ex`
 
-`function` | [gui/bui_hit.c:772](../../gui/bui_hit.c#L772)
+`function` | [gui/bui_hit.c:837](../../gui/bui_hit.c#L837)
 
 ```c
 void navigate_fragment_ex(browser_window *w, const char *fragment, int replace)
@@ -623,7 +623,7 @@ Same-document fragment navigation (spec/anchor.md 3): the entry being left keeps
 
 ### `navigate_fragment`
 
-`function` | [gui/bui_hit.c:798](../../gui/bui_hit.c#L798)
+`function` | [gui/bui_hit.c:863](../../gui/bui_hit.c#L863)
 
 ```c
 void navigate_fragment(browser_window *w, const char *fragment)

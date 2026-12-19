@@ -43,19 +43,22 @@ typedef enum fx_justify {
     FX_JUSTIFY_CENTER,
     FX_JUSTIFY_SPACE_BETWEEN,
     FX_JUSTIFY_SPACE_AROUND,
-    FX_JUSTIFY_SPACE_EVENLY
+    FX_JUSTIFY_SPACE_EVENLY,
+    FX_JUSTIFY_NORMAL        /* GRID only: no justify-content, auto tracks fill the line */
 } fx_justify;
 
 /* One flex item, all sizes in px. Negative fields are treated as 0. */
 typedef struct fx_item {
-    double basis;   /* flex-basis: preferred main-axis size */
+    double basis;   /* flex-basis: preferred main-axis size, margins included */
     double grow;    /* flex-grow factor */
     double shrink;  /* flex-shrink factor */
     double min;     /* minimum main-axis size; the item never shrinks below it */
     double max;     /* maximum main-axis size; <= 0 = none */
 } fx_item;
 
-/* Hypothetical main size (CSS Flexbox 9.2.3): basis held to its maximum, then to its minimum. */
+/* Hypothetical main size (CSS Flexbox 9.2.3): basis held to its maximum, then to its minimum.
+ * Sizes are OUTER ones: an empty item with a negative margin has a negative basis and no minimum,
+ * keeps it, and is never flexed. */
 double fx_hypothetical(double basis, double min, double max);
 
 /* One resolved item: main-axis offset from the container content start, and size. */

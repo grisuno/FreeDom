@@ -302,7 +302,13 @@ static void inline_imports_fetch(child_state *cs) {
         const char *txt = dom_text_content(cs->idx, st[i], &tl);
         if (txt == NULL || tl == 0) continue;
         css_text t = { NULL, 0, 0 };
+        ci_import cond;
+        memset(&cond, 0, sizeof cond);
+        const char *media = dom_get_attribute(cs->idx, st[i], "media", NULL);
+        int lm = ci_link_media(media, media != NULL ? strlen(media) : 0, cond.media, sizeof cond.media);
+        if (lm == CI_LM_SKIP) continue;   /* its own text is dropped too (page_view) */
         if (sheet_expand(cs, cs->page_url, txt, tl, 0, 0, &left, &t) == 0
+            && (lm != CI_LM_WRAP || t.n == 0 || css_text_wrap(&t, &cond) == 0)
             && css_text_put(&cs->inline_imports, t.p, t.n) == 0 && t.n > 0)
             (void)css_text_put(&cs->inline_imports, "\n", 1);
         free(t.p);

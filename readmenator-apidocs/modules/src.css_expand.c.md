@@ -576,7 +576,7 @@ The painter consumes only blur(Npx), but ONE value owns the slot, as with `filte
 
 **Returns:** `int`
 
-*Calls:* [`shadow`](fuzz.fuzz_ext_msg.c.md#shadow), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`strncmp`](src.css_color.c.md#strncmp), [`blur`](#blur), [`css_wide_keyword`](src.css_internal.h.md#css_wide_keyword), [`interp_len`](src.css_internal.h.md#interp_len), [`next_ws_token`](src.css_internal.h.md#next_ws_token)
+*Calls:* [`shadow`](fuzz.fuzz_ext_msg.c.md#shadow), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`opacity`](include.svg_render.h.md#opacity), [`strncmp`](src.css_color.c.md#strncmp), [`blur`](#blur), [`css_wide_keyword`](src.css_internal.h.md#css_wide_keyword), [`interp_len`](src.css_internal.h.md#interp_len), [`next_ws_token`](src.css_internal.h.md#next_ws_token)
 
 ---
 
@@ -646,8 +646,6 @@ them.
 ```
 
 **Returns:** `a conforming declaration must not * count as a discard just because an icon font ate the pool. */ if (*ncontent >`
-
-*Called by:* [`form`](include.render_doc.h.md#form), [`TSH_MAX_TEXT`](include.text_shape.h.md#tsh_max_text), [`PV_ATOM_SPACE_MAX`](src.page_view_internal.h.md#pv_atom_space_max)
 
 ---
 

@@ -34,6 +34,8 @@ typedef struct wf_ref {
     char format[WF_FORMAT_MAX];
     int  bold;
     int  italic;
+    int  exact;    /* its weight is 400 or 700 (or a range): the first choice for its bold key */
+    int  subset;   /* its unicode-range leaves out U+0061: a face of last resort */
     /* data: fonts decode at scan time (a data: URL never fits url[]): is_data
      * set with the decoded bytes owned here (freed by wf_list_free); url is
      * then "" and the loader registers the bytes with no fetch. Struct copies
@@ -76,6 +78,15 @@ static inline unsigned wf_name_hash(const char *s, size_t n) {
         h *= 16777619u;
     }
     return (h != 0) ? h : 1u;
+}
+
+/* The face of family `h` (a wf_name_hash) at a weight that is neither of the registry's two, 400 and
+ * 700: another name for the same family, which text_shape undoes (weights go by hundreds). */
+static inline unsigned wf_weight_face(unsigned h, int weight) {
+    int step = (weight + 50) / 100;
+    if (h == 0 || step < 1 || step > 9 || step == 4 || step == 7) return h;
+    unsigned v = h ^ (0x9E3779B1u * (unsigned)step);
+    return (v != 0) ? v : 1u;
 }
 
 #endif /* FREEDOM_WEBFONT_H */

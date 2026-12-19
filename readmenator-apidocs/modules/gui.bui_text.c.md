@@ -1,10 +1,10 @@
 # `gui/bui_text.c`
 
-> Source: [gui/bui_text.c:1](../../gui/bui_text.c#L1) | language `c` | coverage 44.4% | [API index](../index.md)
+> Source: [gui/bui_text.c:1](../../gui/bui_text.c#L1) | language `c` | coverage 46.4% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`rc_float_clear`](#rc_float_clear), [`line_limit`](#line_limit), [`rc_free`](#rc_free), [`rc_add_box`](#rc_add_box), [`rc_add_frag`](#rc_add_frag), [`rc_add_row`](#rc_add_row), [`HarfBuzz`](#harfbuzz), [`content_font_ex`](#content_font_ex), [`sites`](#sites), [`content_font`](#content_font), [`set_rgb_alpha`](#set_rgb_alpha), [`utf8_clen`](#utf8_clen), [`draw_slice`](#draw_slice), [`frag_styled`](#frag_styled), [`styled_advance`](#styled_advance), [`styled_draw`](#styled_draw), [`block_style`](#block_style), [`block_margins`](#block_margins), [`area`](#area), [`leave_inline_box`](#leave_inline_box), [`flush_line`](#flush_line), [`open_line_height`](#open_line_height), [`open_line`](#open_line), [`flow_emit_frag`](#flow_emit_frag), [`flow_smallcaps_word`](#flow_smallcaps_word)
+- **Functions:** [`rc_float_clear`](#rc_float_clear), [`rc_float_clear_side`](#rc_float_clear_side), [`line_limit`](#line_limit), [`rc_free`](#rc_free), [`rc_add_box`](#rc_add_box), [`rc_add_frag`](#rc_add_frag), [`rc_add_row`](#rc_add_row), [`HarfBuzz`](#harfbuzz), [`content_font_ex`](#content_font_ex), [`sites`](#sites), [`content_font`](#content_font), [`set_rgb_alpha`](#set_rgb_alpha), [`utf8_clen`](#utf8_clen), [`draw_slice`](#draw_slice), [`frag_styled`](#frag_styled), [`styled_advance`](#styled_advance), [`styled_draw`](#styled_draw), [`block_style`](#block_style), [`block_margins`](#block_margins), [`area`](#area), [`leave_inline_box`](#leave_inline_box), [`flush_line`](#flush_line), [`open_line_height`](#open_line_height), [`open_line`](#open_line), [`flow_emit_frag`](#flow_emit_frag), [`flow_smallcaps_word`](#flow_smallcaps_word)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -36,9 +36,9 @@ flowchart LR
     n_src_box_style_c__bx_block_ua_box["box_style.bx_block_ua_box"]
     n_gui_bui_shared_h__box_edge_px["bui_shared.box_edge_px"]
     n_gui_bui_shared_h__box_pad_px["bui_shared.box_pad_px"]
+    n_gui_bui_shared_h__place_line_atom["bui_shared.place_line_atom"]
     n_gui_bui_shared_h__rc_box_copy_decoration["bui_shared.rc_box_copy_decoration"]
     n_gui_bui_shared_h__valign_ibox_offset["bui_shared.valign_ibox_offset"]
-    n_gui_bui_shared_h__valign_ibox_raise["bui_shared.valign_ibox_raise"]
     n_gui_bui_text_c__content_font --> n_gui_bui_text_c__content_font_ex
     n_gui_bui_text_c__styled_advance --> n_gui_bui_text_c__frag_styled
     n_gui_bui_text_c__styled_advance --> n_gui_bui_text_c__utf8_clen
@@ -60,9 +60,9 @@ flowchart LR
     n_gui_bui_text_c__block_margins -.-> n_src_box_style_c__bx_block_ua_box
     n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__box_edge_px
     n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__box_pad_px
+    n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__place_line_atom
     n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__rc_box_copy_decoration
     n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__valign_ibox_offset
-    n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__valign_ibox_raise
 ```
 
 ## Functions
@@ -89,11 +89,39 @@ This is what puts a `clear:both` footer under the columns, and what keeps the pa
 
 ---
 
+<a id="rc_float_clear_side"></a>
+
+### `rc_float_clear_side`
+
+`function` | [gui/bui_text.c:31](../../gui/bui_text.c#L31)
+
+```c
+int rc_float_clear_side(rc_state *s, int clear, double margin)
+```
+
+`clear` (css_clear) of an element whose collapsed top margin is [`margin`](gui.bui_docflow.c.md#margin): forgets the floats it clears and puts cur_top where the margin ends at their bottom, if that is lower (CSS 2.1 9.5.2).
+
+1 when the clearance moved it.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `rc_state *` |  |  |
+| `clear` | `int` |  |  |
+| `margin` | `double` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`rc_float_clear_side`](#rc_float_clear_side) (gui/bui_shared.h:188).
+
+---
+
 <a id="line_limit"></a>
 
 ### `line_limit`
 
-`function` | [gui/bui_text.c:99](../../gui/bui_text.c#L99)
+`function` | [gui/bui_text.c:106](../../gui/bui_text.c#L106)
 
 ```c
 double line_limit(const rc_state *s, double content_w)
@@ -118,7 +146,7 @@ Never below FX_FLOAT_MIN_LINE, so a float wider than its container still leaves 
 
 ### `rc_free`
 
-`function` | [gui/bui_text.c:107](../../gui/bui_text.c#L107)
+`function` | [gui/bui_text.c:114](../../gui/bui_text.c#L114)
 
 ```c
 void rc_free(rc_layout *L)
@@ -136,7 +164,7 @@ void rc_free(rc_layout *L)
 
 ### `rc_add_box`
 
-`function` | [gui/bui_text.c:127](../../gui/bui_text.c#L127)
+`function` | [gui/bui_text.c:138](../../gui/bui_text.c#L138)
 
 ```c
 rc_box *rc_add_box(rc_layout *L)
@@ -158,7 +186,7 @@ rc_box *rc_add_box(rc_layout *L)
 
 ### `rc_add_frag`
 
-`function` | [gui/bui_text.c:140](../../gui/bui_text.c#L140)
+`function` | [gui/bui_text.c:151](../../gui/bui_text.c#L151)
 
 ```c
 rc_frag *rc_add_frag(rc_layout *L)
@@ -180,7 +208,7 @@ rc_frag *rc_add_frag(rc_layout *L)
 
 ### `rc_add_row`
 
-`function` | [gui/bui_text.c:155](../../gui/bui_text.c#L155)
+`function` | [gui/bui_text.c:166](../../gui/bui_text.c#L166)
 
 ```c
 rc_row *rc_add_row(rc_layout *L)
@@ -202,7 +230,7 @@ rc_row *rc_add_row(rc_layout *L)
 
 ### `HarfBuzz`
 
-`function` | [gui/bui_text.c:178](../../gui/bui_text.c#L178)
+`function` | [gui/bui_text.c:189](../../gui/bui_text.c#L189)
 
 ```c
 * descriptor via HarfBuzz (text_shape);
@@ -216,7 +244,7 @@ rc_row *rc_add_row(rc_layout *L)
 
 ### `content_font_ex`
 
-`function` | [gui/bui_text.c:189](../../gui/bui_text.c#L189)
+`function` | [gui/bui_text.c:200](../../gui/bui_text.c#L200)
 
 ```c
 void content_font_ex(cairo_t *cr, double size, int bold, int italic, int family, unsigned wfh, int local)
@@ -246,7 +274,7 @@ Author call sites pass their frag/block hash; every chrome call site passes 0.
 
 ### `sites`
 
-`function` | [gui/bui_text.c:202](../../gui/bui_text.c#L202)
+`function` | [gui/bui_text.c:213](../../gui/bui_text.c#L213)
 
 ```c
 * sites (wfh 0, local 0) get the bucket face, which is the toy face's twin. */ if (wfh != 0u ...
@@ -267,7 +295,7 @@ Author call sites pass their frag/block hash; every chrome call site passes 0.
 
 ### `content_font`
 
-`function` | [gui/bui_text.c:211](../../gui/bui_text.c#L211)
+`function` | [gui/bui_text.c:222](../../gui/bui_text.c#L222)
 
 ```c
 void content_font(cairo_t *cr, double size, int bold, int italic, int family, unsigned wfh)
@@ -292,7 +320,7 @@ void content_font(cairo_t *cr, double size, int bold, int italic, int family, un
 
 ### `set_rgb_alpha`
 
-`function` | [gui/bui_text.c:218](../../gui/bui_text.c#L218)
+`function` | [gui/bui_text.c:229](../../gui/bui_text.c#L229)
 
 ```c
 void set_rgb_alpha(cairo_t *cr, ui_rgb c, int opacity)
@@ -316,7 +344,7 @@ Used for author text and its shadow.
 
 ### `utf8_clen`
 
-`function` | [gui/bui_text.c:227](../../gui/bui_text.c#L227)
+`function` | [gui/bui_text.c:238](../../gui/bui_text.c#L238)
 
 ```c
 size_t utf8_clen(const char *s, size_t n)
@@ -341,7 +369,7 @@ Bytes in the UTF-8 cluster starting at s[0] (1 for a stray/continuation byte), c
 
 ### `draw_slice`
 
-`function` | [gui/bui_text.c:260](../../gui/bui_text.c#L260)
+`function` | [gui/bui_text.c:271](../../gui/bui_text.c#L271)
 
 ```c
 void draw_slice(cairo_t *cr, double x, double baseline, const char *s, size_t n)
@@ -371,7 +399,7 @@ Shapes with HarfBuzz when available; otherwise the Cairo toy API. Mirrors measur
 
 ### `frag_styled`
 
-`function` | [gui/bui_text.c:278](../../gui/bui_text.c#L278)
+`function` | [gui/bui_text.c:289](../../gui/bui_text.c#L289)
 
 ```c
 int frag_styled(const rc_frag *f)
@@ -397,7 +425,7 @@ Otherwise the fast whole-slice path is byte-identical to the pre-Hito-23b-6 rend
 
 ### `styled_advance`
 
-`function` | [gui/bui_text.c:285](../../gui/bui_text.c#L285)
+`function` | [gui/bui_text.c:296](../../gui/bui_text.c#L296)
 
 ```c
 double styled_advance(cairo_t *cr, const rc_frag *f)
@@ -426,7 +454,7 @@ The current Cairo font must already be selected. Mirrors styled_draw exactly so 
 
 ### `styled_draw`
 
-`function` | [gui/bui_text.c:307](../../gui/bui_text.c#L307)
+`function` | [gui/bui_text.c:318](../../gui/bui_text.c#L318)
 
 ```c
 void styled_draw(cairo_t *cr, double x, double baseline, const rc_frag *f)
@@ -453,7 +481,7 @@ The current Cairo font/source must already be set.
 
 ### `block_style`
 
-`function` | [gui/bui_text.c:330](../../gui/bui_text.c#L330)
+`function` | [gui/bui_text.c:341](../../gui/bui_text.c#L341)
 
 ```c
 void block_style(const ui_theme *th, const rd_block *b, double *size, int *bold, int *italic, int *underline, ui_rgb *color)
@@ -479,7 +507,7 @@ void block_style(const ui_theme *th, const rd_block *b, double *size, int *bold,
 
 ### `block_margins`
 
-`function` | [gui/bui_text.c:358](../../gui/bui_text.c#L358)
+`function` | [gui/bui_text.c:369](../../gui/bui_text.c#L369)
 
 ```c
 void block_margins(const ui_theme *th, const rd_block *b, double cb_w, double *top_px, double *bottom_px)
@@ -505,7 +533,7 @@ cb_w is the containing block's content width: a PERCENTAGE vertical margin resol
 
 ### `area`
 
-`function` | [gui/bui_text.c:393](../../gui/bui_text.c#L393)
+`function` | [gui/bui_text.c:404](../../gui/bui_text.c#L404)
 
 ```c
 * box spans its CONTENT area (the font's ascent + descent plus its vertical padding * and border), centred on the baseline, as in CSS 2.1 10.6.1. A box that survived a * line wrap simply ends at the wrap -- multi-line inline boxes are out of scope. */ static void close_inline_boxes(rc_layout *L, rc_state *s, double row_top, double row_h, double baseline)
@@ -519,7 +547,7 @@ cb_w is the containing block's content width: a PERCENTAGE vertical margin resol
 
 **Returns:** `* box spans its CONTENT`
 
-*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`rc_box_copy_decoration`](gui.bui_shared.h.md#rc_box_copy_decoration), [`valign_ibox_offset`](gui.bui_shared.h.md#valign_ibox_offset), [`valign_ibox_raise`](gui.bui_shared.h.md#valign_ibox_raise), [`rc_add_box`](#rc_add_box)
+*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`place_line_atom`](gui.bui_shared.h.md#place_line_atom), [`rc_box_copy_decoration`](gui.bui_shared.h.md#rc_box_copy_decoration), [`valign_ibox_offset`](gui.bui_shared.h.md#valign_ibox_offset), [`valign_ibox_raise`](gui.bui_shared.h.md#valign_ibox_raise), [`rc_add_box`](#rc_add_box)
 
 ---
 
@@ -527,7 +555,7 @@ cb_w is the containing block's content width: a PERCENTAGE vertical margin resol
 
 ### `leave_inline_box`
 
-`function` | [gui/bui_text.c:449](../../gui/bui_text.c#L449)
+`function` | [gui/bui_text.c:464](../../gui/bui_text.c#L464)
 
 ```c
 void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id)
@@ -552,7 +580,7 @@ void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id
 
 ### `flush_line`
 
-`function` | [gui/bui_text.c:545](../../gui/bui_text.c#L545)
+`function` | [gui/bui_text.c:582](../../gui/bui_text.c#L582)
 
 ```c
 void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)
@@ -574,7 +602,7 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)
 
 ### `open_line_height`
 
-`function` | [gui/bui_text.c:626](../../gui/bui_text.c#L626)
+`function` | [gui/bui_text.c:663](../../gui/bui_text.c#L663)
 
 ```c
 double open_line_height(const rc_state *s, const ui_theme *th)
@@ -599,7 +627,7 @@ Height the currently open line WILL have when it flushes (same formula flush_lin
 
 ### `open_line`
 
-`function` | [gui/bui_text.c:641](../../gui/bui_text.c#L641)
+`function` | [gui/bui_text.c:678](../../gui/bui_text.c#L678)
 
 ```c
 void open_line(rc_layout *L, rc_state *s)
@@ -618,7 +646,7 @@ void open_line(rc_layout *L, rc_state *s)
 
 ### `flow_emit_frag`
 
-`function` | [gui/bui_text.c:660](../../gui/bui_text.c#L660)
+`function` | [gui/bui_text.c:697](../../gui/bui_text.c#L697)
 
 ```c
 void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *text, size_t len, double width, double size, int bold, int italic, int underline, int strike, int overline, ui_rgb color, const char *href, dom_node_id node_id, int block_id, const rc_ext *x)
@@ -656,7 +684,7 @@ void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const c
 
 ### `flow_smallcaps_word`
 
-`function` | [gui/bui_text.c:733](../../gui/bui_text.c#L733)
+`function` | [gui/bui_text.c:770](../../gui/bui_text.c#L770)
 
 ```c
 double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *w, size_t wl, double size, int bold, int italic, int underline, int strike, int overline, ui_rgb color, const char *href, dom_node_id node_id, int block_id, const rc_ext *x)

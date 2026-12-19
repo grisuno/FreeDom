@@ -27,17 +27,6 @@ classDiagram
     <<struct>> tsh_run
 ```
 
-## Call Graph
-
-Solid arrows stay in this module, dashed arrows leave it.
-
-```mermaid
-flowchart LR
-    n_include_text_shape_h__TSH_MAX_TEXT(["TSH_MAX_TEXT"])
-    n_src_css_expand_c__cap["css_expand.cap"]
-    n_include_text_shape_h__TSH_MAX_TEXT -.-> n_src_css_expand_c__cap
-```
-
 ## Structs
 
 <a id="tsh_font"></a>
@@ -505,7 +494,5 @@ distinct local families loaded (x4 styles)
 ```
 
 anti-DoS cap on one shaped slice
-
-*Calls:* [`cap`](src.css_expand.c.md#cap)
 
 ---

@@ -1,564 +1,539 @@
 /*
- * settings_page (stp_) -- the internal about:preferences page and the decoder of
- * what it submits. Contract: spec/settings_page.md.
- *
- * The page is the browser's own: its style and script are literals of this file,
- * and every string that is not (User-Agent, languages) is escaped. It references
- * nothing remote: no URL scheme but about: appears in it.
+ * settings_page (stp_) -- model, geometry and hit-test of the native settings panel.
+ * Contract: spec/settings_page.md. Every visible string that is not the caller's is a literal
+ * of this file.
  */
 
 #include "settings_page.h"
 
-#include <stdarg.h>
-#include <stdio.h>
+#include <math.h>
 #include <string.h>
 
-/* --- bounded appender: once a write does not fit, every later one is a no-op --- */
+#include "utf8_step.h"
 
-typedef struct stp_buf {
-    char  *b;
-    size_t n, cap;
-    int    bad;
-} stp_buf;
+#define PAD_PAGE    28.0   /* around the content column */
+#define PAD_CARD    18.0
+#define PAD_CARD_Y  14.0
+#define GAP_CARD    16.0
+#define ROW_PAD     7.0    /* above and below a row */
+#define SWITCH_W    40.0   /* the switch at the right of its row, with its gap */
+#define RADIO_IND   28.0   /* text of a radio or a fact starts here */
+#define CTL_H       32.0   /* fields, buttons and segments */
+#define CTL_GAP     8.0
+#define CTL_PAD     16.0   /* each side of a button's label */
+#define HOST_H      34.0
+#define NAV_H       38.0
+#define NAV_PAD     8.0
+#define SEARCH_TOP  14.0
+#define MAX_SIZE    100000.0
 
-static void put(stp_buf *o, const char *s) {
-    if (o->bad) return;
-    size_t l = strlen(s);
-    if (l >= o->cap - o->n) { o->bad = 1; return; }
-    memcpy(o->b + o->n, s, l);
-    o->n += l;
-    o->b[o->n] = '\0';
+typedef struct cat_info { const char *name, *title; } cat_info;
+
+static const cat_info CATS[STP_CAT_COUNT] = {
+    { "general",    "General" },
+    { "sites",      "Sites" },
+    { "privacy",    "Privacy & Security" },
+    { "network",    "Network" },
+    { "identity",   "Identity" },
+    { "extensions", "Extensions" },
+    { "about",      "About Freedom" },
+};
+
+static const char *const LIST_FILE[STP_LIST_COUNT] = { "allow.conf", "js.conf", "block.conf" };
+
+const char *stp_cat_name(stp_cat c) {
+    return CATS[((int)c >= 0 && c < STP_CAT_COUNT) ? c : STP_CAT_GENERAL].name;
 }
 
-static void putf(stp_buf *o, const char *fmt, ...) {
-    if (o->bad) return;
-    size_t space = o->cap - o->n;
-    va_list ap;
-    va_start(ap, fmt);
-    int r = vsnprintf(o->b + o->n, space, fmt, ap);
-    va_end(ap);
-    if (r < 0 || (size_t)r >= space) { o->bad = 1; o->b[o->n] = '\0'; return; }
-    o->n += (size_t)r;
+const char *stp_cat_title(stp_cat c) {
+    return CATS[((int)c >= 0 && c < STP_CAT_COUNT) ? c : STP_CAT_GENERAL].title;
 }
 
-static void put_esc(stp_buf *o, const char *s) {
-    char one[2] = { 0, 0 };
-    for (; s != NULL && *s != '\0' && !o->bad; ++s) {
-        switch (*s) {
-            case '&':  put(o, "&amp;");  break;
-            case '<':  put(o, "&lt;");   break;
-            case '>':  put(o, "&gt;");   break;
-            case '"':  put(o, "&quot;"); break;
-            case '\'': put(o, "&#39;");  break;
-            default:   one[0] = *s; put(o, one); break;
-        }
+const char *stp_list_file(stp_list l) {
+    return LIST_FILE[((int)l >= 0 && l < STP_LIST_COUNT) ? l : STP_LIST_ALLOW];
+}
+
+stp_cat stp_cat_from_query(const char *query) {
+    for (const char *p = query; p != NULL && *p != '\0';) {
+        size_t n = strcspn(p, "&#");
+        if (n > 4 && memcmp(p, "cat=", 4) == 0)
+            for (int c = 0; c < STP_CAT_COUNT; ++c)
+                if (strlen(CATS[c].name) == n - 4 && memcmp(p + 4, CATS[c].name, n - 4) == 0) return (stp_cat)c;
+        if (p[n] != '&') break;
+        p += n + 1;
     }
+    return STP_CAT_GENERAL;
+}
+
+double stp_line_h(stp_font f) {
+    switch (f) {
+        case STP_FONT_SMALL: return 18.0;
+        case STP_FONT_H1:    return 34.0;
+        case STP_FONT_H2:    return 24.0;
+        default:             return 21.0;
+    }
+}
+
+size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len) {
+    size_t n = (s != NULL) ? strlen(s) : 0, fit = 0, word = 0;
+    if (len != NULL) *len = n;
+    if (n == 0 || m == NULL || m(ctx, s, n, f) <= w) return n;
+    while (word < n) {                                  /* whole words first */
+        size_t e = word + strcspn(s + word, " ");
+        if (m(ctx, s, e, f) > w) break;
+        fit = e;
+        word = e + strspn(s + e, " ");
+    }
+    if (fit == 0) {                                     /* one word wider than the line */
+        size_t e = u8_next(s, n, 0);
+        do { fit = e; e = u8_next(s, n, fit); } while (fit < n && m(ctx, s, e, f) <= w);
+    }
+    if (len != NULL) *len = fit;
+    return fit + strspn(s + fit, " ");
+}
+
+/* --- builder --- */
+
+typedef struct builder {
+    const stp_state *s;
+    stp_measure      m;
+    void            *ctx;
+    stp_layout      *o;
+    double           x, w;        /* the content column */
+    double           y;           /* document position of the next row */
+    double           scroll;
+    const char      *find;        /* search text, or NULL */
+    stp_cat          cat;
+    int              titled;      /* the category's heading is out */
+    int              g_n, g_hit;  /* open group: items before it, matched the search */
+    double           g_y;
+    int              g_card;
+} builder;
+
+static stp_item *add(builder *b, stp_kind k, stp_act act, int arg, stp_rect r) {
+    stp_layout *o = b->o;
+    if (o->n >= STP_MAX_ITEMS) return NULL;
+    stp_item *it = &o->it[o->n++];
+    memset(it, 0, sizeof *it);
+    it->kind = k;
+    it->act = act;
+    it->arg = arg;
+    r.y -= b->scroll;
+    it->r = r;
+    it->text_w = r.w;
+    return it;
+}
+
+static char fold(char c) { return (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c; }
+
+static void match(builder *b, const char *text) {
+    if (b->find == NULL || text == NULL || b->g_hit) return;
+    for (; *text != '\0'; ++text) {
+        size_t i = 0;
+        while (b->find[i] != '\0' && fold(text[i]) == fold(b->find[i])) ++i;
+        if (b->find[i] == '\0') { b->g_hit = 1; return; }
+    }
+}
+
+static double height_of(const builder *b, const char *s, double w, stp_font f) {
+    double h = 0.0;
+    size_t len;
+    while (s != NULL && *s != '\0') {
+        s += stp_wrap(s, w, f, b->m, b->ctx, &len);
+        h += stp_line_h(f);
+    }
+    return h;
+}
+
+static void text_row(builder *b, stp_kind k, stp_font f, const char *text) {
+    if (text == NULL || text[0] == '\0') return;
+    double w = b->w - 2.0 * PAD_CARD;
+    double h = height_of(b, text, w, f);
+    stp_item *it = add(b, k, STP_ACT_NONE, 0, (stp_rect){ b->x + PAD_CARD, b->y, w, h });
+    if (it != NULL) it->label = text;
+    match(b, text);
+    b->y += h;
+}
+
+static void open_group(builder *b, const char *title, const char *hint) {
+    b->g_n = b->o->n;
+    b->g_y = b->y;
+    b->g_hit = 0;
+    if (!b->titled) {
+        stp_item *h1 = add(b, STP_K_H1, STP_ACT_NONE, (int)b->cat, (stp_rect){ b->x, b->y, b->w, stp_line_h(STP_FONT_H1) });
+        if (h1 != NULL) h1->label = CATS[b->cat].title;
+        b->y += stp_line_h(STP_FONT_H1) + 10.0;
+    }
+    b->g_card = b->o->n;
+    (void)add(b, STP_K_CARD, STP_ACT_NONE, 0, (stp_rect){ b->x, b->y, b->w, 0.0 });
+    b->y += PAD_CARD_Y;
+    text_row(b, STP_K_H2, STP_FONT_H2, title);
+    if (hint != NULL) {
+        text_row(b, STP_K_HINT, STP_FONT_SMALL, hint);
+        b->y += 4.0;
+    }
+}
+
+static void close_group(builder *b) {
+    if (b->find != NULL && !b->g_hit) {                 /* not what was searched: as if never laid */
+        b->o->n = b->g_n;
+        b->y = b->g_y;
+        return;
+    }
+    b->titled = 1;
+    b->y += PAD_CARD_Y;
+    if (b->g_card < b->o->n) {
+        stp_item *c = &b->o->it[b->g_card];
+        c->r.h = b->y - b->scroll - c->r.y;
+    }
+    b->y += GAP_CARD;
+}
+
+/* A switch (control at the right) or a radio (control at the left): the whole row is the target. */
+static void choice(builder *b, stp_kind k, stp_act act, int arg, int on, const char *label, const char *sub) {
+    double w = b->w - 2.0 * PAD_CARD;
+    double tw = w - (k == STP_K_SWITCH ? SWITCH_W + CTL_PAD : RADIO_IND);
+    double h = height_of(b, label, tw, STP_FONT_BODY) + height_of(b, sub, tw, STP_FONT_SMALL) + 2.0 * ROW_PAD;
+    stp_item *it = add(b, k, act, arg, (stp_rect){ b->x + PAD_CARD, b->y, w, h });
+    if (it != NULL) { it->on = on; it->label = label; it->sub = sub; it->text_w = tw; }
+    match(b, label);
+    match(b, sub);
+    b->y += h;
+}
+
+static void opt(builder *b, stp_opt o, const char *label, const char *sub) {
+    choice(b, STP_K_SWITCH, STP_ACT_OPT, (int)o, (b->s->on & (1u << (unsigned)o)) != 0, label, sub);
+}
+
+static void fact(builder *b, const char *text) {
+    double w = b->w - 2.0 * PAD_CARD, tw = w - RADIO_IND;
+    double h = height_of(b, text, tw, STP_FONT_BODY) + 6.0;
+    stp_item *it = add(b, STP_K_FACT, STP_ACT_NONE, 0, (stp_rect){ b->x + PAD_CARD, b->y, w, h });
+    if (it != NULL) { it->label = text; it->text_w = tw; }
+    match(b, text);
+    b->y += h;
+}
+
+static void shortcut(builder *b, const char *keys, const char *what) {
+    double w = b->w - 2.0 * PAD_CARD, h = stp_line_h(STP_FONT_BODY) + 6.0;
+    stp_item *it = add(b, STP_K_KEY, STP_ACT_NONE, 0, (stp_rect){ b->x + PAD_CARD, b->y, w, h });
+    if (it != NULL) { it->label = what; it->sub = keys; }
+    match(b, what);
+    match(b, keys);
+    b->y += h;
+}
+
+/* Controls of one line, left to right, wrapping when the line is full. */
+typedef struct flow { double x; } flow;
+
+static flow flow_open(builder *b) {
+    b->y += 6.0;
+    return (flow){ b->x + PAD_CARD };
+}
+
+static stp_item *flow_put(builder *b, flow *f, stp_kind k, stp_act act, int arg, double w, const char *label) {
+    double left = b->x + PAD_CARD, room = b->w - 2.0 * PAD_CARD;
+    if (w > room) w = room;
+    if (f->x > left && f->x + w > left + room + 0.5) { f->x = left; b->y += CTL_H + CTL_GAP; }
+    stp_item *it = add(b, k, act, arg, (stp_rect){ f->x, b->y, w, CTL_H });
+    if (it != NULL) it->label = label;
+    match(b, label);
+    f->x += w + CTL_GAP;
+    return it;
+}
+
+static void flow_close(builder *b) { b->y += CTL_H + 6.0; }
+
+static stp_item *button(builder *b, flow *f, stp_act act, int arg, const char *label) {
+    double w = b->m(b->ctx, label, strlen(label), STP_FONT_BODY) + 2.0 * CTL_PAD;
+    return flow_put(b, f, STP_K_BUTTON, act, arg, w, label);
+}
+
+static void field(builder *b, stp_field id, const char *label, const char *placeholder) {
+    b->y += 4.0;
+    text_row(b, STP_K_TEXT, STP_FONT_BODY, label);
+    stp_item *it = add(b, STP_K_FIELD, STP_ACT_FIELD, (int)id,
+                       (stp_rect){ b->x + PAD_CARD, b->y + 3.0, b->w - 2.0 * PAD_CARD, CTL_H });
+    if (it != NULL) it->sub = placeholder;
+    b->y += CTL_H + 9.0;
 }
 
 /* --- categories --- */
 
-typedef struct stp_cat_info {
-    const char *name;    /* id and query value */
-    const char *title;   /* sidebar + heading */
-    const char *icon;    /* SVG path data, 24x24, stroked */
-} stp_cat_info;
+static void cat_general(builder *b) {
+    const stp_state *s = b->s;
+    open_group(b, "Appearance", "The color scheme of the browser and of pages that offer a dark version.");
+    choice(b, STP_K_RADIO, STP_ACT_THEME, STP_THEME_LIGHT, s->theme == STP_THEME_LIGHT, "Light", NULL);
+    choice(b, STP_K_RADIO, STP_ACT_THEME, STP_THEME_DARK, s->theme == STP_THEME_DARK, "Dark", NULL);
+    choice(b, STP_K_RADIO, STP_ACT_THEME, STP_THEME_SEPIA, s->theme == STP_THEME_SEPIA, "Sepia",
+           "Warm paper colors for long reading.");
+    opt(b, STP_OPT_FORCE_COLORS, "Override the colors chosen by pages", "Every page uses the colors of the theme.");
+    close_group(b);
 
-static const stp_cat_info STP_CATS[STP_CAT_COUNT] = {
-    { "general",  "General",
-      "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1"
-      "a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0"
-      "-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1"
-      "a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9"
-      "a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 "
-      "2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" },
-    { "privacy",  "Privacy &amp; Security",
-      "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" },
-    { "network",  "Network",
-      "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 "
-      "15 15 0 0 1-4-10 15 15 0 0 1 4-10z" },
-    { "identity", "Identity",
-      "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" },
-    { "about",    "About Freedom",
-      "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01" },
-};
+    open_group(b, "Content", "Off by default: a page is text first. Trusted sites always get their images and styles.");
+    opt(b, STP_OPT_IMAGES, "Load images on every site", NULL);
+    opt(b, STP_OPT_CSS, "Apply page styles on every site", NULL);
+    opt(b, STP_OPT_READER, "Distraction-free view", "Hides navigation and boilerplate and centers the text.");
+    opt(b, STP_OPT_SMOOTH, "Smooth scrolling", NULL);
+    close_group(b);
 
-stp_cat stp_cat_from_name(const char *name, size_t n) {
-    if (name == NULL) return STP_CAT_GENERAL;
-    for (int c = 0; c < STP_CAT_COUNT; ++c)
-        if (strlen(STP_CATS[c].name) == n && memcmp(STP_CATS[c].name, name, n) == 0) return (stp_cat)c;
-    return STP_CAT_GENERAL;
+    open_group(b, "Zoom", NULL);
+    flow f = flow_open(b);
+    (void)button(b, &f, STP_ACT_ZOOM, -1, "-");
+    (void)button(b, &f, STP_ACT_ZOOM, 0, s->zoom != NULL ? s->zoom : "100%");
+    (void)button(b, &f, STP_ACT_ZOOM, 1, "+");
+    flow_close(b);
+    close_group(b);
 }
 
-const char *stp_cat_name(stp_cat c) {
-    return (c >= 0 && c < STP_CAT_COUNT) ? STP_CATS[c].name : STP_CATS[STP_CAT_GENERAL].name;
-}
-
-/* --- tokens --- */
-
-static int is_lower_hex(char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); }
-
-static int token_shape(const char *t) {
-    if (t == NULL) return 0;
-    for (size_t i = 0; i < STP_TOKEN_LEN; ++i)
-        if (!is_lower_hex(t[i])) return 0;
-    return t[STP_TOKEN_LEN] == '\0';
-}
-
-int stp_token_ok(const char *a, const char *b) {
-    if (!token_shape(a) || !token_shape(b)) return 0;
-    unsigned diff = 0;
-    for (size_t i = 0; i < STP_TOKEN_LEN; ++i) diff |= (unsigned)(unsigned char)(a[i] ^ b[i]);
-    return diff == 0;
-}
-
-void stp_token_from_bytes(const unsigned char bytes[STP_TOKEN_LEN / 2], char out[STP_TOKEN_LEN + 1]) {
-    static const char hex[] = "0123456789abcdef";
-    for (size_t i = 0; i < STP_TOKEN_LEN / 2; ++i) {
-        out[2 * i]     = hex[bytes[i] >> 4];
-        out[2 * i + 1] = hex[bytes[i] & 0x0f];
+static void cat_sites(builder *b) {
+    static const char *const TAB[STP_LIST_COUNT] = { "Trusted", "JavaScript", "Blocked" };
+    static const char *const WHAT[STP_LIST_COUNT] = {
+        "Trusted sites load images, styles and third-party resources, and may use older encryption. "
+        "Their certificate is always verified.",
+        "Sites that may run JavaScript. A site that is also trusted gets the full web platform: network "
+        "requests, sign-in windows and cookies for the session.",
+        "Sites that are never contacted, not even by other pages. Trusted sites win over this list.",
+    };
+    const stp_state *s = b->s;
+    stp_list l = ((int)s->list >= 0 && s->list < STP_LIST_COUNT) ? s->list : STP_LIST_ALLOW;
+    open_group(b, "Site permissions", WHAT[l]);
+    flow f = flow_open(b);
+    for (int i = 0; i < STP_LIST_COUNT; ++i) {
+        double w = b->m(b->ctx, TAB[i], strlen(TAB[i]), STP_FONT_BODY) + 2.0 * CTL_PAD;
+        stp_item *it = flow_put(b, &f, STP_K_SEGMENT, STP_ACT_LIST, i, w, TAB[i]);
+        if (it != NULL) it->on = ((int)l == i);
     }
-    out[STP_TOKEN_LEN] = '\0';
-}
-
-/* --- page --- */
-
-static const char STP_STYLE[] =
-    ":root{--bg:#f9f9fb;--card:#fff;--text:#15141a;--dim:#5b5b66;--line:#e0e0e6;--accent:#0061e0;"
-    "--accent-bg:#deeafc;--side:#f0f0f4;--ok:#017a40;--field:#fff}"
-    "@media (prefers-color-scheme:dark){:root{--bg:#1c1b22;--card:#2b2a33;--text:#fbfbfe;--dim:#bfbfc9;"
-    "--line:#45444f;--accent:#00ddff;--accent-bg:#003f55;--side:#23222b;--ok:#54ffbd;--field:#1c1b22}}"
-    "html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:sans-serif;"
-    "font-size:15px;line-height:1.4}"
-    ".app{display:flex;min-height:100vh}"
-    ".side{width:232px;flex:none;padding:24px 12px;background:var(--side);border-right:1px solid var(--line)}"
-    ".brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;padding:0 12px 22px}"
-    ".brand svg{width:26px;height:26px}"
-    "a.nav{display:flex;align-items:center;gap:12px;padding:9px 12px;margin:2px 0;border-radius:6px;"
-    "color:var(--text);text-decoration:none}"
-    "a.nav svg{width:20px;height:20px;flex:none}"
-    "a.nav.on{background:var(--accent-bg);color:var(--accent);font-weight:600}"
-    ".foot{color:var(--dim);font-size:12px;padding:24px 12px 0;line-height:1.5}"
-    "main{flex:1;padding:24px 44px 48px;max-width:720px}"
-    ".top{display:flex;justify-content:flex-end;margin:0 0 6px}"
-    "#q{width:260px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--text)}"
-    "h1{font-size:24px;font-weight:600;margin:6px 0 18px}"
-    ".group{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 20px 12px;margin:0 0 16px}"
-    "h2{font-size:16px;font-weight:600;margin:0 0 4px}"
-    ".hint{color:var(--dim);font-size:13px;margin:0 0 8px}"
-    ".row{padding:5px 0}"
-    ".sub{display:block;color:var(--dim);font-size:13px;margin:1px 0 0 24px}"
-    ".sub.flat{margin-left:0}"
-    ".field{display:block;margin:4px 0 10px}"
-    ".field input{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:6px;"
-    "background:var(--field);color:var(--text);font-family:monospace;font-size:13px}"
-    ".geo{display:flex;gap:10px}.geo .field{flex:1}"
-    "code{font-family:monospace;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}"
-    ".btn{display:inline-block;padding:7px 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);"
-    "color:var(--text);font-size:14px;margin:6px 8px 4px 0}"
-    ".btn.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}"
-    ".stats{display:flex;gap:12px;margin:6px 0 4px}"
-    ".stat{flex:1;border:1px solid var(--line);border-radius:6px;padding:8px 12px}"
-    ".stat b{display:block;font-size:20px}"
-    ".stat span{color:var(--dim);font-size:12px}"
-    "ul.fixed{margin:4px 0 2px;padding:0;list-style:none}"
-    "ul.fixed li{display:flex;gap:8px;padding:4px 0}"
-    "ul.fixed svg{width:16px;height:16px;flex:none;margin-top:2px}"
-    "table.keys{border-collapse:collapse;width:100%}"
-    "table.keys td{padding:5px 4px;border-bottom:1px solid var(--line)}"
-    "table.keys td.k{width:40%;color:var(--dim);font-family:monospace;font-size:13px}"
-    "#nores{color:var(--dim);padding:20px 0}";
-
-/* Category switching without a reload and "Find in Settings". Progressive: without
- * it, the sidebar links reload the page on their category. */
-static const char STP_SCRIPT[] =
-    "(function(){"
-    "var navs=document.querySelectorAll('a.nav'),secs=document.querySelectorAll('section.cat'),"
-    "cats=document.querySelectorAll('input[name=cat]'),cur=document.body.getAttribute('data-cat'),"
-    "q=document.getElementById('q'),nores=document.getElementById('nores');"
-    "function each(l,f){for(var i=0;i<l.length;i++)f(l[i]);}"
-    "function unfilter(){each(document.querySelectorAll('.row,.group'),function(r){r.hidden=false;});}"
-    "function show(c){cur=c;unfilter();nores.hidden=true;"
-    "each(secs,function(s){var on=s.id===c;s.hidden=!on;s.className=on?'cat on':'cat';});"
-    "each(navs,function(a){a.className=a.getAttribute('data-cat')===c?'nav on':'nav';});"
-    "each(cats,function(i){i.setAttribute('value',c);});}"
-    "each(navs,function(a){a.addEventListener('click',function(e){e.preventDefault();"
-    "if(q.value!==''){q.value='';}show(a.getAttribute('data-cat'));});});"
-    "q.addEventListener('input',function(){var t=q.value.replace(/^\\s+|\\s+$/g,'').toLowerCase();"
-    "if(t===''){show(cur);return;}var any=false;"
-    "each(secs,function(s){var hit=false;"
-    "each(s.querySelectorAll('.group'),function(g){var gh=false;var rows=g.querySelectorAll('.row');"
-    "if(rows.length===0){gh=g.textContent.toLowerCase().indexOf(t)>=0;}"
-    "each(rows,function(r){var m=r.textContent.toLowerCase().indexOf(t)>=0||"
-    "g.querySelector('h2').textContent.toLowerCase().indexOf(t)>=0;r.hidden=!m;if(m)gh=true;});"
-    "g.hidden=!gh;if(gh)hit=true;});"
-    "s.hidden=!hit;s.className=hit?'cat on':'cat';if(hit)any=true;});"
-    "each(navs,function(a){a.className='nav';});nores.hidden=any;});"
-    "})();";
-
-/* The check mark of an "always on" guarantee. */
-#define STP_OK "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#017a40\" stroke-width=\"3\">" \
-               "<path d=\"M5 12l5 5L20 7\"/></svg><span>"
-
-static void open_form(stp_buf *o, const stp_state *s, const char *marker) {
-    put(o, "<form method=\"get\" action=\"about:preferences\">");
-    putf(o, "<input type=\"hidden\" name=\"tok\" value=\"%s\">", s->token);
-    putf(o, "<input type=\"hidden\" name=\"cat\" value=\"%s\">", stp_cat_name(s->cat));
-    if (marker != NULL) putf(o, "<input type=\"hidden\" name=\"f\" value=\"%s\">", marker);
-}
-
-static void checkbox(stp_buf *o, const char *name, int on, const char *label, const char *sub) {
-    putf(o, "<div class=\"row\"><label><input type=\"checkbox\" name=\"%s\"%s> %s</label>",
-         name, on ? " checked" : "", label);
-    if (sub != NULL) putf(o, "<span class=\"sub\">%s</span>", sub);
-    put(o, "</div>");
-}
-
-static void radio(stp_buf *o, const char *name, const char *value, int on, const char *label,
-                  const char *sub) {
-    putf(o, "<div class=\"row\"><label><input type=\"radio\" name=\"%s\" value=\"%s\"%s> %s</label>",
-         name, value, on ? " checked" : "", label);
-    if (sub != NULL) putf(o, "<span class=\"sub\">%s</span>", sub);
-    put(o, "</div>");
-}
-
-static void open_section(stp_buf *o, const stp_state *s, stp_cat c) {
-    int on = (s->cat == c);
-    putf(o, "<section id=\"%s\" class=\"cat%s\"%s><h1>%s</h1>", STP_CATS[c].name, on ? " on" : "",
-         on ? "" : " hidden", STP_CATS[c].title);
-}
-
-static void section_general(stp_buf *o, const stp_state *s) {
-    open_section(o, s, STP_CAT_GENERAL);
-    open_form(o, s, "general");
-    put(o, "<div class=\"group\"><h2>Appearance</h2>"
-           "<p class=\"hint\">The color scheme of the browser and of pages that offer a dark version.</p>");
-    radio(o, "theme", "light", s->theme == STP_THEME_LIGHT, "Light", NULL);
-    radio(o, "theme", "dark", s->theme == STP_THEME_DARK, "Dark",
-          "Pages that support it switch to their dark colors.");
-    radio(o, "theme", "sepia", s->theme == STP_THEME_SEPIA, "Sepia", "Warm paper colors for long reading.");
-    checkbox(o, "force", s->force_colors, "Override the colors chosen by pages",
-             "Every page uses the theme's colors.");
-    put(o, "</div><div class=\"group\"><h2>Content</h2>"
-           "<p class=\"hint\">Off by default: a page is text first. Sites you trust (allow.conf) always get "
-           "their images and styles.</p>");
-    checkbox(o, "img", s->images, "Load images on every site", NULL);
-    checkbox(o, "css", s->author_css, "Apply page styles (CSS) on every site", NULL);
-    checkbox(o, "reader", s->reader, "Distraction-free view",
-             "Hides navigation and boilerplate and centers the text (Ctrl+D).");
-    put(o, "</div></form><div class=\"group\"><h2>Zoom</h2>");
-    putf(o, "<div class=\"row\">Current zoom: <b>%d%%</b><span class=\"sub flat\">Ctrl + and Ctrl &#8722; "
-            "change it, Ctrl 0 resets it, or use the zoom row of the menu.</span></div></div>",
-         s->zoom_pct);
-    put(o, "</section>");
-}
-
-static void section_privacy(stp_buf *o, const stp_state *s, const idn_config *id) {
-    open_section(o, s, STP_CAT_PRIVACY);
-    open_form(o, s, "privacy");
-    put(o, "<div class=\"group\"><h2>JavaScript</h2>"
-           "<p class=\"hint\">Scripts run in a sandboxed process without network access, unless the site "
-           "is on both allow.conf and js.conf.</p>");
-    radio(o, "js", "off", s->js == STP_JS_OFF, "Off", "No page runs scripts.");
-    radio(o, "js", "allowlist", s->js == STP_JS_ALLOWLIST, "Only on sites in js.conf (recommended)", NULL);
-    radio(o, "js", "on", s->js == STP_JS_ON, "On every site", "The least private choice.");
-    put(o, "</div><div class=\"group\"><h2>History</h2>");
-    checkbox(o, "hist", s->remember_history, "Remember browsing history",
-             "Stored encrypted on this device only. Turning it off also forgets it.");
-    put(o, "</div><div class=\"group\"><h2>Third-party hosts of trusted sites</h2>"
-           "<p class=\"hint\">When a site on allow.conf loads a stylesheet, a script or another resource "
-           "from a different host, add that host to allow.conf so the site looks right. The certificate "
-           "is still always verified; a host on block.conf stays blocked.</p>"
-           "<input type=\"hidden\" name=\"aa\" value=\"1\">");
-    unsigned aa = (id != NULL) ? id->auto_allow : 0u;
-    checkbox(o, "aacss", (aa & IDN_AA_CSS) != 0, "Stylesheets (CSS)", NULL);
-    checkbox(o, "aajs", (aa & IDN_AA_JS) != 0, "Scripts (JS)", NULL);
-    checkbox(o, "aares", (aa & IDN_AA_RES) != 0, "Other resources (images, fonts, media, data)", NULL);
-    put(o, "</div></form>");
-
-    open_form(o, s, NULL);
-    put(o, "<div class=\"group\"><h2>Saved data</h2>");
-    putf(o, "<div class=\"row\">%zu history entries and %zu bookmarks, encrypted with a key derived "
-            "on this device.</div>", s->history_len, s->bookmarks_len);
-    put(o, "<input type=\"hidden\" name=\"clear\" value=\"1\">"
-           "<button type=\"submit\" class=\"btn\">Clear history now</button></div></form>");
-
-    put(o, "<div class=\"group\"><h2>Sites</h2>"
-           "<p class=\"hint\">Your host lists, in plain text in the Freedom configuration directory. "
-           "Add the current site from the site information panel (the badge at the left of the address) "
-           "or with Ctrl+Shift+A (allow), Ctrl+Shift+J (JavaScript) and Ctrl+Shift+B (block).</p>"
-           "<div class=\"stats\">");
-    putf(o, "<div class=\"stat\"><b>%zu</b><span>trusted (allow.conf)</span></div>", s->n_allow);
-    putf(o, "<div class=\"stat\"><b>%zu</b><span>may run JavaScript (js.conf)</span></div>", s->n_js);
-    putf(o, "<div class=\"stat\"><b>%zu</b><span>blocked (block.conf)</span></div>", s->n_block);
-    put(o, "</div></div>"
-           "<div class=\"group\"><h2>Always on</h2>"
-           "<p class=\"hint\">Guarantees that no setting turns off.</p><ul class=\"fixed\">"
-           "<li>" STP_OK "TLS 1.3 with hybrid post-quantum key exchange (X25519MLKEM768) preferred; older "
-           "cryptography only for sites you allowed.</span></li>"
-           "<li>" STP_OK "Certificates are always verified, also on allowed sites.</span></li>"
-           "<li>" STP_OK "Third-party trackers are blocked, and a remote page never reaches your local network.</span></li>"
-           "<li>" STP_OK "Every page runs in its own sandboxed process with no access to the network or your files.</span></li>"
-           "<li>" STP_OK "WebRTC is off: your IP address does not leak.</span></li>"
-           "<li>" STP_OK "No telemetry, crash reports or update pings. Nothing leaves this computer by itself.</span></li>"
-           "</ul></div></section>");
-}
-
-static void section_network(stp_buf *o, const stp_state *s) {
-    open_section(o, s, STP_CAT_NETWORK);
-    open_form(o, s, "network");
-    put(o, "<div class=\"group\"><h2>Tor</h2>"
-           "<p class=\"hint\">Needs a Tor proxy running on this computer. Takes effect on the next page load.</p>");
-    checkbox(o, "tor", s->tor, "Route all traffic through Tor",
-             ".onion addresses become reachable and every site sees a Tor exit instead of your address.");
-    put(o, "</div><div class=\"group\"><h2>I2P</h2>"
-           "<p class=\"hint\">Needs an I2P router with its HTTP proxy on this computer.</p>");
-    checkbox(o, "i2p", s->i2p, "Reach .i2p sites through I2P", NULL);
-    put(o, "</div></form></section>");
-}
-
-static void text_field(stp_buf *o, const char *label, const char *name, const char *value) {
-    putf(o, "<label class=\"field\">%s<input type=\"text\" name=\"%s\" value=\"", label, name);
-    put_esc(o, value);
-    put(o, "\"></label>");
-}
-
-static void section_identity(stp_buf *o, const stp_state *s, const idn_config *id) {
-    char lang[IDN_LANG_MAX];
-    (void)idn_primary_language(id, lang, sizeof lang);
-    int fixed = (id->geo_mode == IDN_GEO_FIXED);
-    char lat[32] = "", lon[32] = "", acc[32] = "";
-    if (fixed) {
-        snprintf(lat, sizeof lat, "%.6f", id->geo_lat);
-        snprintf(lon, sizeof lon, "%.6f", id->geo_lon);
-        snprintf(acc, sizeof acc, "%.0f", id->geo_accuracy_m);
+    flow_close(b);
+    b->y += 4.0;
+    f = flow_open(b);
+    double aw = b->m(b->ctx, "Add", 3, STP_FONT_BODY) + 2.0 * CTL_PAD;
+    double fw = b->w - 2.0 * PAD_CARD - aw - CTL_GAP;
+    stp_item *it = flow_put(b, &f, STP_K_FIELD, STP_ACT_FIELD, STP_F_HOST, fw > 80.0 ? fw : 80.0, NULL);
+    if (it != NULL) it->sub = "Search the list, or type a site to add (example.com)";
+    it = button(b, &f, STP_ACT_HOST_ADD, 0, "Add");
+    if (it != NULL) it->on = 1;
+    flow_close(b);
+    text_row(b, STP_K_HINT, STP_FONT_SMALL, s->list_note);
+    for (size_t i = 0; s->hosts != NULL && i < s->n_hosts && i < STP_MAX_HOSTS; ++i) {
+        stp_rect r = { b->x + PAD_CARD, b->y, b->w - 2.0 * PAD_CARD, HOST_H };
+        it = add(b, STP_K_HOST, STP_ACT_NONE, (int)i, r);
+        if (it != NULL) { it->label = s->hosts[i]; it->text_w = r.w - HOST_H; }
+        match(b, s->hosts[i]);
+        (void)add(b, STP_K_REMOVE, STP_ACT_HOST_DEL, (int)i, (stp_rect){ r.x + r.w - HOST_H, r.y, HOST_H, HOST_H });
+        b->y += HOST_H;
     }
-    open_section(o, s, STP_CAT_IDENTITY);
-    open_form(o, s, NULL);
-    put(o, "<div class=\"group\"><h2>What sites see</h2>"
-           "<p class=\"hint\">The default identity is the same for every Freedom user: that is what keeps "
-           "you in the crowd. Anything you change here makes you easier to tell apart.</p><div class=\"row\">");
-    text_field(o, "User-Agent (empty = Freedom default)", "ua", id->user_agent);
-    put(o, "<span class=\"sub\">In use: <code>");
-    put_esc(o, idn_user_agent(id));
-    put(o, "</code></span></div><div class=\"row\">");
-    text_field(o, "Languages, comma separated (empty = default)", "lang", id->languages);
-    put(o, "<span class=\"sub\">Primary language in use: <code>");
-    put_esc(o, lang);
-    put(o, "</code></span></div></div><div class=\"group\"><h2>Location</h2>"
-           "<p class=\"hint\">Only sites on both allow.conf and js.conf can ask, and they get exactly the "
-           "place written here: no sensor and no network lookup is ever used. Leave the three boxes empty "
-           "to turn it off.</p><div class=\"row geo\">");
-    text_field(o, "Latitude", "lat", lat);
-    text_field(o, "Longitude", "lon", lon);
-    text_field(o, "Accuracy (m)", "acc", acc);
-    putf(o, "</div><div class=\"row\">Currently: <b>%s</b></div></div>"
-            "<button type=\"submit\" class=\"btn primary\">Save</button></form>",
-         fixed ? "a fixed place" : "off");
-    open_form(o, s, NULL);
-    put(o, "<input type=\"hidden\" name=\"reset\" value=\"1\">"
-           "<button type=\"submit\" class=\"btn\">Restore the Freedom default identity</button></form></section>");
+    if (s->n_hosts == 0) text_row(b, STP_K_TEXT, STP_FONT_BODY, "No site here.");
+    text_row(b, STP_K_HINT, STP_FONT_SMALL, s->hosts_more);
+    close_group(b);
+
+    open_group(b, "Third-party hosts of trusted sites",
+               "When a trusted site loads something from another host, trust that host too, so the site looks "
+               "right. A blocked host stays blocked.");
+    opt(b, STP_OPT_AA_CSS, "Stylesheets", NULL);
+    opt(b, STP_OPT_AA_JS, "Scripts", NULL);
+    opt(b, STP_OPT_AA_RES, "Images, fonts, media and data", NULL);
+    close_group(b);
 }
 
-static void section_about(stp_buf *o, const stp_state *s) {
-    open_section(o, s, STP_CAT_ABOUT);
-    put(o, "<div class=\"group\"><h2>Freedom</h2>"
-           "<p class=\"hint\">A web browser written from scratch in C, private and secure by default. "
-           "Zero telemetry: what cannot be audited does not get in.</p><ul class=\"fixed\">"
-           "<li>" STP_OK "Network: libcurl and OpenSSL with post-quantum hybrid key exchange.</span></li>"
-           "<li>" STP_OK "Pages: Lexbor parser and a CSS and layout engine of its own.</span></li>"
-           "<li>" STP_OK "JavaScript: QuickJS-ng in a seccomp sandbox.</span></li>"
-           "<li>" STP_OK "Text: HarfBuzz and FreeType, drawn with Cairo on Wayland.</li></ul></div>"
-           "<div class=\"group\"><h2>Keyboard shortcuts</h2><table class=\"keys\">"
-           "<tr><td class=\"k\">Ctrl+L</td><td>Address bar</td></tr>"
-           "<tr><td class=\"k\">Ctrl+T / Ctrl+W</td><td>New tab / close tab</td></tr>"
-           "<tr><td class=\"k\">Ctrl+Shift+T</td><td>Reopen closed tab</td></tr>"
-           "<tr><td class=\"k\">Ctrl+Tab, Ctrl+1&#8230;9</td><td>Switch tab</td></tr>"
-           "<tr><td class=\"k\">Alt+&#8592; / Alt+&#8594;</td><td>Back / forward</td></tr>"
-           "<tr><td class=\"k\">Ctrl+R, F5</td><td>Reload</td></tr>"
-           "<tr><td class=\"k\">Ctrl+F, F3</td><td>Find in page</td></tr>"
-           "<tr><td class=\"k\">Ctrl+B</td><td>Bookmark this page</td></tr>"
-           "<tr><td class=\"k\">Ctrl+D</td><td>Distraction-free view</td></tr>"
-           "<tr><td class=\"k\">Ctrl+I</td><td>Images on this session</td></tr>"
-           "<tr><td class=\"k\">Ctrl + / Ctrl &#8722; / Ctrl 0</td><td>Zoom</td></tr>"
-           "<tr><td class=\"k\">Ctrl+P / Ctrl+Shift+P</td><td>Save as PDF / PNG</td></tr>"
-           "<tr><td class=\"k\">F12</td><td>Freebug console</td></tr>"
-           "</table></div></section>");
-    (void)s;
+static void cat_privacy(builder *b) {
+    const stp_state *s = b->s;
+    open_group(b, "JavaScript", "Scripts run in a sandboxed process without network access, unless the site is "
+                                "on both the Trusted and the JavaScript lists.");
+    choice(b, STP_K_RADIO, STP_ACT_JS, STP_JS_OFF, s->js == STP_JS_OFF, "Off", "No page runs scripts.");
+    choice(b, STP_K_RADIO, STP_ACT_JS, STP_JS_ALLOWLIST, s->js == STP_JS_ALLOWLIST,
+           "Only on the sites of the JavaScript list (recommended)", NULL);
+    choice(b, STP_K_RADIO, STP_ACT_JS, STP_JS_ON, s->js == STP_JS_ON, "On every site", "The least private choice.");
+    close_group(b);
+
+    open_group(b, "Saved data", s->saved);
+    opt(b, STP_OPT_HISTORY, "Remember browsing history", "Encrypted, on this device only. Turning it off also forgets it.");
+    opt(b, STP_OPT_CACHE, "Keep an encrypted cache of page files", "Faster visits. Turning it off also empties it.");
+    flow f = flow_open(b);
+    (void)button(b, &f, STP_ACT_CLEAR_HISTORY, 0, "Clear history");
+    (void)button(b, &f, STP_ACT_CLEAR_CACHE, 0, "Clear cache");
+    flow_close(b);
+    close_group(b);
+
+    open_group(b, "Always on", "Guarantees that no setting turns off.");
+    fact(b, "TLS 1.3 with hybrid post-quantum key exchange preferred; older encryption only on trusted sites.");
+    fact(b, "Certificates are always verified, also on trusted sites.");
+    fact(b, "Third-party trackers are blocked, and a web page never reaches your local network.");
+    fact(b, "Every page runs in its own sandboxed process, with no access to the network or your files.");
+    fact(b, "WebRTC is off: your IP address does not leak.");
+    fact(b, "No telemetry, crash reports or update pings.");
+    close_group(b);
 }
 
-size_t stp_render(const stp_state *s, char *out, size_t cap) {
-    if (out == NULL || cap == 0) return 0;
-    out[0] = '\0';
-    if (s == NULL) return 0;
-    stp_state st = *s;
-    if (st.cat < 0 || st.cat >= STP_CAT_COUNT) st.cat = STP_CAT_GENERAL;
-    if (!token_shape(st.token)) st.token[0] = '\0';
-    idn_config def;
-    idn_defaults(&def);
-    const idn_config *id = (st.identity != NULL) ? st.identity : &def;
+static void cat_network(builder *b) {
+    open_group(b, "Tor", "Needs a Tor proxy running on this computer. Takes effect on the next page load.");
+    opt(b, STP_OPT_TOR, "Route all traffic through Tor",
+        ".onion addresses become reachable and every site sees a Tor exit instead of your address.");
+    close_group(b);
+    open_group(b, "I2P", "Needs an I2P router with its HTTP proxy on this computer.");
+    opt(b, STP_OPT_I2P, "Reach .i2p sites through I2P", NULL);
+    close_group(b);
+    open_group(b, "Compatibility", NULL);
+    opt(b, STP_OPT_IMPERSONATE, "Use a common browser's TLS handshake",
+        "Only on sites that are both trusted and allowed to run JavaScript. The certificate is still verified.");
+    close_group(b);
+}
 
-    stp_buf o = { out, 0, cap, 0 };
-    putf(&o, "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Settings</title>"
-             "<meta name=\"color-scheme\" content=\"light dark\"><style>%s</style></head>"
-             "<body data-cat=\"%s\"><div class=\"app\"><nav class=\"side\"><div class=\"brand\">"
-             "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0061e0\" stroke-width=\"2\">"
-             "<path d=\"%s\"/><path d=\"M9 12l2 2 4-4\"/></svg>Freedom</div>",
-         STP_STYLE, stp_cat_name(st.cat), STP_CATS[STP_CAT_PRIVACY].icon);
-    for (int c = 0; c < STP_CAT_COUNT; ++c) {
-        putf(&o, "<a class=\"nav%s\" href=\"about:preferences?cat=%s\" data-cat=\"%s\">"
-                 "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\">"
-                 "<path d=\"%s\"/></svg>%s</a>",
-             st.cat == (stp_cat)c ? " on" : "", STP_CATS[c].name, STP_CATS[c].name, STP_CATS[c].icon,
-             STP_CATS[c].title);
+static void cat_identity(builder *b) {
+    const stp_state *s = b->s;
+    open_group(b, "What sites see", "The default identity is the same for every Freedom user: that is what keeps you "
+                                    "in the crowd. Anything you change here makes you easier to tell apart.");
+    field(b, STP_F_UA, "User-Agent", s->ua_now);
+    field(b, STP_F_LANG, "Languages, comma separated", s->lang_now);
+    close_group(b);
+    open_group(b, "Location", "Only sites on both the Trusted and the JavaScript lists can ask, and they get exactly "
+                              "this place: no sensor or network lookup is ever used. Empty turns it off.");
+    field(b, STP_F_LAT, "Latitude", s->geo_on ? NULL : "Off");
+    field(b, STP_F_LON, "Longitude", s->geo_on ? NULL : "Off");
+    field(b, STP_F_ACC, "Accuracy, in meters", s->geo_on ? NULL : "Off");
+    close_group(b);
+    open_group(b, "Apply", NULL);
+    flow f = flow_open(b);
+    stp_item *it = button(b, &f, STP_ACT_ID_SAVE, 0, "Save identity");
+    if (it != NULL) it->on = 1;
+    (void)button(b, &f, STP_ACT_ID_RESET, 0, "Restore the default identity");
+    flow_close(b);
+    text_row(b, STP_K_HINT, STP_FONT_SMALL, s->id_note);
+    close_group(b);
+}
+
+static void cat_extensions(builder *b) {
+    const stp_state *s = b->s;
+    open_group(b, "Installed extensions", "Firefox and Chrome packages (.xpi, .crx, .zip) or folders in the "
+                                          "\"extensions\" directory of your Freedom configuration. A change takes "
+                                          "effect the next time Freedom starts.");
+    size_t n = (s->exts != NULL && s->ext_on != NULL) ? s->n_exts : 0;
+    for (size_t i = 0; i < n && i < STP_MAX_EXTS; ++i)
+        choice(b, STP_K_SWITCH, STP_ACT_EXT, (int)i, s->ext_on[i] != 0, s->exts[i], NULL);
+    if (n == 0) text_row(b, STP_K_TEXT, STP_FONT_BODY, "No extension installed.");
+    close_group(b);
+    if (s->ext_opts != NULL && s->n_ext_opts > 0) {
+        open_group(b, "Extension options", NULL);
+        flow f = flow_open(b);
+        for (size_t i = 0; i < s->n_ext_opts && i < STP_MAX_EXTS; ++i)
+            if (s->ext_opts[i] != NULL) (void)button(b, &f, STP_ACT_EXT_OPTIONS, (int)i, s->ext_opts[i]);
+        flow_close(b);
+        close_group(b);
     }
-    put(&o, "<div class=\"foot\">Settings are stored only in your encrypted local profile and apply "
-            "at once.</div></nav><main><div class=\"top\">"
-            "<input type=\"text\" id=\"q\" placeholder=\"Find in Settings\"></div>"
-            "<p id=\"nores\" hidden>No settings match your search.</p>");
-    section_general(&o, &st);
-    section_privacy(&o, &st, id);
-    section_network(&o, &st);
-    section_identity(&o, &st, id);
-    section_about(&o, &st);
-    putf(&o, "</main></div><script>%s</script></body></html>", STP_SCRIPT);
-    if (o.bad) { out[0] = '\0'; return 0; }
-    return o.n;
 }
 
-/* --- submission decoder --- */
+static void cat_about(builder *b) {
+    open_group(b, "Freedom", "A web browser written from scratch in C, private and secure by default. What cannot be "
+                             "audited does not get in.");
+    fact(b, "Network: libcurl and OpenSSL with post-quantum hybrid key exchange.");
+    fact(b, "Pages: Lexbor parser, with a CSS and layout engine of its own.");
+    fact(b, "JavaScript: QuickJS-ng in a seccomp sandbox.");
+    fact(b, "Text: HarfBuzz and FreeType, drawn with Cairo on Wayland.");
+    close_group(b);
+    open_group(b, "Keyboard shortcuts", NULL);
+    shortcut(b, "Ctrl+L", "Address bar");
+    shortcut(b, "Ctrl+T / Ctrl+W", "New tab / close tab");
+    shortcut(b, "Ctrl+Shift+T", "Reopen closed tab");
+    shortcut(b, "Ctrl+Tab, Ctrl+1\xE2\x80\xA6" "9", "Switch tab");
+    shortcut(b, "Alt+Left / Alt+Right", "Back / forward");
+    shortcut(b, "Ctrl+R, F5", "Reload");
+    shortcut(b, "Ctrl+F, F3", "Find in page");
+    shortcut(b, "Ctrl+B", "Bookmark this page");
+    shortcut(b, "Ctrl+Shift+A / J / B", "Trust / allow JavaScript / block this site");
+    shortcut(b, "Ctrl+D", "Distraction-free view");
+    shortcut(b, "Ctrl+P / Ctrl+Shift+P", "Save as PDF / PNG");
+    shortcut(b, "Ctrl + / Ctrl - / Ctrl 0", "Zoom");
+    shortcut(b, "F12", "Freebug console");
+    close_group(b);
+}
 
-static int hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+static void build_cat(builder *b, stp_cat c) {
+    b->cat = c;
+    b->titled = 0;
+    switch (c) {
+        case STP_CAT_SITES:      cat_sites(b); break;
+        case STP_CAT_PRIVACY:    cat_privacy(b); break;
+        case STP_CAT_NETWORK:    cat_network(b); break;
+        case STP_CAT_IDENTITY:   cat_identity(b); break;
+        case STP_CAT_EXTENSIONS: cat_extensions(b); break;
+        case STP_CAT_ABOUT:      cat_about(b); break;
+        default:                 cat_general(b); break;
+    }
+}
+
+static double sane(double v) { return (isfinite(v) && v >= 1.0) ? (v < MAX_SIZE ? v : MAX_SIZE) : 1.0; }
+
+void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out) {
+    if (out == NULL) return;
+    out->n = 0;
+    out->side_w = out->total_h = 0.0;
+    if (s == NULL || m == NULL) return;
+    w = sane(w);
+    if (!isfinite(scroll) || scroll < 0.0) scroll = 0.0;
+    stp_cat cat = ((int)s->cat >= 0 && s->cat < STP_CAT_COUNT) ? s->cat : STP_CAT_GENERAL;
+    int narrow = w < STP_COMPACT_W;
+    const char *find = (!narrow && s->search != NULL) ? s->search + strspn(s->search, " ") : "";
+    out->side_w = narrow ? STP_SIDE_NARROW : STP_SIDE_W;
+
+    builder b = { .s = s, .m = m, .ctx = ctx, .o = out, .find = (find[0] != '\0') ? find : NULL };
+    double ny = SEARCH_TOP;
+    if (!narrow) {
+        stp_item *q = add(&b, STP_K_FIELD, STP_ACT_FIELD, STP_F_SEARCH,
+                          (stp_rect){ NAV_PAD + 4.0, ny, out->side_w - 2.0 * (NAV_PAD + 4.0), CTL_H });
+        if (q != NULL) { q->sub = "Find in Settings"; q->fixed = 1; }
+        ny += CTL_H + 14.0;
+    }
+    for (int c = 0; c < STP_CAT_COUNT; ++c, ny += NAV_H + 2.0) {
+        stp_item *it = add(&b, STP_K_NAV, STP_ACT_CAT, c, (stp_rect){ NAV_PAD, ny, out->side_w - 2.0 * NAV_PAD, NAV_H });
+        if (it == NULL) break;
+        it->fixed = 1;
+        it->on = (b.find == NULL && (int)cat == c);
+        it->label = narrow ? NULL : CATS[c].title;
+    }
+
+    double room = w - out->side_w;
+    double pad = narrow ? PAD_PAGE / 2.0 : PAD_PAGE;
+    b.w = room - 2.0 * pad;
+    if (b.w > STP_COLUMN_W) b.w = STP_COLUMN_W;
+    if (b.w < 2.0 * PAD_CARD + 120.0) b.w = 2.0 * PAD_CARD + 120.0;
+    b.x = out->side_w + pad + ((room - 2.0 * pad > b.w) ? (room - 2.0 * pad - b.w) / 2.0 : 0.0);
+    b.y = PAD_PAGE - 4.0;
+    b.scroll = scroll;
+    int first = out->n;
+    if (b.find == NULL) build_cat(&b, cat);
+    else for (int c = 0; c < STP_CAT_COUNT; ++c) build_cat(&b, (stp_cat)c);
+    if (out->n == first) {
+        stp_item *it = add(&b, STP_K_TEXT, STP_ACT_NONE, 0, (stp_rect){ b.x, b.y, b.w, stp_line_h(STP_FONT_BODY) });
+        if (it != NULL) it->label = "No setting matches your search.";
+        b.y += stp_line_h(STP_FONT_BODY);
+    }
+    out->total_h = b.y + PAD_PAGE;
+}
+
+const stp_item *stp_hit(const stp_layout *l, double x, double y) {
+    if (l == NULL || !(x >= 0.0) || !(y >= 0.0)) return NULL;
+    int side = x < l->side_w;
+    for (int i = 0; i < l->n; ++i) {
+        const stp_item *it = &l->it[i];
+        if (it->act == STP_ACT_NONE || it->fixed != side) continue;
+        if (x >= it->r.x && x < it->r.x + it->r.w && y >= it->r.y && y < it->r.y + it->r.h) return it;
+    }
+    return NULL;
+}
+
+int stp_step(const stp_layout *l, int from, int dir) {
+    if (l == NULL || l->n <= 0) return -1;
+    int d = dir < 0 ? -1 : 1;
+    int i = (from >= 0 && from < l->n) ? from : (d > 0 ? -1 : l->n);
+    for (int k = 0; k < l->n; ++k) {
+        i = (i + d + l->n) % l->n;
+        if (l->it[i].act != STP_ACT_NONE) return i;
+    }
     return -1;
 }
 
-/* Percent-decodes s[0..n) into out (cap bytes, terminated); '+' is a space. Returns 0,
- * or -1 when it does not fit or carries a malformed escape or a NUL. */
-static int decode(const char *s, size_t n, char *out, size_t cap) {
-    size_t o = 0;
-    for (size_t i = 0; i < n; ++i) {
-        char c = s[i];
-        if (c == '+') c = ' ';
-        else if (c == '%') {
-            if (i + 2 >= n) return -1;
-            int h = hexval(s[i + 1]), l = hexval(s[i + 2]);
-            if (h < 0 || l < 0) return -1;
-            c = (char)(h * 16 + l);
-            i += 2;
-        }
-        if (c == '\0' || o + 1 >= cap) return -1;
-        out[o++] = c;
-    }
-    out[o] = '\0';
-    return 0;
-}
-
-typedef struct stp_box {
-    const char *key;
-    unsigned    bit;
-    stp_cat     section;
-} stp_box;
-
-static const stp_box STP_BOXES[] = {
-    { "force",  STP_SET_FORCE,   STP_CAT_GENERAL },
-    { "img",    STP_SET_IMAGES,  STP_CAT_GENERAL },
-    { "css",    STP_SET_CSS,     STP_CAT_GENERAL },
-    { "reader", STP_SET_READER,  STP_CAT_GENERAL },
-    { "hist",   STP_SET_HISTORY, STP_CAT_PRIVACY },
-    { "tor",    STP_SET_TOR,     STP_CAT_NETWORK },
-    { "i2p",    STP_SET_I2P,     STP_CAT_NETWORK },
-};
-#define STP_NBOX (sizeof STP_BOXES / sizeof STP_BOXES[0])
-
-static int *box_field(stp_changes *c, unsigned bit) {
-    switch (bit) {
-        case STP_SET_FORCE:   return &c->force_colors;
-        case STP_SET_IMAGES:  return &c->images;
-        case STP_SET_CSS:     return &c->author_css;
-        case STP_SET_READER:  return &c->reader;
-        case STP_SET_HISTORY: return &c->remember_history;
-        case STP_SET_TOR:     return &c->tor;
-        default:              return &c->i2p;
-    }
-}
-
-static int is_identity_key(const char *k) {
-    static const char *const keys[] = { "ua", "lang", "geo", "lat", "lon", "acc", "aa", "aacss", "aajs",
-                                        "aares", "reset" };
-    for (size_t i = 0; i < sizeof keys / sizeof keys[0]; ++i)
-        if (strcmp(k, keys[i]) == 0) return 1;
-    return 0;
-}
-
-#define STP_KEY_MAX 16
-#define STP_VAL_MAX 64
-
-void stp_parse(const char *query, const char *token, stp_changes *out) {
-    if (out == NULL) return;
-    memset(out, 0, sizeof *out);
-    out->cat = STP_CAT_GENERAL;
-    if (query == NULL) return;
-
-    /* Pass 1: the category (always) and the token (gate for everything else). */
-    int tok_seen = 0, tok_good = 0;
-    for (const char *p = query; *p != '\0' && *p != '#';) {
-        size_t sl = strcspn(p, "&#");
-        const char *eq = memchr(p, '=', sl);
-        char key[STP_KEY_MAX], val[STP_VAL_MAX];
-        if (eq != NULL && decode(p, (size_t)(eq - p), key, sizeof key) == 0
-            && decode(eq + 1, sl - (size_t)(eq - p) - 1, val, sizeof val) == 0) {
-            if (strcmp(key, "cat") == 0) out->cat = stp_cat_from_name(val, strlen(val));
-            else if (strcmp(key, "tok") == 0) {
-                tok_good = !tok_seen && stp_token_ok(val, token);
-                tok_seen = 1;   /* a second tok voids the first: no ambiguity */
-            }
-        }
-        p += sl;
-        if (*p == '&') ++p;
-    }
-    if (!tok_good) return;
-    out->token_ok = 1;
-
-    /* Pass 2: the values. */
-    unsigned sections = 0;   /* bit per stp_cat whose full form was submitted */
-    unsigned present = 0;    /* STP_SET bits of boxes sent as checked */
-    for (const char *p = query; *p != '\0' && *p != '#';) {
-        size_t sl = strcspn(p, "&#");
-        const char *eq = memchr(p, '=', sl);
-        char key[STP_KEY_MAX], val[STP_VAL_MAX];
-        int ok_key = (eq != NULL) ? decode(p, (size_t)(eq - p), key, sizeof key) == 0 : 0;
-        int ok_val = ok_key && decode(eq + 1, sl - (size_t)(eq - p) - 1, val, sizeof val) == 0;
-        if (ok_key && is_identity_key(key)) out->identity = 1;
-        if (ok_val) {
-            if (strcmp(key, "f") == 0) {
-                for (int c = 0; c < STP_CAT_COUNT; ++c)
-                    if (strcmp(val, STP_CATS[c].name) == 0) sections |= 1u << c;
-            } else if (strcmp(key, "theme") == 0) {
-                int t = strcmp(val, "light") == 0 ? STP_THEME_LIGHT : strcmp(val, "dark") == 0 ? STP_THEME_DARK
-                      : strcmp(val, "sepia") == 0 ? STP_THEME_SEPIA : -1;
-                if (t >= 0) { out->theme = (stp_theme)t; out->set |= STP_SET_THEME; }
-            } else if (strcmp(key, "js") == 0) {
-                int j = strcmp(val, "off") == 0 ? STP_JS_OFF : strcmp(val, "allowlist") == 0 ? STP_JS_ALLOWLIST
-                      : strcmp(val, "on") == 0 ? STP_JS_ON : -1;
-                if (j >= 0) { out->js = (stp_js)j; out->set |= STP_SET_JS; }
-            } else if (strcmp(key, "clear") == 0 && strcmp(val, "1") == 0) {
-                out->clear_history = 1;
-            } else {
-                for (size_t b = 0; b < STP_NBOX; ++b)
-                    if (strcmp(key, STP_BOXES[b].key) == 0) present |= STP_BOXES[b].bit;
-            }
-        }
-        p += sl;
-        if (*p == '&') ++p;
-    }
-    for (size_t b = 0; b < STP_NBOX; ++b) {
-        unsigned bit = STP_BOXES[b].bit;
-        int on = (present & bit) != 0;
-        if (on || (sections & (1u << STP_BOXES[b].section)) != 0) {
-            out->set |= bit;
-            *box_field(out, bit) = on;
-        }
-    }
+int stp_find(const stp_layout *l, stp_act act, int arg) {
+    for (int i = 0; l != NULL && act != STP_ACT_NONE && i < l->n; ++i)
+        if (l->it[i].act == act && l->it[i].arg == arg) return i;
+    return -1;
 }

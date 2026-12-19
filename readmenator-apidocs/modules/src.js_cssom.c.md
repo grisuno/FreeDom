@@ -25,7 +25,7 @@ flowchart LR
 
 ### `jcso_install`
 
-`function` | [src/js_cssom.c:192](../../src/js_cssom.c#L192)
+`function` | [src/js_cssom.c:195](../../src/js_cssom.c#L195)
 
 ```c
 int jcso_install(js_context *jc)

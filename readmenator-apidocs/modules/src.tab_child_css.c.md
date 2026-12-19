@@ -87,7 +87,7 @@ void child_ext_css_compose(child_state *cs)
 
 ### `window`
 
-`function` | [src/tab_child_css.c:317](../../src/tab_child_css.c#L317)
+`function` | [src/tab_child_css.c:323](../../src/tab_child_css.c#L323)
 
 ```c
 * the net window (cs->net_active). */ void child_fetch_stylesheets(child_state *cs)
@@ -109,7 +109,7 @@ void child_ext_css_compose(child_state *cs)
 
 ### `child_links_free`
 
-`function` | [src/tab_child_css.c:337](../../src/tab_child_css.c#L337)
+`function` | [src/tab_child_css.c:343](../../src/tab_child_css.c#L343)
 
 ```c
 void child_links_free(child_state *cs)
@@ -129,7 +129,7 @@ void child_links_free(child_state *cs)
 
 ### `child_links_install`
 
-`function` | [src/tab_child_css.c:372](../../src/tab_child_css.c#L372)
+`function` | [src/tab_child_css.c:378](../../src/tab_child_css.c#L378)
 
 ```c
 int child_links_install(child_state *cs)
@@ -151,7 +151,7 @@ int child_links_install(child_state *cs)
 
 ### `child_links_sync`
 
-`function` | [src/tab_child_css.c:378](../../src/tab_child_css.c#L378)
+`function` | [src/tab_child_css.c:384](../../src/tab_child_css.c#L384)
 
 ```c
 void child_links_sync(child_state *cs)
@@ -175,7 +175,7 @@ Trusted page with the network window open only.
 
 ### `child_user_css`
 
-`function` | [src/tab_child_css.c:400](../../src/tab_child_css.c#L400)
+`function` | [src/tab_child_css.c:406](../../src/tab_child_css.c#L406)
 
 ```c
 int child_user_css(child_state *cs, const char *data, size_t len)
@@ -195,7 +195,7 @@ Returns 1 when data was such a message (taken or refused), 0 otherwise.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`child_user_css`](#child_user_css) (src/tab_internal.h:434).
+> **Inherited:** Documentation from [`child_user_css`](#child_user_css) (src/tab_internal.h:454).
 
 *Calls:* [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_get`](include.json_lite.h.md#jsl_get), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`css_defang_origin`](src.css_atrule.c.md#css_defang_origin), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -205,7 +205,7 @@ Returns 1 when data was such a message (taken or refused), 0 otherwise.
 
 ### `child_js_flush`
 
-`function` | [src/tab_child_css.c:423](../../src/tab_child_css.c#L423)
+`function` | [src/tab_child_css.c:429](../../src/tab_child_css.c#L429)
 
 ```c
 void child_js_flush(child_state *cs)
@@ -221,7 +221,7 @@ Call before deriving a view.
 |---|---|---|---|
 | `cs` | `child_state *` |  |  |
 
-> **Inherited:** Documentation from [`child_js_flush`](#child_js_flush) (src/tab_internal.h:431).
+> **Inherited:** Documentation from [`child_js_flush`](#child_js_flush) (src/tab_internal.h:451).
 
 *Calls:* [`jad_take`](src.js_adopt.c.md#jad_take)
 

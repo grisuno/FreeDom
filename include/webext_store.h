@@ -25,6 +25,11 @@ typedef struct wxs_store wxs_store;
  * OOM or root == NULL; a missing root gives an empty store. */
 wxs_store *wxs_load_root(const char *root);
 
+/* An entry of the extensions directory with this suffix is installed but switched off
+ * (about:preferences renames it): it is not loaded. */
+#define WXS_DISABLED_EXT ".disabled"
+int wxs_is_disabled(const char *name);
+
 /* Loads <d>/extensions for every directory of dirs (first wins on a repeated id). */
 wxs_store *wxs_load_dirs(const hcf_dirs *dirs);
 

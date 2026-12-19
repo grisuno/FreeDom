@@ -10,6 +10,7 @@
 #define _GNU_SOURCE
 
 #include "bui_shared.h"
+#include "dom_debug.h"
 
 static void update_hover_inner(browser_window *w);
 
@@ -181,6 +182,8 @@ static void update_hover_inner(browser_window *w) {
     int cur = (w->doc != NULL && !w->menu_open)
               ? cursor_at_point(w, w->ptr_x, w->ptr_y) : CSS_CUR_UNSET;
     ui_hot hot = chrome_hot_at(w, w->ptr_x, w->ptr_y);
+    if (settings_shown(w) && !w->menu_open && !w->site_panel_open && w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H)
+        cur = settings_hover(w, w->ptr_x, w->ptr_y);
     if (w->site_panel_open) {
         sp_panel sp;
         sp_geom sg;
@@ -233,7 +236,7 @@ static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surfa
     /* Dispatch mouseleave on the last hovered node before clearing. */
     if (w->live.mouse_hover_node != DOM_NODE_NONE) {
         dispatch_mouse_event(w, w->live.mouse_hover_node, IQ_T_OUT,
-                             (int)w->ptr_x, (int)w->ptr_y, -1);
+                             (int)w->ptr_x, (int)w->ptr_y, TAB_POINTER_LEFT_PAGE);
         w->live.mouse_hover_node = DOM_NODE_NONE;
     }
     if (w->hover_href != NULL || w->hot != UI_HOT_NONE) {
@@ -261,7 +264,8 @@ static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, 
                               ? node_at_point(w, w->ptr_x, w->ptr_y) : DOM_NODE_NONE;
         if (nid != w->live.mouse_hover_node) {
             if (w->live.mouse_hover_node != DOM_NODE_NONE)
-                dispatch_mouse_event(w, w->live.mouse_hover_node, IQ_T_OUT, (int)w->ptr_x, (int)w->ptr_y, -1);
+                dispatch_mouse_event(w, w->live.mouse_hover_node, IQ_T_OUT, (int)w->ptr_x, (int)w->ptr_y,
+                                     nid != DOM_NODE_NONE ? -1 : TAB_POINTER_LEFT_PAGE);
             if (nid != DOM_NODE_NONE)
                 dispatch_mouse_event(w, nid, IQ_T_OVER, (int)w->ptr_x, (int)w->ptr_y, -1);
             w->live.mouse_hover_node = nid;
@@ -582,6 +586,12 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
                 }
             }
         }
+        if (settings_shown(w)) {
+            w->url_bar_focused = 0;
+            settings_press(w, w->ptr_x, w->ptr_y);
+            redraw(w);
+            return;
+        }
         /* Content area. A click first hit-tests the form controls: an editable box
          * takes focus, a submit button submits its form. Otherwise a hyperlink is
          * followed (the security decision lives in the pure ln_resolve).
@@ -603,8 +613,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
                 submit_form(w, ctl);
             } else if (ctl->input_type == PV_IN_CHECKBOX || ctl->input_type == PV_IN_RADIO) {
                 toggle_choice(w, ctl);
-                if (w->config_page) submit_form(w, ctl);   /* settings apply at once (Firefox) */
-                else click_control(w, ctl);      /* the page's own state and listeners */
+                click_control(w, ctl);           /* the page's own state and listeners */
             } else if (input_is_editable(ctl->input_type)) {
                 for (size_t i = 0; i < w->input_count; ++i) {
                     if (w->inputs[i].blk == ctl) {
@@ -844,6 +853,24 @@ static int gui_timing_step(browser_window *w, uint64_t now) {
     if (getenv("FREEDOM_GUI_EXIT_AT_IDLE") != NULL) w->running = 0;
     return -1;
 }
+/* FREEDOM_GUI_DUMP_DOM=<file>: the live window's paint-ready tree and layout, as --dump-dom and --dump-layout print them for a page
+ * loaded headless (a page that needs its own scripts and frames only exists here). */
+static void eval_dump_render_tree(const browser_window *w) {
+    const char *path = getenv("FREEDOM_GUI_DUMP_DOM");
+    if (path == NULL || path[0] == '\0' || w->doc == NULL) return;
+    size_t cap = dd_format(w->doc, NULL, 0) + 1;
+    char *buf = (char *)malloc(cap);
+    if (buf == NULL) return;
+    (void)dd_format(w->doc, buf, cap);
+    FILE *fp = fopen(path, "w");
+    if (fp != NULL) {
+        fputs(buf, fp);
+        if (w->lc_layout != NULL) print_layout(fp, w->doc, w->lc_layout, content_width(w));
+        fclose(fp);
+    }
+    free(buf);
+}
+
 static int gui_eval_step(browser_window *w, uint64_t now) {
     if (w->gui_eval_done) return -1;
     const char *expr = getenv("FREEDOM_GUI_EVAL");
@@ -877,7 +904,28 @@ static int gui_eval_step(browser_window *w, uint64_t now) {
     eval_dump_console(fp, "page", &w->live.console);
     eval_dump_console(fp, "frame", fh_console(w->live.frames));
     fclose(fp);
+    eval_dump_render_tree(w);
     return -1;
+}
+
+/* The sealed HTTP cache on or off (the setting, and the start). Off empties it and detaches it;
+ * the store itself is closed at exit, when no fetch thread can be reading it. */
+void http_cache_enable(browser_window *w, int on) {
+    if (!on) {
+        cf_attach_redirect_memory(NULL);
+        cf_set_store(NULL);
+        if (w->http_cache != NULL) hc_clear(w->http_cache);
+        return;
+    }
+    if (getenv("FREEDOM_NO_CACHE") != NULL || !w->profile_rw) return;
+    char dir[PATH_MAX], cache_dir[PATH_MAX + 8];
+    if (w->http_cache == NULL) {
+        if (freedom_write_dir(dir, sizeof dir) != 0) return;
+        int n = snprintf(cache_dir, sizeof cache_dir, "%s/cache", dir);
+        if (n <= 0 || (size_t)n >= sizeof cache_dir || hc_open(&w->http_cache, cache_dir, w->profile.key) != HC_OK) return;
+    }
+    cf_set_store(w->http_cache);
+    cf_attach_redirect_memory(w->http_cache);
 }
 
 /* Release what ui_run_browser opened before the window exists (profile, sealed cache, prefs) so a
@@ -939,13 +987,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
             w.profile_rw = 1;
             /* Sealed HTTP cache + permanent-redirect memory next to the profile: the cache
              * is keyed by the profile key, so a foreign key empties it (spec/http_cache.md). */
-            char cache_dir[PATH_MAX];
-            if (getenv("FREEDOM_NO_CACHE") == NULL
-                && snprintf(cache_dir, sizeof cache_dir, "%s/cache", profile_dir) < (int)sizeof cache_dir
-                && hc_open(&w.http_cache, cache_dir, w.profile.key) == HC_OK) {
-                cf_set_store(w.http_cache);
-                cf_attach_redirect_memory(w.http_cache);
-            }
+            if (w.prefs.disk_cache) http_cache_enable(&w, 1);
         }
     }
     w.theme_mode  = w.prefs.theme_mode;
@@ -965,18 +1007,12 @@ ui_status ui_run_browser(const char *start_url_arg) {
     w.tab_press = -1;
     w.site_panel_hot = -1;
     w.active_tab = 0;
-    {   /* about:preferences form token: without randomness no submission ever applies */
-        unsigned char tb[STP_TOKEN_LEN / 2];
-        if (getrandom(tb, sizeof tb, 0) == (ssize_t)sizeof tb) stp_token_from_bytes(tb, w.prefs_token);
-        else w.prefs_token[0] = '\0';
-        explicit_bzero(tb, sizeof tb);
-    }
     idn_defaults(&w.identity);
     identity_load(&w);          /* the persisted identity override ("" => anti_fp default) */
     fc_init(&w.fc);             /* animation frame scheduler (Phase R1) */
     {
         const char *ssv = getenv("FREEDOM_SMOOTH_SCROLL");
-        w.smooth_off = (ssv != NULL && strcmp(ssv, "0") == 0);
+        w.smooth_off = !w.prefs.smooth || (ssv != NULL && strcmp(ssv, "0") == 0);
     }
     w.axis_source = WL_POINTER_AXIS_SOURCE_WHEEL;
 
@@ -1110,7 +1146,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
         w.webext = wxs_load_dirs(&wd);
         ext_bg_start(&w);
     }
-    w.impersonate_optin = build_impersonate_optin(); /* user flag, no file */
+    w.impersonate_optin = w.prefs.impersonate || build_impersonate_optin(); /* setting or session flag */
     w.omni_sel = -1;
     load_favorites(&w);                    /* omnibox autocomplete from allow.conf */
     /* JS policy: an explicit FREEDOM_JS env wins for this session; otherwise the
@@ -1496,6 +1532,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     hb_free(w.hosts);
     hb_free(w.js_hosts);
     ext_panel_close(&w);
+    settings_free(&w);
     ext_bg_stop(&w);          /* before the store its hosts read */
     wxs_free(w.webext);
     /* impersonate_optin is a plain int flag: nothing to free. */

@@ -69,6 +69,8 @@ void prefs_init(prefs_state *p) {
     p->js_mode = 1;           /* JSP_ALLOWLIST: Secure by Default */
     p->zoom_pct = zm_reset(); /* 100% */
     p->remember_history = 1;
+    p->smooth = 1;
+    p->disk_cache = 1;
 }
 
 void prefs_free(prefs_state *p) {
@@ -185,7 +187,7 @@ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len) {
     *out = NULL;
     *out_len = 0;
 
-    size_t cap = 256 + 3 + strlen(p->identity);  /* header + scalar keys + identity line */
+    size_t cap = 320 + 3 + strlen(p->identity);  /* header + scalar keys + identity line */
     for (size_t i = 0; i < p->bookmarks_len; ++i)
         cap += 4 + strlen(p->bookmarks[i].url) + strlen(p->bookmarks[i].title);
     for (size_t i = 0; i < p->history_len; ++i)
@@ -197,10 +199,12 @@ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len) {
     size_t n = (size_t)snprintf(buf, cap,
         PREFS_MAGIC " %u\n"
         "theme=%d\nforce=%d\nimages=%d\ncss=%d\nreader=%d\njs=%d\n"
-        "tor=%d\ni2p=%d\ntorify=%d\nzoom=%d\nremhist=%d\n",
+        "tor=%d\ni2p=%d\ntorify=%d\nzoom=%d\nremhist=%d\n"
+        "smooth=%d\ncache=%d\nimpersonate=%d\n",
         PREFS_VERSION,
         p->theme_mode, p->force_theme, p->images, p->css, p->reader, p->js_mode,
-        p->tor, p->i2p, p->torify, p->zoom_pct, p->remember_history);
+        p->tor, p->i2p, p->torify, p->zoom_pct, p->remember_history,
+        p->smooth, p->disk_cache, p->impersonate);
     if (p->identity[0] != '\0') {
         size_t space = cap - n;
         int r = snprintf(buf + n, space, "id\t%s\n", p->identity);
@@ -241,6 +245,9 @@ static void apply_kv(prefs_state *out, const char *key, long val) {
     else if (strcmp(key, "i2p") == 0)     out->i2p = b;
     else if (strcmp(key, "torify") == 0)  out->torify = b;
     else if (strcmp(key, "remhist") == 0) out->remember_history = b;
+    else if (strcmp(key, "smooth") == 0)  out->smooth = b;
+    else if (strcmp(key, "cache") == 0)   out->disk_cache = b;
+    else if (strcmp(key, "impersonate") == 0) out->impersonate = b;
     /* unknown key: ignored (forward compatibility) */
 }
 

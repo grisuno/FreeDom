@@ -57,7 +57,7 @@ Parses an HTML dimension: 1 with *px set (percent 0), 2 with *per_mille set, 0 =
 
 ### `ph_apply`
 
-`function` | [src/pres_hints.c:93](../../src/pres_hints.c#L93)
+`function` | [src/pres_hints.c:133](../../src/pres_hints.c#L133)
 
 ```c
 void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs)
@@ -87,7 +87,7 @@ No-op on a NULL tag, getter or style.
 
 ### `ph_parse_nonneg`
 
-`function` | [src/pres_hints.c:140](../../src/pres_hints.c#L140)
+`function` | [src/pres_hints.c:181](../../src/pres_hints.c#L181)
 
 ```c
 int ph_parse_nonneg(const char *s, size_t len, int *out)
@@ -115,7 +115,7 @@ HTML "rules for parsing non-negative integers": 1 with *out set (0 is valid), 0 
 
 ### `ph_table_cellpadding`
 
-`function` | [src/pres_hints.c:156](../../src/pres_hints.c#L156)
+`function` | [src/pres_hints.c:197](../../src/pres_hints.c#L197)
 
 ```c
 int ph_table_cellpadding(ph_attr_fn get, void *ctx)
@@ -142,7 +142,7 @@ The cellpadding of a <table> whose attributes `get` reads: px, or -1 when absent
 
 ### `ph_cell_padding`
 
-`function` | [src/pres_hints.c:164](../../src/pres_hints.c#L164)
+`function` | [src/pres_hints.c:205](../../src/pres_hints.c#L205)
 
 ```c
 void ph_cell_padding(int cellpad, css_style *cs)

@@ -3297,7 +3297,7 @@ static void test_dump_layout_relative_offset_moves_content(void **state) {
               "__freedom_relmove.html", out, sizeof out);
     assert_true(has_row_x(out, 50.0));
     /* the box keeps its own height (the offset must not shorten it) */
-    assert_true(has_box(out, 200.0, 21.0, 30.0, 32.0));
+    assert_true(has_box(out, 200.0, 20.0, 30.0, 31.0));
 }
 
 /* An inline-level absolutely positioned box has the static position of the inline box it
@@ -4628,8 +4628,8 @@ static void test_dump_layout_ua_margin_scales_with_font_size(void **state) {
     assert_int_equal(run_freedom("--author-css --dump-layout __freedom_uaem.html",
                                  out, sizeof out, &rc), 0);
     assert_int_equal(rc, 0);
-    assert_non_null(strstr(out, "row[0] top=30.1 "));
-    assert_non_null(strstr(out, "row[1] top=100.2 "));
+    assert_non_null(strstr(out, "row[0] top=30.0 "));
+    assert_non_null(strstr(out, "row[1] top=100.0 "));
     unlink(path);
 }
 

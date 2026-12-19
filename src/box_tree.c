@@ -99,8 +99,24 @@ static double hypothetical_main(const bt_node *n) {
     return fx_hypothetical(n->basis, n->min_main, n->max_main);
 }
 
-static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
-                             double pl, double pt, double pb, double cw, unsigned depth) {
+/* align-content: what the lines of a wrapping row do with the free cross space (Box Alignment 5.3). */
+static void pack_lines(int align_content, double free_h, size_t n, double *line_h,
+                       double *lead, double *between) {
+    switch (align_content) {
+        case CSS_AK_UNSET: case CSS_AK_AUTO: case CSS_AK_STRETCH:
+            for (size_t L = 0; L < n; ++L) line_h[L] += free_h / (double)n;
+            break;
+        case CSS_AK_CENTER: *lead = free_h / 2.0; break;
+        case CSS_AK_END:    *lead = free_h; break;
+        case CSS_AK_SPACE_BETWEEN: if (n > 1) *between = free_h / (double)(n - 1); break;
+        case CSS_AK_SPACE_AROUND:  *between = free_h / (double)n; *lead = *between / 2.0; break;
+        case CSS_AK_SPACE_EVENLY:  *between = *lead = free_h / (double)(n + 1); break;
+        default: break;
+    }
+}
+
+static bt_status layout_flex_ltr(bt_node *node, bt_node *const *kids, size_t nk,
+                                 double pl, double pt, double pb, double cw, unsigned depth) {
     if (node->gap < 0.0 || (node->has_row_gap && node->row_gap < 0.0)) return BT_ERR_RANGE;
     if (nk == 0) { node->h = pt + pb; return BT_OK; }
     double rgap = node->has_row_gap ? node->row_gap : node->gap;
@@ -128,97 +144,75 @@ static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
         line_start[1] = nk;
     }
 
-    double line_h[BT_MAX_CHILDREN];
-    if (node->wrap && node->wrap_reverse) {
-        /* wrap-reverse: first compute all line heights, then lay out from bottom
-         * to top so the first line ends up visually at the bottom. */
-        for (size_t L = 0; L < nlines; ++L) {
-            size_t a = line_start[L], b = line_start[L + 1], ln = b - a;
-            fx_item items[BT_MAX_CHILDREN];
-            fx_result res[BT_MAX_CHILDREN];
-            for (size_t k = 0; k < ln; ++k) {
-                items[k].basis = kids[a + k]->basis;
-                items[k].grow = kids[a + k]->grow;
-                items[k].shrink = kids[a + k]->shrink;
-                items[k].min = kids[a + k]->min_main;
-                items[k].max = kids[a + k]->max_main;
-            }
-            if (fx_flex_line(items, ln, cw, node->gap, node->justify, res) != FX_OK)
-                return BT_ERR_RANGE;
-            if (apply_auto_margins(kids + a, ln, cw, node->gap, res) != FX_OK)
-                return BT_ERR_RANGE;
-            double lh = 0.0;
-            for (size_t k = 0; k < ln; ++k) {
-                bt_status r = layout_node(kids[a + k], res[k].size, depth + 1);
-                if (r != BT_OK) return r;
-                kids[a + k]->x = pl + res[k].pos;
-                if (kids[a + k]->h > lh) lh = kids[a + k]->h;
-            }
-            line_h[L] = lh;
+    double line_h[BT_MAX_CHILDREN], total = (nlines > 0) ? (double)(nlines - 1) * rgap : 0.0;
+    for (size_t L = 0; L < nlines; ++L) {
+        size_t a = line_start[L], ln = line_start[L + 1] - a;
+        fx_item items[BT_MAX_CHILDREN];
+        fx_result res[BT_MAX_CHILDREN];
+        for (size_t k = 0; k < ln; ++k) {
+            items[k].basis = kids[a + k]->basis;
+            items[k].grow = kids[a + k]->grow;
+            items[k].shrink = kids[a + k]->shrink;
+            items[k].min = kids[a + k]->min_main;
+            items[k].max = kids[a + k]->max_main;
         }
-        double total_h = 0.0;
-        for (size_t L = 0; L < nlines; ++L)
-            total_h += line_h[L];
-        total_h += (nlines > 0 ? (nlines - 1) * rgap : 0.0);
-        double yrev = pt + total_h;
-        for (size_t L = 0; L < nlines; ++L) {
-            size_t a = line_start[L], ln = line_start[L + 1] - a;
-            yrev -= line_h[L];
-            for (size_t k = 0; k < ln; ++k) {
-                bt_node *c = kids[a + k];
-                double extra = line_h[L] - c->h;
-                double dy = 0.0;
-                if (c->align == BT_ALIGN_CENTER) dy = extra / 2.0;
-                else if (c->align == BT_ALIGN_END) dy = extra;
-                c->y = yrev + dy;
-            }
-            yrev -= rgap;
+        if (fx_flex_line(items, ln, cw, node->gap, node->justify, res) != FX_OK)
+            return BT_ERR_RANGE;
+        if (apply_auto_margins(kids + a, ln, cw, node->gap, res) != FX_OK)
+            return BT_ERR_RANGE;
+        line_h[L] = 0.0;
+        for (size_t k = 0; k < ln; ++k) {
+            bt_status r = layout_node(kids[a + k], res[k].size, depth + 1);
+            if (r != BT_OK) return r;
+            kids[a + k]->x = pl + res[k].pos;
+            if (kids[a + k]->h > line_h[L]) line_h[L] = kids[a + k]->h;
         }
-        node->h = pt + total_h + pb;
-    } else {
-        double ytop = pt;
-        for (size_t L = 0; L < nlines; ++L) {
-            size_t a = line_start[L], b = line_start[L + 1], ln = b - a;
-            fx_item items[BT_MAX_CHILDREN];
-            fx_result res[BT_MAX_CHILDREN];
-            for (size_t k = 0; k < ln; ++k) {
-                items[k].basis = kids[a + k]->basis;
-                items[k].grow = kids[a + k]->grow;
-                items[k].shrink = kids[a + k]->shrink;
-                items[k].min = kids[a + k]->min_main;
-                items[k].max = kids[a + k]->max_main;
-            }
-            if (fx_flex_line(items, ln, cw, node->gap, node->justify, res) != FX_OK)
-                return BT_ERR_RANGE;
-            if (apply_auto_margins(kids + a, ln, cw, node->gap, res) != FX_OK)
-                return BT_ERR_RANGE;
-
-            double lineh = 0.0;
-            for (size_t k = 0; k < ln; ++k) {
-                bt_status r = layout_node(kids[a + k], res[k].size, depth + 1);
-                if (r != BT_OK) return r;
-                kids[a + k]->x = pl + res[k].pos;
-                if (kids[a + k]->h > lineh) lineh = kids[a + k]->h;
-            }
-            /* A single-line container with a definite cross size: the line IS
-             * that size (Flexbox 9.4 step 15). */
-            if (!node->wrap && node->inner_h > lineh) lineh = node->inner_h;
-            for (size_t k = 0; k < ln; ++k) {
-                bt_node *c = kids[a + k];
-                double extra = lineh - c->h;
-                double dy = 0.0;
-                /* stretch fills the line (9.4 step 11); the caller downgrades it
-                 * to start for an item with a definite height. */
-                if (c->align == BT_ALIGN_STRETCH && extra > 0.0) { c->h = lineh; extra = 0.0; }
-                if (c->align == BT_ALIGN_CENTER) dy = extra / 2.0;
-                else if (c->align == BT_ALIGN_END) dy = extra;
-                c->y = ytop + dy;
-            }
-            ytop += lineh + rgap;
-        }
-        node->h = ytop - rgap + pb;
+        total += line_h[L];
     }
+    double lead = 0.0, between = 0.0, free_h = node->inner_h - total;
+    if (free_h > 0.0 && !node->wrap) {
+        line_h[0] = node->inner_h;   /* the one line IS the definite cross size (9.4 step 15) */
+        total = node->inner_h;
+    } else if (free_h > 0.0) {
+        pack_lines(node->align_content, free_h, nlines, line_h, &lead, &between);
+        total = node->inner_h;
+    }
+    double at = lead;                /* from the cross start, which wrap-reverse puts at the bottom */
+    for (size_t L = 0; L < nlines; ++L) {
+        double ytop = node->wrap && node->wrap_reverse ? pt + total - at - line_h[L] : pt + at;
+        for (size_t k = line_start[L]; k < line_start[L + 1]; ++k) {
+            bt_node *c = kids[k];
+            double extra = line_h[L] - c->h, dy = 0.0;
+            /* stretch fills the line (9.4 step 11); the caller downgrades it
+             * to start for an item with a definite height. */
+            if (c->align == BT_ALIGN_STRETCH && extra > 0.0) { c->h = line_h[L]; extra = 0.0; }
+            if (c->align == BT_ALIGN_CENTER) dy = extra / 2.0;
+            else if (c->align == BT_ALIGN_END) dy = extra;
+            c->y = ytop + dy;
+        }
+        at += line_h[L] + rgap + between;
+    }
+    node->h = pt + total + pb;
     return BT_OK;
+}
+
+static void swap_auto_margins(bt_node *const *kids, size_t nk) {
+    for (size_t k = 0; k < nk; ++k) {
+        int m = kids[k]->mauto, l = m & BT_MAUTO_LEFT, r = m & BT_MAUTO_RIGHT;
+        kids[k]->mauto = (m & ~(BT_MAUTO_LEFT | BT_MAUTO_RIGHT)) | (l ? BT_MAUTO_RIGHT : 0) | (r ? BT_MAUTO_LEFT : 0);
+    }
+}
+
+/* row-reverse is the same line seen in a mirror: main start is the right edge. */
+static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
+                             double pl, double pt, double pb, double cw, unsigned depth) {
+    if (!node->row_reverse) return layout_flex_ltr(node, kids, nk, pl, pt, pb, cw, depth);
+    swap_auto_margins(kids, nk);
+    bt_status st = layout_flex_ltr(node, kids, nk, pl, pt, pb, cw, depth);
+    swap_auto_margins(kids, nk);
+    for (size_t k = 0; st == BT_OK && k < nk; ++k)
+        kids[k]->x = pl + cw - (kids[k]->x - pl) - kids[k]->w;
+    return st;
 }
 
 /* Grid: sized columns via flex_layout (fixed px reserved first, the rest split by
@@ -724,6 +718,11 @@ out:
     free(ch);
     free(buf);
     free(cbuf);
+}
+
+double bt_abs_auto_shift(double avail, double size, int horizontal) {
+    double room = avail - size;
+    return (room < 0.0 && horizontal) ? 0.0 : room / 2.0;
 }
 
 /* Where box i goes once it is out of (or offset in) the flow: its border-box origin. 0 when it is not

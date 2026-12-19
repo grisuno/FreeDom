@@ -167,6 +167,14 @@ uint64_t dom_mutation_count(const dom_index *idx);
  * DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */
 void dom_note_repaint(dom_index *idx);
 
+/* Records node as the focused element the :focus* pseudo-classes match (DOM_NODE_NONE: none);
+ * visible: :focus-visible too. Does not count as a mutation. */
+void dom_set_focus(dom_index *idx, dom_node_id node, int visible);
+
+/* node is (on) or stops being a direct child of its parent's shadow root (spec/flat_tree.md). An
+ * invalid id is a no-op. */
+void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);
+
 /* Replaces node's children with a single text node carrying text[0..len) (an empty
  * text clears the children). node invalid => DOM_ERR_NULL_ARG; OOM => DOM_ERR_OOM. */
 dom_status dom_set_text_content(dom_index *idx, dom_node_id node,

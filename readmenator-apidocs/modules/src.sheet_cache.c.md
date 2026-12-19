@@ -1,13 +1,13 @@
 # `src/sheet_cache.c`
 
-> Source: [src/sheet_cache.c:1](../../src/sheet_cache.c#L1) | language `c` | coverage 81.8% | [API index](../index.md)
+> Source: [src/sheet_cache.c:1](../../src/sheet_cache.c#L1) | language `c` | coverage 83.3% | [API index](../index.md)
 
 sheet_cache -- see include/sheet_cache.h and spec/sheet_cache.md.
 
 ## Contents
 
 - **Structs:** [`shc_query`](#shc_query), [`shc_sheet`](#shc_sheet), [`shc_cache`](#shc_cache), [`shc_probe`](#shc_probe)
-- **Functions:** [`shc_new`](#shc_new), [`shc_release`](#shc_release), [`shc_free`](#shc_free), [`shc_css`](#shc_css), [`shc_stats_get`](#shc_stats_get), [`shc_acquire`](#shc_acquire)
+- **Functions:** [`shc_new`](#shc_new), [`shc_release`](#shc_release), [`shc_free`](#shc_free), [`shc_css`](#shc_css), [`shc_current`](#shc_current), [`shc_stats_get`](#shc_stats_get), [`shc_acquire`](#shc_acquire)
 
 ## Type Diagram
 
@@ -32,9 +32,12 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_sheet_cache_c__shc_free(["shc_free"])
     n_src_sheet_cache_c__shc_release(["shc_release"])
+    n_src_sheet_cache_c__shc_current(["shc_current"])
+    n_src_sheet_cache_c__shc_css(["shc_css"])
     n_src_sheet_cache_c__shc_acquire(["shc_acquire"])
     n_src_css_rebase_c__css_parse_scoped["css_rebase.css_parse_scoped"]
     n_src_sheet_cache_c__shc_free --> n_src_sheet_cache_c__shc_release
+    n_src_sheet_cache_c__shc_current --> n_src_sheet_cache_c__shc_css
     n_src_sheet_cache_c__shc_acquire --> n_src_sheet_cache_c__shc_release
     n_src_sheet_cache_c__shc_acquire -.-> n_src_css_rebase_c__css_parse_scoped
 ```
@@ -197,13 +200,41 @@ The read-only sheet behind a handle; NULL when the parse itself failed (the css 
 
 > **Inherited:** Documentation from [`shc_css`](#shc_css) (include/sheet_cache.h:64).
 
+*Called by:* [`shc_current`](#shc_current)
+
+---
+
+<a id="shc_current"></a>
+
+### `shc_current`
+
+`function` `const` | [src/sheet_cache.c:113](../../src/sheet_cache.c#L113)
+
+```c
+const css_sheet *shc_current(const shc_cache *c)
+```
+
+The retained sheet, or NULL when none is (borrowed until the next acquire).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `c` | `shc_cache *` |  |  |
+
+**Returns:** `css_sheet *`
+
+> **Inherited:** Documentation from [`shc_current`](#shc_current) (include/sheet_cache.h:70).
+
+*Calls:* [`shc_css`](#shc_css)
+
 ---
 
 <a id="shc_stats_get"></a>
 
 ### `shc_stats_get`
 
-`function` | [src/sheet_cache.c:113](../../src/sheet_cache.c#L113)
+`function` | [src/sheet_cache.c:117](../../src/sheet_cache.c#L117)
 
 ```c
 void shc_stats_get(const shc_cache *c, shc_stats *out)
@@ -218,7 +249,7 @@ Counters since shc_new; zeroes *out on a NULL cache.
 | `c` | `shc_cache *` |  |  |
 | `out` | `shc_stats *` |  |  |
 
-> **Inherited:** Documentation from [`shc_stats_get`](#shc_stats_get) (include/sheet_cache.h:70).
+> **Inherited:** Documentation from [`shc_stats_get`](#shc_stats_get) (include/sheet_cache.h:73).
 
 ---
 
@@ -226,7 +257,7 @@ Counters since shc_new; zeroes *out on a NULL cache.
 
 ### `shc_acquire`
 
-`function` | [src/sheet_cache.c:165](../../src/sheet_cache.c#L165)
+`function` | [src/sheet_cache.c:169](../../src/sheet_cache.c#L169)
 
 ```c
 shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key)

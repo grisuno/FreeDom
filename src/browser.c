@@ -7,6 +7,8 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "browser.h"
+
+#include "utf8_step.h"
 #include "about_page.h"
 #include "url.h"
 #include "util.h"
@@ -443,11 +445,10 @@ browser_status browser_url_bar_backspace(browser_state *bs) {
     if (bs == NULL) return BROWSER_ERR_NULL;
     if (browser_url_bar_delete_selection(bs)) return BROWSER_OK;
     if (bs->url_bar_cursor == 0) return BROWSER_OK;
-    size_t pos = bs->url_bar_cursor - 1;
-    memmove(bs->url_bar + pos,
-            bs->url_bar + pos + 1,
-            bs->url_bar_len - pos);
-    bs->url_bar_len--;
+    size_t pos = u8_prev(bs->url_bar, bs->url_bar_cursor);
+    memmove(bs->url_bar + pos, bs->url_bar + bs->url_bar_cursor,
+            bs->url_bar_len - bs->url_bar_cursor + 1);
+    bs->url_bar_len -= bs->url_bar_cursor - pos;
     bs->url_bar_cursor = pos;
     bs->url_bar_anchor = pos;
     return BROWSER_OK;
@@ -457,29 +458,30 @@ browser_status browser_url_bar_delete(browser_state *bs) {
     if (bs == NULL) return BROWSER_ERR_NULL;
     if (browser_url_bar_delete_selection(bs)) return BROWSER_OK;
     if (bs->url_bar_cursor >= bs->url_bar_len) return BROWSER_OK;
-    memmove(bs->url_bar + bs->url_bar_cursor,
-            bs->url_bar + bs->url_bar_cursor + 1,
-            bs->url_bar_len - bs->url_bar_cursor);
-    bs->url_bar_len--;
+    size_t end = u8_next(bs->url_bar, bs->url_bar_len, bs->url_bar_cursor);
+    memmove(bs->url_bar + bs->url_bar_cursor, bs->url_bar + end, bs->url_bar_len - end + 1);
+    bs->url_bar_len -= end - bs->url_bar_cursor;
     return BROWSER_OK;
+}
+
+/* delta whole characters, saturating at both ends. */
+static void step_cursor(browser_state *bs, long delta) {
+    for (; delta < 0 && bs->url_bar_cursor > 0; ++delta)
+        bs->url_bar_cursor = u8_prev(bs->url_bar, bs->url_bar_cursor);
+    for (; delta > 0 && bs->url_bar_cursor < bs->url_bar_len; --delta)
+        bs->url_bar_cursor = u8_next(bs->url_bar, bs->url_bar_len, bs->url_bar_cursor);
 }
 
 browser_status browser_url_bar_move_cursor(browser_state *bs, long delta) {
     if (bs == NULL) return BROWSER_ERR_NULL;
-    long pos = (long)bs->url_bar_cursor + delta;
-    if (pos < 0) pos = 0;
-    if ((size_t)pos > bs->url_bar_len) pos = (long)bs->url_bar_len;
-    bs->url_bar_cursor = (size_t)pos;
+    step_cursor(bs, delta);
     bs->url_bar_anchor = bs->url_bar_cursor;   /* plain motion collapses the selection */
     return BROWSER_OK;
 }
 
 browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta) {
     if (bs == NULL) return BROWSER_ERR_NULL;
-    long pos = (long)bs->url_bar_cursor + delta;
-    if (pos < 0) pos = 0;
-    if ((size_t)pos > bs->url_bar_len) pos = (long)bs->url_bar_len;
-    bs->url_bar_cursor = (size_t)pos;          /* anchor kept: extends the selection */
+    step_cursor(bs, delta);          /* anchor kept: extends the selection */
     return BROWSER_OK;
 }
 

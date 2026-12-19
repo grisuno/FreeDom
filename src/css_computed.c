@@ -39,6 +39,14 @@ static size_t put_len(char *out, size_t cap, int v, const char *unset_text) {
     return putf(out, cap, "%dpx", v);
 }
 
+/* A <length-percentage> as Firefox serializes it: "50%", "16px", "calc(100% - 16px)". */
+static size_t put_lp(char *out, size_t cap, int v, int pm, const char *unset_text) {
+    if (v == CSS_LEN_AUTO || (v == CSS_LEN_UNSET && pm == 0)) return put(out, cap, unset_text);
+    if (pm == 0) return putf(out, cap, "%dpx", v);
+    if (v == CSS_LEN_UNSET || v == 0) return putf(out, cap, "%g%%", pm / 10.0);
+    return putf(out, cap, "calc(%g%% %c %dpx)", pm / 10.0, v < 0 ? '-' : '+', v < 0 ? -v : v);
+}
+
 static size_t put_enum(char *out, size_t cap, int v, const char *const *names, size_t n,
                        const char *fallback) {
     return put(out, cap, (v > 0 && (size_t)v < n && names[v] != NULL) ? names[v] : fallback);
@@ -74,7 +82,7 @@ const char *ccm_ua_display(const char *tag) {
     return "inline";
 }
 
-static size_t f_display(const ccm_input *in, char *out, size_t cap) {
+static size_t f_display_own(const ccm_input *in, char *out, size_t cap) {
     switch (in->st->display) {
     case CSS_DISP_NONE:            return put(out, cap, "none");
     case CSS_DISP_BLOCK:           return put(out, cap, "block");
@@ -93,6 +101,19 @@ static size_t f_display(const ccm_input *in, char *out, size_t cap) {
     case CSS_DISP_CONTENTS:        return put(out, cap, "contents");
     default:                       return put(out, cap, ccm_ua_display(in->tag));
     }
+}
+
+/* CSS Display 3 2.7: the computed value of a flex/grid item, a float or an out-of-flow box is the
+ * block-level equivalent. */
+static size_t f_display(const ccm_input *in, char *out, size_t cap) {
+    size_t n = f_display_own(in, out, cap);
+    const css_style *st = in->st;
+    if (n == 0 || !(in->flex_item || st->float_side == CSS_FLOAT_LEFT || st->float_side == CSS_FLOAT_RIGHT ||
+                    st->position == CSS_POS_ABSOLUTE || st->position == CSS_POS_FIXED)) return n;
+    if (strcmp(out, "inline") == 0 || strcmp(out, "inline-block") == 0) return put(out, cap, "block");
+    if (strcmp(out, "inline-flex") == 0) return put(out, cap, "flex");
+    if (strcmp(out, "inline-grid") == 0) return put(out, cap, "grid");
+    return n;
 }
 
 static size_t f_position(const ccm_input *in, char *out, size_t cap) {
@@ -178,7 +199,10 @@ static size_t f_font_style(const ccm_input *in, char *out, size_t cap) {
 }
 
 static size_t f_font_weight(const ccm_input *in, char *out, size_t cap) {
-    return put(out, cap, in->st->bold == 1 ? "700" : "400");
+    if (in->st->weight <= 0) return put(out, cap, in->st->bold == 1 ? "700" : "400");
+    char v[16];
+    snprintf(v, sizeof v, "%d", in->st->weight);
+    return put(out, cap, v);
 }
 
 static size_t f_font_family(const ccm_input *in, char *out, size_t cap) {
@@ -258,12 +282,26 @@ LEN_FIELD(f_padding_top, pad_top, "0px")
 LEN_FIELD(f_padding_right, pad_right, "0px")
 LEN_FIELD(f_padding_bottom, pad_bottom, "0px")
 LEN_FIELD(f_padding_left, pad_left, "0px")
-LEN_FIELD(f_width, width, "auto")
-LEN_FIELD(f_height, height, "auto")
-LEN_FIELD(f_min_width, min_width, "0px")
-LEN_FIELD(f_min_height, min_height, "0px")
-LEN_FIELD(f_max_width, max_width, "none")
-LEN_FIELD(f_max_height, max_height, "none")
+
+/* A percentage or a sizing keyword has no px value here: "auto" makes the caller read the used
+ * size from the geometry, which is what getComputedStyle returns for both. */
+static size_t put_size(char *out, size_t cap, int v, int pm) {
+    return (pm != 0 || v < 0) ? put(out, cap, "auto") : put_len(out, cap, v, "auto");
+}
+static size_t f_width(const ccm_input *in, char *out, size_t cap) {
+    return put_size(out, cap, in->st->width, in->st->pct[CSS_PCT_WIDTH]);
+}
+static size_t f_height(const ccm_input *in, char *out, size_t cap) {
+    return put_size(out, cap, in->st->height, in->st->pct[CSS_PCT_HEIGHT]);
+}
+
+#define LP_FIELD(NAME, FIELD, SLOT, UNSET) \
+    static size_t NAME(const ccm_input *in, char *out, size_t cap) { \
+        return put_lp(out, cap, in->st->FIELD, in->st->pct[SLOT], UNSET); }
+LP_FIELD(f_min_width, min_width, CSS_PCT_MIN_WIDTH, in->flex_item ? "auto" : "0px")
+LP_FIELD(f_min_height, min_height, CSS_PCT_MIN_HEIGHT, in->flex_item ? "auto" : "0px")
+LP_FIELD(f_max_width, max_width, CSS_PCT_MAX_WIDTH, "none")
+LP_FIELD(f_max_height, max_height, CSS_PCT_MAX_HEIGHT, "none")
 LEN_FIELD(f_top, inset_top, "auto")
 LEN_FIELD(f_right, inset_right, "auto")
 LEN_FIELD(f_bottom, inset_bottom, "auto")
@@ -275,10 +313,10 @@ LEN_FIELD(f_border_top_width, border_top_width, "0px")
 LEN_FIELD(f_border_right_width, border_right_width, "0px")
 LEN_FIELD(f_border_bottom_width, border_bottom_width, "0px")
 LEN_FIELD(f_border_left_width, border_left_width, "0px")
-LEN_FIELD(f_border_top_left_radius, border_radius, "0px")
-LEN_FIELD(f_border_top_right_radius, border_radius_tr, "0px")
-LEN_FIELD(f_border_bottom_right_radius, border_radius_br, "0px")
-LEN_FIELD(f_border_bottom_left_radius, border_radius_bl, "0px")
+LP_FIELD(f_border_top_left_radius, border_radius, CSS_PCT_RADIUS_TL, "0px")
+LP_FIELD(f_border_top_right_radius, border_radius_tr, CSS_PCT_RADIUS_TR, "0px")
+LP_FIELD(f_border_bottom_right_radius, border_radius_br, CSS_PCT_RADIUS_BR, "0px")
+LP_FIELD(f_border_bottom_left_radius, border_radius_bl, CSS_PCT_RADIUS_BL, "0px")
 
 static size_t f_border_top_style(const ccm_input *in, char *out, size_t cap) {
     return f_border_style(in->st->border_top_style, out, cap);
@@ -294,10 +332,16 @@ static size_t f_border_left_style(const ccm_input *in, char *out, size_t cap) {
 }
 
 static size_t f_flex_grow(const ccm_input *in, char *out, size_t cap) {
-    return putf(out, cap, "%d", in->st->flex_grow > 0 ? in->st->flex_grow : 0);
+    return putf(out, cap, "%g", in->st->flex_grow > 0 ? in->st->flex_grow / 100.0 : 0.0);
 }
 static size_t f_flex_shrink(const ccm_input *in, char *out, size_t cap) {
-    return putf(out, cap, "%d", in->st->flex_shrink >= 0 ? in->st->flex_shrink : 1);
+    return putf(out, cap, "%g", in->st->flex_shrink >= 0 ? in->st->flex_shrink / 100.0 : 1.0);
+}
+static size_t f_flex_basis(const ccm_input *in, char *out, size_t cap) {
+    int b = in->st->flex_basis;
+    if (b == CSS_LEN_AUTO || b == CSS_LEN_UNSET) return put_lp(out, cap, b, in->st->pct[CSS_PCT_FLEX_BASIS], "auto");
+    if (b <= -1000000) return putf(out, cap, "%g%%", (-b - 1000000) / 10.0);
+    return put_lp(out, cap, b, in->st->pct[CSS_PCT_FLEX_BASIS], "auto");
 }
 
 typedef struct ccm_prop { const char *name; ccm_fn fn; } ccm_prop;
@@ -315,7 +359,7 @@ static const ccm_prop PROPS[] = {
     { "border-top-style", f_border_top_style }, { "border-top-width", f_border_top_width },
     { "bottom", f_bottom }, { "box-sizing", f_box_sizing }, { "clear", f_clear },
     { "color", f_color }, { "cursor", f_cursor }, { "display", f_display },
-    { "flex-direction", f_flex_direction }, { "flex-grow", f_flex_grow },
+    { "flex-basis", f_flex_basis }, { "flex-direction", f_flex_direction }, { "flex-grow", f_flex_grow },
     { "flex-shrink", f_flex_shrink }, { "flex-wrap", f_flex_wrap }, { "float", f_float },
     { "font-family", f_font_family }, { "font-size", f_font_size }, { "font-style", f_font_style }, { "font-weight", f_font_weight },
     { "gap", f_gap }, { "height", f_height }, { "justify-content", f_justify },

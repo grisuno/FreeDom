@@ -1,10 +1,10 @@
 # `gui/browser_ui.c`
 
-> Source: [gui/browser_ui.c:1](../../gui/browser_ui.c#L1) | language `c` | coverage 45.5% | [API index](../index.md)
+> Source: [gui/browser_ui.c:1](../../gui/browser_ui.c#L1) | language `c` | coverage 47.8% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`now_ms`](#now_ms), [`apply_theme`](#apply_theme), [`apply_zoom`](#apply_zoom), [`ensure_buffer`](#ensure_buffer), [`element`](#element), [`update_hover`](#update_hover), [`stop_loading`](#stop_loading), [`load_current`](#load_current), [`go_omnibox`](#go_omnibox), [`scroll_line_px`](#scroll_line_px), [`scroll_max`](#scroll_max), [`scroll_goal`](#scroll_goal), [`scroll_animate_to_ms`](#scroll_animate_to_ms), [`scroll_animate_to`](#scroll_animate_to), [`ui_run_browser`](#ui_run_browser), [`saving`](#saving), [`redraws`](#redraws), [`moves`](#moves), [`flow`](#flow), [`cost`](#cost)
+- **Functions:** [`now_ms`](#now_ms), [`apply_theme`](#apply_theme), [`apply_zoom`](#apply_zoom), [`ensure_buffer`](#ensure_buffer), [`element`](#element), [`update_hover`](#update_hover), [`stop_loading`](#stop_loading), [`load_current`](#load_current), [`go_omnibox`](#go_omnibox), [`scroll_line_px`](#scroll_line_px), [`scroll_max`](#scroll_max), [`scroll_goal`](#scroll_goal), [`scroll_animate_to_ms`](#scroll_animate_to_ms), [`scroll_animate_to`](#scroll_animate_to), [`http_cache_enable`](#http_cache_enable), [`ui_run_browser`](#ui_run_browser), [`saving`](#saving), [`redraws`](#redraws), [`moves`](#moves), [`flow`](#flow), [`cost`](#cost)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -22,6 +22,7 @@ flowchart LR
     n_gui_browser_ui_c__scroll_max(["scroll_max"])
     n_gui_browser_ui_c__scroll_animate_to(["scroll_animate_to"])
     n_gui_browser_ui_c__ui_run_browser(["ui_run_browser"])
+    n_gui_browser_ui_c__http_cache_enable(["http_cache_enable"])
     n_gui_browser_ui_c__cost(["cost"])
     n_gui_bui_theme_c__ui_theme_for["bui_theme.ui_theme_for"]
     n_gui_bui_shared_h__profile_sync["bui_shared.profile_sync"]
@@ -38,7 +39,6 @@ flowchart LR
     n_gui_bui_shared_h__do_load["bui_shared.do_load"]
     n_src_browser_c__browser_set_url_bar["browser.browser_set_url_bar"]
     n_gui_bui_nav_c__gui_navigate["bui_nav.gui_navigate"]
-    n_gui_bui_shared_h__is_https_url["bui_shared.is_https_url"]
     n_gui_browser_ui_c__apply_zoom --> n_gui_browser_ui_c__apply_theme
     n_gui_browser_ui_c__apply_zoom --> n_gui_browser_ui_c__now_ms
     n_gui_browser_ui_c__go_omnibox --> n_gui_browser_ui_c__load_current
@@ -46,6 +46,7 @@ flowchart LR
     n_gui_browser_ui_c__scroll_animate_to_ms --> n_gui_browser_ui_c__scroll_max
     n_gui_browser_ui_c__scroll_animate_to --> n_gui_browser_ui_c__scroll_animate_to_ms
     n_gui_browser_ui_c__ui_run_browser --> n_gui_browser_ui_c__apply_theme
+    n_gui_browser_ui_c__ui_run_browser --> n_gui_browser_ui_c__http_cache_enable
     n_gui_browser_ui_c__ui_run_browser --> n_gui_browser_ui_c__now_ms
     n_gui_browser_ui_c__cost --> n_gui_browser_ui_c__now_ms
     n_gui_browser_ui_c__apply_theme -.-> n_gui_bui_theme_c__ui_theme_for
@@ -62,7 +63,6 @@ flowchart LR
     n_gui_browser_ui_c__load_current -.-> n_src_browser_c__browser_set_url_bar
     n_gui_browser_ui_c__go_omnibox -.-> n_gui_bui_nav_c__gui_navigate
     n_gui_browser_ui_c__go_omnibox -.-> n_gui_bui_shared_h__do_load
-    n_gui_browser_ui_c__go_omnibox -.-> n_gui_bui_shared_h__is_https_url
 ```
 
 ## Functions
@@ -71,7 +71,7 @@ flowchart LR
 
 ### `now_ms`
 
-`function` | [gui/browser_ui.c:18](../../gui/browser_ui.c#L18)
+`function` | [gui/browser_ui.c:19](../../gui/browser_ui.c#L19)
 
 ```c
 uint64_t now_ms(void)
@@ -89,7 +89,7 @@ Monotonic millisecond clock for toast timing (caller of the pure browser API).
 
 ### `apply_theme`
 
-`function` | [gui/browser_ui.c:24](../../gui/browser_ui.c#L24)
+`function` | [gui/browser_ui.c:25](../../gui/browser_ui.c#L25)
 
 ```c
 void apply_theme(browser_window *w)
@@ -111,7 +111,7 @@ void apply_theme(browser_window *w)
 
 ### `apply_zoom`
 
-`function` | [gui/browser_ui.c:38](../../gui/browser_ui.c#L38)
+`function` | [gui/browser_ui.c:39](../../gui/browser_ui.c#L39)
 
 ```c
 void apply_zoom(browser_window *w)
@@ -135,7 +135,7 @@ The page is laid out fresh from w->theme on every paint, so no re-fetch and no w
 
 ### `ensure_buffer`
 
-`function` | [gui/browser_ui.c:98](../../gui/browser_ui.c#L98)
+`function` | [gui/browser_ui.c:99](../../gui/browser_ui.c#L99)
 
 ```c
 int ensure_buffer(browser_window *w)
@@ -159,7 +159,7 @@ Returns -1 when the buffers could not be made, -2 when the compositor holds both
 
 ### `element`
 
-`function` | [gui/browser_ui.c:149](../../gui/browser_ui.c#L149)
+`function` | [gui/browser_ui.c:150](../../gui/browser_ui.c#L150)
 
 ```c
 * cursor:pointer element (a JS-driven button/div, not just an <a>) shows the hand * even without...
@@ -182,7 +182,7 @@ Returns -1 when the buffers could not be made, -2 when the compositor holds both
 
 ### `update_hover`
 
-`function` | [gui/browser_ui.c:161](../../gui/browser_ui.c#L161)
+`function` | [gui/browser_ui.c:162](../../gui/browser_ui.c#L162)
 
 ```c
 void update_hover(browser_window *w)
@@ -204,7 +204,7 @@ Pointer moved: hit-test what is under it (link, cursor, chrome) and repaint on c
 
 ### `stop_loading`
 
-`function` | [gui/browser_ui.c:277](../../gui/browser_ui.c#L277)
+`function` | [gui/browser_ui.c:281](../../gui/browser_ui.c#L281)
 
 ```c
 int stop_loading(browser_window *w)
@@ -230,7 +230,7 @@ Returns 1 if a load was stopped.
 
 ### `load_current`
 
-`function` | [gui/browser_ui.c:289](../../gui/browser_ui.c#L289)
+`function` | [gui/browser_ui.c:293](../../gui/browser_ui.c#L293)
 
 ```c
 void load_current(browser_window *w)
@@ -252,7 +252,7 @@ void load_current(browser_window *w)
 
 ### `go_omnibox`
 
-`function` | [gui/browser_ui.c:302](../../gui/browser_ui.c#L302)
+`function` | [gui/browser_ui.c:306](../../gui/browser_ui.c#L306)
 
 ```c
 void go_omnibox(browser_window *w)
@@ -276,7 +276,7 @@ So "example.com" becomes https://example.com and "best linux distro" becomes a s
 
 ### `scroll_line_px`
 
-`function` | [gui/browser_ui.c:636](../../gui/browser_ui.c#L636)
+`function` | [gui/browser_ui.c:645](../../gui/browser_ui.c#L645)
 
 ```c
 double scroll_line_px(const browser_window *w)
@@ -298,7 +298,7 @@ One body line of scroll, in pixels (the common step unit).
 
 ### `scroll_max`
 
-`function` | [gui/browser_ui.c:641](../../gui/browser_ui.c#L641)
+`function` | [gui/browser_ui.c:650](../../gui/browser_ui.c#L650)
 
 ```c
 double scroll_max(const browser_window *w)
@@ -324,7 +324,7 @@ Largest scroll offset of the current document (0 when it fits).
 
 ### `scroll_goal`
 
-`function` | [gui/browser_ui.c:668](../../gui/browser_ui.c#L668)
+`function` | [gui/browser_ui.c:677](../../gui/browser_ui.c#L677)
 
 ```c
 double scroll_goal(browser_window *w)
@@ -348,7 +348,7 @@ Steps accumulate on it, so three presses of Down are three lines.
 
 ### `scroll_animate_to_ms`
 
-`function` | [gui/browser_ui.c:675](../../gui/browser_ui.c#L675)
+`function` | [gui/browser_ui.c:684](../../gui/browser_ui.c#L684)
 
 ```c
 void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)
@@ -374,7 +374,7 @@ Scrolls the page to target (clamped to the document) over dur_ms, animated unles
 
 ### `scroll_animate_to`
 
-`function` | [gui/browser_ui.c:693](../../gui/browser_ui.c#L693)
+`function` | [gui/browser_ui.c:702](../../gui/browser_ui.c#L702)
 
 ```c
 void scroll_animate_to(browser_window *w, double target)
@@ -391,11 +391,38 @@ void scroll_animate_to(browser_window *w, double target)
 
 ---
 
+<a id="http_cache_enable"></a>
+
+### `http_cache_enable`
+
+`function` | [gui/browser_ui.c:913](../../gui/browser_ui.c#L913)
+
+```c
+void http_cache_enable(browser_window *w, int on)
+```
+
+The sealed HTTP cache on or off (the setting, and the start).
+
+Off empties it and detaches it; the store itself is closed at exit, when no fetch thread can be reading it.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+| `on` | `int` |  |  |
+
+*Calls:* [`freedom_write_dir`](gui.bui_shared.h.md#freedom_write_dir), [`hc_open`](src.http_cache.c.md#hc_open)
+
+*Called by:* [`ui_run_browser`](#ui_run_browser)
+
+---
+
 <a id="ui_run_browser"></a>
 
 ### `ui_run_browser`
 
-`function` | [gui/browser_ui.c:906](../../gui/browser_ui.c#L906)
+`function` | [gui/browser_ui.c:954](../../gui/browser_ui.c#L954)
 
 ```c
 ui_status ui_run_browser(const char *start_url_arg)
@@ -409,7 +436,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 **Returns:** `ui_status`
 
-*Calls:* [`apply_theme`](#apply_theme), [`now_ms`](#now_ms), [`aa_commit`](gui.bui_shared.h.md#aa_commit), [`build_host_filter`](gui.bui_shared.h.md#build_host_filter), [`build_impersonate_optin`](gui.bui_shared.h.md#build_impersonate_optin), [`build_js_filter`](gui.bui_shared.h.md#build_js_filter), [`clear_doc`](gui.bui_shared.h.md#clear_doc), [`do_load`](gui.bui_shared.h.md#do_load), [`drain_fetch_results`](gui.bui_shared.h.md#drain_fetch_results), [`ext_bg_start`](gui.bui_shared.h.md#ext_bg_start), [`ext_bg_stop`](gui.bui_shared.h.md#ext_bg_stop), [`ext_from_bg`](gui.bui_shared.h.md#ext_from_bg) and 52 more
+*Calls:* [`apply_theme`](#apply_theme), [`http_cache_enable`](#http_cache_enable), [`now_ms`](#now_ms), [`aa_commit`](gui.bui_shared.h.md#aa_commit), [`build_host_filter`](gui.bui_shared.h.md#build_host_filter), [`build_impersonate_optin`](gui.bui_shared.h.md#build_impersonate_optin), [`build_js_filter`](gui.bui_shared.h.md#build_js_filter), [`clear_doc`](gui.bui_shared.h.md#clear_doc), [`do_load`](gui.bui_shared.h.md#do_load), [`drain_fetch_results`](gui.bui_shared.h.md#drain_fetch_results), [`ext_bg_start`](gui.bui_shared.h.md#ext_bg_start), [`ext_bg_stop`](gui.bui_shared.h.md#ext_bg_stop) and 53 more
 
 *Called by:* [`main`](src.freedom.c.md#main)
 
@@ -419,7 +446,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `saving`
 
-`function` | [gui/browser_ui.c:931](../../gui/browser_ui.c#L931)
+`function` | [gui/browser_ui.c:979](../../gui/browser_ui.c#L979)
 
 ```c
 * disables saving (never clobber);
@@ -439,7 +466,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `redraws`
 
-`function` | [gui/browser_ui.c:1037](../../gui/browser_ui.c#L1037)
+`function` | [gui/browser_ui.c:1073](../../gui/browser_ui.c#L1073)
 
 ```c
 * so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A 4 KiB buffer overflows when * accumulated messages exceed that, since manual flushes
@@ -460,7 +487,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `moves`
 
-`function` | [gui/browser_ui.c:1050](../../gui/browser_ui.c#L1050)
+`function` | [gui/browser_ui.c:1086](../../gui/browser_ui.c#L1086)
 
 ```c
 * client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if (getenv("FREEDOM_NO_WL_GUARD") == NULL) w.wl_guard = wlg_start(w.display);
@@ -480,7 +507,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `flow`
 
-`function` | [gui/browser_ui.c:1403](../../gui/browser_ui.c#L1403)
+`function` | [gui/browser_ui.c:1439](../../gui/browser_ui.c#L1439)
 
 ```c
 * flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player frame drop);
@@ -500,7 +527,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `cost`
 
-`function` | [gui/browser_ui.c:1425](../../gui/browser_ui.c#L1425)
+`function` | [gui/browser_ui.c:1461](../../gui/browser_ui.c#L1461)
 
 ```c
 * measured cost (floor 33 ms = the existing ~30 fps ceiling): * cheap pages paint at...

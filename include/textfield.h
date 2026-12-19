@@ -49,13 +49,13 @@ void tf_clear(tf_field *f);
  * TF_ERR_NULL_ARG when f is NULL. */
 tf_status tf_insert(tf_field *f, char c);
 
-/* Deletes the byte before the cursor (no-op at the start). NULL-safe. */
+/* Deletes the character (UTF-8) before the cursor (no-op at the start). NULL-safe. */
 void tf_backspace(tf_field *f);
 
-/* Deletes the byte at the cursor (no-op at the end). NULL-safe. */
+/* Deletes the character at the cursor (no-op at the end). NULL-safe. */
 void tf_delete(tf_field *f);
 
-/* Moves the cursor by delta, saturating to [0, len]. NULL-safe. */
+/* Moves the cursor by delta characters, saturating to [0, len]. NULL-safe. */
 void tf_move(tf_field *f, long delta);
 
 /* Moves the cursor to the start / end. NULL-safe. */

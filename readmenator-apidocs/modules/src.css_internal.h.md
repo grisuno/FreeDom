@@ -215,7 +215,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 **Returns:** `* * It must exceed the most slots ANY single declaration can`
 
-*Called by:* [`ci_rebase_urls`](src.css_import.c.md#ci_rebase_urls), [`drx_compile`](src.dnr_regex.c.md#drx_compile), [`pf_scan`](src.prefetch.c.md#pf_scan), [`wh_on_notify`](src.ws_hub.c.md#wh_on_notify), [`wh_on_readable`](src.ws_hub.c.md#wh_on_readable), [`main`](tools.gen_psl.c.md#main)
+*Called by:* [`ci_rebase_urls`](src.css_import.c.md#ci_rebase_urls), [`drx_compile`](src.dnr_regex.c.md#drx_compile), [`he_rewrite`](src.hostedit.c.md#he_rewrite), [`pf_scan`](src.prefetch.c.md#pf_scan), [`wh_on_notify`](src.ws_hub.c.md#wh_on_notify), [`wh_on_readable`](src.ws_hub.c.md#wh_on_readable), [`main`](tools.gen_psl.c.md#main)
 
 ---
 
@@ -3417,8 +3417,6 @@ void font_list_alias(const css_sheet *sheet, const char *ls, char *out, size_t c
 | `out` | `char *` |  |  |
 | `cap` | `size_t` |  |  |
 
-*Called by:* [`apply_decl`](src.css_rebase.c.md#apply_decl)
-
 ---
 
 <a id="expand_fontfamily"></a>
@@ -3899,7 +3897,7 @@ proves no declaration in the rule was refused for lack of room.
 
 Meta declarations (spec/css_vars.md, "Alcance por elemento").
 
-They live in a rule's declaration array but never claim a cascade slot: P_META_CUSTOM is a `--name: value` declaration, P_META_VARSRC the raw text of a declaration whose value holds var(), followed by the [`span`](src.fmp4.c.md#span) declarations the page-global resolution produced. ival indexes the sheet's raw pool.
+They live in a rule's declaration array but never claim a cascade slot: P_META_CUSTOM is a `--name: value` declaration, P_META_VARSRC the raw text of a declaration whose value holds var(), followed by the `span` declarations the page-global resolution produced. ival indexes the sheet's raw pool.
 
 ---
 

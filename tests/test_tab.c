@@ -42,6 +42,8 @@
 #include "js_geom.h"
 #include "web_storage.h"
 
+#define CSS_FONT_PCT (CSS_FONT_ONE / 100)   /* one percent of a font-size */
+
 static const char HTML[] =
     "<!DOCTYPE html><html><head><title>Isolated</title></head>"
     "<body><div id=\"main\" class=\"box\"><p>Hola</p>"
@@ -1390,7 +1392,7 @@ static void test_load_carries_box_tree(void **state) {
     for (size_t i = 0; i < pv_count(p.view); ++i)
         if (pv_at(p.view, i)->kind == PV_INPUT) ctl = pv_at(p.view, i);
     assert_non_null(ctl);
-    assert_int_equal(ctl->font_scale, 150);
+    assert_int_equal(ctl->font_scale, 150 * CSS_FONT_PCT);
     assert_int_equal(ctl->fg_rgb, 0x0000ff);
     assert_int_equal(ctl->text_align, CSS_ALIGN_CENTER);
     assert_true(ctl->block_id >= 0);
@@ -3237,10 +3239,11 @@ static void test_computed_style_follows_dom_mutation(void **state) {
     assert_string_equal(v, "none");
     /* a <style> a script inserts later joins the cascade (the retained sheet is rebuilt) */
     cs_eval(t, "document.getElementById('b').className='box';"
-               "var st=document.createElement('style'); st.textContent='#a{display:inline-block}';"
+               "var st=document.createElement('style'); st.textContent='#a{display:inline-flex;width:99px}';"
                "document.head.appendChild(st);"
-               "getComputedStyle(document.getElementById('a')).display", v, sizeof v);
-    assert_string_equal(v, "inline-block");
+               "getComputedStyle(document.getElementById('b').appendChild(document.createElement('p'))).display+"
+               "'|'+getComputedStyle(document.getElementById('a')).display", v, sizeof v);
+    assert_string_equal(v, "block|flex");   /* a flex item is blockified */
     tab_close(t);
 }
 
@@ -3652,6 +3655,47 @@ static void test_host_keys_reach_focused_control(void **state) {
     expect_eval(t, "i.blur(); String(document.activeElement===document.body)", "true");
     expect_eval(t, "i.focus(); String(document.activeElement===i)", "true");
     tab_close(t);
+}
+
+/* Named access on the Window object (spec/js_named.md). */
+static void test_window_named_elements(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    static const char H[] = "<p id=x>X</p><p id=y>Y</p><p id=name>N</p><p id=w>W</p><script>var y=1;</script>";
+    assert_int_equal(tab_open(&t), TAB_OK);
+    assert_int_equal(tab_load_ex(t, H, sizeof H - 1, 1, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t, "[x.textContent, window.x===x, 'x' in window, y, typeof name, typeof nada, w.id].join()",
+                "X,true,true,1,string,undefined,w");
+    expect_eval(t, "(function(){ try{ nada; }catch(e){ return e.name; } })()", "ReferenceError");
+    expect_eval(t, "x.remove(); typeof x", "undefined");
+    expect_eval(t, "w=5; w+','+document.getElementById('w').id", "5,w");
+    tab_close(t);
+}
+
+/* autofocus (HTML 6.6.7): once loaded, the first focusable candidate takes the focus, with its
+ * event, unless the page already focused something; with or without page script. */
+static void test_autofocus_takes_focus_on_load(void **state) {
+    (void)state;
+    static const struct { const char *html; int js; const char *want; } C[] = {
+        { "<input id=a><input type=hidden autofocus><textarea id=b autofocus></textarea><input id=c autofocus>"
+          "<script>var n=0;b.onfocus=function(){n++}</script>", 1, "b1" },
+        { "<input id=a autofocus><input id=b><script>b.focus();var n=0</script>", 1, "b0" },
+        { "<input id=a><script>var n=0</script>", 1, "none0" },
+        { "<input id=a><input id=b autofocus>", 0, NULL },
+    };
+    for (size_t i = 0; i < sizeof C / sizeof C[0]; ++i) {
+        tab *t = NULL;
+        tab_page p;
+        assert_int_equal(tab_open(&t), TAB_OK);
+        assert_int_equal(tab_load_full(t, C[i].html, strlen(C[i].html), "https://site.test/", C[i].js, 0, 0, &p), TAB_OK);
+        if (i == 2) assert_int_equal(p.focus_node, DOM_NODE_NONE);
+        else assert_int_not_equal(p.focus_node, DOM_NODE_NONE);
+        tab_page_free(&p);
+        if (C[i].want != NULL) expect_eval(t, "(document.activeElement.id||'none')+n", C[i].want);
+        tab_close(t);
+    }
 }
 
 /* An iframe with no src, about:blank or srcdoc is same-origin: its contentWindow has a location
@@ -5358,7 +5402,7 @@ static void test_load_view_codec_full_roundtrip(void **state) {
              * the run carries no band of its own. */
             assert_true(r->block_id >= 0);
             assert_int_equal(pv_box_at(p.view, (size_t)r->block_id)->bg_rgb, 0x445566);
-            assert_int_equal(r->font_scale, 150);
+            assert_int_equal(r->font_scale, 150 * CSS_FONT_PCT);
             assert_int_equal(r->line_scale, 180);
             assert_int_equal(r->text_indent, 13);
             assert_int_equal(r->tab_size, 4);
@@ -5874,6 +5918,47 @@ static void test_anchor_target_js(void **state) {
     tab_close(t);
 }
 
+/* :focus, :hover and :active follow the script's focus and the pointer, and the view is derived again
+ * only when a rule can tell the difference (spec/css_select.md "Estado dinamico"). */
+static void test_dynamic_state_restyles(void **state) {
+    (void)state;
+    static const char html[] =
+        "<html><head><style>#i:focus ~ #l{display:none} .b:hover .m{display:block} .m{display:none}"
+        "#k:active{color:red}</style></head><body><input id=i><p id=l>label</p>"
+        "<div class=b id=b><span id=s>menu</span><p class=m id=m>open</p></div><p id=k>k</p><p id=z>z</p></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_ex(t, html, sizeof html - 1, 1, &p), TAB_OK);
+    tab_page_free(&p);
+    char v[64];
+#define SHOWN "var D=function(i){return getComputedStyle(document.getElementById(i)).display};"
+    cs_eval(t, SHOWN "document.getElementById('i').focus(); D('l')+'|'+document.querySelectorAll(':focus').length",
+            v, sizeof v);
+    assert_string_equal(v, "none|1");
+    cs_eval(t, SHOWN "document.getElementById('i').blur(); D('l')+'|'+D('m')", v, sizeof v);
+    assert_string_equal(v, "block|none");
+    cs_eval(t, "document.getElementById('s')._h", v, sizeof v);
+    dom_node_id s = (dom_node_id)atoi(v);
+    cs_eval(t, "document.getElementById('z')._h", v, sizeof v);
+    dom_node_id z = (dom_node_id)atoi(v);
+    assert_int_equal(tab_dispatch_mouse(t, s, "mouseover", 1, 1, -1, &p), TAB_OK);
+    size_t open_runs = pv_count(p.view);
+    tab_page_free(&p);
+    cs_eval(t, SHOWN "D('m')", v, sizeof v);
+    assert_string_equal(v, "block");
+    assert_int_equal(tab_dispatch_mouse(t, s, "mouseout", 1, 1, TAB_POINTER_LEFT_PAGE, &p), TAB_OK);
+    assert_true(pv_count(p.view) < open_runs);
+    tab_page_free(&p);
+    assert_int_equal(tab_dispatch_mouse(t, z, "mouseover", 1, 1, -1, &p), TAB_OK);
+    tab_page_free(&p);
+    cs_eval(t, SHOWN "D('m')", v, sizeof v);
+    assert_string_equal(v, "none");
+#undef SHOWN
+    tab_close(t);
+}
+
 int main(int argc, char **argv) {
     /* The worker re-execs /proc/self/exe (this very test binary), so the first thing
      * any tab-linking main() must do is run the worker when invoked as one. */
@@ -5994,6 +6079,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_geometry_never_reaches_untrusted_page),
         cmocka_unit_test(test_computed_style_reads_the_cascade_for_trusted_host),
         cmocka_unit_test(test_computed_style_follows_dom_mutation),
+        cmocka_unit_test(test_dynamic_state_restyles),
         cmocka_unit_test(test_computed_style_is_inline_only_for_untrusted_host),
         cmocka_unit_test(test_repl_panels_tree_styles_box),
         cmocka_unit_test(test_repl_net_lists_page_requests),
@@ -6009,6 +6095,8 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_host_click_is_a_mouse_event),
         cmocka_unit_test(test_pointer_drag_sequence),
         cmocka_unit_test(test_host_keys_reach_focused_control),
+        cmocka_unit_test(test_autofocus_takes_focus_on_load),
+        cmocka_unit_test(test_window_named_elements),
         cmocka_unit_test(test_headers_iterate_like_fetch),
         cmocka_unit_test(test_blank_iframe_window_has_location),
         cmocka_unit_test(test_webgl_draws_through_gpu_process),

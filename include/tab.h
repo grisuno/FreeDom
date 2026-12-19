@@ -458,6 +458,10 @@ tab_status tab_dispatch_event(tab *t, dom_node_id node_id,
                               const char *value,
                               tab_page *out);
 
+/* button of the last mouse event before the pointer leaves the page: the page's script sees -1, and
+ * :hover ends without waiting for the next element's event. */
+#define TAB_POINTER_LEFT_PAGE (-2)
+
 /* Dispatches a mouse DOM event on the loaded page's node_id. The worker fires any JS
  * handlers registered for that node and returns the re-derived view.
  * event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove",

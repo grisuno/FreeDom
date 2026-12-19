@@ -54,3 +54,11 @@ desnudo, que `hostblock` acepta), y borrar entradas.
 `he_cdn_kind_t he_cdn_kind(const char *url)`: `HE_CDN_CSS` / `HE_CDN_JS` / `HE_CDN_RES` por la extensión del ÚLTIMO
 segmento de la ruta (sin consulta ni fragmento, sin distinguir mayúsculas). Sin ruta, sin extensión, extensión larga
 o `NULL` ⇒ `HE_CDN_RES`. Pura, sin asignación; `fuzz-idn`.
+
+## `he_rewrite` — quitar, anular o añadir un host (ajustes)
+
+`he_rewrite(text, host, op, out, cap)` copia la lista sin ninguna mención a `host` ni a `!host` y
+añade al final lo que pide `op` (`DROP` nada, `ADD` `host`, `OFF` `!host`). Una línea que solo hablaba
+de ese host desaparece entera (con su IP y su comentario); los comentarios y las demás líneas salen
+byte a byte. `host` pasa la misma validación fail-closed que `he_make_line`. Un token `!host` no
+cuenta como host listado (`he_text_has_host`) ni se sugiere.

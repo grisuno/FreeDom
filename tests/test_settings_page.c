@@ -3,240 +3,223 @@
 #include <stddef.h>
 #include <setjmp.h>
 #include <cmocka.h>
+#include <math.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "settings_page.h"
 
-static const char TOK[] = "0123456789abcdef0123456789abcdef";
-
-static void base_state(stp_state *s, idn_config *id) {
-    memset(s, 0, sizeof *s);
-    idn_defaults(id);
-    s->identity = id;
-    memcpy(s->token, TOK, sizeof TOK);
-    s->js = STP_JS_ALLOWLIST;
-    s->remember_history = 1;
-    s->zoom_pct = 100;
-    s->n_allow = 101; s->n_js = 89; s->n_block = 98;
+static double measure(void *ctx, const char *s, size_t n, stp_font f) {
+    (void)ctx; (void)s;
+    static const double W[STP_FONT_COUNT] = { 7.0, 6.0, 12.0, 8.0 };
+    return (double)n * W[f];
 }
 
-static char *render(const stp_state *s) {
-    char *buf = malloc(STP_PAGE_MAX);
-    assert_non_null(buf);
-    size_t n = stp_render(s, buf, STP_PAGE_MAX);
-    assert_true(n > 0 && n < STP_PAGE_MAX);
-    assert_int_equal(strlen(buf), n);
-    return buf;
+static const char *const HOSTS[] = { "a.com", "b.org", "c.net" };
+static const char *const EXTS[] = { "reader", "ublock" };
+static const unsigned char EXT_ON[] = { 1, 0 };
+
+static stp_state base(stp_cat cat) {
+    stp_state s;
+    memset(&s, 0, sizeof s);
+    s.cat = cat;
+    s.js = STP_JS_ALLOWLIST;
+    s.zoom = "110%";
+    s.saved = "12 history entries.";
+    s.hosts = HOSTS; s.n_hosts = 3;
+    s.exts = EXTS; s.ext_on = EXT_ON; s.n_exts = 2;
+    s.ext_opts = EXTS; s.n_ext_opts = 1;
+    s.ua_now = "UA"; s.lang_now = "en";
+    return s;
 }
 
-/* The <input> whose name/value pair is given, as text up to its '>'. */
-static const char *find_input(const char *page, const char *name, const char *value) {
-    char needle[128];
-    if (value != NULL) snprintf(needle, sizeof needle, "name=\"%s\" value=\"%s\"", name, value);
-    else snprintf(needle, sizeof needle, "name=\"%s\"", name);
-    return strstr(page, needle);
+static stp_layout L;
+
+static const stp_item *item(stp_act a, int arg) {
+    int i = stp_find(&L, a, arg);
+    assert_true(i >= 0);
+    return &L.it[i];
 }
 
-static int input_checked(const char *page, const char *name, const char *value) {
-    const char *p = find_input(page, name, value);
-    assert_non_null(p);
-    const char *end = strchr(p, '>');
-    assert_non_null(end);
-    const char *c = strstr(p, " checked");
-    return c != NULL && c < end;
+static int has_label(const char *t) {
+    for (int i = 0; i < L.n; ++i) if (L.it[i].label != NULL && strcmp(L.it[i].label, t) == 0) return 1;
+    return 0;
 }
 
-static void test_renders_categories_token_and_state(void **state) {
-    (void)state;
-    stp_state s; idn_config id;
-    base_state(&s, &id);
-    s.theme = STP_THEME_DARK;
-    s.images = 1;
-    s.tor = 1;
-    s.cat = STP_CAT_PRIVACY;
-    char *p = render(&s);
-    assert_non_null(strstr(p, "<!doctype html>"));
-    assert_non_null(strstr(p, "<title>Settings</title>"));
-    for (int c = 0; c < STP_CAT_COUNT; ++c) {
-        char sec[64];
-        snprintf(sec, sizeof sec, "id=\"%s\"", stp_cat_name((stp_cat)c));
-        assert_non_null(strstr(p, sec));
+/* Every control is hit at its centre and at its corners, and no two overlap. */
+static void check_geometry(double w) {
+    for (int i = 0; i < L.n; ++i) {
+        const stp_item *a = &L.it[i];
+        assert_true(a->r.w >= 0.0 && a->r.h >= 0.0);
+        if (!a->fixed) assert_true(a->r.x >= L.side_w);
+        if (w >= STP_COMPACT_W) assert_true(a->r.x + a->r.w <= w + 0.5);
+        if (a->act == STP_ACT_NONE) continue;
+        double cy = a->r.y + a->r.h / 2.0;
+        if (cy >= 0.0) assert_ptr_equal(stp_hit(&L, a->r.x + a->r.w / 2.0, cy), a);
+        for (int k = i + 1; k < L.n; ++k) {
+            const stp_item *b = &L.it[k];
+            if (b->act == STP_ACT_NONE || b->fixed != a->fixed) continue;
+            int apart = a->r.x + a->r.w <= b->r.x || b->r.x + b->r.w <= a->r.x
+                     || a->r.y + a->r.h <= b->r.y || b->r.y + b->r.h <= a->r.y;
+            assert_true(apart);
+        }
     }
-    /* token travels in every form */
-    char tokf[96];
-    snprintf(tokf, sizeof tokf, "name=\"tok\" value=\"%s\"", TOK);
-    const char *t1 = strstr(p, tokf);
-    assert_non_null(t1);
-    assert_non_null(strstr(t1 + 1, tokf));
-    assert_non_null(find_input(p, "f", "general"));
-    assert_non_null(find_input(p, "f", "privacy"));
-    assert_non_null(find_input(p, "f", "network"));
-    assert_non_null(find_input(p, "cat", "privacy"));
-    assert_true(input_checked(p, "theme", "dark"));
-    assert_false(input_checked(p, "theme", "light"));
-    assert_true(input_checked(p, "js", "allowlist"));
-    assert_false(input_checked(p, "js", "on"));
-    assert_true(input_checked(p, "img", NULL));
-    assert_false(input_checked(p, "css", NULL));
-    assert_true(input_checked(p, "tor", NULL));
-    assert_false(input_checked(p, "i2p", NULL));
-    assert_true(input_checked(p, "hist", NULL));
-    /* the active category is the one shown; the others are hidden */
-    assert_non_null(strstr(p, "<section id=\"privacy\" class=\"cat on\""));
-    assert_non_null(strstr(p, "<section id=\"general\" class=\"cat\" hidden"));
-    /* list sizes are shown */
-    assert_non_null(strstr(p, "101"));
-    /* our own script and style, and no network reference at all */
-    assert_non_null(strstr(p, "<script>"));
-    assert_non_null(strstr(p, "<style>"));
-    assert_null(strstr(p, "http://"));
-    assert_null(strstr(p, "src=\"http"));
-    free(p);
 }
 
-static void test_escapes_user_strings(void **state) {
+static void test_every_category_lays_out(void **state) {
     (void)state;
-    stp_state s; idn_config id;
-    base_state(&s, &id);
-    assert_int_equal(idn_set_user_agent(&id, "Mozilla/5.0 \"><script>alert(1)</script>"), 0);
-    char *p = render(&s);
-    assert_null(strstr(p, "<script>alert"));
-    assert_non_null(strstr(p, "&lt;script&gt;alert(1)&lt;/script&gt;"));
-    assert_non_null(strstr(p, "&quot;&gt;"));
-    free(p);
+    for (int c = 0; c < STP_CAT_COUNT; ++c)
+        for (double w = 200.0; w <= 1600.0; w += 100.0) {
+            stp_state s = base((stp_cat)c);
+            stp_build(&s, w, 0.0, measure, NULL, &L);
+            assert_true(L.n > STP_CAT_COUNT && L.n < STP_MAX_ITEMS);
+            assert_true(has_label(stp_cat_title((stp_cat)c)));
+            assert_int_equal(item(STP_ACT_CAT, c)->on, 1);
+            assert_true(L.total_h > 100.0);
+            check_geometry(w);
+        }
 }
 
-static void test_render_fails_closed(void **state) {
+static void test_state_is_shown(void **state) {
     (void)state;
-    stp_state s; idn_config id;
-    base_state(&s, &id);
-    char small[256];
-    memset(small, 'x', sizeof small);
-    assert_int_equal(stp_render(&s, small, sizeof small), 0);
-    assert_int_equal(small[0], '\0');
-    assert_int_equal(stp_render(NULL, small, sizeof small), 0);
-    assert_int_equal(stp_render(&s, NULL, 0), 0);
-    s.identity = NULL;               /* defaults */
-    s.cat = (stp_cat)77;             /* out of range => general */
-    char *p = render(&s);
-    assert_non_null(strstr(p, "<section id=\"general\" class=\"cat on\""));
-    free(p);
+    stp_state s = base(STP_CAT_GENERAL);
+    s.theme = STP_THEME_DARK;
+    s.on = 1u << STP_OPT_IMAGES;
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    assert_int_equal(item(STP_ACT_THEME, STP_THEME_DARK)->on, 1);
+    assert_int_equal(item(STP_ACT_THEME, STP_THEME_LIGHT)->on, 0);
+    assert_int_equal(item(STP_ACT_OPT, STP_OPT_IMAGES)->on, 1);
+    assert_int_equal(item(STP_ACT_OPT, STP_OPT_CSS)->on, 0);
+    assert_string_equal(item(STP_ACT_ZOOM, 0)->label, "110%");
+    s.cat = STP_CAT_EXTENSIONS;
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    assert_int_equal(item(STP_ACT_EXT, 0)->on, 1);
+    assert_int_equal(item(STP_ACT_EXT, 1)->on, 0);
+    assert_string_equal(item(STP_ACT_EXT_OPTIONS, 0)->label, "reader");
 }
 
-static void test_parse_needs_token(void **state) {
+static void test_sites(void **state) {
     (void)state;
-    stp_changes c;
-    stp_parse("f=1&theme=dark&js=on&cat=network", TOK, &c);
-    assert_false(c.token_ok);
-    assert_int_equal(c.set, 0);
-    assert_int_equal(c.cat, STP_CAT_NETWORK);
-    assert_false(c.identity);
-    stp_parse("tok=0123456789abcdef0123456789abcdee&f=1&theme=dark", TOK, &c);
-    assert_false(c.token_ok);
-    assert_int_equal(c.set, 0);
-    stp_parse("tok=0123456789ABCDEF0123456789ABCDEF&f=1&theme=dark", TOK, &c);
-    assert_false(c.token_ok);
-    stp_parse(NULL, TOK, &c);
-    assert_false(c.token_ok);
-    assert_int_equal(c.cat, STP_CAT_GENERAL);
-    stp_parse("tok=0123456789abcdef0123456789abcdef&f=1", NULL, &c);
-    assert_false(c.token_ok);
+    stp_state s = base(STP_CAT_SITES);
+    s.list = STP_LIST_BLOCK;
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    assert_int_equal(item(STP_ACT_LIST, STP_LIST_BLOCK)->on, 1);
+    assert_true(has_label("b.org"));
+    const stp_item *del = item(STP_ACT_HOST_DEL, 1);
+    assert_ptr_equal(stp_hit(&L, del->r.x + 1.0, del->r.y + 1.0), del);
+    assert_null(stp_hit(&L, del->r.x - 5.0, del->r.y + 5.0));     /* the row itself does nothing */
+    s.n_hosts = 0;
+    s.hosts_more = NULL;
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    assert_int_equal(stp_find(&L, STP_ACT_HOST_DEL, 0), -1);
+    assert_true(has_label("No site here."));
+    static const char *many[5000];
+    for (size_t i = 0; i < 5000; ++i) many[i] = "x.com";
+    s.hosts = many; s.n_hosts = 5000;
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    assert_int_equal(stp_find(&L, STP_ACT_HOST_DEL, STP_MAX_HOSTS), -1);
+    assert_true(stp_find(&L, STP_ACT_OPT, STP_OPT_AA_RES) >= 0);  /* what follows still fits */
 }
 
-static void test_parse_full_form(void **state) {
+static void test_search_spans_categories(void **state) {
     (void)state;
-    stp_changes c;
-    char q[512];
-    snprintf(q, sizeof q, "tok=%s&cat=privacy&f=general&f=privacy&f=network&theme=sepia&img=on&js=on&tor=on&ua=x&lang=", TOK);
-    stp_parse(q, TOK, &c);
-    assert_true(c.token_ok);
-    assert_int_equal(c.cat, STP_CAT_PRIVACY);
-    unsigned all = STP_SET_THEME | STP_SET_FORCE | STP_SET_IMAGES | STP_SET_CSS | STP_SET_READER
-                 | STP_SET_JS | STP_SET_HISTORY | STP_SET_TOR | STP_SET_I2P;
-    assert_int_equal(c.set, all);
-    assert_int_equal(c.theme, STP_THEME_SEPIA);
-    assert_int_equal(c.js, STP_JS_ON);
-    assert_true(c.images);
-    assert_true(c.tor);
-    assert_false(c.author_css);    /* absent box in a full form = off */
-    assert_false(c.remember_history);
-    assert_false(c.i2p);
-    assert_true(c.identity);
-    assert_false(c.clear_history);
+    stp_state s = base(STP_CAT_ABOUT);
+    s.search = "  tOR exit";
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    assert_true(has_label("Network"));
+    assert_true(stp_find(&L, STP_ACT_OPT, STP_OPT_TOR) >= 0);
+    assert_int_equal(stp_find(&L, STP_ACT_OPT, STP_OPT_I2P), -1);
+    assert_false(has_label("Appearance"));
+    check_geometry(1000.0);
+    s.search = "zzzz";
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    assert_true(has_label("No setting matches your search."));
+    s.search = "   ";
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    assert_true(has_label("Keyboard shortcuts"));
 }
 
-static void test_parse_rejects_unknown_values(void **state) {
+static void test_scroll_moves_content_not_sidebar(void **state) {
     (void)state;
-    stp_changes c;
-    char q[512];
-    snprintf(q, sizeof q, "tok=%s&f=general&theme=neon&js=maybe", TOK);
-    stp_parse(q, TOK, &c);
-    assert_true(c.token_ok);
-    assert_false(c.set & STP_SET_THEME);
-    assert_false(c.set & STP_SET_JS);
-    assert_true(c.set & STP_SET_IMAGES);
-    assert_false(c.images);
-    /* a section's marker implies only ITS boxes off */
-    assert_false(c.set & STP_SET_TOR);
-    assert_false(c.set & STP_SET_HISTORY);
-    snprintf(q, sizeof q, "tok=%s&f=network&i2p=on", TOK);
-    stp_parse(q, TOK, &c);
-    assert_int_equal(c.set, STP_SET_TOR | STP_SET_I2P);
-    assert_true(c.i2p);
-    assert_false(c.tor);
-    snprintf(q, sizeof q, "tok=%s&f=bogus&img=on", TOK);
-    stp_parse(q, TOK, &c);
-    assert_int_equal(c.set, STP_SET_IMAGES);
-    /* without the full-form marker, boxes are not implied off */
-    snprintf(q, sizeof q, "tok=%s&clear=1&cat=privacy", TOK);
-    stp_parse(q, TOK, &c);
-    assert_true(c.token_ok);
-    assert_int_equal(c.set, 0);
-    assert_true(c.clear_history);
-    assert_false(c.identity);
-    /* percent-encoded keys and a hostile cat */
-    snprintf(q, sizeof q, "tok=%s&th%%65me=dark&cat=%%3Cx%%3E", TOK);
-    stp_parse(q, TOK, &c);
-    assert_int_equal(c.theme, STP_THEME_DARK);
-    assert_true(c.set & STP_SET_THEME);
-    assert_int_equal(c.cat, STP_CAT_GENERAL);
-    /* identity reset form */
-    snprintf(q, sizeof q, "tok=%s&reset=1", TOK);
-    stp_parse(q, TOK, &c);
-    assert_true(c.identity);
+    stp_state s = base(STP_CAT_PRIVACY);
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    double nav = item(STP_ACT_CAT, 1)->r.y, js = item(STP_ACT_JS, 0)->r.y;
+    stp_build(&s, 1000.0, 120.0, measure, NULL, &L);
+    assert_true(item(STP_ACT_CAT, 1)->r.y == nav);
+    assert_true(fabs(item(STP_ACT_JS, 0)->r.y - (js - 120.0)) < 1e-9);
+    check_geometry(1000.0);
 }
 
-static void test_token_helpers(void **state) {
+static void test_keyboard_focus(void **state) {
     (void)state;
-    assert_true(stp_token_ok(TOK, TOK));
-    assert_false(stp_token_ok(TOK, "0123456789abcdef0123456789abcdeF"));
-    assert_false(stp_token_ok("abc", "abc"));
-    assert_false(stp_token_ok(NULL, TOK));
-    assert_false(stp_token_ok("zz23456789abcdef0123456789abcdef", "zz23456789abcdef0123456789abcdef"));
-    unsigned char b[STP_TOKEN_LEN / 2];
-    for (size_t i = 0; i < sizeof b; ++i) b[i] = (unsigned char)(i * 17 + 1);
-    char t[STP_TOKEN_LEN + 1];
-    stp_token_from_bytes(b, t);
-    assert_int_equal(strlen(t), STP_TOKEN_LEN);
-    assert_true(stp_token_ok(t, t));
-    assert_int_equal(strncmp(t, "0112", 4), 0);
-    assert_int_equal(stp_cat_from_name("identity", 8), STP_CAT_IDENTITY);
-    assert_int_equal(stp_cat_from_name("identityx", 9), STP_CAT_GENERAL);
-    assert_int_equal(stp_cat_from_name(NULL, 3), STP_CAT_GENERAL);
-    assert_string_equal(stp_cat_name((stp_cat)-3), "general");
+    stp_state s = base(STP_CAT_GENERAL);
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    int first = stp_step(&L, -1, 1), last = stp_step(&L, -1, -1), seen = 1;
+    assert_int_equal(L.it[first].arg, STP_F_SEARCH);
+    for (int i = stp_step(&L, first, 1); i != first; i = stp_step(&L, i, 1)) ++seen;
+    int n = 0;
+    for (int i = 0; i < L.n; ++i) n += L.it[i].act != STP_ACT_NONE;
+    assert_int_equal(seen, n);
+    assert_int_equal(stp_step(&L, last, 1), first);
+    assert_int_equal(stp_step(&L, first, -1), last);
+    assert_int_equal(stp_step(NULL, 0, 1), -1);
+}
+
+static void test_wrap(void **state) {
+    (void)state;
+    size_t len;
+    const char *t = "one two  three";
+    size_t n = stp_wrap(t, 7.0 * 8.0, STP_FONT_BODY, measure, NULL, &len);
+    assert_int_equal(len, 7);
+    assert_int_equal(n, 9);
+    assert_int_equal(stp_wrap(t + n, 1000.0, STP_FONT_BODY, measure, NULL, &len), 5);
+    n = stp_wrap("\xC3\xB1\xC3\xB1\xC3\xB1", 15.0, STP_FONT_BODY, measure, NULL, &len);
+    assert_int_equal(n, 2);                                       /* a whole character */
+    n = stp_wrap("abc", 0.0, STP_FONT_BODY, measure, NULL, &len);
+    assert_int_equal(n, 1);                                       /* always advances */
+    assert_int_equal(stp_wrap("", 10.0, STP_FONT_BODY, measure, NULL, &len), 0);
+}
+
+static void test_query_only_chooses_the_category(void **state) {
+    (void)state;
+    assert_int_equal(stp_cat_from_query("cat=sites"), STP_CAT_SITES);
+    assert_int_equal(stp_cat_from_query("js=on&cat=network#x"), STP_CAT_NETWORK);
+    assert_int_equal(stp_cat_from_query("cat=sitesx"), STP_CAT_GENERAL);
+    assert_int_equal(stp_cat_from_query("xcat=sites"), STP_CAT_GENERAL);
+    assert_int_equal(stp_cat_from_query(NULL), STP_CAT_GENERAL);
+    assert_string_equal(stp_cat_name((stp_cat)99), "general");
+    assert_string_equal(stp_list_file(STP_LIST_JS), "js.conf");
+}
+
+static void test_hostile_sizes(void **state) {
+    (void)state;
+    stp_state s = base((stp_cat)77);
+    s.list = (stp_list)-3;
+    const double bad[] = { NAN, INFINITY, -INFINITY, -5.0, 0.0, 1e300 };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) {
+        stp_build(&s, bad[i], bad[(i + 1) % 6], measure, NULL, &L);
+        assert_true(isfinite(L.total_h));
+        (void)stp_hit(&L, bad[i], bad[i]);
+    }
+    stp_build(NULL, 100.0, 0.0, measure, NULL, &L);
+    assert_int_equal(L.n, 0);
+    stp_build(&s, 100.0, 0.0, NULL, NULL, &L);
+    assert_int_equal(L.n, 0);
+    stp_build(&s, 100.0, 0.0, measure, NULL, NULL);
+    assert_null(stp_hit(NULL, 1.0, 1.0));
 }
 
 int main(void) {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_renders_categories_token_and_state),
-        cmocka_unit_test(test_escapes_user_strings),
-        cmocka_unit_test(test_render_fails_closed),
-        cmocka_unit_test(test_parse_needs_token),
-        cmocka_unit_test(test_parse_full_form),
-        cmocka_unit_test(test_parse_rejects_unknown_values),
-        cmocka_unit_test(test_token_helpers),
+        cmocka_unit_test(test_every_category_lays_out),
+        cmocka_unit_test(test_state_is_shown),
+        cmocka_unit_test(test_sites),
+        cmocka_unit_test(test_search_spans_categories),
+        cmocka_unit_test(test_scroll_moves_content_not_sidebar),
+        cmocka_unit_test(test_keyboard_focus),
+        cmocka_unit_test(test_wrap),
+        cmocka_unit_test(test_query_only_chooses_the_category),
+        cmocka_unit_test(test_hostile_sizes),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

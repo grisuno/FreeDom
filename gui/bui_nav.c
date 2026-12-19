@@ -47,12 +47,6 @@ static void tab_new_from_page(browser_window *w, const char *url, nav_cause why)
 }
 
 static void follow_link(browser_window *w, const char *href) {
-    /* The settings page's own category links; a remote page never gets here (ln_resolve
-     * blocks about:), and only the internal page itself is on screen when this runs. */
-    if (w->config_page && w->cur_top == NULL && ab_classify(href, NULL) == AB_PREFERENCES) {
-        open_internal(w, href);
-        return;
-    }
     ln_result res;
     if (ln_resolve(browser_current_url(&w->bs), href, &res) != LN_OK) return;
     if (res.action == LN_BLOCKED) {

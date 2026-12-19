@@ -141,8 +141,22 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
                 double mr = bx_lp_px(bd->box_r, bd->box_r_pct, cbw) - pr;
                 double shrink = gw[a] + (ml > 0.0 ? ml : 0.0) + (mr > 0.0 ? mr : 0.0);
                 if (shrink < W) W = shrink;
+                /* min-width floors the used width (CSS 2.1 10.4) before the content is laid out in
+                 * it: YouTube's suggestion list (`min-width:492px`) laid its rows at their text. */
+                if (bd->box_min_w > 0) {
+                    double mnw = (double)bd->box_min_w + (ml > 0.0 ? ml : 0.0) + (mr > 0.0 ? mr : 0.0);
+                    if (bd->box_sizing != CSS_BOXS_BORDER)
+                        mnw += pl + pr + box_edge_px(bd->bord_lw) + box_edge_px(bd->bord_rw);
+                    if (W < mnw) W = mnw;
+                }
             }
             if (W < 1.0) W = 1.0;
+            /* A max-width is a share of the containing block, not of the shrunk column. */
+            if (bd->box_mw_pct != 0) {
+                double cap = bx_width_cap(bd->box_mw, bd->box_mw_pct, cbw);
+                vboxes[a].box_mw = (cap >= 1.0) ? (int)(cap + 0.5) : 0;
+                vboxes[a].box_mw_pct = 0;
+            }
 
             vboxes[a].position = BT_POS_STATIC;
             vboxes[a].parent_id = -1;
@@ -242,6 +256,9 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
             double mb = (bd->box_mb != PV_LEN_UNSET) ? bx_lp_px(bd->box_mb, bd->box_mb_pct, cbw) : 0.0;
             double dx = right_anchored ? px - bx0 - mr : px;
             double dy = bottom_anchored ? py - by0 - mb : py;
+            if (both_w && declared_w && bd->box_center) dx += bt_abs_auto_shift(avail_w, W, 1);
+            if (both_h && bd->box_mt == PV_LEN_AUTO && bd->box_mb == PV_LEN_AUTO)
+                dy += bt_abs_auto_shift(avail_h, gh[a], 0);
             subs[a].L = Ls;
             subs[a].dx = dx;
             subs[a].dy = dy;
@@ -596,28 +613,27 @@ void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
  * box its author declared (`*pending` = 1), 0 when it has none. ONE answer for the painter
  * and for page JS geometry: a lazy loader observes the box before it asks for the file. */
 int image_row_rect(const browser_window *w, const rd_block *blk, double left, double ry,
-                   double content_w, double *x, double *y, double *dw, double *dh, int *pending) {
+                   double content_w, int flexed, double *x, double *y, double *dw, double *dh, int *pending) {
     repl_edges ed = replaced_edges(w->doc, blk, content_w);
-    double box_w = content_w - repl_edges_x(&ed);
+    double box_w = repl_avail(w->doc, blk, &ed, content_w, flexed);
     *pending = !image_display_size(w, blk, box_w, dw, dh);
     if (*pending && !placeholder_display_size(w->doc, blk, box_w, dw, dh)) return 0;
-    double ax = repl_row_shift(w->doc, blk, box_w - *dw);
+    double ax = repl_row_shift(w->doc, blk, content_w - repl_edges_x(&ed) - *dw);
     *x = left + ed.ml + ed.bl + ed.pl + ax;
     *y = ry + ed.mt + ed.bt + ed.pt;
     return 1;
 }
 
 void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
-                            double left, double ry, double content_w, double row_h) {
+                            double left, double ry, double content_w, double row_h, int flexed) {
     const ui_theme *th = &w->theme;
-    (void)row_h;
     repl_edges ed = replaced_edges(w->doc, blk, content_w);
-    double box_w = content_w - repl_edges_x(&ed);
+    double box_w = repl_avail(w->doc, blk, &ed, content_w, flexed);
     double ox = ed.ml + ed.bl + ed.pl, oy = ed.mt + ed.bt + ed.pt;
 
     double dw, dh, ix, iy;
     int pending = 0;
-    if (image_row_rect(w, blk, left, ry, content_w, &ix, &iy, &dw, &dh, &pending) && !pending) {
+    if (image_row_rect(w, blk, left, ry, content_w, flexed, &ix, &iy, &dw, &dh, &pending) && !pending) {
         repl_fx fx;
         if (!repl_fx_begin(cr, w, blk, &ed, ix, iy, dw, dh, &fx)) return;
         paint_replaced_frame(cr, w->doc, blk, &ed, ix, iy, dw, dh);
@@ -646,7 +662,7 @@ void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
      * is shown only when it fits inside the reserved box. */
     double pdw, pdh;
     if (placeholder_display_size(w->doc, blk, box_w, &pdw, &pdh)) {
-        double ax = repl_row_shift(w->doc, blk, box_w - pdw);
+        double ax = repl_row_shift(w->doc, blk, content_w - repl_edges_x(&ed) - pdw);
         double bx = left + ox + ax, by = ry + oy;
         paint_replaced_frame(cr, w->doc, blk, &ed, bx, by, pdw, pdh);
         /* HTML 4.8.4.4: an unavailable image is its reserved box with its `alt`

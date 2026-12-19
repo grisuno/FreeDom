@@ -8,19 +8,19 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 - Status: unanswered
 
-### Q: What does tab_internal.h depend on, and what depends on it? (51 connections)
+### Q: What does bui_shared.h depend on, and what depends on it? (35 connections)
 
 - Status: unanswered
 
-### Q: What does css.h depend on, and what depends on it? (47 connections)
+### Q: What does tab_internal.h depend on, and what depends on it? (52 connections)
 
 - Status: unanswered
 
-### Q: How are the 104 files in 'include: tab' related to each other?
+### Q: How are the 104 files in 'src: tab_internal' related to each other?
 
 - Status: unanswered
 
-### Q: Why are fuzz_style_set.c and fuzz_wire_identity.c connected through 11 hops across 5 communities?
+### Q: Why are fuzz_css_nest.c and fuzz_wire_identity.c connected through 10 hops across 4 communities?
 
 - Status: unanswered
 

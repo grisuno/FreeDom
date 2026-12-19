@@ -1,10 +1,10 @@
 # `gui/bui_paint.c`
 
-> Source: [gui/bui_paint.c:1](../../gui/bui_paint.c#L1) | language `c` | coverage 21.7% | [API index](../index.md)
+> Source: [gui/bui_paint.c:1](../../gui/bui_paint.c#L1) | language `c` | coverage 25.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`row_align_offset`](#row_align_offset), [`align_inline_boxes`](#align_inline_boxes), [`upstream`](#upstream), [`box_path`](#box_path), [`rect`](#rect), [`text`](#text), [`spaced`](#spaced), [`paint_box_decoration`](#paint_box_decoration), [`layer`](#layer), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`exactly`](#exactly), [`fip_clear_hits`](#fip_clear_hits), [`fip_sync`](#fip_sync), [`fip_reveal`](#fip_reveal), [`paint_content_row`](#paint_content_row), [`paint_content_row_ex`](#paint_content_row_ex), [`bg`](#bg), [`ov_box_clips`](#ov_box_clips)
+- **Functions:** [`row_align_offset`](#row_align_offset), [`align_inline_boxes`](#align_inline_boxes), [`upstream`](#upstream), [`box_path`](#box_path), [`rect`](#rect), [`text`](#text), [`spaced`](#spaced), [`snap_to_device`](#snap_to_device), [`paint_box_decoration`](#paint_box_decoration), [`layer`](#layer), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`exactly`](#exactly), [`fip_clear_hits`](#fip_clear_hits), [`fip_sync`](#fip_sync), [`fip_reveal`](#fip_reveal), [`paint_content_row`](#paint_content_row), [`paint_content_row_ex`](#paint_content_row_ex), [`bg`](#bg), [`ov_box_clips`](#ov_box_clips)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -19,9 +19,10 @@ flowchart LR
     n_gui_bui_paint_c__box_path(["box_path"])
     n_gui_bui_paint_c__paint_box_decoration(["paint_box_decoration"])
     n_gui_bui_paint_c__cairo_set_dash(["cairo_set_dash"])
-    n_gui_bui_paint_c__cairo_set_dash_606(["cairo_set_dash"])
-    n_gui_bui_paint_c__cairo_set_dash_698(["cairo_set_dash"])
-    n_gui_bui_paint_c__cairo_set_dash_700(["cairo_set_dash"])
+    n_gui_bui_paint_c__snap_to_device(["snap_to_device"])
+    n_gui_bui_paint_c__cairo_set_dash_639(["cairo_set_dash"])
+    n_gui_bui_paint_c__cairo_set_dash_731(["cairo_set_dash"])
+    n_gui_bui_paint_c__cairo_set_dash_733(["cairo_set_dash"])
     n_gui_bui_paint_c__fip_sync(["fip_sync"])
     n_gui_bui_paint_c__fip_clear_hits(["fip_clear_hits"])
     n_gui_bui_paint_c__paint_content_row(["paint_content_row"])
@@ -39,15 +40,14 @@ flowchart LR
     n_gui_bui_shared_h__paint_box_borders["bui_shared.paint_box_borders"]
     n_gui_bui_theme_c__rgb_from_packed["bui_theme.rgb_from_packed"]
     n_src_find_text_c__ft_search["find_text.ft_search"]
-    n_gui_bui_paint_c__fip_reveal(["fip_reveal"])
-    n_gui_bui_shared_h__page_gutter["bui_shared.page_gutter"]
     n_gui_bui_paint_c__align_inline_boxes --> n_gui_bui_paint_c__row_align_offset
     n_gui_bui_paint_c__spaced --> n_gui_bui_paint_c__box_path
     n_gui_bui_paint_c__paint_box_decoration --> n_gui_bui_paint_c__box_path
     n_gui_bui_paint_c__paint_box_decoration --> n_gui_bui_paint_c__cairo_set_dash
-    n_gui_bui_paint_c__cairo_set_dash_606 --> n_gui_bui_paint_c__cairo_set_dash
-    n_gui_bui_paint_c__cairo_set_dash_698 --> n_gui_bui_paint_c__cairo_set_dash
-    n_gui_bui_paint_c__cairo_set_dash_700 --> n_gui_bui_paint_c__cairo_set_dash
+    n_gui_bui_paint_c__paint_box_decoration --> n_gui_bui_paint_c__snap_to_device
+    n_gui_bui_paint_c__cairo_set_dash_639 --> n_gui_bui_paint_c__cairo_set_dash
+    n_gui_bui_paint_c__cairo_set_dash_731 --> n_gui_bui_paint_c__cairo_set_dash
+    n_gui_bui_paint_c__cairo_set_dash_733 --> n_gui_bui_paint_c__cairo_set_dash
     n_gui_bui_paint_c__fip_sync --> n_gui_bui_paint_c__fip_clear_hits
     n_gui_bui_paint_c__paint_content_row --> n_gui_bui_paint_c__paint_content_row_ex
     n_gui_bui_paint_c__paint_content_row_ex --> n_gui_bui_paint_c__row_align_offset
@@ -64,7 +64,6 @@ flowchart LR
     n_gui_bui_paint_c__paint_box_decoration -.-> n_gui_bui_shared_h__paint_box_borders
     n_gui_bui_paint_c__paint_box_decoration -.-> n_gui_bui_theme_c__rgb_from_packed
     n_gui_bui_paint_c__fip_sync -.-> n_src_find_text_c__ft_search
-    n_gui_bui_paint_c__fip_reveal -.-> n_gui_bui_shared_h__page_gutter
 ```
 
 ## Functions
@@ -103,7 +102,7 @@ Horizontal shift a row's text gets from author text-align (center/right): the sl
 
 ### `align_inline_boxes`
 
-`function` | [gui/bui_paint.c:23](../../gui/bui_paint.c#L23)
+`function` | [gui/bui_paint.c:36](../../gui/bui_paint.c#L36)
 
 ```c
 void align_inline_boxes(rc_layout *L, double content_w)
@@ -124,7 +123,7 @@ void align_inline_boxes(rc_layout *L, double content_w)
 
 ### `upstream`
 
-`function` | [gui/bui_paint.c:60](../../gui/bui_paint.c#L60)
+`function` | [gui/bui_paint.c:78](../../gui/bui_paint.c#L78)
 
 ```c
 * upstream (see spec/css.md). */ void box_path4(cairo_t *cr, double x, double y, double w, double...
@@ -146,7 +145,7 @@ void align_inline_boxes(rc_layout *L, double content_w)
 
 ### `box_path`
 
-`function` | [gui/bui_paint.c:88](../../gui/bui_paint.c#L88)
+`function` | [gui/bui_paint.c:106](../../gui/bui_paint.c#L106)
 
 ```c
 void box_path(cairo_t *cr, double x, double y, double w, double h, double r)
@@ -175,7 +174,7 @@ One radius for all four corners: the shape every non-border-radius caller (shado
 
 ### `rect`
 
-`function` | [gui/bui_paint.c:267](../../gui/bui_paint.c#L267)
+`function` | [gui/bui_paint.c:285](../../gui/bui_paint.c#L285)
 
 ```c
 * across rect (x,y,w,h): the gradient line runs through the rect center, long * enough that the first/last stops land on the corners. Stops at explicit * 0-1000 positions (pos1000, -1 or NULL = evenly
@@ -191,7 +190,7 @@ One radius for all four corners: the shape every non-border-radius caller (shado
 
 ### `text`
 
-`function` | [gui/bui_paint.c:271](../../gui/bui_paint.c#L271)
+`function` | [gui/bui_paint.c:289](../../gui/bui_paint.c#L289)
 
 ```c
 * fill and gradient text (2026-07-19). */ cairo_pattern_t *bui_linear_grad(double x, double y, do...
@@ -213,7 +212,7 @@ One radius for all four corners: the shape every non-border-radius caller (shado
 
 ### `spaced`
 
-`function` | [gui/bui_paint.c:344](../../gui/bui_paint.c#L344)
+`function` | [gui/bui_paint.c:362](../../gui/bui_paint.c#L362)
 
 ```c
 * or evenly spaced (bui_grad_color_at). */ static void bui_paint_conic(cairo_t *cr, double x, dou...
@@ -225,11 +224,39 @@ One radius for all four corners: the shape every non-border-radius caller (shado
 
 ---
 
+<a id="snap_to_device"></a>
+
+### `snap_to_device`
+
+`function` | [gui/bui_paint.c:517](../../gui/bui_paint.c#L517)
+
+```c
+void snap_to_device(cairo_t *cr, double *x, double *y, double *w, double *h)
+```
+
+Moves a rectangle's edges to whole device pixels, as Firefox does at paint time: a 1px border on a fractional edge was a 2px grey smear.
+
+A rotated or skewed space has no pixel edges to move to.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `x` | `double *` |  |  |
+| `y` | `double *` |  |  |
+| `w` | `double *` |  |  |
+| `h` | `double *` |  |  |
+
+*Called by:* [`paint_box_decoration`](#paint_box_decoration)
+
+---
+
 <a id="paint_box_decoration"></a>
 
 ### `paint_box_decoration`
 
-`function` | [gui/bui_paint.c:497](../../gui/bui_paint.c#L497)
+`function` | [gui/bui_paint.c:529](../../gui/bui_paint.c#L529)
 
 ```c
 void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy, const ui_bg_image *bgimg, const ui_bg_image *bgimg2, const ui_theme *th)
@@ -247,7 +274,7 @@ void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy, c
 | `bgimg2` | `ui_bg_image *` |  |  |
 | `th` | `ui_theme *` |  |  |
 
-*Calls:* [`box_path`](#box_path), [`cairo_set_dash`](#cairo_set_dash), [`border_default_color`](gui.bui_shared.h.md#border_default_color), [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_line_visible`](gui.bui_shared.h.md#box_line_visible), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`box_path4`](gui.bui_shared.h.md#box_path4), [`content_font`](gui.bui_shared.h.md#content_font), [`paint_box_borders`](gui.bui_shared.h.md#paint_box_borders), [`rgb_from_packed`](gui.bui_theme.c.md#rgb_from_packed)
+*Calls:* [`box_path`](#box_path), [`cairo_set_dash`](#cairo_set_dash), [`snap_to_device`](#snap_to_device), [`border_default_color`](gui.bui_shared.h.md#border_default_color), [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_line_visible`](gui.bui_shared.h.md#box_line_visible), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`box_path4`](gui.bui_shared.h.md#box_path4), [`content_font`](gui.bui_shared.h.md#content_font), [`paint_box_borders`](gui.bui_shared.h.md#paint_box_borders), [`rgb_from_packed`](gui.bui_theme.c.md#rgb_from_packed)
 
 ---
 
@@ -255,7 +282,7 @@ void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy, c
 
 ### `layer`
 
-`function` | [gui/bui_paint.c:567](../../gui/bui_paint.c#L567)
+`function` | [gui/bui_paint.c:600](../../gui/bui_paint.c#L600)
 
 ```c
 * first layer (CSS multi-background: the first declared URL is the topmost) * and OVER bg_rgb/gradient, UNDER the border. Same sizing/repeat/position * as the first layer, using the SAME rc_box fields
@@ -275,7 +302,7 @@ void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy, c
 
 ### `cairo_set_dash`
 
-`function` | [gui/bui_paint.c:603](../../gui/bui_paint.c#L603)
+`function` | [gui/bui_paint.c:636](../../gui/bui_paint.c#L636)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -295,7 +322,7 @@ cairo_set_dash(cr, (double[])
 
 ### `cairo_set_dash`
 
-`function` | [gui/bui_paint.c:606](../../gui/bui_paint.c#L606)
+`function` | [gui/bui_paint.c:639](../../gui/bui_paint.c#L639)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -315,7 +342,7 @@ cairo_set_dash(cr, (double[])
 
 ### `cairo_set_dash`
 
-`function` | [gui/bui_paint.c:698](../../gui/bui_paint.c#L698)
+`function` | [gui/bui_paint.c:731](../../gui/bui_paint.c#L731)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -335,7 +362,7 @@ cairo_set_dash(cr, (double[])
 
 ### `cairo_set_dash`
 
-`function` | [gui/bui_paint.c:700](../../gui/bui_paint.c#L700)
+`function` | [gui/bui_paint.c:733](../../gui/bui_paint.c#L733)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -355,7 +382,7 @@ cairo_set_dash(cr, (double[])
 
 ### `exactly`
 
-`function` | [gui/bui_paint.c:721](../../gui/bui_paint.c#L721)
+`function` | [gui/bui_paint.c:754](../../gui/bui_paint.c#L754)
 
 ```c
 * the resolved size exactly (like the SVG path above): routing through * paint_image_row would re-resolve a % width and compound it (tanda 42). */ repl_edges ed = replaced_edges(w->doc, blk, 0.0);
@@ -375,7 +402,7 @@ cairo_set_dash(cr, (double[])
 
 ### `fip_clear_hits`
 
-`function` | [gui/bui_paint.c:783](../../gui/bui_paint.c#L783)
+`function` | [gui/bui_paint.c:816](../../gui/bui_paint.c#L816)
 
 ```c
 void fip_clear_hits(browser_window *w)
@@ -395,7 +422,7 @@ void fip_clear_hits(browser_window *w)
 
 ### `fip_sync`
 
-`function` | [gui/bui_paint.c:822](../../gui/bui_paint.c#L822)
+`function` | [gui/bui_paint.c:855](../../gui/bui_paint.c#L855)
 
 ```c
 void fip_sync(browser_window *w, const rc_layout *L)
@@ -420,7 +447,7 @@ Keeps the current match index when it is still in range.
 
 ### `fip_reveal`
 
-`function` | [gui/bui_paint.c:872](../../gui/bui_paint.c#L872)
+`function` | [gui/bui_paint.c:905](../../gui/bui_paint.c#L905)
 
 ```c
 void fip_reveal(browser_window *w, double content_h)
@@ -443,7 +470,7 @@ Scrolls the current match into view (a third of the way down) when it is outside
 
 ### `paint_content_row`
 
-`function` | [gui/bui_paint.c:882](../../gui/bui_paint.c#L882)
+`function` | [gui/bui_paint.c:915](../../gui/bui_paint.c#L915)
 
 ```c
 void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_row *r, double left, double ry, double content_w, double band_w)
@@ -470,7 +497,7 @@ void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L, const
 
 ### `paint_content_row_ex`
 
-`function` | [gui/bui_paint.c:888](../../gui/bui_paint.c#L888)
+`function` | [gui/bui_paint.c:921](../../gui/bui_paint.c#L921)
 
 ```c
 void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_row *r, double left, double ry, double content_w, double band_w, int mode)
@@ -500,7 +527,7 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L, co
 
 ### `bg`
 
-`function` | [gui/bui_paint.c:943](../../gui/bui_paint.c#L943)
+`function` | [gui/bui_paint.c:976](../../gui/bui_paint.c#L976)
 
 ```c
 * its own DISTINCT bg (an inline span highlight) still paints. */ int own_bid = row_owner_block_id(L, r);
@@ -520,7 +547,7 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L, co
 
 ### `ov_box_clips`
 
-`function` | [gui/bui_paint.c:1101](../../gui/bui_paint.c#L1101)
+`function` | [gui/bui_paint.c:1134](../../gui/bui_paint.c#L1134)
 
 ```c
 int ov_box_clips(const pv_box_def *d)

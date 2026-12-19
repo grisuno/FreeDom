@@ -172,7 +172,7 @@ typedef struct pv_run {
     int     bg_rgb;       /* author background-color packed 0xRRGGBB, or -1 if none */
     /* Author text presentation resolved from <style> + inline style= (the css
      * module). text_align is a css_align (0 unset, 1 left, 2 center, 3 right,
-     * 4 justify); font_scale is a font-size percent (100 = normal) or 0 (unset);
+     * 4 justify); font_scale is a font-size share (CSS_FONT_ONE = normal) or 0 (unset);
      * line_scale is a line-height percent of the natural line box (0 = unset).
      * All are presentation: render_doc applies them only with caps.css, exactly
      * like fg_rgb/bg_rgb. Defaults: text_align 0, font_scale 0, line_scale 0. */
@@ -205,8 +205,9 @@ typedef struct pv_run {
     /* Author @font-face match (spec/webfont.md): wf_name_hash, 0 = none.
      * Presentation (caps.css-gated downstream) like font_family. */
     unsigned fontface;
+    int      weight;         /* font-weight while the view is built; pv_settle_weights folds it into fontface */
     int     text_transform;  /* css_text_transform */
-    int     letter_spacing;  /* signed px, PV_LEN_UNSET unset */
+    int     letter_spacing;  /* signed, 1/CSS_SPACING_ONE px, PV_LEN_UNSET unset */
     int     word_spacing;    /* signed px, PV_LEN_UNSET unset */
     int     rel_dx, rel_dy;  /* position:relative of the inline elements around the text, tenths of
                               * a px, |v| <= PV_RAISE_MAX: painted there, laid out in place */
@@ -579,8 +580,11 @@ typedef struct pv_box_def {
      * block direction whenever the box is taller than them (HTML Rendering 15.5.3). */
     int vcenter;
     /* The box is at least as tall as the floats inside it: it is a block formatting context
-     * (CSS 2.1 10.6.7), or its last in-flow child clears them (the clearfix idiom, 9.5.2). */
+     * (CSS 2.1 10.6.7) = 2, or its last in-flow child clears them (the clearfix idiom, 9.5.2) = 1.
+     * Only 2 also keeps its children's margins inside (8.3.1). 3 = a flex column laid out by the
+     * block flow: as 2, and its items' margins add up instead of collapsing (Flexbox 4.2). */
     int holds_floats;
+    int clear;        /* css_clear (LEFT/RIGHT/BOTH, else 0): its border edge goes below those floats */
     int box_sizing;
     int pad_t, pad_r, pad_b, pad_l;
     int bord_tw, bord_rw, bord_bw, bord_lw;
@@ -871,6 +875,7 @@ typedef struct pv_cont_def {
      * enclosing box further out (a container without decoration of its own). Only
      * an own box's declared height is the container's definite height. */
     int box_own;
+    int is_item;        /* 1 = the container element itself is the parent's item, not a box inside it */
     /* dom_node_id of the container element (DOM_NODE_NONE when unknown): with
      * pv_run.block_node it tells whether a run's block IS the container. */
     dom_node_id node_id;
@@ -898,6 +903,18 @@ typedef struct pv_cont_def {
      * 0 = 1 track. Same reason as item_*: the wrapper has no run of its own. */
     int item_col_start, item_col_span, item_row_start, item_row_span;
 } pv_cont_def;
+
+/* The hyperlink of the elements a click can land on without a text run: pictures and boxes. */
+typedef struct pv_link_entry {
+    dom_node_id node;
+    int32_t     href;          /* index into pv_links.href */
+} pv_link_entry;
+typedef struct pv_links {
+    char         **href;       /* as the author wrote them, owned */
+    size_t         nhref, caphref;
+    pv_link_entry *entry;
+    size_t         n, cap;
+} pv_links;
 
 typedef struct pv_view {
     pv_run    *runs;
@@ -928,6 +945,7 @@ typedef struct pv_view {
     struct pv_canvas *canv;
     size_t      ncanv;
     size_t      canv_bytes;
+    pv_links    links;   /* which hyperlink a picture or a box belongs to (src/pv_links.c) */
 } pv_view;
 
 /* The UA stylesheet's body margin (HTML Rendering 15.3.1). */
@@ -1053,7 +1071,7 @@ pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
  * nearest ancestor's declared color (-1 = none). 0 on success, -1 on a NULL
  * argument, a non-element node or OOM (outputs untouched). */
 int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
-                    double *font_px, int *inherited_color);
+                    double *font_px, int *inherited_color, int *item);
 
 void pv_computed_free(pv_computed *pc);
 
@@ -1167,6 +1185,7 @@ typedef struct pv_text_ext {
     /* Author @font-face match (spec/webfont.md): wf_name_hash of the winning
      * first family name, 0 = none. Inherits exactly like font_family. */
     unsigned fontface;
+    int      weight;       /* nearest declared font-weight, 0 = none */
     /* Normalized font-family list, "" = none (a copy: the ancestor walk resolves
      * each style into a reused local). Inherits like font_family: the nearest
      * ancestor that declares one. */
@@ -1412,6 +1431,15 @@ const pv_box_def *pv_box_at(const pv_view *v, size_t i);
 /* An <iframe> that declares no size (HTML Rendering 15.4.1). */
 #define PV_FRAME_DEF_W 300
 #define PV_FRAME_DEF_H 150
+
+/* Interns one href: its index, or -1 (empty, over FC_LINK_HREF_MAX, table full, out of memory). */
+int         pv_links_href(pv_links *l, const char *href, size_t len);
+/* Says that `node` belongs to the hyperlink of that index. 0, or -1 (bad index, table full). */
+int         pv_links_add(pv_links *l, dom_node_id node, int32_t href);
+/* The href `node` navigates to, or NULL. */
+const char *pv_links_find(const pv_links *l, dom_node_id node);
+int         pv_links_copy(pv_links *dst, const pv_links *src);
+void        pv_links_clear(pv_links *l);
 
 /* Internal scheme of a scripted <canvas> run (a PV_IMAGE): "freedom-canvas:<node id>". Its pixels
  * are the pv_canvas of that node in the same view, never a fetched image (spec/js_canvas.md 4). */

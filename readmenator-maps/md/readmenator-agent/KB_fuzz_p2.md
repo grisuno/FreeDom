@@ -36,7 +36,9 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
 - Layer: presentation
 - Language: c
 - Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `measure` (function, line 17) `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
+  - `check_wrap` (function, line 22) `static void check_wrap(const char *q, double w)`
+  - `LLVMFuzzerTestOneInput` (function, line 31) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/about_page.h`, `include/settings_page.h`
 
 ## fuzz/fuzz_site_panel.c

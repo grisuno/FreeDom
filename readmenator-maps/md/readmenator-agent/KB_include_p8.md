@@ -70,26 +70,44 @@ Previous: [KB_include_p7.md](KB_include_p7.md)
 - Imported by: `fuzz/fuzz_sel_syntax.c`, `src/js_dom.c`, `src/sel_syntax.c`, `tests/test_sel_syntax.c`
 
 ## include/settings_page.h
-- Doc: stp_state: typedef enum stp_cat { STP_CAT_GENERAL = 0, STP_CAT_PRIVACY, STP_CAT_NETWORK...
+- Doc: stp_item: STP_K_HOST,             /* a host row (text only) STP_K_REMOVE,           /* the cross...
 - Layer: presentation
 - Language: h
 - Symbols:
-  - `stp_state` (struct, line 35)
-  - `stp_changes` (struct, line 68)
-  - `stp_cat` (enum, line 22)
-  - `stp_theme` (enum, line 31)
-  - `stp_js` (enum, line 32)
-  - `cat` (type_alias, line 35) `typedef struct stp_state { stp_cat cat;`
-  - `token_ok` (type_alias, line 68) `typedef struct stp_changes { int token_ok;`
-  - `stp_render` (function, line 81) `size_t stp_render(const stp_state *s, char *out, size_t cap);`
-  - `stp_parse` (function, line 85) `void stp_parse(const char *query, const char *token, stp_changes *out);`
-  - `stp_cat_name` (function, line 91) `const char *stp_cat_name(stp_cat c);`
-  - `stp_token_ok` (function, line 95) `int stp_token_ok(const char *a, const char *b);`
-  - `stp_token_from_bytes` (function, line 99) `void stp_token_from_bytes(const unsigned char bytes[STP_TOKEN_LEN / 2], char out[STP_TOKEN_LEN + 1]);`
+  - `stp_rect` (struct, line 110)
+  - `stp_item` (struct, line 113)
+  - `stp_state` (struct, line 126)
+  - `stp_layout` (struct, line 150)
+  - `stp_cat` (enum, line 25)
+  - `stp_theme` (enum, line 36)
+  - `stp_js` (enum, line 37)
+  - `stp_list` (enum, line 40)
+  - `stp_opt` (enum, line 43)
+  - `stp_field` (enum, line 61)
+  - `stp_act` (enum, line 73)
+  - `stp_kind` (enum, line 92)
+  - `stp_font` (enum, line 105)
+  - `h` (type_alias, line 109) `typedef struct stp_rect { double x, y, w, h;`
+  - `kind` (type_alias, line 113) `typedef struct stp_item { stp_kind kind;`
+  - `cat` (type_alias, line 126) `typedef struct stp_state { stp_cat cat;`
+  - `it` (type_alias, line 149) `typedef struct stp_layout { stp_item it[STP_MAX_ITEMS];`
+  - `stp_build` (function, line 158) `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);`
+  - `stp_hit` (function, line 162) `const stp_item *stp_hit(const stp_layout *l, double x, double y);`
+  - `stp_step` (function, line 166) `int stp_step(const stp_layout *l, int from, int dir);`
+  - `stp_find` (function, line 169) `int stp_find(const stp_layout *l, stp_act act, int arg);`
+  - `stp_wrap` (function, line 173) `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);`
+  - `stp_line_h` (function, line 176) `double stp_line_h(stp_font f);`
+  - `stp_cat_name` (function, line 182) `const char *stp_cat_name(stp_cat c);`
+  - `stp_cat_title` (function, line 183) `const char *stp_cat_title(stp_cat c);`
+  - `stp_list_file` (function, line 186) `const char *stp_list_file(stp_list l);`
   - `FREEDOM_SETTINGS_PAGE_H` (macro, line 2) `#define FREEDOM_SETTINGS_PAGE_H`
-  - `STP_TOKEN_LEN` (macro, line 19) `#define STP_TOKEN_LEN`
-  - `STP_PAGE_MAX` (macro, line 20) `#define STP_PAGE_MAX`
-- Depends on: `include/identity.h`
+  - `STP_MAX_ITEMS` (macro, line 17) `#define STP_MAX_ITEMS`
+  - `STP_MAX_HOSTS` (macro, line 18) `#define STP_MAX_HOSTS`
+  - `STP_MAX_EXTS` (macro, line 19) `#define STP_MAX_EXTS`
+  - `STP_SIDE_W` (macro, line 20) `#define STP_SIDE_W`
+  - `STP_SIDE_NARROW` (macro, line 21) `#define STP_SIDE_NARROW`
+  - `STP_COMPACT_W` (macro, line 22) `#define STP_COMPACT_W`
+  - `STP_COLUMN_W` (macro, line 23) `#define STP_COLUMN_W`
 - Imported by: `fuzz/fuzz_settings_page.c`, `gui/bui_window.h`, `src/settings_page.c`, `tests/test_settings_page.c`
 
 ## include/sha2.h
@@ -120,7 +138,8 @@ Previous: [KB_include_p7.md](KB_include_p7.md)
   - `shc_acquire` (function, line 60) `shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key);`
   - `shc_css` (function, line 64) `const css_sheet *shc_css(const shc_sheet *s);`
   - `shc_release` (function, line 67) `void shc_release(shc_sheet *s);`
-  - `shc_stats_get` (function, line 70) `void shc_stats_get(const shc_cache *c, shc_stats *out);`
+  - `shc_current` (function, line 70) `const css_sheet *shc_current(const shc_cache *c);`
+  - `shc_stats_get` (function, line 73) `void shc_stats_get(const shc_cache *c, shc_stats *out);`
   - `FREEDOM_SHEET_CACHE_H` (macro, line 14) `#define FREEDOM_SHEET_CACHE_H`
 - Depends on: `include/css.h`
 - Imported by: `fuzz/fuzz_page_view.c`, `src/page_view_internal.h`, `src/sheet_cache.c`, `src/tab_internal.h`, `tests/test_page_view.c`, `tests/test_sheet_cache.c`
@@ -195,6 +214,7 @@ Previous: [KB_include_p7.md](KB_include_p7.md)
 - Symbols:
   - `svp_draw` (function, line 31) `void svp_draw(cairo_t *cr, const sv_image *img, double x, double y, double w, double h, int current_rgb);`
   - `way` (function, line 35) `* worker rasterizes SVG images this way (spec/svg_raster.md section 3): drawing text * would open fontconfig, i.e....`
+  - `svp_draw_images` (function, line 45) `void svp_draw_images(cairo_t *cr, const sv_image *img, double x, double y, double w, double h, int current_rgb, int...`
   - `FREEDOM_SVG_PAINT_H` (macro, line 2) `#define FREEDOM_SVG_PAINT_H`
 - Depends on: `include/svg_render.h`
 - Imported by: `gui/bui_window.h`, `src/svg_paint.c`, `src/svg_raster.c`
@@ -204,11 +224,12 @@ Previous: [KB_include_p7.md](KB_include_p7.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `sr_sniff` (function, line 29) `int sr_sniff(const uint8_t *bytes, size_t len);`
+  - `sr_sniff` (function, line 30) `int sr_sniff(const uint8_t *bytes, size_t len);`
   - `FREEDOM_SVG_RASTER_H` (macro, line 2) `#define FREEDOM_SVG_RASTER_H`
-  - `SR_SNIFF_MAX` (macro, line 23) `#define SR_SNIFF_MAX`
-  - `SR_MAX_DIM` (macro, line 24) `#define SR_MAX_DIM`
-  - `SR_MIN_RASTER` (macro, line 25) `#define SR_MIN_RASTER`
+  - `SR_MAX_IMAGES` (macro, line 23) `#define SR_MAX_IMAGES`
+  - `SR_SNIFF_MAX` (macro, line 24) `#define SR_SNIFF_MAX`
+  - `SR_MAX_DIM` (macro, line 25) `#define SR_MAX_DIM`
+  - `SR_MIN_RASTER` (macro, line 26) `#define SR_MIN_RASTER`
 - Depends on: `include/image_decode.h`
 - Imported by: `fuzz/fuzz_image_decode.c`, `src/js_canvas.c`, `src/svg_raster.c`, `src/tab_internal.h`, `tests/test_svg_raster.c`
 
@@ -217,25 +238,38 @@ Previous: [KB_include_p7.md](KB_include_p7.md)
 - Layer: presentation
 - Language: h
 - Symbols:
-  - `sv_seg` (struct, line 65)
-  - `sv_shape` (struct, line 75)
-  - `sv_image` (struct, line 104)
-  - `sv_status` (enum, line 25)
-  - `sv_shape_kind` (enum, line 44)
-  - `sv_verb` (enum, line 58)
-  - `verb` (type_alias, line 64) `typedef struct sv_seg { int verb;`
-  - `kind` (type_alias, line 75) `typedef struct sv_shape { int kind;`
-  - `height` (type_alias, line 104) `typedef struct sv_image { double width, height;`
-  - `sv_fit` (function, line 132) `void sv_fit(const sv_image *img, double dw, double dh, double *scale, double *off_x, double *off_y);`
+  - `sv_seg` (struct, line 74)
+  - `sv_shape` (struct, line 84)
+  - `sv_stop` (struct, line 114)
+  - `sv_grad` (struct, line 118)
+  - `sv_clip` (struct, line 128)
+  - `sv_image` (struct, line 133)
+  - `sv_status` (enum, line 26)
+  - `sv_shape_kind` (enum, line 52)
+  - `sv_verb` (enum, line 67)
+  - `verb` (type_alias, line 73) `typedef struct sv_seg { int verb;`
+  - `kind` (type_alias, line 84) `typedef struct sv_shape { int kind;`
+  - `opacity` (type_alias, line 113) `typedef struct sv_stop { double offset, opacity;`
+  - `user_space` (type_alias, line 118) `typedef struct sv_grad { int radial, user_space;`
+  - `count` (type_alias, line 128) `typedef struct sv_clip { size_t first, count;`
+  - `height` (type_alias, line 133) `typedef struct sv_image { double width, height;`
+  - `sv_fit` (function, line 164) `void sv_fit(const sv_image *img, double dw, double dh, double *scale, double *off_x, double *off_y);`
   - `FREEDOM_SVG_RENDER_H` (macro, line 2) `#define FREEDOM_SVG_RENDER_H`
-  - `SV_MAX_SHAPES` (macro, line 32) `#define SV_MAX_SHAPES`
-  - `SV_MAX_POINTS` (macro, line 33) `#define SV_MAX_POINTS`
-  - `SV_MAX_SEGS` (macro, line 34) `#define SV_MAX_SEGS`
-  - `SV_MAX_DEPTH` (macro, line 35) `#define SV_MAX_DEPTH`
-  - `SV_TEXT_MAX` (macro, line 36) `#define SV_TEXT_MAX`
-  - `SV_MAX_INPUT` (macro, line 37) `#define SV_MAX_INPUT`
-  - `SV_DEFAULT_W` (macro, line 41) `#define SV_DEFAULT_W`
-  - `SV_DEFAULT_H` (macro, line 42) `#define SV_DEFAULT_H`
+  - `SV_MAX_SHAPES` (macro, line 33) `#define SV_MAX_SHAPES`
+  - `SV_MAX_POINTS` (macro, line 34) `#define SV_MAX_POINTS`
+  - `SV_MAX_SEGS` (macro, line 35) `#define SV_MAX_SEGS`
+  - `SV_MAX_DEPTH` (macro, line 36) `#define SV_MAX_DEPTH`
+  - `SV_TEXT_MAX` (macro, line 37) `#define SV_TEXT_MAX`
+  - `SV_MAX_IDS` (macro, line 38) `#define SV_MAX_IDS`
+  - `SV_MAX_GRADS` (macro, line 39) `#define SV_MAX_GRADS`
+  - `SV_MAX_STOPS` (macro, line 40) `#define SV_MAX_STOPS`
+  - `SV_MAX_CLIPS` (macro, line 41) `#define SV_MAX_CLIPS`
+  - `SV_MAX_HREF` (macro, line 42) `#define SV_MAX_HREF`
+  - `SV_MAX_USE` (macro, line 43) `#define SV_MAX_USE`
+  - `SV_MAX_VISITS` (macro, line 44) `#define SV_MAX_VISITS`
+  - `SV_MAX_INPUT` (macro, line 45) `#define SV_MAX_INPUT`
+  - `SV_DEFAULT_W` (macro, line 49) `#define SV_DEFAULT_W`
+  - `SV_DEFAULT_H` (macro, line 50) `#define SV_DEFAULT_H`
 - Imported by: `fuzz/fuzz_svg_render.c`, `gui/bui_window.h`, `include/svg_paint.h`, `src/page_view_internal.h`, `src/svg_raster.c`, `src/svg_render.c`, `tests/test_svg_render.c`
 
 ## include/tab.h
@@ -249,7 +283,7 @@ Previous: [KB_include_p7.md](KB_include_p7.md)
   - `tab_eval_result` (struct, line 176)
   - `tab_image` (struct, line 189)
   - `mf_set` (struct, line 251)
-  - `tab_anchor` (struct, line 524)
+  - `tab_anchor` (struct, line 528)
   - `tab_status` (enum, line 34)
   - `tab_ws_kind` (enum, line 64)
   - `tab_ws_event_kind` (enum, line 77)
@@ -257,7 +291,7 @@ Previous: [KB_include_p7.md](KB_include_p7.md)
   - `replace` (type_alias, line 57) `typedef struct tab_hist_op { int replace;`
   - `kind` (type_alias, line 86) `typedef struct tab_ws_op { int kind;`
   - `width` (type_alias, line 189) `typedef struct tab_image { uint32_t width;`
-  - `kind` (type_alias, line 524) `typedef struct tab_anchor { int kind;`
+  - `kind` (type_alias, line 528) `typedef struct tab_anchor { int kind;`
   - `tab_worker_dispatch` (function, line 202) `* Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd>...`
   - `tab_open` (function, line 206) `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...`
   - `tab_parse_worker_args` (function, line 213) `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);`
@@ -300,29 +334,30 @@ Previous: [KB_include_p7.md](KB_include_p7.md)
   - `tab_last_subreq_stats` (function, line 415) `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);`
   - `tab_subreq_permitted` (function, line 420) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);`
   - `view` (function, line 428) `* <noscript> handling in the built view (off => fallback shown, on => suppressed) * and is where allowlisted...`
-  - `string` (function, line 463) `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...`
-  - `granted` (function, line 505) `* granted (allow.conf AND js.conf);`
-  - `returned` (function, line 506) `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...`
-  - `popstate` (function, line 512) `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...`
-  - `preorder` (function, line 517) `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...`
-  - `one` (function, line 534) `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...`
-  - `tab_anchor_free` (function, line 539) `void tab_anchor_free(tab_anchor *a);`
-  - `decode` (function, line 557) `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...`
-  - `tab_alive` (function, line 570) `int tab_alive(const tab *t);`
-  - `tab_child_pid` (function, line 573) `pid_t tab_child_pid(const tab *t);`
-  - `tab_set_cancel` (function, line 577) `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);`
-  - `tab_set_preview` (function, line 582) `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);`
-  - `tab_dispose` (function, line 586) `void tab_dispose(tab *t);`
-  - `tab_close` (function, line 590) `void tab_close(tab *t);`
-  - `tab_page_free` (function, line 593) `void tab_page_free(tab_page *p);`
-  - `tab_eval_result_free` (function, line 594) `void tab_eval_result_free(tab_eval_result *r);`
-  - `tab_image_free` (function, line 595) `void tab_image_free(tab_image *img);`
+  - `string` (function, line 467) `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...`
+  - `granted` (function, line 509) `* granted (allow.conf AND js.conf);`
+  - `returned` (function, line 510) `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...`
+  - `popstate` (function, line 516) `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...`
+  - `preorder` (function, line 521) `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...`
+  - `one` (function, line 538) `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...`
+  - `tab_anchor_free` (function, line 543) `void tab_anchor_free(tab_anchor *a);`
+  - `decode` (function, line 561) `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...`
+  - `tab_alive` (function, line 574) `int tab_alive(const tab *t);`
+  - `tab_child_pid` (function, line 577) `pid_t tab_child_pid(const tab *t);`
+  - `tab_set_cancel` (function, line 581) `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);`
+  - `tab_set_preview` (function, line 586) `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);`
+  - `tab_dispose` (function, line 590) `void tab_dispose(tab *t);`
+  - `tab_close` (function, line 594) `void tab_close(tab *t);`
+  - `tab_page_free` (function, line 597) `void tab_page_free(tab_page *p);`
+  - `tab_eval_result_free` (function, line 598) `void tab_eval_result_free(tab_eval_result *r);`
+  - `tab_image_free` (function, line 599) `void tab_image_free(tab_image *img);`
   - `FREEDOM_TAB_H` (macro, line 2) `#define FREEDOM_TAB_H`
   - `TAB_MAX_OPENS` (macro, line 94) `#define TAB_MAX_OPENS`
   - `TAB_MAX_INPUT` (macro, line 198) `#define TAB_MAX_INPUT`
   - `TAB_JOB_INPUT` (macro, line 349) `#define TAB_JOB_INPUT`
   - `TAB_MAX_FRAME_NAMES` (macro, line 394) `#define TAB_MAX_FRAME_NAMES`
-  - `TAB_ANCHOR_REPLACE` (macro, line 536) `#define TAB_ANCHOR_REPLACE`
+  - `TAB_POINTER_LEFT_PAGE` (macro, line 463) `#define TAB_POINTER_LEFT_PAGE`
+  - `TAB_ANCHOR_REPLACE` (macro, line 540) `#define TAB_ANCHOR_REPLACE`
 - Depends on: `include/freebug.h`, `include/input_queue.h`, `include/js_geom.h`, `include/mse_wire.h`, `include/page_view.h`, `include/scroll_req.h`
 - Imported by: `gui/bui_window.h`, `include/frame_host.h`, `include/image_loader.h`, `include/page_load.h`, `src/ext_host.c`, `src/freedom.c`, `src/tab_internal.h`, `tests/test_frame_host.c`, `tests/test_js_adopt.c`, `tests/test_js_wasm.c`, `tests/test_page_load.c`, `tests/test_tab.c`, `tests/test_webext.c`
 
@@ -439,57 +474,6 @@ Previous: [KB_include_p7.md](KB_include_p7.md)
   - `TI_MAX_CHAIN` (macro, line 67) `#define TI_MAX_CHAIN`
   - `TI_MAX_GROUP` (macro, line 68) `#define TI_MAX_GROUP`
 - Imported by: `fuzz/fuzz_tls_impersonate.c`, `gui/bui_window.h`, `src/freedom.c`, `src/tls_impersonate.c`, `tests/test_tls_impersonate.c`
-
-## include/ui.h
-- Doc: ui_line: A laid-out line is a contiguous slice [offset, offset+len) of the source * text (no...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `ui_line` (struct, line 30)
-  - `ui_layout` (struct, line 35)
-  - `rd_doc` (struct, line 74)
-  - `jg_table` (struct, line 100)
-  - `tab` (struct, line 110)
-  - `fh_host` (struct, line 130)
-  - `ui_status` (enum, line 20)
-  - `offset` (type_alias, line 30) `typedef struct ui_line { size_t offset;`
-  - `space` (function, line 44) `* Breaks at the last fitting space (the break space is consumed), hard-breaks * words longer than max_cols, and...`
-  - `ui_layout_free` (function, line 52) `void ui_layout_free(ui_layout *lay);`
-  - `ui_clamp_scroll` (function, line 55) `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines);`
-  - `shortcut` (function, line 71) `* from a keyboard shortcut (Ctrl+Shift+E only relaxes a weak-but-valid certificate). */ void...`
-  - `available` (function, line 91) `* cheapest artifact to inspect a render where no display is available (CI, an AI * agent): export, then read the PNG...`
-  - `out` (function, line 103) `* ui_render_png does and fills *out (jg_init'ed by the caller) with one rect per * element in document coordinates...`
-  - `placeholders` (function, line 113) `* above always draw image placeholders (no worker to decode hostile bytes);`
-  - `disk` (function, line 118) `* images are read from disk (confined to the document directory by render_doc). * top_url is the page origin (https...`
-  - `images` (function, line 120) `* fetcher loads no images (placeholders, as before). Any image that fails falls back * to its placeholder...`
-  - `ui_render_viewport_w` (function, line 156) `int ui_render_viewport_w(void);`
-  - `ui_persisted_prefs` (function, line 161) `int ui_persisted_prefs(prefs_state *out);`
-  - `FREEDOM_UI_H` (macro, line 2) `#define FREEDOM_UI_H`
-- Depends on: `include/prefs.h`
-- Imported by: `gui/bui_window.h`, `gui/freedom_view.c`, `gui/ui_render.c`, `src/freedom.c`, `src/ui_layout.c`, `tests/test_ui.c`
-
-## include/url.h
-- Doc: url_parts: Components of a validated absolute https URL, sliced for a JS location object.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `url_parts` (struct, line 129)
-  - `url_status` (enum, line 32)
-  - `url_omni_kind` (enum, line 78)
-  - `url_is_https` (function, line 42) `int url_is_https(const char *s);`
-  - `url_has_scheme` (function, line 46) `int url_has_scheme(const char *s);`
-  - `url_authority_len` (function, line 51) `size_t url_authority_len(const char *url);`
-  - `URL_ERR_NOT_HTTPS` (function, line 109) `* URL_ERR_NOT_HTTPS (out untouched);`
-  - `path` (function, line 115) `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);`
-  - `url_file_path` (function, line 121) `const char *url_file_path(const char *s);`
-  - `url` (function, line 126) `* Every field ALIASES the input url (not owned, valid while url is alive);`
-  - `url_split` (function, line 153) `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...`
-  - `password` (function, line 159) `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...`
-  - `url_is_extension` (function, line 183) `int url_is_extension(const char *s);`
-  - `FREEDOM_URL_H` (macro, line 2) `#define FREEDOM_URL_H`
-  - `URL_MAX_LEN` (macro, line 30) `#define URL_MAX_LEN`
-  - `URL_SEARCH_ENDPOINT` (macro, line 76) `#define URL_SEARCH_ENDPOINT`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `include/form.h`, `include/js_dom.h`, `include/js_location.h`, `src/browser.c`, `src/freedom.c`, `src/js_location.c`, `src/link_nav.c`, `src/page_load.c`, `src/prefetch.c`, `src/render_doc.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `src/url.c`, `src/url_whatwg.c`, `src/webext_store.c`, `src/webfont_load.c`, `tests/test_js_dom.c`, `tests/test_js_event_target.c`, `tests/test_js_reflect.c`, `tests/test_tab.c`, `tests/test_url.c`
 
 
 Next: [KB_include_p9.md](KB_include_p9.md)

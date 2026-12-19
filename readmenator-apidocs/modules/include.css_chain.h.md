@@ -1,12 +1,12 @@
 # `include/css_chain.h`
 
-> Source: [include/css_chain.h:1](../../include/css_chain.h#L1) | language `h` | coverage 28.6% | [API index](../index.md)
+> Source: [include/css_chain.h:1](../../include/css_chain.h#L1) | language `h` | coverage 41.2% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`cvr_chain`](#cvr_chain), [`cvr_table`](#cvr_table)
+- **Structs:** [`cvr_chain`](#cvr_chain), [`cvr_table`](#cvr_table), [`cch_state`](#cch_state)
 - **Type Aliases:** [`cch_path`](#cch_path)
-- **Functions:** [`cch_path_new`](#cch_path_new), [`cch_path_free`](#cch_path_free), [`cch_element_matches`](#cch_element_matches), [`lacks`](#lacks), [`cch_element_matches_any_in`](#cch_element_matches_any_in), [`COMPARED`](#compared), [`box`](#box)
+- **Functions:** [`cch_path_new`](#cch_path_new), [`cch_path_free`](#cch_path_free), [`cch_element_matches`](#cch_element_matches), [`lacks`](#lacks), [`cch_element_matches_any_in`](#cch_element_matches_any_in), [`COMPARED`](#compared), [`cch_state_of`](#cch_state_of), [`cch_state_matters`](#cch_state_matters), [`box`](#box)
 - **Macros:** [`CCH_CHAIN_MAX`](#cch_chain_max), [`CCH_SIB_MAX`](#cch_sib_max), [`CCH_NTH_MAX`](#cch_nth_max)
 
 ## Type Diagram
@@ -20,6 +20,8 @@ classDiagram
     <<struct>> cvr_table
     class cch_path
     <<type_alias>> cch_path
+    class cch_state
+    <<struct>> cch_state
 ```
 
 ## Structs
@@ -45,6 +47,22 @@ struct cvr_chain;
 ```c
 struct cvr_table;
 ```
+
+---
+
+<a id="cch_state"></a>
+
+### `cch_state`
+
+`struct` | [include/css_chain.h:105](../../include/css_chain.h#L105)
+
+```c
+typedef struct cch_state
+```
+
+The document's dynamic state (spec/css_select.md "Estado dinamico"): what :hover, :active and :focus* match.
+
+Elements are compared by pointer only. serial moves with every change.
 
 ---
 
@@ -190,11 +208,63 @@ As cch_element_matches_any, with :scope bound to [`scope`](src.import_map.c.md#s
 
 ---
 
+<a id="cch_state_of"></a>
+
+### `cch_state_of`
+
+`function` | [include/css_chain.h:113](../../include/css_chain.h#L113)
+
+```c
+cch_state *cch_state_of(lxb_dom_node_t *doc_node);
+```
+
+doc_node's state, created zeroed on the first call (it lives as long as the document).
+
+NULL on a NULL node or OOM.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `doc_node` | `lxb_dom_node_t *` |  |  |
+
+**Returns:** `cch_state *`
+
+*Called by:* [`dom_set_focus`](src.dom.c.md#dom_set_focus)
+
+---
+
+<a id="cch_state_matters"></a>
+
+### `cch_state_matters`
+
+`function` | [include/css_chain.h:118](../../include/css_chain.h#L118)
+
+```c
+int cch_state_matters(const css_sheet *sheet, const cch_state *was, const cch_state *now);
+```
+
+True when some rule of sheet could style the document differently in *now than in *was: an element that gained or lost a state matches the compound that asks for it.
+
+Errs on the side of true; with no sheet to ask, only a moved focus counts.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sheet` | `css_sheet *` |  |  |
+| `was` | `cch_state *` |  |  |
+| `now` | `cch_state *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="box"></a>
 
 ### `box`
 
-`function` | [include/css_chain.h:104](../../include/css_chain.h#L104)
+`function` | [include/css_chain.h:121](../../include/css_chain.h#L121)
 
 ```c
 * generated box (css_resolve_pseudo) against the same element context. * font_size is el's own COMPUTED font-size (the pseudo inherits it) and * inherited el's own custom-property chain (NULL = none).

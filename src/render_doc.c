@@ -327,8 +327,9 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
     d->scroll_pad_top = (view != NULL) ? (double)view->scroll_pad_top : 0.0;
     d->scroll_pad_bottom = (view != NULL) ? (double)view->scroll_pad_bottom : 0.0;
     d->author_css = caps.css ? 1 : 0;
-    if (pv_canvas_count(view) > 0) {
+    if (pv_canvas_count(view) > 0 || (view != NULL && view->links.n > 0)) {
         d->canv = pv_new();
+        if (d->canv != NULL) (void)pv_links_copy(&d->canv->links, &view->links);
         for (size_t i = 0; d->canv != NULL && i < pv_canvas_count(view); ++i) {
             const pv_canvas *c = pv_canvas_at(view, i);
             (void)pv_canvas_add(d->canv, c->node, c->w, c->h, c->data);
@@ -801,6 +802,10 @@ void rd_free(rd_doc *d) {
 const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href) {
     int32_t node = pv_canvas_src_node(href);
     return (d != NULL && node >= 0) ? pv_canvas_find(d->canv, node) : NULL;
+}
+
+const char *rd_link_of(const rd_doc *d, dom_node_id node) {
+    return (d != NULL && d->canv != NULL) ? pv_links_find(&d->canv->links, node) : NULL;
 }
 
 size_t rd_count(const rd_doc *d) {

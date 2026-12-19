@@ -294,6 +294,26 @@ static void test_tld_entry_blocks_every_host_under_it(void **state) {
     hb_free(s);
 }
 
+/* "!domain" takes an entry out wherever it came from, before or after, and only that list's. */
+static void test_negated_entry_takes_out(void **state) {
+    (void)state;
+    hb_set *s = hb_new();
+    assert_non_null(s);
+    assert_int_equal(hb_load(s, "a.com\n!b.com\n", HB_LIST_ALLOW), HB_OK);
+    assert_int_equal(hb_load(s, "b.com\nc.com\n!A.com.\n!\n!!c.com\n", HB_LIST_ALLOW), HB_OK);
+    assert_int_equal(hb_load(s, "0.0.0.0 a.com\n!c.com\n", HB_LIST_BLOCK), HB_OK);
+    assert_false(hb_is_allowlisted(s, "a.com"));
+    assert_false(hb_is_allowlisted(s, "x.b.com"));
+    assert_true(hb_is_allowlisted(s, "x.c.com"));
+    assert_int_equal(hb_check(s, "a.com"), HB_BLOCK);
+    assert_int_equal(hb_count(s, HB_LIST_ALLOW), 1);
+    assert_int_equal(hb_count(s, HB_LIST_BLOCK), 1);
+    assert_true(hb_lists(s, HB_LIST_ALLOW, "C.com"));
+    assert_false(hb_lists(s, HB_LIST_ALLOW, "x.c.com"));
+    assert_false(hb_lists(s, HB_LIST_ALLOW, "a.com"));
+    hb_free(s);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_tld_entry_blocks_every_host_under_it),
@@ -320,6 +340,7 @@ int main(void) {
         cmocka_unit_test(test_is_allowlisted),
         cmocka_unit_test(test_check_fail_open_edges),
         cmocka_unit_test(test_subresource_trusted_page_bypasses_blocklist),
+        cmocka_unit_test(test_negated_entry_takes_out),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

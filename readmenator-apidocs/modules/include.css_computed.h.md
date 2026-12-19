@@ -28,7 +28,7 @@ typedef struct ccm_input
 
 ### `ccm_get`
 
-`function` | [include/css_computed.h:29](../../include/css_computed.h#L29)
+`function` | [include/css_computed.h:30](../../include/css_computed.h#L30)
 
 ```c
 size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap);
@@ -55,7 +55,7 @@ Returns its length, or 0 when the property is unknown, in which case out is "". 
 
 ### `ccm_ua_display`
 
-`function` `const` | [include/css_computed.h:32](../../include/css_computed.h#L32)
+`function` `const` | [include/css_computed.h:33](../../include/css_computed.h#L33)
 
 ```c
 const char *ccm_ua_display(const char *tag);
@@ -77,7 +77,7 @@ The UA stylesheet's display for a lowercase tag name ("inline" for an unknown or
 
 ### `ccm_property_count`
 
-`function` | [include/css_computed.h:35](../../include/css_computed.h#L35)
+`function` | [include/css_computed.h:36](../../include/css_computed.h#L36)
 
 ```c
 size_t ccm_property_count(void);
@@ -93,7 +93,7 @@ The properties ccm_get knows, for enumeration (length/item/cssText).
 
 ### `ccm_property_name`
 
-`function` `const` | [include/css_computed.h:36](../../include/css_computed.h#L36)
+`function` `const` | [include/css_computed.h:37](../../include/css_computed.h#L37)
 
 ```c
 const char *ccm_property_name(size_t i);

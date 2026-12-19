@@ -594,6 +594,27 @@ static void test_entry_scroll(void **state) {
     browser_free(&bs);
 }
 
+/* The omnibox caret moves and deletes by whole characters (include/utf8_step.h). */
+static void test_url_bar_whole_characters(void **state) {
+    (void)state;
+    browser_state bs;
+    memset(&bs, 0, sizeof bs);
+    assert_int_equal(browser_init(&bs), BROWSER_OK);
+    browser_set_url_bar(&bs, "a\xC3\xB1" "b");
+    browser_url_bar_move_cursor(&bs, -1);
+    browser_url_bar_backspace(&bs);
+    assert_string_equal(bs.url_bar, "ab");
+    browser_set_url_bar(&bs, "\xC3\xB1" "b");
+    browser_url_bar_move_cursor(&bs, -2);
+    assert_int_equal(bs.url_bar_cursor, 0);
+    browser_url_bar_extend_cursor(&bs, 1);
+    assert_int_equal(bs.url_bar_cursor, 2);
+    browser_url_bar_move_cursor(&bs, -1);
+    browser_url_bar_delete(&bs);
+    assert_string_equal(bs.url_bar, "b");
+    browser_free(&bs);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_init),
@@ -618,6 +639,7 @@ int main(void) {
         cmocka_unit_test(test_multi_step_back_is_one_pending),
         cmocka_unit_test(test_pending_guards_push_state),
         cmocka_unit_test(test_entry_scroll),
+        cmocka_unit_test(test_url_bar_whole_characters),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

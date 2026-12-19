@@ -90,7 +90,10 @@ static long write_doc_pdf(browser_window *w, const char *path) {
                 /* paint_box_decoration adds bx->top to oy, so oy maps the box's layout
                  * top to the same page line as its first enclosed row. */
                 double box_oy = PDF_MARGIN + yof[k] - L.rows[k].top;
+                double alpha;
+                if (!flow_group_open(cr, w, bx->block_id, -1, &alpha)) continue;
                 paint_box_decoration_grouped(cr, w, bx, PDF_MARGIN, box_oy);
+                flow_group_close(cr, alpha);
             }
             /* Note: overflow:hidden clipping is NOT applied to the PDF export in v1
              * because PDF pagination uses per-page Y offsets (yof[i]) and per-box
@@ -99,7 +102,8 @@ static long write_doc_pdf(browser_window *w, const char *path) {
              * and PNG (write_doc_png) paths DO honour overflow:hidden. */
             for (int pass = ROW_PAINT_BAND; pass <= ROW_PAINT_CONTENT; ++pass)
                 for (size_t i = 0; i < L.nrow; ++i) {
-                    if ((size_t)pageof[i] != p) continue;
+                    if ((size_t)pageof[i] != p
+                        || flow_row_transparent(w, row_owner_block_id(&L, &L.rows[i]), -1)) continue;
                     paint_content_row_ex(cr, w, &L, &L.rows[i], PDF_MARGIN,
                                          PDF_MARGIN + yof[i], content_w, PDF_PAGE_W,
                                          pass);
@@ -195,16 +199,22 @@ static void paint_png_inflow(const png_flow_ctx *c, int only_root) {
     char *row_done = (L->nrow > 0) ? (char *)calloc(L->nrow, 1) : NULL;
     for (size_t bi = 0; bi < L->nbox; ++bi) {
         if (!defer_wants(L, L->boxes[bi].block_id, only_root)) continue;
+        double alpha;
+        if (!flow_group_open(cr, w, L->boxes[bi].block_id, -1, &alpha)) continue;
         paint_box_and_direct_rows(cr, w, L, &L->boxes[bi], c->left, c->margin,
                                   c->content_w, c->page_w, c->no_cull_top, c->no_cull_h,
                                   row_done);
         {
             const pv_box_def *sd = (L->boxes[bi].block_id >= 0)
                 ? rd_box_at(w->doc, (size_t)L->boxes[bi].block_id) : NULL;
-            if (sd != NULL && box_forms_stacking_context(sd))
+            double own;
+            if (sd != NULL && box_forms_stacking_context(sd) && flow_group_open_self(cr, sd, w, &own)) {
                 paint_owned_negz(cr, w, L, c->left, c->margin, c->no_cull_top, c->no_cull_h,
                                  c->page_w, L->boxes[bi].block_id);
+                flow_group_close(cr, own);
+            }
         }
+        flow_group_close(cr, alpha);
     }
     for (int pass = ROW_PAINT_BAND; pass <= ROW_PAINT_CONTENT; ++pass) {
         int ov_stack[OV_MAX_DEPTH] = {0};
@@ -213,7 +223,7 @@ static void paint_png_inflow(const png_flow_ctx *c, int only_root) {
             if (row_done != NULL && row_done[i]) continue;
             const rc_row *r = &L->rows[i];
             int row_bid = row_owner_block_id(L, r);
-            if (!defer_wants(L, row_bid, only_root)) continue;
+            if (!defer_wants(L, row_bid, only_root) || flow_row_transparent(w, row_bid, -1)) continue;
             /* (origin, left): the row paints at y = c->margin + top, x = c->left. */
             ov_reconcile(cr, ov_stack, &ov_depth, w->doc, row_bid, L,
                          c->margin, c->left);
@@ -858,6 +868,52 @@ ui_status ui_render_pdf_images(const rd_doc *doc, tab *t, const char *top_url,
  * would reveal are inspectable as plain numbers. See `--dump-layout` in
  * spec/freedom.md. Pure I/O on already-resolved, already-fuzzed data; no socket,
  * no file, no mutation of the doc. */
+/* The resolved geometry of one layout, one line per row, box, positioned box and container. */
+void print_layout(FILE *fp, const rd_doc *doc, const rc_layout *Lp, double content_w) {
+    fprintf(fp, "=== Freedom layout ===\n");
+    fprintf(fp, "content_w=%.0f total_h=%.1f nbox=%zu nrow=%zu npositioned=%zu\n",
+           content_w, Lp->total_h, Lp->nbox, Lp->nrow, Lp->npositioned);
+    /* Rows are the resolved line geometry — x_off/bg_w expose the flex/grid column
+     * a line landed in (Stage 3), which no other dump shows. Text stays out (it is
+     * --dump-dom's job); geometry only, one line per row, agent-parseable. */
+    for (size_t i = 0; i < Lp->nrow; ++i) {
+        const rc_row *r = &Lp->rows[i];
+        fprintf(fp, "  row[%zu] top=%.1f h=%.1f x_off=%.1f", i, r->top, r->height, r->x_off);
+        if (r->bg_w > 0.0) fprintf(fp, " w=%.1f", r->bg_w);
+        if (r->kind == RC_IMAGE) fprintf(fp, " image");
+        fprintf(fp, "\n");
+    }
+    for (size_t i = 0; i < Lp->nbox; ++i) {
+        const rc_box *b = &Lp->boxes[i];
+        fprintf(fp, "  box[%zu] bid=%d x=%.1f top=%.1f w=%.1f h=%.1f\n",
+               i, b->block_id, b->x, b->top, b->w, b->h);
+    }
+    for (size_t i = 0; i < Lp->npositioned; ++i) {
+        const bt_positioned *p = &Lp->positioned[i];
+        fprintf(fp, "  pos[%zu] box=%zu z=%d x=%.1f y=%.1f w=%.1f h=%.1f\n",
+               i, p->box_index, p->z_index, p->x, p->y, p->w, p->h);
+        /* Stage 2f: the subtree's own boxes, in page coordinates. */
+        const rc_oof_sub *sb = (Lp->oof_sub != NULL && p->box_index < Lp->noof_sub)
+                               ? &Lp->oof_sub[p->box_index] : NULL;
+        if (sb != NULL && sb->L != NULL) {
+            for (size_t k = 0; k < sb->L->nbox; ++k) {
+                const rc_box *b = &sb->L->boxes[k];
+                fprintf(fp, "    sub box bid=%d x=%.1f top=%.1f w=%.1f h=%.1f\n",
+                       b->block_id, b->x + sb->dx, b->top + sb->dy, b->w, b->h);
+            }
+        }
+    }
+    /* Container table: the nesting chain is invisible in the row/box dumps, and it
+     * is exactly what breaks when a navbar collapses. */
+    for (size_t i = 0; i < rd_cont_count(doc); ++i) {
+        const pv_cont_def *cd = rd_cont_at(doc, i);
+        if (cd == NULL) continue;
+        fprintf(fp, "  cont[%zu] disp=%d parent=%d parent_item=%d gap=%d justify=%d cols=%d box=%d%s\n",
+               i, cd->display, cd->parent_id, cd->parent_item, cd->gap,
+               cd->justify, cd->cols, cd->box_id, cd->anon_row ? " anon" : "");
+    }
+}
+
 ui_status ui_dump_layout(const rd_doc *doc) {
     if (doc == NULL || rd_count(doc) == 0) return UI_ERR_NULL_ARG;
 
@@ -876,48 +932,7 @@ ui_status ui_dump_layout(const rd_doc *doc) {
     cairo_destroy(cr);
     cairo_surface_destroy(meas);
 
-    printf("=== Freedom layout ===\n");
-    printf("content_w=%.0f total_h=%.1f nbox=%zu nrow=%zu npositioned=%zu\n",
-           content_w, L.total_h, L.nbox, L.nrow, L.npositioned);
-    /* Rows are the resolved line geometry — x_off/bg_w expose the flex/grid column
-     * a line landed in (Stage 3), which no other dump shows. Text stays out (it is
-     * --dump-dom's job); geometry only, one line per row, agent-parseable. */
-    for (size_t i = 0; i < L.nrow; ++i) {
-        const rc_row *r = &L.rows[i];
-        printf("  row[%zu] top=%.1f h=%.1f x_off=%.1f", i, r->top, r->height, r->x_off);
-        if (r->bg_w > 0.0) printf(" w=%.1f", r->bg_w);
-        if (r->kind == RC_IMAGE) printf(" image");
-        printf("\n");
-    }
-    for (size_t i = 0; i < L.nbox; ++i) {
-        const rc_box *b = &L.boxes[i];
-        printf("  box[%zu] bid=%d x=%.1f top=%.1f w=%.1f h=%.1f\n",
-               i, b->block_id, b->x, b->top, b->w, b->h);
-    }
-    for (size_t i = 0; i < L.npositioned; ++i) {
-        const bt_positioned *p = &L.positioned[i];
-        printf("  pos[%zu] box=%zu z=%d x=%.1f y=%.1f w=%.1f h=%.1f\n",
-               i, p->box_index, p->z_index, p->x, p->y, p->w, p->h);
-        /* Stage 2f: the subtree's own boxes, in page coordinates. */
-        const rc_oof_sub *sb = (L.oof_sub != NULL && p->box_index < L.noof_sub)
-                               ? &L.oof_sub[p->box_index] : NULL;
-        if (sb != NULL && sb->L != NULL) {
-            for (size_t k = 0; k < sb->L->nbox; ++k) {
-                const rc_box *b = &sb->L->boxes[k];
-                printf("    sub box bid=%d x=%.1f top=%.1f w=%.1f h=%.1f\n",
-                       b->block_id, b->x + sb->dx, b->top + sb->dy, b->w, b->h);
-            }
-        }
-    }
-    /* Container table: the nesting chain is invisible in the row/box dumps, and it
-     * is exactly what breaks when a navbar collapses. */
-    for (size_t i = 0; i < rd_cont_count(doc); ++i) {
-        const pv_cont_def *cd = rd_cont_at(doc, i);
-        if (cd == NULL) continue;
-        printf("  cont[%zu] disp=%d parent=%d parent_item=%d gap=%d justify=%d cols=%d box=%d%s\n",
-               i, cd->display, cd->parent_id, cd->parent_item, cd->gap,
-               cd->justify, cd->cols, cd->box_id, cd->anon_row ? " anon" : "");
-    }
+    print_layout(stdout, doc, &L, content_w);
     rc_free(&L);
     return UI_OK;
 }

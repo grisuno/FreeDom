@@ -28,6 +28,23 @@ void rc_float_clear(rc_state *s) {
     s->float_line_avail = 0.0;
 }
 
+int rc_float_clear_side(rc_state *s, int clear, double margin) {
+    double bottom = 0.0;
+    int keep = 0;
+    for (int i = 0; i < s->nfloats; ++i) {
+        int right = s->floats[i].side == 1;
+        if (clear == CSS_CLEAR_BOTH || clear == (right ? CSS_CLEAR_RIGHT : CSS_CLEAR_LEFT)) {
+            if (s->floats[i].bottom > bottom) bottom = s->floats[i].bottom;
+        } else {
+            s->floats[keep++] = s->floats[i];
+        }
+    }
+    s->nfloats = keep;
+    if (bottom <= s->cur_top + margin) return 0;
+    s->cur_top = bottom - margin;
+    return 1;
+}
+
 /* Recomputes the open line's float insets for its own cur_top, discarding exclusions
  * the flow has already passed. Called once per line by open_line, so a paragraph
  * narrows beside a float and widens again below it. */
@@ -39,30 +56,20 @@ static void rc_float_refresh(rc_state *s, double line_h) {
      * requiring the exact same depth meant the very next paragraph -- which
      * opens the article's own wrapper box -- dropped the exclusion and stacked
      * under the float instead of wrapping beside it. */
-    if (s->box_depth < s->float_depth) { rc_float_clear(s); return; }
     int keep = 0;
     for (int i = 0; i < s->nfloats; ++i)
         if (s->floats[i].bottom > s->cur_top) s->floats[keep++] = s->floats[i];
     s->nfloats = keep;
-    double l = 0.0, r = 0.0;
-    if (fx_float_insets(s->floats, (size_t)s->nfloats, s->cur_top, line_h,
-                        s->float_avail, &l, &r) != FX_OK) { l = 0.0; r = 0.0; }
-    double avail = s->float_avail;
-    if (s->box_depth > s->float_depth) {
-        /* The exclusion is stated in the REGISTERING context's coordinates; a
-         * nested box has its own origin and width, so translate rather than
-         * reuse the numbers. Clamped at 0: a nested box entirely clear of the
-         * float loses the inset instead of gaining a negative one. */
-        const rc_open_box *ob = &s->box_stack[s->box_depth - 1];
-        double inner_l = ob->inner_left, inner_w = ob->inner_w;
-        double l2 = l - inner_l;
-        double r2 = r - (s->float_avail - inner_l - inner_w);
-        l = (l2 > 0.0) ? l2 : 0.0;
-        r = (r2 > 0.0) ? r2 : 0.0;
-        if (l > inner_w) l = inner_w;
-        if (r > inner_w) r = inner_w;
-        avail = inner_w;
+    double ctx_left, avail;
+    rc_box_context(s, s->float_avail, &ctx_left, &avail);
+    fx_float_rect here[RC_FLOAT_MAX];
+    for (int i = 0; i < s->nfloats; ++i) {
+        here[i] = s->floats[i];
+        here[i].edge -= ctx_left;
     }
+    double l = 0.0, r = 0.0;
+    if (fx_float_insets(here, (size_t)s->nfloats, s->cur_top, line_h, avail, &l, &r) != FX_OK)
+        l = r = 0.0;
     s->float_l = l;
     s->float_r = r;
     s->float_line_avail = avail - l - r;
@@ -108,6 +115,10 @@ void rc_free(rc_layout *L) {
     free(L->frags);
     free(L->rows);
     free(L->boxes);
+    free(L->grow_conts);
+    free(L->grow_items);
+    L->grow_conts = NULL; L->grow_items = NULL;
+    L->ngrow_cont = L->capgrow_cont = L->ngrow_item = L->capgrow_item = 0;
     /* Free every owned text buffer (2026-07-10: tab-expanded <pre> slices). */
     for (size_t i = 0; i < L->n_text_bufs; ++i) free(L->text_bufs[i]);
     free(L->text_bufs);
@@ -376,7 +387,7 @@ void block_margins(const ui_theme *th, const rd_block *b,
      * font-size included (`p{margin:1em 0}` on a 30px paragraph is 30px). */
     if (b->font_scale > 0) {
         double base = b->font_abs ? th->body_font : size;
-        size = base * (double)b->font_scale / 100.0;
+        size = base * (double)b->font_scale / CSS_FONT_ONE;
     }
     /* An author margin-top/bottom (px, only with caps.css) overrides the UA margin;
      * PV_LEN_UNSET keeps the UA value. */
@@ -399,6 +410,10 @@ static void close_inline_boxes(rc_layout *L, rc_state *s, double row_top, double
         const rc_ibox *ib = &s->ibx[bi];
         const pv_box_def *d = ib->def;
         if (d == NULL) continue;
+        if (ib->sub) {
+            place_line_atom(L, ib, s->indent_px + ib->pen0, row_top + baseline, (int)L->nrow + 1);
+            continue;
+        }
         double x0 = ib->pen0;
         double x1 = x0 + ib->pad_l + ib->min_w;
         size_t fend = (ib->frag1 != (size_t)-1) ? ib->frag1 : L->nfrag;
@@ -479,12 +494,22 @@ static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,
                               double *baseline_off) {
     double above0 = *baseline_off, below0 = *h - *baseline_off;
     double above = above0, below = below0;
+    int hung = 0;   /* atoms aligned to the line box itself: placed once the rest has made it */
     /* Innermost first: an atom holding another takes its baseline from it. */
     for (int bi = s->n_ibx - 1; bi >= 0; --bi) {
         rc_ibox *ib = &s->ibx[bi];
         const pv_box_def *d = ib->def;
         ib->up = ib->down = 0.0;
         ib->raise = 0.0;
+        if (ib->sub) {
+            ib->up = ib->sub_base;
+            ib->down = ib->sub_h - ib->sub_base;
+            if (ib->valign == CSS_VA_TOP || ib->valign == CSS_VA_BOTTOM) { hung = 1; continue; }
+            valign_raise_atom(s, ib);
+            if (ib->up > above) above = ib->up;
+            if (ib->down > below) below = ib->down;
+            continue;
+        }
         if (d == NULL || (d->display != CSS_DISP_INLINE_BLOCK && !ib->inner_block)) continue;
         double pt = box_pad_px(d->pad_t, d->pad_t_pct, 0.0) + box_edge_px(d->bord_tw);
         double pb = box_pad_px(d->pad_b, d->pad_b_pct, 0.0) + box_edge_px(d->bord_bw);
@@ -524,6 +549,18 @@ static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,
         double mt = bx_lp_px(d->box_mt, 0, 0.0), mb = bx_lp_px(d->box_mb, 0, 0.0);
         if (ib->up + mt > above) above = ib->up + mt;
         if (ib->down + mb > below) below = ib->down + mb;
+    }
+    for (int bi = 0; hung && bi < s->n_ibx; ++bi) {
+        rc_ibox *ib = &s->ibx[bi];
+        if (!ib->sub || (ib->valign != CSS_VA_TOP && ib->valign != CSS_VA_BOTTOM)) continue;
+        if (ib->valign == CSS_VA_TOP) {
+            if (ib->sub_h - above > below) below = ib->sub_h - above;
+            ib->up = above;
+        } else {
+            if (ib->sub_h - below > above) above = ib->sub_h - below;
+            ib->up = ib->sub_h - below;
+        }
+        ib->down = ib->sub_h - ib->up;
     }
     *baseline_off = above;
     *h = above + below;

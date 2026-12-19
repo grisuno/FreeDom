@@ -8,6 +8,8 @@
 
 #include "textfield.h"
 
+#include "utf8_step.h"
+
 #include <string.h>
 
 void tf_init(tf_field *f) {
@@ -44,30 +46,28 @@ tf_status tf_insert(tf_field *f, char c) {
     return TF_OK;
 }
 
+static void cut(tf_field *f, size_t from, size_t to) {
+    memmove(f->buf + from, f->buf + to, f->len - to);
+    f->len -= to - from;
+    f->buf[f->len] = '\0';
+}
+
 void tf_backspace(tf_field *f) {
     if (f == NULL || f->cursor == 0) return;
-    memmove(f->buf + f->cursor - 1, f->buf + f->cursor, f->len - f->cursor);
-    f->len -= 1;
-    f->cursor -= 1;
-    f->buf[f->len] = '\0';
+    size_t from = u8_prev(f->buf, f->cursor);
+    cut(f, from, f->cursor);
+    f->cursor = from;
 }
 
 void tf_delete(tf_field *f) {
     if (f == NULL || f->cursor >= f->len) return;
-    memmove(f->buf + f->cursor, f->buf + f->cursor + 1, f->len - f->cursor - 1);
-    f->len -= 1;
-    f->buf[f->len] = '\0';
+    cut(f, f->cursor, u8_next(f->buf, f->len, f->cursor));
 }
 
 void tf_move(tf_field *f, long delta) {
     if (f == NULL) return;
-    if (delta < 0) {
-        size_t back = (size_t)(-delta);
-        f->cursor = (back >= f->cursor) ? 0 : f->cursor - back;
-    } else {
-        size_t fwd = (size_t)delta;
-        f->cursor = (fwd >= f->len - f->cursor) ? f->len : f->cursor + fwd;
-    }
+    for (; delta < 0 && f->cursor > 0; ++delta) f->cursor = u8_prev(f->buf, f->cursor);
+    for (; delta > 0 && f->cursor < f->len; --delta) f->cursor = u8_next(f->buf, f->len, f->cursor);
 }
 
 void tf_home(tf_field *f) {

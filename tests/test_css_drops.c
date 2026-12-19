@@ -15,6 +15,8 @@
 
 #include "css.h"
 
+#define CSS_FONT_PCT (CSS_FONT_ONE / 100)   /* one percent of a font-size */
+
 /* Parses `text` with a drop log backed by `items`, asserting the parse succeeded.
  * Returns the sheet (caller frees). */
 static css_sheet *parse_logged(const char *text, css_drop *items, size_t cap,
@@ -474,7 +476,7 @@ static void test_font_shorthand_with_line_height(void **state) {
     (void)state;
     css_sheet *sh = parse_nodrop("a{font:normal 24px/1.5 serif}");
     css_style s = css_resolve(sh, "a", NULL, NULL, 0, NULL, 0);
-    assert_int_equal(s.font_scale, 150);
+    assert_int_equal(s.font_scale, 150 * CSS_FONT_PCT);
     assert_int_equal(s.font_abs, 1);
     assert_int_equal(s.line_scale, 150);
     css_free(sh);

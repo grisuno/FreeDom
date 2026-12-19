@@ -110,6 +110,10 @@ typedef struct rc_row {
     /* RC_TEXT: the box that holds the WHOLE line (-1 none) when owned is set. An icon atom that
      * opens the line is not it: its overflow would clip the words beside it. */
     int             owned, owner;
+    /* 1-based index of the line whose inline-block this row belongs to (0 = none): that line's
+     * text-align shift moves it too. */
+    int             atom_row;
+    int             flexed;        /* RC_IMAGE: a flex item, its % width already taken (repl_avail) */
 } rc_row;
 
 /* One painted block box (Hito 23b-8 Step C): a border-box rectangle in layout space
@@ -199,6 +203,22 @@ typedef struct rc_table_ctx {
 
 #define RC_TABLE_SOLVED_N 8u
 
+/* The items of a flex container as its layout left them, for grow_container (bui_grow.c). */
+typedef struct rc_grow_item {
+    size_t row0, nrow, box0, nbox, oof0, noof;   /* its content; the root box is apart */
+    size_t root;                                 /* index of its root box, or (size_t)-1 */
+    int    cont_id;                              /* the container that IS this item, or -1 */
+    int    align;                                /* BT_ALIGN_* on the cross axis */
+    int    vcenter;                              /* its box centres what it holds */
+} rc_grow_item;
+typedef struct rc_grow_cont {
+    int    cont_id;
+    int    is_col, wraps;
+    int    pack;           /* css_align_kw: align-content of a wrapping row, justify-content of a column */
+    size_t nlines;
+    size_t item0, nitem;   /* into rc_layout.grow_items */
+} rc_grow_cont;
+
 typedef struct rc_layout {
     const rc_table_ctx *tbl;       /* non-NULL while a table's chunks are laid out */
     /* The tables solved in this layout pass. The caller hands a table over in SEGMENTS
@@ -246,6 +266,8 @@ typedef struct rc_layout {
      * (oof_static_shift), exactly like its rows and boxes. */
     unsigned short oof_log[BT_MAX_POSITIONED];
     size_t         noof_log;
+    rc_grow_cont *grow_conts; size_t ngrow_cont, capgrow_cont;
+    rc_grow_item *grow_items; size_t ngrow_item, capgrow_item;
     /* 2026-07-10 tab expansion in <pre> needs a buffer that lives as long as
      * the layout: the rc_frag.text slice is just an offset into one of these
      * owned buffers (heap-allocated, freed by rc_free). Without this, a
@@ -300,6 +322,7 @@ typedef struct rc_open_box {
      * used height then ends the page flow there: close_top_box drops the rows
      * past the cap like line-clamp does and rewinds the cursor. */
     int    clip_content;
+    int    bfc;   /* a block formatting context: its children's margins never leave it (CSS 2.1 8.3.1) */
     /* The box's own USED margin-bottom, resolved at open time (that is when the
      * containing block width the percentage half needs is in hand). close_top_box
      * publishes it as prev_bottom so the NEXT sibling can collapse against it --
@@ -314,6 +337,7 @@ typedef struct rc_open_box {
      * outermost box of that chain, so admitting one more margin means shifting the
      * whole chain [chain_first_box, nbox) down by the difference. */
     double chain_margin;
+    double chain_pos, chain_neg;   /* its largest positive and most negative member */
     size_t chain_first_box;
     /* position:relative: the inset offset (px) the box's own rect took at open. The
      * content it encloses moves with it (CSS 2.1 9.4.3) -- applied when the box closes,
@@ -361,6 +385,12 @@ typedef struct rc_ibox {
      * pill (display:inline with a border) inside an inline-block list of tags. The
      * open boxes form a chain, innermost at ibx_open. */
     int parent;
+    /* An inline-block laid out as its own formatting context (flow_line_atom): its rows
+     * [sub_row0, sub_row1), boxes and static positions, placed at 0,0 until the line closes;
+     * sub_base is its baseline below its top margin edge and sub_h its margin box's height. */
+    int sub;
+    size_t sub_row0, sub_row1, sub_box0, sub_box1, sub_oof0, sub_oof1;
+    double sub_base, sub_h;
 } rc_ibox;
 #define RC_IBOX_MAX 16
 
@@ -384,6 +414,7 @@ typedef struct rc_state {
      * -- against the column they resolve to a fraction of themselves. */
     int    col_founder_set, col_founder_box;
     int col_outer_set, col_outer_box;   /* the deferred column's founder around a nested float */
+    const rd_block *flexed_repl;   /* a replaced flex item: its % width is already the item's */
     double cur_top, pending_gap, pen_x, line_asc, line_desc;
     double wrap_cap;   /* text-wrap:balance break width, 0 = none */
     double prev_bottom;  /* bottom margin (px) of the last block, for CSS margin collapsing */
@@ -464,10 +495,10 @@ typedef struct rc_state {
      * cur_top past the float, so the next paragraph wraps in the space that is left
      * and returns to the full width once it clears the float's bottom.
      * float_l/float_r are the current line's insets, refreshed once per line by
-     * open_line from cur_top; float_avail is the content width they were measured
-     * against, and float_depth the box_depth in effect at registration -- a block
-     * that opens a box of its own changes the coordinate space, so the exclusions
-     * are dropped there and the old stacking behaviour applies (never an overlap).
+     * open_line from cur_top. Edges are in the column's coordinates (as inner_left), so a
+     * float keeps shortening lines in any box of its formatting context; float_avail is the
+     * column's width and float_depth the depth of the box the newest one lives in, which
+     * becomes its parent's when that box closes.
      * All zero by default (memset), which is exactly "no float on this page". */
     fx_float_rect floats[RC_FLOAT_MAX];
     int         nfloats;

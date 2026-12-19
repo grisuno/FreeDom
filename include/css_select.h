@@ -52,7 +52,8 @@ enum {
     CSEL_STATE_FOCUS_VISIBLE  = 1u << 4,
     CSEL_STATE_TARGET         = 1u << 5,  /* the document's indicated element (spec/anchor.md 3c) */
     CSEL_STATE_SCOPE          = 1u << 6,  /* the query's scoping root; :root otherwise (spec/css_select.md) */
-    CSEL_STATE_UNDEFINED      = 1u << 7   /* a custom element not upgraded: :defined fails (zero = defined) */
+    CSEL_STATE_UNDEFINED      = 1u << 7,  /* a custom element not upgraded: :defined fails (zero = defined) */
+    CSEL_STATE_SHADOW_TOP     = 1u << 8   /* a direct child of a shadow root that takes only its own sheets */
 };
 
 /* Pseudo-class kind (Hito 23b-9). NEVER covers :visited (Zero Knowledge: no
@@ -151,6 +152,7 @@ typedef struct css_sel {
     int  order;     /* document order (tie-break) */
     int  rule;      /* index into rules[] */
     int  layer;     /* @layer rank (css_atrule), 0 = unlayered */
+    int  pierces;   /* 1 = also styles elements of a shadow tree (its own sheet, UA or user origin) */
     int  cq;        /* 1-based index of the sheet's @container condition gating it, 0 = none */
     css_sub_sel subs[CSS_MAX_SUB_SELS];
     int  nsubs;
@@ -204,6 +206,16 @@ typedef struct csel_is_alt {
 } csel_is_alt;
 int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
                    size_t *nout);
+
+/* True when sel is a shadow root's own rule: the scope attribute spec/js_dom.md 7k.1 writes into it. */
+int csel_is_shadow_scoped(const css_sel *sel);
+
+/* True when el belongs to a shadow tree whose root is encapsulated (CSS Scoping 1 section 3): a rule
+ * of the document (css_sel.pierces == 0) does not style it. */
+int csel_in_shadow(const css_element *el);
+
+/* css_sheet_state_hit for one selector (include/css.h). */
+int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el);
 
 /* True if *sel matches element *el against its ancestor chain. target_id
  * (optional) is the URL fragment for :target matching; NULL -> never matches.

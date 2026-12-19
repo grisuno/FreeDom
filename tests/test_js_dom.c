@@ -2635,8 +2635,8 @@ static void test_shadow_styles_are_scoped(void **state) {
               "var st=document.createElement('style'); st.textContent=':host{display:none}.a,.b > i{color:red}@media (min-width:1px){:host([open]) p::before{x:y}}';"
               "sr.appendChild(st); var p=document.createElement('p'); p.className='a'; sr.appendChild(p);"
               "__shSync(); [host.getAttribute('data-fzh'), p.getAttribute('data-fzs'), st.textContent].join('|')",
-           "1|1|[data-fzh=\"1\"]{display:none}.a[data-fzs=\"1\"],.b > i[data-fzs=\"1\"]{color:red}"
-           "@media (min-width:1px){[data-fzh=\"1\"][open] p[data-fzs=\"1\"]::before{x:y}}");
+           "1|1|[data-fzh~=\"1\"]{display:none}.a[data-fzs~=\"1\"],.b > i[data-fzs~=\"1\"]{color:red}"
+           "@media (min-width:1px){[data-fzh~=\"1\"][open] p[data-fzs~=\"1\"]::before{x:y}}");
 }
 
 static void test_fragment_queries(void **state) {
@@ -3731,6 +3731,27 @@ static void test_ext_document_helpers(void **state) {
               "true,Go,true,x,,number");
 }
 
+/* spec/js_range.md: text at the top of a contextual fragment stays (Google's suggestions lost the
+ * typed prefix), and the mutators leave the tree and the range where Firefox does. */
+static void test_range_and_selection(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var rg=document.createRange(); rg.selectNodeContents(document.body);"
+              "var bx=document.createElement('div'); bx.appendChild(rg.createContextualFragment('gato<b>s</b> y')); bx.innerHTML",
+           "gato<b>s</b> y");
+    EXPECT(f, "var p=document.createElement('p'); p.innerHTML='Hello <b>bold</b> world';"
+              "var r1=new Range(); r1.setStart(p.firstChild,2); r1.setEnd(p.childNodes[1].firstChild,2);"
+              "var h=document.createElement('i'); h.appendChild(r1.extractContents()); h.innerHTML+'|'+p.innerHTML+'|'+r1.startOffset+r1.collapsed",
+           "llo <b>bo</b>|He<b>ld</b> world|1true");
+    EXPECT(f, "document.body.appendChild(p); var sl=getSelection(); sl.setBaseAndExtent(p.lastChild,3,p.firstChild,1);"
+              "[String(sl),sl.direction,sl.type,sl===document.getSelection()].join()", "eld wo,backward,Range,true");
+    EXPECT(f, "var ce=document.createElement('div'); ce.setAttribute('contenteditable','true'); ce.textContent='ab';"
+              "document.body.appendChild(ce); ce.focus(); document.activeElement===ce", "true");
+    assert_int_equal(jd_fire_event(f->ctx, DOM_NODE_NONE, "hostkey", "c", 67, "c"), 2);
+    assert_int_equal(jd_fire_event(f->ctx, DOM_NODE_NONE, "hostkey", "Backspace", 8, ""), 2);
+    assert_int_equal(jd_fire_event(f->ctx, DOM_NODE_NONE, "hostkey", "d", 68, "d"), 2);
+    EXPECT(f, "ce.innerHTML", "abd");
+}
+
 /* A page that rebinds the global identifier `globalThis` (core-js style polyfills;
  * measured on openstreetmap.org) must not break the engine's own shims: they resolve
  * the real global through a tamper-proof binding captured at install. */
@@ -4804,6 +4825,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_ext_compare_document_position, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ext_shadow_root, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ext_tree_walker_terminates, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_range_and_selection, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ext_document_helpers, setup, teardown),
         cmocka_unit_test_setup_teardown(test_shims_survive_globalthis_rebinding, setup, teardown),
         cmocka_unit_test_setup_teardown(test_interfaces_window_and_canvas, setup, teardown),

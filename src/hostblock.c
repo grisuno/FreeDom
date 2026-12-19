@@ -30,6 +30,7 @@ typedef struct hb_table {
 struct hb_set {
     hb_table block;
     hb_table allow;
+    hb_table off[2];   /* per hb_list: entries a "!domain" line takes out, wherever they came from */
 };
 
 
@@ -95,6 +96,11 @@ static int table_contains(const hb_table *t, const char *key) {
     return t->slots[i] != NULL;
 }
 
+/* The entry is on the list and no "!domain" line took it out. */
+static int listed(const hb_set *s, hb_list list, const char *key) {
+    return table_contains((list == HB_LIST_ALLOW) ? &s->allow : &s->block, key) && !table_contains(&s->off[list], key);
+}
+
 static void table_free(hb_table *t) {
     if (t->slots == NULL) return;
     for (size_t i = 0; i < t->cap; ++i) free(t->slots[i]);
@@ -150,11 +156,14 @@ void hb_free(hb_set *s) {
     if (s == NULL) return;
     table_free(&s->block);
     table_free(&s->allow);
+    table_free(&s->off[0]);
+    table_free(&s->off[1]);
     free(s);
 }
 
 hb_status hb_load(hb_set *s, const char *text, hb_list list) {
     if (s == NULL || text == NULL) return HB_ERR_NULL_ARG;
+    if (list != HB_LIST_ALLOW) list = HB_LIST_BLOCK;
     hb_table *t = (list == HB_LIST_ALLOW) ? &s->allow : &s->block;
 
     const char *p = text;
@@ -182,9 +191,10 @@ hb_status hb_load(hb_set *s, const char *text, hb_list list) {
             if (tl == 0) continue;
             if (is_ip_token(ts, tl)) continue;
 
-            size_t dl = normalise_domain(ts, tl, buf, sizeof buf);
+            int off = (ts[0] == '!');
+            size_t dl = normalise_domain(ts + off, tl - (size_t)off, buf, sizeof buf);
             if (dl == 0) continue;  /* invalid token: skip, do not abort */
-            if (table_insert(t, buf, dl) != 0) return HB_ERR_OOM;
+            if (table_insert(off ? &s->off[list] : t, buf, dl) != 0) return HB_ERR_OOM;
         }
     }
     return HB_OK;
@@ -207,8 +217,8 @@ hb_decision hb_check(const hb_set *s, const char *host) {
      * allowlisted. */
     int blocked = 0;
     for (const char *suffix = buf; suffix != NULL; ) {
-        if (table_contains(&s->allow, suffix)) return HB_ALLOW;
-        if (!blocked && table_contains(&s->block, suffix)) blocked = 1;
+        if (listed(s, HB_LIST_ALLOW, suffix)) return HB_ALLOW;
+        if (!blocked && listed(s, HB_LIST_BLOCK, suffix)) blocked = 1;
         const char *dot = strchr(suffix, '.');
         suffix = (dot != NULL) ? dot + 1 : NULL;
     }
@@ -233,14 +243,36 @@ int hb_is_allowlisted(const hb_set *s, const char *host) {
 
     /* Same suffix walk as hb_check's allowlist arm: an entry covers subdomains. */
     for (const char *suffix = buf; suffix != NULL; ) {
-        if (table_contains(&s->allow, suffix)) return 1;
+        if (listed(s, HB_LIST_ALLOW, suffix)) return 1;
         const char *dot = strchr(suffix, '.');
         suffix = (dot != NULL) ? dot + 1 : NULL;
     }
     return 0;
 }
 
+void hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx) {
+    if (s == NULL || fn == NULL) return;
+    if (list != HB_LIST_ALLOW) list = HB_LIST_BLOCK;
+    const hb_table *t = (list == HB_LIST_ALLOW) ? &s->allow : &s->block;
+    for (size_t i = 0; i < t->cap; ++i)
+        if (t->slots[i] != NULL && !table_contains(&s->off[list], t->slots[i]) && fn(ctx, t->slots[i]) != 0) return;
+}
+
+int hb_lists(const hb_set *s, hb_list list, const char *host) {
+    char buf[HB_MAX_HOST + 2];
+    if (s == NULL || host == NULL) return 0;
+    if (list != HB_LIST_ALLOW) list = HB_LIST_BLOCK;
+    return normalise_domain(host, strlen(host), buf, sizeof buf) != 0 && listed(s, list, buf);
+}
+
+static int count_one(void *ctx, const char *domain) {
+    (void)domain;
+    ++*(size_t *)ctx;
+    return 0;
+}
+
 size_t hb_count(const hb_set *s, hb_list list) {
-    if (s == NULL) return 0;
-    return (list == HB_LIST_ALLOW) ? s->allow.count : s->block.count;
+    size_t n = 0;
+    hb_each(s, list, count_one, &n);
+    return n;
 }

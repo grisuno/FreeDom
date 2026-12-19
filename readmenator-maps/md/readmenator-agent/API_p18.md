@@ -1,475 +1,483 @@
-# API (page 18 of 20)
+# API (page 18 of 22)
 Previous: [API_p17.md](API_p17.md)
 
-## src/secure_fetch.c
-Depends on: `include/anti_fp.h`, `include/net_guard.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/url.h`, `include/wire_tls.h`, `include/xfer_loop.h`
-- `ci_starts_with` (function) `src/secure_fetch.c:51` `static int ci_starts_with(const char *haystack, const char *prefix)` -- /* --- small helpers (no libc locale dependence) --- static int ci_equal(const char *a, const char *b) { while (*a...
-- `ci_index` (function) `src/secure_fetch.c:63` `static long ci_index(const char *haystack, const char *needle)` -- /* Case-insensitive: does haystack start with prefix? static int ci_starts_with(const char *haystack, const char...
-- `sf_share_lock` (function) `src/secure_fetch.c:79` `static void sf_share_lock(CURL *handle, curl_lock_data data,
-                          curl_lock_...`
-- `sf_share_unlock` (function) `src/secure_fetch.c:85` `static void sf_share_unlock(CURL *handle, curl_lock_data data, void *userptr)`
-- `sf_global_init` (function) `src/secure_fetch.c:92` `void sf_global_init(void)`
-- `sf_cookie_line_matches` (function) `src/secure_fetch.c:113` `int sf_cookie_line_matches(const char *line, const char *host, const char *path,
+## src/page_view_internal.h
+Depends on: `include/box_style.h`, `include/box_tree.h`, `include/css.h`, `include/css_chain.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_vars.h`, `include/dom.h`, `include/flex_layout.h`, `include/freedom_config.h`, `include/html_parse.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `include/svg_render.h`, `include/util.h`
+Imported by: `src/page_view.c`, `src/pv_container.c`, `src/pv_inline.c`, `src/pv_live.c`, `src/pv_media.c`, `src/pv_style.c`, `src/pv_svg_markup.c`, `tests/test_page_view.c`
+- `ignored` (function) `src/page_view_internal.h:94` `* color and is ignored (fail closed). */ #define PV_COLOR_TOKEN_MAX 64u /* --- author flex/grid container layout...`
+- `address` (function) `src/page_view_internal.h:114` `* registry accepts must be one the solver can address (include/box_tree.h). */ _Static_assert(PV_MAX_BOXES <=...`
+- `child` (function) `src/page_view_internal.h:122` `* child (NULL = anonymous item: text directly inside the container);`
+- `id` (function) `src/page_view_internal.h:146` `* group id (-1 = the nearest IS the outermost: single-level float, the * painter's old path);`
+- `them` (function) `src/page_view_internal.h:211` `* them (PV_BR_ATOM_SPACE);`
+- `it` (function) `src/page_view_internal.h:315` `* that stretch to it (Flexbox 9.8 rule 1);`
+- `round_font` (function) `src/page_view_internal.h:491` `int round_font(double units);`
+- `dup_n` (function) `src/page_view_internal.h:492` `char *dup_n(const char *s, size_t n);`
+- `pv_ptrmap_get` (function) `src/page_view_internal.h:493` `int pv_ptrmap_get(const pv_ptrmap *m, const void *k, int *out);`
+- `pv_ptrmap_put` (function) `src/page_view_internal.h:494` `void pv_ptrmap_put(pv_ptrmap *m, const void *k, int v);`
+- `pv_ptrmap_free` (function) `src/page_view_internal.h:495` `void pv_ptrmap_free(pv_ptrmap *m);`
+- `pv_node_map_free` (function) `src/page_view_internal.h:496` `void pv_node_map_free(pv_node_map *m);`
+- `pv_node_map_build` (function) `src/page_view_internal.h:498` `int pv_node_map_build(pv_node_map *m, const lxb_dom_node_t *root, const pv_node_ids *ids);`
+- `pv_new` (function) `src/page_view_internal.h:500` `pv_view *pv_new(void);`
+- `pv_set_emphasis` (function) `src/page_view_internal.h:514` `void pv_set_emphasis(pv_view *v, int bold, int italic);`
+- `pv_set_indent` (function) `src/page_view_internal.h:515` `void pv_set_indent(pv_view *v, int indent);`
+- `pv_set_color` (function) `src/page_view_internal.h:516` `void pv_set_color(pv_view *v, int fg_rgb);`
+- `pv_set_bgcolor` (function) `src/page_view_internal.h:517` `void pv_set_bgcolor(pv_view *v, int bg_rgb);`
+- `pv_set_text_style` (function) `src/page_view_internal.h:518` `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);`
+- `pv_set_text_ext` (function) `src/page_view_internal.h:520` `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);`
+- `pv_settle_weights` (function) `src/page_view_internal.h:522` `void pv_settle_weights(pv_view *v);` -- const char *action, int form_id, int method); pv_status pv_append_video(pv_view *v, int heading, int block_break...
+- `pv_set_container` (function) `src/page_view_internal.h:523` `void pv_set_container(pv_view *v, int cont_id, int cont_display, int cont_gap, int cont_justify, int cont_cols, int...`
+- `pv_set_row_span` (function) `src/page_view_internal.h:526` `void pv_set_row_span(pv_view *v, int row_span);`
+- `pv_set_grid_area` (function) `src/page_view_internal.h:527` `void pv_set_grid_area(pv_view *v, int row_start, int col_start);`
+- `pv_set_grid` (function) `src/page_view_internal.h:528` `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);`
+- `pv_set_grid_rows` (function) `src/page_view_internal.h:529` `void pv_set_grid_rows(pv_view *v, int grid_rows);`
+- `pv_set_cont_box` (function) `src/page_view_internal.h:530` `void pv_set_cont_box(pv_view *v, int cont_box_id);`
+- `pv_set_flex` (function) `src/page_view_internal.h:531` `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...`
+- `pv_set_flex_mauto` (function) `src/page_view_internal.h:533` `void pv_set_flex_mauto(pv_view *v, int mauto);`
+- `pv_set_cont_item` (function) `src/page_view_internal.h:534` `void pv_set_cont_item(pv_view *v, int cont_item);`
+- `pv_set_float_w` (function) `src/page_view_internal.h:535` `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...`
+- `pv_set_float` (function) `src/page_view_internal.h:537` `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...`
+- `pv_set_box` (function) `src/page_view_internal.h:542` `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);`
+- `pv_set_box_pct` (function) `src/page_view_internal.h:544` `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);`
+- `pv_set_box_maxw` (function) `src/page_view_internal.h:546` `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);`
+- `pv_set_ua_tag` (function) `src/page_view_internal.h:547` `void pv_set_ua_tag(pv_view *v, int ua_tag);`
+- `pv_set_node_id` (function) `src/page_view_internal.h:548` `void pv_set_node_id(pv_view *v, dom_node_id node_id);`
+- `pv_set_block_id` (function) `src/page_view_internal.h:549` `void pv_set_block_id(pv_view *v, int block_id);`
+- `pv_set_own_box` (function) `src/page_view_internal.h:550` `void pv_set_own_box(pv_view *v, int box_id);`
+- `pv_set_oof` (function) `src/page_view_internal.h:551` `void pv_set_oof(pv_view *v, int oof);`
+- `pv_set_replaced_valign` (function) `src/page_view_internal.h:553` `void pv_set_replaced_valign(pv_view *v, const css_style *cs);` -- int float_oid, int float_oside, int float_oml, int float_oml_pct, int float_omr, int float_omr_pct); void...
+- `pv_set_justify_self` (function) `src/page_view_internal.h:554` `void pv_set_justify_self(pv_view *v, int justify_self);`
+- `pv_set_block_node` (function) `src/page_view_internal.h:555` `void pv_set_block_node(pv_view *v, dom_node_id id);`
+- `pv_set_br_line` (function) `src/page_view_internal.h:556` `void pv_set_br_line(pv_view *v, int br_line);`
+- `pv_set_input_checked` (function) `src/page_view_internal.h:557` `void pv_set_input_checked(pv_view *v, int checked);`
+- `pv_set_input_placeholder` (function) `src/page_view_internal.h:558` `void pv_set_input_placeholder(pv_view *v, int ph_color);`
+- `pv_svg_append_root_attrs` (function) `src/page_view_internal.h:559` `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);`
+- `pv_placeholder_color` (function) `src/page_view_internal.h:561` `int pv_placeholder_color(const css_style *ph);`
+- `pv_set_input_select_opts` (function) `src/page_view_internal.h:562` `void pv_set_input_select_opts(pv_view *v, const char *select_opts);`
+- `pv_free` (function) `src/page_view_internal.h:565` `void pv_free(pv_view *v);`
+- `node_next` (function) `src/page_view_internal.h:566` `lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root);`
+- `pv_link_table` (function) `src/page_view_internal.h:568` `void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, const pv_node_map *ids);` -- void pv_set_justify_self(pv_view *v, int justify_self); void pv_set_block_node(pv_view *v, dom_node_id id); void...
+- `is_block_tag` (function) `src/page_view_internal.h:569` `int is_block_tag(lxb_tag_id_t t);`
+- `is_block_like` (function) `src/page_view_internal.h:570` `int is_block_like(lxb_tag_id_t t, css_display display);`
+- `is_out_of_flow` (function) `src/page_view_internal.h:571` `int is_out_of_flow(const css_style *cs);`
+- `is_block_like_style` (function) `src/page_view_internal.h:572` `int is_block_like_style(lxb_tag_id_t t, const css_style *cs);`
+- `generates_box_style` (function) `src/page_view_internal.h:573` `int generates_box_style(lxb_tag_id_t t, const css_style *cs);`
+- `causes_block_break` (function) `src/page_view_internal.h:574` `int causes_block_break(lxb_tag_id_t t, css_display display);`
+- `pre_ancestor` (function) `src/page_view_internal.h:575` `int pre_ancestor(const lxb_dom_node_t *n);`
+- `text_node_is_blank` (function) `src/page_view_internal.h:576` `int text_node_is_blank(const lxb_dom_node_t *c);`
+- `heading_level` (function) `src/page_view_internal.h:578` `int heading_level(lxb_tag_id_t t);`
+- `node_tag` (function) `src/page_view_internal.h:579` `lxb_tag_id_t node_tag(const lxb_dom_node_t *n);`
+- `in_skipped_subtree` (function) `src/page_view_internal.h:580` `int in_skipped_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base, int js_enabled);`
+- `font_color_attr` (function) `src/page_view_internal.h:582` `int font_color_attr(lxb_dom_element_t *el);`
+- `item_ordinal` (function) `src/page_view_internal.h:583` `int item_ordinal(pv_item_track *tr, int cid, const lxb_dom_node_t *item);`
+- `pv_text_ext_reset` (function) `src/page_view_internal.h:584` `void pv_text_ext_reset(pv_text_ext *e);`
+- `pv_text_ext_merge` (function) `src/page_view_internal.h:585` `void pv_text_ext_merge(pv_text_ext *e, const css_style *cs);`
+- `css_has_hbox` (function) `src/page_view_internal.h:586` `int css_has_hbox(const css_style *cs);`
+- `pv_mauto_of` (function) `src/page_view_internal.h:587` `int pv_mauto_of(const css_style *cs);`
+- `css_hbox_resolve` (function) `src/page_view_internal.h:588` `void css_hbox_resolve(const css_style *cs, pv_box_info *out);`
+- `pv_control_frame_cleared` (function) `src/page_view_internal.h:589` `int pv_control_frame_cleared(const css_style *cs);`
+- `ua_field_background` (function) `src/page_view_internal.h:590` `void ua_field_background(pv_box_def *d, int frame_cleared, int ua_color);`
+- `css_has_boxdeco` (function) `src/page_view_internal.h:591` `int css_has_boxdeco(const css_style *cs);`
+- `cont_reg_init` (function) `src/page_view_internal.h:592` `int cont_reg_init(pv_container_reg *reg, size_t cap);`
+- `cont_reg_free` (function) `src/page_view_internal.h:593` `void cont_reg_free(pv_container_reg *reg);`
+- `container_id` (function) `src/page_view_internal.h:594` `int container_id(pv_container_reg *reg, const lxb_dom_node_t *node);`
+- `link_cont_chain` (function) `src/page_view_internal.h:595` `void link_cont_chain(pv_container_reg *reg, pv_item_track *tr, const pv_cont_info *cont);`
+- `link_table_cont` (function) `src/page_view_internal.h:597` `void link_table_cont(pv_container_reg *reg, pv_item_track *tr, int cid, const pv_cont_info *cont);`
+- `annotate_flow_run` (function) `src/page_view_internal.h:599` `void annotate_flow_run(pv_view *v, pv_container_reg *reg, pv_item_track *items, const pv_cont_info *cont, const...`
+- `box_reg_has` (function) `src/page_view_internal.h:605` `int box_reg_has(const pv_box_reg *r, const lxb_dom_node_t *node);` -- int css_has_boxdeco(const css_style *cs); int cont_reg_init(pv_container_reg *reg, size_t cap); void...
+- `box_reg_free` (function) `src/page_view_internal.h:606` `void box_reg_free(pv_box_reg *r);`
+- `box_reg_id` (function) `src/page_view_internal.h:607` `int box_reg_id(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs, double font_px);`
+- `pseudo_box_reg` (function) `src/page_view_internal.h:609` `int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which, const css_style *ps, int parent, double font_px);`
+- `pseudo_inline_reg` (function) `src/page_view_internal.h:612` `int pseudo_inline_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which, const css_style *ps, int parent, double...` -- const pv_cont_info *cont); void annotate_flow_run(pv_view *v, pv_container_reg *reg, pv_item_track *items, const...
+- `pseudo_generates_box` (function) `src/page_view_internal.h:614` `int pseudo_generates_box(const css_style *ps);`
+- `pseudo_is_oof` (function) `src/page_view_internal.h:615` `int pseudo_is_oof(const css_style *ps);`
+- `pseudo_inline_box` (function) `src/page_view_internal.h:616` `int pseudo_inline_box(const css_style *ps);`
+- `pseudo_text_style` (function) `src/page_view_internal.h:617` `void pseudo_text_style(const css_style *ps, int ctx_color, int ctx_bold, int ctx_italic, int *color, int *bold, int...`
+- `pseudo_is_block` (function) `src/page_view_internal.h:619` `int pseudo_is_block(const css_style *ps);`
+- `pseudo_key` (function) `src/page_view_internal.h:620` `const void *pseudo_key(const lxb_dom_node_t *el, int which);`
+- `pv_style_cache_init` (function) `src/page_view_internal.h:621` `int pv_style_cache_init(pv_style_cache *c);`
+- `pv_style_cache_free` (function) `src/page_view_internal.h:622` `void pv_style_cache_free(pv_style_cache *c);`
+- `pv_style_cache_reserve` (function) `src/page_view_internal.h:623` `void pv_style_cache_reserve(pv_style_cache *c, size_t n);`
+- `pv_cached_font_px` (function) `src/page_view_internal.h:629` `double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node);` -- int pseudo_is_oof(const css_style *ps); int pseudo_inline_box(const css_style *ps); void pseudo_text_style(const...
+- `pv_parent_element` (function) `src/page_view_internal.h:630` `lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el);`
+- `pv_table_spacing` (function) `src/page_view_internal.h:631` `int pv_table_spacing(const css_style *cs);`
+- `cached_element_style_ref` (function) `src/page_view_internal.h:632` `const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache);`
+- `pv_inherited_color` (function) `src/page_view_internal.h:634` `int pv_inherited_color(const lxb_dom_node_t *el, const css_sheet *sheet, pv_style_cache *cache);`
+- `svg_css_paint_attrs` (function) `src/page_view_internal.h:638` `void svg_css_paint_attrs(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache, char *out, size_t cap);`
+- `inherited_text_color` (function) `src/page_view_internal.h:640` `int inherited_text_color(const lxb_dom_node_t *node, const css_sheet *sheet, pv_style_cache *cache);`
+- `is_inline_container_style` (function) `src/page_view_internal.h:642` `int is_inline_container_style(const css_style *cs);`
+- `parent_is_author_container` (function) `src/page_view_internal.h:643` `int parent_is_author_container(const lxb_dom_node_t *node, const css_sheet *sheet, pv_style_cache *cache);`
+- `box_reg_id_ex` (function) `src/page_view_internal.h:645` `int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs, double font_px, const css_sheet...`
+- `subtree_is_oof` (function) `src/page_view_internal.h:649` `int subtree_is_oof(const lxb_dom_node_t *el, const css_sheet *sheet, pv_style_cache *cache);`
+- `apply_css_replaced_size` (function) `src/page_view_internal.h:651` `void apply_css_replaced_size(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache, int *iw, int *ih);`
+- `css_replaced_h_fixed` (function) `src/page_view_internal.h:653` `int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache);`
+- `nearest_ancestor_content_width` (function) `src/page_view_internal.h:655` `int nearest_ancestor_content_width(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet...`
+- `css_to_fx_justify` (function) `src/page_view_internal.h:659` `int css_to_fx_justify(css_justify j);`
+- `mono_generic_size` (function) `src/page_view_internal.h:660` `void mono_generic_size(const pv_text_ext *ext, int *font_scale);`
+- `flex_column_flows_as_block` (function) `src/page_view_internal.h:661` `int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache...`
+- `col_free_share` (function) `src/page_view_internal.h:663` `int col_free_share(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache *cache, int...`
+- `is_layout_container` (function) `src/page_view_internal.h:665` `int is_layout_container(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache *cache);`
+- `css_inline_boxdeco` (function) `src/page_view_internal.h:667` `int css_inline_boxdeco(const css_style *cs);`
+- `li_is_list_item` (function) `src/page_view_internal.h:668` `int li_is_list_item(const lxb_dom_node_t *li, const css_sheet *sheet, pv_style_cache *cache);`
+- `pv_deep_text_oof_before` (function) `src/page_view_internal.h:670` `int pv_deep_text_oof_before(lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);`
+- `pv_element_has_before` (function) `src/page_view_internal.h:672` `int pv_element_has_before(lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);`
+- `cap` (function) `src/page_view_internal.h:675` `* depth cap (the caller then keeps n's own run). */ int has_flow_content(const lxb_dom_node_t *n, const...`
+- `subtree_has_own_text` (function) `src/page_view_internal.h:678` `int subtree_has_own_text(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache...`
+- `media_has_source` (function) `src/page_view_internal.h:681` `int media_has_source(const lxb_dom_node_t *n);`
+- `element_is_content_leaf` (function) `src/page_view_internal.h:682` `int element_is_content_leaf(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);`
+- `resolve_context` (function) `src/page_view_internal.h:684` `void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, const char **href...`
+- `out` (function) `src/page_view_internal.h:697` `* attributes and display:none descendants left out (src/pv_svg_markup.c). NULL past * SV_MAX_INPUT /...`
+- `collapse_ws` (function) `src/page_view_internal.h:702` `char *collapse_ws(const char *s, size_t n);`
+- `pv_frame_marked` (function) `src/page_view_internal.h:703` `int pv_frame_marked(const lxb_dom_node_t *n);`
+- `parse_dim` (function) `src/page_view_internal.h:704` `int parse_dim(const lxb_char_t *s, size_t len);`
+- `srcset_best_url` (function) `src/page_view_internal.h:705` `void srcset_best_url(const lxb_char_t *srcset, size_t len, int slot_width, const char **out, size_t *out_len);`
+- `srcset_slot_width` (function) `src/page_view_internal.h:708` `int srcset_slot_width(const lxb_char_t *sizes, size_t slen, int viewport_w);`
+- `srcset_first_url` (function) `src/page_view_internal.h:710` `void srcset_first_url(const lxb_char_t *srcset, size_t len, const char **out, size_t *out_len);`
+- `find_body` (function) `src/page_view_internal.h:712` `lxb_dom_node_t *find_body(lxb_dom_node_t *root);`
+- `root_style_dup` (function) `src/page_view_internal.h:714` `char *root_style_dup(const pv_root_els *roots);`
+- `root_els_match` (function) `src/page_view_internal.h:715` `int root_els_match(void *ctx, const css_sel *sel);`
+- `collect_root_scope` (function) `src/page_view_internal.h:716` `char *collect_root_scope(lxb_dom_node_t *root);`
+- `acquire_page_sheet` (function) `src/page_view_internal.h:717` `shc_sheet *acquire_page_sheet(lxb_dom_node_t *root, const char *extern_css, size_t extern_len, int prefers_dark, int...`
+- `forms_free` (function) `src/page_view_internal.h:720` `void forms_free(form_table *ft);`
+- `attr_dup` (function) `src/page_view_internal.h:721` `char *attr_dup(lxb_dom_element_t *el, const char *name, size_t namelen);`
+- `forms_add` (function) `src/page_view_internal.h:722` `int forms_add(form_table *ft, const lxb_dom_node_t *node);`
+- `form_for` (function) `src/page_view_internal.h:723` `int form_for(const form_table *ft, const lxb_dom_node_t *n, const lxb_dom_node_t *base);`
+- `collect_text` (function) `src/page_view_internal.h:725` `char *collect_text(const lxb_dom_node_t *el);`
+- `control_chars` (function) `src/page_view_internal.h:727` `int control_chars(lxb_dom_element_t *el, const char *name);`
+- `describe_control` (function) `src/page_view_internal.h:728` `int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag, const lxb_dom_node_t *node, pv_input_type *out_type...`
+- `list_marker` (function) `src/page_view_internal.h:732` `void list_marker(int ordered, const lxb_dom_node_t *li, int list_style, char *out, size_t cap);`
+- `nearest_table` (function) `src/page_view_internal.h:735` `const lxb_dom_node_t *nearest_table(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const pv_flow_reg *fr);`
+- `nearest_row` (function) `src/page_view_internal.h:737` `const lxb_dom_node_t *nearest_row(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const pv_flow_reg *fr);`
+- `parent_is_table_internal` (function) `src/page_view_internal.h:739` `int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr);`
+- `cell_has_nested_table` (function) `src/page_view_internal.h:740` `int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr);`
+- `cell_span_attr` (function) `src/page_view_internal.h:741` `int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len, long max);`
+- `table_cell_pos` (function) `src/page_view_internal.h:743` `int table_cell_pos(pv_flow_reg *fr, const lxb_dom_node_t *table, const lxb_dom_node_t *cell, int *row, int *col);`
+- `cell_is_grid_item` (function) `src/page_view_internal.h:745` `int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base, pv_flow_reg *fr);`
+- `in_collected_cell` (function) `src/page_view_internal.h:747` `int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base, pv_flow_reg *fr);`
+- `table_columns` (function) `src/page_view_internal.h:749` `int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr);`
+- `in_hidden_subtree` (function) `src/page_view_internal.h:750` `int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache...`
+- `in_boilerplate_subtree` (function) `src/page_view_internal.h:753` `int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base);`
+- `in_closed_details_subtree` (function) `src/page_view_internal.h:754` `int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base);`
+- `annotate_replaced_run` (function) `src/page_view_internal.h:755` `void annotate_replaced_run(pv_view *v, pv_container_reg *reg, pv_item_track *items, pv_cont_info *cont, const...`
+- `pv_root_insets` (function) `src/page_view_internal.h:760` `void pv_root_insets(const css_style *body, int out[4]);`
+- `collect_page_css` (function) `src/page_view_internal.h:761` `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css, size_t extern_len, size_t *outlen);`
+- `pv_counters_pass` (function) `src/page_view_internal.h:763` `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache);`
+- `bg_from_inline` (function) `src/page_view_internal.h:764` `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block, const css_sheet *sheet, pv_style_cache *cache);`
+- `append_hidden_controls` (function) `src/page_view_internal.h:766` `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache *cache...`
+
+## src/pdf_export.c
+Depends on: `include/pdf_export.h`
+- `pe_safe_basename` (function) `src/pdf_export.c:25` `pe_status pe_safe_basename(const char *title, char *out, size_t outsz)`
+- `pe_build_path_ext` (function) `src/pdf_export.c:66` `pe_status pe_build_path_ext(const char *dir, const char *title, const char *ext,
                 ...`
-- `sf_url_host_path` (function) `src/secure_fetch.c:168` `static int sf_url_host_path(const char *url, char *host, size_t hostsz,
-                         ...` -- Extracts host + path from a validated https url into caller buffers (path defaults * to "/").
-- `sf_cookie_header_for` (function) `src/secure_fetch.c:183` `size_t sf_cookie_header_for(const char *url, char *out, size_t outsz)`
-- `sf_cookie_put` (function) `src/secure_fetch.c:212` `void sf_cookie_put(const char *url, const char *namevalue)`
-- `sf_config_default` (function) `src/secure_fetch.c:233` `sf_config sf_config_default(void)`
-- `header_value_clean` (function) `src/secure_fetch.c:264` `static int header_value_clean(const char *s)` -- c.dest = RQM_DOCUMENT; c.nav_from = NULL; c.nav_scripted = 0; c.share_referrer = 0; c.progress_ctx = NULL...
-- `sf_user_agent_or_default` (function) `src/secure_fetch.c:270` `const char *sf_user_agent_or_default(const char *ua)`
-- `sf_accept_language_or_default` (function) `src/secure_fetch.c:274` `const char *sf_accept_language_or_default(const char *lang)`
-- `sf_impersonate_kex_groups` (function) `src/secure_fetch.c:278` `const char *sf_impersonate_kex_groups(void)`
-- `sf_impersonate_tls13_ciphers` (function) `src/secure_fetch.c:279` `const char *sf_impersonate_tls13_ciphers(void)`
-- `sf_validate_url` (function) `src/secure_fetch.c:283` `sf_status sf_validate_url(const char *url)`
-- `sf_url_is_http` (function) `src/secure_fetch.c:291` `static int sf_url_is_http(const char *url)` -- Nonzero iff url is "http://host..." (case-insensitive) with a non-empty host.
-- `sf_check_tls_version` (function) `src/secure_fetch.c:303` `sf_status sf_check_tls_version(const char *negotiated_version)`
-- `sf_check_group_is_pq` (function) `src/secure_fetch.c:308` `sf_status sf_check_group_is_pq(const char *negotiated_group)`
-- `sf_check_chain_policy` (function) `src/secure_fetch.c:317` `sf_status sf_check_chain_policy(const sf_chain_info *chain, sf_policy policy)`
-- `sf_enforce_policy` (function) `src/secure_fetch.c:327` `sf_status sf_enforce_policy(const char *tls_version, const char *group,
-                         ...`
-- `copy_checked` (function) `src/secure_fetch.c:358` `static int copy_checked(char *dst, size_t dstsz, const char *src)`
-- `sf_is_redirect_code` (function) `src/secure_fetch.c:367` `int sf_is_redirect_code(long http_code)`
-- `sf_document_url` (function) `src/secure_fetch.c:374` `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap)`
-- `sf_header_value` (function) `src/secure_fetch.c:387` `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz)`
-- `sf_parse_location_header` (function) `src/secure_fetch.c:409` `sf_status sf_parse_location_header(const char *header_line, char *out, size_t outsz)`
-- `sf_resolve_redirect` (function) `src/secure_fetch.c:427` `sf_status sf_resolve_redirect(const char *base_url, const char *location,
-                       ...`
-- `module` (function) `src/secure_fetch.c:432` `* pure url module (DRY);`
-- `sf_ci_prefix` (function) `src/secure_fetch.c:439` `static int sf_ci_prefix(const char *s, const char *p)` -- Reference resolution + the https-only / no-downgrade policy live in the pure url module (DRY); a redirect is just a...
-- `sf_response_free` (function) `src/secure_fetch.c:479` `void sf_response_free(sf_response *resp)`
-- `progress` (function) `src/secure_fetch.c:518` `* transfer is in progress (via CURLINFO_TLS_SSL_PTR);`
-- `copy_bounded` (function) `src/secure_fetch.c:569` `static void copy_bounded(char *dst, size_t dstsz, const char *src)`
-- `get_negotiated_group_name` (function) `src/secure_fetch.c:580` `static const char *get_negotiated_group_name(SSL *ssl)` -- static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len); static void...
-- `database` (function) `src/secure_fetch.c:584` `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...`
-- `group` (function) `src/secure_fetch.c:598` `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);`
-- `tls_capture_try` (function) `src/secure_fetch.c:613` `static void tls_capture_try(tls_capture *cap)` -- nid = SSL_get_shared_group(ssl, 0); #endif if (nid == 0) { return NULL; /* There is no negotiated group (e.g., TLS...
-- `tls_capture_from_ssl` (function) `src/secure_fetch.c:623` `static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl)` -- static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl); /* Idempotent: takes the TLS snapshot the first time...
-- `this` (function) `src/secure_fetch.c:630` `* We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and...`
-- `header_cb` (function) `src/secure_fetch.c:649` `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)` -- Fires for every HTTP response (status line + headers) even when there is no * body, so it is the reliable point to...
-- `write_cb` (function) `src/secure_fetch.c:706` `static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)`
-- `name_is_pq_sig` (function) `src/secure_fetch.c:738` `static int name_is_pq_sig(int pknid)` -- if (grown == NULL) { sink->overflow = 2; /* OOM marker return 0; } sink->data = grown; sink->cap = newcap; }...
-- `inspect_chain` (function) `src/secure_fetch.c:748` `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)` -- Walks the verified chain into *info. sigbuf receives the leaf signature alg name. * Returns 0 on success, nonzero if...
-- `refused` (function) `src/secure_fetch.c:806` `* a private peer is then refused (fail closed). */
-static void sf_guard_init(fetch_ctx *ctx, cons...`
-- `sf_guard_opensocket` (function) `src/secure_fetch.c:833` `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,
-                   ...` -- CURLOPT_OPENSOCKETFUNCTION: judged on the RESOLVED address before a socket exists, so a refused request sends...
-- `sf_guard_prereq` (function) `src/secure_fetch.c:860` `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,
-           ...` -- CURLOPT_PREREQFUNCTION: the same decision on the peer of the connection actually used, which covers one REUSED from...
-- `add_header` (function) `src/secure_fetch.c:933` `static int add_header(struct curl_slist **h, const char *line)` -- Appends one header line without losing the list on OOM (the plain "h = curl_slist_append(h, ...)" idiom dropped the...
-- `sf_accept_encoding` (function) `src/secure_fetch.c:941` `static const char *sf_accept_encoding(void)` -- Appends one header line without losing the list on OOM (the plain "h = curl_slist_append(h, ...)" idiom dropped the...
-- `add_header_kv` (function) `src/secure_fetch.c:947` `static int add_header_kv(struct curl_slist **h, const char *name, const char *value)`
-- `sf_add_request_meta` (function) `src/secure_fetch.c:956` `static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const sf_config *local,...` -- What the request is for and who asks (spec/req_meta.md): Referer, Origin, Sec-Fetch-*, Priority. * A redirect hop...
-- `sf_trace_headers` (function) `src/secure_fetch.c:981` `static int sf_trace_headers(CURL *h, curl_infotype type, char *data, size_t size, void *u)` -- if (rqm_origin(from, url, local->dest, method, local->share_referrer, val, sizeof val) && add_header_kv(hdrs...
-- `sf_ssl_ctx_cb` (function) `src/secure_fetch.c:993` `static CURLcode sf_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)` -- Every connection's SSL_CTX: Firefox's ClientHello, and for a WebSocket the TLS snapshot hook. * A profile OpenSSL...
-- `sf_setup_handle` (function) `src/secure_fetch.c:1011` `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,
-           ...` -- The ONE place a curl handle is configured for a request (spec/secure_fetch.md): URL, realm proxy, TLS floor + KE...
-- `list` (function) `src/secure_fetch.c:1047` `* group list (a test forcing a classical KE) is honoured. */ curl_easy_setopt(curl, CURLOPT_SSL_EC_CURVES...`
-- `redirect` (function) `src/secure_fetch.c:1096` `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a
-     * different orig...`
-- `sf_perform_once` (function) `src/secure_fetch.c:1153` `static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_response *out,
-       ...` -- The shared request engine for sf_get and sf_post.
-- `configuration` (function) `src/secure_fetch.c:1242` `* configuration (version, curves, ciphers, verification) matches, and sf_enforce_policy still * runs on the live...`
-- `sf_perform` (function) `src/secure_fetch.c:1337` `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,
-            ...` -- A served delegated credential aborts the handshake (OpenSSL cannot verify one): try once more * without announcing it.
-- `sf_get` (function) `src/secure_fetch.c:1346` `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)`
-- `sf_post` (function) `src/secure_fetch.c:1350` `sf_status sf_post(const char *url, const sf_config *cfg,
-                  const void *body, size...`
-- `sf_rcache_clear` (function) `src/secure_fetch.c:1380` `void sf_rcache_clear(void)`
-- `sf_rcache_set_backing` (function) `src/secure_fetch.c:1391` `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)`
-- `rcache_put_ram` (function) `src/secure_fetch.c:1399` `static int rcache_put_ram(const char *from, const char *to, time_t now)`
-- `sf_rcache_put` (function) `src/secure_fetch.c:1418` `int sf_rcache_put(const char *from, const char *to, time_t now)`
-- `sf_rcache_get` (function) `src/secure_fetch.c:1428` `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)`
-- `sf_get_follow` (function) `src/secure_fetch.c:1457` `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
-                ...`
-- `ws_ssl_info_cb` (function) `src/secure_fetch.c:1529` `static void ws_ssl_info_cb(const SSL *ssl, int where, int ret)` -- An upgraded (CONNECT_ONLY) connection never runs the header callback that snapshots TLS for a fetch, and curl no...
-- `sf_ws_url_check` (function) `src/secure_fetch.c:1544` `sf_status sf_ws_url_check(const char *url)`
-- `ws_free` (function) `src/secure_fetch.c:1556` `static void ws_free(sf_ws *ws)`
-- `sf_ws_open` (function) `src/secure_fetch.c:1565` `sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)`
-- `sf_ws_send` (function) `src/secure_fetch.c:1624` `sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)`
-- `sf_ws_recv` (function) `src/secure_fetch.c:1647` `sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)`
-- `sf_ws_fd` (function) `src/secure_fetch.c:1669` `int sf_ws_fd(const sf_ws *ws)`
-- `sf_ws_close` (function) `src/secure_fetch.c:1676` `void sf_ws_close(sf_ws *ws)`
-- `sf_may_resend` (function) `src/secure_fetch.c:1687` `int sf_may_resend(int idempotent, int request_sent)`
-- `sf_fallback_policy` (function) `src/secure_fetch.c:1691` `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)`
-- `sf_downgrade_of` (function) `src/secure_fetch.c:1712` `static int sf_downgrade_of(sf_policy p)`
-- `sf_attempt_get` (function) `src/secure_fetch.c:1721` `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,
-        ...`
-- `sf_attempt_post` (function) `src/secure_fetch.c:1727` `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,
-       ...`
-- `sf_navigable` (function) `src/secure_fetch.c:1732` `static sf_status sf_navigable(sf_attempt_fn attempt, int idempotent, const char *url,
+- `pe_build_path` (function) `src/pdf_export.c:91` `pe_status pe_build_path(const char *dir, const char *title, char *out, size_t outsz)`
+- `pe_paginate` (function) `src/pdf_export.c:95` `size_t pe_paginate(const double *tops, const double *heights, size_t n,
+                   double...`
+
+## src/perf_trace.c
+Depends on: `include/perf_trace.h`
+- `pt_init` (function) `src/perf_trace.c:16` `void pt_init(pt_trace *t)`
+- `pt_elapsed_us` (function) `src/perf_trace.c:21` `uint64_t pt_elapsed_us(uint64_t start_us, uint64_t end_us)`
+- `pt_record` (function) `src/perf_trace.c:26` `void pt_record(pt_trace *t, pt_stage stage, uint64_t elapsed_us)`
+- `pt_count` (function) `src/perf_trace.c:35` `size_t pt_count(const pt_trace *t, pt_stage stage)`
+- `pt_last_us` (function) `src/perf_trace.c:40` `uint64_t pt_last_us(const pt_trace *t, pt_stage stage)`
+- `pt_min_us` (function) `src/perf_trace.c:49` `uint64_t pt_min_us(const pt_trace *t, pt_stage stage)`
+- `pt_max_us` (function) `src/perf_trace.c:60` `uint64_t pt_max_us(const pt_trace *t, pt_stage stage)`
+- `cmp_u64` (function) `src/perf_trace.c:71` `static int cmp_u64(const void *a, const void *b)`
+- `pt_median_us` (function) `src/perf_trace.c:79` `uint64_t pt_median_us(const pt_trace *t, pt_stage stage)`
+- `pt_stage_name` (function) `src/perf_trace.c:89` `const char *pt_stage_name(pt_stage stage)`
+- `pt_format` (function) `src/perf_trace.c:109` `size_t pt_format(const pt_trace *t, char *buf, size_t cap)`
+
+## src/popup_link.c
+Depends on: `include/popup_link.h`
+- `pl_init` (function) `src/popup_link.c:10` `void pl_init(pl_table *t)`
+- `find_popup` (function) `src/popup_link.c:14` `static const pl_link_entry *find_popup(const pl_table *t, uint32_t popup)`
+- `find_token` (function) `src/popup_link.c:21` `static const pl_link_entry *find_token(const pl_table *t, uint32_t opener, int token)`
+- `pl_link` (function) `src/popup_link.c:28` `int pl_link(pl_table *t, uint32_t opener_uid, uint32_t popup_uid, int token)`
+- `pl_opener_of` (function) `src/popup_link.c:42` `int pl_opener_of(const pl_table *t, uint32_t popup_uid, uint32_t *opener_uid, int *token)`
+- `pl_popup_of` (function) `src/popup_link.c:50` `uint32_t pl_popup_of(const pl_table *t, uint32_t opener_uid, int token)`
+- `pl_route` (function) `src/popup_link.c:55` `int pl_route(const pl_table *t, uint32_t from_uid, int id, uint32_t *dest_uid, char *rel, size_t ...`
+- `pl_gone` (function) `src/popup_link.c:65` `size_t pl_gone(pl_table *t, uint32_t uid, pl_note *out, size_t cap)`
+
+## src/pq_seal.c
+Depends on: `include/pq_seal.h`
+- `pqs_buf_free` (function) `src/pq_seal.c:23` `void pqs_buf_free(uint8_t *buf, size_t len)`
+- `pqs_free` (function) `src/pq_seal.c:29` `void pqs_free(pqs_keys *k)`
+- `keys_wrap` (function) `src/pq_seal.c:35` `static pqs_keys *keys_wrap(EVP_PKEY *pkey)`
+- `pqs_generate` (function) `src/pq_seal.c:42` `pqs_status pqs_generate(pqs_keys **out)`
+- `pqs_export` (function) `src/pq_seal.c:55` `pqs_status pqs_export(const pqs_keys *k, uint8_t **der, size_t *len)`
+- `pqs_import` (function) `src/pq_seal.c:68` `pqs_status pqs_import(const uint8_t *der, size_t len, pqs_keys **out)`
+- `derive_key` (function) `src/pq_seal.c:81` `static int derive_key(const uint8_t ss[PQS_SS_LEN], const uint8_t wrap[LS_KEY_LEN],
+             ...` -- pqs_status pqs_import(const uint8_t *der, size_t len, pqs_keys **out) { if (der == NULL || out == NULL) return...
+- `pqs_seal` (function) `src/pq_seal.c:106` `pqs_status pqs_seal(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN],
+                    const ...`
+- `pqs_open` (function) `src/pq_seal.c:147` `pqs_status pqs_open(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN],
+                    const ...`
+
+## src/prefetch.c
+Depends on: `include/import_map.h`, `include/prefetch.h`, `include/req_meta.h`, `include/url.h`
+- `is_ws` (function) `src/prefetch.c:27` `static int is_ws(char c)`
+- `is_name_char` (function) `src/prefetch.c:31` `static int is_name_char(char c)`
+- `lower` (function) `src/prefetch.c:36` `static int lower(int c)`
+- `ci_starts` (function) `src/prefetch.c:41` `static int ci_starts(const char *p, const char *end, const char *kw)` -- static int is_ws(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f'; } static int...
+- `ci_find` (function) `src/prefetch.c:50` `static const char *ci_find(const char *p, const char *end, const char *kw)` -- static int lower(int c) { return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : c; } /* Case-insensitive: [p,end) starts...
+- `ci_eq_span` (function) `src/prefetch.c:59` `static int ci_eq_span(const char *s, size_t n, const char *kw)`
+- `emit` (function) `src/prefetch.c:121` `static void emit(pf_list *out, pf_kind kind, const char *val, size_t vlen)`
+- `pf_scan` (function) `src/prefetch.c:134` `int pf_scan(const char *html, size_t len, pf_list *out)`
+- `pf_list_free` (function) `src/prefetch.c:203` `void pf_list_free(pf_list *l)`
+- `js_ident_ch` (function) `src/prefetch.c:214` `static int js_ident_ch(char c)`
+- `js_skip_ws` (function) `src/prefetch.c:219` `static size_t js_skip_ws(const char *s, size_t i, size_t n)`
+- `js_skip_string` (function) `src/prefetch.c:226` `static size_t js_skip_string(const char *s, size_t i, size_t n)` -- /* --- ES module graph (spec/prefetch.md section 8) --- static int js_ident_ch(char c) { return (c >= 'a' && c <=...
+- `js_take_spec` (function) `src/prefetch.c:233` `static void js_take_spec(const char *s, size_t i, size_t n,
+                         char (*out)[...` -- static size_t js_skip_ws(const char *s, size_t i, size_t n) { while (i < n && (s[i] == ' ' || s[i] == '\t' || s[i]...
+- `pf_scan_imports` (function) `src/prefetch.c:248` `size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], size_t cap)`
+- `pf_pool_add` (function) `src/prefetch.c:295` `int pf_pool_add(pf_pool *p, const char *url)`
+- `pf_is_js` (function) `src/prefetch.c:319` `static int pf_is_js(const char *url, const char *ctype)`
+- `pf_url_cb` (function) `src/prefetch.c:327` `static int pf_url_cb(void *ctx, const char *base, const char *ref, char *out, size_t outsz)`
+- `pf_url_shaped` (function) `src/prefetch.c:332` `static int pf_url_shaped(const char *sp)`
+- `pf_follow_imports` (function) `src/prefetch.c:341` `static void pf_follow_imports(pf_pool *p, const char *base, const char *body, size_t len)` -- Queues the static imports of a fetched module body, resolved the way the module loader resolves them: through the...
+- `pf_worker` (function) `src/prefetch.c:357` `static void *pf_worker(void *arg)`
+- `pf_pool_start` (function) `src/prefetch.c:397` `int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls,
+                  pf_fetch_f...`
+- `pool_start` (function) `src/prefetch.c:404` `static int pool_start(pf_pool *p, const char *const *urls, const int *dests, size_t nurls,
+      ...` -- map (owned on success) is set BEFORE the threads start: they read it after a * fetch, unlocked, and it never changes...
+- `pf_pool_take` (function) `src/prefetch.c:455` `int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status,
+                 char **body,...`
+- `pf_find_importmap` (function) `src/prefetch.c:494` `int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n)`
+- `pf_pool_start_page` (function) `src/prefetch.c:515` `int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *page_url,
+          ...`
+- `pf_pool_finish` (function) `src/prefetch.c:554` `void pf_pool_finish(pf_pool *p)`
+- `pf_pooled_fetch` (function) `src/prefetch.c:575` `int pf_pooled_fetch(void *vctx, const char *method, const char *url,
+                    const ch...`
+
+## src/prefs.c
+Depends on: `include/prefs.h`, `include/zoom.h`
+- `url_valid` (function) `src/prefs.c:26` `static int url_valid(const char *url)` -- A representable URL: 1..PREFS_MAX_URL-1 bytes, no control bytes, no DEL. * Space is allowed (local paths may carry...
+- `title_clean` (function) `src/prefs.c:39` `static char *title_clean(const char *src)` -- Copies src into a fresh buffer, mapping control bytes/DEL to ' ' and truncating to PREFS_MAX_TITLE bytes on a UTF-8...
+- `prefs_init` (function) `src/prefs.c:66` `void prefs_init(prefs_state *p)`
+- `prefs_free` (function) `src/prefs.c:76` `void prefs_free(prefs_state *p)`
+- `bookmark_push` (function) `src/prefs.c:93` `static prefs_status bookmark_push(prefs_state *p, const char *url, const char *title)` -- Appends a cleaned bookmark.
+- `history_push_back` (function) `src/prefs.c:111` `static prefs_status history_push_back(prefs_state *p, const char *url)` -- Appends a history entry at the BACK preserving document order (parser path; * the API path inserts at the front).
+- `prefs_bookmark_index` (function) `src/prefs.c:127` `int prefs_bookmark_index(const prefs_state *p, const char *url)`
+- `prefs_bookmark_toggle` (function) `src/prefs.c:134` `prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url,
+                             ...`
+- `prefs_history_add` (function) `src/prefs.c:154` `prefs_status prefs_history_add(prefs_state *p, const char *url)`
+- `prefs_format` (function) `src/prefs.c:185` `prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len)`
+- `apply_kv` (function) `src/prefs.c:235` `static void apply_kv(prefs_state *out, const char *key, long val)` -- } for (size_t i = 0; i < p->history_len; ++i) { size_t space = cap - n; if (space == 0) break; int r = snprintf(buf...
+- `prefs_parse` (function) `src/prefs.c:254` `prefs_status prefs_parse(const char *text, size_t len, prefs_state *out)`
+- `ci_eq` (function) `src/prefs.c:320` `static int ci_eq(char a, char b)`
+- `ci_starts` (function) `src/prefs.c:326` `static int ci_starts(const char *s, const char *q)`
+- `ci_contains` (function) `src/prefs.c:334` `static int ci_contains(const char *s, const char *q)`
+- `url_prefix_match` (function) `src/prefs.c:343` `static int url_prefix_match(const char *url, const char *q)` -- Prefix match as the user types it: the raw URL, past the scheme, and past a * leading "www." ("wiki" hits...
+- `sugg_push` (function) `src/prefs.c:355` `static void sugg_push(char *out, size_t row_len, int max_rows, int *n,
+                      cons...` -- Prefix match as the user types it: the raw URL, past the scheme, and past a * leading "www." ("wiki" hits...
+- `prefs_suggest` (function) `src/prefs.c:364` `int prefs_suggest(const prefs_state *p, const char *query,
+                  char *out, size_t ro...`
+- `sb_put` (function) `src/prefs.c:389` `static void sb_put(sbuf *b, const char *s, size_t n)`
+- `sb_str` (function) `src/prefs.c:404` `static void sb_str(sbuf *b, const char *s)`
+- `sb_esc` (function) `src/prefs.c:407` `static void sb_esc(sbuf *b, const char *s)` -- while (nc < b->len + n + 1) nc *= 2; char *nd = (char *)realloc(b->data, nc); if (nd == NULL) { b->oom = 1; return...
+- `sb_link_item` (function) `src/prefs.c:420` `static void sb_link_item(sbuf *b, const char *url, const char *label)`
+- `prefs_bookmarks_page` (function) `src/prefs.c:428` `prefs_status prefs_bookmarks_page(const prefs_state *p, char **out, size_t *out_len)`
+
+## src/pres_hints.c
+Depends on: `include/css_color.h`, `include/pres_hints.h`
+- `ph_is_space` (function) `src/pres_hints.c:10` `static int ph_is_space(char c)`
+- `ph_parse_dimension` (function) `src/pres_hints.c:14` `int ph_parse_dimension(const char *s, size_t len, int *px, int *per_mille)`
+- `ph_ci_eq` (function) `src/pres_hints.c:42` `static int ph_ci_eq(const char *s, size_t len, const char *word)`
+- `ph_align` (function) `src/pres_hints.c:53` `static css_align ph_align(ph_attr_fn get, void *ctx)`
+- `ph_width` (function) `src/pres_hints.c:64` `static void ph_width(ph_attr_fn get, void *ctx, css_style *cs)`
+- `ph_is_heading` (function) `src/pres_hints.c:76` `static int ph_is_heading(const char *tag)`
+- `ph_color` (function) `src/pres_hints.c:81` `static int ph_color(ph_attr_fn get, void *ctx, const char *name)` -- const char *v = get(ctx, "width", &len); int px = 0, pm = 0; switch (ph_parse_dimension(v, len, &px, &pm)) { case 1...
+- `ph_bgcolor` (function) `src/pres_hints.c:93` `static void ph_bgcolor(ph_attr_fn get, void *ctx, css_style *cs)` -- /* A colour attribute, or -1 when absent or not a colour. static int ph_color(ph_attr_fn get, void *ctx, const char...
+- `ph_hr` (function) `src/pres_hints.c:100` `static void ph_hr(ph_attr_fn get, void *ctx, css_style *cs)` -- <hr> (HTML Rendering 15.3.11).
+- `ph_apply` (function) `src/pres_hints.c:133` `void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs)`
+- `ph_parse_nonneg` (function) `src/pres_hints.c:181` `int ph_parse_nonneg(const char *s, size_t len, int *out)`
+- `ph_table_cellpadding` (function) `src/pres_hints.c:197` `int ph_table_cellpadding(ph_attr_fn get, void *ctx)`
+- `ph_cell_padding` (function) `src/pres_hints.c:205` `void ph_cell_padding(int cellpad, css_style *cs)`
+
+## src/profile.c
+Depends on: `include/disk_store.h`, `include/profile.h`
+- `join_path` (function) `src/profile.c:29` `static int join_path(const profile_ctx *ctx, const char *name,
+                     char *out, si...`
+- `keyfile_create` (function) `src/profile.c:36` `static profile_status keyfile_create(const char *dir, const char *path,
+                         ...` -- #include <unistd.h> #include <openssl/crypto.h> #include <openssl/rand.h> #define PROFILE_KEYFILE_LEN (LS_SALT_LEN +...
+- `profile_open` (function) `src/profile.c:59` `profile_status profile_open(profile_ctx *ctx, const char *dir)`
+- `map_ds` (function) `src/profile.c:98` `static profile_status map_ds(ds_status ds)`
+- `profile_load` (function) `src/profile.c:112` `profile_status profile_load(const profile_ctx *ctx, prefs_state *out)`
+- `profile_save` (function) `src/profile.c:133` `profile_status profile_save(const profile_ctx *ctx, const prefs_state *p)`
+- `profile_close` (function) `src/profile.c:149` `void profile_close(profile_ctx *ctx)`
+
+## src/pv_canvas.c
+Depends on: `include/freedom_config.h`, `include/page_view.h`
+- `pv_canvas_add` (function) `src/pv_canvas.c:12` `pv_status pv_canvas_add(pv_view *v, int32_t node, uint32_t w, uint32_t h, const uint8_t *argb)`
+- `pv_canvas_find` (function) `src/pv_canvas.c:37` `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node)`
+- `pv_canvas_count` (function) `src/pv_canvas.c:43` `size_t pv_canvas_count(const pv_view *v)`
+- `pv_canvas_at` (function) `src/pv_canvas.c:45` `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i)`
+- `pv_canvas_clear` (function) `src/pv_canvas.c:49` `void pv_canvas_clear(pv_view *v)`
+- `pv_canvas_src_node` (function) `src/pv_canvas.c:58` `int32_t pv_canvas_src_node(const char *src)`
+
+## src/pv_container.c
+Depends on: `src/page_view_internal.h`
+- `node_next` (function) `src/pv_container.c:14` `lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` -- pv_container — author flex/grid containers as structure: the builder helpers, the container registry and the per-run...
+- `is_block_tag` (function) `src/pv_container.c:24` `int is_block_tag(lxb_tag_id_t t)`
+- `is_block_like` (function) `src/pv_container.c:49` `int is_block_like(lxb_tag_id_t t, css_display display)` -- An element should be treated as block-like (eligible for box registration, hbox, float) when its CSS display...
+- `resolves` (function) `src/pv_container.c:78` `* box_tree already resolves (R4/R8) had nothing to place -- every badge/close
+ * button/tooltip w...`
+- `is_block_like_style` (function) `src/pv_container.c:90` `int is_block_like_style(lxb_tag_id_t t, const css_style *cs)` -- is_block_like with the out-of-flow coercion applied.
+- `generates_box` (function) `src/pv_container.c:94` `static int generates_box(lxb_tag_id_t t, css_display display)`
+- `generates_box_style` (function) `src/pv_container.c:106` `int generates_box_style(lxb_tag_id_t t, const css_style *cs)` -- Form controls (input/select/textarea/button) are inline-block by default but can carry author CSS like...
+- `causes_block_break` (function) `src/pv_container.c:113` `int causes_block_break(lxb_tag_id_t t, css_display display)` -- Returns 1 when the element should cause a block break (start a new line). display:inline-block and display:inline do...
+- `pre_ancestor` (function) `src/pv_container.c:126` `int pre_ancestor(const lxb_dom_node_t *n)` -- True when an ancestor element of `n` (inclusive) is one whose UA style is * `white-space: pre` (HTML Rendering...
+- `text_node_is_blank` (function) `src/pv_container.c:137` `int text_node_is_blank(const lxb_dom_node_t *c)`
+- `ua_tag_of` (function) `src/pv_container.c:158` `bx_ua_tag ua_tag_of(lxb_tag_id_t t)` -- User-agent box identity of a block-level element, from its lexbor tag id.
+- `heading_level` (function) `src/pv_container.c:180` `int heading_level(lxb_tag_id_t t)`
+- `is_skipped_tag` (function) `src/pv_container.c:192` `static int is_skipped_tag(lxb_tag_id_t t)`
+- `node_tag` (function) `src/pv_container.c:213` `lxb_tag_id_t node_tag(const lxb_dom_node_t *n)`
+- `content` (function) `src/pv_container.c:218` `* a <noscript> ancestor also suppresses content (the script would run, so the * fallback is hidden);`
+- `in_skipped_subtree` (function) `src/pv_container.c:221` `int in_skipped_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+                     ...` -- Nonzero if any ancestor up to base is a non-rendered container.
+- `color_attr` (function) `src/pv_container.c:240` `static int color_attr(lxb_dom_element_t *el, const char *name, size_t name_len)` -- A color-valued legacy attribute (e.g. <font color>, bgcolor) as a packed 0xRRGGBB, or -1.
+- `font_color_attr` (function) `src/pv_container.c:257` `int font_color_attr(lxb_dom_element_t *el)`
+- `item_space_before` (function) `src/pv_container.c:260` `static int item_space_before(const lxb_dom_node_t *item)`
+- `item_ordinal` (function) `src/pv_container.c:275` `int item_ordinal(pv_item_track *tr, int cid, const lxb_dom_node_t *item)` -- Ordinal for a run of container `cid` whose direct-child item is `item` (NULL = * anonymous: every such run is its...
+- `it` (function) `src/pv_container.c:298` `* it (they inherit in CSS). list_style drives the <li> marker (structural);`
+- `pv_content_hidden` (function) `src/pv_container.c:302` `int pv_content_hidden(int box_hidden, int run_visibility)` -- The author text-presentation extensions struct (pv_text_ext) is public now (include/page_view.h): each field...
+- `pv_text_ext_reset` (function) `src/pv_container.c:308` `void pv_text_ext_reset(pv_text_ext *e)`
+- `pv_text_ext_merge` (function) `src/pv_container.c:340` `void pv_text_ext_merge(pv_text_ext *e, const css_style *cs)` -- Merges one ancestor's resolved css_style into ext, nearest ancestor first (a field * already set is not overwritten...
+- `css_has_hbox` (function) `src/pv_container.c:413` `int css_has_hbox(const css_style *cs)` -- True if the resolved style declares any HORIZONTAL box property, in either half of the <length-percentage>: `width...
+- `pv_mauto_of` (function) `src/pv_container.c:427` `int pv_mauto_of(const css_style *cs)` -- Pre-resolves the horizontal box (px) into a run's wire fields: l/r insets = padding + non-auto margin of each side...
+- `css_hbox_resolve` (function) `src/pv_container.c:434` `void css_hbox_resolve(const css_style *cs, pv_box_info *out)`
+- `css_has_position` (function) `src/pv_container.c:500` `static int css_has_position(const css_style *cs)` -- A real (non-static) position makes a block box-carrying too, so its position/insets/ * z-index ride the box-def tree...
+- `border_side_cleared` (function) `src/pv_container.c:507` `static int border_side_cleared(int width, int style)` -- A side whose border the author zeroed (`border:0`, `border-width:0`) or switched off * (`border:none`); an unset...
+- `pv_control_frame_cleared` (function) `src/pv_container.c:513` `int pv_control_frame_cleared(const css_style *cs)` -- The author cleared the control's frame on all four sides (pure): Firefox then paints * no native field chrome at all.
+- `ua_field_background` (function) `src/pv_container.c:525` `void ua_field_background(pv_box_def *d, int frame_cleared, int ua_color)` -- A text field whose author frame replaces the native chrome (frame cleared, a border or a radius: the painter then...
+- `css_has_boxdeco` (function) `src/pv_container.c:532` `int css_has_boxdeco(const css_style *cs)`
+- `cont_def_reset` (function) `src/pv_container.c:664` `static void cont_def_reset(pv_cont_def *d)` -- clip:rect(...) (2026-07-30): a positioned box with a clip rect needs the box def so paint_positioned_one can apply...
+- `cont_reg_init` (function) `src/pv_container.c:684` `int cont_reg_init(pv_container_reg *reg, size_t cap)` -- Allocates a registry of `cap` slots.
+- `cont_reg_free` (function) `src/pv_container.c:697` `void cont_reg_free(pv_container_reg *reg)`
+- `container_id` (function) `src/pv_container.c:703` `int container_id(pv_container_reg *reg, const lxb_dom_node_t *node)` -- free(reg->node); free(reg->def); reg->node = NULL; reg->def = NULL; return -1; } reg->cap = cap; return 0; } void...
+- `annotate_flow_run` (function) `src/pv_container.c:792` `void annotate_flow_run(pv_view *v, pv_container_reg *reg, pv_item_track *items,
+                 ...` -- Stamps the last run with its element's layout annotation: container membership and item slot, flex/grid item...
+- `after_pending_emit` (function) `src/pv_container.c:821` `pv_status after_pending_emit(pv_view *v, pv_container_reg *reg, pv_item_track *items,
            ...`
-- `sf_get_follow_navigable` (function) `src/secure_fetch.c:1754` `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,
-            ...`
-- `sf_post_navigable` (function) `src/secure_fetch.c:1759` `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
-                  ...`
+- `trying` (function) `src/pv_container.c:849` `* a real page passes without trying (slashdot's front page saturates it), and past
+ * it box_reg_...`
+- `box_reg_has` (function) `src/pv_container.c:878` `int box_reg_has(const pv_box_reg *r, const lxb_dom_node_t *node)`
+- `box_reg_free` (function) `src/pv_container.c:884` `void box_reg_free(pv_box_reg *r)`
+- `border_side_off` (function) `src/pv_container.c:890` `static int border_side_off(int style)`
+- `boxdef_from_style` (function) `src/pv_container.c:897` `static void boxdef_from_style(pv_box_def *d, const css_style *cs)` -- Fills *d (decoration + hbox + bg; parent_id defaults to -1) from a resolved style.
+- `here` (function) `src/pv_container.c:1009` `* always 0 here (the engine sizes boxes by their content). An intrinsic * keyword on the block axis (CSS Sizing 3...`
+- `glyphs` (function) `src/pv_container.c:1060` `* glyphs (the runs carry it as their fill source);`
+- `box_reg_id` (function) `src/pv_container.c:1158` `int box_reg_id(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
+                  ...` -- Registers (or finds) the box for `node`. font_px is the element's COMPUTED font-size, needed because the user-agent...
+- `pseudo_box_reg` (function) `src/pv_container.c:1187` `int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
+                          ...` -- Registers (or finds) the GENERATED box of el's ::before / ::after (which = CSS_PSEUDO_BEFORE / CSS_PSEUDO_AFTER)...
+- `pseudo_inline_reg` (function) `src/pv_container.c:1205` `int pseudo_inline_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
+                      c...`
+- `pseudo_generates_box` (function) `src/pv_container.c:1231` `int pseudo_generates_box(const css_style *ps)` -- True iff a generated box paints or sizes something of its own: the same gate as any element's box, plus a declared...
+- `pv_link_table` (function) `src/pv_container.c:1244` `void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, const pv_node_map *...`
 
-## src/sel_syntax.c
-Depends on: `include/sel_syntax.h`
-- `is_ws` (function) `src/sel_syntax.c:13` `static bool is_ws(unsigned char c)`
-- `is_hex` (function) `src/sel_syntax.c:14` `static bool is_hex(unsigned char c)`
-- `name_start` (function) `src/sel_syntax.c:17` `static bool name_start(unsigned char c)`
-- `name_ch` (function) `src/sel_syntax.c:20` `static bool name_ch(unsigned char c)`
-- `skip_ws` (function) `src/sel_syntax.c:23` `static size_t skip_ws(const sx_in *in, size_t p)` -- #define FAIL ((size_t)-1) typedef struct { const unsigned char *s; size_t n; int depth; } sx_in; static bool...
-- `escape` (function) `src/sel_syntax.c:37` `static size_t escape(const sx_in *in, size_t p)` -- static size_t skip_ws(const sx_in *in, size_t p) { for (;;) { while (p < in->n && is_ws(in->s[p])) p++; if (p + 1 <...
-- `starts_escape` (function) `src/sel_syntax.c:51` `static bool starts_escape(const sx_in *in, size_t p)`
-- `ident` (function) `src/sel_syntax.c:56` `static size_t ident(const sx_in *in, size_t p)`
-- `string` (function) `src/sel_syntax.c:73` `static size_t string(const sx_in *in, size_t p)` -- q++; if (!(q < in->n && (in->s[q] == '-' || name_start(in->s[q]) || starts_escape(in, q)))) return FAIL; } else if...
-- `balanced` (function) `src/sel_syntax.c:86` `static size_t balanced(sx_in *in, size_t p, bool *nonempty)` -- /* A quoted string; a raw newline is a bad string, EOF closes it. static size_t string(const sx_in *in, size_t p) {...
-- `name_is` (function) `src/sel_syntax.c:106` `static bool name_is(const sx_in *in, size_t a, size_t b, const char *w)`
-- `pseudo` (function) `src/sel_syntax.c:116` `static size_t pseudo(sx_in *in, size_t p)`
-- `attribute` (function) `src/sel_syntax.c:139` `static size_t attribute(const sx_in *in, size_t p)`
-- `ends_compound` (function) `src/sel_syntax.c:175` `static bool ends_compound(const sx_in *in, size_t p)`
-- `compound` (function) `src/sel_syntax.c:182` `static size_t compound(sx_in *in, size_t p)`
-- `complex_sel` (function) `src/sel_syntax.c:207` `static size_t complex_sel(sx_in *in, size_t p, bool relative)` -- } } while (!ends_compound(in, p)) { unsigned char c = in->s[p]; if (c == '#' || c == '.') p = ident(in, p + 1); else...
-- `list` (function) `src/sel_syntax.c:227` `static size_t list(sx_in *in, size_t p, bool nested, bool relative)`
-- `sx_valid` (function) `src/sel_syntax.c:237` `int sx_valid(const char *s, size_t n)`
-
-## src/settings_page.c
-Depends on: `include/settings_page.h`
-- `put` (function) `src/settings_page.c:24` `static void put(stp_buf *o, const char *s)`
-- `putf` (function) `src/settings_page.c:33` `static void putf(stp_buf *o, const char *fmt, ...)`
-- `put_esc` (function) `src/settings_page.c:44` `static void put_esc(stp_buf *o, const char *s)`
-- `stp_cat_from_name` (function) `src/settings_page.c:85` `stp_cat stp_cat_from_name(const char *name, size_t n)`
-- `stp_cat_name` (function) `src/settings_page.c:92` `const char *stp_cat_name(stp_cat c)`
-- `is_lower_hex` (function) `src/settings_page.c:98` `static int is_lower_hex(char c)`
-- `token_shape` (function) `src/settings_page.c:100` `static int token_shape(const char *t)`
-- `stp_token_ok` (function) `src/settings_page.c:107` `int stp_token_ok(const char *a, const char *b)`
-- `stp_token_from_bytes` (function) `src/settings_page.c:114` `void stp_token_from_bytes(const unsigned char bytes[STP_TOKEN_LEN / 2], char out[STP_TOKEN_LEN + 1])`
-- `open_form` (function) `src/settings_page.c:202` `static void open_form(stp_buf *o, const stp_state *s, const char *marker)`
-- `checkbox` (function) `src/settings_page.c:209` `static void checkbox(stp_buf *o, const char *name, int on, const char *label, const char *sub)`
-- `radio` (function) `src/settings_page.c:216` `static void radio(stp_buf *o, const char *name, const char *value, int on, const char *label,
+## src/pv_inline.c
+Depends on: `src/page_view_internal.h`
+- `is_bold_tag` (function) `src/pv_inline.c:20` `static int is_bold_tag(lxb_tag_id_t t)` -- Tags the user-agent sheet renders bold.
+- `is_italic_tag` (function) `src/pv_inline.c:25` `static int is_italic_tag(lxb_tag_id_t t)`
+- `is_mono_tag` (function) `src/pv_inline.c:31` `static int is_mono_tag(lxb_tag_id_t t)` -- Tags the UA sheet sets in monospace (HTML 15.3.4; <pre> is handled with its * white-space default).
+- `mono_generic_size` (function) `src/pv_inline.c:38` `void mono_generic_size(const pv_text_ext *ext, int *font_scale)` -- A bare generic monospace (the UA family of code/kbd/samp/tt/pre, or an author list that is exactly `monospace`)...
+- `is_inline_level_style` (function) `src/pv_inline.c:47` `static int is_inline_level_style(lxb_tag_id_t t, const css_style *cs)` -- Inline-level box (CSS 2.1 9.2.2): display inline or inline-block, or a tag the UA * sheet makes inline, and not...
+- `inline_raise` (function) `src/pv_inline.c:56` `static void inline_raise(const lxb_dom_node_t *p, const css_style *cs,
+                         c...` -- The baseline shift an inline element gives the text inside it (CSS 2.1 10.8.1), added to the one of the inline...
+- `inline_rel_shift` (function) `src/pv_inline.c:82` `static void inline_rel_shift(const css_style *cs, pv_text_ext *ext)` -- position:relative of an inline-level element (CSS 2.1 9.4.3): left wins over right, top over * bottom.
+- `in_mixed_line` (function) `src/pv_inline.c:91` `static int in_mixed_line(const lxb_dom_node_t *p, const css_sheet *sheet,
+                       ...` -- True when `p` shares a line with inline content: a sibling that is non-blank text * or an inline-level element.
+- `is_float_container_style` (function) `src/pv_inline.c:112` `static int is_float_container_style(const css_style *cs)` -- A FLOATED flex/grid container (in flow otherwise).
+- `row_lone_float_side` (function) `src/pv_inline.c:120` `static int row_lone_float_side(const lxb_dom_node_t *p, const css_sheet *sheet,
+                 ...` -- The float side of `p`'s LONE in-flow child when that child is a floated flex/grid * container and `p` has no text of...
+- `children_all_inline_block` (function) `src/pv_inline.c:139` `static int children_all_inline_block(const lxb_dom_node_t *p, const css_sheet *sheet,
+           ...`
+- `it` (function) `src/pv_inline.c:167` `* without it (minified markup) keeps the row gapless -- the mixed case is a known limit. */
+stati...`
+- `col_has_free_space` (function) `src/pv_inline.c:192` `static int col_has_free_space(const css_style *cs)` -- True iff a column can have FREE space on its main axis: a px height or a px min-height floor.
+- `flex_column_flows_as_block` (function) `src/pv_inline.c:197` `int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs,
+                   ...`
+- `flex_column_flows_as_block_uncached` (function) `src/pv_inline.c:206` `static int flex_column_flows_as_block_uncached(const lxb_dom_node_t *el, const css_style *cs,
    ...`
-- `open_section` (function) `src/settings_page.c:224` `static void open_section(stp_buf *o, const stp_state *s, stp_cat c)`
-- `section_general` (function) `src/settings_page.c:230` `static void section_general(stp_buf *o, const stp_state *s)`
-- `section_privacy` (function) `src/settings_page.c:255` `static void section_privacy(stp_buf *o, const stp_state *s, const idn_config *id)`
-- `section_network` (function) `src/settings_page.c:306` `static void section_network(stp_buf *o, const stp_state *s)`
-- `text_field` (function) `src/settings_page.c:319` `static void text_field(stp_buf *o, const char *label, const char *name, const char *value)`
-- `section_identity` (function) `src/settings_page.c:325` `static void section_identity(stp_buf *o, const stp_state *s, const idn_config *id)`
-- `section_about` (function) `src/settings_page.c:362` `static void section_about(stp_buf *o, const stp_state *s)`
-- `stp_render` (function) `src/settings_page.c:389` `size_t stp_render(const stp_state *s, char *out, size_t cap)`
-- `hexval` (function) `src/settings_page.c:430` `static int hexval(char c)`
-- `decode` (function) `src/settings_page.c:439` `static int decode(const char *s, size_t n, char *out, size_t cap)` -- Percent-decodes s[0..n) into out (cap bytes, terminated); '+' is a space.
-- `box_field` (function) `src/settings_page.c:475` `static int *box_field(stp_changes *c, unsigned bit)`
-- `is_identity_key` (function) `src/settings_page.c:487` `static int is_identity_key(const char *k)`
-- `stp_parse` (function) `src/settings_page.c:498` `void stp_parse(const char *query, const char *token, stp_changes *out)`
-
-## src/sha2.c
-Depends on: `include/sha2.h`
-- `sha_digest_len` (function) `src/sha2.c:12` `size_t sha_digest_len(sha_alg alg)`
-- `ieq` (function) `src/sha2.c:22` `static int ieq(const char *a, const char *b)`
-- `sha_alg_from_name` (function) `src/sha2.c:31` `int sha_alg_from_name(const char *name, sha_alg *out)`
-- `be32` (function) `src/sha2.c:40` `static uint32_t be32(const uint8_t *p)`
-- `be64` (function) `src/sha2.c:43` `static uint64_t be64(const uint8_t *p)`
-- `put32` (function) `src/sha2.c:44` `static void put32(uint8_t *p, uint32_t v)`
-- `put64` (function) `src/sha2.c:45` `static void put64(uint8_t *p, uint64_t v)`
-- `pad_tail` (function) `src/sha2.c:49` `static size_t pad_tail(uint8_t *blk, size_t bs, size_t lenbytes, const uint8_t *tail, size_t tl,
-...` -- Pads the tail of a message into at most two blocks of `bs` bytes with a `lenbytes`-byte * big-endian bit length.
-- `sha1_block` (function) `src/sha2.c:61` `static void sha1_block(uint32_t h[5], const uint8_t *p)`
-- `sha256_block` (function) `src/sha2.c:88` `static void sha256_block(uint32_t h[8], const uint8_t *p)`
-- `sha512_block` (function) `src/sha2.c:131` `static void sha512_block(uint64_t h[8], const uint8_t *p)`
-- `sha_digest` (function) `src/sha2.c:152` `int sha_digest(sha_alg alg, const void *data, size_t len, uint8_t *out)`
-
-## src/sheet_cache.c
-Depends on: `include/css_select.h`, `include/freedom_config.h`, `include/sheet_cache.h`
-- `shc_probe_match` (function) `src/sheet_cache.c:48` `static int shc_probe_match(void *ctx, const struct css_sel *sel)`
-- `shc_queries_free` (function) `src/sheet_cache.c:68` `static void shc_queries_free(shc_query *q, size_t n)`
-- `shc_dup` (function) `src/sheet_cache.c:73` `static char *shc_dup(const char *src, size_t len)`
-- `shc_sheet_destroy` (function) `src/sheet_cache.c:82` `static void shc_sheet_destroy(shc_sheet *s)`
-- `shc_new` (function) `src/sheet_cache.c:91` `shc_cache *shc_new(size_t max_text_bytes)`
-- `shc_release` (function) `src/sheet_cache.c:98` `void shc_release(shc_sheet *s)`
-- `shc_free` (function) `src/sheet_cache.c:103` `void shc_free(shc_cache *c)`
-- `shc_css` (function) `src/sheet_cache.c:109` `const css_sheet *shc_css(const shc_sheet *s)`
-- `shc_stats_get` (function) `src/sheet_cache.c:113` `void shc_stats_get(const shc_cache *c, shc_stats *out)`
-- `shc_key_matches` (function) `src/sheet_cache.c:119` `static int shc_key_matches(const shc_sheet *s, const shc_key *k)`
-- `shc_key_store` (function) `src/sheet_cache.c:141` `static int shc_key_store(shc_sheet *s, const shc_key *k)` -- Copies the static key into *s.
-- `shc_acquire` (function) `src/sheet_cache.c:165` `shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key)`
-
-## src/smooth_scroll.c
-Depends on: `include/smooth_scroll.h`
-- `sms_init` (function) `src/smooth_scroll.c:7` `void sms_init(sms_state *s, double pos)`
-- `sms_jump` (function) `src/smooth_scroll.c:15` `void sms_jump(sms_state *s, double pos)`
-- `sms_retarget` (function) `src/smooth_scroll.c:21` `void sms_retarget(sms_state *s, double target, double now_ms, double dur_ms)`
-- `sms_sample` (function) `src/smooth_scroll.c:35` `double sms_sample(sms_state *s, double now_ms)`
-- `sms_goal` (function) `src/smooth_scroll.c:59` `double sms_goal(const sms_state *s)`
-- `sms_active` (function) `src/smooth_scroll.c:64` `int sms_active(const sms_state *s)`
-
-## src/style_set.c
-Depends on: `include/style_set.h`
-- `fnv1a` (function) `src/style_set.c:7` `static uint64_t fnv1a(const char *s, size_t n)`
-- `lower_ascii` (function) `src/style_set.c:13` `static int lower_ascii(int c)`
-- `has_layer` (function) `src/style_set.c:18` `static int has_layer(const char *s, size_t n)` -- #include <stdlib.h> #include <string.h> static uint64_t fnv1a(const char *s, size_t n) { uint64_t h =...
-- `sts_keep_mask` (function) `src/style_set.c:30` `size_t sts_keep_mask(const char *const *txt, const size_t *len, size_t n, unsigned char *keep)`
-
-## src/subreq_batch.c
-Depends on: `include/subreq_batch.h`
-- `dup_n` (function) `src/subreq_batch.c:38` `static char *dup_n(const char *s, size_t n)`
-- `res_clear` (function) `src/subreq_batch.c:47` `static void res_clear(sqb_res *r)`
-- `job_free` (function) `src/subreq_batch.c:52` `static void job_free(sqb_job *j)`
-- `batch_destroy` (function) `src/subreq_batch.c:59` `static void batch_destroy(sqb *b)`
-- `job_main` (function) `src/subreq_batch.c:66` `static void *job_main(void *arg)`
-- `sqb_new` (function) `src/subreq_batch.c:99` `sqb *sqb_new(int max_threads, sqb_run_fn run, void *ctx)`
-- `sqb_new_owned` (function) `src/subreq_batch.c:103` `sqb *sqb_new_owned(int max_threads, sqb_run_fn run, void *ctx, void (*free_ctx)(void *))`
-- `sqb_submit` (function) `src/subreq_batch.c:129` `int sqb_submit(sqb *b, int refused, const sqb_req *req)`
-- `sqb_count` (function) `src/subreq_batch.c:160` `size_t sqb_count(const sqb *b)`
-- `sqb_wait_all` (function) `src/subreq_batch.c:162` `void sqb_wait_all(sqb *b)`
-- `all_done_locked` (function) `src/subreq_batch.c:170` `static int all_done_locked(const sqb *b)`
-- `sqb_wait_ready` (function) `src/subreq_batch.c:175` `size_t sqb_wait_ready(sqb *b, long wait_ms, size_t *idx, size_t cap)`
-- `sqb_remove` (function) `src/subreq_batch.c:197` `void sqb_remove(sqb *b, const size_t *idx, size_t k)`
-- `sqb_result` (function) `src/subreq_batch.c:219` `const sqb_res *sqb_result(const sqb *b, size_t i)`
-- `sqb_reset` (function) `src/subreq_batch.c:223` `void sqb_reset(sqb *b)`
-- `sqb_abandon` (function) `src/subreq_batch.c:230` `void sqb_abandon(sqb *b)`
-- `sqb_free` (function) `src/subreq_batch.c:253` `void sqb_free(sqb *b)`
-
-## src/svg_paint.c
-Depends on: `include/css_color.h`, `include/freedom_config.h`, `include/svg_paint.h`
-- `svp_alpha` (function) `src/svg_paint.c:31` `static double svp_alpha(int opacity, int paint_opacity)` -- Resolves a shape's packed paint into an RGB triple.
-- `svp_rect_path` (function) `src/svg_paint.c:38` `static void svp_rect_path(cairo_t *cr, const sv_shape *sh)` -- r = (double)((c >> 16) & 0xFF) / 255.0; g = (double)((c >> 8) & 0xFF) / 255.0; b = (double)(c & 0xFF) / 255.0...
-- `svp_shape_path` (function) `src/svg_paint.c:73` `static void svp_shape_path(cairo_t *cr, const sv_image *img, const sv_shape *sh)`
-- `svp_draw_text` (function) `src/svg_paint.c:126` `static void svp_draw_text(cairo_t *cr, const sv_shape *sh, int current_rgb)`
-- `svp_draw` (function) `src/svg_paint.c:139` `void svp_draw(cairo_t *cr, const sv_image *img,
-              double x, double y, double w, doubl...`
-- `svp_draw_ex` (function) `src/svg_paint.c:144` `void svp_draw_ex(cairo_t *cr, const sv_image *img,
-                 double x, double y, double w,...`
-
-## src/svg_raster.c
-Depends on: `include/svg_paint.h`, `include/svg_raster.h`, `include/svg_render.h`
-- `sr_ws` (function) `src/svg_raster.c:14` `static int sr_ws(uint8_t c)`
-- `sr_skip_past` (function) `src/svg_raster.c:18` `static size_t sr_skip_past(const uint8_t *b, size_t i, size_t n, const char *end)` -- Skips past the first occurrence of the NUL-terminated `end` in b[i, n); returns * the index just after it, or n when...
-- `sr_sniff` (function) `src/svg_raster.c:25` `int sr_sniff(const uint8_t *bytes, size_t len)`
-- `sr_rasterize` (function) `src/svg_raster.c:50` `img_status sr_rasterize(const uint8_t *bytes, size_t len, img_pixels *out)`
-
-## src/svg_render.c
-Depends on: `include/css_color.h`, `include/svg_render.h`
-- `sv_is_space` (function) `src/svg_render.c:23` `static int sv_is_space(char c)`
-- `sv_is_digit` (function) `src/svg_render.c:27` `static int sv_is_digit(char c)`
-- `sv_lower` (function) `src/svg_render.c:29` `static char sv_lower(char c)`
-- `sv_span_eq` (function) `src/svg_render.c:34` `static int sv_span_eq(const char *s, size_t n, const char *lit)` -- /* --- small scanning helpers (no locale, no allocation) --- static int sv_is_space(char c) { return c == ' ' || c...
-- `sv_sep` (function) `src/svg_render.c:84` `static void sv_sep(const char *s, size_t n, size_t *i)` -- if (ev > 300) ev = 300; double m = pow(10.0, eneg ? -(double)ev : (double)ev); v *= m; p = q; } } if (neg) v = -v...
-- `sv_attr_get` (function) `src/svg_render.c:101` `static const char *sv_attr_get(const sv_attr *at, size_t nat, const char *name, size_t *len)` -- while (*i < n && sv_is_space(s[*i])) ++*i; } /* --- attribute lookup
-- `sv_attr_num` (function) `src/svg_render.c:110` `static double sv_attr_num(const sv_attr *at, size_t nat, const char *name, double dflt)` -- Numeric attribute, or `dflt` when absent/malformed.
-- `sv_mat_identity` (function) `src/svg_render.c:163` `static void sv_mat_identity(double *m)`
-- `sv_mat_mul` (function) `src/svg_render.c:168` `static void sv_mat_mul(const double *a, const double *b, double *out)` -- int    fill, stroke; double stroke_w; int    opacity, fill_opacity, stroke_opacity; int    fill_even_odd; int...
-- `sv_parse_transform` (function) `src/svg_render.c:181` `static void sv_parse_transform(const char *s, size_t n, double *m)` -- Parses a `transform` list and composes it onto ctx->m.
-- `sv_style_next` (function) `src/svg_render.c:240` `static int sv_style_next(const char *s, size_t n, size_t *i,
-                         const char ...` -- Reads one `name:value` declaration out of a style="" attribute.
-- `sv_apply_prop` (function) `src/svg_render.c:266` `static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
-                          const...` -- } ++*i; size_t vs = *i; while (*i < n && s[*i] != ';') ++*i; size_t ve = *i; while (ne > ns && sv_is_space(s[ne...
-- `id` (function) `src/svg_render.c:312` `* one optional class and one optional id (comma lists split);`
-- `sv_ident_ch` (function) `src/svg_render.c:331` `static int sv_ident_ch(char c)`
-- `sv_rule_selector` (function) `src/svg_render.c:337` `static int sv_rule_selector(const char *s, size_t n, sv_rule *r)` -- int         spec;               /* id 100, class 10, type 1 } sv_rule; typedef struct sv_sheet { sv_rule...
-- `sv_sheet_parse` (function) `src/svg_render.c:361` `static void sv_sheet_parse(sv_sheet *sh, const char *s, size_t n)` -- } while (i < n) { char k = s[i++]; size_t st = i; while (i < n && sv_ident_ch(s[i])) ++i; if (i == st) return 0; if...
-- `sv_sheet_collect` (function) `src/svg_render.c:404` `static void sv_sheet_collect(sv_sheet *sh, const char *m, size_t n)` -- for (size_t k = ps; k <= pe && sh->n < SV_MAX_RULES; ++k) { if (k == pe || s[k] == ',') { sv_rule r; if...
-- `sv_has_token` (function) `src/svg_render.c:421` `static int sv_has_token(const char *l, size_t ln, const char *t, size_t tl)` -- if (m[i] != '<' || !sv_span_eq(m + i + 1, 5, "style")) continue; if (sv_ident_ch(m[i + 6])) continue;           /*...
-- `sv_rule_matches` (function) `src/svg_render.c:432` `static int sv_rule_matches(const sv_rule *r, const char *name, size_t nl,
+- `fold_column_gap` (function) `src/pv_inline.c:274` `static void fold_column_gap(const lxb_dom_node_t *el, css_style *cs,
+                            ...` -- The gap of a column that flows as block (above) is the space BETWEEN its items (Flexbox 8.1), so every item but the...
+- `column_gap_candidate` (function) `src/pv_inline.c:299` `static int column_gap_candidate(const lxb_dom_node_t *el, const css_sheet *sheet,
+               ...` -- Cheap prefilter: could fold_column_gap change this element's style?
+- `is_layout_container` (function) `src/pv_inline.c:309` `int is_layout_container(const lxb_dom_node_t *el, const css_style *cs,
+                          ...` -- Cheap prefilter: could fold_column_gap change this element's style?
+- `css_has_hmargin` (function) `src/pv_inline.c:341` `static int css_has_hmargin(const css_style *cs)` -- A display:contents parent is transparent: the item belongs to the first * box-generating ancestor (Display 3 2.5).
+- `stops_decoration` (function) `src/pv_inline.c:352` `static int stops_decoration(const lxb_dom_node_t *p, const css_style *cs,
+                       ...` -- True when the decorations of p's ancestors do not reach its contents (CSS Text Decoration 3 2): an out-of-flow box...
+- `item_sizes_itself` (function) `src/pv_inline.c:388` `static int item_sizes_itself(const lxb_dom_node_t *el, const css_style *cs,
+                     ...`
+- `li_is_list_item` (function) `src/pv_inline.c:404` `int li_is_list_item(const lxb_dom_node_t *li, const css_sheet *sheet,
+                           ...` -- A marker is generated by a `display:list-item` box (CSS Lists 3 3.1), which is what the UA sheet makes an <li>; an...
+- `pv_element_has_before` (function) `src/pv_inline.c:481` `int pv_element_has_before(lxb_dom_node_t *n, const css_sheet *sheet,
+                            ...` -- True when the element's resolved style carries ::before generated content (spec/css.md ::before/::after: only...
+- `has_flow_content` (function) `src/pv_inline.c:494` `int has_flow_content(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet,...`
+- `subtree_has_own_text` (function) `src/pv_inline.c:517` `int subtree_has_own_text(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+                   ...` -- True when the subtree holds no non-blank text of its own outside skipped / hidden / closed-details subtrees...
+- `is_plain_wrapper` (function) `src/pv_inline.c:539` `static int is_plain_wrapper(const lxb_dom_node_t *c, const css_style *cs)` -- A plain wrapper: a generic container with no decoration and no size of its own, so * it adds nothing to its parent's...
+- `element_is_content_leaf_d` (function) `src/pv_inline.c:551` `static int element_is_content_leaf_d(const lxb_dom_node_t *n, const css_sheet *sheet,
+           ...`
+- `media_has_source` (function) `src/pv_inline.c:577` `int media_has_source(const lxb_dom_node_t *n)` -- Whether a <video>/<audio> names anything to play: its own `src`, or a <source> child with one.
+- `element_is_content_leaf` (function) `src/pv_inline.c:591` `int element_is_content_leaf(const lxb_dom_node_t *n, const css_sheet *sheet,
+                    ...`
+- `resolve_context` (function) `src/pv_inline.c:596` `void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                        ...`
-- `sv_apply_decls` (function) `src/svg_render.c:452` `static void sv_apply_decls(sv_ctx *ctx, const char *st, size_t sl)`
-- `sv_ctx_from_attrs` (function) `src/svg_render.c:464` `static void sv_ctx_from_attrs(sv_ctx *ctx, const sv_attr *at, size_t nat,
-                       ...` -- Folds every presentation attribute of the current tag, then the matching rules of the SVG's own <style> (ascending...
-- `sv_ctx_from_inline_root` (function) `src/svg_render.c:489` `static void sv_ctx_from_inline_root(sv_ctx *ctx, const sv_attr *at, size_t nat, const sv_sheet *sh)` -- The outer <svg> of inline markup: opacity and transform declared in its `style` belong to its CSS * box, which the...
-- `sv_new_shape` (function) `src/svg_render.c:503` `static sv_shape *sv_new_shape(sv_image *im, int kind, const sv_ctx *ctx)`
-- `sv_parse_points` (function) `src/svg_render.c:522` `static void sv_parse_points(sv_image *im, sv_shape *sh, const char *s, size_t n)` -- sh->fill = ctx->fill; sh->stroke = ctx->stroke; sh->stroke_w = ctx->stroke_w; sh->opacity = ctx->opacity...
-- `sv_new_seg` (function) `src/svg_render.c:542` `static sv_seg *sv_new_seg(sv_image *im, sv_shape *sh)`
-- `sv_seg_move` (function) `src/svg_render.c:550` `static int sv_seg_move(sv_image *im, sv_shape *sh, double x, double y)`
-- `sv_seg_line` (function) `src/svg_render.c:557` `static int sv_seg_line(sv_image *im, sv_shape *sh, double x, double y)`
-- `sv_seg_cubic` (function) `src/svg_render.c:564` `static int sv_seg_cubic(sv_image *im, sv_shape *sh,
-                        double x1, double y1,...`
-- `sv_arc_to_cubics` (function) `src/svg_render.c:578` `static int sv_arc_to_cubics(sv_image *im, sv_shape *sh,
-                            double x0, do...` -- Endpoint-parameterised elliptical arc -> up to 4 cubic segments (F.6.5 of the SVG spec).
-- `sv_flag` (function) `src/svg_render.c:656` `static int sv_flag(const char *s, size_t n, size_t *i, double *out)` -- An arc flag (SVG 1.1 path grammar): exactly one '0' or '1' character, with no separator required after it -- `a5 5 0...
-- `sv_parse_path` (function) `src/svg_render.c:667` `static void sv_parse_path(sv_image *im, sv_shape *sh, const char *s, size_t n)` -- Parses path data.
-- `point` (function) `src/svg_render.c:746` `* current point (SVG 8.3.6). */ int had = (prev == 'C' || prev == 'c' || prev == 'S' || prev == 's');`
-- `sv_is_dropped_element` (function) `src/svg_render.c:825` `static int sv_is_dropped_element(const char *name, size_t n)` -- True for elements whose whole subtree is dropped. <image>/<use>/<foreignObject> can name external resources...
-- `sv_scan_attrs` (function) `src/svg_render.c:837` `static void sv_scan_attrs(const char *s, size_t n, size_t *i,
-                          sv_attr *...` -- Scans the attributes of a tag whose body starts at s[*i] (just past the name). * Stops at '>' and reports whether...
-- `sv_skip_subtree` (function) `src/svg_render.c:883` `static void sv_skip_subtree(const char *s, size_t n, size_t *i, const char *name, size_t nlen)` -- Skips to just past the matching close tag of `name`, honouring nesting.
-- `sv_collect_text` (function) `src/svg_render.c:915` `static void sv_collect_text(const char *s, size_t n, size_t *i, char *dst, size_t cap)` -- Collects the literal text of the element that just opened, up to its close tag, * into a bounded buffer.
-- `sv_fit` (function) `src/svg_render.c:933` `void sv_fit(const sv_image *img, double dw, double dh,
-            double *scale, double *off_x, ...`
-- `sv_parse` (function) `src/svg_render.c:957` `sv_status sv_parse(const char *markup, size_t len, sv_image *out)`
-- `sv_parse_ex` (function) `src/svg_render.c:961` `sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fill)`
-- `sv_parse_root` (function) `src/svg_render.c:965` `static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, int root_fill,
-    ...`
+- `node_tag` (function) `src/pv_inline.c:744` `&& node_tag(p) != LXB_TAG_TD && node_tag(p) != LXB_TAG_TH && is_inline_level_style(t, cs);`
+- `outermost` (function) `src/pv_inline.c:902` `* nearest IS the outermost (single-level float, old path). */ cont->float_oid = container_id(float_reg, p);`
+- `opens` (function) `src/pv_inline.c:961` `* painter applies it when the box opens (band/shared context) — seeding
+             * it onto ru...`
+- `css_inline_boxdeco` (function) `src/pv_inline.c:1018` `css_inline_boxdeco(cs) &&
+                           !is_layout_item(p, sheet, style_cache))`
+- `context` (function) `src/pv_inline.c:1041` `* context (Flexbox 3, 4): only a box keeps the margins inside. */ want_box = sized || is_flow_column_item(p, sheet...`
+- `margins` (function) `src/pv_inline.c:1061` `* margins (boxdef_from_style) and the painter applies them when
+                         * it ope...`
+- `container` (function) `src/pv_inline.c:1197` `* membership in this container (and none in any container further out,
+                 * since i...`
+- `walk` (function) `src/pv_inline.c:1321` `* far on this walk (they are all inside this element). */
 
-## src/tab.c
-Depends on: `include/gpu_proc.h`, `src/tab_internal.h`
-- `tab_wflush` (function) `src/tab.c:18` `int tab_wflush(void)`
-- `tab_write_full` (function) `src/tab.c:29` `int tab_write_full(int fd, const void *buf, size_t n)` -- The buffered pipe I/O of the tab protocol.
-- `tab_read_full` (function) `src/tab.c:41` `int tab_read_full(int fd, void *buf, size_t n)`
-- `clip_pm_ok` (function) `src/tab.c:69` `static int clip_pm_ok(int32_t v)` -- A clip-edge percentage off the wire: per-mille, bounded like CSS_PCT_MAX (a hostile * worker cannot hand the painter...
-- `rad_len_ok` (function) `src/tab.c:75` `static int rad_len_ok(int32_t v, int dflt)` -- A radial-gradient length off the wire (cg_radial encoding): per-mille 0..1e6, or * -(px)-1 with px <= 100000, or...
-- `parse_worker_fd` (function) `src/tab.c:85` `static int parse_worker_fd(const char *s, int *out)` -- A radial-gradient length off the wire (cg_radial encoding): per-mille 0..1e6, or * -(px)-1 with px <= 100000, or...
-- `tab_parse_worker_args` (function) `src/tab.c:97` `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd)`
-- `tab_worker_dispatch` (function) `src/tab.c:107` `void tab_worker_dispatch(int argc, char **argv)`
-- `ignore_sigpipe` (function) `src/tab.c:117` `void ignore_sigpipe(void)` -- A write to a dead child must not kill the parent with SIGPIPE.
-- `tab_refresh_alive` (function) `src/tab.c:124` `void tab_refresh_alive(tab *t)`
-- `read_field` (function) `src/tab.c:143` `int read_field(int fd, char **out, size_t *out_len)` -- Read one length-prefixed owned field from the child, capped against * amplification. *out is NUL-terminated.
-- `read_view` (function) `src/tab.c:156` `int read_view(int fd, pv_view **out)`
-- `read_view_raw` (function) `src/tab.c:164` `static int read_view_raw(int fd, pv_view **out)`
-- `tests` (function) `src/tab.c:239` `* here lost the reserved box in the real browser while the page_view * tests (which never cross the pipe) stayed...`
-- `layout` (function) `src/tab.c:357` `* only at layout (bx_lp_px): setting one without the other would make * the pair disagree about the same property....`
-- `column` (function) `src/tab.c:368` `* a narrow column (jkanime's player). Mirrors the emission side, where a * control now carries the same annotation...`
-- `read_console` (function) `src/tab.c:752` `int read_console(int fd, fb_buffer *out)` -- Reads the console section written by write_console into out (a zero-initialised fb_buffer).
-- `write_op` (function) `src/tab.c:790` `int write_op(tab *t, uint8_t op)` -- Writes the opcode of an operation answered with a view, after OP_LAZY while the last * view-carrying reply reached...
-- `send_request` (function) `src/tab.c:797` `tab_status send_request(tab *t, uint8_t op, const char *payload, size_t len)` -- Writes the opcode of an operation answered with a view, after OP_LAZY while the last * view-carrying reply reached...
-- `io_failure` (function) `src/tab.c:807` `tab_status io_failure(tab *t)`
-- `lifeline_forked` (function) `src/tab.c:817` `static void lifeline_forked(void)` -- The lifeline (spec/tab.md, tanda 117): a pipe whose only write end is this process's, so the * kernel closes it when...
-- `lifeline_open` (function) `src/tab.c:821` `static void lifeline_open(void)`
-- `lifeline_hold` (function) `src/tab.c:835` `static void lifeline_hold(void)` -- Child, before exec: SIGKILL me when the lifeline's writer is gone.
-- `exec_worker_child` (function) `src/tab.c:850` `static void exec_worker_child(int rfd, int wfd)` -- Child half of the fork: re-exec a fresh worker image so it inherits NONE of the parent's address space (no other...
-- `spawn_worker` (function) `src/tab.c:877` `static tab_status spawn_worker(tab_spawned *sp)` -- Forks and execs one confined worker WITHOUT waiting for its handshake.
-- `reap_spawned` (function) `src/tab.c:908` `static void reap_spawned(const tab_spawned *sp, int kill_it)`
-- `adopt_worker` (function) `src/tab.c:917` `static tab_status adopt_worker(const tab_spawned *sp, tab **out)` -- sp->resp_r = resp[0]; sp->pid = pid; return TAB_OK; } static void reap_spawned(const tab_spawned *sp, int kill_it) {...
-- `tab_prewarm` (function) `src/tab.c:939` `void tab_prewarm(void)`
-- `tab_prewarmed` (function) `src/tab.c:945` `int tab_prewarmed(void)`
-- `tab_prewarmed_pid` (function) `src/tab.c:952` `int tab_prewarmed_pid(void)`
-- `tab_shutdown_spare` (function) `src/tab.c:959` `void tab_shutdown_spare(void)`
-- `tab_open` (function) `src/tab.c:968` `tab_status tab_open(tab **out)`
-- `tab_set_live_frames` (function) `src/tab.c:991` `void tab_set_live_frames(tab *t, int on)`
-- `tab_set_webgl` (function) `src/tab.c:993` `int tab_set_webgl(tab *t, int on, const char *exe)`
-- `tab_set_media_decoder` (function) `src/tab.c:1012` `void tab_set_media_decoder(tab *t, tab_media_fn fn)`
-- `tab_set_mse` (function) `src/tab.c:1016` `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *))`
-- `tab_set_fetcher` (function) `src/tab.c:1024` `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx)`
-- `tab_retire_batch` (function) `src/tab.c:1030` `void tab_retire_batch(tab *t)`
-- `tab_set_async_fetcher` (function) `src/tab.c:1041` `void tab_set_async_fetcher(tab *t, tab_fetch_fn fn, void *ctx, void (*free_ctx)(void *))`
-- `tab_set_css_sink` (function) `src/tab.c:1049` `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx)`
-- `tab_set_op_net_budget_ms` (function) `src/tab.c:1055` `void tab_set_op_net_budget_ms(tab *t, int ms)`
-- `tab_set_net_allowed` (function) `src/tab.c:1059` `void tab_set_net_allowed(tab *t, int allowed)`
-- `tab_set_lazy_ticks` (function) `src/tab.c:1064` `void tab_set_lazy_ticks(tab *t, int on)`
-- `tab_page_keep_view` (function) `src/tab.c:1069` `void tab_page_keep_view(tab_page *prev, tab_page *next)`
-- `tab_set_css_allowed` (function) `src/tab.c:1080` `void tab_set_css_allowed(tab *t, int allowed)`
-- `tab_last_subreq_stats` (function) `src/tab.c:1085` `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us)`
-- `tab_set_identity` (function) `src/tab.c:1090` `void tab_set_identity(tab *t, const char *serialized)`
-- `tab_set_has_opener` (function) `src/tab.c:1098` `void tab_set_has_opener(tab *t, int on)`
-- `tab_set_frame_id` (function) `src/tab.c:1102` `void tab_set_frame_id(tab *t, int id)`
-- `tab_set_frame_names` (function) `src/tab.c:1107` `void tab_set_frame_names(tab *t, const char *names)`
-- `tab_set_viewport_w` (function) `src/tab.c:1113` `void tab_set_viewport_w(tab *t, int px)`
-- `tab_set_viewport` (function) `src/tab.c:1118` `void tab_set_viewport(tab *t, int w, int h)`
-- `tab_set_extensions` (function) `src/tab.c:1122` `void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len)`
-- `tab_set_cookies` (function) `src/tab.c:1133` `void tab_set_cookies(tab *t, const char *cookies)`
-- `tab_subreq_permitted` (function) `src/tab.c:1139` `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method)`
-- `tab_report_response_headers` (function) `src/tab.c:1153` `void tab_report_response_headers(const char *lines)`
-- `tab_report_final_url` (function) `src/tab.c:1167` `void tab_report_final_url(const char *url)`
-- `tab_take_final_url` (function) `src/tab.c:1172` `char *tab_take_final_url(void)`
-- `tab_inflight_request_headers` (function) `src/tab.c:1178` `const char *tab_inflight_request_headers(void)`
-- `tab_write_reply` (function) `src/tab.c:1184` `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen,
-                 ...` -- Writes one reply [status:int32][body_len][body][ctype_len][ctype][hdr_len][hdrs][ms:int32] on req_fd * (the worker...
-- `fn` (function) `src/tab.c:1221` `&& fn(fctx, method, url, body, blen, status, rbody, rlen, rctype) == 0);`
-- `tab_fetch_one` (function) `src/tab.c:1230` `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, siz...`
-- `tab_read_subreq_fields` (function) `src/tab.c:1238` `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen,
-        ...` -- g_inflight_active = 0; *out_hdrs = g_inflight_resp;      /* ownership moves to the caller g_inflight_resp = NULL...
-- `tab_op_budget_us` (function) `src/tab.c:1249` `int64_t tab_op_budget_us(const tab *t)`
-- `tab_note_css_served` (function) `src/tab.c:1253` `static void tab_note_css_served(tab *t, int ok, int status, const char *url, const char *rbody,
- ...`
-- `tab_serve_subreq` (function) `src/tab.c:1269` `int tab_serve_subreq(tab *t, int net_granted, int css_granted)` -- Handles one TAG_SUBREQ frame on the response pipe: reads the worker's subresource request, gates it on the grants...
-- `tab_net_fn_free` (function) `src/tab.c:1298` `void tab_net_fn_free(void *p)`
-- `tab_batch_fill` (function) `src/tab.c:1305` `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs,
-     ...`
+                        /* The innermo...`
+- `float` (function) `src/pv_inline.c:1467` `* genuinely nested float (oid != id) takes the deferred-column path. */
+    if (cont->float_oid =...`
+- `collapse_ws` (function) `src/pv_inline.c:1518` `char *collapse_ws(const char *s, size_t n)` -- A float is blockified (CSS 2.1 9.7): a run of a floated <span> is the span's, not the * surrounding <p>'s, while a...
+- `pv_frame_marked` (function) `src/pv_inline.c:1539` `int pv_frame_marked(const lxb_dom_node_t *n)`
+- `parse_dim` (function) `src/pv_inline.c:1548` `int parse_dim(const lxb_char_t *s, size_t len)`
 
-## src/tab_child.c
-Depends on: `include/gl_wire.h`, `include/js_webauthn.h`, `src/tab_internal.h`
-- `child_cq_width` (function) `src/tab_child.c:17` `static int child_cq_width(void *ctx, dom_node_id node)` -- pv_cq_src.width: the element's laid-out border-box width from the last geometry * table the parent sent, or -1 (no...
-- `child_cq` (function) `src/tab_child.c:31` `pv_cq_src *child_cq(child_state *cs)`
-- `child_sheets` (function) `src/tab_child.c:57` `shc_cache *child_sheets(child_state *cs)`
-- `child_reset_page` (function) `src/tab_child.c:62` `void child_reset_page(child_state *cs)`
-- `sig_mix` (function) `src/tab_child.c:97` `static uint64_t sig_mix(uint64_t h, const char *s, size_t n)`
-- `computed_signature` (function) `src/tab_child.c:105` `static uint64_t computed_signature(dom_index *idx)` -- What the retained cascade depends on: every <style> text plus the attributes of <html>/<body> (class/data-* theme...
-- `child_computed_style` (function) `src/tab_child.c:148` `int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
-                         ...` -- Element h's style from the page's CURRENT cascade (spec/js_computed_style.md).
-- `net_reply_free` (function) `src/tab_child.c:209` `static void net_reply_free(net_reply *r)`
-- `child_write_subreq` (function) `src/tab_child.c:212` `static int child_write_subreq(child_state *cs, uint8_t tag, const char *method, const char *url,
-...` -- st.display = CSS_DISP_NONE; size_t tl = 0; const char *tag = dom_tag_name(cs->idx, h, &tl); char tagbuf[32]; if (tag...
-- `child_read_reply` (function) `src/tab_child.c:237` `static int child_read_reply(child_state *cs, net_reply *out)` -- if (tab_write_full(cs->wfd, &tag, 1) != 0 || tab_write_full(cs->wfd, &mlen, sizeof mlen) != 0 || (mlen != 0 &&...
-- `child_fetch` (function) `src/tab_child.c:265` `int child_fetch(void *vctx, const char *method, const char *url,
-                       const cha...`
-- `fd_read_io` (function) `src/tab_child.c:280` `static int fd_read_io(void *c, void *buf, size_t n)`
-- `fd_write_io` (function) `src/tab_child.c:281` `int fd_write_io(void *c, void *buf, size_t n)`
-- `child_media_frames` (function) `src/tab_child.c:286` `int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out)` -- jm_frames_fn: the media bytes go to the trusted parent, which decodes them in the isolated decoder process; the...
-- `child_mse` (function) `src/tab_child.c:300` `int child_mse(void *vctx, const mw_req *q, mw_rep *rep)` -- int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out) { child_state *cs = (child_state...
-- `child_fetch_async` (function) `src/tab_child.c:334` `static int child_fetch_async(void *vctx, const char *method, const char *url,
-                   ...` -- uint32_t st = 0; size_t rl = 0; if (tab_read_full(cs->rfd, &st, sizeof st) != 0 || tab_read_full(cs->rfd, &rl...
-- `child_net_drain` (function) `src/tab_child.c:350` `void child_net_drain(child_state *cs, int settle_ms)` -- Delivers the deferred replies that arrive within settle_ms (all rounds share it; 0 = only * what is already finished).
-- `child_start_parser_async` (function) `src/tab_child.c:396` `int child_start_parser_async(child_state *cs, const char *src)` -- Hands a parser-inserted <script async src> to the page's dynamic-script loader (js_dom_ext __startParserAsync).
-- `prof_now_ms` (function) `src/tab_child.c:431` `double prof_now_ms(void)` -- } } memcpy(code + w, post, sizeof post - 1); w += sizeof post - 1; js_result r; memset(&r, 0, sizeof r); int ok =...
-- `prof_on` (function) `src/tab_child.c:436` `int prof_on(void)`
-- `prof_lap` (function) `src/tab_child.c:441` `void prof_lap(const char *what, double *t0)`
-- `run_js` (function) `src/tab_child.c:452` `* regardless of run_js (a no-JS load simply never records a request). */
-/* Installs the page-ind...`
-- `child_load` (function) `src/tab_child.c:479` `int child_load(child_state *cs, const char *html, size_t len, int run_js,
-                      i...`
-- `buffer` (function) `src/tab_child.c:548` `* the buffer (stable child_state member) is wired into the new context's runtime * opaque. Installed regardless of...`
-- `write_field` (function) `src/tab_child.c:587` `static int write_field(int fd, const char *s)` -- Writes one length-prefixed string field (the write mirror of read_field): a size_t * length then the bytes, with...
-- `write_view` (function) `src/tab_child.c:593` `int write_view(int wfd, const pv_view *v)`
-- `write_view_raw` (function) `src/tab_child.c:604` `static int write_view_raw(int wfd, const pv_view *v)`
-- `FB_MAX_FILE_BYTES` (function) `src/tab_child.c:1062` `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify
- * the stream. ...`
-- `budget_remaining_ms` (function) `src/tab_child.c:1092` `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)` -- Milliseconds of `budget_ms` still left since `start` (CLOCK_MONOTONIC), 0 if spent. * Used to share one page-wide JS...
-- `ctype_is_javascript` (function) `src/tab_child.c:1106` `int ctype_is_javascript(const char *ctype)` -- Content-Type gate for an external script's response (anti type-confusion, fail closed for real content types)...
-- `ctype_is_css` (function) `src/tab_child.c:1115` `int ctype_is_css(const char *ctype)` -- Content-Type gate for an external stylesheet (Hito 27), same shape as the script gate: a missing/empty type is...
-- `log_external_skip` (function) `src/tab_child.c:1123` `void log_external_skip(fb_buffer *log, const char *kind, const char *why,
-                       ...` -- Freebug note about an external subresource (script/stylesheet) that was not used (skipped or refused).
-- `run` (function) `src/tab_child.c:1136` `* already contains a PV_VIDEO run (avoids duplicates on repeated injection).
- * Call after every ...`
+## src/pv_links.c
+Depends on: `include/freedom_config.h`, `include/page_view.h`
+- `pv_links_clear` (function) `src/pv_links.c:16` `void pv_links_clear(pv_links *l)`
+- `pv_links_href` (function) `src/pv_links.c:24` `int pv_links_href(pv_links *l, const char *href, size_t len)`
+- `pv_links_add` (function) `src/pv_links.c:41` `int pv_links_add(pv_links *l, dom_node_id node, int32_t href)`
+- `pv_links_find` (function) `src/pv_links.c:54` `const char *pv_links_find(const pv_links *l, dom_node_id node)`
+- `pv_links_copy` (function) `src/pv_links.c:60` `int pv_links_copy(pv_links *dst, const pv_links *src)`
 
-## src/tab_child_css.c
-Depends on: `include/data_url.h`, `include/js_adopt.h`, `include/js_link.h`, `include/json_lite.h`, `include/link_sheets.h`, `include/req_meta.h`, `src/tab_internal.h`
-- `css_text_put` (function) `src/tab_child_css.c:16` `static int css_text_put(css_text *t, const char *s, size_t n)`
-- `css_text_emit` (function) `src/tab_child_css.c:33` `static int css_text_emit(void *ctx, const char *s, size_t n)`
-- `css_text_wrap` (function) `src/tab_child_css.c:79` `static int css_text_wrap(css_text *t, const ci_import *cond)` -- Replaces t with "<open>t\n<close>" for cond's layer/supports/media wrapper.
-- `sheet_expand` (function) `src/tab_child_css.c:108` `static int sheet_expand(child_state *cs, const char *base, const char *body, size_t blen,
-       ...` -- Writes into out the sheet's @import tree (spec/css_import.md) -- each imported sheet fetched like a <link>, expanded...
-- `extern_append` (function) `src/tab_child_css.c:158` `static void extern_append(child_state *cs, const css_text *t, const char *src, int raw)` -- Appends t to the external CSS.
-- `extern_css_append` (function) `src/tab_child_css.c:174` `static void extern_css_append(child_state *cs, const css_text *t, const char *src)`
-- `sheet_text` (function) `src/tab_child_css.c:179` `static int sheet_text(child_state *cs, const char *url, const char *body, size_t blen, css_text *...` -- if (grown == NULL) return; cs->extern_css = grown; memcpy(cs->extern_css + cs->extern_css_len, t->p, t->n); if...
-- `ext_css_first` (function) `src/tab_child_css.c:191` `static void ext_css_first(child_state *cs)` -- cs->extern_css = the applied <link> sheets in tree order, each under its media condition, then * the @import trees...
-- `adopted_last` (function) `src/tab_child_css.c:201` `static void adopted_last(child_state *cs)` -- cs->extern_css = the applied <link> sheets in tree order, each under its media condition, then * the @import trees...
-- `child_ext_css_compose` (function) `src/tab_child_css.c:223` `void child_ext_css_compose(child_state *cs)`
-- `links_compose` (function) `src/tab_child_css.c:231` `static void links_compose(child_state *cs)`
-- `links_scan` (function) `src/tab_child_css.c:262` `static int links_scan(child_state *cs)` -- extern_css_append(cs, &t, e->url); else log_external_skip(&cs->log, "stylesheet", "dropped (over budget or...
-- `inline_imports_fetch` (function) `src/tab_child_css.c:295` `static void inline_imports_fetch(child_state *cs)` -- The @import trees of the document's inline <style> sheets (their own text is read from the DOM * by page_view).
-- `window` (function) `src/tab_child_css.c:317` `* the net window (cs->net_active). */
-void child_fetch_stylesheets(child_state *cs)`
-- `child_links_free` (function) `src/tab_child_css.c:337` `void child_links_free(child_state *cs)`
-- `link_accept` (function) `src/tab_child_css.c:345` `static int link_accept(child_state *cs, uint32_t id, const char *body, size_t len)` -- } inline_imports_fetch(cs); links_compose(cs); cs->links_gen = dom_mutation_count(cs->idx); } void...
-- `link_reply` (function) `src/tab_child_css.c:360` `static int link_reply(void *vctx, uint32_t id, int status, const char *ctype,
-                   ...` -- const lks_entry *e = NULL; for (size_t i = 0; i < lks_count(cs->links) && e == NULL; ++i) if (lks_at(cs->links...
-- `child_links_install` (function) `src/tab_child_css.c:372` `int child_links_install(child_state *cs)`
-- `child_links_sync` (function) `src/tab_child_css.c:378` `void child_links_sync(child_state *cs)` -- Follows what scripts did to the page's <link> elements: new sheets are requested, removed, * disabled or re-targeted...
-- `child_user_css` (function) `src/tab_child_css.c:400` `int child_user_css(child_state *cs, const char *data, size_t len)`
-- `child_js_flush` (function) `src/tab_child_css.c:423` `void child_js_flush(child_state *cs)`
-
-## src/tab_child_ev.c
-Depends on: `include/webcrypto.h`, `src/tab_internal.h`
-- `write_ws` (function) `src/tab_child_ev.c:18` `int write_ws(int wfd, child_state *cs)` -- Writes the WebSocket block of a response: [n:int32] then per op * [kind:int32][id:int32][len][bytes] (spec/js_dom.md...
-- `write_storage` (function) `src/tab_child_ev.c:45` `int write_storage(int wfd, child_state *cs)` -- } for (size_t i = 0; i < nx && rc == 0; ++i) { int32_t k = TAB_WS_EXT_MSG, id = (int32_t)xm[i].ext; size_t len =...
-- `write_opens` (function) `src/tab_child_ev.c:59` `int write_opens(int wfd, child_state *cs)` -- int write_storage(int wfd, child_state *cs) { char *blob = NULL; size_t len = 0; int32_t dirty = (cs->js != NULL &&...
-- `child_next_timer_ms` (function) `src/tab_child_ev.c:71` `int32_t child_next_timer_ms(child_state *cs)` -- Smallest pending JS timer delay (__nextTimerMs), or -1 when JS is absent, the * eval fails, or nothing is pending.
-- `child_handle_mutation` (function) `src/tab_child_ev.c:82` `static void child_handle_mutation(int wfd, child_state *cs, int is_tick,
-                        ...`
-- `child_reply_after_event` (function) `src/tab_child_ev.c:92` `static void child_reply_after_event(int wfd, child_state *cs, int default_action)` -- default_action: 0 cancelled, nonzero proceeds; 2 (a host key) = taken by a focused text control, * reported as...
-- `child_handle_mutation_ex` (function) `src/tab_child_ev.c:99` `static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
-                     ...` -- cs->op_lazy (the parent said OP_LAZY): when the tree still has the mutation count the last derived * view was built...
-- `here` (function) `src/tab_child_ev.c:140` `* here (click, message, socket, popstate) resolved settles now, not at a timer tick that a * page without timers...`
-- `tab_write_full` (function) `src/tab_child_ev.c:199` `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd...`
-- `child_handle_click` (function) `src/tab_child_ev.c:219` `static void child_handle_click(int wfd, child_state *cs, dom_node_id node_id)`
-- `navigation` (function) `src/tab_child_ev.c:225` `* the navigation (HTML 7.4.6.4: scroll, then queue hashchange), and the header is written
- * befo...`
-- `child_handle_event` (function) `src/tab_child_ev.c:267` `static void child_handle_event(int wfd, child_state *cs)`
-- `child_handle_mouse` (function) `src/tab_child_ev.c:313` `static void child_handle_mouse(int wfd, child_state *cs)` -- Handles a mouse DOM event (OP_MOUSE).
-- `geom_parent` (function) `src/tab_child_ev.c:344` `static dom_node_id geom_parent(void *ctx, dom_node_id n)`
-- `child_handle_geom` (function) `src/tab_child_ev.c:352` `static void child_handle_geom(int wfd, child_state *cs, const int32_t *words, size_t n)` -- OP_GEOM (spec/js_geom.md): installs the parent's laid-out geometry into the page's JS, aggregated into ancestors...
-- `child_handle_submit` (function) `src/tab_child_ev.c:379` `static void child_handle_submit(int wfd, child_state *cs, dom_node_id node_id)` -- Fires a submit event on the form enclosing node_id.
-- `child_handle_eval` (function) `src/tab_child_ev.c:412` `static void child_handle_eval(int wfd, child_state *cs, const char *js, size_t len)` -- Response: [ok:int32][is_exception:int32][value_len][value]. ok==0 means a worker-level failure (no page loaded); a...
-- `child_attach_canvases` (function) `src/tab_child_ev.c:454` `void child_attach_canvases(js_context *js, pv_view *v)` -- Response: [ok:int32] then, when ok, [w:u32][h:u32][stride:u32][len:size_t][data].
-- `child_handle_decode_image` (function) `src/tab_child_ev.c:467` `static void child_handle_decode_image(int wfd, const char *bytes, size_t len)`
-- `child_handle_decode_image_data` (function) `src/tab_child_ev.c:494` `static void child_handle_decode_image_data(int wfd, const char *url, size_t len)` -- data: URI images: the parent only checked the URI's shape (du_shape_ok, no interpretation); decoding the hostile...
-- `gen_session_key` (function) `src/tab_child_ev.c:514` `static uint64_t gen_session_key(void)`
-- `tab_worker_run` (function) `src/tab_child_ev.c:534` `void tab_worker_run(int rfd, int wfd)` -- The confined request loop.
-- `EPIPE` (function) `src/tab_child_ev.c:536` `* surfaces as EPIPE (graceful loop exit), not a signal. */ ignore_sigpipe();`
-- `tzset` (function) `src/tab_child_ev.c:552` `* tzset() caches it while syscalls are still unrestricted. */ setenv("TZ", "UTC0", 1);`
-- `depth` (function) `src/tab_child_ev.c:568` `* defense in depth (seccomp already excludes open/socket/exec);`
-- `jx_port_deliver` (function) `src/tab_child_ev.c:636` `&& jx_port_deliver(cs.xport, (uint16_t)wid, wdata, wlen) == 0
-                    && wlen > 2 && ...`
+## src/pv_live.c
+Depends on: `include/flat_tree.h`, `src/page_view_internal.h`
+- `oof_line_step` (function) `src/pv_live.c:17` `static int oof_line_step(oof_line *o, int oof, int *pending_break, const lxb_dom_node_t **prev_bl...` -- The line state of the flow while an out-of-flow region is walked: the region takes no part in * the line it sits in...
+- `pv_build_live` (function) `src/pv_live.c:31` `pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
+                     ...` -- static int oof_line_step(oof_line *o, int oof, int *pending_break, const lxb_dom_node_t **prev_block) { int opens =...
+- `build_tree` (function) `src/pv_live.c:42` `static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
+                 ...`
+- `url` (function) `src/pv_live.c:67` `* fetches and drops url()/@-rules). A NULL sheet is treated as empty by the css * module, so OOM here degrades to...`
+- `inside` (function) `src/pv_live.c:159` `* page inside (the top one collapses with the first child's margin), so a * margin-only body stays box-less. */...`
+- `control` (function) `src/pv_live.c:479` `* caret_color tints the caret of the focused control (2026-07-10). */ pv_set_text_ext(v, &ctl_ext);`
+- `px` (function) `src/pv_live.c:674` `* the viewBox extent for intrinsic px (slashdot social-icon balloon). */
+                if (iw <...`
+- `height` (function) `src/pv_live.c:760` `* times its height (jkanime's donghuas/ovas panes). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
+- `it` (function) `src/pv_live.c:801` `* pipeline never fetches it (render_doc/the painter look the frame up). */ int fr = snprintf(frame_src, sizeof...`
+- `downstream` (function) `src/pv_live.c:833` `* downstream (rp_evaluate rejects it). A bare <img> * with nothing to show keeps the old skip. */ const css_style...`
+- `block_id` (function) `src/pv_live.c:946` `* box block_id (spec/float.md §7d, slashdot rail): without an * anchor the layout layer cannot position it and it...`
+- `URL` (function) `src/pv_live.c:1089` `* path resolves it against the page URL (ln_resolve). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
+- `content` (function) `src/pv_live.c:1159` `* gate is the SAME as for elements with content (is_block_like + * css_has_boxdeco): whether a box exists is decided...`
+- `block` (function) `src/pv_live.c:1392` `* block (Gecko): it never resolves as its own block here. */ if (!br_oof) (void)oof_line_step(&oofl, 0...`
+- `would` (function) `src/pv_live.c:1569` `* one its text would (bg), like the element's own text. */ pv_set_bgcolor(v, bg);`
+- `flow` (function) `src/pv_live.c:1616` `* it is removed from flow (CSS 2.1 9.7), so neither a block change nor * a pending break may flush the band through...`
+- `engine` (function) `src/pv_live.c:1749` `* layout engine (contiguous item gather) drops every cell onto its own row and
+         * a 2-col...`
+- `line` (function) `src/pv_live.c:1758` `* to paint an empty line (Wikipedia: 412 such runs = ~11000px of blank page);`
 
 
 Next: [API_p19.md](API_p19.md)

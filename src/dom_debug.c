@@ -367,7 +367,7 @@ static void dd_block_line(dd_cursor *c, size_t i, const rd_block *b) {
                   (b->float_oside == CSS_FLOAT_RIGHT) ? "R" : "L");
 
     if (b->text_align)    dd_printf(c, " align=%s", dd_align_name(b->text_align));
-    if (b->font_scale)    dd_printf(c, " fscale=%d", b->font_scale);
+    if (b->font_scale)    dd_printf(c, " fscale=%g", (double)b->font_scale * 100.0 / CSS_FONT_ONE);
     if (b->line_scale)    dd_printf(c, " lscale=%d", b->line_scale);
     if (b->fg_rgb >= 0)   { dd_puts(c, " fg="); dd_color(c, b->fg_rgb); }
     if (b->bg_rgb >= 0)   { dd_puts(c, " bg="); dd_color(c, b->bg_rgb); }
@@ -508,7 +508,7 @@ size_t dd_format_css(const rd_doc *doc, char *out, size_t cap) {
             dd_printf(&c, "  block #%zu <%s>", i, rd_block_tag(blk) ? rd_block_tag(blk) : "?");
             if (blk->fg_rgb >= 0) { dd_puts(&c, " color="); dd_color(&c, blk->fg_rgb); }
             if (blk->bg_rgb >= 0) { dd_puts(&c, " bg="); dd_color(&c, blk->bg_rgb); }
-            if (blk->font_scale)   dd_printf(&c, " font-size=%d%%", blk->font_scale);
+            if (blk->font_scale)   dd_printf(&c, " font-size=%g%%", (double)blk->font_scale * 100.0 / CSS_FONT_ONE);
             if (blk->line_scale)   dd_printf(&c, " line-height=%d%%", blk->line_scale);
             if (blk->bold)         dd_puts(&c, " bold");
             if (blk->italic)       dd_puts(&c, " italic");
@@ -522,8 +522,8 @@ size_t dd_format_css(const rd_doc *doc, char *out, size_t cap) {
             }
             if (blk->font_family)  dd_printf(&c, " font-family=%d", blk->font_family);
             if (blk->text_transform) dd_printf(&c, " text-transform=%d", blk->text_transform);
-            if (blk->letter_spacing != PV_LEN_UNSET) dd_printf(&c, " letter-spacing=%d", blk->letter_spacing);
-            if (blk->word_spacing != PV_LEN_UNSET)  dd_printf(&c, " word-spacing=%d", blk->word_spacing);
+            if (blk->letter_spacing != PV_LEN_UNSET) dd_printf(&c, " letter-spacing=%g", (double)blk->letter_spacing / CSS_SPACING_ONE);
+            if (blk->word_spacing != PV_LEN_UNSET)  dd_printf(&c, " word-spacing=%g", (double)blk->word_spacing / CSS_SPACING_ONE);
             if (blk->shadow_color >= 0) dd_printf(&c, " text-shadow=(%d,%d) #%06x",
                                                    blk->shadow_dx, blk->shadow_dy,
                                                    (unsigned)blk->shadow_color);

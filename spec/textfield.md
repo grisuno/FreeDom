@@ -68,10 +68,10 @@ size_t      tf_cursor(const tf_field *f);         /* posición del cursor; 0 si 
   (no cabe junto al NUL) → `TF_ERR_FULL` y el campo no cambia. El byte se inserta tal cual (la GUI
   envía los bytes UTF-8 uno a uno, igual que la barra de URL); el módulo no interpreta ni valida
   UTF-8 (eso es responsabilidad del que pinta, que sanea a UTF-8 válido).
-- `tf_backspace`: si `cursor > 0`, borra el byte en `cursor-1` y retrocede el cursor; si `cursor == 0`
-  es no-op.
-- `tf_delete`: si `cursor < len`, borra el byte en `cursor` (el cursor no se mueve); si no, no-op.
-- `tf_move`: suma `delta` al cursor con saturación a `[0, len]` (sin desbordamiento de `size_t`).
+- `tf_backspace` / `tf_delete`: borran el **carácter** UTF-8 anterior / siguiente al cursor (no un byte:
+  media «ñ» no es texto); no-op en el extremo. El paso es `u8_prev`/`u8_next` (`utf8_step.h`), el mismo
+  de la omnibox; un byte suelto mal formado cuenta como un carácter.
+- `tf_move`: mueve el cursor `delta` **caracteres** con saturación a `[0, len]`.
 - El invariante `cursor <= len < TF_CAP` y `buf[len] == '\0'` se mantiene tras toda operación.
 
 ## 3. Garantías

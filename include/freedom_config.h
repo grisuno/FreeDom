@@ -157,6 +157,8 @@
 /* A tick or click waits this long for the requests its handlers issued: a typical API answers
  * in the same operation, as before the plazo existed. */
 #define FC_NET_TICK_SETTLE_MS 250
+/* A page whose view takes longer than this (ms) to derive does not follow :hover/:active. */
+#define FC_HOVER_VIEW_MS 200.0
 
 /* Widest column track (px) a table hands the grid engine: far past any real page, and small
  * enough that TL_MAX_COLS of them sum inside an int. */
@@ -180,6 +182,8 @@
 #define FC_CANVAS_MAX_PIXELS     (4096u * 4096u)                  /* one canvas (Firefox-class) */
 #define FC_CANVAS_TOTAL_BYTES    ((size_t)256u * 1024u * 1024u)   /* all live canvases of a worker */
 #define FC_CANVAS_MAX_LIVE       256u                             /* canvases with a context per worker */
+#define FC_LINKS_MAX             16384u                           /* elements / hrefs of one view's link table */
+#define FC_LINK_HREF_MAX         8192u                            /* bytes of one href in it */
 #define FC_CANVAS_VIEW_BYTES     ((size_t)64u * 1024u * 1024u)    /* canvas pixels carried by one view */
 #define FC_FRAME_IMG_MEMO_ENTRIES 256u                            /* decoded frame images kept per page */
 #define FC_FRAME_IMG_MEMO_BYTES  ((size_t)128u * 1024u * 1024u)

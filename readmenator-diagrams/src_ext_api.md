@@ -17,19 +17,19 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (6.1)
+## fuzz (5.1)
 
 fuzz groups 8 files (c) around lo, ref_glob, ref_match, LLVMFuzzerTestOneInput, kv. ref_glob: #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include...
 
-## include (6.2)
+## include (5.2)
 
 include groups 13 files (h) around FREEDOM_REQ_META_H, RQM_REFERER_MAX, RQM_ORIGIN_MAX, rqm_accept, rqm_dest_token. dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext...
 
-## src (6.3)
+## src (5.3)
 
 src groups 14 files (c) around DNR_MAX_EXTS, DNR_MAX_REGEX_RULES, DNR_HOST_MAX, DNR_RULES_FILE, act_rank. Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect.
 
-## tests (6.4)
+## tests (5.4)
 
 tests groups 9 files (c) around ask, engine, test_conditions, test_redirect_and_allow_all, test_priority_ties_and_extensions. test_partial_tokens_not_indexed: A token cut by the end of an unanchored filter (or by...
 

@@ -248,8 +248,57 @@ static void test_stray_brace_in_block_terminates(void **state) {
     wf_list_free(&l);
 }
 
+/* A family split by unicode-range: the face that holds the letters is told apart, and a family's
+ * other subsets cannot fill the list before it (accounts.google.com declares 275 blocks). */
+static void test_unicode_range_subsets(void **state) {
+    (void)state;
+    static char css[200 * 140];
+    size_t n = 0;
+    for (int i = 0; i < 180; ++i)
+        n += (size_t)snprintf(css + n, sizeof css - n,
+                              "@font-face{font-family:G;src:url(s%d.woff2);unicode-range:U+0%d00-0%dFF,U+20B4}", i, 4 + i % 5, 4 + i % 5);
+    n += (size_t)snprintf(css + n, sizeof css - n,
+                          "@font-face{font-family:G;src:url(latin.woff2);unicode-range:u+0000-00ff, U+131}"
+                          "@font-face{font-family:W;src:url(wild.woff2);unicode-range:U+??}"
+                          "@font-face{font-family:Icon;src:url(icon.woff2);unicode-range:U+E000-F8FF}");
+    wf_list l = { NULL, 0, 0 };
+    assert_int_equal(wf_scan(css, n, &l), 0);
+    assert_int_equal(l.count, 4);
+    assert_int_equal(l.refs[0].subset, 1);
+    assert_string_equal(l.refs[1].url, "latin.woff2");
+    assert_int_equal(l.refs[1].subset, 0);
+    assert_int_equal(l.refs[2].subset, 0);
+    assert_int_equal(l.refs[3].subset, 1);      /* an icon-only family still loads */
+    wf_list_free(&l);
+}
+
+/* Every other weight travels as another name of the family; 400 and 700 are the registry's own keys. */
+static void test_weight_names(void **state) {
+    (void)state;
+    unsigned h = wf_name_hash("Google Sans", 11);
+    assert_int_equal(wf_weight_face(h, 400), h);
+    assert_int_equal(wf_weight_face(h, 700), h);
+    assert_int_equal(wf_weight_face(0u, 500), 0u);
+    for (int a = 100; a <= 900; a += 100)
+        for (int b = a + 100; b <= 900; b += 100)
+            if (!(a == 400 && b == 700)) assert_int_not_equal(wf_weight_face(h, a), wf_weight_face(h, b));
+    static const char css[] = "@font-face{font-family:A;font-weight:500;src:url(https://x.test/m.woff2)}"
+                              "@font-face{font-family:A;font-weight:400;src:url(https://x.test/r.woff2)}"
+                              "@font-face{font-family:A;font-weight:600;src:url(https://x.test/s.woff2)}";
+    wf_list l;
+    memset(&l, 0, sizeof l);
+    (void)wf_scan(css, sizeof css - 1, &l);
+    assert_int_equal(l.count, 3);
+    assert_int_equal(l.refs[0].exact, 0); assert_int_equal(l.refs[0].bold, 0);
+    assert_int_equal(l.refs[1].exact, 1); assert_int_equal(l.refs[1].bold, 0);
+    assert_int_equal(l.refs[2].exact, 0); assert_int_equal(l.refs[2].bold, 1);
+    wf_list_free(&l);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_weight_names),
+        cmocka_unit_test(test_unicode_range_subsets),
         cmocka_unit_test(test_scan_null_args),
         cmocka_unit_test(test_scan_basic_two_formats),
         cmocka_unit_test(test_scan_weight_style),

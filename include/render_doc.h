@@ -89,7 +89,7 @@ typedef struct rd_block {
     int              fg_rgb;         /* author color packed 0xRRGGBB, or -1; set only with caps.css */
     int              bg_rgb;         /* author background-color packed 0xRRGGBB, or -1; set only with caps.css */
     int              text_align;     /* author text-align (css_align); set only with caps.css, else 0 */
-    int              font_scale;     /* author font-size percent (100=normal); set only with caps.css, else 0 */
+    int              font_scale;     /* author font-size (CSS_FONT_ONE = normal); set only with caps.css, else 0 */
     int              font_abs;       /* 1: font_scale is of the 16px ROOT (absolute), 0: of the block's UA size */
     int              line_scale;     /* author line-height percent of the line box; set only with caps.css, else 0 */
     int              text_decoration;/* author text-decoration (OR of CSS_DECO_*); set only with caps.css, else -1 (unset) */
@@ -280,6 +280,7 @@ typedef struct rd_doc {
      * out, 0 = the whole page. A container whose box lies outside that subtree is
      * not laid out inside it (its items are elsewhere). Never set by rd_build. */
     int       oof_view_root;
+    int       float_view;      /* Painter-only: oof_view_root is a float merged into its page's layout */
     int       html_center;     /* 1 if root has margin-left:auto && margin-right:auto */
     int       scroll_smooth;   /* root scroll-behavior: smooth (spec/anchor.md) */
     double    scroll_pad_top;  /* root scroll-padding-top/bottom, px (spec/scroll_req.md) */
@@ -301,7 +302,8 @@ typedef struct rd_doc {
     size_t       ncont;
     size_t      boxcap;
     /* The view's canvas bitmaps (spec/js_canvas.md 4), copied: a freedom-canvas: block finds
-     * its pixels with rd_canvas_find. NULL when the view had none. */
+     * its pixels with rd_canvas_find; with them, the view's link table (rd_link_of). NULL when
+     * the view had neither. */
     pv_view    *canv;
 } rd_doc;
 
@@ -332,6 +334,8 @@ const rd_block *rd_at(const rd_doc *d, size_t i);
 
 /* Box tree accessors (Step D). rd_box_count is the number of box definitions (0 when
  * caps.css is off); rd_box_at returns boxes[i] (i == a block_id) or NULL. */
+/* The href of the hyperlink the picture or box of `node` is in, as written, or NULL. */
+const char       *rd_link_of(const rd_doc *d, dom_node_id node);
 /* The pixels of the canvas a freedom-canvas: block names, or NULL. */
 const pv_canvas  *rd_canvas_find(const rd_doc *d, const char *href);
 size_t            rd_box_count(const rd_doc *d);

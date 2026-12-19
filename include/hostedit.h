@@ -45,6 +45,13 @@ he_status he_make_line(const char *host, char *out, size_t cap);
  * skip a duplicate append. */
 int he_text_has_host(const char *text, const char *host);
 
+/* Rewrites a hosts-format text without any mention of host (nor of "!host"), then appends what
+ * op says: nothing, "host" or "!host" (taken out wherever it came from, spec/hostblock.md). A
+ * line that was only about host goes whole; comments and every other line stay byte for byte.
+ * out needs strlen(text) + strlen(host) + 4 bytes; on error its content is not a list. */
+typedef enum he_edit { HE_EDIT_DROP = 0, HE_EDIT_ADD, HE_EDIT_OFF } he_edit;
+he_status he_rewrite(const char *text, const char *host, he_edit op, char *out, size_t cap);
+
 /* Omnibar autocomplete: treats allow.conf (a hosts-format text) as a favorites list.
  * Fills results[0..max) with up to max distinct domain tokens of text that match
  * query case-insensitively -- PREFIX matches first (document order), then non-prefix

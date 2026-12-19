@@ -108,7 +108,8 @@ Previous: [KB_tests_p4.md](KB_tests_p4.md)
   - `test_is_allowlisted` (function, line 246) `static void test_is_allowlisted(void **state)`
   - `test_check_fail_open_edges` (function, line 267) `static void test_check_fail_open_edges(void **state)`
   - `test_tld_entry_blocks_every_host_under_it` (function, line 283) `static void test_tld_entry_blocks_every_host_under_it(void **state)`
-  - `main` (function, line 297) `int main(void)`
+  - `test_negated_entry_takes_out` (function, line 298) `static void test_negated_entry_takes_out(void **state)`
+  - `main` (function, line 317) `int main(void)`
 - Depends on: `include/hostblock.h`
 
 ## tests/test_hostedit.c
@@ -127,7 +128,9 @@ Previous: [KB_tests_p4.md](KB_tests_p4.md)
   - `test_suggest_case_insensitive_and_dedup` (function, line 92) `static void test_suggest_case_insensitive_and_dedup(void **state)`
   - `test_suggest_empty_query_and_cap` (function, line 101) `static void test_suggest_empty_query_and_cap(void **state)`
   - `test_cdn_kind_from_url_path` (function, line 116) `static void test_cdn_kind_from_url_path(void **state)`
-  - `main` (function, line 130) `int main(void)`
+  - `rewrites` (function, line 130) `static void rewrites(const char *text, const char *host, he_edit op, const char *want)`
+  - `test_rewrite` (function, line 136) `static void test_rewrite(void **state)`
+  - `main` (function, line 150) `int main(void)`
 - Depends on: `include/hostedit.h`
 
 ## tests/test_html_parse.c
@@ -342,6 +345,7 @@ Previous: [KB_tests_p4.md](KB_tests_p4.md)
 - Depends on: `include/interp.h`
 
 ## tests/test_js_adopt.c
+- Doc: test_shared_sheet_is_composed_once: Components that share one large sheet (every Lit + Tailwind...
 - Layer: testing
 - Language: c
 - Symbols:
@@ -351,8 +355,15 @@ Previous: [KB_tests_p4.md](KB_tests_p4.md)
   - `test_document_adopts_and_reacts` (function, line 35) `static void test_document_adopts_and_reacts(void **state)`
   - `test_adopted_sheets_come_after_document_sheets` (function, line 71) `static void test_adopted_sheets_come_after_document_sheets(void **state)`
   - `test_shadow_root_adopts_scoped` (function, line 84) `static void test_shadow_root_adopts_scoped(void **state)`
-  - `test_contract_errors` (function, line 100) `static void test_contract_errors(void **state)`
-  - `main` (function, line 119) `int main(int argc, char **argv)`
+  - `test_shared_sheet_is_composed_once` (function, line 102) `static void test_shared_sheet_is_composed_once(void **state)`
+  - `test_contract_errors` (function, line 130) `static void test_contract_errors(void **state)`
+  - `check_title` (function, line 149) `static void check_title(const char *html, const char *want)`
+  - `test_rules_are_objects` (function, line 160) `static void test_rules_are_objects(void **state)`
+  - `test_rule_edits_reach_the_render` (function, line 172) `static void test_rule_edits_reach_the_render(void **state)`
+  - `test_sheet_errors_and_owner` (function, line 201) `static void test_sheet_errors_and_owner(void **state)`
+  - `check_title` (function, line 203) `check_title("<title>T</title><style id=x></style><script>function e(f)`
+  - `test_group_and_keyframes` (function, line 215) `static void test_group_and_keyframes(void **state)`
+  - `main` (function, line 227) `int main(int argc, char **argv)`
 - Depends on: `include/page_view.h`, `include/tab.h`
 
 

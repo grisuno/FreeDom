@@ -133,7 +133,7 @@ NULL disarms.
 | `ctx` | `int (*cancelled)(void * )` |  |  |
 | `ctx` | `void *` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_cancel`](#tab_set_cancel) (include/tab.h:577).
+> **Inherited:** Documentation from [`tab_set_cancel`](#tab_set_cancel) (include/tab.h:581).
 
 ---
 
@@ -465,7 +465,7 @@ Nonzero while the worker process is believed alive.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`tab_alive`](#tab_alive) (include/tab.h:570).
+> **Inherited:** Documentation from [`tab_alive`](#tab_alive) (include/tab.h:574).
 
 *Calls:* [`tab_refresh_alive`](src.tab_internal.h.md#tab_refresh_alive)
 
@@ -491,7 +491,7 @@ The worker's process id (for monitoring), or -1.
 
 **Returns:** `pid_t`
 
-> **Inherited:** Documentation from [`tab_child_pid`](#tab_child_pid) (include/tab.h:573).
+> **Inherited:** Documentation from [`tab_child_pid`](#tab_child_pid) (include/tab.h:577).
 
 ---
 
@@ -515,7 +515,7 @@ Safe on NULL.
 |---|---|---|---|
 | `t` | `tab *` |  |  |
 
-> **Inherited:** Documentation from [`tab_close`](#tab_close) (include/tab.h:590).
+> **Inherited:** Documentation from [`tab_close`](#tab_close) (include/tab.h:594).
 
 *Calls:* [`close`](include.chrome_layout.h.md#close), [`gpu_client_free`](include.gpu_proc.h.md#gpu_client_free), [`tab_retire_batch`](src.tab_internal.h.md#tab_retire_batch)
 
@@ -541,7 +541,7 @@ tab_close without waiting: the worker is killed now, and whatever a background j
 |---|---|---|---|
 | `t` | `tab *` |  |  |
 
-> **Inherited:** Documentation from [`tab_dispose`](#tab_dispose) (include/tab.h:586).
+> **Inherited:** Documentation from [`tab_dispose`](#tab_dispose) (include/tab.h:590).
 
 *Calls:* [`tab_close`](#tab_close)
 
@@ -567,7 +567,7 @@ Safe on NULL / zeroed structs.
 |---|---|---|---|
 | `p` | `tab_page *` |  |  |
 
-> **Inherited:** Documentation from [`tab_page_free`](#tab_page_free) (include/tab.h:593).
+> **Inherited:** Documentation from [`tab_page_free`](#tab_page_free) (include/tab.h:597).
 
 ---
 

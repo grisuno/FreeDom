@@ -110,6 +110,10 @@ const css_sheet *shc_css(const shc_sheet *s) {
     return (s != NULL) ? s->css : NULL;
 }
 
+const css_sheet *shc_current(const shc_cache *c) {
+    return (c != NULL) ? shc_css(c->entry) : NULL;
+}
+
 void shc_stats_get(const shc_cache *c, shc_stats *out) {
     if (out == NULL) return;
     if (c == NULL) { memset(out, 0, sizeof *out); return; }

@@ -45,7 +45,7 @@ JSClassID jn_class_id(JSRuntime *rt, JSClassID *id)
 
 **Returns:** `JSClassID`
 
-*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jw_install`](src.js_wasm.c.md#jw_install), [`jgl_install`](src.js_webgl.c.md#jgl_install)
+*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jnm_install`](src.js_named.c.md#jnm_install), [`jw_install`](src.js_wasm.c.md#jw_install), [`jgl_install`](src.js_webgl.c.md#jgl_install)
 
 ---
 
@@ -70,7 +70,7 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 **Returns:** `JSValue`
 
-*Called by:* [`jad_install`](src.js_adopt.c.md#jad_install), [`jc_install`](src.js_canvas.c.md#jc_install), [`jcr_install`](src.js_crypto.c.md#jcr_install), [`jcso_install`](src.js_cssom.c.md#jcso_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jda_install`](src.js_doc_all.c.md#jda_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jev_install`](src.js_event_model.c.md#jev_install), [`jet_install`](src.js_event_target.c.md#jet_install), [`jd_focus_node`](src.js_events.c.md#jd_focus_node), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex), [`jid_finish`](src.js_idl.c.md#jid_finish) and 25 more
+*Called by:* [`jad_install`](src.js_adopt.c.md#jad_install), [`jc_install`](src.js_canvas.c.md#jc_install), [`jcr_install`](src.js_crypto.c.md#jcr_install), [`jcso_install`](src.js_cssom.c.md#jcso_install), [`jcu_install`](src.js_cssrule.c.md#jcu_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jda_install`](src.js_doc_all.c.md#jda_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jev_install`](src.js_event_model.c.md#jev_install), [`jet_install`](src.js_event_target.c.md#jet_install), [`jd_focus_node`](src.js_events.c.md#jd_focus_node), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex) and 27 more
 
 ---
 

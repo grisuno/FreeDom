@@ -328,16 +328,15 @@ int ct_interp_liststyle(const char *v) {
     return -1;
 }
 
-/* letter-spacing / word-spacing: "normal" -> 0, else a signed length (px/em/0),
- * clamped to [-CSS_SPACING_MAX, CSS_SPACING_MAX]. Returns 1 with *out set, 0 if
- * the value is unsupported (%/vw/calc/bare number -> dropped, fail closed). */
+/* letter-spacing / word-spacing: "normal" -> 0, else a signed length in CSS_SPACING_ONE units
+ * (headings track by hundredths of an em), clamped to CSS_SPACING_MAX px. Returns 1 with *out set,
+ * 0 if the value is unsupported (a % or a bare number: dropped, fail closed). */
 int ct_interp_spacing(const char *v, int *out) {
     if (csel_ci_eq(v, "normal")) { *out = 0; return 1; }
-    int px;
-    if (!cb_interp_len(v, 0, &px)) return 0;
-    if (px > CSS_SPACING_MAX) px = CSS_SPACING_MAX;
-    if (px < -CSS_SPACING_MAX) px = -CSS_SPACING_MAX;
-    *out = px;
+    double px;
+    if (!cb_interp_len_px(v, &px)) return 0;
+    *out = css_round_clamp(px * CSS_SPACING_ONE, -CSS_SPACING_MAX * CSS_SPACING_ONE,
+                           CSS_SPACING_MAX * CSS_SPACING_ONE);
     return 1;
 }
 
@@ -346,6 +345,8 @@ int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val) {
     if (cap < 1 || !ct_interp_spacing(val, &o)) return 0;
     dst[0].prop = slot;
     dst[0].ival = o;
+    dst[0].emil = (o == 0) ? 0 : css_round_clamp((double)cb_value_em_milli(val) * CSS_SPACING_ONE,
+                                                 -CSS_LEN_MAX, CSS_LEN_MAX);
     return 1;
 }
 

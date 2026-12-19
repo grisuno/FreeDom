@@ -1,12 +1,12 @@
 # `src/css_select.c`
 
-> Source: [src/css_select.c:1](../../src/css_select.c#L1) | language `c` | coverage 54.2% | [API index](../index.md)
+> Source: [src/css_select.c:1](../../src/css_select.c#L1) | language `c` | coverage 55.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`sel_buf`](#sel_buf), [`is_site`](#is_site)
 - **Type Aliases:** [`ce`](#ce)
-- **Functions:** [`csel_hex_val`](#csel_hex_val), [`csel_emit_utf8`](#csel_emit_utf8), [`csel_unescape`](#csel_unescape), [`csel_escape_len`](#csel_escape_len), [`csel_decl_end`](#csel_decl_end), [`csel_ident_fold`](#csel_ident_fold), [`csel_ident_eq`](#csel_ident_eq), [`csel_read_ident`](#csel_read_ident), [`between`](#between), [`selector`](#selector), [`csel_element_feature_bits`](#csel_element_feature_bits), [`seven`](#seven), [`csel_compact_size`](#csel_compact_size), [`csel_compact_dup`](#csel_compact_dup), [`csel_parse`](#csel_parse), [`built`](#built), [`csel_needs_structure`](#csel_needs_structure), [`csel_matches`](#csel_matches), [`csel_expand_is`](#csel_expand_is)
+- **Functions:** [`csel_hex_val`](#csel_hex_val), [`csel_emit_utf8`](#csel_emit_utf8), [`csel_unescape`](#csel_unescape), [`csel_escape_len`](#csel_escape_len), [`csel_decl_end`](#csel_decl_end), [`csel_ident_fold`](#csel_ident_fold), [`csel_ident_eq`](#csel_ident_eq), [`csel_read_ident`](#csel_read_ident), [`between`](#between), [`selector`](#selector), [`csel_element_feature_bits`](#csel_element_feature_bits), [`seven`](#seven), [`csel_compact_size`](#csel_compact_size), [`csel_compact_dup`](#csel_compact_dup), [`csel_parse`](#csel_parse), [`built`](#built), [`csel_needs_structure`](#csel_needs_structure), [`csel_is_shadow_scoped`](#csel_is_shadow_scoped), [`csel_in_shadow`](#csel_in_shadow), [`csel_state_hit`](#csel_state_hit), [`csel_matches`](#csel_matches), [`csel_expand_is`](#csel_expand_is)
 - **Macros:** [`HAS_MAX_DEPTH`](#has_max_depth)
 
 ## Type Diagram
@@ -42,6 +42,8 @@ flowchart LR
     n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_css_select_h__csel_ident_ch["css_select.csel_ident_ch"]
     n_include_css_select_h__csel_lower_ch["css_select.csel_lower_ch"]
+    n_src_css_select_c__csel_is_shadow_scoped(["csel_is_shadow_scoped"])
+    n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_css_select_c__csel_unescape --> n_src_css_select_c__csel_emit_utf8
     n_src_css_select_c__csel_unescape --> n_src_css_select_c__csel_hex_val
     n_src_css_select_c__csel_escape_len --> n_src_css_select_c__csel_hex_val
@@ -58,6 +60,7 @@ flowchart LR
     n_src_css_select_c__csel_read_ident -.-> n_include_css_select_h__csel_lower_ch
     n_src_css_select_c__csel_read_ident -.-> n_src_wamr_glue_c__memcpy
     n_src_css_select_c__csel_compact_dup -.-> n_src_wamr_glue_c__memcpy
+    n_src_css_select_c__csel_is_shadow_scoped -.-> n_src_css_color_c__strncmp
 ```
 
 ## Structs
@@ -66,7 +69,7 @@ flowchart LR
 
 ### `sel_buf`
 
-`struct` | [src/css_select.c:1348](../../src/css_select.c#L1348)
+`struct` | [src/css_select.c:1406](../../src/css_select.c#L1406)
 
 ```c
 typedef struct sel_buf { char *p; size_t n, cap; int bad; } sel_buf;
@@ -78,7 +81,7 @@ typedef struct sel_buf { char *p; size_t n, cap; int bad; } sel_buf;
 
 ### `is_site`
 
-`struct` | [src/css_select.c:1358](../../src/css_select.c#L1358)
+`struct` | [src/css_select.c:1416](../../src/css_select.c#L1416)
 
 ```c
 typedef struct is_site
@@ -92,7 +95,7 @@ typedef struct is_site
 
 ### `ce`
 
-`type_alias` | [src/css_select.c:1357](../../src/css_select.c#L1357)
+`type_alias` | [src/css_select.c:1415](../../src/css_select.c#L1415)
 
 ```c
 typedef struct is_site { size_t cs, ce;
@@ -172,7 +175,7 @@ Decodes CSS escapes in src[0,n) into dst (cap bytes, NUL-terminated, truncates).
 | `src` | `char *` |  |  |
 | `n` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`csel_unescape`](#csel_unescape) (include/css_select.h:251).
+> **Inherited:** Documentation from [`csel_unescape`](#csel_unescape) (include/css_select.h:263).
 
 *Calls:* [`csel_emit_utf8`](#csel_emit_utf8), [`csel_hex_val`](#csel_hex_val), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -202,7 +205,7 @@ Bytes the escape starting at s[i] occupies (0 when s[i] does not start one).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`csel_escape_len`](#csel_escape_len) (include/css_select.h:253).
+> **Inherited:** Documentation from [`csel_escape_len`](#csel_escape_len) (include/css_select.h:265).
 
 *Calls:* [`csel_hex_val`](#csel_hex_val)
 
@@ -233,7 +236,7 @@ Index of the ';' ending the declaration that starts at s[i] (or of a '}' when st
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`csel_decl_end`](#csel_decl_end) (include/css_select.h:265).
+> **Inherited:** Documentation from [`csel_decl_end`](#csel_decl_end) (include/css_select.h:277).
 
 ---
 
@@ -257,7 +260,7 @@ dst (CSS_TOK_MAX bytes) receives src[0,len) as-is, or folded when too long.
 | `len` | `size_t` |  |  |
 | `dst` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`csel_ident_fold`](#csel_ident_fold) (include/css_select.h:255).
+> **Inherited:** Documentation from [`csel_ident_fold`](#csel_ident_fold) (include/css_select.h:267).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -287,7 +290,7 @@ A stored (possibly folded) identifier against an element token of tlen bytes.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`csel_ident_eq`](#csel_ident_eq) (include/css_select.h:257).
+> **Inherited:** Documentation from [`csel_ident_eq`](#csel_ident_eq) (include/css_select.h:269).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`csel_ident_fold`](#csel_ident_fold)
 
@@ -319,7 +322,7 @@ Returns 0, *ip untouched, when none.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`csel_read_ident`](#csel_read_ident) (include/css_select.h:260).
+> **Inherited:** Documentation from [`csel_read_ident`](#csel_read_ident) (include/css_select.h:272).
 
 *Calls:* [`csel_ident_ch`](include.css_select.h.md#csel_ident_ch), [`csel_lower_ch`](include.css_select.h.md#csel_lower_ch), [`csel_escape_len`](#csel_escape_len), [`csel_ident_fold`](#csel_ident_fold), [`csel_unescape`](#csel_unescape), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -383,7 +386,7 @@ Conservative by construction: no bloom (anc_bloom_valid == 0) or no requirement 
 
 **Returns:** `unsigned long long`
 
-> **Inherited:** Documentation from [`csel_element_feature_bits`](#csel_element_feature_bits) (include/css_select.h:223).
+> **Inherited:** Documentation from [`csel_element_feature_bits`](#csel_element_feature_bits) (include/css_select.h:235).
 
 ---
 
@@ -429,7 +432,7 @@ A full css_sel is ~12.8 KiB; a typical rule selector (1-3 compounds) needs a thi
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`csel_compact_size`](#csel_compact_size) (include/css_select.h:176).
+> **Inherited:** Documentation from [`csel_compact_size`](#csel_compact_size) (include/css_select.h:178).
 
 *Called by:* [`csel_compact_dup`](#csel_compact_dup)
 
@@ -457,7 +460,7 @@ The copy is read-only for matching: parts[k] for k >= nparts is not backed by me
 
 **Returns:** `css_sel *`
 
-> **Inherited:** Documentation from [`csel_compact_dup`](#csel_compact_dup) (include/css_select.h:181).
+> **Inherited:** Documentation from [`csel_compact_dup`](#csel_compact_dup) (include/css_select.h:183).
 
 *Calls:* [`csel_compact_size`](#csel_compact_size), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -488,7 +491,7 @@ Returns 1 if supported, 0 to drop the selector (fail closed).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`csel_parse`](#csel_parse) (include/css_select.h:185).
+> **Inherited:** Documentation from [`csel_parse`](#csel_parse) (include/css_select.h:187).
 
 ---
 
@@ -532,11 +535,83 @@ int csel_needs_structure(const css_sel *sel)
 
 ---
 
+<a id="csel_is_shadow_scoped"></a>
+
+### `csel_is_shadow_scoped`
+
+`function` | [src/css_select.c:1265](../../src/css_select.c#L1265)
+
+```c
+int csel_is_shadow_scoped(const css_sel *sel)
+```
+
+True when sel is a shadow root's own rule: the scope attribute spec/js_dom.md 7k.1 writes into it.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sel` | `css_sel *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`csel_is_shadow_scoped`](#csel_is_shadow_scoped) (include/css_select.h:211).
+
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp)
+
+---
+
+<a id="csel_in_shadow"></a>
+
+### `csel_in_shadow`
+
+`function` | [src/css_select.c:1273](../../src/css_select.c#L1273)
+
+```c
+int csel_in_shadow(const css_element *el)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `el` | `css_element *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="csel_state_hit"></a>
+
+### `csel_state_hit`
+
+`function` | [src/css_select.c:1303](../../src/css_select.c#L1303)
+
+```c
+int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el)
+```
+
+css_sheet_state_hit for one selector (include/css.h).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sel` | `css_sel *` |  |  |
+| `bits` | `unsigned` |  |  |
+| `el` | `css_element *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`csel_state_hit`](#csel_state_hit) (include/css_select.h:218).
+
+---
+
 <a id="csel_matches"></a>
 
 ### `csel_matches`
 
-`function` | [src/css_select.c:1265](../../src/css_select.c#L1265)
+`function` | [src/css_select.c:1323](../../src/css_select.c#L1323)
 
 ```c
 int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int *pseudo_kind)
@@ -556,7 +631,7 @@ True if *sel matches element *el against its ancestor chain. target_id (optional
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`csel_matches`](#csel_matches) (include/css_select.h:215).
+> **Inherited:** Documentation from [`csel_matches`](#csel_matches) (include/css_select.h:227).
 
 ---
 
@@ -564,7 +639,7 @@ True if *sel matches element *el against its ancestor chain. target_id (optional
 
 ### `csel_expand_is`
 
-`function` | [src/css_select.c:1619](../../src/css_select.c#L1619)
+`function` | [src/css_select.c:1677](../../src/css_select.c#L1677)
 
 ```c
 int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout)

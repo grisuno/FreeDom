@@ -51,7 +51,8 @@ hb_set *hb_new(void);
 /* Frees a set and every domain it owns. Idempotent and safe on NULL. */
 void hb_free(hb_set *s);
 
-/* Parses /etc/hosts-format text and adds its domains to the given list. A leading
+/* Parses /etc/hosts-format text and adds its domains to the given list. A "!domain" token takes
+ * that entry out of the list whichever text it came from, before or after this one. A leading
  * IP token per line (only digits, '.' and ':') is ignored, so "0.0.0.0 ads.x.com"
  * contributes only "ads.x.com"; bare-domain-per-line lists work too. Tokens are
  * lowercased, a trailing dot trimmed, then validated (1..253 chars; a-z 0-9 . - _);
@@ -83,5 +84,12 @@ hb_decision hb_check_subresource(const hb_set *s, const char *host, int page_tru
 /* Number of unique domains on the given list (for tests/diagnostics). 0 if s is
  * NULL. */
 size_t hb_count(const hb_set *s, hb_list list);
+
+/* Calls fn with every entry of the list (no order) until it returns nonzero. */
+typedef int (*hb_visit)(void *ctx, const char *domain);
+void hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx);
+
+/* 1 when the list holds exactly this domain (no suffix walk). */
+int hb_lists(const hb_set *s, hb_list list, const char *host);
 
 #endif /* FREEDOM_HOSTBLOCK_H */

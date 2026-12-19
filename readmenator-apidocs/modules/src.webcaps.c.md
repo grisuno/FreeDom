@@ -59,7 +59,7 @@ wc_caps wc_derive(wc_input in)
 
 ### `wc_from_flags`
 
-`function` | [src/webcaps.c:53](../../src/webcaps.c#L53)
+`function` | [src/webcaps.c:45](../../src/webcaps.c#L45)
 
 ```c
 wc_caps wc_from_flags(bool js, bool css, bool images)
@@ -81,7 +81,7 @@ wc_caps wc_from_flags(bool js, bool css, bool images)
 
 ### `wc_render_caps`
 
-`function` | [src/webcaps.c:64](../../src/webcaps.c#L64)
+`function` | [src/webcaps.c:56](../../src/webcaps.c#L56)
 
 ```c
 rdp_caps wc_render_caps(wc_caps c)
@@ -101,7 +101,7 @@ rdp_caps wc_render_caps(wc_caps c)
 
 ### `wc_tick_quota`
 
-`function` | [src/webcaps.c:71](../../src/webcaps.c#L71)
+`function` | [src/webcaps.c:63](../../src/webcaps.c#L63)
 
 ```c
 int wc_tick_quota(const wc_caps *c)
@@ -119,6 +119,6 @@ A trusted page (js AND net, allow∩js) is unlimited, as in Firefox: its timers,
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wc_tick_quota`](#wc_tick_quota) (include/webcaps.h:94).
+> **Inherited:** Documentation from [`wc_tick_quota`](#wc_tick_quota) (include/webcaps.h:93).
 
 ---

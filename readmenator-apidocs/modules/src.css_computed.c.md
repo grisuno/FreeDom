@@ -1,12 +1,12 @@
 # `src/css_computed.c`
 
-> Source: [src/css_computed.c:1](../../src/css_computed.c#L1) | language `c` | coverage 37.5% | [API index](../index.md)
+> Source: [src/css_computed.c:1](../../src/css_computed.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`ccm_prop`](#ccm_prop)
 - **Functions:** [`ccm_ua_display`](#ccm_ua_display), [`ccm_get`](#ccm_get), [`ccm_property_count`](#ccm_property_count), [`ccm_property_name`](#ccm_property_name)
-- **Macros:** [`LEN_FIELD`](#len_field), [`CCM_NPROPS`](#ccm_nprops)
+- **Macros:** [`LEN_FIELD`](#len_field), [`LP_FIELD`](#lp_field), [`CCM_NPROPS`](#ccm_nprops)
 
 ## Call Graph
 
@@ -27,7 +27,7 @@ flowchart LR
 
 ### `ccm_prop`
 
-`struct` `const` | [src/css_computed.c:303](../../src/css_computed.c#L303)
+`struct` `const` | [src/css_computed.c:347](../../src/css_computed.c#L347)
 
 ```c
 typedef struct ccm_prop { const char *name; ccm_fn fn; } ccm_prop;
@@ -41,7 +41,7 @@ typedef struct ccm_prop { const char *name; ccm_fn fn; } ccm_prop;
 
 ### `ccm_ua_display`
 
-`function` `const` | [src/css_computed.c:49](../../src/css_computed.c#L49)
+`function` `const` | [src/css_computed.c:57](../../src/css_computed.c#L57)
 
 ```c
 const char *ccm_ua_display(const char *tag)
@@ -65,7 +65,7 @@ The HTML Rendering UA sheet's `display` for a tag when the cascade declared none
 
 ### `ccm_get`
 
-`function` | [src/css_computed.c:337](../../src/css_computed.c#L337)
+`function` | [src/css_computed.c:381](../../src/css_computed.c#L381)
 
 ```c
 size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap)
@@ -86,7 +86,7 @@ Returns its length, or 0 when the property is unknown, in which case out is "". 
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`ccm_get`](#ccm_get) (include/css_computed.h:29).
+> **Inherited:** Documentation from [`ccm_get`](#ccm_get) (include/css_computed.h:30).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
@@ -96,7 +96,7 @@ Returns its length, or 0 when the property is unknown, in which case out is "". 
 
 ### `ccm_property_count`
 
-`function` | [src/css_computed.c:350](../../src/css_computed.c#L350)
+`function` | [src/css_computed.c:394](../../src/css_computed.c#L394)
 
 ```c
 size_t ccm_property_count(void)
@@ -106,7 +106,7 @@ The properties ccm_get knows, for enumeration (length/item/cssText).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`ccm_property_count`](#ccm_property_count) (include/css_computed.h:35).
+> **Inherited:** Documentation from [`ccm_property_count`](#ccm_property_count) (include/css_computed.h:36).
 
 ---
 
@@ -114,7 +114,7 @@ The properties ccm_get knows, for enumeration (length/item/cssText).
 
 ### `ccm_property_name`
 
-`function` `const` | [src/css_computed.c:352](../../src/css_computed.c#L352)
+`function` `const` | [src/css_computed.c:396](../../src/css_computed.c#L396)
 
 ```c
 const char *ccm_property_name(size_t i)
@@ -136,10 +136,22 @@ const char *ccm_property_name(size_t i)
 
 ### `LEN_FIELD`
 
-`macro` | [src/css_computed.c:250](../../src/css_computed.c#L250)
+`macro` | [src/css_computed.c:274](../../src/css_computed.c#L274)
 
 ```c
 #define LEN_FIELD(NAME, FIELD, UNSET)
+```
+
+---
+
+<a id="lp_field"></a>
+
+### `LP_FIELD`
+
+`macro` | [src/css_computed.c:298](../../src/css_computed.c#L298)
+
+```c
+#define LP_FIELD(NAME, FIELD, SLOT, UNSET)
 ```
 
 ---
@@ -148,7 +160,7 @@ const char *ccm_property_name(size_t i)
 
 ### `CCM_NPROPS`
 
-`macro` | [src/css_computed.c:335](../../src/css_computed.c#L335)
+`macro` | [src/css_computed.c:379](../../src/css_computed.c#L379)
 
 ```c
 #define CCM_NPROPS

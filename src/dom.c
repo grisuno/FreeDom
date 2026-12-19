@@ -11,6 +11,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "dom.h"
+#include "flat_tree.h"
 #include "html_parse.h"
 #include "css_chain.h"
 #include "css_select.h"
@@ -348,6 +349,21 @@ void dom_free(dom_index *idx) {
 
 uint64_t dom_mutation_count(const dom_index *idx) {
     return (idx != NULL) ? idx->mutations : 0;
+}
+
+void dom_set_focus(dom_index *idx, dom_node_id node, int visible) {
+    cch_state *s = (idx != NULL) ? cch_state_of(lxb_dom_interface_node(idx->document)) : NULL;
+    const void *el = valid(idx, node) ? (const void *)idx->nodes[node] : NULL;
+    if (s == NULL || (s->focus == el && s->focus_visible == (visible != 0))) return;
+    s->focus = el;
+    s->focus_visible = visible != 0;
+    ++s->serial;
+}
+
+void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on) {
+    if (!valid(idx, node) || ft_is_top(idx->nodes[node]) == (on != 0)) return;
+    ft_mark_top(idx->nodes[node], on);
+    idx->mutations++;
 }
 
 void dom_note_repaint(dom_index *idx) {
@@ -1035,6 +1051,12 @@ dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_i
     *out_id = DOM_NODE_NONE;
     lxb_dom_node_t *c = lxb_dom_node_clone(idx->nodes[node], deep != 0);
     if (c == NULL) return DOM_ERR_OOM;
+    for (lxb_dom_node_t *n = c; n != NULL;) {   /* a copy belongs to no shadow root */
+        ft_mark_top(n, 0);
+        if (n->first_child != NULL) { n = n->first_child; continue; }
+        while (n != c && n->next == NULL) n = n->parent;
+        n = (n == c) ? NULL : n->next;
+    }
     /* Index every cloned element (the clone root first, pre-order) so page script can
      * address the copies; the clone stays detached until inserted. */
     if (index_subtree(idx, c) != DOM_OK) return DOM_ERR_OOM;

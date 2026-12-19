@@ -1,10 +1,10 @@
 # `gui/bui_replaced.c`
 
-> Source: [gui/bui_replaced.c:1](../../gui/bui_replaced.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
+> Source: [gui/bui_replaced.c:1](../../gui/bui_replaced.c#L1) | language `c` | coverage 30.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`replaced_edges`](#replaced_edges), [`repl_edges_x`](#repl_edges_x), [`repl_edges_y`](#repl_edges_y), [`repl_ascent`](#repl_ascent), [`repl_fx_begin`](#repl_fx_begin), [`repl_fx_end`](#repl_fx_end), [`paint_svg_box`](#paint_svg_box)
+- **Functions:** [`replaced_edges`](#replaced_edges), [`repl_avail`](#repl_avail), [`repl_edges_x`](#repl_edges_x), [`repl_edges_y`](#repl_edges_y), [`repl_ascent`](#repl_ascent), [`repl_fx_begin`](#repl_fx_begin), [`repl_fx_end`](#repl_fx_end), [`paint_svg_box`](#paint_svg_box)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -13,8 +13,9 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_gui_bui_replaced_c__paint_svg_box(["paint_svg_box"])
+    n_gui_bui_replaced_c__repl_avail(["repl_avail"])
     n_gui_bui_replaced_c__repl_edges_x(["repl_edges_x"])
+    n_gui_bui_replaced_c__paint_svg_box(["paint_svg_box"])
     n_gui_bui_replaced_c__repl_edges_y(["repl_edges_y"])
     n_gui_bui_replaced_c__repl_fx_begin(["repl_fx_begin"])
     n_gui_bui_replaced_c__repl_fx_end(["repl_fx_end"])
@@ -30,6 +31,7 @@ flowchart LR
     n_gui_bui_shared_h__now_ms["bui_shared.now_ms"]
     n_gui_bui_shared_h__bui_pop_group_composite["bui_shared.bui_pop_group_composite"]
     n_gui_bui_shared_h__paint_replaced_frame["bui_shared.paint_replaced_frame"]
+    n_gui_bui_replaced_c__repl_avail --> n_gui_bui_replaced_c__repl_edges_x
     n_gui_bui_replaced_c__paint_svg_box --> n_gui_bui_replaced_c__repl_edges_x
     n_gui_bui_replaced_c__paint_svg_box --> n_gui_bui_replaced_c__repl_edges_y
     n_gui_bui_replaced_c__paint_svg_box --> n_gui_bui_replaced_c__repl_fx_begin
@@ -76,11 +78,39 @@ repl_edges replaced_edges(const rd_doc *doc, const rd_block *b, double cb_w)
 
 ---
 
+<a id="repl_avail"></a>
+
+### `repl_avail`
+
+`function` | [gui/bui_replaced.c:36](../../gui/bui_replaced.c#L36)
+
+```c
+double repl_avail(const rd_doc *doc, const rd_block *b, const repl_edges *e, double content_w, int flexed)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `doc` | `rd_doc *` |  |  |
+| `b` | `rd_block *` |  |  |
+| `e` | `repl_edges *` |  |  |
+| `content_w` | `double` |  |  |
+| `flexed` | `int` |  |  |
+
+**Returns:** `double`
+
+*Calls:* [`repl_edges_x`](#repl_edges_x)
+
+*Called by:* [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row), [`place_inline_replaced`](gui.bui_flow.c.md#place_inline_replaced)
+
+---
+
 <a id="repl_edges_x"></a>
 
 ### `repl_edges_x`
 
-`function` | [gui/bui_replaced.c:36](../../gui/bui_replaced.c#L36)
+`function` | [gui/bui_replaced.c:48](../../gui/bui_replaced.c#L48)
 
 ```c
 double repl_edges_x(const repl_edges *e)
@@ -94,7 +124,7 @@ double repl_edges_x(const repl_edges *e)
 
 **Returns:** `double`
 
-*Called by:* [`paint_svg_box`](#paint_svg_box)
+*Called by:* [`paint_svg_box`](#paint_svg_box), [`repl_avail`](#repl_avail)
 
 ---
 
@@ -102,7 +132,7 @@ double repl_edges_x(const repl_edges *e)
 
 ### `repl_edges_y`
 
-`function` | [gui/bui_replaced.c:40](../../gui/bui_replaced.c#L40)
+`function` | [gui/bui_replaced.c:52](../../gui/bui_replaced.c#L52)
 
 ```c
 double repl_edges_y(const repl_edges *e)
@@ -124,7 +154,7 @@ double repl_edges_y(const repl_edges *e)
 
 ### `repl_ascent`
 
-`function` | [gui/bui_replaced.c:88](../../gui/bui_replaced.c#L88)
+`function` | [gui/bui_replaced.c:100](../../gui/bui_replaced.c#L100)
 
 ```c
 double repl_ascent(const rd_block *b, double h, double font_px)
@@ -152,7 +182,7 @@ The part of an inline picture h px tall (margin box) above the baseline: all of 
 
 ### `repl_fx_begin`
 
-`function` | [gui/bui_replaced.c:99](../../gui/bui_replaced.c#L99)
+`function` | [gui/bui_replaced.c:111](../../gui/bui_replaced.c#L111)
 
 ```c
 int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e, double x, double y, double cw, double ch, repl_fx *fx)
@@ -188,7 +218,7 @@ Opens the group a replaced element composes in; repl_fx_end closes it.
 
 ### `repl_fx_end`
 
-`function` | [gui/bui_replaced.c:122](../../gui/bui_replaced.c#L122)
+`function` | [gui/bui_replaced.c:134](../../gui/bui_replaced.c#L134)
 
 ```c
 void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx)
@@ -212,7 +242,7 @@ void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx)
 
 ### `paint_svg_box`
 
-`function` | [gui/bui_replaced.c:158](../../gui/bui_replaced.c#L158)
+`function` | [gui/bui_replaced.c:170](../../gui/bui_replaced.c#L170)
 
 ```c
 void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double ow, double oh, double cb_w)

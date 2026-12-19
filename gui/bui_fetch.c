@@ -516,8 +516,7 @@ int page_trusted(const browser_window *w) {
 }
 
 /* The capabilities of THIS page (webcaps): the user's toggles widened by the host's trust,
- * or the browser's own internal page (js + css, never network). One derivation for the
- * load, every re-render and the Freebug REPL worker. */
+ * or an extension's own page. One derivation for the load, every re-render and the Freebug REPL worker. */
 wc_caps page_wc(const browser_window *w) {
     return wc_derive((wc_input){
         .js_mode       = w->js_mode,
@@ -526,7 +525,6 @@ wc_caps page_wc(const browser_window *w) {
         .reader        = w->reader,
         .user_css      = w->caps.css,
         .user_images   = w->caps.images,
-        .internal      = w->config_page,
         .ext_styles    = w->cur_top != NULL && wxs_styles(w->webext, w->cur_top, 0),
         .ext_page      = ext_page_index(w, w->cur_top) != (size_t)-1,
     });

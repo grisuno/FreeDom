@@ -100,9 +100,13 @@ typedef struct bt_node {
     int             wrap;        /* FLEX: nonzero packs items onto multiple lines instead
                                   * of forcing them all onto one (flex-wrap); 0 (default)
                                   * is the original single-line behaviour, unchanged. */
+    int             row_reverse; /* FLEX: the main axis runs right to left (flex-direction:
+                                  * row-reverse): lines fill, pack and wrap from the right. */
     int             wrap_reverse;/* FLEX: when wrap is active, 1 reverses the cross-axis
                                   * order (lines stack from bottom to top instead of
                                   * top to bottom). 0 (default) is normal wrap. */
+    int             align_content; /* FLEX with wrap and a definite inner_h: css_align_kw, how the
+                                  * lines share it (Box Alignment 5.1.1). 0 (default) stretches. */
     double          row_gap;     /* cross-axis gap: between GRID rows, or between wrapped
                                   * FLEX lines. Only consulted when has_row_gap is set. */
     int             has_row_gap; /* 0 (zero-init default): `gap` serves both axes, exactly
@@ -198,6 +202,11 @@ bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
                                  double viewport_w, double viewport_h,
                                  bt_positioned *out, size_t out_cap,
                                  size_t *out_count);
+
+/* Offset of an absolutely positioned box between two declared insets when BOTH its margins on that
+ * axis are auto (CSS 2.1 10.3.7, 10.6.4): half the room left. Along the inline axis (horizontal) an
+ * overflowing box keeps its start edge; along the block axis it overflows both ways. */
+double bt_abs_auto_shift(double avail, double size, int horizontal);
 
 /* Border-box origin of the single positioned box i, by the rules of bt_resolve_positioning_ex and
  * without its paint order: what a caller placing one box at a time needs. Returns 0 (outputs

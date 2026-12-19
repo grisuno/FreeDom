@@ -3,20 +3,20 @@
     "community_a": 2,
     "community_b": 3,
     "connection_type": "depends_on",
-    "explanation": "Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/css_mq.h.",
+    "explanation": "Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   },
   {
-    "community_a": 2,
-    "community_b": 1,
+    "community_a": 3,
+    "community_b": 0,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   },
   {
-    "community_a": 5,
+    "community_a": 4,
     "community_b": 2,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: fuzz/fuzz_ext_api.c imports include/css.h.",
@@ -24,24 +24,40 @@
     "confidence": "EXTRACTED"
   },
   {
-    "community_a": 8,
-    "community_b": 1,
+    "community_a": 10,
+    "community_b": 0,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: fuzz/fuzz_html_parse.c imports include/html_parse.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   },
   {
+    "community_a": 1,
+    "community_b": 2,
+    "connection_type": "depends_on",
+    "explanation": "Extracted import edge crosses communities: fuzz/fuzz_table_layout.c imports include/pres_hints.h.",
+    "strength": 0.9,
+    "confidence": "EXTRACTED"
+  },
+  {
     "community_a": 12,
-    "community_b": 1,
+    "community_b": 0,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   },
   {
+    "community_a": 7,
+    "community_b": 3,
+    "connection_type": "depends_on",
+    "explanation": "Extracted import edge crosses communities: gui/browser_ui.c imports include/dom_debug.h.",
+    "strength": 0.9,
+    "confidence": "EXTRACTED"
+  },
+  {
     "community_a": 9,
-    "community_b": 2,
+    "community_b": 3,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.",
     "strength": 0.9,
@@ -56,7 +72,7 @@
     "confidence": "EXTRACTED"
   },
   {
-    "community_a": 6,
+    "community_a": 8,
     "community_b": 7,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: gui/bui_ext.c imports gui/bui_shared.h.",
@@ -65,7 +81,7 @@
   },
   {
     "community_a": 7,
-    "community_b": 0,
+    "community_b": 1,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.",
     "strength": 0.9,
@@ -73,89 +89,73 @@
   },
   {
     "community_a": 9,
-    "community_b": 3,
+    "community_b": 2,
     "connection_type": "depends_on",
-    "explanation": "Extracted import edge crosses communities: gui/bui_theme.c imports include/css_color.h.",
+    "explanation": "Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   },
   {
-    "community_a": 0,
-    "community_b": 1,
+    "community_a": 13,
+    "community_b": 7,
+    "connection_type": "depends_on",
+    "explanation": "Extracted import edge crosses communities: gui/bui_settings.c imports gui/bui_shared.h.",
+    "strength": 0.9,
+    "confidence": "EXTRACTED"
+  },
+  {
+    "community_a": 1,
+    "community_b": 0,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: gui/bui_window.h imports include/anchor.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   },
   {
-    "community_a": 0,
-    "community_b": 4,
+    "community_a": 1,
+    "community_b": 13,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: gui/bui_window.h imports include/browser.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   },
   {
-    "community_a": 0,
-    "community_b": 15,
-    "connection_type": "depends_on",
-    "explanation": "Extracted import edge crosses communities: gui/bui_window.h imports include/table_layout.h.",
-    "strength": 0.9,
-    "confidence": "EXTRACTED"
-  },
-  {
-    "community_a": 0,
-    "community_b": 2,
+    "community_a": 1,
+    "community_b": 3,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   },
   {
-    "community_a": 0,
-    "community_b": 13,
+    "community_a": 1,
+    "community_b": 5,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: gui/bui_window.h imports include/svg_paint.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   },
   {
-    "community_a": 0,
-    "community_b": 3,
+    "community_a": 1,
+    "community_b": 15,
     "connection_type": "depends_on",
-    "explanation": "Extracted import edge crosses communities: gui/bui_window.h imports include/css_color.h.",
+    "explanation": "Extracted import edge crosses communities: gui/bui_window.h imports include/freebug.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   },
   {
-    "community_a": 0,
-    "community_b": 11,
+    "community_a": 1,
+    "community_b": 6,
     "connection_type": "depends_on",
-    "explanation": "Extracted import edge crosses communities: gui/bui_window.h imports include/data_url.h.",
+    "explanation": "Extracted import edge crosses communities: gui/bui_window.h imports include/identity.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   },
   {
-    "community_a": 0,
-    "community_b": 14,
-    "connection_type": "depends_on",
-    "explanation": "Extracted import edge crosses communities: gui/bui_window.h imports include/download.h.",
-    "strength": 0.9,
-    "confidence": "EXTRACTED"
-  },
-  {
-    "community_a": 0,
+    "community_a": 1,
     "community_b": 9,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: gui/bui_window.h imports include/app_menu.h.",
-    "strength": 0.9,
-    "confidence": "EXTRACTED"
-  },
-  {
-    "community_a": 0,
-    "community_b": 12,
-    "connection_type": "depends_on",
-    "explanation": "Extracted import edge crosses communities: gui/bui_window.h imports include/link_nav.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   }

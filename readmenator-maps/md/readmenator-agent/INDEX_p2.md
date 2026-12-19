@@ -3,6 +3,22 @@ Previous: [INDEX.md](INDEX.md)
 
 | File | Purpose | Subsystem | Symbols | Used by |
 |------|---------|-----------|---------|---------|
+| `src/svg_raster.c` | svg_raster -- SVG served as an image, rasterized inside the confined worker. spec/svg_raster.md. | src | 7 | 0 |
+| `src/svg_render.c` | svg_render — inline <svg> markup -> a bounded list of geometric shapes. | src | 72 | 0 |
+| `src/tab.c` | tab_write_full: The buffered pipe I/O of the tab protocol. | src | 70 | 0 |
+| `src/tab_child.c` | child_cq_width: pv_cq_src.width: the element's laid-out border-box width from the last geometry... | src | 40 | 0 |
+| `src/tab_child_css.c` | css_text_wrap: Replaces t with "<open>t\n<close>" for cond's layer/supports/media wrapper. | src | 22 | 0 |
+| `src/tab_child_ev.c` | write_ws: Writes the WebSocket block of a response: [n:int32] then per op *... | src | 27 | 0 |
+| `src/tab_child_js.c` | tab_mod_resolve: Resolves a module specifier against the importing module's URL. | src | 21 | 0 |
+| `src/tab_internal.h` | tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and... | src | 114 | 6 |
+| `src/tab_parent.c` | tab_batch: The batch, created on first use: with a stable fetcher it owns a copy of the pair and... | src | 75 | 0 |
+| `src/table_layout.c` | table_layout (tl_) -- see include/table_layout.h and spec/table_layout.md. | src | 5 | 0 |
+| `src/text_case.c` | Latin Extended-A and the Cyrillic historic block pair letters on adjacent code | src | 9 | 0 |
+| `src/text_shape.c` | ft_lib: A FreeType face and the bytes it reads live as long as cairo's reference to them: cairo... | src | 85 | 0 |
+| `src/textfield.c` | - | src | 13 | 0 |
+| `src/tls_impersonate.c` | get_bytes: \| ((uint32_t)r->p[r->off + 3] << 24); r->off += 4; return v; } static uint64_t... | src | 20 | 0 |
+| `src/ui_layout.c` | - | src | 4 | 0 |
+| `src/url.c` | ci_prefix: produced; every assembly is bounded and reports overflow rather than truncate.... | src | 32 | 0 |
 | `src/url_whatwg.c` | url_whatwg -- see include/url_whatwg.h and spec/url_whatwg.md. | src | 24 | 0 |
 | `src/video_controls.c` | - | src | 11 | 0 |
 | `src/video_pick.c` | Only an absolute http(s) URL names a stream the decoder can fetch; anything else a script stored... | src | 3 | 0 |
@@ -12,9 +28,9 @@ Previous: [INDEX.md](INDEX.md)
 | `src/webcaps.c` | - | src | 5 | 0 |
 | `src/webcrypto.c` | webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). | src | 26 | 0 |
 | `src/webext.c` | --- small helpers --- | src | 53 | 0 |
-| `src/webext_store.c` | wxs_src: Where an extension's files come from: its directory, or the ZIP of a .xpi/.crx/.zip *... | src | 57 | 0 |
-| `src/webfont.c` | ci_eq_span: #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c)... | src | 15 | 0 |
-| `src/webfont_load.c` | wf_key: size_t k = 0; while (PREF[i][k] != '\0') ++k; size_t j = 0; for (; j < k; ++j) { char a... | src | 13 | 0 |
+| `src/webext_store.c` | wxs_src: Where an extension's files come from: its directory, or the ZIP of a .xpi/.crx/.zip *... | src | 58 | 0 |
+| `src/webfont.c` | ci_eq_span: #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c)... | src | 18 | 0 |
+| `src/webfont_load.c` | wf_key: size_t k = 0; while (PREF[i][k] != '\0') ++k; size_t j = 0; for (; j < k; ++j) { char a... | src | 14 | 0 |
 | `src/wire_h2.c` | Firefox 153's HTTP/2 shape under libcurl (spec/wire_identity.md section 2.2). | src | 6 | 0 |
 | `src/wire_identity.c` | The connection says what the User-Agent says (spec/wire_identity.md). | src | 5 | 0 |
 | `src/wire_tls.c` | Firefox 153's ClientHello on an OpenSSL SSL_CTX (spec/wire_identity.md section 2.1). | src | 4 | 0 |
@@ -33,19 +49,19 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_box_blur.c` | ref_line: put_px(argb, W * 4, 30, 20, 255); int r[4]; assert_int_equal(bb_ink_rect(argb, W, H, W... | tests | 15 | 0 |
 | `tests/test_box_hit.c` | test_descendant_beats_smaller_ancestor: A child that overflows a narrower parent is still the... | tests | 6 | 0 |
 | `tests/test_box_style.c` | dbl_eq: #include <setjmp.h> #include <stdarg.h> #include <stddef.h> #include <stdint.h> #include... | tests | 50 | 0 |
-| `tests/test_box_tree.c` | test_flex_auto_margin_pushes_item: Flexbox 8.1: an item's auto margin takes the free space... | tests | 78 | 0 |
-| `tests/test_browser.c` | nav: #include <stdarg.h> #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include... | tests | 28 | 0 |
+| `tests/test_box_tree.c` | test_flex_auto_margin_pushes_item: Flexbox 8.1: an item's auto margin takes the free space... | tests | 80 | 0 |
+| `tests/test_browser.c` | nav: #include <stdarg.h> #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include... | tests | 29 | 0 |
 | `tests/test_cached_fetch.c` | - | tests | 14 | 0 |
 | `tests/test_canvas2d.c` | test_dash_work_is_bounded: A dash pattern with tiny segments over a huge path must not explode... | tests | 21 | 0 |
 | `tests/test_chrome_layout.c` | Suite for chrome_layout (spec/chrome_layout.md). | tests | 21 | 0 |
 | `tests/test_compositor.c` | test_sort_matches_zindex_only_ordering: The positioned subset the painter already orders by... | tests | 24 | 0 |
-| `tests/test_css.c` | test_inline_font_size_absolute_flag: 2026-07-31: a font-size carries whether its percent is OF... | tests | 381 | 0 |
+| `tests/test_css.c` | test_inline_font_size_absolute_flag: 2026-07-31: a font-size carries whether its percent is OF... | tests | 382 | 0 |
 | `tests/test_css_atrule.c` | test_css_atrule -- @supports evaluation and @layer ranks (spec/css_atrule.md). | tests | 10 | 0 |
 | `tests/test_css_box.c` | test_lineheight_abs_vs_scale: line-height (CSS 2.1 10.8.1): a number, a percentage and an em... | tests | 15 | 0 |
 | `tests/test_css_color.c` | test_hsl_fractional_hue: A fractional hue is a <number> too (and hsl() takes an <angle>, whose... | tests | 37 | 0 |
-| `tests/test_css_computed.c` | - | tests | 9 | 0 |
+| `tests/test_css_computed.c` | test_percentages_and_flex_items: (void)state; assert_true(ccm_property_count() >= 40); css_style... | tests | 10 | 0 |
 | `tests/test_css_counter.c` | Suite for css_counter (spec/css_counter.md). | tests | 14 | 0 |
-| `tests/test_css_drops.c` | Suite for the parser drop log (spec/css_drops.md). | tests | 30 | 0 |
+| `tests/test_css_drops.c` | Suite for the parser drop log (spec/css_drops.md). | tests | 31 | 0 |
 | `tests/test_css_gradient.c` | - | tests | 14 | 0 |
 | `tests/test_css_import.c` | test_css_import -- @import prelude reader (spec/css_import.md). | tests | 23 | 0 |
 | `tests/test_css_index.c` | test_css_index -- cascade rule index (spec/css_index.md). | tests | 14 | 0 |
@@ -83,8 +99,8 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_group_index.c` | Tests for group_index (spec/group_index.md). | tests | 5 | 0 |
 | `tests/test_hls.c` | test_unterminated_tag_stays_in_bounds: static void test_segment_single_packet_and_bmff(void... | tests | 25 | 0 |
 | `tests/test_host_conf.c` | test_working_directory_is_never_searched: assert_int_equal(hcf_shipped_dir("//freedom", out... | tests | 10 | 0 |
-| `tests/test_hostblock.c` | test_tld_entry_blocks_every_host_under_it: A bare top-level label blocks the whole TLD (.cyou is... | tests | 24 | 0 |
-| `tests/test_hostedit.c` | test_cdn_kind_from_url_path: Which auto-allow switch a subresource falls under, from its URL... | tests | 12 | 0 |
+| `tests/test_hostblock.c` | test_tld_entry_blocks_every_host_under_it: A bare top-level label blocks the whole TLD (.cyou is... | tests | 25 | 0 |
+| `tests/test_hostedit.c` | test_cdn_kind_from_url_path: Which auto-allow switch a subresource falls under, from its URL... | tests | 14 | 0 |
 | `tests/test_html_parse.c` | test_extract_script_list_external_semantics: External-script semantics (Hito 24 EXT): a <script... | tests | 26 | 0 |
 | `tests/test_http_cache.c` | - | tests | 17 | 0 |
 | `tests/test_identity.c` | test_auto_allow_defaults_off_and_counts_as_a_change: assert_int_equal(idn_apply_query(&c... | tests | 11 | 0 |
@@ -93,8 +109,8 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_import_map.c` | tres: Test URL resolver: absolute https passes, "/x" is origin-relative, "./x" and "../x" * are... | tests | 8 | 0 |
 | `tests/test_input_queue.c` | test_input_queue -- spec/input_queue.md | tests | 13 | 0 |
 | `tests/test_interp.c` | assert_float_equal: ip_ease_fn fns_0to0[] = { { .kind = IP_EASE_LINEAR }, { .kind = IP_EASE_EASE... | tests | 37 | 0 |
-| `tests/test_js_adopt.c` | - | tests | 8 | 0 |
-| `tests/test_js_dom.c` | fake_net: HTMLAnchorElement URL decomposition (HTML 4.6.3): YouTube routes on a.pathname and... | tests | 316 | 0 |
+| `tests/test_js_adopt.c` | test_shared_sheet_is_composed_once: Components that share one large sheet (every Lit + Tailwind... | tests | 15 | 0 |
+| `tests/test_js_dom.c` | fake_net: HTMLAnchorElement URL decomposition (HTML 4.6.3): YouTube routes on a.pathname and... | tests | 317 | 0 |
 | `tests/test_js_env.c` | test_install_identity_override: The user's identity override (spec/identity.md) reaches... | tests | 37 | 0 |
 | `tests/test_js_event_target.c` | test_js_event_target -- spec/js_event_target.md, after the native seal as a page sees it. | tests | 8 | 0 |
 | `tests/test_js_geom.c` | test_same_node_unions: assert_int_equal(jg_add(&t, 2, 0, 0, 5, 5), 0)... | tests | 12 | 0 |
@@ -121,7 +137,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_net_realm.c` | test_classify_host_lookalikes: static void test_classify_host_i2p(void **state) { (void)state... | tests | 13 | 0 |
 | `tests/test_os_sandbox.c` | test_policy_denies_io_uring: io_uring is a seccomp-bypass primitive (its IORING_OP_* operations... | tests | 24 | 0 |
 | `tests/test_page_load.c` | test_page_load -- page_load, image_loader and the tab's non-waiting calls (spec/page_load.md) | tests | 18 | 0 |
-| `tests/test_page_view.c` | ids_probe: spec/page_view.md "Los ids de la vista son handles del DOM vivo": with a resolver the... | tests | 266 | 0 |
+| `tests/test_page_view.c` | ids_probe: spec/page_view.md "Los ids de la vista son handles del DOM vivo": with a resolver the... | tests | 269 | 0 |
 | `tests/test_pdf_export.c` | - | tests | 30 | 0 |
 | `tests/test_perf_trace.c` | - | tests | 12 | 0 |
 | `tests/test_popup_link.c` | test_popup_link -- CMocka suite for the pure opener/popup registry (spec/popup_link.md). | tests | 8 | 0 |
@@ -138,7 +154,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_scroll_req.c` | test_scroll_req -- spec/scroll_req.md (tanda 104). | tests | 10 | 0 |
 | `tests/test_secure_fetch.c` | drop_srv: A loopback TLS server that takes each request and drops the connection without... | tests | 64 | 0 |
 | `tests/test_sel_syntax.c` | sel_syntax: selector strings Firefox 153 rejects with SyntaxError (spec/sel_syntax.md). | tests | 8 | 0 |
-| `tests/test_settings_page.c` | Suite for settings_page (spec/settings_page.md). | tests | 12 | 0 |
+| `tests/test_settings_page.c` | Suite for settings_page (spec/settings_page.md). | tests | 15 | 0 |
 | `tests/test_sha2.c` | test_sha2 -- CMocka suite for the pure SHA-1/256/384/512 (FIPS 180-4 vectors). | tests | 7 | 0 |
 | `tests/test_sheet_cache.c` | Suite for sheet_cache (spec/sheet_cache.md). | tests | 22 | 0 |
 | `tests/test_shm_slots.c` | - | tests | 4 | 0 |
@@ -147,12 +163,12 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_style_set.c` | test_earlier_duplicate_dropped: #include <stdint.h> #include <stdlib.h> #include <string.h>... | tests | 6 | 0 |
 | `tests/test_subreq_batch.c` | subreq_batch (spec/subreq_async.md): parallelism, issue order, refusals, reuse. | tests | 13 | 0 |
 | `tests/test_svg_raster.c` | tests/test_svg_raster.c -- CMocka suite for SVG-as-image rasterization (sr_). spec/svg_raster.md... | tests | 10 | 0 |
-| `tests/test_svg_render.c` | tests/test_svg_render.c — CMocka suite for the pure inline-SVG parser (sv_). | tests | 21 | 0 |
-| `tests/test_tab.c` | sink_cap: Served-stylesheet sink (spec/webfont.md b3b): the parent observes each served 2xx CSS... | tests | 233 | 0 |
+| `tests/test_svg_render.c` | tests/test_svg_render.c — CMocka suite for the pure inline-SVG parser (sv_). | tests | 26 | 0 |
+| `tests/test_tab.c` | sink_cap: Served-stylesheet sink (spec/webfont.md b3b): the parent observes each served 2xx CSS... | tests | 238 | 0 |
 | `tests/test_table_layout.c` | test_table_layout -- automatic table layout (spec/table_layout.md). | tests | 14 | 0 |
 | `tests/test_text_case.c` | - | tests | 4 | 0 |
 | `tests/test_text_shape.c` | inked_pixels: Given a Private Use Area code point that no installed face covers (an icon font... | tests | 30 | 0 |
-| `tests/test_textfield.c` | - | tests | 8 | 0 |
+| `tests/test_textfield.c` | test_steps_whole_characters: assert_int_equal(tf_text(&f)[TF_CAP - 2], 'a'); /* set with an... | tests | 9 | 0 |
 | `tests/test_tls_impersonate.c` | - | tests | 11 | 0 |
 | `tests/test_ui.c` | assert_line: Build: make test   ;   ASan: make asan  #include <stdarg.h> #include <stddef.h>... | tests | 13 | 0 |
 | `tests/test_url.c` | test_validate_long_bundle_url: Modern bundle URLs exceed 2048 bytes (google.com's xjs script URL... | tests | 51 | 0 |
@@ -160,10 +176,10 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_video_controls.c` | - | tests | 8 | 0 |
 | `tests/test_video_pick.c` | page_driven_player_keeps_its_click: pv_view *f = view_with(fs, 1)... | tests | 10 | 0 |
 | `tests/test_web_storage.c` | - | tests | 9 | 0 |
-| `tests/test_webcaps.c` | mk: projection, and the headless operator-flag path.  #include <setjmp.h> #include <stdarg.h>... | tests | 14 | 0 |
+| `tests/test_webcaps.c` | mk: projection, and the headless operator-flag path.  #include <setjmp.h> #include <stdarg.h>... | tests | 13 | 0 |
 | `tests/test_webcrypto.c` | test_webcrypto -- spec/webcrypto.md. | tests | 11 | 0 |
 | `tests/test_webext.c` | assert_true: }; size_t n = 0; char *src = wx_js_program_ch(it, 3, 0, WX_RUN_BG, "__fx0123", &n)... | tests | 37 | 0 |
-| `tests/test_webfont.c` | - | tests | 13 | 0 |
+| `tests/test_webfont.c` | test_weight_names: "@font-face{font-family:W;src:url(wild.woff2);unicode-range:U+??}"... | tests | 14 | 0 |
 | `tests/test_webfont_load.c` | test_b64: if (b == NULL) { fclose(f); return NULL; } if (fread(b, 1, (size_t)sz, f) !=... | tests | 16 | 0 |
 | `tests/test_wire_identity.c` | wire_identity: Firefox 153's ClientHello and HTTP/2 shape (spec/wire_identity.md). | tests | 10 | 0 |
 | `tests/test_wl_display.c` | test_wl_display — CMocka suite for the pure Wayland socket picker. | tests | 5 | 0 |

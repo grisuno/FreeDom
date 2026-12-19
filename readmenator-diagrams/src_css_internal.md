@@ -1,6 +1,6 @@
 # src: css_internal
 
-src: css_internal groups 46 files (c, h) around FREEDOM_CSS_COLOR_H, b, cc_rgb, cc_status, cc_pack. libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets.
+src: css_internal groups 72 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
 
 ```mermaid
 graph LR
@@ -17,29 +17,35 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (4.1)
+## fuzz (3.1)
 
-fuzz groups 2 files (c) around num, LLVMFuzzerTestOneInput, there. libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets.
+fuzz groups 4 files (c) around fuzz_root_match, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput, there, LLVMFuzzerTestOneInput. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
 
-## include (4.2)
+## include (3.2)
 
-include groups 13 files (h) around FREEDOM_CSS_COLOR_H, b, cc_rgb, cc_status, cc_pack. c2d_save: Setting width/height: cleared to transparent and the context state reset...
+include groups 21 files (h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. cx_style: A box's resolved style, in the SAME value-spaces as css.h: position uses...
 
-## src (4.3)
+## src (3.3)
 
-src groups 19 files (c, h) around FREEDOM_CSS_INTERNAL_H, CSS_INIT_SELS, CSS_INIT_DECLS, emit, CSS_DECL_SLOTS_MIN. singular: Degenerate (draws nothing): not invertible, or scaling past C2D_MAX_SCALE...
+src groups 29 files (c, h) around FREEDOM_CSS_INTERNAL_H, CSS_INIT_SELS, CSS_INIT_DECLS, emit, CSS_DECL_SLOTS_MIN. layout_block: Block container: stack non-none children vertically, collapsing each...
 
-## tests (4.4)
+## tests (3.4)
 
-tests groups 12 files (c) around _GNU_SOURCE, px, assert_px, mk, set_fill. test_dash_work_is_bounded: A dash pattern with tiny segments over a huge path must not...
+tests groups 18 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_isolation, test_sc_transform, test_sc_positioned_z. test_sort_matches_zindex_only_ordering: The positioned subset the painter already...
 
 **Files**:
 
-- fuzz/fuzz_canvas2d.c
+- fuzz/fuzz_css.c
+- fuzz/fuzz_css_counter.c
 - fuzz/fuzz_css_nest.c
-- include/canvas2d.h
+- fuzz/fuzz_text_case.c
+- include/compositor.h
+- include/css.h
+- include/css_atrule.h
 - include/css_box.h
+- include/css_chain.h
 - include/css_color.h
+- include/css_counter.h
 - include/css_decl.h
 - include/css_gradient.h
 - include/css_index.h
@@ -47,14 +53,22 @@ tests groups 12 files (c) around _GNU_SOURCE, px, assert_px, mk, set_fill. test_
 - include/css_mask.h
 - include/css_mq.h
 - include/css_nest.h
+- include/css_select.h
 - include/css_text.h
 - include/css_values.h
-- include/interp.h
-- src/canvas2d.c
+- include/css_vars.h
+- include/flat_tree.h
+- include/pres_hints.h
+- include/text_case.h
+- src/box_tree.c
+- src/compositor.c
 - src/css.c
+- src/css_atrule.c
 - src/css_box.c
 - src/css_cascade.c
+- src/css_chain.c
 - src/css_color.c
+- src/css_counter.c
 - src/css_dispatch.c
 - src/css_expand.c
 - src/css_expand_fx.c
@@ -66,12 +80,22 @@ tests groups 12 files (c) around _GNU_SOURCE, px, assert_px, mk, set_fill. test_
 - src/css_mq.c
 - src/css_nest.c
 - src/css_rebase.c
+- src/css_select.c
 - src/css_text.c
 - src/css_values.c
-- src/interp.c
-- tests/test_canvas2d.c
+- src/css_vars.c
+- src/dom.c
+- src/flat_tree.c
+- src/pres_hints.c
+- src/pv_live.c
+- src/text_case.c
+- tests/test_compositor.c
+- tests/test_css.c
+- tests/test_css_atrule.c
 - tests/test_css_box.c
 - tests/test_css_color.c
+- tests/test_css_counter.c
+- tests/test_css_drops.c
 - tests/test_css_gradient.c
 - tests/test_css_index.c
 - tests/test_css_length.c
@@ -80,4 +104,6 @@ tests groups 12 files (c) around _GNU_SOURCE, px, assert_px, mk, set_fill. test_
 - tests/test_css_nest.c
 - tests/test_css_text.c
 - tests/test_css_values.c
-- tests/test_interp.c
+- tests/test_css_vars.c
+- tests/test_pres_hints.c
+- tests/test_text_case.c

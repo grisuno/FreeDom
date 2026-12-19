@@ -1,11 +1,11 @@
 # `src/hostblock.c`
 
-> Source: [src/hostblock.c:1](../../src/hostblock.c#L1) | language `c` | coverage 41.7% | [API index](../index.md)
+> Source: [src/hostblock.c:1](../../src/hostblock.c#L1) | language `c` | coverage 42.9% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`hb_table`](#hb_table), [`hb_set`](#hb_set)
-- **Functions:** [`hb_new`](#hb_new), [`hb_free`](#hb_free), [`hb_load`](#hb_load), [`hb_check`](#hb_check), [`hb_check_subresource`](#hb_check_subresource), [`hb_is_allowlisted`](#hb_is_allowlisted), [`hb_count`](#hb_count)
+- **Functions:** [`hb_new`](#hb_new), [`hb_free`](#hb_free), [`hb_load`](#hb_load), [`hb_check`](#hb_check), [`hb_check_subresource`](#hb_check_subresource), [`hb_is_allowlisted`](#hb_is_allowlisted), [`hb_each`](#hb_each), [`hb_lists`](#hb_lists), [`hb_count`](#hb_count)
 - **Macros:** [`HB_MAX_HOST`](#hb_max_host), [`HB_INIT_CAP`](#hb_init_cap)
 
 ## Type Diagram
@@ -27,7 +27,10 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_hostblock_c__hb_check_subresource(["hb_check_subresource"])
     n_src_hostblock_c__hb_check(["hb_check"])
+    n_src_hostblock_c__hb_count(["hb_count"])
+    n_src_hostblock_c__hb_each(["hb_each"])
     n_src_hostblock_c__hb_check_subresource --> n_src_hostblock_c__hb_check
+    n_src_hostblock_c__hb_count --> n_src_hostblock_c__hb_each
 ```
 
 ## Structs
@@ -62,7 +65,7 @@ struct hb_set
 
 ### `hb_new`
 
-`function` | [src/hostblock.c:144](../../src/hostblock.c#L144)
+`function` | [src/hostblock.c:150](../../src/hostblock.c#L150)
 
 ```c
 hb_set *hb_new(void)
@@ -82,7 +85,7 @@ Returns NULL on OOM.
 
 ### `hb_free`
 
-`function` | [src/hostblock.c:149](../../src/hostblock.c#L149)
+`function` | [src/hostblock.c:155](../../src/hostblock.c#L155)
 
 ```c
 void hb_free(hb_set *s)
@@ -106,7 +109,7 @@ Idempotent and safe on NULL.
 
 ### `hb_load`
 
-`function` | [src/hostblock.c:156](../../src/hostblock.c#L156)
+`function` | [src/hostblock.c:164](../../src/hostblock.c#L164)
 
 ```c
 hb_status hb_load(hb_set *s, const char *text, hb_list list)
@@ -128,7 +131,7 @@ hb_status hb_load(hb_set *s, const char *text, hb_list list)
 
 ### `hb_check`
 
-`function` | [src/hostblock.c:193](../../src/hostblock.c#L193)
+`function` | [src/hostblock.c:203](../../src/hostblock.c#L203)
 
 ```c
 hb_decision hb_check(const hb_set *s, const char *host)
@@ -151,7 +154,7 @@ hb_decision hb_check(const hb_set *s, const char *host)
 
 ### `hb_check_subresource`
 
-`function` | [src/hostblock.c:218](../../src/hostblock.c#L218)
+`function` | [src/hostblock.c:228](../../src/hostblock.c#L228)
 
 ```c
 hb_decision hb_check_subresource(const hb_set *s, const char *host, int page_trusted)
@@ -177,7 +180,7 @@ hb_decision hb_check_subresource(const hb_set *s, const char *host, int page_tru
 
 ### `hb_is_allowlisted`
 
-`function` | [src/hostblock.c:223](../../src/hostblock.c#L223)
+`function` | [src/hostblock.c:233](../../src/hostblock.c#L233)
 
 ```c
 int hb_is_allowlisted(const hb_set *s, const char *host)
@@ -196,7 +199,56 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`hb_is_allowlisted`](#hb_is_allowlisted) (include/hostblock.h:75).
+> **Inherited:** Documentation from [`hb_is_allowlisted`](#hb_is_allowlisted) (include/hostblock.h:76).
+
+---
+
+<a id="hb_each"></a>
+
+### `hb_each`
+
+`function` | [src/hostblock.c:253](../../src/hostblock.c#L253)
+
+```c
+void hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `hb_set *` |  |  |
+| `list` | `hb_list` |  |  |
+| `fn` | `hb_visit` |  |  |
+| `ctx` | `void *` |  |  |
+
+*Called by:* [`hb_count`](#hb_count)
+
+---
+
+<a id="hb_lists"></a>
+
+### `hb_lists`
+
+`function` | [src/hostblock.c:261](../../src/hostblock.c#L261)
+
+```c
+int hb_lists(const hb_set *s, hb_list list, const char *host)
+```
+
+1 when the list holds exactly this domain (no suffix walk).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `hb_set *` |  |  |
+| `list` | `hb_list` |  |  |
+| `host` | `char *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`hb_lists`](#hb_lists) (include/hostblock.h:93).
 
 ---
 
@@ -204,7 +256,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `hb_count`
 
-`function` | [src/hostblock.c:243](../../src/hostblock.c#L243)
+`function` | [src/hostblock.c:274](../../src/hostblock.c#L274)
 
 ```c
 size_t hb_count(const hb_set *s, hb_list list)
@@ -223,7 +275,9 @@ Number of unique domains on the given list (for tests/diagnostics).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`hb_count`](#hb_count) (include/hostblock.h:85).
+> **Inherited:** Documentation from [`hb_count`](#hb_count) (include/hostblock.h:86).
+
+*Calls:* [`hb_each`](#hb_each)
 
 ---
 

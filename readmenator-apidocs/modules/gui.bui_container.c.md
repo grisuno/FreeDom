@@ -4,7 +4,7 @@
 
 ## Contents
 
-- **Functions:** [`TABLE`](#table), [`cont_next_item`](#cont_next_item), [`table_solve`](#table_solve), [`layout_container`](#layout_container), [`axis`](#axis), [`slot`](#slot), [`struct`](#struct), [`descriptor`](#descriptor), [`builds`](#builds), [`flow`](#flow), [`own`](#own), [`box`](#box), [`items`](#items), [`container_inner_h`](#container_inner_h)
+- **Functions:** [`TABLE`](#table), [`cont_next_item`](#cont_next_item), [`table_solve`](#table_solve), [`layout_container`](#layout_container), [`axis`](#axis), [`struct`](#struct), [`descriptor`](#descriptor), [`builds`](#builds), [`flow`](#flow), [`own`](#own), [`box`](#box), [`items`](#items), [`container_inner_h`](#container_inner_h), [`grow_record`](#grow_record)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -16,7 +16,7 @@ flowchart LR
     n_gui_bui_container_c__table_solve(["table_solve"])
     n_gui_bui_container_c__cont_next_item(["cont_next_item"])
     n_gui_bui_container_c__layout_container(["layout_container"])
-    n_gui_bui_container_c__container_inner_h_1441(["container_inner_h"])
+    n_gui_bui_container_c__container_inner_h_1447(["container_inner_h"])
     n_gui_bui_shared_h__block_leaves_flow["bui_shared.block_leaves_flow"]
     n_gui_bui_shared_h__item_at_level["bui_shared.item_at_level"]
     n_gui_bui_items_c__item_sides_at_level["bui_items.item_sides_at_level"]
@@ -32,11 +32,11 @@ flowchart LR
     n_gui_bui_shared_h__box_under["bui_shared.box_under"]
     n_gui_bui_shared_h__clamp_lines["bui_shared.clamp_lines"]
     n_gui_bui_shared_h__close_all_boxes["bui_shared.close_all_boxes"]
+    n_gui_bui_shared_h__collapse_into_parent["bui_shared.collapse_into_parent"]
     n_gui_bui_shared_h__cont_gap_px["bui_shared.cont_gap_px"]
     n_gui_bui_shared_h__css_align_to_bt["bui_shared.css_align_to_bt"]
-    n_gui_bui_shared_h__deepest_open_on_path["bui_shared.deepest_open_on_path"]
     n_gui_bui_container_c__table_solve --> n_gui_bui_container_c__cont_next_item
-    n_gui_bui_container_c__layout_container --> n_gui_bui_container_c__container_inner_h_1441
+    n_gui_bui_container_c__layout_container --> n_gui_bui_container_c__container_inner_h_1447
     n_gui_bui_container_c__cont_next_item -.-> n_gui_bui_shared_h__block_leaves_flow
     n_gui_bui_container_c__cont_next_item -.-> n_gui_bui_shared_h__item_at_level
     n_gui_bui_container_c__table_solve -.-> n_gui_bui_items_c__item_sides_at_level
@@ -56,9 +56,9 @@ flowchart LR
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__child_cont_at_level
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__clamp_lines
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__close_all_boxes
+    n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__collapse_into_parent
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__cont_gap_px
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__css_align_to_bt
-    n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__deepest_open_on_path
 ```
 
 ## Functions
@@ -174,7 +174,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 | `end` | `size_t` |  |  |
 | `cid` | `int` |  |  |
 
-*Calls:* [`container_inner_h`](#container_inner_h), [`item_sides_at_level`](gui.bui_items.c.md#item_sides_at_level), [`band_common_box`](gui.bui_shared.h.md#band_common_box), [`band_shared_box`](gui.bui_shared.h.md#band_shared_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`box_inside_item`](gui.bui_shared.h.md#box_inside_item), [`box_under`](gui.bui_shared.h.md#box_under), [`child_cont_at_level`](gui.bui_shared.h.md#child_cont_at_level), [`clamp_lines`](gui.bui_shared.h.md#clamp_lines), [`close_all_boxes`](gui.bui_shared.h.md#close_all_boxes), [`cont_gap_px`](gui.bui_shared.h.md#cont_gap_px) and 30 more
+*Calls:* [`container_inner_h`](#container_inner_h), [`item_sides_at_level`](gui.bui_items.c.md#item_sides_at_level), [`band_common_box`](gui.bui_shared.h.md#band_common_box), [`band_shared_box`](gui.bui_shared.h.md#band_shared_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`box_inside_item`](gui.bui_shared.h.md#box_inside_item), [`box_under`](gui.bui_shared.h.md#box_under), [`child_cont_at_level`](gui.bui_shared.h.md#child_cont_at_level), [`clamp_lines`](gui.bui_shared.h.md#clamp_lines), [`close_all_boxes`](gui.bui_shared.h.md#close_all_boxes), [`collapse_into_parent`](gui.bui_shared.h.md#collapse_into_parent) and 34 more
 
 ---
 
@@ -192,32 +192,11 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ---
 
-<a id="slot"></a>
-
-### `slot`
-
-`function` | [gui/bui_container.c:633](../../gui/bui_container.c#L633)
-
-```c
-* layout slot (item 0 → rightmost, last item → leftmost). */ if (use_flex && cdv.direction ==...
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `rightmost` | `item 0 →` |  |  |
-| `leftmost` | `last item →` |  |  |
-
-**Returns:** `* layout`
-
----
-
 <a id="struct"></a>
 
 ### `struct`
 
-`function` | [gui/bui_container.c:781](../../gui/bui_container.c#L781)
+`function` | [gui/bui_container.c:776](../../gui/bui_container.c#L776)
 
 ```c
 * struct (0 = auto);
@@ -237,7 +216,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `descriptor`
 
-`function` | [gui/bui_container.c:790](../../gui/bui_container.c#L790)
+`function` | [gui/bui_container.c:785](../../gui/bui_container.c#L785)
 
 ```c
 * placement rides the nested descriptor (spec/grid_areas.md 6). */ int nbc = child_cont_at_level(doc, bk, cid);
@@ -257,7 +236,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `builds`
 
-`function` | [gui/bui_container.c:1045](../../gui/bui_container.c#L1045)
+`function` | [gui/bui_container.c:1044](../../gui/bui_container.c#L1044)
 
 ```c
 * wraps beside it: the same band the top level builds (spec/float.md). */ const rd_block *fk = rd_at(doc, k);
@@ -277,7 +256,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `flow`
 
-`function` | [gui/bui_container.c:1150](../../gui/bui_container.c#L1150)
+`function` | [gui/bui_container.c:1152](../../gui/bui_container.c#L1152)
 
 ```c
 * it collapse their vertical margins with each other exactly as in * the main flow (CSS 2.1 8.3.1), and none escapes the item. A run of * the item's own boxed block carries the item's margins, which *
@@ -297,7 +276,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `own`
 
-`function` | [gui/bui_container.c:1198](../../gui/bui_container.c#L1198)
+`function` | [gui/bui_container.c:1195](../../gui/bui_container.c#L1195)
 
 ```c
 * root box of its own (rb < 0) the walk must still stop at the * container's box, or it re-opens the container (and its ancestors) * INSIDE the item -- which is what painted a nested nav's own backdro
@@ -317,7 +296,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `box`
 
-`function` | [gui/bui_container.c:1254](../../gui/bui_container.c#L1254)
+`function` | [gui/bui_container.c:1260](../../gui/bui_container.c#L1260)
 
 ```c
 * the declared value as the border box (which this path used to do, * despite the comment above claiming the two agreed) made every sized, * padded grid or flex item exactly its own vertical padding t
@@ -338,7 +317,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `items`
 
-`function` | [gui/bui_container.c:1285](../../gui/bui_container.c#L1285)
+`function` | [gui/bui_container.c:1291](../../gui/bui_container.c#L1291)
 
 ```c
 * items (Flexbox 4.2);
@@ -358,13 +337,31 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `container_inner_h`
 
-`function` | [gui/bui_container.c:1441](../../gui/bui_container.c#L1441)
+`function` | [gui/bui_container.c:1447](../../gui/bui_container.c#L1447)
 
 ```c
 container_inner_h(doc, ncd, content_w) <= 0.0)
 ```
 
 *Called by:* [`layout_container`](#layout_container)
+
+---
+
+<a id="grow_record"></a>
+
+### `grow_record`
+
+`function` | [gui/bui_container.c:1534](../../gui/bui_container.c#L1534)
+
+```c
+grow_record(L, &(rc_grow_cont)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `rc_grow_cont` |  |  |  |
 
 ---
 

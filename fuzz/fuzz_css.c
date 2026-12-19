@@ -29,7 +29,7 @@ static void check_style(css_style s) {
     if (s.color < -3 || s.color > 0xffffff) abort();
     if (s.background < -3 || s.background > 0xffffff) abort();
     /* font_scale is unset (0) or within the clamp the interpreter enforces. */
-    if (s.font_scale != 0 && (s.font_scale < 10 || s.font_scale > 1000)) abort();
+    if (s.font_scale != 0 && (s.font_scale < CSS_FONT_SCALE_MIN || s.font_scale > CSS_FONT_SCALE_MAX)) abort();
 
     /* Layout / box decoration (Hito 23b-7): every resolved value stays a sentinel or
      * within the clamp its interpreter enforces (no overflow, no out-of-range enum). */

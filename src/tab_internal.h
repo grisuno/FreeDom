@@ -38,6 +38,7 @@
 #include "wamr_glue.h"
 #include "identity.h"
 #include "js_env.h"
+#include "js_named.h"
 #include "js_native.h"
 #include "js_reflect.h"
 #include "js_sandbox.h"
@@ -98,7 +99,7 @@ typedef struct tab_iobuf {
 #define TAB_WIRE_HEAD_N 6
 #define TAB_WIRE_A_N 40
 #define TAB_WIRE_B_N 74
-#define TAB_WIRE_BOX_F_N 281
+#define TAB_WIRE_BOX_F_N 282
 #define TAB_WIRE_GRID_N (PV_GRID_TRACKS + 1)
 
 /* Anti-amplification cap on the number of display-list runs the parent will
@@ -239,12 +240,25 @@ typedef struct child_state {
      * table may trigger per DOM generation. */
     pv_cq_src       cq;
     uint64_t        cq_gen;
+    cch_state       state_drawn;   /* the dynamic state the last derived view was resolved with */
+    int             hover_left;    /* the pointer left a node and no `over` followed yet */
+    double          view_ms;       /* what deriving the last view took */
     int             cq_rederives;
     shc_cache      *sheets;            /* the page's parsed sheet, reused while its CSS text
                                         * is unchanged (spec/sheet_cache.md); lazily created */
     pv_computed    *computed;          /* retained cascade behind getComputedStyle (trusted) */
     uint64_t        computed_sig;      /* css_signature the cascade snapshot was taken at */
     uint64_t computed_gen;   /* dom_mutation_count computed_sig was taken at */
+    /* The last element asked: a script reads many properties of one element, each a whole
+     * cascade of its ancestors. Good for one operation and one DOM generation. */
+    struct {
+        int         ok, inherited, item;
+        dom_node_id node;
+        uint64_t    gen;
+        unsigned    state;
+        double      font_px;
+        css_style   st;
+    } computed_last;
     /* A JS context with the page-independent shims already installed over a blank document,
      * built while the worker was idle (child_prepare_js) so the ~13 ms of shim compilation is
      * not on the load's critical path. Own opaque: the live page's cs->jd_op must not be touched. */
@@ -390,9 +404,15 @@ dom_node_id child_node_id(void *ctx, const void *native);
 pv_cq_src *child_cq(child_state *cs);
 void child_cq_geometry_changed(child_state *cs);
 shc_cache *child_sheets(child_state *cs);
+/* A view was just derived with the current dynamic state, taking ms. */
+void child_state_drawn(child_state *cs, double ms);
+/* The dynamic state moved since, in a way the page's rules can show. */
+int child_state_stale(child_state *cs);
+/* A mouse operation's effect on :hover/:active. last: the pointer left the page (no over follows). */
+void child_pointer_state(child_state *cs, const char *events, dom_node_id node, int last);
 void child_reset_page(child_state *cs);
 int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
-                                double *font_px, int *inherited);
+                                double *font_px, int *inherited, int *item);
 int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);
 int child_fetch(void *vctx, const char *method, const char *url,
                        const char *body, size_t body_len, const char *req_headers,

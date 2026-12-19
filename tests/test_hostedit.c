@@ -127,6 +127,26 @@ static void test_cdn_kind_from_url_path(void **state) {
     assert_int_equal(he_cdn_kind(NULL), HE_CDN_RES);
 }
 
+static void rewrites(const char *text, const char *host, he_edit op, const char *want) {
+    char out[512];
+    assert_int_equal(he_rewrite(text, host, op, out, strlen(text) + strlen(host) + 4), HE_OK);
+    assert_string_equal(out, want);
+}
+
+static void test_rewrite(void **state) {
+    (void)state;
+    rewrites("", "a.com", HE_EDIT_ADD, "a.com\n");
+    rewrites("# mine\na.com\nb.com", "A.com", HE_EDIT_DROP, "# mine\nb.com");
+    rewrites("b.com", "a.com", HE_EDIT_OFF, "b.com\n!a.com\n");
+    rewrites("!a.com # no\nb.com\n", "a.com", HE_EDIT_ADD, "b.com\na.com\n");
+    rewrites("0.0.0.0 a.com x.com # keep\n0.0.0.0 a.com\n", "a.com", HE_EDIT_DROP, "0.0.0.0 x.com # keep\n");
+    rewrites("xa.com a.com.br\n# a.com\n", "a.com", HE_EDIT_DROP, "xa.com a.com.br\n# a.com\n");
+    char out[16];
+    assert_int_equal(he_rewrite("b.com\n", "a b", HE_EDIT_ADD, out, sizeof out), HE_ERR_INVALID_HOST);
+    assert_int_equal(he_rewrite("b.com\nc.com\n", "a.com", HE_EDIT_ADD, out, sizeof out), HE_ERR_RANGE);
+    assert_int_equal(he_rewrite(NULL, "a.com", HE_EDIT_ADD, out, sizeof out), HE_ERR_NULL_ARG);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_make_line_lowercases),
@@ -140,6 +160,7 @@ int main(void) {
         cmocka_unit_test(test_suggest_case_insensitive_and_dedup),
         cmocka_unit_test(test_suggest_empty_query_and_cap),
         cmocka_unit_test(test_cdn_kind_from_url_path),
+        cmocka_unit_test(test_rewrite),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

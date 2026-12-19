@@ -1,8 +1,226 @@
-# Symbols (page 7 of 27)
+# Symbols (page 7 of 28)
 Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `bottom` | type_alias | `include/flex_layout.h:263` | `typedef struct fx_float_rect { double top, bottom;` |
+| `cols` | type_alias | `include/flex_layout.h:183` | `typedef struct fx_area_map { int rows, cols;` |
+| `fx_abspos_static` | function | `include/flex_layout.h:37` | `void fx_abspos_static(int justify, int align, int direction, double cw, double ch, double w, double h, double *dx...` |
+| `fx_area_map` | struct | `include/flex_layout.h:183` | `` |
+| `fx_auto_min_size` | function | `include/flex_layout.h:314` | `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);` |
+| `fx_autofill_count` | function | `include/flex_layout.h:158` | `size_t fx_autofill_count(double avail, double gap, double minw);` |
+| `fx_cross_offset` | function | `include/flex_layout.h:403` | `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);` |
+| `fx_float_rect` | struct | `include/flex_layout.h:263` | `` |
+| `fx_grid_area_hash` | function | `include/flex_layout.h:192` | `unsigned fx_grid_area_hash(const char *name);` |
+| `fx_grid_cell` | function | `include/flex_layout.h:91` | `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col);` |
+| `fx_grid_column_count` | function | `include/flex_layout.h:168` | `int fx_grid_column_count(int flow, int cols, int rows, size_t items);` |
+| `fx_grid_line_parse` | function | `include/flex_layout.h:146` | `int fx_grid_line_parse(const char *v, int *start, int *end);` |
+| `fx_grid_line_resolve` | function | `include/flex_layout.h:151` | `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);` |
+| `fx_hypothetical` | function | `include/flex_layout.h:62` | `double fx_hypothetical(double basis, double min, double max);` |
+| `fx_item` | struct | `include/flex_layout.h:51` | `` |
+| `fx_justify` | enum | `include/flex_layout.h:40` | `` |
+| `fx_justify_name` | function | `include/flex_layout.h:370` | `const char *fx_justify_name(fx_justify j);` |
+| `fx_result` | struct | `include/flex_layout.h:65` | `` |
+| `fx_status` | enum | `include/flex_layout.h:70` | `` |
+| `height` | function | `include/flex_layout.h:376` | `* used height (h_out);` |
+| `it` | function | `include/flex_layout.h:393` | `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...` |
+| `number` | function | `include/flex_layout.h:135` | `* line number (negative counts from the end). */ #define FX_GL_AUTO 0 #define FX_GL_SPAN_BASE (1 << 20) #define...` |
+| `offset` | function | `include/flex_layout.h:210` | `* offset (from the content start, clamped to >= 0) to out_x[n]. The band does NOT wrap * (v1): an item that would...` |
+| `out` | function | `include/flex_layout.h:79` | `* fx_result to out (caller-owned). n == 0 is a no-op (out may be NULL). */ fx_status fx_flex_line(const fx_item...` |
+| `pos` | type_alias | `include/flex_layout.h:65` | `typedef struct fx_result { double pos;` |
+| `required` | function | `include/flex_layout.h:223` | `* out_row is required (NULL with n > 0 yields FX_ERR_NULL_ARG);` |
+| `shrunk` | function | `include/flex_layout.h:110` | `* shrunk (the grid overflows). minv NULL = all zero. Same errors otherwise. */ fx_status...` |
+| `size` | function | `include/flex_layout.h:77` | `* content size (px);` |
+| `space` | function | `include/flex_layout.h:283` | `* line order: positive free space (avail - sizes - gaps) is split equally among every * auto margin...` |
+| `stored` | function | `include/flex_layout.h:247` | `* stored (a % width travels as per-mille: half a per-mille of its basis). An item * still fits a row when the...` |
+| `widths` | function | `include/flex_layout.h:233` | `* the OUTER widths (width + ml + mr, clamped >= 0, so a negative margin narrows * the slot and a positive one widens...` |
+| `win` | function | `include/flex_layout.h:401` | `* margins win (both = centre, left only = end);` |
+| `F4_MAX_BOXES` | macro | `include/fmp4.h:18` | `#define F4_MAX_BOXES` |
+| `F4_MAX_DEPTH` | macro | `include/fmp4.h:17` | `#define F4_MAX_DEPTH` |
+| `F4_MAX_DIM` | macro | `include/fmp4.h:19` | `#define F4_MAX_DIM` |
+| `F4_MAX_SEGMENT` | macro | `include/fmp4.h:22` | `#define F4_MAX_SEGMENT` |
+| `F4_MAX_TIME_US` | macro | `include/fmp4.h:20` | `#define F4_MAX_TIME_US` |
+| `F4_MAX_TRACKS` | macro | `include/fmp4.h:16` | `#define F4_MAX_TRACKS` |
+| `FREEDOM_FMP4_H` | macro | `include/fmp4.h:2` | `#define FREEDOM_FMP4_H` |
+| `default_dur` | type_alias | `include/fmp4.h:23` | `typedef struct f4_track { uint32_t id, timescale, default_dur;` |
+| `f4_init` | struct | `include/fmp4.h:30` | `` |
+| `f4_kind` | enum | `include/fmp4.h:37` | `` |
+| `f4_seg` | struct | `include/fmp4.h:45` | `` |
+| `f4_track` | struct | `include/fmp4.h:24` | `` |
+| `len` | type_alias | `include/fmp4.h:44` | `typedef struct f4_seg { size_t len;` |
+| `t` | type_alias | `include/fmp4.h:29` | `typedef struct f4_init { f4_track t[F4_MAX_TRACKS];` |
+| `FM_BODY_MAX` | macro | `include/form.h:30` | `#define FM_BODY_MAX` |
+| `FM_CONTENT_TYPE_URLENCODED` | variable | `include/form.h:68` | `extern const char FM_CONTENT_TYPE_URLENCODED[];` |
+| `FM_MAX_FIELDS` | macro | `include/form.h:31` | `#define FM_MAX_FIELDS` |
+| `FM_URL_MAX` | macro | `include/form.h:29` | `#define FM_URL_MAX` |
+| `FREEDOM_FORM_H` | macro | `include/form.h:2` | `#define FREEDOM_FORM_H` |
+| `fm_block_reason` | enum | `include/form.h:45` | `` |
+| `fm_field` | struct | `include/form.h:37` | `` |
+| `fm_kind` | enum | `include/form.h:39` | `` |
+| `fm_method` | enum | `include/form.h:33` | `` |
+| `fm_plan` | struct | `include/form.h:52` | `` |
+| `fm_status` | enum | `include/form.h:61` | `` |
+| `kind` | type_alias | `include/form.h:51` | `typedef struct fm_plan { fm_kind kind;` |
+| `FBK_MAX_DEPTH` | macro | `include/frame_broker.h:17` | `#define FBK_MAX_DEPTH` |
+| `FBK_MAX_FRAMES` | macro | `include/frame_broker.h:16` | `#define FBK_MAX_FRAMES` |
+| `FBK_MAX_MSG` | macro | `include/frame_broker.h:18` | `#define FBK_MAX_MSG` |
+| `FBK_MAX_SERIAL` | macro | `include/frame_broker.h:22` | `#define FBK_MAX_SERIAL` |
+| `FBK_NAME_MAX` | macro | `include/frame_broker.h:21` | `#define FBK_NAME_MAX` |
+| `FBK_ORIGIN_MAX` | macro | `include/frame_broker.h:19` | `#define FBK_ORIGIN_MAX` |
+| `FBK_URL_MAX` | macro | `include/frame_broker.h:20` | `#define FBK_URL_MAX` |
+| `FREEDOM_FRAME_BROKER_H` | macro | `include/frame_broker.h:2` | `#define FREEDOM_FRAME_BROKER_H` |
+| `f` | type_alias | `include/frame_broker.h:40` | `typedef struct fbk_table { fbk_frame f[FBK_MAX_FRAMES];` |
+| `fbk_add` | function | `include/frame_broker.h:52` | `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id);` |
+| `fbk_frame` | struct | `include/frame_broker.h:33` | `` |
+| `fbk_init` | function | `include/frame_broker.h:48` | `int fbk_init(fbk_table *t, const char *top_url);` |
+| `fbk_origin` | function | `include/frame_broker.h:65` | `const char *fbk_origin(const fbk_table *t, int id);` |
+| `fbk_origin_of` | function | `include/frame_broker.h:45` | `int fbk_origin_of(const char *url, char *out, size_t cap);` |
+| `fbk_rel` | enum | `include/frame_broker.h:24` | `` |
+| `fbk_remove` | function | `include/frame_broker.h:58` | `void fbk_remove(fbk_table *t, int id);` |
+| `fbk_set_url` | function | `include/frame_broker.h:55` | `int fbk_set_url(fbk_table *t, int id, const char *url);` |
+| `fbk_table` | struct | `include/frame_broker.h:41` | `` |
+| `fbk_verdict` | enum | `include/frame_broker.h:26` | `` |
+| `it` | function | `include/frame_broker.h:61` | `* addresses any other live frame of the tree by it (parent.frames[name]). */ int fbk_serial(const fbk_table *t, int id);` |
+| `to` | function | `include/frame_broker.h:69` | `* to (default port, path and query do not matter). An opaque receiver ("null") matches only "*". NULL => 0. Shared *...` |
+| `used` | type_alias | `include/frame_broker.h:32` | `typedef struct fbk_frame { int used;` |
+| `FREEDOM_FRAME_CLOCK_H` | macro | `include/frame_clock.h:2` | `#define FREEDOM_FRAME_CLOCK_H` |
+| `active` | type_alias | `include/frame_clock.h:14` | `typedef struct fc_clock { int active;` |
+| `fc_clock` | struct | `include/frame_clock.h:15` | `` |
+| `fc_init` | function | `include/frame_clock.h:20` | `void fc_init(fc_clock *c);` |
+| `fc_interval_ms` | function | `include/frame_clock.h:23` | `int fc_interval_ms(const fc_clock *c);` |
+| `fc_needs_tick` | function | `include/frame_clock.h:22` | `int fc_needs_tick(const fc_clock *c);` |
+| `fc_set_active` | function | `include/frame_clock.h:21` | `void fc_set_active(fc_clock *c, int active);` |
+| `FH_MAX_DEPTH` | macro | `include/frame_host.h:20` | `#define FH_MAX_DEPTH` |
+| `FH_POLL_MS` | macro | `include/frame_host.h:21` | `#define FH_POLL_MS` |
+| `FREEDOM_FRAME_HOST_H` | macro | `include/frame_host.h:2` | `#define FREEDOM_FRAME_HOST_H` |
+| `fb_buffer` | struct | `include/frame_host.h:145` | `` |
+| `fh_apply_top` | function | `include/frame_host.h:66` | `void fh_apply_top(fh_host *h, const tab_page *page);` |
+| `fh_console` | function | `include/frame_host.h:146` | `const struct fb_buffer *fh_console(const fh_host *h);` |
+| `fh_count` | function | `include/frame_host.h:78` | `int fh_count(const fh_host *h);` |
+| `fh_engine_at` | function | `include/frame_host.h:58` | `void *fh_engine_at(const fh_host *h, int i);` |
+| `fh_frame_engine` | function | `include/frame_host.h:57` | `void *fh_frame_engine(const fh_host *h, const char *url);` |
+| `fh_frame_uid` | function | `include/frame_host.h:105` | `uint32_t fh_frame_uid(const fh_host *h, const char *url);` |
+| `fh_frame_video` | function | `include/frame_host.h:91` | `const char *fh_frame_video(const fh_host *h, const char *url);` |
+| `fh_frame_view` | function | `include/frame_host.h:88` | `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);` |
+| `fh_free` | function | `include/frame_host.h:62` | `void fh_free(fh_host *h);` |
+| `fh_generation` | function | `include/frame_host.h:140` | `unsigned fh_generation(const fh_host *h);` |
+| `fh_host` | type_alias | `include/frame_host.h:22` | `typedef struct fh_host fh_host;` |
+| `fh_new` | function | `include/frame_host.h:31` | `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx);` |
+| `fh_set_async` | function | `include/frame_host.h:37` | `void fh_set_async(fh_host *h, int on);` |
+| `fh_set_extensions` | function | `include/frame_host.h:46` | `void fh_set_extensions(fh_host *h, const struct wxs_store *s);` |
+| `fh_set_geometry` | function | `include/frame_host.h:75` | `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);` |
+| `fh_set_media_decoder` | function | `include/frame_host.h:41` | `void fh_set_media_decoder(fh_host *h, tab_media_fn fn);` |
+| `fh_set_media_engine` | function | `include/frame_host.h:53` | `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);` |
+| `fh_set_port_hook` | function | `include/frame_host.h:137` | `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);` |
+| `fh_set_window_hooks` | function | `include/frame_host.h:102` | `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);` |
+| `fh_tick` | function | `include/frame_host.h:70` | `int fh_tick(fh_host *h, int elapsed_ms);` |
+| `fh_window_click` | function | `include/frame_host.h:111` | `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);` |
+| `fh_window_click_at` | function | `include/frame_host.h:113` | `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);` |
+| `fh_window_event` | function | `include/frame_host.h:128` | `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);` |
+| `fh_window_key` | function | `include/frame_host.h:124` | `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);` |
+| `fh_window_mouse` | function | `include/frame_host.h:118` | `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...` |
+| `fh_window_uids` | function | `include/frame_host.h:82` | `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap);` |
+| `fh_window_url` | function | `include/frame_host.h:108` | `const char *fh_window_url(const fh_host *h, uint32_t uid);` |
+| `it` | function | `include/frame_host.h:85` | `* confined worker last built it (NULL when no live frame has that URL);` |
+| `written` | function | `include/frame_host.h:132` | `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...` |
+| `wxs_store` | struct | `include/frame_host.h:45` | `` |
+| `FB_MAX_ENTRIES` | macro | `include/freebug.h:56` | `#define FB_MAX_ENTRIES` |
+| `FB_MAX_ENTRY_BYTES` | macro | `include/freebug.h:57` | `#define FB_MAX_ENTRY_BYTES` |
+| `FB_MAX_FILE_BYTES` | macro | `include/freebug.h:62` | `#define FB_MAX_FILE_BYTES` |
+| `FB_MAX_TOTAL_BYTES` | macro | `include/freebug.h:58` | `#define FB_MAX_TOTAL_BYTES` |
+| `FREEDOM_FREEBUG_H` | macro | `include/freebug.h:2` | `#define FREEDOM_FREEBUG_H` |
+| `copied` | function | `include/freebug.h:75` | `* copied (truncated to FB_MAX_FILE_BYTES);` |
+| `fb_buffer` | struct | `include/freebug.h:46` | `` |
+| `fb_buffer_at` | function | `include/freebug.h:92` | `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i);` |
+| `fb_buffer_count` | function | `include/freebug.h:89` | `size_t fb_buffer_count(const fb_buffer *b);` |
+| `fb_buffer_free` | function | `include/freebug.h:86` | `void fb_buffer_free(fb_buffer *b);` |
+| `fb_buffer_init` | function | `include/freebug.h:65` | `void fb_buffer_init(fb_buffer *b);` |
+| `fb_buffer_push_loc` | function | `include/freebug.h:78` | `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len, const char *file, int line, int col);` |
+| `fb_buffer_reset` | function | `include/freebug.h:83` | `void fb_buffer_reset(fb_buffer *b);` |
+| `fb_entry` | struct | `include/freebug.h:36` | `` |
+| `fb_level` | enum | `include/freebug.h:24` | `` |
+| `fb_level_name` | function | `include/freebug.h:96` | `const char *fb_level_name(int level);` |
+| `level` | type_alias | `include/freebug.h:36` | `typedef struct fb_entry { int level;` |
+| `truncated` | function | `include/freebug.h:69` | `* A message longer than FB_MAX_ENTRY_BYTES is stored truncated (not dropped). A * dropped push raises b->overflow...` |
+| `FC_ANCHOR_HOLD_MS` | macro | `include/freedom_config.h:50` | `#define FC_ANCHOR_HOLD_MS` |
+| `FC_CANVAS_MAX_LIVE` | macro | `include/freedom_config.h:184` | `#define FC_CANVAS_MAX_LIVE` |
+| `FC_CANVAS_MAX_PIXELS` | macro | `include/freedom_config.h:182` | `#define FC_CANVAS_MAX_PIXELS` |
+| `FC_CANVAS_TOTAL_BYTES` | macro | `include/freedom_config.h:183` | `#define FC_CANVAS_TOTAL_BYTES` |
+| `FC_CANVAS_VIEW_BYTES` | macro | `include/freedom_config.h:187` | `#define FC_CANVAS_VIEW_BYTES` |
+| `FC_EXT_POPUP_MAX_H` | macro | `include/freedom_config.h:197` | `#define FC_EXT_POPUP_MAX_H` |
+| `FC_EXT_POPUP_MIN_H` | macro | `include/freedom_config.h:196` | `#define FC_EXT_POPUP_MIN_H` |
+| `FC_EXT_POPUP_MIN_W` | macro | `include/freedom_config.h:198` | `#define FC_EXT_POPUP_MIN_W` |
+| `FC_EXT_POPUP_PAD` | macro | `include/freedom_config.h:199` | `#define FC_EXT_POPUP_PAD` |
+| `FC_EXT_POPUP_W` | macro | `include/freedom_config.h:195` | `#define FC_EXT_POPUP_W` |
+| `FC_EXT_STORAGE_SAVE_MS` | macro | `include/freedom_config.h:193` | `#define FC_EXT_STORAGE_SAVE_MS` |
+| `FC_FLEX_MEASURE_W` | macro | `include/freedom_config.h:88` | `#define FC_FLEX_MEASURE_W` |
+| `FC_FLEX_MIN_MEASURE_W` | macro | `include/freedom_config.h:94` | `#define FC_FLEX_MIN_MEASURE_W` |
+| `FC_FONT_CHAIN_MAX` | macro | `include/freedom_config.h:99` | `#define FC_FONT_CHAIN_MAX` |
+| `FC_FONT_FALLBACK_PX` | macro | `include/freedom_config.h:109` | `#define FC_FONT_FALLBACK_PX` |
+| `FC_FRAME_IMG_MEMO_BYTES` | macro | `include/freedom_config.h:189` | `#define FC_FRAME_IMG_MEMO_BYTES` |
+| `FC_FRAME_IMG_MEMO_ENTRIES` | macro | `include/freedom_config.h:188` | `#define FC_FRAME_IMG_MEMO_ENTRIES` |
+| `FC_GUI_STALL_LOG_MS` | macro | `include/freedom_config.h:35` | `#define FC_GUI_STALL_LOG_MS` |
+| `FC_HEADLESS_VIEW_H` | macro | `include/freedom_config.h:57` | `#define FC_HEADLESS_VIEW_H` |
+| `FC_HOVER_VIEW_MS` | macro | `include/freedom_config.h:161` | `#define FC_HOVER_VIEW_MS` |
+| `FC_IMG_THREADS` | macro | `include/freedom_config.h:37` | `#define FC_IMG_THREADS` |
+| `FC_JS_FRAGMENT_DEPTH` | macro | `include/freedom_config.h:53` | `#define FC_JS_FRAGMENT_DEPTH` |
+| `FC_JS_IMAGE_BYTES` | macro | `include/freedom_config.h:190` | `#define FC_JS_IMAGE_BYTES` |
+| `FC_KEY_RESPONSE_MS` | macro | `include/freedom_config.h:40` | `#define FC_KEY_RESPONSE_MS` |
+| `FC_LAZY_IMAGE_MARGIN_PX` | macro | `include/freedom_config.h:142` | `#define FC_LAZY_IMAGE_MARGIN_PX` |
+| `FC_LINKS_MAX` | macro | `include/freedom_config.h:185` | `#define FC_LINKS_MAX` |
+| `FC_LINK_HREF_MAX` | macro | `include/freedom_config.h:186` | `#define FC_LINK_HREF_MAX` |
+| `FC_MASK_CACHE_BYTES` | macro | `include/freedom_config.h:138` | `#define FC_MASK_CACHE_BYTES` |
+| `FC_MASK_CACHE_ENTRIES` | macro | `include/freedom_config.h:139` | `#define FC_MASK_CACHE_ENTRIES` |
+| `FC_MAX_AUTHOR_CSS_BYTES` | macro | `include/freedom_config.h:121` | `#define FC_MAX_AUTHOR_CSS_BYTES` |
+| `FC_MAX_BOXES` | macro | `include/freedom_config.h:104` | `#define FC_MAX_BOXES` |
+| `FC_MONO_DEFAULT_PX` | macro | `include/freedom_config.h:26` | `#define FC_MONO_DEFAULT_PX` |
+| `FC_NET_LOAD_SETTLE_MS` | macro | `include/freedom_config.h:155` | `#define FC_NET_LOAD_SETTLE_MS` |
+| `FC_NET_POLL_MS` | macro | `include/freedom_config.h:156` | `#define FC_NET_POLL_MS` |
+| `FC_NET_TICK_SETTLE_MS` | macro | `include/freedom_config.h:159` | `#define FC_NET_TICK_SETTLE_MS` |
+| `FC_PNG_MARGIN` | macro | `include/freedom_config.h:77` | `#define FC_PNG_MARGIN` |
+| `FC_PNG_MAX_H` | macro | `include/freedom_config.h:82` | `#define FC_PNG_MAX_H` |
+| `FC_PNG_PAGE_W` | macro | `include/freedom_config.h:20` | `#define FC_PNG_PAGE_W` |
+| `FC_PREVIEW_HOLD_MS` | macro | `include/freedom_config.h:44` | `#define FC_PREVIEW_HOLD_MS` |
+| `FC_PREVIEW_SCRIPT_BYTES` | macro | `include/freedom_config.h:43` | `#define FC_PREVIEW_SCRIPT_BYTES` |
+| `FC_SHC_MAX_QUERIES` | macro | `include/freedom_config.h:133` | `#define FC_SHC_MAX_QUERIES` |
+| `FC_SHC_MAX_TEXT_BYTES` | macro | `include/freedom_config.h:127` | `#define FC_SHC_MAX_TEXT_BYTES` |
+| `FC_SMOOTH_SCROLL_ANCHOR_MS` | macro | `include/freedom_config.h:47` | `#define FC_SMOOTH_SCROLL_ANCHOR_MS` |
+| `FC_SMOOTH_SCROLL_FRAME_MS` | macro | `include/freedom_config.h:32` | `#define FC_SMOOTH_SCROLL_FRAME_MS` |
+| `FC_SMOOTH_SCROLL_MS` | macro | `include/freedom_config.h:31` | `#define FC_SMOOTH_SCROLL_MS` |
+| `FC_TABLE_TRACK_MAX_PX` | macro | `include/freedom_config.h:165` | `#define FC_TABLE_TRACK_MAX_PX` |
+| `FC_TAB_OP_NET_BUDGET_MS` | macro | `include/freedom_config.h:148` | `#define FC_TAB_OP_NET_BUDGET_MS` |
+| `FC_TRUSTED_JS_BUDGET_MS` | macro | `include/freedom_config.h:63` | `#define FC_TRUSTED_JS_BUDGET_MS` |
+| `FC_TRUSTED_JS_HEAP_BYTES` | macro | `include/freedom_config.h:178` | `#define FC_TRUSTED_JS_HEAP_BYTES` |
+| `FC_TRUSTED_TASK_BUDGET_MS` | macro | `include/freedom_config.h:69` | `#define FC_TRUSTED_TASK_BUDGET_MS` |
+| `FC_UI_FONT_SIZE` | macro | `include/freedom_config.h:113` | `#define FC_UI_FONT_SIZE` |
+| `FC_WASM_HEAP_BYTES` | macro | `include/freedom_config.h:179` | `#define FC_WASM_HEAP_BYTES` |
+| `FC_WASM_INSN_PER_CALL` | macro | `include/freedom_config.h:171` | `#define FC_WASM_INSN_PER_CALL` |
+| `FC_WASM_MAX_IMPORTS` | macro | `include/freedom_config.h:172` | `#define FC_WASM_MAX_IMPORTS` |
+| `FC_WASM_MAX_MODULE_BYTES` | macro | `include/freedom_config.h:168` | `#define FC_WASM_MAX_MODULE_BYTES` |
+| `FC_WASM_MAX_PAGES` | macro | `include/freedom_config.h:169` | `#define FC_WASM_MAX_PAGES` |
+| `FC_WASM_STACK_BYTES` | macro | `include/freedom_config.h:170` | `#define FC_WASM_STACK_BYTES` |
+| `FC_WEBEXT_TASK_BUDGET_MS` | macro | `include/freedom_config.h:73` | `#define FC_WEBEXT_TASK_BUDGET_MS` |
+| `FC_WORKER_DATA_BYTES` | macro | `include/freedom_config.h:175` | `#define FC_WORKER_DATA_BYTES` |
+| `FREEDOM_CONFIG_H` | macro | `include/freedom_config.h:14` | `#define FREEDOM_CONFIG_H` |
+| `FREEDOM_GL_WIRE_H` | macro | `include/gl_wire.h:2` | `#define FREEDOM_GL_WIRE_H` |
+| `GLW_FLAG_ALPHA` | macro | `include/gl_wire.h:144` | `#define GLW_FLAG_ALPHA` |
+| `GLW_FLAG_DEPTH` | macro | `include/gl_wire.h:145` | `#define GLW_FLAG_DEPTH` |
+| `GLW_FLAG_STENCIL` | macro | `include/gl_wire.h:146` | `#define GLW_FLAG_STENCIL` |
+| `GLW_FLAG_WEBGL2` | macro | `include/gl_wire.h:143` | `#define GLW_FLAG_WEBGL2` |
+| `GLW_HDR_BYTES` | macro | `include/gl_wire.h:142` | `#define GLW_HDR_BYTES` |
+| `GLW_MAX_ARGS` | macro | `include/gl_wire.h:20` | `#define GLW_MAX_ARGS` |
+| `GLW_MAX_ATTRIBS` | macro | `include/gl_wire.h:26` | `#define GLW_MAX_ATTRIBS` |
+| `GLW_MAX_BUFFER` | macro | `include/gl_wire.h:25` | `#define GLW_MAX_BUFFER` |
+| `GLW_MAX_CONTEXTS` | macro | `include/gl_wire.h:147` | `#define GLW_MAX_CONTEXTS` |
+| `GLW_MAX_DIM` | macro | `include/gl_wire.h:22` | `#define GLW_MAX_DIM` |
+| `GLW_MAX_DRAW` | macro | `include/gl_wire.h:29` | `#define GLW_MAX_DRAW` |
+| `GLW_MAX_NAME` | macro | `include/gl_wire.h:24` | `#define GLW_MAX_NAME` |
+| `GLW_MAX_OBJECTS` | macro | `include/gl_wire.h:21` | `#define GLW_MAX_OBJECTS` |
+| `GLW_MAX_REPLY` | macro | `include/gl_wire.h:30` | `#define GLW_MAX_REPLY` |
+| `GLW_MAX_SHADER` | macro | `include/gl_wire.h:23` | `#define GLW_MAX_SHADER` |
+| `GLW_MAX_STREAM` | macro | `include/gl_wire.h:19` | `#define GLW_MAX_STREAM` |
+| `GLW_MAX_UNIFORM` | macro | `include/gl_wire.h:28` | `#define GLW_MAX_UNIFORM` |
+| `GLW_MAX_UNITS` | macro | `include/gl_wire.h:27` | `#define GLW_MAX_UNITS` |
 | `flags` | type_alias | `include/gl_wire.h:148` | `typedef struct glw_hdr { uint32_t ctx, w, h, flags;` |
 | `glw_cmd` | struct | `include/gl_wire.h:133` | `` |
 | `glw_hdr` | struct | `include/gl_wire.h:149` | `` |
@@ -30,6 +248,12 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `gpu_exec_run` | function | `include/gpu_proc.h:56` | `int gpu_exec_run(gpu_exec *x, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen, size_t *rcap);` |
 | `gpu_proc_main` | function | `include/gpu_proc.h:49` | `void gpu_proc_main(int in_fd, int out_fd);` |
 | `gpu_status` | enum | `include/gpu_proc.h:25` | `` |
+| `FREEDOM_GRID_TRACKS_H` | macro | `include/grid_tracks.h:2` | `#define FREEDOM_GRID_TRACKS_H` |
+| `gtk_columns` | function | `include/grid_tracks.h:39` | `double gtk_columns(gtk_mode mode, double avail, size_t ncols, double gap, const int *track, const int *minv, size_t...` |
+| `gtk_item` | struct | `include/grid_tracks.h:24` | `` |
+| `gtk_mode` | enum | `include/grid_tracks.h:18` | `` |
+| `gtk_needs` | function | `include/grid_tracks.h:33` | `unsigned gtk_needs(gtk_mode mode, const int *track, const int *minv, size_t ntrack, size_t ncols, size_t col, size_t...` |
+| `span` | type_alias | `include/grid_tracks.h:23` | `typedef struct gtk_item { size_t col, span;` |
 | `FREEDOM_GROUP_INDEX_H` | macro | `include/group_index.h:2` | `#define FREEDOM_GROUP_INDEX_H` |
 | `gi_build` | function | `include/group_index.h:20` | `size_t gi_build(const int *keys, size_t n, size_t nkeys, size_t *offs, size_t *items);` |
 | `group_index` | function | `include/group_index.h:9` | `* group_index (gi_) -- stable group-by of n items by an integer key, in CSR form, so a * per-group pass visits only...` |
@@ -55,21 +279,24 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `hcf_search_dirs_from_env` | function | `include/host_conf.h:38` | `void hcf_search_dirs_from_env(hcf_dirs *out);` |
 | `hcf_shipped_dir` | function | `include/host_conf.h:29` | `int hcf_shipped_dir(const char *exe, char *out, size_t cap);` |
 | `FREEDOM_HOSTBLOCK_H` | macro | `include/hostblock.h:2` | `#define FREEDOM_HOSTBLOCK_H` |
-| `hb_count` | function | `include/hostblock.h:85` | `size_t hb_count(const hb_set *s, hb_list list);` |
+| `hb_count` | function | `include/hostblock.h:86` | `size_t hb_count(const hb_set *s, hb_list list);` |
 | `hb_decision` | enum | `include/hostblock.h:37` | `` |
+| `hb_each` | function | `include/hostblock.h:90` | `void hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx);` |
 | `hb_free` | function | `include/hostblock.h:52` | `void hb_free(hb_set *s);` |
-| `hb_is_allowlisted` | function | `include/hostblock.h:75` | `int hb_is_allowlisted(const hb_set *s, const char *host);` |
+| `hb_is_allowlisted` | function | `include/hostblock.h:76` | `int hb_is_allowlisted(const hb_set *s, const char *host);` |
 | `hb_list` | enum | `include/hostblock.h:32` | `` |
+| `hb_lists` | function | `include/hostblock.h:93` | `int hb_lists(const hb_set *s, hb_list list, const char *host);` |
 | `hb_new` | function | `include/hostblock.h:49` | `hb_set *hb_new(void);` |
 | `hb_set` | type_alias | `include/hostblock.h:29` | `typedef struct hb_set hb_set;` |
 | `hb_status` | enum | `include/hostblock.h:42` | `` |
-| `walked` | function | `include/hostblock.h:65` | `* walked (the host, then without its first label, ...): any suffix on the allowlist * => HB_ALLOW (allow wins...` |
+| `walked` | function | `include/hostblock.h:66` | `* walked (the host, then without its first label, ...): any suffix on the allowlist * => HB_ALLOW (allow wins...` |
 | `FREEDOM_HOSTEDIT_H` | macro | `include/hostedit.h:2` | `#define FREEDOM_HOSTEDIT_H` |
 | `HE_MAX_HOST` | macro | `include/hostedit.h:32` | `#define HE_MAX_HOST` |
-| `he_cdn_kind` | function | `include/hostedit.h:62` | `he_cdn_kind_t he_cdn_kind(const char *url);` |
-| `he_cdn_kind_t` | enum | `include/hostedit.h:61` | `` |
+| `he_cdn_kind` | function | `include/hostedit.h:69` | `he_cdn_kind_t he_cdn_kind(const char *url);` |
+| `he_cdn_kind_t` | enum | `include/hostedit.h:68` | `` |
+| `he_edit` | enum | `include/hostedit.h:52` | `` |
 | `he_status` | enum | `include/hostedit.h:24` | `` |
-| `he_suggest` | function | `include/hostedit.h:55` | `int he_suggest(const char *text, const char *query, char results[][HE_MAX_HOST + 1], int max);` |
+| `he_suggest` | function | `include/hostedit.h:62` | `int he_suggest(const char *text, const char *query, char results[][HE_MAX_HOST + 1], int max);` |
 | `he_text_has_host` | function | `include/hostedit.h:46` | `int he_text_has_host(const char *text, const char *host);` |
 | `FREEDOM_HTML_PARSE_H` | macro | `include/html_parse.h:2` | `#define FREEDOM_HTML_PARSE_H` |
 | `HP_DEFAULT_MAX_BYTES` | macro | `include/html_parse.h:44` | `#define HP_DEFAULT_MAX_BYTES` |
@@ -238,6 +465,8 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `digest` | function | `include/js_crypto.h:10` | `* digest_fn is the native digest(algorithm, data). 0 on success, -1 on failure. */ int jcr_install(JSContext *ctx...` |
 | `FREEDOM_JS_CSSOM_H` | macro | `include/js_cssom.h:3` | `#define FREEDOM_JS_CSSOM_H` |
 | `jcso_install` | function | `include/js_cssom.h:14` | `int jcso_install(js_context *ctx);` |
+| `FREEDOM_JS_CSSRULE_H` | macro | `include/js_cssrule.h:10` | `#define FREEDOM_JS_CSSRULE_H` |
+| `jcu_install` | function | `include/js_cssrule.h:15` | `int jcu_install(js_context *ctx);` |
 | `FREEDOM_JS_DOC_ALL_H` | macro | `include/js_doc_all.h:3` | `#define FREEDOM_JS_DOC_ALL_H` |
 | `prototypes` | function | `include/js_doc_all.h:8` | `* prototypes (jrf_install). 0 or -1. */ int jda_install(js_context *ctx);` |
 | `FREEDOM_JS_DOM_H` | macro | `include/js_dom.h:2` | `#define FREEDOM_JS_DOM_H` |
@@ -267,234 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `processed` | type_alias | `include/js_dom.h:41` | `typedef struct jd_iframe_track { dom_node_id processed[JD_IFRAME_TRACK_MAX];` |
 | `run` | function | `include/js_dom.h:134` | `* run (no handler registered, or handlers ran without calling preventDefault()), * and 0 if a handler called...` |
 | `FREEDOM_JS_ENV_H` | macro | `include/js_env.h:2` | `#define FREEDOM_JS_ENV_H` |
-| `JE_READBACK_EXACT` | macro | `include/js_env.h:59` | `#define JE_READBACK_EXACT` |
-| `je_status` | enum | `include/js_env.h:27` | `` |
-| `poisoned` | function | `include/js_env.h:49` | `* readback is poisoned (deterministic within an origin, unlinkable across * sessions and across origins) to defeat...` |
-| `FREEDOM_JS_EVENT_MODEL_H` | macro | `include/js_event_model.h:3` | `#define FREEDOM_JS_EVENT_MODEL_H` |
-| `jev_install` | function | `include/js_event_model.h:10` | `int jev_install(js_context *ctx);` |
-| `AbortController` | function | `include/js_event_target.h:10` | `* AbortController (spec/js_event_target.md). */ #include "js_sandbox.h" /* After jev_install, before the DOM shims...` |
-| `FREEDOM_JS_EVENT_TARGET_H` | macro | `include/js_event_target.h:2` | `#define FREEDOM_JS_EVENT_TARGET_H` |
-| `FREEDOM_JS_EXT_H` | macro | `include/js_ext.h:2` | `#define FREEDOM_JS_EXT_H` |
-| `JX_MAX_LISTEN` | macro | `include/js_ext.h:23` | `#define JX_MAX_LISTEN` |
-| `JX_MAX_MSG` | macro | `include/js_ext.h:24` | `#define JX_MAX_MSG` |
-| `JX_MAX_PENDING` | macro | `include/js_ext.h:21` | `#define JX_MAX_PENDING` |
-| `JX_MAX_PENDING_BYTES` | macro | `include/js_ext.h:22` | `#define JX_MAX_PENDING_BYTES` |
-| `JX_MAX_QUEUE` | macro | `include/js_ext.h:19` | `#define JX_MAX_QUEUE` |
-| `JX_MAX_QUEUE_BYTES` | macro | `include/js_ext.h:20` | `#define JX_MAX_QUEUE_BYTES` |
-| `JX_NAME_LEN` | macro | `include/js_ext.h:18` | `#define JX_NAME_LEN` |
-| `ch` | function | `include/js_ext.h:46` | `* ch(string) queues one message (false past the bounds);` |
-| `ext` | type_alias | `include/js_ext.h:27` | `typedef struct jx_msg { uint16_t ext;` |
-| `jx_msg` | struct | `include/js_ext.h:28` | `` |
-| `jx_msgs_free` | function | `include/js_ext.h:58` | `void jx_msgs_free(jx_msg *m, size_t n);` |
-| `jx_port` | type_alias | `include/js_ext.h:25` | `typedef struct jx_port jx_port;` |
-| `jx_port_deliver` | function | `include/js_ext.h:62` | `int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len);` |
-| `jx_port_free` | function | `include/js_ext.h:41` | `void jx_port_free(jx_port *p);` |
-| `jx_port_new` | function | `include/js_ext.h:35` | `jx_port *jx_port_new(js_context *ctx);` |
-| `jx_port_push` | function | `include/js_ext.h:53` | `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len);` |
-| `jx_port_seq` | function | `include/js_ext.h:39` | `int32_t jx_port_seq(const jx_port *p);` |
-| `jx_port_set_seq` | function | `include/js_ext.h:40` | `void jx_port_set_seq(jx_port *p, int32_t seq);` |
-| `jx_port_take` | function | `include/js_ext.h:57` | `size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap);` |
-| `FREEDOM_JS_GEOM_H` | macro | `include/js_geom.h:2` | `#define FREEDOM_JS_GEOM_H` |
-| `JG_BOX` | macro | `include/js_geom.h:30` | `#define JG_BOX` |
-| `JG_COORD_MAX` | macro | `include/js_geom.h:26` | `#define JG_COORD_MAX` |
-| `JG_HEADER_N` | macro | `include/js_geom.h:27` | `#define JG_HEADER_N` |
-| `JG_MAX_DEPTH` | macro | `include/js_geom.h:25` | `#define JG_MAX_DEPTH` |
-| `JG_MAX_RECTS` | macro | `include/js_geom.h:24` | `#define JG_MAX_RECTS` |
-| `JG_OOF` | macro | `include/js_geom.h:31` | `#define JG_OOF` |
-| `JG_RECT_N` | macro | `include/js_geom.h:28` | `#define JG_RECT_N` |
-| `jg_add` | function | `include/js_geom.h:57` | `int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h);` |
-| `jg_add_box` | function | `include/js_geom.h:60` | `int jg_add_box(jg_table *t, dom_node_id node, double x, double y, double w, double h, int oof);` |
-| `jg_aggregate` | function | `include/js_geom.h:75` | `int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node), void *ctx);` |
-| `jg_decode` | function | `include/js_geom.h:87` | `int jg_decode(const int32_t *in, size_t n, jg_table *out);` |
-| `jg_encode` | function | `include/js_geom.h:81` | `int jg_encode(const jg_table *t, int32_t *out, size_t cap);` |
-| `jg_find` | function | `include/js_geom.h:67` | `const jg_rect *jg_find(const jg_table *t, dom_node_id node);` |
-| `jg_finish` | function | `include/js_geom.h:64` | `int jg_finish(jg_table *t);` |
-| `jg_free` | function | `include/js_geom.h:52` | `void jg_free(jg_table *t);` |
-| `jg_hash` | function | `include/js_geom.h:90` | `uint64_t jg_hash(const jg_table *t);` |
-| `jg_init` | function | `include/js_geom.h:49` | `void jg_init(jg_table *t);` |
-| `jg_rect` | struct | `include/js_geom.h:33` | `` |
-| `jg_table` | struct | `include/js_geom.h:40` | `` |
-| `jg_wire_len` | function | `include/js_geom.h:78` | `size_t jg_wire_len(const jg_table *t);` |
-| `node` | type_alias | `include/js_geom.h:32` | `typedef struct jg_rect { dom_node_id node;` |
-| `FREEDOM_JS_IDL_H` | macro | `include/js_idl.h:3` | `#define FREEDOM_JS_IDL_H` |
-| `jid_finish` | function | `include/js_idl.h:13` | `int jid_finish(js_context *ctx);` |
-| `jid_install` | function | `include/js_idl.h:9` | `int jid_install(js_context *ctx);` |
-| `FREEDOM_JS_INNER_TEXT_H` | macro | `include/js_inner_text.h:3` | `#define FREEDOM_JS_INNER_TEXT_H` |
-| `jit_install` | function | `include/js_inner_text.h:8` | `int jit_install(js_context *ctx);` |
-| `FREEDOM_JS_INTL_H` | macro | `include/js_intl.h:6` | `#define FREEDOM_JS_INTL_H` |
-| `ji_install` | function | `include/js_intl.h:16` | `int ji_install(js_context *ctx);` |
-| `FREEDOM_JS_LINK_H` | macro | `include/js_link.h:2` | `#define FREEDOM_JS_LINK_H` |
-| `accepted` | function | `include/js_link.h:20` | `* resource was accepted (load), 0 when refused (error), -1 when the link is gone (no event). */ typedef int...` |
-| `jl_fire` | function | `include/js_link.h:32` | `int jl_fire(js_context *ctx, dom_node_id h, int ok);` |
-| `jl_start` | function | `include/js_link.h:29` | `int jl_start(js_context *ctx, uint32_t id, dom_node_id h, const char *url, const char *dest);` |
-| `FREEDOM_JS_LOCATION_H` | macro | `include/js_location.h:2` | `#define FREEDOM_JS_LOCATION_H` |
-| `JD_HIST_MAX` | macro | `include/js_location.h:31` | `#define JD_HIST_MAX` |
-| `JD_SCROLL_N` | macro | `include/js_location.h:51` | `#define JD_SCROLL_N` |
-| `acting` | function | `include/js_location.h:66` | `* The caller MUST gate the raw target with ln_resolve before acting (Zero Trust). */ int...` |
-| `jd_pop_state` | function | `include/js_location.h:44` | `int jd_pop_state(js_context *ctx, int index);` |
-| `jd_take_history` | function | `include/js_location.h:38` | `char *jd_take_history(js_context *ctx, int *go);` |
-| `kind` | function | `include/js_location.h:48` | `* kind (srq_kind), y, behavior (srq_behavior), block (srq_block), element handle. Returns * 1 when one was pending...` |
-| `reads` | function | `include/js_location.h:25` | `* reads (NULL => only href is known, the rest fall back to stub defaults). Call after * jd_install, on the page's...` |
-| `url` | function | `include/js_location.h:55` | `* pushes url (resolved by the page's own same-origin check, dom.histTarget) as a new * entry of the page's history...` |
-| `FREEDOM_JS_MEDIA_H` | macro | `include/js_media.h:2` | `#define FREEDOM_JS_MEDIA_H` |
-| `NULL` | function | `include/js_media.h:25` | `* be NULL (drawImage(video) then draws nothing). Call before jn_seal. */ jd_status jm_install(js_context *ctx...` |
-| `FREEDOM_JS_MSE_H` | macro | `include/js_mse.h:2` | `#define FREEDOM_JS_MSE_H` |
-| `here` | function | `include/js_mse.h:10` | `* into segments here (fmp4) and stored, timed and played by the parent. js_media drives a <video> * whose source is...` |
-| `jme_state` | type_alias | `include/js_mse.h:21` | `typedef struct jme_state jme_state;` |
-| `jme_state_free` | function | `include/js_mse.h:23` | `void jme_state_free(jme_state *s);` |
-| `jme_state_new` | function | `include/js_mse.h:22` | `jme_state *jme_state_new(jme_request_fn fn, void *ctx);` |
-| `FREEDOM_JS_NATIVE_H` | macro | `include/js_native.h:12` | `#define FREEDOM_JS_NATIVE_H` |
-| `failure` | function | `include/js_native.h:22` | `* engine failure (the page then simply runs with the unsealed surface). */ int jn_seal(js_context *ctx);` |
-| `FREEDOM_JS_POLICY_H` | macro | `include/js_policy.h:2` | `#define FREEDOM_JS_POLICY_H` |
-| `allowlist` | function | `include/js_policy.h:34` | `* allowlist (e.g. hb_is_allowlisted over js.conf). Fails closed: an unknown mode * yields false. */ bool...` |
-| `jsp_mode` | enum | `include/js_policy.h:27` | `` |
-| `jsp_mode_str` | function | `include/js_policy.h:64` | `const char *jsp_mode_str(jsp_mode mode);` |
-| `jsp_present_trusted` | function | `include/js_policy.h:54` | `bool jsp_present_trusted(int host_allowlisted);` |
-| `jsp_trusted` | function | `include/js_policy.h:45` | `bool jsp_trusted(bool js_enabled, int host_allowlisted);` |
-| `membership` | function | `include/js_policy.h:16` | `* membership (the allowlist itself is matched by the hostblock module, which * already covers subdomains). No I/O...` |
-| `FREEDOM_JS_REFLECT_H` | macro | `include/js_reflect.h:2` | `#define FREEDOM_JS_REFLECT_H` |
-| `jrf_install` | function | `include/js_reflect.h:13` | `int jrf_install(js_context *ctx);` |
-| `jrf_install_navigator` | function | `include/js_reflect.h:17` | `int jrf_install_navigator(js_context *ctx);` |
-| `FREEDOM_JS_SANDBOX_H` | macro | `include/js_sandbox.h:2` | `#define FREEDOM_JS_SANDBOX_H` |
-| `JS_DEFAULT_MAX_SOURCE` | macro | `include/js_sandbox.h:66` | `#define JS_DEFAULT_MAX_SOURCE` |
-| `JS_DEFAULT_MEM_LIMIT` | macro | `include/js_sandbox.h:67` | `#define JS_DEFAULT_MEM_LIMIT` |
-| `JS_DEFAULT_STACK_LIMIT` | macro | `include/js_sandbox.h:70` | `#define JS_DEFAULT_STACK_LIMIT` |
-| `JS_DEFAULT_TIME_BUDGET` | macro | `include/js_sandbox.h:71` | `#define JS_DEFAULT_TIME_BUDGET` |
-| `JS_LOC_FILE_MAX` | macro | `include/js_sandbox.h:64` | `#define JS_LOC_FILE_MAX` |
-| `JS_MAX_STACK_LIMIT` | macro | `include/js_sandbox.h:69` | `#define JS_MAX_STACK_LIMIT` |
-| `JS_MIN_STACK_LIMIT` | macro | `include/js_sandbox.h:68` | `#define JS_MIN_STACK_LIMIT` |
-| `JS_MODULE_BYTES_MAX` | macro | `include/js_sandbox.h:126` | `#define JS_MODULE_BYTES_MAX` |
-| `JS_MODULE_MAX` | macro | `include/js_sandbox.h:125` | `#define JS_MODULE_MAX` |
-| `JS_PROFILE_PERIOD_MS` | macro | `include/js_sandbox.h:181` | `#define JS_PROFILE_PERIOD_MS` |
-| `JS_REALM_MAX` | macro | `include/js_sandbox.h:231` | `#define JS_REALM_MAX` |
-| `JS_REJECT_MAX` | macro | `include/js_sandbox.h:234` | `#define JS_REJECT_MAX` |
-| `JS_THROW_SLOTS` | macro | `include/js_sandbox.h:190` | `#define JS_THROW_SLOTS` |
-| `global` | function | `include/js_sandbox.h:197` | `* Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the...` |
-| `handle` | function | `include/js_sandbox.h:214` | `* as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive....` |
-| `js_context` | type_alias | `include/js_sandbox.h:47` | `typedef struct js_context js_context;` |
-| `js_context_free` | function | `include/js_sandbox.h:96` | `void js_context_free(js_context *ctx);` |
-| `js_limits` | struct | `include/js_sandbox.h:39` | `` |
-| `js_loc_from_stack` | function | `include/js_sandbox.h:161` | `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *line, int *col);` |
-| `js_prime_stack_limit` | function | `include/js_sandbox.h:79` | `void js_prime_stack_limit(void);` |
-| `js_profile_enable` | function | `include/js_sandbox.h:182` | `void js_profile_enable(js_context *ctx);` |
-| `js_profile_report` | function | `include/js_sandbox.h:183` | `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);` |
-| `js_pump_jobs` | function | `include/js_sandbox.h:211` | `int js_pump_jobs(js_context *ctx, int max_jobs);` |
-| `js_result` | struct | `include/js_sandbox.h:49` | `` |
-| `js_result_free` | function | `include/js_sandbox.h:203` | `void js_result_free(js_result *res);` |
-| `js_set_current_script` | function | `include/js_sandbox.h:223` | `void js_set_current_script(js_context *ctx, const char *src, const char *type);` |
-| `js_set_module_host` | function | `include/js_sandbox.h:139` | `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host);` |
-| `js_set_time_budget` | function | `include/js_sandbox.h:174` | `void js_set_time_budget(js_context *ctx, uint64_t budget_ms);` |
-| `js_stack_limit_for` | function | `include/js_sandbox.h:75` | `size_t js_stack_limit_for(size_t soft_stack);` |
-| `js_status` | enum | `include/js_sandbox.h:24` | `` |
-| `js_task_begin` | function | `include/js_sandbox.h:167` | `void js_task_begin(js_context *ctx);` |
-| `js_throws_report` | function | `include/js_sandbox.h:192` | `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);` |
-| `loaded` | function | `include/js_sandbox.h:134` | `* NULL when it cannot be loaded (policy refusal, network error, not JavaScript). */ typedef char...` |
-| `max_source_bytes` | type_alias | `include/js_sandbox.h:39` | `typedef struct js_limits { size_t max_source_bytes;` |
-| `out` | function | `include/js_sandbox.h:179` | `* into out (NUL-terminated, truncated at cap);` |
-| `silently` | function | `include/js_sandbox.h:187` | `* fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first...` |
-| `status` | type_alias | `include/js_sandbox.h:48` | `typedef struct js_result { js_status status;` |
-| `FREEDOM_JS_TRUSTED_H` | macro | `include/js_trusted.h:2` | `#define FREEDOM_JS_TRUSTED_H` |
-| `JT_WS_MAX` | macro | `include/js_trusted.h:51` | `#define JT_WS_MAX` |
-| `JT_WS_MAX_BYTES` | macro | `include/js_trusted.h:53` | `#define JT_WS_MAX_BYTES` |
-| `JT_WS_MAX_OPS` | macro | `include/js_trusted.h:52` | `#define JT_WS_MAX_OPS` |
-| `jt_take_opens` | function | `include/js_trusted.h:47` | `char *jt_take_opens(js_context *ctx);` |
-| `jt_take_storage` | function | `include/js_trusted.h:128` | `int jt_take_storage(js_context *ctx, char **out, size_t *len);` |
-| `jt_take_ws` | function | `include/js_trusted.h:110` | `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap);` |
-| `jt_ws_event` | function | `include/js_trusted.h:116` | `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);` |
-| `jt_ws_event_kind` | enum | `include/js_trusted.h:82` | `` |
-| `jt_ws_kind` | enum | `include/js_trusted.h:55` | `` |
-| `jt_ws_op` | struct | `include/js_trusted.h:75` | `` |
-| `jt_ws_ops_free` | function | `include/js_trusted.h:111` | `void jt_ws_ops_free(jt_ws_op *ops, size_t n);` |
-| `kind` | type_alias | `include/js_trusted.h:74` | `typedef struct jt_ws_op { int kind;` |
-| `null` | function | `include/js_trusted.h:24` | `* noopener semantics: it returns null (no cross-window reference, so no same-origin * channel) and only records up...` |
-| `parent` | function | `include/js_trusted.h:104` | `* socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);` |
-| `realm` | function | `include/js_trusted.h:131` | `* runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and...` |
-| `scripts` | function | `include/js_trusted.h:42` | `* scripts (the first geometry table only exists after them). Trusted page only. */ jd_status...` |
-| `FREEDOM_JS_URL_H` | macro | `include/js_url.h:3` | `#define FREEDOM_JS_URL_H` |
-| `ju_install` | function | `include/js_url.h:8` | `int ju_install(js_context *ctx);` |
-| `FREEDOM_JS_WASM_H` | macro | `include/js_wasm.h:2` | `#define FREEDOM_JS_WASM_H` |
-| `page` | function | `include/js_wasm.h:12` | `* Installed for a trusted page (allow.conf AND js.conf) only, before the page's scripts. */ /* Installs...` |
-| `FREEDOM_JS_WEBAUTHN_H` | macro | `include/js_webauthn.h:3` | `#define FREEDOM_JS_WEBAUTHN_H` |
-| `jwa_install` | function | `include/js_webauthn.h:13` | `int jwa_install(js_context *ctx);` |
-| `FREEDOM_JS_WEBGL_H` | macro | `include/js_webgl.h:2` | `#define FREEDOM_JS_WEBGL_H` |
-| `FREEDOM_JSON_LITE_H` | macro | `include/json_lite.h:2` | `#define FREEDOM_JSON_LITE_H` |
-| `JSL_COMMENTS` | macro | `include/json_lite.h:28` | `#define JSL_COMMENTS` |
-| `JSL_LARGE` | macro | `include/json_lite.h:29` | `#define JSL_LARGE` |
-| `JSL_MAX_DEPTH` | macro | `include/json_lite.h:21` | `#define JSL_MAX_DEPTH` |
-| `JSL_MAX_NODES` | macro | `include/json_lite.h:19` | `#define JSL_MAX_NODES` |
-| `JSL_MAX_NODES_LARGE` | macro | `include/json_lite.h:20` | `#define JSL_MAX_NODES_LARGE` |
-| `JSL_MAX_TEXT` | macro | `include/json_lite.h:18` | `#define JSL_MAX_TEXT` |
-| `expression` | function | `include/json_lite.h:74` | `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...` |
-| `jsl_at` | function | `include/json_lite.h:53` | `int jsl_at(const jsl_doc *d, int node, size_t i);` |
-| `jsl_doc` | type_alias | `include/json_lite.h:30` | `typedef struct jsl_doc jsl_doc;` |
-| `jsl_first` | function | `include/json_lite.h:57` | `int jsl_first(const jsl_doc *d, int node);` |
-| `jsl_free` | function | `include/json_lite.h:79` | `void jsl_free(jsl_doc *d);` |
-| `jsl_get` | function | `include/json_lite.h:68` | `int jsl_get(const jsl_doc *d, int node, const char *key);` |
-| `jsl_get_str` | function | `include/json_lite.h:71` | `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);` |
-| `jsl_key_at` | function | `include/json_lite.h:61` | `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);` |
-| `jsl_key_of` | function | `include/json_lite.h:65` | `const char *jsl_key_of(const jsl_doc *d, int child, size_t *len);` |
-| `jsl_len` | function | `include/json_lite.h:50` | `size_t jsl_len(const jsl_doc *d, int node);` |
-| `jsl_next` | function | `include/json_lite.h:58` | `int jsl_next(const jsl_doc *d, int child);` |
-| `jsl_num` | function | `include/json_lite.h:47` | `double jsl_num(const jsl_doc *d, int node);` |
-| `jsl_parse` | function | `include/json_lite.h:35` | `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);` |
-| `jsl_root` | function | `include/json_lite.h:38` | `int jsl_root(const jsl_doc *d);` |
-| `jsl_str` | function | `include/json_lite.h:44` | `const char *jsl_str(const jsl_doc *d, int node, size_t *len);` |
-| `FREEDOM_LAZY_LOAD_H` | macro | `include/lazy_load.h:2` | `#define FREEDOM_LAZY_LOAD_H` |
-| `FREEDOM_LINK_NAV_H` | macro | `include/link_nav.h:2` | `#define FREEDOM_LINK_NAV_H` |
-| `LN_MAX_FRAGMENT` | macro | `include/link_nav.h:38` | `#define LN_MAX_FRAGMENT` |
-| `LN_MAX_TARGET` | macro | `include/link_nav.h:33` | `#define LN_MAX_TARGET` |
-| `action` | type_alias | `include/link_nav.h:61` | `typedef struct ln_result { ln_action action;` |
-| `dropped` | function | `include/link_nav.h:36` | `* A longer fragment is dropped (stored as "");` |
-| `ln_action` | enum | `include/link_nav.h:40` | `` |
-| `ln_block_reason` | enum | `include/link_nav.h:54` | `` |
-| `ln_block_reason_text` | function | `include/link_nav.h:85` | `const char *ln_block_reason_text(ln_block_reason reason);` |
-| `ln_result` | struct | `include/link_nav.h:62` | `` |
-| `ln_status` | enum | `include/link_nav.h:70` | `` |
-| `ln_target_kind` | enum | `include/link_nav.h:46` | `` |
-| `FREEDOM_LINK_PREVIEW_H` | macro | `include/link_preview.h:2` | `#define FREEDOM_LINK_PREVIEW_H` |
-| `LP_TEXT_MAX` | macro | `include/link_preview.h:21` | `#define LP_TEXT_MAX` |
-| `kind` | type_alias | `include/link_preview.h:28` | `typedef struct lp_preview { lp_kind kind;` |
-| `lp_kind` | enum | `include/link_preview.h:23` | `` |
-| `lp_preview` | struct | `include/link_preview.h:29` | `` |
-| `lp_status` | enum | `include/link_preview.h:36` | `` |
-| `FREEDOM_LINK_SHEETS_H` | macro | `include/link_sheets.h:2` | `#define FREEDOM_LINK_SHEETS_H` |
-| `LKS_MAX` | macro | `include/link_sheets.h:16` | `#define LKS_MAX` |
-| `id` | type_alias | `include/link_sheets.h:32` | `typedef struct lks_entry { uint32_t id;` |
-| `lks_applies` | function | `include/link_sheets.h:67` | `int lks_applies(const lks_entry *e);` |
-| `lks_at` | function | `include/link_sheets.h:57` | `const lks_entry *lks_at(const lks_set *s, size_t i);` |
-| `lks_count` | function | `include/link_sheets.h:56` | `size_t lks_count(const lks_set *s);` |
-| `lks_deliver` | function | `include/link_sheets.h:64` | `int lks_deliver(lks_set *s, uint32_t id, const char *text, size_t len);` |
-| `lks_entry` | struct | `include/link_sheets.h:33` | `` |
-| `lks_free` | function | `include/link_sheets.h:48` | `void lks_free(lks_set *s);` |
-| `lks_item` | struct | `include/link_sheets.h:25` | `` |
-| `lks_new` | function | `include/link_sheets.h:47` | `lks_set *lks_new(void);` |
-| `lks_set` | type_alias | `include/link_sheets.h:44` | `typedef struct lks_set lks_set;` |
-| `lks_sync` | function | `include/link_sheets.h:53` | `int lks_sync(lks_set *s, const lks_item *items, size_t n);` |
-| `lks_take_new` | function | `include/link_sheets.h:60` | `const lks_entry *lks_take_new(lks_set *s);` |
-| `node` | type_alias | `include/link_sheets.h:25` | `typedef struct lks_item { uint32_t node;` |
-| `FREEDOM_LOCAL_STORE_H` | macro | `include/local_store.h:2` | `#define FREEDOM_LOCAL_STORE_H` |
-| `LS_HEADER_LEN` | macro | `include/local_store.h:30` | `#define LS_HEADER_LEN` |
-| `LS_KEY_LEN` | macro | `include/local_store.h:26` | `#define LS_KEY_LEN` |
-| `LS_MAX_PLAINTEXT` | macro | `include/local_store.h:32` | `#define LS_MAX_PLAINTEXT` |
-| `LS_NONCE_LEN` | macro | `include/local_store.h:28` | `#define LS_NONCE_LEN` |
-| `LS_OVERHEAD` | macro | `include/local_store.h:31` | `#define LS_OVERHEAD` |
-| `LS_SALT_LEN` | macro | `include/local_store.h:27` | `#define LS_SALT_LEN` |
-| `LS_TAG_LEN` | macro | `include/local_store.h:29` | `#define LS_TAG_LEN` |
-| `ls_aead` | enum | `include/local_store.h:34` | `` |
-| `ls_free` | function | `include/local_store.h:80` | `void ls_free(uint8_t *buf, size_t len);` |
-| `ls_status` | enum | `include/local_store.h:39` | `` |
-| `FREEDOM_MASK_CACHE_H` | macro | `include/mask_cache.h:2` | `#define FREEDOM_MASK_CACHE_H` |
-| `h` | type_alias | `include/mask_cache.h:17` | `typedef struct mkc_key { int w, h;` |
-| `mkc_bytes` | function | `include/mask_cache.h:48` | `size_t mkc_bytes(const mkc_cache *c);` |
-| `mkc_cache` | type_alias | `include/mask_cache.h:24` | `typedef struct mkc_cache mkc_cache;` |
-| `mkc_clear` | function | `include/mask_cache.h:35` | `void mkc_clear(mkc_cache *c);` |
-| `mkc_count` | function | `include/mask_cache.h:49` | `size_t mkc_count(const mkc_cache *c);` |
-| `mkc_free` | function | `include/mask_cache.h:32` | `void mkc_free(mkc_cache *c);` |
-| `mkc_get` | function | `include/mask_cache.h:39` | `const unsigned char *mkc_get(mkc_cache *c, const mkc_key *k, int *stride);` |
-| `mkc_key` | struct | `include/mask_cache.h:17` | `` |
-| `mkc_new` | function | `include/mask_cache.h:29` | `mkc_cache *mkc_new(size_t byte_budget, size_t max_entries);` |
-| `mkc_put` | function | `include/mask_cache.h:45` | `unsigned char *mkc_put(mkc_cache *c, const mkc_key *k, int stride);` |
-| `FREEDOM_MEDIA_CONVERT_H` | macro | `include/media_convert.h:2` | `#define FREEDOM_MEDIA_CONVERT_H` |
-| `MCV_MAX_CHANNELS` | macro | `include/media_convert.h:17` | `#define MCV_MAX_CHANNELS` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

@@ -50,7 +50,7 @@ Returns ms until the next save is due, or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_storage_flush`](#ext_storage_flush) (gui/bui_shared.h:549).
+> **Inherited:** Documentation from [`ext_storage_flush`](#ext_storage_flush) (gui/bui_shared.h:626).
 
 *Calls:* [`xa_storage_dump`](src.ext_api.c.md#xa_storage_dump), [`xp_save`](src.ext_persist.c.md#xp_save)
 
@@ -76,7 +76,7 @@ WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_backgrou
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`ext_bg_start`](#ext_bg_start) (gui/bui_shared.h:545).
+> **Inherited:** Documentation from [`ext_bg_start`](#ext_bg_start) (gui/bui_shared.h:622).
 
 ---
 
@@ -161,7 +161,7 @@ The user invoked ext's action on the page in front: activeTab for that tab (bui_
 | `w` | `browser_window *` |  |  |
 | `ext` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`ext_grant_active`](#ext_grant_active) (gui/bui_shared.h:557).
+> **Inherited:** Documentation from [`ext_grant_active`](#ext_grant_active) (gui/bui_shared.h:634).
 
 ---
 

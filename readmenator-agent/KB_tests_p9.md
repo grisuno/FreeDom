@@ -236,18 +236,21 @@ Previous: [KB_tests_p8.md](KB_tests_p8.md)
 - Layer: testing
 - Language: c
 - Symbols:
-  - `base_state` (function, line 14) `static void base_state(stp_state *s, idn_config *id)`
-  - `render` (function, line 25) `static char *render(const stp_state *s)`
-  - `find_input` (function, line 35) `static const char *find_input(const char *page, const char *name, const char *value)`
-  - `input_checked` (function, line 42) `static int input_checked(const char *page, const char *name, const char *value)`
-  - `test_renders_categories_token_and_state` (function, line 51) `static void test_renders_categories_token_and_state(void **state)`
-  - `test_escapes_user_strings` (function, line 99) `static void test_escapes_user_strings(void **state)`
-  - `test_render_fails_closed` (function, line 111) `static void test_render_fails_closed(void **state)`
-  - `test_parse_needs_token` (function, line 128) `static void test_parse_needs_token(void **state)`
-  - `test_parse_full_form` (function, line 148) `static void test_parse_full_form(void **state)`
-  - `test_parse_rejects_unknown_values` (function, line 170) `static void test_parse_rejects_unknown_values(void **state)`
-  - `test_token_helpers` (function, line 211) `static void test_token_helpers(void **state)`
-  - `main` (function, line 231) `int main(void)`
+  - `measure` (function, line 12) `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
+  - `base` (function, line 22) `static stp_state base(stp_cat cat)`
+  - `item` (function, line 38) `static const stp_item *item(stp_act a, int arg)`
+  - `has_label` (function, line 44) `static int has_label(const char *t)`
+  - `check_geometry` (function, line 50) `static void check_geometry(double w)`
+  - `test_every_category_lays_out` (function, line 69) `static void test_every_category_lays_out(void **state)`
+  - `test_state_is_shown` (function, line 83) `static void test_state_is_shown(void **state)`
+  - `test_sites` (function, line 101) `static void test_sites(void **state)`
+  - `test_search_spans_categories` (function, line 124) `static void test_search_spans_categories(void **state)`
+  - `test_scroll_moves_content_not_sidebar` (function, line 142) `static void test_scroll_moves_content_not_sidebar(void **state)`
+  - `test_keyboard_focus` (function, line 153) `static void test_keyboard_focus(void **state)`
+  - `test_wrap` (function, line 168) `static void test_wrap(void **state)`
+  - `test_query_only_chooses_the_category` (function, line 183) `static void test_query_only_chooses_the_category(void **state)`
+  - `test_hostile_sizes` (function, line 194) `static void test_hostile_sizes(void **state)`
+  - `main` (function, line 212) `int main(void)`
 - Depends on: `include/settings_page.h`
 
 ## tests/test_sha2.c
@@ -411,7 +414,12 @@ Previous: [KB_tests_p8.md](KB_tests_p8.md)
   - `test_inline_root_style_belongs_to_the_box` (function, line 359) `static void test_inline_root_style_belongs_to_the_box(void **state)`
   - `test_internal_style_sheet` (function, line 377) `static void test_internal_style_sheet(void)`
   - `test_internal_style_sheet_cmocka` (function, line 407) `static void test_internal_style_sheet_cmocka(void **state)`
-  - `main` (function, line 412) `int main(void)`
+  - `parse_ok` (function, line 412) `static sv_image *parse_ok(const char *m)`
+  - `test_gradients` (function, line 420) `static void test_gradients(void **state)`
+  - `test_use` (function, line 446) `static void test_use(void **state)`
+  - `test_use_bomb` (function, line 461) `static void test_use_bomb(void **state)`
+  - `test_clip_mask_image` (function, line 476) `static void test_clip_mask_image(void **state)`
+  - `main` (function, line 497) `int main(void)`
 - Depends on: `include/svg_render.h`
 
 

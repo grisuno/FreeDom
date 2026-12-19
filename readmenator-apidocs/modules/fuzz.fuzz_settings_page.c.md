@@ -17,15 +17,19 @@ flowchart LR
     n_fuzz_fuzz_settings_page_c__LLVMFuzzerTestOneInput(["LLVMFuzzerTestOneInput"])
     n_include_about_page_h__ab_canonical["about_page.ab_canonical"]
     n_include_about_page_h__ab_query_len["about_page.ab_query_len"]
-    n_include_settings_page_h__stp_parse["settings_page.stp_parse"]
-    n_include_settings_page_h__stp_render["settings_page.stp_render"]
+    n_include_settings_page_h__stp_build["settings_page.stp_build"]
+    n_include_settings_page_h__stp_hit["settings_page.stp_hit"]
+    n_include_settings_page_h__stp_step["settings_page.stp_step"]
     n_src_about_page_c__ab_classify["about_page.ab_classify"]
+    n_src_settings_page_c__stp_cat_from_query["settings_page.stp_cat_from_query"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_settings_page_c__LLVMFuzzerTestOneInput -.-> n_include_about_page_h__ab_canonical
     n_fuzz_fuzz_settings_page_c__LLVMFuzzerTestOneInput -.-> n_include_about_page_h__ab_query_len
-    n_fuzz_fuzz_settings_page_c__LLVMFuzzerTestOneInput -.-> n_include_settings_page_h__stp_parse
-    n_fuzz_fuzz_settings_page_c__LLVMFuzzerTestOneInput -.-> n_include_settings_page_h__stp_render
+    n_fuzz_fuzz_settings_page_c__LLVMFuzzerTestOneInput -.-> n_include_settings_page_h__stp_build
+    n_fuzz_fuzz_settings_page_c__LLVMFuzzerTestOneInput -.-> n_include_settings_page_h__stp_hit
+    n_fuzz_fuzz_settings_page_c__LLVMFuzzerTestOneInput -.-> n_include_settings_page_h__stp_step
     n_fuzz_fuzz_settings_page_c__LLVMFuzzerTestOneInput -.-> n_src_about_page_c__ab_classify
+    n_fuzz_fuzz_settings_page_c__LLVMFuzzerTestOneInput -.-> n_src_settings_page_c__stp_cat_from_query
     n_fuzz_fuzz_settings_page_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -35,7 +39,7 @@ flowchart LR
 
 ### `LLVMFuzzerTestOneInput`
 
-`function` | [fuzz/fuzz_settings_page.c:18](../../fuzz/fuzz_settings_page.c#L18)
+`function` | [fuzz/fuzz_settings_page.c:31](../../fuzz/fuzz_settings_page.c#L31)
 
 ```c
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
@@ -50,6 +54,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`ab_canonical`](include.about_page.h.md#ab_canonical), [`ab_query_len`](include.about_page.h.md#ab_query_len), [`stp_parse`](include.settings_page.h.md#stp_parse), [`stp_render`](include.settings_page.h.md#stp_render), [`ab_classify`](src.about_page.c.md#ab_classify), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`ab_canonical`](include.about_page.h.md#ab_canonical), [`ab_query_len`](include.about_page.h.md#ab_query_len), [`stp_build`](include.settings_page.h.md#stp_build), [`stp_hit`](include.settings_page.h.md#stp_hit), [`stp_step`](include.settings_page.h.md#stp_step), [`ab_classify`](src.about_page.c.md#ab_classify), [`stp_cat_from_query`](src.settings_page.c.md#stp_cat_from_query), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

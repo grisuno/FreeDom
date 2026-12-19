@@ -33,6 +33,18 @@ repl_edges replaced_edges(const rd_doc *doc, const rd_block *b, double cb_w) {
     return e;
 }
 
+double repl_avail(const rd_doc *doc, const rd_block *b, const repl_edges *e, double content_w, int flexed) {
+    double used = content_w - repl_edges_x(e);
+    if (b->box_w_pct <= 0) return used < 1.0 ? 1.0 : used;
+    if (!flexed) {
+        const pv_box_def *d = (doc != NULL && b->own_box_id >= 0) ? rd_box_at(doc, (size_t)b->own_box_id) : NULL;
+        used = content_w * (double)b->box_w_pct / 1000.0;
+        if (d != NULL && d->box_sizing == CSS_BOXS_BORDER) used -= e->bl + e->pl + e->pr + e->br;
+    }
+    if (used < 1.0) used = 1.0;
+    return used * 1000.0 / (double)b->box_w_pct;
+}
+
 double repl_edges_x(const repl_edges *e) {
     return e->ml + e->bl + e->pl + e->pr + e->br + e->mr;
 }

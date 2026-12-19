@@ -188,7 +188,7 @@ int interp_align_kw(const char *v, int allow_auto, int allow_dist) {
     while (*v == ' ') ++v;
     if (allow_auto && csel_ci_eq(v, "auto")) return CSS_AK_AUTO;
     /* `normal` behaves as stretch for flex and grid items (Box Align 3 6.3). */
-    if (!allow_dist && csel_ci_eq(v, "normal")) return CSS_AK_STRETCH;
+    if (csel_ci_eq(v, "normal")) return CSS_AK_STRETCH;
     if (csel_ci_eq(v, "self-start") || csel_ci_eq(v, "left")) return CSS_AK_START;
     if (csel_ci_eq(v, "self-end") || csel_ci_eq(v, "right")) return CSS_AK_END;
     if (csel_ci_eq(v, "stretch")) return CSS_AK_STRETCH;
@@ -1495,7 +1495,7 @@ int expand_font(const char *val, css_decl *dst, int cap,
                        size_t contentcap) {
     const char *p = val;
     char tok[CSS_TOK_MAX];
-    int style = 0, weight = 0, variant = -1;
+    int style = 0, weight = CSS_WEIGHT_NORMAL, variant = -1;
 
     if (css_wide_keyword(val)) {
         static const int SLOTS[] = { P_STYLE, P_WEIGHT, P_FONT_VARIANT, P_FONTSIZE, P_FONTABS,
@@ -1511,8 +1511,8 @@ int expand_font(const char *val, css_decl *dst, int cap,
         if (csel_ci_eq(tok, "normal")) continue;  /* ambiguous reset: leave unset */
         if (csel_ci_eq(tok, "italic") || csel_ci_eq(tok, "oblique")) { style = 1; continue; }
         if (csel_ci_eq(tok, "small-caps")) { variant = CSS_FV_SMALL_CAPS; continue; }
-        if (csel_ci_eq(tok, "bold") || csel_ci_eq(tok, "bolder")) { weight = 1; continue; }
-        if (csel_ci_eq(tok, "lighter")) { weight = 0; continue; }
+        if (csel_ci_eq(tok, "bold") || csel_ci_eq(tok, "bolder")) { weight = CSS_WEIGHT_BOLD; continue; }
+        if (csel_ci_eq(tok, "lighter")) { weight = CSS_WEIGHT_NORMAL; continue; }
         {   /* a bare 100..900 number is a weight (a size always carries a unit) */
             const char *q = tok;
             int all_digits = (*q != '\0');

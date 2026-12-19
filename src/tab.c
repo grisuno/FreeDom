@@ -138,6 +138,25 @@ void tab_refresh_alive(tab *t) {
     /* r == 0: still running, liveness unchanged. */
 }
 
+/* The link table: [nhref][n], each href as a field, then n (node, index) pairs. */
+static int read_links(int fd, pv_links *l) {
+    uint32_t h[2];
+    if (tab_read_full(fd, h, sizeof h) != 0 || h[0] > FC_LINKS_MAX || h[1] > FC_LINKS_MAX) return -1;
+    for (uint32_t i = 0; i < h[0]; ++i) {
+        char *s = NULL;
+        size_t n = 0;
+        if (read_field(fd, &s, &n) != 0) return -1;
+        int ok = s != NULL && pv_links_href(l, s, n) == (int)i;
+        free(s);
+        if (!ok) return -1;
+    }
+    for (uint32_t i = 0; i < h[1]; ++i) {
+        int32_t e[2];
+        if (tab_read_full(fd, e, sizeof e) != 0 || pv_links_add(l, (dom_node_id)e[0], e[1]) != 0) return -1;
+    }
+    return 0;
+}
+
 /* Read one length-prefixed owned field from the child, capped against
  * amplification. *out is NUL-terminated. */
 int read_field(int fd, char **out, size_t *out_len) {
@@ -567,7 +586,8 @@ static int read_view_raw(int fd, pv_view **out) {
         for (int k = 0; k < PV_MASK_GEO_N; ++k) bd.mask_geo[k] = f[268 + k];
         bd.oof_inline = (f[278] != 0);
         bd.vcenter = (f[279] != 0);
-        bd.holds_floats = (f[280] != 0);
+        bd.clear = (f[281] >= CSS_CLEAR_LEFT && f[281] <= CSS_CLEAR_BOTH) ? f[281] : 0;
+        bd.holds_floats = (f[280] == 2 || f[280] == 3) ? f[280] : (f[280] != 0);
         if (bd.mask_geo[CSS_MG_REPEAT] < CSS_BGR_UNSET || bd.mask_geo[CSS_MG_REPEAT] > CSS_BGR_ROUND)
             bd.mask_geo[CSS_MG_REPEAT] = CSS_BGR_UNSET;
         if (bd.mask_geo[CSS_MG_SIZE] < 0 || bd.mask_geo[CSS_MG_SIZE] > CSS_BGS_CONTAIN)
@@ -634,7 +654,7 @@ static int read_view_raw(int fd, pv_view **out) {
         if (tab_read_full(fd, &nc, sizeof nc) != 0) { pv_free(v); return -1; }
         if (nc > PV_MAX_CONTAINERS_WIRE) { pv_free(v); return -1; }
         for (size_t ci = 0; ci < nc; ++ci) {
-            int32_t cf[30 + 3 * PV_GRID_TRACKS];
+            int32_t cf[31 + 3 * PV_GRID_TRACKS];
             if (tab_read_full(fd, cf, sizeof cf) != 0) { pv_free(v); return -1; }
             pv_cont_def cd;
             memset(&cd, 0, sizeof cd);
@@ -657,6 +677,7 @@ static int read_view_raw(int fd, pv_view **out) {
             cd.anon_row      = cf[k++];
             cd.is_table      = cf[k++];
             cd.box_own       = (cf[k++] != 0) ? 1 : 0;
+            cd.is_item       = (cf[k++] != 0) ? 1 : 0;
             cd.item_grow       = cf[k++];
             cd.item_shrink     = cf[k++];
             cd.item_basis      = cf[k++];
@@ -681,7 +702,7 @@ static int read_view_raw(int fd, pv_view **out) {
             /* A hostile minimum is a length like any other: clamped, never trusted. */
             for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) {
                 int m = cf[k++];
-                cd.col_min[gk] = (m < 0) ? 0 : (m > CSS_LEN_MAX) ? CSS_LEN_MAX : m;
+                cd.col_min[gk] = (m < 0) ? 0 : (m > CSS_TMIN_AUTO) ? CSS_LEN_MAX : m;
             }
             /* A hostile worker cannot make the parent chain point outside the
              * table: an out-of-range parent degrades the container to top level
@@ -741,6 +762,8 @@ static int read_view_raw(int fd, pv_view **out) {
             if (bad) { pv_free(v); return -1; }
         }
     }
+
+    if (read_links(fd, &v->links) != 0) { pv_free(v); return -1; }
 
     *out = v;
     return 0;

@@ -316,8 +316,7 @@ void toggle_choice(browser_window *w, const rd_block *ctl) {
  * The caller is responsible for the follow-up redraw. */
 void submit_form(browser_window *w, const rd_block *rep) {
     if (w->doc == NULL || rep == NULL) return;
-    if (w->caps.js && w->live.tab_worker != NULL && rep->node_id != DOM_NODE_NONE && rep->form_id >= 0
-        && !w->config_page) {
+    if (w->caps.js && w->live.tab_worker != NULL && rep->node_id != DOM_NODE_NONE && rep->form_id >= 0) {
         iq_item it;
         iq_item_init(&it, IQ_SUBMIT, (int)rep->node_id);   /* the submit event, then submit_form_now */
         input_post(w, &it);
@@ -356,35 +355,6 @@ void submit_form_now(browser_window *w, const rd_block *rep) {
         fields[nf].name = b->name;
         fields[nf].value = value;
         nf++;
-    }
-
-    /* The internal configuration page submits to itself: the fields become the query of
-     * about:config, which do_load applies. No network and no fm_build (its target is not https). */
-    {
-        if (w->config_page && w->cur_top == NULL) {
-            char q[3072];
-            size_t qn = 0;
-            int full = 0;
-            for (size_t i = 0; i < nf && !full; ++i) {
-                size_t need = strlen(fields[i].name) + 3 * strlen(fields[i].value) + 3;
-                if (qn + need >= sizeof q - 16) { full = 1; break; }
-                qn += (size_t)snprintf(q + qn, sizeof q - qn, "%s%s=", qn ? "&" : "", fields[i].name);
-                for (const unsigned char *c = (const unsigned char *)fields[i].value; *c != '\0'; ++c) {
-                    int plain = (*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z')
-                             || (*c >= '0' && *c <= '9') || *c == '-' || *c == '.' || *c == '_' || *c == '~';
-                    qn += (size_t)snprintf(q + qn, sizeof q - qn, plain ? "%c" : "%%%02X",
-                                           plain ? (int)*c : (unsigned)*c);
-                }
-            }
-            if (full) {
-                browser_set_status(&w->bs, "The configuration values are too long.", now_ms());
-                return;
-            }
-            char target[3200];
-            snprintf(target, sizeof target, "about:preferences?%s", q);
-            do_load(w, target);
-            return;
-        }
     }
 
     const char *base = browser_current_url(&w->bs);
@@ -501,9 +471,6 @@ static void draw_menu(cairo_t *cr, browser_window *w) {
  * strip height (0 when nothing is hovered) so the toast can stack above it. */
 static double draw_hover_url(cairo_t *cr, browser_window *w) {
     if (w->hover_href == NULL) return 0.0;
-    /* The settings page's category links are followed internally (follow_link), never
-     * judged by ln_resolve: no strip rather than a false "Blocked". */
-    if (w->config_page && ab_classify(w->hover_href, NULL) == AB_PREFERENCES) return 0.0;
     lp_preview p;
     if (lp_describe(browser_current_url(&w->bs), w->hover_href, &p) != LP_OK) return 0.0;
     double bottom = (double)w->height - (w->fip_open ? CHL_FIND_H : 0.0);
@@ -715,7 +682,9 @@ static void paint(browser_window *w) {
     cairo_clip(cr);
 
     w->content_total_h = 0.0;  /* each branch sets the real height; 0 => no scrollbar */
-    if (w->doc != NULL) {
+    if (settings_shown(w)) {
+        settings_paint(cr, w, content_top, content_h);
+    } else if (w->doc != NULL) {
         w->fip_painting = w->fip_open;
         paint_structured(cr, w, content_top, content_h);
         w->fip_painting = 0;

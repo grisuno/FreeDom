@@ -387,6 +387,123 @@ static double pv_auto_definite_h(const css_style *cs, pv_def_h in) {
     return (h > 0.0) ? h : 0.0;
 }
 
+static int css_width_declared(const css_style *cs) {
+    return (cs->width != CSS_LEN_UNSET && cs->width != CSS_LEN_AUTO)
+        || cs->pct[CSS_PCT_WIDTH] > 0;
+}
+
+static int attr_type_is(const char *type, size_t tl, const char *want) {
+    return type != NULL && tl == strlen(want) && csel_ci_eq(want, type);
+}
+
+/* The box the UA sheet gives a form control. */
+typedef enum ua_face { UA_FACE_NONE = 0, UA_FACE_FIELD, UA_FACE_AREA, UA_FACE_BUTTON, UA_FACE_SELECT } ua_face;
+
+static ua_face input_face(lxb_dom_element_t *el, lxb_tag_id_t t) {
+    static const char *const none[] = { "checkbox", "radio", "hidden", "image", "range", "color", "file" };
+    if (t == LXB_TAG_TEXTAREA) return UA_FACE_AREA;
+    if (t == LXB_TAG_SELECT) return UA_FACE_SELECT;
+    if (t == LXB_TAG_BUTTON) return UA_FACE_BUTTON;
+    if (t != LXB_TAG_INPUT) return UA_FACE_NONE;
+    size_t tl = 0;
+    const char *type = (const char *)lxb_dom_element_get_attribute(el, (const lxb_char_t *)"type", 4, &tl);
+    for (size_t i = 0; i < sizeof none / sizeof *none; ++i)
+        if (attr_type_is(type, tl, none[i])) return UA_FACE_NONE;
+    return (attr_type_is(type, tl, "submit") || attr_type_is(type, tl, "button") ||
+            attr_type_is(type, tl, "reset")) ? UA_FACE_BUTTON : UA_FACE_FIELD;
+}
+
+/* Firefox's forms.css, filled into whatever the author left undeclared. With no border, background
+ * or radius of the author's the control keeps its native look: the same 2px frame drawn as a 1px
+ * ring, its inner pixel added to the padding. Once the author touches one, the frame is the sheet's
+ * `2px inset` (a button's, `2px outset`). */
+static void ua_control_box(css_style *cs, ua_face face) {
+    static const int pad[][2] = {   /* block, inline */
+        [UA_FACE_FIELD] = { 1, 2 }, [UA_FACE_AREA] = { 2, 2 },
+        [UA_FACE_BUTTON] = { 1, 4 }, [UA_FACE_SELECT] = { 1, 4 },
+    };
+    const int button = face == UA_FACE_BUTTON, text = face == UA_FACE_FIELD || face == UA_FACE_AREA;
+    int *bw[4] = { &cs->border_top_width, &cs->border_right_width,
+                   &cs->border_bottom_width, &cs->border_left_width };
+    int *bs[4] = { &cs->border_top_style, &cs->border_right_style,
+                                &cs->border_bottom_style, &cs->border_left_style };
+    int *bc[4] = { &cs->border_top_color, &cs->border_right_color,
+                   &cs->border_bottom_color, &cs->border_left_color };
+    int *pd[4] = { &cs->pad_top, &cs->pad_right, &cs->pad_bottom, &cs->pad_left };
+    static const int pc[4] = { CSS_PCT_PAD_TOP, CSS_PCT_PAD_RIGHT, CSS_PCT_PAD_BOTTOM, CSS_PCT_PAD_LEFT };
+    int native = cs->background == -1 && cs->bg_grad_n < 2 && cs->bg_image_url[0] == '\0' &&
+                 cs->border_radius == CSS_LEN_UNSET;
+    for (int i = 0; i < 4; ++i)
+        if (*bw[i] != CSS_LEN_UNSET || *bs[i] != CSS_BST_UNSET || *bc[i] != -1) native = 0;
+    for (int i = 0; i < 4; ++i) {
+        if (*pd[i] == CSS_LEN_UNSET && cs->pct[pc[i]] == 0) *pd[i] = pad[face][i & 1];
+        if (native && *pd[i] != CSS_LEN_UNSET) *pd[i] += 1;
+        if (*bs[i] == CSS_BST_UNSET && *bw[i] != 0)
+            *bs[i] = native ? CSS_BST_SOLID : button ? CSS_BST_OUTSET : CSS_BST_INSET;
+        if (*bw[i] == CSS_LEN_UNSET && *bs[i] != CSS_BST_NONE) *bw[i] = native ? 1 : 2;
+        if (*bc[i] == -1) *bc[i] = PV_UA_BUTTON_EDGE;
+    }
+    if (cs->background == -1 && cs->bg_grad_n < 2 && cs->bg_image_url[0] == '\0')
+        cs->background = text ? PV_UA_FIELD_BG : PV_UA_BUTTON_FACE;
+    if (!text && cs->box_sizing == CSS_BOXS_UNSET) cs->box_sizing = CSS_BOXS_BORDER;
+    if (native)
+        cs->border_radius = cs->border_radius_tr = cs->border_radius_br = cs->border_radius_bl =
+            text ? PV_UA_FIELD_RADIUS : PV_UA_BUTTON_RADIUS;
+}
+
+/* A flex column that stretches its items across its width. */
+static int column_stretches(const css_style *cs) {
+    return cs->display == CSS_DISP_FLEX && cs->flex_direction == CSS_FD_COLUMN &&
+           (cs->align_items == CSS_AK_UNSET || cs->align_items == CSS_AK_STRETCH);
+}
+
+/* An item of such a column is blockified (Display 3 2.7) and, with an auto width and no auto
+ * margin, as wide as the column (Flexbox 8.3): an inline-block or a native field shrank to its
+ * text instead. */
+static void blockify_column_item(lxb_dom_element_t *el, css_style *cs) {
+    if (is_out_of_flow(cs) ||
+        (cs->align_self != CSS_AK_UNSET && cs->align_self != CSS_AK_AUTO && cs->align_self != CSS_AK_STRETCH))
+        return;
+    lxb_tag_id_t t = lxb_dom_element_tag_id(el);
+    if (t != LXB_TAG_BUTTON && input_face(el, t) != UA_FACE_NONE) {
+        if (cs->width != CSS_LEN_UNSET || cs->pct[CSS_PCT_WIDTH] != 0 ||
+            cs->margin_left == CSS_LEN_AUTO || cs->margin_right == CSS_LEN_AUTO) return;
+        cs->width = -((cs->margin_left != CSS_LEN_UNSET ? cs->margin_left : 0) +
+                      (cs->margin_right != CSS_LEN_UNSET ? cs->margin_right : 0));
+        cs->pct[CSS_PCT_WIDTH] = 1000;
+        cs->box_sizing = CSS_BOXS_BORDER;
+    } else if (cs->display == CSS_DISP_INLINE_BLOCK) {
+        cs->display = CSS_DISP_BLOCK;
+    }
+}
+
+/* UA sheet: fieldset { margin: 0 2px; border: 2px groove; padding: .35em .75em .625em } (HTML 15.3.13), side by side
+ * and only where the author said nothing: `border:0` removes the frame. */
+static void ua_fieldset(css_style *cs, double font) {
+    enum { UA_FIELDSET_BORDER = 2, UA_FIELDSET_MARGIN = 2,
+           UA_FIELDSET_RGB = 0xE9E9ED };
+    double em = (font > 0.0) ? font : CL_INITIAL_FONT_SIZE;
+    int *bw[4] = { &cs->border_top_width, &cs->border_right_width,
+                   &cs->border_bottom_width, &cs->border_left_width };
+    int *bs[4] = { &cs->border_top_style, &cs->border_right_style,
+                   &cs->border_bottom_style, &cs->border_left_style };
+    int *bc[4] = { &cs->border_top_color, &cs->border_right_color,
+                   &cs->border_bottom_color, &cs->border_left_color };
+    int *pd[4] = { &cs->pad_top, &cs->pad_right, &cs->pad_bottom, &cs->pad_left };
+    const int pc[4] = { CSS_PCT_PAD_TOP, CSS_PCT_PAD_RIGHT, CSS_PCT_PAD_BOTTOM, CSS_PCT_PAD_LEFT };
+    static const double pad_em[4] = { 0.35, 0.75, 0.625, 0.75 };
+    for (int i = 0; i < 4; ++i) {
+        if (*bw[i] == CSS_LEN_UNSET && *bs[i] == CSS_BST_UNSET) {
+            *bw[i] = UA_FIELDSET_BORDER;
+            *bs[i] = CSS_BST_GROOVE;
+            *bc[i] = UA_FIELDSET_RGB;
+        }
+        if (*pd[i] == CSS_LEN_UNSET && cs->pct[pc[i]] == 0) *pd[i] = (int)(pad_em[i] * em + 0.5);
+    }
+    if (cs->margin_left == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_LEFT] == 0) cs->margin_left = UA_FIELDSET_MARGIN;
+    if (cs->margin_right == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_RIGHT] == 0) cs->margin_right = UA_FIELDSET_MARGIN;
+}
+
 static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in) {
     /* No box of its own: its children's containing block is its parent's. */
     if (cs->display == CSS_DISP_CONTENTS) return in;
@@ -513,12 +630,13 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
         return scratch;
     }
     /* The computed display of the nearest resolved ancestor, for `display:inherit`. */
-    int parent_disp = CSS_DISP_UNSET, parent_disp_inline = 0;
+    int parent_disp = CSS_DISP_UNSET, parent_disp_inline = 0, parent_stretches = 0;
     if (cur != NULL) {
         long h = pv_cache_find(cache, (const lxb_dom_node_t *)cur);
         if (h >= 0) {
             parent_disp = cache->style[h].display;
             parent_disp_inline = cache->style[h].display_inline;
+            parent_stretches = column_stretches(&cache->style[h]);
         }
     }
 
@@ -528,11 +646,25 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
     for (size_t k = n; k-- > 0; ) {
         cvr_table own = { 0 };
         cs = cch_element_style_path(cache != NULL ? cache->path : NULL, stack[k], sheet, inherited, vars, cb_h.cq, &own);
+        if (cs.inherit != 0) {
+            const lxb_dom_element_t *up = (k + 1 < n) ? stack[k + 1] : cur;
+            long ph = (up != NULL) ? pv_cache_find(cache, (const lxb_dom_node_t *)up) : -1;
+            css_inherit_from(&cs, ph >= 0 ? &cache->style[ph] : NULL);
+        }
         pv_apply_pres_hints(stack[k], &cs);
+        /* UA sheet: `slot { display: contents }` (HTML 15.3.10) -- what it holds is laid out as its
+         * parent's own children. */
+        if (cs.display == CSS_DISP_UNSET && lxb_dom_element_tag_id(stack[k]) == LXB_TAG_SLOT)
+            cs.display = CSS_DISP_CONTENTS;
+        if (lxb_dom_element_tag_id(stack[k]) == LXB_TAG_FIELDSET) ua_fieldset(&cs, inherited);
         if (cs.display == CSS_DISP_INHERIT) {
             cs.display = (css_display)parent_disp;
             cs.display_inline = parent_disp_inline;
         }
+        if (parent_stretches) blockify_column_item(stack[k], &cs);
+        ua_face face = input_face(stack[k], lxb_dom_element_tag_id(stack[k]));
+        if (face != UA_FACE_NONE) ua_control_box(&cs, face);
+        parent_stretches = column_stretches(&cs);
         parent_disp = cs.display;
         parent_disp_inline = cs.display_inline;
         {
@@ -657,10 +789,6 @@ int is_inline_container_style(const css_style *cs) {
 }
 
 /* A width the author declared: a length, a percentage or an intrinsic keyword. */
-static int css_width_declared(const css_style *cs) {
-    return (cs->width != CSS_LEN_UNSET && cs->width != CSS_LEN_AUTO)
-        || cs->pct[CSS_PCT_WIDTH] > 0;
-}
 
 /* The parent element's own display is flex or grid (an AUTHOR container, as opposed
  * to the anonymous row synthesised around inline-level siblings). */
@@ -715,11 +843,12 @@ static int clears_floats(const css_style *cs) {
 static int contains_floats(const lxb_dom_node_t *node, const css_style *cs,
                            const css_sheet *sheet, pv_style_cache *cache) {
     if (node->type != LXB_DOM_NODE_TYPE_ELEMENT) return 0;
+    if (cs->display == CSS_DISP_FLEX && flex_column_flows_as_block(node, cs, sheet, cache)) return 3;
     /* A float's own height comes from its band: its box must not push the flow below it. */
     if (cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT) return 0;
     if (cs->overflow_x > CSS_OF_VISIBLE || cs->overflow_y > CSS_OF_VISIBLE ||
         cs->display == CSS_DISP_INLINE_BLOCK || is_out_of_flow(cs) ||
-        parent_is_author_container(node, sheet, cache)) return 1;
+        parent_is_author_container(node, sheet, cache)) return 2;
     if (cs->content_after_on || cs->content_after_str[0] != '\0') {
         css_style ps = cached_pseudo_style(lxb_dom_interface_element((lxb_dom_node_t *)node), sheet,
                                            cache, CSS_PSEUDO_AFTER);
@@ -760,13 +889,6 @@ int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs
         r->def[id].display = CSS_DISP_INLINE_BLOCK;
         r->def[id].line_align = inherited_line_align(node, sheet, cache);
     }
-    /* The native button face has rounded corners; an author background or border replaces
-     * the whole face, corners included (CSS UI 4 7.2), so the radius cannot be a UA rule. */
-    if (id >= 0 && r->count > before && node->type == LXB_DOM_NODE_TYPE_ELEMENT &&
-        node_tag(node) == LXB_TAG_BUTTON && cs->border_radius == CSS_LEN_UNSET &&
-        cs->background == PV_UA_BUTTON_FACE && cs->border_top_color == PV_UA_BUTTON_EDGE)
-        r->def[id].border_radius = r->def[id].border_radius_tr = r->def[id].border_radius_br =
-            r->def[id].border_radius_bl = PV_UA_BUTTON_RADIUS;
     /* The hypothetical box that decides an out-of-flow box's static position keeps the
      * element's own display (CSS 2.1 10.3.7): inline-level stays on the line. */
     if (id >= 0 && r->count > before && is_out_of_flow(cs))
@@ -817,7 +939,9 @@ css_style cached_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet,
     long h = pv_cache_find(cache, (const lxb_dom_node_t *)el);
     double fs = (h >= 0) ? cache->font_size[h] : CL_INITIAL_FONT_SIZE;
     const cvr_chain *vars = (h >= 0) ? cache->vars[h] : NULL;
-    return cch_pseudo_style(el, sheet, which, fs, vars);
+    css_style ps = cch_pseudo_style(el, sheet, which, fs, vars);
+    css_inherit_from(&ps, h >= 0 ? &cache->style[h] : NULL);
+    return ps;
 }
 
 /* True iff the element itself is out of flow (position:absolute/fixed) or
@@ -841,6 +965,8 @@ int subtree_is_oof(const lxb_dom_node_t *el, const css_sheet *sheet,
     return 0;
 }
 
+static int px_or_0(int v) { return (v > 0 && v <= CSS_LEN_MAX) ? v : 0; }
+
 /* Overrides the intrinsic dimensions of a replaced element (iw, ih) with the
  * element's OWN resolved CSS width/height when each is a positive px. auto,
  * percent and unset are left untouched: percent has no containing block in this
@@ -854,8 +980,15 @@ void apply_css_replaced_size(lxb_dom_element_t *el, const css_sheet *sheet,
                                     pv_style_cache *cache, int *iw, int *ih) {
     const css_style *own = cached_element_style_ref(el, sheet, cache);
     int aw = *iw, ah = *ih;                       /* the attributes (or -1) */
-    if (own->width  > 0 && own->width  <= CSS_LEN_MAX) *iw = own->width;
-    if (own->height > 0 && own->height <= CSS_LEN_MAX) *ih = own->height;
+    int ex = 0, ey = 0;                           /* what a border-box size holds besides the content */
+    if (own->box_sizing == CSS_BOXS_BORDER) {
+        ex = px_or_0(own->pad_left) + px_or_0(own->pad_right)
+           + px_or_0(own->border_left_width) + px_or_0(own->border_right_width);
+        ey = px_or_0(own->pad_top) + px_or_0(own->pad_bottom)
+           + px_or_0(own->border_top_width) + px_or_0(own->border_bottom_width);
+    }
+    if (own->width  > 0 && own->width  <= CSS_LEN_MAX) *iw = own->width  > ex ? own->width  - ex : 1;
+    if (own->height > 0 && own->height <= CSS_LEN_MAX) *ih = own->height > ey ? own->height - ey : 1;
     /* An author `auto` outranks the width/height attributes (zero-specificity hints,
      * HTML 15.4.3). What the attributes still give is the aspect-ratio hint: one axis
      * declared and the other auto keeps their ratio (`img{height:auto}` beside

@@ -516,6 +516,7 @@ double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk) {
     double mr = bx_lp_px(d->box_r, 0, 0.0) - box_pad_px(d->pad_r, d->pad_r_pct, 0.0);
     double bw = (double)d->box_w;
     if (d->box_sizing != CSS_BOXS_BORDER) bw += pl + pr;
+    else if (bw < pl + pr) bw = pl + pr;   /* the content box is never negative */
     return bw + (ml > 0.0 ? ml : 0.0) + (mr > 0.0 ? mr : 0.0);
 }
 
@@ -563,6 +564,16 @@ static int top_block_cont(const rd_doc *doc, const rd_block *bk) {
     if (top < 0) return -1;
     const pv_cont_def *td = rd_cont_at(doc, (size_t)top);
     return (td != NULL && !td->anon_row) ? top : -1;
+}
+
+/* A line of nothing but collapsible white space does not exist (CSS 2.1 16.6.1). */
+static int blank_row(const rc_layout *M, const rc_row *r) {
+    for (size_t k = r->first; k < r->first + r->count; ++k) {
+        const rc_frag *f = &M->frags[k];
+        if (f->repl != NULL || f->text == NULL) return 0;
+        if (f->len > 1 || (f->len == 1 && f->text[0] != ' ')) return 0;
+    }
+    return 1;
 }
 
 /* inline_root: -2 = the measure does not spend inline boxes' padding/border (the callers
@@ -668,6 +679,7 @@ static double measure_runs_w(cairo_t *cr, const browser_window *w,
     for (size_t r = 0; r < M.nrow; ++r) {
         const rc_row *rr = &M.rows[r];
         if (rr->count == 0 || rr->first + rr->count > M.nfrag) continue;
+        if (blank_row(&M, rr)) continue;
         const rc_frag *last = &M.frags[rr->first + rr->count - 1];
         double lw = last->x + last->width;
         if (lw > maxw) maxw = lw;
@@ -746,6 +758,8 @@ static double item_inner_inset_ex(const rd_doc *doc, size_t b0, size_t b1, int r
         double acc = 0.0;
         int reached = 0;
         int id = bk->block_id;
+        if (id != stop && empty_atom_outer_w(doc, bk) > 0.0)
+            id = rd_box_at(doc, (size_t)id)->parent_id;   /* spent by the text measure too */
         for (size_t steps = 0; id >= 0 && (size_t)id < nbox && steps <= nbox; ++steps) {
             if (id == stop) { reached = 1; break; }
             const pv_box_def *d = rd_box_at(doc, (size_t)id);
@@ -791,6 +805,16 @@ double measure_item_content_w(cairo_t *cr, const browser_window *w,
  * Same helper for both paths, so the two cannot answer differently again. */
 /* The used width cap of a run / a box: the tighter of its `width` and its
  * `max-width`, each its own <length-percentage> (bx_width_cap2). */
+double run_cap_in_box(const rc_state *s, const rd_doc *doc, const rd_block *b, double avail_w) {
+    if (s->box_depth > 0 && b->block_node != DOM_NODE_NONE && (b->box_w_pct != 0 || b->box_mw_pct != 0)) {
+        int id = s->box_stack[s->box_depth - 1].block_id;
+        const pv_box_def *d = (id >= 0) ? rd_box_at(doc, (size_t)id) : NULL;
+        /* A blockified inline (an absolute <span>) is its own box below the block it names. */
+        if (d != NULL && id == b->block_id && d->node_id != DOM_NODE_NONE && b->block_node <= d->node_id) return 0.0;
+    }
+    return run_width_cap(b, avail_w);
+}
+
 double run_width_cap(const rd_block *b, double avail_w) {
     return bx_width_cap2(b->box_w, b->box_w_pct, b->box_mw, b->box_mw_pct, avail_w);
 }
@@ -815,6 +839,12 @@ double cont_gap_px(cairo_t *cr, const browser_window *w, const ui_theme *th,
     if (cd->gap >= 0) return (double)cd->gap;
     if (!cd->anon_row || cd->gap != PV_GAP_WORD_SPACE || cr == NULL) return 0.0;
     return block_space_px(cr, w, th, doc, rd_at(doc, first_run));
+}
+
+/* The least outer width of an item: an empty one with a negative margin pulls the next over it. */
+double item_least_w(const item_sides *sd) {
+    double m = sd->ml + sd->mr;
+    return (m < 0.0) ? m : 1.0;
 }
 
 double item_declared_basis(const rd_doc *doc, const item_sides *sd,
@@ -952,7 +982,7 @@ double flex_item_basis(cairo_t *cr, const browser_window *w,
                  + item_inner_inset(doc, b0, b1, sd->box)
                  + sd->pl + sd->pr + sd->bl + sd->br + edges;
     if (basis > content_w) basis = content_w;
-    if (basis < 1.0) basis = 1.0;
+    if (basis < item_least_w(sd)) basis = item_least_w(sd);
     return basis;
 }
 

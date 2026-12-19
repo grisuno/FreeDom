@@ -1,10 +1,10 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 535 modules, 7711 documented entities, documentation coverage 41.6% (3182/7650 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 551 modules, 8015 documented entities, documentation coverage 42.1% (3346/7954 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
-Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
+Languages: c (326), h (197), inc (3), js (1), py (19), sh (5)
 
 ## Modules
 
@@ -108,44 +108,48 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 
 | Module | Summary | Types | Callables | Coverage |
 |---|---|---|---|---|
-| [`gui/browser_ui.c`](modules/gui.browser_ui.c.md) |  | 0 | 21 | 45.5% |
+| [`gui/browser_ui.c`](modules/gui.browser_ui.c.md) |  | 0 | 22 | 47.8% |
 | [`gui/browser_ui_internal.h`](modules/gui.browser_ui_internal.h.md) |  | 8 | 19 | 53.6% |
-| [`gui/bui_border.c`](modules/gui.bui_border.c.md) | bui_border -- the four borders of a box (CSS Backgrounds 3 section 5). | 0 | 8 | 33.3% |
-| [`gui/bui_boxes.c`](modules/gui.bui_boxes.c.md) |  | 0 | 19 | 25.0% |
+| [`gui/bui_bfc.c`](modules/gui.bui_bfc.c.md) |  | 0 | 8 | 55.6% |
+| [`gui/bui_border.c`](modules/gui.bui_border.c.md) | bui_border -- the four borders of a box (CSS Backgrounds 3 section 5). | 0 | 7 | 37.5% |
+| [`gui/bui_boxes.c`](modules/gui.bui_boxes.c.md) |  | 0 | 23 | 29.2% |
 | [`gui/bui_chrome.c`](modules/gui.bui_chrome.c.md) |  | 0 | 35 | 52.8% |
-| [`gui/bui_clamp.c`](modules/gui.bui_clamp.c.md) | bui_clamp -- line-clamp (CSS Overflow 4 "line-clamp"): a block keeps its first N line boxes | 0 | 2 | 66.7% |
+| [`gui/bui_clamp.c`](modules/gui.bui_clamp.c.md) | bui_clamp -- line-clamp (CSS Overflow 4 "line-clamp"): a block keeps its first N line boxes | 0 | 3 | 50.0% |
 | [`gui/bui_container.c`](modules/gui.bui_container.c.md) |  | 0 | 15 | 12.5% |
 | [`gui/bui_control.c`](modules/gui.bui_control.c.md) | bui_control -- native form controls: their font, sizes and painting. | 0 | 15 | 87.5% |
+| [`gui/bui_defer.c`](modules/gui.bui_defer.c.md) |  | 0 | 9 | 40.0% |
 | [`gui/bui_docflow.c`](modules/gui.bui_docflow.c.md) |  | 0 | 12 | 23.1% |
 | [`gui/bui_events.c`](modules/gui.bui_events.c.md) |  | 0 | 19 | 50.0% |
-| [`gui/bui_export.c`](modules/gui.bui_export.c.md) |  | 0 | 23 | 41.7% |
+| [`gui/bui_export.c`](modules/gui.bui_export.c.md) |  | 0 | 24 | 40.0% |
 | [`gui/bui_ext.c`](modules/gui.bui_ext.c.md) |  | 0 | 7 | 37.5% |
 | [`gui/bui_fetch.c`](modules/gui.bui_fetch.c.md) |  | 0 | 37 | 57.9% |
 | [`gui/bui_flow.c`](modules/gui.bui_flow.c.md) |  | 0 | 12 | 38.5% |
-| [`gui/bui_frame.c`](modules/gui.bui_frame.c.md) |  | 0 | 10 | 36.4% |
+| [`gui/bui_frame.c`](modules/gui.bui_frame.c.md) |  | 1 | 10 | 33.3% |
 | [`gui/bui_freebug.c`](modules/gui.bui_freebug.c.md) |  | 0 | 16 | 11.8% |
+| [`gui/bui_grow.c`](modules/gui.bui_grow.c.md) | A nested flex container is laid out before the line it sits on has a height. | 0 | 2 | 66.7% |
 | [`gui/bui_hit.c`](modules/gui.bui_hit.c.md) |  | 0 | 25 | 34.6% |
-| [`gui/bui_items.c`](modules/gui.bui_items.c.md) |  | 0 | 39 | 42.5% |
+| [`gui/bui_items.c`](modules/gui.bui_items.c.md) |  | 0 | 41 | 42.9% |
 | [`gui/bui_keys.c`](modules/gui.bui_keys.c.md) |  | 0 | 12 | 46.2% |
-| [`gui/bui_layout.h`](modules/gui.bui_layout.h.md) |  | 34 | 43 | 55.1% |
-| [`gui/bui_load.c`](modules/gui.bui_load.c.md) |  | 0 | 51 | 57.7% |
+| [`gui/bui_layout.h`](modules/gui.bui_layout.h.md) |  | 38 | 43 | 54.9% |
+| [`gui/bui_load.c`](modules/gui.bui_load.c.md) |  | 0 | 52 | 58.5% |
 | [`gui/bui_mask_img.c`](modules/gui.bui_mask_img.c.md) | bui_mask_img -- paints a mask-image: url() layer into a mask surface. | 0 | 1 | 50.0% |
 | [`gui/bui_media.c`](modules/gui.bui_media.c.md) |  | 0 | 13 | 42.9% |
 | [`gui/bui_menu.c`](modules/gui.bui_menu.c.md) |  | 0 | 9 | 30.0% |
 | [`gui/bui_minsize.c`](modules/gui.bui_minsize.c.md) | Min-content sizes of flex items and the automatic minimum they give (CSS Sizing 3 section 5, Flexbox 1 section 4.5 and 9.9.1). spec/flex_layout.md. | 0 | 1 | 100.0% |
 | [`gui/bui_mse.c`](modules/gui.bui_mse.c.md) |  | 0 | 11 | 58.3% |
 | [`gui/bui_nav.c`](modules/gui.bui_nav.c.md) |  | 0 | 28 | 58.6% |
-| [`gui/bui_oof.c`](modules/gui.bui_oof.c.md) |  | 0 | 25 | 15.4% |
-| [`gui/bui_paint.c`](modules/gui.bui_paint.c.md) |  | 0 | 22 | 21.7% |
+| [`gui/bui_oof.c`](modules/gui.bui_oof.c.md) |  | 0 | 24 | 20.0% |
+| [`gui/bui_paint.c`](modules/gui.bui_paint.c.md) |  | 0 | 23 | 25.0% |
 | [`gui/bui_popup.c`](modules/gui.bui_popup.c.md) |  | 1 | 12 | 21.4% |
-| [`gui/bui_replaced.c`](modules/gui.bui_replaced.c.md) |  | 0 | 8 | 33.3% |
-| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 1 | 425 | 3.5% |
-| [`gui/bui_stack.c`](modules/gui.bui_stack.c.md) |  | 0 | 26 | 29.6% |
+| [`gui/bui_replaced.c`](modules/gui.bui_replaced.c.md) |  | 0 | 9 | 30.0% |
+| [`gui/bui_settings.c`](modules/gui.bui_settings.c.md) |  | 4 | 23 | 25.0% |
+| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 1 | 468 | 6.8% |
+| [`gui/bui_stack.c`](modules/gui.bui_stack.c.md) |  | 0 | 31 | 34.4% |
 | [`gui/bui_tabs.c`](modules/gui.bui_tabs.c.md) |  | 0 | 23 | 58.3% |
-| [`gui/bui_text.c`](modules/gui.bui_text.c.md) |  | 0 | 26 | 44.4% |
+| [`gui/bui_text.c`](modules/gui.bui_text.c.md) |  | 0 | 27 | 46.4% |
 | [`gui/bui_theme.c`](modules/gui.bui_theme.c.md) |  | 0 | 6 | 85.7% |
 | [`gui/bui_valign.c`](modules/gui.bui_valign.c.md) | Freedom - vertical-align inside one line box (CSS 2.1 10.8.1, spec/page_view.md). | 0 | 8 | 100.0% |
-| [`gui/bui_window.h`](modules/gui.bui_window.h.md) |  | 26 | 47 | 55.4% |
+| [`gui/bui_window.h`](modules/gui.bui_window.h.md) |  | 26 | 49 | 55.3% |
 | [`gui/freedom_view.c`](modules/gui.freedom_view.c.md) |  | 0 | 2 | 0.0% |
 | [`gui/ui_render.c`](modules/gui.ui_render.c.md) |  | 1 | 6 | 37.5% |
 
@@ -162,16 +166,16 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/box_blur.h`](modules/include.box_blur.h.md) | Gaussian blur of an 8-bit alpha mask by three box passes per axis (spec/box_blur.md). | 0 | 4 | 60.0% |
 | [`include/box_hit.h`](modules/include.box_hit.h.md) |  | 2 | 0 | 33.3% |
 | [`include/box_style.h`](modules/include.box_style.h.md) |  | 12 | 19 | 65.6% |
-| [`include/box_tree.h`](modules/include.box_tree.h.md) |  | 5 | 30 | 41.7% |
+| [`include/box_tree.h`](modules/include.box_tree.h.md) |  | 5 | 31 | 43.2% |
 | [`include/browser.h`](modules/include.browser.h.md) |  | 3 | 24 | 50.0% |
 | [`include/cached_fetch.h`](modules/include.cached_fetch.h.md) |  | 0 | 3 | 50.0% |
 | [`include/canvas2d.h`](modules/include.canvas2d.h.md) |  | 4 | 47 | 25.0% |
 | [`include/chrome_layout.h`](modules/include.chrome_layout.h.md) |  | 10 | 31 | 57.1% |
 | [`include/compositor.h`](modules/include.compositor.h.md) |  | 5 | 5 | 90.9% |
-| [`include/css.h`](modules/include.css.h.md) |  | 72 | 79 | 71.7% |
+| [`include/css.h`](modules/include.css.h.md) |  | 72 | 96 | 68.0% |
 | [`include/css_atrule.h`](modules/include.css_atrule.h.md) |  | 2 | 8 | 63.6% |
-| [`include/css_box.h`](modules/include.css_box.h.md) |  | 0 | 27 | 0.0% |
-| [`include/css_chain.h`](modules/include.css_chain.h.md) |  | 3 | 10 | 28.6% |
+| [`include/css_box.h`](modules/include.css_box.h.md) |  | 0 | 28 | 3.4% |
+| [`include/css_chain.h`](modules/include.css_chain.h.md) |  | 4 | 12 | 41.2% |
 | [`include/css_color.h`](modules/include.css_color.h.md) |  | 3 | 3 | 42.9% |
 | [`include/css_computed.h`](modules/include.css_computed.h.md) |  | 1 | 5 | 42.9% |
 | [`include/css_counter.h`](modules/include.css_counter.h.md) |  | 4 | 15 | 35.0% |
@@ -183,7 +187,7 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/css_mask.h`](modules/include.css_mask.h.md) | CSS Masking 1, alpha gradients only (spec/css_mask.md). | 4 | 5 | 50.0% |
 | [`include/css_mq.h`](modules/include.css_mq.h.md) |  | 4 | 7 | 75.0% |
 | [`include/css_nest.h`](modules/include.css_nest.h.md) |  | 1 | 5 | 57.1% |
-| [`include/css_select.h`](modules/include.css_select.h.md) |  | 12 | 32 | 62.2% |
+| [`include/css_select.h`](modules/include.css_select.h.md) |  | 12 | 35 | 62.5% |
 | [`include/css_text.h`](modules/include.css_text.h.md) |  | 0 | 16 | 0.0% |
 | [`include/css_values.h`](modules/include.css_values.h.md) | Single owner of CSS value interpretation for colors and backgrounds. | 0 | 8 | 33.3% |
 | [`include/css_vars.h`](modules/include.css_vars.h.md) |  | 4 | 14 | 73.7% |
@@ -192,7 +196,7 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/dnr.h`](modules/include.dnr.h.md) |  | 4 | 12 | 23.5% |
 | [`include/dnr_regex.h`](modules/include.dnr_regex.h.md) |  | 2 | 7 | 50.0% |
 | [`include/doc_title.h`](modules/include.doc_title.h.md) | doc_title -- the <title> of a received document that has not been laid out yet | 0 | 2 | 100.0% |
-| [`include/dom.h`](modules/include.dom.h.md) |  | 4 | 30 | 51.4% |
+| [`include/dom.h`](modules/include.dom.h.md) |  | 4 | 32 | 54.1% |
 | [`include/dom_debug.h`](modules/include.dom_debug.h.md) |  | 0 | 3 | 75.0% |
 | [`include/download.h`](modules/include.download.h.md) |  | 1 | 7 | 11.1% |
 | [`include/exact_key.h`](modules/include.exact_key.h.md) | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | 1 | 7 | 88.9% |
@@ -203,6 +207,7 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/fb_cmdline.h`](modules/include.fb_cmdline.h.md) |  | 2 | 15 | 61.1% |
 | [`include/fb_panes.h`](modules/include.fb_panes.h.md) |  | 1 | 10 | 75.0% |
 | [`include/find_text.h`](modules/include.find_text.h.md) |  | 8 | 9 | 44.4% |
+| [`include/flat_tree.h`](modules/include.flat_tree.h.md) |  | 1 | 6 | 62.5% |
 | [`include/flex_layout.h`](modules/include.flex_layout.h.md) |  | 10 | 38 | 55.1% |
 | [`include/fmp4.h`](modules/include.fmp4.h.md) |  | 7 | 6 | 14.3% |
 | [`include/form.h`](modules/include.form.h.md) |  | 7 | 3 | 27.3% |
@@ -210,14 +215,15 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/frame_clock.h`](modules/include.frame_clock.h.md) |  | 2 | 4 | 14.3% |
 | [`include/frame_host.h`](modules/include.frame_host.h.md) |  | 3 | 30 | 73.5% |
 | [`include/freebug.h`](modules/include.freebug.h.md) |  | 4 | 13 | 72.2% |
-| [`include/freedom_config.h`](modules/include.freedom_config.h.md) |  | 0 | 52 | 83.0% |
+| [`include/freedom_config.h`](modules/include.freedom_config.h.md) |  | 0 | 55 | 83.9% |
 | [`include/gl_wire.h`](modules/include.gl_wire.h.md) |  | 9 | 24 | 47.1% |
 | [`include/gpu_proc.h`](modules/include.gpu_proc.h.md) |  | 3 | 8 | 66.7% |
+| [`include/grid_tracks.h`](modules/include.grid_tracks.h.md) | Column track sizing by content (CSS Grid 1 sections 11.3 to 11.8). | 3 | 2 | 50.0% |
 | [`include/group_index.h`](modules/include.group_index.h.md) |  | 0 | 2 | 33.3% |
 | [`include/hls.h`](modules/include.hls.h.md) |  | 4 | 6 | 54.5% |
 | [`include/host_conf.h`](modules/include.host_conf.h.md) |  | 1 | 8 | 60.0% |
-| [`include/hostblock.h`](modules/include.hostblock.h.md) |  | 4 | 5 | 50.0% |
-| [`include/hostedit.h`](modules/include.hostedit.h.md) |  | 2 | 4 | 57.1% |
+| [`include/hostblock.h`](modules/include.hostblock.h.md) |  | 4 | 7 | 50.0% |
+| [`include/hostedit.h`](modules/include.hostedit.h.md) |  | 3 | 4 | 62.5% |
 | [`include/html_parse.h`](modules/include.html_parse.h.md) |  | 6 | 19 | 50.0% |
 | [`include/http_cache.h`](modules/include.http_cache.h.md) |  | 5 | 13 | 21.1% |
 | [`include/identity.h`](modules/include.identity.h.md) |  | 3 | 18 | 40.9% |
@@ -231,6 +237,7 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/js_canvas.h`](modules/include.js_canvas.h.md) |  | 0 | 2 | 66.7% |
 | [`include/js_crypto.h`](modules/include.js_crypto.h.md) | js_crypto (jcr_) -- crypto.subtle over webcrypto (spec/webcrypto.md). | 0 | 1 | 50.0% |
 | [`include/js_cssom.h`](modules/include.js_cssom.h.md) | js_cssom -- CSSStyleDeclaration objects shaped like Firefox's (spec/js_cssom.md). | 0 | 1 | 100.0% |
+| [`include/js_cssrule.h`](modules/include.js_cssrule.h.md) |  | 0 | 1 | 50.0% |
 | [`include/js_doc_all.h`](modules/include.js_doc_all.h.md) | js_doc_all -- document.all, the one [[IsHTMLDDA]] object of the platform (spec/js_doc_all.md). | 0 | 1 | 50.0% |
 | [`include/js_dom.h`](modules/include.js_dom.h.md) |  | 5 | 20 | 34.6% |
 | [`include/js_env.h`](modules/include.js_env.h.md) |  | 1 | 2 | 25.0% |
@@ -245,8 +252,10 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/js_location.h`](modules/include.js_location.h.md) |  | 0 | 8 | 44.4% |
 | [`include/js_media.h`](modules/include.js_media.h.md) |  | 0 | 1 | 0.0% |
 | [`include/js_mse.h`](modules/include.js_mse.h.md) |  | 1 | 3 | 20.0% |
+| [`include/js_named.h`](modules/include.js_named.h.md) |  | 0 | 1 | 50.0% |
 | [`include/js_native.h`](modules/include.js_native.h.md) |  | 0 | 1 | 0.0% |
 | [`include/js_policy.h`](modules/include.js_policy.h.md) |  | 1 | 5 | 42.9% |
+| [`include/js_range.h`](modules/include.js_range.h.md) | js_range -- Range, StaticRange and Selection (DOM Standard 5, spec/js_range.md). | 0 | 1 | 100.0% |
 | [`include/js_reflect.h`](modules/include.js_reflect.h.md) |  | 0 | 2 | 66.7% |
 | [`include/js_sandbox.h`](modules/include.js_sandbox.h.md) |  | 6 | 31 | 55.3% |
 | [`include/js_trusted.h`](modules/include.js_trusted.h.md) |  | 4 | 12 | 35.3% |
@@ -274,7 +283,7 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/net_realm.h`](modules/include.net_realm.h.md) |  | 4 | 5 | 20.0% |
 | [`include/os_sandbox.h`](modules/include.os_sandbox.h.md) |  | 4 | 10 | 46.7% |
 | [`include/page_load.h`](modules/include.page_load.h.md) |  | 4 | 7 | 41.7% |
-| [`include/page_view.h`](modules/include.page_view.h.md) |  | 19 | 111 | 55.7% |
+| [`include/page_view.h`](modules/include.page_view.h.md) |  | 22 | 116 | 56.1% |
 | [`include/pdf_export.h`](modules/include.pdf_export.h.md) |  | 1 | 8 | 30.0% |
 | [`include/perf_trace.h`](modules/include.perf_trace.h.md) |  | 5 | 11 | 52.9% |
 | [`include/popup_link.h`](modules/include.popup_link.h.md) |  | 6 | 9 | 50.0% |
@@ -284,7 +293,7 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/pres_hints.h`](modules/include.pres_hints.h.md) | pres_hints (ph_) -- HTML presentational attributes as zero-specificity style. | 0 | 9 | 80.0% |
 | [`include/profile.h`](modules/include.profile.h.md) |  | 3 | 5 | 22.2% |
 | [`include/psl_data.h`](modules/include.psl_data.h.md) |  | 0 | 0 | 0.0% |
-| [`include/render_doc.h`](modules/include.render_doc.h.md) |  | 6 | 21 | 46.4% |
+| [`include/render_doc.h`](modules/include.render_doc.h.md) |  | 6 | 22 | 48.3% |
 | [`include/render_policy.h`](modules/include.render_policy.h.md) |  | 3 | 5 | 77.8% |
 | [`include/renderer.h`](modules/include.renderer.h.md) |  | 3 | 3 | 14.3% |
 | [`include/req_meta.h`](modules/include.req_meta.h.md) | req_meta -- the request headers that say what a request is for and who asks (spec/req_meta.md). | 1 | 16 | 44.4% |
@@ -292,17 +301,17 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/scroll_req.h`](modules/include.scroll_req.h.md) |  | 7 | 6 | 35.7% |
 | [`include/secure_fetch.h`](modules/include.secure_fetch.h.md) |  | 9 | 40 | 52.0% |
 | [`include/sel_syntax.h`](modules/include.sel_syntax.h.md) | sel_syntax (sx_) -- is a selectors string well formed? | 0 | 2 | 66.7% |
-| [`include/settings_page.h`](modules/include.settings_page.h.md) |  | 7 | 7 | 66.7% |
+| [`include/settings_page.h`](modules/include.settings_page.h.md) |  | 17 | 16 | 64.7% |
 | [`include/sha2.h`](modules/include.sha2.h.md) |  | 1 | 4 | 50.0% |
-| [`include/sheet_cache.h`](modules/include.sheet_cache.h.md) |  | 5 | 6 | 66.7% |
+| [`include/sheet_cache.h`](modules/include.sheet_cache.h.md) |  | 5 | 7 | 69.2% |
 | [`include/shm_slots.h`](modules/include.shm_slots.h.md) |  | 2 | 4 | 42.9% |
 | [`include/smooth_scroll.h`](modules/include.smooth_scroll.h.md) |  | 2 | 6 | 11.1% |
 | [`include/style_set.h`](modules/include.style_set.h.md) |  | 0 | 1 | 50.0% |
 | [`include/subreq_batch.h`](modules/include.subreq_batch.h.md) |  | 4 | 12 | 64.7% |
-| [`include/svg_paint.h`](modules/include.svg_paint.h.md) |  | 0 | 2 | 33.3% |
-| [`include/svg_raster.h`](modules/include.svg_raster.h.md) |  | 0 | 4 | 60.0% |
-| [`include/svg_render.h`](modules/include.svg_render.h.md) |  | 9 | 8 | 38.9% |
-| [`include/tab.h`](modules/include.tab.h.md) |  | 15 | 64 | 53.8% |
+| [`include/svg_paint.h`](modules/include.svg_paint.h.md) |  | 0 | 3 | 50.0% |
+| [`include/svg_raster.h`](modules/include.svg_raster.h.md) |  | 0 | 5 | 66.7% |
+| [`include/svg_render.h`](modules/include.svg_render.h.md) |  | 15 | 15 | 45.2% |
+| [`include/tab.h`](modules/include.tab.h.md) |  | 15 | 65 | 54.3% |
 | [`include/table_layout.h`](modules/include.table_layout.h.md) | table_layout (tl_) -- used column widths of a table (automatic table layout). | 2 | 5 | 75.0% |
 | [`include/text_case.h`](modules/include.text_case.h.md) | Case mapping for text-transform and synthesized small caps (spec/text_case.md). | 1 | 6 | 75.0% |
 | [`include/text_shape.h`](modules/include.text_shape.h.md) |  | 5 | 19 | 72.0% |
@@ -311,6 +320,7 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/ui.h`](modules/include.ui.h.md) |  | 8 | 11 | 35.0% |
 | [`include/url.h`](modules/include.url.h.md) |  | 3 | 12 | 50.0% |
 | [`include/url_whatwg.h`](modules/include.url_whatwg.h.md) |  | 5 | 3 | 33.3% |
+| [`include/utf8_step.h`](modules/include.utf8_step.h.md) |  | 0 | 3 | 50.0% |
 | [`include/util.h`](modules/include.util.h.md) | util.h — shared pure helpers (no I/O except where noted). | 0 | 5 | 33.3% |
 | [`include/video_controls.h`](modules/include.video_controls.h.md) |  | 5 | 14 | 55.0% |
 | [`include/video_pick.h`](modules/include.video_pick.h.md) | Which video a click plays (spec/video_pick.md). | 0 | 4 | 80.0% |
@@ -320,8 +330,8 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/webcaps.h`](modules/include.webcaps.h.md) |  | 4 | 3 | 75.0% |
 | [`include/webcrypto.h`](modules/include.webcrypto.h.md) | webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes. | 0 | 25 | 61.5% |
 | [`include/webext.h`](modules/include.webext.h.md) |  | 8 | 29 | 44.7% |
-| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 3 | 26 | 66.7% |
-| [`include/webfont.h`](modules/include.webfont.h.md) |  | 3 | 13 | 17.6% |
+| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 3 | 28 | 68.8% |
+| [`include/webfont.h`](modules/include.webfont.h.md) |  | 3 | 14 | 22.2% |
 | [`include/webfont_load.h`](modules/include.webfont_load.h.md) |  | 1 | 6 | 25.0% |
 | [`include/wire_identity.h`](modules/include.wire_identity.h.md) | The connection says what the User-Agent says (spec/wire_identity.md): Firefox 153's TLS | 2 | 23 | 46.2% |
 | [`include/wire_tls.h`](modules/include.wire_tls.h.md) | OpenSSL glue of spec/wire_identity.md section 2.1: shapes an SSL_CTX into Firefox 153's ClientHello. | 1 | 1 | 33.3% |
@@ -345,19 +355,19 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/box_blur.c`](modules/src.box_blur.c.md) |  | 0 | 5 | 33.3% |
 | [`src/box_hit.c`](modules/src.box_hit.c.md) |  | 0 | 2 | 0.0% |
 | [`src/box_style.c`](modules/src.box_style.c.md) |  | 2 | 43 | 32.6% |
-| [`src/box_tree.c`](modules/src.box_tree.c.md) |  | 2 | 18 | 47.6% |
+| [`src/box_tree.c`](modules/src.box_tree.c.md) |  | 2 | 19 | 50.0% |
 | [`src/browser.c`](modules/src.browser.c.md) |  | 0 | 37 | 28.9% |
 | [`src/cached_fetch.c`](modules/src.cached_fetch.c.md) |  | 0 | 6 | 28.6% |
 | [`src/canvas2d.c`](modules/src.canvas2d.c.md) |  | 5 | 53 | 20.3% |
 | [`src/chrome_layout.c`](modules/src.chrome_layout.c.md) | chrome_layout -- browser chrome geometry + identity badge. spec/chrome_layout.md | 0 | 18 | 73.7% |
 | [`src/compositor.c`](modules/src.compositor.c.md) |  | 0 | 9 | 60.0% |
-| [`src/css.c`](modules/src.css.c.md) |  | 0 | 95 | 43.8% |
+| [`src/css.c`](modules/src.css.c.md) |  | 0 | 94 | 44.2% |
 | [`src/css_atrule.c`](modules/src.css_atrule.c.md) |  | 0 | 5 | 66.7% |
-| [`src/css_box.c`](modules/src.css_box.c.md) |  | 3 | 30 | 44.1% |
-| [`src/css_cascade.c`](modules/src.css_cascade.c.md) |  | 0 | 11 | 33.3% |
-| [`src/css_chain.c`](modules/src.css_chain.c.md) |  | 3 | 19 | 43.5% |
+| [`src/css_box.c`](modules/src.css_box.c.md) |  | 3 | 32 | 44.4% |
+| [`src/css_cascade.c`](modules/src.css_cascade.c.md) |  | 0 | 12 | 38.5% |
+| [`src/css_chain.c`](modules/src.css_chain.c.md) |  | 3 | 21 | 48.0% |
 | [`src/css_color.c`](modules/src.css_color.c.md) |  | 4 | 12 | 41.2% |
-| [`src/css_computed.c`](modules/src.css_computed.c.md) |  | 1 | 6 | 37.5% |
+| [`src/css_computed.c`](modules/src.css_computed.c.md) |  | 1 | 7 | 33.3% |
 | [`src/css_counter.c`](modules/src.css_counter.c.md) |  | 3 | 17 | 28.6% |
 | [`src/css_dispatch.c`](modules/src.css_dispatch.c.md) |  | 0 | 8 | 22.2% |
 | [`src/css_expand.c`](modules/src.css_expand.c.md) |  | 0 | 31 | 56.2% |
@@ -370,8 +380,8 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/css_mask.c`](modules/src.css_mask.c.md) |  | 0 | 6 | 42.9% |
 | [`src/css_mq.c`](modules/src.css_mq.c.md) |  | 3 | 11 | 33.3% |
 | [`src/css_nest.c`](modules/src.css_nest.c.md) |  | 4 | 4 | 33.3% |
-| [`src/css_rebase.c`](modules/src.css_rebase.c.md) |  | 0 | 16 | 29.4% |
-| [`src/css_select.c`](modules/src.css_select.c.md) |  | 3 | 20 | 54.2% |
+| [`src/css_rebase.c`](modules/src.css_rebase.c.md) |  | 0 | 17 | 27.8% |
+| [`src/css_select.c`](modules/src.css_select.c.md) |  | 3 | 23 | 55.6% |
 | [`src/css_text.c`](modules/src.css_text.c.md) | --- text-presentation extensions (Hito 23b-6) --- | 0 | 13 | 71.4% |
 | [`src/css_values.c`](modules/src.css_values.c.md) |  | 0 | 9 | 20.0% |
 | [`src/css_vars.c`](modules/src.css_vars.c.md) |  | 0 | 8 | 55.6% |
@@ -380,7 +390,7 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/dnr.c`](modules/src.dnr.c.md) | Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect. | 11 | 14 | 26.9% |
 | [`src/dnr_regex.c`](modules/src.dnr_regex.c.md) |  | 12 | 7 | 20.0% |
 | [`src/doc_title.c`](modules/src.doc_title.c.md) | doc_title -- the <title> of a received document that has not been laid out yet. | 1 | 4 | 33.3% |
-| [`src/dom.c`](modules/src.dom.c.md) |  | 7 | 50 | 22.4% |
+| [`src/dom.c`](modules/src.dom.c.md) |  | 7 | 52 | 25.0% |
 | [`src/dom_debug.c`](modules/src.dom_debug.c.md) |  | 1 | 2 | 75.0% |
 | [`src/download.c`](modules/src.download.c.md) |  | 0 | 5 | 16.7% |
 | [`src/exact_key.c`](modules/src.exact_key.c.md) |  | 0 | 6 | 85.7% |
@@ -391,6 +401,7 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/fb_cmdline.c`](modules/src.fb_cmdline.c.md) |  | 0 | 11 | 66.7% |
 | [`src/fb_panes.c`](modules/src.fb_panes.c.md) |  | 0 | 8 | 88.9% |
 | [`src/find_text.c`](modules/src.find_text.c.md) | find_text (ft_) -- find in page over the rendered text. spec/find_text.md. | 0 | 6 | 71.4% |
+| [`src/flat_tree.c`](modules/src.flat_tree.c.md) |  | 2 | 2 | 40.0% |
 | [`src/flex_layout.c`](modules/src.flex_layout.c.md) |  | 0 | 31 | 40.6% |
 | [`src/fmp4.c`](modules/src.fmp4.c.md) |  | 5 | 11 | 11.8% |
 | [`src/form.c`](modules/src.form.c.md) |  | 0 | 2 | 0.0% |
@@ -402,11 +413,12 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/gl_wire.c`](modules/src.gl_wire.c.md) |  | 2 | 12 | 40.0% |
 | [`src/gpu_exec.c`](modules/src.gpu_exec.c.md) |  | 5 | 7 | 23.1% |
 | [`src/gpu_proc.c`](modules/src.gpu_proc.c.md) |  | 1 | 7 | 44.4% |
+| [`src/grid_tracks.c`](modules/src.grid_tracks.c.md) |  | 3 | 4 | 25.0% |
 | [`src/group_index.c`](modules/src.group_index.c.md) | group_index (gi_) -- spec/group_index.md. | 0 | 1 | 100.0% |
 | [`src/hls.c`](modules/src.hls.c.md) |  | 0 | 13 | 14.3% |
 | [`src/host_conf.c`](modules/src.host_conf.c.md) |  | 0 | 11 | 41.7% |
-| [`src/hostblock.c`](modules/src.hostblock.c.md) |  | 2 | 9 | 41.7% |
-| [`src/hostedit.c`](modules/src.hostedit.c.md) |  | 1 | 4 | 33.3% |
+| [`src/hostblock.c`](modules/src.hostblock.c.md) |  | 2 | 11 | 42.9% |
+| [`src/hostedit.c`](modules/src.hostedit.c.md) |  | 1 | 5 | 28.6% |
 | [`src/html_parse.c`](modules/src.html_parse.c.md) |  | 1 | 18 | 45.0% |
 | [`src/http_cache.c`](modules/src.http_cache.c.md) |  | 2 | 18 | 14.3% |
 | [`src/identity.c`](modules/src.identity.c.md) |  | 0 | 14 | 46.7% |
@@ -421,6 +433,7 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/js_crypto.c`](modules/src.js_crypto.c.md) | js_crypto -- crypto.subtle over the webcrypto primitives (spec/webcrypto.md). | 0 | 2 | 33.3% |
 | [`src/js_css_props.inc`](modules/src.js_css_props.inc.md) |  | 0 | 4 | 20.0% |
 | [`src/js_cssom.c`](modules/src.js_cssom.c.md) |  | 0 | 1 | 50.0% |
+| [`src/js_cssrule.c`](modules/src.js_cssrule.c.md) |  | 0 | 1 | 50.0% |
 | [`src/js_custom_elements.c`](modules/src.js_custom_elements.c.md) |  | 0 | 1 | 0.0% |
 | [`src/js_custom_elements.h`](modules/src.js_custom_elements.h.md) | Private to js_dom.c: installs Custom Elements v1 (spec/js_custom_elements.md) on top of the document facade. | 0 | 1 | 50.0% |
 | [`src/js_doc_all.c`](modules/src.js_doc_all.c.md) |  | 0 | 1 | 0.0% |
@@ -446,9 +459,11 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/js_location_internal.h`](modules/src.js_location_internal.h.md) | Private to js_dom.c / js_location.c: the dom.histTarget native lives with the | 0 | 1 | 50.0% |
 | [`src/js_media.c`](modules/src.js_media.c.md) |  | 2 | 1 | 50.0% |
 | [`src/js_mse.c`](modules/src.js_mse.c.md) |  | 5 | 4 | 10.0% |
+| [`src/js_named.c`](modules/src.js_named.c.md) |  | 0 | 1 | 50.0% |
 | [`src/js_native.c`](modules/src.js_native.c.md) |  | 0 | 5 | 16.7% |
 | [`src/js_native_internal.h`](modules/src.js_native_internal.h.md) |  | 1 | 1 | 33.3% |
 | [`src/js_policy.c`](modules/src.js_policy.c.md) |  | 0 | 5 | 50.0% |
+| [`src/js_range.c`](modules/src.js_range.c.md) |  | 0 | 1 | 50.0% |
 | [`src/js_reflect.c`](modules/src.js_reflect.c.md) |  | 0 | 2 | 66.7% |
 | [`src/js_sandbox.c`](modules/src.js_sandbox.c.md) |  | 3 | 33 | 40.5% |
 | [`src/js_trusted.c`](modules/src.js_trusted.c.md) |  | 1 | 16 | 27.8% |
@@ -477,8 +492,8 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/net_realm.c`](modules/src.net_realm.c.md) |  | 0 | 7 | 25.0% |
 | [`src/os_sandbox.c`](modules/src.os_sandbox.c.md) |  | 0 | 42 | 30.2% |
 | [`src/page_load.c`](modules/src.page_load.c.md) |  | 1 | 11 | 38.5% |
-| [`src/page_view.c`](modules/src.page_view.c.md) |  | 0 | 90 | 56.0% |
-| [`src/page_view_internal.h`](modules/src.page_view_internal.h.md) |  | 21 | 179 | 30.8% |
+| [`src/page_view.c`](modules/src.page_view.c.md) |  | 0 | 91 | 56.5% |
+| [`src/page_view_internal.h`](modules/src.page_view_internal.h.md) |  | 21 | 182 | 31.4% |
 | [`src/pdf_export.c`](modules/src.pdf_export.c.md) |  | 0 | 4 | 20.0% |
 | [`src/perf_trace.c`](modules/src.perf_trace.c.md) |  | 0 | 11 | 75.0% |
 | [`src/popup_link.c`](modules/src.popup_link.c.md) |  | 0 | 6 | 71.4% |
@@ -488,13 +503,14 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/pres_hints.c`](modules/src.pres_hints.c.md) | pres_hints (ph_) -- see include/pres_hints.h and spec/pres_hints.md. | 0 | 6 | 85.7% |
 | [`src/profile.c`](modules/src.profile.c.md) |  | 0 | 6 | 14.3% |
 | [`src/pv_canvas.c`](modules/src.pv_canvas.c.md) |  | 0 | 6 | 14.3% |
-| [`src/pv_container.c`](modules/src.pv_container.c.md) |  | 0 | 41 | 57.1% |
-| [`src/pv_inline.c`](modules/src.pv_inline.c.md) |  | 0 | 21 | 31.8% |
-| [`src/pv_live.c`](modules/src.pv_live.c.md) |  | 0 | 17 | 0.0% |
+| [`src/pv_container.c`](modules/src.pv_container.c.md) |  | 0 | 42 | 58.1% |
+| [`src/pv_inline.c`](modules/src.pv_inline.c.md) |  | 0 | 24 | 28.0% |
+| [`src/pv_links.c`](modules/src.pv_links.c.md) |  | 0 | 5 | 50.0% |
+| [`src/pv_live.c`](modules/src.pv_live.c.md) |  | 2 | 17 | 15.0% |
 | [`src/pv_media.c`](modules/src.pv_media.c.md) |  | 0 | 16 | 41.2% |
-| [`src/pv_style.c`](modules/src.pv_style.c.md) |  | 0 | 23 | 54.2% |
-| [`src/pv_svg_markup.c`](modules/src.pv_svg_markup.c.md) |  | 1 | 1 | 0.0% |
-| [`src/render_doc.c`](modules/src.render_doc.c.md) |  | 0 | 19 | 45.0% |
+| [`src/pv_style.c`](modules/src.pv_style.c.md) |  | 1 | 23 | 56.0% |
+| [`src/pv_svg_markup.c`](modules/src.pv_svg_markup.c.md) |  | 1 | 2 | 0.0% |
+| [`src/render_doc.c`](modules/src.render_doc.c.md) |  | 0 | 20 | 47.6% |
 | [`src/render_policy.c`](modules/src.render_policy.c.md) |  | 0 | 5 | 50.0% |
 | [`src/renderer.c`](modules/src.renderer.c.md) |  | 0 | 4 | 20.0% |
 | [`src/req_meta.c`](modules/src.req_meta.c.md) | req_meta -- see include/req_meta.h and spec/req_meta.md. | 0 | 22 | 30.4% |
@@ -502,21 +518,21 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/scroll_req.c`](modules/src.scroll_req.c.md) |  | 0 | 4 | 80.0% |
 | [`src/secure_fetch.c`](modules/src.secure_fetch.c.md) |  | 6 | 49 | 28.6% |
 | [`src/sel_syntax.c`](modules/src.sel_syntax.c.md) | sel_syntax (sx_) -- is a selectors string well formed? | 1 | 2 | 50.0% |
-| [`src/settings_page.c`](modules/src.settings_page.c.md) |  | 3 | 10 | 42.9% |
+| [`src/settings_page.c`](modules/src.settings_page.c.md) |  | 4 | 22 | 51.9% |
 | [`src/sha2.c`](modules/src.sha2.c.md) |  | 0 | 6 | 42.9% |
-| [`src/sheet_cache.c`](modules/src.sheet_cache.c.md) | sheet_cache -- see include/sheet_cache.h and spec/sheet_cache.md. | 4 | 6 | 81.8% |
+| [`src/sheet_cache.c`](modules/src.sheet_cache.c.md) | sheet_cache -- see include/sheet_cache.h and spec/sheet_cache.md. | 4 | 7 | 83.3% |
 | [`src/smooth_scroll.c`](modules/src.smooth_scroll.c.md) | smooth_scroll (sms_) -- spec/smooth_scroll.md. | 0 | 6 | 14.3% |
 | [`src/style_set.c`](modules/src.style_set.c.md) |  | 0 | 1 | 50.0% |
 | [`src/subreq_batch.c`](modules/src.subreq_batch.c.md) |  | 2 | 12 | 66.7% |
-| [`src/svg_paint.c`](modules/src.svg_paint.c.md) | svg_paint — Cairo back end for the shapes svg_render extracted. | 0 | 2 | 66.7% |
-| [`src/svg_raster.c`](modules/src.svg_raster.c.md) | svg_raster -- SVG served as an image, rasterized inside the confined worker. spec/svg_raster.md. | 0 | 2 | 66.7% |
-| [`src/svg_render.c`](modules/src.svg_render.c.md) | svg_render — inline <svg> markup -> a bounded list of geometric shapes. | 6 | 7 | 42.9% |
+| [`src/svg_paint.c`](modules/src.svg_paint.c.md) | svg_paint — Cairo back end for the shapes svg_render extracted. | 0 | 3 | 75.0% |
+| [`src/svg_raster.c`](modules/src.svg_raster.c.md) | svg_raster -- SVG served as an image, rasterized inside the confined worker. spec/svg_raster.md. | 1 | 2 | 75.0% |
+| [`src/svg_render.c`](modules/src.svg_render.c.md) | svg_render — inline <svg> markup -> a bounded list of geometric shapes. | 10 | 10 | 38.1% |
 | [`src/tab.c`](modules/src.tab.c.md) |  | 0 | 57 | 53.4% |
-| [`src/tab_child.c`](modules/src.tab_child.c.md) |  | 0 | 24 | 44.0% |
+| [`src/tab_child.c`](modules/src.tab_child.c.md) |  | 0 | 27 | 50.0% |
 | [`src/tab_child_css.c`](modules/src.tab_child_css.c.md) |  | 0 | 8 | 33.3% |
 | [`src/tab_child_ev.c`](modules/src.tab_child_ev.c.md) |  | 0 | 14 | 46.7% |
 | [`src/tab_child_js.c`](modules/src.tab_child_js.c.md) |  | 0 | 16 | 29.4% |
-| [`src/tab_internal.h`](modules/src.tab_internal.h.md) |  | 10 | 97 | 33.3% |
+| [`src/tab_internal.h`](modules/src.tab_internal.h.md) |  | 10 | 100 | 35.1% |
 | [`src/tab_parent.c`](modules/src.tab_parent.c.md) |  | 0 | 38 | 23.1% |
 | [`src/table_layout.c`](modules/src.table_layout.c.md) | table_layout (tl_) -- see include/table_layout.h and spec/table_layout.md. | 0 | 2 | 66.7% |
 | [`src/text_case.c`](modules/src.text_case.c.md) |  | 0 | 5 | 50.0% |
@@ -534,7 +550,7 @@ Languages: c (316), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/webcaps.c`](modules/src.webcaps.c.md) |  | 0 | 5 | 16.7% |
 | [`src/webcrypto.c`](modules/src.webcrypto.c.md) | webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). | 0 | 21 | 68.2% |
 | [`src/webext.c`](modules/src.webext.c.md) | --- small helpers --- | 2 | 25 | 50.0% |
-| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 9 | 30 | 57.5% |
+| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 9 | 31 | 58.5% |
 | [`src/webfont.c`](modules/src.webfont.c.md) |  | 0 | 6 | 0.0% |
 | [`src/webfont_load.c`](modules/src.webfont_load.c.md) |  | 4 | 5 | 60.0% |
 | [`src/wire_h2.c`](modules/src.wire_h2.c.md) |  | 0 | 5 | 16.7% |

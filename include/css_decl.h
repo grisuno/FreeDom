@@ -280,6 +280,8 @@ typedef struct css_decl {
      * writing it leaves whatever an EARLIER, lower-specificity declaration already
      * put there, so `.a{width:50%} .a.b{width:auto}` kept the 50%. */
     int wide;
+    /* With wide: the keyword was `inherit` (css_inherit_from copies the parent's value). */
+    int inherit;
     /* Meta declarations only (css.c P_META_VARSRC): how many ordinary
      * declarations produced by the page-global var() resolution follow the
      * marker, so a per-element re-resolution can replace exactly them. 0 on

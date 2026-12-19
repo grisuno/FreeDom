@@ -1,12 +1,12 @@
 # `include/sheet_cache.h`
 
-> Source: [include/sheet_cache.h:1](../../include/sheet_cache.h#L1) | language `h` | coverage 66.7% | [API index](../index.md)
+> Source: [include/sheet_cache.h:1](../../include/sheet_cache.h#L1) | language `h` | coverage 69.2% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`shc_key`](#shc_key), [`shc_stats`](#shc_stats)
 - **Type Aliases:** [`shc_cache`](#shc_cache), [`shc_sheet`](#shc_sheet), [`hits`](#hits)
-- **Functions:** [`shc_new`](#shc_new), [`shc_free`](#shc_free), [`shc_acquire`](#shc_acquire), [`shc_css`](#shc_css), [`shc_release`](#shc_release), [`shc_stats_get`](#shc_stats_get)
+- **Functions:** [`shc_new`](#shc_new), [`shc_free`](#shc_free), [`shc_acquire`](#shc_acquire), [`shc_css`](#shc_css), [`shc_release`](#shc_release), [`shc_current`](#shc_current), [`shc_stats_get`](#shc_stats_get)
 
 ## Type Diagram
 
@@ -212,11 +212,33 @@ NULL-safe.
 
 ---
 
+<a id="shc_current"></a>
+
+### `shc_current`
+
+`function` `const` | [include/sheet_cache.h:70](../../include/sheet_cache.h#L70)
+
+```c
+const css_sheet *shc_current(const shc_cache *c);
+```
+
+The retained sheet, or NULL when none is (borrowed until the next acquire).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `c` | `shc_cache *` |  |  |
+
+**Returns:** `css_sheet *`
+
+---
+
 <a id="shc_stats_get"></a>
 
 ### `shc_stats_get`
 
-`function` | [include/sheet_cache.h:70](../../include/sheet_cache.h#L70)
+`function` | [include/sheet_cache.h:73](../../include/sheet_cache.h#L73)
 
 ```c
 void shc_stats_get(const shc_cache *c, shc_stats *out);

@@ -1188,6 +1188,9 @@ static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,
         tmp[g].rule = (int)rule_idx;
         tmp[g].layer = sh->cur_layer;
         tmp[g].cq = sh->cur_cq;
+        tmp[g].pierces = sh->cur_layer == CAR_LAYER_USER ||
+                         (sh->cur_layer != 0 && strcmp(sh->cur_layer_path, CSS_UA_LAYER) == 0) ||
+                         csel_is_shadow_scoped(&tmp[g]);
         tmp[g].order = (int)sh->nsels;
         css_sel *dst = csel_compact_dup(&tmp[g]);
         if (dst == NULL) break;
@@ -1682,7 +1685,12 @@ void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
                      * hash, and the trusted parent rescans the same bytes for
                      * the download (spec/webfont.md b3b). An empty src_url
                      * simply never resolves worker-side. */
-                    if (fam[0] != '\0' && sh->nfont_faces < CSS_MAX_FONT_FACES) {
+                    /* A family split by unicode-range repeats its block per subset. */
+                    size_t dup = 0;
+                    while (dup < sh->nfont_faces && strcmp(sh->font_faces[dup].family, fam) != 0) ++dup;
+                    int known = dup < sh->nfont_faces &&
+                                (sh->font_faces[dup].src_url[0] != '\0' || surl[0] == '\0');
+                    if (fam[0] != '\0' && !known && sh->nfont_faces < CSS_MAX_FONT_FACES) {
                         memcpy(sh->font_faces[sh->nfont_faces].family, fam, sizeof fam);
                         memcpy(sh->font_faces[sh->nfont_faces].src_url, surl, sizeof surl);
                         memcpy(sh->font_faces[sh->nfont_faces].local_name, lname, sizeof lname);

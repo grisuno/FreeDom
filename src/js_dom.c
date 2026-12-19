@@ -401,7 +401,9 @@ static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
 #include "js_event_target.h"
 #include "js_idl.h"
 #include "js_inner_text.h"
+#include "js_range.h"
 #include "js_adopt.h"
+#include "js_cssrule.h"
 #include "js_reflect.h"
 #include "js_url.h"
 #include "js_custom_elements.h"
@@ -465,8 +467,25 @@ static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSVal
     return JS_NewString(ctx, buf);
 }
 
+/* __dom.focused(h, visible): the element :focus* matches; -1 = none. */
+static JSValue m_focused(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val; (void)argc;
+    int32_t h = -1;
+    if (JS_ToInt32(ctx, &h, argv[0]) != 0) return JS_EXCEPTION;
+    dom_set_focus(jd_idx(ctx), h >= 0 ? (dom_node_id)h : DOM_NODE_NONE, JS_ToBool(ctx, argv[1]) > 0);
+    return JS_UNDEFINED;
+}
+
 /* __dom.mutations(): the DOM's mutation count (dom_mutation_count). Equal counts prove an unchanged
  * tree (it over-counts on purpose), so a derived pass can skip itself (spec/js_dom.md 7k.1). */
+static JSValue m_shadow_top(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val; (void)argc;
+    dom_node_id h;
+    if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION;
+    dom_set_shadow_top(jd_idx(ctx), h, JS_ToBool(ctx, argv[1]) > 0);
+    return JS_UNDEFINED;
+}
+
 static JSValue m_mutations(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc; (void)argv;
     return JS_NewFloat64(ctx, (double)dom_mutation_count(jd_idx(ctx)));
@@ -642,6 +661,8 @@ static const jd_method JD_METHODS[] = {
     { "rect",             m_rect,               1 },
     { "computed",         m_computed,           2 },
     { "mutations",        m_mutations,          0 },
+    { "shadowTop",        m_shadow_top,         2 },
+    { "focused",          m_focused,            2 },
     { "viewport",         m_viewport,           0 },
     { "histTarget",       jl_m_hist_target,     2 },
     { "u8len",            m_u8len,              1 },
@@ -1437,6 +1458,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "    rsc('interactive'); fireType('DOMContentLoaded'); rsc('complete'); fireType('load');"
     "    if (typeof __G.onload==='function'){ try{ __G.onload.call(__G,lcEvent('load',__G)); }catch(e){fbLogErr(e);} }"
     "    if (typeof d.onload==='function'){ try{ d.onload.call(d,lcEvent('load',d)); }catch(e){fbLogErr(e);} }"
+    "    if(__G.__autofocus) __G.__autofocus();"
     /* The first rendering update before the first view: pending rAF callbacks run once. */
     "    for (var ri=0;ri<timers.length;ri++) if(timers[ri].raf) timers[ri].due=0;"
     "    __G.__tickTimers(0);"
@@ -1898,8 +1920,6 @@ static const char JD_MODERN_SHIM[] =
     "  g.__isRootScroller=function(h){ var d=g.document; if(!d) return false;"
     "    var e=d.documentElement, b=d.body; return (e&&e._h===h)||(b&&b._h===h); };"
     "  g.__takeScroll=function(){ var r=SQ; SQ=null; return r; };"
-    "  if(typeof g.getSelection==='undefined') g.getSelection=function(){ return {toString:function(){return '';},"
-    "    rangeCount:0,removeAllRanges:function(){},addRange:function(){}}; };"
     /* NOTE: window.open / postMessage / opener are DELIBERATELY absent (SOP by
      * construction: no popups, no cross-frame messaging). A call fails closed with
      * a ReferenceError; test_eval_no_network_or_cross_origin_api locks this. */
@@ -2105,6 +2125,8 @@ jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque) {
     if (jdx_install(jsctx) != 0) return JD_ERR_INTERNAL;
     if (jrf_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jit_install(ctx) != 0) return JD_ERR_INTERNAL;
+    if (jrg_install(ctx) != 0) return JD_ERR_INTERNAL;
+    if (jcu_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jad_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jda_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jcso_install(ctx) != 0) return JD_ERR_INTERNAL;
@@ -2128,11 +2150,18 @@ jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque 
 
 void jd_flush_custom_elements(js_context *ctx) {
     if (ctx == NULL) return;
-    static const char flush[] = "if(typeof __ceFlush==='function')__ceFlush();if(typeof __shSync==='function')__shSync();";
-    js_result r;
-    memset(&r, 0, sizeof r);
-    (void)js_eval(ctx, flush, sizeof flush - 1, &r);
-    js_result_free(&r);
+    static const char flush[] = "if(typeof __ceFlush==='function')__ceFlush();(typeof __shSync==='function')?__shSync():0";
+    enum { SLOT_ROUNDS = 4, SLOT_JOBS = 1024 };
+    /* A slotchange handler renders from a microtask and may project again: bounded rounds. */
+    for (int round = 0; round < SLOT_ROUNDS; ++round) {
+        js_result r;
+        memset(&r, 0, sizeof r);
+        int fired = js_eval(ctx, flush, sizeof flush - 1, &r) == JS_OK && !r.is_exception &&
+                    r.value != NULL && r.value_len > 0 && r.value[0] >= '1' && r.value[0] <= '9';
+        js_result_free(&r);
+        if (!fired) break;
+        (void)js_pump_jobs(ctx, SLOT_JOBS);
+    }
 }
 
 /* --- capturing console (Freebug) --- */

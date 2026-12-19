@@ -6,11 +6,43 @@
 
 #include "page_view_internal.h"
 
+#include "flat_tree.h"
 
+
+/* The line state of the flow while an out-of-flow region is walked: the region takes no part in
+ * the line it sits in nor in the break that line owes (CSS 2.1 9.7), so both come back after it. */
+typedef struct oof_line { int in, pending; const lxb_dom_node_t *block; } oof_line;
+
+/* The next run is in (oof) or out of such a region. Returns 1 when it opens one. */
+static int oof_line_step(oof_line *o, int oof, int *pending_break, const lxb_dom_node_t **prev_block) {
+    int opens = (oof && !o->in);
+    if (opens) { o->pending = *pending_break; o->block = *prev_block; }
+    else if (!oof && o->in) { *pending_break = o->pending; *prev_block = o->block; }
+    o->in = oof;
+    return opens;
+}
+
+static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
+                            int prefers_dark, const char *extern_css, size_t extern_len,
+                            int viewport_w, shc_cache *sheets, pv_cq_src *cq,
+                            const pv_node_ids *ids, pv_view **out);
+
+/* The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken apart after it. */
 pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                         int prefers_dark, const char *extern_css, size_t extern_len,
                         int viewport_w, shc_cache *sheets, pv_cq_src *cq,
                         const pv_node_ids *ids, pv_view **out) {
+    ft_moves *m = (doc != NULL) ? ft_project((lxb_dom_node_t *)hp_document_root(doc)) : NULL;
+    pv_status rc = build_tree(doc, js_enabled, reader, prefers_dark, extern_css, extern_len,
+                              viewport_w, sheets, cq, ids, out);
+    ft_restore(m);
+    return rc;
+}
+
+static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
+                            int prefers_dark, const char *extern_css, size_t extern_len,
+                            int viewport_w, shc_cache *sheets, pv_cq_src *cq,
+                            const pv_node_ids *ids, pv_view **out) {
     if (doc == NULL || out == NULL) return PV_ERR_NULL_ARG;
     *out = NULL;
     if (cq != NULL) cq->n = 0;
@@ -39,6 +71,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
     const css_sheet *sheet = shc_css(sheet_ref);
 
     const lxb_dom_node_t *prev_block = NULL;
+    oof_line oofl = { 0, 0, NULL };
     const lxb_dom_node_t *prev_li = NULL;  /* last <li> seen, to mark each item once */
     int pending_break = 0;
     /* The pending break came from a <br> in br_block (spec/page_view.md "Saltos
@@ -148,7 +181,6 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                             && node_tag(n) == LXB_TAG_BR;
         if (n->type == LXB_DOM_NODE_TYPE_ELEMENT && !br_line) {
             lxb_tag_id_t t = node_tag(n);
-            if (t == LXB_TAG_HR) { pending_break = 1; br_pending = 0; continue; }
 
             if (t == LXB_TAG_FORM) {
                 if (forms_add(&forms, n) != 0) { rc = PV_ERR_OOM; goto cleanup; }
@@ -368,6 +400,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     no_box = (ty != NULL && classify_input(ty) == PV_IN_HIDDEN);
                     free(ty);
                 }
+                (void)oof_line_step(&oofl, subtree_is_oof(n, sheet, &cache), &pending_break, &prev_block);
                 int brk = !no_box && (pending_break || (block != prev_block));
                 if (!no_box) {
                     pending_break = 0;
@@ -509,6 +542,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                                 &unused_li, &unused_depth, &unused_ordered,
                                 &reg, &unused_cont, &unused_box, &ctl_ext,
                                 &box_reg, &float_reg, &unused_bdeco, &cache, &flowreg);
+                (void)oof_line_step(&oofl, subtree_is_oof(n, sheet, &cache), &pending_break, &prev_block);
                 int brk = pending_break || (block != prev_block);
                 pending_break = 0;
                 prev_block = block;
@@ -588,6 +622,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                                 &unused_li, &unused_depth, &unused_ordered,
                                 &reg, &unused_cont, &unused_box, &ctl_ext,
                                 &box_reg, &float_reg, &unused_bdeco, &cache, &flowreg);
+                (void)oof_line_step(&oofl, subtree_is_oof(n, sheet, &cache), &pending_break, &prev_block);
                 int brk = pending_break || (block != prev_block);
                 pending_break = 0;
                 prev_block = block;
@@ -667,7 +702,8 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                  * the oof flag. In flow it split the inline-block row it overlays,
                  * stacking every tab on its own line. */
                 int svg_oof = subtree_is_oof(n, sheet, &cache);
-                int brk = (pending_break || (block != prev_block)) && !svg_oof;
+                int opens_oof = oof_line_step(&oofl, svg_oof, &pending_break, &prev_block);
+                int brk = (pending_break || (block != prev_block)) && !opens_oof;
                 pending_break = 0;
                 prev_block = block;
                 /* In flow its own box is drawn around the picture, like an <img>'s: opened as a box
@@ -823,7 +859,8 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                                 &reg, &img_cont, &unused_box, &img_ext,
                                 &box_reg, &float_reg, &bdeco, &cache, &flowreg);
                 int img_oof = subtree_is_oof(n, sheet, &cache);
-                int brk = (pending_break || (block != prev_block)) && !img_oof;
+                int opens_oof = oof_line_step(&oofl, img_oof, &pending_break, &prev_block);
+                int brk = (pending_break || (block != prev_block)) && !opens_oof;
                 pending_break = 0;
                 prev_block = block;
 
@@ -999,7 +1036,8 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                 /* A positioned <video> leaves the flow exactly like an <img>
                  * (CSS 2.1 9.7): a break before it would give it a row of its own. */
                 int vid_oof = subtree_is_oof(n, sheet, &cache);
-                int brk = (pending_break || (block != prev_block)) && !vid_oof;
+                int opens_oof = oof_line_step(&oofl, vid_oof, &pending_break, &prev_block);
+                int brk = (pending_break || (block != prev_block)) && !opens_oof;
                 pending_break = 0;
                 prev_block = block;
 
@@ -1080,7 +1118,8 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                                 &reg, &frame_cont, &unused_box, &frame_ext,
                                 &box_reg, &float_reg, &bdeco, &cache, &flowreg);
                 int frame_oof = subtree_is_oof(n, sheet, &cache);
-                int brk = (pending_break || (block != prev_block)) && !frame_oof;
+                int opens_oof = oof_line_step(&oofl, frame_oof, &pending_break, &prev_block);
+                int brk = (pending_break || (block != prev_block)) && !opens_oof;
                 pending_break = 0;
                 prev_block = block;
 
@@ -1183,7 +1222,13 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     /* The placeholder run IS this element's own line content: its own
                      * vertical-align (not inherited, CSS 2.1 10.8.1) places the atom. */
                     if (ecs->valign != CSS_VA_UNSET) eext.valign = ecs->valign;
-                    int eleaf_oof = subtree_is_oof(n, sheet, &cache);
+                    int host_oof = subtree_is_oof(n, sheet, &cache);
+                    /* A host with content of its own owes no line of its own to an out-of-flow
+                     * ::before: the run is the generated box's alone (as a run of a flex host it
+                     * would be one more item). */
+                    int glow_only = bbox_want && pseudo_is_oof(&bps) && has_flow_content(n, base, sheet, &cache, js_enabled, reader, 0);
+                    int eleaf_oof = host_oof || glow_only;
+                    if (!eleaf_oof) (void)oof_line_step(&oofl, 0, &pending_break, &prev_block);
                     int ebrk = (pending_break || (eblock != prev_block))
                         && !eleaf_oof;
                     /* Out of flow: the line it sits in, and the break that line owes, are untouched
@@ -1214,7 +1259,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     if (ecs->content_after_on)
                         pv_ptrmap_put(&pseudo_memo, pseudo_key(n, CSS_PSEUDO_AFTER),
                                       after_hidden ? -2 : after_box);
-                    const char *main_text = (before_box >= 0 && !before_in_flow) ? "" : leaf_text;
+                    const char *main_text = (before_box >= 0 && !before_in_flow) && !glow_only ? "" : leaf_text;
                     pv_status st = pv_append(v, PV_TEXT, 0, ebrk, main_text, NULL);
                     if (st != PV_OK) { rc = st; goto cleanup; }
                     pv_set_oof(v, eleaf_oof);
@@ -1260,10 +1305,10 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                                    ebox.mt_pct, ebox.mb_pct);
                     pv_set_box_maxw(v, ebox.mw, ebox.mw_pct);
                     pv_set_text_ext(v, &eext);
-                    pv_set_block_id(v, before_in_flow ? before_box : ebdeco);
-                    if (before_in_flow && bps.color >= 0) pv_set_color(v, bps.color);
+                    pv_set_block_id(v, (before_in_flow || glow_only) ? before_box : ebdeco);
+                    if ((before_in_flow || glow_only) && bps.color >= 0) pv_set_color(v, bps.color);
                     pv_set_node_id(v, pv_node_map_id(&node_map, n));
-                    if (before_box >= 0 && !before_in_flow) {
+                    if (before_box >= 0 && !before_in_flow && !glow_only) {
                         pv_status sb = pv_append(v, PV_TEXT, 0, 0, leaf_text, NULL);
                         if (sb != PV_OK) { rc = sb; goto cleanup; }
                         annotate_flow_run(v, &reg, &items, &econt, &ebox);
@@ -1292,7 +1337,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                         pv_set_text_style(v, ealign, efs, efs_abs, elh, edeco);
                         annotate_flow_run(v, &reg, &items, &econt, &ebox);
                         pv_set_text_ext(v, &eext);
-                        pv_set_oof(v, (after_box >= 0 && pseudo_is_oof(&aps)) || eleaf_oof);
+                        pv_set_oof(v, (after_box >= 0 && pseudo_is_oof(&aps)) || host_oof);
                         pv_set_block_id(v, after_box >= 0 ? after_box : ebdeco);
                     }
                 }
@@ -1345,6 +1390,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                              n->parent == reg.node[cont.id];
             /* A <br> styled display:block is still a line break, not an empty
              * block (Gecko): it never resolves as its own block here. */
+            if (!br_oof) (void)oof_line_step(&oofl, 0, &pending_break, &prev_block);
             int opens_line = block != n && (pending_break || block != prev_block);
             if (!opens_line || br_oof || br_in_cont) {
                 pending_break = 1; br_pending = 1;
@@ -1500,8 +1546,9 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                      * text style as the element's text, or the painter reconciles
                      * boxes between the two runs and flushes the line anyway --
                      * splitting them right back apart. */
-                    int before_brk = (pending_break || block != prev_block) ? 1 : 0;
                     int before_oof = subtree_is_oof(n->parent, sheet, &cache);
+                    if (!before_oof) (void)oof_line_step(&oofl, 0, &pending_break, &prev_block);
+                    int before_brk = (pending_break || block != prev_block) ? 1 : 0;
                     before_brk = before_brk && !before_oof;
                     pv_status st = pv_append(v, PV_TEXT, heading, before_brk,
                                              content_dup, NULL);
@@ -1569,12 +1616,14 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
          * it is removed from flow (CSS 2.1 9.7), so neither a block change nor
          * a pending break may flush the band through it. Subtree-wide: the run
          * may sit deep inside an undecorated abspos wrapper, where no box
-         * marks the out-of-flow region. */
+         * marks the out-of-flow region. A block AFTER another run of the region does break:
+         * the region is laid out on its own, and two <p> of a dialog shared one line. */
         int own_oof = subtree_is_oof(n->parent, sheet, &cache);
         /* Whether the run STARTS a block, oof or not: the out-of-flow subtree is laid
          * out on its own, and there blank text that opens a block is no box either. */
+        int opens_oof = oof_line_step(&oofl, own_oof, &pending_break, &prev_block);
         int starts_block = pending_break || (block != prev_block);
-        int brk = starts_block && !own_oof;
+        int brk = starts_block && !opens_oof;
         int br_cont = brk && pending_break && br_pending
                       && block == br_block && block == prev_block;
         pending_break = 0;
@@ -1800,6 +1849,8 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
         if (st != PV_OK) { rc = st; goto cleanup; }
     }
 
+    pv_link_table(v, base, &box_reg, &node_map);
+
     /* Container table (2026-07-31): one def per flex/grid container in document
      * order (id == index == a run's cont_id), with parent_id/parent_item resolved
      * during the ancestor walks. This is what lets the presentation layer lay a
@@ -1836,6 +1887,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
         goto cleanup;
     }
 
+    pv_settle_weights(v);
     *out = v;
     forms_free(&forms);
     shc_release(sheet_ref);

@@ -175,7 +175,7 @@ struct css_sheet {
      * registers even with an empty src_url (data: URLs overflow the capture
      * cap): element matching is by family hash, and only the trusted parent
      * ever resolves a src (spec/webfont.md b3b). */
-#define CSS_MAX_FONT_FACES 16
+#define CSS_MAX_FONT_FACES 32
     struct {
         char family[CSS_TOK_MAX];
         char src_url[CSS_URL_MAX];

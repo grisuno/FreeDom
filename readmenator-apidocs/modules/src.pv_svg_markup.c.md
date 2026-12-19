@@ -6,6 +6,7 @@
 
 - **Structs:** [`svm_buf`](#svm_buf)
 - **Functions:** [`pv_svg_markup`](#pv_svg_markup)
+- **Macros:** [`SVM_MAX_DEFS`](#svm_max_defs)
 
 ## Structs
 
@@ -27,7 +28,7 @@ typedef struct svm_buf
 
 ### `pv_svg_markup`
 
-`function` | [src/pv_svg_markup.c:117](../../src/pv_svg_markup.c#L117)
+`function` | [src/pv_svg_markup.c:182](../../src/pv_svg_markup.c#L182)
 
 ```c
 char *pv_svg_markup(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache, size_t *out_len)
@@ -44,6 +45,18 @@ char *pv_svg_markup(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_ca
 
 **Returns:** `char *`
 
-*Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
+---
+
+## Macros
+
+<a id="svm_max_defs"></a>
+
+### `SVM_MAX_DEFS`
+
+`macro` | [src/pv_svg_markup.c:60](../../src/pv_svg_markup.c#L60)
+
+```c
+#define SVM_MAX_DEFS
+```
 
 ---

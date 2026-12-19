@@ -627,15 +627,6 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             for (size_t j = 0; j < g; ++j) pos_of[slot[j]] = j;
         }
     }
-    /* flex-direction: row-reverse reverses the visual order of flex items.
-     * After the order sort, the slot array has the visual order (slot[0] =
-     * leftmost item). Reversing pos_of maps each document item to its reversed
-     * layout slot (item 0 → rightmost, last item → leftmost). */
-    if (use_flex && cdv.direction == CSS_FD_ROW_REVERSE) {
-        for (size_t j = 0; j < g; ++j)
-            pos_of[j] = g - 1 - pos_of[j];
-    }
-
     bt_node kids[BT_MAX_CHILDREN];
     bt_node root;
     /* Measured column widths for a synthesised table grid (automatic table layout);
@@ -655,6 +646,9 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
     if (cdv.row_gap >= 0) {
         root.has_row_gap = 1;
         root.row_gap = (double)cdv.row_gap;
+    } else if (cdv.gap == PV_GAP_WORD_SPACE) {
+        root.has_row_gap = 1;   /* a word space separates atoms along their line, never two lines */
+        root.row_gap = 0.0;
     }
     if (use_flex) {
         /* An item's base size is its content size unless the author sized it
@@ -663,6 +657,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
         root.display = BX_DISPLAY_FLEX;
         root.wrap = (cdv.wrap == CSS_FW_WRAP || cdv.wrap == CSS_FW_WRAP_REVERSE) ? 1 : 0;
         root.wrap_reverse = (cdv.wrap == CSS_FW_WRAP_REVERSE) ? 1 : 0;
+        root.row_reverse = (cdv.direction == CSS_FD_ROW_REVERSE) ? 1 : 0;
         for (size_t j = 0; j < g; ++j) {
             const rd_block *bk = rd_at(doc, gstart[j]);
             bt_node *kid = &kids[pos_of[j]];
@@ -720,7 +715,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                       + sd.pl + sd.pr + sd.bl + sd.br + sd.ml + sd.mr;
                 }
                 if (b > content_w) b = content_w;
-                if (b < 1.0) b = 1.0;
+                if (b < item_least_w(&sd)) b = item_least_w(&sd);
                 kid->basis = b;
             } else {
                 kid->basis = flex_item_basis(cr, w, th, doc, gstart[j], gstart[j + 1],
@@ -747,10 +742,10 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             if (akw == CSS_AK_UNSET || akw == CSS_AK_AUTO || akw == CSS_AK_STRETCH)
                 kid->align = BT_ALIGN_STRETCH;
         }
-        /* A single-line row's line is the container's definite inner height
-         * (Flexbox 9.4 step 15): align-items centers/stretches against it. */
-        if (!is_col && !root.wrap)
-            root.inner_h = container_inner_h(doc, &cdv, content_w);
+        /* A single-line row's line is the container's definite inner height (Flexbox 9.4
+         * step 15); a wrapping row's lines share it out by align-content. */
+        if (!is_col) root.inner_h = container_inner_h(doc, &cdv, content_w);
+        root.align_content = cdv.align_content;
     } else {
         root.display = BX_DISPLAY_GRID;   /* flex row == grid with g columns, one row */
         root.grid_cols = ncols;
@@ -1015,6 +1010,10 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
          * that belong to it -- else a rectangular row bg would fill in a rounded
          * box's corners over the decoration. Non-root (nested) runs keep their bg. */
         si.bg_w = inner_w;
+        const rd_block *only = rd_at(doc, gstart[j]);
+        size_t after = gstart[j] + 1;
+        while (after < gstart[j + 1] && block_leaves_flow(doc, rd_at(doc, after))) ++after;
+        if (after == gstart[j + 1] && (rb < 0 || rb == only->own_box_id)) si.flexed_repl = only;
         item_root_idx[j] = (size_t)-1;
         if (rb >= 0) {
             rc_box *slot = rc_add_box(L);
@@ -1044,7 +1043,12 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
              * own flow -- nested containers in it included -- so the item's text
              * wraps beside it: the same band the top level builds (spec/float.md). */
             const rd_block *fk = rd_at(doc, k);
-            if (fk->float_id >= 0 && !block_leaves_flow(doc, fk) &&
+            int seg_cont;
+            size_t seg_end = item_segment_end(doc, k, gstart[j + 1], cid, &seg_cont);
+            /* Inside a nested container (which does not itself live in the float) the float
+             * belongs to that container's own item, reached by the recursion below. */
+            int nested_float = seg_cont >= 0 && !runs_share_float(doc, k, seg_end, fk->float_id);
+            if (fk->float_id >= 0 && !nested_float && !block_leaves_flow(doc, fk) &&
                 float_inside_item(doc, fk->float_box, rb, cdv.box_id)) {
                 size_t mj = k + 1;
                 while (mj < gstart[j + 1]) {
@@ -1075,8 +1079,6 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 k = mj;
                 continue;
             }
-            int seg_cont;
-            size_t seg_end = item_segment_end(doc, k, gstart[j + 1], cid, &seg_cont);
             /* A flat segment ends where a float inside the item begins: the band
              * above takes it from its first block (its heading included). */
             if (seg_cont < 0)
@@ -1173,19 +1175,14 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                     const pv_box_def *cbd = rd_box_at(doc, (size_t)cdv.box_id);
                     if (cbd != NULL && cbd->node_id == bk->block_node) own_block = 1;
                 }
-                /* Same fact seen from the box side: an item with no root box whose run
-                 * still sits in the container's box has no margin-bearing block of its
-                 * own (a margin is enough to generate a box), so whatever margins the
-                 * run carries were stamped by the container's element or an ancestor. */
-                if (!own_block && rb < 0 && cdv.box_id >= 0 && bk->block_id == cdv.box_id)
+                /* Same fact seen from the box side, for a run whose block is unknown or is the
+                 * container: an item with no root box has no author margin (one is enough to
+                 * generate a box), so what the run carries was stamped by the container's
+                 * element. A block of the item's own keeps its user-agent margins. */
+                if (!own_block && rb < 0 && cdv.box_id >= 0 && bk->block_id == cdv.box_id &&
+                    (cdv.anon_row || cdv.is_table || bk->block_node == DOM_NODE_NONE ||
+                     cdv.node_id == DOM_NODE_NONE || bk->block_node <= cdv.node_id))
                     own_block = 1;
-                if ((bk->block_break || m == gstart[j]) && !(bk->br_line & PV_BR_CONT)
-                    && !own_block) {
-                    double bmt, bmb;
-                    block_margins(th, bk, inner_w, &bmt, &bmb);
-                    si.pending_gap = bf_collapse(si.prev_bottom, bmt);
-                    si.prev_bottom = bmb;
-                }
                 /* Boxes nested INSIDE the item open here, in item-local coordinates
                  * (the second pass translates them into the column). rb bounds the
                  * walk so the item's own root box is not reopened. */
@@ -1202,8 +1199,17 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 leave_inline_box(L, &si, doc, bk->block_id);
                 int stop_at = (rb >= 0) ? rb : nested_stop(s, doc, bk->block_id, item_cbox);
                 reconcile_nested_run(cr, w, L, &si, th, doc, inner_w, m, seg_end, stop_at);
+                /* After the reconcile, as in the main flow: a box that ended above ends above this
+                 * block's margin, and one that just opened collapses it through its edge. */
+                if ((bk->block_break || m == gstart[j]) && !(bk->br_line & PV_BR_CONT)
+                    && !own_block) {
+                    double bmt, bmb;
+                    block_margins(th, bk, inner_w, &bmt, &bmb);
+                    si.pending_gap = collapse_into_parent(L, &si, bmt) ? 0.0 : bf_collapse(si.prev_bottom, bmt);
+                    si.prev_bottom = bmb;
+                }
                 int owns = (rb >= 0 && bk->block_id == rb);
-                si.bg_rgb = (owns || w->force_theme) ? -1 : bk->bg_rgb;
+                si.bg_rgb = ((owns && !bk->bg_inline) || w->force_theme) ? -1 : bk->bg_rgb;
                 si.bg_inline = bk->bg_inline;
                 /* A replaced element (image/svg/form control/video) inside a flex item
                  * emits its atomic row here, sized to the element, rather than flowing
@@ -1413,7 +1419,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
          * shift; the space-* modes need per-item distribution and stay at start. */
         double jshift = 0.0;
         int grown_box = -1;
-        double grown_h = 0.0;
+        double grown_h = 0.0, inner_grow = 0.0;
         if (item_nested[j] && item_seg_cont[j] >= 0) {
             const pv_cont_def *ncd = rd_cont_at(doc, (size_t)item_seg_cont[j]);
             double extra = kid->h - kid->content_h;
@@ -1437,13 +1443,12 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 if (ncd->justify == FX_JUSTIFY_CENTER) jshift = extra / 2.0;
                 else if (ncd->justify == FX_JUSTIFY_END) jshift = extra;
             } else if (ncd != NULL && extra > 0.0 && ncd->display == BX_DISPLAY_FLEX &&
-                       ncd->box_id == item_box[j] &&
+                       ncd->is_item &&
                        container_inner_h(doc, ncd, content_w) <= 0.0) {
                 /* The same for a nested ROW: it was laid out before the line gave it a
                  * height, and its single line is that height (Flexbox 9.4 step 15). Only
                  * when the row IS the item: a nav row inside a tall column keeps its place. */
-                if (ncd->align_items == CSS_AK_CENTER) jshift = extra / 2.0;
-                else if (ncd->align_items == CSS_AK_END) jshift = extra;
+                inner_grow = extra;
             }
         }
         if (item_box[j] >= 0) {
@@ -1507,6 +1512,27 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                               def->visibility == CSS_VIS_COLLAPSE);
             }
         }
+        if (inner_grow > 0.0) (void)grow_container(L, item_seg_cont[j], inner_grow, 0);
+    }
+    if (!is_grid && !cdv.anon_row && cid >= 0) {
+        rc_grow_item gi[BT_MAX_CHILDREN];
+        size_t lines = 1;
+        for (size_t j = 0; j < g; ++j) {
+            const pv_box_def *ibd = (item_box[j] >= 0) ? rd_box_at(doc, (size_t)item_box[j]) : NULL;
+            const pv_cont_def *ncd = (item_seg_cont[j] >= 0) ? rd_cont_at(doc, (size_t)item_seg_cont[j]) : NULL;
+            int is_item = ncd != NULL && ncd->is_item && container_inner_h(doc, ncd, content_w) <= 0.0;
+            gi[j] = (rc_grow_item){ .row0 = row_start[j], .nrow = row_count[j],
+                .box0 = item_box_start[j], .nbox = item_box_count[j],
+                .oof0 = item_oof_start[j], .noof = item_oof_count[j],
+                .root = item_root_idx[j], .cont_id = is_item ? item_seg_cont[j] : -1, .align = kids[pos_of[j]].align,
+                .vcenter = ibd != NULL && ibd->vcenter };
+            if (!is_col && j > 0 && kids[j].x <= kids[j - 1].x) ++lines;
+        }
+        int pack = cdv.align_content;
+        if (is_col) pack = (cdv.justify == FX_JUSTIFY_CENTER) ? CSS_AK_CENTER
+                         : (cdv.justify == FX_JUSTIFY_END) ? CSS_AK_END : CSS_AK_START;
+        grow_record(L, &(rc_grow_cont){ .cont_id = cid, .is_col = is_col, .wraps = root.wrap,
+                                        .pack = pack, .nlines = lines, .nitem = g }, gi);
     }
     s->cur_top = base_top + root.h;
 }

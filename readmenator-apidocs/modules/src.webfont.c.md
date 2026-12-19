@@ -13,8 +13,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_webfont_c__wf_scan(["wf_scan"])
-    n_src_webfont_c__lower_ch_313(["lower_ch"])
-    n_src_webfont_c__wf_scan --> n_src_webfont_c__lower_ch_313
+    n_src_webfont_c__lower_ch_368(["lower_ch"])
+    n_src_webfont_c__wf_scan --> n_src_webfont_c__lower_ch_368
 ```
 
 ## Functions
@@ -100,7 +100,7 @@ int wf_supported_format(const char *fmt)
 
 ### `lower_ch`
 
-`function` | [src/webfont.c:313](../../src/webfont.c#L313)
+`function` | [src/webfont.c:368](../../src/webfont.c#L368)
 
 ```c
 && lower_ch(s[k]) == 's' && k + 3 < bend && lower_ch(s[k + 1]) == 'r' && lower_ch...
@@ -122,7 +122,7 @@ int wf_supported_format(const char *fmt)
 
 ### `wf_scan`
 
-`function` | [src/webfont.c:429](../../src/webfont.c#L429)
+`function` | [src/webfont.c:484](../../src/webfont.c#L484)
 
 ```c
 int wf_scan(const char *css, size_t len, wf_list *out)

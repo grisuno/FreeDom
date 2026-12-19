@@ -28,6 +28,8 @@
 #include "webfont.h"
 #include "../src/page_view_internal.h"
 
+#define CSS_FONT_PCT (CSS_FONT_ONE / 100)   /* one percent of a font-size */
+
 /* Parse helper: aborts the test on parse failure. Caller frees *doc. */
 static hp_document *parse(const char *html) {
     hp_document *doc = NULL;
@@ -1162,11 +1164,54 @@ static void test_build_zero_width_takes_min_width(void **state) {
 
 /* A box is as tall as the floats inside it when it is a block formatting context or its last
  * in-flow child clears them (CSS 2.1 10.6.7, 9.5.2). */
+/* <style media> is a media query list (HTML 4.2.6), and equal texts under different media are
+ * different sheets. */
+static void test_style_media_gates(void **state) {
+    (void)state;
+    static const struct { const char *styles; int bg; } k[] = {
+        { "<style media=print>p{background:#f00}</style>", -1 },
+        { "<style media='screen, print'>p{background:#f00}</style>", 0xff0000 },
+        { "<style media='(max-width:5px)'>p{background:#f00}</style>", -1 },
+        { "<style media=all>p{background:#f00}</style>", 0xff0000 },
+        { "<style>p{background:#f00}</style><style media=print>p{background:#f00}</style>", 0xff0000 },
+        { "<style media=print>}p{background:#f00}</style>", -1 },          /* never closes the wrapper */
+        { "<style media=print>p{background:#f00</style><style>p{background:#0f0}</style>", 0x00ff00 },
+    };
+    for (size_t i = 0; i < sizeof k / sizeof *k; ++i) {
+        char h[256];
+        (void)snprintf(h, sizeof h, "%s<body><p>word</p></body>", k[i].styles);
+        hp_document *doc = parse(h);
+        pv_view *v = NULL;
+        assert_int_equal(pv_build_styled(doc, 0, 0, 0, NULL, 0, 0, &v), PV_OK);
+        const pv_run *r = find_text(v, "word");
+        assert_non_null(r);
+        int bg = (r->block_id >= 0) ? pv_box_at(v, (size_t)r->block_id)->bg_rgb : r->bg_rgb;
+        if (bg != k[i].bg) fail_msg("case %zu: %x", i, (unsigned)bg);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
+/* Two blocks of an out-of-flow region are two lines of it; its first run still breaks nothing. */
+static void test_oof_region_blocks_break(void **state) {
+    (void)state;
+    static const char css[] = ".a{position:absolute}";
+    hp_document *doc = parse("<body>one <div class=a><p>first</p><p>second</p><div>third</div></div> tail</body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, css, sizeof css - 1, 0, &v), PV_OK);
+    assert_int_equal(find_text(v, "first")->block_break, 0);
+    assert_int_equal(find_text(v, "second")->block_break, 1);
+    assert_int_equal(find_text(v, "third")->block_break, 1);
+    assert_int_equal(find_text(v, " tail")->block_break, 0);   /* still the line of "one" */
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 static void test_build_holds_floats_flag(void **state) {
     (void)state;
     static const struct { const char *css, *tail; int want; } k[] = {
         { "", "", 0 },
-        { "#c{overflow:hidden}", "", 1 },
+        { "#c{overflow:hidden}", "", 2 },   /* a formatting context of its own */
         { "#c:after{content:'';display:block;clear:both}", "", 1 },
         { "#c::after{content:' ';display:table;clear:both}", "", 1 },
         { "#c:after{content:'';display:block}", "", 0 },
@@ -1270,12 +1315,12 @@ static void test_build_generic_mono_default_size(void **state) {
     pv_view *v = NULL;
     assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
     assert_int_equal(find_text(v, "t ")->font_scale, 0);
-    assert_int_equal(find_text(v, "c1")->font_scale, 75);
-    assert_int_equal(find_text(v, "g1")->font_scale, 75);
-    assert_int_equal(find_text(v, "p1")->font_scale, 75);
+    assert_int_equal(find_text(v, "c1")->font_scale, 75 * CSS_FONT_PCT);
+    assert_int_equal(find_text(v, "g1")->font_scale, 75 * CSS_FONT_PCT);
+    assert_int_equal(find_text(v, "p1")->font_scale, 75 * CSS_FONT_PCT);
     assert_int_equal(find_text(v, "m1")->font_scale, 0);
     const pv_run *hc = find_text(v, "h1c");
-    assert_int_equal(hc->font_scale, 75);
+    assert_int_equal(hc->font_scale, 75 * CSS_FONT_PCT);
     assert_int_equal(hc->font_abs, 0);
     pv_free(v);
     hp_document_free(doc);
@@ -1283,7 +1328,7 @@ static void test_build_generic_mono_default_size(void **state) {
     static const char ABS[] = "body{font-size:16px}";
     doc = parse("<body><p>t <code>c2</code></p></body>");
     assert_int_equal(pv_build_styled(doc, 0, 0, 0, ABS, sizeof ABS - 1, 0, &v), PV_OK);
-    assert_int_equal(find_text(v, "c2")->font_scale, 100);
+    assert_int_equal(find_text(v, "c2")->font_scale, 100 * CSS_FONT_PCT);
     pv_free(v);
     hp_document_free(doc);
 }
@@ -2981,7 +3026,10 @@ static void test_build_input_own_box_and_placeholder(void **state) {
     assert_int_equal(h->ph_color, PV_PH_HIDDEN);
     assert_int_equal(r->ph_color, 0xff0000);
     assert_int_equal(p->ph_color, PV_PH_THEME);
-    assert_int_equal(p->own_box_id, -1);
+    /* An unstyled field has the UA sheet's box: Firefox's 2px frame drawn as a 1px ring. */
+    assert_true(p->own_box_id >= 0);
+    assert_int_equal(pv_box_at(v, (size_t)p->own_box_id)->bord_tw, 1);
+    assert_int_equal(pv_box_at(v, (size_t)p->own_box_id)->pad_l, 3);
     pv_free(v);
     hp_document_free(doc);
 }
@@ -3255,7 +3303,7 @@ static void test_build_root_element_style_inherits(void **state) {
     assert_int_equal(pv_build(doc, &v), PV_OK);
     const pv_run *r = find_text(v, "root sized");
     assert_non_null(r);
-    assert_int_equal(r->font_scale, 200);
+    assert_int_equal(r->font_scale, 200 * CSS_FONT_PCT);
     assert_int_equal(r->fg_rgb, 0xff0000);
     pv_free(v);
     hp_document_free(doc);
@@ -3274,7 +3322,7 @@ static void test_build_root_font_size_is_overridable(void **state) {
     const pv_run *r = find_text(v, "nearer wins");
     assert_non_null(r);
     /* 200% at the root, halved again at body: the relative factors compose. */
-    assert_int_equal(r->font_scale, 100);
+    assert_int_equal(r->font_scale, 100 * CSS_FONT_PCT);
     pv_free(v);
     hp_document_free(doc);
 }
@@ -4565,10 +4613,10 @@ static void test_control_text_style(void **state) {
     assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
     const pv_run *p = find_text(v, "plain"), *a = find_text(v, "auth"), *i = find_text(v, "inh");
     assert_non_null(p); assert_non_null(a); assert_non_null(i);
-    assert_int_equal(p->font_scale, 83);
+    assert_int_equal(p->font_scale, 8333);
     assert_false(p->bold);
     assert_int_equal(p->fg_rgb, 0);
-    assert_int_equal(a->font_scale, 150);
+    assert_int_equal(a->font_scale, 150 * CSS_FONT_PCT);
     assert_int_equal(a->font_family, CSS_FF_MONO);
     assert_int_equal(a->fg_rgb, 0x0000ff);
     assert_int_equal(a->text_align, CSS_ALIGN_CENTER);
@@ -5900,13 +5948,13 @@ static void test_build_text_align_and_font_size(void **state) {
     const pv_run *big = find_text(v, "big");
     assert_non_null(big);
     assert_int_equal(big->text_align, CSS_ALIGN_CENTER);
-    assert_int_equal(big->font_scale, 200);
+    assert_int_equal(big->font_scale, 200 * CSS_FONT_PCT);
     const pv_run *right = find_text(v, "right");
     assert_non_null(right);
     assert_int_equal(right->text_align, CSS_ALIGN_RIGHT);
     const pv_run *large = find_text(v, "large");
     assert_non_null(large);
-    assert_int_equal(large->font_scale, 200); /* 32/16 */
+    assert_int_equal(large->font_scale, 200 * CSS_FONT_PCT); /* 32/16 */
     /* Default (no author CSS): both fields unset. */
     const pv_run *plain = find_text(v, "right");
     assert_int_equal(plain->font_scale, 0);
@@ -5993,19 +6041,19 @@ static void test_build_heading_own_relative_size_replaces_ua(void **state) {
     assert_int_equal(pv_build(doc, &v), PV_OK);
     const pv_run *t = find_text(v, "title");
     assert_non_null(t);
-    assert_int_equal(t->font_scale, 158);   /* 1.8 x 87.5 */
+    assert_int_equal(t->font_scale, 15750);   /* 1.8 x 87.5 */
     assert_int_equal(t->font_abs, 1);       /* final: no UA x2.0 on top */
     const pv_run *p = find_text(v, "plain");
     assert_non_null(p);
-    assert_int_equal(p->font_scale, 88);
+    assert_int_equal(p->font_scale, 8750);
     assert_int_equal(p->font_abs, 0);       /* no own size: UA x1.5 still applies */
     const pv_run *r = find_text(v, "pct");
     assert_non_null(r);
-    assert_int_in_range(r->font_scale, 131, 132);   /* 1.5 x 87.5, root rounded first */
+    assert_int_in_range(r->font_scale, 13120, 13130);   /* 1.5 x 87.5, root rounded first */
     assert_int_equal(r->font_abs, 1);
     const pv_run *n = find_text(v, "nested");
     assert_non_null(n);
-    assert_int_in_range(n->font_scale, 175, 176);   /* 1em x 2em x 87.5 */
+    assert_int_in_range(n->font_scale, 17490, 17510);   /* 1em x 2em x 87.5 */
     assert_int_equal(n->font_abs, 1);
     pv_free(v);
     hp_document_free(doc);
@@ -6559,7 +6607,7 @@ static void test_build_node_id_matches_dom_index(void **state) {
 static void test_set_text_style_model(void **state) {
     (void)state;
     pv_view *v = pv_new();
-    pv_set_text_style(v, CSS_ALIGN_CENTER, 150, 1, 140, CSS_DECO_UNDERLINE); /* no-op: empty view */
+    pv_set_text_style(v, CSS_ALIGN_CENTER, 150 * CSS_FONT_PCT, 1, 140, CSS_DECO_UNDERLINE); /* no-op: empty view */
     assert_int_equal((int)pv_count(v), 0);
     assert_int_equal(pv_append(v, PV_TEXT, 0, 0, "x", NULL), PV_OK);
     assert_int_equal(pv_at(v, 0)->text_align, 0); /* default */
@@ -6567,15 +6615,15 @@ static void test_set_text_style_model(void **state) {
     assert_int_equal(pv_at(v, 0)->font_abs, 0);
     assert_int_equal(pv_at(v, 0)->line_scale, 0);
     assert_int_equal(pv_at(v, 0)->text_decoration, -1); /* default unset */
-    pv_set_text_style(v, CSS_ALIGN_RIGHT, 175, 1, 160, CSS_DECO_LINE_THROUGH);
+    pv_set_text_style(v, CSS_ALIGN_RIGHT, 175 * CSS_FONT_PCT, 1, 160, CSS_DECO_LINE_THROUGH);
     assert_int_equal(pv_at(v, 0)->text_align, CSS_ALIGN_RIGHT);
-    assert_int_equal(pv_at(v, 0)->font_scale, 175);
+    assert_int_equal(pv_at(v, 0)->font_scale, 175 * CSS_FONT_PCT);
     assert_int_equal(pv_at(v, 0)->font_abs, 1);
     assert_int_equal(pv_at(v, 0)->line_scale, 160);
     assert_int_equal(pv_at(v, 0)->text_decoration, CSS_DECO_LINE_THROUGH);
     /* A relative size lands with the flag clear. */
-    pv_set_text_style(v, CSS_ALIGN_RIGHT, 50, 0, 160, CSS_DECO_LINE_THROUGH);
-    assert_int_equal(pv_at(v, 0)->font_scale, 50);
+    pv_set_text_style(v, CSS_ALIGN_RIGHT, 50 * CSS_FONT_PCT, 0, 160, CSS_DECO_LINE_THROUGH);
+    assert_int_equal(pv_at(v, 0)->font_scale, 50 * CSS_FONT_PCT);
     assert_int_equal(pv_at(v, 0)->font_abs, 0);
     pv_set_text_style(NULL, 0, 0, 0, 0, 0); /* NULL-safe */
     pv_free(v);
@@ -7035,6 +7083,8 @@ int main(void) {
         cmocka_unit_test(test_build_bg_inline_flag),
         cmocka_unit_test(test_build_oof_inline_static_flag),
         cmocka_unit_test(test_build_holds_floats_flag),
+        cmocka_unit_test(test_oof_region_blocks_break),
+        cmocka_unit_test(test_style_media_gates),
         cmocka_unit_test(test_build_zero_width_takes_min_width),
         cmocka_unit_test(test_build_img_css_auto_beats_attributes),
         cmocka_unit_test(test_build_pre_trailing_newline_breaks),

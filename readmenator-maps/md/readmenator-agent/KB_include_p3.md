@@ -6,51 +6,54 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `css_attr_match` (struct, line 92)
-  - `css_sub_sel` (struct, line 99)
-  - `css_pseudo_match` (struct, line 120)
-  - `css_compound` (struct, line 130)
-  - `css_sel` (struct, line 147)
-  - `csel_is_alt` (struct, line 201)
-  - `name` (type_alias, line 92) `typedef struct css_attr_match { char name[CSS_TOK_MAX];`
-  - `tag` (type_alias, line 98) `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];`
-  - `kind` (type_alias, line 120) `typedef struct css_pseudo_match { int kind;`
-  - `tag` (type_alias, line 130) `typedef struct css_compound { char tag[CSS_TOK_MAX];`
-  - `comb` (type_alias, line 147) `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];`
-  - `text` (type_alias, line 201) `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];`
-  - `csel_anc_reject` (function, line 224) `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)`
-  - `csel_lower_ch` (function, line 269) `static inline char csel_lower_ch(char c)`
-  - `csel_ci_eq` (function, line 273) `static inline int csel_ci_eq(const char *a, const char *b)`
-  - `csel_ci_starts` (function, line 282) `static inline int csel_ci_starts(const char *a, const char *p)`
-  - `csel_span_eq` (function, line 291) `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)`
-  - `csel_substr` (function, line 302) `static inline int csel_substr(const char *hay, const char *needle, int ci)`
-  - `csel_ident_ch` (function, line 310) `static inline int csel_ident_ch(char c)`
-  - `csel_compact_size` (function, line 176) `size_t csel_compact_size(int nparts);`
-  - `csel_compact_dup` (function, line 181) `css_sel *csel_compact_dup(const css_sel *sel);`
-  - `csel_parse` (function, line 185) `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);`
-  - `csel_expand_is` (function, line 205) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);`
-  - `csel_matches` (function, line 215) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...`
-  - `csel_element_feature_bits` (function, line 223) `unsigned long long csel_element_feature_bits(const css_element *e);`
-  - `conservative` (function, line 231) `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...`
-  - `identifier` (function, line 237) `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...`
-  - `csel_emit_utf8` (function, line 249) `size_t csel_emit_utf8(unsigned int cp, char *out);`
-  - `csel_unescape` (function, line 251) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);`
-  - `csel_escape_len` (function, line 253) `size_t csel_escape_len(const char *s, size_t i, size_t b);`
-  - `csel_ident_fold` (function, line 255) `void csel_ident_fold(const char *src, size_t len, char *dst);`
-  - `csel_ident_eq` (function, line 257) `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);`
-  - `csel_read_ident` (function, line 260) `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);`
-  - `csel_decl_end` (function, line 265) `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);`
+  - `css_attr_match` (struct, line 93)
+  - `css_sub_sel` (struct, line 100)
+  - `css_pseudo_match` (struct, line 121)
+  - `css_compound` (struct, line 131)
+  - `css_sel` (struct, line 148)
+  - `csel_is_alt` (struct, line 203)
+  - `name` (type_alias, line 93) `typedef struct css_attr_match { char name[CSS_TOK_MAX];`
+  - `tag` (type_alias, line 99) `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];`
+  - `kind` (type_alias, line 121) `typedef struct css_pseudo_match { int kind;`
+  - `tag` (type_alias, line 131) `typedef struct css_compound { char tag[CSS_TOK_MAX];`
+  - `comb` (type_alias, line 148) `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];`
+  - `text` (type_alias, line 203) `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];`
+  - `csel_anc_reject` (function, line 236) `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)`
+  - `csel_lower_ch` (function, line 281) `static inline char csel_lower_ch(char c)`
+  - `csel_ci_eq` (function, line 285) `static inline int csel_ci_eq(const char *a, const char *b)`
+  - `csel_ci_starts` (function, line 294) `static inline int csel_ci_starts(const char *a, const char *p)`
+  - `csel_span_eq` (function, line 303) `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)`
+  - `csel_substr` (function, line 314) `static inline int csel_substr(const char *hay, const char *needle, int ci)`
+  - `csel_ident_ch` (function, line 322) `static inline int csel_ident_ch(char c)`
+  - `csel_compact_size` (function, line 178) `size_t csel_compact_size(int nparts);`
+  - `csel_compact_dup` (function, line 183) `css_sel *csel_compact_dup(const css_sel *sel);`
+  - `csel_parse` (function, line 187) `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);`
+  - `csel_expand_is` (function, line 207) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);`
+  - `csel_is_shadow_scoped` (function, line 211) `int csel_is_shadow_scoped(const css_sel *sel);`
+  - `document` (function, line 214) `* of the document (css_sel.pierces == 0) does not style it. */ int csel_in_shadow(const css_element *el);`
+  - `csel_state_hit` (function, line 218) `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el);`
+  - `csel_matches` (function, line 227) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...`
+  - `csel_element_feature_bits` (function, line 235) `unsigned long long csel_element_feature_bits(const css_element *e);`
+  - `conservative` (function, line 243) `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...`
+  - `identifier` (function, line 249) `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...`
+  - `csel_emit_utf8` (function, line 261) `size_t csel_emit_utf8(unsigned int cp, char *out);`
+  - `csel_unescape` (function, line 263) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);`
+  - `csel_escape_len` (function, line 265) `size_t csel_escape_len(const char *s, size_t i, size_t b);`
+  - `csel_ident_fold` (function, line 267) `void csel_ident_fold(const char *src, size_t len, char *dst);`
+  - `csel_ident_eq` (function, line 269) `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);`
+  - `csel_read_ident` (function, line 272) `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);`
+  - `csel_decl_end` (function, line 277) `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);`
   - `FREEDOM_CSS_SELECT_H` (macro, line 2) `#define FREEDOM_CSS_SELECT_H`
   - `CSS_TOK_MAX` (macro, line 27) `#define CSS_TOK_MAX`
   - `CSS_MAX_CLASSES_PER_SEL` (macro, line 28) `#define CSS_MAX_CLASSES_PER_SEL`
-  - `CSS_MAX_SUB_SELS` (macro, line 87) `#define CSS_MAX_SUB_SELS`
-  - `CSS_SUB_MAX_ATTRS` (macro, line 88) `#define CSS_SUB_MAX_ATTRS`
-  - `CSS_SUB_MAX_PSEUDOS` (macro, line 89) `#define CSS_SUB_MAX_PSEUDOS`
-  - `CSEL_IS_TEXT_MAX` (macro, line 199) `#define CSEL_IS_TEXT_MAX`
-  - `CSEL_IS_MAX_ALT` (macro, line 200) `#define CSEL_IS_MAX_ALT`
-  - `CSEL_FOLD_PREFIX` (macro, line 244) `#define CSEL_FOLD_PREFIX`
-  - `CSEL_FOLD_MARK` (macro, line 245) `#define CSEL_FOLD_MARK`
-  - `CSEL_IDENT_SCRATCH` (macro, line 246) `#define CSEL_IDENT_SCRATCH`
+  - `CSS_MAX_SUB_SELS` (macro, line 88) `#define CSS_MAX_SUB_SELS`
+  - `CSS_SUB_MAX_ATTRS` (macro, line 89) `#define CSS_SUB_MAX_ATTRS`
+  - `CSS_SUB_MAX_PSEUDOS` (macro, line 90) `#define CSS_SUB_MAX_PSEUDOS`
+  - `CSEL_IS_TEXT_MAX` (macro, line 201) `#define CSEL_IS_TEXT_MAX`
+  - `CSEL_IS_MAX_ALT` (macro, line 202) `#define CSEL_IS_MAX_ALT`
+  - `CSEL_FOLD_PREFIX` (macro, line 256) `#define CSEL_FOLD_PREFIX`
+  - `CSEL_FOLD_MARK` (macro, line 257) `#define CSEL_FOLD_MARK`
+  - `CSEL_IDENT_SCRATCH` (macro, line 258) `#define CSEL_IDENT_SCRATCH`
 - Depends on: `include/css.h`
 - Imported by: `fuzz/fuzz_css.c`, `include/css_chain.h`, `include/css_decl.h`, `include/css_index.h`, `src/css_atrule.c`, `src/css_box.c`, `src/css_chain.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_select.c`, `src/css_text.c`, `src/css_values.c`, `src/css_vars.c`, `src/dom.c`, `src/sheet_cache.c`, `tests/test_css.c`
 
@@ -132,7 +135,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `closed` (function, line 65) `* 4 fails closed (DU_ERR_BAD_BASE64) -- never decodes a partial prefix. * b64/out/out_len == NULL (with b64_len !=...`
   - `FREEDOM_DATA_URL_H` (macro, line 2) `#define FREEDOM_DATA_URL_H`
   - `DU_MAX_ENCODED_LEN` (macro, line 43) `#define DU_MAX_ENCODED_LEN`
-- Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_window.h`, `src/data_url.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
+- Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_window.h`, `src/data_url.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/svg_raster.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
 
 ## include/disk_store.h
 - Doc: ds_free: Reads and decrypts path.
@@ -202,7 +205,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Language: h
 - Symbols:
   - `dom_status` (enum, line 26)
-  - `dom_place` (enum, line 208)
+  - `dom_place` (enum, line 216)
   - `dom_node_id` (type_alias, line 34) `typedef uint32_t dom_node_id;`
   - `dom_index` (type_alias, line 40) `typedef struct dom_index dom_index;`
   - `dom_free` (function, line 48) `void dom_free(dom_index *idx);`
@@ -222,22 +225,24 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `dom_document_title` (function, line 151) `const char *dom_document_title(const dom_index *idx, size_t *len);`
   - `valid` (function, line 156) `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
   - `DOM` (function, line 167) `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
-  - `cycle` (function, line 190) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-  - `parent` (function, line 217) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `dom_node_kind` (function, line 242) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
-  - `index` (function, line 258) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `length` (function, line 283) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-  - `process` (function, line 290) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-  - `sight` (function, line 295) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
+  - `dom_set_focus` (function, line 172) `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);`
+  - `dom_set_shadow_top` (function, line 176) `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);`
+  - `cycle` (function, line 198) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
+  - `parent` (function, line 225) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `dom_node_kind` (function, line 250) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
+  - `index` (function, line 266) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `length` (function, line 291) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
+  - `process` (function, line 298) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
+  - `sight` (function, line 303) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
   - `FREEDOM_DOM_H` (macro, line 2) `#define FREEDOM_DOM_H`
   - `DOM_NODE_NONE` (macro, line 37) `#define DOM_NODE_NONE`
-  - `DOM_KIND_NONE` (macro, line 233) `#define DOM_KIND_NONE`
-  - `DOM_KIND_ELEMENT` (macro, line 234) `#define DOM_KIND_ELEMENT`
-  - `DOM_KIND_TEXT` (macro, line 235) `#define DOM_KIND_TEXT`
-  - `DOM_KIND_COMMENT` (macro, line 236) `#define DOM_KIND_COMMENT`
-  - `DOM_MAX_HANDLES` (macro, line 239) `#define DOM_MAX_HANDLES`
+  - `DOM_KIND_NONE` (macro, line 241) `#define DOM_KIND_NONE`
+  - `DOM_KIND_ELEMENT` (macro, line 242) `#define DOM_KIND_ELEMENT`
+  - `DOM_KIND_TEXT` (macro, line 243) `#define DOM_KIND_TEXT`
+  - `DOM_KIND_COMMENT` (macro, line 244) `#define DOM_KIND_COMMENT`
+  - `DOM_MAX_HANDLES` (macro, line 247) `#define DOM_MAX_HANDLES`
 - Depends on: `include/html_parse.h`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
+- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_named.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
 
 ## include/dom_debug.h
 - Doc: dd_format: Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec...
@@ -249,7 +254,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FREEDOM_DOM_DEBUG_H` (macro, line 2) `#define FREEDOM_DOM_DEBUG_H`
   - `DD_FIELD_MAX` (macro, line 28) `#define DD_FIELD_MAX`
 - Depends on: `include/render_doc.h`
-- Imported by: `fuzz/fuzz_dom_debug.c`, `src/dom_debug.c`, `src/freedom.c`, `tests/test_dom_debug.c`
+- Imported by: `fuzz/fuzz_dom_debug.c`, `gui/browser_ui.c`, `src/dom_debug.c`, `src/freedom.c`, `tests/test_dom_debug.c`
 
 ## include/download.h
 - Doc: dl_should_download: 1 if the response should be saved (attachment, or a non-renderable media...
@@ -463,6 +468,21 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FT_QUERY_MAX` (macro, line 17) `#define FT_QUERY_MAX`
   - `FT_MATCH_MAX` (macro, line 18) `#define FT_MATCH_MAX`
 - Imported by: `fuzz/fuzz_find_text.c`, `gui/bui_window.h`, `src/find_text.c`, `tests/test_find_text.c`
+
+## include/flat_tree.h
+- Doc: ft_mark_top: lxb_dom_node_t.user of an ELEMENT or text: bit 0 = the node is a direct child of...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ft_moves` (type_alias, line 35) `typedef struct ft_moves ft_moves;`
+  - `ft_mark_top` (function, line 21) `static inline void ft_mark_top(lxb_dom_node_t *n, int on)`
+  - `ft_is_top` (function, line 26) `static inline int ft_is_top(const lxb_dom_node_t *n)`
+  - `ft_logical_parent` (function, line 29) `static inline lxb_dom_node_t *ft_logical_parent(const lxb_dom_node_t *n)`
+  - `ft_project` (function, line 40) `ft_moves *ft_project(lxb_dom_node_t *root);`
+  - `ft_restore` (function, line 43) `void ft_restore(ft_moves *m);`
+  - `FREEDOM_FLAT_TREE_H` (macro, line 10) `#define FREEDOM_FLAT_TREE_H`
+  - `FT_MAX_MOVES` (macro, line 17) `#define FT_MAX_MOVES`
+- Imported by: `src/css_chain.c`, `src/dom.c`, `src/flat_tree.c`, `src/pv_live.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

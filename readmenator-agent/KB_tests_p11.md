@@ -1,6 +1,21 @@
 # Subsystem: tests (page 11 of 11)
 Previous: [KB_tests_p10.md](KB_tests_p10.md)
 
+## tests/test_web_storage.c
+- Layer: testing
+- Language: c
+- Symbols:
+  - `build` (function, line 24) `static size_t build(char *b, const char *const *kv, uint32_t n)`
+  - `test_unknown_origin_encodes_empty` (function, line 34) `static void test_unknown_origin_encodes_empty(void **state)`
+  - `test_replace_then_encode_roundtrip` (function, line 49) `static void test_replace_then_encode_roundtrip(void **state)`
+  - `test_hostile_snapshots_rejected_and_db_unchanged` (function, line 73) `static void test_hostile_snapshots_rejected_and_db_unchanged(void **state)`
+  - `test_quota_enforced` (function, line 112) `static void test_quota_enforced(void **state)`
+  - `test_origin_table_is_bounded_lru` (function, line 129) `static void test_origin_table_is_bounded_lru(void **state)`
+  - `count_pair` (function, line 147) `static void count_pair(void *ctx, const char *k, size_t kl, const char *v, size_t vl)`
+  - `test_pack_foreach_roundtrip` (function, line 154) `static void test_pack_foreach_roundtrip(void **state)`
+  - `main` (function, line 182) `int main(void)`
+- Depends on: `include/web_storage.h`
+
 ## tests/test_webcaps.c
 - Doc: mk: projection, and the headless operator-flag path.  #include <setjmp.h> #include <stdarg.h>...
 - Layer: testing
@@ -12,14 +27,13 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
   - `test_present_trust_css_images_only` (function, line 56) `static void test_present_trust_css_images_only(void **state)`
   - `test_jspon_alone_is_not_trust` (function, line 85) `static void test_jspon_alone_is_not_trust(void **state)`
   - `test_user_toggles_grant_leakfree` (function, line 100) `static void test_user_toggles_grant_leakfree(void **state)`
-  - `test_internal_page_js_css_no_network` (function, line 129) `static void test_internal_page_js_css_no_network(void **state)`
-  - `test_bad_mode_fails_closed` (function, line 154) `static void test_bad_mode_fails_closed(void **state)`
-  - `test_render_caps_projection` (function, line 165) `static void test_render_caps_projection(void **state)`
-  - `test_from_flags_headless` (function, line 180) `static void test_from_flags_headless(void **state)`
-  - `assert_memory_equal` (function, line 203) `assert_memory_equal(&(rdp_caps)`
-  - `test_tick_quota` (function, line 211) `static void test_tick_quota(void **state)`
-  - `test_extension_styles_open_presentation_only` (function, line 226) `static void test_extension_styles_open_presentation_only(void **state)`
-  - `main` (function, line 241) `int main(void)`
+  - `test_bad_mode_fails_closed` (function, line 127) `static void test_bad_mode_fails_closed(void **state)`
+  - `test_render_caps_projection` (function, line 138) `static void test_render_caps_projection(void **state)`
+  - `test_from_flags_headless` (function, line 153) `static void test_from_flags_headless(void **state)`
+  - `assert_memory_equal` (function, line 176) `assert_memory_equal(&(rdp_caps)`
+  - `test_tick_quota` (function, line 184) `static void test_tick_quota(void **state)`
+  - `test_extension_styles_open_presentation_only` (function, line 199) `static void test_extension_styles_open_presentation_only(void **state)`
+  - `main` (function, line 214) `int main(void)`
 - Depends on: `include/webcaps.h`
 
 ## tests/test_webcrypto.c
@@ -85,6 +99,7 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
 - Depends on: `include/ext_msg.h`, `include/js_ext.h`, `include/req_meta.h`, `include/tab.h`, `include/webext.h`, `include/webext_store.h`
 
 ## tests/test_webfont.c
+- Doc: test_weight_names: "@font-face{font-family:W;src:url(wild.woff2);unicode-range:U+??}"...
 - Layer: testing
 - Language: c
 - Symbols:
@@ -100,7 +115,8 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
   - `test_data_url_decodes_at_scan` (function, line 187) `static void test_data_url_decodes_at_scan(void **state)`
   - `test_ref_move_transfers_bytes` (function, line 204) `static void test_ref_move_transfers_bytes(void **state)`
   - `test_name_hash` (function, line 224) `static void test_name_hash(void **state)`
-  - `main` (function, line 251) `int main(void)`
+  - `test_weight_names` (function, line 276) `static void test_weight_names(void **state)`
+  - `main` (function, line 298) `int main(void)`
 - Depends on: `include/webfont.h`
 
 ## tests/test_webfont_load.c

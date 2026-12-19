@@ -144,10 +144,12 @@ static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
         child_js_flush(cs);
         if (cs->js != NULL && jc_take_dirty(cs->js)) dom_note_repaint(cs->idx);  /* canvas pixels */
         uint64_t gen_now = dom_mutation_count(cs->idx);
+        if (cs->view_gen_ok && child_state_stale(cs)) cs->view_gen_ok = 0;
         if (cs->op_lazy && cs->view_gen_ok && gen_now == cs->view_gen) {
             unchanged = 1;                 /* the view the parent holds is still the page */
             ok = 1;
         } else {
+            double t0 = prof_now_ms();
             title = hp_get_title(cs->doc, &tl);
             text  = hp_extract_text(cs->doc, &xl);
             if (title != NULL && text != NULL
@@ -157,6 +159,7 @@ static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
                 ok = 1;
                 cs->view_gen = gen_now;
                 cs->view_gen_ok = 1;
+                child_state_drawn(cs, prof_now_ms() - t0);
                 child_attach_canvases(cs->js, view);
             } else {
                 cs->view_gen_ok = 0;
@@ -336,6 +339,8 @@ static void child_handle_mouse(int wfd, child_state *cs) {
         return;
     }
     if (!cs->last_net) cx = cy = 0;   /* the pointer point is geometry (spec/js_geom.md) */
+    child_pointer_state(cs, etype, (dom_node_id)nid, btn == TAB_POINTER_LEFT_PAGE);
+    if (btn == TAB_POINTER_LEFT_PAGE) btn = -1;
     int da = jd_fire_mouse_event(cs->js, (dom_node_id)nid, etype, (int)cx, (int)cy, (int)btn);
     free(etype);
     child_reply_after_event(wfd, cs, da);
@@ -587,6 +592,7 @@ void tab_worker_run(int rfd, int wfd) {
     for (;;) {
         uint8_t op;
         if (tab_read_full(rfd, &op, 1) != 0) break; /* EOF / error => quit */
+        cs.computed_last.ok = 0;
         if (op == OP_QUIT) break;
         if (op == OP_LAZY) {             /* prefix: the parent holds the last view (spec/tab.md) */
             lazy_next = 1;

@@ -6,14 +6,14 @@ Previous: [KB_include.md](KB_include.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `css_style` (struct, line 615)
-  - `css_sel` (struct, line 1046)
-  - `css_media` (struct, line 1048)
-  - `css_drop` (struct, line 1130)
-  - `css_drop_log` (struct, line 1142)
-  - `css_attr` (struct, line 1181)
-  - `css_element` (struct, line 1191)
-  - `cvr_table` (struct, line 1263)
+  - `css_style` (struct, line 647)
+  - `css_sel` (struct, line 1086)
+  - `css_media` (struct, line 1088)
+  - `css_drop` (struct, line 1170)
+  - `css_drop_log` (struct, line 1182)
+  - `css_attr` (struct, line 1224)
+  - `css_element` (struct, line 1234)
+  - `cvr_table` (struct, line 1306)
   - `css_status` (enum, line 30)
   - `css_align` (enum, line 36)
   - `css_display` (enum, line 44)
@@ -72,34 +72,36 @@ Previous: [KB_include.md](KB_include.md)
   - `css_column_fill` (enum, line 457)
   - `css_column_span` (enum, line 462)
   - `css_backface` (enum, line 466)
-  - `css_pct_slot` (enum, line 543)
-  - `css_drop_cause` (enum, line 1117)
-  - `color` (type_alias, line 615) `typedef struct css_style { int color;`
-  - `css_sheet` (type_alias, line 1040) `typedef struct css_sheet css_sheet;`
-  - `prefers_dark` (type_alias, line 1047) `typedef struct css_media { int prefers_dark;`
-  - `prop` (type_alias, line 1130) `typedef struct css_drop { char prop[CSS_DROP_PROP_MAX];`
+  - `css_pct_slot` (enum, line 561)
+  - `css_drop_cause` (enum, line 1157)
+  - `color` (type_alias, line 647) `typedef struct css_style { int color;`
+  - `css_sheet` (type_alias, line 1080) `typedef struct css_sheet css_sheet;`
+  - `prefers_dark` (type_alias, line 1087) `typedef struct css_media { int prefers_dark;`
+  - `prop` (type_alias, line 1170) `typedef struct css_drop { char prop[CSS_DROP_PROP_MAX];`
   - `verbatim` (function, line 100) `* the quoted row strings verbatim (flex_layout parses them);`
   - `POINTER` (function, line 244) `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);`
-  - `container` (function, line 687) `* container (Display 3 section 2);`
-  - `family` (function, line 740) `* LOCAL family (spec/text_shape.md section 7);`
-  - `translate` (function, line 914) `* translate()/translateX()/translateY();`
-  - `scaleY` (function, line 915) `* scaleY() as a PERCENT of identity (100 = scale(1), matching font_scale's * convention);`
-  - `declared` (function, line 919) `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...`
-  - `element` (function, line 924) `* so two different rules matching the same element (e.g. one setting * translate, a more specific one setting...`
-  - `slots` (function, line 931) `* parse time into ALL seven slots (singular matrices fail closed);`
-  - `css_sheet_uses_counters` (function, line 1083) `int css_sheet_uses_counters(const css_sheet *sheet);`
-  - `css_sheet_viewport_h` (function, line 1086) `double css_sheet_viewport_h(const css_sheet *sheet);`
-  - `css_sheet_uses_containers` (function, line 1090) `int css_sheet_uses_containers(const css_sheet *sheet);`
-  - `palette` (function, line 1107) `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...`
-  - `them` (function, line 1159) `* all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */ #define...`
-  - `css_free` (function, line 1167) `void css_free(css_sheet *s);`
-  - `order` (function, line 1170) `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
-  - `inherited_px` (function, line 1287) `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
-  - `css_ua_heading_em` (function, line 1299) `double css_ua_heading_em(int level);`
-  - `name` (function, line 1304) `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
-  - `css_font_face_count` (function, line 1314) `size_t css_font_face_count(const css_sheet *sheet);`
-  - `css_font_face_at` (function, line 1315) `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
-  - `css_resolve_anim_keyframes` (function, line 1323) `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);`
+  - `container` (function, line 720) `* container (Display 3 section 2);`
+  - `family` (function, line 776) `* LOCAL family (spec/text_shape.md section 7);`
+  - `translate` (function, line 950) `* translate()/translateX()/translateY();`
+  - `scaleY` (function, line 951) `* scaleY() as a PERCENT of identity (100 = scale(1) * convention);`
+  - `declared` (function, line 955) `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...`
+  - `element` (function, line 960) `* so two different rules matching the same element (e.g. one setting * translate, a more specific one setting...`
+  - `slots` (function, line 967) `* parse time into ALL seven slots (singular matrices fail closed);`
+  - `parent` (function, line 1078) `* parent (the root) leaves the initial values. */ void css_inherit_from(css_style *st, const css_style *parent);`
+  - `css_sheet_uses_counters` (function, line 1123) `int css_sheet_uses_counters(const css_sheet *sheet);`
+  - `css_sheet_viewport_h` (function, line 1126) `double css_sheet_viewport_h(const css_sheet *sheet);`
+  - `css_sheet_uses_containers` (function, line 1130) `int css_sheet_uses_containers(const css_sheet *sheet);`
+  - `palette` (function, line 1147) `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...`
+  - `them` (function, line 1202) `* all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */ #define...`
+  - `css_free` (function, line 1210) `void css_free(css_sheet *s);`
+  - `order` (function, line 1213) `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
+  - `inherited_px` (function, line 1330) `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
+  - `css_ua_heading_em` (function, line 1342) `double css_ua_heading_em(int level);`
+  - `name` (function, line 1347) `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
+  - `css_font_face_count` (function, line 1357) `size_t css_font_face_count(const css_sheet *sheet);`
+  - `css_font_face_at` (function, line 1358) `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
+  - `css_resolve_anim_keyframes` (function, line 1366) `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);`
+  - `css_sheet_state_hit` (function, line 1371) `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const struct css_element *el);`
   - `FREEDOM_CSS_H` (macro, line 2) `#define FREEDOM_CSS_H`
   - `CSS_DISP_INLINE_OUTER` (macro, line 82) `#define CSS_DISP_INLINE_OUTER`
   - `CSS_DISP_INNER_MASK` (macro, line 83) `#define CSS_DISP_INNER_MASK`
@@ -131,35 +133,50 @@ Previous: [KB_include.md](KB_include.md)
   - `CSS_FLEX_FACTOR_MAX` (macro, line 475) `#define CSS_FLEX_FACTOR_MAX`
   - `CSS_GRID_SPAN_MAX` (macro, line 476) `#define CSS_GRID_SPAN_MAX`
   - `CSS_SPACING_MAX` (macro, line 480) `#define CSS_SPACING_MAX`
-  - `CSS_SHADOW_MAX` (macro, line 481) `#define CSS_SHADOW_MAX`
-  - `CSS_BSHADOW_LAYERS` (macro, line 482) `#define CSS_BSHADOW_LAYERS`
-  - `CSS_LEN_MAX` (macro, line 487) `#define CSS_LEN_MAX`
-  - `CSS_LEN_UNSET` (macro, line 488) `#define CSS_LEN_UNSET`
-  - `CSS_LEN_AUTO` (macro, line 489) `#define CSS_LEN_AUTO`
-  - `CSS_LEN_END` (macro, line 490) `#define CSS_LEN_END`
-  - `CSS_LEN_MIN_CONTENT` (macro, line 497) `#define CSS_LEN_MIN_CONTENT`
-  - `CSS_LEN_MAX_CONTENT` (macro, line 498) `#define CSS_LEN_MAX_CONTENT`
-  - `CSS_LEN_FIT_CONTENT` (macro, line 499) `#define CSS_LEN_FIT_CONTENT`
-  - `CSS_LEN_IS_INTRINSIC` (macro, line 502) `#define CSS_LEN_IS_INTRINSIC(v)`
-  - `CSS_PCT_MAX` (macro, line 525) `#define CSS_PCT_MAX`
-  - `CSS_EM_MILLI_MAX` (macro, line 531) `#define CSS_EM_MILLI_MAX`
-  - `CSS_FONT_SIZE_MAX` (macro, line 537) `#define CSS_FONT_SIZE_MAX`
-  - `CSS_COLUMN_COUNT_MAX` (macro, line 541) `#define CSS_COLUMN_COUNT_MAX`
-  - `CSS_MAX_COMPOUNDS` (macro, line 596) `#define CSS_MAX_COMPOUNDS`
-  - `CSS_MAX_ATTR_SEL` (macro, line 600) `#define CSS_MAX_ATTR_SEL`
-  - `CSS_MAX_PSEUDO_SEL` (macro, line 604) `#define CSS_MAX_PSEUDO_SEL`
-  - `CSS_NTH_MAX` (macro, line 608) `#define CSS_NTH_MAX`
-  - `CSS_MAX_KF_STOPS` (macro, line 954) `#define CSS_MAX_KF_STOPS`
-  - `CSS_MEDIA_DEFAULT_WIDTH` (macro, line 1067) `#define CSS_MEDIA_DEFAULT_WIDTH`
-  - `CSS_MEDIA_DEFAULT_HEIGHT` (macro, line 1072) `#define CSS_MEDIA_DEFAULT_HEIGHT`
-  - `CSS_DROP_PROP_MAX` (macro, line 1122) `#define CSS_DROP_PROP_MAX`
-  - `CSS_DROP_VAL_MAX` (macro, line 1123) `#define CSS_DROP_VAL_MAX`
-  - `CSS_USER_ORIGIN_AT` (macro, line 1160) `#define CSS_USER_ORIGIN_AT`
-  - `CSS_PSEUDO_BEFORE` (macro, line 1273) `#define CSS_PSEUDO_BEFORE`
-  - `CSS_PSEUDO_AFTER` (macro, line 1274) `#define CSS_PSEUDO_AFTER`
-  - `CSS_PSEUDO_PLACEHOLDER` (macro, line 1275) `#define CSS_PSEUDO_PLACEHOLDER`
+  - `CSS_WEIGHT_NORMAL` (macro, line 481) `#define CSS_WEIGHT_NORMAL`
+  - `CSS_WEIGHT_BOLD` (macro, line 482) `#define CSS_WEIGHT_BOLD`
+  - `CSS_WEIGHT_BOLD_MIN` (macro, line 483) `#define CSS_WEIGHT_BOLD_MIN`
+  - `CSS_SPACING_ONE` (macro, line 484) `#define CSS_SPACING_ONE`
+  - `CSS_SHADOW_MAX` (macro, line 485) `#define CSS_SHADOW_MAX`
+  - `CSS_BSHADOW_LAYERS` (macro, line 486) `#define CSS_BSHADOW_LAYERS`
+  - `CSS_LEN_MAX` (macro, line 491) `#define CSS_LEN_MAX`
+  - `CSS_TRACK_MIN_CONTENT` (macro, line 494) `#define CSS_TRACK_MIN_CONTENT`
+  - `CSS_TRACK_MAX_CONTENT` (macro, line 495) `#define CSS_TRACK_MAX_CONTENT`
+  - `CSS_TRACK_PCT` (macro, line 496) `#define CSS_TRACK_PCT`
+  - `CSS_TRACK_PCT_MAX` (macro, line 497) `#define CSS_TRACK_PCT_MAX`
+  - `CSS_TMIN_MIN_CONTENT` (macro, line 498) `#define CSS_TMIN_MIN_CONTENT`
+  - `CSS_TMIN_MAX_CONTENT` (macro, line 499) `#define CSS_TMIN_MAX_CONTENT`
+  - `CSS_TMIN_AUTO` (macro, line 500) `#define CSS_TMIN_AUTO`
+  - `CSS_LEN_UNSET` (macro, line 501) `#define CSS_LEN_UNSET`
+  - `CSS_LEN_AUTO` (macro, line 502) `#define CSS_LEN_AUTO`
+  - `CSS_LEN_END` (macro, line 503) `#define CSS_LEN_END`
+  - `CSS_LEN_MIN_CONTENT` (macro, line 510) `#define CSS_LEN_MIN_CONTENT`
+  - `CSS_LEN_MAX_CONTENT` (macro, line 511) `#define CSS_LEN_MAX_CONTENT`
+  - `CSS_LEN_FIT_CONTENT` (macro, line 512) `#define CSS_LEN_FIT_CONTENT`
+  - `CSS_LEN_IS_INTRINSIC` (macro, line 515) `#define CSS_LEN_IS_INTRINSIC(v)`
+  - `CSS_PCT_MAX` (macro, line 538) `#define CSS_PCT_MAX`
+  - `CSS_EM_MILLI_MAX` (macro, line 544) `#define CSS_EM_MILLI_MAX`
+  - `CSS_FONT_SIZE_MAX` (macro, line 550) `#define CSS_FONT_SIZE_MAX`
+  - `CSS_FONT_ONE` (macro, line 553) `#define CSS_FONT_ONE`
+  - `CSS_FONT_SCALE_MIN` (macro, line 554) `#define CSS_FONT_SCALE_MIN`
+  - `CSS_FONT_SCALE_MAX` (macro, line 555) `#define CSS_FONT_SCALE_MAX`
+  - `CSS_COLUMN_COUNT_MAX` (macro, line 559) `#define CSS_COLUMN_COUNT_MAX`
+  - `CSS_MAX_COMPOUNDS` (macro, line 614) `#define CSS_MAX_COMPOUNDS`
+  - `CSS_MAX_ATTR_SEL` (macro, line 618) `#define CSS_MAX_ATTR_SEL`
+  - `CSS_MAX_PSEUDO_SEL` (macro, line 622) `#define CSS_MAX_PSEUDO_SEL`
+  - `CSS_NTH_MAX` (macro, line 626) `#define CSS_NTH_MAX`
+  - `CSS_MAX_KF_STOPS` (macro, line 990) `#define CSS_MAX_KF_STOPS`
+  - `CSS_MEDIA_DEFAULT_WIDTH` (macro, line 1107) `#define CSS_MEDIA_DEFAULT_WIDTH`
+  - `CSS_MEDIA_DEFAULT_HEIGHT` (macro, line 1112) `#define CSS_MEDIA_DEFAULT_HEIGHT`
+  - `CSS_DROP_PROP_MAX` (macro, line 1162) `#define CSS_DROP_PROP_MAX`
+  - `CSS_DROP_VAL_MAX` (macro, line 1163) `#define CSS_DROP_VAL_MAX`
+  - `CSS_UA_LAYER` (macro, line 1197) `#define CSS_UA_LAYER`
+  - `CSS_USER_ORIGIN_AT` (macro, line 1203) `#define CSS_USER_ORIGIN_AT`
+  - `CSS_PSEUDO_BEFORE` (macro, line 1316) `#define CSS_PSEUDO_BEFORE`
+  - `CSS_PSEUDO_AFTER` (macro, line 1317) `#define CSS_PSEUDO_AFTER`
+  - `CSS_PSEUDO_PLACEHOLDER` (macro, line 1318) `#define CSS_PSEUDO_PLACEHOLDER`
 - Depends on: `include/css_color.h`, `include/css_counter.h`, `include/css_mq.h`
-- Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_text_case.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`, `gui/bui_window.h`, `include/box_style.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_decl.h`, `include/css_select.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `src/box_tree.c`, `src/compositor.c`, `src/css_atrule.c`, `src/css_box.c`, `src/css_internal.h`, `src/css_length.c`, `src/css_text.c`, `src/css_values.c`, `src/dom_debug.c`, `src/js_native.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/tab_internal.h`, `src/text_case.c`, `src/text_shape.c`, `tests/test_box_tree.c`, `tests/test_compositor.c`, `tests/test_css.c`, `tests/test_css_drops.c`, `tests/test_css_gradient.c`, `tests/test_css_length.c`, `tests/test_css_text.c`, `tests/test_css_values.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`, `tests/test_tab.c`, `tests/test_text_case.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
+- Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_text_case.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`, `gui/bui_window.h`, `include/box_style.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_decl.h`, `include/css_select.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `src/box_tree.c`, `src/compositor.c`, `src/css_atrule.c`, `src/css_box.c`, `src/css_internal.h`, `src/css_length.c`, `src/css_text.c`, `src/css_values.c`, `src/dom_debug.c`, `src/grid_tracks.c`, `src/js_native.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/tab_internal.h`, `src/text_case.c`, `src/text_shape.c`, `tests/test_box_tree.c`, `tests/test_compositor.c`, `tests/test_css.c`, `tests/test_css_drops.c`, `tests/test_css_gradient.c`, `tests/test_css_length.c`, `tests/test_css_text.c`, `tests/test_css_values.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`, `tests/test_tab.c`, `tests/test_text_case.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
 
 ## include/css_atrule.h
 - Doc: car_ops: The questions @supports asks the caller's own engine. prop is lowercased and * both...
@@ -180,32 +197,34 @@ Previous: [KB_include.md](KB_include.md)
 - Imported by: `src/css_atrule.c`, `src/css_internal.h`, `tests/test_css_atrule.c`
 
 ## include/css_box.h
+- Doc: cb_interp_len_px: #ifdef __cplusplus #error "Freedom is pure C (C11).
 - Layer: utility
 - Language: h
 - Symbols:
   - `cb_length_px` (function, line 15) `int cb_length_px(const char *v, double *px);`
-  - `block` (function, line 19) `* For contexts with no element and no containing block (media query values). */ int cb_math_length_px(const char *v...`
-  - `cb_interp_len` (function, line 21) `int cb_interp_len(const char *v, int allow_auto, int *out);`
-  - `cb_emit_len` (function, line 22) `int cb_emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);`
-  - `cb_expand_box4` (function, line 24) `int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap);`
-  - `cb_expand_box2` (function, line 26) `int cb_expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int...`
-  - `cb_interp_lp` (function, line 28) `int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm);`
-  - `cb_value_em_milli` (function, line 30) `int cb_value_em_milli(const char *v);`
-  - `rectangle` (function, line 32) `* rectangle (top, right, bottom, left): px[i] + pm[i]/1000 of the border box (height for * top/bottom, width for...`
-  - `cb_lp_can_be_nonneg` (function, line 36) `int cb_lp_can_be_nonneg(int px_val, int pct_pm);`
-  - `cb_next_ws_token` (function, line 37) `int cb_next_ws_token(const char **p, char *tok, size_t cap);`
-  - `cb_interp_align` (function, line 38) `int cb_interp_align(const char *v);`
-  - `cb_interp_fontsize_ex` (function, line 39) `int cb_interp_fontsize_ex(const char *v, int *abs_out);`
-  - `cb_interp_lineheight` (function, line 40) `int cb_interp_lineheight(const char *v);`
-  - `cb_interp_weight` (function, line 41) `int cb_interp_weight(const char *v);`
-  - `cb_interp_style` (function, line 42) `int cb_interp_style(const char *v);`
-  - `cb_interp_textdeco` (function, line 43) `int cb_interp_textdeco(const char *v);`
-  - `cb_interp_display` (function, line 44) `int cb_interp_display(const char *v);`
-  - `cb_interp_gap` (function, line 45) `int cb_interp_gap(const char *v);`
-  - `cb_interp_justify` (function, line 46) `int cb_interp_justify(const char *v);`
-  - `cb_interp_gridcols` (function, line 47) `int cb_interp_gridcols(const char *v);`
-  - `cb_expand_grid_template_cols` (function, line 48) `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap);`
-  - `strings` (function, line 50) `* Quoted area strings (the grid-template shorthand's row half) are skipped. */ int...`
+  - `cb_interp_len_px` (function, line 17) `int cb_interp_len_px(const char *v, double *px);`
+  - `block` (function, line 21) `* For contexts with no element and no containing block (media query values). */ int cb_math_length_px(const char *v...`
+  - `cb_interp_len` (function, line 23) `int cb_interp_len(const char *v, int allow_auto, int *out);`
+  - `cb_emit_len` (function, line 24) `int cb_emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);`
+  - `cb_expand_box4` (function, line 26) `int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap);`
+  - `cb_expand_box2` (function, line 28) `int cb_expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int...`
+  - `cb_interp_lp` (function, line 30) `int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm);`
+  - `cb_value_em_milli` (function, line 32) `int cb_value_em_milli(const char *v);`
+  - `rectangle` (function, line 34) `* rectangle (top, right, bottom, left): px[i] + pm[i]/1000 of the border box (height for * top/bottom, width for...`
+  - `cb_lp_can_be_nonneg` (function, line 38) `int cb_lp_can_be_nonneg(int px_val, int pct_pm);`
+  - `cb_next_ws_token` (function, line 39) `int cb_next_ws_token(const char **p, char *tok, size_t cap);`
+  - `cb_interp_align` (function, line 40) `int cb_interp_align(const char *v);`
+  - `cb_interp_fontsize_ex` (function, line 41) `int cb_interp_fontsize_ex(const char *v, int *abs_out);`
+  - `cb_interp_lineheight` (function, line 42) `int cb_interp_lineheight(const char *v);`
+  - `cb_interp_weight` (function, line 43) `int cb_interp_weight(const char *v);`
+  - `cb_interp_style` (function, line 44) `int cb_interp_style(const char *v);`
+  - `cb_interp_textdeco` (function, line 45) `int cb_interp_textdeco(const char *v);`
+  - `cb_interp_display` (function, line 46) `int cb_interp_display(const char *v);`
+  - `cb_interp_gap` (function, line 47) `int cb_interp_gap(const char *v);`
+  - `cb_interp_justify` (function, line 48) `int cb_interp_justify(const char *v);`
+  - `cb_interp_gridcols` (function, line 49) `int cb_interp_gridcols(const char *v);`
+  - `cb_expand_grid_template_cols` (function, line 50) `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap);`
+  - `strings` (function, line 52) `* Quoted area strings (the grid-template shorthand's row half) are skipped. */ int...`
   - `FREEDOM_CSS_BOX_H` (macro, line 2) `#define FREEDOM_CSS_BOX_H`
   - `CB_AUTO_REJECT` (macro, line 10) `#define CB_AUTO_REJECT`
   - `CB_AUTO_VALUE` (macro, line 11) `#define CB_AUTO_VALUE`
@@ -215,12 +234,13 @@ Previous: [KB_include.md](KB_include.md)
 - Imported by: `src/css_box.c`, `src/css_internal.h`, `src/css_mq.c`, `src/css_text.c`, `tests/test_css_box.c`
 
 ## include/css_chain.h
-- Doc: cch_element_matches: Nonzero iff the parsed selector *sel matches element `el`, built against...
+- Doc: cch_state: The document's dynamic state (spec/css_select.md "Estado dinamico"): what :hover...
 - Layer: utility
 - Language: h
 - Symbols:
   - `cvr_chain` (struct, line 51)
   - `cvr_table` (struct, line 52)
+  - `cch_state` (struct, line 105)
   - `cch_path` (type_alias, line 69) `typedef struct cch_path cch_path;`
   - `cch_path_new` (function, line 70) `cch_path *cch_path_new(void);`
   - `cch_path_free` (function, line 71) `void cch_path_free(cch_path *pa);`
@@ -228,7 +248,9 @@ Previous: [KB_include.md](KB_include.md)
   - `lacks` (function, line 86) `* the element lacks (csel's subj_req) is rejected before the ancestor chain is built: on a * query that scans a...`
   - `cch_element_matches_any_in` (function, line 93) `int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n, lxb_dom_element_t *scope);`
   - `COMPARED` (function, line 99) `* pointer is only ever COMPARED (a detached element is never freed while the document * lives). Returns 1 when the...`
-  - `box` (function, line 104) `* generated box (css_resolve_pseudo) against the same element context. * font_size is el's own COMPUTED font-size...`
+  - `cch_state_of` (function, line 113) `cch_state *cch_state_of(lxb_dom_node_t *doc_node);`
+  - `cch_state_matters` (function, line 118) `int cch_state_matters(const css_sheet *sheet, const cch_state *was, const cch_state *now);`
+  - `box` (function, line 121) `* generated box (css_resolve_pseudo) against the same element context. * font_size is el's own COMPUTED font-size...`
   - `FREEDOM_CSS_CHAIN_H` (macro, line 2) `#define FREEDOM_CSS_CHAIN_H`
   - `CCH_CHAIN_MAX` (macro, line 26) `#define CCH_CHAIN_MAX`
   - `CCH_SIB_MAX` (macro, line 27) `#define CCH_SIB_MAX`
@@ -256,10 +278,10 @@ Previous: [KB_include.md](KB_include.md)
 - Language: h
 - Symbols:
   - `ccm_input` (struct, line 19)
-  - `ccm_get` (function, line 29) `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap);`
-  - `ccm_ua_display` (function, line 32) `const char *ccm_ua_display(const char *tag);`
-  - `ccm_property_count` (function, line 35) `size_t ccm_property_count(void);`
-  - `ccm_property_name` (function, line 36) `const char *ccm_property_name(size_t i);`
+  - `ccm_get` (function, line 30) `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap);`
+  - `ccm_ua_display` (function, line 33) `const char *ccm_ua_display(const char *tag);`
+  - `ccm_property_count` (function, line 36) `size_t ccm_property_count(void);`
+  - `ccm_property_name` (function, line 37) `const char *ccm_property_name(size_t i);`
   - `FREEDOM_CSS_COMPUTED_H` (macro, line 2) `#define FREEDOM_CSS_COMPUTED_H`
   - `CCM_VALUE_MAX` (macro, line 17) `#define CCM_VALUE_MAX`
 - Depends on: `include/css.h`
@@ -359,7 +381,7 @@ Previous: [KB_include.md](KB_include.md)
   - `CI_LM_ALL` (macro, line 44) `#define CI_LM_ALL`
   - `CI_LM_WRAP` (macro, line 45) `#define CI_LM_WRAP`
   - `CI_LM_SKIP` (macro, line 46) `#define CI_LM_SKIP`
-- Imported by: `fuzz/fuzz_css_import.c`, `fuzz/fuzz_html_parse.c`, `src/css_import.c`, `src/tab_internal.h`, `tests/test_css_import.c`, `tests/test_tab.c`
+- Imported by: `fuzz/fuzz_css_import.c`, `fuzz/fuzz_html_parse.c`, `src/css_import.c`, `src/page_view.c`, `src/tab_internal.h`, `tests/test_css_import.c`, `tests/test_tab.c`
 
 ## include/css_index.h
 - Doc: cix_build: Builds the index over sels[0,n) into *idx, overwriting it (a built index must be *...

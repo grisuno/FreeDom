@@ -1,5 +1,5 @@
-# API (page 1 of 20)
-Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md), [API_p16.md](API_p16.md), [API_p17.md](API_p17.md), [API_p18.md](API_p18.md), [API_p19.md](API_p19.md), [API_p20.md](API_p20.md)
+# API (page 1 of 22)
+Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md), [API_p16.md](API_p16.md), [API_p17.md](API_p17.md), [API_p18.md](API_p18.md), [API_p19.md](API_p19.md), [API_p20.md](API_p20.md), [API_p21.md](API_p21.md), [API_p22.md](API_p22.md)
 
 ## app.py
 - `read_fuzz_stats` (function) `app.py:30` `def read_fuzz_stats()` -- Reads the current status of the active AFL++ fuzzing session.
@@ -280,7 +280,9 @@ Depends on: `include/sel_syntax.h`
 
 ## fuzz/fuzz_settings_page.c
 Depends on: `include/about_page.h`, `include/settings_page.h`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_settings_page.c:18` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `measure` (function) `fuzz/fuzz_settings_page.c:17` `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
+- `check_wrap` (function) `fuzz/fuzz_settings_page.c:22` `static void check_wrap(const char *q, double w)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_settings_page.c:31` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_site_panel.c
 - `take_double` (function) `fuzz/fuzz_site_panel.c:14` `static double take_double(const uint8_t **p, size_t *n)`
@@ -362,58 +364,59 @@ Depends on: `include/wire_identity.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_wire_identity.c:12` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## gui/browser_ui.c
-Depends on: `gui/bui_shared.h`
-- `now_ms` (function) `gui/browser_ui.c:18` `uint64_t now_ms(void)` -- Owns the window lifecycle: shm buffers, the redraw entry point, the pointer, the seat/registry wiring and the public...
-- `apply_theme` (function) `gui/browser_ui.c:24` `void apply_theme(browser_window *w)`
-- `apply_zoom` (function) `gui/browser_ui.c:38` `void apply_zoom(browser_window *w)` -- Applies a new zoom level: rebuild the theme and repaint.
-- `buffer_release` (function) `gui/browser_ui.c:49` `static void buffer_release(void *data, struct wl_buffer *wl_buffer)`
-- `fb_buffer_release` (function) `gui/browser_ui.c:60` `static void fb_buffer_release(void *data, struct wl_buffer *wl_buffer)` -- Freebug's window keeps its single buffer: its user data is the freebug window, not a * browser_window, so it must...
-- `destroy_buffer` (function) `gui/browser_ui.c:63` `static void destroy_buffer(browser_window *w)`
-- `make_slot` (function) `gui/browser_ui.c:73` `static int make_slot(browser_window *w, int i, size_t size, int stride)`
-- `ensure_buffer` (function) `gui/browser_ui.c:98` `int ensure_buffer(browser_window *w)` -- Selects the slot to paint into and points the legacy aliases (buffer/shm_data/cairo_surface) * at it.
-- `set_cursor` (function) `gui/browser_ui.c:119` `static void set_cursor(browser_window *w, int cur_kind)` -- Applies the appropriate Wayland cursor for the given CSS cursor value. * A no-op when no themed cursor is available...
-- `element` (function) `gui/browser_ui.c:149` `* cursor:pointer element (a JS-driven button/div, not just an <a>) shows the hand
+Depends on: `gui/bui_shared.h`, `include/dom_debug.h`
+- `now_ms` (function) `gui/browser_ui.c:19` `uint64_t now_ms(void)` -- seat/registry wiring and the public API (include/ui.h).
+- `apply_theme` (function) `gui/browser_ui.c:25` `void apply_theme(browser_window *w)`
+- `apply_zoom` (function) `gui/browser_ui.c:39` `void apply_zoom(browser_window *w)` -- Applies a new zoom level: rebuild the theme and repaint.
+- `buffer_release` (function) `gui/browser_ui.c:50` `static void buffer_release(void *data, struct wl_buffer *wl_buffer)`
+- `fb_buffer_release` (function) `gui/browser_ui.c:61` `static void fb_buffer_release(void *data, struct wl_buffer *wl_buffer)` -- Freebug's window keeps its single buffer: its user data is the freebug window, not a * browser_window, so it must...
+- `destroy_buffer` (function) `gui/browser_ui.c:64` `static void destroy_buffer(browser_window *w)`
+- `make_slot` (function) `gui/browser_ui.c:74` `static int make_slot(browser_window *w, int i, size_t size, int stride)`
+- `ensure_buffer` (function) `gui/browser_ui.c:99` `int ensure_buffer(browser_window *w)` -- Selects the slot to paint into and points the legacy aliases (buffer/shm_data/cairo_surface) * at it.
+- `set_cursor` (function) `gui/browser_ui.c:120` `static void set_cursor(browser_window *w, int cur_kind)` -- Applies the appropriate Wayland cursor for the given CSS cursor value. * A no-op when no themed cursor is available...
+- `element` (function) `gui/browser_ui.c:150` `* cursor:pointer element (a JS-driven button/div, not just an <a>) shows the hand
  * even without...`
-- `update_hover` (function) `gui/browser_ui.c:161` `void update_hover(browser_window *w)` -- The pointer shape: the page's `cursor` when it set one, else a hand over a link or * an actionable chrome part, an...
-- `update_hover_inner` (function) `gui/browser_ui.c:167` `static void update_hover_inner(browser_window *w)`
-- `ptr_enter` (function) `gui/browser_ui.c:210` `static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
+- `update_hover` (function) `gui/browser_ui.c:162` `void update_hover(browser_window *w)` -- The pointer shape: the page's `cursor` when it set one, else a hand over a link or * an actionable chrome part, an...
+- `update_hover_inner` (function) `gui/browser_ui.c:168` `static void update_hover_inner(browser_window *w)`
+- `ptr_enter` (function) `gui/browser_ui.c:213` `static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
                       struct wl_...`
-- `ptr_leave` (function) `gui/browser_ui.c:228` `static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *sf)`
-- `ptr_motion` (function) `gui/browser_ui.c:246` `static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, wl_fixed_t y)`
-- `stop_loading` (function) `gui/browser_ui.c:277` `int stop_loading(browser_window *w)` -- Stop (spec/browser.md 3c): the in-flight navigation is superseded -- its transfer aborts at the next libcurl poll...
-- `load_current` (function) `gui/browser_ui.c:289` `void load_current(browser_window *w)`
-- `go_omnibox` (function) `gui/browser_ui.c:302` `void go_omnibox(browser_window *w)` -- Commits the URL bar like a real omnibox: an existing local file is opened as before; otherwise url_omnibox (pure)...
-- `ptr_button` (function) `gui/browser_ui.c:356` `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,
+- `ptr_leave` (function) `gui/browser_ui.c:231` `static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *sf)`
+- `ptr_motion` (function) `gui/browser_ui.c:249` `static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, wl_fixed_t y)`
+- `stop_loading` (function) `gui/browser_ui.c:281` `int stop_loading(browser_window *w)` -- Stop (spec/browser.md 3c): the in-flight navigation is superseded -- its transfer aborts at the next libcurl poll...
+- `load_current` (function) `gui/browser_ui.c:293` `void load_current(browser_window *w)`
+- `go_omnibox` (function) `gui/browser_ui.c:306` `void go_omnibox(browser_window *w)` -- Commits the URL bar like a real omnibox: an existing local file is opened as before; otherwise url_omnibox (pure)...
+- `ptr_button` (function) `gui/browser_ui.c:360` `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,
               ...`
-- `scroll_line_px` (function) `gui/browser_ui.c:636` `double scroll_line_px(const browser_window *w)` -- /* Clicking non-input: dispatch blur on old if any. if (old_nid != DOM_NODE_NONE) dispatch_js_event(w, old_nid...
-- `scroll_max` (function) `gui/browser_ui.c:641` `double scroll_max(const browser_window *w)` -- (void)frag_at_point(w, w->ptr_x, w->ptr_y, &hit_bid); const rd_block *proxy = submit_proxy_for_box(w->doc, hit_bid)...
-- `smooth_scroll_step` (function) `gui/browser_ui.c:657` `static int smooth_scroll_step(browser_window *w)` -- Cancel by observation (spec/smooth_scroll.md): a scroll offset the animation did not write means another path moved...
-- `scroll_goal` (function) `gui/browser_ui.c:668` `double scroll_goal(browser_window *w)` -- Where the page is heading: a running animation's target, else where it is.
-- `scroll_animate_to_ms` (function) `gui/browser_ui.c:675` `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)` -- Scrolls the page to target (clamped to the document) over dur_ms, animated unless * disabled.
-- `scroll_animate_to` (function) `gui/browser_ui.c:693` `void scroll_animate_to(browser_window *w, double target)`
-- `ptr_axis` (function) `gui/browser_ui.c:697` `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
+- `scroll_line_px` (function) `gui/browser_ui.c:645` `double scroll_line_px(const browser_window *w)` -- /* Clicking non-input: dispatch blur on old if any. if (old_nid != DOM_NODE_NONE) dispatch_js_event(w, old_nid...
+- `scroll_max` (function) `gui/browser_ui.c:650` `double scroll_max(const browser_window *w)` -- (void)frag_at_point(w, w->ptr_x, w->ptr_y, &hit_bid); const rd_block *proxy = submit_proxy_for_box(w->doc, hit_bid)...
+- `smooth_scroll_step` (function) `gui/browser_ui.c:666` `static int smooth_scroll_step(browser_window *w)` -- Cancel by observation (spec/smooth_scroll.md): a scroll offset the animation did not write means another path moved...
+- `scroll_goal` (function) `gui/browser_ui.c:677` `double scroll_goal(browser_window *w)` -- Where the page is heading: a running animation's target, else where it is.
+- `scroll_animate_to_ms` (function) `gui/browser_ui.c:684` `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)` -- Scrolls the page to target (clamped to the document) over dur_ms, animated unless * disabled.
+- `scroll_animate_to` (function) `gui/browser_ui.c:702` `void scroll_animate_to(browser_window *w, double target)`
+- `ptr_axis` (function) `gui/browser_ui.c:706` `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
                      uint32...`
-- `ptr_frame` (function) `gui/browser_ui.c:730` `static void ptr_frame(void *d, struct wl_pointer *p)`
-- `ptr_axis_source` (function) `gui/browser_ui.c:736` `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)` -- dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y); if (nid != DOM_NODE_NONE) { dispatch_mouse_event(w, nid...
-- `ptr_axis_stop` (function) `gui/browser_ui.c:741` `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t axis)`
-- `ptr_axis_discrete` (function) `gui/browser_ui.c:745` `static void ptr_axis_discrete(void *d, struct wl_pointer *p, uint32_t axis, int32_t discrete)`
-- `seat_caps` (function) `gui/browser_ui.c:763` `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
-- `seat_name` (function) `gui/browser_ui.c:774` `static void seat_name(void *d, struct wl_seat *s, const char *name)`
-- `registry_global` (function) `gui/browser_ui.c:781` `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,
+- `ptr_frame` (function) `gui/browser_ui.c:739` `static void ptr_frame(void *d, struct wl_pointer *p)`
+- `ptr_axis_source` (function) `gui/browser_ui.c:745` `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)` -- dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y); if (nid != DOM_NODE_NONE) { dispatch_mouse_event(w, nid...
+- `ptr_axis_stop` (function) `gui/browser_ui.c:750` `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t axis)`
+- `ptr_axis_discrete` (function) `gui/browser_ui.c:754` `static void ptr_axis_discrete(void *d, struct wl_pointer *p, uint32_t axis, int32_t discrete)`
+- `seat_caps` (function) `gui/browser_ui.c:772` `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
+- `seat_name` (function) `gui/browser_ui.c:783` `static void seat_name(void *d, struct wl_seat *s, const char *name)`
+- `registry_global` (function) `gui/browser_ui.c:790` `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,
                  ...`
-- `registry_remove` (function) `gui/browser_ui.c:803` `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)`
-- `eval_dump_console` (function) `gui/browser_ui.c:813` `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)`
-- `gui_is_idle` (function) `gui/browser_ui.c:824` `static int gui_is_idle(const browser_window *w)` -- The page has nothing left to do: loaded, no background job, no JS tick due, no deferred repaint.
-- `gui_timing_step` (function) `gui/browser_ui.c:830` `static int gui_timing_step(browser_window *w, uint64_t now)`
-- `gui_eval_step` (function) `gui/browser_ui.c:847` `static int gui_eval_step(browser_window *w, uint64_t now)`
-- `startup_abort_release` (function) `gui/browser_ui.c:885` `static void startup_abort_release(browser_window *w)` -- Release what ui_run_browser opened before the window exists (profile, sealed cache, prefs) so a * failed start -- no...
-- `absolute_start` (function) `gui/browser_ui.c:900` `static const char *absolute_start(const char *start, char *abs, size_t cap)` -- A relative local path on the command line becomes its canonical absolute path, as in Firefox: the URL bar, the link...
-- `ui_run_browser` (function) `gui/browser_ui.c:906` `ui_status ui_run_browser(const char *start_url_arg)`
-- `saving` (function) `gui/browser_ui.c:931` `* disables saving (never clobber);`
-- `redraws` (function) `gui/browser_ui.c:1037` `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
-- `moves` (function) `gui/browser_ui.c:1050` `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-- `flow` (function) `gui/browser_ui.c:1403` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
-- `cost` (function) `gui/browser_ui.c:1425` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+- `registry_remove` (function) `gui/browser_ui.c:812` `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)`
+- `eval_dump_console` (function) `gui/browser_ui.c:822` `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)`
+- `gui_is_idle` (function) `gui/browser_ui.c:833` `static int gui_is_idle(const browser_window *w)` -- The page has nothing left to do: loaded, no background job, no JS tick due, no deferred repaint.
+- `gui_timing_step` (function) `gui/browser_ui.c:839` `static int gui_timing_step(browser_window *w, uint64_t now)`
+- `gui_eval_step` (function) `gui/browser_ui.c:874` `static int gui_eval_step(browser_window *w, uint64_t now)`
+- `http_cache_enable` (function) `gui/browser_ui.c:913` `void http_cache_enable(browser_window *w, int on)` -- The sealed HTTP cache on or off (the setting, and the start).
+- `startup_abort_release` (function) `gui/browser_ui.c:933` `static void startup_abort_release(browser_window *w)` -- Release what ui_run_browser opened before the window exists (profile, sealed cache, prefs) so a * failed start -- no...
+- `absolute_start` (function) `gui/browser_ui.c:948` `static const char *absolute_start(const char *start, char *abs, size_t cap)` -- A relative local path on the command line becomes its canonical absolute path, as in Firefox: the URL bar, the link...
+- `ui_run_browser` (function) `gui/browser_ui.c:954` `ui_status ui_run_browser(const char *start_url_arg)`
+- `saving` (function) `gui/browser_ui.c:979` `* disables saving (never clobber);`
+- `redraws` (function) `gui/browser_ui.c:1073` `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
+- `moves` (function) `gui/browser_ui.c:1086` `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
+- `flow` (function) `gui/browser_ui.c:1439` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+- `cost` (function) `gui/browser_ui.c:1461` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
 
 ## gui/browser_ui_internal.h
@@ -433,56 +436,44 @@ Imported by: `gui/bui_chrome.c`, `gui/bui_mask_img.c`, `gui/bui_menu.c`, `gui/bu
 - `bui_paint_menu` (function) `gui/browser_ui_internal.h:213` `void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v);`
 - `area` (function) `gui/browser_ui_internal.h:218` `* tiled over the mask area (ax, ay, aw, ah) by the layer geometry `geo` (css.h CSS_MG_*, * resolved by...`
 
+## gui/bui_bfc.c
+Depends on: `gui/bui_shared.h`
+- `reroot_run` (function) `gui/bui_bfc.c:13` `static void reroot_run(rd_block *b, int key, int fbx)` -- One run of the view: the founder's float is gone (it is the root), and a run whose founder sits * inside another...
+- `name_outer_founders` (function) `gui/bui_bfc.c:31` `static void name_outer_founders(const rd_doc *vd, rd_block *blk, size_t n, int *run_of_box)` -- Names every nested run's outermost founder inside the view, from the box tree: the wire carries * only the innermost...
+- `drop_founder_clear` (function) `gui/bui_bfc.c:57` `static void drop_founder_clear(rd_block *blk, size_t n)` -- page_view stamps an element's `clear` on every run below it: one that all the founder's own runs * share is the...
+- `settle_atom_runs` (function) `gui/bui_bfc.c:71` `static void settle_atom_runs(const rd_doc *vd, rd_block *blk, size_t n, int atom, int valign)` -- vertical-align places the atom on ITS line, not its text inside it: page_view stamps it on the atom's own runs...
+- `original_run` (function) `gui/bui_bfc.c:86` `static const rd_block *original_run(const rd_block *p, const rd_block *copy, size_t n,
+          ...`
+- `absorb` (function) `gui/bui_bfc.c:92` `static void absorb(rc_layout *L, rc_layout *Ls, double view_w, double dy, const rd_block *copy,
+ ...` -- id = d->parent_id; } if (id != atom) continue; blk[k].box_mt = blk[k].box_mb = 0; blk[k].box_mt_pct =...
+- `adopt_text_bufs` (function) `gui/bui_bfc.c:127` `static int adopt_text_bufs(rc_layout *L, rc_layout *Ls)` -- Takes over the text buffers the fragments of Ls point into.
+- `blank_gap_run` (function) `gui/bui_bfc.c:142` `int blank_gap_run(const rd_block *b)`
+- `float_gap_end` (function) `gui/bui_bfc.c:151` `size_t float_gap_end(const rd_doc *doc, size_t k)`
+- `float_founder_box` (function) `gui/bui_bfc.c:163` `int float_founder_box(const rd_doc *doc, size_t start, size_t end, int key)`
+- `layout_bfc` (function) `gui/bui_bfc.c:180` `double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc,
+        ...`
+- `lift_line` (function) `gui/bui_bfc.c:226` `static rc_frag *lift_line(rc_layout *L, const rc_state *s, size_t *held)` -- The fragments of a line are contiguous: what is laid out while one is open goes before them. * Takes the open line's...
+- `lower_line` (function) `gui/bui_bfc.c:235` `static void lower_line(rc_layout *L, rc_state *s, rc_frag *line, size_t held)`
+- `float_beside_line` (function) `gui/bui_bfc.c:249` `int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
+          ...`
+- `unopened_atom` (function) `gui/bui_bfc.c:305` `static int unopened_atom(const rc_state *s, const rd_doc *doc, const rd_block *b)` -- for (size_t k = s->line_first; k < L->nfrag; ++k) L->frags[k].x += push; for (int k = 0; k < s->n_ibx; ++k)...
+- `last_baseline` (function) `gui/bui_bfc.c:334` `static double last_baseline(const rc_layout *L, size_t r0, size_t r1)` -- static size_t atom_runs_end(const rd_doc *doc, size_t i, int atom, int *breaks) { const rd_block *b = rd_at(doc, i)...
+- `flow_line_atom` (function) `gui/bui_bfc.c:342` `size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
+          ...`
+- `place_line_atom` (function) `gui/bui_bfc.c:444` `void place_line_atom(rc_layout *L, const rc_ibox *ib, double x, double baseline_y, int host_row)`
+
 ## gui/bui_border.c
 Depends on: `gui/bui_shared.h`
 - `border_default_color` (function) `gui/bui_border.c:9` `int border_default_color(const ui_theme *th)`
-- `paint_box_borders` (function) `gui/bui_border.c:82` `void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double w, double h,
+- `set_bevel` (function) `gui/bui_border.c:16` `static void set_bevel(cairo_t *cr, int col, int dark)` -- Trusted side.
+- `set_rgb` (function) `gui/bui_border.c:19` `set_rgb(cr, (ui_rgb)`
+- `side_color` (function) `gui/bui_border.c:23` `static int side_color(int style, int col, int k, const ui_theme *th)` -- int border_default_color(const ui_theme *th) { if (th == NULL) return 0x333333; return ((int)(th->text.r * 255.0 +...
+- `paint_box_borders` (function) `gui/bui_border.c:100` `void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double w, double h,
    ...`
-- `cairo_set_dash` (function) `gui/bui_border.c:116` `cairo_set_dash(cr, (double[])`
-- `cairo_set_dash` (function) `gui/bui_border.c:119` `cairo_set_dash(cr, (double[])`
-- `cairo_set_dash` (function) `gui/bui_border.c:165` `cairo_set_dash(cr, (double[])`
-- `cairo_set_dash` (function) `gui/bui_border.c:168` `cairo_set_dash(cr, (double[])`
-- `convention` (function) `gui/bui_border.c:188` `* on the 3D bevel convention (light top/left, dark right/bottom). */ int is_3d = (style == CSS_BST_GROOVE || style...`
-- `set_rgb` (function) `gui/bui_border.c:202` `set_rgb(cr, (ui_rgb)`
-
-## gui/bui_boxes.c
-Depends on: `gui/bui_shared.h`
-- `multicol_fragment` (function) `gui/bui_boxes.c:10` `static double multicol_fragment(rc_layout *L, const rc_open_box *ob, double content_bottom);`
-- `box_line_visible` (function) `gui/bui_boxes.c:13` `int box_line_visible(int style)`
-- `col_spend_free_space` (function) `gui/bui_boxes.c:16` `static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double free_px)`
-- `close_top_box` (function) `gui/bui_boxes.c:69` `void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)`
-- `wins` (function) `gui/bui_boxes.c:117` `* content taller than the ratio still wins (min-height:auto). */
-        if (bx->aspect_num > 0 &...`
-- `rc_box_context` (function) `gui/bui_boxes.c:229` `void rc_box_context(const rc_state *s, double content_w,
-                           double *ctx_l...` -- Content rect (left, width) the current run/box is laid out in: the innermost open * box's, or the page content box...
-- `box_margin_top` (function) `gui/bui_boxes.c:256` `static double box_margin_top(const ui_theme *th, const pv_box_def *def, double cb_w)`
-- `box_margin_bottom` (function) `gui/bui_boxes.c:263` `static double box_margin_bottom(const ui_theme *th, const pv_box_def *def, double cb_w)`
-- `open_box_definite_h` (function) `gui/bui_boxes.c:273` `static double open_box_definite_h(const rc_layout *L, const rc_open_box *ob)` -- The content height of an open box when it does not depend on its content (CSS 2.1 10.5): a fixed one -- declared, or...
-- `children` (function) `gui/bui_boxes.c:286` `* own content rect onto the stack so its children (text or nested boxes) place inside
- * it. At t...`
-- `behind` (function) `gui/bui_boxes.c:295` `* previous block left behind (CSS 2.1 8.3.1) -- read from the element's cascade, * never a theme constant. The old...`
-- `column` (function) `gui/bui_boxes.c:537` `*
- * Returns the height of the tallest column (0 when there is nothing to fragment). */
-static do...`
-- `box_path_has` (function) `gui/bui_boxes.c:631` `int box_path_has(const rd_doc *doc, int block_id, int want)` -- Reconciles the open-box stack so it equals block b's box path (root..b->block_id), derived from the box-def...
-- `columns` (function) `gui/bui_boxes.c:645` `* each card made 1080px columns (huggingface, github). */
-int deepest_open_on_path(const rc_state...`
-- `float_item_stop` (function) `gui/bui_boxes.c:670` `int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop)` -- The cut for a NESTED float's column inside a multi-float band: the outermost founder's box (and everything above it)...
-- `nested_stop` (function) `gui/bui_boxes.c:697` `int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at)` -- The cut for a nested flow's reconcile: the caller's stop box, or -- when the * enclosing state already holds a...
-- `table_box_shrink_width` (function) `gui/bui_boxes.c:708` `static double table_box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
-  ...` -- The used width of an auto-width table whose own box is `box`: its solved columns, the spacing between them and the...
-- `run_out_of_flow_below` (function) `gui/bui_boxes.c:759` `static int run_out_of_flow_below(const rd_doc *doc, int id, int box_id)` -- Whether run box `id` sits inside an out-of-flow (absolute/fixed) box below `box_id`: such * content sizes its own...
-- `box_shrink_width` (function) `gui/bui_boxes.c:769` `double box_shrink_width(cairo_t *cr, const browser_window *w,
-                               cons...`
-- `reconcile_boxes_below` (function) `gui/bui_boxes.c:878` `void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
-                                ...`
-- `picture` (function) `gui/bui_boxes.c:885` `* painter around the picture (paint_replaced_frame): opening it here too as an inline box * left two empty fragments...`
-- `treatment` (function) `gui/bui_boxes.c:955` `* block treatment (shrink-wrapped and placed by text-align), which is what a * standalone centred call-to-action...`
-- `it` (function) `gui/bui_boxes.c:1037` `* sized atom with text reaches it when the flow leaves it (leave_inline_box). */ s->pen_x += ib->pad_l + (ib_empty ?...`
-- `reconcile_nested_run` (function) `gui/bui_boxes.c:1063` `void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
-      ...` -- reconcile_boxes_below for run k of a nested flow ending at `end`: an icon that opens the line * inside an...
-- `reconcile_boxes` (function) `gui/bui_boxes.c:1074` `void reconcile_boxes(cairo_t *cr, const browser_window *w,
-                            rc_layout ...`
+- `cairo_set_dash` (function) `gui/bui_border.c:132` `cairo_set_dash(cr, (double[])`
+- `cairo_set_dash` (function) `gui/bui_border.c:135` `cairo_set_dash(cr, (double[])`
+- `cairo_set_dash` (function) `gui/bui_border.c:181` `cairo_set_dash(cr, (double[])`
+- `cairo_set_dash` (function) `gui/bui_border.c:184` `cairo_set_dash(cr, (double[])`
 
 
 Next: [API_p2.md](API_p2.md)

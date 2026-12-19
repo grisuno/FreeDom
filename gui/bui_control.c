@@ -45,10 +45,11 @@ double field_chars_width(cairo_t *cr, const ui_theme *th, const rd_block *b) {
         return cols * measure_slice(cr, "0", 1) + (b->input_type == PV_IN_TEXTAREA ? UI_AREA_SCROLL_W : 0.0);
     cairo_matrix_t m;
     cairo_get_font_matrix(cr, &m);
-    double adv = floor(UI_FIELD_AVG_ADVANCE * m.xx + 0.5), pad = floor(UI_FIELD_MAX_ADVANCE * m.xx - 4.0 + 0.5);
+    double avg = (b->font_family == CSS_FF_SERIF) ? UI_FIELD_AVG_SERIF : UI_FIELD_AVG_ADVANCE;
+    double adv = floor(avg * m.xx + 0.5);
     if (adv < 1.0) adv = 1.0;
-    if (pad < 0.0) pad = 0.0;
-    return cols * adv + (b->input_type == PV_IN_TEXTAREA ? UI_AREA_SCROLL_W : pad);
+    double pad = (adv > 2.0) ? 2.0 * adv - 4.0 : 0.0;
+    return cols * adv + pad + (b->input_type == PV_IN_TEXTAREA ? UI_AREA_SCROLL_W : 0.0);
 }
 
 /* The height of a field's text: one line, or the rows of a textarea. line_h is its font's. */
@@ -57,17 +58,11 @@ double field_text_height(const rd_block *b, double line_h) {
     return line_h * (double)(b->ctl_rows > 0 ? b->ctl_rows : UI_AREA_ROWS);
 }
 
-/* The native inset of a text field's content. An author-decorated field keeps only its own
- * padding; with none declared, the UA's 1px 2px (its border is already the box's). */
+/* The native inset of a text field's content. One with a box of its own has its padding there. */
 void control_pad(const browser_window *w, const rd_block *b, double *px, double *py) {
     *px = *py = UI_INPUT_PAD;
     if (!input_author_face(w, b)) return;
-    const pv_box_def *own = (b->own_box_id >= 0)
-                          ? rd_box_at(w->doc, (size_t)b->own_box_id) : NULL;
-    int padded = own != NULL && (own->pad_l > 0 || own->pad_t > 0 || own->pad_r > 0 ||
-                                 own->pad_b > 0 || own->pad_l_pct > 0 || own->pad_t_pct > 0);
-    *px = padded ? 0.0 : UI_FIELD_PAD_X;
-    *py = padded ? 0.0 : UI_FIELD_PAD_Y;
+    *px = *py = 0.0;
 }
 
 /* Walks "value||label||value||label": returns the next label and its length and advances
@@ -97,7 +92,7 @@ double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, doub
         double lw = measure_slice(cr, lbl, ll);
         if (lw > widest) widest = lw;
     }
-    double bw = widest + UI_SELECT_PAD_L + UI_SELECT_ARROW_W;
+    double bw = widest + (b->own_box_id >= 0 ? UI_SELECT_BOX_ARROW_W : UI_SELECT_PAD_L + UI_SELECT_ARROW_W);
     return (bw > content_w) ? content_w : bw;
 }
 
@@ -108,7 +103,7 @@ void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b) {
     /* body_font carries the page zoom. */
     double size = UI_CONTROL_FONT * th->body_font / UI_FONT_SIZE;
     if (b->font_scale > 0)
-        size = (b->font_abs ? th->body_font : size) * (double)b->font_scale / 100.0;
+        size = (b->font_abs ? th->body_font : size) * (double)b->font_scale / CSS_FONT_ONE;
     content_font_ex(cr, size, b->bold, b->italic, b->font_family, b->fontface,
                     tsh_local_handle(b->font_list));
 }
@@ -143,7 +138,7 @@ double control_content_width(cairo_t *cr, const browser_window *w, const rd_bloc
             return button_box_width(cr, th, b, avail_w);
         case PV_IN_CHECKBOX: case PV_IN_RADIO:
             control_font(cr, th, b);
-            return 14.0 + ((b->text != NULL && b->text[0] != '\0')
+            return UI_TICK_SIZE + ((b->text != NULL && b->text[0] != '\0')
                            ? 4.0 + measure_slice(cr, b->text, strlen(b->text)) : 0.0);
         case PV_IN_SELECT:
             return select_box_width(cr, th, b, avail_w);
@@ -166,6 +161,44 @@ double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *
     double decl = bx_lp_px(d->box_w > 0 ? d->box_w : 0, d->box_w_pct, avail_w);
     if (decl > 0.0) return decl + (d->box_sizing == CSS_BOXS_BORDER ? 0.0 : edge);
     return control_content_width(cr, w, b, avail_w) + edge;
+}
+
+/* A checkbox or radio of UI_TICK_SIZE at (x, y), the native theme of Firefox: a white face with a
+ * one-pixel border; checked, the accent fills the box under a white mark, or rings the dot. */
+static void paint_tick(cairo_t *cr, const ui_theme *th, int radio, int checked, int focused,
+                       double x, double y) {
+    const double side = UI_TICK_SIZE, mid = side / 2.0, edge = 1.0;
+    ui_rgb accent = th->link;
+    ui_rgb rim = (checked || focused) ? accent : th->input_border;
+    cairo_new_path(cr);
+    if (radio) {
+        cairo_arc(cr, x + mid, y + mid, mid, 0, 2 * M_PI);
+        set_rgb(cr, rim);
+        cairo_fill(cr);
+        cairo_arc(cr, x + mid, y + mid, mid - (checked ? 2.0 * edge : edge), 0, 2 * M_PI);
+        set_rgb(cr, th->input_bg);
+        cairo_fill(cr);
+        if (!checked) return;
+        cairo_arc(cr, x + mid, y + mid, mid * 0.5, 0, 2 * M_PI);
+        set_rgb(cr, accent);
+        cairo_fill(cr);
+        return;
+    }
+    bui_round_rect(cr, x, y, side, side, 2.0);
+    set_rgb(cr, rim);
+    cairo_fill(cr);
+    if (!checked) {
+        bui_round_rect(cr, x + edge, y + edge, side - 2.0 * edge, side - 2.0 * edge, edge);
+        set_rgb(cr, th->input_bg);
+        cairo_fill(cr);
+        return;
+    }
+    set_rgb(cr, th->input_bg);
+    cairo_set_line_width(cr, 2.0);
+    cairo_move_to(cr, x + side * 0.22, y + side * 0.52);
+    cairo_line_to(cr, x + side * 0.42, y + side * 0.72);
+    cairo_line_to(cr, x + side * 0.78, y + side * 0.28);
+    cairo_stroke(cr);
 }
 
 /* Firefox's UA face for a non-native button -- the same values PV_UA_CSS gives <button> --
@@ -276,34 +309,11 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
 
     if (b->input_type == PV_IN_CHECKBOX || b->input_type == PV_IN_RADIO) {
         /* Checkbox: square box; Radio: circle. Both 14×14 px, UX clickable. */
-        double bx = left, by = ry + (height - 14.0) * 0.5;
+        double bx = left, by = ry + (height - UI_TICK_SIZE) * 0.5;
         int is_checked = (b->checked >= 1) ? 1 : 0;
         for (size_t ci = 0; ci < w->input_count; ++ci)       /* the live state wins over the markup */
             if (w->inputs[ci].blk == b) { is_checked = w->inputs[ci].checked; break; }
-        double lw = 1.5;
-        set_rgb(cr, focused ? th->link : th->input_border);
-        cairo_set_line_width(cr, lw);
-        if (b->input_type == PV_IN_RADIO) {
-            double r = 6.5;
-            cairo_arc(cr, bx + 7.0, by + 7.0, r, 0, 2 * M_PI);
-            cairo_stroke(cr);
-            if (is_checked) {
-                set_rgb(cr, focused ? th->link : th->button_bg);
-                cairo_arc(cr, bx + 7.0, by + 7.0, 4.0, 0, 2 * M_PI);
-                cairo_fill(cr);
-            }
-        } else {
-            cairo_rectangle(cr, bx + 1.0, by + 1.0, 12.0, 12.0);
-            cairo_stroke(cr);
-            if (is_checked) {
-                set_rgb(cr, th->link);
-                cairo_move_to(cr, bx + 3.0, by + 7.0);
-                cairo_line_to(cr, bx + 6.5, by + 10.5);
-                cairo_line_to(cr, bx + 11.0, by + 3.0);
-                cairo_set_line_width(cr, 2.0);
-                cairo_stroke(cr);
-            }
-        }
+        paint_tick(cr, th, b->input_type == PV_IN_RADIO, is_checked, focused, bx, by);
         /* Label after the widget */
         if (b->text != NULL && b->text[0] != '\0') {
             set_rgb(cr, th->input_text);
@@ -339,16 +349,18 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
         cairo_save(cr);
         double ppx, ppy;
         control_pad(w, b, &ppx, &ppy);
-        double lx = left + (input_author_face(w, b) ? ppx : UI_SELECT_PAD_L);
-        cairo_rectangle(cr, left, ry, bw - UI_SELECT_ARROW_W, height);
+        int boxed = input_author_face(w, b);
+        double arrow_w = boxed ? UI_SELECT_BOX_ARROW_W : UI_SELECT_ARROW_W;
+        double lx = left + (boxed ? ppx : UI_SELECT_PAD_L);
+        cairo_rectangle(cr, left, ry, bw - arrow_w, height);
         cairo_clip(cr);
         draw_slice(cr, lx, ry + ascent + ppy, shown, strlen(shown));
         cairo_restore(cr);
         /* The arrow: a chevron in the text colour. */
-        double ax = left + bw - UI_SELECT_ARROW_W + 10.0, ay = ry + height * 0.5;
+        double ax = left + bw - UI_SELECT_CHEVRON_W - (boxed ? 1.0 : 7.0), ay = ry + height * 0.5;
         cairo_move_to(cr, ax, ay - 2.0);
         cairo_line_to(cr, ax + 4.0, ay + 2.0);
-        cairo_line_to(cr, ax + 8.0, ay - 2.0);
+        cairo_line_to(cr, ax + UI_SELECT_CHEVRON_W, ay - 2.0);
         cairo_set_line_width(cr, 1.5);
         cairo_stroke(cr);
         return;

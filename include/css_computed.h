@@ -21,6 +21,7 @@ typedef struct ccm_input {
     double           font_px;         /* computed font-size in px (> 0) */
     int              inherited_color; /* 0xRRGGBB from the nearest declaring ancestor, or -1 */
     const char      *tag;             /* lowercase tag name, or NULL: UA default display for it */
+    int              flex_item;       /* child of a flex/grid container: blockified, min size auto */
 } ccm_input;
 
 /* Writes the computed value of the kebab-case property `prop` into out (cap bytes,

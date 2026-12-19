@@ -12,7 +12,24 @@ int border_default_color(const ui_theme *th) {
            (int)(th->text.b * 255.0 + 0.5);
 }
 
-/* Every side that has a width is solid and they do not all look the same: fills each side's share
+/* One side of a 3D border: the author's colour, or the darker shade Gecko gives its shadowed sides. */
+static void set_bevel(cairo_t *cr, int col, int dark) {
+    const double f = dark ? 2.0 / 3.0 : 1.0;
+    ui_rgb c = rgb_from_packed(col);
+    set_rgb(cr, (ui_rgb){ c.r * f, c.g * f, c.b * f });
+}
+
+/* The packed colour a side is filled with; the shadowed side of a bevel is the darker shade. */
+static int side_color(int style, int col, int k, const ui_theme *th) {
+    if (col == CC_COLOR_TRANSPARENT) return col;
+    if (col < 0) col = border_default_color(th);
+    int lt = (k == 0 || k == 3);
+    if ((style != CSS_BST_INSET && style != CSS_BST_OUTSET) || lt != (style == CSS_BST_INSET)) return col;
+    int r = (col >> 16) & 0xff, g = (col >> 8) & 0xff, b = col & 0xff;
+    return (col & ~0xffffff) | ((r * 2 / 3) << 16) | ((g * 2 / 3) << 8) | (b * 2 / 3);
+}
+
+/* Every side that has a width is solid or a plain bevel, and they do not all look the same: fills each side's share
  * of the ring between the outer rounded edge and the inner one (whose corner radii are the outer
  * minus the adjacent widths, 5.2), cut along the line joining the outer and inner corners. Returns
  * 0 when the box is not that case and the straight per-side strokes should paint it. */
@@ -21,11 +38,12 @@ static int paint_mitred_borders(cairo_t *cr, const rc_box *bx, double x, double 
     const double bw[4] = { box_edge_px(bx->bord_tw), box_edge_px(bx->bord_rw),
                            box_edge_px(bx->bord_bw), box_edge_px(bx->bord_lw) };
     const int bs[4] = { bx->bord_ts, bx->bord_rs, bx->bord_bs, bx->bord_ls };
-    const int bc[4] = { bx->bord_tc, bx->bord_rc, bx->bord_bc, bx->bord_lc };
+    const int bc[4] = { side_color(bs[0], bx->bord_tc, 0, th), side_color(bs[1], bx->bord_rc, 1, th),
+                        side_color(bs[2], bx->bord_bc, 2, th), side_color(bs[3], bx->bord_lc, 3, th) };
     int sides = 0, first = -1, differ = 0;
     for (int k = 0; k < 4; ++k) {
         if (bw[k] <= 0.0) continue;
-        if (bs[k] != CSS_BST_SOLID) return 0;
+        if (bs[k] != CSS_BST_SOLID && bs[k] != CSS_BST_INSET && bs[k] != CSS_BST_OUTSET) return 0;
         ++sides;
         if (first < 0) first = k;
         else if (bc[k] != bc[first]) differ = 1;
@@ -56,7 +74,7 @@ static int paint_mitred_borders(cairo_t *cr, const rc_box *bx, double x, double 
     box_path4(cr, x, y, w, h, radius_c);
     if (iw > 0.0 && ih > 0.0) box_path4(cr, x + bl, y + bt, iw, ih, inner_rc);
     if (!differ) {
-        set_packed_rgba(cr, bc[first] >= 0 ? bc[first] : border_default_color(th));
+        set_packed_rgba(cr, bc[first]);
         cairo_fill(cr);
         cairo_restore(cr);
         return 1;
@@ -66,7 +84,7 @@ static int paint_mitred_borders(cairo_t *cr, const rc_box *bx, double x, double 
     for (int s = 0; s < 4; ++s) {
         if (bw[s] <= 0.0 || bc[s] == CC_COLOR_TRANSPARENT) continue;
         int e = (s + 1) % 4;
-        set_packed_rgba(cr, bc[s] >= 0 ? bc[s] : border_default_color(th));
+        set_packed_rgba(cr, bc[s]);
         cairo_new_path(cr);
         cairo_move_to(cr, ox[s], oy[s]);
         cairo_line_to(cr, ox[e], oy[e]);
@@ -88,17 +106,15 @@ void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double
      * the view left unresolved is currentColor with no author colour: the page's text colour.
      *
      * Non-solid styles: DASHED/DOTTED use Cairo's cairo_set_dash; DOUBLE paints
-     * two parallel strokes separated by a gap; GROOVE/RIDGE/INSET/OUTSET adjust
-     * colour lightness per side to simulate a 3D bevel (light top/left, dark
-     * right/bottom for OUTSET/RIDGE; the reverse for INSET/GROOVE). The groove/
-     * ridge/inset/outset variants are approximations (no real lighting or bevel
-     * geometry), but convey the intended visual direction. */
+     * two parallel strokes separated by a gap; INSET/OUTSET shade the
+     * top/left or the bottom/right sides; GROOVE/RIDGE are one of each, half the width. */
     double bt = box_edge_px(bx->bord_tw), br = box_edge_px(bx->bord_rw);
     double bb = box_edge_px(bx->bord_bw), bl = box_edge_px(bx->bord_lw);
     const double bw[4] = { bt, br, bb, bl };
     const int    bs[4] = { bx->bord_ts, bx->bord_rs, bx->bord_bs, bx->bord_ls };
     const int    bc[4] = { bx->bord_tc, bx->bord_rc, bx->bord_bc, bx->bord_lc };
     int uniform = rad > 0.0 && bt > 0.0 && bt == br && bt == bb && bt == bl &&
+                  bs[0] != CSS_BST_INSET && bs[0] != CSS_BST_OUTSET &&
                   box_line_visible(bs[0]) && bs[0] == bs[1] && bs[0] == bs[2] &&
                   bs[0] == bs[3] && bc[0] == bc[1] && bc[0] == bc[2] && bc[0] == bc[3];
     /* A `transparent` border keeps its width (layout already took it) and paints
@@ -184,22 +200,24 @@ void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double
                 cairo_set_dash(cr, NULL, 0, 0.0);
             }
             cairo_set_line_width(cr, side_w);
-            /* GROOVE/RIDGE/INSET/OUTSET: adjust lightness per side based
-             * on the 3D bevel convention (light top/left, dark right/bottom). */
-            int is_3d = (style == CSS_BST_GROOVE || style == CSS_BST_RIDGE ||
-                         style == CSS_BST_INSET || style == CSS_BST_OUTSET);
-            if (is_3d) {
-                int rev = (style == CSS_BST_INSET || style == CSS_BST_GROOVE);
-                int is_lt = (k == 0 || k == 3);
-                ui_rgb c = rgb_from_packed(col);
-                double f = (is_lt == !rev) ? 0.6 : 1.4;
-                double nr = c.r * f;
-                double ng = c.g * f;
-                double nb = c.b * f;
-                if (nr > 1.0) nr = 1.0;
-                if (ng > 1.0) ng = 1.0;
-                if (nb > 1.0) nb = 1.0;
-                set_rgb(cr, (ui_rgb){ nr, ng, nb });
+            int lt = (k == 0 || k == 3);
+            if (style == CSS_BST_INSET || style == CSS_BST_OUTSET) {
+                set_bevel(cr, col, lt == (style == CSS_BST_INSET));
+            } else if ((style == CSS_BST_GROOVE || style == CSS_BST_RIDGE) && side_w >= 2.0) {
+                /* Two bevels, one per half of the side: the outer is the inset of a groove. */
+                double q = side_w / 4.0, dx = (k == 3) ? q : (k == 1) ? -q : 0.0;
+                double dy = (k == 0) ? q : (k == 2) ? -q : 0.0;
+                int dark_out = (lt == (style == CSS_BST_GROOVE));
+                cairo_set_line_width(cr, side_w / 2.0);
+                for (int half = 0; half < 2; ++half) {
+                    double sg = half ? 1.0 : -1.0, cut = half ? side_w / 2.0 : 0.0;
+                    double ax = (dy != 0.0) ? cut : 0.0, ay = (dx != 0.0) ? cut : 0.0;
+                    set_bevel(cr, col, half ? !dark_out : dark_out);
+                    cairo_move_to(cr, x1 + sg * dx + ax, y1 + sg * dy + ay);
+                    cairo_line_to(cr, x2 + sg * dx - ax, y2 + sg * dy - ay);
+                    cairo_stroke(cr);
+                }
+                continue;
             } else {
                 set_packed_rgba(cr, col);
             }

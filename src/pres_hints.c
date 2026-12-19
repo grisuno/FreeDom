@@ -77,17 +77,57 @@ static int ph_is_heading(const char *tag) {
     return tag[0] == 'h' && tag[1] >= '1' && tag[1] <= '6' && tag[2] == '\0';
 }
 
-/* bgcolor on the elements HTML gives it to: the element's background colour. */
-static void ph_bgcolor(ph_attr_fn get, void *ctx, css_style *cs) {
-    if (cs->background != -1 || cs->bg_grad_n >= 2 || cs->bg_image_url[0] != '\0') return;
+/* A colour attribute, or -1 when absent or not a colour. */
+static int ph_color(ph_attr_fn get, void *ctx, const char *name) {
     size_t len = 0;
-    const char *v = get(ctx, "bgcolor", &len);
-    if (v == NULL || len == 0 || len > PH_ATTR_MAX) return;
+    const char *v = get(ctx, name, &len);
+    if (v == NULL || len == 0 || len > PH_ATTR_MAX) return -1;
     char buf[PH_ATTR_MAX + 1];
     memcpy(buf, v, len);
     buf[len] = '\0';
     cc_rgb rgb;
-    if (cc_parse(buf, &rgb) == CC_OK) cs->background = cc_pack(rgb);
+    return (cc_parse(buf, &rgb) == CC_OK) ? cc_pack(rgb) : -1;
+}
+
+/* bgcolor on the elements HTML gives it to: the element's background colour. */
+static void ph_bgcolor(ph_attr_fn get, void *ctx, css_style *cs) {
+    if (cs->background != -1 || cs->bg_grad_n >= 2 || cs->bg_image_url[0] != '\0') return;
+    cs->background = ph_color(get, ctx, "bgcolor");
+}
+
+/* <hr> (HTML Rendering 15.3.11). Its frame is the UA sheet's `1px inset`: any other border is the
+ * author's, and the attributes that shape it are not applied. */
+static void ph_hr(ph_attr_fn get, void *ctx, css_style *cs) {
+    ph_width(get, ctx, cs);
+    css_align al = ph_align(get, ctx);
+    if (cs->margin_left == CSS_LEN_AUTO && cs->margin_right == CSS_LEN_AUTO) {
+        if (al == CSS_ALIGN_LEFT) cs->margin_left = 0;
+        else if (al == CSS_ALIGN_RIGHT) cs->margin_right = 0;
+    }
+    int *bw[4] = { &cs->border_top_width, &cs->border_right_width,
+                   &cs->border_bottom_width, &cs->border_left_width };
+    int *bs[4] = { &cs->border_top_style, &cs->border_right_style,
+                   &cs->border_bottom_style, &cs->border_left_style };
+    for (int k = 0; k < 4; ++k)
+        if (*bw[k] != 1 || *bs[k] != CSS_BST_INSET) return;
+    size_t len = 0;
+    int color = ph_color(get, ctx, "color");
+    int solid = color >= 0 || get(ctx, "noshade", &len) != NULL;
+    if (color >= 0) cs->color = color;
+    int size = 0;
+    const char *v = get(ctx, "size", &len);
+    int sized = ph_parse_nonneg(v, len, &size) && size > 0;
+    if (solid) {
+        for (int k = 0; k < 4; ++k) {
+            *bs[k] = CSS_BST_SOLID;
+            if (sized && size > 1) *bw[k] = size / 2;
+        }
+    }
+    if (sized && size == 1) {
+        cs->border_bottom_width = 0;
+    } else if (!solid && sized && cs->height == CSS_LEN_UNSET) {
+        cs->height = size - 2;
+    }
 }
 
 void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs) {
@@ -127,6 +167,7 @@ void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_st
         if (cs->white_space == CSS_WS_UNSET && get(ctx, "nowrap", &len) != NULL)
             cs->white_space = CSS_WS_NOWRAP;
     }
+    if (strcmp(tag, "hr") == 0) { ph_hr(get, ctx, cs); return; }
     if (strcmp(tag, "center") == 0) {
         if (cs->text_align == CSS_ALIGN_UNSET) cs->text_align = CSS_ALIGN_CENTER;
         return;

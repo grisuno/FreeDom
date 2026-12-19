@@ -84,8 +84,6 @@ The `| 0x20` fold maps A-Z to a-z and leaves digits unchanged.
 
 **Returns:** `int`
 
-*Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
-
 ---
 
 <a id="utf8_seq_len"></a>

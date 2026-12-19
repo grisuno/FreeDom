@@ -477,7 +477,11 @@ typedef enum css_backface {
 
 /* Anti-DoS clamps for the new metric properties (px, absolute value). text-indent
  * reuses the box-model CSS_LEN_MAX clamp (below). */
-#define CSS_SPACING_MAX 200      /* letter-spacing / word-spacing */
+#define CSS_SPACING_MAX 200      /* letter-spacing / word-spacing, px */
+#define CSS_WEIGHT_NORMAL   400
+#define CSS_WEIGHT_BOLD     700
+#define CSS_WEIGHT_BOLD_MIN 600  /* from here a weight is css_style.bold */
+#define CSS_SPACING_ONE 100      /* units of css_style.letter_spacing and word_spacing per px */
 #define CSS_SHADOW_MAX  100      /* text-shadow offsets */
 #define CSS_BSHADOW_LAYERS 4     /* box-shadow layers kept (CSS Backgrounds 3 7.1); more are dropped */
 
@@ -485,6 +489,15 @@ typedef enum css_backface {
  * sentinels distinguish "not declared" and the 'auto' keyword from a real length;
  * a real length is clamped to [-CSS_LEN_MAX, CSS_LEN_MAX] (anti-DoS). */
 #define CSS_LEN_MAX       100000
+/* A grid track size past the length range (css_style.grid_col_w): content keywords and N/1000 of the
+ * grid. And the minmax() minimums that are not a length (css_style.grid_col_min). */
+#define CSS_TRACK_MIN_CONTENT (CSS_LEN_MAX + 1)
+#define CSS_TRACK_MAX_CONTENT (CSS_LEN_MAX + 2)
+#define CSS_TRACK_PCT         (CSS_LEN_MAX + 1000)
+#define CSS_TRACK_PCT_MAX     10000
+#define CSS_TMIN_MIN_CONTENT  (CSS_LEN_MAX + 1)
+#define CSS_TMIN_MAX_CONTENT  (CSS_LEN_MAX + 2)
+#define CSS_TMIN_AUTO         (CSS_LEN_MAX + 3)
 #define CSS_LEN_UNSET     (-2147483647 - 1) /* INT_MIN: property not set */
 #define CSS_LEN_AUTO      (-2147483647)     /* INT_MIN+1: the 'auto' keyword */
 #define CSS_LEN_END       (-2147483646)     /* INT_MIN+2: 100% offset (right/bottom edge) */
@@ -535,6 +548,11 @@ typedef enum css_backface {
  * hundreds deep saturates instead of running the geometry away. Generous: no
  * real stylesheet asks for text taller than this. */
 #define CSS_FONT_SIZE_MAX 1600
+
+/* 100 % of a font-size in font_scale units. A whole percent made 14px 14.08px, a line 1px too tall. */
+#define CSS_FONT_ONE 10000
+#define CSS_FONT_SCALE_MIN (CSS_FONT_ONE / 10)
+#define CSS_FONT_SCALE_MAX (CSS_FONT_ONE * 10)
 
 /* Anti-DoS cap on `column-count`. Real stylesheets ask for two to four; a page
  * demanding thousands of columns is layout poison, not a legitimate value. */
@@ -607,6 +625,20 @@ typedef enum css_pct_slot {
  * selector, fail closed). */
 #define CSS_NTH_MAX 100000
 
+/* Bits of css_style.inherit (Cascade 5 7.3.2 on a non-inherited property). */
+enum {
+    CSS_INH_BOX_SIZING = 1 << 0, CSS_INH_BACKGROUND = 1 << 1,
+    CSS_INH_WIDTH = 1 << 2, CSS_INH_HEIGHT = 1 << 3,
+    CSS_INH_MIN_HEIGHT = 1 << 4, CSS_INH_MAX_HEIGHT = 1 << 5,
+    CSS_INH_MAX_WIDTH = 1 << 6, CSS_INH_OPACITY = 1 << 7,
+    CSS_INH_RADIUS_TL = 1 << 8, CSS_INH_RADIUS_TR = 1 << 9,
+    CSS_INH_RADIUS_BR = 1 << 10, CSS_INH_RADIUS_BL = 1 << 11,
+    CSS_INH_PAD_TOP = 1 << 12, CSS_INH_PAD_RIGHT = 1 << 13,
+    CSS_INH_PAD_BOTTOM = 1 << 14, CSS_INH_PAD_LEFT = 1 << 15,
+    CSS_INH_MARGIN_TOP = 1 << 16, CSS_INH_MARGIN_RIGHT = 1 << 17,
+    CSS_INH_MARGIN_BOTTOM = 1 << 18, CSS_INH_MARGIN_LEFT = 1 << 19
+};
+
 /* A resolved presentation. Each field uses a sentinel for "unset" so the caller
  * can layer inheritance (take the first ancestor that sets each inheriting one).
  * The flex/grid container fields (gap/justify/grid_cols) are NOT inherited: they
@@ -662,7 +694,7 @@ typedef struct css_style {
     int         content_on, content_before_on, content_after_on;
     char        content_after_str[CSS_URL_MAX];             /* R8: ::after{content:"X"} value */
     css_align   text_align;  /* CSS_ALIGN_UNSET if absent */
-    int         font_scale;  /* percent (e.g. 150), or 0 (unset) */
+    int         font_scale;  /* in CSS_FONT_ONE (100%) units, or 0 (unset) */
     /* Whether font_scale is a percent OF THE 16px ROOT (1: px/pt/rem/viewport units
      * and the absolute keywords) or of the INHERITED size (0: em/%/smaller/larger).
      * Meaningless when font_scale is 0. An absolute size REPLACES the user-agent
@@ -681,6 +713,7 @@ typedef struct css_style {
     int         text_decoration_thickness; /* px for underline/strike/overline line width,
                                               or -1 unset, or 0 for from-font */
     int         bold;        /* 1, 0, or -1 (unset) */
+    int         weight;      /* font-weight 1..1000 as declared, 0 = none (bold then says it all) */
     int         italic;      /* 1, 0, or -1 (unset) */
     css_display display;     /* CSS_DISP_UNSET if absent */
     int         display_inline; /* 1: the declared display is an inline-level flex/grid
@@ -721,6 +754,9 @@ typedef struct css_style {
      * `<table width>`) must not override (HTML 15.2: hints are zero-specificity author
      * rules). The field above is CSS_LEN_UNSET either way. */
     unsigned char width_auto, height_auto;
+    /* CSS_INH_*: properties that do not inherit by themselves and whose winner says `inherit`.
+     * The caller that holds the parent's style fills them (css_inherit_from). */
+    unsigned      inherit;
     /* The percentage component of every <length-percentage> property, in
      * per-mille of the containing block, indexed by css_pct_slot. 0 = none.
      * Resolved against the px field of the SAME property at layout time
@@ -740,8 +776,8 @@ typedef struct css_style {
      * LOCAL family (spec/text_shape.md section 7); the worker never sees a font. */
     char        font_list[CSS_FONT_LIST_MAX];
     int         text_transform;  /* css_text_transform, 0 (unset) */
-    int         letter_spacing;  /* px (signed), 0 = normal, CSS_LEN_UNSET (unset) */
-    int         word_spacing;    /* px (signed), 0 = normal, CSS_LEN_UNSET (unset) */
+    int         letter_spacing;  /* 1/CSS_SPACING_ONE px (signed), 0 = normal, CSS_LEN_UNSET (unset) */
+    int         word_spacing;    /* 1/CSS_SPACING_ONE px (signed), 0 = normal, CSS_LEN_UNSET (unset) */
     int         shadow_dx;       /* text-shadow x offset px (signed), 0 if no shadow */
     int         shadow_dy;       /* text-shadow y offset px (signed), 0 if no shadow */
     int         shadow_color;    /* text-shadow color 0xRRGGBB, or -1 (none/unset) */
@@ -912,7 +948,7 @@ typedef struct css_style {
     int         aspect_num, aspect_den;
     /* transform (M1.2 translate; M1.2b adds scale/rotate): signed px offsets from
      * translate()/translateX()/translateY(); transform_sx/sy are scale()/scaleX()/
-     * scaleY() as a PERCENT of identity (100 = scale(1), matching font_scale's
+     * scaleY() as a PERCENT of identity (100 = scale(1)
      * convention); transform_rotate is rotate() in whole DEGREES (deg unit only,
      * same convention as the linear-gradient angle grammar -- rad/turn/grad and
      * fractional degrees are unsupported). CSS_LEN_UNSET on any field means that
@@ -1038,6 +1074,10 @@ typedef struct css_style {
     int         clip_top_pm, clip_right_pm, clip_bottom_pm, clip_left_pm;
 } css_style;
 
+/* Gives st the parent's computed value of every property in st->inherit and clears the set. A NULL
+ * parent (the root) leaves the initial values. */
+void css_inherit_from(css_style *st, const css_style *parent);
+
 typedef struct css_sheet css_sheet; /* opaque; owns the parsed rules */
 
 /* Render-time media context for evaluating @media at parse time. width_px is a
@@ -1152,6 +1192,9 @@ typedef struct css_drop_log {
 css_status css_parse_logged(const char *text, size_t len, const css_media *media,
                             const char *root_scope, css_sheet **out,
                             css_drop_log *log);
+
+/* The cascade layer of the browser's own sheet; it styles shadow trees too. */
+#define CSS_UA_LAYER "freedom-ua"
 
 /* The at-rule name only the trusted composer writes around an extension's user-origin CSS
  * (insertCSS origin USER, spec/js_adopt.md 6): "@<U+FFFF>user{...}" at the top level of a sheet
@@ -1321,5 +1364,10 @@ int    css_font_face_at(const css_sheet *sheet, size_t i,
  * s->anim_kf_* fields and updates s->anim_name with the full name.
  * NULL-safe on both parameters. */
 void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);
+
+/* True when a compound of some selector asks for one of the CSEL_STATE_* bits (also inside :not() and
+ * the like) and its type, id and classes are el's. Conservative: attributes and structure are not
+ * looked at. NULL sheet: 0. */
+int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const struct css_element *el);
 
 #endif /* FREEDOM_CSS_H */

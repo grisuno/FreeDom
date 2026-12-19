@@ -111,7 +111,7 @@ put(o, s + it.open + 1, e - (it.open + 1)) != 0 || put(o, "}", 1) != 0)
 | `open` | `s + it. + 1` |  |  |
 | `open` | `e - (it. + 1)` |  |  |
 
-*Called by:* [`cnt_format`](src.css_counter.c.md#cnt_format), [`cn_flatten`](#cn_flatten), [`XA_IMG_MAGIC`](src.ext_api.c.md#xa_img_magic), [`xa_inject_message`](src.ext_api.c.md#xa_inject_message), [`xa_net_state`](src.ext_api.c.md#xa_net_state), [`xa_scripts_manifest`](src.ext_api.c.md#xa_scripts_manifest), [`xa_storage_dump`](src.ext_api.c.md#xa_storage_dump), [`STP_OK`](src.settings_page.c.md#stp_ok), [`stp_render`](src.settings_page.c.md#stp_render)
+*Called by:* [`cnt_format`](src.css_counter.c.md#cnt_format), [`cn_flatten`](#cn_flatten), [`XA_IMG_MAGIC`](src.ext_api.c.md#xa_img_magic), [`xa_inject_message`](src.ext_api.c.md#xa_inject_message), [`xa_net_state`](src.ext_api.c.md#xa_net_state), [`xa_scripts_manifest`](src.ext_api.c.md#xa_scripts_manifest), [`xa_storage_dump`](src.ext_api.c.md#xa_storage_dump)
 
 ---
 

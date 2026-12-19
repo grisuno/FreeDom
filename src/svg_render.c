@@ -3,8 +3,10 @@
  * PURE: no I/O, no allocation, no globals. See spec/svg_render.md.
  *
  * The accepted grammar deliberately contains NO element or attribute that can name
- * a resource. <image>, <use>, <foreignObject>, <script> and <style> are dropped with
- * their whole subtree, so a parsed SVG structurally cannot fetch, execute or leak.
+ * an external resource. <foreignObject>, <script> and <style> are dropped with their
+ * whole subtree; <use>, gradients and clips only resolve `#id` inside this markup, and
+ * <image> only records a data: payload, so a parsed SVG structurally cannot fetch,
+ * execute or leak.
  * That is what lets inline SVG paint unconditionally while <img> stays gated. A
  * <style> body is still READ, as bounded simple rules fed to the same presentation
  * property path as style="" (section 4b of the spec): no new capability.
@@ -130,10 +132,18 @@ static int sv_span_copy(const char *s, size_t n, char *dst, size_t cap) {
 
 /* Parses a paint value ("none" | "currentColor" | any CSS colour) into the packed
  * form the shapes carry: >= 0 RGB, -1 none, CC_COLOR_CURRENT currentColor.
- * Anything unrecognised (including url(...) references, which this module refuses
- * to resolve) becomes -1: no paint, never a fetch. */
+ * Anything unrecognised becomes -1: no paint, never a fetch. A `url(#id)` server is the
+ * caller's (sv_url_ref); its fallback colour is read here. */
 static int sv_paint(const char *v, size_t vlen, int dflt) {
     char buf[64];
+    size_t u = 0;
+    while (u < vlen && sv_is_space(v[u])) ++u;
+    if (vlen - u > 4 && sv_span_eq(v + u, 4, "url(")) {
+        while (u < vlen && v[u] != ')') ++u;
+        if (u >= vlen) return -1;
+        v += u + 1; vlen -= u + 1;
+        dflt = -1;
+    }
     if (!sv_span_copy(v, vlen, buf, sizeof buf)) return dflt;
     if (buf[0] == '\0') return dflt;
     if (sv_span_eq(buf, strlen(buf), "none")) return -1;
@@ -143,6 +153,27 @@ static int sv_paint(const char *v, size_t vlen, int dflt) {
     if (st == CC_OK) return cc_pack(c);
     if (st == CC_CURRENT_COLOR) return CC_COLOR_CURRENT;
     return -1;
+}
+
+typedef struct sv_span { const char *s; size_t n; } sv_span;
+
+/* The id of a same-document reference: `url(#id)`, `url("#id")` or a bare `#id`. Empty otherwise. */
+static sv_span sv_url_ref(const char *v, size_t n) {
+    sv_span none = { NULL, 0 };
+    size_t i = 0;
+    while (i < n && sv_is_space(v[i])) ++i;
+    if (n - i > 4 && sv_span_eq(v + i, 4, "url(")) i += 4;
+    while (i < n && (sv_is_space(v[i]) || v[i] == '"' || v[i] == '\'' || v[i] == '&')) {
+        if (v[i] == '&') {                     /* &quot; / &#39; around the fragment */
+            while (i < n && v[i] != ';') ++i;
+        }
+        if (i < n) ++i;
+    }
+    if (i >= n || v[i] != '#') return none;
+    size_t st = ++i;
+    while (i < n && v[i] != ')' && v[i] != '"' && v[i] != '\'' && v[i] != '&' && !sv_is_space(v[i])) ++i;
+    if (i == st) return none;
+    return (sv_span){ v + st, i - st };
 }
 
 /* --- inherited presentation state --------------------------------------- */
@@ -158,6 +189,9 @@ typedef struct sv_ctx {
     int    linecap, linejoin;
     double font_size;
     double m[6];
+    sv_span fill_ref, stroke_ref;    /* the `#id` of a url() paint server */
+    sv_span clip_ref, mask_ref;      /* this element's own (not inherited) */
+    int clip;                        /* sv_clip in force, -1 none */
 } sv_ctx;
 
 static void sv_mat_identity(double *m) {
@@ -267,8 +301,10 @@ static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
                           const char *v, size_t vl) {
     if (sv_span_eq(nm, nl, "fill")) {
         ctx->fill = sv_paint(v, vl, ctx->fill);
+        ctx->fill_ref = sv_url_ref(v, vl);
     } else if (sv_span_eq(nm, nl, "stroke")) {
         ctx->stroke = sv_paint(v, vl, ctx->stroke);
+        ctx->stroke_ref = sv_url_ref(v, vl);
     } else if (sv_span_eq(nm, nl, "stroke-width")) {
         size_t i = 0; double x = 0.0;
         if (sv_number(v, vl, &i, &x) && x >= 0.0) ctx->stroke_w = x;
@@ -293,7 +329,11 @@ static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
             if (x > 1.0) x = 1.0;
             ctx->stroke_opacity = (int)(x * 100.0 + 0.5);
         }
-    } else if (sv_span_eq(nm, nl, "fill-rule")) {
+    } else if (sv_span_eq(nm, nl, "clip-path")) {
+        ctx->clip_ref = sv_url_ref(v, vl);
+    } else if (sv_span_eq(nm, nl, "mask")) {
+        ctx->mask_ref = sv_url_ref(v, vl);
+    } else if (sv_span_eq(nm, nl, "fill-rule") || sv_span_eq(nm, nl, "clip-rule")) {
         ctx->fill_even_odd = sv_span_eq(v, vl, "evenodd") ? 1 : 0;
     } else if (sv_span_eq(nm, nl, "stroke-linecap")) {
         ctx->linecap = sv_span_eq(v, vl, "round") ? 1 : sv_span_eq(v, vl, "square") ? 2 : 0;
@@ -463,6 +503,9 @@ static void sv_apply_decls(sv_ctx *ctx, const char *st, size_t sl) {
  * its style="", into a copy of the inherited context: the CSS cascade order. */
 static void sv_ctx_from_attrs(sv_ctx *ctx, const sv_attr *at, size_t nat,
                               const sv_sheet *sh, const char *name, size_t tnl) {
+    int group = ctx->opacity;                /* opacity does not inherit: it composes */
+    ctx->opacity = 100;
+    ctx->clip_ref = ctx->mask_ref = (sv_span){ NULL, 0 };
     for (size_t i = 0; i < nat; ++i)
         sv_apply_prop(ctx, at[i].name, at[i].nlen, at[i].val, at[i].vlen);
     if (sh != NULL && sh->n > 0) {
@@ -482,6 +525,7 @@ static void sv_ctx_from_attrs(sv_ctx *ctx, const sv_attr *at, size_t nat,
             if (nl > 0) sv_apply_prop(ctx, np, nl, vp, vl);
         }
     }
+    ctx->opacity = (group * ctx->opacity + 50) / 100;
 }
 
 /* The outer <svg> of inline markup: opacity and transform declared in its `style` belong to its CSS
@@ -500,8 +544,29 @@ static void sv_ctx_from_inline_root(sv_ctx *ctx, const sv_attr *at, size_t nat, 
 
 /* --- shape emission ------------------------------------------------------ */
 
-static sv_shape *sv_new_shape(sv_image *im, int kind, const sv_ctx *ctx) {
+typedef struct sv_id { const char *s; size_t n, at; } sv_id;
+
+/* One parse: the markup, its `id` index (built on the first reference) and the work budget. A chain
+ * of <use> multiplies the elements visited, so visits are counted and not just nesting. */
+typedef struct sv_parser {
+    const char     *s;
+    size_t          len;
+    sv_image       *out;
+    const sv_sheet *sheet;
+    sv_id           ids[SV_MAX_IDS];
+    size_t          nids;
+    int             ids_ready;
+    size_t          visits;
+    int             in_clip;        /* shapes are clip geometry: 1 clipPath, 2 mask */
+    size_t          grad_at[SV_MAX_GRADS];
+} sv_parser;
+
+static int sv_grad_of(sv_parser *P, sv_span ref);
+
+static sv_shape *sv_new_shape(sv_parser *P, int kind, const sv_ctx *ctx) {
+    sv_image *im = P->out;
     if (im->nshape >= SV_MAX_SHAPES) return NULL;
+    if (P->in_clip == 2 && ctx->fill == 0x000000) return NULL;   /* luminance 0: masks nothing in */
     sv_shape *sh = &im->shapes[im->nshape++];
     memset(sh, 0, sizeof *sh);
     sh->kind = kind;
@@ -515,6 +580,11 @@ static sv_shape *sv_new_shape(sv_image *im, int kind, const sv_ctx *ctx) {
     sh->linecap = ctx->linecap;
     sh->linejoin = ctx->linejoin;
     memcpy(sh->m, ctx->m, sizeof sh->m);
+    sh->clip = ctx->clip;
+    sh->clip_geometry = P->in_clip != 0;
+    sh->fill_grad = sh->stroke_grad = -1;
+    if (!P->in_clip && ctx->fill_ref.n != 0) sh->fill_grad = sv_grad_of(P, ctx->fill_ref);
+    if (!P->in_clip && ctx->stroke_ref.n != 0) sh->stroke_grad = sv_grad_of(P, ctx->stroke_ref);
     return sh;
 }
 
@@ -819,12 +889,10 @@ static void sv_parse_path(sv_image *im, sv_shape *sh, const char *s, size_t n) {
 
 /* --- element dispatch ----------------------------------------------------- */
 
-/* True for elements whose whole subtree is dropped. <image>/<use>/<foreignObject>
- * can name external resources; <script>/<style> carry code. Dropping the SUBTREE
- * (not just the element) is what keeps a nested <img> or a url() out of reach. */
+/* True for elements whose whole subtree is not painted where it stands: foreign content, code, and
+ * the definitions a reference resolves (a gradient, a clip, a symbol). */
 static int sv_is_dropped_element(const char *name, size_t n) {
-    return sv_span_eq(name, n, "image") || sv_span_eq(name, n, "use")
-        || sv_span_eq(name, n, "foreignobject") || sv_span_eq(name, n, "script")
+    return sv_span_eq(name, n, "foreignobject") || sv_span_eq(name, n, "script")
         || sv_span_eq(name, n, "style") || sv_span_eq(name, n, "defs")
         || sv_span_eq(name, n, "pattern") || sv_span_eq(name, n, "filter")
         || sv_span_eq(name, n, "mask") || sv_span_eq(name, n, "clippath")
@@ -962,46 +1030,270 @@ sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fi
     return sv_parse_root(markup, len, out, root_fill, 1);
 }
 
-static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, int root_fill,
-                               int inline_root) {
-    if (markup == NULL || out == NULL) return SV_ERR_NULL_ARG;
-    memset(out, 0, sizeof *out);
-    if (len > SV_MAX_INPUT) return SV_ERR_LIMIT;
-    /* root_fill seeds the default fill every shape inherits until a fill attribute up
-     * its <g> chain overrides it: the CSS `fill` on the <svg> element. A negative
-     * value other than currentColor is meaningless as a root default, so it falls back
-     * to the SVG default (black) -- sv_parse's own callers pass black. */
-    if (root_fill < 0 && root_fill != CC_COLOR_CURRENT) root_fill = 0x000000;
+static int sv_viewbox(const sv_attr *at, size_t nat, double v[4]) {
+    size_t vl = 0, k = 0;
+    const char *vb = sv_attr_get(at, nat, "viewbox", &vl);
+    if (vb == NULL) return 0;
+    for (int got = 0; got < 4; ++got) {
+        sv_sep(vb, vl, &k);
+        if (!sv_number(vb, vl, &k, &v[got])) return 0;
+    }
+    return v[2] > 0.0 && v[3] > 0.0;
+}
 
-    out->width = 0.0; out->height = 0.0;
+/* --- references: ids, gradients, clips, <use> ------------------------------ */
 
+static void sv_index_ids(sv_parser *P) {
+    P->ids_ready = 1;
+    const char *s = P->s;
+    for (size_t i = 0; i < P->len && P->nids < SV_MAX_IDS;) {
+        if (s[i] != '<') { ++i; continue; }
+        size_t at0 = i, p = i + 1;
+        while (p < P->len && !sv_is_space(s[p]) && s[p] != '>') ++p;
+        sv_attr at[SV_MAX_ATTRS];
+        size_t nat = 0, il = 0;
+        int sc = 0;
+        sv_scan_attrs(s, P->len, &p, at, &nat, &sc);
+        const char *id = sv_attr_get(at, nat, "id", &il);
+        if (id != NULL && il > 0) P->ids[P->nids++] = (sv_id){ id, il, at0 };
+        i = p;
+    }
+}
+
+/* One open tag: its name, its attributes and where its content starts. */
+typedef struct sv_tag {
+    const char *name;
+    size_t      nlen, body, nat;
+    int         self_close;
+    sv_attr     at[SV_MAX_ATTRS];
+} sv_tag;
+
+static void sv_read_tag(const sv_parser *P, size_t at, sv_tag *t) {
+    size_t p = at + 1;
+    t->name = P->s + p;
+    while (p < P->len && !sv_is_space(P->s[p]) && P->s[p] != '>' && P->s[p] != '/') ++p;
+    t->nlen = (size_t)(P->s + p - t->name);
+    t->nat = 0;
+    sv_scan_attrs(P->s, P->len, &p, t->at, &t->nat, &t->self_close);
+    t->body = p;
+}
+
+/* The element named by ref (the first with that id). 0 when there is none. */
+static int sv_find(sv_parser *P, sv_span ref, size_t *at, sv_tag *t) {
+    if (ref.n == 0) return 0;
+    if (!P->ids_ready) sv_index_ids(P);
+    for (size_t i = 0; i < P->nids; ++i) {
+        if (P->ids[i].n != ref.n || memcmp(P->ids[i].s, ref.s, ref.n) != 0) continue;
+        *at = P->ids[i].at;
+        sv_read_tag(P, *at, t);
+        return 1;
+    }
+    return 0;
+}
+
+static sv_span sv_href(const sv_tag *t) {
+    size_t n = 0;
+    const char *v = sv_attr_get(t->at, t->nat, "href", &n);
+    if (v == NULL) v = sv_attr_get(t->at, t->nat, "xlink:href", &n);
+    return (v != NULL) ? (sv_span){ v, n } : (sv_span){ NULL, 0 };
+}
+
+/* A length attribute: a percentage is of `ref`. */
+static double sv_attr_len(const sv_attr *at, size_t nat, const char *name, double dflt, double ref) {
+    size_t vl = 0, i = 0;
+    double x = 0.0;
+    const char *v = sv_attr_get(at, nat, name, &vl);
+    if (v == NULL || !sv_number(v, vl, &i, &x)) return dflt;
+    return (i < vl && v[i] == '%') ? x / 100.0 * ref : x;
+}
+
+static double sv_vw(const sv_image *im) { return im->has_viewbox ? im->vb_w : im->width > 0.0 ? im->width : SV_DEFAULT_W; }
+static double sv_vh(const sv_image *im) { return im->has_viewbox ? im->vb_h : im->height > 0.0 ? im->height : SV_DEFAULT_H; }
+
+static void sv_stop_prop(sv_stop *st, const char *n, size_t nl, const char *v, size_t vl) {
+    size_t i = 0;
+    double x = 0.0;
+    if (sv_span_eq(n, nl, "stop-color")) {
+        int c = sv_paint(v, vl, 0x000000);
+        st->color = (c >= 0 || c == CC_COLOR_CURRENT) ? c : 0x000000;
+        if (sv_span_eq(v, vl, "transparent")) st->opacity = 0.0;
+    } else if (sv_span_eq(n, nl, "stop-opacity") && sv_number(v, vl, &i, &x)) {
+        if (i < vl && v[i] == '%') x /= 100.0;
+        st->opacity = x < 0.0 ? 0.0 : x > 1.0 ? 1.0 : x;
+    }
+}
+
+static void sv_stop_decls(sv_stop *st, const char *d, size_t dl) {
+    size_t i = 0, nl, vl;
+    const char *np, *vp;
+    while (sv_style_next(d, dl, &i, &np, &nl, &vp, &vl)) if (nl > 0) sv_stop_prop(st, np, nl, vp, vl);
+}
+
+/* The <stop> children of a gradient, replacing the inherited ones when there is any. */
+static void sv_grad_stops(const sv_parser *P, const sv_tag *t, sv_grad *g) {
+    size_t n = 0;
+    for (size_t i = t->body; !t->self_close && i < P->len;) {
+        if (P->s[i] != '<') { ++i; continue; }
+        if (i + 1 < P->len && P->s[i + 1] == '/' && i + 2 + t->nlen <= P->len &&
+            memcmp(P->s + i + 2, t->name, t->nlen) == 0) break;
+        sv_tag c;
+        sv_read_tag(P, i, &c);
+        i = c.body;
+        if (!sv_span_eq(c.name, c.nlen, "stop") || n >= SV_MAX_STOPS) continue;
+        sv_stop st = { 0.0, 1.0, 0x000000 };
+        st.offset = sv_attr_len(c.at, c.nat, "offset", 0.0, 1.0);
+        if (!(st.offset >= 0.0)) st.offset = 0.0;
+        if (st.offset > 1.0) st.offset = 1.0;
+        if (n > 0 && st.offset < g->stop[n - 1].offset) st.offset = g->stop[n - 1].offset;
+        for (size_t k = 0; k < c.nat; ++k)
+            sv_stop_prop(&st, c.at[k].name, c.at[k].nlen, c.at[k].val, c.at[k].vlen);
+        for (size_t k = 0; P->sheet != NULL && k < P->sheet->n; ++k)
+            if (sv_rule_matches(&P->sheet->r[k], c.name, c.nlen, c.at, c.nat))
+                sv_stop_decls(&st, P->sheet->r[k].decl, P->sheet->r[k].dl);
+        size_t sl = 0;
+        const char *d = sv_attr_get(c.at, c.nat, "style", &sl);
+        if (d != NULL) sv_stop_decls(&st, d, sl);
+        g->stop[n++] = st;
+    }
+    if (n > 0) g->nstop = n;
+}
+
+/* Folds the gradient t over what its href chain declares (SVG 2 14.2). Absent coordinates are NaN. */
+static void sv_grad_read(sv_parser *P, const sv_tag *t, sv_grad *g, int depth) {
+    sv_span h = sv_href(t);
+    size_t at;
+    sv_tag up;
+    if (h.n != 0 && depth < SV_MAX_HREF && sv_find(P, sv_url_ref(h.s, h.n), &at, &up) &&
+        (sv_span_eq(up.name, up.nlen, "lineargradient") || sv_span_eq(up.name, up.nlen, "radialgradient")))
+        sv_grad_read(P, &up, g, depth + 1);
+    size_t vl = 0;
+    const char *v = sv_attr_get(t->at, t->nat, "gradientunits", &vl);
+    if (v != NULL) g->user_space = sv_span_eq(v, vl, "userspaceonuse");
+    v = sv_attr_get(t->at, t->nat, "spreadmethod", &vl);
+    if (v != NULL) g->spread = sv_span_eq(v, vl, "reflect") ? 1 : sv_span_eq(v, vl, "repeat") ? 2 : 0;
+    v = sv_attr_get(t->at, t->nat, "gradienttransform", &vl);
+    if (v != NULL) { sv_mat_identity(g->m); sv_parse_transform(v, vl, g->m); }
+    double w = g->user_space ? sv_vw(P->out) : 1.0, hh = g->user_space ? sv_vh(P->out) : 1.0;
+    static const char *const lin[] = { "x1", "y1", "x2", "y2" };
+    static const char *const rad[] = { "cx", "cy", "r", "fx", "fy" };
+    int radial = sv_span_eq(t->name, t->nlen, "radialgradient");
+    for (int k = 0; k < (radial ? 5 : 4); ++k) {
+        const char *nm = radial ? rad[k] : lin[k];
+        g->c[k] = sv_attr_len(t->at, t->nat, nm, g->c[k], (radial ? (k == 1 || k == 4) : (k & 1)) ? hh : w);
+    }
+    sv_grad_stops(P, t, g);
+}
+
+static int sv_grad_of(sv_parser *P, sv_span ref) {
+    size_t at;
+    sv_tag t;
+    if (!sv_find(P, ref, &at, &t)) return -1;
+    int radial = sv_span_eq(t.name, t.nlen, "radialgradient");
+    if (!radial && !sv_span_eq(t.name, t.nlen, "lineargradient")) return -1;
+    for (size_t i = 0; i < P->out->ngrad; ++i) if (P->grad_at[i] == at) return (int)i;
+    if (P->out->ngrad >= SV_MAX_GRADS) return -1;
+    sv_grad *g = &P->out->grads[P->out->ngrad];
+    memset(g, 0, sizeof *g);
+    sv_mat_identity(g->m);
+    for (int k = 0; k < 5; ++k) g->c[k] = NAN;
+    sv_grad_read(P, &t, g, 0);
+    g->radial = radial;
+    double w = g->user_space ? sv_vw(P->out) : 1.0, h = g->user_space ? sv_vh(P->out) : 1.0;
+    const double lin[5] = { 0.0, 0.0, w, 0.0, 0.0 };
+    const double rad[5] = { w / 2.0, h / 2.0, (w + h) / 4.0, NAN, NAN };
+    for (int k = 0; k < 5; ++k) if (isnan(g->c[k])) g->c[k] = radial ? rad[k] : lin[k];
+    if (radial && isnan(g->c[3])) g->c[3] = g->c[0];
+    if (radial && isnan(g->c[4])) g->c[4] = g->c[1];
+    if (g->nstop == 0) return -1;
+    P->grad_at[P->out->ngrad] = at;
+    return (int)P->out->ngrad++;
+}
+
+/* What sv_walk covers: the whole markup, the content of one element, or one element. */
+enum { SV_WALK_ALL = 0, SV_WALK_CONTENT, SV_WALK_ONE };
+
+static void sv_walk(sv_parser *P, size_t i, int mode, sv_span stop, const sv_ctx *base,
+                    int inline_root, int use_depth, int *seen_svg);
+
+/* The clip of ctx's own clip-path and mask, on top of the inherited one. A mask is approximated by
+ * the geometry of its non-black shapes. An unresolvable reference clips nothing. */
+static void sv_take_clip(sv_parser *P, sv_ctx *ctx, int use_depth) {
+    for (int mask = 0; mask < 2; ++mask) {
+        sv_span ref = mask ? ctx->mask_ref : ctx->clip_ref;
+        size_t at, vl = 0;
+        sv_tag t;
+        if (ref.n == 0 || P->in_clip || P->out->nclip >= SV_MAX_CLIPS || !sv_find(P, ref, &at, &t)) continue;
+        if (!sv_span_eq(t.name, t.nlen, mask ? "mask" : "clippath")) continue;
+        const char *u = sv_attr_get(t.at, t.nat, mask ? "maskcontentunits" : "clippathunits", &vl);
+        if (u != NULL && sv_span_eq(u, vl, "objectboundingbox")) continue;
+        sv_ctx c = *ctx;
+        c.fill = mask ? 0xffffff : 0x000000;
+        c.fill_ref = c.stroke_ref = (sv_span){ NULL, 0 };
+        c.clip = -1;
+        c.fill_even_odd = 0;
+        size_t first = P->out->nshape;
+        int seen = 1;
+        P->in_clip = 1 + mask;
+        if (!t.self_close)
+            sv_walk(P, t.body, SV_WALK_CONTENT, (sv_span){ t.name, t.nlen }, &c, 0, use_depth + 1, &seen);
+        P->in_clip = 0;
+        if (mask && P->out->nshape == first) continue;
+        sv_clip *k = &P->out->clips[P->out->nclip];
+        k->first = first;
+        k->count = P->out->nshape - first;
+        k->parent = ctx->clip;
+        ctx->clip = (int)P->out->nclip++;
+    }
+    ctx->clip_ref = ctx->mask_ref = (sv_span){ NULL, 0 };
+}
+
+/* <use href="#id">: the referenced element drawn here, shifted by x/y (SVG 2 5.6). */
+static void sv_use(sv_parser *P, const sv_tag *u, const sv_ctx *ctx, int use_depth) {
+    size_t at;
+    sv_tag t;
+    sv_span h = sv_href(u);
+    if (use_depth >= SV_MAX_USE || h.n == 0 || !sv_find(P, sv_url_ref(h.s, h.n), &at, &t)) return;
+    double vw = sv_vw(P->out), vh = sv_vh(P->out);
+    const double shift[6] = { 1, 0, 0, 1, sv_attr_len(u->at, u->nat, "x", 0.0, vw),
+                              sv_attr_len(u->at, u->nat, "y", 0.0, vh) };
+    sv_ctx c = *ctx;
+    sv_mat_mul(c.m, shift, c.m);
+    int seen = 1;
+    if (!sv_span_eq(t.name, t.nlen, "symbol") && !sv_span_eq(t.name, t.nlen, "svg")) {
+        sv_walk(P, at, SV_WALK_ONE, (sv_span){ NULL, 0 }, &c, 0, use_depth + 1, &seen);
+        return;
+    }
+    sv_ctx_from_attrs(&c, t.at, t.nat, P->sheet, t.name, t.nlen);
+    double vb[4];
+    if (sv_viewbox(t.at, t.nat, vb)) {
+        double w = sv_attr_len(u->at, u->nat, "width", sv_attr_len(t.at, t.nat, "width", vw, vw), vw);
+        double hh = sv_attr_len(u->at, u->nat, "height", sv_attr_len(t.at, t.nat, "height", vh, vh), vh);
+        double k = (w / vb[2] < hh / vb[3]) ? w / vb[2] : hh / vb[3];
+        const double fit[6] = { k, 0, 0, k, (w - vb[2] * k) / 2.0 - vb[0] * k, (hh - vb[3] * k) / 2.0 - vb[1] * k };
+        sv_mat_mul(c.m, fit, c.m);
+    }
+    if (!t.self_close)
+        sv_walk(P, t.body, SV_WALK_CONTENT, (sv_span){ t.name, t.nlen }, &c, 0, use_depth + 1, &seen);
+}
+
+static void sv_walk(sv_parser *P, size_t i, int mode, sv_span stop, const sv_ctx *base,
+                    int inline_root, int use_depth, int *seen_svg) {
+    const char *markup = P->s;
+    const size_t len = P->len;
+    sv_image *out = P->out;
+    const sv_sheet *sheet = P->sheet;
     /* The <g> context stack. Explicit, not recursion: a hostile document must not
-     * be able to drive the C stack (spec §2, SV_MAX_DEPTH). */
+     * be able to drive the C stack (spec 2, SV_MAX_DEPTH); only <use> recurses. */
     sv_ctx stack[SV_MAX_DEPTH + 1];
     size_t depth = 0;
-    memset(&stack[0], 0, sizeof stack[0]);
-    stack[0].fill = root_fill;     /* SVG default fill is black, or the CSS override */
-    stack[0].stroke = -1;          /* ...and the default stroke is none */
-    stack[0].stroke_w = 1.0;
-    stack[0].opacity = 100;
-    stack[0].fill_opacity = 100;
-    stack[0].stroke_opacity = 100;
-    stack[0].font_size = 16.0;
-    sv_mat_identity(stack[0].m);
-
+    stack[0] = *base;
     /* Names of the currently open elements that pushed a context, so a close tag
      * pops exactly the level it opened. */
     const char *open_name[SV_MAX_DEPTH + 1];
     size_t open_nlen[SV_MAX_DEPTH + 1];
-
-    /* The SVG's own <style> rules, gathered first: a sheet may follow its shapes. */
-    sv_sheet sheet_store;
-    const sv_sheet *sheet = &sheet_store;
-    sv_sheet_collect(&sheet_store, markup, len);
-
-    int seen_svg = 0;
-    size_t i = 0;
+    int opened = 0;
     while (i < len) {
+        if (mode == SV_WALK_ONE && opened && depth == 0) return;
         if (markup[i] != '<') { ++i; continue; }
         size_t p = i + 1;
         if (p < len && (markup[p] == '!' || markup[p] == '?')) {
@@ -1019,6 +1311,7 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
         const char *name = markup + ns;
 
         if (closing) {
+            if (mode == SV_WALK_CONTENT && depth == 0 && nlen == stop.n && memcmp(name, stop.s, nlen) == 0) return;
             /* Pop the context this element pushed, if it is the one on top. */
             if (depth > 0 && open_nlen[depth] == nlen) {
                 int same = 1;
@@ -1036,6 +1329,8 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
         int self_close = 0;
         sv_scan_attrs(markup, len, &p, at, &nat, &self_close);
         i = p;
+        opened = 1;
+        if (++P->visits > SV_MAX_VISITS) return;
 
         if (sv_is_dropped_element(name, nlen)) {
             if (!self_close) sv_skip_subtree(markup, len, &i, name, nlen);
@@ -1043,27 +1338,18 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
         }
 
         if (sv_span_eq(name, nlen, "svg")) {
-            seen_svg = 1;
-            size_t vl = 0;
-            const char *vb = sv_attr_get(at, nat, "viewbox", &vl);
-            if (vb != NULL) {
-                size_t k = 0;
-                double v[4];
-                int got = 0;
-                for (; got < 4; ++got) {
-                    sv_sep(vb, vl, &k);
-                    if (!sv_number(vb, vl, &k, &v[got])) break;
-                }
-                if (got == 4 && v[2] > 0.0 && v[3] > 0.0) {
-                    out->vb_x = v[0]; out->vb_y = v[1];
-                    out->vb_w = v[2]; out->vb_h = v[3];
-                    out->has_viewbox = 1;
-                }
+            double v[4];
+            int root = !*seen_svg || (mode == SV_WALK_ALL && depth == 0);
+            if (root && sv_viewbox(at, nat, v)) {
+                out->vb_x = v[0]; out->vb_y = v[1];
+                out->vb_w = v[2]; out->vb_h = v[3];
+                out->has_viewbox = 1;
             }
+            *seen_svg = 1;
             double w = sv_attr_num(at, nat, "width", 0.0);
             double h = sv_attr_num(at, nat, "height", 0.0);
-            if (w > 0.0) out->width = w;
-            if (h > 0.0) out->height = h;
+            if (root && w > 0.0) out->width = w;
+            if (root && h > 0.0) out->height = h;
             /* A nested <svg> keeps the outer dimensions; only the root sets them. */
             if (depth < SV_MAX_DEPTH) {
                 sv_ctx next = stack[depth];
@@ -1077,13 +1363,14 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
             continue;
         }
 
-        if (!seen_svg) continue;   /* markup outside any <svg> is not ours */
+        if (!*seen_svg) continue;   /* markup outside any <svg> is not ours */
 
         if (sv_span_eq(name, nlen, "g") || sv_span_eq(name, nlen, "a")
             || sv_span_eq(name, nlen, "switch")) {
             if (!self_close && depth < SV_MAX_DEPTH) {
                 sv_ctx next = stack[depth];
                 sv_ctx_from_attrs(&next, at, nat, sheet, name, nlen);
+                sv_take_clip(P, &next, use_depth);
                 ++depth;
                 stack[depth] = next;
                 open_name[depth] = name;
@@ -1094,25 +1381,47 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
 
         sv_ctx ctx = stack[depth];
         sv_ctx_from_attrs(&ctx, at, nat, sheet, name, nlen);
+        sv_take_clip(P, &ctx, use_depth);
 
         if (sv_span_eq(name, nlen, "rect")) {
-            double w = sv_attr_num(at, nat, "width", 0.0);
-            double h = sv_attr_num(at, nat, "height", 0.0);
+            double w = sv_attr_len(at, nat, "width", 0.0, sv_vw(out));
+            double h = sv_attr_len(at, nat, "height", 0.0, sv_vh(out));
             if (w <= 0.0 || h <= 0.0) continue;
-            sv_shape *sh = sv_new_shape(out, SV_RECT, &ctx);
+            sv_shape *sh = sv_new_shape(P, SV_RECT, &ctx);
             if (sh == NULL) continue;
-            sh->a = sv_attr_num(at, nat, "x", 0.0);
-            sh->b = sv_attr_num(at, nat, "y", 0.0);
+            sh->a = sv_attr_len(at, nat, "x", 0.0, sv_vw(out));
+            sh->b = sv_attr_len(at, nat, "y", 0.0, sv_vh(out));
             sh->c = w; sh->d = h;
             sh->rx = sv_attr_num(at, nat, "rx", 0.0);
             sh->ry = sv_attr_num(at, nat, "ry", sh->rx);
             if (sh->rx <= 0.0) sh->rx = sh->ry;
             if (sh->rx > w / 2.0) sh->rx = w / 2.0;
             if (sh->ry > h / 2.0) sh->ry = h / 2.0;
+        } else if (sv_span_eq(name, nlen, "use")) {
+            sv_tag u = { .name = name, .nlen = nlen, .nat = nat, .self_close = self_close };
+            memcpy(u.at, at, sizeof u.at);
+            sv_use(P, &u, &ctx, use_depth);
+            if (!self_close) sv_skip_subtree(markup, len, &i, name, nlen);
+        } else if (sv_span_eq(name, nlen, "image")) {
+            sv_tag u = { .nat = nat };
+            memcpy(u.at, at, sizeof u.at);
+            sv_span hr = sv_href(&u);
+            double w = sv_attr_len(at, nat, "width", 0.0, sv_vw(out));
+            double h = sv_attr_len(at, nat, "height", 0.0, sv_vh(out));
+            if (!self_close) sv_skip_subtree(markup, len, &i, name, nlen);
+            /* Only bytes the markup itself carries: any other address is not representable. */
+            if (P->in_clip || w <= 0.0 || h <= 0.0 || hr.n < 11 || !sv_span_eq(hr.s, 11, "data:image/")) continue;
+            sv_shape *sh = sv_new_shape(P, SV_IMAGE, &ctx);
+            if (sh == NULL) continue;
+            sh->a = sv_attr_len(at, nat, "x", 0.0, sv_vw(out));
+            sh->b = sv_attr_len(at, nat, "y", 0.0, sv_vh(out));
+            sh->c = w; sh->d = h;
+            sh->first = (size_t)(hr.s - markup);
+            sh->count = hr.n;
         } else if (sv_span_eq(name, nlen, "circle")) {
             double r = sv_attr_num(at, nat, "r", 0.0);
             if (r <= 0.0) continue;
-            sv_shape *sh = sv_new_shape(out, SV_CIRCLE, &ctx);
+            sv_shape *sh = sv_new_shape(P, SV_CIRCLE, &ctx);
             if (sh == NULL) continue;
             sh->a = sv_attr_num(at, nat, "cx", 0.0);
             sh->b = sv_attr_num(at, nat, "cy", 0.0);
@@ -1121,13 +1430,13 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
             double rx = sv_attr_num(at, nat, "rx", 0.0);
             double ry = sv_attr_num(at, nat, "ry", 0.0);
             if (rx <= 0.0 || ry <= 0.0) continue;
-            sv_shape *sh = sv_new_shape(out, SV_ELLIPSE, &ctx);
+            sv_shape *sh = sv_new_shape(P, SV_ELLIPSE, &ctx);
             if (sh == NULL) continue;
             sh->a = sv_attr_num(at, nat, "cx", 0.0);
             sh->b = sv_attr_num(at, nat, "cy", 0.0);
             sh->c = rx; sh->d = ry;
         } else if (sv_span_eq(name, nlen, "line")) {
-            sv_shape *sh = sv_new_shape(out, SV_LINE, &ctx);
+            sv_shape *sh = sv_new_shape(P, SV_LINE, &ctx);
             if (sh == NULL) continue;
             sh->a = sv_attr_num(at, nat, "x1", 0.0);
             sh->b = sv_attr_num(at, nat, "y1", 0.0);
@@ -1141,7 +1450,7 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
             const char *pts = sv_attr_get(at, nat, "points", &vl);
             if (pts == NULL) continue;
             int is_poly = sv_span_eq(name, nlen, "polygon");
-            sv_shape *sh = sv_new_shape(out, is_poly ? SV_POLYGON : SV_POLYLINE, &ctx);
+            sv_shape *sh = sv_new_shape(P, is_poly ? SV_POLYGON : SV_POLYLINE, &ctx);
             if (sh == NULL) continue;
             sv_parse_points(out, sh, pts, vl);
             if (sh->count < 2) { --out->nshape; continue; }
@@ -1150,12 +1459,12 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
             size_t vl = 0;
             const char *d = sv_attr_get(at, nat, "d", &vl);
             if (d == NULL) continue;
-            sv_shape *sh = sv_new_shape(out, SV_PATH, &ctx);
+            sv_shape *sh = sv_new_shape(P, SV_PATH, &ctx);
             if (sh == NULL) continue;
             sv_parse_path(out, sh, d, vl);
             if (sh->count == 0) { --out->nshape; continue; }
         } else if (sv_span_eq(name, nlen, "text") || sv_span_eq(name, nlen, "tspan")) {
-            sv_shape *sh = sv_new_shape(out, SV_TEXT, &ctx);
+            sv_shape *sh = P->in_clip ? NULL : sv_new_shape(P, SV_TEXT, &ctx);
             if (sh == NULL) continue;
             sh->a = sv_attr_num(at, nat, "x", 0.0);
             sh->b = sv_attr_num(at, nat, "y", 0.0);
@@ -1166,6 +1475,45 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
         /* Any other element: ignored, its children still visited (a <title> or
          * <desc> carries no geometry, and an unknown wrapper must not hide one). */
     }
+}
+
+static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, int root_fill,
+                               int inline_root) {
+    if (markup == NULL || out == NULL) return SV_ERR_NULL_ARG;
+    memset(out, 0, sizeof *out);
+    if (len > SV_MAX_INPUT) return SV_ERR_LIMIT;
+    /* root_fill seeds the default fill every shape inherits until a fill attribute up
+     * its <g> chain overrides it: the CSS `fill` on the <svg> element. A negative
+     * value other than currentColor is meaningless as a root default, so it falls back
+     * to the SVG default (black) -- sv_parse's own callers pass black. */
+    if (root_fill < 0 && root_fill != CC_COLOR_CURRENT) root_fill = 0x000000;
+
+    out->width = 0.0; out->height = 0.0;
+
+    sv_ctx base;
+    memset(&base, 0, sizeof base);
+    base.fill = root_fill;     /* SVG default fill is black, or the CSS override */
+    base.stroke = -1;          /* ...and the default stroke is none */
+    base.stroke_w = 1.0;
+    base.opacity = 100;
+    base.fill_opacity = 100;
+    base.stroke_opacity = 100;
+    base.font_size = 16.0;
+    base.clip = -1;
+    sv_mat_identity(base.m);
+
+    /* The SVG's own <style> rules, gathered first: a sheet may follow its shapes. */
+    sv_sheet sheet_store;
+    sv_sheet_collect(&sheet_store, markup, len);
+
+    sv_parser P;
+    memset(&P, 0, sizeof P);
+    P.s = markup;
+    P.len = len;
+    P.out = out;
+    P.sheet = &sheet_store;
+    int seen_svg = 0;
+    sv_walk(&P, 0, SV_WALK_ALL, (sv_span){ NULL, 0 }, &base, inline_root, 0, &seen_svg);
 
     if (!seen_svg || out->nshape == 0) {
         memset(out, 0, sizeof *out);

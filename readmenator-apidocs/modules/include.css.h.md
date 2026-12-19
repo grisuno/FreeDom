@@ -1,14 +1,14 @@
 # `include/css.h`
 
-> Source: [include/css.h:1](../../include/css.h#L1) | language `h` | coverage 71.7% | [API index](../index.md)
+> Source: [include/css.h:1](../../include/css.h#L1) | language `h` | coverage 68.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`css_style`](#css_style), [`css_sel`](#css_sel), [`css_drop`](#css_drop), [`css_drop_log`](#css_drop_log), [`css_attr`](#css_attr), [`css_element`](#css_element), [`cvr_table`](#cvr_table)
 - **Enums:** [`css_status`](#css_status), [`css_align`](#css_align), [`css_display`](#css_display), [`css_justify`](#css_justify), [`css_font_family`](#css_font_family), [`css_text_transform`](#css_text_transform), [`css_valign`](#css_valign), [`css_white_space`](#css_white_space), [`css_list_style`](#css_list_style), [`css_position`](#css_position), [`css_box_sizing`](#css_box_sizing), [`css_border_style`](#css_border_style), [`css_flex_direction`](#css_flex_direction), [`css_flex_wrap`](#css_flex_wrap), [`css_align_kw`](#css_align_kw), [`css_grid_flow`](#css_grid_flow), [`css_float`](#css_float), [`css_clear`](#css_clear), [`css_visibility`](#css_visibility), [`css_overflow`](#css_overflow), [`css_cursor`](#css_cursor), [`css_text_overflow`](#css_text_overflow), [`css_word_break`](#css_word_break), [`css_text_decoration_style`](#css_text_decoration_style), [`css_direction`](#css_direction), [`css_border_collapse`](#css_border_collapse), [`css_empty_cells`](#css_empty_cells), [`css_caption_side`](#css_caption_side), [`css_table_layout`](#css_table_layout), [`css_font_variant`](#css_font_variant), [`css_hyphens`](#css_hyphens), [`css_user_select`](#css_user_select), [`css_appearance`](#css_appearance), [`css_pointer_events`](#css_pointer_events), [`css_bg_repeat`](#css_bg_repeat), [`css_bg_size`](#css_bg_size), [`css_bg_clip`](#css_bg_clip), [`css_bg_origin`](#css_bg_origin), [`css_bg_attachment`](#css_bg_attachment), [`css_isolation`](#css_isolation), [`css_content_visibility`](#css_content_visibility), [`css_image_rendering`](#css_image_rendering), [`css_color_scheme`](#css_color_scheme), [`css_print_color_adjust`](#css_print_color_adjust), [`css_forced_color_adjust`](#css_forced_color_adjust), [`css_mix_blend`](#css_mix_blend), [`css_object_fit`](#css_object_fit), [`css_list_pos`](#css_list_pos), [`css_font_kerning`](#css_font_kerning), [`css_text_rendering`](#css_text_rendering), [`css_font_stretch`](#css_font_stretch), [`css_resize`](#css_resize), [`css_scroll_behavior`](#css_scroll_behavior), [`css_touch_action`](#css_touch_action), [`css_overscroll`](#css_overscroll), [`css_column_fill`](#css_column_fill), [`css_column_span`](#css_column_span), [`css_backface`](#css_backface), [`css_pct_slot`](#css_pct_slot), [`css_drop_cause`](#css_drop_cause)
 - **Type Aliases:** [`color`](#color), [`css_sheet`](#css_sheet)
-- **Functions:** [`verbatim`](#verbatim), [`POINTER`](#pointer), [`css_sheet_uses_counters`](#css_sheet_uses_counters), [`css_sheet_viewport_h`](#css_sheet_viewport_h), [`css_sheet_uses_containers`](#css_sheet_uses_containers), [`palette`](#palette), [`them`](#them), [`css_free`](#css_free), [`order`](#order), [`inherited_px`](#inherited_px), [`css_ua_heading_em`](#css_ua_heading_em), [`name`](#name), [`css_font_face_count`](#css_font_face_count), [`css_font_face_at`](#css_font_face_at), [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes)
-- **Macros:** [`CSS_DISP_INLINE_OUTER`](#css_disp_inline_outer), [`CSS_DISP_INNER_MASK`](#css_disp_inner_mask), [`CSS_GAP_MAX`](#css_gap_max), [`CSS_GRID_COLS_MAX`](#css_grid_cols_max), [`CSS_GRID_TRACKS_MAX`](#css_grid_tracks_max), [`CSS_GRID_AREAS_MAX`](#css_grid_areas_max), [`CSS_GRAD_STOPS_MAX`](#css_grad_stops_max), [`CSS_LINE_MIN`](#css_line_min), [`CSS_LINE_NORMAL`](#css_line_normal), [`CSS_LINE_MAX`](#css_line_max), [`CSS_LINE_ABS_BASE`](#css_line_abs_base), [`CSS_LINE_ABS_MAX_PX`](#css_line_abs_max_px), [`CSS_SVG_PAINT_NONE`](#css_svg_paint_none), [`CSS_FONT_LIST_MAX`](#css_font_list_max), [`CSS_URL_MAX`](#css_url_max), [`CSS_DECO_UNDERLINE`](#css_deco_underline), [`CSS_DECO_LINE_THROUGH`](#css_deco_line_through), [`CSS_DECO_OVERLINE`](#css_deco_overline), [`CSS_CONTAIN_SIZE`](#css_contain_size), [`CSS_CONTAIN_LAYOUT`](#css_contain_layout), [`CSS_CONTAIN_STYLE`](#css_contain_style), [`CSS_CONTAIN_PAINT`](#css_contain_paint), [`CSS_OBJPOS_PACK`](#css_objpos_pack), [`CSS_OBJPOS_X`](#css_objpos_x), [`CSS_OBJPOS_Y`](#css_objpos_y), [`CSS_BORDER_W_MAX`](#css_border_w_max), [`CSS_BORDER_SPACING_MAX`](#css_border_spacing_max), [`CSS_FLEX_FACTOR_MAX`](#css_flex_factor_max), [`CSS_GRID_SPAN_MAX`](#css_grid_span_max), [`CSS_SPACING_MAX`](#css_spacing_max), [`CSS_SHADOW_MAX`](#css_shadow_max), [`CSS_BSHADOW_LAYERS`](#css_bshadow_layers), [`CSS_LEN_MAX`](#css_len_max), [`CSS_LEN_UNSET`](#css_len_unset), [`CSS_LEN_AUTO`](#css_len_auto), [`CSS_LEN_END`](#css_len_end), [`CSS_LEN_MIN_CONTENT`](#css_len_min_content), [`CSS_LEN_MAX_CONTENT`](#css_len_max_content), [`CSS_LEN_FIT_CONTENT`](#css_len_fit_content), [`CSS_LEN_IS_INTRINSIC`](#css_len_is_intrinsic), [`CSS_PCT_MAX`](#css_pct_max), [`CSS_EM_MILLI_MAX`](#css_em_milli_max), [`CSS_FONT_SIZE_MAX`](#css_font_size_max), [`CSS_COLUMN_COUNT_MAX`](#css_column_count_max), [`CSS_MAX_COMPOUNDS`](#css_max_compounds), [`CSS_MAX_ATTR_SEL`](#css_max_attr_sel), [`CSS_MAX_PSEUDO_SEL`](#css_max_pseudo_sel), [`CSS_NTH_MAX`](#css_nth_max), [`CSS_MEDIA_DEFAULT_WIDTH`](#css_media_default_width), [`CSS_MEDIA_DEFAULT_HEIGHT`](#css_media_default_height), [`CSS_DROP_PROP_MAX`](#css_drop_prop_max), [`CSS_DROP_VAL_MAX`](#css_drop_val_max), [`CSS_USER_ORIGIN_AT`](#css_user_origin_at), [`CSS_PSEUDO_BEFORE`](#css_pseudo_before), [`CSS_PSEUDO_AFTER`](#css_pseudo_after), [`CSS_PSEUDO_PLACEHOLDER`](#css_pseudo_placeholder)
+- **Functions:** [`verbatim`](#verbatim), [`POINTER`](#pointer), [`parent`](#parent), [`css_sheet_uses_counters`](#css_sheet_uses_counters), [`css_sheet_viewport_h`](#css_sheet_viewport_h), [`css_sheet_uses_containers`](#css_sheet_uses_containers), [`palette`](#palette), [`them`](#them), [`css_free`](#css_free), [`order`](#order), [`inherited_px`](#inherited_px), [`css_ua_heading_em`](#css_ua_heading_em), [`name`](#name), [`css_font_face_count`](#css_font_face_count), [`css_font_face_at`](#css_font_face_at), [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes), [`css_sheet_state_hit`](#css_sheet_state_hit)
+- **Macros:** [`CSS_DISP_INLINE_OUTER`](#css_disp_inline_outer), [`CSS_DISP_INNER_MASK`](#css_disp_inner_mask), [`CSS_GAP_MAX`](#css_gap_max), [`CSS_GRID_COLS_MAX`](#css_grid_cols_max), [`CSS_GRID_TRACKS_MAX`](#css_grid_tracks_max), [`CSS_GRID_AREAS_MAX`](#css_grid_areas_max), [`CSS_GRAD_STOPS_MAX`](#css_grad_stops_max), [`CSS_LINE_MIN`](#css_line_min), [`CSS_LINE_NORMAL`](#css_line_normal), [`CSS_LINE_MAX`](#css_line_max), [`CSS_LINE_ABS_BASE`](#css_line_abs_base), [`CSS_LINE_ABS_MAX_PX`](#css_line_abs_max_px), [`CSS_SVG_PAINT_NONE`](#css_svg_paint_none), [`CSS_FONT_LIST_MAX`](#css_font_list_max), [`CSS_URL_MAX`](#css_url_max), [`CSS_DECO_UNDERLINE`](#css_deco_underline), [`CSS_DECO_LINE_THROUGH`](#css_deco_line_through), [`CSS_DECO_OVERLINE`](#css_deco_overline), [`CSS_CONTAIN_SIZE`](#css_contain_size), [`CSS_CONTAIN_LAYOUT`](#css_contain_layout), [`CSS_CONTAIN_STYLE`](#css_contain_style), [`CSS_CONTAIN_PAINT`](#css_contain_paint), [`CSS_OBJPOS_PACK`](#css_objpos_pack), [`CSS_OBJPOS_X`](#css_objpos_x), [`CSS_OBJPOS_Y`](#css_objpos_y), [`CSS_BORDER_W_MAX`](#css_border_w_max), [`CSS_BORDER_SPACING_MAX`](#css_border_spacing_max), [`CSS_FLEX_FACTOR_MAX`](#css_flex_factor_max), [`CSS_GRID_SPAN_MAX`](#css_grid_span_max), [`CSS_SPACING_MAX`](#css_spacing_max), [`CSS_WEIGHT_NORMAL`](#css_weight_normal), [`CSS_WEIGHT_BOLD`](#css_weight_bold), [`CSS_WEIGHT_BOLD_MIN`](#css_weight_bold_min), [`CSS_SPACING_ONE`](#css_spacing_one), [`CSS_SHADOW_MAX`](#css_shadow_max), [`CSS_BSHADOW_LAYERS`](#css_bshadow_layers), [`CSS_LEN_MAX`](#css_len_max), [`CSS_TRACK_MIN_CONTENT`](#css_track_min_content), [`CSS_TRACK_MAX_CONTENT`](#css_track_max_content), [`CSS_TRACK_PCT`](#css_track_pct), [`CSS_TRACK_PCT_MAX`](#css_track_pct_max), [`CSS_TMIN_MIN_CONTENT`](#css_tmin_min_content), [`CSS_TMIN_MAX_CONTENT`](#css_tmin_max_content), [`CSS_TMIN_AUTO`](#css_tmin_auto), [`CSS_LEN_UNSET`](#css_len_unset), [`CSS_LEN_AUTO`](#css_len_auto), [`CSS_LEN_END`](#css_len_end), [`CSS_LEN_MIN_CONTENT`](#css_len_min_content), [`CSS_LEN_MAX_CONTENT`](#css_len_max_content), [`CSS_LEN_FIT_CONTENT`](#css_len_fit_content), [`CSS_LEN_IS_INTRINSIC`](#css_len_is_intrinsic), [`CSS_PCT_MAX`](#css_pct_max), [`CSS_EM_MILLI_MAX`](#css_em_milli_max), [`CSS_FONT_SIZE_MAX`](#css_font_size_max), [`CSS_FONT_ONE`](#css_font_one), [`CSS_FONT_SCALE_MIN`](#css_font_scale_min), [`CSS_FONT_SCALE_MAX`](#css_font_scale_max), [`CSS_COLUMN_COUNT_MAX`](#css_column_count_max), [`CSS_MAX_COMPOUNDS`](#css_max_compounds), [`CSS_MAX_ATTR_SEL`](#css_max_attr_sel), [`CSS_MAX_PSEUDO_SEL`](#css_max_pseudo_sel), [`CSS_NTH_MAX`](#css_nth_max), [`CSS_MEDIA_DEFAULT_WIDTH`](#css_media_default_width), [`CSS_MEDIA_DEFAULT_HEIGHT`](#css_media_default_height), [`CSS_DROP_PROP_MAX`](#css_drop_prop_max), [`CSS_DROP_VAL_MAX`](#css_drop_val_max), [`CSS_UA_LAYER`](#css_ua_layer), [`CSS_USER_ORIGIN_AT`](#css_user_origin_at), [`CSS_PSEUDO_BEFORE`](#css_pseudo_before), [`CSS_PSEUDO_AFTER`](#css_pseudo_after), [`CSS_PSEUDO_PLACEHOLDER`](#css_pseudo_placeholder)
 
 ## Type Diagram
 
@@ -65,26 +65,13 @@ classDiagram
     <<enum>> css_text_decoration_style
 ```
 
-## Call Graph
-
-Solid arrows stay in this module, dashed arrows leave it.
-
-```mermaid
-flowchart LR
-    n_include_css_h__CSS_NTH_MAX(["CSS_NTH_MAX"])
-    n_include_css_h__CSS_LEN_UNSET(["CSS_LEN_UNSET"])
-    n_src_render_doc_c__unset["render_doc.unset"]
-    n_include_css_h__CSS_NTH_MAX --> n_include_css_h__CSS_LEN_UNSET
-    n_include_css_h__CSS_NTH_MAX -.-> n_src_render_doc_c__unset
-```
-
 ## Structs
 
 <a id="css_style"></a>
 
 ### `css_style`
 
-`struct` | [include/css.h:615](../../include/css.h#L615)
+`struct` | [include/css.h:647](../../include/css.h#L647)
 
 ```c
 typedef struct css_style
@@ -111,7 +98,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.container`
 
-`method` | [include/css.h:687](../../include/css.h#L687)
+`method` | [include/css.h:720](../../include/css.h#L720)
 
 ```c
 * container (Display 3 section 2);
@@ -129,7 +116,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.family`
 
-`method` | [include/css.h:740](../../include/css.h#L740)
+`method` | [include/css.h:776](../../include/css.h#L776)
 
 ```c
 * LOCAL family (spec/text_shape.md section 7);
@@ -147,7 +134,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.translate`
 
-`method` | [include/css.h:914](../../include/css.h#L914)
+`method` | [include/css.h:950](../../include/css.h#L950)
 
 ```c
 * translate()/translateX()/translateY();
@@ -161,10 +148,10 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.scaleY`
 
-`method` | [include/css.h:915](../../include/css.h#L915)
+`method` | [include/css.h:951](../../include/css.h#L951)
 
 ```c
-* scaleY() as a PERCENT of identity (100 = scale(1), matching font_scale's * convention);
+* scaleY() as a PERCENT of identity (100 = scale(1) * convention);
 ```
 
 **Returns:** `*`
@@ -173,7 +160,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.declared`
 
-`method` | [include/css.h:919](../../include/css.h#L919)
+`method` | [include/css.h:955](../../include/css.h#L955)
 
 ```c
 * function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not supported (the whole declaration * fails closed to unset -- see expand_transform in css.c
@@ -191,7 +178,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.element`
 
-`method` | [include/css.h:924](../../include/css.h#L924)
+`method` | [include/css.h:960](../../include/css.h#L960)
 
 ```c
 * so two different rules matching the same element (e.g. one setting * translate, a more specific one setting rotate) can still combine -- see * expand_transform's comment. A box with any field set (e
@@ -212,7 +199,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.slots`
 
-`method` | [include/css.h:931](../../include/css.h#L931)
+`method` | [include/css.h:967](../../include/css.h#L967)
 
 ```c
 * parse time into ALL seven slots (singular matrices fail closed);
@@ -230,7 +217,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.CSS_MAX_KF_STOPS`
 
-`macro` | [include/css.h:954](../../include/css.h#L954)
+`macro` | [include/css.h:990](../../include/css.h#L990)
 
 ```c
 #define CSS_MAX_KF_STOPS
@@ -244,7 +231,7 @@ Resolved @keyframes data (Phase R1c): the keyframe stops from the matching @keyf
 
 ### `css_sel`
 
-`struct` | [include/css.h:1046](../../include/css.h#L1046)
+`struct` | [include/css.h:1086](../../include/css.h#L1086)
 
 ```c
 struct css_sel; /* css_select.h */
@@ -263,7 +250,7 @@ Render-time media context for evaluating @media at parse time. width_px is a fix
 
 #### `css_sel.prefers_dark`
 
-`type_alias` | [include/css.h:1047](../../include/css.h#L1047)
+`type_alias` | [include/css.h:1087](../../include/css.h#L1087)
 
 ```c
 typedef struct css_media { int prefers_dark;
@@ -275,7 +262,7 @@ css_select.h
 
 #### `css_sel.css_media`
 
-`struct` | [include/css.h:1048](../../include/css.h#L1048)
+`struct` | [include/css.h:1088](../../include/css.h#L1088)
 
 ```c
 typedef struct css_media
@@ -287,7 +274,7 @@ typedef struct css_media
 
 ### `css_drop`
 
-`struct` | [include/css.h:1130](../../include/css.h#L1130)
+`struct` | [include/css.h:1170](../../include/css.h#L1170)
 
 ```c
 typedef struct css_drop
@@ -307,7 +294,7 @@ One coalesced drop: every occurrence of the same (property, cause) pair folds in
 
 #### `css_drop.prop`
 
-`type_alias` | [include/css.h:1130](../../include/css.h#L1130)
+`type_alias` | [include/css.h:1170](../../include/css.h#L1170)
 
 ```c
 typedef struct css_drop { char prop[CSS_DROP_PROP_MAX];
@@ -323,7 +310,7 @@ One coalesced drop: every occurrence of the same (property, cause) pair folds in
 
 ### `css_drop_log`
 
-`struct` | [include/css.h:1142](../../include/css.h#L1142)
+`struct` | [include/css.h:1182](../../include/css.h#L1182)
 
 ```c
 typedef struct css_drop_log
@@ -339,7 +326,7 @@ Optional write-only sink the parser fills while parsing.
 
 ### `css_attr`
 
-`struct` | [include/css.h:1181](../../include/css.h#L1181)
+`struct` | [include/css.h:1224](../../include/css.h#L1224)
 
 ```c
 typedef struct css_attr
@@ -355,7 +342,7 @@ Both alias caller storage (nothing is copied/owned).
 
 ### `css_element`
 
-`struct` | [include/css.h:1191](../../include/css.h#L1191)
+`struct` | [include/css.h:1234](../../include/css.h#L1234)
 
 ```c
 typedef struct css_element
@@ -371,7 +358,7 @@ Each field aliases caller storage (nothing is copied/owned). parent walks toward
 
 ### `cvr_table`
 
-`struct` | [include/css.h:1263](../../include/css.h#L1263)
+`struct` | [include/css.h:1306](../../include/css.h#L1306)
 
 ```c
 struct cvr_table;
@@ -1297,7 +1284,7 @@ backface-visibility.
 
 ### `css_pct_slot`
 
-`enum` | [include/css.h:543](../../include/css.h#L543)
+`enum` | [include/css.h:561](../../include/css.h#L561)
 
 ```c
 typedef enum css_pct_slot
@@ -1309,7 +1296,7 @@ typedef enum css_pct_slot
 
 ### `css_drop_cause`
 
-`enum` | [include/css.h:1117](../../include/css.h#L1117)
+`enum` | [include/css.h:1157](../../include/css.h#L1157)
 
 ```c
 typedef enum css_drop_cause
@@ -1327,7 +1314,7 @@ The distinction is the point of the log: the two causes need different fixes, an
 
 ### `color`
 
-`type_alias` | [include/css.h:615](../../include/css.h#L615)
+`type_alias` | [include/css.h:647](../../include/css.h#L647)
 
 ```c
 typedef struct css_style { int color;
@@ -1343,7 +1330,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 ### `css_sheet`
 
-`type_alias` | [include/css.h:1040](../../include/css.h#L1040)
+`type_alias` | [include/css.h:1080](../../include/css.h#L1080)
 
 ```c
 typedef struct css_sheet css_sheet;
@@ -1393,11 +1380,31 @@ typedef struct css_sheet css_sheet;
 
 ---
 
+<a id="parent"></a>
+
+### `parent`
+
+`function` | [include/css.h:1078](../../include/css.h#L1078)
+
+```c
+* parent (the root) leaves the initial values. */ void css_inherit_from(css_style *st, const css_style *parent);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `root` | `the` |  |  |
+
+**Returns:** `*`
+
+---
+
 <a id="css_sheet_uses_counters"></a>
 
 ### `css_sheet_uses_counters`
 
-`function` | [include/css.h:1083](../../include/css.h#L1083)
+`function` | [include/css.h:1123](../../include/css.h#L1123)
 
 ```c
 int css_sheet_uses_counters(const css_sheet *sheet);
@@ -1419,7 +1426,7 @@ int css_sheet_uses_counters(const css_sheet *sheet);
 
 ### `css_sheet_viewport_h`
 
-`function` | [include/css.h:1086](../../include/css.h#L1086)
+`function` | [include/css.h:1126](../../include/css.h#L1126)
 
 ```c
 double css_sheet_viewport_h(const css_sheet *sheet);
@@ -1441,7 +1448,7 @@ Viewport height (px) the sheet was parsed for: the initial containing block's.
 
 ### `css_sheet_uses_containers`
 
-`function` | [include/css.h:1090](../../include/css.h#L1090)
+`function` | [include/css.h:1130](../../include/css.h#L1130)
 
 ```c
 int css_sheet_uses_containers(const css_sheet *sheet);
@@ -1463,7 +1470,7 @@ int css_sheet_uses_containers(const css_sheet *sheet);
 
 ### `palette`
 
-`function` | [include/css.h:1107](../../include/css.h#L1107)
+`function` | [include/css.h:1147](../../include/css.h#L1147)
 
 ```c
 * so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. * css_parse/css_parse_media delegate here with root_scope == NULL. */ css_status css_parse_scoped(
@@ -1483,7 +1490,7 @@ int css_sheet_uses_containers(const css_sheet *sheet);
 
 ### `them`
 
-`function` | [include/css.h:1159](../../include/css.h#L1159)
+`function` | [include/css.h:1202](../../include/css.h#L1202)
 
 ```c
 * all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */ #define CSS_USER_ORIGIN_AT "\xef\xbf\xbfuser" /* Replaces every U+FFFF in s[0,n) (UTF-8 EF BF BF) by
@@ -1503,7 +1510,7 @@ int css_sheet_uses_containers(const css_sheet *sheet);
 
 ### `css_free`
 
-`function` | [include/css.h:1167](../../include/css.h#L1167)
+`function` | [include/css.h:1210](../../include/css.h#L1210)
 
 ```c
 void css_free(css_sheet *s);
@@ -1525,7 +1532,7 @@ Idempotent; NULL-safe.
 
 ### `order`
 
-`function` | [include/css.h:1170](../../include/css.h#L1170)
+`function` | [include/css.h:1213](../../include/css.h#L1213)
 
 ```c
 * cascade order (specificity, then document order), then the element's own * inline_style (which wins). sheet/tag/classes/inline_style may be NULL. Pure, * allocates nothing, reentrant. Inheritance is
@@ -1545,7 +1552,7 @@ Idempotent; NULL-safe.
 
 ### `inherited_px`
 
-`function` | [include/css.h:1287](../../include/css.h#L1287)
+`function` | [include/css.h:1330](../../include/css.h#L1330)
 
 ```c
 * whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that walks the DOM is the one that can supply the * inherited value, and it needs the same
@@ -1565,7 +1572,7 @@ Idempotent; NULL-safe.
 
 ### `css_ua_heading_em`
 
-`function` | [include/css.h:1299](../../include/css.h#L1299)
+`function` | [include/css.h:1342](../../include/css.h#L1342)
 
 ```c
 double css_ua_heading_em(int level);
@@ -1591,7 +1598,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 ### `name`
 
-`function` | [include/css.h:1304](../../include/css.h#L1304)
+`function` | [include/css.h:1347](../../include/css.h#L1347)
 
 ```c
 * name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag);
@@ -1605,7 +1612,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 ### `css_font_face_count`
 
-`function` | [include/css.h:1314](../../include/css.h#L1314)
+`function` | [include/css.h:1357](../../include/css.h#L1357)
 
 ```c
 size_t css_font_face_count(const css_sheet *sheet);
@@ -1629,7 +1636,7 @@ Returns 0 on success, -1 if i is out of range.
 
 ### `css_font_face_at`
 
-`function` | [include/css.h:1315](../../include/css.h#L1315)
+`function` | [include/css.h:1358](../../include/css.h#L1358)
 
 ```c
 int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);
@@ -1654,7 +1661,7 @@ int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_
 
 ### `css_resolve_anim_keyframes`
 
-`function` | [include/css.h:1323](../../include/css.h#L1323)
+`function` | [include/css.h:1366](../../include/css.h#L1366)
 
 ```c
 void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);
@@ -1670,6 +1677,32 @@ If found, copies the stops into s->anim_kf_* fields and updates s->anim_name wit
 |---|---|---|---|
 | `s` | `css_style *` |  |  |
 | `sheet` | `css_sheet *` |  |  |
+
+---
+
+<a id="css_sheet_state_hit"></a>
+
+### `css_sheet_state_hit`
+
+`function` | [include/css.h:1371](../../include/css.h#L1371)
+
+```c
+int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const struct css_element *el);
+```
+
+True when a compound of some selector asks for one of the CSEL_STATE_* bits (also inside :not() and the like) and its type, id and classes are el's.
+
+Conservative: attributes and structure are not looked at. NULL sheet: 0.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sheet` | `css_sheet *` |  |  |
+| `bits` | `unsigned` |  |  |
+| `el` | `struct css_element *` |  |  |
+
+**Returns:** `int`
 
 ---
 
@@ -2087,17 +2120,69 @@ Anti-DoS clamps for the new metric properties (px, absolute value). text-indent 
 
 ---
 
+<a id="css_weight_normal"></a>
+
+### `CSS_WEIGHT_NORMAL`
+
+`macro` | [include/css.h:481](../../include/css.h#L481)
+
+```c
+#define CSS_WEIGHT_NORMAL
+```
+
+letter-spacing / word-spacing, px
+
+---
+
+<a id="css_weight_bold"></a>
+
+### `CSS_WEIGHT_BOLD`
+
+`macro` | [include/css.h:482](../../include/css.h#L482)
+
+```c
+#define CSS_WEIGHT_BOLD
+```
+
+---
+
+<a id="css_weight_bold_min"></a>
+
+### `CSS_WEIGHT_BOLD_MIN`
+
+`macro` | [include/css.h:483](../../include/css.h#L483)
+
+```c
+#define CSS_WEIGHT_BOLD_MIN
+```
+
+---
+
+<a id="css_spacing_one"></a>
+
+### `CSS_SPACING_ONE`
+
+`macro` | [include/css.h:484](../../include/css.h#L484)
+
+```c
+#define CSS_SPACING_ONE
+```
+
+from here a weight is css_style.bold
+
+---
+
 <a id="css_shadow_max"></a>
 
 ### `CSS_SHADOW_MAX`
 
-`macro` | [include/css.h:481](../../include/css.h#L481)
+`macro` | [include/css.h:485](../../include/css.h#L485)
 
 ```c
 #define CSS_SHADOW_MAX
 ```
 
-letter-spacing / word-spacing
+units of css_style.letter_spacing and word_spacing per px
 
 ---
 
@@ -2105,7 +2190,7 @@ letter-spacing / word-spacing
 
 ### `CSS_BSHADOW_LAYERS`
 
-`macro` | [include/css.h:482](../../include/css.h#L482)
+`macro` | [include/css.h:486](../../include/css.h#L486)
 
 ```c
 #define CSS_BSHADOW_LAYERS
@@ -2119,7 +2204,7 @@ text-shadow offsets
 
 ### `CSS_LEN_MAX`
 
-`macro` | [include/css.h:487](../../include/css.h#L487)
+`macro` | [include/css.h:491](../../include/css.h#L491)
 
 ```c
 #define CSS_LEN_MAX
@@ -2131,17 +2216,103 @@ Two out-of-band sentinels distinguish "not declared" and the 'auto' keyword from
 
 ---
 
+<a id="css_track_min_content"></a>
+
+### `CSS_TRACK_MIN_CONTENT`
+
+`macro` | [include/css.h:494](../../include/css.h#L494)
+
+```c
+#define CSS_TRACK_MIN_CONTENT
+```
+
+A grid track size past the length range (css_style.grid_col_w): content keywords and N/1000 of the grid.
+
+And the minmax() minimums that are not a length (css_style.grid_col_min).
+
+---
+
+<a id="css_track_max_content"></a>
+
+### `CSS_TRACK_MAX_CONTENT`
+
+`macro` | [include/css.h:495](../../include/css.h#L495)
+
+```c
+#define CSS_TRACK_MAX_CONTENT
+```
+
+---
+
+<a id="css_track_pct"></a>
+
+### `CSS_TRACK_PCT`
+
+`macro` | [include/css.h:496](../../include/css.h#L496)
+
+```c
+#define CSS_TRACK_PCT
+```
+
+---
+
+<a id="css_track_pct_max"></a>
+
+### `CSS_TRACK_PCT_MAX`
+
+`macro` | [include/css.h:497](../../include/css.h#L497)
+
+```c
+#define CSS_TRACK_PCT_MAX
+```
+
+---
+
+<a id="css_tmin_min_content"></a>
+
+### `CSS_TMIN_MIN_CONTENT`
+
+`macro` | [include/css.h:498](../../include/css.h#L498)
+
+```c
+#define CSS_TMIN_MIN_CONTENT
+```
+
+---
+
+<a id="css_tmin_max_content"></a>
+
+### `CSS_TMIN_MAX_CONTENT`
+
+`macro` | [include/css.h:499](../../include/css.h#L499)
+
+```c
+#define CSS_TMIN_MAX_CONTENT
+```
+
+---
+
+<a id="css_tmin_auto"></a>
+
+### `CSS_TMIN_AUTO`
+
+`macro` | [include/css.h:500](../../include/css.h#L500)
+
+```c
+#define CSS_TMIN_AUTO
+```
+
+---
+
 <a id="css_len_unset"></a>
 
 ### `CSS_LEN_UNSET`
 
-`macro` | [include/css.h:488](../../include/css.h#L488)
+`macro` | [include/css.h:501](../../include/css.h#L501)
 
 ```c
 #define CSS_LEN_UNSET
 ```
-
-*Called by:* [`CSS_NTH_MAX`](#css_nth_max)
 
 ---
 
@@ -2149,7 +2320,7 @@ Two out-of-band sentinels distinguish "not declared" and the 'auto' keyword from
 
 ### `CSS_LEN_AUTO`
 
-`macro` | [include/css.h:489](../../include/css.h#L489)
+`macro` | [include/css.h:502](../../include/css.h#L502)
 
 ```c
 #define CSS_LEN_AUTO
@@ -2163,7 +2334,7 @@ INT_MIN: property not set
 
 ### `CSS_LEN_END`
 
-`macro` | [include/css.h:490](../../include/css.h#L490)
+`macro` | [include/css.h:503](../../include/css.h#L503)
 
 ```c
 #define CSS_LEN_END
@@ -2177,7 +2348,7 @@ INT_MIN+1: the 'auto' keyword
 
 ### `CSS_LEN_MIN_CONTENT`
 
-`macro` | [include/css.h:497](../../include/css.h#L497)
+`macro` | [include/css.h:510](../../include/css.h#L510)
 
 ```c
 #define CSS_LEN_MIN_CONTENT
@@ -2193,7 +2364,7 @@ Like `auto` these are not lengths -- they name a measurement only layout can tak
 
 ### `CSS_LEN_MAX_CONTENT`
 
-`macro` | [include/css.h:498](../../include/css.h#L498)
+`macro` | [include/css.h:511](../../include/css.h#L511)
 
 ```c
 #define CSS_LEN_MAX_CONTENT
@@ -2207,7 +2378,7 @@ INT_MIN+3
 
 ### `CSS_LEN_FIT_CONTENT`
 
-`macro` | [include/css.h:499](../../include/css.h#L499)
+`macro` | [include/css.h:512](../../include/css.h#L512)
 
 ```c
 #define CSS_LEN_FIT_CONTENT
@@ -2221,7 +2392,7 @@ INT_MIN+4
 
 ### `CSS_LEN_IS_INTRINSIC`
 
-`macro` | [include/css.h:502](../../include/css.h#L502)
+`macro` | [include/css.h:515](../../include/css.h#L515)
 
 ```c
 #define CSS_LEN_IS_INTRINSIC(v)
@@ -2237,7 +2408,7 @@ True when [`v`](src.css_color.c.md#v) is one of the intrinsic keywords above.
 
 ### `CSS_PCT_MAX`
 
-`macro` | [include/css.h:525](../../include/css.h#L525)
+`macro` | [include/css.h:538](../../include/css.h#L538)
 
 ```c
 #define CSS_PCT_MAX
@@ -2269,7 +2440,7 @@ property of the VALUE TYPE, not of [`width`](include.chrome_layout.h.md#width).
 
 ### `CSS_EM_MILLI_MAX`
 
-`macro` | [include/css.h:531](../../include/css.h#L531)
+`macro` | [include/css.h:544](../../include/css.h#L544)
 
 ```c
 #define CSS_EM_MILLI_MAX
@@ -2285,7 +2456,7 @@ Saturating like CSS_PCT_MAX and for the same reason: the value is an author-supp
 
 ### `CSS_FONT_SIZE_MAX`
 
-`macro` | [include/css.h:537](../../include/css.h#L537)
+`macro` | [include/css.h:550](../../include/css.h#L550)
 
 ```c
 #define CSS_FONT_SIZE_MAX
@@ -2297,11 +2468,51 @@ Bounds the value every font-relative length is multiplied by, so a page nesting 
 
 ---
 
+<a id="css_font_one"></a>
+
+### `CSS_FONT_ONE`
+
+`macro` | [include/css.h:553](../../include/css.h#L553)
+
+```c
+#define CSS_FONT_ONE
+```
+
+100 % of a font-size in font_scale units.
+
+A whole percent made 14px 14.08px, a line 1px too tall.
+
+---
+
+<a id="css_font_scale_min"></a>
+
+### `CSS_FONT_SCALE_MIN`
+
+`macro` | [include/css.h:554](../../include/css.h#L554)
+
+```c
+#define CSS_FONT_SCALE_MIN
+```
+
+---
+
+<a id="css_font_scale_max"></a>
+
+### `CSS_FONT_SCALE_MAX`
+
+`macro` | [include/css.h:555](../../include/css.h#L555)
+
+```c
+#define CSS_FONT_SCALE_MAX
+```
+
+---
+
 <a id="css_column_count_max"></a>
 
 ### `CSS_COLUMN_COUNT_MAX`
 
-`macro` | [include/css.h:541](../../include/css.h#L541)
+`macro` | [include/css.h:559](../../include/css.h#L559)
 
 ```c
 #define CSS_COLUMN_COUNT_MAX
@@ -2317,7 +2528,7 @@ Real stylesheets ask for two to four; a page demanding thousands of columns is l
 
 ### `CSS_MAX_COMPOUNDS`
 
-`macro` | [include/css.h:596](../../include/css.h#L596)
+`macro` | [include/css.h:614](../../include/css.h#L614)
 
 ```c
 #define CSS_MAX_COMPOUNDS
@@ -2333,7 +2544,7 @@ A deeper chain is dropped (fail closed). Real sites nest well past four: a bound
 
 ### `CSS_MAX_ATTR_SEL`
 
-`macro` | [include/css.h:600](../../include/css.h#L600)
+`macro` | [include/css.h:618](../../include/css.h#L618)
 
 ```c
 #define CSS_MAX_ATTR_SEL
@@ -2349,7 +2560,7 @@ More are dropped (the whole selector fails closed).
 
 ### `CSS_MAX_PSEUDO_SEL`
 
-`macro` | [include/css.h:604](../../include/css.h#L604)
+`macro` | [include/css.h:622](../../include/css.h#L622)
 
 ```c
 #define CSS_MAX_PSEUDO_SEL
@@ -2365,7 +2576,7 @@ More are dropped (the whole selector fails closed).
 
 ### `CSS_NTH_MAX`
 
-`macro` | [include/css.h:608](../../include/css.h#L608)
+`macro` | [include/css.h:626](../../include/css.h#L626)
 
 ```c
 #define CSS_NTH_MAX
@@ -2373,15 +2584,13 @@ More are dropped (the whole selector fails closed).
 
 Bound on the A/B coefficients of :nth-child(An+B) (anti-DoS; larger drops the selector, fail closed).
 
-*Calls:* [`CSS_LEN_UNSET`](#css_len_unset), [`unset`](src.render_doc.c.md#unset)
-
 ---
 
 <a id="css_media_default_width"></a>
 
 ### `CSS_MEDIA_DEFAULT_WIDTH`
 
-`macro` | [include/css.h:1067](../../include/css.h#L1067)
+`macro` | [include/css.h:1107](../../include/css.h#L1107)
 
 ```c
 #define CSS_MEDIA_DEFAULT_WIDTH
@@ -2393,7 +2602,7 @@ Bound on the A/B coefficients of :nth-child(An+B) (anti-DoS; larger drops the se
 
 ### `CSS_MEDIA_DEFAULT_HEIGHT`
 
-`macro` | [include/css.h:1072](../../include/css.h#L1072)
+`macro` | [include/css.h:1112](../../include/css.h#L1112)
 
 ```c
 #define CSS_MEDIA_DEFAULT_HEIGHT
@@ -2407,7 +2616,7 @@ Normalized viewport height paired with CSS_MEDIA_DEFAULT_WIDTH (16:9 desktop, th
 
 ### `CSS_DROP_PROP_MAX`
 
-`macro` | [include/css.h:1122](../../include/css.h#L1122)
+`macro` | [include/css.h:1162](../../include/css.h#L1162)
 
 ```c
 #define CSS_DROP_PROP_MAX
@@ -2419,7 +2628,7 @@ Normalized viewport height paired with CSS_MEDIA_DEFAULT_WIDTH (16:9 desktop, th
 
 ### `CSS_DROP_VAL_MAX`
 
-`macro` | [include/css.h:1123](../../include/css.h#L1123)
+`macro` | [include/css.h:1163](../../include/css.h#L1163)
 
 ```c
 #define CSS_DROP_VAL_MAX
@@ -2427,11 +2636,25 @@ Normalized viewport height paired with CSS_MEDIA_DEFAULT_WIDTH (16:9 desktop, th
 
 ---
 
+<a id="css_ua_layer"></a>
+
+### `CSS_UA_LAYER`
+
+`macro` | [include/css.h:1197](../../include/css.h#L1197)
+
+```c
+#define CSS_UA_LAYER
+```
+
+The cascade layer of the browser's own sheet; it styles shadow trees too.
+
+---
+
 <a id="css_user_origin_at"></a>
 
 ### `CSS_USER_ORIGIN_AT`
 
-`macro` | [include/css.h:1160](../../include/css.h#L1160)
+`macro` | [include/css.h:1203](../../include/css.h#L1203)
 
 ```c
 #define CSS_USER_ORIGIN_AT
@@ -2447,7 +2670,7 @@ Page text must pass through css_defang_origin first.
 
 ### `CSS_PSEUDO_BEFORE`
 
-`macro` | [include/css.h:1273](../../include/css.h#L1273)
+`macro` | [include/css.h:1316](../../include/css.h#L1316)
 
 ```c
 #define CSS_PSEUDO_BEFORE
@@ -2461,7 +2684,7 @@ Which generated box css_resolve_pseudo resolves (CSS 2.1 12.1).
 
 ### `CSS_PSEUDO_AFTER`
 
-`macro` | [include/css.h:1274](../../include/css.h#L1274)
+`macro` | [include/css.h:1317](../../include/css.h#L1317)
 
 ```c
 #define CSS_PSEUDO_AFTER
@@ -2473,7 +2696,7 @@ Which generated box css_resolve_pseudo resolves (CSS 2.1 12.1).
 
 ### `CSS_PSEUDO_PLACEHOLDER`
 
-`macro` | [include/css.h:1275](../../include/css.h#L1275)
+`macro` | [include/css.h:1318](../../include/css.h#L1318)
 
 ```c
 #define CSS_PSEUDO_PLACEHOLDER

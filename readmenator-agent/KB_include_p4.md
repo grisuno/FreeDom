@@ -2,60 +2,60 @@
 Previous: [KB_include_p3.md](KB_include_p3.md)
 
 ## include/flex_layout.h
-- Doc: fx_item: NULL outputs are ignored.
+- Doc: fx_item: void fx_abspos_static(int justify, int align, int direction, double cw, double ch...
 - Layer: presentation
 - Language: h
 - Symbols:
-  - `fx_item` (struct, line 50)
-  - `fx_result` (struct, line 62)
-  - `fx_area_map` (struct, line 180)
-  - `fx_float_rect` (struct, line 260)
+  - `fx_item` (struct, line 51)
+  - `fx_result` (struct, line 65)
+  - `fx_area_map` (struct, line 183)
+  - `fx_float_rect` (struct, line 263)
   - `fx_justify` (enum, line 40)
-  - `fx_status` (enum, line 67)
-  - `basis` (type_alias, line 50) `typedef struct fx_item { double basis;`
-  - `pos` (type_alias, line 62) `typedef struct fx_result { double pos;`
-  - `cols` (type_alias, line 180) `typedef struct fx_area_map { int rows, cols;`
-  - `bottom` (type_alias, line 260) `typedef struct fx_float_rect { double top, bottom;`
+  - `fx_status` (enum, line 70)
+  - `basis` (type_alias, line 51) `typedef struct fx_item { double basis;`
+  - `pos` (type_alias, line 65) `typedef struct fx_result { double pos;`
+  - `cols` (type_alias, line 183) `typedef struct fx_area_map { int rows, cols;`
+  - `bottom` (type_alias, line 263) `typedef struct fx_float_rect { double top, bottom;`
   - `fx_abspos_static` (function, line 37) `void fx_abspos_static(int justify, int align, int direction, double cw, double ch, double w, double h, double *dx...`
-  - `fx_hypothetical` (function, line 59) `double fx_hypothetical(double basis, double min, double max);`
-  - `size` (function, line 74) `* content size (px);`
-  - `out` (function, line 76) `* fx_result to out (caller-owned). n == 0 is a no-op (out may be NULL). */ fx_status fx_flex_line(const fx_item...`
-  - `fx_grid_cell` (function, line 88) `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col);`
-  - `shrunk` (function, line 107) `* shrunk (the grid overflows). minv NULL = all zero. Same errors otherwise. */ fx_status...`
-  - `number` (function, line 132) `* line number (negative counts from the end). */ #define FX_GL_AUTO 0 #define FX_GL_SPAN_BASE (1 << 20) #define...`
-  - `fx_grid_line_parse` (function, line 143) `int fx_grid_line_parse(const char *v, int *start, int *end);`
-  - `fx_grid_line_resolve` (function, line 148) `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);`
-  - `fx_autofill_count` (function, line 155) `size_t fx_autofill_count(double avail, double gap, double minw);`
-  - `fx_grid_column_count` (function, line 165) `int fx_grid_column_count(int flow, int cols, int rows, size_t items);`
-  - `fx_grid_area_hash` (function, line 189) `unsigned fx_grid_area_hash(const char *name);`
-  - `offset` (function, line 207) `* offset (from the content start, clamped to >= 0) to out_x[n]. The band does NOT wrap * (v1): an item that would...`
-  - `required` (function, line 220) `* out_row is required (NULL with n > 0 yields FX_ERR_NULL_ARG);`
-  - `widths` (function, line 230) `* the OUTER widths (width + ml + mr, clamped >= 0, so a negative margin narrows * the slot and a positive one widens...`
-  - `stored` (function, line 244) `* stored (a % width travels as per-mille: half a per-mille of its basis). An item * still fits a row when the...`
-  - `FX_ERR_NULL_ARG` (function, line 274) `* Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);`
-  - `space` (function, line 280) `* line order: positive free space (avail - sizes - gaps) is split equally among every * auto margin...`
-  - `fx_auto_min_size` (function, line 311) `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);`
-  - `fx_justify_name` (function, line 367) `const char *fx_justify_name(fx_justify j);`
-  - `height` (function, line 373) `* used height (h_out);`
-  - `it` (function, line 390) `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...`
-  - `win` (function, line 398) `* margins win (both = centre, left only = end);`
-  - `fx_cross_offset` (function, line 400) `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);`
+  - `fx_hypothetical` (function, line 62) `double fx_hypothetical(double basis, double min, double max);`
+  - `size` (function, line 77) `* content size (px);`
+  - `out` (function, line 79) `* fx_result to out (caller-owned). n == 0 is a no-op (out may be NULL). */ fx_status fx_flex_line(const fx_item...`
+  - `fx_grid_cell` (function, line 91) `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col);`
+  - `shrunk` (function, line 110) `* shrunk (the grid overflows). minv NULL = all zero. Same errors otherwise. */ fx_status...`
+  - `number` (function, line 135) `* line number (negative counts from the end). */ #define FX_GL_AUTO 0 #define FX_GL_SPAN_BASE (1 << 20) #define...`
+  - `fx_grid_line_parse` (function, line 146) `int fx_grid_line_parse(const char *v, int *start, int *end);`
+  - `fx_grid_line_resolve` (function, line 151) `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);`
+  - `fx_autofill_count` (function, line 158) `size_t fx_autofill_count(double avail, double gap, double minw);`
+  - `fx_grid_column_count` (function, line 168) `int fx_grid_column_count(int flow, int cols, int rows, size_t items);`
+  - `fx_grid_area_hash` (function, line 192) `unsigned fx_grid_area_hash(const char *name);`
+  - `offset` (function, line 210) `* offset (from the content start, clamped to >= 0) to out_x[n]. The band does NOT wrap * (v1): an item that would...`
+  - `required` (function, line 223) `* out_row is required (NULL with n > 0 yields FX_ERR_NULL_ARG);`
+  - `widths` (function, line 233) `* the OUTER widths (width + ml + mr, clamped >= 0, so a negative margin narrows * the slot and a positive one widens...`
+  - `stored` (function, line 247) `* stored (a % width travels as per-mille: half a per-mille of its basis). An item * still fits a row when the...`
+  - `FX_ERR_NULL_ARG` (function, line 277) `* Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);`
+  - `space` (function, line 283) `* line order: positive free space (avail - sizes - gaps) is split equally among every * auto margin...`
+  - `fx_auto_min_size` (function, line 314) `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);`
+  - `fx_justify_name` (function, line 370) `const char *fx_justify_name(fx_justify j);`
+  - `height` (function, line 376) `* used height (h_out);`
+  - `it` (function, line 393) `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...`
+  - `win` (function, line 401) `* margins win (both = centre, left only = end);`
+  - `fx_cross_offset` (function, line 403) `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);`
   - `FREEDOM_FLEX_LAYOUT_H` (macro, line 2) `#define FREEDOM_FLEX_LAYOUT_H`
   - `FX_MAX_ITEMS` (macro, line 28) `#define FX_MAX_ITEMS`
-  - `FX_GL_AUTO` (macro, line 133) `#define FX_GL_AUTO`
-  - `FX_GL_SPAN_BASE` (macro, line 134) `#define FX_GL_SPAN_BASE`
-  - `FX_GL_SPAN_MAX` (macro, line 135) `#define FX_GL_SPAN_MAX`
-  - `FX_GL_LINE_MAX` (macro, line 136) `#define FX_GL_LINE_MAX`
-  - `FX_GRID_COLS_MAX` (macro, line 158) `#define FX_GRID_COLS_MAX`
-  - `FX_AREA_MAX_ROWS` (macro, line 172) `#define FX_AREA_MAX_ROWS`
-  - `FX_AREA_MAX_COLS` (macro, line 173) `#define FX_AREA_MAX_COLS`
-  - `FX_AREA_MAX_CELLS` (macro, line 174) `#define FX_AREA_MAX_CELLS`
-  - `FX_AREA_NAME_MAX` (macro, line 175) `#define FX_AREA_NAME_MAX`
-  - `FX_FLOAT_MIN_LINE` (macro, line 254) `#define FX_FLOAT_MIN_LINE`
-  - `FX_MAX_COLUMNS` (macro, line 316) `#define FX_MAX_COLUMNS`
-  - `FX_MAUTO_TOP` (macro, line 383) `#define FX_MAUTO_TOP`
-  - `FX_MAUTO_BOTTOM` (macro, line 384) `#define FX_MAUTO_BOTTOM`
-- Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_grid_minmax.c`, `include/box_tree.h`, `src/css_internal.h`, `src/dom_debug.c`, `src/flex_layout.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_css.c`, `tests/test_dom_debug.c`, `tests/test_flex_layout.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
+  - `FX_GL_AUTO` (macro, line 136) `#define FX_GL_AUTO`
+  - `FX_GL_SPAN_BASE` (macro, line 137) `#define FX_GL_SPAN_BASE`
+  - `FX_GL_SPAN_MAX` (macro, line 138) `#define FX_GL_SPAN_MAX`
+  - `FX_GL_LINE_MAX` (macro, line 139) `#define FX_GL_LINE_MAX`
+  - `FX_GRID_COLS_MAX` (macro, line 161) `#define FX_GRID_COLS_MAX`
+  - `FX_AREA_MAX_ROWS` (macro, line 175) `#define FX_AREA_MAX_ROWS`
+  - `FX_AREA_MAX_COLS` (macro, line 176) `#define FX_AREA_MAX_COLS`
+  - `FX_AREA_MAX_CELLS` (macro, line 177) `#define FX_AREA_MAX_CELLS`
+  - `FX_AREA_NAME_MAX` (macro, line 178) `#define FX_AREA_NAME_MAX`
+  - `FX_FLOAT_MIN_LINE` (macro, line 257) `#define FX_FLOAT_MIN_LINE`
+  - `FX_MAX_COLUMNS` (macro, line 319) `#define FX_MAX_COLUMNS`
+  - `FX_MAUTO_TOP` (macro, line 386) `#define FX_MAUTO_TOP`
+  - `FX_MAUTO_BOTTOM` (macro, line 387) `#define FX_MAUTO_BOTTOM`
+- Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_grid_minmax.c`, `include/box_tree.h`, `include/grid_tracks.h`, `src/css_internal.h`, `src/dom_debug.c`, `src/flex_layout.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_css.c`, `tests/test_dom_debug.c`, `tests/test_flex_layout.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
 
 ## include/fmp4.h
 - Doc: default_dur: fmp4 -- cuts an ISO BMFF byte stream (Media Source Extensions) into initialization...
@@ -247,29 +247,32 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `FC_NET_LOAD_SETTLE_MS` (macro, line 155) `#define FC_NET_LOAD_SETTLE_MS`
   - `FC_NET_POLL_MS` (macro, line 156) `#define FC_NET_POLL_MS`
   - `FC_NET_TICK_SETTLE_MS` (macro, line 159) `#define FC_NET_TICK_SETTLE_MS`
-  - `FC_TABLE_TRACK_MAX_PX` (macro, line 163) `#define FC_TABLE_TRACK_MAX_PX`
-  - `FC_WASM_MAX_MODULE_BYTES` (macro, line 166) `#define FC_WASM_MAX_MODULE_BYTES`
-  - `FC_WASM_MAX_PAGES` (macro, line 167) `#define FC_WASM_MAX_PAGES`
-  - `FC_WASM_STACK_BYTES` (macro, line 168) `#define FC_WASM_STACK_BYTES`
-  - `FC_WASM_INSN_PER_CALL` (macro, line 169) `#define FC_WASM_INSN_PER_CALL`
-  - `FC_WASM_MAX_IMPORTS` (macro, line 170) `#define FC_WASM_MAX_IMPORTS`
-  - `FC_WORKER_DATA_BYTES` (macro, line 173) `#define FC_WORKER_DATA_BYTES`
-  - `FC_TRUSTED_JS_HEAP_BYTES` (macro, line 176) `#define FC_TRUSTED_JS_HEAP_BYTES`
-  - `FC_WASM_HEAP_BYTES` (macro, line 177) `#define FC_WASM_HEAP_BYTES`
-  - `FC_CANVAS_MAX_PIXELS` (macro, line 180) `#define FC_CANVAS_MAX_PIXELS`
-  - `FC_CANVAS_TOTAL_BYTES` (macro, line 181) `#define FC_CANVAS_TOTAL_BYTES`
-  - `FC_CANVAS_MAX_LIVE` (macro, line 182) `#define FC_CANVAS_MAX_LIVE`
-  - `FC_CANVAS_VIEW_BYTES` (macro, line 183) `#define FC_CANVAS_VIEW_BYTES`
-  - `FC_FRAME_IMG_MEMO_ENTRIES` (macro, line 184) `#define FC_FRAME_IMG_MEMO_ENTRIES`
-  - `FC_FRAME_IMG_MEMO_BYTES` (macro, line 185) `#define FC_FRAME_IMG_MEMO_BYTES`
-  - `FC_JS_IMAGE_BYTES` (macro, line 186) `#define FC_JS_IMAGE_BYTES`
-  - `FC_EXT_STORAGE_SAVE_MS` (macro, line 189) `#define FC_EXT_STORAGE_SAVE_MS`
-  - `FC_EXT_POPUP_W` (macro, line 191) `#define FC_EXT_POPUP_W`
-  - `FC_EXT_POPUP_MIN_H` (macro, line 192) `#define FC_EXT_POPUP_MIN_H`
-  - `FC_EXT_POPUP_MAX_H` (macro, line 193) `#define FC_EXT_POPUP_MAX_H`
-  - `FC_EXT_POPUP_MIN_W` (macro, line 194) `#define FC_EXT_POPUP_MIN_W`
-  - `FC_EXT_POPUP_PAD` (macro, line 195) `#define FC_EXT_POPUP_PAD`
-- Imported by: `fuzz/fuzz_page_view.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/canvas2d.h`, `src/image_loader.c`, `src/js_canvas.c`, `src/js_wasm.c`, `src/page_view_internal.h`, `src/pv_canvas.c`, `src/sheet_cache.c`, `src/svg_paint.c`, `src/tab_internal.h`, `tests/test_sheet_cache.c`, `tests/test_tab.c`
+  - `FC_HOVER_VIEW_MS` (macro, line 161) `#define FC_HOVER_VIEW_MS`
+  - `FC_TABLE_TRACK_MAX_PX` (macro, line 165) `#define FC_TABLE_TRACK_MAX_PX`
+  - `FC_WASM_MAX_MODULE_BYTES` (macro, line 168) `#define FC_WASM_MAX_MODULE_BYTES`
+  - `FC_WASM_MAX_PAGES` (macro, line 169) `#define FC_WASM_MAX_PAGES`
+  - `FC_WASM_STACK_BYTES` (macro, line 170) `#define FC_WASM_STACK_BYTES`
+  - `FC_WASM_INSN_PER_CALL` (macro, line 171) `#define FC_WASM_INSN_PER_CALL`
+  - `FC_WASM_MAX_IMPORTS` (macro, line 172) `#define FC_WASM_MAX_IMPORTS`
+  - `FC_WORKER_DATA_BYTES` (macro, line 175) `#define FC_WORKER_DATA_BYTES`
+  - `FC_TRUSTED_JS_HEAP_BYTES` (macro, line 178) `#define FC_TRUSTED_JS_HEAP_BYTES`
+  - `FC_WASM_HEAP_BYTES` (macro, line 179) `#define FC_WASM_HEAP_BYTES`
+  - `FC_CANVAS_MAX_PIXELS` (macro, line 182) `#define FC_CANVAS_MAX_PIXELS`
+  - `FC_CANVAS_TOTAL_BYTES` (macro, line 183) `#define FC_CANVAS_TOTAL_BYTES`
+  - `FC_CANVAS_MAX_LIVE` (macro, line 184) `#define FC_CANVAS_MAX_LIVE`
+  - `FC_LINKS_MAX` (macro, line 185) `#define FC_LINKS_MAX`
+  - `FC_LINK_HREF_MAX` (macro, line 186) `#define FC_LINK_HREF_MAX`
+  - `FC_CANVAS_VIEW_BYTES` (macro, line 187) `#define FC_CANVAS_VIEW_BYTES`
+  - `FC_FRAME_IMG_MEMO_ENTRIES` (macro, line 188) `#define FC_FRAME_IMG_MEMO_ENTRIES`
+  - `FC_FRAME_IMG_MEMO_BYTES` (macro, line 189) `#define FC_FRAME_IMG_MEMO_BYTES`
+  - `FC_JS_IMAGE_BYTES` (macro, line 190) `#define FC_JS_IMAGE_BYTES`
+  - `FC_EXT_STORAGE_SAVE_MS` (macro, line 193) `#define FC_EXT_STORAGE_SAVE_MS`
+  - `FC_EXT_POPUP_W` (macro, line 195) `#define FC_EXT_POPUP_W`
+  - `FC_EXT_POPUP_MIN_H` (macro, line 196) `#define FC_EXT_POPUP_MIN_H`
+  - `FC_EXT_POPUP_MAX_H` (macro, line 197) `#define FC_EXT_POPUP_MAX_H`
+  - `FC_EXT_POPUP_MIN_W` (macro, line 198) `#define FC_EXT_POPUP_MIN_W`
+  - `FC_EXT_POPUP_PAD` (macro, line 199) `#define FC_EXT_POPUP_PAD`
+- Imported by: `fuzz/fuzz_page_view.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/canvas2d.h`, `src/image_loader.c`, `src/js_canvas.c`, `src/js_wasm.c`, `src/page_view_internal.h`, `src/pv_canvas.c`, `src/pv_links.c`, `src/sheet_cache.c`, `src/svg_paint.c`, `src/tab_internal.h`, `tests/test_sheet_cache.c`, `tests/test_tab.c`
 
 ## include/gl_wire.h
 - Doc: glw_reply: or GLW_ERR_SIZE on allocation failure.
@@ -331,6 +334,20 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `GPU_DEADLINE_MS` (macro, line 32) `#define GPU_DEADLINE_MS`
 - Imported by: `fuzz/fuzz_gpu_exec.c`, `src/freedom.c`, `src/gpu_exec.c`, `src/gpu_proc.c`, `src/tab.c`, `src/tab_parent.c`, `tests/test_gpu_proc.c`
 
+## include/grid_tracks.h
+- Doc: Column track sizing by content (CSS Grid 1 sections 11.3 to 11.8).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `gtk_item` (struct, line 24)
+  - `gtk_mode` (enum, line 18)
+  - `span` (type_alias, line 23) `typedef struct gtk_item { size_t col, span;`
+  - `gtk_needs` (function, line 33) `unsigned gtk_needs(gtk_mode mode, const int *track, const int *minv, size_t ntrack, size_t ncols, size_t col, size_t...`
+  - `gtk_columns` (function, line 39) `double gtk_columns(gtk_mode mode, double avail, size_t ncols, double gap, const int *track, const int *minv, size_t...`
+  - `FREEDOM_GRID_TRACKS_H` (macro, line 2) `#define FREEDOM_GRID_TRACKS_H`
+- Depends on: `include/flex_layout.h`
+- Imported by: `src/grid_tracks.c`
+
 ## include/group_index.h
 - Doc: gi_build: Groups item i under keys[i] when 0 <= keys[i] < nkeys (other keys are left out).
 - Layer: utility
@@ -388,22 +405,25 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `hb_set` (type_alias, line 29) `typedef struct hb_set hb_set;`
   - `hb_new` (function, line 49) `hb_set *hb_new(void);`
   - `hb_free` (function, line 52) `void hb_free(hb_set *s);`
-  - `walked` (function, line 65) `* walked (the host, then without its first label, ...): any suffix on the allowlist * => HB_ALLOW (allow wins...`
-  - `hb_is_allowlisted` (function, line 75) `int hb_is_allowlisted(const hb_set *s, const char *host);`
-  - `hb_count` (function, line 85) `size_t hb_count(const hb_set *s, hb_list list);`
+  - `walked` (function, line 66) `* walked (the host, then without its first label, ...): any suffix on the allowlist * => HB_ALLOW (allow wins...`
+  - `hb_is_allowlisted` (function, line 76) `int hb_is_allowlisted(const hb_set *s, const char *host);`
+  - `hb_count` (function, line 86) `size_t hb_count(const hb_set *s, hb_list list);`
+  - `hb_each` (function, line 90) `void hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx);`
+  - `hb_lists` (function, line 93) `int hb_lists(const hb_set *s, hb_list list, const char *host);`
   - `FREEDOM_HOSTBLOCK_H` (macro, line 2) `#define FREEDOM_HOSTBLOCK_H`
 - Imported by: `gui/bui_window.h`, `include/host_conf.h`, `src/freedom.c`, `src/hostblock.c`, `tests/test_hostblock.c`
 
 ## include/hostedit.h
-- Doc: he_cdn_kind_t: Which auto-allow switch (config page) a subresource falls under, decided from the...
+- Doc: he_edit: Rewrites a hosts-format text without any mention of host (nor of "!host"), then appends...
 - Layer: utility
 - Language: h
 - Symbols:
   - `he_status` (enum, line 24)
-  - `he_cdn_kind_t` (enum, line 61)
+  - `he_edit` (enum, line 52)
+  - `he_cdn_kind_t` (enum, line 68)
   - `he_text_has_host` (function, line 46) `int he_text_has_host(const char *text, const char *host);`
-  - `he_suggest` (function, line 55) `int he_suggest(const char *text, const char *query, char results[][HE_MAX_HOST + 1], int max);`
-  - `he_cdn_kind` (function, line 62) `he_cdn_kind_t he_cdn_kind(const char *url);`
+  - `he_suggest` (function, line 62) `int he_suggest(const char *text, const char *query, char results[][HE_MAX_HOST + 1], int max);`
+  - `he_cdn_kind` (function, line 69) `he_cdn_kind_t he_cdn_kind(const char *url);`
   - `FREEDOM_HOSTEDIT_H` (macro, line 2) `#define FREEDOM_HOSTEDIT_H`
   - `HE_MAX_HOST` (macro, line 32) `#define HE_MAX_HOST`
 - Imported by: `fuzz/fuzz_identity.c`, `gui/bui_window.h`, `src/hostedit.c`, `tests/test_hostedit.c`

@@ -276,6 +276,7 @@ typedef struct tsh_web {
     unsigned  hash;
     int       bold;
     int       italic;
+    int       derived;   /* a weight instance made on demand (wf_weight_face): the first to go */
     tsh_entry e;
 } tsh_web;
 
@@ -312,11 +313,11 @@ static int web_magic_ok(const unsigned char *b, size_t n) {
 #define TSH_VAR_AXES_MAX 16u
 
 /* Instances a variable face at the weight its registry key stands for: `wght` at
- * 400 or 700 clamped to the axis range, every other axis at its default. Must run
+ * 400, 700 or the one asked for, clamped to the axis range, every other axis at its default. Must run
  * before the cairo face is created (cairo captures the coordinates then). Returns
  * 1 and the chosen weight when the face has a `wght` axis, 0 otherwise (a static
  * face, or one FreeType cannot vary: left exactly as loaded). */
-static int web_instance_weight(FT_Face ft, int bold, double *wght_out, int *has_opsz,
+static int web_instance_weight(FT_Face ft, double weight, double *wght_out, int *has_opsz,
                                int *opsz_min, int *opsz_max) {
     FT_MM_Var *mm = NULL;
     *has_opsz = 0;
@@ -336,7 +337,7 @@ static int web_instance_weight(FT_Face ft, int bold, double *wght_out, int *has_
             if (mm->axis[i].tag != FT_MAKE_TAG('w', 'g', 'h', 't')) continue;
             double lo = (double)mm->axis[i].minimum / 65536.0;
             double hi = (double)mm->axis[i].maximum / 65536.0;
-            double w = bold ? TSH_WGHT_BOLD : TSH_WGHT_REGULAR;
+            double w = weight;
             if (w < lo) w = lo;
             if (w > hi) w = hi;
             coords[i] = (FT_Fixed)(w * 65536.0);
@@ -349,7 +350,7 @@ static int web_instance_weight(FT_Face ft, int bold, double *wght_out, int *has_
     return found;
 }
 
-static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbytes, int bold,
+static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbytes, double weight,
                           int *variable) {
     unsigned char *copy = (unsigned char *)malloc(nbytes);
     if (copy == NULL) return 0;
@@ -361,7 +362,7 @@ static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbyte
     }
     double wght = 0.0;
     int has_opsz = 0, opsz_min = 0, opsz_max = 0;
-    int var = web_instance_weight(ft, bold, &wght, &has_opsz, &opsz_min, &opsz_max);
+    int var = web_instance_weight(ft, weight, &wght, &has_opsz, &opsz_min, &opsz_max);
     if (variable != NULL) *variable = var;
     cairo_font_face_t *cf = cairo_owning(ft, copy);
     if (cf == NULL) return 0;
@@ -401,6 +402,8 @@ static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbyte
     return 1;
 }
 
+static double key_weight(int bold) { return bold ? TSH_WGHT_BOLD : TSH_WGHT_REGULAR; }
+
 /* Bumped whenever a face may be freed or replaced: memoized measures hold entry pointers. */
 static unsigned g_measure_gen = 1;
 
@@ -427,11 +430,13 @@ int tsh_webfont_register(const char *name,
         }
         if (slot == NULL && !g_web[i].used) slot = &g_web[i];
     }
+    for (int i = 0; slot == NULL && i < TSH_WEB_SLOTS; ++i)
+        if (g_web[i].derived) slot = &g_web[i];
     if (slot == NULL) return -1;   /* table full: fail closed */
     if (slot->used) web_entry_free(slot);
     memset(slot, 0, sizeof *slot);
     int variable = 0;
-    if (!web_make_entry(&slot->e, bytes, nbytes, bb, &variable)) {
+    if (!web_make_entry(&slot->e, bytes, nbytes, key_weight(bb), &variable)) {
         memset(slot, 0, sizeof *slot);
         return -1;
     }
@@ -450,7 +455,7 @@ int tsh_webfont_register(const char *name,
         }
         if (other != NULL) {
             memset(other, 0, sizeof *other);
-            if (web_make_entry(&other->e, bytes, nbytes, !bb, NULL)) {
+            if (web_make_entry(&other->e, bytes, nbytes, key_weight(!bb), NULL)) {
                 other->used = 1;
                 other->hash = h;
                 other->bold = !bb;
@@ -469,7 +474,7 @@ void tsh_webfont_clear(void) {
         if (g_web[i].used) web_entry_free(&g_web[i]);
 }
 
-static tsh_entry *web_find(unsigned h, int bold, int italic) {
+static tsh_entry *web_slot(unsigned h, int bold, int italic) {
     if (h == 0) return NULL;
     for (int i = 0; i < TSH_WEB_SLOTS; ++i) {
         if (g_web[i].used && g_web[i].hash == h
@@ -479,6 +484,37 @@ static tsh_entry *web_find(unsigned h, int bold, int italic) {
             return &g_web[i].e;
     }
     return NULL;
+}
+
+/* The instance wf_weight_face names: made once from the family's variable face, or the family's own
+ * 400/700 face when it is static or the table is full. */
+static tsh_entry *web_weighted(unsigned face, int bold, int italic) {
+    unsigned family = 0;
+    int weight = 0, room = -1;
+    for (int i = 0; i < TSH_WEB_SLOTS; ++i) {
+        if (!g_web[i].used) { room = i; continue; }
+        for (int w = 100; family == 0 && !g_web[i].derived && w <= 900; w += 100)
+            if (wf_weight_face(g_web[i].hash, w) == face) { family = g_web[i].hash; weight = w; }
+    }
+    if (family == 0) return NULL;
+    tsh_entry *base = web_slot(family, bold, italic);
+    if (base == NULL || !base->has_wght || room < 0) return base;
+    tsh_web *made = &g_web[room];
+    memset(made, 0, sizeof *made);
+    if (!web_make_entry(&made->e, base->bytes, (size_t)base->nbytes, weight, NULL)) {
+        memset(made, 0, sizeof *made);
+        return base;
+    }
+    made->used = made->derived = 1;
+    made->hash = face;
+    made->bold = bold ? 1 : 0;
+    made->italic = italic ? 1 : 0;
+    return &made->e;
+}
+
+static tsh_entry *web_find(unsigned h, int bold, int italic) {
+    tsh_entry *e = web_slot(h, bold, italic);
+    return (e != NULL || h == 0) ? e : web_weighted(h, bold, italic);
 }
 
 static void entry_free(tsh_entry *e) {

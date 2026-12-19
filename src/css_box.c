@@ -59,7 +59,7 @@ int cb_interp_align(const char *v) {
     return -1;
 }
 
-/* font-size as a percent, plus whether that percent is ABSOLUTE (of the 16px root)
+/* font-size as a share (CSS_FONT_ONE units), plus whether that share is ABSOLUTE (of the 16px root)
  * or RELATIVE (of the inherited size). Absolute: px/pt/rem/viewport units and the
  * absolute keywords. Relative: em, %, and smaller/larger. *abs is written on every
  * path, including the -1 failure, so the caller never reads it uninitialised.
@@ -69,18 +69,22 @@ int cb_interp_align(const char *v) {
  * styled <h1> came out at 80px. See spec/css.md "font-size: absolute vs relative". */
 static int math_eval_whole(const char *v, double *px, double *em, double *pct);
 
+static int font_units(double ratio) {
+    return css_round_clamp(ratio * CSS_FONT_ONE, CSS_FONT_SCALE_MIN, CSS_FONT_SCALE_MAX);
+}
+
 int cb_interp_fontsize_ex(const char *v, int *abs_out) {
     *abs_out = 1;
-    if (csel_ci_eq(v, "medium")) return 100;
-    if (csel_ci_eq(v, "small")) return 85;
-    if (csel_ci_eq(v, "large")) return 120;
-    if (csel_ci_eq(v, "x-large")) return 150;
-    if (csel_ci_eq(v, "xx-large")) return 200;
-    if (csel_ci_eq(v, "x-small")) return 75;
-    if (csel_ci_eq(v, "xx-small")) return 60;
+    /* CSS Fonts 4 section 2.5 table, as Gecko rounds it for a 16px medium. */
+    static const struct { const char *name; int px; } kw[] = {
+        { "xx-small", 9 }, { "x-small", 10 }, { "small", 13 }, { "medium", 16 },
+        { "large", 18 }, { "x-large", 24 }, { "xx-large", 32 }, { "xxx-large", 48 },
+    };
+    for (size_t i = 0; i < sizeof kw / sizeof *kw; ++i)
+        if (csel_ci_eq(v, kw[i].name)) return font_units((double)kw[i].px / CL_INITIAL_FONT_SIZE);
     /* smaller/larger step off the INHERITED size, so they stay relative. */
-    if (csel_ci_eq(v, "smaller")) { *abs_out = 0; return 83; }   /* 1/1.2 */
-    if (csel_ci_eq(v, "larger"))  { *abs_out = 0; return 120; }
+    if (csel_ci_eq(v, "smaller")) { *abs_out = 0; return font_units(1.0 / 1.2); }
+    if (csel_ci_eq(v, "larger"))  { *abs_out = 0; return font_units(1.2); }
 
     /* calc()/min()/max()/clamp() (CSS Values 4 section 10): Bootstrap 5's
      * responsive headings are `calc(1.375rem + 1.5vw)`. A purely absolute result
@@ -98,11 +102,11 @@ int cb_interp_fontsize_ex(const char *v, int *abs_out) {
             if (abs_px > -1e-9 && abs_px < 1e-9) abs_px = 0.0;
             if (mem == 0.0 && mpct == 0.0) {
                 *abs_out = 1;
-                return css_round_clamp(mpx / CL_INITIAL_FONT_SIZE * 100.0, 10, 1000);
+                return font_units(mpx / CL_INITIAL_FONT_SIZE);
             }
             if (abs_px == 0.0) {
                 *abs_out = 0;
-                return css_round_clamp(mem * 100.0 + mpct, 10, 1000);
+                return font_units(mem + mpct / 100.0);
             }
             *abs_out = 0;
             return -1;
@@ -118,7 +122,7 @@ int cb_interp_fontsize_ex(const char *v, int *abs_out) {
      * definition, so it is handled here and never reaches the resolver. */
     if (end[0] == '%' && end[1] == '\0') {
         *abs_out = 0;
-        return css_round_clamp(num, 10, 1000);
+        return font_units(num / 100.0);
     }
 
     /* Everything else is a real length. Whether it is absolute or relative is
@@ -134,7 +138,7 @@ int cb_interp_fontsize_ex(const char *v, int *abs_out) {
      * initial value, so px/initial is the absolute size in "initial units" for
      * an absolute unit AND the multiple of the inherited size for a relative
      * one -- `2ex` correctly yields 100% (2 x 0.5em), not 200%. */
-    return css_round_clamp(px / CL_INITIAL_FONT_SIZE * 100.0, 10, 1000);
+    return font_units(px / CL_INITIAL_FONT_SIZE);
 }
 
 
@@ -192,11 +196,12 @@ int cb_interp_lineheight(const char *v) {
 }
 
 int cb_interp_weight(const char *v) {
-    if (csel_ci_eq(v, "bold") || csel_ci_eq(v, "bolder")) return 1;
-    if (csel_ci_eq(v, "normal") || csel_ci_eq(v, "lighter")) return 0;
+    if (csel_ci_eq(v, "bold") || csel_ci_eq(v, "bolder")) return CSS_WEIGHT_BOLD;
+    if (csel_ci_eq(v, "normal") || csel_ci_eq(v, "lighter")) return CSS_WEIGHT_NORMAL;
     double num;
     const char *end;
-    if (cb_parse_num(v, &num, &end) && *end == '\0') return num >= 600.0 ? 1 : 0;
+    if (cb_parse_num(v, &num, &end) && *end == '\0')
+        return (num >= 1.0 && num <= 1000.0) ? (int)num : -1;
     return -1;
 }
 
@@ -363,8 +368,8 @@ static int count_tracks(const char *s, size_t n) {
 }
 
 /* The encoded `minmax()` minimum of ONE track token (spec/grid_minmax.md): 0 when
- * the token is not a minmax or its minimum is not a length (auto, min-content, %:
- * the track keeps the legacy sizing), else min px + 1 (so minmax(0,..) is 1). */
+ * the token is not a minmax, a CSS_TMIN_* code when its minimum is not a length
+ * (a percentage counts as auto), else min px + 1 (so minmax(0,..) is 1). */
 static int track_minmax_min(const char *tok) {
     size_t len = strlen(tok);
     if (!(len > 7 && cb_starts_with_ci(tok, "minmax(") && tok[len - 1] == ')')) return 0;
@@ -383,9 +388,38 @@ static int track_minmax_min(const char *tok) {
     if (a >= b || b - a >= sizeof mn) return 0;
     memcpy(mn, tok + a, b - a);
     mn[b - a] = '\0';
+    if (csel_ci_eq(mn, "min-content")) return CSS_TMIN_MIN_CONTENT;
+    if (csel_ci_eq(mn, "max-content")) return CSS_TMIN_MAX_CONTENT;
     int px;
-    if (!cb_interp_len(mn, 0, &px) || px < 0) return 0;
+    if (!cb_interp_len(mn, 0, &px) || px < 0) return CSS_TMIN_AUTO;
     return (px < CSS_LEN_MAX) ? px + 1 : CSS_LEN_MAX;
+}
+
+/* A column track size: what a row has (track_size_of), and the content keywords and percentages that
+ * only columns resolve (spec/grid_tracks.md). */
+static int track_size_of(const char *tok);
+static int col_size_of(const char *tok) {
+    size_t len = strlen(tok);
+    if (len > 7 && cb_starts_with_ci(tok, "minmax(") && tok[len - 1] == ')') {
+        const char *comma = strrchr(tok, ',');
+        if (comma == NULL || strchr(comma, '(') != NULL) return track_size_of(tok);
+        char mx[CSS_TOK_MAX];
+        size_t n = (size_t)(tok + len - 1 - (comma + 1));
+        if (n >= sizeof mx) return 0;
+        memcpy(mx, comma + 1, n);
+        mx[n] = '\0';
+        char *p = mx;
+        while (*p == ' ' || *p == '\t') ++p;
+        for (n = strlen(p); n > 0 && (p[n - 1] == ' ' || p[n - 1] == '\t'); --n) p[n - 1] = '\0';
+        return col_size_of(p);
+    }
+    if (csel_ci_eq(tok, "min-content")) return CSS_TRACK_MIN_CONTENT;
+    if (csel_ci_eq(tok, "max-content")) return CSS_TRACK_MAX_CONTENT;
+    double num;
+    const char *end;
+    if (cb_parse_num(tok, &num, &end) && strcmp(end, "%") == 0 && num >= 0.0)
+        return CSS_TRACK_PCT + css_round_clamp(num * 10.0, 0, CSS_TRACK_PCT_MAX);
+    return track_size_of(tok);
 }
 
 /* Size of ONE track token: `<N>fr` -> -(N*100); a px/em/rem length -> px (> 0);
@@ -506,7 +540,7 @@ static int walk_tracks(const char *s, size_t n, int *sizes, int *mins, int szcap
                 if (toklen < sizeof tok) {
                     memcpy(tok, s + start, toklen);
                     tok[toklen] = '\0';
-                    sizes[*pos] = track_size_of(tok);
+                    sizes[*pos] = (mins != NULL) ? col_size_of(tok) : track_size_of(tok);
                     if (mins != NULL) mins[*pos] = track_minmax_min(tok);
                 } else {
                     sizes[*pos] = 0;   /* overlong token: auto */
@@ -1074,6 +1108,13 @@ int cb_math_length_px(const char *v, double *px) {
     if (mpct != 0.0 || mpx != mpx) return 0;
     *px = mpx;
     return 1;
+}
+
+int cb_interp_len_px(const char *v, double *px) {
+    double em, pct;
+    int m = math_eval_whole(v, px, &em, &pct);
+    if (m == 0) return 0;
+    return (m == 1) ? pct == 0.0 : cb_length_px(v, px);
 }
 
 int cb_interp_len(const char *v, int allow_auto, int *out) {

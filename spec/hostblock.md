@@ -31,6 +31,11 @@ Texto por líneas. En cada línea:
   `a-z 0-9 . - _`) y se inserta; se le quita un punto final si lo tiene. Tokens inválidos se omiten
   (no se aborta la carga). Líneas en blanco se ignoran.
 
+- Un token `!dominio` **quita** esa entrada exacta de la lista, venga del texto que venga y en
+  cualquier orden (las listas son acumulativas entre directorios: es la única forma de que el usuario
+  quite un host que trae el paquete; `about:preferences` la escribe). No afecta a la otra lista ni a
+  entradas más generales (`!a.b.com` no recorta `b.com`).
+
 Así sirven tanto las listas tipo hosts (`0.0.0.0 dominio`) como las de dominios "pelados" (un
 dominio por línea).
 
@@ -57,6 +62,8 @@ hb_set     *hb_new(void);
 void        hb_free(hb_set *s);
 hb_status   hb_load(hb_set *s, const char *text, hb_list list);
 hb_decision hb_check(const hb_set *s, const char *host);
+void        hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx);  /* entradas vigentes */
+int         hb_lists(const hb_set *s, hb_list list, const char *host);       /* entrada exacta */
 int         hb_is_allowlisted(const hb_set *s, const char *host);
 size_t      hb_count(const hb_set *s, hb_list list);
 ```

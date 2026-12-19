@@ -94,7 +94,7 @@ Per-host derivation inputs (GUI path). host_in_js / host_in_allow are nonzero if
 
 ### `wc_tick_quota`
 
-`function` | [include/webcaps.h:94](../../include/webcaps.h#L94)
+`function` | [include/webcaps.h:93](../../include/webcaps.h#L93)
 
 ```c
 int wc_tick_quota(const wc_caps *c);
@@ -120,7 +120,7 @@ A trusted page (js AND net, allow∩js) is unlimited, as in Firefox: its timers,
 
 ### `WC_TICKS_UNTRUSTED`
 
-`macro` | [include/webcaps.h:92](../../include/webcaps.h#L92)
+`macro` | [include/webcaps.h:91](../../include/webcaps.h#L91)
 
 ```c
 #define WC_TICKS_UNTRUSTED
@@ -136,7 +136,7 @@ A trusted page (js AND net, allow∩js) is unlimited, as in Firefox: its timers,
 
 ### `WC_TICKS_UNLIMITED`
 
-`macro` | [include/webcaps.h:93](../../include/webcaps.h#L93)
+`macro` | [include/webcaps.h:92](../../include/webcaps.h#L92)
 
 ```c
 #define WC_TICKS_UNLIMITED

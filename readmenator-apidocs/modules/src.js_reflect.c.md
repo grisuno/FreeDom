@@ -12,7 +12,7 @@
 
 ### `jrf_install`
 
-`function` | [src/js_reflect.c:403](../../src/js_reflect.c#L403)
+`function` | [src/js_reflect.c:401](../../src/js_reflect.c#L401)
 
 ```c
 int jrf_install(js_context *ctx)
@@ -38,7 +38,7 @@ Runs after jdx_install and before the custom elements. 0 or -1.
 
 ### `jrf_install_navigator`
 
-`function` | [src/js_reflect.c:407](../../src/js_reflect.c#L407)
+`function` | [src/js_reflect.c:405](../../src/js_reflect.c#L405)
 
 ```c
 int jrf_install_navigator(js_context *ctx)

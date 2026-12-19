@@ -20,23 +20,23 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (7.1)
+## fuzz (9.1)
 
 fuzz groups 1 files (c) around LLVMFuzzerTestOneInput.
 
-## gui (7.2)
+## gui (9.2)
 
 gui groups 3 files (c) around storage_restore, ext_storage_flush, ext_bg_start, ext_bg_stop, tabs_to_api. storage_restore: storage.local/sync of ext i from its sealed file...
 
-## include (7.3)
+## include (9.3)
 
 include groups 10 files (h) around FREEDOM_LOCAL_STORE_H, LS_KEY_LEN, LS_SALT_LEN, LS_NONCE_LEN, LS_TAG_LEN. ds_free: Reads and decrypts path.
 
-## src (7.4)
+## src (9.4)
 
 src groups 9 files (c) around _POSIX_C_SOURCE, fsync_dir, map_ls, ds_write, ds_read. fsync_dir: Best-effort fsync of the directory holding path, for crash durability of...
 
-## tests (7.5)
+## tests (9.5)
 
 tests groups 9 files (c) around _POSIX_C_SOURCE, dir, fixture, setup, teardown. only_file: static int setup(void **state) { (void)state; strcpy(g_dir...
 

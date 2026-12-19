@@ -375,6 +375,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
     css_match *mt = NULL;
     size_t nm = 0, mcap = 0;
     int m_oom = 0;
+    const int shadow = csel_in_shadow(el);
     if (sheet != NULL && el != NULL) {
         /* Only the selectors the rule index says CAN match, in document order; a
          * missing, stale or OOM index scans them all (same answer, slower). */
@@ -389,6 +390,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
             if (si >= sheet->nsels) continue;
             const css_sel *sel = sheet->sels[si];
             int pseudo_kind = -1;
+            if (shadow && !sel->pierces) continue;
             if (csel_anc_reject(sel, el)) continue;   /* an ancestor it needs is absent */
             if (!csel_matches(sel, el, NULL, 1, &pseudo_kind)) continue;
             if (sel->cq != 0 && !cq_holds(sheet, sel->cq, el->containers)) continue;
@@ -496,6 +498,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
         for (size_t si = 0; si < sheet->nsels; ++si) {
             const css_sel *sel = sheet->sels[si];
             int pseudo_kind = -1;
+            if (shadow && !sel->pierces) continue;
             if (csel_anc_reject(sel, el)) continue;   /* an ancestor it needs is absent */
             if (!csel_matches(sel, el, NULL, 1, &pseudo_kind)) continue;
             if (want_pseudo != 0) {
@@ -628,5 +631,11 @@ int css_sheet_uses_counters(const css_sheet *sheet) {
     for (size_t i = 0; i < sheet->ndecls; ++i)
         if (sheet->decls[i].prop == P_CNT_RESET || sheet->decls[i].prop == P_CNT_INC ||
             sheet->decls[i].prop == P_CNT_SET) return 1;
+    return 0;
+}
+
+int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const css_element *el) {
+    for (size_t i = 0; sheet != NULL && i < sheet->nsels; ++i)
+        if (csel_state_hit(sheet->sels[i], bits, el)) return 1;
     return 0;
 }

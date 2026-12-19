@@ -1,4 +1,4 @@
-# Subsystem: src (page 2 of 15)
+# Subsystem: src (page 2 of 16)
 Previous: [KB_src.md](KB_src.md)
 
 ## src/css.c
@@ -113,23 +113,21 @@ int interp_border_spacing(...`
   - `sheet_pools_reserve` (function, line 1068) `static void sheet_pools_reserve(css_sheet *sh)`
   - `add_rule` (function, line 1074) `static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,
                      siz...`
-  - `skip_at_rule` (function, line 1200) `static size_t skip_at_rule(const char *s, size_t i, size_t n)`
-  - `block_end` (function, line 1216) `static size_t block_end(const char *s, size_t open, size_t n)`
-  - `at_is_media` (function, line 1238) `static int at_is_media(const char *s, size_t i, size_t n)`
-  - `at_keyword` (function, line 1249) `static int at_keyword(const char *s, size_t i, size_t n, const char *kw)`
-  - `supports_selector_ok` (function, line 1274) `static int supports_selector_ok(void *ctx, const char *sel)`
-  - `supports_matches` (function, line 1283) `static int supports_matches(const char *s, size_t a, size_t b)`
-  - `cq_register` (function, line 1336) `static int cq_register(css_sheet *sh, const char *text, size_t len, int max_w)`
-  - `cq_holds` (function, line 1358) `int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope)`
-  - `layer_register` (function, line 1372) `static int layer_register(css_sheet *sh, const char *s, size_t a, size_t b,
+  - `skip_at_rule` (function, line 1203) `static size_t skip_at_rule(const char *s, size_t i, size_t n)`
+  - `block_end` (function, line 1219) `static size_t block_end(const char *s, size_t open, size_t n)`
+  - `at_is_media` (function, line 1241) `static int at_is_media(const char *s, size_t i, size_t n)`
+  - `at_keyword` (function, line 1252) `static int at_keyword(const char *s, size_t i, size_t n, const char *kw)`
+  - `supports_selector_ok` (function, line 1277) `static int supports_selector_ok(void *ctx, const char *sel)`
+  - `supports_matches` (function, line 1286) `static int supports_matches(const char *s, size_t a, size_t b)`
+  - `cq_register` (function, line 1339) `static int cq_register(css_sheet *sh, const char *text, size_t len, int max_w)`
+  - `cq_holds` (function, line 1361) `int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope)`
+  - `layer_register` (function, line 1375) `static int layer_register(css_sheet *sh, const char *s, size_t a, size_t b,
                      ...`
-  - `collect_custom_props_scoped` (function, line 1411) `void collect_custom_props_scoped(const char *s, size_t start, size_t end,
+  - `collect_custom_props_scoped` (function, line 1414) `void collect_custom_props_scoped(const char *s, size_t start, size_t end,
                        ...`
-  - `parse_block` (function, line 1493) `void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
+  - `parse_block` (function, line 1496) `void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
                         ...`
-  - `download` (function, line 1683) `* the download (spec/webfont.md b3b). An empty src_url
-                     * simply never resolv...`
-  - `csel_substr` (function, line 1271) `return known && csel_substr(val, "var(", 1);`
+  - `csel_substr` (function, line 1274) `return known && csel_substr(val, "var(", 1);`
 - Depends on: `src/css_internal.h`
 
 ## src/css_atrule.c
@@ -158,64 +156,69 @@ int interp_border_spacing(...`
 - Layer: utility
 - Language: c
 - Symbols:
-  - `calc_val` (struct, line 773)
-  - `calc_parser` (struct, line 774)
-  - `px` (type_alias, line 773) `typedef struct calc_val { double px;`
+  - `calc_val` (struct, line 807)
+  - `calc_parser` (struct, line 808)
+  - `px` (type_alias, line 807) `typedef struct calc_val { double px;`
   - `cb_parse_num` (function, line 13) `static int cb_parse_num(const char *s, double *out, const char **endp)`
   - `cb_wide_keyword` (function, line 18) `static int cb_wide_keyword(const char *v)`
   - `cb_copy_trim` (function, line 25) `static size_t cb_copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap)`
   - `cb_length_px` (function, line 49) `int cb_length_px(const char *v, double *px)`
   - `cb_interp_align` (function, line 54) `int cb_interp_align(const char *v)`
-  - `cb_interp_fontsize_ex` (function, line 72) `int cb_interp_fontsize_ex(const char *v, int *abs_out)`
-  - `cb_interp_lineheight` (function, line 145) `int cb_interp_lineheight(const char *v)`
-  - `cb_interp_weight` (function, line 194) `int cb_interp_weight(const char *v)`
-  - `cb_interp_style` (function, line 203) `int cb_interp_style(const char *v)`
-  - `cb_interp_textdeco` (function, line 213) `int cb_interp_textdeco(const char *v)`
-  - `cb_interp_display` (function, line 233) `int cb_interp_display(const char *v)`
-  - `cb_interp_gap` (function, line 315) `int cb_interp_gap(const char *v)`
-  - `cb_interp_justify` (function, line 322) `int cb_interp_justify(const char *v)`
-  - `cb_starts_with_ci` (function, line 354) `static int cb_starts_with_ci(const char *s, const char *pre)`
-  - `count_tracks` (function, line 360) `static int count_tracks(const char *s, size_t n)`
-  - `track_size_of` (function, line 394) `static int track_size_of(const char *tok)`
-  - `count_one_repeat` (function, line 424) `static int count_one_repeat(const char *s, size_t tokstart, size_t toklen,
+  - `font_units` (function, line 72) `static int font_units(double ratio)`
+  - `cb_interp_fontsize_ex` (function, line 76) `int cb_interp_fontsize_ex(const char *v, int *abs_out)`
+  - `cb_interp_lineheight` (function, line 149) `int cb_interp_lineheight(const char *v)`
+  - `cb_interp_weight` (function, line 198) `int cb_interp_weight(const char *v)`
+  - `cb_interp_style` (function, line 208) `int cb_interp_style(const char *v)`
+  - `cb_interp_textdeco` (function, line 218) `int cb_interp_textdeco(const char *v)`
+  - `cb_interp_display` (function, line 238) `int cb_interp_display(const char *v)`
+  - `cb_interp_gap` (function, line 320) `int cb_interp_gap(const char *v)`
+  - `cb_interp_justify` (function, line 327) `int cb_interp_justify(const char *v)`
+  - `cb_starts_with_ci` (function, line 359) `static int cb_starts_with_ci(const char *s, const char *pre)`
+  - `count_tracks` (function, line 365) `static int count_tracks(const char *s, size_t n)`
+  - `track_minmax_min` (function, line 373) `static int track_minmax_min(const char *tok)`
+  - `col_size_of` (function, line 401) `static int col_size_of(const char *tok)`
+  - `track_size_of` (function, line 428) `static int track_size_of(const char *tok)`
+  - `count_one_repeat` (function, line 458) `static int count_one_repeat(const char *s, size_t tokstart, size_t toklen,
                       ...`
-  - `walk_tracks` (function, line 471) `static int walk_tracks(const char *s, size_t n, int *sizes, int *mins, int szcap, int *pos)`
-  - `track_min_of` (function, line 541) `static int track_min_of(const char *tok)`
-  - `expand_auto_fill` (function, line 579) `static int expand_auto_fill(const char *val, css_decl *dst, int cap)`
-  - `cb_expand_grid_template_cols` (function, line 657) `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap)`
-  - `cb_expand_grid_template_rows` (function, line 683) `int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)`
-  - `calc_skip_ws` (function, line 776) `static void calc_skip_ws(calc_parser *p)`
-  - `calc_match_fn` (function, line 783) `static int calc_match_fn(calc_parser *p, const char *name)`
-  - `calc_piecewise` (function, line 810) `static double calc_piecewise(const calc_val *args, int nargs, int want_pct)`
-  - `calc_mathfn` (function, line 825) `static int calc_mathfn(calc_parser *p, calc_val *out, int depth, int kind)`
-  - `calc_term` (function, line 948) `static int calc_term(calc_parser *p, calc_val *out, int depth)`
-  - `calc_expr` (function, line 975) `static int calc_expr(calc_parser *p, calc_val *out, int depth)`
-  - `calc_eval_full` (function, line 997) `static int calc_eval_full(const char *v, size_t vlen, double *out_px, double *out_em,
+  - `walk_tracks` (function, line 505) `static int walk_tracks(const char *s, size_t n, int *sizes, int *mins, int szcap, int *pos)`
+  - `track_min_of` (function, line 575) `static int track_min_of(const char *tok)`
+  - `expand_auto_fill` (function, line 613) `static int expand_auto_fill(const char *val, css_decl *dst, int cap)`
+  - `cb_expand_grid_template_cols` (function, line 691) `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap)`
+  - `cb_expand_grid_template_rows` (function, line 717) `int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)`
+  - `calc_skip_ws` (function, line 810) `static void calc_skip_ws(calc_parser *p)`
+  - `calc_match_fn` (function, line 817) `static int calc_match_fn(calc_parser *p, const char *name)`
+  - `calc_piecewise` (function, line 844) `static double calc_piecewise(const calc_val *args, int nargs, int want_pct)`
+  - `calc_mathfn` (function, line 859) `static int calc_mathfn(calc_parser *p, calc_val *out, int depth, int kind)`
+  - `calc_term` (function, line 982) `static int calc_term(calc_parser *p, calc_val *out, int depth)`
+  - `calc_expr` (function, line 1009) `static int calc_expr(calc_parser *p, calc_val *out, int depth)`
+  - `calc_eval_full` (function, line 1031) `static int calc_eval_full(const char *v, size_t vlen, double *out_px, double *out_em,
            ...`
-  - `calc_eval_em` (function, line 1011) `static int calc_eval_em(const char *v, size_t vlen, double *out_em)`
-  - `calc_unwrap` (function, line 1019) `static int calc_unwrap(const char *s, size_t *inner_start, size_t *inner_len)`
-  - `cb_math_length_px` (function, line 1070) `int cb_math_length_px(const char *v, double *px)`
-  - `cb_interp_len` (function, line 1079) `int cb_interp_len(const char *v, int allow_auto, int *out)`
-  - `pct_slot_of` (function, line 1108) `static int pct_slot_of(int slot)`
-  - `cb_value_em_milli` (function, line 1158) `int cb_value_em_milli(const char *v)`
-  - `cb_clip_inset` (function, line 1178) `int cb_clip_inset(const char *val, int px[4], int pm[4])`
-  - `cb_interp_lp` (function, line 1212) `int cb_interp_lp(const char *v, int allow_auto, int allow_pct,
+  - `calc_eval_em` (function, line 1045) `static int calc_eval_em(const char *v, size_t vlen, double *out_em)`
+  - `calc_unwrap` (function, line 1053) `static int calc_unwrap(const char *s, size_t *inner_start, size_t *inner_len)`
+  - `cb_math_length_px` (function, line 1104) `int cb_math_length_px(const char *v, double *px)`
+  - `cb_interp_len_px` (function, line 1113) `int cb_interp_len_px(const char *v, double *px)`
+  - `cb_interp_len` (function, line 1120) `int cb_interp_len(const char *v, int allow_auto, int *out)`
+  - `pct_slot_of` (function, line 1149) `static int pct_slot_of(int slot)`
+  - `cb_value_em_milli` (function, line 1199) `int cb_value_em_milli(const char *v)`
+  - `cb_clip_inset` (function, line 1219) `int cb_clip_inset(const char *val, int px[4], int pm[4])`
+  - `cb_interp_lp` (function, line 1253) `int cb_interp_lp(const char *v, int allow_auto, int allow_pct,
                      int *out_px, ...`
-  - `interp_len` (function, line 1388) `* this file that might hand a token to interp_len (transitively: margin/padding/
+  - `interp_len` (function, line 1429) `* this file that might hand a token to interp_len (transitively: margin/padding/
  * inset, flex-b...`
-  - `cb_expand_box2` (function, line 1459) `int cb_expand_box2(const char *val, int slot_start, int slot_end,
+  - `cb_expand_box2` (function, line 1500) `int cb_expand_box2(const char *val, int slot_start, int slot_end,
                        int allo...`
   - `RELATIVE` (function, line 63) `* or RELATIVE (of the inherited size). Absolute: px/pt/rem/viewport units and the * absolute keywords. Relative: em...`
-  - `repeat` (function, line 343) `* repeat(<positive-integer>, <track-list>) into (count * tracks-in-pattern). * repeat(auto-fill|...) /...`
-  - `accepts` (function, line 743) `* itself accepts (no %: this engine has no containing block to resolve it * against, so calc() cannot reach further...`
-  - `min` (function, line 844) `* without the basis: min(50%, 600px) would compare a px half of 0 against 600 * and pick 0, i.e. collapse the...`
-  - `term` (function, line 1219) `* the same expression and failed closed on the percentage term (its property * may not accept one);`
-  - `CSS_CALC_MAX_DEPTH` (macro, line 751) `#define CSS_CALC_MAX_DEPTH`
-  - `CSS_MATHFN_MAX_ARGS` (macro, line 755) `#define CSS_MATHFN_MAX_ARGS`
-  - `AUTO_REJECT` (macro, line 1285) `#define AUTO_REJECT`
-  - `AUTO_VALUE` (macro, line 1286) `#define AUTO_VALUE`
-  - `AUTO_RESET` (macro, line 1287) `#define AUTO_RESET`
-  - `AUTO_RESET_NONE` (macro, line 1291) `#define AUTO_RESET_NONE`
+  - `repeat` (function, line 348) `* repeat(<positive-integer>, <track-list>) into (count * tracks-in-pattern). * repeat(auto-fill|...) /...`
+  - `resolve` (function, line 399) `* only columns resolve (spec/grid_tracks.md). */ static int track_size_of(const char *tok);`
+  - `accepts` (function, line 777) `* itself accepts (no %: this engine has no containing block to resolve it * against, so calc() cannot reach further...`
+  - `min` (function, line 878) `* without the basis: min(50%, 600px) would compare a px half of 0 against 600 * and pick 0, i.e. collapse the...`
+  - `term` (function, line 1260) `* the same expression and failed closed on the percentage term (its property * may not accept one);`
+  - `CSS_CALC_MAX_DEPTH` (macro, line 785) `#define CSS_CALC_MAX_DEPTH`
+  - `CSS_MATHFN_MAX_ARGS` (macro, line 789) `#define CSS_MATHFN_MAX_ARGS`
+  - `AUTO_REJECT` (macro, line 1326) `#define AUTO_REJECT`
+  - `AUTO_VALUE` (macro, line 1327) `#define AUTO_VALUE`
+  - `AUTO_RESET` (macro, line 1328) `#define AUTO_RESET`
+  - `AUTO_RESET_NONE` (macro, line 1332) `#define AUTO_RESET_NONE`
 - Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_select.h`, `include/css_values.h`
 
 ## src/css_cascade.c
@@ -240,16 +243,17 @@ int interp_border_spacing(...`
   - `css_resolve_pseudo` (function, line 237) `css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)`
   - `resolve_core` (function, line 248) `static css_style resolve_core(const css_sheet *sheet, const css_element *el,
                     ...`
-  - `css_resolve` (function, line 544) `css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,
+  - `css_resolve` (function, line 547) `css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,
                   ...`
-  - `NULL` (function, line 568) `* Sheet can be NULL (inline style, no @keyframes). */
+  - `NULL` (function, line 571) `* Sheet can be NULL (inline style, no @keyframes). */
 void css_resolve_anim_keyframes(css_style *...`
-  - `css_font_face_count` (function, line 600) `size_t css_font_face_count(const css_sheet *sheet)`
-  - `css_font_face_at` (function, line 604) `int css_font_face_at(const css_sheet *sheet, size_t i,
+  - `css_font_face_count` (function, line 603) `size_t css_font_face_count(const css_sheet *sheet)`
+  - `css_font_face_at` (function, line 607) `int css_font_face_at(const css_sheet *sheet, size_t i,
                      char *family, size_t ...`
-  - `css_parse_inline` (function, line 614) `css_style css_parse_inline(const char *style, size_t len)`
-  - `css_sheet_uses_containers` (function, line 618) `int css_sheet_uses_containers(const css_sheet *sheet)`
-  - `css_sheet_uses_counters` (function, line 626) `int css_sheet_uses_counters(const css_sheet *sheet)`
+  - `css_parse_inline` (function, line 617) `css_style css_parse_inline(const char *style, size_t len)`
+  - `css_sheet_uses_containers` (function, line 621) `int css_sheet_uses_containers(const css_sheet *sheet)`
+  - `css_sheet_uses_counters` (function, line 629) `int css_sheet_uses_counters(const css_sheet *sheet)`
+  - `css_sheet_state_hit` (function, line 637) `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const css_element *el)`
   - `css_resolve_anim_keyframes` (function, line 14) `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);`
 - Depends on: `src/css_internal.h`
 
@@ -258,46 +262,52 @@ void css_resolve_anim_keyframes(css_style *...`
 - Layer: utility
 - Language: c
 - Symbols:
-  - `cch_node` (struct, line 28)
-  - `cch_path` (struct, line 432)
-  - `tag` (type_alias, line 28) `typedef struct cch_node { char tag[CCH_TAG_MAX];`
-  - `cls_space` (function, line 44) `static int cls_space(char c)`
-  - `release_node` (function, line 91) `static void release_node(cch_node *node)`
-  - `release_nodes` (function, line 99) `static void release_nodes(cch_node *nodes, int n)`
-  - `capture_attrs` (function, line 106) `static void capture_attrs(cch_node *node, lxb_dom_element_t *e)`
-  - `fill_css_node` (function, line 161) `static void fill_css_node(lxb_dom_element_t *e, cch_node *node)`
-  - `sibling_position` (function, line 224) `static void sibling_position(lxb_dom_node_t *n, int *nth, int *nsib)`
-  - `same_name` (function, line 240) `static int same_name(lxb_dom_node_t *a, const lxb_char_t *name, size_t nl)`
-  - `sibling_types` (function, line 250) `static void sibling_types(lxb_dom_node_t *subj, lxb_dom_node_t *const *sib, cch_node *sn, int ns)`
-  - `sibling_type_position` (function, line 281) `static void sibling_type_position(lxb_dom_node_t *n, int *nth, int *nsib)`
-  - `count_children` (function, line 309) `static int count_children(lxb_dom_node_t *n)`
-  - `inputs` (function, line 323) `* identical inputs (single source of truth). */
+  - `cch_node` (struct, line 29)
+  - `cch_path` (struct, line 465)
+  - `tag` (type_alias, line 29) `typedef struct cch_node { char tag[CCH_TAG_MAX];`
+  - `cls_space` (function, line 45) `static int cls_space(char c)`
+  - `release_node` (function, line 92) `static void release_node(cch_node *node)`
+  - `release_nodes` (function, line 100) `static void release_nodes(cch_node *nodes, int n)`
+  - `capture_attrs` (function, line 107) `static void capture_attrs(cch_node *node, lxb_dom_element_t *e)`
+  - `shadow_top_encapsulated` (function, line 162) `static int shadow_top_encapsulated(const lxb_dom_node_t *n)`
+  - `covers` (function, line 171) `static int covers(const lxb_dom_element_t *e, const void *el)`
+  - `state_bits` (function, line 177) `static unsigned state_bits(const cch_state *s, const lxb_dom_element_t *e)`
+  - `dynamic_bits` (function, line 187) `static unsigned dynamic_bits(lxb_dom_element_t *e)`
+  - `fill_css_node` (function, line 194) `static void fill_css_node(lxb_dom_element_t *e, cch_node *node)`
+  - `sibling_position` (function, line 257) `static void sibling_position(lxb_dom_node_t *n, int *nth, int *nsib)`
+  - `same_name` (function, line 273) `static int same_name(lxb_dom_node_t *a, const lxb_char_t *name, size_t nl)`
+  - `sibling_types` (function, line 283) `static void sibling_types(lxb_dom_node_t *subj, lxb_dom_node_t *const *sib, cch_node *sn, int ns)`
+  - `sibling_type_position` (function, line 314) `static void sibling_type_position(lxb_dom_node_t *n, int *nth, int *nsib)`
+  - `count_children` (function, line 342) `static int count_children(lxb_dom_node_t *n)`
+  - `inputs` (function, line 356) `* identical inputs (single source of truth). */
 static const css_element *build_chain(lxb_dom_ele...`
-  - `cch_element_style_vars` (function, line 395) `css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet,
+  - `cch_element_style_vars` (function, line 428) `css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet,
                  ...`
-  - `cch_path_new` (function, line 438) `cch_path *cch_path_new(void)`
-  - `path_truncate` (function, line 442) `static void path_truncate(cch_path *pa, int keep)`
-  - `cch_path_free` (function, line 449) `void cch_path_free(cch_path *pa)`
-  - `cch_element_style_path` (function, line 456) `css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet,
+  - `cch_path_new` (function, line 471) `cch_path *cch_path_new(void)`
+  - `path_truncate` (function, line 475) `static void path_truncate(cch_path *pa, int keep)`
+  - `cch_path_free` (function, line 482) `void cch_path_free(cch_path *pa)`
+  - `cch_element_style_path` (function, line 489) `css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet,
    ...`
-  - `cch_pseudo_style` (function, line 529) `css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which,
+  - `cch_pseudo_style` (function, line 562) `css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which,
             ...`
-  - `cch_element_style` (function, line 548) `css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)`
-  - `matches_in` (function, line 553) `static int matches_in(lxb_dom_element_t *el, const css_sel *sel, lxb_dom_element_t *scope)`
-  - `cch_element_matches` (function, line 572) `int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel)`
-  - `cch_element_matches_any` (function, line 576) `int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n)`
-  - `cch_element_matches_any_in` (function, line 580) `int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n,
+  - `cch_element_style` (function, line 581) `css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)`
+  - `matches_in` (function, line 586) `static int matches_in(lxb_dom_element_t *el, const css_sel *sel, lxb_dom_element_t *scope)`
+  - `cch_element_matches` (function, line 605) `int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel)`
+  - `cch_element_matches_any` (function, line 609) `int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n)`
+  - `cch_element_matches_any_in` (function, line 613) `int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n,
             ...`
-  - `cch_set_target` (function, line 594) `int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)`
-  - `CCH_TAG_MAX` (macro, line 15) `#define CCH_TAG_MAX`
-  - `CCH_ID_MAX` (macro, line 16) `#define CCH_ID_MAX`
-  - `CCH_CLASS_BUF` (macro, line 17) `#define CCH_CLASS_BUF`
-  - `CCH_MAX_CLASSES` (macro, line 18) `#define CCH_MAX_CLASSES`
-  - `CCH_CLASS_SPILL_MAX` (macro, line 21) `#define CCH_CLASS_SPILL_MAX`
-  - `CCH_MAX_ATTRS` (macro, line 22) `#define CCH_MAX_ATTRS`
-  - `CCH_ATTR_BUF` (macro, line 23) `#define CCH_ATTR_BUF`
-  - `CCH_ATTR_SPILL_MAX` (macro, line 24) `#define CCH_ATTR_SPILL_MAX`
-- Depends on: `include/css_chain.h`, `include/css_select.h`
+  - `cch_set_target` (function, line 627) `int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)`
+  - `cch_state_of` (function, line 636) `cch_state *cch_state_of(lxb_dom_node_t *doc_node)`
+  - `cch_state_matters` (function, line 645) `int cch_state_matters(const css_sheet *sheet, const cch_state *was, const cch_state *now)`
+  - `CCH_TAG_MAX` (macro, line 16) `#define CCH_TAG_MAX`
+  - `CCH_ID_MAX` (macro, line 17) `#define CCH_ID_MAX`
+  - `CCH_CLASS_BUF` (macro, line 18) `#define CCH_CLASS_BUF`
+  - `CCH_MAX_CLASSES` (macro, line 19) `#define CCH_MAX_CLASSES`
+  - `CCH_CLASS_SPILL_MAX` (macro, line 22) `#define CCH_CLASS_SPILL_MAX`
+  - `CCH_MAX_ATTRS` (macro, line 23) `#define CCH_MAX_ATTRS`
+  - `CCH_ATTR_BUF` (macro, line 24) `#define CCH_ATTR_BUF`
+  - `CCH_ATTR_SPILL_MAX` (macro, line 25) `#define CCH_ATTR_SPILL_MAX`
+- Depends on: `include/css_chain.h`, `include/css_select.h`, `include/flat_tree.h`
 
 ## src/css_color.c
 - Doc: normalize: Trims surrounding ASCII spaces and lowercases into out (CC_TOKEN_MAX bytes). *...
@@ -344,57 +354,65 @@ static const css_element *build_chain(lxb_dom_ele...`
 - Depends on: `include/css_color.h`
 
 ## src/css_computed.c
-- Doc: ccm_ua_display: The HTML Rendering UA sheet's `display` for a tag when the cascade declared none...
+- Doc: put_lp: if (alpha_pct == 0) return putf(out, cap, "rgba(%d, %d, %d, 0)", r, g, b); if (alpha_pct...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `ccm_prop` (struct, line 303)
+  - `ccm_prop` (struct, line 347)
   - `put` (function, line 9) `static size_t put(char *out, size_t cap, const char *s)`
   - `putf` (function, line 17) `static size_t putf(char *out, size_t cap, const char *fmt, ...)`
   - `put_rgb` (function, line 26) `static size_t put_rgb(char *out, size_t cap, int rgb, int alpha_pct)`
   - `put_len` (function, line 37) `static size_t put_len(char *out, size_t cap, int v, const char *unset_text)`
-  - `put_enum` (function, line 42) `static size_t put_enum(char *out, size_t cap, int v, const char *const *names, size_t n,
+  - `put_lp` (function, line 43) `static size_t put_lp(char *out, size_t cap, int v, int pm, const char *unset_text)`
+  - `put_enum` (function, line 50) `static size_t put_enum(char *out, size_t cap, int v, const char *const *names, size_t n,
         ...`
-  - `ccm_ua_display` (function, line 49) `const char *ccm_ua_display(const char *tag)`
-  - `f_display` (function, line 77) `static size_t f_display(const ccm_input *in, char *out, size_t cap)`
-  - `f_position` (function, line 98) `static size_t f_position(const ccm_input *in, char *out, size_t cap)`
-  - `f_visibility` (function, line 103) `static size_t f_visibility(const ccm_input *in, char *out, size_t cap)`
-  - `f_float` (function, line 108) `static size_t f_float(const ccm_input *in, char *out, size_t cap)`
-  - `f_clear` (function, line 113) `static size_t f_clear(const ccm_input *in, char *out, size_t cap)`
-  - `f_overflow_x` (function, line 118) `static size_t f_overflow_x(const ccm_input *in, char *out, size_t cap)`
-  - `f_overflow_y` (function, line 123) `static size_t f_overflow_y(const ccm_input *in, char *out, size_t cap)`
-  - `f_text_align` (function, line 128) `static size_t f_text_align(const ccm_input *in, char *out, size_t cap)`
-  - `f_box_sizing` (function, line 133) `static size_t f_box_sizing(const ccm_input *in, char *out, size_t cap)`
-  - `f_flex_direction` (function, line 138) `static size_t f_flex_direction(const ccm_input *in, char *out, size_t cap)`
-  - `f_flex_wrap` (function, line 143) `static size_t f_flex_wrap(const ccm_input *in, char *out, size_t cap)`
-  - `f_justify` (function, line 148) `static size_t f_justify(const ccm_input *in, char *out, size_t cap)`
-  - `f_align_items` (function, line 154) `static size_t f_align_items(const ccm_input *in, char *out, size_t cap)`
-  - `f_cursor` (function, line 160) `static size_t f_cursor(const ccm_input *in, char *out, size_t cap)`
-  - `f_white_space` (function, line 166) `static size_t f_white_space(const ccm_input *in, char *out, size_t cap)`
-  - `f_text_transform` (function, line 171) `static size_t f_text_transform(const ccm_input *in, char *out, size_t cap)`
-  - `f_font_style` (function, line 176) `static size_t f_font_style(const ccm_input *in, char *out, size_t cap)`
-  - `f_font_weight` (function, line 180) `static size_t f_font_weight(const ccm_input *in, char *out, size_t cap)`
-  - `f_font_family` (function, line 184) `static size_t f_font_family(const ccm_input *in, char *out, size_t cap)`
-  - `f_font_size` (function, line 208) `static size_t f_font_size(const ccm_input *in, char *out, size_t cap)`
-  - `f_line_height` (function, line 214) `static size_t f_line_height(const ccm_input *in, char *out, size_t cap)`
-  - `f_color` (function, line 220) `static size_t f_color(const ccm_input *in, char *out, size_t cap)`
-  - `f_background_color` (function, line 225) `static size_t f_background_color(const ccm_input *in, char *out, size_t cap)`
-  - `f_opacity` (function, line 231) `static size_t f_opacity(const ccm_input *in, char *out, size_t cap)`
-  - `f_z_index` (function, line 239) `static size_t f_z_index(const ccm_input *in, char *out, size_t cap)`
-  - `f_border_style` (function, line 244) `static size_t f_border_style(int v, char *out, size_t cap)`
-  - `NAME` (function, line 251) `static size_t NAME(const ccm_input *in, char *out, size_t cap)`
-  - `f_gap` (function, line 271) `static size_t f_gap(const ccm_input *in, char *out, size_t cap)`
-  - `f_border_top_style` (function, line 283) `static size_t f_border_top_style(const ccm_input *in, char *out, size_t cap)`
-  - `f_border_right_style` (function, line 286) `static size_t f_border_right_style(const ccm_input *in, char *out, size_t cap)`
-  - `f_border_bottom_style` (function, line 289) `static size_t f_border_bottom_style(const ccm_input *in, char *out, size_t cap)`
-  - `f_border_left_style` (function, line 292) `static size_t f_border_left_style(const ccm_input *in, char *out, size_t cap)`
-  - `f_flex_grow` (function, line 296) `static size_t f_flex_grow(const ccm_input *in, char *out, size_t cap)`
-  - `f_flex_shrink` (function, line 299) `static size_t f_flex_shrink(const ccm_input *in, char *out, size_t cap)`
-  - `ccm_get` (function, line 337) `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap)`
-  - `ccm_property_count` (function, line 350) `size_t ccm_property_count(void)`
-  - `ccm_property_name` (function, line 352) `const char *ccm_property_name(size_t i)`
-  - `LEN_FIELD` (macro, line 250) `#define LEN_FIELD(NAME, FIELD, UNSET)`
-  - `CCM_NPROPS` (macro, line 335) `#define CCM_NPROPS`
+  - `ccm_ua_display` (function, line 57) `const char *ccm_ua_display(const char *tag)`
+  - `f_display_own` (function, line 85) `static size_t f_display_own(const ccm_input *in, char *out, size_t cap)`
+  - `f_display` (function, line 108) `static size_t f_display(const ccm_input *in, char *out, size_t cap)`
+  - `f_position` (function, line 119) `static size_t f_position(const ccm_input *in, char *out, size_t cap)`
+  - `f_visibility` (function, line 124) `static size_t f_visibility(const ccm_input *in, char *out, size_t cap)`
+  - `f_float` (function, line 129) `static size_t f_float(const ccm_input *in, char *out, size_t cap)`
+  - `f_clear` (function, line 134) `static size_t f_clear(const ccm_input *in, char *out, size_t cap)`
+  - `f_overflow_x` (function, line 139) `static size_t f_overflow_x(const ccm_input *in, char *out, size_t cap)`
+  - `f_overflow_y` (function, line 144) `static size_t f_overflow_y(const ccm_input *in, char *out, size_t cap)`
+  - `f_text_align` (function, line 149) `static size_t f_text_align(const ccm_input *in, char *out, size_t cap)`
+  - `f_box_sizing` (function, line 154) `static size_t f_box_sizing(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_direction` (function, line 159) `static size_t f_flex_direction(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_wrap` (function, line 164) `static size_t f_flex_wrap(const ccm_input *in, char *out, size_t cap)`
+  - `f_justify` (function, line 169) `static size_t f_justify(const ccm_input *in, char *out, size_t cap)`
+  - `f_align_items` (function, line 175) `static size_t f_align_items(const ccm_input *in, char *out, size_t cap)`
+  - `f_cursor` (function, line 181) `static size_t f_cursor(const ccm_input *in, char *out, size_t cap)`
+  - `f_white_space` (function, line 187) `static size_t f_white_space(const ccm_input *in, char *out, size_t cap)`
+  - `f_text_transform` (function, line 192) `static size_t f_text_transform(const ccm_input *in, char *out, size_t cap)`
+  - `f_font_style` (function, line 197) `static size_t f_font_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_font_weight` (function, line 201) `static size_t f_font_weight(const ccm_input *in, char *out, size_t cap)`
+  - `f_font_family` (function, line 208) `static size_t f_font_family(const ccm_input *in, char *out, size_t cap)`
+  - `f_font_size` (function, line 232) `static size_t f_font_size(const ccm_input *in, char *out, size_t cap)`
+  - `f_line_height` (function, line 238) `static size_t f_line_height(const ccm_input *in, char *out, size_t cap)`
+  - `f_color` (function, line 244) `static size_t f_color(const ccm_input *in, char *out, size_t cap)`
+  - `f_background_color` (function, line 249) `static size_t f_background_color(const ccm_input *in, char *out, size_t cap)`
+  - `f_opacity` (function, line 255) `static size_t f_opacity(const ccm_input *in, char *out, size_t cap)`
+  - `f_z_index` (function, line 263) `static size_t f_z_index(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_style` (function, line 268) `static size_t f_border_style(int v, char *out, size_t cap)`
+  - `NAME` (function, line 275) `static size_t NAME(const ccm_input *in, char *out, size_t cap)`
+  - `put_size` (function, line 288) `static size_t put_size(char *out, size_t cap, int v, int pm)`
+  - `f_width` (function, line 291) `static size_t f_width(const ccm_input *in, char *out, size_t cap)`
+  - `f_height` (function, line 294) `static size_t f_height(const ccm_input *in, char *out, size_t cap)`
+  - `NAME` (function, line 299) `static size_t NAME(const ccm_input *in, char *out, size_t cap)`
+  - `f_gap` (function, line 309) `static size_t f_gap(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_top_style` (function, line 321) `static size_t f_border_top_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_right_style` (function, line 324) `static size_t f_border_right_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_bottom_style` (function, line 327) `static size_t f_border_bottom_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_left_style` (function, line 330) `static size_t f_border_left_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_grow` (function, line 334) `static size_t f_flex_grow(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_shrink` (function, line 337) `static size_t f_flex_shrink(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_basis` (function, line 340) `static size_t f_flex_basis(const ccm_input *in, char *out, size_t cap)`
+  - `ccm_get` (function, line 381) `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap)`
+  - `ccm_property_count` (function, line 394) `size_t ccm_property_count(void)`
+  - `ccm_property_name` (function, line 396) `const char *ccm_property_name(size_t i)`
+  - `LEN_FIELD` (macro, line 274) `#define LEN_FIELD(NAME, FIELD, UNSET)`
+  - `LP_FIELD` (macro, line 298) `#define LP_FIELD(NAME, FIELD, SLOT, UNSET)`
+  - `CCM_NPROPS` (macro, line 379) `#define CCM_NPROPS`
 - Depends on: `include/css_computed.h`
 
 ## src/css_counter.c

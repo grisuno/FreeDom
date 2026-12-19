@@ -267,8 +267,6 @@ static const char JRF_SHIM[] =
     "    acc(o,'validity',function(){ return {valid:true,valueMissing:false,typeMismatch:false,patternMismatch:false,tooLong:false,tooShort:false,rangeUnderflow:false,rangeOverflow:false,stepMismatch:false,badInput:false,customError:false}; });\n"
     "    fn(o,'setCustomValidity',function(){}); });\n"
     "  acc(P('FieldSet'),'elements',function(){ return list(arr(this.querySelectorAll('button,fieldset,input,object,output,select,textarea'))); });\n"
-    /* CSS-in-JS "speedy" mode writes through style.sheet. */
-    "  ['Style','Link'].forEach(function(n){ acc(P(n),'sheet',function(){ var l=d.styleSheets; for(var i=0;l&&i<l.length;i++) if(l[i].ownerNode===this) return l[i]; return null; }); });\n"
     "  acc(P('Script'),'async',function(){ return this.__async!==undefined?this.__async:(this.hasAttribute('async')||!this.isConnected); },\n"
     "    function(v){ v=!!v; Object.defineProperty(this,'__async',{value:v,writable:true,configurable:true}); if(v) this.setAttribute('async',''); else this.removeAttribute('async'); });\n"
     /* ElementInternals (HTML 4.13.7) for autonomous custom elements. */

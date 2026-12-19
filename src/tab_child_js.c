@@ -98,12 +98,27 @@ void child_scroll_margins(child_state *cs, dom_node_id h, double *top, double *b
     *bottom = 0.0;
     css_style st;
     double font_px = 0.0;
-    int inherited = -1;
-    if (child_computed_style(cs, h, &st, &font_px, &inherited) != 0) return;
+    int inherited = -1, item = 0;
+    if (child_computed_style(cs, h, &st, &font_px, &inherited, &item) != 0) return;
     if (st.scroll_margin_top != CSS_LEN_UNSET && st.scroll_margin_top != CSS_LEN_AUTO)
         *top = (double)st.scroll_margin_top;
     if (st.scroll_margin_bottom != CSS_LEN_UNSET && st.scroll_margin_bottom != CSS_LEN_AUTO)
         *bottom = (double)st.scroll_margin_bottom;
+}
+
+/* Without page script the element autofocus names still takes the focus (HTML 6.6.7). */
+static dom_node_id autofocus_node(const dom_index *idx) {
+    for (dom_node_id n = 0; idx != NULL && n < (dom_node_id)dom_node_count(idx); ++n) {
+        size_t len = 0, tl = 0;
+        if (dom_get_attribute(idx, n, "autofocus", &len) == NULL) continue;
+        const char *tag = dom_tag_name(idx, n, &tl);
+        int field = tag != NULL && ((tl == 5 && strncasecmp(tag, "input", tl) == 0)
+                                    || (tl == 8 && strncasecmp(tag, "textarea", tl) == 0));
+        if (!field || dom_get_attribute(idx, n, "disabled", &len) != NULL) continue;
+        const char *ty = dom_get_attribute(idx, n, "type", &len);
+        if (ty == NULL || len != 6 || strncasecmp(ty, "hidden", 6) != 0) return n;
+    }
+    return DOM_NODE_NONE;
 }
 
 /* The page's pending scroll request (spec/scroll_req.md): [SRQ_WIRE_N x int32] then, for
@@ -142,6 +157,7 @@ int write_scroll(int wfd, child_state *cs) {
         }
     }
     dom_node_id focus = (cs->js != NULL) ? jd_focus_node(cs->js) : DOM_NODE_NONE;
+    if (focus == DOM_NODE_NONE && !cs->last_run_js) focus = autofocus_node(cs->idx);
     int32_t rec[SRQ_WIRE_N];
     srq_encode(&r, rec);
     int rc = (tab_write_full(wfd, rec, sizeof rec) == 0
@@ -397,6 +413,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
         if (net && cs->webgl) (void)jgl_install(cs->js, child_gl_exec, cs);   /* spec/webgl.md */
         prof_lap("en-webgl", &ph);
         (void)jn_seal(cs->js);
+        (void)jnm_install(cs->js);
         prof_lap("js-seal", &ph);
         child_send_preview(wfd, cs, scripts, nscripts);
         prof_lap("preview", &ph);
@@ -729,6 +746,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                                cs->extern_css, cs->extern_css_len,
                                cs->last_viewport_w, child_sheets(cs), child_cq(cs), &(pv_node_ids){ child_node_id, cs }, &view) != PV_OK);
         if (pv_ok) { cs->view_gen = gen_at_build; cs->view_gen_ok = 1;
+                     child_state_drawn(cs, prof_now_ms() - pt2);
                      if (cs->js != NULL) (void)jc_take_dirty(cs->js);
                      child_attach_canvases(cs->js, view); }
         prof_lap("pv-build-styled", &pt2);

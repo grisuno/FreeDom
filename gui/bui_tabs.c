@@ -1,5 +1,5 @@
 /*
- * bui_tabs — about:preferences wiring (spec/settings_page.md), the tab strip state and the
+ * bui_tabs — navigation entry (do_load), the tab strip state and the
  * frame painting entry that composes chrome and content.
  */
 
@@ -8,110 +8,19 @@
 #include "bui_shared.h"
 
 
-/* --- about:preferences (spec/settings_page.md) --- */
-
-_Static_assert((int)STP_THEME_LIGHT == (int)UI_THEME_LIGHT && (int)STP_THEME_DARK == (int)UI_THEME_DARK
-               && (int)STP_THEME_SEPIA == (int)UI_THEME_SEPIA, "settings theme values mirror ui_theme_mode");
-_Static_assert((int)STP_JS_OFF == (int)JSP_OFF && (int)STP_JS_ALLOWLIST == (int)JSP_ALLOWLIST
-               && (int)STP_JS_ON == (int)JSP_ON, "settings JS values mirror jsp_mode");
-
-/* Forgets the persistent history (the bookmarks stay). */
-static void forget_history(browser_window *w) {
-    for (size_t h = 0; h < w->prefs.history_len; ++h) free(w->prefs.history[h]);
-    free(w->prefs.history);
-    w->prefs.history = NULL;
-    w->prefs.history_len = 0;
-}
-
-/* Applies a decoded settings submission (only ever with a matching token) and persists it. */
-static void apply_settings(browser_window *w, const stp_changes *c) {
-    if (c->set & STP_SET_THEME)  w->theme_mode = (int)c->theme;
-    if (c->set & STP_SET_FORCE)  w->force_theme = c->force_colors;
-    if (c->set & STP_SET_IMAGES) w->caps.images = (c->images != 0);
-    if (c->set & STP_SET_CSS)    w->caps.css = (c->author_css != 0);
-    if (c->set & STP_SET_READER) w->reader = c->reader;
-    if (c->set & STP_SET_JS)     w->js_mode = (jsp_mode)c->js;
-    if (c->set & STP_SET_TOR) {   /* one switch: Tor for .onion and for the clearnet */
-        w->net_cfg.tor_enabled = c->tor;
-        w->net_cfg.torify_clearnet = c->tor;
-    }
-    if (c->set & STP_SET_I2P)    w->net_cfg.i2p_enabled = c->i2p;
-    if (c->set & STP_SET_HISTORY) {
-        w->prefs.remember_history = c->remember_history;
-        if (!c->remember_history) forget_history(w);   /* Zero Knowledge: off also forgets */
-    }
-    if (c->clear_history) forget_history(w);
-    apply_theme(w);
-    profile_sync(w);
-}
-
-/* The snapshot about:preferences is built from. */
-static void settings_state_of(const browser_window *w, stp_state *st) {
-    memset(st, 0, sizeof *st);
-    st->cat = w->prefs_cat;
-    memcpy(st->token, w->prefs_token, sizeof st->token);
-    st->theme = (stp_theme)w->theme_mode;
-    st->force_colors = w->force_theme;
-    st->images = w->caps.images;
-    st->author_css = w->caps.css;
-    st->reader = w->reader;
-    st->js = (stp_js)w->js_mode;
-    st->remember_history = w->prefs.remember_history;
-    st->history_len = w->prefs.history_len;
-    st->bookmarks_len = w->prefs.bookmarks_len;
-    st->tor = w->net_cfg.tor_enabled;
-    st->i2p = w->net_cfg.i2p_enabled;
-    st->zoom_pct = w->zoom_pct;
-    st->n_allow = (w->hosts != NULL) ? hb_count(w->hosts, HB_LIST_ALLOW) : 0;
-    st->n_block = (w->hosts != NULL) ? hb_count(w->hosts, HB_LIST_BLOCK) : 0;
-    st->n_js = (w->js_hosts != NULL) ? hb_count(w->js_hosts, HB_LIST_ALLOW) : 0;
-    st->identity = &w->identity;
-}
-
-/* Shows about:preferences, first applying a submission whose token matches. keep_scroll >= 0
- * is the scroll of the settings page being re-submitted (an instant apply stays in place). */
-static void load_settings_page(browser_window *w, const char *query, double keep_scroll) {
-    stp_changes ch;
-    unsigned long ql = ab_query_len(query);
-    char *q = NULL;
-    if (query != NULL) {
-        if (ql == (unsigned long)-1) return;
-        q = (char *)malloc((size_t)ql + 1);
-        if (q == NULL) return;
-        memcpy(q, query, (size_t)ql);
-        q[ql] = '\0';
-    }
-    stp_parse(q, w->prefs_token, &ch);
-    w->prefs_cat = ch.cat;
-    unsigned rej = 0;
-    if (ch.token_ok) {
-        apply_settings(w, &ch);
-        if (ch.identity) {
-            rej = idn_apply_query(&w->identity, q);
-            identity_commit(w);
-        }
-    }
-    free(q);
-
+/* Shows about:preferences: the native panel (spec/settings_page.md). No document is loaded. */
+static void load_settings_page(browser_window *w, const char *query) {
     clear_doc(w);
+    set_cache(w, NULL, 0, NULL);
     w->scroll = 0.0; w->focused_input = -1;
     w->loading = 0;
-    w->config_page = 1;
-    stp_state st;
-    settings_state_of(w, &st);
-    char *html = (char *)malloc(STP_PAGE_MAX);
-    size_t hlen = (html != NULL) ? stp_render(&st, html, STP_PAGE_MAX) : 0;
-    if (hlen == 0) {
-        free(html);
-        set_cache(w, NULL, 0, NULL);
-        browser_set_page(&w->bs, NULL, "Could not build the settings page.", 1);
+    if (settings_open(w, query) != 0) {
+        browser_set_page(&w->bs, NULL, "Out of memory.", 1);
         return;
     }
-    set_cache(w, html, hlen, NULL);
+    w->config_page = 1;
+    browser_set_page(&w->bs, "Settings", "", 0);
     browser_set_url_bar(&w->bs, "about:preferences");
-    render_current(w);
-    if (ch.token_ok && keep_scroll >= 0.0) w->scroll = keep_scroll;
-    if (rej != 0) browser_set_status(&w->bs, "Some values were not valid and were ignored.", now_ms());
 }
 
 /* Starts a navigation. Network loads are ASYNCHRONOUS: prepare_fetch (pure, fast)
@@ -126,8 +35,6 @@ void do_load(browser_window *w, const char *url) {
     w->net_gen++;        /* new navigation: supersede any in-flight fetch */
     nav_supersede(w);
     w->menu_open = 0;
-    int was_settings = w->config_page;
-    double settings_scroll = w->scroll;
     w->config_page = 0;
     /* Only a network fetch keeps the history entry provisional (spec/browser.md 3c);
      * every other load lands before do_load returns. */
@@ -144,12 +51,9 @@ void do_load(browser_window *w, const char *url) {
         return;
     }
 
-    /* Internal settings page (spec/settings_page.md): HTML/CSS/JS of the browser's own, built
-     * pure and escaped and rendered by the confined pipeline like any page, with js + css and
-     * no network (webcaps internal). A submission carries the per-process form token; without
-     * it nothing is applied. An applied submission re-renders in place (same scroll). */
+    /* The browser's own settings: a native panel, not a page. The query only names a category. */
     if (internal == AB_PREFERENCES) {
-        load_settings_page(w, ab_query, was_settings ? settings_scroll : -1.0);
+        load_settings_page(w, ab_query);
         return;
     }
 
@@ -314,6 +218,7 @@ void tab_save(browser_window *w) {
     c->doc = w->doc;
     c->caps = w->caps;
     c->scroll = w->scroll;
+    c->config_page = w->config_page;
     c->content_total_h = w->content_total_h;
     c->inputs = w->inputs; c->input_count = w->input_count; c->focused_input = w->focused_input;
     c->images = w->images; c->image_count = w->image_count;
@@ -342,6 +247,7 @@ void tab_restore(browser_window *w) {
     set_doc(w, c->doc);
     w->caps = c->caps;
     w->scroll = c->scroll;
+    w->config_page = c->config_page;   /* the panel itself is one per window */
     w->content_total_h = c->content_total_h;
     w->inputs = c->inputs; w->input_count = c->input_count; w->focused_input = c->focused_input;
     w->images = c->images; w->image_count = c->image_count;
@@ -460,6 +366,7 @@ void tab_new(browser_window *w, const char *url) {
     w->bg_images = NULL; w->bg_image_count = 0;
     w->cur_html = NULL; w->cur_html_len = 0; w->cur_top = NULL; w->cur_rpolicy = RQM_RP_UNSET;
     w->scroll = 0.0; w->content_total_h = 0.0; w->loading = 0;
+    w->config_page = 0;
     w->caps = rdp_caps_safe();
     memset(&w->bs, 0, sizeof w->bs);
     if (browser_init(&w->bs) != BROWSER_OK) { browser_set_page(&w->bs, "Freedom", "", 0); }
@@ -631,7 +538,7 @@ void content_geometry(const browser_window *w, double *top, double *height) {
  * plain-text viewer (no document) keeps the theme's breathing room. side is
  * 1 = right, 3 = left (rd_doc.root_m order). */
 double page_gutter(const browser_window *w) {
-    return (w->doc != NULL) ? 0.0 : w->theme.content_margin;
+    return (w->doc != NULL || w->config_page) ? 0.0 : w->theme.content_margin;
 }
 
 static double page_side(const browser_window *w, int side) {

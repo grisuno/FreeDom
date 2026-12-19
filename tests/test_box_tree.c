@@ -191,6 +191,31 @@ static void test_flex_wrap_reverse_two_lines(void **state) {
     assert_true(dbl_eq(root.h, 55));
 }
 
+/* flex-direction:row-reverse: main start is the right edge, also for wrapping and auto margins. */
+static void test_flex_row_reverse(void **state) {
+    (void)state;
+    bt_node kids[3] = {
+        { .display = BX_DISPLAY_BLOCK, .content_h = 20, .basis = 100 },
+        { .display = BX_DISPLAY_BLOCK, .content_h = 20, .basis = 80 },
+        { .display = BX_DISPLAY_BLOCK, .content_h = 20, .basis = 60 },
+    };
+    bt_node root = { .display = BX_DISPLAY_FLEX, .wrap = 1, .row_reverse = 1, .gap = 10,
+                     .children = kids, .child_count = 3 };
+    assert_int_equal(bt_layout(&root, 300), BT_OK);
+    assert_rect(&kids[0], 200, 0, 100, 20);
+    assert_rect(&kids[1], 110, 0, 80, 20);
+    assert_rect(&kids[2], 40, 0, 60, 20);
+    assert_int_equal(bt_layout(&root, 200), BT_OK);
+    assert_rect(&kids[1], 10, 0, 80, 20);
+    assert_rect(&kids[2], 140, 30, 60, 20);       /* the last item wraps, at the right */
+    root.wrap = 0;
+    kids[1].mauto = BT_MAUTO_LEFT;                 /* free space between 2 and 3 */
+    assert_int_equal(bt_layout(&root, 300), BT_OK);
+    assert_rect(&kids[1], 110, 0, 80, 20);
+    assert_rect(&kids[2], 0, 0, 60, 20);
+    assert_int_equal(kids[1].mauto, BT_MAUTO_LEFT);
+}
+
 static void test_flex_wrap_row_gap_distinct_from_gap(void **state) {
     (void)state;
     bt_node kids[3] = {
@@ -1107,8 +1132,36 @@ static void test_flex_single_line_definite_height(void **state) {
     assert_rect(&kids[1], 50, 0, 50, 40);
     root.inner_h = 300;
     root.wrap = 1;
+    root.align_content = CSS_AK_START;
     assert_int_equal(bt_layout(&root, 200), BT_OK);
     assert_rect(&kids[0], 0, 0, 50, 40);
+}
+
+/* The lines of a wrapping row share a definite height by align-content (Box Alignment 5.3). */
+static void test_flex_align_content(void **state) {
+    (void)state;
+    static const struct { int ak; double y0, y1, h; } c[] = {
+        { CSS_AK_UNSET, 0, 60, 60 }, { CSS_AK_STRETCH, 0, 60, 60 }, { CSS_AK_START, 0, 20, 20 },
+        { CSS_AK_CENTER, 40, 60, 20 }, { CSS_AK_END, 80, 100, 20 }, { CSS_AK_SPACE_BETWEEN, 0, 100, 20 },
+        { CSS_AK_SPACE_AROUND, 20, 80, 20 }, { CSS_AK_SPACE_EVENLY, 80.0 / 3, 20 + 160.0 / 3, 20 },
+    };
+    for (size_t i = 0; i < sizeof c / sizeof c[0]; ++i) {
+        for (int rev = 0; rev < 2; ++rev) {
+            bt_node kids[2] = {
+                { .display = BX_DISPLAY_BLOCK, .basis = 80, .content_h = 20, .align = BT_ALIGN_STRETCH },
+                { .display = BX_DISPLAY_BLOCK, .basis = 80, .content_h = 20, .align = BT_ALIGN_STRETCH },
+            };
+            bt_node root = { .display = BX_DISPLAY_FLEX, .inner_h = 120, .wrap = 1, .wrap_reverse = rev,
+                             .align_content = c[i].ak, .children = kids, .child_count = 2 };
+            assert_int_equal(bt_layout(&root, 100), BT_OK);
+            assert_true(dbl_eq(root.h, 120));
+            for (int k = 0; k < 2; ++k) {
+                double y = (k == 0) ? c[i].y0 : c[i].y1;
+                assert_true(dbl_eq(kids[k].h, c[i].h));
+                assert_true(dbl_eq(kids[k].y, rev ? 120 - y - c[i].h : y));
+            }
+        }
+    }
 }
 
 /* justify-self in a grid area (Box Alignment 6.1): an item with a fit width
@@ -1394,6 +1447,7 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_grid_justify_self),
         cmocka_unit_test(test_flex_single_line_definite_height),
+        cmocka_unit_test(test_flex_align_content),
         cmocka_unit_test(test_null_root),
         cmocka_unit_test(test_leaf),
         cmocka_unit_test(test_leaf_with_padding),
@@ -1402,6 +1456,7 @@ int main(void) {
         cmocka_unit_test(test_flex_gap_and_justify_center),
         cmocka_unit_test(test_flex_wrap_two_lines),
         cmocka_unit_test(test_flex_wrap_reverse_two_lines),
+        cmocka_unit_test(test_flex_row_reverse),
         cmocka_unit_test(test_flex_nowrap_default_single_line_unchanged),
         cmocka_unit_test(test_flex_wrap_row_gap_distinct_from_gap),
         cmocka_unit_test(test_flex_cross_axis_align),

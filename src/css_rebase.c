@@ -238,13 +238,8 @@ static void sheet_reparse(css_sheet *sh, const char *s, size_t n,
  * rules are included. */
 static double sheet_root_font_px(const css_sheet *sh, const css_media *m) {
     css_style root = css_resolve(sh, "html", NULL, NULL, 0, m->root_style, 0);
-    if (root.font_scale <= 0) return 16.0;
-    /* font_scale is a whole percent, a 0.16px quantum: 62.5% reads back as 63, 10.08px,
-     * and every rem length of the page came out 1% long. A size within half a quantum of
-     * a whole pixel is that whole pixel. */
-    double px = 16.0 * (double)root.font_scale / 100.0;
-    double whole = (double)(long)(px + 0.5);
-    return (whole >= 1.0 && px - whole < 0.081 && whole - px < 0.081) ? whole : px;
+    if (root.font_scale <= 0) return CL_INITIAL_FONT_SIZE;
+    return CL_INITIAL_FONT_SIZE * (double)root.font_scale / CSS_FONT_ONE;
 }
 
 char *strip_comments(const char *text, size_t len, size_t *outlen) {
@@ -443,6 +438,62 @@ static const char *content_attr_of(const css_element *el, const char *name) {
     return NULL;
 }
 
+/* The CSS_INH_* bit of a slot, 0 for the ones that inherit on their own or that nobody copies. */
+static unsigned inherit_bit(int slot) {
+    switch (slot) {
+        case P_BOXSIZING:     return CSS_INH_BOX_SIZING;
+        case P_BG:            return CSS_INH_BACKGROUND;
+        case P_WIDTH:         return CSS_INH_WIDTH;
+        case P_HEIGHT:        return CSS_INH_HEIGHT;
+        case P_MINHEIGHT:     return CSS_INH_MIN_HEIGHT;
+        case P_MAXHEIGHT:     return CSS_INH_MAX_HEIGHT;
+        case P_MAXWIDTH:      return CSS_INH_MAX_WIDTH;
+        case P_OPACITY:       return CSS_INH_OPACITY;
+        case P_BORDER_RADIUS: return CSS_INH_RADIUS_TL;
+        case P_RADIUS_TR:     return CSS_INH_RADIUS_TR;
+        case P_RADIUS_BR:     return CSS_INH_RADIUS_BR;
+        case P_RADIUS_BL:     return CSS_INH_RADIUS_BL;
+        case P_PAD_TOP:       return CSS_INH_PAD_TOP;
+        case P_PAD_RIGHT:     return CSS_INH_PAD_RIGHT;
+        case P_PAD_BOTTOM:    return CSS_INH_PAD_BOTTOM;
+        case P_PAD_LEFT:      return CSS_INH_PAD_LEFT;
+        case P_MARGIN_TOP:    return CSS_INH_MARGIN_TOP;
+        case P_MARGIN_RIGHT:  return CSS_INH_MARGIN_RIGHT;
+        case P_MARGIN_BOTTOM: return CSS_INH_MARGIN_BOTTOM;
+        case P_MARGIN_LEFT:   return CSS_INH_MARGIN_LEFT;
+        default:              return 0;
+    }
+}
+
+void css_inherit_from(css_style *st, const css_style *parent) {
+    unsigned in = st->inherit;
+    st->inherit = 0;
+    if (in == 0 || parent == NULL) return;
+#define INH_LEN(bit, field, slot) \
+    if (in & (bit)) { st->field = parent->field; st->pct[slot] = parent->pct[slot]; }
+    if (in & CSS_INH_BOX_SIZING) st->box_sizing = parent->box_sizing;
+    if (in & CSS_INH_OPACITY) st->opacity = parent->opacity;
+    if (in & CSS_INH_BACKGROUND) { st->background = parent->background; st->bg_alpha = parent->bg_alpha; }
+    INH_LEN(CSS_INH_WIDTH, width, CSS_PCT_WIDTH)
+    INH_LEN(CSS_INH_HEIGHT, height, CSS_PCT_HEIGHT)
+    INH_LEN(CSS_INH_MIN_HEIGHT, min_height, CSS_PCT_MIN_HEIGHT)
+    INH_LEN(CSS_INH_MAX_HEIGHT, max_height, CSS_PCT_MAX_HEIGHT)
+    INH_LEN(CSS_INH_MAX_WIDTH, max_width, CSS_PCT_MAX_WIDTH)
+    INH_LEN(CSS_INH_RADIUS_TL, border_radius, CSS_PCT_RADIUS_TL)
+    INH_LEN(CSS_INH_RADIUS_TR, border_radius_tr, CSS_PCT_RADIUS_TR)
+    INH_LEN(CSS_INH_RADIUS_BR, border_radius_br, CSS_PCT_RADIUS_BR)
+    INH_LEN(CSS_INH_RADIUS_BL, border_radius_bl, CSS_PCT_RADIUS_BL)
+    INH_LEN(CSS_INH_PAD_TOP, pad_top, CSS_PCT_PAD_TOP)
+    INH_LEN(CSS_INH_PAD_RIGHT, pad_right, CSS_PCT_PAD_RIGHT)
+    INH_LEN(CSS_INH_PAD_BOTTOM, pad_bottom, CSS_PCT_PAD_BOTTOM)
+    INH_LEN(CSS_INH_PAD_LEFT, pad_left, CSS_PCT_PAD_LEFT)
+    INH_LEN(CSS_INH_MARGIN_TOP, margin_top, CSS_PCT_MARGIN_TOP)
+    INH_LEN(CSS_INH_MARGIN_RIGHT, margin_right, CSS_PCT_MARGIN_RIGHT)
+    INH_LEN(CSS_INH_MARGIN_BOTTOM, margin_bottom, CSS_PCT_MARGIN_BOTTOM)
+    INH_LEN(CSS_INH_MARGIN_LEFT, margin_left, CSS_PCT_MARGIN_LEFT)
+#undef INH_LEN
+}
+
 void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
                         const css_decl *d,
                         int spec, int layer, int ord, const char (*urltab)[CSS_URL_MAX],
@@ -490,6 +541,10 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
          * lower-specificity rule from writing the slot afterwards. The font-relative
          * and value caches are cleared so the font-size fold cannot re-apply a
          * coefficient belonging to the declaration this one just beat. */
+        {
+            unsigned ib = inherit_bit(slot);
+            o->inherit = (ib != 0 && d->inherit) ? (o->inherit | ib) : (o->inherit & ~ib);
+        }
         if (d->wide) {
             if (wem != NULL) wem[slot] = 0;
             /* A LOSER that won the slot earlier may already have written the field,
@@ -571,7 +626,8 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
             case P_FONTSIZE: o->font_scale = d->ival; break;
             case P_FONTABS:  o->font_abs = d->ival; break;
             case P_LINEHEIGHT: o->line_scale = d->ival; break;
-            case P_WEIGHT:   o->bold = d->ival; break;
+            case P_WEIGHT:   o->bold = d->ival >= 0 ? d->ival >= CSS_WEIGHT_BOLD_MIN : -1;
+                             o->weight = d->ival > 0 ? d->ival : 0; break;
             case P_STYLE:    o->italic = d->ival; break;
             case P_TEXTDECO:       o->text_decoration = d->ival; break;
             case P_TEXTDECO_COLOR: o->text_decoration_color = d->ival; break;
@@ -931,7 +987,7 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
  * This element's computed font-size in px: the cascade result applied to the
  * inherited value (CSS Fonts 4.4, CSS 2.1 15.7).
  *
- * font_scale is a percentage and font_abs says what of -- an ABSOLUTE size
+ * font_scale is a share (CSS_FONT_ONE) and font_abs says what of -- an ABSOLUTE size
  * (px/pt/rem/keyword) is a percentage of the CSS initial size, a RELATIVE one
  * (em/%/smaller/larger) a percentage of the INHERITED size. font_scale == 0
  * means the element declared no font-size at all, so it inherits unchanged.
@@ -941,7 +997,7 @@ double css_computed_font_size(const css_style *o, double inherited_px) {
     if (!(inherited_px > 0.0)) inherited_px = CL_INITIAL_FONT_SIZE;
     if (o->font_scale == 0) return inherited_px;
     double base = o->font_abs ? CL_INITIAL_FONT_SIZE : inherited_px;
-    double fs = base * (double)o->font_scale / 100.0;
+    double fs = base * (double)o->font_scale / CSS_FONT_ONE;
     if (!isfinite(fs) || fs <= 0.0) return inherited_px;
     if (fs > (double)CSS_FONT_SIZE_MAX) fs = (double)CSS_FONT_SIZE_MAX;
     return fs;

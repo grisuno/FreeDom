@@ -6,7 +6,7 @@
 
 - **Enums:** [`hb_list`](#hb_list), [`hb_decision`](#hb_decision), [`hb_status`](#hb_status)
 - **Type Aliases:** [`hb_set`](#hb_set)
-- **Functions:** [`hb_new`](#hb_new), [`hb_free`](#hb_free), [`walked`](#walked), [`hb_is_allowlisted`](#hb_is_allowlisted), [`hb_count`](#hb_count)
+- **Functions:** [`hb_new`](#hb_new), [`hb_free`](#hb_free), [`walked`](#walked), [`hb_is_allowlisted`](#hb_is_allowlisted), [`hb_count`](#hb_count), [`hb_each`](#hb_each), [`hb_lists`](#hb_lists)
 
 ## Type Diagram
 
@@ -138,7 +138,7 @@ Idempotent and safe on NULL.
 
 ### `walked`
 
-`function` | [include/hostblock.h:65](../../include/hostblock.h#L65)
+`function` | [include/hostblock.h:66](../../include/hostblock.h#L66)
 
 ```c
 * walked (the host, then without its first label, ...): any suffix on the allowlist * => HB_ALLOW (allow wins, covers subdomains);
@@ -160,7 +160,7 @@ Idempotent and safe on NULL.
 
 ### `hb_is_allowlisted`
 
-`function` | [include/hostblock.h:75](../../include/hostblock.h#L75)
+`function` | [include/hostblock.h:76](../../include/hostblock.h#L76)
 
 ```c
 int hb_is_allowlisted(const hb_set *s, const char *host);
@@ -187,7 +187,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `hb_count`
 
-`function` | [include/hostblock.h:85](../../include/hostblock.h#L85)
+`function` | [include/hostblock.h:86](../../include/hostblock.h#L86)
 
 ```c
 size_t hb_count(const hb_set *s, hb_list list);
@@ -205,5 +205,50 @@ Number of unique domains on the given list (for tests/diagnostics).
 | `list` | `hb_list` |  |  |
 
 **Returns:** `size_t`
+
+---
+
+<a id="hb_each"></a>
+
+### `hb_each`
+
+`function` | [include/hostblock.h:90](../../include/hostblock.h#L90)
+
+```c
+void hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `hb_set *` |  |  |
+| `list` | `hb_list` |  |  |
+| `fn` | `hb_visit` |  |  |
+| `ctx` | `void *` |  |  |
+
+---
+
+<a id="hb_lists"></a>
+
+### `hb_lists`
+
+`function` | [include/hostblock.h:93](../../include/hostblock.h#L93)
+
+```c
+int hb_lists(const hb_set *s, hb_list list, const char *host);
+```
+
+1 when the list holds exactly this domain (no suffix walk).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `hb_set *` |  |  |
+| `list` | `hb_list` |  |  |
+| `host` | `char *` |  |  |
+
+**Returns:** `int`
 
 ---

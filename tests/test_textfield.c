@@ -137,6 +137,28 @@ static void test_full_fails_closed(void **state) {
     assert_string_equal(tf_text(&g), "seed");
 }
 
+/* A caret step and a deletion cover one whole character: half an "n with tilde" is not text. */
+static void test_steps_whole_characters(void **state) {
+    (void)state;
+    tf_field f;
+    tf_init(&f);
+    assert_int_equal(tf_set(&f, "a\xC3\xB1\xE2\x82\xAC\xF0\x9F\x98\x80"), TF_OK);   /* a, n-tilde, euro, emoji */
+    tf_backspace(&f);
+    assert_string_equal(tf_text(&f), "a\xC3\xB1\xE2\x82\xAC");
+    tf_move(&f, -1);
+    assert_int_equal(tf_cursor(&f), 3);
+    tf_move(&f, -1);
+    assert_int_equal(tf_cursor(&f), 1);
+    tf_move(&f, 2);
+    assert_int_equal(tf_cursor(&f), 6);
+    tf_move(&f, -2);
+    tf_delete(&f);
+    assert_string_equal(tf_text(&f), "a\xE2\x82\xAC");
+    assert_int_equal(tf_set(&f, "\x80\x80\x80\x80\x80\x80"), TF_OK);   /* malformed: still progresses */
+    for (int i = 0; i < 6; ++i) tf_backspace(&f);
+    assert_int_equal(tf_len(&f), 0);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_init_and_accessors),
@@ -146,6 +168,7 @@ int main(void) {
         cmocka_unit_test(test_backspace_delete),
         cmocka_unit_test(test_move_saturates),
         cmocka_unit_test(test_full_fails_closed),
+        cmocka_unit_test(test_steps_whole_characters),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

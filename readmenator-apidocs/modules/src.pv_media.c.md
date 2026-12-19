@@ -436,8 +436,6 @@ pv_input_type classify_input(const char *type)
 
 **Returns:** `pv_input_type`
 
-*Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
-
 ---
 
 ## Macros

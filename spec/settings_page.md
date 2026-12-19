@@ -1,69 +1,63 @@
-# settings_page (`stp_`) — `about:preferences`
+# settings_page (`stp_`) — `about:preferences`, panel nativo
 
-Módulo puro: construye la página de ajustes (HTML + CSS + JS propios, todo escapado) desde
-una instantánea del estado, y decodifica lo que esa página envía. Sustituye al formulario
-plano de `about:config` (`idn_render_page`), que sigue como alias.
+Módulo puro: modelo, geometría y hit-test del panel de ajustes. **No es una página web**: lo pinta
+la ventana con Cairo (`gui/bui_settings.c`), como el menú y el panel del sitio.
 
-## Por qué
+## Por qué (decisión del dueño, 2026-12-18)
 
-Los ajustes persistentes vivían como casillas en el menú hamburguesa y la identidad en una
-página sin estilo. Firefox: los ajustes son una página HTML/JS con categorías a la izquierda,
-aplicación instantánea y buscador. Freedom hace lo mismo **sin** abrir capacidades nuevas.
+Los ajustes eran HTML/CSS/JS del propio navegador renderizado por el worker confinado. Al primer
+fallo (worker caído, tope del formulario, CSS sin aplicar) se veía una página web rota, no una
+aplicación; y las listas de sitios solo se editaban en archivos. Un panel nativo:
+
+- no depende del worker, del parser ni de la red: no tiene forma de «no cargar»;
+- no tiene superficie de ataque: desaparecen el formulario, el token por proceso, el decodificador
+  de consultas y el perfil de capacidades `internal` de `webcaps`. Una URL
+  `about:preferences?js=on` **no tiene forma de cambiar nada**: solo `?cat=` elige la categoría;
+- administra lo que antes vivía en archivos o variables de entorno.
 
 ## Categorías
 
-`general` (apariencia, contenido), `privacy` (JavaScript, historial, sitios, auto-allow de
-CDN, garantías fijas), `network` (Tor, I2P), `identity` (User-Agent, idiomas, geolocalización
-fija), `about` (motor y versión). Una sola visible; la barra lateral cambia de categoría.
+`general` (tema, colores, contenido, zoom, desplazamiento suave), `sites` (allow.conf / js.conf /
+block.conf: buscar, añadir, quitar), `privacy` (JavaScript, historial, caché, auto-allow, garantías
+fijas), `network` (Tor, I2P, huella TLS de navegador), `identity` (UA, idiomas, ubicación),
+`extensions` (activar/desactivar, opciones), `about` (motor y atajos).
 
 ## Contrato
 
 ```c
-size_t   stp_render(const stp_state *s, char *out, size_t cap);   /* 0 = no cabe / error */
-void     stp_parse(const char *query, const char *token, stp_changes *out);
-stp_cat  stp_cat_from_name(const char *name, size_t n);
-int      stp_token_ok(const char *a, const char *b);              /* tiempo constante */
+void  stp_build(const stp_state *s, double w, double scroll,
+                stp_measure m, void *ctx, stp_layout *out);
+const stp_item *stp_hit(const stp_layout *l, double x, double y);   /* solo interactivos */
+int   stp_step(const stp_layout *l, int from, int dir);             /* foco con Tab */
+int   stp_find(const stp_layout *l, stp_act act, int arg);
+size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);
+stp_cat stp_cat_from_query(const char *query);
 ```
 
-- `stp_render` escapa TODO texto que no sea literal del módulo (UA, idiomas, nombres de host):
-  `& < > " '`. Nunca escribe más de `cap` bytes; si no cabe devuelve 0 y `out[0] = '\0'`.
-- Cada categoría con casillas es su propio formulario y lleva `f=<categoría>` («formulario
-  completo de esa categoría»: una casilla ausente de ESA categoría significa APAGADA; las de
-  otras categorías no se tocan). Hay además dos formularios de acción (borrar historial,
-  restablecer identidad). Todos llevan `tok`.
-- `stp_parse` es fail-closed: sin `tok` correcto (`STP_TOKEN_LEN` hex, comparado en tiempo
-  constante) **no aplica nada**; solo devuelve la categoría a mostrar. Un valor desconocido de
-  un campo enumerado (`theme`, `js`) lo deja sin cambiar. Las claves de identidad (`ua`,
-  `lang`, `lat`, `lon`, `acc`, `aa*`) se marcan para que el llamador las pase a
-  `idn_apply_query` (dueño de su validación).
+- **Una sola geometría** para pintor, puntero y teclado. Coordenadas relativas a la esquina del área
+  de contenido. La barra lateral es fija; el resto se desplaza (`item.fixed`, `y` ya sin `scroll`).
+- **Dado** un ancho < `STP_COMPACT_W`, **entonces** la barra lateral muestra solo iconos y no hay buscador.
+- **Dado** texto en el buscador, **entonces** se muestran los grupos de TODAS las categorías que lo
+  contienen (título, ayuda o filas; sin distinguir mayúsculas), cada uno bajo su categoría.
+- **Dado** un conjunto de hosts mayor que `STP_MAX_HOSTS`, **entonces** se listan los primeros y se
+  dice cuántos faltan: se escribe para filtrar.
+- Nunca escribe más de `STP_MAX_ITEMS` elementos; tamaños no finitos o negativos cuentan como 1.
+- Dos elementos interactivos nunca se solapan; `stp_hit` devuelve el que contiene el punto o NULL.
 
 ## Aplicación
 
-- El llamador (ventana) aplica `stp_changes` sobre su estado real y persiste el perfil.
-- Un clic en una casilla o radio de la página interna envía su formulario en el acto
-  (aplicación instantánea); un campo de texto se aplica con `Enter` o con *Save*.
-- El envío **no** crea entrada de historial: la entrada sigue siendo `about:preferences`
-  (con la categoría), así Atrás/Recargar nunca re-aplican un envío viejo.
+Todo interruptor o radio se aplica al pulsarlo y se guarda en el perfil cifrado. La identidad se
+aplica con *Save* o `Enter`; un valor inválido se dice **junto al botón** y el anterior se conserva.
+`Tab`/`Mayús+Tab` mueven el foco, `Espacio`/`Enter` activan, `Ctrl+F` va al buscador, `Esc` lo vacía.
 
-## Seguridad (Dado-Cuando-Entonces)
+## Listas de sitios
 
-- **Dado** una página remota, **cuando** enlaza o redirige a `about:preferences?tok=…&js=on`,
-  **entonces** nada cambia: `ln_resolve` bloquea `about:` y, además, el token es por proceso
-  (aleatorio, `getrandom`) y solo vive en el DOM de la página interna.
-- **Dado** `about:preferences?js=on` tecleado por el usuario sin token, **entonces** se muestra
-  la página y no se aplica nada.
-- **Dado** la página interna, **entonces** su JS corre en el worker confinado como cualquier
-  otro, **sin red** (`wc_derive` con `internal`: js + css, nunca net/cookies/imágenes).
-- **Dado** un host con `<script>` en `allow.conf` (texto controlado por el usuario o por el
-  auto-allow), **entonces** se muestra escapado, nunca como marcado.
-
-## JS de la página
-
-Mejora progresiva: sin JS la página funciona (enlaces de categoría recargan la página,
-casillas aplican al clic). Con JS: cambio de categoría sin recarga (actualiza el campo oculto
-`cat`) y «Find in Settings», que filtra las filas por texto en todas las categorías.
+Las listas son acumulativas (`$FREEDOM_HOSTS_DIR`, `~/.config/freedom`, las del paquete). Quitar un
+host de una lista de solo lectura exige decir «no»: una línea `!host` en el archivo del usuario lo
+anula en esa lista **venga de donde venga** (`spec/hostblock.md`). Añadir un host borra su `!host`;
+quitarlo borra sus líneas propias y solo escribe `!host` si sigue estando en otra. La reescritura es
+atómica (temporal + `rename`, 0600) y conserva comentarios y las demás líneas (`he_rewrite`, puro).
 
 ## Fuera de alcance
 
-Editar/quitar hosts de las listas (se ven; se añaden desde el panel del sitio y los atajos),
-`<select>` desplegable, ajustes de la consola Freebug.
+Selección de texto con el ratón en los campos, reordenar listas, atajos configurables.

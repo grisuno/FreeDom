@@ -1,5 +1,45 @@
-# Subsystem: src (page 6 of 15)
+# Subsystem: src (page 6 of 16)
 Previous: [KB_src_p5.md](KB_src_p5.md)
+
+## src/fmp4.c
+- Doc: span: } if (is(&b, "tkhd")) tkhd(t, &b, w, h); else if (is(&b, "mdhd")) mdhd(t, &b); else if...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `box` (struct, line 25)
+  - `walk` (struct, line 57)
+  - `span` (struct, line 149)
+  - `boxes` (type_alias, line 56) `typedef struct walk { int boxes;`
+  - `hi` (type_alias, line 149) `typedef struct span { int64_t dts, lo, hi;`
+  - `be32` (function, line 19) `static uint32_t be32(const uint8_t *p)`
+  - `be64` (function, line 22) `static uint64_t be64(const uint8_t *p)`
+  - `flags24` (function, line 23) `static uint32_t flags24(const uint8_t *p)`
+  - `box_at` (function, line 29) `static int box_at(const uint8_t *p, size_t n, box *b)`
+  - `is` (function, line 46) `static int is(const box *b, const char *t)`
+  - `to_us` (function, line 49) `static int to_us(int64_t v, uint32_t timescale, int64_t *out)`
+  - `mvhd` (function, line 59) `static void mvhd(walk *wk, const box *b)`
+  - `mehd` (function, line 69) `static void mehd(walk *wk, const box *b)`
+  - `tkhd` (function, line 77) `static void tkhd(f4_track *t, const box *b, uint32_t *w, uint32_t *h)`
+  - `mdhd` (function, line 85) `static void mdhd(f4_track *t, const box *b)`
+  - `elst` (function, line 92) `static void elst(f4_track *t, const box *b)`
+  - `track_by_id` (function, line 102) `static f4_track *track_by_id(f4_init *in, uint32_t id)`
+  - `moov_walk` (function, line 108) `static void moov_walk(walk *wk, const uint8_t *p, size_t n, int depth, f4_track *t, uint32_t *w, ...`
+  - `add_ok` (function, line 151) `static int add_ok(int64_t a, int64_t b, int64_t *out)`
+  - `trun` (function, line 157) `static int trun(span *s, const box *b, uint32_t dflt)`
+  - `traf` (function, line 194) `static int traf(const uint8_t *p, size_t n, f4_init *in, f4_seg *seg, int *any)`
+  - `media` (function, line 231) `static f4_kind media(const box *moof, f4_init *in, f4_seg *seg)`
+  - `f4_next` (function, line 244) `f4_kind f4_next(const uint8_t *d, size_t n, f4_init *init, f4_seg *seg)`
+  - `US_PER_S` (macro, line 8) `#define US_PER_S`
+  - `TRUN_DATA_OFFSET` (macro, line 9) `#define TRUN_DATA_OFFSET`
+  - `TRUN_FIRST_FLAGS` (macro, line 10) `#define TRUN_FIRST_FLAGS`
+  - `TRUN_DURATION` (macro, line 11) `#define TRUN_DURATION`
+  - `TRUN_SIZE` (macro, line 12) `#define TRUN_SIZE`
+  - `TRUN_FLAGS` (macro, line 13) `#define TRUN_FLAGS`
+  - `TRUN_CTS` (macro, line 14) `#define TRUN_CTS`
+  - `TFHD_BASE_OFFSET` (macro, line 15) `#define TFHD_BASE_OFFSET`
+  - `TFHD_DESC_INDEX` (macro, line 16) `#define TFHD_DESC_INDEX`
+  - `TFHD_DURATION` (macro, line 17) `#define TFHD_DURATION`
+- Depends on: `include/fmp4.h`
 
 ## src/form.c
 - Doc: put_char: No I/O, no global state.
@@ -281,6 +321,30 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/gl_wire.h`, `include/gpu_proc.h`, `include/os_sandbox.h`
 
+## src/grid_tracks.c
+- Doc: track_reads: } else if (t == CSS_TRACK_MAX_CONTENT) { r.lo = r.hi = SK_MAX; } else if (t > 0 &&...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `gtk_track` (struct, line 10)
+  - `size_kind` (enum, line 8)
+  - `hi` (type_alias, line 9) `typedef struct gtk_track { size_kind lo, hi;`
+  - `track_of` (function, line 15) `static gtk_track track_of(gtk_mode mode, double avail, const int *track, const int *minv,
+       ...`
+  - `track_reads` (function, line 44) `static unsigned track_reads(gtk_mode mode, gtk_track t)`
+  - `gtk_needs` (function, line 52) `unsigned gtk_needs(gtk_mode mode, const int *track, const int *minv, size_t ntrack, size_t ncols,...`
+  - `min_ask` (function, line 61) `static double min_ask(const gtk_item *it, size_kind lo)`
+  - `span_of` (function, line 67) `static size_t span_of(const gtk_item *it, size_t ncols)`
+  - `spanning_item` (function, line 74) `static void spanning_item(const gtk_track *t, const gtk_item *it, size_t sp, double gap,
+        ...`
+  - `fr_size` (function, line 106) `static double fr_size(const gtk_track *t, const double *base, size_t n, double space)`
+  - `grow_to_limits` (function, line 124) `static void grow_to_limits(double *base, const double *limit, size_t n, double free_px)`
+  - `gtk_columns` (function, line 140) `double gtk_columns(gtk_mode mode, double avail, size_t ncols, double gap,
+                   cons...`
+  - `GTK_INF` (macro, line 5) `#define GTK_INF`
+  - `GTK_EPS` (macro, line 6) `#define GTK_EPS`
+- Depends on: `include/css.h`, `include/grid_tracks.h`
+
 ## src/group_index.c
 - Doc: group_index (gi_) -- spec/group_index.md.
 - Layer: utility
@@ -349,21 +413,25 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
 - Symbols:
   - `hb_table` (struct, line 24)
   - `hb_set` (struct, line 30)
-  - `table_probe` (function, line 38) `static size_t table_probe(const hb_table *t, const char *key, size_t klen)`
-  - `table_grow` (function, line 49) `static int table_grow(hb_table *t, size_t newcap)`
-  - `table_insert` (function, line 71) `static int table_insert(hb_table *t, const char *key, size_t klen)`
-  - `table_contains` (function, line 92) `static int table_contains(const hb_table *t, const char *key)`
-  - `table_free` (function, line 98) `static void table_free(hb_table *t)`
-  - `lower` (function, line 107) `static char lower(char c)`
-  - `is_ip_token` (function, line 113) `static int is_ip_token(const char *s, size_t n)`
-  - `is_domain_char` (function, line 122) `static int is_domain_char(char c)`
-  - `hb_new` (function, line 144) `hb_set *hb_new(void)`
-  - `hb_free` (function, line 149) `void hb_free(hb_set *s)`
-  - `hb_load` (function, line 156) `hb_status hb_load(hb_set *s, const char *text, hb_list list)`
-  - `hb_check` (function, line 193) `hb_decision hb_check(const hb_set *s, const char *host)`
-  - `hb_check_subresource` (function, line 218) `hb_decision hb_check_subresource(const hb_set *s, const char *host, int page_trusted)`
-  - `hb_is_allowlisted` (function, line 223) `int hb_is_allowlisted(const hb_set *s, const char *host)`
-  - `hb_count` (function, line 243) `size_t hb_count(const hb_set *s, hb_list list)`
+  - `table_probe` (function, line 39) `static size_t table_probe(const hb_table *t, const char *key, size_t klen)`
+  - `table_grow` (function, line 50) `static int table_grow(hb_table *t, size_t newcap)`
+  - `table_insert` (function, line 72) `static int table_insert(hb_table *t, const char *key, size_t klen)`
+  - `table_contains` (function, line 93) `static int table_contains(const hb_table *t, const char *key)`
+  - `listed` (function, line 100) `static int listed(const hb_set *s, hb_list list, const char *key)`
+  - `table_free` (function, line 104) `static void table_free(hb_table *t)`
+  - `lower` (function, line 113) `static char lower(char c)`
+  - `is_ip_token` (function, line 119) `static int is_ip_token(const char *s, size_t n)`
+  - `is_domain_char` (function, line 128) `static int is_domain_char(char c)`
+  - `hb_new` (function, line 150) `hb_set *hb_new(void)`
+  - `hb_free` (function, line 155) `void hb_free(hb_set *s)`
+  - `hb_load` (function, line 164) `hb_status hb_load(hb_set *s, const char *text, hb_list list)`
+  - `hb_check` (function, line 203) `hb_decision hb_check(const hb_set *s, const char *host)`
+  - `hb_check_subresource` (function, line 228) `hb_decision hb_check_subresource(const hb_set *s, const char *host, int page_trusted)`
+  - `hb_is_allowlisted` (function, line 233) `int hb_is_allowlisted(const hb_set *s, const char *host)`
+  - `hb_each` (function, line 253) `void hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx)`
+  - `hb_lists` (function, line 261) `int hb_lists(const hb_set *s, hb_list list, const char *host)`
+  - `count_one` (function, line 268) `static int count_one(void *ctx, const char *domain)`
+  - `hb_count` (function, line 274) `size_t hb_count(const hb_set *s, hb_list list)`
   - `HB_MAX_HOST` (macro, line 19) `#define HB_MAX_HOST`
   - `HB_INIT_CAP` (macro, line 20) `#define HB_INIT_CAP`
 - Depends on: `include/hostblock.h`, `include/util.h`
@@ -373,113 +441,25 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `suggest_ctx` (struct, line 136)
+  - `suggest_ctx` (struct, line 191)
   - `he_lower` (function, line 12) `static char he_lower(char c)`
   - `is_label_char` (function, line 16) `static int is_label_char(char c)`
   - `valid_host` (function, line 22) `static int valid_host(const char *host, size_t n)`
   - `he_make_line` (function, line 41) `he_status he_make_line(const char *host, char *out, size_t cap)`
   - `is_ip_token` (function, line 67) `static int is_ip_token(const char *ts, const char *te)`
   - `he_scan` (function, line 80) `static int he_scan(const char *text, int (*fn)(const char *, size_t, void *), void *ctx)`
-  - `has_host_cb` (function, line 105) `static int has_host_cb(const char *ts, size_t tl, void *ctx)`
-  - `he_text_has_host` (function, line 109) `int he_text_has_host(const char *text, const char *host)`
-  - `contains_ci` (function, line 115) `static int contains_ci(const char *hs, size_t hl, const char *needle)`
-  - `starts_with_ci` (function, line 128) `static int starts_with_ci(const char *hs, size_t hl, const char *pfx)`
-  - `suggest_cb` (function, line 144) `static int suggest_cb(const char *ts, size_t tl, void *vctx)`
-  - `he_suggest` (function, line 164) `int he_suggest(const char *text, const char *query,
+  - `has_host_cb` (function, line 106) `static int has_host_cb(const char *ts, size_t tl, void *ctx)`
+  - `he_text_has_host` (function, line 110) `int he_text_has_host(const char *text, const char *host)`
+  - `emit` (function, line 116) `static int emit(char *out, size_t cap, size_t *n, const char *s, size_t l)`
+  - `is_blank` (function, line 124) `static int is_blank(char c)`
+  - `he_rewrite` (function, line 126) `he_status he_rewrite(const char *text, const char *host, he_edit op, char *out, size_t cap)`
+  - `contains_ci` (function, line 170) `static int contains_ci(const char *hs, size_t hl, const char *needle)`
+  - `starts_with_ci` (function, line 183) `static int starts_with_ci(const char *hs, size_t hl, const char *pfx)`
+  - `suggest_cb` (function, line 199) `static int suggest_cb(const char *ts, size_t tl, void *vctx)`
+  - `he_suggest` (function, line 219) `int he_suggest(const char *text, const char *query,
                char results[][HE_MAX_HOST + 1...`
-  - `he_cdn_kind` (function, line 173) `he_cdn_kind_t he_cdn_kind(const char *url)`
+  - `he_cdn_kind` (function, line 228) `he_cdn_kind_t he_cdn_kind(const char *url)`
 - Depends on: `include/hostedit.h`
-
-## src/html_parse.c
-- Doc: node_next: }; /* --- helpers --- static char *dup_bytes(const lxb_char_t *src, size_t len) { if...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `hp_document` (struct, line 21)
-  - `dup_bytes` (function, line 27) `static char *dup_bytes(const lxb_char_t *src, size_t len)`
-  - `node_next` (function, line 37) `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)`
-  - `attr_is_event_handler` (function, line 47) `static int attr_is_event_handler(const lxb_dom_attr_t *attr)`
-  - `node_is_script` (function, line 54) `static int node_is_script(const lxb_dom_node_t *node)`
-  - `strip_scripts` (function, line 60) `static void strip_scripts(lxb_html_document_t *document)`
-  - `type_is` (function, line 100) `static int type_is(const lxb_char_t *t, size_t len, const char *word)`
-  - `type_is_module` (function, line 117) `static int type_is_module(const lxb_char_t *t, size_t len)`
-  - `type_is_javascript` (function, line 124) `static int type_is_javascript(const lxb_char_t *t, size_t len)`
-  - `script_classify` (function, line 139) `static int script_classify(const lxb_dom_node_t *n,
-                           const lxb_char_t *...`
-  - `hp_extract_script_list` (function, line 180) `hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count)`
-  - `hp_free_scripts` (function, line 259) `void hp_free_scripts(hp_script *scripts, size_t count)`
-  - `attr_has_token_ci` (function, line 272) `static int attr_has_token_ci(const lxb_char_t *val, size_t vlen, const char *needle)`
-  - `link_is_stylesheet` (function, line 293) `static int link_is_stylesheet(lxb_dom_element_t *el, const lxb_char_t **href, size_t *hlen,
-     ...`
-  - `hp_extract_stylesheets` (function, line 312) `hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)`
-  - `hp_free_stylesheets` (function, line 341) `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)`
-  - `strip_event_handlers` (function, line 347) `static void strip_event_handlers(lxb_html_document_t *document)`
-  - `hp_config_default` (function, line 370) `hp_config hp_config_default(void)`
-  - `hp_validate_input` (function, line 379) `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
-  - `hp_parse` (function, line 389) `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
-  - `hp_element_count` (function, line 425) `size_t hp_element_count(const hp_document *doc)`
-  - `hp_script_count` (function, line 435) `size_t hp_script_count(const hp_document *doc)`
-  - `hp_event_handler_count` (function, line 445) `size_t hp_event_handler_count(const hp_document *doc)`
-  - `hp_extract_text` (function, line 461) `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
-  - `hp_get_title` (function, line 480) `char *hp_get_title(const hp_document *doc, size_t *out_len)`
-  - `hp_free` (function, line 495) `void hp_free(char *buf)`
-  - `hp_document_free` (function, line 499) `void hp_document_free(hp_document *doc)`
-  - `hp_document_root` (function, line 505) `const void *hp_document_root(const hp_document *doc)`
-  - `hp_line_of` (function, line 510) `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from)`
-  - `lxb_dom_element_has_attribute` (function, line 251) `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);`
-  - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
-- Depends on: `include/dom.h`, `include/html_parse.h`, `include/util.h`
-
-## src/http_cache.c
-- Doc: days_from_civil: #define HC_MAGIC      "FHC1\n" #define HC_NAME_HEX   64u #define HC_EVICT_EVERY...
-- Layer: presentation
-- Language: c
-- Symbols:
-  - `hc_store` (struct, line 146)
-  - `ent` (struct, line 397)
-  - `days_in_month` (function, line 39) `static int days_in_month(int y, int m)`
-  - `days_from_civil` (function, line 46) `static long days_from_civil(int y, int m, int d)`
-  - `hc_parse_http_date` (function, line 55) `time_t hc_parse_http_date(const char *s)`
-  - `cc_find` (function, line 74) `static int cc_find(const char *cc, const char *name, const char **val)`
-  - `cc_max_age` (function, line 92) `static int cc_max_age(const char *cc, long *out)`
-  - `hc_storable` (function, line 107) `int hc_storable(long http_code, const hc_meta *m, size_t body_len)`
-  - `hc_lifetime` (function, line 115) `long hc_lifetime(const hc_meta *m)`
-  - `hc_classify` (function, line 136) `hc_class hc_classify(const hc_meta *m, time_t now)`
-  - `hex_of` (function, line 155) `static void hex_of(const uint8_t *b, size_t n, char *out)`
-  - `entry_path` (function, line 162) `static int entry_path(const hc_store *s, char kind, const char *partition, const char *url,
-     ...`
-  - `remove_entries` (function, line 180) `static void remove_entries(const char *dir)`
-  - `write_atomic` (function, line 192) `static int write_atomic(const char *path, const uint8_t *data, size_t len)`
-  - `read_file` (function, line 208) `static uint8_t *read_file(const char *path, size_t max, size_t *len)`
-  - `hc_open` (function, line 230) `hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN])`
-  - `hc_close` (function, line 279) `void hc_close(hc_store *s)`
-  - `hc_body_free` (function, line 287) `void hc_body_free(uint8_t *body, size_t len)`
-  - `has_nl` (function, line 293) `static int has_nl(const char *s)`
-  - `meta_ok` (function, line 295) `static int meta_ok(const hc_meta *m)`
-  - `store_entry` (function, line 302) `static hc_status store_entry(hc_store *s, const char *path, const hc_meta *m,
-                   ...`
-  - `load_entry` (function, line 327) `static hc_status load_entry(hc_store *s, const char *path, hc_meta *m, uint8_t **body,
-          ...`
-  - `get_locked` (function, line 385) `static hc_status get_locked(hc_store *s, const char *partition, const char *url, hc_meta *meta,
- ...`
-  - `evict` (function, line 396) `static void evict(hc_store *s)`
-  - `put_locked` (function, line 434) `static hc_status put_locked(hc_store *s, const char *partition, const char *url, const hc_meta *m...`
-  - `redirect_put_locked` (function, line 446) `static hc_status redirect_put_locked(hc_store *s, const char *from, const char *to, time_t now)`
-  - `redirect_get_locked` (function, line 459) `static hc_status redirect_get_locked(hc_store *s, const char *from, time_t now, char *out, size_t...`
-  - `hc_clear` (function, line 473) `void hc_clear(hc_store *s)`
-  - `hc_get` (function, line 480) `hc_status hc_get(hc_store *s, const char *partition, const char *url, hc_meta *meta,
-            ...`
-  - `hc_put` (function, line 489) `hc_status hc_put(hc_store *s, const char *partition, const char *url, const hc_meta *meta,
-      ...`
-  - `hc_redirect_put` (function, line 498) `hc_status hc_redirect_put(hc_store *s, const char *from, const char *to, time_t now)`
-  - `hc_redirect_get` (function, line 506) `hc_status hc_redirect_get(hc_store *s, const char *from, time_t now, char *out, size_t cap)`
-  - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
-  - `HC_KEY_FILE` (macro, line 31) `#define HC_KEY_FILE`
-  - `HC_MAGIC` (macro, line 32) `#define HC_MAGIC`
-  - `HC_NAME_HEX` (macro, line 33) `#define HC_NAME_HEX`
-  - `HC_EVICT_EVERY` (macro, line 34) `#define HC_EVICT_EVERY`
-  - `HC_MAX_AGE_CAP` (macro, line 35) `#define HC_MAX_AGE_CAP`
-- Depends on: `include/disk_store.h`, `include/http_cache.h`, `include/pq_seal.h`
 
 
 Next: [KB_src_p7.md](KB_src_p7.md)

@@ -229,7 +229,7 @@ void toggle_choice(browser_window *w, const rd_block *ctl)
 
 ### `submit_form_now`
 
-`function` | [gui/bui_events.c:329](../../gui/bui_events.c#L329)
+`function` | [gui/bui_events.c:328](../../gui/bui_events.c#L328)
 
 ```c
 void submit_form_now(browser_window *w, const rd_block *rep)
@@ -242,7 +242,7 @@ void submit_form_now(browser_window *w, const rd_block *rep)
 | `w` | `browser_window *` |  |  |
 | `rep` | `rd_block *` |  |  |
 
-*Calls:* [`gui_navigate`](gui.bui_nav.c.md#gui_navigate), [`do_load`](gui.bui_shared.h.md#do_load), [`do_load_as`](gui.bui_shared.h.md#do_load_as), [`do_submit_post`](gui.bui_shared.h.md#do_submit_post), [`find_input_state`](gui.bui_shared.h.md#find_input_state), [`input_is_editable`](gui.bui_shared.h.md#input_is_editable), [`now_ms`](gui.bui_shared.h.md#now_ms), [`browser_set_status`](src.browser.c.md#browser_set_status), [`fm_build`](src.form.c.md#fm_build)
+*Calls:* [`gui_navigate`](gui.bui_nav.c.md#gui_navigate), [`do_load_as`](gui.bui_shared.h.md#do_load_as), [`do_submit_post`](gui.bui_shared.h.md#do_submit_post), [`find_input_state`](gui.bui_shared.h.md#find_input_state), [`input_is_editable`](gui.bui_shared.h.md#input_is_editable), [`now_ms`](gui.bui_shared.h.md#now_ms), [`browser_set_status`](src.browser.c.md#browser_set_status), [`fm_build`](src.form.c.md#fm_build)
 
 ---
 
@@ -250,7 +250,7 @@ void submit_form_now(browser_window *w, const rd_block *rep)
 
 ### `toggle_reader`
 
-`function` | [gui/bui_events.c:416](../../gui/bui_events.c#L416)
+`function` | [gui/bui_events.c:386](../../gui/bui_events.c#L386)
 
 ```c
 void toggle_reader(browser_window *w)
@@ -276,7 +276,7 @@ Shared by the menu item and the Ctrl+D shortcut.
 
 ### `reopen_closed_tab`
 
-`function` | [gui/bui_events.c:427](../../gui/bui_events.c#L427)
+`function` | [gui/bui_events.c:397](../../gui/bui_events.c#L397)
 
 ```c
 void reopen_closed_tab(browser_window *w)
@@ -300,7 +300,7 @@ Ctrl+Shift+T and the menu: reopens the most recently closed tab.
 
 ### `open_site_panel`
 
-`function` | [gui/bui_events.c:434](../../gui/bui_events.c#L434)
+`function` | [gui/bui_events.c:404](../../gui/bui_events.c#L404)
 
 ```c
 void open_site_panel(browser_window *w)
@@ -322,7 +322,7 @@ The identity badge and the menu: opens the site information panel (spec/site_pan
 
 ### `menu_activate`
 
-`function` | [gui/bui_events.c:454](../../gui/bui_events.c#L454)
+`function` | [gui/bui_events.c:424](../../gui/bui_events.c#L424)
 
 ```c
 void menu_activate(browser_window *w, int row, am_part part)
@@ -348,7 +348,7 @@ The zoom buttons keep the menu open, showing the new level (Firefox); every othe
 
 ### `site_panel_now`
 
-`function` | [gui/bui_events.c:550](../../gui/bui_events.c#L550)
+`function` | [gui/bui_events.c:517](../../gui/bui_events.c#L517)
 
 ```c
 int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g)
@@ -376,7 +376,7 @@ Built from live state every time, so it never shows a stale page. 1 on success.
 
 ### `site_panel_act`
 
-`function` | [gui/bui_events.c:578](../../gui/bui_events.c#L578)
+`function` | [gui/bui_events.c:545](../../gui/bui_events.c#L545)
 
 ```c
 void site_panel_act(browser_window *w, sp_action a)
@@ -399,7 +399,7 @@ A panel action: add the host to its list and reload so the permission applies no
 
 ### `chrome_view_fill`
 
-`function` | [gui/bui_events.c:585](../../gui/bui_events.c#L585)
+`function` | [gui/bui_events.c:552](../../gui/bui_events.c#L552)
 
 ```c
 void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles, int *loading, bui_chrome_view *v)
@@ -425,7 +425,7 @@ Gathers what the chrome painter shows; titles/loading must hold UI_MAX_TABS.
 
 ### `redraw`
 
-`function` | [gui/bui_events.c:786](../../gui/bui_events.c#L786)
+`function` | [gui/bui_events.c:755](../../gui/bui_events.c#L755)
 
 ```c
 void redraw(browser_window *w)
@@ -447,7 +447,7 @@ void redraw(browser_window *w)
 
 ### `resizes`
 
-`function` | [gui/bui_events.c:862](../../gui/bui_events.c#L862)
+`function` | [gui/bui_events.c:831](../../gui/bui_events.c#L831)
 
 ```c
 * when the window resizes (a no-op for the other modes). */ if (w->reader) apply_theme(w);
@@ -467,7 +467,7 @@ void redraw(browser_window *w)
 
 ### `wl_array_for_each`
 
-`function` | [gui/bui_events.c:870](../../gui/bui_events.c#L870)
+`function` | [gui/bui_events.c:839](../../gui/bui_events.c#L839)
 
 ```c
 wl_array_for_each(st, states)

@@ -13,7 +13,7 @@
 #include "js_sandbox.h"
 
 /* Upper bound of adopted CSS per page; past it the adopted text is dropped whole (fail closed). */
-#define JAD_MAX_BYTES ((size_t)1 << 20)
+#define JAD_MAX_BYTES ((size_t)8 << 20)
 
 /* Installs CSSStyleSheet's constructor and the adoptedStyleSheets accessors. 0 or -1. */
 int jad_install(js_context *ctx);

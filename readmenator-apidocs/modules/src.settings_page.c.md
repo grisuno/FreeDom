@@ -1,24 +1,26 @@
 # `src/settings_page.c`
 
-> Source: [src/settings_page.c:1](../../src/settings_page.c#L1) | language `c` | coverage 42.9% | [API index](../index.md)
+> Source: [src/settings_page.c:1](../../src/settings_page.c#L1) | language `c` | coverage 51.9% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`stp_buf`](#stp_buf), [`stp_cat_info`](#stp_cat_info), [`stp_box`](#stp_box)
-- **Functions:** [`stp_cat_from_name`](#stp_cat_from_name), [`stp_cat_name`](#stp_cat_name), [`stp_token_ok`](#stp_token_ok), [`stp_token_from_bytes`](#stp_token_from_bytes), [`stp_render`](#stp_render), [`stp_parse`](#stp_parse)
-- **Macros:** [`STP_OK`](#stp_ok), [`STP_NBOX`](#stp_nbox), [`STP_KEY_MAX`](#stp_key_max), [`STP_VAL_MAX`](#stp_val_max)
+- **Structs:** [`cat_info`](#cat_info), [`builder`](#builder), [`flow`](#flow)
+- **Functions:** [`stp_cat_name`](#stp_cat_name), [`stp_cat_title`](#stp_cat_title), [`stp_list_file`](#stp_list_file), [`stp_cat_from_query`](#stp_cat_from_query), [`stp_line_h`](#stp_line_h), [`stp_wrap`](#stp_wrap), [`stp_build`](#stp_build), [`stp_hit`](#stp_hit), [`stp_step`](#stp_step), [`stp_find`](#stp_find)
+- **Macros:** [`PAD_PAGE`](#pad_page), [`PAD_CARD`](#pad_card), [`PAD_CARD_Y`](#pad_card_y), [`GAP_CARD`](#gap_card), [`ROW_PAD`](#row_pad), [`SWITCH_W`](#switch_w), [`RADIO_IND`](#radio_ind), [`CTL_GAP`](#ctl_gap), [`CTL_PAD`](#ctl_pad), [`NAV_PAD`](#nav_pad), [`SEARCH_TOP`](#search_top), [`MAX_SIZE`](#max_size)
 
 ## Type Diagram
 
 ```mermaid
 classDiagram
     direction LR
-    class stp_buf
-    <<struct>> stp_buf
-    class stp_cat_info
-    <<struct>> stp_cat_info
-    class stp_box
-    <<struct>> stp_box
+    class cat_info
+    <<struct>> cat_info
+    class builder
+    <<struct>> builder
+    class flow
+    <<struct>> flow
+    class flow_x
+    <<type_alias>> flow_x
 ```
 
 ## Call Graph
@@ -27,97 +29,85 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_src_settings_page_c__STP_OK(["STP_OK"])
-    n_src_settings_page_c__stp_cat_name(["stp_cat_name"])
-    n_src_settings_page_c__stp_render(["stp_render"])
-    n_src_settings_page_c__stp_parse(["stp_parse"])
-    n_src_settings_page_c__stp_cat_from_name(["stp_cat_from_name"])
-    n_src_settings_page_c__stp_token_ok(["stp_token_ok"])
-    n_src_css_nest_c__put_357["css_nest.put"]
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
-    n_src_settings_page_c__STP_OK --> n_src_settings_page_c__stp_cat_name
-    n_src_settings_page_c__stp_render --> n_src_settings_page_c__stp_cat_name
-    n_src_settings_page_c__stp_parse --> n_src_settings_page_c__stp_cat_from_name
-    n_src_settings_page_c__stp_parse --> n_src_settings_page_c__stp_token_ok
-    n_src_settings_page_c__STP_OK -.-> n_src_css_nest_c__put_357
-    n_src_settings_page_c__stp_render -.-> n_src_css_nest_c__put_357
-    n_src_settings_page_c__stp_parse -.-> n_gui_bui_tabs_c__strcmp
+    n_src_settings_page_c__stp_build(["stp_build"])
+    n_src_settings_page_c__stp_line_h(["stp_line_h"])
+    n_src_settings_page_c__stp_wrap(["stp_wrap"])
+    n_include_utf8_step_h__u8_next["utf8_step.u8_next"]
+    n_src_settings_page_c__stp_build --> n_src_settings_page_c__stp_line_h
+    n_src_settings_page_c__stp_wrap -.-> n_include_utf8_step_h__u8_next
 ```
 
 ## Structs
 
-<a id="stp_buf"></a>
+<a id="cat_info"></a>
 
-### `stp_buf`
+### `cat_info`
 
-`struct` | [src/settings_page.c:18](../../src/settings_page.c#L18)
+`struct` `const` | [src/settings_page.c:30](../../src/settings_page.c#L30)
 
 ```c
-typedef struct stp_buf
+typedef struct cat_info { const char *name, *title; } cat_info;
 ```
 
 ---
 
-<a id="stp_cat_info"></a>
+<a id="builder"></a>
 
-### `stp_cat_info`
+### `builder`
 
-`struct` | [src/settings_page.c:60](../../src/settings_page.c#L60)
+`struct` | [src/settings_page.c:97](../../src/settings_page.c#L97)
 
 ```c
-typedef struct stp_cat_info
+typedef struct builder
 ```
 
 ---
 
-<a id="stp_box"></a>
+<a id="flow"></a>
 
-### `stp_box`
+### `flow`
 
-`struct` | [src/settings_page.c:458](../../src/settings_page.c#L458)
+`struct` | [src/settings_page.c:227](../../src/settings_page.c#L227)
 
 ```c
-typedef struct stp_box
+typedef struct flow { double x; } flow;
 ```
+
+Controls of one line, left to right, wrapping when the line is full.
+
+**Members**
+
+| Member | Kind | Summary |
+|---|---|---|
+| [`x`](#flow-x) | type_alias | Controls of one line, left to right, wrapping when the line is full. |
+
+<a id="flow-x"></a>
+
+#### `flow.x`
+
+`type_alias` | [src/settings_page.c:227](../../src/settings_page.c#L227)
+
+```c
+typedef struct flow { double x;
+```
+
+Controls of one line, left to right, wrapping when the line is full.
 
 ---
 
 ## Functions
 
-<a id="stp_cat_from_name"></a>
-
-### `stp_cat_from_name`
-
-`function` | [src/settings_page.c:85](../../src/settings_page.c#L85)
-
-```c
-stp_cat stp_cat_from_name(const char *name, size_t n)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `name` | `char *` |  |  |
-| `n` | `size_t` |  |  |
-
-**Returns:** `stp_cat`
-
-*Called by:* [`stp_parse`](#stp_parse)
-
----
-
 <a id="stp_cat_name"></a>
 
 ### `stp_cat_name`
 
-`function` `const` | [src/settings_page.c:92](../../src/settings_page.c#L92)
+`function` `const` | [src/settings_page.c:44](../../src/settings_page.c#L44)
 
 ```c
 const char *stp_cat_name(stp_cat c)
 ```
 
-The name of a category ("general"), never NULL.
+The name of a category ("general"), never NULL, and its title.
 
 **Parameters**
 
@@ -127,168 +117,396 @@ The name of a category ("general"), never NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`stp_cat_name`](#stp_cat_name) (include/settings_page.h:91).
-
-*Called by:* [`STP_OK`](#stp_ok), [`stp_render`](#stp_render)
+> **Inherited:** Documentation from [`stp_cat_name`](#stp_cat_name) (include/settings_page.h:182).
 
 ---
 
-<a id="stp_token_ok"></a>
+<a id="stp_cat_title"></a>
 
-### `stp_token_ok`
+### `stp_cat_title`
 
-`function` | [src/settings_page.c:107](../../src/settings_page.c#L107)
+`function` `const` | [src/settings_page.c:48](../../src/settings_page.c#L48)
 
 ```c
-int stp_token_ok(const char *a, const char *b)
+const char *stp_cat_title(stp_cat c)
 ```
-
-1 when a and b are equal tokens of exactly STP_TOKEN_LEN lowercase hex characters, compared in constant time; 0 otherwise (NULL, short, non-hex).
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `a` | `char *` |  |  |
-| `b` | `char *` |  |  |
+| `c` | `stp_cat` |  |  |
 
-**Returns:** `int`
-
-> **Inherited:** Documentation from [`stp_token_ok`](#stp_token_ok) (include/settings_page.h:95).
-
-*Called by:* [`stp_parse`](#stp_parse)
+**Returns:** `char *`
 
 ---
 
-<a id="stp_token_from_bytes"></a>
+<a id="stp_list_file"></a>
 
-### `stp_token_from_bytes`
+### `stp_list_file`
 
-`function` | [src/settings_page.c:114](../../src/settings_page.c#L114)
+`function` `const` | [src/settings_page.c:52](../../src/settings_page.c#L52)
 
 ```c
-void stp_token_from_bytes(const unsigned char bytes[STP_TOKEN_LEN / 2], char out[STP_TOKEN_LEN + 1])
+const char *stp_list_file(stp_list l)
 ```
 
-Writes the hex form of 16 random bytes (caller supplies them) into out (STP_TOKEN_LEN + 1 bytes).
+The file behind a list ("allow.conf"), never NULL.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `STP_TOKEN_LEN` | `unsigned char bytes[ / 2]` |  |  |
-| `STP_TOKEN_LEN` | `char out[ + 1]` |  |  |
+| `l` | `stp_list` |  |  |
 
-> **Inherited:** Documentation from [`stp_token_from_bytes`](#stp_token_from_bytes) (include/settings_page.h:99).
+**Returns:** `char *`
 
----
-
-<a id="stp_render"></a>
-
-### `stp_render`
-
-`function` | [src/settings_page.c:389](../../src/settings_page.c#L389)
-
-```c
-size_t stp_render(const stp_state *s, char *out, size_t cap)
-```
-
-Builds the page into out (cap bytes).
-
-Returns its length, or 0 (out[0] = '\0') when s/out is NULL or the page does not fit.
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `s` | `stp_state *` |  |  |
-| `out` | `char *` |  |  |
-| `cap` | `size_t` |  |  |
-
-**Returns:** `size_t`
-
-> **Inherited:** Documentation from [`stp_render`](#stp_render) (include/settings_page.h:81).
-
-*Calls:* [`put`](src.css_nest.c.md#put), [`stp_cat_name`](#stp_cat_name)
+> **Inherited:** Documentation from [`stp_list_file`](#stp_list_file) (include/settings_page.h:186).
 
 ---
 
-<a id="stp_parse"></a>
+<a id="stp_cat_from_query"></a>
 
-### `stp_parse`
+### `stp_cat_from_query`
 
-`function` | [src/settings_page.c:498](../../src/settings_page.c#L498)
+`function` | [src/settings_page.c:56](../../src/settings_page.c#L56)
 
 ```c
-void stp_parse(const char *query, const char *token, stp_changes *out)
+stp_cat stp_cat_from_query(const char *query)
 ```
-
-Decodes a submitted query (the text after '?', may be NULL). token is the expected form token; without an exact match nothing but [`cat`](include.settings_page.h.md#cat) is decoded (fail closed).
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `query` | `char *` |  |  |
-| `token` | `char *` |  |  |
-| `out` | `stp_changes *` |  |  |
 
-> **Inherited:** Documentation from [`stp_parse`](#stp_parse) (include/settings_page.h:85).
+**Returns:** `stp_cat`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`stp_cat_from_name`](#stp_cat_from_name), [`stp_token_ok`](#stp_token_ok)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_settings_page.c.md#llvmfuzzertestoneinput), [`settings_open`](gui.bui_settings.c.md#settings_open)
+
+---
+
+<a id="stp_line_h"></a>
+
+### `stp_line_h`
+
+`function` | [src/settings_page.c:68](../../src/settings_page.c#L68)
+
+```c
+double stp_line_h(stp_font f)
+```
+
+Line height of a font, px.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `stp_font` |  |  |
+
+**Returns:** `double`
+
+> **Inherited:** Documentation from [`stp_line_h`](#stp_line_h) (include/settings_page.h:176).
+
+*Called by:* [`stp_build`](#stp_build)
+
+---
+
+<a id="stp_wrap"></a>
+
+### `stp_wrap`
+
+`function` | [src/settings_page.c:77](../../src/settings_page.c#L77)
+
+```c
+size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len)
+```
+
+First line of s at width w: returns where the next line starts, *len is what this line shows.
+
+Breaks at spaces; a word wider than w is cut at a character. 0 only for "".
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `w` | `double` |  |  |
+| `f` | `stp_font` |  |  |
+| `m` | `stp_measure` |  |  |
+| `ctx` | `void *` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `size_t`
+
+> **Inherited:** Documentation from [`stp_wrap`](#stp_wrap) (include/settings_page.h:173).
+
+*Calls:* [`u8_next`](include.utf8_step.h.md#u8_next)
+
+---
+
+<a id="stp_build"></a>
+
+### `stp_build`
+
+`function` | [src/settings_page.c:466](../../src/settings_page.c#L466)
+
+```c
+void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out)
+```
+
+Lays the panel out for an area w wide, scrolled by scroll.
+
+NULL s, m or out: out is empty.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `stp_state *` |  |  |
+| `w` | `double` |  |  |
+| `scroll` | `double` |  |  |
+| `m` | `stp_measure` |  |  |
+| `ctx` | `void *` |  |  |
+| `out` | `stp_layout *` |  |  |
+
+> **Inherited:** Documentation from [`stp_build`](#stp_build) (include/settings_page.h:158).
+
+*Calls:* [`stp_line_h`](#stp_line_h)
+
+---
+
+<a id="stp_hit"></a>
+
+### `stp_hit`
+
+`function` `const` | [src/settings_page.c:513](../../src/settings_page.c#L513)
+
+```c
+const stp_item *stp_hit(const stp_layout *l, double x, double y)
+```
+
+The interactive item under (x, y), or NULL.
+
+The sidebar covers what scrolls under it.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `l` | `stp_layout *` |  |  |
+| `x` | `double` |  |  |
+| `y` | `double` |  |  |
+
+**Returns:** `stp_item *`
+
+> **Inherited:** Documentation from [`stp_hit`](#stp_hit) (include/settings_page.h:162).
+
+---
+
+<a id="stp_step"></a>
+
+### `stp_step`
+
+`function` | [src/settings_page.c:524](../../src/settings_page.c#L524)
+
+```c
+int stp_step(const stp_layout *l, int from, int dir)
+```
+
+Keyboard focus: the next interactive item after index from in direction dir, wrapping. from = -1 starts at the edge. -1 when there is none.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `l` | `stp_layout *` |  |  |
+| `from` | `int` |  |  |
+| `dir` | `int` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`stp_step`](#stp_step) (include/settings_page.h:166).
+
+---
+
+<a id="stp_find"></a>
+
+### `stp_find`
+
+`function` | [src/settings_page.c:535](../../src/settings_page.c#L535)
+
+```c
+int stp_find(const stp_layout *l, stp_act act, int arg)
+```
+
+The item that does (act, arg), or -1.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `l` | `stp_layout *` |  |  |
+| `act` | `stp_act` |  |  |
+| `arg` | `int` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`stp_find`](#stp_find) (include/settings_page.h:169).
 
 ---
 
 ## Macros
 
-<a id="stp_ok"></a>
+<a id="pad_page"></a>
 
-### `STP_OK`
+### `PAD_PAGE`
 
-`macro` | [src/settings_page.c:199](../../src/settings_page.c#L199)
-
-```c
-#define STP_OK
-```
-
-The check mark of an "always on" guarantee.
-
-*Calls:* [`put`](src.css_nest.c.md#put), [`stp_cat_name`](#stp_cat_name)
-
----
-
-<a id="stp_nbox"></a>
-
-### `STP_NBOX`
-
-`macro` | [src/settings_page.c:473](../../src/settings_page.c#L473)
+`macro` | [src/settings_page.c:14](../../src/settings_page.c#L14)
 
 ```c
-#define STP_NBOX
+#define PAD_PAGE
 ```
 
 ---
 
-<a id="stp_key_max"></a>
+<a id="pad_card"></a>
 
-### `STP_KEY_MAX`
+### `PAD_CARD`
 
-`macro` | [src/settings_page.c:495](../../src/settings_page.c#L495)
+`macro` | [src/settings_page.c:15](../../src/settings_page.c#L15)
 
 ```c
-#define STP_KEY_MAX
+#define PAD_CARD
+```
+
+around the content column
+
+---
+
+<a id="pad_card_y"></a>
+
+### `PAD_CARD_Y`
+
+`macro` | [src/settings_page.c:16](../../src/settings_page.c#L16)
+
+```c
+#define PAD_CARD_Y
 ```
 
 ---
 
-<a id="stp_val_max"></a>
+<a id="gap_card"></a>
 
-### `STP_VAL_MAX`
+### `GAP_CARD`
 
-`macro` | [src/settings_page.c:496](../../src/settings_page.c#L496)
+`macro` | [src/settings_page.c:17](../../src/settings_page.c#L17)
 
 ```c
-#define STP_VAL_MAX
+#define GAP_CARD
+```
+
+---
+
+<a id="row_pad"></a>
+
+### `ROW_PAD`
+
+`macro` | [src/settings_page.c:18](../../src/settings_page.c#L18)
+
+```c
+#define ROW_PAD
+```
+
+---
+
+<a id="switch_w"></a>
+
+### `SWITCH_W`
+
+`macro` | [src/settings_page.c:19](../../src/settings_page.c#L19)
+
+```c
+#define SWITCH_W
+```
+
+above and below a row
+
+---
+
+<a id="radio_ind"></a>
+
+### `RADIO_IND`
+
+`macro` | [src/settings_page.c:20](../../src/settings_page.c#L20)
+
+```c
+#define RADIO_IND
+```
+
+the switch at the right of its row, with its gap
+
+---
+
+<a id="ctl_gap"></a>
+
+### `CTL_GAP`
+
+`macro` | [src/settings_page.c:22](../../src/settings_page.c#L22)
+
+```c
+#define CTL_GAP
+```
+
+fields, buttons and segments
+
+---
+
+<a id="ctl_pad"></a>
+
+### `CTL_PAD`
+
+`macro` | [src/settings_page.c:23](../../src/settings_page.c#L23)
+
+```c
+#define CTL_PAD
+```
+
+---
+
+<a id="nav_pad"></a>
+
+### `NAV_PAD`
+
+`macro` | [src/settings_page.c:26](../../src/settings_page.c#L26)
+
+```c
+#define NAV_PAD
+```
+
+---
+
+<a id="search_top"></a>
+
+### `SEARCH_TOP`
+
+`macro` | [src/settings_page.c:27](../../src/settings_page.c#L27)
+
+```c
+#define SEARCH_TOP
+```
+
+---
+
+<a id="max_size"></a>
+
+### `MAX_SIZE`
+
+`macro` | [src/settings_page.c:28](../../src/settings_page.c#L28)
+
+```c
+#define MAX_SIZE
 ```
 
 ---

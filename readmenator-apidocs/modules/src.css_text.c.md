@@ -51,6 +51,7 @@ flowchart LR
     n_src_css_text_c__ct_interp_aspect_ratio -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_text_c__ct_interp_direction -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_text_c__ct_interp_liststyle -.-> n_include_css_select_h__csel_substr
+    n_src_css_text_c__ct_emit_spacing -.-> n_include_css_box_h__cb_value_em_milli
     n_src_css_text_c__ct_emit_spacing -.-> n_include_css_text_h__ct_interp_spacing
     n_src_css_text_c__ct_expand_shadow -.-> n_include_css_box_h__cb_interp_len
     n_src_css_text_c__ct_expand_shadow -.-> n_include_css_box_h__cb_next_ws_token
@@ -340,7 +341,7 @@ list-style-type, or the type token of the list-style shorthand: the first recogn
 
 ### `ct_emit_spacing`
 
-`function` | [src/css_text.c:344](../../src/css_text.c#L344)
+`function` | [src/css_text.c:343](../../src/css_text.c#L343)
 
 ```c
 int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)
@@ -357,7 +358,7 @@ int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)
 
 **Returns:** `int`
 
-*Calls:* [`ct_interp_spacing`](include.css_text.h.md#ct_interp_spacing)
+*Calls:* [`cb_value_em_milli`](include.css_box.h.md#cb_value_em_milli), [`ct_interp_spacing`](include.css_text.h.md#ct_interp_spacing)
 
 ---
 
@@ -365,7 +366,7 @@ int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)
 
 ### `ct_expand_shadow`
 
-`function` | [src/css_text.c:357](../../src/css_text.c#L357)
+`function` | [src/css_text.c:358](../../src/css_text.c#L358)
 
 ```c
 int ct_expand_shadow(const char *val, css_decl *dst, int cap)

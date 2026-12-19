@@ -210,6 +210,8 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 **Returns:** `*`
 
+*Called by:* [`child_state.unchanged`](src.tab_internal.h.md#child_state-unchanged)
+
 ---
 
 <a id="jd_click_state_free"></a>

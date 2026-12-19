@@ -189,7 +189,7 @@ static void test_grid_minmax_mins(void **state) {
     assert_int_equal(d[M + 1].ival, 0);
     assert_int_equal(d[M + 2].ival, 1);
     assert_int_equal(d[M + 3].ival, 1);
-    assert_int_equal(d[M + 4].ival, 0);
+    assert_int_equal(d[M + 4].ival, CSS_TMIN_AUTO);
     assert_int_equal(cb_expand_grid_template_cols("repeat(2, minmax(100px, 1fr) 10px)", d, N), N);
     assert_int_equal(d[M + 0].ival, 101);
     assert_int_equal(d[M + 1].ival, 0);

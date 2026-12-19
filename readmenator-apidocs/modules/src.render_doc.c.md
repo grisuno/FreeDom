@@ -1,10 +1,10 @@
 # `src/render_doc.c`
 
-> Source: [src/render_doc.c:1](../../src/render_doc.c#L1) | language `c` | coverage 45.0% | [API index](../index.md)
+> Source: [src/render_doc.c:1](../../src/render_doc.c#L1) | language `c` | coverage 47.6% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`place`](#place), [`too`](#too), [`rd_build`](#rd_build), [`unset`](#unset), [`rd_free`](#rd_free), [`rd_canvas_find`](#rd_canvas_find), [`rd_count`](#rd_count), [`rd_at`](#rd_at), [`rd_box_count`](#rd_box_count), [`rd_box_at`](#rd_box_at), [`rd_cont_count`](#rd_cont_count), [`rd_cont_at`](#rd_cont_at), [`rd_kind_name`](#rd_kind_name), [`rd_block_heading_level`](#rd_block_heading_level), [`rd_block_tag`](#rd_block_tag), [`rd_input_label`](#rd_input_label), [`rd_input_invisible`](#rd_input_invisible), [`rd_image_label`](#rd_image_label), [`rd_image_fail_label`](#rd_image_fail_label)
+- **Functions:** [`place`](#place), [`too`](#too), [`rd_build`](#rd_build), [`unset`](#unset), [`rd_free`](#rd_free), [`rd_canvas_find`](#rd_canvas_find), [`rd_link_of`](#rd_link_of), [`rd_count`](#rd_count), [`rd_at`](#rd_at), [`rd_box_count`](#rd_box_count), [`rd_box_at`](#rd_box_at), [`rd_cont_count`](#rd_cont_count), [`rd_cont_at`](#rd_cont_at), [`rd_kind_name`](#rd_kind_name), [`rd_block_heading_level`](#rd_block_heading_level), [`rd_block_tag`](#rd_block_tag), [`rd_input_label`](#rd_input_label), [`rd_input_invisible`](#rd_input_invisible), [`rd_image_label`](#rd_image_label), [`rd_image_fail_label`](#rd_image_fail_label)
 
 ## Call Graph
 
@@ -95,7 +95,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps, const char *top_level_url
 
 ### `unset`
 
-`function` | [src/render_doc.c:745](../../src/render_doc.c#L745)
+`function` | [src/render_doc.c:746](../../src/render_doc.c#L746)
 
 ```c
 * background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not content * with alt text, matching real-browser behaviour. */ gate_box_image_url(caps,
@@ -109,15 +109,13 @@ rd_status rd_build(const pv_view *view, rdp_caps caps, const char *top_level_url
 
 **Returns:** `* background paints as if`
 
-*Called by:* [`CSS_NTH_MAX`](include.css.h.md#css_nth_max)
-
 ---
 
 <a id="rd_free"></a>
 
 ### `rd_free`
 
-`function` | [src/render_doc.c:783](../../src/render_doc.c#L783)
+`function` | [src/render_doc.c:784](../../src/render_doc.c#L784)
 
 ```c
 void rd_free(rd_doc *d)
@@ -131,7 +129,7 @@ Idempotent; safe on NULL and safe to call twice.
 |---|---|---|---|
 | `d` | `rd_doc *` |  |  |
 
-> **Inherited:** Documentation from [`rd_free`](#rd_free) (include/render_doc.h:327).
+> **Inherited:** Documentation from [`rd_free`](#rd_free) (include/render_doc.h:329).
 
 *Called by:* [`rd_build`](#rd_build)
 
@@ -141,7 +139,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `rd_canvas_find`
 
-`function` `const` | [src/render_doc.c:801](../../src/render_doc.c#L801)
+`function` `const` | [src/render_doc.c:802](../../src/render_doc.c#L802)
 
 ```c
 const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href)
@@ -158,7 +156,32 @@ The pixels of the canvas a freedom-canvas: block names, or NULL.
 
 **Returns:** `pv_canvas *`
 
-> **Inherited:** Documentation from [`rd_canvas_find`](#rd_canvas_find) (include/render_doc.h:336).
+> **Inherited:** Documentation from [`rd_canvas_find`](#rd_canvas_find) (include/render_doc.h:340).
+
+---
+
+<a id="rd_link_of"></a>
+
+### `rd_link_of`
+
+`function` `const` | [src/render_doc.c:807](../../src/render_doc.c#L807)
+
+```c
+const char *rd_link_of(const rd_doc *d, dom_node_id node)
+```
+
+The href of the hyperlink the picture or box of `node` is in, as written, or NULL.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `d` | `rd_doc *` |  |  |
+| `node` | `dom_node_id` |  |  |
+
+**Returns:** `char *`
+
+> **Inherited:** Documentation from [`rd_link_of`](#rd_link_of) (include/render_doc.h:338).
 
 ---
 
@@ -166,7 +189,7 @@ The pixels of the canvas a freedom-canvas: block names, or NULL.
 
 ### `rd_count`
 
-`function` | [src/render_doc.c:806](../../src/render_doc.c#L806)
+`function` | [src/render_doc.c:811](../../src/render_doc.c#L811)
 
 ```c
 size_t rd_count(const rd_doc *d)
@@ -184,7 +207,7 @@ NULL-safe.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`rd_count`](#rd_count) (include/render_doc.h:330).
+> **Inherited:** Documentation from [`rd_count`](#rd_count) (include/render_doc.h:332).
 
 ---
 
@@ -192,7 +215,7 @@ NULL-safe.
 
 ### `rd_at`
 
-`function` `const` | [src/render_doc.c:810](../../src/render_doc.c#L810)
+`function` `const` | [src/render_doc.c:815](../../src/render_doc.c#L815)
 
 ```c
 const rd_block *rd_at(const rd_doc *d, size_t i)
@@ -213,7 +236,7 @@ const rd_block *rd_at(const rd_doc *d, size_t i)
 
 ### `rd_box_count`
 
-`function` | [src/render_doc.c:815](../../src/render_doc.c#L815)
+`function` | [src/render_doc.c:820](../../src/render_doc.c#L820)
 
 ```c
 size_t rd_box_count(const rd_doc *d)
@@ -233,7 +256,7 @@ size_t rd_box_count(const rd_doc *d)
 
 ### `rd_box_at`
 
-`function` `const` | [src/render_doc.c:819](../../src/render_doc.c#L819)
+`function` `const` | [src/render_doc.c:824](../../src/render_doc.c#L824)
 
 ```c
 const pv_box_def *rd_box_at(const rd_doc *d, size_t i)
@@ -254,7 +277,7 @@ const pv_box_def *rd_box_at(const rd_doc *d, size_t i)
 
 ### `rd_cont_count`
 
-`function` | [src/render_doc.c:824](../../src/render_doc.c#L824)
+`function` | [src/render_doc.c:829](../../src/render_doc.c#L829)
 
 ```c
 size_t rd_cont_count(const rd_doc *d)
@@ -270,7 +293,7 @@ Container table accessors. rd_cont_count is the number of containers; rd_cont_at
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`rd_cont_count`](#rd_cont_count) (include/render_doc.h:342).
+> **Inherited:** Documentation from [`rd_cont_count`](#rd_cont_count) (include/render_doc.h:346).
 
 ---
 
@@ -278,7 +301,7 @@ Container table accessors. rd_cont_count is the number of containers; rd_cont_at
 
 ### `rd_cont_at`
 
-`function` `const` | [src/render_doc.c:828](../../src/render_doc.c#L828)
+`function` `const` | [src/render_doc.c:833](../../src/render_doc.c#L833)
 
 ```c
 const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)
@@ -299,7 +322,7 @@ const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)
 
 ### `rd_kind_name`
 
-`function` `const` | [src/render_doc.c:833](../../src/render_doc.c#L833)
+`function` `const` | [src/render_doc.c:838](../../src/render_doc.c#L838)
 
 ```c
 const char *rd_kind_name(rd_kind k)
@@ -317,7 +340,7 @@ Never NULL; an unknown enum value yields "block".
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`rd_kind_name`](#rd_kind_name) (include/render_doc.h:347).
+> **Inherited:** Documentation from [`rd_kind_name`](#rd_kind_name) (include/render_doc.h:351).
 
 ---
 
@@ -325,7 +348,7 @@ Never NULL; an unknown enum value yields "block".
 
 ### `rd_block_heading_level`
 
-`function` | [src/render_doc.c:847](../../src/render_doc.c#L847)
+`function` | [src/render_doc.c:852](../../src/render_doc.c#L852)
 
 ```c
 int rd_block_heading_level(const rd_block *b)
@@ -343,7 +366,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`rd_block_heading_level`](#rd_block_heading_level) (include/render_doc.h:362).
+> **Inherited:** Documentation from [`rd_block_heading_level`](#rd_block_heading_level) (include/render_doc.h:366).
 
 ---
 
@@ -351,7 +374,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 ### `rd_block_tag`
 
-`function` `const` | [src/render_doc.c:858](../../src/render_doc.c#L858)
+`function` `const` | [src/render_doc.c:863](../../src/render_doc.c#L863)
 
 ```c
 const char *rd_block_tag(const rd_block *b)
@@ -369,7 +392,7 @@ RD_HEADING -> "h1".."h6" (heading_level clamped to 1..6), RD_PARAGRAPH -> "p", R
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`rd_block_tag`](#rd_block_tag) (include/render_doc.h:355).
+> **Inherited:** Documentation from [`rd_block_tag`](#rd_block_tag) (include/render_doc.h:359).
 
 ---
 
@@ -377,7 +400,7 @@ RD_HEADING -> "h1".."h6" (heading_level clamped to 1..6), RD_PARAGRAPH -> "p", R
 
 ### `rd_input_label`
 
-`function` `const` | [src/render_doc.c:889](../../src/render_doc.c#L889)
+`function` `const` | [src/render_doc.c:894](../../src/render_doc.c#L894)
 
 ```c
 const char *rd_input_label(int input_type)
@@ -395,7 +418,7 @@ Stable, short English name of a form control type (a pv_input_type value), e.g.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`rd_input_label`](#rd_input_label) (include/render_doc.h:376).
+> **Inherited:** Documentation from [`rd_input_label`](#rd_input_label) (include/render_doc.h:380).
 
 ---
 
@@ -403,7 +426,7 @@ Stable, short English name of a form control type (a pv_input_type value), e.g.
 
 ### `rd_input_invisible`
 
-`function` | [src/render_doc.c:909](../../src/render_doc.c#L909)
+`function` | [src/render_doc.c:914](../../src/render_doc.c#L914)
 
 ```c
 int rd_input_invisible(int input_type)
@@ -421,7 +444,7 @@ Its data still takes part in form submission.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`rd_input_invisible`](#rd_input_invisible) (include/render_doc.h:381).
+> **Inherited:** Documentation from [`rd_input_invisible`](#rd_input_invisible) (include/render_doc.h:385).
 
 ---
 
@@ -429,7 +452,7 @@ Its data still takes part in form submission.
 
 ### `rd_image_label`
 
-`function` `const` | [src/render_doc.c:913](../../src/render_doc.c#L913)
+`function` `const` | [src/render_doc.c:918](../../src/render_doc.c#L918)
 
 ```c
 const char *rd_image_label(rdp_img_decision d)
@@ -449,7 +472,7 @@ const char *rd_image_label(rdp_img_decision d)
 
 ### `rd_image_fail_label`
 
-`function` `const` | [src/render_doc.c:924](../../src/render_doc.c#L924)
+`function` `const` | [src/render_doc.c:929](../../src/render_doc.c#L929)
 
 ```c
 const char *rd_image_fail_label(img_fail_reason reason)

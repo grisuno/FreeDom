@@ -201,6 +201,8 @@ static void insert_pasted_text(browser_window *w, const char *text, size_t len) 
         if (c < 0x20 || c == 0x7f) continue;
         if (w->fip_focused && w->fip_open) {
             fip_type(w, (const char *)&text[i], 1);
+        } else if (settings_field(w) != NULL) {
+            tf_insert(settings_field(w), (char)c);
         } else if (w->focused_input >= 0 && (size_t)w->focused_input < w->input_count) {
             tf_insert(&w->inputs[w->focused_input].field, (char)c);
         } else if (w->url_bar_focused) {
@@ -209,6 +211,7 @@ static void insert_pasted_text(browser_window *w, const char *text, size_t len) 
             return; /* nothing focused: paste goes nowhere */
         }
     }
+    if (settings_field(w) != NULL) settings_field_changed(w);
 }
 
 /* Ctrl+V: pull the clipboard's text and insert it at the focused field's cursor.
@@ -218,7 +221,7 @@ static void insert_pasted_text(browser_window *w, const char *text, size_t len) 
 static void clipboard_paste(browser_window *w) {
     if (w->selection_offer == NULL || !w->selection_offer_has_text) return;
     /* Only paste when a text field is focused, else the bytes have nowhere to go. */
-    if (w->url_bar_focused == 0 && !(w->fip_open && w->fip_focused) &&
+    if (w->url_bar_focused == 0 && settings_field(w) == NULL && !(w->fip_open && w->fip_focused) &&
         !(w->focused_input >= 0 && (size_t)w->focused_input < w->input_count))
         return;
 
@@ -266,6 +269,8 @@ static void clipboard_copy(browser_window *w) {
     char selbuf[BROWSER_URL_MAX];
     if (w->fip_open && w->fip_focused) {
         text = tf_text(&w->fip_field);
+    } else if (settings_field(w) != NULL) {
+        text = tf_text(settings_field(w));
     } else if (w->focused_input >= 0 && (size_t)w->focused_input < w->input_count) {
         text = tf_text(&w->inputs[w->focused_input].field);
     } else if (w->url_bar_focused) {
@@ -685,7 +690,11 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
 
     /* Find in page: Ctrl+F opens/refocuses the bar, F3 / Shift+F3 step through matches,
      * and the focused field takes the rest (spec/find_text.md). */
-    if (ctrl && !shift && (sym == XKB_KEY_f || sym == XKB_KEY_F)) { fip_open_bar(w); return; }
+    if (ctrl && !shift && (sym == XKB_KEY_f || sym == XKB_KEY_F)) {
+        if (settings_shown(w)) settings_focus_search(w);
+        else fip_open_bar(w);
+        return;
+    }
     if (sym == XKB_KEY_F3) { fip_step(w, shift ? -1 : 1); return; }
     if (ctrl && (sym == XKB_KEY_g || sym == XKB_KEY_G)) { fip_step(w, shift ? -1 : 1); return; }
     if (fip_key(w, sym, utf8, n, ctrl, shift)) return;
@@ -929,6 +938,12 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         }
     }
 
+    /* The settings panel: its fields and its focused control. The arrows still scroll it. */
+    if (settings_shown(w) && !w->url_bar_focused && settings_key(w, sym, utf8, n, ctrl)) {
+        redraw(w);
+        return;
+    }
+
     /* A focused page text control (e.g. a search box) captures the keyboard before
      * scroll: typing edits its live value, Enter submits the owning form (the load
      * re-applies the full TLS/PQ policy, Zero Trust), Escape releases focus. Same
@@ -955,8 +970,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
                 /* Focus stays in the field (Firefox): a page that cancels the submit keeps typing.
                  * The page sees the key first; submitting is what Enter does if it is not cancelled. */
                 const rd_block *fb = w->inputs[w->focused_input].blk;
-                if (w->caps.js && w->live.tab_worker != NULL && fb != NULL && fb->node_id != DOM_NODE_NONE
-                    && !w->config_page) {
+                if (w->caps.js && w->live.tab_worker != NULL && fb != NULL && fb->node_id != DOM_NODE_NONE) {
                     iq_item it;
                     iq_item_init(&it, IQ_EVENT, (int)fb->node_id);
                     snprintf(it.type, sizeof it.type, "keydown");

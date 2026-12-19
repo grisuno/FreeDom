@@ -1,14 +1,14 @@
 # `include/settings_page.h`
 
-> Source: [include/settings_page.h:1](../../include/settings_page.h#L1) | language `h` | coverage 66.7% | [API index](../index.md)
+> Source: [include/settings_page.h:1](../../include/settings_page.h#L1) | language `h` | coverage 64.7% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`stp_state`](#stp_state), [`stp_changes`](#stp_changes)
-- **Enums:** [`stp_cat`](#stp_cat), [`stp_theme`](#stp_theme), [`stp_js`](#stp_js)
-- **Type Aliases:** [`cat`](#cat)
-- **Functions:** [`stp_render`](#stp_render), [`stp_parse`](#stp_parse), [`stp_cat_name`](#stp_cat_name), [`stp_token_ok`](#stp_token_ok), [`stp_token_from_bytes`](#stp_token_from_bytes)
-- **Macros:** [`STP_TOKEN_LEN`](#stp_token_len), [`STP_PAGE_MAX`](#stp_page_max)
+- **Structs:** [`stp_rect`](#stp_rect), [`stp_item`](#stp_item), [`stp_state`](#stp_state), [`stp_layout`](#stp_layout)
+- **Enums:** [`stp_cat`](#stp_cat), [`stp_theme`](#stp_theme), [`stp_js`](#stp_js), [`stp_list`](#stp_list), [`stp_opt`](#stp_opt), [`stp_field`](#stp_field), [`stp_act`](#stp_act), [`stp_kind`](#stp_kind), [`stp_font`](#stp_font)
+- **Type Aliases:** [`h`](#h), [`kind`](#kind), [`cat`](#cat), [`it`](#it)
+- **Functions:** [`stp_build`](#stp_build), [`stp_hit`](#stp_hit), [`stp_step`](#stp_step), [`stp_find`](#stp_find), [`stp_wrap`](#stp_wrap), [`stp_line_h`](#stp_line_h), [`stp_cat_name`](#stp_cat_name), [`stp_cat_title`](#stp_cat_title), [`stp_list_file`](#stp_list_file)
+- **Macros:** [`STP_MAX_ITEMS`](#stp_max_items), [`STP_MAX_HOSTS`](#stp_max_hosts), [`STP_MAX_EXTS`](#stp_max_exts), [`STP_SIDE_W`](#stp_side_w), [`STP_SIDE_NARROW`](#stp_side_narrow), [`STP_COMPACT_W`](#stp_compact_w), [`STP_COLUMN_W`](#stp_column_w)
 
 ## Type Diagram
 
@@ -21,67 +21,89 @@ classDiagram
     <<enum>> stp_theme
     class stp_js
     <<enum>> stp_js
+    class stp_list
+    <<enum>> stp_list
+    class stp_opt
+    <<enum>> stp_opt
+    class stp_field
+    <<enum>> stp_field
+    class stp_act
+    <<enum>> stp_act
+    class stp_kind
+    <<enum>> stp_kind
+    class stp_font
+    <<enum>> stp_font
+    class h
+    <<type_alias>> h
+    class stp_rect
+    <<struct>> stp_rect
+    class kind
+    <<type_alias>> kind
+    class stp_item
+    <<struct>> stp_item
     class cat
     <<type_alias>> cat
     class stp_state
     <<struct>> stp_state
-    class stp_changes
-    <<struct>> stp_changes
-    class stp_changes_token_ok
-    <<type_alias>> stp_changes_token_ok
+    class it
+    <<type_alias>> it
+    class stp_layout
+    <<struct>> stp_layout
 ```
 
 ## Structs
+
+<a id="stp_rect"></a>
+
+### `stp_rect`
+
+`struct` | [include/settings_page.h:110](../../include/settings_page.h#L110)
+
+```c
+typedef struct stp_rect { double x, y, w, h; } stp_rect;
+```
+
+---
+
+<a id="stp_item"></a>
+
+### `stp_item`
+
+`struct` | [include/settings_page.h:113](../../include/settings_page.h#L113)
+
+```c
+typedef struct stp_item
+```
+
+Strings are borrowed: literals of the module or the caller's state.
+
+---
 
 <a id="stp_state"></a>
 
 ### `stp_state`
 
-`struct` | [include/settings_page.h:35](../../include/settings_page.h#L35)
+`struct` | [include/settings_page.h:126](../../include/settings_page.h#L126)
 
 ```c
 typedef struct stp_state
 ```
 
-What the page shows.
+What the panel shows.
 
 Plain values: the window copies its state in.
 
 ---
 
-<a id="stp_changes"></a>
+<a id="stp_layout"></a>
 
-### `stp_changes`
+### `stp_layout`
 
-`struct` | [include/settings_page.h:68](../../include/settings_page.h#L68)
-
-```c
-typedef struct stp_changes
-```
-
-A decoded submission.
-
-Nothing is set unless token_ok.
-
-**Members**
-
-| Member | Kind | Summary |
-|---|---|---|
-| [`token_ok`](#stp_changes-token_ok) | type_alias | A decoded submission. |
-
-<a id="stp_changes-token_ok"></a>
-
-#### `stp_changes.token_ok`
-
-`type_alias` | [include/settings_page.h:68](../../include/settings_page.h#L68)
+`struct` | [include/settings_page.h:150](../../include/settings_page.h#L150)
 
 ```c
-typedef struct stp_changes { int token_ok;
+typedef struct stp_layout
 ```
-
-A decoded submission.
-
-Nothing is set unless token_ok.
 
 ---
 
@@ -91,7 +113,7 @@ Nothing is set unless token_ok.
 
 ### `stp_cat`
 
-`enum` | [include/settings_page.h:22](../../include/settings_page.h#L22)
+`enum` | [include/settings_page.h:25](../../include/settings_page.h#L25)
 
 ```c
 typedef enum stp_cat
@@ -103,7 +125,7 @@ typedef enum stp_cat
 
 ### `stp_theme`
 
-`enum` | [include/settings_page.h:31](../../include/settings_page.h#L31)
+`enum` | [include/settings_page.h:36](../../include/settings_page.h#L36)
 
 ```c
 typedef enum stp_theme { STP_THEME_LIGHT = 0, STP_THEME_DARK, STP_THEME_SEPIA } stp_theme;
@@ -115,7 +137,7 @@ typedef enum stp_theme { STP_THEME_LIGHT = 0, STP_THEME_DARK, STP_THEME_SEPIA } 
 
 ### `stp_js`
 
-`enum` | [include/settings_page.h:32](../../include/settings_page.h#L32)
+`enum` | [include/settings_page.h:37](../../include/settings_page.h#L37)
 
 ```c
 typedef enum stp_js { STP_JS_OFF = 0, STP_JS_ALLOWLIST, STP_JS_ON } stp_js;
@@ -123,75 +145,299 @@ typedef enum stp_js { STP_JS_OFF = 0, STP_JS_ALLOWLIST, STP_JS_ON } stp_js;
 
 ---
 
+<a id="stp_list"></a>
+
+### `stp_list`
+
+`enum` | [include/settings_page.h:40](../../include/settings_page.h#L40)
+
+```c
+typedef enum stp_list { STP_LIST_ALLOW = 0, STP_LIST_JS, STP_LIST_BLOCK, STP_LIST_COUNT } stp_list;
+```
+
+The host lists (allow.conf, js.conf, block.conf).
+
+---
+
+<a id="stp_opt"></a>
+
+### `stp_opt`
+
+`enum` | [include/settings_page.h:43](../../include/settings_page.h#L43)
+
+```c
+typedef enum stp_opt
+```
+
+On/off settings: bit (1u << opt) of stp_state.on.
+
+---
+
+<a id="stp_field"></a>
+
+### `stp_field`
+
+`enum` | [include/settings_page.h:61](../../include/settings_page.h#L61)
+
+```c
+typedef enum stp_field
+```
+
+Editable lines; their text lives in the window.
+
+---
+
+<a id="stp_act"></a>
+
+### `stp_act`
+
+`enum` | [include/settings_page.h:73](../../include/settings_page.h#L73)
+
+```c
+typedef enum stp_act
+```
+
+What activating an item does; stp_item.arg is the operand.
+
+---
+
+<a id="stp_kind"></a>
+
+### `stp_kind`
+
+`enum` | [include/settings_page.h:92](../../include/settings_page.h#L92)
+
+```c
+typedef enum stp_kind
+```
+
+---
+
+<a id="stp_font"></a>
+
+### `stp_font`
+
+`enum` | [include/settings_page.h:105](../../include/settings_page.h#L105)
+
+```c
+typedef enum stp_font { STP_FONT_BODY = 0, STP_FONT_SMALL, STP_FONT_H1, STP_FONT_H2, STP_FONT_COUNT } stp_font;
+```
+
+---
+
 ## Type Aliases
+
+<a id="h"></a>
+
+### `h`
+
+`type_alias` | [include/settings_page.h:109](../../include/settings_page.h#L109)
+
+```c
+typedef struct stp_rect { double x, y, w, h;
+```
+
+---
+
+<a id="kind"></a>
+
+### `kind`
+
+`type_alias` | [include/settings_page.h:113](../../include/settings_page.h#L113)
+
+```c
+typedef struct stp_item { stp_kind kind;
+```
+
+Strings are borrowed: literals of the module or the caller's state.
+
+---
 
 <a id="cat"></a>
 
 ### `cat`
 
-`type_alias` | [include/settings_page.h:35](../../include/settings_page.h#L35)
+`type_alias` | [include/settings_page.h:126](../../include/settings_page.h#L126)
 
 ```c
 typedef struct stp_state { stp_cat cat;
 ```
 
-What the page shows.
+What the panel shows.
 
 Plain values: the window copies its state in.
 
 ---
 
-## Functions
+<a id="it"></a>
 
-<a id="stp_render"></a>
+### `it`
 
-### `stp_render`
-
-`function` | [include/settings_page.h:81](../../include/settings_page.h#L81)
+`type_alias` | [include/settings_page.h:149](../../include/settings_page.h#L149)
 
 ```c
-size_t stp_render(const stp_state *s, char *out, size_t cap);
+typedef struct stp_layout { stp_item it[STP_MAX_ITEMS];
 ```
 
-Builds the page into out (cap bytes).
+---
 
-Returns its length, or 0 (out[0] = '\0') when s/out is NULL or the page does not fit.
+## Functions
+
+<a id="stp_build"></a>
+
+### `stp_build`
+
+`function` | [include/settings_page.h:158](../../include/settings_page.h#L158)
+
+```c
+void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);
+```
+
+Lays the panel out for an area w wide, scrolled by scroll.
+
+NULL s, m or out: out is empty.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `s` | `stp_state *` |  |  |
-| `out` | `char *` |  |  |
-| `cap` | `size_t` |  |  |
-
-**Returns:** `size_t`
+| `w` | `double` |  |  |
+| `scroll` | `double` |  |  |
+| `m` | `stp_measure` |  |  |
+| `ctx` | `void *` |  |  |
+| `out` | `stp_layout *` |  |  |
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_settings_page.c.md#llvmfuzzertestoneinput)
 
 ---
 
-<a id="stp_parse"></a>
+<a id="stp_hit"></a>
 
-### `stp_parse`
+### `stp_hit`
 
-`function` | [include/settings_page.h:85](../../include/settings_page.h#L85)
+`function` `const` | [include/settings_page.h:162](../../include/settings_page.h#L162)
 
 ```c
-void stp_parse(const char *query, const char *token, stp_changes *out);
+const stp_item *stp_hit(const stp_layout *l, double x, double y);
 ```
 
-Decodes a submitted query (the text after '?', may be NULL). token is the expected form token; without an exact match nothing but [`cat`](#cat) is decoded (fail closed).
+The interactive item under (x, y), or NULL.
+
+The sidebar covers what scrolls under it.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `query` | `char *` |  |  |
-| `token` | `char *` |  |  |
-| `out` | `stp_changes *` |  |  |
+| `l` | `stp_layout *` |  |  |
+| `x` | `double` |  |  |
+| `y` | `double` |  |  |
+
+**Returns:** `stp_item *`
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_settings_page.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="stp_step"></a>
+
+### `stp_step`
+
+`function` | [include/settings_page.h:166](../../include/settings_page.h#L166)
+
+```c
+int stp_step(const stp_layout *l, int from, int dir);
+```
+
+Keyboard focus: the next interactive item after index from in direction dir, wrapping. from = -1 starts at the edge. -1 when there is none.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `l` | `stp_layout *` |  |  |
+| `from` | `int` |  |  |
+| `dir` | `int` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_settings_page.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="stp_find"></a>
+
+### `stp_find`
+
+`function` | [include/settings_page.h:169](../../include/settings_page.h#L169)
+
+```c
+int stp_find(const stp_layout *l, stp_act act, int arg);
+```
+
+The item that does (act, arg), or -1.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `l` | `stp_layout *` |  |  |
+| `act` | `stp_act` |  |  |
+| `arg` | `int` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="stp_wrap"></a>
+
+### `stp_wrap`
+
+`function` | [include/settings_page.h:173](../../include/settings_page.h#L173)
+
+```c
+size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);
+```
+
+First line of s at width w: returns where the next line starts, *len is what this line shows.
+
+Breaks at spaces; a word wider than w is cut at a character. 0 only for "".
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `w` | `double` |  |  |
+| `f` | `stp_font` |  |  |
+| `m` | `stp_measure` |  |  |
+| `ctx` | `void *` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `size_t`
+
+---
+
+<a id="stp_line_h"></a>
+
+### `stp_line_h`
+
+`function` | [include/settings_page.h:176](../../include/settings_page.h#L176)
+
+```c
+double stp_line_h(stp_font f);
+```
+
+Line height of a font, px.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `stp_font` |  |  |
+
+**Returns:** `double`
 
 ---
 
@@ -199,13 +445,13 @@ Decodes a submitted query (the text after '?', may be NULL). token is the expect
 
 ### `stp_cat_name`
 
-`function` `const` | [include/settings_page.h:91](../../include/settings_page.h#L91)
+`function` `const` | [include/settings_page.h:182](../../include/settings_page.h#L182)
 
 ```c
 const char *stp_cat_name(stp_cat c);
 ```
 
-The name of a category ("general"), never NULL.
+The name of a category ("general"), never NULL, and its title.
 
 **Parameters**
 
@@ -217,74 +463,142 @@ The name of a category ("general"), never NULL.
 
 ---
 
-<a id="stp_token_ok"></a>
+<a id="stp_cat_title"></a>
 
-### `stp_token_ok`
+### `stp_cat_title`
 
-`function` | [include/settings_page.h:95](../../include/settings_page.h#L95)
+`function` `const` | [include/settings_page.h:183](../../include/settings_page.h#L183)
 
 ```c
-int stp_token_ok(const char *a, const char *b);
+const char *stp_cat_title(stp_cat c);
 ```
-
-1 when a and b are equal tokens of exactly STP_TOKEN_LEN lowercase hex characters, compared in constant time; 0 otherwise (NULL, short, non-hex).
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `a` | `char *` |  |  |
-| `b` | `char *` |  |  |
+| `c` | `stp_cat` |  |  |
 
-**Returns:** `int`
+**Returns:** `char *`
 
 ---
 
-<a id="stp_token_from_bytes"></a>
+<a id="stp_list_file"></a>
 
-### `stp_token_from_bytes`
+### `stp_list_file`
 
-`function` | [include/settings_page.h:99](../../include/settings_page.h#L99)
+`function` `const` | [include/settings_page.h:186](../../include/settings_page.h#L186)
 
 ```c
-void stp_token_from_bytes(const unsigned char bytes[STP_TOKEN_LEN / 2], char out[STP_TOKEN_LEN + 1]);
+const char *stp_list_file(stp_list l);
 ```
 
-Writes the hex form of 16 random bytes (caller supplies them) into out (STP_TOKEN_LEN + 1 bytes).
+The file behind a list ("allow.conf"), never NULL.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `STP_TOKEN_LEN` | `unsigned char bytes[ / 2]` |  |  |
-| `STP_TOKEN_LEN` | `char out[ + 1]` |  |  |
+| `l` | `stp_list` |  |  |
+
+**Returns:** `char *`
 
 ---
 
 ## Macros
 
-<a id="stp_token_len"></a>
+<a id="stp_max_items"></a>
 
-### `STP_TOKEN_LEN`
+### `STP_MAX_ITEMS`
 
-`macro` | [include/settings_page.h:19](../../include/settings_page.h#L19)
+`macro` | [include/settings_page.h:17](../../include/settings_page.h#L17)
 
 ```c
-#define STP_TOKEN_LEN
+#define STP_MAX_ITEMS
 ```
 
 ---
 
-<a id="stp_page_max"></a>
+<a id="stp_max_hosts"></a>
 
-### `STP_PAGE_MAX`
+### `STP_MAX_HOSTS`
+
+`macro` | [include/settings_page.h:18](../../include/settings_page.h#L18)
+
+```c
+#define STP_MAX_HOSTS
+```
+
+bound on the items of one layout
+
+---
+
+<a id="stp_max_exts"></a>
+
+### `STP_MAX_EXTS`
+
+`macro` | [include/settings_page.h:19](../../include/settings_page.h#L19)
+
+```c
+#define STP_MAX_EXTS
+```
+
+host rows shown at once (the filter reaches the rest)
+
+---
+
+<a id="stp_side_w"></a>
+
+### `STP_SIDE_W`
 
 `macro` | [include/settings_page.h:20](../../include/settings_page.h#L20)
 
 ```c
-#define STP_PAGE_MAX
+#define STP_SIDE_W
 ```
 
-hex characters of the per-process form token
+extension rows
+
+---
+
+<a id="stp_side_narrow"></a>
+
+### `STP_SIDE_NARROW`
+
+`macro` | [include/settings_page.h:21](../../include/settings_page.h#L21)
+
+```c
+#define STP_SIDE_NARROW
+```
+
+sidebar
+
+---
+
+<a id="stp_compact_w"></a>
+
+### `STP_COMPACT_W`
+
+`macro` | [include/settings_page.h:22](../../include/settings_page.h#L22)
+
+```c
+#define STP_COMPACT_W
+```
+
+sidebar with icons only
+
+---
+
+<a id="stp_column_w"></a>
+
+### `STP_COLUMN_W`
+
+`macro` | [include/settings_page.h:23](../../include/settings_page.h#L23)
+
+```c
+#define STP_COLUMN_W
+```
+
+below this width the sidebar is narrow
 
 ---

@@ -375,7 +375,7 @@ static void load_into(wxs_store *s, const char *root) {
     char *names[WX_MAX_EXTS] = { NULL };
     size_t nn = 0;
     for (struct dirent *de; (de = readdir(dir)) != NULL && nn < WX_MAX_EXTS;) {
-        if (de->d_name[0] == '.') continue;
+        if (de->d_name[0] == '.' || wxs_is_disabled(de->d_name)) continue;
         if ((names[nn] = strdup(de->d_name)) != NULL) ++nn;
     }
     closedir(dir);
@@ -387,6 +387,11 @@ static void load_into(wxs_store *s, const char *root) {
         free(names[i]);
     }
     close(rfd);
+}
+
+int wxs_is_disabled(const char *name) {
+    size_t n = (name != NULL) ? strlen(name) : 0, k = sizeof WXS_DISABLED_EXT - 1;
+    return n > k && strcmp(name + n - k, WXS_DISABLED_EXT) == 0;
 }
 
 static wxs_store *store_new(void) {

@@ -28,7 +28,7 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `IDN_SERIAL_MAX` (macro, line 19) `#define IDN_SERIAL_MAX`
   - `IDN_GEO_ACC_MIN` (macro, line 21) `#define IDN_GEO_ACC_MIN`
   - `IDN_GEO_ACC_MAX` (macro, line 22) `#define IDN_GEO_ACC_MAX`
-- Imported by: `fuzz/fuzz_identity.c`, `gui/bui_window.h`, `include/settings_page.h`, `src/freedom.c`, `src/identity.c`, `src/tab_internal.h`, `tests/test_identity.c`
+- Imported by: `fuzz/fuzz_identity.c`, `gui/bui_window.h`, `src/freedom.c`, `src/identity.c`, `src/tab_internal.h`, `tests/test_identity.c`
 
 ## include/image_decode.h
 - Doc: img_pixels: A decoded bitmap that owns its pixel buffer.
@@ -204,6 +204,16 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
 - Depends on: `include/js_sandbox.h`
 - Imported by: `src/js_cssom.c`, `src/js_dom.c`
 
+## include/js_cssrule.h
+- Doc: jcu_install: js_cssrule -- the CSSOM rule tree behind every sheet script can read...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jcu_install` (function, line 15) `int jcu_install(js_context *ctx);`
+  - `FREEDOM_JS_CSSRULE_H` (macro, line 10) `#define FREEDOM_JS_CSSRULE_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_cssrule.c`, `src/js_dom.c`
+
 ## include/js_doc_all.h
 - Doc: js_doc_all -- document.all, the one [[IsHTMLDDA]] object of the platform (spec/js_doc_all.md).
 - Layer: utility
@@ -246,7 +256,7 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `JD_IFRAME_TRACK_MAX` (macro, line 40) `#define JD_IFRAME_TRACK_MAX`
   - `JD_REPL_CSS_MAX` (macro, line 86) `#define JD_REPL_CSS_MAX`
 - Depends on: `include/dom.h`, `include/freebug.h`, `include/js_geom.h`, `include/js_location.h`, `include/js_sandbox.h`, `include/url.h`
-- Imported by: `fuzz/fuzz_js_dom.c`, `include/js_canvas.h`, `include/js_link.h`, `include/js_location.h`, `include/js_media.h`, `include/js_mse.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/js_webgl.h`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_location.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`
+- Imported by: `fuzz/fuzz_js_dom.c`, `include/js_canvas.h`, `include/js_link.h`, `include/js_location.h`, `include/js_media.h`, `include/js_mse.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/js_webgl.h`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_location.c`, `src/js_named.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`
 
 ## include/js_env.h
 - Layer: infrastructure
@@ -418,6 +428,16 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
 - Depends on: `include/js_dom.h`, `include/mse_wire.h`
 - Imported by: `src/js_mse.c`, `src/tab_internal.h`
 
+## include/js_named.h
+- Doc: jnm_install: js_named -- named access on the Window object (HTML 7.2.2.3, spec/js_named.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jnm_install` (function, line 14) `int jnm_install(js_context *ctx);`
+  - `FREEDOM_JS_NAMED_H` (macro, line 9) `#define FREEDOM_JS_NAMED_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_named.c`, `src/tab_internal.h`
+
 ## include/js_native.h
 - Layer: utility
 - Language: h
@@ -440,6 +460,16 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `jsp_mode_str` (function, line 64) `const char *jsp_mode_str(jsp_mode mode);`
   - `FREEDOM_JS_POLICY_H` (macro, line 2) `#define FREEDOM_JS_POLICY_H`
 - Imported by: `gui/bui_window.h`, `include/webcaps.h`, `src/freedom.c`, `src/js_policy.c`, `tests/test_js_policy.c`
+
+## include/js_range.h
+- Doc: js_range -- Range, StaticRange and Selection (DOM Standard 5, spec/js_range.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jrg_install` (function, line 13) `int jrg_install(js_context *ctx);`
+  - `FREEDOM_JS_RANGE_H` (macro, line 3) `#define FREEDOM_JS_RANGE_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_range.c`
 
 ## include/js_reflect.h
 - Doc: jrf_install: js_reflect -- the DOM surface every browser has and pages call unguarded...

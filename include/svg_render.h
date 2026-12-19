@@ -11,8 +11,9 @@
  * svg_render — inline <svg> markup turned into a bounded list of geometric shapes.
  *
  * PURE: no I/O, no network, no filesystem, no mutable global state. Hostile bytes in,
- * geometry out. The accepted grammar has NO url form at all (<image>, <use>, url())
- * so a parsed SVG structurally cannot fetch anything -- which is why inline SVG
+ * geometry out. The accepted grammar has no way to name an external resource (<use>,
+ * gradients and clips resolve `#id` in this markup, <image> takes data: only), so a
+ * parsed SVG structurally cannot fetch anything -- which is why inline SVG
  * renders unconditionally while <img> stays behind the images capability.
  *
  * Every bound below is fixed: a hostile document can never make this module allocate
@@ -34,6 +35,13 @@ typedef enum sv_status {
 #define SV_MAX_SEGS   4096
 #define SV_MAX_DEPTH  32
 #define SV_TEXT_MAX   128
+#define SV_MAX_IDS    512
+#define SV_MAX_GRADS  32
+#define SV_MAX_STOPS  16
+#define SV_MAX_CLIPS  32
+#define SV_MAX_HREF   4      /* gradient href chain */
+#define SV_MAX_USE    4      /* nested <use>/clip references */
+#define SV_MAX_VISITS 16384  /* elements visited, <use> expansions included */
 #define SV_MAX_INPUT  (1024u * 1024u)
 
 /* CSS default replaced-element size, used when the markup declares neither
@@ -49,7 +57,8 @@ typedef enum sv_shape_kind {
     SV_POLYLINE,
     SV_POLYGON,
     SV_PATH,
-    SV_TEXT
+    SV_TEXT,
+    SV_IMAGE
 } sv_shape_kind;
 
 /* A flattened path verb. CUBIC carries two control points plus the end point;
@@ -89,14 +98,34 @@ typedef struct sv_shape {
      *   ELLIPSE  a=cx b=cy c=rx     d=ry
      *   LINE     a=x1 b=y1 c=x2     d=y2
      *   TEXT     a=x  b=y  c=font-size
+     *   IMAGE    a=x  b=y  c=width  d=height; [first, first+count) of the MARKUP is its data: URL
      *   POLYLINE/POLYGON: [first, first+count) into the point pool
      *   PATH:             [first, first+count) into the segment pool */
     double a, b, c, d;
     double rx, ry;
     size_t first, count;
     double m[6];             /* affine transform: xx, yx, xy, yy, x0, y0 */
+    int    clip;             /* index into clips, -1 none */
+    int    clip_geometry;    /* nonzero: part of a clip, never painted itself */
+    int    fill_grad, stroke_grad; /* index into grads, -1: the plain colour */
     char   text[SV_TEXT_MAX]; /* SV_TEXT only: NUL-terminated, valid UTF-8 */
 } sv_shape;
+
+typedef struct sv_stop { double offset, opacity; int color; } sv_stop;
+
+/* Linear: c = x1 y1 x2 y2. Radial: c = cx cy r fx fy. In the shape's user space, or in fractions of
+ * its bounding box. */
+typedef struct sv_grad {
+    int     radial, user_space;
+    int     spread;          /* 0 pad, 1 reflect, 2 repeat */
+    double  c[5];
+    double  m[6];
+    size_t  nstop;
+    sv_stop stop[SV_MAX_STOPS];
+} sv_grad;
+
+/* The union of shapes[first, first+count), intersected with the parent clip (-1 none). */
+typedef struct sv_clip { size_t first, count; int parent; } sv_clip;
 
 /* A parsed SVG. LARGE (fixed pools): allocate on the HEAP, never on the stack.
  * width/height are the intrinsic pixel dimensions; the viewBox (when present) is the
@@ -112,6 +141,9 @@ typedef struct sv_image {
     double   py[SV_MAX_POINTS];
     size_t   nseg;
     sv_seg   segs[SV_MAX_SEGS];
+    size_t   ngrad, nclip;
+    sv_grad  grads[SV_MAX_GRADS];
+    sv_clip  clips[SV_MAX_CLIPS];
 } sv_image;
 
 /* Parses inline <svg> markup into *out. markup need not be NUL-terminated; len is

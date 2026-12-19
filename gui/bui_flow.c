@@ -7,6 +7,13 @@
 
 #include "bui_shared.h"
 
+/* An inline-block opened on this line and still empty: its own first line starts here, where white
+ * space collapses away (CSS 2.1 16.6.1). */
+static int atom_starts(const rc_layout *L, const rc_state *s) {
+    const rc_ibox *ib = (s->ibx_open > 0) ? &s->ibx[s->ibx_open - 1] : NULL;
+    return ib != NULL && ib->def->display == CSS_DISP_INLINE_BLOCK && ib->frag0 == L->nfrag;
+}
+
 
 /* Places the words of text into the current inline line, wrapping at content_w.
  * href tags every fragment produced (NULL for non-link runs) so a later hit-test
@@ -144,7 +151,7 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
          * sides actually carried whitespace -- that is the collapse rule, and it is
          * what keeps `<strong>bold</strong>,` from painting as `bold ,`. */
         int separate = line_has_frag && !is_pre;
-        if (separate && first_word) separate = s->prev_ended_ws || starts_ws;
+        if (separate && first_word) separate = s->prev_ended_ws || (starts_ws && !atom_starts(L, s));
         /* Glued to the previous run's last word (`<a>Champiñón</a>,`): no break between them. */
         int glued = line_has_frag && !is_pre && first_word && !separate;
         double adv = separate ? space_w : 0.0;
@@ -373,6 +380,16 @@ static int input_inline_eligible(const rd_block *b) {
     }
 }
 
+/* A checkbox or radio with no label of its own: only the mark, standing on the baseline. */
+static int bare_tick(const rd_block *b) {
+    return (b->input_type == PV_IN_CHECKBOX || b->input_type == PV_IN_RADIO) &&
+           (b->text == NULL || b->text[0] == '\0');
+}
+
+static double control_height(const rd_block *b, const cairo_font_extents_t *fe, double pad_y) {
+    return bare_tick(b) ? UI_TICK_SIZE : field_text_height(b, fe->ascent + fe->descent) + 2.0 * pad_y;
+}
+
 /* The size of a native control in its line: the same widths draw_input_row paints
  * and the field height the row path uses. */
 static int input_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_block *b,
@@ -386,7 +403,7 @@ static int input_inline_size(cairo_t *cr, const browser_window *w, const ui_them
     *out_w = wv;
     double ppx, ppy;
     control_pad(w, b, &ppx, &ppy);
-    *out_h = field_text_height(b, fe.height) + 2.0 * ppy;
+    *out_h = control_height(b, &fe, ppy);
     return 1;
 }
 
@@ -509,8 +526,7 @@ int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
      * inline, here and at paint alike). */
     repl_edges ed = (b->kind != RD_INPUT) ? replaced_edges(w->doc, b, 0.0)
                                           : replaced_edges(NULL, b, 0.0);
-    double avail_in = avail - repl_edges_x(&ed);
-    if (avail_in < 1.0) avail_in = 1.0;
+    double avail_in = repl_avail(w->doc, b, &ed, avail, s->flexed_repl == b);
     if (!replaced_inline_size(cr, w, th, b, avail_in, &rw, &rh)) return 0;
     rw += repl_edges_x(&ed);
     rh += repl_edges_y(&ed);
@@ -559,12 +575,13 @@ int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
         control_font(cr, th, b);
         cairo_font_extents_t cfe;
         cairo_font_extents(cr, &cfe);
-        rasc = (b->input_type == PV_IN_TEXTAREA) ? rh : cpy + cfe.ascent;
+        /* A textarea stands on its last row. */
+        rasc = bare_tick(b) ? rh : (b->input_type == PV_IN_TEXTAREA) ? rh - cpy - cfe.descent : cpy + cfe.ascent;
         if (rasc > rh) rasc = rh;
         f->repl_asc = rasc;
     } else if (b->valign != 0) {
         rasc = repl_ascent(b, rh, b->font_scale > 0 && b->font_abs
-                                  ? th->body_font * (double)b->font_scale / 100.0 : th->body_font);
+                                  ? th->body_font * (double)b->font_scale / CSS_FONT_ONE : th->body_font);
         f->repl_asc = rasc;
     }
     if (rh - rasc > s->line_desc) s->line_desc = rh - rasc;
@@ -655,7 +672,7 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
         cairo_font_extents(cr, &fe);
         double ppx, ppy;
         control_pad(w, b, &ppx, &ppy);
-        double h = field_text_height(b, fe.height) + 2.0 * ppy;
+        double h = control_height(b, &fe, ppy);
         double top = s->cur_top + s->pending_gap;
         s->pending_gap = 0;
         rc_row *r = rc_add_row(L);
@@ -672,7 +689,7 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
         double sw, sh;
         repl_edges ed = replaced_edges(doc, b, content_w);
         double avail = content_w - repl_edges_x(&ed);
-        svg_display_size(b, avail, &sw, &sh);
+        svg_display_size(b, repl_avail(doc, b, &ed, content_w, s->flexed_repl == b), &sw, &sh);
         double top = s->cur_top + s->pending_gap;
         s->pending_gap = 0;
         rc_row *r = rc_add_row(L);
@@ -695,7 +712,7 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
         cairo_font_extents(cr, &fe);
         double dw, dh;
         repl_edges ed = replaced_edges(doc, b, content_w);
-        double box_w = content_w - repl_edges_x(&ed);
+        double box_w = repl_avail(doc, b, &ed, content_w, s->flexed_repl == b);
         /* A decoded image sizes the row to its blit; an unavailable image with a
          * declared intrinsic size reserves that box (broken-image parity); one sized
          * only by CSS -- a definite width plus an aspect-ratio, which is how every
@@ -718,6 +735,7 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
         s->pending_gap = 0;
         rc_row *r = rc_add_row(L);
         if (r != NULL) {
+            r->flexed = (s->flexed_repl == b);
             r->kind = RC_IMAGE; r->top = top; r->height = h; r->ascent = fe.ascent;
             r->first = 0; r->count = 0; r->banner = 0; r->bg_rgb = -1; r->x_off = 0.0;
             r->align = 0; r->blk = b; r->hidden = pv_content_hidden(s->hidden_from != 0, b->visibility);
@@ -777,7 +795,7 @@ void block_text_style(const browser_window *w, const ui_theme *th, const rd_bloc
     if (!w->force_theme && b->fg_rgb >= 0) *color = rgb_from_packed(b->fg_rgb);
     if (b->font_scale > 0) {
         double base = b->font_abs ? th->body_font : *size;
-        *size = base * (double)b->font_scale / 100.0;
+        *size = base * (double)b->font_scale / CSS_FONT_ONE;
     }
 }
 
@@ -818,8 +836,8 @@ void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
      * fontconfig on the trusted side, cached per list; 0 keeps the bucket. */
     x.localfont = tsh_local_handle(b->font_list);
     x.transform = b->text_transform;
-    x.letter_spacing = (b->letter_spacing != PV_LEN_UNSET) ? (double)b->letter_spacing : 0.0;
-    x.word_spacing = (b->word_spacing != PV_LEN_UNSET) ? (double)b->word_spacing : 0.0;
+    x.letter_spacing = (b->letter_spacing != PV_LEN_UNSET) ? (double)b->letter_spacing / CSS_SPACING_ONE : 0.0;
+    x.word_spacing = (b->word_spacing != PV_LEN_UNSET) ? (double)b->word_spacing / CSS_SPACING_ONE : 0.0;
     x.shadow_dx = b->shadow_dx; x.shadow_dy = b->shadow_dy; x.shadow_color = b->shadow_color;
     x.opacity = b->opacity;
     /* The text colour's own alpha (transparency in bits 24..30, css_values)

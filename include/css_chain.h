@@ -100,6 +100,23 @@ int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_
  * lives). Returns 1 when the target changed, 0 when it was already el or doc_node is NULL. */
 int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el);
 
+/* The document's dynamic state (spec/css_select.md "Estado dinamico"): what :hover, :active and
+ * :focus* match. Elements are compared by pointer only. serial moves with every change. */
+typedef struct cch_state {
+    const void *target, *hover, *active, *focus;
+    int         focus_visible;
+    unsigned    serial;
+} cch_state;
+
+/* doc_node's state, created zeroed on the first call (it lives as long as the document). NULL on a
+ * NULL node or OOM. */
+cch_state *cch_state_of(lxb_dom_node_t *doc_node);
+
+/* True when some rule of sheet could style the document differently in *now than in *was: an element
+ * that gained or lost a state matches the compound that asks for it. Errs on the side of true; with no
+ * sheet to ask, only a moved focus counts. */
+int cch_state_matters(const css_sheet *sheet, const cch_state *was, const cch_state *now);
+
 /* The style of el's ::before (CSS_PSEUDO_BEFORE) or ::after (CSS_PSEUDO_AFTER)
  * generated box (css_resolve_pseudo) against the same element context.
  * font_size is el's own COMPUTED font-size (the pseudo inherits it) and

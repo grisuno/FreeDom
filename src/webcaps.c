@@ -32,14 +32,6 @@ wc_caps wc_derive(wc_input in) {
     c.ext_styles = in.ext_styles != 0 && not_reader;
     /* privacy-sensitive: the allow.conf AND js.conf double-consent. */
     c.net = c.cookies = c.persist = c.readback = c.gpu = c.sw = c.rtc = trusted;
-    /* The browser's own page: its script and style are ours, so they run under any
-     * policy and in reader mode; it has no host, so no trust and nothing remote. */
-    if (in.internal != 0) {
-        wc_caps own = {0};
-        own.js  = true;
-        own.css = true;
-        return own;
-    }
     /* The user's extension's own page: its code and files are the user's opt-in; its "network"
      * is its package, served by the parent (gui_sub_perform), never a socket. */
     if (in.ext_page != 0) {

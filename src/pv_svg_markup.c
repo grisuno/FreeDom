@@ -57,6 +57,8 @@ static void svm_escaped(svm_buf *o, const lxb_char_t *s, size_t n, int attr) {
     svm_put(o, (const char *)s + run, n - run);
 }
 
+#define SVM_MAX_DEFS 16
+
 static void svm_paint(svm_buf *o, const char *name, int v) {
     char t[40];
     if (v == CSS_SVG_PAINT_NONE)      snprintf(t, sizeof t, " %s=\"none\"", name);
@@ -65,6 +67,9 @@ static void svm_paint(svm_buf *o, const char *name, int v) {
     else return;
     svm_puts(o, t);
 }
+
+static void svm_foreign_defs(svm_buf *o, const lxb_dom_node_t *svg, const css_sheet *sheet,
+                             pv_style_cache *cache);
 
 static void svm_node(svm_buf *o, const lxb_dom_node_t *n, int root, int depth,
                      const css_sheet *sheet, pv_style_cache *cache) {
@@ -105,13 +110,73 @@ static void svm_node(svm_buf *o, const lxb_dom_node_t *n, int root, int depth,
                      cs->svg_stroke_w % 100);
             svm_puts(o, t);
         }
+        if (cs->opacity >= 0 && cs->opacity < 100) {
+            char t[32];
+            snprintf(t, sizeof t, " opacity=\"0.%02d\"", cs->opacity);
+            svm_puts(o, t);
+        }
     }
     svm_puts(o, ">");
     for (const lxb_dom_node_t *c = n->first_child; c != NULL && !o->bad; c = c->next)
         svm_node(o, c, 0, depth + 1, sheet, cache);
+    if (root) svm_foreign_defs(o, n, sheet, cache);
     svm_puts(o, "</");
     svm_put(o, (const char *)name, nl);
     svm_puts(o, ">");
+}
+
+/* The local id a <use>/gradient href names, or NULL. */
+static const lxb_char_t *svm_href_id(lxb_dom_element_t *el, size_t *n) {
+    static const char *const names[] = { "href", "xlink:href" };
+    for (size_t i = 0; i < sizeof names / sizeof *names; ++i) {
+        const lxb_char_t *v = lxb_dom_element_get_attribute(el, (const lxb_char_t *)names[i],
+                                                            strlen(names[i]), n);
+        if (v != NULL && *n > 1 && v[0] == '#') { --*n; return v + 1; }
+    }
+    return NULL;
+}
+
+static const lxb_dom_node_t *svm_next(const lxb_dom_node_t *n, const lxb_dom_node_t *root) {
+    if (n->first_child != NULL) return n->first_child;
+    while (n != root && n->next == NULL) n = n->parent;
+    return (n == root || n == NULL) ? NULL : n->next;
+}
+
+static const lxb_dom_node_t *svm_by_id(const lxb_dom_node_t *root, const lxb_char_t *id, size_t n) {
+    for (const lxb_dom_node_t *p = root; p != NULL; p = svm_next(p, root)) {
+        if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        size_t vl = 0;
+        const lxb_char_t *v = lxb_dom_element_id(lxb_dom_interface_element((lxb_dom_node_t *)p), &vl);
+        if (v != NULL && vl == n && memcmp(v, id, n) == 0) return p;
+    }
+    return NULL;
+}
+
+/* A <use> often names a symbol of ANOTHER <svg> of the page (an icon sprite): those targets travel
+ * with the markup inside a <defs>, where svg_render finds them by id. What a target uses in turn is
+ * followed too, up to SVM_MAX_DEFS targets. */
+static void svm_foreign_defs(svm_buf *o, const lxb_dom_node_t *svg, const css_sheet *sheet,
+                             pv_style_cache *cache) {
+    const lxb_dom_node_t *todo[SVM_MAX_DEFS + 1], *top = svg;
+    size_t n = 0;
+    while (top->parent != NULL) top = top->parent;
+    todo[n++] = svg;
+    for (size_t k = 0; k < n; ++k) {
+        for (const lxb_dom_node_t *p = todo[k]; p != NULL && n <= SVM_MAX_DEFS; p = svm_next(p, todo[k])) {
+            if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+            size_t il = 0;
+            const lxb_char_t *id = svm_href_id(lxb_dom_interface_element((lxb_dom_node_t *)p), &il);
+            if (id == NULL || svm_by_id(svg, id, il) != NULL) continue;
+            const lxb_dom_node_t *t = svm_by_id(top, id, il);
+            size_t seen = 0;
+            while (t != NULL && seen < n && todo[seen] != t) ++seen;
+            if (t != NULL && seen == n) todo[n++] = t;
+        }
+    }
+    if (n == 1) return;
+    svm_puts(o, "<defs>");
+    for (size_t k = 1; k < n; ++k) svm_node(o, todo[k], 0, 1, sheet, cache);
+    svm_puts(o, "</defs>");
 }
 
 char *pv_svg_markup(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache,

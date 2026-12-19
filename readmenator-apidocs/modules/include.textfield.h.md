@@ -125,7 +125,7 @@ NULL-safe.
 void tf_backspace(tf_field *f);
 ```
 
-Deletes the byte before the cursor (no-op at the start).
+Deletes the character (UTF-8) before the cursor (no-op at the start).
 
 NULL-safe.
 
@@ -147,7 +147,7 @@ NULL-safe.
 void tf_delete(tf_field *f);
 ```
 
-Deletes the byte at the cursor (no-op at the end).
+Deletes the character at the cursor (no-op at the end).
 
 NULL-safe.
 
@@ -169,7 +169,7 @@ NULL-safe.
 void tf_move(tf_field *f, long delta);
 ```
 
-Moves the cursor by delta, saturating to [0, len].
+Moves the cursor by delta characters, saturating to [0, len].
 
 NULL-safe.
 

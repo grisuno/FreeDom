@@ -20,11 +20,25 @@ double row_align_offset(const rc_layout *L, const rc_row *r, double content_w) {
     if (slack <= 0.0) return 0.0;
     return (r->align == CSS_ALIGN_CENTER) ? slack / 2.0 : slack;
 }
+/* The text-align shift row `row` (1-based) takes from the lines its atom sits on. */
+static double atom_hosts_offset(const rc_layout *L, int row, double content_w) {
+    double dx = 0.0;
+    for (size_t guard = 0; row > 0 && (size_t)row <= L->nrow && guard < RC_IBOX_MAX; ++guard) {
+        const rc_row *r = &L->rows[row - 1];
+        const rc_row *host = (r->atom_row > row && (size_t)r->atom_row <= L->nrow) ? &L->rows[r->atom_row - 1] : NULL;
+        if (host == NULL || r->top > host->top + host->height || r->top + r->height < host->top) break;
+        dx += row_align_offset(L, host, content_w);
+        row = r->atom_row;
+    }
+    return dx;
+}
+
 void align_inline_boxes(rc_layout *L, double content_w) {
     for (size_t k = 0; k < L->nbox; ++k) {
         rc_box *bx = &L->boxes[k];
         if (bx->ibox_row <= 0 || (size_t)bx->ibox_row > L->nrow) continue;
         const rc_row *r = &L->rows[bx->ibox_row - 1];
+        bx->x += atom_hosts_offset(L, bx->ibox_row, content_w);
         bx->ibox_row = 0;
         /* Row indices can go stale (rows are re-placed by containers and bands), and a
          * box can grow past its line (an inline-block holding blocks): only a box that
@@ -34,6 +48,10 @@ void align_inline_boxes(rc_layout *L, double content_w) {
             continue;
         bx->x += row_align_offset(L, r, content_w);
     }
+    /* Hosts come after the rows of their atoms, so each still has its link when asked. */
+    for (size_t k = 0; k < L->nrow; ++k)
+        if (L->rows[k].atom_row > 0) L->rows[k].x_off += atom_hosts_offset(L, (int)k + 1, content_w);
+    for (size_t k = 0; k < L->nrow; ++k) L->rows[k].atom_row = 0;
 }
 
 /* For text-align: justify, returns the extra width to add per inter-word space
@@ -494,12 +512,27 @@ static void paint_gradient_tiled(cairo_t *cr, const rc_box *bx, double x, double
     cairo_surface_destroy(tile);
 }
 
+/* Moves a rectangle's edges to whole device pixels, as Firefox does at paint time: a 1px border on a
+ * fractional edge was a 2px grey smear. A rotated or skewed space has no pixel edges to move to. */
+void snap_to_device(cairo_t *cr, double *x, double *y, double *w, double *h) {
+    cairo_matrix_t m;
+    cairo_get_matrix(cr, &m);
+    if (m.xy != 0.0 || m.yx != 0.0 || m.xx == 0.0 || m.yy == 0.0) return;
+    double x0 = round(*x * m.xx + m.x0), x1 = round((*x + *w) * m.xx + m.x0);
+    double y0 = round(*y * m.yy + m.y0), y1 = round((*y + *h) * m.yy + m.y0);
+    *x = (x0 - m.x0) / m.xx;
+    *y = (y0 - m.y0) / m.yy;
+    *w = (x1 - x0) / m.xx;
+    *h = (y1 - y0) / m.yy;
+}
+
 void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
                                  const ui_bg_image *bgimg, const ui_bg_image *bgimg2,
                                  const ui_theme *th) {
     if (bx->hidden) return;  /* visibility:hidden: geometry stood, decoration does not paint */
     double x = ox + bx->x, y = oy + bx->top, w = bx->w, h = bx->h;
     if (w <= 0.0 || h <= 0.0) return;
+    snap_to_device(cr, &x, &y, &w, &h);
     double bt = box_edge_px(bx->bord_tw), br = box_edge_px(bx->bord_rw);
     double bb = box_edge_px(bx->bord_bw), bl = box_edge_px(bx->bord_lw);
     /* Resolve each corner's percentage half now: a percentage radius measures
@@ -909,7 +942,7 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
      * of each other -- the jkanime header/poster overlap. */
     if (r->kind == RC_IMAGE && r->blk != NULL) {
         double cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
-        paint_image_row(cr, w, r->blk, left + r->x_off, ry, cw, r->height);
+        paint_image_row(cr, w, r->blk, left + r->x_off, ry, cw, r->height, r->flexed);
         return;
     }
     if (r->kind == RC_VIDEO) {

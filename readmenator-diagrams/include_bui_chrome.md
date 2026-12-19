@@ -1,6 +1,6 @@
 # include: bui_chrome
 
-include: bui_chrome groups 26 files (c, h) around FREEDOM_HLS_H, hls_status, hls_segment, hls_variant, hls_playlist. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
+include: bui_chrome groups 27 files (c, h) around FREEDOM_HLS_H, hls_status, hls_segment, hls_variant, hls_playlist. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
 
 ```mermaid
 graph LR
@@ -24,7 +24,7 @@ fuzz groups 5 files (c) around take, finite_rect, LLVMFuzzerTestOneInput, take_d
 
 ## gui (10.2)
 
-gui groups 4 files (c, h) around FREEDOM_BROWSER_UI_INTERNAL_H, UI_FONT_SIZE, UI_TEXT_MARGIN, UI_HEADING_LEVELS, b. bui_chrome_view: ui_theme ui_theme_for(int mode);          /* maps a ui_theme_mode to...
+gui groups 5 files (c, h) around FREEDOM_BROWSER_UI_INTERNAL_H, UI_FONT_SIZE, UI_TEXT_MARGIN, UI_HEADING_LEVELS, b. bui_chrome_view: ui_theme ui_theme_for(int mode);          /* maps a ui_theme_mode to...
 
 ## include (10.3)
 
@@ -47,6 +47,7 @@ tests groups 5 files (c) around cx, cy, test_model_is_firefox_like, test_layout_
 - fuzz/fuzz_video_controls.c
 - gui/browser_ui_internal.h
 - gui/bui_chrome.c
+- gui/bui_mask_img.c
 - gui/bui_menu.c
 - gui/bui_theme.c
 - include/app_menu.h

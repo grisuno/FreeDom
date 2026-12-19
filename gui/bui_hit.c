@@ -35,9 +35,10 @@ double hit_scroll(const browser_window *w, const rc_layout *L, double content_h)
 }
 
 /* Text rows of one layout (the page flow or a positioned box's sub-layout) under
- * (px, py), with the same alignment and justification the painter uses. */
+ * (px, py), with the same alignment and justification the painter uses. root >= 0 asks only
+ * about the fragments inside that box. */
 static int hit_layout_rows(const browser_window *w, const rc_layout *L, double px, double py,
-                           double origin, double left, double content_w,
+                           double origin, double left, double content_w, int root,
                            hit_frag_fn fn, void *ctx) {
     for (size_t i = 0; i < L->nrow; ++i) {
         const rc_row *r = &L->rows[i];
@@ -50,14 +51,70 @@ static int hit_layout_rows(const browser_window *w, const rc_layout *L, double p
         for (size_t k = r->first; k < r->first + r->count && k < L->nfrag; ++k) {
             const rc_frag *f = &L->frags[k];
             double fx = left + r->x_off + ax + f->x + jdx;
-            if (!box_pointer_events_none(w->doc, f->block_id)
-                && px >= fx && px <= fx + f->width && fn(ctx, w, f))
+            if (px >= fx && px <= fx + f->width && !box_pointer_events_none(w->doc, f->block_id)
+                && (root < 0 || box_within(w->doc, f->block_id, root)) && fn(ctx, w, f))
                 return 1;
             for (size_t j = 0; j < f->len; ++j)
                 if (f->text[j] == ' ') jdx += jgap;
         }
     }
     return 0;
+}
+
+/* The picture of a replaced row (<img>, <video>, inline <svg>) at its painted rect. */
+static int row_picture_rect(const browser_window *w, const rc_row *r, double left, double top,
+                            double content_w, double *x, double *y, double *dw, double *dh) {
+    double cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
+    int pending;
+    if (r->blk == NULL) return 0;
+    if (r->kind == RC_IMAGE)
+        return !is_frame_href(r->blk->href)
+               && image_row_rect(w, r->blk, left + r->x_off, top, cw, r->flexed, x, y, dw, dh, &pending);
+    *x = left + r->x_off; *y = top; *dw = r->bg_w; *dh = r->height;
+    return r->kind == RC_SVG;
+}
+
+/* The pictures of one layout under the point, asked after its text: rows of their own and the
+ * ones that flow in a line. fn sees them as a fragment of their element. */
+static int hit_layout_pictures(const browser_window *w, const rc_layout *L, double px, double py,
+                               double origin, double left, double content_w, int root,
+                               hit_frag_fn fn, void *ctx) {
+    for (size_t i = L->nrow; i > 0; --i) {
+        const rc_row *r = &L->rows[i - 1];
+        double top = origin + r->top, x, y, dw, dh;
+        if (py < top || py > top + r->height) continue;
+        const rd_block *b = NULL;
+        if (r->kind != RC_TEXT) {
+            if (row_picture_rect(w, r, left, top, content_w, &x, &y, &dw, &dh)
+                && px >= x && px <= x + dw && py >= y && py <= y + dh) b = r->blk;
+        } else {
+            double ax = row_align_offset(L, r, content_w);
+            for (size_t k = r->first; k < r->first + r->count && k < L->nfrag && b == NULL; ++k) {
+                const rc_frag *f = &L->frags[k];
+                if (f->repl == NULL || f->repl->kind == RD_INPUT) continue;
+                double asc = (f->repl_asc > 0.0) ? f->repl_asc : f->repl_h;
+                x = left + r->x_off + ax + f->x;
+                y = top + r->ascent - asc + f->repl_dy;
+                if (px >= x && px <= x + f->repl_w && py >= y && py <= y + f->repl_h) b = f->repl;
+            }
+        }
+        if (b == NULL || b->node_id == DOM_NODE_NONE || box_pointer_events_none(w->doc, b->block_id)
+            || (root >= 0 && !box_within(w->doc, b->block_id, root))) continue;
+        rc_frag pic;
+        memset(&pic, 0, sizeof pic);
+        pic.node_id = b->node_id;
+        pic.block_id = b->block_id;
+        if (fn(ctx, w, &pic)) return 1;
+    }
+    return 0;
+}
+
+/* What one layout draws under the point: its text, else its pictures. */
+static int hit_layout_content(const browser_window *w, const rc_layout *L, double px, double py,
+                              double origin, double left, double content_w, int root,
+                              hit_frag_fn fn, void *ctx) {
+    return hit_layout_rows(w, L, px, py, origin, left, content_w, root, fn, ctx)
+        || hit_layout_pictures(w, L, px, py, origin, left, content_w, root, fn, ctx);
 }
 
 /* A positioned box under the pointer that paints a background hides what lies under it
@@ -88,18 +145,24 @@ static int hit_text_frags(const browser_window *w, const rc_layout *L, double px
         const rc_oof_sub *sub = (L->oof_sub != NULL && pb->box_index < L->noof_sub
                                  && L->oof_sub[pb->box_index].L != NULL)
                                 ? &L->oof_sub[pb->box_index] : NULL;
-        if (sub != NULL && hit_layout_rows(w, sub->L, px, py, o + sub->dy, left + sub->dx,
-                                           sub->w, fn, ctx))
+        if (sub != NULL && hit_layout_content(w, sub->L, px, py, o + sub->dy, left + sub->dx,
+                                           sub->w, -1, fn, ctx))
             return 1;
-        if (positioned_occludes(w, pb, px, py, left, o)) return 0;
+        if (!positioned_occludes(w, pb, px, py, left, o)) continue;
+        /* A position:relative box keeps its text in the flow: its own background is under it. */
+        return sub == NULL && hit_layout_content(w, L, px, py, origin, left, content_w,
+                                              (int)pb->box_index, fn, ctx);
     }
-    return hit_layout_rows(w, L, px, py, origin, left, content_w, fn, ctx);
+    return hit_layout_content(w, L, px, py, origin, left, content_w, -1, fn, ctx);
 }
 
+static dom_node_id box_node_at(const browser_window *w, const rc_layout *L, double px, double py,
+                               double origin, double left, double scroll);
+
 static int hit_href(void *ctx, const browser_window *w, const rc_frag *f) {
-    (void)w;
-    if (f->href == NULL) return 0;
-    *(const char **)ctx = f->href;
+    const char *href = (f->href != NULL) ? f->href : rd_link_of(w->doc, f->node_id);
+    if (href == NULL) return 0;
+    *(const char **)ctx = href;
     return 1;
 }
 
@@ -123,6 +186,8 @@ const char *link_at_point(browser_window *w, double px, double py) {
 
     const char *hit = NULL;
     (void)hit_text_frags(w, Lp, px, py, origin, left, content_w, scroll, hit_href, &hit);
+    /* The padding of a link's box, or a box stretched over it (a card's ::after). */
+    if (hit == NULL) hit = rd_link_of(w->doc, box_node_at(w, Lp, px, py, origin, left, scroll));
 
     hit_layout_done(&Lown, Lowned);
     cairo_destroy(cr);

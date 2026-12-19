@@ -26,7 +26,7 @@ static void geom_add_layout(const browser_window *w, const rc_layout *L, double 
         if (r->kind == RC_IMAGE && r->blk != NULL) {   /* <img>, <canvas>: the painted picture */
             int pending;
             double x, y, dw, dh, cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
-            if (image_row_rect(w, r->blk, left + r->x_off, top0 + r->top, cw, &x, &y, &dw, &dh, &pending))
+            if (image_row_rect(w, r->blk, left + r->x_off, top0 + r->top, cw, r->flexed, &x, &y, &dw, &dh, &pending))
                 (void)jg_add_box(g, r->blk->node_id, x, y, dw, dh, 0);
             continue;
         }
@@ -191,20 +191,74 @@ static int flush_sub_defer(cairo_t *cr, browser_window *w, const bt_positioned *
     return painted;
 }
 
+typedef struct positioned_pass {
+    cairo_t *cr;
+    browser_window *w;
+    const ui_theme *th;
+    rc_layout *L;
+    double left, origin, content_top, content_h, view_w;
+    defer_paint_fn paint_deferred;
+    void *dctx;
+    int ov_stack[OV_MAX_DEPTH];
+    int ov_depth;
+    char *root_done;       /* per box: that deferred root is painted; NULL = nothing deferred */
+    char *held;            /* per positioned box: waits for the root that holds it */
+} positioned_pass;
+
+static void pass_close_clips(positioned_pass *p) {
+    while (p->ov_depth > 0) { cairo_restore(p->cr); p->ov_depth--; }
+}
+
+static void pass_paint_one(positioned_pass *p, const bt_positioned *pb) {
+    if (p->w->nsub_defer > 0) {
+        pass_close_clips(p);
+        (void)flush_sub_defer(p->cr, p->w, pb);
+    }
+    p->w->sub_defer_on = 1;
+    paint_positioned_one(p->cr, p->w, p->th, pb, p->left, p->origin, p->content_top, p->content_h,
+                         p->view_w, p->ov_stack, &p->ov_depth, p->L);
+    p->w->sub_defer_on = 0;
+}
+
+/* The next unpainted deferred root in paint order, or (size_t)-1. */
+static size_t pass_next_root(const positioned_pass *p) {
+    size_t best = (size_t)-1;
+    for (size_t q = 0; p->root_done != NULL && q < p->L->ndefer; ++q) {
+        if (p->root_done[q] || p->L->defer_root[q] != (int)q) continue;
+        if (best == (size_t)-1 || defer_root_before(p->w->doc, p->L, q, best)) best = q;
+    }
+    return best;
+}
+
+/* Paints a deferred root, then the positioned boxes inside it that were reached first. */
+static void pass_paint_root(positioned_pass *p, size_t root) {
+    pass_close_clips(p);
+    p->root_done[root] = 1;
+    p->paint_deferred(p->dctx, (int)root);
+    for (size_t i = 0; p->held != NULL && i < p->L->npositioned; ++i) {
+        if (!p->held[i] || defer_root_of(p->L, (int)p->L->positioned[i].box_index) != (int)root) continue;
+        p->held[i] = 0;
+        pass_paint_one(p, &p->L->positioned[i]);
+    }
+}
+
 void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,
                                    rc_layout *L, double left, double origin,
                                    double content_top, double content_h, double view_w,
                                    defer_paint_fn paint_deferred, void *dctx) {
-    int pos_ov_stack[OV_MAX_DEPTH] = {0};
-    int pos_ov_depth = 0;
-    const rd_doc *doc = w->doc;
+    positioned_pass p = { .cr = cr, .w = w, .th = th, .L = L, .left = left, .origin = origin,
+                          .content_top = content_top, .content_h = content_h, .view_w = view_w,
+                          .paint_deferred = paint_deferred, .dctx = dctx };
     /* Deferred roots are painted in (z, tree order), NOT in box-index order: a root's
      * index and its tree order disagree whenever boxes were registered out of document
      * order (a header opened later than the boxes around it), and walking them by index
      * let one late-ordered root block every earlier-ordered one until the end of the
      * layer -- the in-flow bar of Slashdot's story header then painted OVER its own
      * absolutely positioned byline. */
-    char *painted = (paint_deferred != NULL && L->ndefer > 0) ? (char *)calloc(L->ndefer, 1) : NULL;
+    if (paint_deferred != NULL && L->ndefer > 0) {
+        p.root_done = (char *)calloc(L->ndefer, 1);
+        p.held = (char *)calloc(L->npositioned + 1, 1);
+    }
     /* Only the leading z<0 run was painted behind the flow: a negative child nested in a
      * positive context sorts after that context (bt_resolve_positioning_ex) and paints
      * here, inside it. */
@@ -212,45 +266,26 @@ void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,
     while (neg_prefix < L->npositioned && L->positioned[neg_prefix].z_index < 0) ++neg_prefix;
     for (size_t i = neg_prefix; i < L->npositioned; ++i) {
         const bt_positioned *pb = &L->positioned[i];
-        while (painted != NULL) {
-            size_t best = (size_t)-1;
-            for (size_t q = 0; q < L->ndefer; ++q) {
-                if (painted[q] || L->defer_root[q] != (int)q) continue;
-                if (best == (size_t)-1 || defer_root_before(doc, L, q, best)) best = q;
-            }
-            if (best == (size_t)-1) break;
-            const pv_box_def *rd = rd_box_at(doc, best);
-            int zr = (rd == NULL || rd->z_index == PV_LEN_UNSET) ? 0 : rd->z_index;
+        size_t root;
+        while ((root = pass_next_root(&p)) != (size_t)-1) {
+            int zr = defer_root_z(w->doc, root);
             if (zr > pb->z_index ||
-                (zr == pb->z_index && L->defer_order[best] > pb->doc_order)) break;
-            while (pos_ov_depth > 0) { cairo_restore(cr); pos_ov_depth--; }
-            painted[best] = 1;
-            paint_deferred(dctx, (int)best);
+                (zr == pb->z_index && L->defer_order[root] > pb->doc_order)) break;
+            pass_paint_root(&p, root);
         }
-        if (w->nsub_defer > 0) {
-            while (pos_ov_depth > 0) { cairo_restore(cr); pos_ov_depth--; }
-            (void)flush_sub_defer(cr, w, pb);
-        }
-        w->sub_defer_on = 1;
-        paint_positioned_one(cr, w, th, pb, left, origin, content_top, content_h,
-                             view_w, pos_ov_stack, &pos_ov_depth, L);
-        w->sub_defer_on = 0;
+        /* A box inside a root of higher z belongs to that stacking context: painted on its own,
+         * the root's background then covered it (the radios of Slashdot's poll). */
+        int in = (p.root_done != NULL) ? defer_root_of(L, (int)pb->box_index) : -1;
+        if (in >= 0 && p.held != NULL && !p.root_done[in]) { p.held[i] = 1; continue; }
+        pass_paint_one(&p, pb);
     }
-    while (pos_ov_depth > 0) { cairo_restore(cr); pos_ov_depth--; }
+    pass_close_clips(&p);
     (void)flush_sub_defer(cr, w, NULL);
-    if (painted != NULL) {
-        for (;;) {
-            size_t best = (size_t)-1;
-            for (size_t q = 0; q < L->ndefer; ++q) {
-                if (painted[q] || L->defer_root[q] != (int)q) continue;
-                if (best == (size_t)-1 || defer_root_before(doc, L, q, best)) best = q;
-            }
-            if (best == (size_t)-1) break;
-            painted[best] = 1;
-            paint_deferred(dctx, (int)best);
-        }
-        free(painted);
-    }
+    for (size_t root; (root = pass_next_root(&p)) != (size_t)-1; ) pass_paint_root(&p, root);
+    pass_close_clips(&p);
+    (void)flush_sub_defer(cr, w, NULL);
+    free(p.root_done);
+    free(p.held);
 }
 
 /* The first box of block `bid` (what the old linear scan found), or NULL. */
@@ -409,6 +444,8 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
         if (!cx_span_visible(origin + bx->top, bx->h, box_ink_reach(bx), content_top, content_h))
             continue;
 
+        double alpha;
+        if (!flow_group_open(cr, w, bid, -1, &alpha)) continue;
         if (is_sc) {
             if (!others_marked && box_done != NULL) {
                 for (size_t k = 0; k < Lp->nbox; ++k)
@@ -433,6 +470,7 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
                                        (double)w->width, content_top, content_h,
                                        row_done);
         }
+        flow_group_close(cr, alpha);
     }
     for (int pass = ROW_PAINT_BAND; pass <= ROW_PAINT_CONTENT; ++pass)
     for (size_t ii = 0; ii < nrsel; ++ii) {
@@ -462,6 +500,7 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
         double ry = origin + r->top;
         if (ry + r->height < content_top || ry > content_top + content_h)
             continue;
+        if (flow_row_transparent(w, row_bid, -1)) continue;
         paint_content_row_ex(cr, w, Lp, r, left, ry, content_w, (double)w->width, pass);
     }
     free(row_done);

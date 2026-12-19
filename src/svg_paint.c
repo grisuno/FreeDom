@@ -143,6 +143,91 @@ void svp_draw(cairo_t *cr, const sv_image *img,
 
 void svp_draw_ex(cairo_t *cr, const sv_image *img,
                  double x, double y, double w, double h, int current_rgb, int draw_text) {
+    svp_draw_images(cr, img, x, y, w, h, current_rgb, draw_text, NULL, NULL);
+}
+
+/* Intersects the clip with clip k and its parents. Each shape keeps its own transform; the path they
+ * build together is one union. A clip without shapes leaves nothing. */
+static void svp_clip(cairo_t *cr, const sv_image *img, int k) {
+    for (size_t hops = 0; k >= 0 && (size_t)k < img->nclip && hops < SV_MAX_CLIPS; ++hops) {
+        const sv_clip *c = &img->clips[k];
+        cairo_new_path(cr);
+        int even_odd = 0;
+        for (size_t i = c->first; i < c->first + c->count && i < img->nshape; ++i) {
+            const sv_shape *sh = &img->shapes[i];
+            cairo_matrix_t m;
+            cairo_matrix_init(&m, sh->m[0], sh->m[1], sh->m[2], sh->m[3], sh->m[4], sh->m[5]);
+            cairo_save(cr);
+            cairo_transform(cr, &m);
+            svp_shape_path(cr, img, sh);
+            cairo_restore(cr);
+            even_odd |= sh->fill_even_odd;
+        }
+        cairo_set_fill_rule(cr, even_odd ? CAIRO_FILL_RULE_EVEN_ODD : CAIRO_FILL_RULE_WINDING);
+        cairo_clip(cr);
+        k = c->parent;
+    }
+}
+
+/* Sets gradient g as the source for the current path. 0 when it paints nothing: an objectBoundingBox
+ * gradient on a box without area, or a transform that cannot be inverted. */
+static int svp_set_gradient(cairo_t *cr, const sv_grad *g, int current_rgb, double alpha) {
+    cairo_matrix_t m, box;
+    cairo_matrix_init(&m, g->m[0], g->m[1], g->m[2], g->m[3], g->m[4], g->m[5]);
+    if (!g->user_space) {
+        double x0, y0, x1, y1;
+        cairo_path_extents(cr, &x0, &y0, &x1, &y1);
+        if (!(x1 > x0) || !(y1 > y0)) return 0;
+        cairo_matrix_init(&box, x1 - x0, 0.0, 0.0, y1 - y0, x0, y0);
+        cairo_matrix_multiply(&m, &m, &box);
+    }
+    if (cairo_matrix_invert(&m) != CAIRO_STATUS_SUCCESS) return 0;
+    cairo_pattern_t *p = g->radial
+        ? cairo_pattern_create_radial(g->c[3], g->c[4], 0.0, g->c[0], g->c[1], g->c[2] > 0.0 ? g->c[2] : 0.0)
+        : cairo_pattern_create_linear(g->c[0], g->c[1], g->c[2], g->c[3]);
+    for (size_t i = 0; i < g->nstop && i < SV_MAX_STOPS; ++i) {
+        double r = 0.0, gr = 0.0, b = 0.0;
+        (void)svp_color(g->stop[i].color, current_rgb, &r, &gr, &b);
+        cairo_pattern_add_color_stop_rgba(p, g->stop[i].offset, r, gr, b, g->stop[i].opacity * alpha);
+    }
+    cairo_pattern_set_extend(p, g->spread == 1 ? CAIRO_EXTEND_REFLECT
+                              : g->spread == 2 ? CAIRO_EXTEND_REPEAT : CAIRO_EXTEND_PAD);
+    cairo_pattern_set_matrix(p, &m);
+    int ok = cairo_pattern_status(p) == CAIRO_STATUS_SUCCESS;
+    if (ok) cairo_set_source(cr, p);
+    cairo_pattern_destroy(p);
+    return ok;
+}
+
+/* The paint of a fill or a stroke as the source: its gradient when it has one, else its colour. */
+static int svp_set_paint(cairo_t *cr, const sv_image *img, int grad, int packed, int current_rgb,
+                         double alpha) {
+    double r, g, b;
+    if (grad >= 0 && (size_t)grad < img->ngrad)
+        return svp_set_gradient(cr, &img->grads[grad], current_rgb, alpha);
+    if (!svp_color(packed, current_rgb, &r, &g, &b)) return 0;
+    cairo_set_source_rgba(cr, r, g, b, alpha);
+    return 1;
+}
+
+/* preserveAspectRatio "xMidYMid meet", the default. */
+static void svp_draw_image(cairo_t *cr, const sv_shape *sh, svp_image_fn image, void *ctx) {
+    cairo_surface_t *sf = (image != NULL) ? image(ctx, sh) : NULL;
+    if (sf == NULL || cairo_surface_status(sf) != CAIRO_STATUS_SUCCESS) return;
+    double iw = cairo_image_surface_get_width(sf), ih = cairo_image_surface_get_height(sf);
+    if (iw <= 0.0 || ih <= 0.0) return;
+    double k = (sh->c / iw < sh->d / ih) ? sh->c / iw : sh->d / ih;
+    cairo_translate(cr, sh->a + (sh->c - iw * k) / 2.0, sh->b + (sh->d - ih * k) / 2.0);
+    cairo_scale(cr, k, k);
+    cairo_rectangle(cr, 0.0, 0.0, iw, ih);
+    cairo_clip(cr);
+    cairo_set_source_surface(cr, sf, 0.0, 0.0);
+    cairo_pattern_set_extend(cairo_get_source(cr), CAIRO_EXTEND_PAD);
+    cairo_paint_with_alpha(cr, svp_alpha(sh->opacity, 100));
+}
+
+void svp_draw_images(cairo_t *cr, const sv_image *img, double x, double y, double w, double h,
+                     int current_rgb, int draw_text, svp_image_fn image, void *ctx) {
     if (cr == NULL || img == NULL || w <= 0.0 || h <= 0.0) return;
 
     double scale = 1.0, off_x = 0.0, off_y = 0.0;
@@ -159,11 +244,18 @@ void svp_draw_ex(cairo_t *cr, const sv_image *img,
 
     for (size_t i = 0; i < img->nshape && i < SV_MAX_SHAPES; ++i) {
         const sv_shape *sh = &img->shapes[i];
+        if (sh->clip_geometry) continue;
         cairo_save(cr);
+        svp_clip(cr, img, sh->clip);
         cairo_matrix_t m;
         cairo_matrix_init(&m, sh->m[0], sh->m[1], sh->m[2], sh->m[3], sh->m[4], sh->m[5]);
         cairo_transform(cr, &m);
 
+        if (sh->kind == SV_IMAGE) {
+            svp_draw_image(cr, sh, image, ctx);
+            cairo_restore(cr);
+            continue;
+        }
         if (sh->kind == SV_TEXT) {
             if (draw_text) svp_draw_text(cr, sh, current_rgb);
             cairo_restore(cr);
@@ -173,15 +265,15 @@ void svp_draw_ex(cairo_t *cr, const sv_image *img,
         cairo_new_path(cr);
         svp_shape_path(cr, img, sh);
 
-        double r, g, b;
-        if (svp_color(sh->fill, current_rgb, &r, &g, &b)) {
-            cairo_set_source_rgba(cr, r, g, b, svp_alpha(sh->opacity, sh->fill_opacity));
+        if (svp_set_paint(cr, img, sh->fill_grad, sh->fill, current_rgb,
+                          svp_alpha(sh->opacity, sh->fill_opacity))) {
             cairo_set_fill_rule(cr, sh->fill_even_odd ? CAIRO_FILL_RULE_EVEN_ODD
                                                       : CAIRO_FILL_RULE_WINDING);
             cairo_fill_preserve(cr);
         }
-        if (sh->stroke_w > 0.0 && svp_color(sh->stroke, current_rgb, &r, &g, &b)) {
-            cairo_set_source_rgba(cr, r, g, b, svp_alpha(sh->opacity, sh->stroke_opacity));
+        if (sh->stroke_w > 0.0 &&
+            svp_set_paint(cr, img, sh->stroke_grad, sh->stroke, current_rgb,
+                          svp_alpha(sh->opacity, sh->stroke_opacity))) {
             cairo_set_line_width(cr, sh->stroke_w);
             cairo_set_line_cap(cr, (sh->linecap == 1) ? CAIRO_LINE_CAP_ROUND
                                  : (sh->linecap == 2) ? CAIRO_LINE_CAP_SQUARE

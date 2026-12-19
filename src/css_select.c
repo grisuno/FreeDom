@@ -1262,6 +1262,64 @@ int csel_needs_structure(const css_sel *sel) {
     return 0;
 }
 
+int csel_is_shadow_scoped(const css_sel *sel) {
+    static const char mark[] = "data-fz";
+    for (int p = 0; p < sel->nparts; ++p)
+        for (int a = 0; a < sel->parts[p].nattrs; ++a)
+            if (strncmp(sel->parts[p].attrs[a].name, mark, sizeof mark - 1) == 0) return 1;
+    return 0;
+}
+
+int csel_in_shadow(const css_element *el) {
+    for (; el != NULL; el = el->parent)
+        if ((el->state & CSEL_STATE_SHADOW_TOP) != 0) return 1;
+    return 0;
+}
+
+static unsigned pseudo_state(int kind) {
+    switch (kind) {
+        case PSEUDO_HOVER:         return CSEL_STATE_HOVER;
+        case PSEUDO_ACTIVE:        return CSEL_STATE_ACTIVE;
+        case PSEUDO_FOCUS:         return CSEL_STATE_FOCUS;
+        case PSEUDO_FOCUS_WITHIN:  return CSEL_STATE_FOCUS_WITHIN;
+        case PSEUDO_FOCUS_VISIBLE: return CSEL_STATE_FOCUS_VISIBLE;
+        default:                   return 0u;
+    }
+}
+
+/* Whether a pseudo asks for one of bits about an element el could be. An argument that names another
+ * element (the left side of `:not(.a:hover .b)`, anything of :has()) is asked of every element. */
+static int pseudo_asks(const css_sel *sel, const css_pseudo_match *p, unsigned bits) {
+    if ((pseudo_state(p->kind) & bits) != 0u) return 1;
+    for (int k = 0; k < p->sub_count; ++k) {
+        int si = p->sub_first + k;
+        if (si < 0 || si >= sel->nsubs) break;
+        for (int q = 0; q < sel->subs[si].npseudos; ++q)
+            if ((pseudo_state(sel->subs[si].pseudos[q]) & bits) != 0u) return 1;
+    }
+    return 0;
+}
+
+int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el) {
+    for (int p = 0; p < sel->nparts; ++p) {
+        const css_compound *c = &sel->parts[p];
+        int asks = 0, wide = 0;
+        for (int i = 0; i < c->npseudo; ++i) {
+            if (!pseudo_asks(sel, &c->pseudos[i], bits)) continue;
+            asks = 1;
+            wide |= c->pseudos[i].sub_count > 0;
+        }
+        if (!asks) continue;
+        if (wide) return 1;
+        css_compound plain = *c;
+        plain.npseudo = 0;
+        plain.nattrs = 0;
+        int pk = -1;
+        if (compound_matches(&plain, el, sel, NULL, 1, &pk)) return 1;
+    }
+    return 0;
+}
+
 int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,
                  int allow_pseudo_el, int *pseudo_kind) {
     int pk = -1;

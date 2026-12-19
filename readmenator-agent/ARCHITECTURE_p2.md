@@ -2,8 +2,21 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/ext_api.c` -> `include/webext.h`
+- `src/ext_host.c` -> `include/ext_host.h`
+- `src/ext_host.c` -> `include/js_ext.h`
+- `src/ext_host.c` -> `include/tab.h`
+- `src/ext_host.c` -> `include/webext.h`
+- `src/ext_host.c` -> `include/webext_store.h`
+- `src/ext_msg.c` -> `include/ext_msg.h`
+- `src/ext_persist.c` -> `include/disk_store.h`
+- `src/ext_persist.c` -> `include/ext_persist.h`
+- `src/fb_cmdline.c` -> `include/fb_cmdline.h`
+- `src/fb_cmdline.c` -> `include/fb_panes.h`
+- `src/fb_cmdline.c` -> `include/freebug.h`
 - `src/fb_panes.c` -> `include/fb_panes.h`
 - `src/find_text.c` -> `include/find_text.h`
+- `src/flat_tree.c` -> `include/flat_tree.h`
 - `src/flex_layout.c` -> `include/flex_layout.h`
 - `src/fmp4.c` -> `include/fmp4.h`
 - `src/form.c` -> `include/form.h`
@@ -55,6 +68,8 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/gpu_proc.c` -> `include/gl_wire.h`
 - `src/gpu_proc.c` -> `include/gpu_proc.h`
 - `src/gpu_proc.c` -> `include/os_sandbox.h`
+- `src/grid_tracks.c` -> `include/css.h`
+- `src/grid_tracks.c` -> `include/grid_tracks.h`
 - `src/group_index.c` -> `include/group_index.h`
 - `src/hls.c` -> `include/hls.h`
 - `src/hls.c` -> `include/request_policy.h`
@@ -95,6 +110,8 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/js_cssom.c` -> `include/js_cssom.h`
 - `src/js_cssom.c` -> `src/js_css_props.inc`
 - `src/js_cssom.c` -> `src/js_native_internal.h`
+- `src/js_cssrule.c` -> `include/js_cssrule.h`
+- `src/js_cssrule.c` -> `src/js_native_internal.h`
 - `src/js_custom_elements.c` -> `src/js_custom_elements.h`
 - `src/js_custom_elements.c` -> `src/js_native_internal.h`
 - `src/js_doc_all.c` -> `include/js_doc_all.h`
@@ -104,6 +121,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/js_dom.c` -> `include/html_parse.h`
 - `src/js_dom.c` -> `include/js_adopt.h`
 - `src/js_dom.c` -> `include/js_cssom.h`
+- `src/js_dom.c` -> `include/js_cssrule.h`
 - `src/js_dom.c` -> `include/js_doc_all.h`
 - `src/js_dom.c` -> `include/js_dom.h`
 - `src/js_dom.c` -> `include/js_event_model.h`
@@ -111,6 +129,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/js_dom.c` -> `include/js_idl.h`
 - `src/js_dom.c` -> `include/js_inner_text.h`
 - `src/js_dom.c` -> `include/js_intl.h`
+- `src/js_dom.c` -> `include/js_range.h`
 - `src/js_dom.c` -> `include/js_reflect.h`
 - `src/js_dom.c` -> `include/js_sandbox.h`
 - `src/js_dom.c` -> `include/js_url.h`
@@ -181,6 +200,10 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/js_mse.c` -> `include/js_mse.h`
 - `src/js_mse.c` -> `include/js_sandbox.h`
 - `src/js_mse.c` -> `src/js_native_internal.h`
+- `src/js_named.c` -> `include/dom.h`
+- `src/js_named.c` -> `include/js_dom.h`
+- `src/js_named.c` -> `include/js_named.h`
+- `src/js_named.c` -> `src/js_native_internal.h`
 - `src/js_native.c` -> `include/css.h`
 - `src/js_native.c` -> `include/js_idl.h`
 - `src/js_native.c` -> `include/js_native.h`
@@ -188,6 +211,8 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/js_native.c` -> `src/js_idl_parent.inc`
 - `src/js_native.c` -> `src/js_native_internal.h`
 - `src/js_policy.c` -> `include/js_policy.h`
+- `src/js_range.c` -> `include/js_range.h`
+- `src/js_range.c` -> `src/js_native_internal.h`
 - `src/js_reflect.c` -> `include/js_reflect.h`
 - `src/js_reflect.c` -> `src/js_native_internal.h`
 - `src/js_sandbox.c` -> `include/js_sandbox.h`
@@ -240,7 +265,9 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/page_load.c` -> `include/prefetch.h`
 - `src/page_load.c` -> `include/url.h`
 - `src/page_load.c` -> `include/webfont_load.h`
+- `src/page_view.c` -> `include/css_import.h`
 - `src/page_view.c` -> `include/style_set.h`
+- `src/page_view.c` -> `include/webfont.h`
 - `src/page_view.c` -> `src/page_view_internal.h`
 - `src/page_view_internal.h` -> `include/box_style.h`
 - `src/page_view_internal.h` -> `include/box_tree.h`
@@ -277,6 +304,9 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/pv_canvas.c` -> `include/page_view.h`
 - `src/pv_container.c` -> `src/page_view_internal.h`
 - `src/pv_inline.c` -> `src/page_view_internal.h`
+- `src/pv_links.c` -> `include/freedom_config.h`
+- `src/pv_links.c` -> `include/page_view.h`
+- `src/pv_live.c` -> `include/flat_tree.h`
 - `src/pv_live.c` -> `src/page_view_internal.h`
 - `src/pv_media.c` -> `src/page_view_internal.h`
 - `src/pv_style.c` -> `src/page_view_internal.h`
@@ -308,6 +338,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/secure_fetch.c` -> `include/xfer_loop.h`
 - `src/sel_syntax.c` -> `include/sel_syntax.h`
 - `src/settings_page.c` -> `include/settings_page.h`
+- `src/settings_page.c` -> `include/utf8_step.h`
 - `src/sha2.c` -> `include/sha2.h`
 - `src/sheet_cache.c` -> `include/css_select.h`
 - `src/sheet_cache.c` -> `include/freedom_config.h`
@@ -318,6 +349,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/svg_paint.c` -> `include/css_color.h`
 - `src/svg_paint.c` -> `include/freedom_config.h`
 - `src/svg_paint.c` -> `include/svg_paint.h`
+- `src/svg_raster.c` -> `include/data_url.h`
 - `src/svg_raster.c` -> `include/svg_paint.h`
 - `src/svg_raster.c` -> `include/svg_raster.h`
 - `src/svg_raster.c` -> `include/svg_render.h`
@@ -363,6 +395,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/tab_internal.h` -> `include/js_ext.h`
 - `src/tab_internal.h` -> `include/js_media.h`
 - `src/tab_internal.h` -> `include/js_mse.h`
+- `src/tab_internal.h` -> `include/js_named.h`
 - `src/tab_internal.h` -> `include/js_native.h`
 - `src/tab_internal.h` -> `include/js_reflect.h`
 - `src/tab_internal.h` -> `include/js_sandbox.h`
@@ -395,6 +428,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/text_shape.c` -> `include/text_shape.h`
 - `src/text_shape.c` -> `include/webfont.h`
 - `src/textfield.c` -> `include/textfield.h`
+- `src/textfield.c` -> `include/utf8_step.h`
 - `src/tls_impersonate.c` -> `include/tls_impersonate.h`
 - `src/ui_layout.c` -> `include/ui.h`
 - `src/url.c` -> `include/url.h`
@@ -462,39 +496,5 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_css.c` -> `include/flex_layout.h`
 - `tests/test_css.c` -> `include/webfont.h`
 - `tests/test_css_atrule.c` -> `include/css_atrule.h`
-- `tests/test_css_box.c` -> `include/css_box.h`
-- `tests/test_css_box.c` -> `include/css_decl.h`
-- `tests/test_css_color.c` -> `include/css_color.h`
-- `tests/test_css_computed.c` -> `include/css_computed.h`
-- `tests/test_css_counter.c` -> `include/css_counter.h`
-- `tests/test_css_drops.c` -> `include/css.h`
-- `tests/test_css_gradient.c` -> `include/css.h`
-- `tests/test_css_gradient.c` -> `include/css_gradient.h`
-- `tests/test_css_import.c` -> `include/css_import.h`
-- `tests/test_css_index.c` -> `include/css_index.h`
-- `tests/test_css_length.c` -> `include/css.h`
-- `tests/test_css_length.c` -> `include/css_length.h`
-- `tests/test_css_mask.c` -> `include/css_mask.h`
-- `tests/test_css_mq.c` -> `include/css_mq.h`
-- `tests/test_css_nest.c` -> `include/css_nest.h`
-- `tests/test_css_text.c` -> `include/css.h`
-- `tests/test_css_text.c` -> `include/css_decl.h`
-- `tests/test_css_text.c` -> `include/css_text.h`
-- `tests/test_css_values.c` -> `include/css.h`
-- `tests/test_css_values.c` -> `include/css_values.h`
-- `tests/test_css_vars.c` -> `include/css_vars.h`
-- `tests/test_data_url.c` -> `include/data_url.h`
-- `tests/test_disk_store.c` -> `include/disk_store.h`
-- `tests/test_disk_store.c` -> `include/local_store.h`
-- `tests/test_dnr.c` -> `include/dnr.h`
-- `tests/test_dnr_regex.c` -> `include/dnr_regex.h`
-- `tests/test_doc_title.c` -> `include/doc_title.h`
-- `tests/test_dom.c` -> `include/dom.h`
-- `tests/test_dom.c` -> `include/html_parse.h`
-- `tests/test_dom_debug.c` -> `include/box_style.h`
-- `tests/test_dom_debug.c` -> `include/css.h`
-- `tests/test_dom_debug.c` -> `include/dom_debug.h`
-- `tests/test_dom_debug.c` -> `include/flex_layout.h`
-- `tests/test_dom_debug.c` -> `include/page_view.h`
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

@@ -1,12 +1,13 @@
 # `include/webext_store.h`
 
-> Source: [include/webext_store.h:1](../../include/webext_store.h#L1) | language `h` | coverage 66.7% | [API index](../index.md)
+> Source: [include/webext_store.h:1](../../include/webext_store.h#L1) | language `h` | coverage 68.8% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`xa_state`](#xa_state), [`xa_result`](#xa_result)
 - **Type Aliases:** [`wxs_store`](#wxs_store)
-- **Functions:** [`wxs_load_root`](#wxs_load_root), [`wxs_load_dirs`](#wxs_load_dirs), [`wxs_count`](#wxs_count), [`wxs_id`](#wxs_id), [`wxs_name`](#wxs_name), [`wxs_bundle_for`](#wxs_bundle_for), [`wxs_styles`](#wxs_styles), [`make`](#make), [`wxs_redirect_body`](#wxs_redirect_body), [`wxs_mime_of`](#wxs_mime_of), [`wxs_set_net`](#wxs_set_net), [`wxs_apply_api`](#wxs_apply_api), [`wxs_net_rule_count`](#wxs_net_rule_count), [`wxs_free`](#wxs_free), [`wxs_set_dynamic`](#wxs_set_dynamic), [`wxs_ext_applies`](#wxs_ext_applies), [`wxs_manifest_json`](#wxs_manifest_json), [`wxs_read`](#wxs_read), [`wxs_bg_doc`](#wxs_bg_doc), [`wxs_ext_id`](#wxs_ext_id), [`none`](#none), [`wxs_ext_index`](#wxs_ext_index), [`wxs_popup`](#wxs_popup), [`wxs_options`](#wxs_options), [`wxs_page_bundle`](#wxs_page_bundle), [`wxs_page_read`](#wxs_page_read)
+- **Functions:** [`wxs_load_root`](#wxs_load_root), [`wxs_is_disabled`](#wxs_is_disabled), [`wxs_load_dirs`](#wxs_load_dirs), [`wxs_count`](#wxs_count), [`wxs_id`](#wxs_id), [`wxs_name`](#wxs_name), [`wxs_bundle_for`](#wxs_bundle_for), [`wxs_styles`](#wxs_styles), [`make`](#make), [`wxs_redirect_body`](#wxs_redirect_body), [`wxs_mime_of`](#wxs_mime_of), [`wxs_set_net`](#wxs_set_net), [`wxs_apply_api`](#wxs_apply_api), [`wxs_net_rule_count`](#wxs_net_rule_count), [`wxs_free`](#wxs_free), [`wxs_set_dynamic`](#wxs_set_dynamic), [`wxs_ext_applies`](#wxs_ext_applies), [`wxs_manifest_json`](#wxs_manifest_json), [`wxs_read`](#wxs_read), [`wxs_bg_doc`](#wxs_bg_doc), [`wxs_ext_id`](#wxs_ext_id), [`none`](#none), [`wxs_ext_index`](#wxs_ext_index), [`wxs_popup`](#wxs_popup), [`wxs_options`](#wxs_options), [`wxs_page_bundle`](#wxs_page_bundle), [`wxs_page_read`](#wxs_page_read)
+- **Macros:** [`WXS_DISABLED_EXT`](#wxs_disabled_ext)
 
 ## Type Diagram
 
@@ -27,7 +28,7 @@ classDiagram
 
 ### `xa_state`
 
-`struct` | [include/webext_store.h:63](../../include/webext_store.h#L63)
+`struct` | [include/webext_store.h:68](../../include/webext_store.h#L68)
 
 ```c
 struct xa_state;
@@ -39,7 +40,7 @@ struct xa_state;
 
 ### `xa_result`
 
-`struct` | [include/webext_store.h:64](../../include/webext_store.h#L64)
+`struct` | [include/webext_store.h:69](../../include/webext_store.h#L69)
 
 ```c
 struct xa_result;
@@ -91,11 +92,33 @@ A broken extension is skipped (a line on stderr), never fatal. NULL only on OOM 
 
 ---
 
+<a id="wxs_is_disabled"></a>
+
+### `wxs_is_disabled`
+
+`function` | [include/webext_store.h:31](../../include/webext_store.h#L31)
+
+```c
+int wxs_is_disabled(const char *name);
+```
+
+An entry of the extensions directory with this suffix is installed but switched off * (about:preferences renames it): it is not loaded. define WXS_DISABLED_EXT ".disabled"
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `name` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="wxs_load_dirs"></a>
 
 ### `wxs_load_dirs`
 
-`function` | [include/webext_store.h:29](../../include/webext_store.h#L29)
+`function` | [include/webext_store.h:34](../../include/webext_store.h#L34)
 
 ```c
 wxs_store *wxs_load_dirs(const hcf_dirs *dirs);
@@ -117,7 +140,7 @@ Loads <d>/extensions for every directory of dirs (first wins on a repeated id).
 
 ### `wxs_count`
 
-`function` | [include/webext_store.h:31](../../include/webext_store.h#L31)
+`function` | [include/webext_store.h:36](../../include/webext_store.h#L36)
 
 ```c
 size_t wxs_count(const wxs_store *s);
@@ -139,7 +162,7 @@ size_t wxs_count(const wxs_store *s);
 
 ### `wxs_id`
 
-`function` `const` | [include/webext_store.h:32](../../include/webext_store.h#L32)
+`function` `const` | [include/webext_store.h:37](../../include/webext_store.h#L37)
 
 ```c
 const char *wxs_id(const wxs_store *s, size_t i);
@@ -160,7 +183,7 @@ const char *wxs_id(const wxs_store *s, size_t i);
 
 ### `wxs_name`
 
-`function` `const` | [include/webext_store.h:33](../../include/webext_store.h#L33)
+`function` `const` | [include/webext_store.h:38](../../include/webext_store.h#L38)
 
 ```c
 const char *wxs_name(const wxs_store *s, size_t i);
@@ -183,7 +206,7 @@ const char *wxs_name(const wxs_store *s, size_t i);
 
 ### `wxs_bundle_for`
 
-`function` | [include/webext_store.h:37](../../include/webext_store.h#L37)
+`function` | [include/webext_store.h:42](../../include/webext_store.h#L42)
 
 ```c
 uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len);
@@ -210,7 +233,7 @@ NULL (*len 0) when no extension applies. malloc'd.
 
 ### `wxs_styles`
 
-`function` | [include/webext_store.h:41](../../include/webext_store.h#L41)
+`function` | [include/webext_store.h:46](../../include/webext_store.h#L46)
 
 ```c
 int wxs_styles(const wxs_store *s, const char *url, int is_frame);
@@ -234,7 +257,7 @@ int wxs_styles(const wxs_store *s, const char *url, int is_frame);
 
 ### `make`
 
-`function` | [include/webext_store.h:44](../../include/webext_store.h#L44)
+`function` | [include/webext_store.h:49](../../include/webext_store.h#L49)
 
 ```c
 * parent is about to make (spec/dnr.md): dest is an rqm_dest, initiator the asking document * (NULL = the user), method NULL = GET. A NULL store passes. */ dnr_result wxs_net_decide(const wxs_store *s
@@ -254,7 +277,7 @@ int wxs_styles(const wxs_store *s, const char *url, int is_frame);
 
 ### `wxs_redirect_body`
 
-`function` `const` | [include/webext_store.h:50](../../include/webext_store.h#L50)
+`function` `const` | [include/webext_store.h:55](../../include/webext_store.h#L55)
 
 ```c
 const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len);
@@ -281,7 +304,7 @@ The bytes of a DNR redirect target (r->ext, r->path), preloaded at startup: borr
 
 ### `wxs_mime_of`
 
-`function` `const` | [include/webext_store.h:53](../../include/webext_store.h#L53)
+`function` `const` | [include/webext_store.h:58](../../include/webext_store.h#L58)
 
 ```c
 const char *wxs_mime_of(const char *path);
@@ -303,7 +326,7 @@ The Content-Type a redirect target is served with, by its file extension.
 
 ### `wxs_set_net`
 
-`function` | [include/webext_store.h:60](../../include/webext_store.h#L60)
+`function` | [include/webext_store.h:65](../../include/webext_store.h#L65)
 
 ```c
 int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len, const char *rules, size_t rules_len);
@@ -332,7 +355,7 @@ Rebuilds the engine and swaps it in; concurrent wxs_net_decide calls see the old
 
 ### `wxs_apply_api`
 
-`function` | [include/webext_store.h:67](../../include/webext_store.h#L67)
+`function` | [include/webext_store.h:72](../../include/webext_store.h#L72)
 
 ```c
 int wxs_apply_api(wxs_store *s, const struct xa_state *api, size_t ext, const struct xa_result *res);
@@ -359,7 +382,7 @@ Applies what an ext_api call changed to the store: registered content scripts (l
 
 ### `wxs_net_rule_count`
 
-`function` | [include/webext_store.h:70](../../include/webext_store.h#L70)
+`function` | [include/webext_store.h:75](../../include/webext_store.h#L75)
 
 ```c
 size_t wxs_net_rule_count(const wxs_store *s);
@@ -381,7 +404,7 @@ Number of network rules the extensions brought.
 
 ### `wxs_free`
 
-`function` | [include/webext_store.h:73](../../include/webext_store.h#L73)
+`function` | [include/webext_store.h:78](../../include/webext_store.h#L78)
 
 ```c
 void wxs_free(wxs_store *s);
@@ -401,7 +424,7 @@ Idempotent on NULL.
 
 ### `wxs_set_dynamic`
 
-`function` | [include/webext_store.h:83](../../include/webext_store.h#L83)
+`function` | [include/webext_store.h:88](../../include/webext_store.h#L88)
 
 ```c
 int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len);
@@ -428,7 +451,7 @@ Later wxs_bundle_for/wxs_styles include them. 0, or -1 (nothing changed). Thread
 
 ### `wxs_ext_applies`
 
-`function` | [include/webext_store.h:87](../../include/webext_store.h#L87)
+`function` | [include/webext_store.h:92](../../include/webext_store.h#L92)
 
 ```c
 int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame);
@@ -453,7 +476,7 @@ int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_fram
 
 ### `wxs_manifest_json`
 
-`function` `const` | [include/webext_store.h:90](../../include/webext_store.h#L90)
+`function` `const` | [include/webext_store.h:95](../../include/webext_store.h#L95)
 
 ```c
 const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len);
@@ -477,7 +500,7 @@ ext's manifest as canonical JSON (borrowed), or NULL.
 
 ### `wxs_read`
 
-`function` | [include/webext_store.h:92](../../include/webext_store.h#L92)
+`function` | [include/webext_store.h:97](../../include/webext_store.h#L97)
 
 ```c
 char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);
@@ -500,7 +523,7 @@ char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);
 
 ### `wxs_bg_doc`
 
-`function` | [include/webext_store.h:97](../../include/webext_store.h#L97)
+`function` | [include/webext_store.h:102](../../include/webext_store.h#L102)
 
 ```c
 char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len);
@@ -528,7 +551,7 @@ Owned; NULL on OOM or a bad index.
 
 ### `wxs_ext_id`
 
-`function` `const` | [include/webext_store.h:100](../../include/webext_store.h#L100)
+`function` `const` | [include/webext_store.h:105](../../include/webext_store.h#L105)
 
 ```c
 const char *wxs_ext_id(const wxs_store *s, size_t ext);
@@ -553,7 +576,7 @@ The id of extension ext, or NULL.
 
 ### `none`
 
-`function` | [include/webext_store.h:103](../../include/webext_store.h#L103)
+`function` | [include/webext_store.h:108](../../include/webext_store.h#L108)
 
 ```c
 * when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len);
@@ -573,7 +596,7 @@ The id of extension ext, or NULL.
 
 ### `wxs_ext_index`
 
-`function` | [include/webext_store.h:107](../../include/webext_store.h#L107)
+`function` | [include/webext_store.h:112](../../include/webext_store.h#L112)
 
 ```c
 size_t wxs_ext_index(const wxs_store *s, const char *id);
@@ -598,7 +621,7 @@ The index of the extension with that id, or (size_t)-1.
 
 ### `wxs_popup`
 
-`function` `const` | [include/webext_store.h:110](../../include/webext_store.h#L110)
+`function` `const` | [include/webext_store.h:115](../../include/webext_store.h#L115)
 
 ```c
 const char *wxs_popup(const wxs_store *s, size_t ext);
@@ -621,7 +644,7 @@ The extension's popup / options page path, or NULL.
 
 ### `wxs_options`
 
-`function` `const` | [include/webext_store.h:111](../../include/webext_store.h#L111)
+`function` `const` | [include/webext_store.h:116](../../include/webext_store.h#L116)
 
 ```c
 const char *wxs_options(const wxs_store *s, size_t ext);
@@ -642,7 +665,7 @@ const char *wxs_options(const wxs_store *s, size_t ext);
 
 ### `wxs_page_bundle`
 
-`function` | [include/webext_store.h:114](../../include/webext_store.h#L114)
+`function` | [include/webext_store.h:119](../../include/webext_store.h#L119)
 
 ```c
 uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, size_t *len);
@@ -666,7 +689,7 @@ The worker bundle of one of ext's own pages: META + the API as globals at WX_RUN
 
 ### `wxs_page_read`
 
-`function` | [include/webext_store.h:119](../../include/webext_store.h#L119)
+`function` | [include/webext_store.h:124](../../include/webext_store.h#L124)
 
 ```c
 char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const char **mime);
@@ -687,5 +710,21 @@ Anything else (network, another extension, a web page asking) is NULL. *mime is 
 | `mime` | `char **` |  |  |
 
 **Returns:** `char *`
+
+---
+
+## Macros
+
+<a id="wxs_disabled_ext"></a>
+
+### `WXS_DISABLED_EXT`
+
+`macro` | [include/webext_store.h:30](../../include/webext_store.h#L30)
+
+```c
+#define WXS_DISABLED_EXT
+```
+
+An entry of the extensions directory with this suffix is installed but switched off (about:preferences renames it): it is not loaded.
 
 ---

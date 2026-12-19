@@ -23,7 +23,7 @@ flowchart LR
     n_gui_bui_control_c__control_content_width(["control_content_width"])
     n_gui_bui_control_c__input_box_width(["input_box_width"])
     n_gui_bui_control_c__control_atom_width(["control_atom_width"])
-    n_gui_bui_control_c__set_rgb_337(["set_rgb"])
+    n_gui_bui_control_c__set_rgb_347(["set_rgb"])
     n_gui_bui_control_c__set_rgb(["set_rgb"])
     n_gui_bui_shared_h__measure_slice["bui_shared.measure_slice"]
     n_gui_bui_shared_h__content_font_ex["bui_shared.content_font_ex"]
@@ -40,7 +40,7 @@ flowchart LR
     n_gui_bui_control_c__control_content_width --> n_gui_bui_control_c__input_box_width
     n_gui_bui_control_c__control_content_width --> n_gui_bui_control_c__select_box_width
     n_gui_bui_control_c__control_atom_width --> n_gui_bui_control_c__control_content_width
-    n_gui_bui_control_c__set_rgb_337 --> n_gui_bui_control_c__set_rgb
+    n_gui_bui_control_c__set_rgb_347 --> n_gui_bui_control_c__set_rgb
     n_gui_bui_control_c__field_chars_width -.-> n_gui_bui_shared_h__measure_slice
     n_gui_bui_control_c__select_box_width -.-> n_gui_bui_shared_h__measure_slice
     n_gui_bui_control_c__control_font -.-> n_gui_bui_shared_h__content_font_ex
@@ -49,7 +49,7 @@ flowchart LR
     n_gui_bui_control_c__control_atom_width -.-> n_gui_bui_shared_h__box_edge_px
     n_gui_bui_control_c__control_atom_width -.-> n_gui_bui_shared_h__box_pad_px
     n_gui_bui_control_c__set_rgb -.-> n_gui_bui_theme_c__rgb_from_packed
-    n_gui_bui_control_c__set_rgb_337 -.-> n_gui_bui_theme_c__rgb_from_packed
+    n_gui_bui_control_c__set_rgb_347 -.-> n_gui_bui_theme_c__rgb_from_packed
 ```
 
 ## Functions
@@ -137,7 +137,7 @@ The content width of a text field: its characters (20 unless size/cols says othe
 
 ### `field_text_height`
 
-`function` | [gui/bui_control.c:55](../../gui/bui_control.c#L55)
+`function` | [gui/bui_control.c:56](../../gui/bui_control.c#L56)
 
 ```c
 double field_text_height(const rd_block *b, double line_h)
@@ -168,7 +168,7 @@ void control_pad(const browser_window *w, const rd_block *b, double *px, double 
 
 The native inset of a text field's content.
 
-An author-decorated field keeps only its own padding; with none declared, the UA's 1px 2px (its border is already the box's).
+One with a box of its own has its padding there.
 
 **Parameters**
 
@@ -185,7 +185,7 @@ An author-decorated field keeps only its own padding; with none declared, the UA
 
 ### `select_box_width`
 
-`function` | [gui/bui_control.c:91](../../gui/bui_control.c#L91)
+`function` | [gui/bui_control.c:86](../../gui/bui_control.c#L86)
 
 ```c
 double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w)
@@ -214,7 +214,7 @@ A closed <select> is as wide as its widest option plus the arrow.
 
 ### `control_font`
 
-`function` | [gui/bui_control.c:107](../../gui/bui_control.c#L107)
+`function` | [gui/bui_control.c:102](../../gui/bui_control.c#L102)
 
 ```c
 void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b)
@@ -242,7 +242,7 @@ Layout, painter and hit-test all measure through here.
 
 ### `button_box_width`
 
-`function` | [gui/bui_control.c:117](../../gui/bui_control.c#L117)
+`function` | [gui/bui_control.c:112](../../gui/bui_control.c#L112)
 
 ```c
 double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w)
@@ -271,7 +271,7 @@ Width of a painted button: its label plus horizontal padding, clamped.
 
 ### `control_atom_box`
 
-`function` | [gui/bui_control.c:129](../../gui/bui_control.c#L129)
+`function` | [gui/bui_control.c:124](../../gui/bui_control.c#L124)
 
 ```c
 int control_atom_box(const rd_doc *doc, const rd_block *b)
@@ -294,7 +294,7 @@ The box of an author-styled control: an inline-block atom of its line, like the 
 
 ### `control_content_width`
 
-`function` | [gui/bui_control.c:139](../../gui/bui_control.c#L139)
+`function` | [gui/bui_control.c:134](../../gui/bui_control.c#L134)
 
 ```c
 double control_content_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w)
@@ -323,7 +323,7 @@ The max-content width of a control's content: what a line, a shrink-to-fit box a
 
 ### `control_atom_width`
 
-`function` | [gui/bui_control.c:161](../../gui/bui_control.c#L161)
+`function` | [gui/bui_control.c:156](../../gui/bui_control.c#L156)
 
 ```c
 double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w)
@@ -350,7 +350,7 @@ The outer width a styled control takes in its line.
 
 ### `set_rgb`
 
-`function` | [gui/bui_control.c:267](../../gui/bui_control.c#L267)
+`function` | [gui/bui_control.c:300](../../gui/bui_control.c#L300)
 
 ```c
 else set_rgb(cr, (b->fg_rgb >= 0) ? rgb_from_packed(b->fg_rgb) : (ui_rgb)
@@ -378,7 +378,7 @@ else set_rgb(cr, (b->fg_rgb >= 0) ? rgb_from_packed(b->fg_rgb) : (ui_rgb)
 
 ### `set_rgb`
 
-`function` | [gui/bui_control.c:337](../../gui/bui_control.c#L337)
+`function` | [gui/bui_control.c:347](../../gui/bui_control.c#L347)
 
 ```c
 else set_rgb(cr, (b->fg_rgb >= 0) ? rgb_from_packed(b->fg_rgb) : (ui_rgb)
@@ -404,7 +404,7 @@ else set_rgb(cr, (b->fg_rgb >= 0) ? rgb_from_packed(b->fg_rgb) : (ui_rgb)
 
 ### `rd_build`
 
-`function` | [gui/bui_control.c:649](../../gui/bui_control.c#L649)
+`function` | [gui/bui_control.c:661](../../gui/bui_control.c#L661)
 
 ```c
 * rd_build (-1 = auto/off -> theme caret). */ if (b->caret_color >= 0 && !w->force_theme) set_rgb(cr, rgb_from_packed(b->caret_color));

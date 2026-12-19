@@ -66,6 +66,9 @@ const css_sheet *shc_css(const shc_sheet *s);
 /* Drops one reference. NULL-safe. */
 void shc_release(shc_sheet *s);
 
+/* The retained sheet, or NULL when none is (borrowed until the next acquire). */
+const css_sheet *shc_current(const shc_cache *c);
+
 /* Counters since shc_new; zeroes *out on a NULL cache. */
 void shc_stats_get(const shc_cache *c, shc_stats *out);
 

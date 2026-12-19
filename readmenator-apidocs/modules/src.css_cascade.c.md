@@ -1,10 +1,10 @@
 # `src/css_cascade.c`
 
-> Source: [src/css_cascade.c:1](../../src/css_cascade.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
+> Source: [src/css_cascade.c:1](../../src/css_cascade.c#L1) | language `c` | coverage 38.5% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes), [`css_resolve_el`](#css_resolve_el), [`css_resolve_el_ex`](#css_resolve_el_ex), [`css_resolve_pseudo`](#css_resolve_pseudo), [`css_resolve`](#css_resolve), [`NULL`](#null), [`css_font_face_count`](#css_font_face_count), [`css_font_face_at`](#css_font_face_at), [`css_parse_inline`](#css_parse_inline), [`css_sheet_uses_containers`](#css_sheet_uses_containers), [`css_sheet_uses_counters`](#css_sheet_uses_counters)
+- **Functions:** [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes), [`css_resolve_el`](#css_resolve_el), [`css_resolve_el_ex`](#css_resolve_el_ex), [`css_resolve_pseudo`](#css_resolve_pseudo), [`css_resolve`](#css_resolve), [`NULL`](#null), [`css_font_face_count`](#css_font_face_count), [`css_font_face_at`](#css_font_face_at), [`css_parse_inline`](#css_parse_inline), [`css_sheet_uses_containers`](#css_sheet_uses_containers), [`css_sheet_uses_counters`](#css_sheet_uses_counters), [`css_sheet_state_hit`](#css_sheet_state_hit)
 
 ## Call Graph
 
@@ -49,7 +49,7 @@ If found, copies the stops into s->anim_kf_* fields and updates s->anim_name wit
 | `s` | `css_style *` |  |  |
 | `sheet` | `css_sheet *` |  |  |
 
-> **Inherited:** Documentation from [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes) (include/css.h:1323).
+> **Inherited:** Documentation from [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes) (include/css.h:1366).
 
 *Called by:* [`NULL`](#null)
 
@@ -136,7 +136,7 @@ css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int 
 
 ### `css_resolve`
 
-`function` | [src/css_cascade.c:544](../../src/css_cascade.c#L544)
+`function` | [src/css_cascade.c:547](../../src/css_cascade.c#L547)
 
 ```c
 css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, const char *const *classes, size_t nclasses, const char *inline_style, size_t inline_len)
@@ -166,7 +166,7 @@ css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, c
 
 ### `NULL`
 
-`function` | [src/css_cascade.c:568](../../src/css_cascade.c#L568)
+`function` | [src/css_cascade.c:571](../../src/css_cascade.c#L571)
 
 ```c
 * Sheet can be NULL (inline style, no @keyframes). */ void css_resolve_anim_keyframes(css_style *...
@@ -189,7 +189,7 @@ css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, c
 
 ### `css_font_face_count`
 
-`function` | [src/css_cascade.c:600](../../src/css_cascade.c#L600)
+`function` | [src/css_cascade.c:603](../../src/css_cascade.c#L603)
 
 ```c
 size_t css_font_face_count(const css_sheet *sheet)
@@ -207,7 +207,7 @@ Returns 0 on success, -1 if i is out of range.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1314).
+> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1357).
 
 ---
 
@@ -215,7 +215,7 @@ Returns 0 on success, -1 if i is out of range.
 
 ### `css_font_face_at`
 
-`function` | [src/css_cascade.c:604](../../src/css_cascade.c#L604)
+`function` | [src/css_cascade.c:607](../../src/css_cascade.c#L607)
 
 ```c
 int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap)
@@ -240,7 +240,7 @@ int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_
 
 ### `css_parse_inline`
 
-`function` | [src/css_cascade.c:614](../../src/css_cascade.c#L614)
+`function` | [src/css_cascade.c:617](../../src/css_cascade.c#L617)
 
 ```c
 css_style css_parse_inline(const char *style, size_t len)
@@ -265,7 +265,7 @@ css_style css_parse_inline(const char *style, size_t len)
 
 ### `css_sheet_uses_containers`
 
-`function` | [src/css_cascade.c:618](../../src/css_cascade.c#L618)
+`function` | [src/css_cascade.c:621](../../src/css_cascade.c#L621)
 
 ```c
 int css_sheet_uses_containers(const css_sheet *sheet)
@@ -281,7 +281,7 @@ int css_sheet_uses_containers(const css_sheet *sheet)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_sheet_uses_containers`](#css_sheet_uses_containers) (include/css.h:1090).
+> **Inherited:** Documentation from [`css_sheet_uses_containers`](#css_sheet_uses_containers) (include/css.h:1130).
 
 ---
 
@@ -289,7 +289,7 @@ int css_sheet_uses_containers(const css_sheet *sheet)
 
 ### `css_sheet_uses_counters`
 
-`function` | [src/css_cascade.c:626](../../src/css_cascade.c#L626)
+`function` | [src/css_cascade.c:629](../../src/css_cascade.c#L629)
 
 ```c
 int css_sheet_uses_counters(const css_sheet *sheet)
@@ -305,6 +305,34 @@ int css_sheet_uses_counters(const css_sheet *sheet)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_sheet_uses_counters`](#css_sheet_uses_counters) (include/css.h:1083).
+> **Inherited:** Documentation from [`css_sheet_uses_counters`](#css_sheet_uses_counters) (include/css.h:1123).
+
+---
+
+<a id="css_sheet_state_hit"></a>
+
+### `css_sheet_state_hit`
+
+`function` | [src/css_cascade.c:637](../../src/css_cascade.c#L637)
+
+```c
+int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const css_element *el)
+```
+
+True when a compound of some selector asks for one of the CSEL_STATE_* bits (also inside :not() and the like) and its type, id and classes are el's.
+
+Conservative: attributes and structure are not looked at. NULL sheet: 0.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sheet` | `css_sheet *` |  |  |
+| `bits` | `unsigned` |  |  |
+| `el` | `css_element *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`css_sheet_state_hit`](#css_sheet_state_hit) (include/css.h:1371).
 
 ---

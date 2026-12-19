@@ -131,6 +131,8 @@ Returns 1 for a tracking pixel (zero-area, or both dims <= RDP_TRACKER_MAX_DIM),
 
 **Returns:** `* announced`
 
+*Called by:* [`form`](include.render_doc.h.md#form)
+
 ---
 
 <a id="rdp_img_reason"></a>

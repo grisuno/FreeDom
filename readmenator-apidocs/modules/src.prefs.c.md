@@ -46,7 +46,7 @@ flowchart LR
 
 ### `sbuf`
 
-`struct` | [src/prefs.c:380](../../src/prefs.c#L380)
+`struct` | [src/prefs.c:387](../../src/prefs.c#L387)
 
 ```c
 typedef struct sbuf { char *data; size_t len, cap; int oom; } sbuf;
@@ -76,7 +76,7 @@ NULL-safe.
 |---|---|---|---|
 | `p` | `prefs_state *` |  |  |
 
-> **Inherited:** Documentation from [`prefs_init`](#prefs_init) (include/prefs.h:66).
+> **Inherited:** Documentation from [`prefs_init`](#prefs_init) (include/prefs.h:69).
 
 *Calls:* [`zm_reset`](include.zoom.h.md#zm_reset)
 
@@ -88,7 +88,7 @@ NULL-safe.
 
 ### `prefs_free`
 
-`function` | [src/prefs.c:74](../../src/prefs.c#L74)
+`function` | [src/prefs.c:76](../../src/prefs.c#L76)
 
 ```c
 void prefs_free(prefs_state *p)
@@ -104,7 +104,7 @@ Idempotent; NULL-safe.
 |---|---|---|---|
 | `p` | `prefs_state *` |  |  |
 
-> **Inherited:** Documentation from [`prefs_free`](#prefs_free) (include/prefs.h:69).
+> **Inherited:** Documentation from [`prefs_free`](#prefs_free) (include/prefs.h:72).
 
 *Calls:* [`free`](include.prefs.h.md#free)
 
@@ -116,7 +116,7 @@ Idempotent; NULL-safe.
 
 ### `prefs_bookmark_index`
 
-`function` | [src/prefs.c:125](../../src/prefs.c#L125)
+`function` | [src/prefs.c:127](../../src/prefs.c#L127)
 
 ```c
 int prefs_bookmark_index(const prefs_state *p, const char *url)
@@ -135,7 +135,7 @@ NULL-safe.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`prefs_bookmark_index`](#prefs_bookmark_index) (include/prefs.h:82).
+> **Inherited:** Documentation from [`prefs_bookmark_index`](#prefs_bookmark_index) (include/prefs.h:85).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
@@ -147,7 +147,7 @@ NULL-safe.
 
 ### `prefs_bookmark_toggle`
 
-`function` | [src/prefs.c:132](../../src/prefs.c#L132)
+`function` | [src/prefs.c:134](../../src/prefs.c#L134)
 
 ```c
 prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url, const char *title, int *added)
@@ -174,7 +174,7 @@ prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url, const char *
 
 ### `prefs_history_add`
 
-`function` | [src/prefs.c:152](../../src/prefs.c#L152)
+`function` | [src/prefs.c:154](../../src/prefs.c#L154)
 
 ```c
 prefs_status prefs_history_add(prefs_state *p, const char *url)
@@ -199,7 +199,7 @@ prefs_status prefs_history_add(prefs_state *p, const char *url)
 
 ### `prefs_format`
 
-`function` | [src/prefs.c:183](../../src/prefs.c#L183)
+`function` | [src/prefs.c:185](../../src/prefs.c#L185)
 
 ```c
 prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len)
@@ -225,7 +225,7 @@ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len)
 
 ### `prefs_parse`
 
-`function` | [src/prefs.c:247](../../src/prefs.c#L247)
+`function` | [src/prefs.c:254](../../src/prefs.c#L254)
 
 ```c
 prefs_status prefs_parse(const char *text, size_t len, prefs_state *out)
@@ -251,7 +251,7 @@ prefs_status prefs_parse(const char *text, size_t len, prefs_state *out)
 
 ### `prefs_suggest`
 
-`function` | [src/prefs.c:357](../../src/prefs.c#L357)
+`function` | [src/prefs.c:364](../../src/prefs.c#L364)
 
 ```c
 int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows)
@@ -273,7 +273,7 @@ Priority: bookmark-prefix, history-prefix, bookmark-substring (URL or title), hi
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`prefs_suggest`](#prefs_suggest) (include/prefs.h:101).
+> **Inherited:** Documentation from [`prefs_suggest`](#prefs_suggest) (include/prefs.h:104).
 
 ---
 
@@ -281,7 +281,7 @@ Priority: bookmark-prefix, history-prefix, bookmark-substring (URL or title), hi
 
 ### `prefs_bookmarks_page`
 
-`function` | [src/prefs.c:421](../../src/prefs.c#L421)
+`function` | [src/prefs.c:428](../../src/prefs.c#L428)
 
 ```c
 prefs_status prefs_bookmarks_page(const prefs_state *p, char **out, size_t *out_len)

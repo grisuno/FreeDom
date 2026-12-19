@@ -30,7 +30,7 @@ flowchart LR
 
 ### `jad_install`
 
-`function` | [src/js_adopt.c:92](../../src/js_adopt.c#L92)
+`function` | [src/js_adopt.c:90](../../src/js_adopt.c#L90)
 
 ```c
 int jad_install(js_context *jc)
@@ -58,7 +58,7 @@ Installs CSSStyleSheet's constructor and the adoptedStyleSheets accessors.
 
 ### `jad_take`
 
-`function` | [src/js_adopt.c:102](../../src/js_adopt.c#L102)
+`function` | [src/js_adopt.c:100](../../src/js_adopt.c#L100)
 
 ```c
 int jad_take(js_context *jc, char **out, size_t *len)

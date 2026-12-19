@@ -65,8 +65,6 @@ _Static_assert(PV_MASK_GEO_N == CSS_MASK_GEO_N, "mask geometry: page_view and cs
  * back to the CSS initial size (a wrong `em` very deep inside a pathological
  * document, never a stack overflow). */
 #define PV_FONT_CHAIN_MAX 256
-#define PV_FONT_PCT_MIN 10
-#define PV_FONT_PCT_MAX 1000
 
 /* Keystone (Stage 0): document-order element identity. page_view builds the same
  * pre-order element walk that dom_build uses, mapping each element pointer to its
@@ -490,7 +488,7 @@ struct pv_computed {
 
 /* --- functions and data one unit provides to another --- */
 
-int round_pct(double pct);
+int round_font(double units);
 char *dup_n(const char *s, size_t n);
 int pv_ptrmap_get(const pv_ptrmap *m, const void *k, int *out);
 void pv_ptrmap_put(pv_ptrmap *m, const void *k, int v);
@@ -520,6 +518,8 @@ void pv_set_bgcolor(pv_view *v, int bg_rgb);
 void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs,
                        int line_scale, int text_decoration);
 void pv_set_text_ext(pv_view *v, const pv_text_ext *e);
+/* Names the @font-face instance of every run whose weight is neither 400 nor 700 (wf_weight_face). */
+void pv_settle_weights(pv_view *v);
 void pv_set_container(pv_view *v, int cont_id, int cont_display,
                       int cont_gap, int cont_justify, int cont_cols,
                       int cont_wrap, int cont_row_gap, int cont_align_items);
@@ -564,6 +564,8 @@ pv_status pv_add_cont_def(pv_view *v, const pv_cont_def *d);
 pv_status pv_add_box_def(pv_view *v, const pv_box_def *d);
 void pv_free(pv_view *v);
 lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root);
+/* Fills v->links with the pictures and the boxes that live inside an <a href> under root. */
+void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, const pv_node_map *ids);
 int is_block_tag(lxb_tag_id_t t);
 int is_block_like(lxb_tag_id_t t, css_display display);
 int is_out_of_flow(const css_style *cs);
@@ -623,6 +625,7 @@ void pv_style_cache_reserve(pv_style_cache *c, size_t n);
 #define PV_UA_BUTTON_FACE   0xe9e9ed
 #define PV_UA_BUTTON_EDGE   0x8f8f9d
 #define PV_UA_BUTTON_RADIUS 4
+#define PV_UA_FIELD_RADIUS  2
 double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node);
 lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el);
 int pv_table_spacing(const css_style *cs);
@@ -655,6 +658,8 @@ int nearest_ancestor_content_width(const lxb_dom_node_t *n,
                                           pv_style_cache *cache);
 int css_to_fx_justify(css_justify j);
 void mono_generic_size(const pv_text_ext *ext, int *font_scale);
+int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs,
+                               const css_sheet *sheet, pv_style_cache *cache);
 int col_free_share(const lxb_dom_node_t *el, const css_style *cs,
                           const css_sheet *sheet, pv_style_cache *cache, int *grow);
 int is_layout_container(const lxb_dom_node_t *el, const css_style *cs,
@@ -666,6 +671,10 @@ int pv_deep_text_oof_before(lxb_dom_node_t *n, const css_sheet *sheet,
                                    pv_style_cache *cache);
 int pv_element_has_before(lxb_dom_node_t *n, const css_sheet *sheet,
                                  pv_style_cache *cache);
+/* True when something in flow inside n makes a run: text, or a replaced element or control. 0 past the
+ * depth cap (the caller then keeps n's own run). */
+int has_flow_content(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet,
+                     pv_style_cache *cache, int js_enabled, int reader, int depth);
 int subtree_has_own_text(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                                 const css_sheet *sheet, pv_style_cache *cache,
                                 int js_enabled, int reader, int depth);

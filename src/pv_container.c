@@ -33,7 +33,7 @@ int is_block_tag(lxb_tag_id_t t) {
         case LXB_TAG_TABLE: case LXB_TAG_TR: case LXB_TAG_FIGURE:
         case LXB_TAG_FORM: case LXB_TAG_FIELDSET:         case LXB_TAG_DL:
         case LXB_TAG_DT: case LXB_TAG_DD:
-        case LXB_TAG_MENU:
+        case LXB_TAG_MENU: case LXB_TAG_HR:
         case LXB_TAG_DETAILS: case LXB_TAG_SUMMARY:
             return 1;
         default:
@@ -307,7 +307,7 @@ int pv_content_hidden(int box_hidden, int run_visibility) {
 
 void pv_text_ext_reset(pv_text_ext *e) {
     if (e == NULL) return;
-    e->font_family = 0; e->fontface = 0u; e->font_list[0] = '\0'; e->text_transform = 0;
+    e->font_family = 0; e->fontface = 0u; e->weight = 0; e->font_list[0] = '\0'; e->text_transform = 0;
     e->family_locked = 0;
     e->size_from_medium = 0;
     e->letter_spacing = PV_LEN_UNSET; e->word_spacing = PV_LEN_UNSET;
@@ -349,6 +349,7 @@ void pv_text_ext_merge(pv_text_ext *e, const css_style *cs) {
             memcpy(e->font_list, cs->font_list, sizeof e->font_list);
         e->family_locked = 1;
     }
+    if (e->weight == 0 && cs->bold != -1) e->weight = cs->weight > 0 ? cs->weight : CSS_WEIGHT_NORMAL;
     if (e->text_transform == 0 && cs->text_transform != CSS_TT_UNSET) e->text_transform = cs->text_transform;
     if (e->letter_spacing == PV_LEN_UNSET && cs->letter_spacing != CSS_LEN_UNSET)
         e->letter_spacing = cs->letter_spacing;
@@ -728,6 +729,7 @@ void link_cont_chain(pv_container_reg *reg, pv_item_track *tr,
         if (outer < 0 || (size_t)outer >= reg->count) continue;
         reg->def[inner].parent_id = outer;
         reg->def[inner].parent_item = item_ordinal(tr, outer, cont->anc_item[k + 1]);
+        reg->def[inner].is_item = cont->anc_item[k + 1] == reg->node[inner];
         /* The flex props of the wrapper element (outer's direct child = anc_item[k+1])
          * that `inner` sits inside: this is how a nested container's item grow/shrink/
          * basis/order/align-self reach its parent's layout. */
@@ -923,6 +925,7 @@ static void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     d->oof_inline = 0;
     d->vcenter = 0;
     d->holds_floats = 0;
+    d->clear = (cs->clear == CSS_CLEAR_NONE) ? CSS_CLEAR_UNSET : cs->clear;
     d->box_sizing = cs->box_sizing;
     d->pad_t = (cs->pad_top    != CSS_LEN_UNSET) ? cs->pad_top    : 0;
     d->pad_r = (cs->pad_right  != CSS_LEN_UNSET) ? cs->pad_right  : 0;
@@ -1236,4 +1239,28 @@ int pseudo_generates_box(const css_style *ps) {
     if (!level) return 0;
     return css_has_boxdeco(ps) || ps->width > 0 || ps->pct[CSS_PCT_WIDTH] > 0
         || ps->background >= 0 || ps->bg_image_url[0] != '\0';
+}
+
+void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, const pv_node_map *ids) {
+    pv_ptrmap boxed;
+    memset(&boxed, 0, sizeof boxed);
+    for (size_t i = 0; i < boxes->count; ++i)
+        if (boxes->node[i] != NULL) pv_ptrmap_put(&boxed, boxes->node[i], 1);
+    for (lxb_dom_node_t *a = root; a != NULL; a = node_next(a, root)) {
+        if (a->type != LXB_DOM_NODE_TYPE_ELEMENT || a->local_name != LXB_TAG_A) continue;
+        size_t len = 0;
+        const lxb_char_t *h = lxb_dom_element_get_attribute(lxb_dom_interface_element(a),
+                                                            (const lxb_char_t *)"href", 4, &len);
+        if (h == NULL || len == 0) continue;
+        int href = -1, seen;
+        for (lxb_dom_node_t *n = a; n != NULL; n = node_next(n, a)) {
+            if (n->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+            int picture = n->local_name == LXB_TAG_IMG || n->local_name == LXB_TAG_SVG
+                          || n->local_name == LXB_TAG_CANVAS;
+            if (!picture && !pv_ptrmap_get(&boxed, n, &seen)) continue;
+            if (href < 0) href = pv_links_href(&v->links, (const char *)h, len);
+            if (href < 0 || pv_links_add(&v->links, pv_node_map_id(ids, n), href) != 0) break;
+        }
+    }
+    pv_ptrmap_free(&boxed);
 }

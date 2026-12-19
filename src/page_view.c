@@ -7,6 +7,8 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "page_view_internal.h"
+#include "webfont.h"
+#include "css_import.h"
 #include "style_set.h"
 
 static int table_columns_scan(const lxb_dom_node_t *table, const pv_flow_reg *fr);
@@ -26,13 +28,13 @@ pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
                                     int viewport_w, shc_cache *sheets);
 
 
-/* Rounds a font-size percent to int, clamped to the same window one declaration
+/* Rounds a font-size share (CSS_FONT_ONE units) to int, clamped to the same window one declaration
  * gets. Clamping BEFORE the cast keeps the conversion defined for any input
  * (a double past INT_MAX is undefined behaviour when cast directly). */
-int round_pct(double pct) {
-    if (!(pct > (double)PV_FONT_PCT_MIN)) return PV_FONT_PCT_MIN;
-    if (pct > (double)PV_FONT_PCT_MAX) return PV_FONT_PCT_MAX;
-    return (int)(pct + 0.5);
+int round_font(double units) {
+    if (!(units > (double)CSS_FONT_SCALE_MIN)) return CSS_FONT_SCALE_MIN;
+    if (units > (double)CSS_FONT_SCALE_MAX) return CSS_FONT_SCALE_MAX;
+    return (int)(units + 0.5);
 }
 
 /* --- UTF-8 sanitisation (cairo rejects invalid UTF-8; legacy-encoded pages
@@ -149,6 +151,7 @@ static void run_init_common(pv_run *r) {
     r->text_decoration = -1;
     r->font_family = 0;
     r->fontface = 0u;
+    r->weight = 0;
     r->text_transform = 0;
     r->letter_spacing = PV_LEN_UNSET;
     r->word_spacing = PV_LEN_UNSET;
@@ -581,11 +584,22 @@ void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4) {
     for (int gt = 0; gt < 4; ++gt) r->grad_text_c[gt] = c4[gt];
 }
 
+void pv_settle_weights(pv_view *v) {
+    for (size_t i = 0; v != NULL && i < v->count; ++i) {
+        pv_run *r = &v->runs[i];
+        /* A nearer <b> decided the run's boldness: the declared weight above it is not the run's. */
+        if (r->fontface != 0u && r->weight > 0 && (r->weight >= CSS_WEIGHT_BOLD_MIN) == (r->bold != 0))
+            r->fontface = wf_weight_face(r->fontface, r->weight);
+        r->weight = 0;
+    }
+}
+
 void pv_set_text_ext(pv_view *v, const pv_text_ext *e) {
     if (v == NULL || v->count == 0 || e == NULL) return;
     pv_run *r = &v->runs[v->count - 1];
     r->font_family = e->font_family;
     r->fontface = e->fontface;
+    r->weight = e->weight;
     free(r->font_list);
     r->font_list = NULL;
     if (e->font_list[0] != '\0') {
@@ -933,6 +947,7 @@ void pv_free(pv_view *v) {
     free(v->boxes);
     free(v->conts);
     pv_canvas_clear(v);
+    pv_links_clear(&v->links);
     free(v);
 }
 
@@ -1353,6 +1368,48 @@ static int append_style_text(const lxb_dom_node_t *n, char **buf, size_t *len, s
     return 0;
 }
 
+static const char *style_media(const lxb_dom_node_t *n, size_t *len) {
+    return (const char *)lxb_dom_element_get_attribute(lxb_dom_interface_element((lxb_dom_node_t *)n),
+                                                       (const lxb_char_t *)"media", 5, len);
+}
+
+/* append_style_text honouring <style media> (HTML 4.2.6): the sheet goes inside "@media <list> {}"
+ * so the parser's own gate decides, as a <link media> does. One that cannot be wrapped without
+ * changing its meaning is dropped, like the link. 0, or -1 on OOM. */
+static int append_style_sheet(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap) {
+    size_t ml = 0;
+    const char *media = style_media(n, &ml);
+    ci_import cond;
+    memset(&cond, 0, sizeof cond);
+    int verdict = ci_link_media(media, ml, cond.media, sizeof cond.media);
+    if (verdict == CI_LM_SKIP) return 0;
+    if (verdict == CI_LM_ALL) return append_style_text(n, buf, len, cap);
+    char open[3 * CI_COND_MAX + 64], close[8];
+    if (ci_wrap(&cond, open, sizeof open, close, sizeof close) != 0) return 0;
+    char *body = NULL;
+    size_t bl = 0, bc = 0, missing = 0;
+    if (append_style_text(n, &body, &bl, &bc) != 0) { free(body); return -1; }
+    if (bl == 0 || ci_repair_braces(body, bl, &missing) != 0) { free(body); return 0; }
+    size_t ol = strlen(open), cl = strlen(close), room = PV_MAX_STYLE_BYTES - *len;
+    if (missing > room || bl > room || ol + bl + missing + cl + 1 > room) { free(body); return 0; }
+    size_t need = ol + bl + missing + cl + 1;
+    if (*len + need + 1 > *cap) {
+        char *g = (char *)realloc(*buf, (*len + need + 1) * 2);
+        if (g == NULL) { free(body); return -1; }
+        *buf = g;
+        *cap = (*len + need + 1) * 2;
+    }
+    char *o = *buf + *len;
+    memcpy(o, open, ol); o += ol;
+    memcpy(o, body, bl); o += bl;
+    memset(o, '}', missing); o += missing;
+    *o++ = '\n';
+    memcpy(o, close, cl);
+    *len += need;
+    free(body);
+    return 0;
+}
+
 /* Concatenates the text of every <style> element in the document (head included)
  * into one owned, NUL-terminated buffer, capped at PV_MAX_STYLE_BYTES. An earlier sheet
  * byte-identical to a later one is skipped (sts_keep_mask: the later copy dominates it).
@@ -1375,13 +1432,15 @@ static char *collect_style_text(lxb_dom_node_t *root, size_t *outlen) {
     for (lxb_dom_node_t *n = root; n != NULL && k < ns; n = node_next(n, root)) {
         if (n->type != LXB_DOM_NODE_TYPE_ELEMENT || node_tag(n) != LXB_TAG_STYLE) continue;
         nodes[k] = n;
-        txt[k] = style_single_text(n, &tl[k]);
+        size_t ml = 0;
+        /* Equal texts under different media are different sheets: never compared. */
+        txt[k] = (style_media(n, &ml) == NULL) ? style_single_text(n, &tl[k]) : NULL;
         ++k;
     }
     (void)sts_keep_mask(txt, tl, k, keep);
     for (size_t i = 0; i < k && len < PV_MAX_STYLE_BYTES; ++i) {
         if (!keep[i]) continue;
-        if (append_style_text(nodes[i], &buf, &len, &cap) != 0) {
+        if (append_style_sheet(nodes[i], &buf, &len, &cap) != 0) {
             free(buf);
             buf = NULL;
             len = 0;
@@ -1552,13 +1611,13 @@ void annotate_replaced_run(pv_view *v, pv_container_reg *reg,
  * are Firefox's for a non-native button face. Never !important (that would invert
  * the layer order). */
 static const char PV_UA_CSS[] =
-    "@layer freedom-ua{"
-    "button{display:inline-block;box-sizing:border-box;padding:1px 6px;border:1px solid #8f8f9d;"
-    "background-color:#e9e9ed;color:#000;text-align:center}"
+    "@layer " CSS_UA_LAYER "{"
+    "button{display:inline-block;color:#000;text-align:center}"
     /* HTML Rendering 15.5.1: a control starts from its own font, not the page's. */
     "button,input,select,textarea{font:400 13.3333px sans-serif;letter-spacing:normal;"
     "word-spacing:normal;text-transform:none}"
     "input,select,textarea{color:#000;text-align:left}"
+    "input[type=checkbox]{margin:3px 3px 3px 4px}input[type=radio]{margin:3px 3px 0 5px}"
     "textarea{font-family:monospace;font-size:12px}"
     /* HTML Rendering 15.3.4: the phrasing-content faces. */
     "b,strong,th,h1,h2,h3,h4,h5,h6{font-weight:700}"
@@ -1568,6 +1627,7 @@ static const char PV_UA_CSS[] =
     "mark{background-color:#ff0;color:#000}"
     "small,sub,sup{font-size:smaller}"
     "sub{vertical-align:sub}sup{vertical-align:super}"
+    "hr{display:block;border:1px inset;margin:0.5em auto;color:#808080}"
     /* Firefox's UA link colour. Only :link: with no history there is no :visited. */
     "a:link,area:link{color:#0000ee}"
     "abbr[title],acronym[title]{text-decoration:underline dotted}"
@@ -1864,8 +1924,22 @@ pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
     return pc;
 }
 
+/* Copies from an ancestor every inherited property the element itself left unset. */
+static void inherit_text(css_style *st, const css_style *up) {
+    if (st->text_align == CSS_ALIGN_UNSET) st->text_align = up->text_align;
+    if (st->line_scale == 0) st->line_scale = up->line_scale;
+    if (st->bold < 0) { st->bold = up->bold; st->weight = up->weight; }
+    if (st->italic < 0) st->italic = up->italic;
+    if (st->text_transform == 0) st->text_transform = up->text_transform;
+    if (st->white_space == 0) st->white_space = up->white_space;
+    if (st->visibility == 0) st->visibility = up->visibility;
+    if (st->cursor == 0) st->cursor = up->cursor;
+    if (st->font_list[0] == '\0' && up->font_list[0] != '\0')
+        memcpy(st->font_list, up->font_list, sizeof st->font_list);
+}
+
 int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
-                    double *font_px, int *inherited_color) {
+                    double *font_px, int *inherited_color, int *item) {
     if (pc == NULL || native_el == NULL || st == NULL) return -1;
     const lxb_dom_node_t *node = (const lxb_dom_node_t *)native_el;
     if (node->type != LXB_DOM_NODE_TYPE_ELEMENT) return -1;
@@ -1881,6 +1955,17 @@ int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
         lxb_dom_element_t *par = pv_parent_element(el);
         *inherited_color = (par != NULL)
             ? inherited_text_color((const lxb_dom_node_t *)par, pc->sheet, &cache) : -1;
+    }
+    if (item != NULL) *item = 0;
+    int first = 1;
+    for (lxb_dom_element_t *up = pv_parent_element(el); up != NULL; up = pv_parent_element(up)) {
+        const css_style *us = cached_element_style_ref(up, pc->sheet, &cache);
+        if (us == NULL) break;
+        if (item != NULL && first && us->display != CSS_DISP_CONTENTS) {
+            *item = us->display == CSS_DISP_FLEX || us->display == CSS_DISP_GRID;
+            first = 0;
+        }
+        inherit_text(st, us);
     }
     pv_style_cache_free(&cache);
     return 0;

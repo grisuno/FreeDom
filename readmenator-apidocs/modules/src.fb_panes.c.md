@@ -89,7 +89,7 @@ Tab named `name` (case-insensitive), or -1 when unknown / NULL.
 int fbp_tab_wrap(int tab, int dir)
 ```
 
-The tab [`dir`](include.profile.h.md#dir) steps away (cyclic); an invalid `tab` counts as the console.
+The tab `dir` steps away (cyclic); an invalid `tab` counts as the console.
 
 **Parameters**
 

@@ -85,7 +85,8 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
      * never added to cur_top -- a margin-bottom is only spent when the next block
      * arrives -- so a padded card ended exactly its last paragraph's margin short,
      * which is every card, panel and hero section on the web. */
-    if (!bf_margins_adjoin(ob->bb, ob->pb) && s->prev_bottom > 0.0)
+    int keeps_mb = ob->bfc || !bf_margins_adjoin(ob->bb, ob->pb);
+    if (keeps_mb && s->prev_bottom > 0.0)
         s->cur_top += s->prev_bottom;
     if (ob->holds_floats && s->float_depth >= s->box_depth) rc_float_clear(s);
     s->cur_top += ob->pb + ob->bb;   /* bottom padding + border close the border box */
@@ -160,18 +161,7 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
         if (h > 0.0 && ob->clip_content && ob->col_n <= 1 &&
             s->cur_top > flow_top + h) {
             double clip_bottom = flow_top + h;
-            size_t cut = L->nrow;
-            for (size_t ri = ob->col_row0; ri < L->nrow; ++ri) {
-                if (L->rows[ri].top >= clip_bottom) { cut = ri; break; }
-            }
-            if (cut < L->nrow) {
-                for (size_t bi = L->nbox; bi > ob->col_box0; --bi) {
-                    if (L->boxes[bi - 1].top < clip_bottom) break;
-                    L->nbox = bi - 1;
-                }
-                L->nfrag = L->rows[cut].first;
-                L->nrow = cut;
-            }
+            drop_rows_past(L, ob->col_row0, ob->col_box0, clip_bottom);
             /* Descendant boxes that straddle the cap keep their full height
              * otherwise (they closed before this box did, LIFO): the canvas
              * sizes to the tallest box, so one 5773px inner box re-extends the
@@ -211,10 +201,19 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
      * margin was never added to cur_top -- so the two simply collapse into the one
      * value the next sibling sees. With a bottom border or padding they do not
      * adjoin and only this box's own margin escapes. */
-    s->prev_bottom = bf_margins_adjoin(ob->bb, ob->pb)
-                   ? bf_collapse(ob->margin_bottom, s->prev_bottom)
-                   : ob->margin_bottom;
+    s->prev_bottom = keeps_mb ? ob->margin_bottom : bf_collapse(ob->margin_bottom, s->prev_bottom);
+    /* An empty box of no height: its top and bottom margins adjoin too (CSS 2.1 8.3.1), so the
+     * whole set goes to the next block instead of being spent twice. */
+    if (!ob->bfc && ob->box_idx < L->nbox && ob->box_idx == ob->chain_first_box &&
+        L->boxes[ob->box_idx].h <= 0.0 && L->nrow == ob->col_row0 && L->nbox == ob->col_box0 &&
+        ob->pt + ob->pb + ob->bt + ob->bb <= 0.0 && s->float_depth < s->box_depth) {
+        double pos = (ob->margin_bottom > ob->chain_pos) ? ob->margin_bottom : ob->chain_pos;
+        double neg = (ob->margin_bottom < ob->chain_neg) ? ob->margin_bottom : ob->chain_neg;
+        s->cur_top -= ob->chain_margin;
+        s->prev_bottom = pos + neg;
+    }
     s->box_depth--;
+    if (s->float_depth > s->box_depth) s->float_depth = s->box_depth;
     if (s->hidden_from > s->box_depth) s->hidden_from = 0;
 }
 
@@ -280,6 +279,29 @@ static double open_box_definite_h(const rc_layout *L, const rc_open_box *ob) {
            - edges;
 }
 
+/* The top margin `mt` of a block meets the box it is the first thing in (CSS 2.1 8.3.1): with no
+ * border or padding between them, and no formatting context of the box's own, the two are one
+ * margin ABOVE the box, so the box and the ancestors it collapsed through slide down by what the
+ * new one adds. Returns 1 when it did, and the child then starts at the box's content edge. */
+int collapse_into_parent(rc_layout *L, rc_state *s, double mt) {
+    if (s->box_depth <= 0 || s->line_open) return 0;
+    rc_open_box *par = &s->box_stack[s->box_depth - 1];
+    /* "Still the first child": nothing at all has been placed inside the parent since it opened.
+     * Deeper ancestors need no separate test -- the parent's own chain_first_box already points at
+     * the outermost box it collapsed through, so shifting [chain_first_box, nbox) moves them all. */
+    if (L->nrow != par->col_row0 || L->nbox != par->col_box0 || par->bfc
+        || !bf_margins_adjoin(par->bt, par->pt)) return 0;
+    /* max(0,positives) + min(0,negatives) over the whole set, so both ends are kept. */
+    if (mt > par->chain_pos) par->chain_pos = mt;
+    if (mt < par->chain_neg) par->chain_neg = mt;
+    double combined = par->chain_pos + par->chain_neg;
+    double extra = combined - par->chain_margin;
+    for (size_t ci = par->chain_first_box; ci < L->nbox; ++ci) L->boxes[ci].top += extra;
+    s->cur_top += extra;
+    par->chain_margin = combined;
+    return 1;
+}
+
 /* Opens a block box (block_id, decoration from def) INSIDE the content rect
  * [ctx_left, ctx_left+ctx_w): flushes the line, applies the gap before the box,
  * records the border-box rect, reserves the top border+padding, and pushes the box's
@@ -307,26 +329,18 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc
      * flush against it. Adding the margin inside instead is what made every
      * undecorated wrapper exactly its first child's margin too tall, on every level
      * of every page. */
-    double chain_margin = 0.0;
+    if (def->clear != 0 && !(s->col_founder_set && block_id == s->col_founder_box))
+        (void)rc_float_clear_side(s, def->clear, bf_collapse(s->prev_bottom, my_mt));
+    double chain_margin = 0.0, chain_pos = 0.0, chain_neg = 0.0;
     size_t chain_first = L->nbox;   /* the index rc_add_box will give this box */
     int collapsed_out = 0;
-    if (s->box_depth > 0) {
-        rc_open_box *par = &s->box_stack[s->box_depth - 1];
-        /* "Still the first child": nothing at all has been placed inside the parent
-         * since it opened. Deeper ancestors need no separate test -- the parent's
-         * own chain_first_box already points at the outermost box it collapsed
-         * through, so shifting [chain_first_box, nbox) moves the whole chain. */
-        int par_empty = (L->nrow == par->col_row0) && (L->nbox == par->col_box0);
-        if (bf_margins_adjoin(par->bt, par->pt) && par_empty) {
-            double combined = bf_collapse(par->chain_margin, my_mt);
-            double extra = combined - par->chain_margin;
-            for (size_t ci = par->chain_first_box; ci < L->nbox; ++ci)
-                L->boxes[ci].top += extra;
-            s->cur_top += extra;
-            chain_margin = combined;
-            chain_first = par->chain_first_box;
-            collapsed_out = 1;
-        }
+    if (collapse_into_parent(L, s, my_mt)) {
+        const rc_open_box *par = &s->box_stack[s->box_depth - 1];
+        chain_margin = par->chain_margin;
+        chain_pos = par->chain_pos;
+        chain_neg = par->chain_neg;
+        chain_first = par->chain_first_box;
+        collapsed_out = 1;
     }
     if (!collapsed_out) {
         /* An adjacent-sibling margin: collapsed with whatever the previous block
@@ -339,9 +353,14 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc
         /* The first box of the page keeps its margin too: the root is a block
          * formatting context and nothing collapses with the canvas (CSS 2.1
          * 8.3.1), so `body{margin:8px}` puts the page 8px down, as in Firefox. */
-        double gap = bf_collapse(s->prev_bottom, my_mt);
+        int in_column = s->box_depth > 0 && s->box_stack[s->box_depth - 1].holds_floats == 3;
+        double gap = in_column ? s->prev_bottom + my_mt : bf_collapse(s->prev_bottom, my_mt);
         s->cur_top += gap;
         chain_margin = gap;
+        chain_pos = (s->prev_bottom > my_mt) ? s->prev_bottom : my_mt;
+        chain_neg = (s->prev_bottom < my_mt) ? s->prev_bottom : my_mt;
+        if (chain_pos < 0.0) chain_pos = 0.0;
+        if (chain_neg > 0.0) chain_neg = 0.0;
     }
     /* The gap is spent. A run inside this box must not re-apply the same element's
      * margin: page_view already zeroes the run's copy when the box owns it, and any
@@ -393,6 +412,16 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc
     int decl_w = !founder &&
                  (shrink_w <= 0.0 || def_declared_width(def, avail_w) > 0.0) &&
                  bx_width_cap(def->box_w, def->box_w_pct, avail_w) > 0.0;
+    /* min-width floors the used width before the content is placed (CSS 2.1 10.4): enlarging only
+     * the painted box left its rows laid out, and clipped, at the narrow width. It wins over the
+     * containing block too, so it overflows like a declared width. */
+    if (!founder && def->box_min_w > 0) {
+        double least = bx_border_span((double)def->box_min_w, def->box_sizing == CSS_BOXS_BORDER,
+                                      pl, pr, bl, br);
+        double used = (wcap > 0.0) ? wcap : avail_w - bx_lp_px(def->box_l, def->box_l_pct, avail_w)
+                                                    - bx_lp_px(def->box_r, def->box_r_pct, avail_w);
+        if (used < least) { wcap = least; decl_w = 1; }
+    }
     /* The founder's margins were already spent placing its column: its insets
      * (packed as padding + margin) keep only the padding. */
     bx_hplace hp = bx_place_ex(founder ? pl : bx_lp_px(def->box_l, def->box_l_pct, avail_w),
@@ -502,13 +531,17 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc
         ob->col_row0 = L->nrow;
         ob->col_box0 = L->nbox;
         ob->col_content_top = s->cur_top;
-        ob->holds_floats = def->holds_floats;
-        ob->clamp_lines = (def->line_clamp > 0) ? def->line_clamp : 0;
         ob->clip_content = bx_content_clipped(def->overflow_x, def->overflow_y);
+        int region_root = doc->oof_view_root == block_id + 1;
+        ob->holds_floats = (region_root && def->holds_floats == 0) ? 2 : def->holds_floats;
+        ob->bfc = founder || def->holds_floats >= 2 || region_root;
+        ob->clamp_lines = (def->line_clamp > 0) ? def->line_clamp : 0;
         /* Resolved here because ctx_w -- the containing block width the percentage
          * half measures against -- is only in hand at open time. */
         ob->margin_bottom = box_margin_bottom(th, def, ctx_w);
         ob->chain_margin = chain_margin;
+        ob->chain_pos = chain_pos;
+        ob->chain_neg = chain_neg;
         ob->chain_first_box = chain_first;
         if (def->col_count > 0 || def->col_width > 0) {
             double cgap = (def->col_gap >= 0) ? (double)def->col_gap : th->body_font;
@@ -766,6 +799,59 @@ static int run_out_of_flow_below(const rd_doc *doc, int id, int box_id) {
     return 0;
 }
 
+/* The outermost block-level flex/grid container run bk belongs to whose box lies strictly inside
+ * box_id, or -1: such a container is sized by its items (nested_cont_basis), never by its runs
+ * strung into one line, which drops icons, gaps and the margins of every item. */
+static int outer_cont_below(const rd_doc *doc, const rd_block *bk, int box_id) {
+    int top = -1;
+    size_t nc = rd_cont_count(doc), nbox = rd_box_count(doc);
+    if (run_out_of_flow_below(doc, bk->block_id, box_id)) return -1;
+    for (int c = bk->cont_id, n = 0; c >= 0 && (size_t)c < nc && n <= PV_CONT_DEPTH; ++n) {
+        const pv_cont_def *cd = rd_cont_at(doc, (size_t)c);
+        if (cd == NULL || cd->box_id == box_id) break;
+        int id = cd->box_id;
+        for (size_t steps = 0; id >= 0 && id != box_id && (size_t)id < nbox && steps <= nbox; ++steps)
+            id = rd_box_at(doc, (size_t)id)->parent_id;
+        if (cd->box_id >= 0 && id != box_id) break;
+        if (cd->box_id >= 0 && cd->box_own && !cd->anon_row && !cd->is_table) top = c;
+        c = cd->parent_id;
+    }
+    return top;
+}
+
+/* The max-content width of runs [start, j) of box_id flowed as text, with the padding and border of
+ * the boxes between them and box_id; 0 when every run sits under a box with a declared width. */
+static double shrink_text_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                            const rd_doc *doc, size_t start, size_t j, int box_id) {
+    size_t nbox = rd_box_count(doc);
+    /* Text wraps inside a descendant with a declared width, so it can never make this box wider
+     * than that descendant (Sizing 3 5.1): when every run sits under such a box, the text measure
+     * does not count (a `width:300px` panel inside an absolute shrink-to-fit box measured its
+     * unwrapped title, 26 px too wide). */
+    int all_sized = 1;
+    double inset_max = 0.0;
+    for (size_t k = start; k < j; ++k) {
+        int id = rd_at(doc, k)->block_id, sized = 0;
+        if (run_out_of_flow_below(doc, id, box_id)) continue;
+        /* The text is also inset by the sides of every box between its run and this one: a padded
+         * `<a style=display:block>` inside an inline-block `<li>` is as wide as its text PLUS that
+         * padding. The widest such inset is exact for one line, an upper bound when lines nest. */
+        double ins = 0.0;
+        if (id != box_id && empty_atom_outer_w(doc, rd_at(doc, k)) > 0.0)
+            id = rd_box_at(doc, (size_t)id)->parent_id;   /* its own sides are in the text measure */
+        for (size_t steps = 0; id >= 0 && id != box_id && (size_t)id < nbox && steps <= nbox; ++steps) {
+            const pv_box_def *d = rd_box_at(doc, (size_t)id);
+            if (d->box_w > 0) sized = 1;
+            ins += box_pad_px(d->pad_l, d->pad_l_pct, 0.0) + box_pad_px(d->pad_r, d->pad_r_pct, 0.0)
+                 + box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
+            id = d->parent_id;
+        }
+        if (!sized) all_sized = 0;
+        if (ins > inset_max) inset_max = ins;
+    }
+    return all_sized ? 0.0 : measure_item_content_w(cr, w, th, doc, start, j) + inset_max;
+}
+
 double box_shrink_width(cairo_t *cr, const browser_window *w,
                                const ui_theme *th, const rd_doc *doc,
                                size_t start, int box_id) {
@@ -802,51 +888,24 @@ double box_shrink_width(cairo_t *cr, const browser_window *w,
         if (nb > 0.0) return nb;
         break;
     }
-    /* Text wraps inside a descendant with a declared width, so it can never make this box wider
-     * than that descendant (Sizing 3 5.1): when every run sits under such a box, the text measure
-     * does not count (a `width:300px` panel inside an absolute shrink-to-fit box measured its
-     * unwrapped title, 26 px too wide). */
-    int all_sized = 1;
-    {
-        size_t nb0 = rd_box_count(doc);
-        for (size_t k = start; k < j && all_sized; ++k) {
-            int id = rd_at(doc, k)->block_id, sized = 0;
-            if (run_out_of_flow_below(doc, id, box_id)) continue;
-            for (size_t steps = 0; id >= 0 && id != box_id && (size_t)id < nb0 && steps <= nb0; ++steps) {
-                const pv_box_def *d = rd_box_at(doc, (size_t)id);
-                if (d->box_w > 0) { sized = 1; break; }
-                id = d->parent_id;
-            }
-            if (!sized) all_sized = 0;
-        }
+    double tw = 0.0;
+    for (size_t k = start; k < j; ) {
+        int sc = outer_cont_below(doc, rd_at(doc, k), box_id);
+        size_t e = k + 1;
+        while (e < j && outer_cont_below(doc, rd_at(doc, e), box_id) == sc) ++e;
+        double v = (sc >= 0)
+            ? nested_wrap_outer(doc, sc, box_id, box_id,
+                                nested_cont_basis(cr, w, th, doc, k, e, sc, 0.0, 0, 1))
+            : shrink_text_w(cr, w, th, doc, k, e, box_id);
+        if (v > tw) tw = v;
+        k = e;
     }
-    double tw = all_sized ? 0.0 : measure_item_content_w(cr, w, th, doc, start, j);
     /* Boxes contribute too (CSS Sizing 3 5.1): a descendant with a declared px
      * width adds that width plus the horizontal padding/border/margin of every box
      * between it and this one. Without it a max-content wrapper around a sized
      * tile measured 0 and filled the page. */
     double bw = 0.0;
-    /* The text is ALSO inset by the horizontal padding/border/margin of every box
-     * between its run and this one, whether or not any of them declares a width:
-     * a padded `<a style=display:block>` inside an inline-block `<li>` is as wide
-     * as its text PLUS that padding. The widest such inset is added to the text
-     * measure (exact for a single line; an upper bound when lines nest deeper). */
-    double inset_max = 0.0;
     size_t nbox = rd_box_count(doc);
-    for (size_t k = start; k < j; ++k) {
-        double ins = 0.0;
-        int iid = rd_at(doc, k)->block_id;
-        if (run_out_of_flow_below(doc, iid, box_id)) continue;
-        for (size_t steps = 0; iid >= 0 && iid != box_id && (size_t)iid < nbox && steps <= nbox;
-             ++steps) {
-            const pv_box_def *d = rd_box_at(doc, (size_t)iid);
-            ins += box_pad_px(d->pad_l, d->pad_l_pct, 0.0) + box_pad_px(d->pad_r, d->pad_r_pct, 0.0)
-                 + box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
-            iid = d->parent_id;
-        }
-        if (ins > inset_max) inset_max = ins;
-    }
-    if (!all_sized) tw += inset_max;
     for (size_t k = start; k < j; ++k) {
         double acc = 0.0;
         int seen_w = 0;
@@ -873,6 +932,24 @@ double box_shrink_width(cairo_t *cr, const browser_window *w,
         if (seen_w && acc > bw) bw = acc;
     }
     return (bw > tw) ? bw : tw;
+}
+
+double atom_edges(const pv_box_def *d, double cb_w) {
+    return box_pad_px(d->pad_l, d->pad_l_pct, cb_w) + box_pad_px(d->pad_r, d->pad_r_pct, cb_w) +
+           box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
+}
+
+double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                               const rd_doc *doc, size_t run_i, int box_id, double cb_w) {
+    const pv_box_def *d = rd_box_at(doc, (size_t)box_id);
+    double edge = atom_edges(d, cb_w);
+    int border_box = d->box_sizing == CSS_BOXS_BORDER;
+    double decl = def_declared_width(d, cb_w);
+    double wd = (decl > 0.0) ? decl + (border_box ? 0.0 : edge)
+                             : box_shrink_width(cr, w, th, doc, run_i, box_id) + edge;
+    double cap = bx_width_cap(d->box_mw, d->box_mw_pct, cb_w);
+    if (cap > 0.0 && wd > cap + (border_box ? 0.0 : edge)) wd = cap + (border_box ? 0.0 : edge);
+    return wd;
 }
 
 void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
@@ -975,14 +1052,6 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
             break;
         if ((ib_inline || ib_atom || ib_empty) && s->n_ibx < RC_IBOX_MAX) {
             if (ib_inline || ib_empty) open_line(L, s);
-            /* The collapsible space the previous run ended with separates the atom from
-             * it (`dot <i class=ico></i>`): an atom is not a word, so no later word
-             * would spend it -- the box itself has to. */
-            if ((ib_atom || ib_empty) && s->prev_ended_ws &&
-                (L->nfrag > s->line_first || s->line_atoms > 0)) {
-                s->pen_x += s->prev_space_w;
-                s->prev_ended_ws = 0;
-            }
             double ictx_l, ictx_w;
             rc_box_context(s, content_w, &ictx_l, &ictx_w);
             double ipl = box_pad_px(d->pad_l, d->pad_l_pct, ictx_w);
@@ -993,6 +1062,25 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
             double imr = bx_lp_px(d->box_r, d->box_r_pct, ictx_w) - ipr;
             if (iml < 0.0) iml = 0.0;
             if (imr < 0.0) imr = 0.0;
+            /* An atom that does not fit what is left of the line goes whole to the next one. */
+            if (ib_atom && !ib_block && s->ibx_open == 0 && !s->nowrap && cr != NULL &&
+                (L->nfrag > s->line_first || s->line_atoms > 0)) {
+                double space = s->prev_ended_ws ? s->prev_space_w : 0.0;
+                double aw = atom_outer_width(cr, w, th, doc, run_i, path[k], ictx_w);
+                if (s->pen_x + space + iml + aw > line_limit(s, ictx_w) + 0.01) {
+                    flush_line(L, s, th);
+                    open_line(L, s);
+                    s->prev_ended_ws = 0;
+                }
+            }
+            /* The collapsible space the previous run ended with separates the atom from
+             * it (`dot <i class=ico></i>`): an atom is not a word, so no later word
+             * would spend it -- the box itself has to. */
+            if ((ib_atom || ib_empty) && s->prev_ended_ws &&
+                (L->nfrag > s->line_first || s->line_atoms > 0)) {
+                s->pen_x += s->prev_space_w;
+                s->prev_ended_ws = 0;
+            }
             s->pen_x += iml;
             rc_ibox *ib = &s->ibx[s->n_ibx++];
             memset(ib, 0, sizeof *ib);

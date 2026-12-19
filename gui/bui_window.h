@@ -151,18 +151,19 @@
 /* Form control geometry: inner padding of a text box, the preferred text-box width
  * (clamped to the content width), and the horizontal padding of a button. */
 #define UI_PLACEHOLDER_OPACITY 54   /* percent, Firefox ::placeholder */
-/* A text field's width: size characters (20 by default) of the font's average advance plus its
- * widest glyph less 4 px, both in em of the Arial metrics; a textarea keeps a scrollbar instead. */
+/* A text field's width: size characters (20 by default) of the font's average advance c, in whole
+ * pixels, plus 2c - 4 (Gecko caps the widest glyph at 2c); a textarea adds its scrollbar. */
 #define UI_FIELD_COLS        20.0
 #define UI_FIELD_AVG_ADVANCE 0.58
-#define UI_FIELD_MAX_ADVANCE 1.36
+#define UI_FIELD_AVG_SERIF   0.595
 #define UI_AREA_ROWS         2
-#define UI_AREA_SCROLL_W     15.0
+#define UI_AREA_SCROLL_W     12.0
+#define UI_TICK_SIZE     13.0  /* checkbox and radio */
 #define UI_FIELD_RADIUS  2.0   /* corners of the native frame */
-#define UI_FIELD_PAD_X   2.0   /* Firefox's UA padding of a text field: 1px 2px */
-#define UI_FIELD_PAD_Y   1.0
 #define UI_SELECT_PAD_L  5.0
 #define UI_SELECT_ARROW_W 25.0
+#define UI_SELECT_BOX_ARROW_W 18.0   /* the same inside a box that carries the padding */
+#define UI_SELECT_CHEVRON_W 8.0
 #define UI_INPUT_PAD     3.0   /* Firefox field: 1px border + 2px padding */
 /* The form-control font: Firefox's `font: -moz-field` is 13.333px whatever the
  * page's body size (HTML Rendering 15.5.x via the UA sheet). */
@@ -322,6 +323,7 @@ typedef struct tab_ctx {
     rd_doc         *doc;         /* structured render, or NULL (text mode) */
     rdp_caps        caps;        /* per-tab render capabilities (images/CSS/JS) */
     double          scroll, content_total_h;
+    int             config_page; /* shows the settings panel */
     ui_input_state *inputs; size_t input_count; int focused_input;
     ui_image       *images; size_t image_count;
     ui_bg_image    *bg_images; size_t bg_image_count;
@@ -450,7 +452,7 @@ typedef struct browser_window {
     uint64_t   xp_dirty;      /* extensions whose storage.local/sync changed since the last save */
     uint64_t   xp_off;        /* extensions whose sealed file did not open: never written this session */
     uint64_t   xp_last_ms;    /* when the storage was last saved (spec/ext_background.md 4b) */
-    int       impersonate_optin; /* user opt-in: FREEDOM_IMPERSONATE=1 or --impersonate (no file) */
+    int       impersonate_optin; /* user opt-in: FREEDOM_IMPERSONATE=1, --impersonate or the settings panel */
     jsp_mode  js_mode;  /* global JS policy (Secure by Default: JSP_ALLOWLIST) */
     nr_config net_cfg;  /* Tor/I2P routing (Privacy by Default: opt-in, off by default) */
     char      tor_addr[64];  /* Tor SOCKS5h proxy "host:port" (default 127.0.0.1:9050) */
@@ -465,7 +467,7 @@ typedef struct browser_window {
     double    scroll_grab_dy;   /* pointer offset within the thumb at drag start */
     int       pending_g;        /* a 'g' was pressed; a second one scrolls to the top (vim gg) */
     sms_state sscroll;          /* animated page scroll (spec/smooth_scroll.md) */
-    int       smooth_off;       /* FREEDOM_SMOOTH_SCROLL=0: wheel and keys jump instantly */
+    int       smooth_off;       /* the setting, or FREEDOM_SMOOTH_SCROLL=0: wheel and keys jump instantly */
     /* The loaded URL's fragment still has to be scrolled to: the window had no surface
      * yet when the document landed (spec/anchor.md); the next redraw does it. */
     int     frag_pending;
@@ -525,9 +527,8 @@ typedef struct browser_window {
     ui_bg_image    *bg_images;
     size_t          bg_image_count;
 
-    int         config_page;     /* the page on screen IS the internal about:preferences (set only by do_load) */
-    stp_cat     prefs_cat;       /* the settings category last shown */
-    char        prefs_token[STP_TOKEN_LEN + 1]; /* per-process form token of about:preferences ("" = none) */
+    int         config_page;     /* this tab shows about:preferences (set only by do_load) */
+    struct settings_panel *settings; /* the native panel's state (bui_settings.c), NULL until first shown */
     idn_config  identity;        /* user identity override (spec/identity.md), one source for wire + navigator */
     char        accept_lang[160]; /* idn_accept_language of identity, for sf_config.accept_language */
     /* Auto-allow of CDN hosts (spec/identity.md): the fetch threads only QUEUE a host here

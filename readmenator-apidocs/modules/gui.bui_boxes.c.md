@@ -1,10 +1,10 @@
 # `gui/bui_boxes.c`
 
-> Source: [gui/bui_boxes.c:1](../../gui/bui_boxes.c#L1) | language `c` | coverage 25.0% | [API index](../index.md)
+> Source: [gui/bui_boxes.c:1](../../gui/bui_boxes.c#L1) | language `c` | coverage 29.2% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`box_line_visible`](#box_line_visible), [`close_top_box`](#close_top_box), [`wins`](#wins), [`rc_box_context`](#rc_box_context), [`children`](#children), [`behind`](#behind), [`column`](#column), [`box_path_has`](#box_path_has), [`columns`](#columns), [`float_item_stop`](#float_item_stop), [`nested_stop`](#nested_stop), [`box_shrink_width`](#box_shrink_width), [`reconcile_boxes_below`](#reconcile_boxes_below), [`picture`](#picture), [`treatment`](#treatment), [`it`](#it), [`reconcile_nested_run`](#reconcile_nested_run), [`reconcile_boxes`](#reconcile_boxes)
+- **Functions:** [`box_line_visible`](#box_line_visible), [`close_top_box`](#close_top_box), [`two`](#two), [`wins`](#wins), [`rc_box_context`](#rc_box_context), [`collapse_into_parent`](#collapse_into_parent), [`children`](#children), [`behind`](#behind), [`column`](#column), [`box_path_has`](#box_path_has), [`columns`](#columns), [`float_item_stop`](#float_item_stop), [`nested_stop`](#nested_stop), [`box_shrink_width`](#box_shrink_width), [`atom_edges`](#atom_edges), [`atom_outer_width`](#atom_outer_width), [`reconcile_boxes_below`](#reconcile_boxes_below), [`picture`](#picture), [`treatment`](#treatment), [`it`](#it), [`reconcile_nested_run`](#reconcile_nested_run), [`reconcile_boxes`](#reconcile_boxes)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -13,40 +13,44 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_gui_bui_boxes_c__children(["children"])
+    n_gui_bui_boxes_c__collapse_into_parent(["collapse_into_parent"])
     n_gui_bui_boxes_c__float_item_stop(["float_item_stop"])
     n_gui_bui_boxes_c__box_path_has(["box_path_has"])
     n_gui_bui_boxes_c__nested_stop(["nested_stop"])
     n_gui_bui_boxes_c__box_shrink_width(["box_shrink_width"])
+    n_gui_bui_boxes_c__atom_outer_width(["atom_outer_width"])
+    n_gui_bui_boxes_c__atom_edges(["atom_edges"])
     n_gui_bui_boxes_c__reconcile_boxes_below(["reconcile_boxes_below"])
     n_gui_bui_boxes_c__close_top_box(["close_top_box"])
     n_gui_bui_boxes_c__rc_box_context(["rc_box_context"])
     n_gui_bui_boxes_c__reconcile_nested_run(["reconcile_nested_run"])
     n_gui_bui_boxes_c__reconcile_boxes(["reconcile_boxes"])
     n_gui_bui_shared_h__clamp_lines["bui_shared.clamp_lines"]
+    n_gui_bui_shared_h__drop_rows_past["bui_shared.drop_rows_past"]
     n_gui_bui_shared_h__flush_line["bui_shared.flush_line"]
     n_gui_bui_shared_h__rc_float_clear["bui_shared.rc_float_clear"]
     n_src_block_flow_c__bf_collapse["block_flow.bf_collapse"]
-    n_gui_bui_boxes_c__children(["children"])
     n_gui_bui_shared_h__box_edge_px["bui_shared.box_edge_px"]
     n_gui_bui_shared_h__box_pad_px["bui_shared.box_pad_px"]
     n_gui_bui_shared_h__def_declared_width["bui_shared.def_declared_width"]
     n_gui_bui_shared_h__def_width_cap["bui_shared.def_width_cap"]
     n_gui_bui_shared_h__rc_add_box["bui_shared.rc_add_box"]
     n_gui_bui_shared_h__rc_box_copy_decoration["bui_shared.rc_box_copy_decoration"]
-    n_src_box_style_c__bx_content_clipped["box_style.bx_content_clipped"]
-    n_src_box_style_c__bx_place_ex["box_style.bx_place_ex"]
-    n_src_flex_layout_c__fx_multicol_used["flex_layout.fx_multicol_used"]
-    n_gui_bui_boxes_c__column(["column"])
-    n_src_flex_layout_c__fx_multicol_balance["flex_layout.fx_multicol_balance"]
+    n_gui_bui_boxes_c__children --> n_gui_bui_boxes_c__collapse_into_parent
     n_gui_bui_boxes_c__float_item_stop --> n_gui_bui_boxes_c__box_path_has
     n_gui_bui_boxes_c__nested_stop --> n_gui_bui_boxes_c__box_path_has
     n_gui_bui_boxes_c__box_shrink_width --> n_gui_bui_boxes_c__box_path_has
+    n_gui_bui_boxes_c__atom_outer_width --> n_gui_bui_boxes_c__atom_edges
+    n_gui_bui_boxes_c__atom_outer_width --> n_gui_bui_boxes_c__box_shrink_width
+    n_gui_bui_boxes_c__reconcile_boxes_below --> n_gui_bui_boxes_c__atom_outer_width
     n_gui_bui_boxes_c__reconcile_boxes_below --> n_gui_bui_boxes_c__box_shrink_width
     n_gui_bui_boxes_c__reconcile_boxes_below --> n_gui_bui_boxes_c__close_top_box
     n_gui_bui_boxes_c__reconcile_boxes_below --> n_gui_bui_boxes_c__rc_box_context
     n_gui_bui_boxes_c__reconcile_nested_run --> n_gui_bui_boxes_c__reconcile_boxes_below
     n_gui_bui_boxes_c__reconcile_boxes --> n_gui_bui_boxes_c__reconcile_boxes_below
     n_gui_bui_boxes_c__close_top_box -.-> n_gui_bui_shared_h__clamp_lines
+    n_gui_bui_boxes_c__close_top_box -.-> n_gui_bui_shared_h__drop_rows_past
     n_gui_bui_boxes_c__close_top_box -.-> n_gui_bui_shared_h__flush_line
     n_gui_bui_boxes_c__close_top_box -.-> n_gui_bui_shared_h__rc_float_clear
     n_gui_bui_boxes_c__close_top_box -.-> n_src_block_flow_c__bf_collapse
@@ -57,11 +61,6 @@ flowchart LR
     n_gui_bui_boxes_c__children -.-> n_gui_bui_shared_h__flush_line
     n_gui_bui_boxes_c__children -.-> n_gui_bui_shared_h__rc_add_box
     n_gui_bui_boxes_c__children -.-> n_gui_bui_shared_h__rc_box_copy_decoration
-    n_gui_bui_boxes_c__children -.-> n_src_block_flow_c__bf_collapse
-    n_gui_bui_boxes_c__children -.-> n_src_box_style_c__bx_content_clipped
-    n_gui_bui_boxes_c__children -.-> n_src_box_style_c__bx_place_ex
-    n_gui_bui_boxes_c__children -.-> n_src_flex_layout_c__fx_multicol_used
-    n_gui_bui_boxes_c__column -.-> n_src_flex_layout_c__fx_multicol_balance
 ```
 
 ## Functions
@@ -104,9 +103,29 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)
 | `s` | `rc_state *` |  |  |
 | `th` | `ui_theme *` |  |  |
 
-*Calls:* [`clamp_lines`](gui.bui_shared.h.md#clamp_lines), [`flush_line`](gui.bui_shared.h.md#flush_line), [`rc_float_clear`](gui.bui_shared.h.md#rc_float_clear), [`bf_collapse`](src.block_flow.c.md#bf_collapse)
+*Calls:* [`clamp_lines`](gui.bui_shared.h.md#clamp_lines), [`drop_rows_past`](gui.bui_shared.h.md#drop_rows_past), [`flush_line`](gui.bui_shared.h.md#flush_line), [`rc_float_clear`](gui.bui_shared.h.md#rc_float_clear), [`bf_collapse`](src.block_flow.c.md#bf_collapse)
 
 *Called by:* [`reconcile_boxes_below`](#reconcile_boxes_below)
+
+---
+
+<a id="two"></a>
+
+### `two`
+
+`function` | [gui/bui_boxes.c:83](../../gui/bui_boxes.c#L83)
+
+```c
+* two (CSS 2.1 8.3.1). With a bottom border or padding it CANNOT escape, so it * is real space inside the content box and the box is that much taller. It was * never added to cur_top -- a margin-botto
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `CSS` |  |  |  |
+
+**Returns:** `*`
 
 ---
 
@@ -114,7 +133,7 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)
 
 ### `wins`
 
-`function` | [gui/bui_boxes.c:117](../../gui/bui_boxes.c#L117)
+`function` | [gui/bui_boxes.c:118](../../gui/bui_boxes.c#L118)
 
 ```c
 * content taller than the ratio still wins (min-height:auto). */ if (bx->aspect_num > 0 &...
@@ -134,7 +153,7 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)
 
 ### `rc_box_context`
 
-`function` | [gui/bui_boxes.c:229](../../gui/bui_boxes.c#L229)
+`function` | [gui/bui_boxes.c:228](../../gui/bui_boxes.c#L228)
 
 ```c
 void rc_box_context(const rc_state *s, double content_w, double *ctx_left, double *ctx_w)
@@ -155,11 +174,39 @@ Content rect (left, width) the current run/box is laid out in: the innermost ope
 
 ---
 
+<a id="collapse_into_parent"></a>
+
+### `collapse_into_parent`
+
+`function` | [gui/bui_boxes.c:286](../../gui/bui_boxes.c#L286)
+
+```c
+int collapse_into_parent(rc_layout *L, rc_state *s, double mt)
+```
+
+The top margin `mt` of a block meets the box it is the first thing in (CSS 2.1 8.3.1): with no border or padding between them, and no formatting context of the box's own, the two are one margin ABOVE the box, so the box and the ancestors it collapsed through slide down by what the new one adds.
+
+Returns 1 when it did, and the child then starts at the box's content edge.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `L` | `rc_layout *` |  |  |
+| `s` | `rc_state *` |  |  |
+| `mt` | `double` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`children`](#children)
+
+---
+
 <a id="children"></a>
 
 ### `children`
 
-`function` | [gui/bui_boxes.c:286](../../gui/bui_boxes.c#L286)
+`function` | [gui/bui_boxes.c:308](../../gui/bui_boxes.c#L308)
 
 ```c
 * own content rect onto the stack so its children (text or nested boxes) place inside * it. At t...
@@ -173,7 +220,7 @@ Content rect (left, width) the current run/box is laid out in: the innermost ope
 
 **Returns:** `* own content rect onto the stack so its`
 
-*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`def_declared_width`](gui.bui_shared.h.md#def_declared_width), [`def_width_cap`](gui.bui_shared.h.md#def_width_cap), [`flush_line`](gui.bui_shared.h.md#flush_line), [`rc_add_box`](gui.bui_shared.h.md#rc_add_box), [`rc_box_copy_decoration`](gui.bui_shared.h.md#rc_box_copy_decoration), [`bf_collapse`](src.block_flow.c.md#bf_collapse), [`bx_content_clipped`](src.box_style.c.md#bx_content_clipped), [`bx_place_ex`](src.box_style.c.md#bx_place_ex), [`fx_multicol_used`](src.flex_layout.c.md#fx_multicol_used)
+*Calls:* [`collapse_into_parent`](#collapse_into_parent), [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`def_declared_width`](gui.bui_shared.h.md#def_declared_width), [`def_width_cap`](gui.bui_shared.h.md#def_width_cap), [`flush_line`](gui.bui_shared.h.md#flush_line), [`rc_add_box`](gui.bui_shared.h.md#rc_add_box), [`rc_box_copy_decoration`](gui.bui_shared.h.md#rc_box_copy_decoration), [`rc_float_clear_side`](gui.bui_shared.h.md#rc_float_clear_side), [`bf_collapse`](src.block_flow.c.md#bf_collapse), [`bx_content_clipped`](src.box_style.c.md#bx_content_clipped), [`bx_place_ex`](src.box_style.c.md#bx_place_ex) and 1 more
 
 *Called by:* [`BT_MAUTO_RIGHT`](include.box_tree.h.md#bt_mauto_right), [`DRX_LITS`](src.dnr_regex.c.md#drx_lits)
 
@@ -183,7 +230,7 @@ Content rect (left, width) the current run/box is laid out in: the innermost ope
 
 ### `behind`
 
-`function` | [gui/bui_boxes.c:295](../../gui/bui_boxes.c#L295)
+`function` | [gui/bui_boxes.c:317](../../gui/bui_boxes.c#L317)
 
 ```c
 * previous block left behind (CSS 2.1 8.3.1) -- read from the element's cascade, * never a theme constant. The old code used th->paragraph_gap as a floor here, * which gave a <div> the vertical rhythm
@@ -203,7 +250,7 @@ Content rect (left, width) the current run/box is laid out in: the innermost ope
 
 ### `column`
 
-`function` | [gui/bui_boxes.c:537](../../gui/bui_boxes.c#L537)
+`function` | [gui/bui_boxes.c:570](../../gui/bui_boxes.c#L570)
 
 ```c
 * * Returns the height of the tallest column (0 when there is nothing to fragment). */ static do...
@@ -225,7 +272,7 @@ Content rect (left, width) the current run/box is laid out in: the innermost ope
 
 ### `box_path_has`
 
-`function` | [gui/bui_boxes.c:631](../../gui/bui_boxes.c#L631)
+`function` | [gui/bui_boxes.c:664](../../gui/bui_boxes.c#L664)
 
 ```c
 int box_path_has(const rd_doc *doc, int block_id, int want)
@@ -251,7 +298,7 @@ True iff box `want` is on the box path of block_id (self or ancestor).
 
 ### `columns`
 
-`function` | [gui/bui_boxes.c:645](../../gui/bui_boxes.c#L645)
+`function` | [gui/bui_boxes.c:678](../../gui/bui_boxes.c#L678)
 
 ```c
 * each card made 1080px columns (huggingface, github). */ int deepest_open_on_path(const rc_state...
@@ -269,7 +316,7 @@ True iff box `want` is on the box path of block_id (self or ancestor).
 
 ### `float_item_stop`
 
-`function` | [gui/bui_boxes.c:670](../../gui/bui_boxes.c#L670)
+`function` | [gui/bui_boxes.c:703](../../gui/bui_boxes.c#L703)
 
 ```c
 int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop)
@@ -298,7 +345,7 @@ The caller's stop wins when it is deeper.
 
 ### `nested_stop`
 
-`function` | [gui/bui_boxes.c:697](../../gui/bui_boxes.c#L697)
+`function` | [gui/bui_boxes.c:730](../../gui/bui_boxes.c#L730)
 
 ```c
 int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at)
@@ -325,7 +372,7 @@ The cut for a nested flow's reconcile: the caller's stop box, or -- when the enc
 
 ### `box_shrink_width`
 
-`function` | [gui/bui_boxes.c:769](../../gui/bui_boxes.c#L769)
+`function` | [gui/bui_boxes.c:855](../../gui/bui_boxes.c#L855)
 
 ```c
 double box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t start, int box_id)
@@ -344,7 +391,66 @@ double box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th
 
 **Returns:** `double`
 
-*Calls:* [`box_path_has`](#box_path_has), [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`measure_item_content_w`](gui.bui_shared.h.md#measure_item_content_w), [`nested_cont_basis`](gui.bui_shared.h.md#nested_cont_basis)
+*Calls:* [`box_path_has`](#box_path_has), [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`nested_cont_basis`](gui.bui_shared.h.md#nested_cont_basis), [`nested_wrap_outer`](gui.bui_shared.h.md#nested_wrap_outer)
+
+*Called by:* [`atom_outer_width`](#atom_outer_width), [`reconcile_boxes_below`](#reconcile_boxes_below)
+
+---
+
+<a id="atom_edges"></a>
+
+### `atom_edges`
+
+`function` | [gui/bui_boxes.c:937](../../gui/bui_boxes.c#L937)
+
+```c
+double atom_edges(const pv_box_def *d, double cb_w)
+```
+
+Horizontal padding + border of a box in a line cb_w wide, and its whole border-box width.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `d` | `pv_box_def *` |  |  |
+| `cb_w` | `double` |  |  |
+
+**Returns:** `double`
+
+> **Inherited:** Documentation from [`atom_edges`](#atom_edges) (gui/bui_shared.h:370).
+
+*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px)
+
+*Called by:* [`atom_outer_width`](#atom_outer_width)
+
+---
+
+<a id="atom_outer_width"></a>
+
+### `atom_outer_width`
+
+`function` | [gui/bui_boxes.c:942](../../gui/bui_boxes.c#L942)
+
+```c
+double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t run_i, int box_id, double cb_w)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `w` | `browser_window *` |  |  |
+| `th` | `ui_theme *` |  |  |
+| `doc` | `rd_doc *` |  |  |
+| `run_i` | `size_t` |  |  |
+| `box_id` | `int` |  |  |
+| `cb_w` | `double` |  |  |
+
+**Returns:** `double`
+
+*Calls:* [`atom_edges`](#atom_edges), [`box_shrink_width`](#box_shrink_width), [`def_declared_width`](gui.bui_shared.h.md#def_declared_width)
 
 *Called by:* [`reconcile_boxes_below`](#reconcile_boxes_below)
 
@@ -354,7 +460,7 @@ double box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th
 
 ### `reconcile_boxes_below`
 
-`function` | [gui/bui_boxes.c:878](../../gui/bui_boxes.c#L878)
+`function` | [gui/bui_boxes.c:955](../../gui/bui_boxes.c#L955)
 
 ```c
 void reconcile_boxes_below(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, double content_w, int block_id, size_t run_i, int stop_at)
@@ -375,7 +481,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w, rc_layout *L, r
 | `run_i` | `size_t` |  |  |
 | `stop_at` | `int` |  |  |
 
-*Calls:* [`box_shrink_width`](#box_shrink_width), [`close_top_box`](#close_top_box), [`rc_box_context`](#rc_box_context), [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`def_declared_width`](gui.bui_shared.h.md#def_declared_width), [`empty_atom_continues_line`](gui.bui_shared.h.md#empty_atom_continues_line), [`open_line`](gui.bui_shared.h.md#open_line), [`text_atom_continues_line`](gui.bui_shared.h.md#text_atom_continues_line)
+*Calls:* [`atom_outer_width`](#atom_outer_width), [`box_shrink_width`](#box_shrink_width), [`close_top_box`](#close_top_box), [`rc_box_context`](#rc_box_context), [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`def_declared_width`](gui.bui_shared.h.md#def_declared_width), [`empty_atom_continues_line`](gui.bui_shared.h.md#empty_atom_continues_line), [`flush_line`](gui.bui_shared.h.md#flush_line), [`line_limit`](gui.bui_shared.h.md#line_limit), [`open_line`](gui.bui_shared.h.md#open_line), [`text_atom_continues_line`](gui.bui_shared.h.md#text_atom_continues_line)
 
 *Called by:* [`reconcile_boxes`](#reconcile_boxes), [`reconcile_nested_run`](#reconcile_nested_run)
 
@@ -385,7 +491,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w, rc_layout *L, r
 
 ### `picture`
 
-`function` | [gui/bui_boxes.c:885](../../gui/bui_boxes.c#L885)
+`function` | [gui/bui_boxes.c:962](../../gui/bui_boxes.c#L962)
 
 ```c
 * painter around the picture (paint_replaced_frame): opening it here too as an inline box * left two empty fragments of its border, a dot after the previous line and a bar under * the image. */ /* The
@@ -399,7 +505,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w, rc_layout *L, r
 
 ### `treatment`
 
-`function` | [gui/bui_boxes.c:955](../../gui/bui_boxes.c#L955)
+`function` | [gui/bui_boxes.c:1032](../../gui/bui_boxes.c#L1032)
 
 ```c
 * block treatment (shrink-wrapped and placed by text-align), which is what a * standalone centred call-to-action button needs. A display:inline element * is inline-level wherever it sits: it never ope
@@ -419,7 +525,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w, rc_layout *L, r
 
 ### `it`
 
-`function` | [gui/bui_boxes.c:1037](../../gui/bui_boxes.c#L1037)
+`function` | [gui/bui_boxes.c:1125](../../gui/bui_boxes.c#L1125)
 
 ```c
 * sized atom with text reaches it when the flow leaves it (leave_inline_box). */ s->pen_x += ib->pad_l + (ib_empty ? ib->min_w : 0.0);
@@ -433,7 +539,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w, rc_layout *L, r
 
 ### `reconcile_nested_run`
 
-`function` | [gui/bui_boxes.c:1063](../../gui/bui_boxes.c#L1063)
+`function` | [gui/bui_boxes.c:1151](../../gui/bui_boxes.c#L1151)
 
 ```c
 void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, double content_w, size_t k, size_t end, int stop_at)
@@ -464,7 +570,7 @@ reconcile_boxes_below for run k of a nested flow ending at `end`: an icon that o
 
 ### `reconcile_boxes`
 
-`function` | [gui/bui_boxes.c:1074](../../gui/bui_boxes.c#L1074)
+`function` | [gui/bui_boxes.c:1162](../../gui/bui_boxes.c#L1162)
 
 ```c
 void reconcile_boxes(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, double content_w, int block_id, size_t run_i)

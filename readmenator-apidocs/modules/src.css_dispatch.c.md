@@ -23,6 +23,7 @@ flowchart LR
     n_src_css_dispatch_c__drop_record(["drop_record"])
     n_src_css_dispatch_c__raw_add(["raw_add"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_css_dispatch_c__interpret_prop(["interpret_prop"])
     n_src_css_dispatch_c__multiplying -.-> n_gui_bui_tabs_c__strcmp
     n_src_css_dispatch_c__multiplying -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_dispatch_c__multiplying -.-> n_src_css_internal_h__expand_transform
@@ -32,6 +33,7 @@ flowchart LR
     n_src_css_dispatch_c__sentinel -.-> n_src_css_internal_h__css_wide_keyword
     n_src_css_dispatch_c__drop_record -.-> n_gui_bui_tabs_c__strcmp
     n_src_css_dispatch_c__raw_add -.-> n_src_wamr_glue_c__memcpy
+    n_src_css_dispatch_c__interpret_prop -.-> n_include_css_select_h__csel_ci_eq
 ```
 
 ## Functions
@@ -224,5 +226,7 @@ int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap, ch
 | `known` | `int *` |  |  |
 
 **Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
 
 ---

@@ -37,4 +37,12 @@ void svp_draw(cairo_t *cr, const sv_image *img,
 void svp_draw_ex(cairo_t *cr, const sv_image *img,
                  double x, double y, double w, double h, int current_rgb, int draw_text);
 
+/* The decoded pixels of an SV_IMAGE shape (borrowed until the next call), or NULL to leave it out. */
+typedef cairo_surface_t *(*svp_image_fn)(void *ctx, const sv_shape *sh);
+
+/* svp_draw_ex that also paints embedded images, through image. Only the confined worker passes one:
+ * decoding hostile pixels is not the trusted side's work. */
+void svp_draw_images(cairo_t *cr, const sv_image *img, double x, double y, double w, double h,
+                     int current_rgb, int draw_text, svp_image_fn image, void *ctx);
+
 #endif /* FREEDOM_SVG_PAINT_H */

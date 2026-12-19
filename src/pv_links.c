@@ -1,0 +1,66 @@
+/*
+ * pv_links -- the element -> hyperlink table a view carries (spec/page_view.md "Enlaces por
+ * elemento"); contract in include/page_view.h.
+ *
+ * A text run names its own href. A picture, or the box of an element, does not: the click on an
+ * <a><img></a>, on the padding of a button-like link or on an ::after stretched over a card has to
+ * ask which hyperlink the element under it belongs to.
+ */
+#include "page_view.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "freedom_config.h"
+
+void pv_links_clear(pv_links *l) {
+    if (l == NULL) return;
+    for (size_t i = 0; i < l->nhref; ++i) free(l->href[i]);
+    free(l->href);
+    free(l->entry);
+    memset(l, 0, sizeof *l);
+}
+
+int pv_links_href(pv_links *l, const char *href, size_t len) {
+    if (l == NULL || href == NULL || len == 0 || len > FC_LINK_HREF_MAX || l->nhref >= FC_LINKS_MAX) return -1;
+    if (l->nhref == l->caphref) {
+        size_t cap = l->caphref != 0 ? l->caphref * 2 : 16;
+        char **g = (char **)realloc(l->href, cap * sizeof *g);
+        if (g == NULL) return -1;
+        l->href = g;
+        l->caphref = cap;
+    }
+    char *s = (char *)malloc(len + 1);
+    if (s == NULL) return -1;
+    memcpy(s, href, len);
+    s[len] = '\0';
+    l->href[l->nhref] = s;
+    return (int)l->nhref++;
+}
+
+int pv_links_add(pv_links *l, dom_node_id node, int32_t href) {
+    if (l == NULL || node == DOM_NODE_NONE || href < 0 || (size_t)href >= l->nhref || l->n >= FC_LINKS_MAX) return -1;
+    if (l->n == l->cap) {
+        size_t cap = l->cap != 0 ? l->cap * 2 : 32;
+        pv_link_entry *g = (pv_link_entry *)realloc(l->entry, cap * sizeof *g);
+        if (g == NULL) return -1;
+        l->entry = g;
+        l->cap = cap;
+    }
+    l->entry[l->n++] = (pv_link_entry){ node, href };
+    return 0;
+}
+
+const char *pv_links_find(const pv_links *l, dom_node_id node) {
+    for (size_t i = 0; l != NULL && node != DOM_NODE_NONE && i < l->n; ++i)
+        if (l->entry[i].node == node) return l->href[l->entry[i].href];
+    return NULL;
+}
+
+int pv_links_copy(pv_links *dst, const pv_links *src) {
+    for (size_t i = 0; i < src->nhref; ++i)
+        if (pv_links_href(dst, src->href[i], strlen(src->href[i])) < 0) return -1;
+    for (size_t i = 0; i < src->n; ++i)
+        if (pv_links_add(dst, src->entry[i].node, src->entry[i].href) != 0) return -1;
+    return 0;
+}

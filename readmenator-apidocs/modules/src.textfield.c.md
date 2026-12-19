@@ -17,9 +17,18 @@ flowchart LR
     n_src_textfield_c__tf_clear(["tf_clear"])
     n_src_textfield_c__tf_set(["tf_set"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_textfield_c__tf_backspace(["tf_backspace"])
+    n_include_utf8_step_h__u8_prev["utf8_step.u8_prev"]
+    n_src_textfield_c__tf_delete(["tf_delete"])
+    n_include_utf8_step_h__u8_next["utf8_step.u8_next"]
+    n_src_textfield_c__tf_move(["tf_move"])
     n_src_textfield_c__whole -.-> n_include_textfield_h__tf_init
     n_src_textfield_c__tf_clear -.-> n_include_textfield_h__tf_init
     n_src_textfield_c__tf_set -.-> n_src_wamr_glue_c__memcpy
+    n_src_textfield_c__tf_backspace -.-> n_include_utf8_step_h__u8_prev
+    n_src_textfield_c__tf_delete -.-> n_include_utf8_step_h__u8_next
+    n_src_textfield_c__tf_move -.-> n_include_utf8_step_h__u8_next
+    n_src_textfield_c__tf_move -.-> n_include_utf8_step_h__u8_prev
 ```
 
 ## Functions
@@ -50,7 +59,7 @@ flowchart LR
 
 ### `tf_clear`
 
-`function` | [src/textfield.c:20](../../src/textfield.c#L20)
+`function` | [src/textfield.c:22](../../src/textfield.c#L22)
 
 ```c
 void tf_clear(tf_field *f)
@@ -76,7 +85,7 @@ NULL-safe.
 
 ### `tf_set`
 
-`function` | [src/textfield.c:24](../../src/textfield.c#L24)
+`function` | [src/textfield.c:26](../../src/textfield.c#L26)
 
 ```c
 tf_status tf_set(tf_field *f, const char *s)
@@ -101,7 +110,7 @@ tf_status tf_set(tf_field *f, const char *s)
 
 ### `tf_insert`
 
-`function` | [src/textfield.c:35](../../src/textfield.c#L35)
+`function` | [src/textfield.c:37](../../src/textfield.c#L37)
 
 ```c
 tf_status tf_insert(tf_field *f, char c)
@@ -116,7 +125,7 @@ tf_status tf_insert(tf_field *f, char c)
 
 **Returns:** `tf_status`
 
-*Called by:* [`freebug_handle_key`](gui.bui_freebug.c.md#freebug_handle_key)
+*Called by:* [`freebug_handle_key`](gui.bui_freebug.c.md#freebug_handle_key), [`settings_key`](gui.bui_settings.c.md#settings_key)
 
 ---
 
@@ -124,13 +133,13 @@ tf_status tf_insert(tf_field *f, char c)
 
 ### `tf_backspace`
 
-`function` | [src/textfield.c:47](../../src/textfield.c#L47)
+`function` | [src/textfield.c:55](../../src/textfield.c#L55)
 
 ```c
 void tf_backspace(tf_field *f)
 ```
 
-Deletes the byte before the cursor (no-op at the start).
+Deletes the character (UTF-8) before the cursor (no-op at the start).
 
 NULL-safe.
 
@@ -142,19 +151,21 @@ NULL-safe.
 
 > **Inherited:** Documentation from [`tf_backspace`](#tf_backspace) (include/textfield.h:53).
 
+*Calls:* [`u8_prev`](include.utf8_step.h.md#u8_prev)
+
 ---
 
 <a id="tf_delete"></a>
 
 ### `tf_delete`
 
-`function` | [src/textfield.c:55](../../src/textfield.c#L55)
+`function` | [src/textfield.c:62](../../src/textfield.c#L62)
 
 ```c
 void tf_delete(tf_field *f)
 ```
 
-Deletes the byte at the cursor (no-op at the end).
+Deletes the character at the cursor (no-op at the end).
 
 NULL-safe.
 
@@ -166,19 +177,21 @@ NULL-safe.
 
 > **Inherited:** Documentation from [`tf_delete`](#tf_delete) (include/textfield.h:56).
 
+*Calls:* [`u8_next`](include.utf8_step.h.md#u8_next)
+
 ---
 
 <a id="tf_move"></a>
 
 ### `tf_move`
 
-`function` | [src/textfield.c:62](../../src/textfield.c#L62)
+`function` | [src/textfield.c:67](../../src/textfield.c#L67)
 
 ```c
 void tf_move(tf_field *f, long delta)
 ```
 
-Moves the cursor by delta, saturating to [0, len].
+Moves the cursor by delta characters, saturating to [0, len].
 
 NULL-safe.
 
@@ -190,6 +203,8 @@ NULL-safe.
 | `delta` | `long` |  |  |
 
 > **Inherited:** Documentation from [`tf_move`](#tf_move) (include/textfield.h:59).
+
+*Calls:* [`u8_next`](include.utf8_step.h.md#u8_next), [`u8_prev`](include.utf8_step.h.md#u8_prev)
 
 ---
 

@@ -20,6 +20,7 @@
  * worker must not touch. See spec/svg_raster.md.
  */
 
+#define SR_MAX_IMAGES 8      /* embedded bitmaps decoded per SVG */
 #define SR_SNIFF_MAX 1024u   /* bytes inspected by sr_sniff */
 #define SR_MAX_DIM   2048u   /* longest side of the raster; larger scales down */
 #define SR_MIN_RASTER 128u   /* a smaller SVG is oversampled (up to IMG_MAX_SCALE) */
