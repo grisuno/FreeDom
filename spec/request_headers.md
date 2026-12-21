@@ -44,6 +44,14 @@ EventTarget (`addEventListener`/`removeEventListener`/`dispatchEvent` + `on*`), 
 asíncrona solo los EVENTOS se difieren a un timer, de modo que "leer justo tras `send()`" y "asignar `onload`
 tras `send()`" funcionan los dos. YouTube moría en `d.addEventListener("loadend", ...)`.
 
+**La URL se resuelve en el worker contra la URL base del documento** (XHR §3.5 `open()` paso 7, Fetch
+§5.4 `new Request`; `absUrl` en `src/js_fetch.c`). El padre resuelve lo que recibe contra la página
+SUPERIOR de la pestaña, que para un iframe de otro origen es el sitio equivocado: el ancla de reCAPTCHA
+(`google.com`) enviaba `POST /recaptcha/enterprise/reload` a reddit.com, recibía 405 y
+`grecaptcha.enterprise.execute` fallaba con `XhrError`, así que todo login protegido por reCAPTCHA
+fallaba (2026-12-20). Una URL que no se puede analizar se deja tal cual y el padre la rechaza.
+`responseURL` es la absoluta.
+
 ## Fuera de alcance
 
 CORS no se implementa (SOP por construcción: no hay red cross-origin sin allow∩js). `Origin` no se envía.

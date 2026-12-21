@@ -23,7 +23,7 @@ flowchart LR
 
 ### `jdce_install`
 
-`function` | [src/js_custom_elements.c:213](../../src/js_custom_elements.c#L213)
+`function` | [src/js_custom_elements.c:236](../../src/js_custom_elements.c#L236)
 
 ```c
 int jdce_install(JSContext *ctx)

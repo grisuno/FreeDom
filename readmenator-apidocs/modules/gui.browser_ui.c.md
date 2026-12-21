@@ -258,7 +258,7 @@ void load_current(browser_window *w)
 void go_omnibox(browser_window *w)
 ```
 
-Commits the URL bar like a real omnibox: an existing local file is opened as before; otherwise url_omnibox (pure) decides between navigating to a site and running a DuckDuckGo HTML search, building the absolute https URL either way.
+Commits the URL bar like a real omnibox: an existing local file is opened as before; otherwise url_omnibox_engine (pure) decides between navigating to a site and running a search on the engine chosen in the settings, building the absolute https URL either way.
 
 So "example.com" becomes https://example.com and "best linux distro" becomes a search, instead of the old "cannot read file" dead end.
 
@@ -268,7 +268,7 @@ So "example.com" becomes https://example.com and "best linux distro" becomes a s
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-*Calls:* [`load_current`](#load_current), [`gui_navigate`](gui.bui_nav.c.md#gui_navigate), [`do_load`](gui.bui_shared.h.md#do_load), [`is_https_url`](gui.bui_shared.h.md#is_https_url), [`is_overlay_http_url`](gui.bui_shared.h.md#is_overlay_http_url), [`open_internal`](gui.bui_shared.h.md#open_internal), [`ab_classify`](src.about_page.c.md#ab_classify), [`browser_commit_url_bar`](src.browser.c.md#browser_commit_url_bar), [`url_is_file`](src.url.c.md#url_is_file), [`url_omnibox`](src.url.c.md#url_omnibox)
+*Calls:* [`load_current`](#load_current), [`gui_navigate`](gui.bui_nav.c.md#gui_navigate), [`do_load`](gui.bui_shared.h.md#do_load), [`is_https_url`](gui.bui_shared.h.md#is_https_url), [`is_overlay_http_url`](gui.bui_shared.h.md#is_overlay_http_url), [`open_internal`](gui.bui_shared.h.md#open_internal), [`ab_classify`](src.about_page.c.md#ab_classify), [`browser_commit_url_bar`](src.browser.c.md#browser_commit_url_bar), [`url_is_file`](src.url.c.md#url_is_file), [`url_omnibox_engine`](src.url.c.md#url_omnibox_engine)
 
 ---
 

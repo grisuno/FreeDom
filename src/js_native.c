@@ -156,7 +156,15 @@ static const char JN_SEAL[] =
 "   var t=IMPL.get(o); if(!t){ t={}; IMPL.set(o,t); } t[k]=d.value._orig||d.value; delete o[k]; }); }); }"
 /* WebIDL inheritance as Firefox's (src/js_idl_parent.inc): both the prototype chain and the
  * interface objects' own chain (`Object.getPrototypeOf(HTMLDivElement) === HTMLElement`). */
+" var ELEM=/^(HTML|SVG|MathML)[A-Za-z0-9]*Element$/;"
 " function relink(){ var rows=String(idlPar).split('\\n');"
+/* Every element interface Firefox has: a missing one is a ReferenceError in an `instanceof` check
+ * (SvelteKit tests `SVGAElement`). Elements only: inventing another interface would lie to feature
+ * detection about what the engine does. Not constructible, as in Firefox. */
+"  for(var e=0;e<rows.length;e++){ var en=rows[e].slice(0,rows[e].indexOf(' '));"
+"   if(!ELEM.test(en)||Object.prototype.hasOwnProperty.call(g,en)) continue;"
+"   var IC=(function(){ return function(){ throw new TypeError('Illegal constructor.'); }; })();"
+"   setName(IC,en); try{ def(g,en,{value:IC,writable:true,configurable:true}); }catch(x){} }"
 "  for(var i=0;i<rows.length;i++){ var sp=rows[i].indexOf(' '); if(sp<1) continue;"
 "   var C, D, PP, PC, n=rows[i].slice(0,sp), pn=rows[i].slice(sp+1);"
 "   try{ C=g[n]; }catch(e){ continue; } if(typeof C!=='function'||!C.prototype||typeof C.prototype!=='object') continue;"
@@ -207,6 +215,9 @@ static const char JN_SEAL[] =
 /* A document created by the page (createHTMLDocument, a blank frame's) inherits Document.prototype:
  * what it does not own runs the page document's implementation (BotGuard probes createEvent there). */
 " function docImpl(self,k){ var r=(self!==null&&typeof self==='object')?DM.get(self):undefined;"
+/* A document that carries its own implementation (DOMParser's, createHTMLDocument's) runs it: the page
+ * document's would answer about the PAGE (DOMPurify got the live <body> and removed it). */
+"  if(!r&&self!==null&&typeof self==='object'){ var od=gopd(self,k); if(od) return od; }"
 "  if(!r&&self!==null&&typeof self==='object'&&self.nodeType===9){ try{ r=DM.get(g.document); }catch(e){} } var x=r&&r[k];"
 "  if(!x) throw new TypeError(\"'\"+k+\"' called on an object that does not implement interface Document.\"); return x; }"
 " function docMember(P,k,ds){"

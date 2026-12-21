@@ -1,19 +1,37 @@
-# Symbols (page 9 of 28)
+# Symbols (page 9 of 29)
 Previous: [SYMBOLS_p8.md](SYMBOLS_p8.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `pv_box_at` | function | `include/page_view.h:1425` | `const pv_box_def *pv_box_at(const pv_view *v, size_t i);` |
+| `pv_box_count` | function | `include/page_view.h:1424` | `size_t pv_box_count(const pv_view *v);` |
+| `pv_box_def` | struct | `include/page_view.h:504` | `` |
+| `pv_canvas` | struct | `include/page_view.h:1460` | `` |
+| `pv_canvas_at` | function | `include/page_view.h:1471` | `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);` |
+| `pv_canvas_clear` | function | `include/page_view.h:1472` | `void pv_canvas_clear(pv_view *v);` |
+| `pv_canvas_count` | function | `include/page_view.h:1470` | `size_t pv_canvas_count(const pv_view *v);` |
+| `pv_canvas_find` | function | `include/page_view.h:1469` | `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);` |
+| `pv_canvas_src_node` | function | `include/page_view.h:1474` | `int32_t pv_canvas_src_node(const char *src);` |
+| `pv_computed` | type_alias | `include/page_view.h:1061` | `typedef struct pv_computed pv_computed;` |
+| `pv_computed_free` | function | `include/page_view.h:1076` | `void pv_computed_free(pv_computed *pc);` |
+| `pv_computed_get` | function | `include/page_view.h:1073` | `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color...` |
+| `pv_computed_new` | function | `include/page_view.h:1062` | `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...` |
+| `pv_computed_new_cached` | function | `include/page_view.h:1065` | `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...` |
+| `pv_cont_at` | function | `include/page_view.h:1391` | `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);` |
+| `pv_cont_count` | function | `include/page_view.h:1390` | `size_t pv_cont_count(const pv_view *v);` |
+| `pv_cont_def` | struct | `include/page_view.h:855` | `` |
+| `pv_count` | function | `include/page_view.h:1419` | `size_t pv_count(const pv_view *v);` |
+| `pv_cq_src` | struct | `include/page_view.h:1025` | `` |
 | `pv_form_method` | enum | `include/page_view.h:138` | `` |
 | `pv_free` | function | `include/page_view.h:1416` | `void pv_free(pv_view *v);` |
 | `pv_input_type` | enum | `include/page_view.h:118` | `` |
 | `pv_kind` | enum | `include/page_view.h:102` | `` |
 | `pv_link_entry` | struct | `include/page_view.h:908` | `` |
 | `pv_links` | struct | `include/page_view.h:912` | `` |
-| `pv_links_add` | function | `include/page_view.h:1438` | `int pv_links_add(pv_links *l, dom_node_id node, int32_t href);` |
-| `pv_links_clear` | function | `include/page_view.h:1442` | `void pv_links_clear(pv_links *l);` |
-| `pv_links_copy` | function | `include/page_view.h:1441` | `int pv_links_copy(pv_links *dst, const pv_links *src);` |
-| `pv_links_find` | function | `include/page_view.h:1440` | `const char *pv_links_find(const pv_links *l, dom_node_id node);` |
-| `pv_links_href` | function | `include/page_view.h:1436` | `int pv_links_href(pv_links *l, const char *href, size_t len);` |
+| `pv_links_add` | function | `include/page_view.h:1447` | `int pv_links_add(pv_links *l, dom_node_id node, int32_t href);` |
+| `pv_links_clear` | function | `include/page_view.h:1451` | `void pv_links_clear(pv_links *l);` |
+| `pv_links_copy` | function | `include/page_view.h:1450` | `int pv_links_copy(pv_links *dst, const pv_links *src);` |
+| `pv_links_find` | function | `include/page_view.h:1449` | `const char *pv_links_find(const pv_links *l, dom_node_id node);` |
 | `pv_new` | function | `include/page_view.h:1092` | `pv_view *pv_new(void);` |
 | `pv_node_ids` | struct | `include/page_view.h:1045` | `` |
 | `pv_placeholder_color` | function | `include/page_view.h:1409` | `int pv_placeholder_color(const css_style *ph);` |
@@ -147,15 +165,15 @@ Previous: [SYMBOLS_p8.md](SYMBOLS_p8.md)
 | `PREFS_MAX_URL` | macro | `include/prefs.h:27` | `#define PREFS_MAX_URL` |
 | `PREFS_PAGE_HISTORY` | macro | `include/prefs.h:34` | `#define PREFS_PAGE_HISTORY` |
 | `PREFS_VERSION` | macro | `include/prefs.h:26` | `#define PREFS_VERSION` |
-| `anyway` | function | `include/prefs.h:109` | `* page is rendered by the normal confined pipeline anyway (defence in depth). * *out is owned (free());` |
-| `free` | function | `include/prefs.h:75` | `* free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);` |
-| `prefs_bookmark_index` | function | `include/prefs.h:85` | `int prefs_bookmark_index(const prefs_state *p, const char *url);` |
+| `anyway` | function | `include/prefs.h:110` | `* page is rendered by the normal confined pipeline anyway (defence in depth). * *out is owned (free());` |
+| `free` | function | `include/prefs.h:76` | `* free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);` |
+| `prefs_bookmark_index` | function | `include/prefs.h:86` | `int prefs_bookmark_index(const prefs_state *p, const char *url);` |
 | `prefs_entry` | struct | `include/prefs.h:45` | `` |
-| `prefs_free` | function | `include/prefs.h:72` | `void prefs_free(prefs_state *p);` |
-| `prefs_init` | function | `include/prefs.h:69` | `void prefs_init(prefs_state *p);` |
+| `prefs_free` | function | `include/prefs.h:73` | `void prefs_free(prefs_state *p);` |
+| `prefs_init` | function | `include/prefs.h:70` | `void prefs_init(prefs_state *p);` |
 | `prefs_state` | struct | `include/prefs.h:50` | `` |
 | `prefs_status` | enum | `include/prefs.h:36` | `` |
-| `prefs_suggest` | function | `include/prefs.h:104` | `int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows);` |
+| `prefs_suggest` | function | `include/prefs.h:105` | `int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows);` |
 | `theme_mode` | type_alias | `include/prefs.h:49` | `typedef struct prefs_state { int theme_mode;` |
 | `FREEDOM_PRES_HINTS_H` | macro | `include/pres_hints.h:8` | `#define FREEDOM_PRES_HINTS_H` |
 | `PH_ATTR_MAX` | macro | `include/pres_hints.h:17` | `#define PH_ATTR_MAX` |
@@ -325,39 +343,40 @@ Previous: [SYMBOLS_p8.md](SYMBOLS_p8.md)
 | `SX_MAX_DEPTH` | macro | `include/sel_syntax.h:11` | `#define SX_MAX_DEPTH` |
 | `sx_valid` | function | `include/sel_syntax.h:14` | `int sx_valid(const char *s, size_t n);` |
 | `FREEDOM_SETTINGS_PAGE_H` | macro | `include/settings_page.h:2` | `#define FREEDOM_SETTINGS_PAGE_H` |
-| `STP_COLUMN_W` | macro | `include/settings_page.h:23` | `#define STP_COLUMN_W` |
-| `STP_COMPACT_W` | macro | `include/settings_page.h:22` | `#define STP_COMPACT_W` |
+| `STP_COLUMN_W` | macro | `include/settings_page.h:24` | `#define STP_COLUMN_W` |
+| `STP_COMPACT_W` | macro | `include/settings_page.h:23` | `#define STP_COMPACT_W` |
+| `STP_MAX_ENGINES` | macro | `include/settings_page.h:20` | `#define STP_MAX_ENGINES` |
 | `STP_MAX_EXTS` | macro | `include/settings_page.h:19` | `#define STP_MAX_EXTS` |
 | `STP_MAX_HOSTS` | macro | `include/settings_page.h:18` | `#define STP_MAX_HOSTS` |
 | `STP_MAX_ITEMS` | macro | `include/settings_page.h:17` | `#define STP_MAX_ITEMS` |
-| `STP_SIDE_NARROW` | macro | `include/settings_page.h:21` | `#define STP_SIDE_NARROW` |
-| `STP_SIDE_W` | macro | `include/settings_page.h:20` | `#define STP_SIDE_W` |
-| `cat` | type_alias | `include/settings_page.h:126` | `typedef struct stp_state { stp_cat cat;` |
-| `h` | type_alias | `include/settings_page.h:109` | `typedef struct stp_rect { double x, y, w, h;` |
-| `it` | type_alias | `include/settings_page.h:149` | `typedef struct stp_layout { stp_item it[STP_MAX_ITEMS];` |
-| `kind` | type_alias | `include/settings_page.h:113` | `typedef struct stp_item { stp_kind kind;` |
-| `stp_act` | enum | `include/settings_page.h:73` | `` |
-| `stp_build` | function | `include/settings_page.h:158` | `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);` |
-| `stp_cat` | enum | `include/settings_page.h:25` | `` |
-| `stp_cat_name` | function | `include/settings_page.h:182` | `const char *stp_cat_name(stp_cat c);` |
-| `stp_cat_title` | function | `include/settings_page.h:183` | `const char *stp_cat_title(stp_cat c);` |
-| `stp_field` | enum | `include/settings_page.h:61` | `` |
-| `stp_find` | function | `include/settings_page.h:169` | `int stp_find(const stp_layout *l, stp_act act, int arg);` |
-| `stp_font` | enum | `include/settings_page.h:105` | `` |
-| `stp_hit` | function | `include/settings_page.h:162` | `const stp_item *stp_hit(const stp_layout *l, double x, double y);` |
-| `stp_item` | struct | `include/settings_page.h:113` | `` |
-| `stp_js` | enum | `include/settings_page.h:37` | `` |
-| `stp_kind` | enum | `include/settings_page.h:92` | `` |
-| `stp_layout` | struct | `include/settings_page.h:150` | `` |
-| `stp_line_h` | function | `include/settings_page.h:176` | `double stp_line_h(stp_font f);` |
-| `stp_list` | enum | `include/settings_page.h:40` | `` |
-| `stp_list_file` | function | `include/settings_page.h:186` | `const char *stp_list_file(stp_list l);` |
-| `stp_opt` | enum | `include/settings_page.h:43` | `` |
-| `stp_rect` | struct | `include/settings_page.h:110` | `` |
-| `stp_state` | struct | `include/settings_page.h:126` | `` |
-| `stp_step` | function | `include/settings_page.h:166` | `int stp_step(const stp_layout *l, int from, int dir);` |
-| `stp_theme` | enum | `include/settings_page.h:36` | `` |
-| `stp_wrap` | function | `include/settings_page.h:173` | `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);` |
+| `STP_SIDE_NARROW` | macro | `include/settings_page.h:22` | `#define STP_SIDE_NARROW` |
+| `STP_SIDE_W` | macro | `include/settings_page.h:21` | `#define STP_SIDE_W` |
+| `cat` | type_alias | `include/settings_page.h:128` | `typedef struct stp_state { stp_cat cat;` |
+| `h` | type_alias | `include/settings_page.h:111` | `typedef struct stp_rect { double x, y, w, h;` |
+| `it` | type_alias | `include/settings_page.h:155` | `typedef struct stp_layout { stp_item it[STP_MAX_ITEMS];` |
+| `kind` | type_alias | `include/settings_page.h:115` | `typedef struct stp_item { stp_kind kind;` |
+| `stp_act` | enum | `include/settings_page.h:74` | `` |
+| `stp_build` | function | `include/settings_page.h:164` | `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);` |
+| `stp_cat` | enum | `include/settings_page.h:26` | `` |
+| `stp_cat_name` | function | `include/settings_page.h:188` | `const char *stp_cat_name(stp_cat c);` |
+| `stp_cat_title` | function | `include/settings_page.h:189` | `const char *stp_cat_title(stp_cat c);` |
+| `stp_field` | enum | `include/settings_page.h:62` | `` |
+| `stp_find` | function | `include/settings_page.h:175` | `int stp_find(const stp_layout *l, stp_act act, int arg);` |
+| `stp_font` | enum | `include/settings_page.h:107` | `` |
+| `stp_hit` | function | `include/settings_page.h:168` | `const stp_item *stp_hit(const stp_layout *l, double x, double y);` |
+| `stp_item` | struct | `include/settings_page.h:115` | `` |
+| `stp_js` | enum | `include/settings_page.h:38` | `` |
+| `stp_kind` | enum | `include/settings_page.h:94` | `` |
+| `stp_layout` | struct | `include/settings_page.h:156` | `` |
+| `stp_line_h` | function | `include/settings_page.h:182` | `double stp_line_h(stp_font f);` |
+| `stp_list` | enum | `include/settings_page.h:41` | `` |
+| `stp_list_file` | function | `include/settings_page.h:192` | `const char *stp_list_file(stp_list l);` |
+| `stp_opt` | enum | `include/settings_page.h:44` | `` |
+| `stp_rect` | struct | `include/settings_page.h:112` | `` |
+| `stp_state` | struct | `include/settings_page.h:128` | `` |
+| `stp_step` | function | `include/settings_page.h:172` | `int stp_step(const stp_layout *l, int from, int dir);` |
+| `stp_theme` | enum | `include/settings_page.h:37` | `` |
+| `stp_wrap` | function | `include/settings_page.h:179` | `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);` |
 | `FREEDOM_SHA2_H` | macro | `include/sha2.h:2` | `#define FREEDOM_SHA2_H` |
 | `SHA_MAX_DIGEST` | macro | `include/sha2.h:18` | `#define SHA_MAX_DIGEST` |
 | `sha_alg` | enum | `include/sha2.h:16` | `` |
@@ -477,24 +496,5 @@ Previous: [SYMBOLS_p8.md](SYMBOLS_p8.md)
 | `out_status` | function | `include/tab.h:239` | `* On success return 0 and set *out_status (HTTP status), *out_body / *out_body_len * (malloc'd response bytes, tab...` |
 | `popstate` | function | `include/tab.h:516` | `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...` |
 | `preorder` | function | `include/tab.h:521` | `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...` |
-| `replace` | type_alias | `include/tab.h:57` | `typedef struct tab_hist_op { int replace;` |
-| `returned` | function | `include/tab.h:510` | `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...` |
-| `string` | function | `include/tab.h:467` | `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...` |
-| `tab` | type_alias | `include/tab.h:49` | `typedef struct tab tab;` |
-| `tab_alive` | function | `include/tab.h:574` | `int tab_alive(const tab *t);` |
-| `tab_anchor` | struct | `include/tab.h:528` | `` |
-| `tab_anchor_free` | function | `include/tab.h:543` | `void tab_anchor_free(tab_anchor *a);` |
-| `tab_async_busy` | function | `include/tab.h:344` | `int tab_async_busy(const tab *t);` |
-| `tab_async_done` | function | `include/tab.h:345` | `int tab_async_done(const tab *t);` |
-| `tab_async_fd` | function | `include/tab.h:338` | `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...` |
-| `tab_child_pid` | function | `include/tab.h:577` | `pid_t tab_child_pid(const tab *t);` |
-| `tab_close` | function | `include/tab.h:594` | `void tab_close(tab *t);` |
-| `tab_dispose` | function | `include/tab.h:590` | `void tab_dispose(tab *t);` |
-| `tab_eval_result` | struct | `include/tab.h:176` | `` |
-| `tab_eval_result_free` | function | `include/tab.h:598` | `void tab_eval_result_free(tab_eval_result *r);` |
-| `tab_hist_op` | struct | `include/tab.h:57` | `` |
-| `tab_image` | struct | `include/tab.h:189` | `` |
-| `tab_image_free` | function | `include/tab.h:599` | `void tab_image_free(tab_image *img);` |
-| `tab_inflight_request_headers` | function | `include/tab.h:279` | `const char *tab_inflight_request_headers(void);` |
 
 Next: [SYMBOLS_p10.md](SYMBOLS_p10.md)

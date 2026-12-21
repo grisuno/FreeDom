@@ -5,8 +5,8 @@
 ## Contents
 
 - **Structs:** [`url_parts`](#url_parts)
-- **Enums:** [`url_status`](#url_status), [`url_omni_kind`](#url_omni_kind)
-- **Functions:** [`url_is_https`](#url_is_https), [`url_has_scheme`](#url_has_scheme), [`url_authority_len`](#url_authority_len), [`URL_ERR_NOT_HTTPS`](#url_err_not_https), [`path`](#path), [`url_file_path`](#url_file_path), [`url`](#url), [`url_split`](#url_split), [`password`](#password), [`url_is_extension`](#url_is_extension)
+- **Enums:** [`url_status`](#url_status), [`url_omni_kind`](#url_omni_kind), [`url_search_engine`](#url_search_engine)
+- **Functions:** [`url_is_https`](#url_is_https), [`url_has_scheme`](#url_has_scheme), [`url_authority_len`](#url_authority_len), [`url_search_endpoint`](#url_search_endpoint), [`url_search_engine_name`](#url_search_engine_name), [`url_search_engine_host`](#url_search_engine_host), [`URL_ERR_NOT_HTTPS`](#url_err_not_https), [`path`](#path), [`url_file_path`](#url_file_path), [`url`](#url), [`url_split`](#url_split), [`password`](#password), [`url_is_extension`](#url_is_extension)
 - **Macros:** [`URL_MAX_LEN`](#url_max_len), [`URL_SEARCH_ENDPOINT`](#url_search_endpoint)
 
 ## Type Diagram
@@ -18,6 +18,8 @@ classDiagram
     <<enum>> url_status
     class url_omni_kind
     <<enum>> url_omni_kind
+    class url_search_engine
+    <<enum>> url_search_engine
     class url_parts
     <<struct>> url_parts
 ```
@@ -28,7 +30,7 @@ classDiagram
 
 ### `url_parts`
 
-`struct` | [include/url.h:129](../../include/url.h#L129)
+`struct` | [include/url.h:148](../../include/url.h#L148)
 
 ```c
 typedef struct url_parts
@@ -63,6 +65,22 @@ typedef enum url_status
 ```c
 typedef enum url_omni_kind
 ```
+
+---
+
+<a id="url_search_engine"></a>
+
+### `url_search_engine`
+
+`enum` | [include/url.h:101](../../include/url.h#L101)
+
+```c
+typedef enum url_search_engine
+```
+
+The search engines the omnibox can use (spec/url.md).
+
+The profile stores the number, never a URL template: a typed query only ever goes to one of these literal https prefixes.
 
 ---
 
@@ -144,11 +162,75 @@ Assumes url passed url_validate_https.
 
 ---
 
+<a id="url_search_endpoint"></a>
+
+### `url_search_endpoint`
+
+`function` `const` | [include/url.h:114](../../include/url.h#L114)
+
+```c
+const char *url_search_endpoint(url_search_engine e);
+```
+
+The query prefix, display name and host to trust of e; out of range => the default.
+
+Never NULL.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `e` | `url_search_engine` |  |  |
+
+**Returns:** `char *`
+
+---
+
+<a id="url_search_engine_name"></a>
+
+### `url_search_engine_name`
+
+`function` `const` | [include/url.h:115](../../include/url.h#L115)
+
+```c
+const char *url_search_engine_name(url_search_engine e);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `e` | `url_search_engine` |  |  |
+
+**Returns:** `char *`
+
+---
+
+<a id="url_search_engine_host"></a>
+
+### `url_search_engine_host`
+
+`function` `const` | [include/url.h:116](../../include/url.h#L116)
+
+```c
+const char *url_search_engine_host(url_search_engine e);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `e` | `url_search_engine` |  |  |
+
+**Returns:** `char *`
+
+---
+
 <a id="url_err_not_https"></a>
 
 ### `URL_ERR_NOT_HTTPS`
 
-`function` | [include/url.h:109](../../include/url.h#L109)
+`function` | [include/url.h:128](../../include/url.h#L128)
 
 ```c
 * URL_ERR_NOT_HTTPS (out untouched);
@@ -162,7 +244,7 @@ Assumes url passed url_validate_https.
 
 ### `path`
 
-`function` | [include/url.h:115](../../include/url.h#L115)
+`function` | [include/url.h:134](../../include/url.h#L134)
 
 ```c
 * absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);
@@ -182,7 +264,7 @@ Assumes url passed url_validate_https.
 
 ### `url_file_path`
 
-`function` `const` | [include/url.h:121](../../include/url.h#L121)
+`function` `const` | [include/url.h:140](../../include/url.h#L140)
 
 ```c
 const char *url_file_path(const char *s);
@@ -206,7 +288,7 @@ The pointer aliases s (not owned).
 
 ### `url`
 
-`function` | [include/url.h:126](../../include/url.h#L126)
+`function` | [include/url.h:145](../../include/url.h#L145)
 
 ```c
 * Every field ALIASES the input url (not owned, valid while url is alive);
@@ -227,7 +309,7 @@ The pointer aliases s (not owned).
 
 ### `url_split`
 
-`function` | [include/url.h:153](../../include/url.h#L153)
+`function` | [include/url.h:172](../../include/url.h#L172)
 
 ```c
 * it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const char *url, url_parts *out);
@@ -249,7 +331,7 @@ The pointer aliases s (not owned).
 
 ### `password`
 
-`function` | [include/url.h:159](../../include/url.h#L159)
+`function` | [include/url.h:178](../../include/url.h#L178)
 
 ```c
 * username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When there is no userinfo ("@") in the * URL, writes the original URL into out and sets *user
@@ -271,7 +353,7 @@ The pointer aliases s (not owned).
 
 ### `url_is_extension`
 
-`function` | [include/url.h:183](../../include/url.h#L183)
+`function` | [include/url.h:202](../../include/url.h#L202)
 
 ```c
 int url_is_extension(const char *s);

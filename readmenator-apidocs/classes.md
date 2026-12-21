@@ -780,6 +780,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`scope`](modules/src.import_map.c.md#scope) type_alias in `src/import_map.c`
 - [`screen_flow_ctx`](modules/gui.bui_layout.h.md#screen_flow_ctx) struct in `gui/bui_layout.h`
 - [`scroll`](modules/include.scroll_req.h.md#scroll) type_alias in `include/scroll_req.h`
+- [`se_row`](modules/src.url.c.md#se_row) struct in `src/url.c`
 - [`sel_buf`](modules/src.css_select.c.md#sel_buf) struct in `src/css_select.c`
 - [`glw_reply.seq`](modules/include.gl_wire.h.md#glw_reply-seq) type_alias in `include/gl_wire.h`
 - [`settings_panel`](modules/gui.bui_settings.c.md#settings_panel) struct in `gui/bui_settings.c`
@@ -906,6 +907,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`tls_capture`](modules/src.secure_fetch.c.md#tls_capture) struct in `src/secure_fetch.c`
 - [`to`](modules/src.js_mse.c.md#to) type_alias in `src/js_mse.c`
 - [`to_bg`](modules/include.ext_msg.h.md#to_bg) type_alias in `include/ext_msg.h`
+- [`top_slot`](modules/src.dom.c.md#top_slot) struct in `src/dom.c`
 - [`tor_enabled`](modules/include.net_realm.h.md#tor_enabled) type_alias in `include/net_realm.h`
 - [`track`](modules/src.mse_player.c.md#track) struct in `src/mse_player.c`
 - [`tsh_cover_ctx`](modules/src.text_shape.c.md#tsh_cover_ctx) struct in `src/text_shape.c`
@@ -941,6 +943,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`url_omni_kind`](modules/include.url.h.md#url_omni_kind) enum in `include/url.h`
 - [`url_parts`](modules/include.url.h.md#url_parts) struct in `include/url.h`
 - [`url_parts`](modules/src.webext.c.md#url_parts) struct in `src/webext.c`
+- [`url_search_engine`](modules/include.url.h.md#url_search_engine) enum in `include/url.h`
 - [`url_status`](modules/include.url.h.md#url_status) enum in `include/url.h`
 - [`URLSearchParams`](modules/src.js_url.c.md#urlsearchparams) class in `src/js_url.c`
 - [`used`](modules/include.frame_broker.h.md#used) type_alias in `include/frame_broker.h`

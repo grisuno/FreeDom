@@ -102,11 +102,11 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `gui/bui_export.c` | write_doc_pdf: Writes the window's current laid-out document to a vector PDF at `path`... | gui | 35 | 0 |
 | `gui/bui_ext.c` | storage_restore: storage.local/sync of ext i from its sealed file (spec/ext_background.md 4b). | gui | 13 | 0 |
 | `gui/bui_fetch.c` | fetch_job_cancelled: Polled by libcurl on the fetch thread: a job whose navigation was... | gui | 50 | 0 |
-| `gui/bui_flow.c` | ibx_advance: Advances the pen by the inter-word space `adv` before a word. | gui | 23 | 0 |
+| `gui/bui_flow.c` | ibx_advance: Advances the pen by the inter-word space `adv` before a word. | gui | 25 | 0 |
 | `gui/bui_frame.c` | geom_add_layout: The rows and boxes of one layout (the page's or an out-of-flow subtree's own)... | gui | 29 | 0 |
 | `gui/bui_freebug.c` | fbw_split_y: bui_freebug — Freebug, the developer console in its own Wayland window... | gui | 37 | 0 |
 | `gui/bui_grow.c` | A nested flex container is laid out before the line it sits on has a height. | gui | 5 | 0 |
-| `gui/bui_hit.c` | hit_scroll: The scroll the last frame was painted at: w->scroll clamped to the page, exactly as... | gui | 42 | 0 |
+| `gui/bui_hit.c` | hit_scroll: The scroll the last frame was painted at: w->scroll clamped to the page, exactly as... | gui | 43 | 0 |
 | `gui/bui_items.c` | run_is_content: Whether a run is real content, as opposed to the empty or whitespace-only... | gui | 52 | 0 |
 | `gui/bui_keys.c` | mime_is_text: bui_keys — clipboard (wl_data_device), keyboard input through xkbcommon and the... | gui | 48 | 0 |
 | `gui/bui_layout.h` | rc_box: One painted block box (Hito 23b-8 Step C): a border-box rectangle in layout space with... | gui | 86 | 1 |
@@ -121,9 +121,9 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `gui/bui_paint.c` | row_align_offset: Horizontal shift a row's text gets from author text-align (center/right): the... | gui | 39 | 0 |
 | `gui/bui_popup.c` | action_ext: gui_net_ctx      net;      /* package-only fetcher context: top = the popup's own... | gui | 18 | 0 |
 | `gui/bui_replaced.c` | repl_ascent: The part of an inline picture h px tall (margin box) above the baseline: all of it... | gui | 11 | 0 |
-| `gui/bui_settings.c` | hosts_refresh: } typedef struct host_pick { const char *want; const char **v; size_t n, cap; }... | gui | 62 | 0 |
-| `gui/bui_shared.h` | repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const... | gui | 481 | 34 |
-| `gui/bui_stack.c` | ov_box_bounds: Fills *out (x/top/w/h only) with the UNION of every rc_box fragment carrying... | gui | 46 | 0 |
+| `gui/bui_settings.c` | hosts_refresh: } typedef struct host_pick { const char *want; const char **v; size_t n, cap; }... | gui | 64 | 0 |
+| `gui/bui_shared.h` | repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const... | gui | 484 | 34 |
+| `gui/bui_stack.c` | ov_box_bounds: Fills *out (x/top/w/h only) with the UNION of every rc_box fragment carrying... | gui | 48 | 0 |
 | `gui/bui_tabs.c` | load_settings_page: bui_tabs — navigation entry (do_load), the tab strip state and the frame... | gui | 29 | 0 |
 | `gui/bui_text.c` | rc_float_bottom: bui_text — text primitives of the content layout: fonts, shaped slices... | gui | 33 | 0 |
 | `gui/bui_theme.c` | ui_theme_default: bui_theme — presentation palettes for the Wayland/Cairo GUI. | gui | 6 | 0 |
@@ -170,7 +170,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/dnr.h` | dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the... | include | 17 | 4 |
 | `include/dnr_regex.h` | drx_search: #define DRX_MAX_REPEAT  1000u   /* n and m of {n,m}, as RE2 typedef enum drx_status... | include | 10 | 5 |
 | `include/doc_title.h` | doc_title -- the <title> of a received document that has not been laid out yet | include | 3 | 4 |
-| `include/dom.h` | dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: *... | include | 37 | 26 |
+| `include/dom.h` | dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: *... | include | 41 | 26 |
 | `include/dom_debug.h` | dd_format: Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec... | include | 4 | 5 |
 | `include/download.h` | dl_should_download: 1 if the response should be saved (attachment, or a non-renderable media... | include | 9 | 4 |
 | `include/exact_key.h` | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | include | 9 | 4 |
@@ -257,7 +257,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/net_realm.h` | nr_realm_allows_http: 1 iff plain http:// is acceptable for this realm. | include | 10 | 4 |
 | `include/os_sandbox.h` | os_violation: See spec/os_sandbox.md for the full contract.  typedef enum os_status { OS_OK = 0... | include | 15 | 6 |
 | `include/page_load.h` | pgl_css: Contract: spec/page_load.md. | include | 12 | 3 |
-| `include/page_view.h` | Separates the sheets that precede the document's <style> text (extension, <link>, @import) from... | include | 142 | 19 |
+| `include/page_view.h` | Separates the sheets that precede the document's <style> text (extension, <link>, @import) from... | include | 146 | 19 |
 | `include/pdf_export.h` | pe_paginate: Deterministic pagination: lays the rows (document-space tops + heights, in order)... | include | 10 | 5 |
 | `include/perf_trace.h` | pt_init: #define PT_MAX_SAMPLES 256 typedef struct pt_stage_stats { uint64_t... | include | 17 | 3 |
 | `include/popup_link.h` | pl_note: #define PL_MAX_LINKS 32 #define PL_MAX_TOKEN 65535 #define PL_REL_MAX   8      /*... | include | 16 | 4 |
@@ -275,7 +275,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/scroll_req.h` | srq_encode: Writes r as SRQ_WIRE_N int32: kind, behavior, block, y, margin_top, margin_bottom... | include | 14 | 6 |
 | `include/secure_fetch.h` | sf_chain_info: Minimal view of the verified certificate chain, used by sf_check_chain_policy. *... | include | 50 | 8 |
 | `include/sel_syntax.h` | sel_syntax (sx_) -- is a selectors string well formed? | include | 3 | 4 |
-| `include/settings_page.h` | stp_item: STP_K_HOST,             /* a host row (text only) STP_K_REMOVE,           /* the cross... | include | 34 | 4 |
+| `include/settings_page.h` | stp_item: STP_K_HOST,             /* a host row (text only) STP_K_REMOVE,           /* the cross... | include | 35 | 4 |
 | `include/sha2.h` | sha_digest_len: sha2 -- one-shot SHA-1 / SHA-256 / SHA-384 / SHA-512 (FIPS 180-4), pure and... | include | 6 | 3 |
 | `include/sheet_cache.h` | shc_key: Every input of the parse. | include | 13 | 6 |
 | `include/shm_slots.h` | ss_committed: Chooses the slot to paint into: the current one if free, else the other free one. | include | 7 | 2 |
@@ -292,7 +292,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/textfield.h` | tf_init: typedef struct tf_field { char   buf[TF_CAP]; /* content, always NUL-terminated at... | include | 15 | 3 |
 | `include/tls_impersonate.h` | ti_req: Request: parent -> helper. | include | 23 | 5 |
 | `include/ui.h` | ui_line: A laid-out line is a contiguous slice [offset, offset+len) of the source * text (no... | include | 20 | 6 |
-| `include/url.h` | url_parts: Components of a validated absolute https URL, sliced for a JS location object. | include | 16 | 25 |
+| `include/url.h` | url_parts: Components of a validated absolute https URL, sliced for a JS location object. | include | 20 | 26 |
 | `include/url_whatwg.h` | uw_url: #include <stddef.h> #define UW_MAX_LEN ((size_t)32 * 1024 * 1024) typedef enum uw_status... | include | 9 | 4 |
 | `include/utf8_step.h` | u8_prev: utf8_step (u8_) -- one caret step over UTF-8 text: every editable line of the browser... | include | 4 | 4 |
 | `include/util.h` | — shared pure helpers (no I/O except where noted). | include | 6 | 11 |
@@ -361,7 +361,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/dnr.c` | Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect. | src | 58 | 0 |
 | `src/dnr_regex.c` | perl_class: return (int)r->nn++; } static int new_class(parser *ps) { drx *r = ps->r; if (r->nc... | src | 50 | 0 |
 | `src/doc_title.c` | doc_title -- the <title> of a received document that has not been laid out yet. | src | 12 | 0 |
-| `src/dom.c` | to_lower_buf: #include <stdint.h> #include <stdlib.h> #include <string.h> #include... | src | 84 | 0 |
+| `src/dom.c` | top_slot: Shadow content mirrored under a host (flat_tree.h) is another tree: a host's text and... | src | 98 | 0 |
 | `src/dom_debug.c` | dd_cursor: Bounded write cursor: `pos` bytes are committed to `out` (always leaving room for the... | src | 24 | 0 |
 | `src/download.c` | lc: download — pure helpers for "save this resource to disk". | src | 12 | 0 |
 | `src/exact_key.c` | - | src | 6 | 0 |
@@ -408,7 +408,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/js_custom_elements.c` | - | src | 1 | 0 |
 | `src/js_custom_elements.h` | Private to js_dom.c: installs Custom Elements v1 (spec/js_custom_elements.md) on top of the... | src | 2 | 2 |
 | `src/js_doc_all.c` | - | src | 2 | 0 |
-| `src/js_dom.c` | jd_handle: Coerces a JS argument to a node handle. | src | 72 | 0 |
+| `src/js_dom.c` | jd_handle: Coerces a JS argument to a node handle. | src | 74 | 0 |
 | `src/js_dom_ext.c` | - | src | 14 | 0 |
 | `src/js_dom_ext.h` | Private to js_dom.c / js_dom_ext.c: installs the DOM Standard extras (tree | src | 2 | 2 |
 | `src/js_dom_internal.h` | Private to the js_dom family (js_dom.c, js_fetch.c, js_events.c, js_embed.c): the context... | src | 4 | 4 |
@@ -463,8 +463,8 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/net_realm.c` | ends_with_realm: True if the lowercased host (length n) ends with ".suffix" AND has at least one... | src | 10 | 0 |
 | `src/os_sandbox.c` | os_prot_allowed: W^X mirror: mmap/mprotect keep their membership but lose any request that asks... | src | 49 | 0 |
 | `src/page_load.c` | css_sink: c[n] = '\0'; return c; } void pgl_css_free(pgl_css *c) { if (c == NULL) return; for... | src | 16 | 0 |
-| `src/page_view.c` | round_font: Rounds a font-size share (CSS_FONT_ONE units) to int, clamped to the same window one... | src | 116 | 0 |
-| `src/page_view_internal.h` | pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box... | src | 204 | 8 |
+| `src/page_view.c` | round_font: Rounds a font-size share (CSS_FONT_ONE units) to int, clamped to the same window one... | src | 117 | 0 |
+| `src/page_view_internal.h` | pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box... | src | 207 | 8 |
 | `src/pdf_export.c` | - | src | 4 | 0 |
 | `src/perf_trace.c` | - | src | 12 | 0 |
 | `src/popup_link.c` | - | src | 8 | 0 |
@@ -479,7 +479,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/pv_links.c` | - | src | 5 | 0 |
 | `src/pv_live.c` | oof_line: The line state of the flow while an out-of-flow region is walked: the region takes no... | src | 21 | 0 |
 | `src/pv_media.c` | srcset_slot_width: Parses a sizes attribute ("(max-width: 600px) 100vw, 50vw") and returns the... | src | 18 | 0 |
-| `src/pv_style.c` | ua_face: if (cs->margin_bottom != CSS_LEN_UNSET) h -= (double)cs->margin_bottom; return (h >... | src | 45 | 0 |
+| `src/pv_style.c` | ua_face: if (cs->margin_bottom != CSS_LEN_UNSET) h -= (double)cs->margin_bottom; return (h >... | src | 48 | 0 |
 | `src/pv_svg_markup.c` | svm_escaped: while (nc < o->n + n + 1) nc *= 2; char *g = (char *)realloc(o->b, nc); if (g ==... | src | 12 | 0 |
 | `src/render_doc.c` | rd_push: Appends one block, taking owned copies of text (required) and href (optional). *... | src | 25 | 0 |
 | `src/render_policy.c` | - | src | 5 | 0 |

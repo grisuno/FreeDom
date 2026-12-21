@@ -402,7 +402,7 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jdce_install` (function, line 213) `int jdce_install(JSContext *ctx)`
+  - `jdce_install` (function, line 236) `int jdce_install(JSContext *ctx)`
 - Depends on: `src/js_custom_elements.h`, `src/js_native_internal.h`
 
 ## src/js_custom_elements.h

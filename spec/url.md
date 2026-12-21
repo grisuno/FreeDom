@@ -144,6 +144,32 @@ Default):
 (una función pura no puede `stat` el FS). `out` queda NUL-terminado en `URL_OK`; punteros NULL /
 `outsz==0` → `URL_ERR_NULL_ARG`; URL construida que no cabe → `URL_ERR_OVERFLOW`.
 
+### `url_omnibox_engine` y el buscador elegido
+
+```c
+typedef enum url_search_engine { URL_SE_DUCKDUCKGO = 0, URL_SE_BRAVE, URL_SE_STARTPAGE,
+                                 URL_SE_GOOGLE, URL_SE_COUNT } url_search_engine;
+url_status  url_omnibox_engine(const char *input, url_search_engine e, url_omni_kind *kind,
+                               char *out, size_t outsz);
+const char *url_search_endpoint(url_search_engine e);   /* nunca NULL */
+const char *url_search_engine_name(url_search_engine e); /* "DuckDuckGo", nunca NULL */
+const char *url_search_engine_host(url_search_engine e); /* host a confiar: "search.brave.com" */
+```
+
+Las reglas son las de `url_omnibox`; solo cambia el prefijo de la búsqueda. `url_omnibox` es
+`url_omnibox_engine(…, URL_SE_DUCKDUCKGO, …)`.
+
+- **Dado** un motor fuera de rango (`e < 0` o `≥ URL_SE_COUNT`), **entonces** se usa DuckDuckGo:
+  un valor corrupto del perfil nunca construye una URL arbitraria (falla al valor seguro).
+- **Dado** cualquier motor, **entonces** el prefijo es una https literal de este módulo: el perfil
+  guarda un número, nunca una plantilla de URL (una plantilla editable sería un canal de
+  exfiltración de todo lo tecleado).
+- La lista se limita a buscadores que **sirven resultados** a Freedom (medido el 2026-12-20:
+  Brave sin JS; Startpage exige su verificación JS; Google con JS). Elegir uno en Ajustes añade su
+  host a `allow.conf` y `js.conf` (`spec/settings_page.md`): sus certificados (RSA-2048) no pasan la
+  política estricta, y la elección explícita del usuario es el override de soberanía.
+
+
 ### `url_search_rewrite`
 
 Reescribe la URL de una SPA de buscador cuyos resultados **solo** los produce JavaScript de cliente

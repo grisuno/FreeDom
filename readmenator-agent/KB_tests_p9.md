@@ -237,20 +237,21 @@ Previous: [KB_tests_p8.md](KB_tests_p8.md)
 - Language: c
 - Symbols:
   - `measure` (function, line 12) `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
-  - `base` (function, line 22) `static stp_state base(stp_cat cat)`
-  - `item` (function, line 38) `static const stp_item *item(stp_act a, int arg)`
-  - `has_label` (function, line 44) `static int has_label(const char *t)`
-  - `check_geometry` (function, line 50) `static void check_geometry(double w)`
-  - `test_every_category_lays_out` (function, line 69) `static void test_every_category_lays_out(void **state)`
-  - `test_state_is_shown` (function, line 83) `static void test_state_is_shown(void **state)`
-  - `test_sites` (function, line 101) `static void test_sites(void **state)`
-  - `test_search_spans_categories` (function, line 124) `static void test_search_spans_categories(void **state)`
-  - `test_scroll_moves_content_not_sidebar` (function, line 142) `static void test_scroll_moves_content_not_sidebar(void **state)`
-  - `test_keyboard_focus` (function, line 153) `static void test_keyboard_focus(void **state)`
-  - `test_wrap` (function, line 168) `static void test_wrap(void **state)`
-  - `test_query_only_chooses_the_category` (function, line 183) `static void test_query_only_chooses_the_category(void **state)`
-  - `test_hostile_sizes` (function, line 194) `static void test_hostile_sizes(void **state)`
-  - `main` (function, line 212) `int main(void)`
+  - `base` (function, line 23) `static stp_state base(stp_cat cat)`
+  - `item` (function, line 40) `static const stp_item *item(stp_act a, int arg)`
+  - `has_label` (function, line 46) `static int has_label(const char *t)`
+  - `check_geometry` (function, line 52) `static void check_geometry(double w)`
+  - `test_every_category_lays_out` (function, line 71) `static void test_every_category_lays_out(void **state)`
+  - `test_state_is_shown` (function, line 85) `static void test_state_is_shown(void **state)`
+  - `test_search_engine` (function, line 103) `static void test_search_engine(void **state)`
+  - `test_sites` (function, line 129) `static void test_sites(void **state)`
+  - `test_search_spans_categories` (function, line 152) `static void test_search_spans_categories(void **state)`
+  - `test_scroll_moves_content_not_sidebar` (function, line 170) `static void test_scroll_moves_content_not_sidebar(void **state)`
+  - `test_keyboard_focus` (function, line 181) `static void test_keyboard_focus(void **state)`
+  - `test_wrap` (function, line 196) `static void test_wrap(void **state)`
+  - `test_query_only_chooses_the_category` (function, line 211) `static void test_query_only_chooses_the_category(void **state)`
+  - `test_hostile_sizes` (function, line 222) `static void test_hostile_sizes(void **state)`
+  - `main` (function, line 240) `int main(void)`
 - Depends on: `include/settings_page.h`
 
 ## tests/test_sha2.c

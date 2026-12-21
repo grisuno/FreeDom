@@ -349,6 +349,40 @@ void svg_intrinsic_size(const rd_block *b, double *out_w, double *out_h) {
     *out_h = sh;
 }
 
+/* `height: auto` of an <svg>: the viewBox ratio derives it (-1 leaves that to svg_display_size), and
+ * without one it is the default replaced height, 150 px (CSS 2.1 10.6.2; Firefox: 373 x 150). */
+static int svg_auto_height(const rd_block *b) {
+    int vb = 0;
+    sv_image *probe = (sv_image *)calloc(1, sizeof *probe);
+    if (probe != NULL && b->text != NULL && sv_parse(b->text, strlen(b->text), probe) == SV_OK)
+        vb = probe->has_viewbox && probe->vb_w > 0.0 && probe->vb_h > 0.0;
+    free(probe);
+    return vb ? -1 : (int)SV_DEFAULT_H;
+}
+
+/* The px height of an <svg> whose `height` is a percentage (PV_SVG_H_IS_PCT), against the content
+ * height of the nearest box with a resolved one; a percentage box in between scales it. An auto-height
+ * box first makes it auto (CSS 2.1 10.5; svg_auto_height). The box an absolutely positioned wrapper got
+ * in Stage 2f (bui_docflow) is resolved already, which is the case the worker could not size. */
+int svg_pct_height(const rd_doc *doc, const rd_block *b) {
+    double f = (double)PV_SVG_H_PCT_OF(b->video_h) / 1000.0;
+    size_t nbox = rd_box_count(doc);
+    int id = b->block_id;
+    for (size_t guard = 0; id >= 0 && (size_t)id < nbox && guard < nbox; ++guard) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)id);
+        if (d->box_h > 0) {
+            double h = (double)d->box_h;
+            if (d->box_sizing == CSS_BOXS_BORDER)
+                h -= d->pad_t + d->pad_b + box_edge_px(d->bord_tw) + box_edge_px(d->bord_bw);
+            return h > 0.0 ? (int)(f * h + 0.5) : svg_auto_height(b);
+        }
+        if (d->box_h_pct <= 0) break;
+        f *= (double)d->box_h_pct / 1000.0;
+        id = d->parent_id;
+    }
+    return svg_auto_height(b);
+}
+
 /* The size an inline <svg> takes in a column of avail_w px: a percentage width IS the used
  * width (CSS 2.1 10.3.2) and leaves a declared height alone; any other one is only kept from
  * spilling out of its column. */
@@ -689,7 +723,9 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
         double sw, sh;
         repl_edges ed = replaced_edges(doc, b, content_w);
         double avail = content_w - repl_edges_x(&ed);
-        svg_display_size(b, repl_avail(doc, b, &ed, content_w, s->flexed_repl == b), &sw, &sh);
+        rd_block sized = *b;   /* a percentage height resolved against the box it lays out in */
+        if (PV_SVG_H_IS_PCT(b->video_h)) sized.video_h = svg_pct_height(doc, b);
+        svg_display_size(&sized, repl_avail(doc, b, &ed, content_w, s->flexed_repl == b), &sw, &sh);
         double top = s->cur_top + s->pending_gap;
         s->pending_gap = 0;
         rc_row *r = rc_add_row(L);

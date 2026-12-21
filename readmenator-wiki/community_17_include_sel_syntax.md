@@ -1,6 +1,6 @@
 # include: sel_syntax
 
-*Community 18 | 4 files | cohesion 0.75*
+*Community 17 | 4 files | cohesion 0.75*
 
 ## Definition
 

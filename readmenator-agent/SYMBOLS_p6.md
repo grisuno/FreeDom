@@ -1,8 +1,18 @@
-# Symbols (page 6 of 28)
+# Symbols (page 6 of 29)
 Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `CCH_CHAIN_MAX` | macro | `include/css_chain.h:26` | `#define CCH_CHAIN_MAX` |
+| `CCH_NTH_MAX` | macro | `include/css_chain.h:28` | `#define CCH_NTH_MAX` |
+| `CCH_SIB_MAX` | macro | `include/css_chain.h:27` | `#define CCH_SIB_MAX` |
+| `COMPARED` | function | `include/css_chain.h:99` | `* pointer is only ever COMPARED (a detached element is never freed while the document * lives). Returns 1 when the...` |
+| `FREEDOM_CSS_CHAIN_H` | macro | `include/css_chain.h:2` | `#define FREEDOM_CSS_CHAIN_H` |
+| `box` | function | `include/css_chain.h:121` | `* generated box (css_resolve_pseudo) against the same element context. * font_size is el's own COMPUTED font-size...` |
+| `cch_element_matches` | function | `include/css_chain.h:82` | `int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel);` |
+| `cch_element_matches_any_in` | function | `include/css_chain.h:93` | `int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n, lxb_dom_element_t *scope);` |
+| `cch_path` | type_alias | `include/css_chain.h:69` | `typedef struct cch_path cch_path;` |
+| `cch_path_free` | function | `include/css_chain.h:71` | `void cch_path_free(cch_path *pa);` |
 | `cch_path_new` | function | `include/css_chain.h:70` | `cch_path *cch_path_new(void);` |
 | `cch_state` | struct | `include/css_chain.h:105` | `` |
 | `cch_state_matters` | function | `include/css_chain.h:118` | `int cch_state_matters(const css_sheet *sheet, const cch_state *was, const cch_state *now);` |
@@ -282,43 +292,47 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `DT_SCAN_MAX` | macro | `include/doc_title.h:14` | `#define DT_SCAN_MAX` |
 | `FREEDOM_DOC_TITLE_H` | macro | `include/doc_title.h:5` | `#define FREEDOM_DOC_TITLE_H` |
 | `dt_scan` | function | `include/doc_title.h:20` | `int dt_scan(const char *html, size_t len, char *out, size_t cap);` |
-| `DOM` | function | `include/dom.h:167` | `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...` |
-| `DOM_KIND_COMMENT` | macro | `include/dom.h:244` | `#define DOM_KIND_COMMENT` |
-| `DOM_KIND_ELEMENT` | macro | `include/dom.h:242` | `#define DOM_KIND_ELEMENT` |
-| `DOM_KIND_NONE` | macro | `include/dom.h:241` | `#define DOM_KIND_NONE` |
-| `DOM_KIND_TEXT` | macro | `include/dom.h:243` | `#define DOM_KIND_TEXT` |
-| `DOM_MAX_HANDLES` | macro | `include/dom.h:247` | `#define DOM_MAX_HANDLES` |
+| `DOM` | function | `include/dom.h:181` | `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...` |
+| `DOM_KIND_COMMENT` | macro | `include/dom.h:258` | `#define DOM_KIND_COMMENT` |
+| `DOM_KIND_ELEMENT` | macro | `include/dom.h:256` | `#define DOM_KIND_ELEMENT` |
+| `DOM_KIND_NONE` | macro | `include/dom.h:255` | `#define DOM_KIND_NONE` |
+| `DOM_KIND_TEXT` | macro | `include/dom.h:257` | `#define DOM_KIND_TEXT` |
+| `DOM_MAX_HANDLES` | macro | `include/dom.h:261` | `#define DOM_MAX_HANDLES` |
 | `DOM_NODE_NONE` | macro | `include/dom.h:37` | `#define DOM_NODE_NONE` |
 | `FREEDOM_DOM_H` | macro | `include/dom.h:2` | `#define FREEDOM_DOM_H` |
-| `count` | function | `include/dom.h:68` | `* match count (which may exceed cap, so the caller can size a buffer). */ /* getElementsByTagName: the elements IN...` |
-| `cycle` | function | `include/dom.h:198` | `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...` |
-| `document` | function | `include/dom.h:147` | `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...` |
-| `dom_attribute_names` | function | `include/dom.h:141` | `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);` |
-| `dom_document_position` | function | `include/dom.h:114` | `size_t dom_document_position(const dom_index *idx, dom_node_id node);` |
-| `dom_document_title` | function | `include/dom.h:151` | `const char *dom_document_title(const dom_index *idx, size_t *len);` |
+| `count` | function | `include/dom.h:70` | `* match count (which may exceed cap, so the caller can size a buffer). */ /* getElementsByTagName: the elements IN...` |
+| `cycle` | function | `include/dom.h:212` | `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...` |
+| `document` | function | `include/dom.h:161` | `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...` |
+| `dom_attribute_names` | function | `include/dom.h:155` | `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);` |
+| `dom_document_position` | function | `include/dom.h:128` | `size_t dom_document_position(const dom_index *idx, dom_node_id node);` |
+| `dom_document_title` | function | `include/dom.h:165` | `const char *dom_document_title(const dom_index *idx, size_t *len);` |
 | `dom_free` | function | `include/dom.h:48` | `void dom_free(dom_index *idx);` |
-| `dom_get_attribute` | function | `include/dom.h:134` | `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);` |
-| `dom_get_by_class` | function | `include/dom.h:75` | `size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap);` |
-| `dom_get_by_tag` | function | `include/dom.h:73` | `size_t dom_get_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap);` |
+| `dom_get_attribute` | function | `include/dom.h:148` | `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);` |
+| `dom_get_by_class` | function | `include/dom.h:77` | `size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap);` |
+| `dom_get_by_tag` | function | `include/dom.h:75` | `size_t dom_get_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap);` |
+| `dom_in_shadow_tree` | function | `include/dom.h:115` | `int dom_in_shadow_tree(const dom_index *idx, dom_node_id node);` |
 | `dom_index` | type_alias | `include/dom.h:40` | `typedef struct dom_index dom_index;` |
-| `dom_is_connected` | function | `include/dom.h:65` | `int dom_is_connected(const dom_index *idx, dom_node_id node);` |
-| `dom_matches` | function | `include/dom.h:104` | `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);` |
+| `dom_is_connected` | function | `include/dom.h:67` | `int dom_is_connected(const dom_index *idx, dom_node_id node);` |
+| `dom_matches` | function | `include/dom.h:118` | `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);` |
 | `dom_node_count` | function | `include/dom.h:51` | `size_t dom_node_count(const dom_index *idx);` |
 | `dom_node_id` | type_alias | `include/dom.h:34` | `typedef uint32_t dom_node_id;` |
-| `dom_node_kind` | function | `include/dom.h:250` | `int dom_node_kind(const dom_index *idx, dom_node_id node);` |
-| `dom_place` | enum | `include/dom.h:216` | `` |
-| `dom_precedes` | function | `include/dom.h:117` | `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);` |
-| `dom_set_focus` | function | `include/dom.h:172` | `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);` |
-| `dom_set_shadow_top` | function | `include/dom.h:176` | `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);` |
+| `dom_node_kind` | function | `include/dom.h:264` | `int dom_node_kind(const dom_index *idx, dom_node_id node);` |
+| `dom_place` | enum | `include/dom.h:230` | `` |
+| `dom_precedes` | function | `include/dom.h:131` | `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);` |
+| `dom_set_focus` | function | `include/dom.h:186` | `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);` |
+| `dom_set_shadow_top` | function | `include/dom.h:190` | `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);` |
 | `dom_status` | enum | `include/dom.h:26` | `` |
-| `dom_tag_name` | function | `include/dom.h:131` | `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);` |
-| `index` | function | `include/dom.h:266` | `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...` |
-| `length` | function | `include/dom.h:291` | `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...` |
-| `parent` | function | `include/dom.h:225` | `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...` |
-| `process` | function | `include/dom.h:298` | `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...` |
-| `sight` | function | `include/dom.h:303` | `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...` |
+| `dom_tag_name` | function | `include/dom.h:145` | `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);` |
+| `dom_tree_query_selector_all` | function | `include/dom.h:111` | `size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root, const char *selector, dom_node_id *out...` |
+| `dom_tree_text_content` | function | `include/dom.h:280` | `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);` |
+| `element` | function | `include/dom.h:108` | `* every custom element (Reddit's login sent each field twice). The engine's own walks keep the * piercing variants...` |
+| `index` | function | `include/dom.h:289` | `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...` |
+| `length` | function | `include/dom.h:314` | `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...` |
+| `parent` | function | `include/dom.h:239` | `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...` |
+| `process` | function | `include/dom.h:321` | `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...` |
+| `sight` | function | `include/dom.h:326` | `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...` |
 | `tree` | function | `include/dom.h:59` | `* tree (the index only grows, so a node a script removed is still registered and must not be * found);` |
-| `valid` | function | `include/dom.h:156` | `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...` |
+| `valid` | function | `include/dom.h:170` | `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...` |
 | `DD_FIELD_MAX` | macro | `include/dom_debug.h:28` | `#define DD_FIELD_MAX` |
 | `FREEDOM_DOM_DEBUG_H` | macro | `include/dom_debug.h:2` | `#define FREEDOM_DOM_DEBUG_H` |
 | `dd_format` | function | `include/dom_debug.h:36` | `size_t dd_format(const rd_doc *doc, char *out, size_t cap);` |
@@ -482,19 +496,5 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `FREEDOM_FLEX_LAYOUT_H` | macro | `include/flex_layout.h:2` | `#define FREEDOM_FLEX_LAYOUT_H` |
 | `FX_AREA_MAX_CELLS` | macro | `include/flex_layout.h:177` | `#define FX_AREA_MAX_CELLS` |
 | `FX_AREA_MAX_COLS` | macro | `include/flex_layout.h:176` | `#define FX_AREA_MAX_COLS` |
-| `FX_AREA_MAX_ROWS` | macro | `include/flex_layout.h:175` | `#define FX_AREA_MAX_ROWS` |
-| `FX_AREA_NAME_MAX` | macro | `include/flex_layout.h:178` | `#define FX_AREA_NAME_MAX` |
-| `FX_ERR_NULL_ARG` | function | `include/flex_layout.h:277` | `* Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);` |
-| `FX_FLOAT_MIN_LINE` | macro | `include/flex_layout.h:257` | `#define FX_FLOAT_MIN_LINE` |
-| `FX_GL_AUTO` | macro | `include/flex_layout.h:136` | `#define FX_GL_AUTO` |
-| `FX_GL_LINE_MAX` | macro | `include/flex_layout.h:139` | `#define FX_GL_LINE_MAX` |
-| `FX_GL_SPAN_BASE` | macro | `include/flex_layout.h:137` | `#define FX_GL_SPAN_BASE` |
-| `FX_GL_SPAN_MAX` | macro | `include/flex_layout.h:138` | `#define FX_GL_SPAN_MAX` |
-| `FX_GRID_COLS_MAX` | macro | `include/flex_layout.h:161` | `#define FX_GRID_COLS_MAX` |
-| `FX_MAUTO_BOTTOM` | macro | `include/flex_layout.h:387` | `#define FX_MAUTO_BOTTOM` |
-| `FX_MAUTO_TOP` | macro | `include/flex_layout.h:386` | `#define FX_MAUTO_TOP` |
-| `FX_MAX_COLUMNS` | macro | `include/flex_layout.h:319` | `#define FX_MAX_COLUMNS` |
-| `FX_MAX_ITEMS` | macro | `include/flex_layout.h:28` | `#define FX_MAX_ITEMS` |
-| `basis` | type_alias | `include/flex_layout.h:51` | `typedef struct fx_item { double basis;` |
 
 Next: [SYMBOLS_p7.md](SYMBOLS_p7.md)

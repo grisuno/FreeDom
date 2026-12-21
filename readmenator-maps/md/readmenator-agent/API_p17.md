@@ -406,59 +406,60 @@ Depends on: `include/css_import.h`, `include/style_set.h`, `include/webfont.h`, 
                         ...` -- The row after `from` among the rows of `table` in document order (from == NULL: the * first), skipping nested...
 - `cell_is_rich` (function) `src/page_view.c:1240` `static int cell_is_rich(const lxb_dom_node_t *cell)` -- Nonzero when flattening the cell to one text run would lose structure: it holds a line break, a replaced element or...
 - `cell_kind` (function) `src/page_view.c:1264` `static unsigned cell_kind(pv_flow_reg *fr, const lxb_dom_node_t *cell)` -- break; } if (is_block_tag(t)) return 1; if (t == LXB_TAG_A) { size_t hl = 0; const lxb_char_t *h =...
-- `cell_is_grid_item` (function) `src/page_view.c:1273` `int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base,
+- `cell_is_walked` (function) `src/page_view.c:1275` `int cell_is_walked(const lxb_dom_node_t *cell, pv_flow_reg *fr)` -- A cell whose content is walked (rich or holding a nested table) rather than collected into one run: *...
+- `cell_is_grid_item` (function) `src/page_view.c:1279` `int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base,
                    ...`
-- `in_collected_cell` (function) `src/page_view.c:1283` `int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+- `in_collected_cell` (function) `src/page_view.c:1289` `int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                       ...` -- Nonzero if n's NEAREST <td>/<th> ancestor (up to base) is a COLLECTED leaf cell: its text was already emitted as one...
-- `table_columns` (function) `src/page_view.c:1299` `int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr)` -- Memoised per table: every run of every rich cell asks, and the scan is the whole table.
-- `table_columns_scan` (function) `src/page_view.c:1308` `static int table_columns_scan(const lxb_dom_node_t *table, const pv_flow_reg *fr)`
-- `style_single_text` (function) `src/page_view.c:1334` `static const char *style_single_text(const lxb_dom_node_t *n, size_t *len)` -- The single text child of <style> n (its whole sheet), or NULL when it has none or several: * only a one-piece sheet...
-- `append_style_text` (function) `src/page_view.c:1348` `static int append_style_text(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap)` -- static const char *style_single_text(const lxb_dom_node_t *n, size_t *len) { const char *one = NULL; len = 0; for...
-- `style_media` (function) `src/page_view.c:1371` `static const char *style_media(const lxb_dom_node_t *n, size_t *len)`
-- `append_style_sheet` (function) `src/page_view.c:1379` `static int append_style_sheet(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap)` -- append_style_text honouring <style media> (HTML 4.2.6): the sheet goes inside "@media <list> {}" so the parser's own...
-- `collect_style_text` (function) `src/page_view.c:1418` `static char *collect_style_text(lxb_dom_node_t *root, size_t *outlen)` -- Concatenates the text of every <style> element in the document (head included) into one owned, NUL-terminated...
-- `in_hidden_subtree` (function) `src/page_view.c:1470` `int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+- `table_columns` (function) `src/page_view.c:1305` `int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr)` -- Memoised per table: every run of every rich cell asks, and the scan is the whole table.
+- `table_columns_scan` (function) `src/page_view.c:1314` `static int table_columns_scan(const lxb_dom_node_t *table, const pv_flow_reg *fr)`
+- `style_single_text` (function) `src/page_view.c:1340` `static const char *style_single_text(const lxb_dom_node_t *n, size_t *len)` -- The single text child of <style> n (its whole sheet), or NULL when it has none or several: * only a one-piece sheet...
+- `append_style_text` (function) `src/page_view.c:1354` `static int append_style_text(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap)` -- static const char *style_single_text(const lxb_dom_node_t *n, size_t *len) { const char *one = NULL; len = 0; for...
+- `style_media` (function) `src/page_view.c:1377` `static const char *style_media(const lxb_dom_node_t *n, size_t *len)`
+- `append_style_sheet` (function) `src/page_view.c:1385` `static int append_style_sheet(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap)` -- append_style_text honouring <style media> (HTML 4.2.6): the sheet goes inside "@media <list> {}" so the parser's own...
+- `collect_style_text` (function) `src/page_view.c:1424` `static char *collect_style_text(lxb_dom_node_t *root, size_t *outlen)` -- Concatenates the text of every <style> element in the document (head included) into one owned, NUL-terminated...
+- `in_hidden_subtree` (function) `src/page_view.c:1476` `int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                       ...` -- Nonzero if n or any ancestor up to base has display:none (from the <style> sheet or its inline style=). display:none...
-- `in_boilerplate_subtree` (function) `src/page_view.c:1501` `int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)` -- Nonzero if n or any ancestor up to base is page boilerplate (<nav>/<header>/ <footer>/<aside>).
-- `in_closed_details_subtree` (function) `src/page_view.c:1516` `int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)` -- Nonzero if n or any ancestor up to base is inside a <details> without an `open` attribute and n is NOT inside its...
-- `pv_build` (function) `src/page_view.c:1536` `pv_status pv_build(const hp_document *doc, pv_view **out)`
-- `pv_build_ex` (function) `src/page_view.c:1540` `pv_status pv_build_ex(const hp_document *doc, int js_enabled, pv_view **out)`
-- `pv_build_full` (function) `src/page_view.c:1544` `pv_status pv_build_full(const hp_document *doc, int js_enabled, int reader,
+- `in_boilerplate_subtree` (function) `src/page_view.c:1507` `int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)` -- Nonzero if n or any ancestor up to base is page boilerplate (<nav>/<header>/ <footer>/<aside>).
+- `in_closed_details_subtree` (function) `src/page_view.c:1522` `int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)` -- Nonzero if n or any ancestor up to base is inside a <details> without an `open` attribute and n is NOT inside its...
+- `pv_build` (function) `src/page_view.c:1542` `pv_status pv_build(const hp_document *doc, pv_view **out)`
+- `pv_build_ex` (function) `src/page_view.c:1546` `pv_status pv_build_ex(const hp_document *doc, int js_enabled, pv_view **out)`
+- `pv_build_full` (function) `src/page_view.c:1550` `pv_status pv_build_full(const hp_document *doc, int js_enabled, int reader,
                      ...`
-- `annotate_replaced_run` (function) `src/page_view.c:1566` `void annotate_replaced_run(pv_view *v, pv_container_reg *reg,
+- `annotate_replaced_run` (function) `src/page_view.c:1572` `void annotate_replaced_run(pv_view *v, pv_container_reg *reg,
                                   p...` -- Attaches the layout membership a replaced run needs to take part in its surroundings: flex/grid container identity...
-- `pv_root_insets` (function) `src/page_view.c:1651` `void pv_root_insets(const css_style *body, int out[4])`
-- `adopted_tail` (function) `src/page_view.c:1663` `static const char *adopted_tail(const char *ext, size_t len, size_t *head_len, size_t *tail_len)` -- The adopted tail of extern_css: the text after its LAST PV_ADOPTED_MARK (only the page writes on * either side, so a...
-- `append_after` (function) `src/page_view.c:1678` `static void append_after(char **text, size_t *len, const char *tail, size_t tl)` -- static const char mark[] = PV_ADOPTED_MARK; const size_t ml = sizeof mark - 1; head_len = len; tail_len = 0; for...
-- `collect_page_css` (function) `src/page_view.c:1690` `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
+- `pv_root_insets` (function) `src/page_view.c:1657` `void pv_root_insets(const css_style *body, int out[4])`
+- `adopted_tail` (function) `src/page_view.c:1669` `static const char *adopted_tail(const char *ext, size_t len, size_t *head_len, size_t *tail_len)` -- The adopted tail of extern_css: the text after its LAST PV_ADOPTED_MARK (only the page writes on * either side, so a...
+- `append_after` (function) `src/page_view.c:1684` `static void append_after(char **text, size_t *len, const char *tail, size_t tl)` -- static const char mark[] = PV_ADOPTED_MARK; const size_t ml = sizeof mark - 1; head_len = len; tail_len = 0; for...
+- `collect_page_css` (function) `src/page_view.c:1696` `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
                             ...`
-- `pv_cnt_attr` (function) `src/page_view.c:1723` `static const char *pv_cnt_attr(void *ctx, const char *name)`
-- `pv_cnt_resolve_field` (function) `src/page_view.c:1736` `static void pv_cnt_resolve_field(const cnt_state *st, lxb_dom_element_t *el, char *field)` -- static const char *pv_cnt_attr(void *ctx, const char *name) { pv_cnt_attr_ctx *c = (pv_cnt_attr_ctx *)ctx; size_t vl...
-- `pv_cnt_enter` (function) `src/page_view.c:1747` `static int pv_cnt_enter(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
+- `pv_cnt_attr` (function) `src/page_view.c:1729` `static const char *pv_cnt_attr(void *ctx, const char *name)`
+- `pv_cnt_resolve_field` (function) `src/page_view.c:1742` `static void pv_cnt_resolve_field(const cnt_state *st, lxb_dom_element_t *el, char *field)` -- static const char *pv_cnt_attr(void *ctx, const char *name) { pv_cnt_attr_ctx *c = (pv_cnt_attr_ctx *)ctx; size_t vl...
+- `pv_cnt_enter` (function) `src/page_view.c:1753` `static int pv_cnt_enter(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
     ...` -- Element entry: its own counter operations, then its ::before's, then the resolution of the generated text.
-- `pv_cnt_exit` (function) `src/page_view.c:1773` `static void pv_cnt_exit(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
+- `pv_cnt_exit` (function) `src/page_view.c:1779` `static void pv_cnt_exit(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
     ...` -- Re-read the entry: asking for the pseudo style may have grown (and retired) * the block the first pointer pointed...
-- `pv_counters_pass` (function) `src/page_view.c:1786` `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache)`
-- `pv_build_styled` (function) `src/page_view.c:1810` `pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,
+- `pv_counters_pass` (function) `src/page_view.c:1792` `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache)`
+- `pv_build_styled` (function) `src/page_view.c:1816` `pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,
                    ...`
-- `bg_from_inline` (function) `src/page_view.c:1820` `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,
+- `bg_from_inline` (function) `src/page_view.c:1826` `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,
                         ...` -- True when the background a text run takes (resolve_context: the nearest ancestor's) is an INLINE element's: some...
-- `pv_build_cached` (function) `src/page_view.c:1831` `pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,
+- `pv_build_cached` (function) `src/page_view.c:1837` `pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,
                    ...`
-- `pv_build_cq` (function) `src/page_view.c:1838` `pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader,
+- `pv_build_cq` (function) `src/page_view.c:1844` `pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader,
                       i...`
-- `append_hidden_controls` (function) `src/page_view.c:1848` `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,
+- `append_hidden_controls` (function) `src/page_view.c:1854` `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,
       ...` -- display:none keeps a control out of the page, not out of its form (HTML 4.10.21.4): a CSRF token in a hidden <div>...
-- `pv_css_drops` (function) `src/page_view.c:1878` `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
+- `pv_css_drops` (function) `src/page_view.c:1884` `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
                        const cha...` -- Diagnostic counterpart to pv_build_styled: same document, same collected CSS text, same @media/root-scope context...
-- `pv_computed_new` (function) `src/page_view.c:1908` `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,
+- `pv_computed_new` (function) `src/page_view.c:1914` `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,
   ...`
-- `pv_computed_new_cached` (function) `src/page_view.c:1913` `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
+- `pv_computed_new_cached` (function) `src/page_view.c:1919` `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
                    ...`
-- `inherit_text` (function) `src/page_view.c:1928` `static void inherit_text(css_style *st, const css_style *up)` -- const char *extern_css, size_t extern_len, int viewport_w, shc_cache *sheets) { if (doc == NULL) return NULL...
-- `pv_computed_get` (function) `src/page_view.c:1941` `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
+- `inherit_text` (function) `src/page_view.c:1934` `static void inherit_text(css_style *st, const css_style *up)` -- const char *extern_css, size_t extern_len, int viewport_w, shc_cache *sheets) { if (doc == NULL) return NULL...
+- `pv_computed_get` (function) `src/page_view.c:1947` `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
                     do...`
-- `pv_computed_free` (function) `src/page_view.c:1974` `void pv_computed_free(pv_computed *pc)`
+- `pv_computed_free` (function) `src/page_view.c:1980` `void pv_computed_free(pv_computed *pc)`
 
 
 Next: [API_p18.md](API_p18.md)

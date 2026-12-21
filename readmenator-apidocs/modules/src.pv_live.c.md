@@ -148,7 +148,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `control`
 
-`function` | [src/pv_live.c:479](../../src/pv_live.c#L479)
+`function` | [src/pv_live.c:483](../../src/pv_live.c#L483)
 
 ```c
 * caret_color tints the caret of the focused control (2026-07-10). */ pv_set_text_ext(v, &ctl_ext);
@@ -168,7 +168,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `px`
 
-`function` | [src/pv_live.c:674](../../src/pv_live.c#L674)
+`function` | [src/pv_live.c:692](../../src/pv_live.c#L692)
 
 ```c
 * the viewBox extent for intrinsic px (slashdot social-icon balloon). */ if (iw <...
@@ -190,7 +190,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `height`
 
-`function` | [src/pv_live.c:760](../../src/pv_live.c#L760)
+`function` | [src/pv_live.c:778](../../src/pv_live.c#L778)
 
 ```c
 * times its height (jkanime's donghuas/ovas panes). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);
@@ -210,7 +210,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `it`
 
-`function` | [src/pv_live.c:801](../../src/pv_live.c#L801)
+`function` | [src/pv_live.c:819](../../src/pv_live.c#L819)
 
 ```c
 * pipeline never fetches it (render_doc/the painter look the frame up). */ int fr = snprintf(frame_src, sizeof frame_src, PV_FRAME_SCHEME "%.*s", (int)(sl < PV_FRAME_URL_MAX ? sl : PV_FRAME_URL_MAX),
@@ -230,7 +230,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `downstream`
 
-`function` | [src/pv_live.c:833](../../src/pv_live.c#L833)
+`function` | [src/pv_live.c:851](../../src/pv_live.c#L851)
 
 ```c
 * downstream (rp_evaluate rejects it). A bare <img> * with nothing to show keeps the old skip. */ const css_style *bcs = cached_element_style_ref(el, sheet, &cache);
@@ -250,7 +250,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `block_id`
 
-`function` | [src/pv_live.c:946](../../src/pv_live.c#L946)
+`function` | [src/pv_live.c:964](../../src/pv_live.c#L964)
 
 ```c
 * box block_id (spec/float.md §7d, slashdot rail): without an * anchor the layout layer cannot position it and it falls * into flow as a full-width row. Gated on img_oof, so every * in-flow image keep
@@ -271,7 +271,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `URL`
 
-`function` | [src/pv_live.c:1089](../../src/pv_live.c#L1089)
+`function` | [src/pv_live.c:1107](../../src/pv_live.c#L1107)
 
 ```c
 * path resolves it against the page URL (ln_resolve). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);
@@ -285,7 +285,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `content`
 
-`function` | [src/pv_live.c:1159](../../src/pv_live.c#L1159)
+`function` | [src/pv_live.c:1177](../../src/pv_live.c#L1177)
 
 ```c
 * gate is the SAME as for elements with content (is_block_like + * css_has_boxdeco): whether a box exists is decided by style, not * by content (CSS semantics). */ const css_style *ecs = cached_elemen
@@ -305,7 +305,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `block`
 
-`function` | [src/pv_live.c:1392](../../src/pv_live.c#L1392)
+`function` | [src/pv_live.c:1410](../../src/pv_live.c#L1410)
 
 ```c
 * block (Gecko): it never resolves as its own block here. */ if (!br_oof) (void)oof_line_step(&oofl, 0, &pending_break, &prev_block);
@@ -319,7 +319,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `would`
 
-`function` | [src/pv_live.c:1569](../../src/pv_live.c#L1569)
+`function` | [src/pv_live.c:1587](../../src/pv_live.c#L1587)
 
 ```c
 * one its text would (bg), like the element's own text. */ pv_set_bgcolor(v, bg);
@@ -333,7 +333,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `flow`
 
-`function` | [src/pv_live.c:1616](../../src/pv_live.c#L1616)
+`function` | [src/pv_live.c:1634](../../src/pv_live.c#L1634)
 
 ```c
 * it is removed from flow (CSS 2.1 9.7), so neither a block change nor * a pending break may flush the band through it. Subtree-wide: the run * may sit deep inside an undecorated abspos wrapper, where
@@ -353,7 +353,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `engine`
 
-`function` | [src/pv_live.c:1749](../../src/pv_live.c#L1749)
+`function` | [src/pv_live.c:1767](../../src/pv_live.c#L1767)
 
 ```c
 * layout engine (contiguous item gather) drops every cell onto its own row and * a 2-col...
@@ -375,7 +375,7 @@ The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken ap
 
 ### `line`
 
-`function` | [src/pv_live.c:1758](../../src/pv_live.c#L1758)
+`function` | [src/pv_live.c:1776](../../src/pv_live.c#L1776)
 
 ```c
 * to paint an empty line (Wikipedia: 412 such runs = ~11000px of blank page);

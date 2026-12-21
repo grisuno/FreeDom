@@ -1046,7 +1046,7 @@ Fills v->links with the pictures and the boxes that live inside an <a href> unde
 
 > **Inherited:** Documentation from [`pv_link_table`](#pv_link_table) (src/page_view_internal.h:568).
 
-*Calls:* [`pv_ptrmap_free`](src.page_view_internal.h.md#pv_ptrmap_free), [`pv_ptrmap_get`](src.page_view_internal.h.md#pv_ptrmap_get), [`pv_ptrmap_put`](src.page_view_internal.h.md#pv_ptrmap_put), [`node_next`](#node_next)
+*Calls:* [`pv_ptrmap_free`](src.page_view_internal.h.md#pv_ptrmap_free), [`pv_ptrmap_get`](src.page_view_internal.h.md#pv_ptrmap_get), [`pv_ptrmap_put`](src.page_view_internal.h.md#pv_ptrmap_put), [`node_next`](#node_next), [`pv_links_href`](src.pv_links.c.md#pv_links_href)
 
 ---
 

@@ -8,57 +8,59 @@ Previous: [KB_gui_p3.md](KB_gui_p3.md)
 - Symbols:
   - `ext_entry` (struct, line 24)
   - `settings_panel` (struct, line 26)
-  - `host_pick` (struct, line 94)
+  - `host_pick` (struct, line 96)
   - `dir` (type_alias, line 23) `typedef struct ext_entry { char dir[PATH_MAX];`
-  - `use_font` (function, line 56) `static void use_font(cairo_t *cr, stp_font f)`
-  - `advance` (function, line 62) `static double advance(cairo_t *cr, const char *s, size_t n)`
-  - `measure` (function, line 73) `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
-  - `list_set` (function, line 81) `static hb_set *list_set(const browser_window *w, stp_list l)`
-  - `list_side` (function, line 82) `static hb_list list_side(stp_list l)`
-  - `list_window_id` (function, line 83) `static int list_window_id(stp_list l)`
-  - `hosts_free` (function, line 87) `static void hosts_free(struct settings_panel *p)`
-  - `pick_host` (function, line 96) `static int pick_host(void *ctx, const char *domain)`
-  - `by_name` (function, line 103) `static int by_name(const void *a, const void *b)`
-  - `hosts_refresh` (function, line 106) `static void hosts_refresh(browser_window *w)`
-  - `ext_cmp` (function, line 127) `static int ext_cmp(const void *a, const void *b)`
-  - `exts_refresh` (function, line 132) `static void exts_refresh(browser_window *w)`
-  - `identity_to_fields` (function, line 165) `static void identity_to_fields(browser_window *w)`
-  - `bit` (function, line 178) `static unsigned bit(stp_opt o, int on)`
-  - `panel_layout` (function, line 181) `static stp_layout *panel_layout(browser_window *w, cairo_t *cr)`
-  - `panel_layout_now` (function, line 219) `static stp_layout *panel_layout_now(browser_window *w)`
-  - `forget_history` (function, line 230) `static void forget_history(browser_window *w)`
-  - `toggle_option` (function, line 237) `static void toggle_option(browser_window *w, stp_opt o)`
-  - `edit_host` (function, line 268) `static void edit_host(browser_window *w, const char *host, int add)`
-  - `add_typed_host` (function, line 286) `static void add_typed_host(browser_window *w)`
-  - `field_number` (function, line 301) `static int field_number(const tf_field *f, double *v)`
-  - `save_identity` (function, line 310) `static void save_identity(browser_window *w)`
-  - `toggle_ext` (function, line 334) `static void toggle_ext(browser_window *w, size_t i)`
-  - `open_ext_options` (function, line 347) `static void open_ext_options(browser_window *w, size_t i)`
-  - `set_focus` (function, line 358) `static void set_focus(struct settings_panel *p, stp_act act, int arg, int ring)`
-  - `activate` (function, line 364) `static void activate(browser_window *w, stp_act act, int arg)`
-  - `settings_shown` (function, line 416) `int settings_shown(const browser_window *w)`
-  - `settings_free` (function, line 418) `void settings_free(browser_window *w)`
-  - `settings_open` (function, line 425) `int settings_open(browser_window *w, const char *query)`
-  - `settings_field` (function, line 441) `tf_field *settings_field(browser_window *w)`
-  - `settings_field_changed` (function, line 446) `void settings_field_changed(browser_window *w)`
-  - `field_shift` (function, line 454) `static double field_shift(cairo_t *cr, const tf_field *f, double room)`
-  - `settings_press` (function, line 459) `void settings_press(browser_window *w, double x, double y)`
-  - `settings_hover` (function, line 488) `int settings_hover(browser_window *w, double x, double y)`
-  - `reveal_focus` (function, line 500) `static void reveal_focus(browser_window *w)`
-  - `settings_focus_search` (function, line 513) `void settings_focus_search(browser_window *w)`
-  - `settings_key` (function, line 520) `int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
-  - `ink` (function, line 558) `static void ink(cairo_t *cr, ui_rgb c, double a)`
-  - `draw_text` (function, line 561) `static double draw_text(cairo_t *cr, const char *s, double x, double y, double w, stp_font f)`
-  - `draw_label` (function, line 581) `static void draw_label(cairo_t *cr, const char *s, stp_rect r, stp_font f, int align)`
-  - `check_mark` (function, line 596) `static void check_mark(cairo_t *cr, double x, double cy)`
-  - `cat_icon` (function, line 608) `static void cat_icon(cairo_t *cr, stp_cat c, double x, double y)`
-  - `paint_field` (function, line 661) `static void paint_field(cairo_t *cr, browser_window *w, const stp_item *it)`
-  - `paint_item` (function, line 697) `static void paint_item(cairo_t *cr, browser_window *w, const stp_item *it)`
-  - `draw_label` (function, line 723) `draw_label(cr, it->label, (stp_rect)`
-  - `draw_label` (function, line 774) `draw_label(cr, it->label, (stp_rect)`
-  - `draw_label` (function, line 800) `draw_label(cr, it->label, (stp_rect)`
-  - `draw_label` (function, line 802) `draw_label(cr, it->sub, (stp_rect)`
-  - `settings_paint` (function, line 814) `void settings_paint(cairo_t *cr, browser_window *w, double top, double h)`
+  - `use_font` (function, line 58) `static void use_font(cairo_t *cr, stp_font f)`
+  - `advance` (function, line 64) `static double advance(cairo_t *cr, const char *s, size_t n)`
+  - `measure` (function, line 75) `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
+  - `list_set` (function, line 83) `static hb_set *list_set(const browser_window *w, stp_list l)`
+  - `list_side` (function, line 84) `static hb_list list_side(stp_list l)`
+  - `list_window_id` (function, line 85) `static int list_window_id(stp_list l)`
+  - `hosts_free` (function, line 89) `static void hosts_free(struct settings_panel *p)`
+  - `pick_host` (function, line 98) `static int pick_host(void *ctx, const char *domain)`
+  - `by_name` (function, line 105) `static int by_name(const void *a, const void *b)`
+  - `hosts_refresh` (function, line 108) `static void hosts_refresh(browser_window *w)`
+  - `ext_cmp` (function, line 129) `static int ext_cmp(const void *a, const void *b)`
+  - `exts_refresh` (function, line 134) `static void exts_refresh(browser_window *w)`
+  - `identity_to_fields` (function, line 167) `static void identity_to_fields(browser_window *w)`
+  - `bit` (function, line 180) `static unsigned bit(stp_opt o, int on)`
+  - `panel_layout` (function, line 183) `static stp_layout *panel_layout(browser_window *w, cairo_t *cr)`
+  - `panel_layout_now` (function, line 226) `static stp_layout *panel_layout_now(browser_window *w)`
+  - `forget_history` (function, line 237) `static void forget_history(browser_window *w)`
+  - `toggle_option` (function, line 244) `static void toggle_option(browser_window *w, stp_opt o)`
+  - `edit_host` (function, line 275) `static void edit_host(browser_window *w, const char *host, int add)`
+  - `ensure_listed` (function, line 293) `static int ensure_listed(browser_window *w, int sel, const char *host, int *added)`
+  - `choose_engine` (function, line 304) `static void choose_engine(browser_window *w, int e)`
+  - `add_typed_host` (function, line 324) `static void add_typed_host(browser_window *w)`
+  - `field_number` (function, line 339) `static int field_number(const tf_field *f, double *v)`
+  - `save_identity` (function, line 348) `static void save_identity(browser_window *w)`
+  - `toggle_ext` (function, line 372) `static void toggle_ext(browser_window *w, size_t i)`
+  - `open_ext_options` (function, line 385) `static void open_ext_options(browser_window *w, size_t i)`
+  - `set_focus` (function, line 396) `static void set_focus(struct settings_panel *p, stp_act act, int arg, int ring)`
+  - `activate` (function, line 402) `static void activate(browser_window *w, stp_act act, int arg)`
+  - `settings_shown` (function, line 455) `int settings_shown(const browser_window *w)`
+  - `settings_free` (function, line 457) `void settings_free(browser_window *w)`
+  - `settings_open` (function, line 464) `int settings_open(browser_window *w, const char *query)`
+  - `settings_field` (function, line 480) `tf_field *settings_field(browser_window *w)`
+  - `settings_field_changed` (function, line 485) `void settings_field_changed(browser_window *w)`
+  - `field_shift` (function, line 493) `static double field_shift(cairo_t *cr, const tf_field *f, double room)`
+  - `settings_press` (function, line 498) `void settings_press(browser_window *w, double x, double y)`
+  - `settings_hover` (function, line 527) `int settings_hover(browser_window *w, double x, double y)`
+  - `reveal_focus` (function, line 539) `static void reveal_focus(browser_window *w)`
+  - `settings_focus_search` (function, line 552) `void settings_focus_search(browser_window *w)`
+  - `settings_key` (function, line 559) `int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
+  - `ink` (function, line 597) `static void ink(cairo_t *cr, ui_rgb c, double a)`
+  - `draw_text` (function, line 600) `static double draw_text(cairo_t *cr, const char *s, double x, double y, double w, stp_font f)`
+  - `draw_label` (function, line 620) `static void draw_label(cairo_t *cr, const char *s, stp_rect r, stp_font f, int align)`
+  - `check_mark` (function, line 635) `static void check_mark(cairo_t *cr, double x, double cy)`
+  - `cat_icon` (function, line 647) `static void cat_icon(cairo_t *cr, stp_cat c, double x, double y)`
+  - `paint_field` (function, line 700) `static void paint_field(cairo_t *cr, browser_window *w, const stp_item *it)`
+  - `paint_item` (function, line 736) `static void paint_item(cairo_t *cr, browser_window *w, const stp_item *it)`
+  - `draw_label` (function, line 762) `draw_label(cr, it->label, (stp_rect)`
+  - `draw_label` (function, line 813) `draw_label(cr, it->label, (stp_rect)`
+  - `draw_label` (function, line 839) `draw_label(cr, it->label, (stp_rect)`
+  - `draw_label` (function, line 841) `draw_label(cr, it->sub, (stp_rect)`
+  - `settings_paint` (function, line 853) `void settings_paint(cairo_t *cr, browser_window *w, double top, double h)`
   - `settings_page` (function, line 3) `* rectangle comes from settings_page (pure);`
   - `_GNU_SOURCE` (macro, line 8) `#define _GNU_SOURCE`
   - `SET_RADIUS` (macro, line 16) `#define SET_RADIUS`

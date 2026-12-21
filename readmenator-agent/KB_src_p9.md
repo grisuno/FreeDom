@@ -131,7 +131,7 @@ Previous: [KB_src_p8.md](KB_src_p8.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jt_seed_ctx` (struct, line 671)
+  - `jt_seed_ctx` (struct, line 672)
   - `jt_enable_open` (function, line 47) `jd_status jt_enable_open(js_context *ctx)`
   - `jt_enable_observers` (function, line 143) `jd_status jt_enable_observers(js_context *ctx)`
   - `jt_viewport_hint` (function, line 156) `jd_status jt_viewport_hint(js_context *ctx, int width, int height)`
@@ -144,13 +144,13 @@ Previous: [KB_src_p8.md](KB_src_p8.md)
   - `ws_payload` (function, line 362) `static char *ws_payload(int kind, const char *s, size_t n, size_t *out_len)`
   - `jt_take_ws` (function, line 386) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap)`
   - `jt_ws_event` (function, line 437) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len)`
-  - `jt_enable_frames` (function, line 625) `jd_status jt_enable_frames(js_context *ctx, int frame_id)`
-  - `jt_seed_pair` (function, line 673) `static void jt_seed_pair(void *vctx, const char *k, size_t kl, const char *v, size_t vl)`
-  - `jt_enable_storage` (function, line 683) `jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)`
-  - `jt_take_storage` (function, line 703) `int jt_take_storage(js_context *ctx, char **out, size_t *len)`
-  - `explicitly` (function, line 751) `* explicitly (no window, no document). Delivery is always a timer task. */
+  - `jt_enable_frames` (function, line 626) `jd_status jt_enable_frames(js_context *ctx, int frame_id)`
+  - `jt_seed_pair` (function, line 674) `static void jt_seed_pair(void *vctx, const char *k, size_t kl, const char *v, size_t vl)`
+  - `jt_enable_storage` (function, line 684) `jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)`
+  - `jt_take_storage` (function, line 704) `int jt_take_storage(js_context *ctx, char **out, size_t *len)`
+  - `explicitly` (function, line 752) `* explicitly (no window, no document). Delivery is always a timer task. */
 static const char JT_W...`
-  - `jt_enable_worker` (function, line 833) `jd_status jt_enable_worker(js_context *ctx)`
+  - `jt_enable_worker` (function, line 834) `jd_status jt_enable_worker(js_context *ctx)`
   - `JT_IO_MAX_STR` (macro, line 60) `#define JT_IO_MAX_STR`
 - Depends on: `include/js_trusted.h`, `include/web_storage.h`, `src/js_native_internal.h`
 

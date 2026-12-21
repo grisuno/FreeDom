@@ -96,55 +96,57 @@ Depends on: `gui/bui_shared.h`
 ## gui/bui_settings.c
 Depends on: `gui/bui_shared.h`, `include/utf8_step.h`
 - `settings_page` (function) `gui/bui_settings.c:3` `* rectangle comes from settings_page (pure);`
-- `use_font` (function) `gui/bui_settings.c:56` `static void use_font(cairo_t *cr, stp_font f)`
-- `advance` (function) `gui/bui_settings.c:62` `static double advance(cairo_t *cr, const char *s, size_t n)`
-- `measure` (function) `gui/bui_settings.c:73` `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
-- `list_set` (function) `gui/bui_settings.c:81` `static hb_set *list_set(const browser_window *w, stp_list l)`
-- `list_side` (function) `gui/bui_settings.c:82` `static hb_list list_side(stp_list l)`
-- `list_window_id` (function) `gui/bui_settings.c:83` `static int list_window_id(stp_list l)`
-- `hosts_free` (function) `gui/bui_settings.c:87` `static void hosts_free(struct settings_panel *p)`
-- `pick_host` (function) `gui/bui_settings.c:96` `static int pick_host(void *ctx, const char *domain)`
-- `by_name` (function) `gui/bui_settings.c:103` `static int by_name(const void *a, const void *b)`
-- `hosts_refresh` (function) `gui/bui_settings.c:106` `static void hosts_refresh(browser_window *w)` -- } typedef struct host_pick { const char *want; const char **v; size_t n, cap; } host_pick; static int pick_host(void...
-- `ext_cmp` (function) `gui/bui_settings.c:127` `static int ext_cmp(const void *a, const void *b)`
-- `exts_refresh` (function) `gui/bui_settings.c:132` `static void exts_refresh(browser_window *w)` -- p->hosts = (char **)calloc(show ? show : 1, sizeof *p->hosts); for (size_t i = 0; p->hosts != NULL && i < show; ++i)...
-- `identity_to_fields` (function) `gui/bui_settings.c:165` `static void identity_to_fields(browser_window *w)`
-- `bit` (function) `gui/bui_settings.c:178` `static unsigned bit(stp_opt o, int on)`
-- `panel_layout` (function) `gui/bui_settings.c:181` `static stp_layout *panel_layout(browser_window *w, cairo_t *cr)` -- const idn_config *id = &w->identity; char num[32]; (void)tf_set(&p->field[STP_F_UA], id->user_agent)...
-- `panel_layout_now` (function) `gui/bui_settings.c:219` `static stp_layout *panel_layout_now(browser_window *w)` -- s.hosts_more = p->more[0] != '\0' ? p->more : NULL; s.exts = p->ext_name; s.ext_on = p->ext_on; s.n_exts =...
-- `forget_history` (function) `gui/bui_settings.c:230` `static void forget_history(browser_window *w)` -- } /* The layout for an input event: the state may have changed since the last paint. static stp_layout...
-- `toggle_option` (function) `gui/bui_settings.c:237` `static void toggle_option(browser_window *w, stp_opt o)`
-- `edit_host` (function) `gui/bui_settings.c:268` `static void edit_host(browser_window *w, const char *host, int add)`
-- `add_typed_host` (function) `gui/bui_settings.c:286` `static void add_typed_host(browser_window *w)` -- if (r == LIST_APPENDED) snprintf(p->list_note, sizeof p->list_note, "%s %s.
-- `field_number` (function) `gui/bui_settings.c:301` `static int field_number(const tf_field *f, double *v)` -- struct settings_panel *p = w->settings; const char *t = tf_text(&p->field[STP_F_HOST]); char host[HE_MAX_HOST + 1]...
-- `save_identity` (function) `gui/bui_settings.c:310` `static void save_identity(browser_window *w)`
-- `toggle_ext` (function) `gui/bui_settings.c:334` `static void toggle_ext(browser_window *w, size_t i)`
-- `open_ext_options` (function) `gui/bui_settings.c:347` `static void open_ext_options(browser_window *w, size_t i)`
-- `set_focus` (function) `gui/bui_settings.c:358` `static void set_focus(struct settings_panel *p, stp_act act, int arg, int ring)` -- exts_refresh(w); } static void open_ext_options(browser_window *w, size_t i) { struct settings_panel *p =...
-- `activate` (function) `gui/bui_settings.c:364` `static void activate(browser_window *w, stp_act act, int arg)`
-- `settings_shown` (function) `gui/bui_settings.c:416` `int settings_shown(const browser_window *w)`
-- `settings_free` (function) `gui/bui_settings.c:418` `void settings_free(browser_window *w)`
-- `settings_open` (function) `gui/bui_settings.c:425` `int settings_open(browser_window *w, const char *query)`
-- `settings_field` (function) `gui/bui_settings.c:441` `tf_field *settings_field(browser_window *w)`
-- `settings_field_changed` (function) `gui/bui_settings.c:446` `void settings_field_changed(browser_window *w)`
-- `field_shift` (function) `gui/bui_settings.c:454` `static double field_shift(cairo_t *cr, const tf_field *f, double room)` -- tf_field *settings_field(browser_window *w) { if (!settings_shown(w) || w->url_bar_focused || w->settings->focus !=...
-- `settings_press` (function) `gui/bui_settings.c:459` `void settings_press(browser_window *w, double x, double y)`
-- `settings_hover` (function) `gui/bui_settings.c:488` `int settings_hover(browser_window *w, double x, double y)`
-- `reveal_focus` (function) `gui/bui_settings.c:500` `static void reveal_focus(browser_window *w)` -- } int settings_hover(browser_window *w, double x, double y) { struct settings_panel *p = w->settings; double top, h...
-- `settings_focus_search` (function) `gui/bui_settings.c:513` `void settings_focus_search(browser_window *w)`
-- `settings_key` (function) `gui/bui_settings.c:520` `int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
-- `ink` (function) `gui/bui_settings.c:558` `static void ink(cairo_t *cr, ui_rgb c, double a)`
-- `draw_text` (function) `gui/bui_settings.c:561` `static double draw_text(cairo_t *cr, const char *s, double x, double y, double w, stp_font f)` -- else if (sym == XKB_KEY_Home)  tf_home(f); else if (sym == XKB_KEY_End)   tf_end(f); else if (n > 0 && (unsigned...
-- `draw_label` (function) `gui/bui_settings.c:581` `static void draw_label(cairo_t *cr, const char *s, stp_rect r, stp_font f, int align)` -- memcpy(line, s, len); line[len] = '\0'; use_font(cr, f); cairo_font_extents_t fe; cairo_font_extents(cr, &fe)...
-- `check_mark` (function) `gui/bui_settings.c:596` `static void check_mark(cairo_t *cr, double x, double cy)`
-- `cat_icon` (function) `gui/bui_settings.c:608` `static void cat_icon(cairo_t *cr, stp_cat c, double x, double y)` -- } static void check_mark(cairo_t *cr, double x, double cy) { cairo_new_path(cr); cairo_set_line_width(cr, 2.0)...
-- `paint_field` (function) `gui/bui_settings.c:661` `static void paint_field(cairo_t *cr, browser_window *w, const stp_item *it)`
-- `paint_item` (function) `gui/bui_settings.c:697` `static void paint_item(cairo_t *cr, browser_window *w, const stp_item *it)`
-- `draw_label` (function) `gui/bui_settings.c:723` `draw_label(cr, it->label, (stp_rect)`
-- `draw_label` (function) `gui/bui_settings.c:774` `draw_label(cr, it->label, (stp_rect)`
-- `draw_label` (function) `gui/bui_settings.c:800` `draw_label(cr, it->label, (stp_rect)`
-- `draw_label` (function) `gui/bui_settings.c:802` `draw_label(cr, it->sub, (stp_rect)`
-- `settings_paint` (function) `gui/bui_settings.c:814` `void settings_paint(cairo_t *cr, browser_window *w, double top, double h)`
+- `use_font` (function) `gui/bui_settings.c:58` `static void use_font(cairo_t *cr, stp_font f)`
+- `advance` (function) `gui/bui_settings.c:64` `static double advance(cairo_t *cr, const char *s, size_t n)`
+- `measure` (function) `gui/bui_settings.c:75` `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
+- `list_set` (function) `gui/bui_settings.c:83` `static hb_set *list_set(const browser_window *w, stp_list l)`
+- `list_side` (function) `gui/bui_settings.c:84` `static hb_list list_side(stp_list l)`
+- `list_window_id` (function) `gui/bui_settings.c:85` `static int list_window_id(stp_list l)`
+- `hosts_free` (function) `gui/bui_settings.c:89` `static void hosts_free(struct settings_panel *p)`
+- `pick_host` (function) `gui/bui_settings.c:98` `static int pick_host(void *ctx, const char *domain)`
+- `by_name` (function) `gui/bui_settings.c:105` `static int by_name(const void *a, const void *b)`
+- `hosts_refresh` (function) `gui/bui_settings.c:108` `static void hosts_refresh(browser_window *w)` -- } typedef struct host_pick { const char *want; const char **v; size_t n, cap; } host_pick; static int pick_host(void...
+- `ext_cmp` (function) `gui/bui_settings.c:129` `static int ext_cmp(const void *a, const void *b)`
+- `exts_refresh` (function) `gui/bui_settings.c:134` `static void exts_refresh(browser_window *w)` -- p->hosts = (char **)calloc(show ? show : 1, sizeof *p->hosts); for (size_t i = 0; p->hosts != NULL && i < show; ++i)...
+- `identity_to_fields` (function) `gui/bui_settings.c:167` `static void identity_to_fields(browser_window *w)`
+- `bit` (function) `gui/bui_settings.c:180` `static unsigned bit(stp_opt o, int on)`
+- `panel_layout` (function) `gui/bui_settings.c:183` `static stp_layout *panel_layout(browser_window *w, cairo_t *cr)` -- const idn_config *id = &w->identity; char num[32]; (void)tf_set(&p->field[STP_F_UA], id->user_agent)...
+- `panel_layout_now` (function) `gui/bui_settings.c:226` `static stp_layout *panel_layout_now(browser_window *w)` -- s.geo_on = id->geo_mode == IDN_GEO_FIXED; s.id_note = p->id_note[0] != '\0' ? p->id_note : NULL; s.list_note =...
+- `forget_history` (function) `gui/bui_settings.c:237` `static void forget_history(browser_window *w)` -- } /* The layout for an input event: the state may have changed since the last paint. static stp_layout...
+- `toggle_option` (function) `gui/bui_settings.c:244` `static void toggle_option(browser_window *w, stp_opt o)`
+- `edit_host` (function) `gui/bui_settings.c:275` `static void edit_host(browser_window *w, const char *host, int add)`
+- `ensure_listed` (function) `gui/bui_settings.c:293` `static int ensure_listed(browser_window *w, int sel, const char *host, int *added)` -- if (r == LIST_APPENDED) snprintf(p->list_note, sizeof p->list_note, "%s %s.
+- `choose_engine` (function) `gui/bui_settings.c:304` `static void choose_engine(browser_window *w, int e)` -- The engine the address bar searches.
+- `add_typed_host` (function) `gui/bui_settings.c:324` `static void add_typed_host(browser_window *w)` -- snprintf(p->engine_note, sizeof p->engine_note, "Not changed: %s could not be added to the site lists (the...
+- `field_number` (function) `gui/bui_settings.c:339` `static int field_number(const tf_field *f, double *v)` -- struct settings_panel *p = w->settings; const char *t = tf_text(&p->field[STP_F_HOST]); char host[HE_MAX_HOST + 1]...
+- `save_identity` (function) `gui/bui_settings.c:348` `static void save_identity(browser_window *w)`
+- `toggle_ext` (function) `gui/bui_settings.c:372` `static void toggle_ext(browser_window *w, size_t i)`
+- `open_ext_options` (function) `gui/bui_settings.c:385` `static void open_ext_options(browser_window *w, size_t i)`
+- `set_focus` (function) `gui/bui_settings.c:396` `static void set_focus(struct settings_panel *p, stp_act act, int arg, int ring)` -- exts_refresh(w); } static void open_ext_options(browser_window *w, size_t i) { struct settings_panel *p =...
+- `activate` (function) `gui/bui_settings.c:402` `static void activate(browser_window *w, stp_act act, int arg)`
+- `settings_shown` (function) `gui/bui_settings.c:455` `int settings_shown(const browser_window *w)`
+- `settings_free` (function) `gui/bui_settings.c:457` `void settings_free(browser_window *w)`
+- `settings_open` (function) `gui/bui_settings.c:464` `int settings_open(browser_window *w, const char *query)`
+- `settings_field` (function) `gui/bui_settings.c:480` `tf_field *settings_field(browser_window *w)`
+- `settings_field_changed` (function) `gui/bui_settings.c:485` `void settings_field_changed(browser_window *w)`
+- `field_shift` (function) `gui/bui_settings.c:493` `static double field_shift(cairo_t *cr, const tf_field *f, double room)` -- tf_field *settings_field(browser_window *w) { if (!settings_shown(w) || w->url_bar_focused || w->settings->focus !=...
+- `settings_press` (function) `gui/bui_settings.c:498` `void settings_press(browser_window *w, double x, double y)`
+- `settings_hover` (function) `gui/bui_settings.c:527` `int settings_hover(browser_window *w, double x, double y)`
+- `reveal_focus` (function) `gui/bui_settings.c:539` `static void reveal_focus(browser_window *w)` -- } int settings_hover(browser_window *w, double x, double y) { struct settings_panel *p = w->settings; double top, h...
+- `settings_focus_search` (function) `gui/bui_settings.c:552` `void settings_focus_search(browser_window *w)`
+- `settings_key` (function) `gui/bui_settings.c:559` `int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
+- `ink` (function) `gui/bui_settings.c:597` `static void ink(cairo_t *cr, ui_rgb c, double a)`
+- `draw_text` (function) `gui/bui_settings.c:600` `static double draw_text(cairo_t *cr, const char *s, double x, double y, double w, stp_font f)` -- else if (sym == XKB_KEY_Home)  tf_home(f); else if (sym == XKB_KEY_End)   tf_end(f); else if (n > 0 && (unsigned...
+- `draw_label` (function) `gui/bui_settings.c:620` `static void draw_label(cairo_t *cr, const char *s, stp_rect r, stp_font f, int align)` -- memcpy(line, s, len); line[len] = '\0'; use_font(cr, f); cairo_font_extents_t fe; cairo_font_extents(cr, &fe)...
+- `check_mark` (function) `gui/bui_settings.c:635` `static void check_mark(cairo_t *cr, double x, double cy)`
+- `cat_icon` (function) `gui/bui_settings.c:647` `static void cat_icon(cairo_t *cr, stp_cat c, double x, double y)` -- } static void check_mark(cairo_t *cr, double x, double cy) { cairo_new_path(cr); cairo_set_line_width(cr, 2.0)...
+- `paint_field` (function) `gui/bui_settings.c:700` `static void paint_field(cairo_t *cr, browser_window *w, const stp_item *it)`
+- `paint_item` (function) `gui/bui_settings.c:736` `static void paint_item(cairo_t *cr, browser_window *w, const stp_item *it)`
+- `draw_label` (function) `gui/bui_settings.c:762` `draw_label(cr, it->label, (stp_rect)`
+- `draw_label` (function) `gui/bui_settings.c:813` `draw_label(cr, it->label, (stp_rect)`
+- `draw_label` (function) `gui/bui_settings.c:839` `draw_label(cr, it->label, (stp_rect)`
+- `draw_label` (function) `gui/bui_settings.c:841` `draw_label(cr, it->sub, (stp_rect)`
+- `settings_paint` (function) `gui/bui_settings.c:853` `void settings_paint(cairo_t *cr, browser_window *w, double top, double h)`
 
 
 Next: [API_p5.md](API_p5.md)

@@ -993,6 +993,39 @@ static void test_submit_handler_may_use_the_network(void **state) {
     tab_close(t);
 }
 
+/* XHR open() and new Request() parse their URL against the document's base URL (XHR 3.5 step 7,
+ * Fetch 5.4): the parent resolves what it gets against the TOP page, so a relative URL from a
+ * cross-origin iframe went to the wrong site (reCAPTCHA's anchor POSTed /recaptcha/.../reload to
+ * reddit.com and got 405: every reCAPTCHA login failed). */
+static char g_seen_url[256];
+static int url_seen_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                          int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl;
+    snprintf(g_seen_url, sizeof g_seen_url, "%s", url != NULL ? url : "");
+    *st = 200; *ob = strdup("ok"); *ol = 2; *oct = strdup("text/plain");
+    return 0;
+}
+
+static void test_xhr_and_request_resolve_against_document(void **state) {
+    (void)state;
+    static const char H[] = "<p id=o>-</p><script>"
+        "var x=new XMLHttpRequest(); x.open('POST','/recaptcha/reload?k=1',false); x.send(new Uint8Array([1,0,2]));"
+        "document.getElementById('o').textContent=x.responseURL+' '+new Request('sub/r?a=1').url;</script>";
+    tab *t = NULL;
+    tab_page p;
+    g_seen_url[0] = '\0';
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    tab_set_fetcher(t, url_seen_fetch, NULL);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://www.google.test/recaptcha/anchor?x", 1, 0, 0, &p),
+                     TAB_OK);
+    assert_string_equal(g_seen_url, "https://www.google.test/recaptcha/reload?k=1");
+    assert_non_null(strstr(p.text, "https://www.google.test/recaptcha/reload?k=1 "
+                                   "https://www.google.test/recaptcha/sub/r?a=1"));
+    tab_page_free(&p);
+    tab_close(t);
+}
+
 /* What a captcha or an OAuth page ends with: form.submit() on a POST form. The data set is the DOM's
  * (a display:none textarea counts), and Enter in a field clicks the form's button first. */
 static void test_post_form_is_sent_from_the_dom(void **state) {
@@ -3749,6 +3782,27 @@ static void test_blank_iframe_window_has_location(void **state) {
     tab_close(t);
 }
 
+/* An iframe inside a shadow root is a frame like any other: it is started and a blank one fires
+ * load. Page queries stop at the shadow boundary; the frame scan must not. */
+static void test_iframe_in_shadow_root_is_started(void **state) {
+    (void)state;
+    static const char H[] = "<html><body><div id=h></div></body></html>";
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://site.test/x", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t, "var sr=document.getElementById('h').attachShadow({mode:'open'}), lz=0;"
+                   " var a=document.createElement('iframe'); a.src='https://site.test/inner'; sr.appendChild(a);"
+                   " var b=document.createElement('iframe'); b.onload=function(){ lz++; }; sr.appendChild(b);"
+                   " String(document.querySelectorAll('iframe').length)", "0");
+    { tab_page q; assert_int_equal(tab_tick(t, 10, &q), TAB_OK); tab_page_free(&q); }
+    { tab_page q; assert_int_equal(tab_tick(t, 10, &q), TAB_OK); tab_page_free(&q); }
+    expect_eval(t, "(a.getAttribute('data-fzf')!==null)+'|'+lz", "true|1");
+    tab_close(t);
+}
+
 /* Headers (Fetch 5.2): iterable in sorted name order with combined values; Google's sign-in reads
  * response headers through entries() and failed with "not a function". */
 static void test_headers_iterate_like_fetch(void **state) {
@@ -6006,6 +6060,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_lazy_event_without_mutation_sends_no_view),
         cmocka_unit_test(test_submit_event_reaches_the_form),
         cmocka_unit_test(test_submit_handler_may_use_the_network),
+        cmocka_unit_test(test_xhr_and_request_resolve_against_document),
         cmocka_unit_test(test_post_form_is_sent_from_the_dom),
         cmocka_unit_test(test_endless_listener_is_interrupted),
         cmocka_unit_test(test_busy_worker_dies_with_its_parent),
@@ -6099,6 +6154,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_window_named_elements),
         cmocka_unit_test(test_headers_iterate_like_fetch),
         cmocka_unit_test(test_blank_iframe_window_has_location),
+        cmocka_unit_test(test_iframe_in_shadow_root_is_started),
         cmocka_unit_test(test_webgl_draws_through_gpu_process),
         cmocka_unit_test(test_trusted_task_budget_after_load),
         cmocka_unit_test(test_canvas_draws_and_reaches_view),

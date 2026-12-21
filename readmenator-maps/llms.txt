@@ -1,6 +1,6 @@
 # freedom-0.0.3
 
-> Static analysis knowledge base for freedom-0.0.3: 22 communities, 701 files, 3604 imports, 6 languages, 13770 symbols.
+> Static analysis knowledge base for freedom-0.0.3: 21 communities, 701 files, 3606 imports, 6 languages, 13846 symbols.
 
 Generated offline by readmenator (zero LLM tokens). Start with the wiki index for the big picture, then the agent INDEX for file lookup.
 
@@ -9,7 +9,7 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/INDEX.md](md/readmenator-agent/INDEX.md)
 - [readmenator-agent/GOTCHAS.md](md/readmenator-agent/GOTCHAS.md): These files have the most connections. Changes here have high blast radius.
 - [readmenator-agent/API.md](md/readmenator-agent/API.md): readfuzzstats (function) app.py:30 def readfuzzstats() -- Reads the current status of the active AFL++ fuzzing session.
-- [readmenator-agent/API_p10.md](md/readmenator-agent/API_p10.md): Depends on: include/hls.h
+- [readmenator-agent/API_p10.md](md/readmenator-agent/API_p10.md): Imported by: src/browser.c, src/diskstore.c, src/dom.c, src/hostblock.c, src/htmlparse.c, src/mediadecoder.c, src/mseplayer.c, src/pageviewinternal.h...
 - [readmenator-agent/API_p11.md](md/readmenator-agent/API_p11.md): Depends on: include/canvas2d.h, include/csscolor.h, include/cssvalues.h
 - [readmenator-agent/API_p12.md](md/readmenator-agent/API_p12.md): Depends on: include/csscounter.h
 - [readmenator-agent/API_p13.md](md/readmenator-agent/API_p13.md): Depends on: include/cssnest.h
@@ -32,9 +32,9 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/API_p9.md](md/readmenator-agent/API_p9.md): Depends on: include/css.h, include/dom.h, include/htmlparse.h
 - [readmenator-agent/ARCHITECTURE.md](md/readmenator-agent/ARCHITECTURE.md): fuzz/fuzzanchor.c -> include/anchor.h
 - [readmenator-agent/ARCHITECTURE_p2.md](md/readmenator-agent/ARCHITECTURE_p2.md): src/extapi.c -> include/webext.h
-- [readmenator-agent/ARCHITECTURE_p3.md](md/readmenator-agent/ARCHITECTURE_p3.md): tests/testcssbox.c -> include/cssbox.h
+- [readmenator-agent/ARCHITECTURE_p3.md](md/readmenator-agent/ARCHITECTURE_p3.md): tests/testcssatrule.c -> include/cssatrule.h
 - [readmenator-agent/ARCHITECTURE_p4.md](md/readmenator-agent/ARCHITECTURE_p4.md): app.py -> logging, mcp.server.fastmcp, os, subprocess, sys
-- [readmenator-agent/ARCHITECTURE_p5.md](md/readmenator-agent/ARCHITECTURE_p5.md): tests/testjseventtarget.c -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
+- [readmenator-agent/ARCHITECTURE_p5.md](md/readmenator-agent/ARCHITECTURE_p5.md): tests/testjsenv.c -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - [readmenator-agent/CONCEPTS.md](md/readmenator-agent/CONCEPTS.md): Nouns map atomically to file sets (EXTRACTED); verbs aggregate structural edges (INFERRED).
 - [readmenator-agent/INDEX_p2.md](md/readmenator-agent/INDEX_p2.md)
 - [readmenator-agent/KB_fuzz.md](md/readmenator-agent/KB_fuzz.md): Doc: Fuzzer for anchor (spec/anchor.md) and urlsplitlocation: a hostile document x a
@@ -62,7 +62,7 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/KB_src_p13.md](md/readmenator-agent/KB_src_p13.md): Doc: tlscapture: Snapshot of the negotiated TLS state. curl exposes the live SSL only while a...
 - [readmenator-agent/KB_src_p14.md](md/readmenator-agent/KB_src_p14.md): Doc: tabwritefull: The buffered pipe I/O of the tab protocol.
 - [readmenator-agent/KB_src_p15.md](md/readmenator-agent/KB_src_p15.md): Doc: ftlib: A FreeType face and the bytes it reads live as long as cairo's reference to them: cairo...
-- [readmenator-agent/KB_src_p16.md](md/readmenator-agent/KB_src_p16.md): Doc: cieqspan: #include <stdint.h> #include <stdlib.h> #include <string.h> static int isws(char c)...
+- [readmenator-agent/KB_src_p16.md](md/readmenator-agent/KB_src_p16.md): Doc: wxssrc: Where an extension's files come from: its directory, or the ZIP of a .xpi/.crx/.zip ...
 
 ## Project Docs
 

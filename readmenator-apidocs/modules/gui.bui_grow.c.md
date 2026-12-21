@@ -70,6 +70,6 @@ Spends `extra` px of new cross space inside the recorded flex container [`cont_i
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`grow_container`](#grow_container) (gui/bui_shared.h:308).
+> **Inherited:** Documentation from [`grow_container`](#grow_container) (gui/bui_shared.h:309).
 
 ---

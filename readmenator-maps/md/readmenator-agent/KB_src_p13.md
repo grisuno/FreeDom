@@ -177,18 +177,18 @@ static void sf_guard_init(fetch_ctx *ctx, cons...`
   - `button` (function, line 247) `static stp_item *button(builder *b, flow *f, stp_act act, int arg, const char *label)`
   - `field` (function, line 252) `static void field(builder *b, stp_field id, const char *label, const char *placeholder)`
   - `cat_general` (function, line 263) `static void cat_general(builder *b)`
-  - `cat_sites` (function, line 289) `static void cat_sites(builder *b)`
-  - `cat_privacy` (function, line 339) `static void cat_privacy(builder *b)`
-  - `cat_network` (function, line 368) `static void cat_network(builder *b)`
-  - `cat_identity` (function, line 382) `static void cat_identity(builder *b)`
-  - `cat_extensions` (function, line 405) `static void cat_extensions(builder *b)`
-  - `cat_about` (function, line 425) `static void cat_about(builder *b)`
-  - `build_cat` (function, line 450) `static void build_cat(builder *b, stp_cat c)`
-  - `sane` (function, line 464) `static double sane(double v)`
-  - `stp_build` (function, line 466) `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout ...`
-  - `stp_hit` (function, line 513) `const stp_item *stp_hit(const stp_layout *l, double x, double y)`
-  - `stp_step` (function, line 524) `int stp_step(const stp_layout *l, int from, int dir)`
-  - `stp_find` (function, line 535) `int stp_find(const stp_layout *l, stp_act act, int arg)`
+  - `cat_sites` (function, line 298) `static void cat_sites(builder *b)`
+  - `cat_privacy` (function, line 348) `static void cat_privacy(builder *b)`
+  - `cat_network` (function, line 377) `static void cat_network(builder *b)`
+  - `cat_identity` (function, line 391) `static void cat_identity(builder *b)`
+  - `cat_extensions` (function, line 414) `static void cat_extensions(builder *b)`
+  - `cat_about` (function, line 434) `static void cat_about(builder *b)`
+  - `build_cat` (function, line 459) `static void build_cat(builder *b, stp_cat c)`
+  - `sane` (function, line 473) `static double sane(double v)`
+  - `stp_build` (function, line 475) `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout ...`
+  - `stp_hit` (function, line 522) `const stp_item *stp_hit(const stp_layout *l, double x, double y)`
+  - `stp_step` (function, line 533) `int stp_step(const stp_layout *l, int from, int dir)`
+  - `stp_find` (function, line 544) `int stp_find(const stp_layout *l, stp_act act, int arg)`
   - `PAD_PAGE` (macro, line 14) `#define PAD_PAGE`
   - `PAD_CARD` (macro, line 15) `#define PAD_CARD`
   - `PAD_CARD_Y` (macro, line 16) `#define PAD_CARD_Y`

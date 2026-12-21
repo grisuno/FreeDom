@@ -74,40 +74,41 @@ Previous: [KB_include_p7.md](KB_include_p7.md)
 - Layer: presentation
 - Language: h
 - Symbols:
-  - `stp_rect` (struct, line 110)
-  - `stp_item` (struct, line 113)
-  - `stp_state` (struct, line 126)
-  - `stp_layout` (struct, line 150)
-  - `stp_cat` (enum, line 25)
-  - `stp_theme` (enum, line 36)
-  - `stp_js` (enum, line 37)
-  - `stp_list` (enum, line 40)
-  - `stp_opt` (enum, line 43)
-  - `stp_field` (enum, line 61)
-  - `stp_act` (enum, line 73)
-  - `stp_kind` (enum, line 92)
-  - `stp_font` (enum, line 105)
-  - `h` (type_alias, line 109) `typedef struct stp_rect { double x, y, w, h;`
-  - `kind` (type_alias, line 113) `typedef struct stp_item { stp_kind kind;`
-  - `cat` (type_alias, line 126) `typedef struct stp_state { stp_cat cat;`
-  - `it` (type_alias, line 149) `typedef struct stp_layout { stp_item it[STP_MAX_ITEMS];`
-  - `stp_build` (function, line 158) `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);`
-  - `stp_hit` (function, line 162) `const stp_item *stp_hit(const stp_layout *l, double x, double y);`
-  - `stp_step` (function, line 166) `int stp_step(const stp_layout *l, int from, int dir);`
-  - `stp_find` (function, line 169) `int stp_find(const stp_layout *l, stp_act act, int arg);`
-  - `stp_wrap` (function, line 173) `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);`
-  - `stp_line_h` (function, line 176) `double stp_line_h(stp_font f);`
-  - `stp_cat_name` (function, line 182) `const char *stp_cat_name(stp_cat c);`
-  - `stp_cat_title` (function, line 183) `const char *stp_cat_title(stp_cat c);`
-  - `stp_list_file` (function, line 186) `const char *stp_list_file(stp_list l);`
+  - `stp_rect` (struct, line 112)
+  - `stp_item` (struct, line 115)
+  - `stp_state` (struct, line 128)
+  - `stp_layout` (struct, line 156)
+  - `stp_cat` (enum, line 26)
+  - `stp_theme` (enum, line 37)
+  - `stp_js` (enum, line 38)
+  - `stp_list` (enum, line 41)
+  - `stp_opt` (enum, line 44)
+  - `stp_field` (enum, line 62)
+  - `stp_act` (enum, line 74)
+  - `stp_kind` (enum, line 94)
+  - `stp_font` (enum, line 107)
+  - `h` (type_alias, line 111) `typedef struct stp_rect { double x, y, w, h;`
+  - `kind` (type_alias, line 115) `typedef struct stp_item { stp_kind kind;`
+  - `cat` (type_alias, line 128) `typedef struct stp_state { stp_cat cat;`
+  - `it` (type_alias, line 155) `typedef struct stp_layout { stp_item it[STP_MAX_ITEMS];`
+  - `stp_build` (function, line 164) `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);`
+  - `stp_hit` (function, line 168) `const stp_item *stp_hit(const stp_layout *l, double x, double y);`
+  - `stp_step` (function, line 172) `int stp_step(const stp_layout *l, int from, int dir);`
+  - `stp_find` (function, line 175) `int stp_find(const stp_layout *l, stp_act act, int arg);`
+  - `stp_wrap` (function, line 179) `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);`
+  - `stp_line_h` (function, line 182) `double stp_line_h(stp_font f);`
+  - `stp_cat_name` (function, line 188) `const char *stp_cat_name(stp_cat c);`
+  - `stp_cat_title` (function, line 189) `const char *stp_cat_title(stp_cat c);`
+  - `stp_list_file` (function, line 192) `const char *stp_list_file(stp_list l);`
   - `FREEDOM_SETTINGS_PAGE_H` (macro, line 2) `#define FREEDOM_SETTINGS_PAGE_H`
   - `STP_MAX_ITEMS` (macro, line 17) `#define STP_MAX_ITEMS`
   - `STP_MAX_HOSTS` (macro, line 18) `#define STP_MAX_HOSTS`
   - `STP_MAX_EXTS` (macro, line 19) `#define STP_MAX_EXTS`
-  - `STP_SIDE_W` (macro, line 20) `#define STP_SIDE_W`
-  - `STP_SIDE_NARROW` (macro, line 21) `#define STP_SIDE_NARROW`
-  - `STP_COMPACT_W` (macro, line 22) `#define STP_COMPACT_W`
-  - `STP_COLUMN_W` (macro, line 23) `#define STP_COLUMN_W`
+  - `STP_MAX_ENGINES` (macro, line 20) `#define STP_MAX_ENGINES`
+  - `STP_SIDE_W` (macro, line 21) `#define STP_SIDE_W`
+  - `STP_SIDE_NARROW` (macro, line 22) `#define STP_SIDE_NARROW`
+  - `STP_COMPACT_W` (macro, line 23) `#define STP_COMPACT_W`
+  - `STP_COLUMN_W` (macro, line 24) `#define STP_COLUMN_W`
 - Imported by: `fuzz/fuzz_settings_page.c`, `gui/bui_window.h`, `src/settings_page.c`, `tests/test_settings_page.c`
 
 ## include/sha2.h

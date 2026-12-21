@@ -1,6 +1,6 @@
 # src: ext_api
 
-*Community 4 | 44 files | cohesion 0.66*
+*Community 5 | 44 files | cohesion 0.66*
 
 ## Definition
 
@@ -91,7 +91,7 @@ This community groups 44 file(s) rooted at `src` with dominant language c (cohes
 
 ## Connections
 
-- [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_ext_api.c imports include/css.h.
+- [EXTRACTED] depends_on community 5 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_ext_api.c imports include/css.h.
 
 ## Risks
 

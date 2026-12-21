@@ -85,7 +85,7 @@ typedef struct prefs_state { int theme_mode;
 
 ### `prefs_init`
 
-`function` | [include/prefs.h:69](../../include/prefs.h#L69)
+`function` | [include/prefs.h:70](../../include/prefs.h#L70)
 
 ```c
 void prefs_init(prefs_state *p);
@@ -109,7 +109,7 @@ NULL-safe.
 
 ### `prefs_free`
 
-`function` | [include/prefs.h:72](../../include/prefs.h#L72)
+`function` | [include/prefs.h:73](../../include/prefs.h#L73)
 
 ```c
 void prefs_free(prefs_state *p);
@@ -133,7 +133,7 @@ Idempotent; NULL-safe.
 
 ### `free`
 
-`function` | [include/prefs.h:75](../../include/prefs.h#L75)
+`function` | [include/prefs.h:76](../../include/prefs.h#L76)
 
 ```c
 * free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);
@@ -149,7 +149,7 @@ Idempotent; NULL-safe.
 
 ### `prefs_bookmark_index`
 
-`function` | [include/prefs.h:85](../../include/prefs.h#L85)
+`function` | [include/prefs.h:86](../../include/prefs.h#L86)
 
 ```c
 int prefs_bookmark_index(const prefs_state *p, const char *url);
@@ -174,7 +174,7 @@ NULL-safe.
 
 ### `prefs_suggest`
 
-`function` | [include/prefs.h:104](../../include/prefs.h#L104)
+`function` | [include/prefs.h:105](../../include/prefs.h#L105)
 
 ```c
 int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows);
@@ -204,7 +204,7 @@ Priority: bookmark-prefix, history-prefix, bookmark-substring (URL or title), hi
 
 ### `anyway`
 
-`function` | [include/prefs.h:109](../../include/prefs.h#L109)
+`function` | [include/prefs.h:110](../../include/prefs.h#L110)
 
 ```c
 * page is rendered by the normal confined pipeline anyway (defence in depth). * *out is owned (free());

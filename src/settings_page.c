@@ -277,6 +277,15 @@ static void cat_general(builder *b) {
     opt(b, STP_OPT_SMOOTH, "Smooth scrolling", NULL);
     close_group(b);
 
+    if (s->engines != NULL && s->n_engines > 0) {
+        open_group(b, "Search engine", "What the address bar searches when you type words instead of an address.");
+        for (size_t e = 0; e < s->n_engines && e < STP_MAX_ENGINES; ++e)
+            if (s->engines[e] != NULL)
+                choice(b, STP_K_RADIO, STP_ACT_ENGINE, (int)e, s->engine == (int)e, s->engines[e], NULL);
+        text_row(b, STP_K_HINT, STP_FONT_SMALL, s->engine_note);
+        close_group(b);
+    }
+
     open_group(b, "Zoom", NULL);
     flow f = flow_open(b);
     (void)button(b, &f, STP_ACT_ZOOM, -1, "-");

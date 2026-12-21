@@ -1,6 +1,6 @@
 # `src/pv_links.c`
 
-> Source: [src/pv_links.c:1](../../src/pv_links.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
+> Source: [src/pv_links.c:1](../../src/pv_links.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
 
 ## Contents
 
@@ -51,8 +51,6 @@ void pv_links_clear(pv_links *l)
 int pv_links_href(pv_links *l, const char *href, size_t len)
 ```
 
-Interns one href: its index, or -1 (empty, over FC_LINK_HREF_MAX, table full, out of memory).
-
 **Parameters**
 
 | Name | Type | Default | Description |
@@ -63,11 +61,9 @@ Interns one href: its index, or -1 (empty, over FC_LINK_HREF_MAX, table full, ou
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_links_href`](#pv_links_href) (include/page_view.h:1436).
-
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`pv_links_copy`](#pv_links_copy)
+*Called by:* [`pv_link_table`](src.pv_container.c.md#pv_link_table), [`pv_links_copy`](#pv_links_copy)
 
 ---
 
@@ -95,7 +91,7 @@ Says that `node` belongs to the hyperlink of that index.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_links_add`](#pv_links_add) (include/page_view.h:1438).
+> **Inherited:** Documentation from [`pv_links_add`](#pv_links_add) (include/page_view.h:1447).
 
 *Called by:* [`pv_links_copy`](#pv_links_copy)
 
@@ -122,7 +118,7 @@ The href `node` navigates to, or NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`pv_links_find`](#pv_links_find) (include/page_view.h:1440).
+> **Inherited:** Documentation from [`pv_links_find`](#pv_links_find) (include/page_view.h:1449).
 
 ---
 

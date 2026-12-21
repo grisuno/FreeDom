@@ -394,7 +394,17 @@ int dom_is_connected(const dom_index *idx, dom_node_id node) {
     return idx != NULL && valid_el(idx, node) && node_in_document(idx->nodes[node]);
 }
 
+static dom_node_id connected_by_id(const dom_index *idx, const char *id, int tree_only);
+
 dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id) {
+    return connected_by_id(idx, id, 0);
+}
+
+dom_node_id dom_get_tree_by_id(const dom_index *idx, const char *id) {
+    return connected_by_id(idx, id, 1);
+}
+
+static dom_node_id connected_by_id(const dom_index *idx, const char *id, int tree_only) {
     if (idx == NULL || id == NULL) return DOM_NODE_NONE;
     const sm_entry *e = sm_find(&idx->by_id, id, strlen(id));
     if (e == NULL) return DOM_NODE_NONE;
@@ -403,6 +413,7 @@ dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id) {
     for (size_t i = 0; i < e->count; ++i) {
         dom_node_id h = e->ids[i];
         if (!valid_el(idx, h) || !node_in_document(idx->nodes[h])) continue;
+        if (tree_only && dom_in_shadow_tree(idx, h)) continue;
         if (live++ == 0) first = h;
     }
     if (live <= 1) return first;
@@ -412,7 +423,7 @@ dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id) {
         dom_node_id h = id_of(idx, w);
         if (h == DOM_NODE_NONE) continue;
         for (size_t i = 0; i < e->count; ++i)
-            if (e->ids[i] == h && node_in_document(w)) return h;
+            if (e->ids[i] == h && node_in_document(w) && !(tree_only && dom_in_shadow_tree(idx, h))) return h;
     }
     return first;
 }
@@ -526,10 +537,29 @@ static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_
  * document order, matching against the parsed list. When find_first, returns the
  * first matching handle; otherwise fills out[] up to cap, sets *total to the full
  * count (may exceed cap), and returns DOM_NODE_NONE. */
+/* node_next, without entering a shadow root's top-level node below root (it and its subtree are
+ * another tree). */
+static lxb_dom_node_t *node_next_tree(lxb_dom_node_t *node, const lxb_dom_node_t *root) {
+    if (node->first_child != NULL) {
+        lxb_dom_node_t *c = node->first_child;
+        while (c != NULL && ft_is_top(c)) c = c->next;
+        if (c != NULL) return c;
+    }
+    for (;;) {
+        while (node != root && node->next == NULL) {
+            if (node->parent == NULL) return NULL;
+            node = node->parent;
+        }
+        if (node == root) return NULL;
+        node = node->next;
+        if (!ft_is_top(node)) return node;
+    }
+}
+
 static dom_node_id qs_walk(const dom_index *idx, dom_node_id root,
                            const css_sel *sels, size_t nsel,
                            dom_node_id *out, size_t cap, size_t *total,
-                           int find_first) {
+                           int find_first, int tree_only) {
     if (total != NULL) *total = 0;
     lxb_dom_node_t *walk_root, *start;
     if (root == DOM_NODE_NONE) {
@@ -539,10 +569,12 @@ static dom_node_id qs_walk(const dom_index *idx, dom_node_id root,
     } else {
         if (!valid_el(idx, root)) return DOM_NODE_NONE;
         walk_root = idx->nodes[root];
-        start = node_next(walk_root, walk_root);   /* element scope: descendants only */
+        start = tree_only ? node_next_tree(walk_root, walk_root)   /* element scope: descendants only */
+                          : node_next(walk_root, walk_root);
     }
     size_t cnt = 0;
-    for (lxb_dom_node_t *cn = start; cn != NULL; cn = node_next(cn, walk_root)) {
+    for (lxb_dom_node_t *cn = start; cn != NULL;
+         cn = tree_only ? node_next_tree(cn, walk_root) : node_next(cn, walk_root)) {
         if (cn->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
         if (!node_matches_any(cn, sels, nsel, root == DOM_NODE_NONE ? NULL : walk_root)) continue;
         dom_node_id id = id_of(idx, cn);
@@ -561,7 +593,33 @@ dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
     css_sel sels[DOM_QS_MAX_SELECTORS];
     size_t nsel = parse_selector_list(selector, sels, DOM_QS_MAX_SELECTORS);
     if (nsel == 0) return DOM_NODE_NONE;
-    return qs_walk(idx, root, sels, nsel, NULL, 0, NULL, 1);
+    return qs_walk(idx, root, sels, nsel, NULL, 0, NULL, 1, 0);
+}
+
+dom_node_id dom_tree_query_selector(const dom_index *idx, dom_node_id root, const char *selector) {
+    if (idx == NULL || selector == NULL) return DOM_NODE_NONE;
+    css_sel sels[DOM_QS_MAX_SELECTORS];
+    size_t nsel = parse_selector_list(selector, sels, DOM_QS_MAX_SELECTORS);
+    if (nsel == 0) return DOM_NODE_NONE;
+    return qs_walk(idx, root, sels, nsel, NULL, 0, NULL, 1, 1);
+}
+
+size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root,
+                                   const char *selector, dom_node_id *out, size_t cap) {
+    if (idx == NULL || selector == NULL) return 0;
+    css_sel sels[DOM_QS_MAX_SELECTORS];
+    size_t nsel = parse_selector_list(selector, sels, DOM_QS_MAX_SELECTORS);
+    if (nsel == 0) return 0;
+    size_t total = 0;
+    (void)qs_walk(idx, root, sels, nsel, out, cap, &total, 0, 1);
+    return total;
+}
+
+int dom_in_shadow_tree(const dom_index *idx, dom_node_id node) {
+    if (!valid(idx, node)) return 0;
+    for (const lxb_dom_node_t *n = idx->nodes[node]; n != NULL; n = n->parent)
+        if (ft_is_top(n)) return 1;
+    return 0;
 }
 
 size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
@@ -571,7 +629,7 @@ size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
     size_t nsel = parse_selector_list(selector, sels, DOM_QS_MAX_SELECTORS);
     if (nsel == 0) return 0;
     size_t total = 0;
-    (void)qs_walk(idx, root, sels, nsel, out, cap, &total, 0);
+    (void)qs_walk(idx, root, sels, nsel, out, cap, &total, 0, 0);
     return total;
 }
 
@@ -692,6 +750,61 @@ size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
     return count;
 }
 
+/* Shadow content mirrored under a host (flat_tree.h) is another tree: a host's text and markup are
+ * its light tree's (DOM 4.4, HTML 8.5). The mirrored top-level nodes of the subtree are taken out,
+ * the ordinary Lexbor path runs, and they go back where they were (reverse order, so each one's
+ * recorded next sibling is already back). A subtree without them is untouched. */
+typedef struct { lxb_dom_node_t *n, *parent, *next; } top_slot;
+
+static int tops_take(lxb_dom_node_t *root, top_slot **out, size_t *count) {
+    *out = NULL;
+    *count = 0;
+    size_t cap = 0;
+    lxb_dom_node_t *c = root->first_child;
+    while (c != NULL) {
+        if (ft_is_top(c)) {
+            if (*count == cap) {
+                size_t ncap = cap ? cap * 2 : 8;
+                if (ncap > SIZE_MAX / sizeof **out) return -1;
+                top_slot *g = (top_slot *)realloc(*out, ncap * sizeof **out);
+                if (g == NULL) return -1;
+                *out = g;
+                cap = ncap;
+            }
+            (*out)[(*count)++] = (top_slot){ c, c->parent, c->next };
+            lxb_dom_node_t *skip = c;               /* its subtree goes with it */
+            while (skip != root && skip->next == NULL) skip = skip->parent;
+            c = (skip == root) ? NULL : skip->next;
+            continue;
+        }
+        c = node_next(c, root);
+        if (c == root) c = NULL;
+    }
+    for (size_t i = 0; i < *count; ++i) lxb_dom_node_remove((*out)[i].n);
+    return 0;
+}
+
+static void tops_restore(top_slot *t, size_t count) {
+    for (size_t i = count; i-- > 0;) {
+        if (t[i].next != NULL) lxb_dom_node_insert_before(t[i].next, t[i].n);
+        else lxb_dom_node_insert_child(t[i].parent, t[i].n);
+    }
+    free(t);
+}
+
+const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len) {
+    if (len != NULL) *len = 0;
+    if (!valid(idx, node)) return NULL;
+    top_slot *t = NULL;
+    size_t n = 0;
+    if (tops_take(idx->nodes[node], &t, &n) != 0) { free(t); return NULL; }
+    if (n == 0) { free(t); return dom_text_content(idx, node, len); }
+    /* Either a copy in the scratch or a borrowed text child: both outlive the restore (nothing is freed). */
+    const char *r = dom_text_content(idx, node, len);
+    tops_restore(t, n);
+    return r;
+}
+
 const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len) {
     if (len != NULL) *len = 0;
     if (!valid(idx, node)) return NULL;
@@ -747,11 +860,13 @@ dom_status dom_set_text_content(dom_index *idx, dom_node_id node,
     if (el->type != LXB_DOM_NODE_TYPE_ELEMENT) return DOM_ERR_NULL_ARG;
 
     /* Detach (not destroy) every child so any index handle into the removed subtree
-     * stays a valid pointer (it just leaves the rendered tree). */
-    lxb_dom_node_t *c = el->first_child;
+     * stays a valid pointer (it just leaves the rendered tree). A mirrored shadow node is not a
+     * child of the host (flat_tree.h): it stays, and the new text goes before it. */
+    lxb_dom_node_t *c = el->first_child, *first_top = NULL;
     while (c != NULL) {
         lxb_dom_node_t *next = c->next;
-        lxb_dom_node_remove(c);
+        if (ft_is_top(c)) { if (first_top == NULL) first_top = c; }
+        else lxb_dom_node_remove(c);
         c = next;
     }
 
@@ -761,7 +876,8 @@ dom_status dom_set_text_content(dom_index *idx, dom_node_id node,
             lxb_dom_document_create_text_node(el->owner_document,
                                               (const lxb_char_t *)text, len);
         if (t == NULL) return DOM_ERR_OOM;
-        lxb_dom_node_insert_child(el, lxb_dom_interface_node(t));
+        if (first_top != NULL) lxb_dom_node_insert_before(first_top, lxb_dom_interface_node(t));
+        else lxb_dom_node_insert_child(el, lxb_dom_interface_node(t));
     }
     return DOM_OK;
 }
@@ -1004,8 +1120,12 @@ dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,
     if (out_len != NULL) *out_len = 0;
     if (!valid_el(idx, node) || out == NULL || out_len == NULL) return DOM_ERR_NULL_ARG;
 
+    top_slot *tops = NULL;
+    size_t ntops = 0;
+    if (tops_take(idx->nodes[node], &tops, &ntops) != 0) { free(tops); return DOM_ERR_OOM; }
     ih_acc a = { NULL, NULL, 0, 0, 0 };
     lxb_status_t st = lxb_html_serialize_deep_cb(idx->nodes[node], ih_append, &a);
+    tops_restore(tops, ntops);
     size_t total = a.total;
     int ov = a.overflow;
     if (st != LXB_STATUS_OK || total == 0) {
@@ -1134,6 +1254,40 @@ dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev) {
     if (!valid(idx, node)) return DOM_NODE_NONE;
     lxb_dom_node_t *s = prev ? idx->nodes[node]->prev : idx->nodes[node]->next;
     while (s != NULL && char_kind(s) == DOM_KIND_NONE) s = prev ? s->prev : s->next;
+    return handle_of(idx, s);
+}
+
+/* Tree-local navigation (spec/js_dom.md 7k.3): a shadow root's top-level nodes are mirrored under
+ * the host to be painted, but in the DOM they are not its children; a node's siblings are the ones
+ * of its own tree. The plain functions above keep piercing for the engine's own walks. */
+static int same_tree(const lxb_dom_node_t *a, const lxb_dom_node_t *b) {
+    return ft_is_top(a) == ft_is_top(b);
+}
+
+/* The first node from c (walking back or forward) that is in the host's own tree and of the asked kind. */
+static lxb_dom_node_t *tree_step(lxb_dom_node_t *c, int back, int elements) {
+    while (c != NULL && (ft_is_top(c) || (elements ? c->type != LXB_DOM_NODE_TYPE_ELEMENT
+                                                   : char_kind(c) == DOM_KIND_NONE)))
+        c = back ? c->prev : c->next;
+    return c;
+}
+
+dom_node_id dom_tree_child_node(dom_index *idx, dom_node_id node, int last, int elements) {
+    if (!valid_el(idx, node)) return DOM_NODE_NONE;
+    lxb_dom_node_t *c = last ? idx->nodes[node]->last_child : idx->nodes[node]->first_child;
+    return handle_of(idx, tree_step(c, last, elements));
+}
+
+dom_node_id dom_tree_sibling_node(dom_index *idx, dom_node_id node, int prev, int elements) {
+    if (!valid(idx, node)) return DOM_NODE_NONE;
+    const lxb_dom_node_t *me = idx->nodes[node];
+    lxb_dom_node_t *s = prev ? me->prev : me->next;
+    for (;;) {
+        while (s != NULL && !same_tree(s, me)) s = prev ? s->prev : s->next;
+        if (s == NULL) return DOM_NODE_NONE;
+        if (elements ? s->type == LXB_DOM_NODE_TYPE_ELEMENT : char_kind(s) != DOM_KIND_NONE) break;
+        s = prev ? s->prev : s->next;
+    }
     return handle_of(idx, s);
 }
 

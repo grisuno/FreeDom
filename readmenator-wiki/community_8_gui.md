@@ -1,10 +1,10 @@
 # gui
 
-*Community 7 | 34 files | cohesion 0.89*
+*Community 8 | 34 files | cohesion 0.89*
 
 ## Definition
 
-This community groups 34 file(s) rooted at `gui` with dominant language c (cohesion 0.89). Central symbols: `ALIVE`, `BALANCE_MAX_LINES`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`, `FBW_COPY_BTN_H`, `FBW_COPY_BTN_W`, `FBW_GUTTER`, `FBW_H`. Core file: `gui/bui_shared.h` (481 symbols). Documented purpose: bui_border -- the four borders of a box (CSS Backgrounds 3 section 5)..
+This community groups 34 file(s) rooted at `gui` with dominant language c (cohesion 0.89). Central symbols: `ALIVE`, `BALANCE_MAX_LINES`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`, `FBW_COPY_BTN_H`, `FBW_COPY_BTN_W`, `FBW_GUTTER`, `FBW_H`. Core file: `gui/bui_shared.h` (484 symbols). Documented purpose: bui_border -- the four borders of a box (CSS Backgrounds 3 section 5)..
 
 ## Files
 
@@ -24,11 +24,11 @@ This community groups 34 file(s) rooted at `gui` with dominant language c (cohes
 | `gui/bui_events.c` | c | infrastructure | 38 | no |
 | `gui/bui_export.c` | c | utility | 35 | no |
 | `gui/bui_fetch.c` | c | utility | 50 | no |
-| `gui/bui_flow.c` | c | utility | 23 | no |
+| `gui/bui_flow.c` | c | utility | 25 | no |
 | `gui/bui_frame.c` | c | utility | 29 | no |
 | `gui/bui_freebug.c` | c | utility | 37 | no |
 | `gui/bui_grow.c` | c | utility | 5 | yes |
-| `gui/bui_hit.c` | c | utility | 42 | no |
+| `gui/bui_hit.c` | c | utility | 43 | no |
 | `gui/bui_items.c` | c | utility | 52 | no |
 | `gui/bui_keys.c` | c | utility | 48 | no |
 | `gui/bui_layout.h` | h | presentation | 86 | no |
@@ -76,10 +76,10 @@ This community groups 34 file(s) rooted at `gui` with dominant language c (cohes
 
 ## Connections
 
-- [EXTRACTED] depends_on community 7 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/dom_debug.h.
-- [EXTRACTED] depends_on community 8 <-> 7 (strength 0.9): Extracted import edge crosses communities: gui/bui_ext.c imports gui/bui_shared.h.
-- [EXTRACTED] depends_on community 7 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
-- [EXTRACTED] depends_on community 13 <-> 7 (strength 0.9): Extracted import edge crosses communities: gui/bui_settings.c imports gui/bui_shared.h.
+- [EXTRACTED] depends_on community 8 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/dom_debug.h.
+- [EXTRACTED] depends_on community 9 <-> 8 (strength 0.9): Extracted import edge crosses communities: gui/bui_ext.c imports gui/bui_shared.h.
+- [EXTRACTED] depends_on community 8 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
+- [EXTRACTED] depends_on community 12 <-> 8 (strength 0.9): Extracted import edge crosses communities: gui/bui_settings.c imports gui/bui_shared.h.
 
 ## Risks
 

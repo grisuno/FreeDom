@@ -1,6 +1,6 @@
 # src: text_shape
 
-*Community 5 | 36 files | cohesion 0.53*
+*Community 6 | 36 files | cohesion 0.53*
 
 ## Definition
 
@@ -91,7 +91,7 @@ This community groups 36 file(s) rooted at `src` with dominant language c (cohes
 
 ## Connections
 
-- [EXTRACTED] depends_on community 1 <-> 5 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/svg_paint.h.
+- [EXTRACTED] depends_on community 1 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/svg_paint.h.
 
 ## Risks
 

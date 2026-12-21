@@ -6,7 +6,7 @@ Previous: [KB_src_p7.md](KB_src_p7.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jd_method` (struct, line 511)
+  - `jd_method` (struct, line 513)
   - `jd_opaque_get` (function, line 29) `jd_opaque *jd_opaque_get(JSContext *ctx)`
   - `jd_idx` (function, line 33) `dom_index *jd_idx(JSContext *ctx)`
   - `jd_handle` (function, line 42) `int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out)`
@@ -16,122 +16,125 @@ Previous: [KB_src_p7.md](KB_src_p7.md)
   - `m_get_element_by_id` (function, line 61) `static JSValue m_get_element_by_id(JSContext *ctx, JSValueConst this_val,
                        ...`
   - `jd_query_list` (function, line 72) `static JSValue jd_query_list(JSContext *ctx, JSValueConst arg, int by_class)`
-  - `m_get_by_tag` (function, line 102) `static JSValue m_get_by_tag(JSContext *ctx, JSValueConst this_val,
+  - `m_get_by_tag` (function, line 104) `static JSValue m_get_by_tag(JSContext *ctx, JSValueConst this_val,
                             in...`
-  - `m_get_by_class` (function, line 108) `static JSValue m_get_by_class(JSContext *ctx, JSValueConst this_val,
+  - `m_get_by_class` (function, line 110) `static JSValue m_get_by_class(JSContext *ctx, JSValueConst this_val,
                             ...`
-  - `m_tag_name` (function, line 114) `static JSValue m_tag_name(JSContext *ctx, JSValueConst this_val,
+  - `m_tag_name` (function, line 116) `static JSValue m_tag_name(JSContext *ctx, JSValueConst this_val,
                           int ar...`
-  - `m_get_attribute` (function, line 124) `static JSValue m_get_attribute(JSContext *ctx, JSValueConst this_val,
+  - `m_get_attribute` (function, line 126) `static JSValue m_get_attribute(JSContext *ctx, JSValueConst this_val,
                            ...`
-  - `m_parent` (function, line 137) `static JSValue m_parent(JSContext *ctx, JSValueConst this_val,
+  - `m_parent` (function, line 139) `static JSValue m_parent(JSContext *ctx, JSValueConst this_val,
                         int argc, ...`
-  - `m_first_child` (function, line 145) `static JSValue m_first_child(JSContext *ctx, JSValueConst this_val,
+  - `m_first_child` (function, line 147) `static JSValue m_first_child(JSContext *ctx, JSValueConst this_val,
                              ...`
-  - `m_node_kind` (function, line 154) `static JSValue m_node_kind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_child_node` (function, line 161) `static JSValue m_child_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_sibling_node` (function, line 168) `static JSValue m_sibling_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_create_char` (function, line 176) `static JSValue m_create_char(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_next_sibling` (function, line 190) `static JSValue m_next_sibling(JSContext *ctx, JSValueConst this_val,
+  - `m_node_kind` (function, line 156) `static JSValue m_node_kind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_child_node` (function, line 163) `static JSValue m_child_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_sibling_node` (function, line 170) `static JSValue m_sibling_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_create_char` (function, line 178) `static JSValue m_create_char(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_next_sibling` (function, line 192) `static JSValue m_next_sibling(JSContext *ctx, JSValueConst this_val,
                             ...`
-  - `m_precedes` (function, line 198) `static JSValue m_precedes(JSContext *ctx, JSValueConst this_val,
+  - `m_precedes` (function, line 200) `static JSValue m_precedes(JSContext *ctx, JSValueConst this_val,
                           int ar...`
-  - `m_text_content` (function, line 209) `static JSValue m_text_content(JSContext *ctx, JSValueConst this_val,
+  - `m_text_content` (function, line 211) `static JSValue m_text_content(JSContext *ctx, JSValueConst this_val,
                             ...`
-  - `m_set_text` (function, line 219) `static JSValue m_set_text(JSContext *ctx, JSValueConst this_val,
+  - `m_set_text` (function, line 221) `static JSValue m_set_text(JSContext *ctx, JSValueConst this_val,
                           int ar...`
-  - `m_get_title` (function, line 233) `static JSValue m_get_title(JSContext *ctx, JSValueConst this_val,
+  - `m_get_title` (function, line 235) `static JSValue m_get_title(JSContext *ctx, JSValueConst this_val,
                            int ...`
-  - `m_set_title` (function, line 241) `static JSValue m_set_title(JSContext *ctx, JSValueConst this_val,
+  - `m_set_title` (function, line 243) `static JSValue m_set_title(JSContext *ctx, JSValueConst this_val,
                            int ...`
-  - `m_create_element` (function, line 254) `static JSValue m_create_element(JSContext *ctx, JSValueConst this_val,
+  - `m_create_element` (function, line 256) `static JSValue m_create_element(JSContext *ctx, JSValueConst this_val,
                           ...`
-  - `m_append_child` (function, line 266) `static JSValue m_append_child(JSContext *ctx, JSValueConst this_val,
+  - `m_append_child` (function, line 268) `static JSValue m_append_child(JSContext *ctx, JSValueConst this_val,
                             ...`
-  - `m_move_children` (function, line 277) `static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_take_template` (function, line 291) `static JSValue m_take_template(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_set_defined` (function, line 300) `static JSValue m_set_defined(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_clone_node` (function, line 308) `static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_insert_before` (function, line 318) `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,
+  - `m_move_children` (function, line 279) `static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_take_template` (function, line 293) `static JSValue m_take_template(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_set_defined` (function, line 302) `static JSValue m_set_defined(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_clone_node` (function, line 310) `static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_insert_before` (function, line 320) `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,
                            ...`
-  - `m_remove_child` (function, line 330) `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,
+  - `m_remove_child` (function, line 332) `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,
                             ...`
-  - `m_set_attribute` (function, line 339) `static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,
+  - `m_set_attribute` (function, line 341) `static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,
                            ...`
-  - `m_remove_attribute` (function, line 355) `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,
+  - `m_remove_attribute` (function, line 357) `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,
                         ...`
-  - `m_set_inner_html` (function, line 367) `static JSValue m_set_inner_html(JSContext *ctx, JSValueConst this_val,
+  - `m_set_inner_html` (function, line 369) `static JSValue m_set_inner_html(JSContext *ctx, JSValueConst this_val,
                           ...`
-  - `m_get_inner_html` (function, line 383) `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
+  - `m_get_inner_html` (function, line 385) `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
                           ...`
-  - `m_rect` (function, line 428) `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_computed` (function, line 451) `static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_focused` (function, line 471) `static JSValue m_focused(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_mutations` (function, line 489) `static JSValue m_mutations(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_query_selector` (function, line 520) `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
+  - `m_rect` (function, line 430) `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_computed` (function, line 453) `static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_focused` (function, line 473) `static JSValue m_focused(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_mutations` (function, line 491) `static JSValue m_mutations(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_query_selector` (function, line 522) `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
                           ...`
-  - `m_sel_ok` (function, line 534) `static JSValue m_sel_ok(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_query_selector_all` (function, line 547) `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
+  - `m_sel_ok` (function, line 536) `static JSValue m_sel_ok(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `query_all` (function, line 551) `static JSValue query_all(JSContext *ctx, JSValueConst *argv, int deep)`
+  - `m_query_selector_all` (function, line 585) `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
                       ...`
-  - `m_matches` (function, line 581) `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,
+  - `m_query_all_deep` (function, line 591) `static JSValue m_query_all_deep(JSContext *ctx, JSValueConst this_val,
+                          ...`
+  - `m_matches` (function, line 597) `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,
                          int argc...`
-  - `m_closest` (function, line 593) `static JSValue m_closest(JSContext *ctx, JSValueConst this_val,
+  - `m_closest` (function, line 609) `static JSValue m_closest(JSContext *ctx, JSValueConst this_val,
                          int argc...`
-  - `m_attr_names` (function, line 605) `static JSValue m_attr_names(JSContext *ctx, JSValueConst this_val,
+  - `m_attr_names` (function, line 621) `static JSValue m_attr_names(JSContext *ctx, JSValueConst this_val,
                             in...`
-  - `jd_is_mutator` (function, line 678) `static int jd_is_mutator(const char *name)`
-  - `jd_freeze_mutators` (function, line 684) `static int jd_freeze_mutators(JSContext *jsctx)`
-  - `attrNames` (function, line 790) `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so
+  - `jd_is_mutator` (function, line 695) `static int jd_is_mutator(const char *name)`
+  - `jd_freeze_mutators` (function, line 701) `static int jd_freeze_mutators(JSContext *jsctx)`
+  - `attrNames` (function, line 812) `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so
      * a missing '...`
-  - `js_env` (function, line 1604) `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the
+  - `js_env` (function, line 1628) `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the
  * document shim (uses...`
-  - `jd_install` (function, line 2053) `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)`
-  - `jd_rebind` (function, line 2141) `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)`
-  - `jd_flush_custom_elements` (function, line 2151) `void jd_flush_custom_elements(js_context *ctx)`
-  - `fails` (function, line 2172) `* cap is reached or an allocation fails (caller stops), else 0. */
+  - `jd_install` (function, line 2083) `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)`
+  - `jd_rebind` (function, line 2171) `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)`
+  - `jd_flush_custom_elements` (function, line 2181) `void jd_flush_custom_elements(js_context *ctx)`
+  - `fails` (function, line 2202) `* cap is reached or an allocation fails (caller stops), else 0. */
 static int cb_append(char **bu...`
-  - `jd_install_console` (function, line 2286) `jd_status jd_install_console(js_context *ctx, fb_buffer *log)`
-  - `jd_set_cookies` (function, line 2323) `jd_status jd_set_cookies(js_context *ctx, const char *cookies)`
-  - `jd_get_cookies` (function, line 2343) `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)`
-  - `jd_set_computed` (function, line 2366) `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)`
-  - `jd_set_geometry` (function, line 2377) `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)`
-  - `table` (function, line 718) `* a table (__dom.viewport() non-null);`
-  - `scripts` (function, line 1014) `* player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without...`
-  - `context` (function, line 1046) `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...`
-  - `line` (function, line 1080) `* Array apart in one line (Array.isArray, toString tag, `instanceof NodeList`). */ " var NLN=new WeakMap();`
-  - `enough` (function, line 1194) `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...`
-  - `ms` (function, line 1351) `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);`
-  - `cancels` (function, line 1577) `* cancels (HTML 4.10.5.4 legacy pre-activation);`
-  - `empty` (function, line 1596) `* inert: DOM interface constructors are empty (instanceof yields false, harmless);`
-  - `geometry` (function, line 1598) `* constant geometry (zero real leak);`
-  - `size` (function, line 1601) `* the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);`
+  - `jd_install_console` (function, line 2316) `jd_status jd_install_console(js_context *ctx, fb_buffer *log)`
+  - `jd_set_cookies` (function, line 2353) `jd_status jd_set_cookies(js_context *ctx, const char *cookies)`
+  - `jd_get_cookies` (function, line 2373) `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)`
+  - `jd_set_computed` (function, line 2396) `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)`
+  - `jd_set_geometry` (function, line 2407) `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)`
+  - `table` (function, line 740) `* a table (__dom.viewport() non-null);`
+  - `scripts` (function, line 1036) `* player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without...`
+  - `context` (function, line 1068) `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...`
+  - `line` (function, line 1102) `* Array apart in one line (Array.isArray, toString tag, `instanceof NodeList`). */ " var NLN=new WeakMap();`
+  - `enough` (function, line 1218) `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...`
+  - `ms` (function, line 1375) `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);`
+  - `cancels` (function, line 1601) `* cancels (HTML 4.10.5.4 legacy pre-activation);`
+  - `empty` (function, line 1620) `* inert: DOM interface constructors are empty (instanceof yields false, harmless);`
+  - `geometry` (function, line 1622) `* constant geometry (zero real leak);`
+  - `size` (function, line 1625) `* the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);`
   - `_GNU_SOURCE` (macro, line 10) `#define _GNU_SOURCE`
-  - `JD_COMPUTED_VALUE_MAX` (macro, line 445) `#define JD_COMPUTED_VALUE_MAX`
-  - `JD_QSA_INLINE` (macro, line 544) `#define JD_QSA_INLINE`
+  - `JD_COMPUTED_VALUE_MAX` (macro, line 447) `#define JD_COMPUTED_VALUE_MAX`
+  - `JD_QSA_INLINE` (macro, line 546) `#define JD_QSA_INLINE`
 - Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_adopt.h`, `include/js_cssom.h`, `include/js_cssrule.h`, `include/js_doc_all.h`, `include/js_dom.h`, `include/js_event_model.h`, `include/js_event_target.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_range.h`, `include/js_reflect.h`, `include/js_sandbox.h`, `include/js_url.h`, `include/sel_syntax.h`, `include/web_storage.h`, `src/js_custom_elements.h`, `src/js_dom_ext.h`, `src/js_dom_internal.h`, `src/js_location_internal.h`, `src/js_native_internal.h`
 
 ## src/js_dom_ext.c
 - Layer: utility
 - Language: c
 - Symbols:
-  - `id` (function, line 278) `* reddit and left hosts on a stale scope id (spec/js_dom.md 7k.1). */
+  - `id` (function, line 280) `* reddit and left hosts on a stale scope id (spec/js_dom.md 7k.1). */
     "  g.__shRoots=function()`
-  - `registration` (function, line 594) `* registration (options, attributeFilter, subtree) and delivered in one microtask. An
+  - `registration` (function, line 596) `* registration (options, attributeFilter, subtree) and delivered in one microtask. An
  * observer...`
-  - `run` (function, line 1436) `static int run(JSContext *ctx, const char *src, size_t len, const char *name)`
-  - `order` (function, line 1451) `* run in insertion order (HTML's "list of scripts that will execute in order as soon as
+  - `run` (function, line 1459) `static int run(JSContext *ctx, const char *src, size_t len, const char *name)`
+  - `order` (function, line 1474) `* run in insertion order (HTML's "list of scripts that will execute in order as soon as
  * possib...`
-  - `focus` (function, line 1519) `* focus() did nothing and activeElement was always <body>. */
+  - `focus` (function, line 1542) `* focus() did nothing and activeElement was always <body>. */
 static const char JDX_FOCUS_SHIM[] ...`
-  - `jdx_install` (function, line 1574) `int jdx_install(JSContext *ctx)`
-  - `jd_install_repl_api` (function, line 1584) `jd_status jd_install_repl_api(js_context *ctx)`
-  - `jd_set_repl_css` (function, line 1592) `jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)`
-  - `jd_install_geolocation` (function, line 1605) `jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)`
-  - `jd_install_indexeddb` (function, line 1624) `jd_status jd_install_indexeddb(js_context *ctx)`
+  - `jdx_install` (function, line 1604) `int jdx_install(JSContext *ctx)`
+  - `jd_install_repl_api` (function, line 1614) `jd_status jd_install_repl_api(js_context *ctx)`
+  - `jd_set_repl_css` (function, line 1622) `jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)`
+  - `jd_install_geolocation` (function, line 1635) `jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)`
+  - `jd_install_indexeddb` (function, line 1654) `jd_status jd_install_indexeddb(js_context *ctx)`
   - `identity` (function, line 109) `* identity (host/shadowRoot/mode preserved) but every mutation ALSO mirrors * into the host's light DOM via dom.*...`
-  - `one` (function, line 257) `* cascade parses one (spec/js_dom.md 7k.1). A root with no <style> yet keeps its own id. */ " var...`
-  - `cancels` (function, line 1109) `* toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);`
-  - `__async` (function, line 1493) `* The written value lives in __async (js_reflect);`
+  - `one` (function, line 259) `* cascade parses one (spec/js_dom.md 7k.1). A root with no <style> yet keeps its own id. */ " var...`
+  - `cancels` (function, line 1132) `* toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);`
+  - `__async` (function, line 1516) `* The written value lives in __async (js_reflect);`
 - Depends on: `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_ext.h`, `src/js_native_internal.h`
 
 ## src/js_dom_ext.h
@@ -303,12 +306,12 @@ static const char JDX_FOCUS_SHIM[] ...`
                             in...`
   - `m_host_fetch_async` (function, line 114) `static JSValue m_host_fetch_async(JSContext *ctx, JSValueConst this_val,
                         ...`
-  - `jd_install_xhr` (function, line 373) `jd_status jd_install_xhr(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx)`
-  - `jd_net_deliver` (function, line 377) `jd_status jd_net_deliver(js_context *ctx, int pos, int rc, int status, const char *body, size_t l...`
-  - `jd_install_xhr_ex` (function, line 400) `jd_status jd_install_xhr_ex(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx,
+  - `jd_install_xhr` (function, line 378) `jd_status jd_install_xhr(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx)`
+  - `jd_net_deliver` (function, line 382) `jd_status jd_net_deliver(js_context *ctx, int pos, int rc, int status, const char *body, size_t l...`
+  - `jd_install_xhr_ex` (function, line 405) `jd_status jd_install_xhr_ex(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx,
                    ...`
   - `send` (function, line 137) `* callbacks fire right after send();`
-  - `task` (function, line 349) `* current task (the page never waits on it);`
+  - `task` (function, line 354) `* current task (the page never waits on it);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_internal.h`, `src/js_native_internal.h`
 
@@ -484,7 +487,7 @@ static const char JDX_FOCUS_SHIM[] ...`
   - `jn_class_id` (function, line 16) `JSClassID jn_class_id(JSRuntime *rt, JSClassID *id)`
   - `jn_host_eval` (function, line 26) `JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name)`
   - `jn_css_ok` (function, line 36) `static JSValue jn_css_ok(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `jn_seal` (function, line 276) `int jn_seal(js_context *ctx)`
+  - `jn_seal` (function, line 287) `int jn_seal(js_context *ctx)`
   - `IMPL` (function, line 144) `* implementations move to IMPL (reached by the receiver's prototype chain), never seen by the page. * A page...`
   - `JN_SUPPORTS_MAX` (macro, line 14) `#define JN_SUPPORTS_MAX`
 - Depends on: `include/css.h`, `include/js_idl.h`, `include/js_native.h`, `src/js_idl_len.inc`, `src/js_idl_parent.inc`, `src/js_native_internal.h`

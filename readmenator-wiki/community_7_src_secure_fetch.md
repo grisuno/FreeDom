@@ -1,6 +1,6 @@
 # src: secure_fetch
 
-*Community 6 | 34 files | cohesion 0.70*
+*Community 7 | 34 files | cohesion 0.70*
 
 ## Definition
 
@@ -91,7 +91,7 @@ This community groups 34 file(s) rooted at `src` with dominant language c (cohes
 
 ## Connections
 
-- [EXTRACTED] depends_on community 1 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/identity.h.
+- [EXTRACTED] depends_on community 1 <-> 7 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/identity.h.
 
 ## Risks
 

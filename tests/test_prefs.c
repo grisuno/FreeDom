@@ -40,6 +40,7 @@ static void test_init_defaults(void **state) {
     assert_int_equal(p.smooth, 1);
     assert_int_equal(p.disk_cache, 1);
     assert_int_equal(p.impersonate, 0);
+    assert_int_equal(p.search_engine, 0);    /* DuckDuckGo */
     assert_int_equal(p.bookmarks_len, 0);
     assert_int_equal(p.history_len, 0);
     prefs_free(&p);
@@ -98,6 +99,7 @@ static void test_roundtrip(void **state) {
     p.smooth = 0;
     p.disk_cache = 0;
     p.impersonate = 1;
+    p.search_engine = 3;
     int added = -1;
     assert_int_equal(prefs_bookmark_toggle(&p, "https://example.com/a",
                                            "Example A", &added), PREFS_OK);
@@ -130,6 +132,7 @@ static void test_roundtrip(void **state) {
     assert_int_equal(q.smooth, 0);
     assert_int_equal(q.disk_cache, 0);
     assert_int_equal(q.impersonate, 1);
+    assert_int_equal(q.search_engine, 3);
     assert_int_equal(q.bookmarks_len, 2);
     assert_string_equal(q.bookmarks[0].url, "https://example.com/a");
     assert_string_equal(q.bookmarks[0].title, "Example A");
@@ -430,8 +433,28 @@ static void test_format_null_args(void **state) {
     prefs_free(&p);
 }
 
+static void test_search_engine_out_of_range_is_default(void **state) {
+    (void)state;
+    static const char *const bad[] = { "freedom-prefs 1\nsearch=-1\n", "freedom-prefs 1\nsearch=4\n",
+                                       "freedom-prefs 1\nsearch=99999999999\n" };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) {
+        prefs_state q;
+        prefs_init(&q);
+        (void)prefs_parse(bad[i], strlen(bad[i]), &q);
+        assert_int_equal(q.search_engine, 0);
+        prefs_free(&q);
+    }
+    prefs_state q;
+    prefs_init(&q);
+    const char *ok = "freedom-prefs 1\nsearch=1\n";
+    (void)prefs_parse(ok, strlen(ok), &q);
+    assert_int_equal(q.search_engine, 1);
+    prefs_free(&q);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_search_engine_out_of_range_is_default),
         cmocka_unit_test(test_init_defaults),
         cmocka_unit_test(test_roundtrip),
         cmocka_unit_test(test_identity_line_roundtrip_and_rejection),

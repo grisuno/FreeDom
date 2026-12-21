@@ -98,7 +98,7 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 ### `jn_seal`
 
-`function` | [src/js_native.c:276](../../src/js_native.c#L276)
+`function` | [src/js_native.c:287](../../src/js_native.c#L287)
 
 ```c
 int jn_seal(js_context *ctx)

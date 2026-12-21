@@ -1,8 +1,31 @@
-# Symbols (page 12 of 28)
+# Symbols (page 12 of 29)
 Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `cand_cmp` | function | `src/css_cascade.c:17` | `static int cand_cmp(const void *pa, const void *pb)` |
+| `cq_container_box` | function | `src/css_cascade.c:81` | `static void cq_container_box(const css_element *el, double *w, double *h)` |
+| `cq_resolve_text` | function | `src/css_cascade.c:94` | `static int cq_resolve_text(char *v, size_t cap, const css_element *el, const css_sheet *sheet)` |
+| `css_font_face_at` | function | `src/css_cascade.c:607` | `int css_font_face_at(const css_sheet *sheet, size_t i,                      char *family, size_t ...` |
+| `css_font_face_count` | function | `src/css_cascade.c:603` | `size_t css_font_face_count(const css_sheet *sheet)` |
+| `css_parse_inline` | function | `src/css_cascade.c:617` | `css_style css_parse_inline(const char *style, size_t len)` |
+| `css_resolve` | function | `src/css_cascade.c:547` | `css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,                   ...` |
+| `css_resolve_anim_keyframes` | function | `src/css_cascade.c:14` | `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);` |
+| `css_resolve_el` | function | `src/css_cascade.c:216` | `css_style css_resolve_el(const css_sheet *sheet, const css_element *el,                          ...` |
+| `css_resolve_el_ex` | function | `src/css_cascade.c:221` | `css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el,                       ...` |
+| `css_resolve_pseudo` | function | `src/css_cascade.c:237` | `css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)` |
+| `css_sheet_state_hit` | function | `src/css_cascade.c:637` | `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const css_element *el)` |
+| `css_sheet_uses_containers` | function | `src/css_cascade.c:621` | `int css_sheet_uses_containers(const css_sheet *sheet)` |
+| `css_sheet_uses_counters` | function | `src/css_cascade.c:629` | `int css_sheet_uses_counters(const css_sheet *sheet)` |
+| `fold_font_relative` | function | `src/css_cascade.c:185` | `static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,                          ...` |
+| `pseudo_of` | function | `src/css_cascade.c:228` | `static int pseudo_of(int which)` |
+| `resolve_core` | function | `src/css_cascade.c:248` | `static css_style resolve_core(const css_sheet *sheet, const css_element *el,                     ...` |
+| `CCH_ATTR_BUF` | macro | `src/css_chain.c:24` | `#define CCH_ATTR_BUF` |
+| `CCH_ATTR_SPILL_MAX` | macro | `src/css_chain.c:25` | `#define CCH_ATTR_SPILL_MAX` |
+| `CCH_CLASS_BUF` | macro | `src/css_chain.c:18` | `#define CCH_CLASS_BUF` |
+| `CCH_CLASS_SPILL_MAX` | macro | `src/css_chain.c:22` | `#define CCH_CLASS_SPILL_MAX` |
+| `CCH_ID_MAX` | macro | `src/css_chain.c:17` | `#define CCH_ID_MAX` |
+| `CCH_MAX_ATTRS` | macro | `src/css_chain.c:23` | `#define CCH_MAX_ATTRS` |
 | `CCH_MAX_CLASSES` | macro | `src/css_chain.c:19` | `#define CCH_MAX_CLASSES` |
 | `CCH_TAG_MAX` | macro | `src/css_chain.c:16` | `#define CCH_TAG_MAX` |
 | `capture_attrs` | function | `src/css_chain.c:107` | `static void capture_attrs(cch_node *node, lxb_dom_element_t *e)` |
@@ -473,28 +496,5 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `interp_len` | function | `src/css_internal.h:301` | `int interp_len(const char *v, int allow_auto, int *out);` |
 | `interp_lineheight` | function | `src/css_internal.h:309` | `int interp_lineheight(const char *v);` |
 | `interp_list_style_pos` | function | `src/css_internal.h:373` | `int interp_list_style_pos(const char *v);` |
-| `interp_liststyle` | function | `src/css_internal.h:328` | `int interp_liststyle(const char *v);` |
-| `interp_lp` | function | `src/css_internal.h:302` | `int interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm);` |
-| `interp_mix_blend_mode` | function | `src/css_internal.h:370` | `int interp_mix_blend_mode(const char *v);` |
-| `interp_object_fit` | function | `src/css_internal.h:372` | `int interp_object_fit(const char *v);` |
-| `interp_object_pos` | function | `src/css_internal.h:371` | `int interp_object_pos(const char *v);` |
-| `interp_opacity` | function | `src/css_internal.h:319` | `int interp_opacity(const char *v);` |
-| `interp_outline_style` | function | `src/css_internal.h:394` | `int interp_outline_style(const char *v);` |
-| `interp_overflow` | function | `src/css_internal.h:336` | `int interp_overflow(const char *v);` |
-| `interp_overflow_wrap` | function | `src/css_internal.h:341` | `int interp_overflow_wrap(const char *v);` |
-| `interp_overscroll_behavior` | function | `src/css_internal.h:380` | `int interp_overscroll_behavior(const char *v);` |
-| `interp_pointer_events` | function | `src/css_internal.h:352` | `int interp_pointer_events(const char *v);` |
-| `interp_position` | function | `src/css_internal.h:331` | `int interp_position(const char *v);` |
-| `interp_print_color_adjust` | function | `src/css_internal.h:368` | `int interp_print_color_adjust(const char *v);` |
-| `interp_resize` | function | `src/css_internal.h:377` | `int interp_resize(const char *v);` |
-| `interp_scroll_behavior` | function | `src/css_internal.h:378` | `int interp_scroll_behavior(const char *v);` |
-| `interp_style` | function | `src/css_internal.h:311` | `int interp_style(const char *v);` |
-| `interp_table_layout` | function | `src/css_internal.h:346` | `int interp_table_layout(const char *v);` |
-| `interp_tabsize` | function | `src/css_internal.h:323` | `int interp_tabsize(const char *v);` |
-| `interp_text_overflow` | function | `src/css_internal.h:339` | `int interp_text_overflow(const char *v);` |
-| `interp_text_rendering` | function | `src/css_internal.h:375` | `int interp_text_rendering(const char *v);` |
-| `interp_textdeco` | function | `src/css_internal.h:312` | `int interp_textdeco(const char *v);` |
-| `interp_textdeco_style` | function | `src/css_internal.h:324` | `int interp_textdeco_style(const char *v);` |
-| `interp_textdeco_thickness` | function | `src/css_internal.h:325` | `int interp_textdeco_thickness(const char *v);` |
 
 Next: [SYMBOLS_p13.md](SYMBOLS_p13.md)

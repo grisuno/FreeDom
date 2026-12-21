@@ -111,58 +111,61 @@ Imported by: `src/page_view.c`, `src/pv_container.c`, `src/pv_inline.c`, `src/pv
 - `apply_css_replaced_size` (function) `src/page_view_internal.h:651` `void apply_css_replaced_size(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache, int *iw, int *ih);`
 - `css_replaced_h_fixed` (function) `src/page_view_internal.h:653` `int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache);`
 - `nearest_ancestor_content_width` (function) `src/page_view_internal.h:655` `int nearest_ancestor_content_width(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet...`
-- `css_to_fx_justify` (function) `src/page_view_internal.h:659` `int css_to_fx_justify(css_justify j);`
-- `mono_generic_size` (function) `src/page_view_internal.h:660` `void mono_generic_size(const pv_text_ext *ext, int *font_scale);`
-- `flex_column_flows_as_block` (function) `src/page_view_internal.h:661` `int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache...`
-- `col_free_share` (function) `src/page_view_internal.h:663` `int col_free_share(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache *cache, int...`
-- `is_layout_container` (function) `src/page_view_internal.h:665` `int is_layout_container(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache *cache);`
-- `css_inline_boxdeco` (function) `src/page_view_internal.h:667` `int css_inline_boxdeco(const css_style *cs);`
-- `li_is_list_item` (function) `src/page_view_internal.h:668` `int li_is_list_item(const lxb_dom_node_t *li, const css_sheet *sheet, pv_style_cache *cache);`
-- `pv_deep_text_oof_before` (function) `src/page_view_internal.h:670` `int pv_deep_text_oof_before(lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);`
-- `pv_element_has_before` (function) `src/page_view_internal.h:672` `int pv_element_has_before(lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);`
-- `cap` (function) `src/page_view_internal.h:675` `* depth cap (the caller then keeps n's own run). */ int has_flow_content(const lxb_dom_node_t *n, const...`
-- `subtree_has_own_text` (function) `src/page_view_internal.h:678` `int subtree_has_own_text(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache...`
-- `media_has_source` (function) `src/page_view_internal.h:681` `int media_has_source(const lxb_dom_node_t *n);`
-- `element_is_content_leaf` (function) `src/page_view_internal.h:682` `int element_is_content_leaf(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);`
-- `resolve_context` (function) `src/page_view_internal.h:684` `void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, const char **href...`
-- `out` (function) `src/page_view_internal.h:697` `* attributes and display:none descendants left out (src/pv_svg_markup.c). NULL past * SV_MAX_INPUT /...`
-- `collapse_ws` (function) `src/page_view_internal.h:702` `char *collapse_ws(const char *s, size_t n);`
-- `pv_frame_marked` (function) `src/page_view_internal.h:703` `int pv_frame_marked(const lxb_dom_node_t *n);`
-- `parse_dim` (function) `src/page_view_internal.h:704` `int parse_dim(const lxb_char_t *s, size_t len);`
-- `srcset_best_url` (function) `src/page_view_internal.h:705` `void srcset_best_url(const lxb_char_t *srcset, size_t len, int slot_width, const char **out, size_t *out_len);`
-- `srcset_slot_width` (function) `src/page_view_internal.h:708` `int srcset_slot_width(const lxb_char_t *sizes, size_t slen, int viewport_w);`
-- `srcset_first_url` (function) `src/page_view_internal.h:710` `void srcset_first_url(const lxb_char_t *srcset, size_t len, const char **out, size_t *out_len);`
-- `find_body` (function) `src/page_view_internal.h:712` `lxb_dom_node_t *find_body(lxb_dom_node_t *root);`
-- `root_style_dup` (function) `src/page_view_internal.h:714` `char *root_style_dup(const pv_root_els *roots);`
-- `root_els_match` (function) `src/page_view_internal.h:715` `int root_els_match(void *ctx, const css_sel *sel);`
-- `collect_root_scope` (function) `src/page_view_internal.h:716` `char *collect_root_scope(lxb_dom_node_t *root);`
-- `acquire_page_sheet` (function) `src/page_view_internal.h:717` `shc_sheet *acquire_page_sheet(lxb_dom_node_t *root, const char *extern_css, size_t extern_len, int prefers_dark, int...`
-- `forms_free` (function) `src/page_view_internal.h:720` `void forms_free(form_table *ft);`
-- `attr_dup` (function) `src/page_view_internal.h:721` `char *attr_dup(lxb_dom_element_t *el, const char *name, size_t namelen);`
-- `forms_add` (function) `src/page_view_internal.h:722` `int forms_add(form_table *ft, const lxb_dom_node_t *node);`
-- `form_for` (function) `src/page_view_internal.h:723` `int form_for(const form_table *ft, const lxb_dom_node_t *n, const lxb_dom_node_t *base);`
-- `collect_text` (function) `src/page_view_internal.h:725` `char *collect_text(const lxb_dom_node_t *el);`
-- `control_chars` (function) `src/page_view_internal.h:727` `int control_chars(lxb_dom_element_t *el, const char *name);`
-- `describe_control` (function) `src/page_view_internal.h:728` `int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag, const lxb_dom_node_t *node, pv_input_type *out_type...`
-- `list_marker` (function) `src/page_view_internal.h:732` `void list_marker(int ordered, const lxb_dom_node_t *li, int list_style, char *out, size_t cap);`
-- `nearest_table` (function) `src/page_view_internal.h:735` `const lxb_dom_node_t *nearest_table(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const pv_flow_reg *fr);`
-- `nearest_row` (function) `src/page_view_internal.h:737` `const lxb_dom_node_t *nearest_row(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const pv_flow_reg *fr);`
-- `parent_is_table_internal` (function) `src/page_view_internal.h:739` `int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr);`
-- `cell_has_nested_table` (function) `src/page_view_internal.h:740` `int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr);`
-- `cell_span_attr` (function) `src/page_view_internal.h:741` `int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len, long max);`
-- `table_cell_pos` (function) `src/page_view_internal.h:743` `int table_cell_pos(pv_flow_reg *fr, const lxb_dom_node_t *table, const lxb_dom_node_t *cell, int *row, int *col);`
-- `cell_is_grid_item` (function) `src/page_view_internal.h:745` `int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base, pv_flow_reg *fr);`
-- `in_collected_cell` (function) `src/page_view_internal.h:747` `int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base, pv_flow_reg *fr);`
-- `table_columns` (function) `src/page_view_internal.h:749` `int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr);`
-- `in_hidden_subtree` (function) `src/page_view_internal.h:750` `int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache...`
-- `in_boilerplate_subtree` (function) `src/page_view_internal.h:753` `int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base);`
-- `in_closed_details_subtree` (function) `src/page_view_internal.h:754` `int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base);`
-- `annotate_replaced_run` (function) `src/page_view_internal.h:755` `void annotate_replaced_run(pv_view *v, pv_container_reg *reg, pv_item_track *items, pv_cont_info *cont, const...`
-- `pv_root_insets` (function) `src/page_view_internal.h:760` `void pv_root_insets(const css_style *body, int out[4]);`
-- `collect_page_css` (function) `src/page_view_internal.h:761` `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css, size_t extern_len, size_t *outlen);`
-- `pv_counters_pass` (function) `src/page_view_internal.h:763` `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache);`
-- `bg_from_inline` (function) `src/page_view_internal.h:764` `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block, const css_sheet *sheet, pv_style_cache *cache);`
-- `append_hidden_controls` (function) `src/page_view_internal.h:766` `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache *cache...`
+- `nearest_ancestor_definite_height` (function) `src/page_view_internal.h:660` `int nearest_ancestor_definite_height(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet...` -- double font_px, const css_sheet *sheet, pv_style_cache *cache); css_style cached_pseudo_style(lxb_dom_element_t *el...
+- `parse_pct_attr` (function) `src/page_view_internal.h:663` `int parse_pct_attr(const lxb_char_t *s, size_t len);` -- int subtree_is_oof(const lxb_dom_node_t *el, const css_sheet *sheet, pv_style_cache *cache); void...
+- `css_to_fx_justify` (function) `src/page_view_internal.h:664` `int css_to_fx_justify(css_justify j);`
+- `mono_generic_size` (function) `src/page_view_internal.h:665` `void mono_generic_size(const pv_text_ext *ext, int *font_scale);`
+- `flex_column_flows_as_block` (function) `src/page_view_internal.h:666` `int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache...`
+- `col_free_share` (function) `src/page_view_internal.h:668` `int col_free_share(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache *cache, int...`
+- `is_layout_container` (function) `src/page_view_internal.h:670` `int is_layout_container(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache *cache);`
+- `css_inline_boxdeco` (function) `src/page_view_internal.h:672` `int css_inline_boxdeco(const css_style *cs);`
+- `li_is_list_item` (function) `src/page_view_internal.h:673` `int li_is_list_item(const lxb_dom_node_t *li, const css_sheet *sheet, pv_style_cache *cache);`
+- `pv_deep_text_oof_before` (function) `src/page_view_internal.h:675` `int pv_deep_text_oof_before(lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);`
+- `pv_element_has_before` (function) `src/page_view_internal.h:677` `int pv_element_has_before(lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);`
+- `cap` (function) `src/page_view_internal.h:680` `* depth cap (the caller then keeps n's own run). */ int has_flow_content(const lxb_dom_node_t *n, const...`
+- `subtree_has_own_text` (function) `src/page_view_internal.h:683` `int subtree_has_own_text(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache...`
+- `media_has_source` (function) `src/page_view_internal.h:686` `int media_has_source(const lxb_dom_node_t *n);`
+- `element_is_content_leaf` (function) `src/page_view_internal.h:687` `int element_is_content_leaf(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);`
+- `resolve_context` (function) `src/page_view_internal.h:689` `void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, const char **href...`
+- `out` (function) `src/page_view_internal.h:702` `* attributes and display:none descendants left out (src/pv_svg_markup.c). NULL past * SV_MAX_INPUT /...`
+- `collapse_ws` (function) `src/page_view_internal.h:707` `char *collapse_ws(const char *s, size_t n);`
+- `pv_frame_marked` (function) `src/page_view_internal.h:708` `int pv_frame_marked(const lxb_dom_node_t *n);`
+- `parse_dim` (function) `src/page_view_internal.h:709` `int parse_dim(const lxb_char_t *s, size_t len);`
+- `srcset_best_url` (function) `src/page_view_internal.h:710` `void srcset_best_url(const lxb_char_t *srcset, size_t len, int slot_width, const char **out, size_t *out_len);`
+- `srcset_slot_width` (function) `src/page_view_internal.h:713` `int srcset_slot_width(const lxb_char_t *sizes, size_t slen, int viewport_w);`
+- `srcset_first_url` (function) `src/page_view_internal.h:715` `void srcset_first_url(const lxb_char_t *srcset, size_t len, const char **out, size_t *out_len);`
+- `find_body` (function) `src/page_view_internal.h:717` `lxb_dom_node_t *find_body(lxb_dom_node_t *root);`
+- `root_style_dup` (function) `src/page_view_internal.h:719` `char *root_style_dup(const pv_root_els *roots);`
+- `root_els_match` (function) `src/page_view_internal.h:720` `int root_els_match(void *ctx, const css_sel *sel);`
+- `collect_root_scope` (function) `src/page_view_internal.h:721` `char *collect_root_scope(lxb_dom_node_t *root);`
+- `acquire_page_sheet` (function) `src/page_view_internal.h:722` `shc_sheet *acquire_page_sheet(lxb_dom_node_t *root, const char *extern_css, size_t extern_len, int prefers_dark, int...`
+- `forms_free` (function) `src/page_view_internal.h:725` `void forms_free(form_table *ft);`
+- `attr_dup` (function) `src/page_view_internal.h:726` `char *attr_dup(lxb_dom_element_t *el, const char *name, size_t namelen);`
+- `forms_add` (function) `src/page_view_internal.h:727` `int forms_add(form_table *ft, const lxb_dom_node_t *node);`
+- `form_for` (function) `src/page_view_internal.h:728` `int form_for(const form_table *ft, const lxb_dom_node_t *n, const lxb_dom_node_t *base);`
+- `collect_text` (function) `src/page_view_internal.h:730` `char *collect_text(const lxb_dom_node_t *el);`
+- `control_chars` (function) `src/page_view_internal.h:732` `int control_chars(lxb_dom_element_t *el, const char *name);`
+- `describe_control` (function) `src/page_view_internal.h:733` `int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag, const lxb_dom_node_t *node, pv_input_type *out_type...`
+- `list_marker` (function) `src/page_view_internal.h:737` `void list_marker(int ordered, const lxb_dom_node_t *li, int list_style, char *out, size_t cap);`
+- `nearest_table` (function) `src/page_view_internal.h:740` `const lxb_dom_node_t *nearest_table(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const pv_flow_reg *fr);`
+- `nearest_row` (function) `src/page_view_internal.h:742` `const lxb_dom_node_t *nearest_row(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const pv_flow_reg *fr);`
+- `parent_is_table_internal` (function) `src/page_view_internal.h:744` `int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr);`
+- `cell_has_nested_table` (function) `src/page_view_internal.h:745` `int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr);`
+- `cell_span_attr` (function) `src/page_view_internal.h:746` `int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len, long max);`
+- `table_cell_pos` (function) `src/page_view_internal.h:748` `int table_cell_pos(pv_flow_reg *fr, const lxb_dom_node_t *table, const lxb_dom_node_t *cell, int *row, int *col);`
+- `cell_is_walked` (function) `src/page_view_internal.h:750` `int cell_is_walked(const lxb_dom_node_t *cell, pv_flow_reg *fr);`
+- `cell_is_grid_item` (function) `src/page_view_internal.h:751` `int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base, pv_flow_reg *fr);`
+- `in_collected_cell` (function) `src/page_view_internal.h:753` `int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base, pv_flow_reg *fr);`
+- `table_columns` (function) `src/page_view_internal.h:755` `int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr);`
+- `in_hidden_subtree` (function) `src/page_view_internal.h:756` `int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache...`
+- `in_boilerplate_subtree` (function) `src/page_view_internal.h:759` `int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base);`
+- `in_closed_details_subtree` (function) `src/page_view_internal.h:760` `int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base);`
+- `annotate_replaced_run` (function) `src/page_view_internal.h:761` `void annotate_replaced_run(pv_view *v, pv_container_reg *reg, pv_item_track *items, pv_cont_info *cont, const...`
+- `pv_root_insets` (function) `src/page_view_internal.h:766` `void pv_root_insets(const css_style *body, int out[4]);`
+- `collect_page_css` (function) `src/page_view_internal.h:767` `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css, size_t extern_len, size_t *outlen);`
+- `pv_counters_pass` (function) `src/page_view_internal.h:769` `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache);`
+- `bg_from_inline` (function) `src/page_view_internal.h:770` `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block, const css_sheet *sheet, pv_style_cache *cache);`
+- `append_hidden_controls` (function) `src/page_view_internal.h:772` `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache *cache...`
 
 ## src/pdf_export.c
 Depends on: `include/pdf_export.h`
@@ -250,33 +253,33 @@ Depends on: `include/import_map.h`, `include/prefetch.h`, `include/req_meta.h`, 
                     const ch...`
 
 ## src/prefs.c
-Depends on: `include/prefs.h`, `include/zoom.h`
-- `url_valid` (function) `src/prefs.c:26` `static int url_valid(const char *url)` -- A representable URL: 1..PREFS_MAX_URL-1 bytes, no control bytes, no DEL. * Space is allowed (local paths may carry...
-- `title_clean` (function) `src/prefs.c:39` `static char *title_clean(const char *src)` -- Copies src into a fresh buffer, mapping control bytes/DEL to ' ' and truncating to PREFS_MAX_TITLE bytes on a UTF-8...
-- `prefs_init` (function) `src/prefs.c:66` `void prefs_init(prefs_state *p)`
-- `prefs_free` (function) `src/prefs.c:76` `void prefs_free(prefs_state *p)`
-- `bookmark_push` (function) `src/prefs.c:93` `static prefs_status bookmark_push(prefs_state *p, const char *url, const char *title)` -- Appends a cleaned bookmark.
-- `history_push_back` (function) `src/prefs.c:111` `static prefs_status history_push_back(prefs_state *p, const char *url)` -- Appends a history entry at the BACK preserving document order (parser path; * the API path inserts at the front).
-- `prefs_bookmark_index` (function) `src/prefs.c:127` `int prefs_bookmark_index(const prefs_state *p, const char *url)`
-- `prefs_bookmark_toggle` (function) `src/prefs.c:134` `prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url,
+Depends on: `include/prefs.h`, `include/url.h`, `include/zoom.h`
+- `url_valid` (function) `src/prefs.c:27` `static int url_valid(const char *url)` -- A representable URL: 1..PREFS_MAX_URL-1 bytes, no control bytes, no DEL. * Space is allowed (local paths may carry...
+- `title_clean` (function) `src/prefs.c:40` `static char *title_clean(const char *src)` -- Copies src into a fresh buffer, mapping control bytes/DEL to ' ' and truncating to PREFS_MAX_TITLE bytes on a UTF-8...
+- `prefs_init` (function) `src/prefs.c:67` `void prefs_init(prefs_state *p)`
+- `prefs_free` (function) `src/prefs.c:77` `void prefs_free(prefs_state *p)`
+- `bookmark_push` (function) `src/prefs.c:94` `static prefs_status bookmark_push(prefs_state *p, const char *url, const char *title)` -- Appends a cleaned bookmark.
+- `history_push_back` (function) `src/prefs.c:112` `static prefs_status history_push_back(prefs_state *p, const char *url)` -- Appends a history entry at the BACK preserving document order (parser path; * the API path inserts at the front).
+- `prefs_bookmark_index` (function) `src/prefs.c:128` `int prefs_bookmark_index(const prefs_state *p, const char *url)`
+- `prefs_bookmark_toggle` (function) `src/prefs.c:135` `prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url,
                              ...`
-- `prefs_history_add` (function) `src/prefs.c:154` `prefs_status prefs_history_add(prefs_state *p, const char *url)`
-- `prefs_format` (function) `src/prefs.c:185` `prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len)`
-- `apply_kv` (function) `src/prefs.c:235` `static void apply_kv(prefs_state *out, const char *key, long val)` -- } for (size_t i = 0; i < p->history_len; ++i) { size_t space = cap - n; if (space == 0) break; int r = snprintf(buf...
-- `prefs_parse` (function) `src/prefs.c:254` `prefs_status prefs_parse(const char *text, size_t len, prefs_state *out)`
-- `ci_eq` (function) `src/prefs.c:320` `static int ci_eq(char a, char b)`
-- `ci_starts` (function) `src/prefs.c:326` `static int ci_starts(const char *s, const char *q)`
-- `ci_contains` (function) `src/prefs.c:334` `static int ci_contains(const char *s, const char *q)`
-- `url_prefix_match` (function) `src/prefs.c:343` `static int url_prefix_match(const char *url, const char *q)` -- Prefix match as the user types it: the raw URL, past the scheme, and past a * leading "www." ("wiki" hits...
-- `sugg_push` (function) `src/prefs.c:355` `static void sugg_push(char *out, size_t row_len, int max_rows, int *n,
+- `prefs_history_add` (function) `src/prefs.c:155` `prefs_status prefs_history_add(prefs_state *p, const char *url)`
+- `prefs_format` (function) `src/prefs.c:186` `prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len)`
+- `apply_kv` (function) `src/prefs.c:238` `static void apply_kv(prefs_state *out, const char *key, long val)` -- } for (size_t i = 0; i < p->history_len; ++i) { size_t space = cap - n; if (space == 0) break; int r = snprintf(buf...
+- `prefs_parse` (function) `src/prefs.c:258` `prefs_status prefs_parse(const char *text, size_t len, prefs_state *out)`
+- `ci_eq` (function) `src/prefs.c:324` `static int ci_eq(char a, char b)`
+- `ci_starts` (function) `src/prefs.c:330` `static int ci_starts(const char *s, const char *q)`
+- `ci_contains` (function) `src/prefs.c:338` `static int ci_contains(const char *s, const char *q)`
+- `url_prefix_match` (function) `src/prefs.c:347` `static int url_prefix_match(const char *url, const char *q)` -- Prefix match as the user types it: the raw URL, past the scheme, and past a * leading "www." ("wiki" hits...
+- `sugg_push` (function) `src/prefs.c:359` `static void sugg_push(char *out, size_t row_len, int max_rows, int *n,
                       cons...` -- Prefix match as the user types it: the raw URL, past the scheme, and past a * leading "www." ("wiki" hits...
-- `prefs_suggest` (function) `src/prefs.c:364` `int prefs_suggest(const prefs_state *p, const char *query,
+- `prefs_suggest` (function) `src/prefs.c:368` `int prefs_suggest(const prefs_state *p, const char *query,
                   char *out, size_t ro...`
-- `sb_put` (function) `src/prefs.c:389` `static void sb_put(sbuf *b, const char *s, size_t n)`
-- `sb_str` (function) `src/prefs.c:404` `static void sb_str(sbuf *b, const char *s)`
-- `sb_esc` (function) `src/prefs.c:407` `static void sb_esc(sbuf *b, const char *s)` -- while (nc < b->len + n + 1) nc *= 2; char *nd = (char *)realloc(b->data, nc); if (nd == NULL) { b->oom = 1; return...
-- `sb_link_item` (function) `src/prefs.c:420` `static void sb_link_item(sbuf *b, const char *url, const char *label)`
-- `prefs_bookmarks_page` (function) `src/prefs.c:428` `prefs_status prefs_bookmarks_page(const prefs_state *p, char **out, size_t *out_len)`
+- `sb_put` (function) `src/prefs.c:393` `static void sb_put(sbuf *b, const char *s, size_t n)`
+- `sb_str` (function) `src/prefs.c:408` `static void sb_str(sbuf *b, const char *s)`
+- `sb_esc` (function) `src/prefs.c:411` `static void sb_esc(sbuf *b, const char *s)` -- while (nc < b->len + n + 1) nc *= 2; char *nd = (char *)realloc(b->data, nc); if (nd == NULL) { b->oom = 1; return...
+- `sb_link_item` (function) `src/prefs.c:424` `static void sb_link_item(sbuf *b, const char *url, const char *label)`
+- `prefs_bookmarks_page` (function) `src/prefs.c:432` `prefs_status prefs_bookmarks_page(const prefs_state *p, char **out, size_t *out_len)`
 
 ## src/pres_hints.c
 Depends on: `include/css_color.h`, `include/pres_hints.h`
@@ -463,21 +466,21 @@ Depends on: `include/flat_tree.h`, `src/page_view_internal.h`
                  ...`
 - `url` (function) `src/pv_live.c:67` `* fetches and drops url()/@-rules). A NULL sheet is treated as empty by the css * module, so OOM here degrades to...`
 - `inside` (function) `src/pv_live.c:159` `* page inside (the top one collapses with the first child's margin), so a * margin-only body stays box-less. */...`
-- `control` (function) `src/pv_live.c:479` `* caret_color tints the caret of the focused control (2026-07-10). */ pv_set_text_ext(v, &ctl_ext);`
-- `px` (function) `src/pv_live.c:674` `* the viewBox extent for intrinsic px (slashdot social-icon balloon). */
+- `control` (function) `src/pv_live.c:483` `* caret_color tints the caret of the focused control (2026-07-10). */ pv_set_text_ext(v, &ctl_ext);`
+- `px` (function) `src/pv_live.c:692` `* the viewBox extent for intrinsic px (slashdot social-icon balloon). */
                 if (iw <...`
-- `height` (function) `src/pv_live.c:760` `* times its height (jkanime's donghuas/ovas panes). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
-- `it` (function) `src/pv_live.c:801` `* pipeline never fetches it (render_doc/the painter look the frame up). */ int fr = snprintf(frame_src, sizeof...`
-- `downstream` (function) `src/pv_live.c:833` `* downstream (rp_evaluate rejects it). A bare <img> * with nothing to show keeps the old skip. */ const css_style...`
-- `block_id` (function) `src/pv_live.c:946` `* box block_id (spec/float.md §7d, slashdot rail): without an * anchor the layout layer cannot position it and it...`
-- `URL` (function) `src/pv_live.c:1089` `* path resolves it against the page URL (ln_resolve). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
-- `content` (function) `src/pv_live.c:1159` `* gate is the SAME as for elements with content (is_block_like + * css_has_boxdeco): whether a box exists is decided...`
-- `block` (function) `src/pv_live.c:1392` `* block (Gecko): it never resolves as its own block here. */ if (!br_oof) (void)oof_line_step(&oofl, 0...`
-- `would` (function) `src/pv_live.c:1569` `* one its text would (bg), like the element's own text. */ pv_set_bgcolor(v, bg);`
-- `flow` (function) `src/pv_live.c:1616` `* it is removed from flow (CSS 2.1 9.7), so neither a block change nor * a pending break may flush the band through...`
-- `engine` (function) `src/pv_live.c:1749` `* layout engine (contiguous item gather) drops every cell onto its own row and
+- `height` (function) `src/pv_live.c:778` `* times its height (jkanime's donghuas/ovas panes). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
+- `it` (function) `src/pv_live.c:819` `* pipeline never fetches it (render_doc/the painter look the frame up). */ int fr = snprintf(frame_src, sizeof...`
+- `downstream` (function) `src/pv_live.c:851` `* downstream (rp_evaluate rejects it). A bare <img> * with nothing to show keeps the old skip. */ const css_style...`
+- `block_id` (function) `src/pv_live.c:964` `* box block_id (spec/float.md §7d, slashdot rail): without an * anchor the layout layer cannot position it and it...`
+- `URL` (function) `src/pv_live.c:1107` `* path resolves it against the page URL (ln_resolve). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
+- `content` (function) `src/pv_live.c:1177` `* gate is the SAME as for elements with content (is_block_like + * css_has_boxdeco): whether a box exists is decided...`
+- `block` (function) `src/pv_live.c:1410` `* block (Gecko): it never resolves as its own block here. */ if (!br_oof) (void)oof_line_step(&oofl, 0...`
+- `would` (function) `src/pv_live.c:1587` `* one its text would (bg), like the element's own text. */ pv_set_bgcolor(v, bg);`
+- `flow` (function) `src/pv_live.c:1634` `* it is removed from flow (CSS 2.1 9.7), so neither a block change nor * a pending break may flush the band through...`
+- `engine` (function) `src/pv_live.c:1767` `* layout engine (contiguous item gather) drops every cell onto its own row and
          * a 2-col...`
-- `line` (function) `src/pv_live.c:1758` `* to paint an empty line (Wikipedia: 412 such runs = ~11000px of blank page);`
+- `line` (function) `src/pv_live.c:1776` `* to paint an empty line (Wikipedia: 412 such runs = ~11000px of blank page);`
 
 
 Next: [API_p19.md](API_p19.md)

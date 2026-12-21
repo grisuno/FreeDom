@@ -3,7 +3,7 @@
  "format": "jsonl",
  "meta": {
   "modules": 551,
-  "entities": 8015,
+  "entities": 8054,
   "languages": {
    "c": 326,
    "h": 197,
@@ -15,12 +15,12 @@
   "kinds": {
    "class": 4,
    "constant": 40,
-   "enum": 210,
-   "function": 5001,
-   "macro": 1335,
+   "enum": 211,
+   "function": 5032,
+   "macro": 1340,
    "method": 29,
    "module": 551,
-   "struct": 527,
+   "struct": 529,
    "type_alias": 297,
    "variable": 21
   },
@@ -30,8 +30,8 @@
  },
  "coverage": {
   "overall": {
-   "documented": 3346,
-   "total": 7954,
+   "documented": 3365,
+   "total": 7993,
    "percent": 42.1
   },
   "by_kind": {
@@ -41,18 +41,18 @@
     "percent": 25.0
    },
    "enum": {
-    "documented": 88,
-    "total": 210,
-    "percent": 41.9
+    "documented": 89,
+    "total": 211,
+    "percent": 42.2
    },
    "function": {
-    "documented": 2175,
-    "total": 5001,
+    "documented": 2189,
+    "total": 5032,
     "percent": 43.5
    },
    "macro": {
-    "documented": 571,
-    "total": 1335,
+    "documented": 574,
+    "total": 1340,
     "percent": 42.8
    },
    "method": {
@@ -66,9 +66,9 @@
     "percent": 24.3
    },
    "struct": {
-    "documented": 192,
-    "total": 527,
-    "percent": 36.4
+    "documented": 193,
+    "total": 529,
+    "percent": 36.5
    },
    "type_alias": {
     "documented": 185,
@@ -573,9 +573,9 @@
     "percent": 57.9
    },
    "gui/bui_flow.c": {
-    "documented": 5,
-    "total": 13,
-    "percent": 38.5
+    "documented": 6,
+    "total": 14,
+    "percent": 42.9
    },
    "gui/bui_frame.c": {
     "documented": 4,
@@ -673,14 +673,14 @@
     "percent": 25.0
    },
    "gui/bui_shared.h": {
-    "documented": 32,
-    "total": 470,
-    "percent": 6.8
+    "documented": 34,
+    "total": 473,
+    "percent": 7.2
    },
    "gui/bui_stack.c": {
-    "documented": 11,
-    "total": 32,
-    "percent": 34.4
+    "documented": 13,
+    "total": 34,
+    "percent": 38.2
    },
    "gui/bui_tabs.c": {
     "documented": 14,
@@ -913,9 +913,9 @@
     "percent": 100.0
    },
    "include/dom.h": {
-    "documented": 20,
-    "total": 37,
-    "percent": 54.1
+    "documented": 22,
+    "total": 41,
+    "percent": 53.7
    },
    "include/dom_debug.h": {
     "documented": 3,
@@ -1348,9 +1348,9 @@
     "percent": 41.7
    },
    "include/page_view.h": {
-    "documented": 78,
-    "total": 139,
-    "percent": 56.1
+    "documented": 79,
+    "total": 143,
+    "percent": 55.2
    },
    "include/pdf_export.h": {
     "documented": 3,
@@ -1438,9 +1438,9 @@
     "percent": 66.7
    },
    "include/settings_page.h": {
-    "documented": 22,
-    "total": 34,
-    "percent": 64.7
+    "documented": 23,
+    "total": 35,
+    "percent": 65.7
    },
    "include/sha2.h": {
     "documented": 3,
@@ -1523,8 +1523,8 @@
     "percent": 35.0
    },
    "include/url.h": {
-    "documented": 8,
-    "total": 16,
+    "documented": 10,
+    "total": 20,
     "percent": 50.0
    },
    "include/url_whatwg.h": {
@@ -1868,9 +1868,9 @@
     "percent": 33.3
    },
    "src/dom.c": {
-    "documented": 15,
-    "total": 60,
-    "percent": 25.0
+    "documented": 18,
+    "total": 68,
+    "percent": 26.5
    },
    "src/dom_debug.c": {
     "documented": 3,
@@ -2378,14 +2378,14 @@
     "percent": 38.5
    },
    "src/page_view.c": {
-    "documented": 52,
-    "total": 92,
-    "percent": 56.5
+    "documented": 53,
+    "total": 93,
+    "percent": 57.0
    },
    "src/page_view_internal.h": {
-    "documented": 64,
-    "total": 204,
-    "percent": 31.4
+    "documented": 66,
+    "total": 207,
+    "percent": 31.9
    },
    "src/pdf_export.c": {
     "documented": 1,
@@ -2443,9 +2443,9 @@
     "percent": 28.0
    },
    "src/pv_links.c": {
-    "documented": 3,
+    "documented": 2,
     "total": 6,
-    "percent": 50.0
+    "percent": 33.3
    },
    "src/pv_live.c": {
     "documented": 3,
@@ -2458,9 +2458,9 @@
     "percent": 41.2
    },
    "src/pv_style.c": {
-    "documented": 14,
-    "total": 25,
-    "percent": 56.0
+    "documented": 16,
+    "total": 28,
+    "percent": 57.1
    },
    "src/pv_svg_markup.c": {
     "documented": 0,
@@ -2618,9 +2618,9 @@
     "percent": 50.0
    },
    "src/url.c": {
-    "documented": 5,
-    "total": 20,
-    "percent": 25.0
+    "documented": 6,
+    "total": 25,
+    "percent": 24.0
    },
    "src/url_whatwg.c": {
     "documented": 6,
@@ -3333,7 +3333,7 @@
   {
    "uid": "gui/bui_flow.c",
    "path": "modules/gui.bui_flow.c.jsonl",
-   "entities": 13
+   "entities": 14
   },
   {
    "uid": "gui/bui_frame.c",
@@ -3433,12 +3433,12 @@
   {
    "uid": "gui/bui_shared.h",
    "path": "modules/gui.bui_shared.h.jsonl",
-   "entities": 481
+   "entities": 484
   },
   {
    "uid": "gui/bui_stack.c",
    "path": "modules/gui.bui_stack.c.jsonl",
-   "entities": 32
+   "entities": 34
   },
   {
    "uid": "gui/bui_tabs.c",
@@ -3673,7 +3673,7 @@
   {
    "uid": "include/dom.h",
    "path": "modules/include.dom.h.jsonl",
-   "entities": 37
+   "entities": 41
   },
   {
    "uid": "include/dom_debug.h",
@@ -4108,7 +4108,7 @@
   {
    "uid": "include/page_view.h",
    "path": "modules/include.page_view.h.jsonl",
-   "entities": 139
+   "entities": 143
   },
   {
    "uid": "include/pdf_export.h",
@@ -4198,7 +4198,7 @@
   {
    "uid": "include/settings_page.h",
    "path": "modules/include.settings_page.h.jsonl",
-   "entities": 34
+   "entities": 35
   },
   {
    "uid": "include/sha2.h",
@@ -4283,7 +4283,7 @@
   {
    "uid": "include/url.h",
    "path": "modules/include.url.h.jsonl",
-   "entities": 16
+   "entities": 20
   },
   {
    "uid": "include/url_whatwg.h",
@@ -4628,7 +4628,7 @@
   {
    "uid": "src/dom.c",
    "path": "modules/src.dom.c.jsonl",
-   "entities": 60
+   "entities": 68
   },
   {
    "uid": "src/dom_debug.c",
@@ -5138,12 +5138,12 @@
   {
    "uid": "src/page_view.c",
    "path": "modules/src.page_view.c.jsonl",
-   "entities": 92
+   "entities": 93
   },
   {
    "uid": "src/page_view_internal.h",
    "path": "modules/src.page_view_internal.h.jsonl",
-   "entities": 204
+   "entities": 207
   },
   {
    "uid": "src/pdf_export.c",
@@ -5218,7 +5218,7 @@
   {
    "uid": "src/pv_style.c",
    "path": "modules/src.pv_style.c.jsonl",
-   "entities": 25
+   "entities": 28
   },
   {
    "uid": "src/pv_svg_markup.c",
@@ -5378,7 +5378,7 @@
   {
    "uid": "src/url.c",
    "path": "modules/src.url.c.jsonl",
-   "entities": 20
+   "entities": 25
   },
   {
    "uid": "src/url_whatwg.c",
@@ -5593,7 +5593,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 4609
+  "total": 4629
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

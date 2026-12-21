@@ -109,7 +109,8 @@ Sin tabla: todo exactamente como antes (ceros y viewport normalizado 1920×1080)
   último pintado, no el nuevo).
 - Bordes/padding/scrollbar en `client*`; `getComputedStyle` real; `elementFromPoint`;
   `ResizeObserver`/`IntersectionObserver` reales (siguen sintéticos).
-- Geometría de contenido dentro de cajas `position:absolute|fixed` (solo la caja misma).
+- Transformaciones de cajas EN FLUJO (las de cajas posicionadas sí se aplican, `spec/box_hit.md`
+  «Cajas transformadas»).
 
 ## 8. Dado-Cuando-Entonces
 

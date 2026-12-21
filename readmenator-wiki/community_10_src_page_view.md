@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 25 file(s) rooted at `tests` with dominant language c (cohesion 0.55). Central symbols: `CANARY`, `CI_COND_MAX`, `CI_LM_ALL`, `CI_LM_SKIP`, `CI_LM_WRAP`, `CI_MAX_DEPTH`, `CI_MAX_PER_PAGE`, `CI_MAX_PER_SHEET`. Core file: `tests/test_tab.c` (238 symbols). Documented purpose: fuzz_css_import -- hostile stylesheet text through the @import prelude reader.
+This community groups 25 file(s) rooted at `tests` with dominant language c (cohesion 0.55). Central symbols: `CANARY`, `CI_COND_MAX`, `CI_LM_ALL`, `CI_LM_SKIP`, `CI_LM_WRAP`, `CI_MAX_DEPTH`, `CI_MAX_PER_PAGE`, `CI_MAX_PER_SHEET`. Core file: `tests/test_tab.c` (241 symbols). Documented purpose: fuzz_css_import -- hostile stylesheet text through the @import prelude reader.
 
 ## Files
 
@@ -92,6 +92,7 @@ This community groups 25 file(s) rooted at `tests` with dominant language c (coh
 ## Connections
 
 - [EXTRACTED] depends_on community 10 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_html_parse.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 1 <-> 10 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/media_decoder.h.
 
 ## Risks
 

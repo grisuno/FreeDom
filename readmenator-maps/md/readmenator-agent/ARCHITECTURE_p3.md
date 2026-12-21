@@ -2,6 +2,7 @@
 Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 
 ## Internal Dependencies (continued)
+- `tests/test_css_atrule.c` -> `include/css_atrule.h`
 - `tests/test_css_box.c` -> `include/css_box.h`
 - `tests/test_css_box.c` -> `include/css_decl.h`
 - `tests/test_css_color.c` -> `include/css_color.h`

@@ -47,3 +47,21 @@ nombre. Antes cada `define` hacía `scan(document)` con un selector de todos los
 todos los elementos vivos: O(define² × DOM). GitHub define cientos; su módulo `github-elements`
 (7.7 KB) pasó de 8.3 s a 0.9 s. `__ceFlush`/`__connectedCallback` (tras timers y carga) siguen
 reconciliando todo, una vez.
+
+## Reacciones síncronas y árboles shadow (tanda 139, 2026-12-20)
+
+- `attributeChangedCallback` es una **reacción CE** (HTML 4.13.6): corre antes de que vuelva
+  `setAttribute`/`removeAttribute` (y todo setter que escriba un atributo, todos pasan por
+  `__dom.setAttribute`/`removeAttribute`), con el elemento conectado o no, también al reasignar el
+  mismo valor, y nunca al quitar un atributo ausente. La reconciliación diferida de `__ceFlush` queda
+  para lo que no pasa por esos nativos.
+- **Por qué:** con la reconciliación diferida, Lit fijaba `name="password"` en un hijo ya mejorado
+  (`faceplate-form-helper-text`) y la actualización del propio hijo reflejaba su propiedad vacía
+  encima antes del flush; reddit no encontraba `[name=password]` y el error de login no se pintaba.
+- `define()` mejora también los elementos que ya estaban dentro de un shadow root: el barrido usa
+  `__dom.queryAllDeep` (perfora árboles shadow), mientras que `querySelectorAll` de página se queda en
+  su árbol (`spec/js_dom.md` §7k.2). El escaneo de iframes de `js_trusted` (`__fzScan`, `load`,
+  `window[i]`, `length`) usa lo mismo (`__qDeep`): un iframe en un shadow root se arranca.
+
+Dado-Cuando-Entonces: `test_ce_attribute_changed_sync` (`null>pw|p=pw|pw>pw|pw>null`),
+`test_ce_define_upgrades_in_shadow`, `test_iframe_in_shadow_root_is_started` (test_tab).

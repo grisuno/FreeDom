@@ -21,7 +21,7 @@ static int named_own(JSContext *ctx, JSPropertyDescriptor *desc, JSValueConst ob
     if (!is_name) return 0;
     const char *id = JS_AtomToCString(ctx, prop);
     if (id == NULL) return -1;
-    dom_node_id n = (id[0] != '\0') ? dom_get_connected_by_id(op->idx, id) : DOM_NODE_NONE;
+    dom_node_id n = (id[0] != '\0') ? dom_get_tree_by_id(op->idx, id) : DOM_NODE_NONE;
     JS_FreeCString(ctx, id);
     if (n == DOM_NODE_NONE) return 0;
     if (desc == NULL) return 1;

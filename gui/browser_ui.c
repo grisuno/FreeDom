@@ -299,8 +299,8 @@ void load_current(browser_window *w) {
 }
 
 /* Commits the URL bar like a real omnibox: an existing local file is opened as
- * before; otherwise url_omnibox (pure) decides between navigating to a site and
- * running a DuckDuckGo HTML search, building the absolute https URL either way. So
+ * before; otherwise url_omnibox_engine (pure) decides between navigating to a site and
+ * running a search on the engine chosen in the settings, building the absolute https URL either way. So
  * "example.com" becomes https://example.com and "best linux distro" becomes a
  * search, instead of the old "cannot read file" dead end. */
 void go_omnibox(browser_window *w) {
@@ -347,7 +347,7 @@ void go_omnibox(browser_window *w) {
     }
     char target[URL_MAX_LEN];
     url_omni_kind kind;
-    if (url_omnibox(raw, &kind, target, sizeof target) == URL_OK &&
+    if (url_omnibox_engine(raw, (url_search_engine)w->prefs.search_engine, &kind, target, sizeof target) == URL_OK &&
         gui_navigate(w, target) == BROWSER_OK) {
         do_load(w, target);
         return;

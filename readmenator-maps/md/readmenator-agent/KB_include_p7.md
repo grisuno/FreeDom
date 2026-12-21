@@ -36,7 +36,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `pv_cq_src` (struct, line 1025)
   - `pv_node_ids` (struct, line 1045)
   - `pv_text_ext` (struct, line 1183)
-  - `pv_canvas` (struct, line 1451)
+  - `pv_canvas` (struct, line 1460)
   - `pv_status` (enum, line 38)
   - `pv_kind` (enum, line 102)
   - `pv_input_type` (enum, line 118)
@@ -47,7 +47,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `node` (type_alias, line 908) `typedef struct pv_link_entry { dom_node_id node;`
   - `pv_computed` (type_alias, line 1061) `typedef struct pv_computed pv_computed;`
   - `word_spacing` (type_alias, line 1183) `typedef struct pv_text_ext { int font_family, text_transform, letter_spacing, word_spacing;`
-  - `node` (type_alias, line 1451) `typedef struct pv_canvas { int32_t node;`
+  - `node` (type_alias, line 1460) `typedef struct pv_canvas { int32_t node;`
   - `container` (function, line 266) `* cont_id groups runs of one container (-1 = none);`
   - `bx_display` (function, line 267) `* bx_display (flex/grid);`
   - `order` (function, line 331) `* groups the runs of ONE floated element in document order (-1 = not in a float);`
@@ -110,16 +110,16 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `pv_at` (function, line 1420) `const pv_run *pv_at(const pv_view *v, size_t i);`
   - `pv_box_count` (function, line 1424) `size_t pv_box_count(const pv_view *v);`
   - `pv_box_at` (function, line 1425) `const pv_box_def *pv_box_at(const pv_view *v, size_t i);`
-  - `pv_links_href` (function, line 1436) `int pv_links_href(pv_links *l, const char *href, size_t len);`
-  - `pv_links_add` (function, line 1438) `int pv_links_add(pv_links *l, dom_node_id node, int32_t href);`
-  - `pv_links_find` (function, line 1440) `const char *pv_links_find(const pv_links *l, dom_node_id node);`
-  - `pv_links_copy` (function, line 1441) `int pv_links_copy(pv_links *dst, const pv_links *src);`
-  - `pv_links_clear` (function, line 1442) `void pv_links_clear(pv_links *l);`
-  - `pv_canvas_find` (function, line 1460) `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);`
-  - `pv_canvas_count` (function, line 1461) `size_t pv_canvas_count(const pv_view *v);`
-  - `pv_canvas_at` (function, line 1462) `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);`
-  - `pv_canvas_clear` (function, line 1463) `void pv_canvas_clear(pv_view *v);`
-  - `pv_canvas_src_node` (function, line 1465) `int32_t pv_canvas_src_node(const char *src);`
+  - `img_h` (function, line 1434) `* img_h (a px height, or -1 unset) is above the base. */ #define PV_SVG_H_PCT_BASE (-1000000) #define...`
+  - `pv_links_add` (function, line 1447) `int pv_links_add(pv_links *l, dom_node_id node, int32_t href);`
+  - `pv_links_find` (function, line 1449) `const char *pv_links_find(const pv_links *l, dom_node_id node);`
+  - `pv_links_copy` (function, line 1450) `int pv_links_copy(pv_links *dst, const pv_links *src);`
+  - `pv_links_clear` (function, line 1451) `void pv_links_clear(pv_links *l);`
+  - `pv_canvas_find` (function, line 1469) `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);`
+  - `pv_canvas_count` (function, line 1470) `size_t pv_canvas_count(const pv_view *v);`
+  - `pv_canvas_at` (function, line 1471) `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);`
+  - `pv_canvas_clear` (function, line 1472) `void pv_canvas_clear(pv_view *v);`
+  - `pv_canvas_src_node` (function, line 1474) `int32_t pv_canvas_src_node(const char *src);`
   - `FREEDOM_PAGE_VIEW_H` (macro, line 2) `#define FREEDOM_PAGE_VIEW_H`
   - `PV_ADOPTED_MARK` (macro, line 13) `#define PV_ADOPTED_MARK`
   - `PV_BSHADOW_LAYERS` (macro, line 48) `#define PV_BSHADOW_LAYERS`
@@ -163,11 +163,15 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `PV_PH_THEME` (macro, line 1396) `#define PV_PH_THEME`
   - `PV_PH_HIDDEN` (macro, line 1397) `#define PV_PH_HIDDEN`
   - `PV_FRAME_SCHEME` (macro, line 1430) `#define PV_FRAME_SCHEME`
-  - `PV_FRAME_DEF_W` (macro, line 1432) `#define PV_FRAME_DEF_W`
-  - `PV_FRAME_DEF_H` (macro, line 1433) `#define PV_FRAME_DEF_H`
-  - `PV_CANVAS_SCHEME` (macro, line 1446) `#define PV_CANVAS_SCHEME`
-  - `PV_CANVAS_DEF_W` (macro, line 1447) `#define PV_CANVAS_DEF_W`
-  - `PV_CANVAS_DEF_H` (macro, line 1448) `#define PV_CANVAS_DEF_H`
+  - `PV_SVG_H_PCT_BASE` (macro, line 1435) `#define PV_SVG_H_PCT_BASE`
+  - `PV_SVG_H_PCT_MAX` (macro, line 1436) `#define PV_SVG_H_PCT_MAX`
+  - `PV_SVG_H_IS_PCT` (macro, line 1437) `#define PV_SVG_H_IS_PCT(h)`
+  - `PV_SVG_H_PCT_OF` (macro, line 1438) `#define PV_SVG_H_PCT_OF(h)`
+  - `PV_FRAME_DEF_W` (macro, line 1441) `#define PV_FRAME_DEF_W`
+  - `PV_FRAME_DEF_H` (macro, line 1442) `#define PV_FRAME_DEF_H`
+  - `PV_CANVAS_SCHEME` (macro, line 1455) `#define PV_CANVAS_SCHEME`
+  - `PV_CANVAS_DEF_W` (macro, line 1456) `#define PV_CANVAS_DEF_W`
+  - `PV_CANVAS_DEF_H` (macro, line 1457) `#define PV_CANVAS_DEF_H`
 - Depends on: `include/css.h`, `include/dom.h`, `include/html_parse.h`
 - Imported by: `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_page_view.c`, `include/box_tree.h`, `include/frame_host.h`, `include/render_doc.h`, `include/tab.h`, `include/video_pick.h`, `src/dom_debug.c`, `src/freedom.c`, `src/page_view_internal.h`, `src/pv_canvas.c`, `src/pv_links.c`, `src/tab_internal.h`, `tests/test_box_tree.c`, `tests/test_dom_debug.c`, `tests/test_js_adopt.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
 
@@ -295,12 +299,12 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `prefs_state` (struct, line 50)
   - `prefs_status` (enum, line 36)
   - `theme_mode` (type_alias, line 49) `typedef struct prefs_state { int theme_mode;`
-  - `prefs_init` (function, line 69) `void prefs_init(prefs_state *p);`
-  - `prefs_free` (function, line 72) `void prefs_free(prefs_state *p);`
-  - `free` (function, line 75) `* free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);`
-  - `prefs_bookmark_index` (function, line 85) `int prefs_bookmark_index(const prefs_state *p, const char *url);`
-  - `prefs_suggest` (function, line 104) `int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows);`
-  - `anyway` (function, line 109) `* page is rendered by the normal confined pipeline anyway (defence in depth). * *out is owned (free());`
+  - `prefs_init` (function, line 70) `void prefs_init(prefs_state *p);`
+  - `prefs_free` (function, line 73) `void prefs_free(prefs_state *p);`
+  - `free` (function, line 76) `* free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);`
+  - `prefs_bookmark_index` (function, line 86) `int prefs_bookmark_index(const prefs_state *p, const char *url);`
+  - `prefs_suggest` (function, line 105) `int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows);`
+  - `anyway` (function, line 110) `* page is rendered by the normal confined pipeline anyway (defence in depth). * *out is owned (free());`
   - `FREEDOM_PREFS_H` (macro, line 2) `#define FREEDOM_PREFS_H`
   - `PREFS_VERSION` (macro, line 26) `#define PREFS_VERSION`
   - `PREFS_MAX_URL` (macro, line 27) `#define PREFS_MAX_URL`

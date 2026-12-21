@@ -233,6 +233,76 @@ static void test_resolve_null_and_overflow(void **state) {
                                        tiny, sizeof tiny), URL_ERR_OVERFLOW);
 }
 
+/* --- url_omnibox_engine (spec/url.md) --- */
+
+static void test_omnibox_engine_prefix(void **state) {
+    (void)state;
+    char out[URL_MAX_LEN + 1];
+    url_omni_kind k = URL_OMNI_NAVIGATE;
+    assert_int_equal(url_omnibox_engine("linux kernel", URL_SE_BRAVE, &k, out, sizeof out), URL_OK);
+    assert_int_equal(k, URL_OMNI_SEARCH);
+    assert_string_equal(out, "https://search.brave.com/search?q=linux+kernel");
+    assert_int_equal(url_omnibox_engine("a&b", URL_SE_STARTPAGE, &k, out, sizeof out), URL_OK);
+    assert_string_equal(out, "https://www.startpage.com/sp/search?query=a%26b");
+    assert_int_equal(url_omnibox_engine("x y", URL_SE_GOOGLE, &k, out, sizeof out), URL_OK);
+    assert_string_equal(out, "https://www.google.com/search?q=x+y");
+    assert_int_equal(url_omnibox_engine("x y", URL_SE_DUCKDUCKGO, &k, out, sizeof out), URL_OK);
+    assert_string_equal(out, URL_SEARCH_ENDPOINT "x+y");
+    /* navigation does not depend on the engine */
+    assert_int_equal(url_omnibox_engine("example.com", URL_SE_GOOGLE, &k, out, sizeof out), URL_OK);
+    assert_int_equal(k, URL_OMNI_NAVIGATE);
+    assert_string_equal(out, "https://example.com");
+    /* javascript: is still searched, never executed, whatever the engine */
+    assert_int_equal(url_omnibox_engine("javascript:alert(1)", URL_SE_BRAVE, &k, out, sizeof out), URL_OK);
+    assert_int_equal(k, URL_OMNI_SEARCH);
+    assert_int_equal(strncmp(out, "https://search.brave.com/search?q=", 34), 0);
+}
+
+static void test_omnibox_engine_out_of_range_is_default(void **state) {
+    (void)state;
+    char out[URL_MAX_LEN + 1];
+    url_omni_kind k;
+    assert_int_equal(url_omnibox_engine("q", (url_search_engine)-1, &k, out, sizeof out), URL_OK);
+    assert_string_equal(out, URL_SEARCH_ENDPOINT "q");
+    assert_int_equal(url_omnibox_engine("q", URL_SE_COUNT, &k, out, sizeof out), URL_OK);
+    assert_string_equal(out, URL_SEARCH_ENDPOINT "q");
+    assert_int_equal(url_omnibox_engine("q", (url_search_engine)9999, &k, out, sizeof out), URL_OK);
+    assert_string_equal(out, URL_SEARCH_ENDPOINT "q");
+    assert_string_equal(url_search_endpoint((url_search_engine)77), URL_SEARCH_ENDPOINT);
+    assert_string_equal(url_search_engine_name((url_search_engine)-3), "DuckDuckGo");
+    assert_string_equal(url_search_engine_host(URL_SE_COUNT), "duckduckgo.com");
+}
+
+static void test_omnibox_engine_table(void **state) {
+    (void)state;
+    for (int e = 0; e < URL_SE_COUNT; ++e) {
+        const char *ep = url_search_endpoint((url_search_engine)e);
+        const char *host = url_search_engine_host((url_search_engine)e);
+        assert_non_null(ep);
+        assert_non_null(host);
+        assert_true(strlen(url_search_engine_name((url_search_engine)e)) > 0);
+        assert_int_equal(strncmp(ep, "https://", 8), 0);
+        assert_int_equal(url_validate_https(ep), URL_OK);
+        /* the endpoint's host is the trusted host or one of its subdomains */
+        const char *h = ep + 8;
+        size_t hl = strcspn(h, "/?");
+        size_t tl = strlen(host);
+        assert_true(hl >= tl);
+        assert_int_equal(strncmp(h + hl - tl, host, tl), 0);
+        assert_true(hl == tl || h[hl - tl - 1] == '.');
+    }
+    assert_string_equal(url_search_engine_host(URL_SE_BRAVE), "search.brave.com");
+    /* the default is what url_omnibox uses */
+    char a[URL_MAX_LEN + 1], b[URL_MAX_LEN + 1];
+    url_omni_kind k1, k2;
+    assert_int_equal(url_omnibox("hello world", &k1, a, sizeof a), URL_OK);
+    assert_int_equal(url_omnibox_engine("hello world", URL_SE_DUCKDUCKGO, &k2, b, sizeof b), URL_OK);
+    assert_string_equal(a, b);
+    /* overflow fails closed */
+    char small[40];
+    assert_int_equal(url_omnibox_engine("hello", URL_SE_STARTPAGE, &k1, small, sizeof small), URL_ERR_OVERFLOW);
+}
+
 /* --- url_omnibox --- */
 
 static void test_omnibox_navigate_https(void **state) {
@@ -783,6 +853,9 @@ int main(void) {
         cmocka_unit_test(test_resolve_dot_segments),
         cmocka_unit_test(test_resolve_fail_closed_on_bad_base),
         cmocka_unit_test(test_resolve_null_and_overflow),
+        cmocka_unit_test(test_omnibox_engine_prefix),
+        cmocka_unit_test(test_omnibox_engine_out_of_range_is_default),
+        cmocka_unit_test(test_omnibox_engine_table),
         cmocka_unit_test(test_omnibox_navigate_https),
         cmocka_unit_test(test_omnibox_bare_host_gets_https),
         cmocka_unit_test(test_omnibox_http_upgraded_to_https),

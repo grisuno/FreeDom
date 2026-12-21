@@ -84,7 +84,7 @@ A run of collapsible white space outside any float: between two floats, or where
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`blank_gap_run`](#blank_gap_run) (gui/bui_shared.h:353).
+> **Inherited:** Documentation from [`blank_gap_run`](#blank_gap_run) (gui/bui_shared.h:354).
 
 *Called by:* [`float_gap_end`](#float_gap_end)
 
@@ -111,7 +111,7 @@ One past the gap runs that start at k when another float of the same block follo
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`float_gap_end`](#float_gap_end) (gui/bui_shared.h:355).
+> **Inherited:** Documentation from [`float_gap_end`](#float_gap_end) (gui/bui_shared.h:356).
 
 *Calls:* [`blank_gap_run`](#blank_gap_run), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`box_path_has`](gui.bui_shared.h.md#box_path_has)
 
@@ -140,7 +140,7 @@ The box of float `key` when [start, end) is its subtree, else -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`float_founder_box`](#float_founder_box) (gui/bui_shared.h:343).
+> **Inherited:** Documentation from [`float_founder_box`](#float_founder_box) (gui/bui_shared.h:344).
 
 *Calls:* [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`box_path_has`](gui.bui_shared.h.md#box_path_has)
 
@@ -178,7 +178,7 @@ Its height, margins included, or -1 (nothing emitted) on allocation failure.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`layout_bfc`](#layout_bfc) (gui/bui_shared.h:360).
+> **Inherited:** Documentation from [`layout_bfc`](#layout_bfc) (gui/bui_shared.h:361).
 
 *Calls:* [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`rc_free`](gui.bui_shared.h.md#rc_free), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -271,7 +271,7 @@ Moves such an atom from 0,0 to its place on the line that closes as row host_row
 | `baseline_y` | `double` |  |  |
 | `host_row` | `int` |  |  |
 
-> **Inherited:** Documentation from [`place_line_atom`](#place_line_atom) (gui/bui_shared.h:368).
+> **Inherited:** Documentation from [`place_line_atom`](#place_line_atom) (gui/bui_shared.h:369).
 
 ---
 

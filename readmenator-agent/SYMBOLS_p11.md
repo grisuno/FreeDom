@@ -1,8 +1,31 @@
-# Symbols (page 11 of 28)
+# Symbols (page 11 of 29)
 Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `fp_product` | function | `src/anti_fp.c:65` | `const char *fp_product(void)` |
+| `fp_product_sub` | function | `src/anti_fp.c:73` | `const char *fp_product_sub(void)` |
+| `fp_timezone` | function | `src/anti_fp.c:35` | `const char *fp_timezone(void)` |
+| `fp_user_agent` | function | `src/anti_fp.c:23` | `const char *fp_user_agent(void)` |
+| `fp_vendor` | function | `src/anti_fp.c:43` | `const char *fp_vendor(void)` |
+| `splitmix64` | function | `src/anti_fp.c:121` | `static uint64_t splitmix64(uint64_t *state)` |
+| `AM_N` | macro | `src/app_menu.c:32` | `#define AM_N` |
+| `am_compute` | function | `src/app_menu.c:55` | `void am_compute(double right, double top, double max_h, am_layout *out)` |
+| `am_count` | function | `src/app_menu.c:35` | `int am_count(void)` |
+| `am_hit` | function | `src/app_menu.c:110` | `int am_hit(const am_layout *l, double x, double y, am_part *part)` |
+| `am_item_at` | function | `src/app_menu.c:37` | `const am_item *am_item_at(int row)` |
+| `am_row_of` | function | `src/app_menu.c:41` | `int am_row_of(am_action a)` |
+| `am_step` | function | `src/app_menu.c:131` | `int am_step(int row, int dir)` |
+| `finite_or_zero` | function | `src/app_menu.c:47` | `static double finite_or_zero(double v)` |
+| `inside` | function | `src/app_menu.c:106` | `static int inside(am_rect r, double x, double y)` |
+| `natural_h` | function | `src/app_menu.c:49` | `static double natural_h(am_action a)` |
+| `AUS_PLAYERS` | macro | `src/audio_sink.c:15` | `#define AUS_PLAYERS` |
+| `AUS_RETRY_MS` | macro | `src/audio_sink.c:16` | `#define AUS_RETRY_MS` |
+| `_GNU_SOURCE` | macro | `src/audio_sink.c:4` | `#define _GNU_SOURCE` |
+| `aus_init` | function | `src/audio_sink.c:18` | `void aus_init(aus_sink *s, int pipe_bytes)` |
+| `aus_play` | function | `src/audio_sink.c:82` | `void aus_play(aus_sink *s, const uint8_t *pcm, size_t len, int rate, int ch, uint64_t now_ms)` |
+| `aus_stop` | function | `src/audio_sink.c:25` | `void aus_stop(aus_sink *s)` |
+| `exec_player` | function | `src/audio_sink.c:41` | `static void exec_player(int idx, int rate, int ch)` |
 | `spawn` | function | `src/audio_sink.c:55` | `static void spawn(aus_sink *s, int rate, int ch, uint64_t now_ms)` |
 | `bf_collapse` | function | `src/block_flow.c:30` | `double bf_collapse(double a, double b)` |
 | `bf_collapse_n` | function | `src/block_flow.c:15` | `double bf_collapse_n(const double *m, size_t n)` |
@@ -473,28 +496,5 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 | `NULL` | function | `src/css_cascade.c:571` | `* Sheet can be NULL (inline style, no @keyframes). */ void css_resolve_anim_keyframes(css_style *...` |
 | `apply_rule` | function | `src/css_cascade.c:137` | `static void apply_rule(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,               ...` |
 | `apply_var_source` | function | `src/css_cascade.c:109` | `static void apply_var_source(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,         ...` |
-| `cand_cmp` | function | `src/css_cascade.c:17` | `static int cand_cmp(const void *pa, const void *pb)` |
-| `cq_container_box` | function | `src/css_cascade.c:81` | `static void cq_container_box(const css_element *el, double *w, double *h)` |
-| `cq_resolve_text` | function | `src/css_cascade.c:94` | `static int cq_resolve_text(char *v, size_t cap, const css_element *el, const css_sheet *sheet)` |
-| `css_font_face_at` | function | `src/css_cascade.c:607` | `int css_font_face_at(const css_sheet *sheet, size_t i,                      char *family, size_t ...` |
-| `css_font_face_count` | function | `src/css_cascade.c:603` | `size_t css_font_face_count(const css_sheet *sheet)` |
-| `css_parse_inline` | function | `src/css_cascade.c:617` | `css_style css_parse_inline(const char *style, size_t len)` |
-| `css_resolve` | function | `src/css_cascade.c:547` | `css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,                   ...` |
-| `css_resolve_anim_keyframes` | function | `src/css_cascade.c:14` | `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);` |
-| `css_resolve_el` | function | `src/css_cascade.c:216` | `css_style css_resolve_el(const css_sheet *sheet, const css_element *el,                          ...` |
-| `css_resolve_el_ex` | function | `src/css_cascade.c:221` | `css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el,                       ...` |
-| `css_resolve_pseudo` | function | `src/css_cascade.c:237` | `css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)` |
-| `css_sheet_state_hit` | function | `src/css_cascade.c:637` | `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const css_element *el)` |
-| `css_sheet_uses_containers` | function | `src/css_cascade.c:621` | `int css_sheet_uses_containers(const css_sheet *sheet)` |
-| `css_sheet_uses_counters` | function | `src/css_cascade.c:629` | `int css_sheet_uses_counters(const css_sheet *sheet)` |
-| `fold_font_relative` | function | `src/css_cascade.c:185` | `static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,                          ...` |
-| `pseudo_of` | function | `src/css_cascade.c:228` | `static int pseudo_of(int which)` |
-| `resolve_core` | function | `src/css_cascade.c:248` | `static css_style resolve_core(const css_sheet *sheet, const css_element *el,                     ...` |
-| `CCH_ATTR_BUF` | macro | `src/css_chain.c:24` | `#define CCH_ATTR_BUF` |
-| `CCH_ATTR_SPILL_MAX` | macro | `src/css_chain.c:25` | `#define CCH_ATTR_SPILL_MAX` |
-| `CCH_CLASS_BUF` | macro | `src/css_chain.c:18` | `#define CCH_CLASS_BUF` |
-| `CCH_CLASS_SPILL_MAX` | macro | `src/css_chain.c:22` | `#define CCH_CLASS_SPILL_MAX` |
-| `CCH_ID_MAX` | macro | `src/css_chain.c:17` | `#define CCH_ID_MAX` |
-| `CCH_MAX_ATTRS` | macro | `src/css_chain.c:23` | `#define CCH_MAX_ATTRS` |
 
 Next: [SYMBOLS_p12.md](SYMBOLS_p12.md)

@@ -13,64 +13,68 @@ Previous: [KB_gui_p5.md](KB_gui_p5.md)
  * blk->block_id alo...`
   - `apply_transforms_from` (function, line 92) `static int apply_transforms_from(cairo_t *cr, const browser_window *w, const rc_layout *L,
       ...`
-  - `ov_reconcile_at` (function, line 123) `static void ov_reconcile_at(cairo_t *cr, int *clip_stack, int *clip_depth,
+  - `positioned_matrix` (function, line 118) `int positioned_matrix(const browser_window *w, const rc_layout *L, const bt_positioned *pb,
+     ...`
+  - `positioned_unproject` (function, line 150) `int positioned_unproject(const browser_window *w, const rc_layout *L, const bt_positioned *pb,
+  ...`
+  - `ov_reconcile_at` (function, line 169) `static void ov_reconcile_at(cairo_t *cr, int *clip_stack, int *clip_depth,
                       ...`
-  - `ov_reconcile` (function, line 164) `void ov_reconcile(cairo_t *cr, int *clip_stack, int *clip_depth, const rd_doc *doc, int block_id,...`
-  - `box_forms_stacking_context` (function, line 174) `int box_forms_stacking_context(const pv_box_def *def)`
-  - `bui_skew_tan` (function, line 218) `static double bui_skew_tan(int deg)`
-  - `box_transform_matrix` (function, line 225) `int box_transform_matrix(const pv_box_def *def, double box_x, double box_y,
+  - `ov_reconcile` (function, line 210) `void ov_reconcile(cairo_t *cr, int *clip_stack, int *clip_depth, const rd_doc *doc, int block_id,...`
+  - `box_forms_stacking_context` (function, line 220) `int box_forms_stacking_context(const pv_box_def *def)`
+  - `bui_skew_tan` (function, line 264) `static double bui_skew_tan(int deg)`
+  - `box_transform_matrix` (function, line 271) `int box_transform_matrix(const pv_box_def *def, double box_x, double box_y,
                      ...`
-  - `bui_blend_operator` (function, line 353) `static cairo_operator_t bui_blend_operator(int mix_blend)`
-  - `bui_gaussian_blur_surface` (function, line 379) `static void bui_gaussian_blur_surface(cairo_surface_t *surf, double sigma)`
-  - `bui_paint_backdrop_blur` (function, line 422) `void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,
+  - `bui_blend_operator` (function, line 399) `static cairo_operator_t bui_blend_operator(int mix_blend)`
+  - `bui_gaussian_blur_surface` (function, line 425) `static void bui_gaussian_blur_surface(cairo_surface_t *surf, double sigma)`
+  - `bui_paint_backdrop_blur` (function, line 468) `void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,
                                 ...`
-  - `bui_mask_ref_rect` (function, line 478) `static int bui_mask_ref_rect(const rc_layout *L, int ref, rc_box *out)`
-  - `bui_build_mask` (function, line 494) `static cairo_surface_t *bui_build_mask(const pv_box_def *def, const rc_box *bx_in,
+  - `bui_mask_ref_rect` (function, line 524) `static int bui_mask_ref_rect(const rc_layout *L, int ref, rc_box *out)`
+  - `bui_build_mask` (function, line 540) `static cairo_surface_t *bui_build_mask(const pv_box_def *def, const rc_box *bx_in,
               ...`
-  - `box_alpha_now` (function, line 607) `static double box_alpha_now(const pv_box_def *def, uint64_t elapsed_ms)`
-  - `ancestor_alpha` (function, line 655) `static double ancestor_alpha(const browser_window *w, int box, int stop)`
-  - `flow_row_transparent` (function, line 669) `int flow_row_transparent(const browser_window *w, int box, int stop)`
-  - `flow_group_open_self` (function, line 677) `int flow_group_open_self(cairo_t *cr, const pv_box_def *def, const browser_window *w, double *alpha)`
-  - `flow_group_open` (function, line 685) `int flow_group_open(cairo_t *cr, const browser_window *w, int box, int stop, double *alpha)`
-  - `flow_group_close` (function, line 692) `void flow_group_close(cairo_t *cr, double alpha)`
-  - `bui_pop_group_composite` (function, line 702) `void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms,
+  - `box_alpha_now` (function, line 653) `static double box_alpha_now(const pv_box_def *def, uint64_t elapsed_ms)`
+  - `ancestor_alpha` (function, line 701) `static double ancestor_alpha(const browser_window *w, int box, int stop)`
+  - `flow_row_transparent` (function, line 715) `int flow_row_transparent(const browser_window *w, int box, int stop)`
+  - `flow_group_open_self` (function, line 723) `int flow_group_open_self(cairo_t *cr, const pv_box_def *def, const browser_window *w, double *alpha)`
+  - `flow_group_open` (function, line 731) `int flow_group_open(cairo_t *cr, const browser_window *w, int box, int stop, double *alpha)`
+  - `flow_group_close` (function, line 738) `void flow_group_close(cairo_t *cr, double alpha)`
+  - `bui_pop_group_composite` (function, line 748) `void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms,
            ...`
-  - `limits` (function, line 921) `* documents narrower v1 limits (no overflow:hidden, no negative z-index). A box
+  - `limits` (function, line 967) `* documents narrower v1 limits (no overflow:hidden, no negative z-index). A box
  * grouped this w...`
-  - `paint_box_decoration_grouped` (function, line 990) `void paint_box_decoration_grouped(cairo_t *cr, browser_window *w,
+  - `paint_box_decoration_grouped` (function, line 1036) `void paint_box_decoration_grouped(cairo_t *cr, browser_window *w,
                                ...`
-  - `cull_band` (function, line 1019) `static void cull_band(const cairo_matrix_t *m, double left, double page_w, double *y, double *h)`
-  - `paint_box_and_direct_rows` (function, line 1048) `void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *L,
+  - `cull_band` (function, line 1065) `static void cull_band(const cairo_matrix_t *m, double left, double page_w, double *y, double *h)`
+  - `paint_box_and_direct_rows` (function, line 1094) `void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *L,
               ...`
-  - `bui_pop_group_composite` (function, line 1126) `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,
+  - `bui_pop_group_composite` (function, line 1172) `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,
              ...`
-  - `pinned_dy_at` (function, line 1183) `double pinned_dy_at(const browser_window *w, int box_index, double pin)`
-  - `pinned_dy` (function, line 1188) `static double pinned_dy(const browser_window *w, int box_index)`
-  - `sub_defer_root` (function, line 1195) `static int sub_defer_root(const rd_doc *doc, int box, int anchor)`
-  - `box_within` (function, line 1207) `int box_within(const rd_doc *doc, int box, int root)`
-  - `paint_oof_sub` (function, line 1218) `void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,
+  - `pinned_dy_at` (function, line 1229) `double pinned_dy_at(const browser_window *w, int box_index, double pin)`
+  - `pinned_dy` (function, line 1234) `static double pinned_dy(const browser_window *w, int box_index)`
+  - `sub_defer_root` (function, line 1241) `static int sub_defer_root(const rd_doc *doc, int box, int anchor)`
+  - `box_within` (function, line 1253) `int box_within(const rd_doc *doc, int box, int root)`
+  - `paint_oof_sub` (function, line 1264) `void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,
                        ...`
-  - `box_is_transformed` (function, line 1289) `int box_is_transformed(const pv_box_def *d)`
-  - `paint_positioned_one` (function, line 1302) `void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th,
+  - `box_is_transformed` (function, line 1335) `int box_is_transformed(const pv_box_def *d)`
+  - `paint_positioned_one` (function, line 1348) `void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th,
                    ...`
-  - `paint_positioned_placed` (function, line 1337) `static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_theme *th,
+  - `paint_positioned_placed` (function, line 1383) `static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_theme *th,
          ...`
-  - `box` (function, line 1472) `* content belongs to that box (painted by its own positioned entry). */
+  - `box` (function, line 1518) `* content belongs to that box (painted by its own positioned entry). */
     if (sub == NULL)`
-  - `paint_owned_negz` (function, line 1588) `void paint_owned_negz(cairo_t *cr, browser_window *w, rc_layout *L, double left,
+  - `paint_owned_negz` (function, line 1634) `void paint_owned_negz(cairo_t *cr, browser_window *w, rc_layout *L, double left,
                 ...`
-  - `paint_nested_children` (function, line 1604) `void paint_nested_children(cairo_t *cr, browser_window *w,
+  - `paint_nested_children` (function, line 1650) `void paint_nested_children(cairo_t *cr, browser_window *w,
                                    con...`
-  - `bui_pop_group_composite` (function, line 1627) `bui_pop_group_composite(cr, cdef, now_ms() - w->page_load_mono_ms, &L->boxes[j], left, origin,
+  - `bui_pop_group_composite` (function, line 1673) `bui_pop_group_composite(cr, cdef, now_ms() - w->page_load_mono_ms, &L->boxes[j], left, origin,
   ...`
   - `rows` (function, line 77) `* RC_IMAGE rows (see its declaration);`
-  - `corner` (function, line 735) `* the shift a filtered box came out displaced by that corner (the window's toolbar). */ cairo_translate(fcr, -x1, -y1);`
-  - `made` (function, line 771) `* its zero channels made (255,255,255,alpha 0) -- an invalid * premultiplied value Cairo composites as ADDITIVE...`
-  - `the` (function, line 875) `* the (already filtered) group with the shadow color, blur it, and * paint it under the group at the declared offset...`
-  - `fill` (function, line 1037) `* fill (paint_content_row's r->bg_rgb branch) cascades the SAME author * background-color as the box, but paints in...`
-  - `compositing` (function, line 1142) `* * Group compositing (M1.1 increments 3-4): a box that forms a CSS stacking context * (box_forms_stacking_context...`
+  - `corner` (function, line 781) `* the shift a filtered box came out displaced by that corner (the window's toolbar). */ cairo_translate(fcr, -x1, -y1);`
+  - `made` (function, line 817) `* its zero channels made (255,255,255,alpha 0) -- an invalid * premultiplied value Cairo composites as ADDITIVE...`
+  - `the` (function, line 921) `* the (already filtered) group with the shadow color, blur it, and * paint it under the group at the declared offset...`
+  - `fill` (function, line 1083) `* fill (paint_content_row's r->bg_rgb branch) cascades the SAME author * background-color as the box, but paints in...`
+  - `compositing` (function, line 1188) `* * Group compositing (M1.1 increments 3-4): a box that forms a CSS stacking context * (box_forms_stacking_context...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-  - `H2R` (macro, line 827) `#define H2R(p,q,t)`
+  - `H2R` (macro, line 873) `#define H2R(p,q,t)`
 - Depends on: `gui/bui_shared.h`
 
 ## gui/bui_tabs.c

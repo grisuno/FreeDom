@@ -210,6 +210,10 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 /* A rich cell is walked: resolve_context makes each of its runs a
                  * member of the table's grid with this cell as the item. */
                 if (cell_is_grid_item(n, base, &flowreg)) continue;
+                /* A rich cell with no table around it (a lone `display: table-cell`) flows like any
+                 * content: collecting it as well printed it twice (GitHub's cookie banner). */
+                if (table == NULL && cell_is_walked(n, &flowreg) && !cell_has_nested_table(n, &flowreg))
+                    continue;
                 if (cell_has_nested_table(n, &flowreg)) {
                     /* Walked cell. If it continues the row block already open, emit
                      * one inter-cell gap so cell texts do not fuse ("1."+"Title"). */
@@ -658,6 +662,20 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 int iw = parse_dim(ws, wl);
                 int ih = parse_dim(hs, hl);
                 apply_css_replaced_size(el, sheet, &cache, &iw, &ih);
+                /* width/height of an outer <svg> are presentation hints (SVG 2 8.2): a percentage is
+                 * one of the containing block, the height only when that one is definite. */
+                const css_style *svg_sz = cached_element_style_ref(el, sheet, &cache);
+                int svg_w_pct = svg_sz->pct[CSS_PCT_WIDTH];
+                if (svg_w_pct == 0 && iw <= 0 && svg_sz->width <= 0) svg_w_pct = parse_pct_attr(ws, wl);
+                if (ih <= 0) {
+                    int hpct = svg_sz->pct[CSS_PCT_HEIGHT];
+                    if (hpct == 0 && svg_sz->height <= 0) hpct = parse_pct_attr(hs, hl);
+                    if (hpct > 0) {
+                        int cbh = nearest_ancestor_definite_height(n, base, sheet, &cache);
+                        if (cbh > 0) ih = (int)(((long long)cbh * hpct + 500) / 1000);
+                        else ih = PV_SVG_H_PCT_BASE - (hpct < PV_SVG_H_PCT_MAX ? hpct : PV_SVG_H_PCT_MAX);
+                    }
+                }
                 {
                     char pa[96];
                     svg_css_paint_attrs(el, sheet, &cache, pa, sizeof pa);
@@ -731,8 +749,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 {
                     const css_style *svg_own = cached_element_style_ref(el, sheet, &cache);
                     pv_set_color(v, unused_fg);
-                    if (svg_own->pct[CSS_PCT_WIDTH] != 0)
-                        pv_set_box_pct(v, svg_own->pct[CSS_PCT_WIDTH], 0, 0, 0, 0);
+                    (void)svg_own;
+                    if (svg_w_pct != 0) pv_set_box_pct(v, svg_w_pct, 0, 0, 0, 0);
                 }
                 /* Every container, float and item property an <img> carries, an <svg> carries too
                  * (a partial copy here lost its flex factors and its auto margins). */

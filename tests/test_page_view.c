@@ -3246,6 +3246,58 @@ static void test_build_svg_css_stroke_inherited(void **state) {
 }
 
 
+/* An outer <svg>'s width/height attributes are presentation hints (SVG 2 §8.2): `height="100%"` is a
+ * percentage of a DEFINITE containing-block height, through an absolutely positioned `height:100%`
+ * wrapper to its positioned ancestor (Reddit's Apple sign-in overlay). Read as the width (315 px) it
+ * stood over the login field and took its clicks. Against an auto height it stays auto (CSS 2.1 10.5). */
+static void test_build_svg_percent_height_definite(void **state) {
+    (void)state;
+    hp_document *doc = parse(
+        "<html><head><style>.b{position:relative;width:375px;height:44px}"
+        ".o{position:absolute;width:100%;height:100%;padding:0 8%;box-sizing:border-box}</style></head>"
+        "<body><div class=\"b\"><div class=\"o\"><svg width=\"100%\" height=\"100%\">"
+        "<rect width=\"100%\" height=\"100%\"/></svg></div></div></body></html>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    const pv_run *svg = find_svg(v);
+    assert_non_null(svg);
+    assert_int_equal(svg->img_h, 44);
+    assert_int_equal(svg->box_w_pct, 1000);
+    pv_free(v);
+    hp_document_free(doc);
+
+    doc = parse("<html><body><div><svg width=\"100%\" height=\"50%\"><rect width=\"9\" height=\"9\"/>"
+                "</svg></div></body></html>");
+    v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    svg = find_svg(v);
+    assert_non_null(svg);
+    assert_true(svg->img_h <= 0);              /* indefinite: auto, never a guess */
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* A lone `display: table-cell` (no table around it: CSS 2.1 17.2.1 wraps it in an anonymous table)
+ * holding text and a link is a rich cell: walked, never ALSO collected. GitHub's cookie banner
+ * (`p{display:table-cell}`) painted its paragraph twice. */
+static void test_build_lone_rich_table_cell_once(void **state) {
+    (void)state;
+    hp_document *doc = parse("<html><head><style>p{display:table-cell}</style></head><body><div>"
+                             "<p>Alpha beta <a href=\"/x\">link</a></p></div></body></html>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    int alpha = 0, links = 0;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->text != NULL && strstr(r->text, "Alpha") != NULL) ++alpha;
+        if (r->kind == PV_LINK) ++links;
+    }
+    assert_int_equal(alpha, 1);
+    assert_int_equal(links, 1);            /* the link keeps its own run */
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 /* text-wrap-style inherits; an explicit other style resets it. */
 static void test_build_text_balance_inherits(void **state) {
     (void)state;
@@ -7162,6 +7214,8 @@ int main(void) {
         cmocka_unit_test(test_build_intrinsic_width_flag),
         cmocka_unit_test(test_svg_append_root_attrs),
         cmocka_unit_test(test_build_svg_css_stroke_inherited),
+        cmocka_unit_test(test_build_svg_percent_height_definite),
+        cmocka_unit_test(test_build_lone_rich_table_cell_once),
         cmocka_unit_test(test_build_svg_descendant_css_paint),
         cmocka_unit_test(test_build_text_balance_inherits),
         cmocka_unit_test(test_build_root_element_style_inherits),

@@ -142,15 +142,17 @@ static int hit_text_frags(const browser_window *w, const rc_layout *L, double px
         if (pb->box_index >= nbox || bt_box_hidden(w->doc->boxes, nbox, pb->box_index))
             continue;
         double o = origin + pinned_dy_at(w, (int)pb->box_index, scroll);
+        double qx = px, qy = py;      /* the point where this box is laid out, before its transforms */
+        if (!positioned_unproject(w, L, pb, left, o, &qx, &qy)) continue;
         const rc_oof_sub *sub = (L->oof_sub != NULL && pb->box_index < L->noof_sub
                                  && L->oof_sub[pb->box_index].L != NULL)
                                 ? &L->oof_sub[pb->box_index] : NULL;
-        if (sub != NULL && hit_layout_content(w, sub->L, px, py, o + sub->dy, left + sub->dx,
+        if (sub != NULL && hit_layout_content(w, sub->L, qx, qy, o + sub->dy, left + sub->dx,
                                            sub->w, -1, fn, ctx))
             return 1;
-        if (!positioned_occludes(w, pb, px, py, left, o)) continue;
+        if (!positioned_occludes(w, pb, qx, qy, left, o)) continue;
         /* A position:relative box keeps its text in the flow: its own background is under it. */
-        return sub == NULL && hit_layout_content(w, L, px, py, origin, left, content_w,
+        return sub == NULL && hit_layout_content(w, L, qx, qy, origin, left, content_w,
                                               (int)pb->box_index, fn, ctx);
     }
     return hit_layout_content(w, L, px, py, origin, left, content_w, -1, fn, ctx);
@@ -404,8 +406,25 @@ dom_node_id frag_at_point(browser_window *w, double px, double py,
 
 /* Collects the placed boxes of one layout (flow boxes, then positioned ones with their own
  * sub-layouts) as bh_rects in the point's coordinates. Returns the new count. */
+/* r's bounding box after matrix m (an axis-aligned rect stays one under translate/scale). */
+static bh_rect rect_through(bh_rect r, const cairo_matrix_t *m) {
+    double xs[4] = { r.x, r.x + r.w, r.x, r.x + r.w }, ys[4] = { r.y, r.y, r.y + r.h, r.y + r.h };
+    double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+    for (int k = 0; k < 4; ++k) {
+        cairo_matrix_transform_point(m, &xs[k], &ys[k]);
+        if (k == 0 || xs[k] < x0) x0 = xs[k];
+        if (k == 0 || ys[k] < y0) y0 = ys[k];
+        if (k == 0 || xs[k] > x1) x1 = xs[k];
+        if (k == 0 || ys[k] > y1) y1 = ys[k];
+    }
+    r.x = x0; r.y = y0; r.w = x1 - x0; r.h = y1 - y0;
+    return r;
+}
+
+/* xf: the transform the painter puts on L's flow boxes (a transformed positioned box's sub-layout), or
+ * NULL. Each positioned box carries its own full transform (positioned_matrix). */
 static size_t box_rects(const browser_window *w, const rc_layout *L, double origin, double left,
-                        double scroll, int layer, bh_rect *r, size_t n, size_t cap) {
+                        double scroll, int layer, const cairo_matrix_t *xf, bh_rect *r, size_t n, size_t cap) {
     size_t nbox = rd_box_count(w->doc);
     for (size_t i = 0; i < L->nbox && n < cap; ++i) {
         int bid = L->boxes[i].block_id;
@@ -413,8 +432,10 @@ static size_t box_rects(const browser_window *w, const rc_layout *L, double orig
             || box_pointer_events_none(w->doc, bid)) continue;
         const pv_box_def *bd = rd_box_at(w->doc, (size_t)bid);
         if (bd == NULL) continue;
-        r[n++] = (bh_rect){ left + L->boxes[i].x, origin + L->boxes[i].top, L->boxes[i].w,
-                            L->boxes[i].h, bd->node_id, layer, bid };
+        r[n] = (bh_rect){ left + L->boxes[i].x, origin + L->boxes[i].top, L->boxes[i].w,
+                          L->boxes[i].h, bd->node_id, layer, bid };
+        if (xf != NULL) r[n] = rect_through(r[n], xf);
+        ++n;
     }
     for (size_t i = 0; i < L->npositioned && n < cap; ++i) {
         const bt_positioned *pb = &L->positioned[i];
@@ -422,12 +443,18 @@ static size_t box_rects(const browser_window *w, const rc_layout *L, double orig
         const pv_box_def *bd = rd_box_at(w->doc, pb->box_index);
         double o = origin + pinned_dy_at(w, (int)pb->box_index, scroll);
         int pl = pb->z_index < 0 ? -1 : 1;
-        if (bd != NULL && !box_pointer_events_none(w->doc, (int)pb->box_index))
-            r[n++] = (bh_rect){ left + pb->x, o + pb->y, pb->w, pb->h, bd->node_id, pl, (int)pb->box_index };
+        cairo_matrix_t pm;
+        int moved = 0;
+        if (!positioned_matrix(w, L, pb, left, o, &pm, &moved)) continue;   /* renders nothing */
+        if (bd != NULL && !box_pointer_events_none(w->doc, (int)pb->box_index)) {
+            r[n] = (bh_rect){ left + pb->x, o + pb->y, pb->w, pb->h, bd->node_id, pl, (int)pb->box_index };
+            if (moved) r[n] = rect_through(r[n], &pm);
+            ++n;
+        }
         const rc_oof_sub *sub = (L->oof_sub != NULL && pb->box_index < L->noof_sub)
                                 ? &L->oof_sub[pb->box_index] : NULL;
         if (sub != NULL && sub->L != NULL && sub->L != L)
-            n = box_rects(w, sub->L, o + sub->dy, left + sub->dx, 0.0, pl, r, n, cap);
+            n = box_rects(w, sub->L, o + sub->dy, left + sub->dx, 0.0, pl, moved ? &pm : NULL, r, n, cap);
     }
     return n;
 }
@@ -439,7 +466,7 @@ static dom_node_id box_node_at(const browser_window *w, const rc_layout *L, doub
     if (w->doc == NULL || L == NULL) return DOM_NODE_NONE;
     bh_rect *r = (bh_rect *)calloc(BOX_HIT_MAX, sizeof *r);
     if (r == NULL) return DOM_NODE_NONE;
-    size_t n = box_rects(w, L, origin, left, scroll, 0, r, 0, BOX_HIT_MAX);
+    size_t n = box_rects(w, L, origin, left, scroll, 0, NULL, r, 0, BOX_HIT_MAX);
     size_t nbox = rd_box_count(w->doc);
     int *parent = (nbox != 0) ? (int *)calloc(nbox, sizeof *parent) : NULL;
     for (size_t i = 0; parent != NULL && i < nbox; ++i) {
@@ -557,11 +584,13 @@ static int frame_target_at(browser_window *w, double px, double py, frame_tgt *o
         if (pb->z_index < 0) break;
         if (pb->box_index >= nbox || bt_box_hidden(w->doc->boxes, nbox, pb->box_index)) continue;
         double o = origin + pinned_dy_at(w, (int)pb->box_index, scroll);
+        double qx = px, qy = py;
+        if (!positioned_unproject(w, L, pb, left, o, &qx, &qy)) continue;
         const rc_oof_sub *sub = (L->oof_sub != NULL && pb->box_index < L->noof_sub
                                  && L->oof_sub[pb->box_index].L != NULL)
                                 ? &L->oof_sub[pb->box_index] : NULL;
-        if (sub != NULL) found = frame_row_hit(w, sub->L, px, py, o + sub->dy, left + sub->dx, sub->w, out);
-        if (!found && occluder < 0 && positioned_occludes(w, pb, px, py, left, o))
+        if (sub != NULL) found = frame_row_hit(w, sub->L, qx, qy, o + sub->dy, left + sub->dx, sub->w, out);
+        if (!found && occluder < 0 && positioned_occludes(w, pb, qx, qy, left, o))
             occluder = (int)pb->box_index;
     }
     if (found && occluder >= 0 && !frame_box_above(w->doc, out->box, occluder)) found = 0;

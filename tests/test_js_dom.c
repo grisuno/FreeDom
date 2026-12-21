@@ -787,14 +787,15 @@ static void test_shadow_mirror_append(void **state) {
     EXPECT(f, "var h=document.createElement('div'); document.body.appendChild(h);"
               "var sr=h.attachShadow({mode:'open'});"
               "var c=document.createElement('span'); c.textContent='hi'; sr.appendChild(c);"
-              "h.firstChild===c && sr.host===h && h.shadowRoot===sr && h.textContent", "hi");
+              "[h.firstChild===null, sr.firstChild===c, sr.host===h, h.shadowRoot===sr, JSON.stringify(h.textContent), c.textContent].join(',')",
+           "true,true,true,true,\"\",hi");
 }
 
 static void test_shadow_mirror_inner_html(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f, "var h=document.createElement('div'); document.body.appendChild(h);"
               "var sr=h.attachShadow({mode:'open'}); sr.innerHTML='<b>bold</b>';"
-              "h.textContent", "bold");
+              "JSON.stringify(h.textContent)+'|'+sr.querySelector('b').textContent", "\"\"|bold");
 }
 
 /* Lit renders with shadowRoot.insertBefore(importNode(template.content), marker): a fragment
@@ -806,17 +807,17 @@ static void test_shadow_insert_fragment(void **state) {
               "var sr=h.attachShadow({mode:'open'});"
               "var t=document.createElement('template'); t.innerHTML='<p class=a>x</p><label>y</label>';"
               "sr.insertBefore(document.importNode(t.content,true),null);"
-              "sr.querySelector('label')!==null && sr.childNodes.length===2 && h.textContent", "xy");
+              "sr.querySelector('label')!==null && sr.childNodes.length===2 && sr.textContent", "xy");
     EXPECT(f, "var h=document.createElement('div'); document.body.appendChild(h);"
               "var sr=h.attachShadow({mode:'open'}); var m=document.createComment('m'); sr.appendChild(m);"
               "var t=document.createElement('template'); t.innerHTML='<i>1</i><i>2</i>';"
               "sr.insertBefore(document.importNode(t.content,true),m);"
-              "sr.childNodes.length===3 && sr.firstChild.nodeName==='I' && sr.lastChild===m && h.textContent", "12");
+              "sr.childNodes.length===3 && sr.firstChild.nodeName==='I' && sr.lastChild===m && sr.textContent", "12");
     EXPECT(f, "var h=document.createElement('div'); document.body.appendChild(h);"
               "var sr=h.attachShadow({mode:'open'});"
               "var t=document.createElement('template'); t.innerHTML='<b>z</b>';"
               "sr.appendChild(document.importNode(t.content,true));"
-              "sr.querySelector('b')!==null && h.textContent", "z");
+              "sr.querySelector('b')!==null && sr.textContent+'|'+sr.innerHTML", "z|<b>z</b>");
     /* Lit's ChildPart: marker.parentNode is the ROOT, and inserting through it lands in the root */
     EXPECT(f, "var h=document.createElement('div'); document.body.appendChild(h);"
               "var sr=h.attachShadow({mode:'open'}); var m=document.createComment(''); sr.insertBefore(m,null);"
@@ -2570,6 +2571,36 @@ static void test_textarea_value_is_child_text_until_set(void **state) {
               "t.textContent='tok'; g.appendChild(t); new FormData(g).get('r')", "tok");
 }
 
+/* HTML 4.10.18.1/4.10.21.4: a form's listed elements are in ITS tree and include form-associated custom
+ * elements, whose submission value is what ElementInternals.setFormValue() set. The <input> inside a
+ * custom element's shadow root has no form owner. Reddit's login sent username and password twice (the
+ * shadow input and the element) and got 400 for every attempt. */
+static void test_form_entries_face_not_shadow_input(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "class XI extends HTMLElement{ static get formAssociated(){ return true; }"
+              " constructor(){ super(); this._i=this.attachInternals(); }"
+              " connectedCallback(){ var sr=this.attachShadow({mode:'open'}); var n=document.createElement('input');"
+              "  n.name=this.getAttribute('name'); n.value='inner'; sr.appendChild(n); this._i.setFormValue('outer'); } }"
+              "customElements.define('x-face',XI);"
+              "var fm=document.createElement('form'); document.body.appendChild(fm);"
+              "var x=document.createElement('x-face'); x.setAttribute('name','u'); fm.appendChild(x);"
+              "var p=document.createElement('input'); p.name='plain'; p.value='p'; fm.appendChild(p);"
+              "var fd=new FormData(fm); [fd.getAll('u').join('|'), fd.get('plain'), fm.elements.length,"
+              " fm.elements[0]===x].join()", "outer,p,2,true");
+}
+
+/* DOM 4.2.6: querySelector(All) and getElementsBy* stay in their receiver's tree. The engine mirrors
+ * shadow content into the host to paint it; page script must still not find it from outside. */
+static void test_queries_stay_in_their_tree(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var h=document.createElement('div'); document.body.appendChild(h); var sr=h.attachShadow({mode:'open'});"
+              "var i=document.createElement('input'); i.className='zz'; sr.appendChild(i);"
+              "[document.querySelectorAll('input.zz').length, h.querySelectorAll('input').length,"
+              " sr.querySelectorAll('input').length, document.querySelector('input.zz')===null,"
+              " document.getElementsByClassName('zz').length, sr.querySelector('.zz')===i].join()",
+           "0,0,1,true,0,true");
+}
+
 static void test_form_elements_collection(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f, "var fm=document.forms[0]; [fm.elements.length, fm.length, fm.elements.namedItem('q').name,"
@@ -2819,10 +2850,10 @@ static void test_shadow_scope_id_shared_by_identical_sheets(void **state) {
     EXPECT(f, "function mk(css){ var h=document.createElement('div'); document.body.appendChild(h);"
               "  var s=h.attachShadow({mode:'open'}); s.innerHTML='<style>'+css+'</style><b class=x>t</b>'; return h; }"
               "var a=mk(':host{color:red} .x{color:blue}'), b=mk(':host{color:red} .x{color:blue}'), c=mk('.x{color:green}');"
-              "__shSync(); var st=function(h){ return h.querySelector('style').textContent; };"
+              "__shSync(); var st=function(h){ return h.shadowRoot.querySelector('style').textContent; };"
               "[a.getAttribute('data-fzh')===b.getAttribute('data-fzh'), st(a)===st(b),"
               " a.getAttribute('data-fzh')!==c.getAttribute('data-fzh'),"
-              " b.querySelector('b').getAttribute('data-fzs')===a.getAttribute('data-fzh')].join()",
+              " b.shadowRoot.querySelector('b').getAttribute('data-fzs')===a.getAttribute('data-fzh')].join()",
            "true,true,true,true");
 }
 
@@ -2957,6 +2988,11 @@ static void test_platform_element_surface(void **state) {
     EXPECT(f, "var q=new DOMParser().parseFromString('<p class=x>hi <b>there</b></p>','text/html');"
               "q.querySelector('.x').textContent+','+q.body.querySelectorAll('b').length+','+typeof new XMLSerializer().serializeToString",
            "hi there,1,function");
+    /* a real html/head/body document: metadata in the head, the rest in the body, the page untouched */
+    EXPECT(f, "var q=new DOMParser().parseFromString('<title>T</title><style>p{}</style><p>a</p><i>b</i>','text/html');"
+              "[q.documentElement.tagName, q.head.children.length, q.title, q.body.children.length, q.body.firstChild.tagName,"
+              " q.body===document.body, q.getElementsByTagName('p').length, q.body.parentNode===q.documentElement].join()",
+           "HTML,2,T,2,P,false,1,true");
     EXPECT(f, "var st=document.createElement('style'); st.textContent='.a{color:red} @media print{.b{margin:0}}';"
               "document.head.appendChild(st); var ss=document.styleSheets[document.styleSheets.length-1];"
               "var i0=ss.insertRule('p{margin:1px}',0);"
@@ -4301,6 +4337,76 @@ static void test_ce_attribute_changed(void **state) {
               " e.setAttribute('other','z'); __ceFlush(); return log.join('|'); })()", "v:null>1|v:1>2");
 }
 
+/* attributeChangedCallback is a CE reaction: it runs before setAttribute returns (HTML 4.13.6), on
+ * a detached element too, also for the same value, and not for removing an absent attribute. Lit
+ * sets `name` on a child and the child's own update reflected its empty property over it before a
+ * deferred reconcile ran (reddit's login error text never found its helper). */
+static void test_ce_attribute_changed_sync(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "(function(){ var log=[]; class XQ extends HTMLElement {"
+              " static get observedAttributes(){ return ['name']; }"
+              " attributeChangedCallback(n,o,v){ log.push(o+'>'+v); this.p=v; } }"
+              " customElements.define('x-q', XQ); var e=document.createElement('x-q');"
+              " e.setAttribute('name','pw'); log.push('p='+e.p);"
+              " e.setAttribute('name','pw'); e.removeAttribute('name'); e.removeAttribute('name');"
+              " e.setAttribute('other','z');"
+              " return log.join('|'); })()", "null>pw|p=pw|pw>pw|pw>null");
+}
+
+/* define() upgrades an element already inside a shadow root (page queries stop at the boundary;
+ * the upgrade scan must not). Lit defines child elements after rendering its template. */
+static void test_ce_define_upgrades_in_shadow(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "(function(){ var host=document.createElement('div'); document.getElementById('main').appendChild(host);"
+              " var sr=host.attachShadow({mode:'open'}); sr.innerHTML='<z-late name=\"n\"></z-late>';"
+              " var seen=[]; class ZL extends HTMLElement { static get observedAttributes(){ return ['name']; }"
+              " attributeChangedCallback(k,o,v){ seen.push(o+'>'+v); } }"
+              " customElements.define('z-late', ZL); var e=sr.querySelector('z-late');"
+              " return [e instanceof ZL, seen.join('|')].join(','); })()", "true,null>n");
+}
+
+/* A host's children are its LIGHT children (DOM 4.2.2): the shadow content painted through the host
+ * is not among childNodes/children/firstChild/lastChild, and a shadow node's siblings are those of
+ * its own tree. host.replaceChildren() used to wipe the shadow content too. */
+static void test_shadow_host_children_are_light(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "(function(){ var h=document.createElement('div'); h.innerHTML='<span id=\"lt\">L</span>';"
+              " document.getElementById('main').appendChild(h); var sr=h.attachShadow({mode:'open'});"
+              " sr.innerHTML='<input id=\"in\"><slot></slot>'; var i=sr.querySelector('#in'), lt=h.firstChild;"
+              " var r=[h.childNodes.length, h.children.length, lt.id, h.lastChild.id, h.childElementCount,"
+              " h.firstElementChild.id, h.lastElementChild.id, lt.nextSibling===null, lt.previousSibling===null,"
+              " i.nextSibling&&i.nextSibling.tagName, i.previousSibling===null, i.nextElementSibling&&i.nextElementSibling.tagName,"
+              " sr.childNodes.length];"
+              " h.replaceChildren(); r.push(h.childNodes.length, sr.querySelector('#in')===i);"
+              " return r.join(','); })()", "1,1,lt,lt,1,lt,lt,true,true,SLOT,true,SLOT,2,0,true");
+}
+
+/* textContent and innerHTML of a host are its light tree's (DOM 4.4, HTML 8.5): the shadow content
+ * neither reads through them nor is wiped by writing them. */
+static void test_shadow_host_text_and_html_are_light(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "(function(){ var h=document.createElement('div'); h.innerHTML='<i>L</i>t';"
+              " document.getElementById('main').appendChild(h); var sr=h.attachShadow({mode:'open'});"
+              " sr.innerHTML='<b>S</b><slot></slot>'; var r=[h.textContent, h.innerHTML];"
+              " h.textContent='x'; r.push(h.textContent, sr.querySelector('b')&&sr.querySelector('b').parentNode===sr);"
+              " h.innerHTML='<u>y</u>'; r.push(h.innerHTML, !!sr.querySelector('b'), document.getElementById('main').textContent.indexOf('S')<0);"
+              " return r.join('|'); })()", "Lt|<i>L</i>t|x|true|<u>y</u>|true|true");
+}
+
+/* Node.contains is not shadow-including (DOM 4.4), and document.activeElement is retargeted to the
+ * host while the shadow root's activeElement is the focused node itself (HTML 6.6.3). A focused
+ * <input> inside a component stays the target of the keys the window sends. */
+static void test_shadow_contains_and_active_element(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "(function(){ var h=document.createElement('div'); document.getElementById('main').appendChild(h);"
+              " var sr=h.attachShadow({mode:'open'}); sr.innerHTML='<input id=\"q\">'; var i=sr.querySelector('#q');"
+              " var got=''; i.addEventListener('keydown',function(e){ got+=e.key; }); i.focus();"
+              " var r=[h.contains(i), document.contains(i), document.documentElement.contains(i), i.isConnected,"
+              " document.activeElement===h, sr.activeElement===i, document.getElementById('q')===null];"
+              " __hostKey('key',null,'a',65,'a'); r.push(got, i.value);"
+              " return r.join(','); })()", "false,false,false,true,true,true,true,a,a");
+}
+
 /* Insertion, removal and innerHTML reconcile at once: a script that appends an element and
  * reads its state on the next line sees the connectedCallback already done. */
 static void test_ce_sync_on_mutation(void **state) {
@@ -4770,6 +4876,8 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_timers_cancel_while_firing, setup, teardown),
         cmocka_unit_test_setup_teardown(test_platform_form_controls, setup, teardown),
         cmocka_unit_test_setup_teardown(test_form_elements_collection, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_form_entries_face_not_shadow_input, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_queries_stay_in_their_tree, setup, teardown),
         cmocka_unit_test_setup_teardown(test_form_reflected_attributes, setup, teardown),
         cmocka_unit_test_setup_teardown(test_control_members_only_on_controls, setup, teardown),
         cmocka_unit_test_setup_teardown(test_textarea_value_is_child_text_until_set, setup, teardown),
@@ -4855,6 +4963,11 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_ce_create_runs_constructor, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ce_define_upgrades_existing, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ce_connected_callbacks, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_ce_attribute_changed_sync, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_shadow_host_children_are_light, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_shadow_host_text_and_html_are_light, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_shadow_contains_and_active_element, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_ce_define_upgrades_in_shadow, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ce_attribute_changed, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ce_sync_on_mutation, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ce_define_validation, setup, teardown),

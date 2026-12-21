@@ -59,6 +59,8 @@ dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id);
  * tree (the index only grows, so a node a script removed is still registered and must not be
  * found); with several live matches the first in tree order. DOM_NODE_NONE otherwise. */
 dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id);
+/* The same, in the document's own tree: an element inside a shadow root is not found (DOM 4.5). */
+dom_node_id dom_get_tree_by_id(const dom_index *idx, const char *id);
 
 /* Nonzero iff node is a valid element that is IN the document tree (a node a script
  * detached stays indexed but is not connected). NULL idx / invalid node => 0. */
@@ -99,6 +101,18 @@ dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
  * match count (may exceed cap, so the caller can size a buffer). */
 size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
                               const char *selector, dom_node_id *out, size_t cap);
+
+/* The same, within root's own TREE (DOM 4.2.6 "descendant"): never past a shadow root's top-level
+ * node below root, which is how page script sees them -- the engine mirrors shadow content into its
+ * host's children to paint it, and document.querySelectorAll('input') used to find the <input> inside
+ * every custom element (Reddit's login sent each field twice). The engine's own walks keep the
+ * piercing variants above. */
+dom_node_id dom_tree_query_selector(const dom_index *idx, dom_node_id root, const char *selector);
+size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root,
+                                   const char *selector, dom_node_id *out, size_t cap);
+
+/* 1 when node lies inside a shadow tree, below a shadow root's top-level node (mirrored content). */
+int dom_in_shadow_tree(const dom_index *idx, dom_node_id node);
 
 /* Nonzero iff node itself matches the selector list (Element.matches). */
 int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);
@@ -255,6 +269,15 @@ dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last);
 
 /* Next (prev != 0: previous) sibling node, same node set, or DOM_NODE_NONE. */
 dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev);
+
+/* The same navigation inside the node's own tree (spec/js_dom.md 7k.3): a shadow root's top-level
+ * nodes, mirrored under the host for painting, are not the host's children, and a node's siblings
+ * are those of its tree. `elements` keeps only elements. For page-facing bindings; the plain
+ * functions keep piercing for the engine's own walks. */
+dom_node_id dom_tree_child_node(dom_index *idx, dom_node_id node, int last, int elements);
+dom_node_id dom_tree_sibling_node(dom_index *idx, dom_node_id node, int prev, int elements);
+/* dom_text_content of the node's own tree: shadow content mirrored below a host is left out. */
+const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);
 
 /* Creates a detached text (DOM_KIND_TEXT) or comment (DOM_KIND_COMMENT) node with
  * text[0..len). Other kinds / no document => DOM_ERR_NULL_ARG; OOM or the handle

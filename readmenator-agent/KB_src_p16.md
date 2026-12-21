@@ -1,6 +1,72 @@
 # Subsystem: src (page 16 of 16)
 Previous: [KB_src_p15.md](KB_src_p15.md)
 
+## src/webext_store.c
+- Doc: wxs_src: Where an extension's files come from: its directory, or the ZIP of a .xpi/.crx/.zip *...
+- Layer: data_access
+- Language: c
+- Symbols:
+  - `wxs_file` (struct, line 21)
+  - `wxs_entry` (struct, line 26)
+  - `wxs_src` (struct, line 32)
+  - `wxs_ext` (struct, line 37)
+  - `wxs_dyn` (struct, line 60)
+  - `wxs_store` (struct, line 66)
+  - `dfd` (type_alias, line 32) `typedef struct wxs_src { int dfd;`
+  - `m` (type_alias, line 36) `typedef struct wxs_ext { wx_manifest m;`
+  - `m` (type_alias, line 60) `typedef struct wxs_dyn { wx_manifest m;`
+  - `read_beneath` (function, line 77) `static char *read_beneath(int dirfd, const char *rel, size_t cap, size_t *len)`
+  - `src_read` (function, line 122) `static char *src_read(const wxs_src *s, const char *rel, size_t cap, size_t *len)`
+  - `files_free` (function, line 131) `static void files_free(wxs_file *f, size_t n)`
+  - `entries_free` (function, line 139) `static void entries_free(wxs_entry *en, const wx_manifest *m)`
+  - `dyn_free` (function, line 147) `static void dyn_free(wxs_dyn *d)`
+  - `ext_free` (function, line 154) `static void ext_free(wxs_ext *x)`
+  - `read_list` (function, line 170) `static wxs_file *read_list(const wxs_src *src, const wx_list *l)`
+  - `messages_of` (function, line 183) `static char *messages_of(const wxs_src *src, const wx_manifest *m, size_t *len)`
+  - `package_suffix` (function, line 200) `static const char *package_suffix(const char *name)`
+  - `src_close` (function, line 237) `static void src_close(wxs_src *src, char *pkg)`
+  - `net_build` (function, line 245) `static dnr_engine *net_build(const wxs_store *s, int verbose)`
+  - `war_extend` (function, line 269) `static void war_extend(wxs_store *s, const dnr_engine *e)`
+  - `net_start` (function, line 294) `static void net_start(wxs_store *s)`
+  - `load_one` (function, line 299) `static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x)`
+  - `name_cmp` (function, line 368) `static int name_cmp(const void *a, const void *b)`
+  - `load_into` (function, line 370) `static void load_into(wxs_store *s, const char *root)`
+  - `wxs_is_disabled` (function, line 392) `int wxs_is_disabled(const char *name)`
+  - `store_new` (function, line 397) `static wxs_store *store_new(void)`
+  - `wxs_load_root` (function, line 411) `wxs_store *wxs_load_root(const char *root)`
+  - `wxs_load_dirs` (function, line 419) `wxs_store *wxs_load_dirs(const hcf_dirs *dirs)`
+  - `wxs_count` (function, line 432) `size_t wxs_count(const wxs_store *s)`
+  - `wxs_id` (function, line 433) `const char *wxs_id(const wxs_store *s, size_t i)`
+  - `wxs_name` (function, line 434) `const char *wxs_name(const wxs_store *s, size_t i)`
+  - `wxs_bundle_for` (function, line 454) `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len)`
+  - `wxs_styles` (function, line 475) `int wxs_styles(const wxs_store *s, const char *url, int is_frame)`
+  - `wxs_ext_applies` (function, line 486) `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame)`
+  - `wxs_manifest_json` (function, line 498) `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len)`
+  - `wxs_set_dynamic` (function, line 505) `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len)`
+  - `dnr_type_of` (function, line 541) `static dnr_type dnr_type_of(int dest)`
+  - `wxs_net_decide` (function, line 557) `dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, c...`
+  - `wxs_redirect_body` (function, line 567) `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len)`
+  - `wxs_mime_of` (function, line 580) `const char *wxs_mime_of(const char *path)`
+  - `wxs_net_rule_count` (function, line 596) `size_t wxs_net_rule_count(const wxs_store *s)`
+  - `wxs_set_net` (function, line 605) `int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len,
+              ...`
+  - `wxs_free` (function, line 651) `void wxs_free(wxs_store *s)`
+  - `wxs_ext_id` (function, line 663) `const char *wxs_ext_id(const wxs_store *s, size_t ext)`
+  - `wxs_read` (function, line 667) `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len)`
+  - `wxs_bg_bundle` (function, line 676) `uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len)`
+  - `wxs_ext_index` (function, line 693) `size_t wxs_ext_index(const wxs_store *s, const char *id)`
+  - `wxs_popup` (function, line 700) `const char *wxs_popup(const wxs_store *s, size_t ext)`
+  - `wxs_options` (function, line 704) `const char *wxs_options(const wxs_store *s, size_t ext)`
+  - `wxs_page_bundle` (function, line 708) `uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, size_t *len)`
+  - `wxs_page_read` (function, line 723) `char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const...`
+  - `wxs_bg_doc` (function, line 741) `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len)`
+  - `wxs_apply_api` (function, line 774) `int wxs_apply_api(wxs_store *s, const xa_state *api, size_t ext, const xa_result *res)`
+  - `_GNU_SOURCE` (macro, line 1) `#define _GNU_SOURCE`
+  - `WXS_MAX_RULES_FILE` (macro, line 54) `#define WXS_MAX_RULES_FILE`
+  - `WXS_MAX_REDIRECTS` (macro, line 55) `#define WXS_MAX_REDIRECTS`
+  - `WXS_ID_CAP` (macro, line 56) `#define WXS_ID_CAP`
+- Depends on: `include/ext_api.h`, `include/json_lite.h`, `include/req_meta.h`, `include/url.h`, `include/webext.h`, `include/webext_store.h`, `include/zip_read.h`
+
 ## src/webfont.c
 - Doc: ci_eq_span: #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c)...
 - Layer: utility

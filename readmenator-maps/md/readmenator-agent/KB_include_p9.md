@@ -34,23 +34,27 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `url_parts` (struct, line 129)
+  - `url_parts` (struct, line 148)
   - `url_status` (enum, line 32)
   - `url_omni_kind` (enum, line 78)
+  - `url_search_engine` (enum, line 101)
   - `url_is_https` (function, line 42) `int url_is_https(const char *s);`
   - `url_has_scheme` (function, line 46) `int url_has_scheme(const char *s);`
   - `url_authority_len` (function, line 51) `size_t url_authority_len(const char *url);`
-  - `URL_ERR_NOT_HTTPS` (function, line 109) `* URL_ERR_NOT_HTTPS (out untouched);`
-  - `path` (function, line 115) `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);`
-  - `url_file_path` (function, line 121) `const char *url_file_path(const char *s);`
-  - `url` (function, line 126) `* Every field ALIASES the input url (not owned, valid while url is alive);`
-  - `url_split` (function, line 153) `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...`
-  - `password` (function, line 159) `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...`
-  - `url_is_extension` (function, line 183) `int url_is_extension(const char *s);`
+  - `url_search_endpoint` (function, line 114) `const char *url_search_endpoint(url_search_engine e);`
+  - `url_search_engine_name` (function, line 115) `const char *url_search_engine_name(url_search_engine e);`
+  - `url_search_engine_host` (function, line 116) `const char *url_search_engine_host(url_search_engine e);`
+  - `URL_ERR_NOT_HTTPS` (function, line 128) `* URL_ERR_NOT_HTTPS (out untouched);`
+  - `path` (function, line 134) `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);`
+  - `url_file_path` (function, line 140) `const char *url_file_path(const char *s);`
+  - `url` (function, line 145) `* Every field ALIASES the input url (not owned, valid while url is alive);`
+  - `url_split` (function, line 172) `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...`
+  - `password` (function, line 178) `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...`
+  - `url_is_extension` (function, line 202) `int url_is_extension(const char *s);`
   - `FREEDOM_URL_H` (macro, line 2) `#define FREEDOM_URL_H`
   - `URL_MAX_LEN` (macro, line 30) `#define URL_MAX_LEN`
   - `URL_SEARCH_ENDPOINT` (macro, line 76) `#define URL_SEARCH_ENDPOINT`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `include/form.h`, `include/js_dom.h`, `include/js_location.h`, `src/browser.c`, `src/freedom.c`, `src/js_location.c`, `src/link_nav.c`, `src/page_load.c`, `src/prefetch.c`, `src/render_doc.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `src/url.c`, `src/url_whatwg.c`, `src/webext_store.c`, `src/webfont_load.c`, `tests/test_js_dom.c`, `tests/test_js_event_target.c`, `tests/test_js_reflect.c`, `tests/test_tab.c`, `tests/test_url.c`
+- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `include/form.h`, `include/js_dom.h`, `include/js_location.h`, `src/browser.c`, `src/freedom.c`, `src/js_location.c`, `src/link_nav.c`, `src/page_load.c`, `src/prefetch.c`, `src/prefs.c`, `src/render_doc.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `src/url.c`, `src/url_whatwg.c`, `src/webext_store.c`, `src/webfont_load.c`, `tests/test_js_dom.c`, `tests/test_js_event_target.c`, `tests/test_js_reflect.c`, `tests/test_tab.c`, `tests/test_url.c`
 
 ## include/url_whatwg.h
 - Doc: uw_url: #include <stddef.h> #define UW_MAX_LEN ((size_t)32 * 1024 * 1024) typedef enum uw_status...

@@ -71,7 +71,7 @@ flowchart LR
 
 ### `positioned_pass`
 
-`struct` | [gui/bui_frame.c:194](../../gui/bui_frame.c#L194)
+`struct` | [gui/bui_frame.c:225](../../gui/bui_frame.c#L225)
 
 ```c
 typedef struct positioned_pass
@@ -85,7 +85,7 @@ typedef struct positioned_pass
 
 ### `geom_from_layout`
 
-`function` | [gui/bui_frame.c:73](../../gui/bui_frame.c#L73)
+`function` | [gui/bui_frame.c:102](../../gui/bui_frame.c#L102)
 
 ```c
 void geom_from_layout(const browser_window *w, const rc_layout *L, double left, double top0, double content_w, double pin, jg_table *g)
@@ -113,7 +113,7 @@ Shared by the window and the headless export so both hand page JS the same geome
 
 ### `paint_positioned_layer`
 
-`function` | [gui/bui_frame.c:245](../../gui/bui_frame.c#L245)
+`function` | [gui/bui_frame.c:276](../../gui/bui_frame.c#L276)
 
 ```c
 void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, rc_layout *L, double left, double origin, double content_top, double content_h, double view_w, defer_paint_fn paint_deferred, void *dctx)
@@ -145,7 +145,7 @@ void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, 
 
 ### `bui_pop_group_composite`
 
-`function` | [gui/bui_frame.c:466](../../gui/bui_frame.c#L466)
+`function` | [gui/bui_frame.c:497](../../gui/bui_frame.c#L497)
 
 ```c
 bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin, ...
@@ -166,7 +166,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `once`
 
-`function` | [gui/bui_frame.c:565](../../gui/bui_frame.c#L565)
+`function` | [gui/bui_frame.c:596](../../gui/bui_frame.c#L596)
 
 ```c
 * box the layout never placed loads at once (fail open);
@@ -188,7 +188,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `gui_prof_now_ms`
 
-`function` | [gui/bui_frame.c:603](../../gui/bui_frame.c#L603)
+`function` | [gui/bui_frame.c:634](../../gui/bui_frame.c#L634)
 
 ```c
 double gui_prof_now_ms(void)
@@ -206,7 +206,7 @@ FREEDOM_JS_PROFILE=1: GUI-side phase timings on stderr (same switch as the worke
 
 ### `gui_prof_log`
 
-`function` | [gui/bui_frame.c:608](../../gui/bui_frame.c#L608)
+`function` | [gui/bui_frame.c:639](../../gui/bui_frame.c#L639)
 
 ```c
 void gui_prof_log(const char *what, double ms)
@@ -227,7 +227,7 @@ void gui_prof_log(const char *what, double ms)
 
 ### `layout_for_frame`
 
-`function` | [gui/bui_frame.c:705](../../gui/bui_frame.c#L705)
+`function` | [gui/bui_frame.c:736](../../gui/bui_frame.c#L736)
 
 ```c
 rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w, double content_h)
@@ -258,7 +258,7 @@ NULL only when the retained slot cannot be allocated; the caller then lays out i
 
 ### `layout_cache_free`
 
-`function` | [gui/bui_frame.c:746](../../gui/bui_frame.c#L746)
+`function` | [gui/bui_frame.c:777](../../gui/bui_frame.c#L777)
 
 ```c
 void layout_cache_free(browser_window *w)
@@ -282,7 +282,7 @@ Idempotent.
 
 ### `paint_structured`
 
-`function` | [gui/bui_frame.c:767](../../gui/bui_frame.c#L767)
+`function` | [gui/bui_frame.c:798](../../gui/bui_frame.c#L798)
 
 ```c
 void paint_structured(cairo_t *cr, browser_window *w, double content_top, double content_h)

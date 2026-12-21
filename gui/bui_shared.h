@@ -229,6 +229,7 @@ double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s,
                                   const rc_ext *x);
 extern const char FLOW_ELLIPSIS[4];
 void svg_intrinsic_size(const rd_block *b, double *out_w, double *out_h);
+int svg_pct_height(const rd_doc *doc, const rd_block *b);
 int replaced_is_inline_level(const rc_state *s, const rd_block *b);
 int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align);
 size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end);
@@ -535,6 +536,13 @@ void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *
                                       char *row_done);
 int negz_owner_box(const browser_window *w, const rc_layout *L, const bt_positioned *pb);
 double pinned_dy_at(const browser_window *w, int box_index, double pin);
+/* The painter's transform of positioned box pb, layout space -> window; *any = 0 when identity. */
+int positioned_matrix(const browser_window *w, const rc_layout *L, const bt_positioned *pb,
+                      double left, double origin, cairo_matrix_t *m, int *any);
+/* (*px, *py) mapped into positioned box pb's untransformed layout space, through the transforms the
+ * painter applies to it; 0 when it renders nothing. */
+int positioned_unproject(const browser_window *w, const rc_layout *L, const bt_positioned *pb,
+                         double left, double origin, double *px, double *py);
 int box_within(const rd_doc *doc, int box, int root);
 void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,
                           int anchor, double left, double origin, double page_w,

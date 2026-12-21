@@ -63,7 +63,7 @@ static JSValue m_get_element_by_id(JSContext *ctx, JSValueConst this_val,
     (void)this_val; (void)argc;
     const char *s = JS_ToCString(ctx, argv[0]);
     if (s == NULL) return JS_EXCEPTION;
-    dom_node_id h = dom_get_connected_by_id(jd_idx(ctx), s);
+    dom_node_id h = dom_get_tree_by_id(jd_idx(ctx), s);
     JS_FreeCString(ctx, s);
     return jd_handle_or_null(ctx, h);
 }
@@ -90,8 +90,10 @@ static JSValue jd_query_list(JSContext *ctx, JSValueConst arg, int by_class) {
         size_t n = by_class ? dom_get_by_class(idx, s, buf, total)
                             : dom_live_by_tag(idx, s, buf, total);
         if (n > total) n = total;
+        uint32_t k = 0;   /* a document-wide list holds the document's tree, never a shadow tree */
         for (size_t i = 0; i < n; ++i) {
-            JS_SetPropertyUint32(ctx, arr, (uint32_t)i, JS_NewInt64(ctx, (int64_t)buf[i]));
+            if (dom_in_shadow_tree(idx, buf[i])) continue;
+            JS_SetPropertyUint32(ctx, arr, k++, JS_NewInt64(ctx, (int64_t)buf[i]));
         }
         free(buf);
     }
@@ -147,7 +149,7 @@ static JSValue m_first_child(JSContext *ctx, JSValueConst this_val,
     (void)this_val; (void)argc;
     dom_node_id h;
     if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION;
-    return jd_handle_or_null(ctx, dom_first_child(jd_idx(ctx), h));
+    return jd_handle_or_null(ctx, dom_tree_child_node(jd_idx(ctx), h, 0, 1));
 }
 
 /* Node-level navigation (text and comments included, spec/dom.md 9). */
@@ -162,14 +164,14 @@ static JSValue m_child_node(JSContext *ctx, JSValueConst this_val, int argc, JSV
     (void)this_val; (void)argc;
     dom_node_id h;
     if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION;
-    return jd_handle_or_null(ctx, dom_child_node(jd_idx(ctx), h, JS_ToBool(ctx, argv[1])));
+    return jd_handle_or_null(ctx, dom_tree_child_node(jd_idx(ctx), h, JS_ToBool(ctx, argv[1]), 0));
 }
 
 static JSValue m_sibling_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
     dom_node_id h;
     if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION;
-    return jd_handle_or_null(ctx, dom_sibling_node(jd_idx(ctx), h, JS_ToBool(ctx, argv[1])));
+    return jd_handle_or_null(ctx, dom_tree_sibling_node(jd_idx(ctx), h, JS_ToBool(ctx, argv[1]), 0));
 }
 
 /* __dom.createChar(kind 3|8, text): a detached text/comment node handle. */
@@ -192,7 +194,7 @@ static JSValue m_next_sibling(JSContext *ctx, JSValueConst this_val,
     (void)this_val; (void)argc;
     dom_node_id h;
     if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION;
-    return jd_handle_or_null(ctx, dom_next_sibling(jd_idx(ctx), h));
+    return jd_handle_or_null(ctx, dom_tree_sibling_node(jd_idx(ctx), h, 0, 1));
 }
 
 static JSValue m_precedes(JSContext *ctx, JSValueConst this_val,
@@ -212,7 +214,7 @@ static JSValue m_text_content(JSContext *ctx, JSValueConst this_val,
     dom_node_id h;
     if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION;
     size_t len = 0;
-    const char *t = dom_text_content(jd_idx(ctx), h, &len);
+    const char *t = dom_tree_text_content(jd_idx(ctx), h, &len);
     return (t == NULL) ? JS_NewString(ctx, "") : JS_NewStringLen(ctx, t, len);
 }
 
@@ -524,7 +526,7 @@ static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
     if (jd_handle(ctx, argv[0], &root) < 0) return JS_EXCEPTION;
     const char *sel = JS_ToCString(ctx, argv[1]);
     if (sel == NULL) return JS_EXCEPTION;
-    dom_node_id h = dom_query_selector(jd_idx(ctx), root, sel);
+    dom_node_id h = dom_tree_query_selector(jd_idx(ctx), root, sel);   /* page script: its own tree */
     JS_FreeCString(ctx, sel);
     return jd_handle_or_null(ctx, h);
 }
@@ -543,10 +545,10 @@ static JSValue m_sel_ok(JSContext *ctx, JSValueConst this_val, int argc, JSValue
 
 #define JD_QSA_INLINE 256
 
-/* __dom.querySelectorAll(root, sel) -> array of handles. */
-static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
-                                    int argc, JSValueConst *argv) {
-    (void)this_val; (void)argc;
+/* __dom.querySelectorAll(root, sel) -> array of handles, in root's own tree (a page query);
+ * __dom.queryAllDeep pierces shadow trees, for the engine's own shims (custom-element upgrade).
+ * Neither ever sees the other document's nodes. */
+static JSValue query_all(JSContext *ctx, JSValueConst *argv, int deep) {
     dom_node_id root;
     if (jd_handle(ctx, argv[0], &root) < 0) return JS_EXCEPTION;
     const char *sel = JS_ToCString(ctx, argv[1]);
@@ -556,7 +558,9 @@ static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
      * stack buffer, and only a larger result set pays a second walk into a heap one. */
     dom_node_id inline_buf[JD_QSA_INLINE];
     dom_node_id *buf = inline_buf;
-    size_t total = dom_query_selector_all(idx, root, sel, inline_buf, JD_QSA_INLINE);
+    size_t (*q)(const dom_index *, dom_node_id, const char *, dom_node_id *, size_t) =
+        deep ? dom_query_selector_all : dom_tree_query_selector_all;
+    size_t total = q(idx, root, sel, inline_buf, JD_QSA_INLINE);
     dom_node_id *heap = NULL;
     if (total > JD_QSA_INLINE) {
         heap = (dom_node_id *)calloc(total, sizeof *heap);
@@ -564,7 +568,7 @@ static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
             JS_FreeCString(ctx, sel);
             return JS_ThrowOutOfMemory(ctx);
         }
-        size_t again = dom_query_selector_all(idx, root, sel, heap, total);
+        size_t again = q(idx, root, sel, heap, total);
         if (again < total) total = again;
         buf = heap;
     }
@@ -576,6 +580,18 @@ static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
     free(heap);
     JS_FreeCString(ctx, sel);
     return arr;
+}
+
+static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
+                                    int argc, JSValueConst *argv) {
+    (void)this_val; (void)argc;
+    return query_all(ctx, argv, 0);
+}
+
+static JSValue m_query_all_deep(JSContext *ctx, JSValueConst this_val,
+                                int argc, JSValueConst *argv) {
+    (void)this_val; (void)argc;
+    return query_all(ctx, argv, 1);
 }
 
 static JSValue m_matches(JSContext *ctx, JSValueConst this_val,
@@ -656,6 +672,7 @@ static const jd_method JD_METHODS[] = {
     { "selOk",            m_sel_ok,             1 },
     { "querySelector",    m_query_selector,     2 },
     { "querySelectorAll", m_query_selector_all, 2 },
+    { "queryAllDeep",     m_query_all_deep,     2 },
     { "matches",          m_matches,            2 },
     { "closest",          m_closest,            2 },
     { "rect",             m_rect,               1 },
@@ -714,6 +731,11 @@ static const char JD_DOCUMENT_SHIM[] =
      * root, not the host). Valid only while the node still sits under the host (moved nodes fall back). */
     "  var SHTOP=new Map(); __G.__shTop=SHTOP;"
     "  function shRoot(h,p){ var s=SHTOP.get(h); return (s&&s.host&&s.host._h===p)?s:null; }"
+    /* Shadow-including inclusive ancestor (DOM 4.2.2): for the engine's own checks (connected, custom
+     * element reactions, focus); Node.contains stops at a shadow root. */
+    "  __G.__deepContains=function(a,b){ if(!a||!b) return false; if(a===b) return true; var h=a._h;"
+    "    if(h===undefined&&a.nodeType===9&&a.documentElement) h=a.documentElement._h; if(h===undefined||b._h===undefined) return false;"
+    "    for(var p=b._h,n=0;p!==null&&p!==undefined&&n++<100000;){ if(p===h) return true; p=__dom.parent(p); } return false; };"
     /* Layout geometry (spec/js_geom.md): real only when the trusted parent installed
      * a table (__dom.viewport() non-null); otherwise every measurement is zero. */
     /* ParentNode/ChildNode insertion: a fragment contributes its collected children
@@ -930,7 +952,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "      contains: function(o){ var h=this._h; if(!o) return false; if(o===this) return true;"
     "        if(o._h===undefined) return false;"
     "        if(h===undefined){ if(this.nodeType!==9||!this.documentElement) return false; h=this.documentElement._h; }"
-    "        for(var p=o._h;p!==null&&p!==undefined;){ if(p===h) return true; p=__dom.parent(p); } return false; },"
+    "        for(var p=o._h;p!==null&&p!==undefined;){ if(p===h) return true; var q=__dom.parent(p); if(q!==null&&shRoot(p,q)) return false; p=q; } return false; },"
      "      getElementsByTagName: function(t){ var h=this._h; return wrapList(__dom.querySelectorAll(h, String(t))); },"
      "      getElementsByClassName: function(c){ var h=this._h; return wrapList(__dom.querySelectorAll(h, '.'+String(c))); },"
       "      addEventListener: function(t,fn,o){ var h=this._h; if(h===undefined) return __G.__evSolo.add(this,t,fn,o); __G.__evAdd('n'+h,t,fn,o); },"
@@ -1083,6 +1105,8 @@ static const char JD_DOCUMENT_SHIM[] =
     "    var o=Object.create(P); for(var i=0;i<a.length;i++) o[i]=a[i]; NLN.set(o,a.length); return o; }"
     "  __G.__nodeList=nodeList; __G.__nodeListLen=function(o){ return NLN.get(o); };"
     "  __G.__wrapList=wrapList;"
+    /* Engine shims that must see every tree (frames to load, elements to upgrade); page queries stop at a shadow boundary. */
+    "  __G.__qDeep=function(sel){ return wrapList(__dom.queryAllDeep(-1,String(sel))); };"
     "  var loadCbs=[], timers=[];"
     "  __G.__queueTimer=function(fn){ if(typeof fn==='function') timers.push(fn); };"
     /* Page-lifecycle listeners keep their own queue, fired once by __fireDeferred.
@@ -2030,7 +2054,13 @@ static const char JD_MODERN_SHIM[] =
     /* FormData (form serialisation without JS; also needed by XHR.send). */
     "  if(typeof g.FormData==='undefined'){"
     "    g.FormData=function(form){this._e=[];if(form&&form.elements){var els=form.elements;"
-    "      for(var i=0;i<els.length;i++){var el=els[i];if(el.name&&!el.disabled){"
+    "      for(var i=0;i<els.length;i++){var el=els[i];"
+    /* A form-associated custom element submits what ElementInternals.setFormValue() set (HTML 4.10.21.4). */
+    "        if(Object.prototype.hasOwnProperty.call(el,'__formValue')){var fv=el.__formValue,fn=el.getAttribute('name');"
+    "          if(el.hasAttribute('disabled')||fv==null)continue;"
+    "          if(fv instanceof g.FormData){var self=this;fv._e.forEach(function(e){self._e.push(e.slice());});}"
+    "          else if(fn)this.append(fn,fv);continue;}"
+    "        if(el.name&&!el.disabled){"
     "        if(el.type==='checkbox'||el.type==='radio'){if(el.checked)this.append(el.name,el.hasAttribute&&!el.hasAttribute('value')?'on':el.value);}"
     "        else if(el.type==='select-multiple'){for(var j=0;j<el.options.length;j++)if(el.options[j].selected)this.append(el.name,el.options[j].value);}"
     "        else if(el.type==='file'){for(var f=0;f<(el.files||[]).length;f++)this.append(el.name,el.files[f]);}"

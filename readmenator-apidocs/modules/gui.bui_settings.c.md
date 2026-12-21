@@ -34,10 +34,10 @@ flowchart LR
     n_gui_bui_settings_c__settings_shown(["settings_shown"])
     n_gui_bui_settings_c__settings_key(["settings_key"])
     n_gui_bui_settings_c__settings_field_changed(["settings_field_changed"])
-    n_gui_bui_settings_c__draw_label_774(["draw_label"])
-    n_gui_bui_settings_c__draw_label_723(["draw_label"])
-    n_gui_bui_settings_c__draw_label_800(["draw_label"])
-    n_gui_bui_settings_c__draw_label_802(["draw_label"])
+    n_gui_bui_settings_c__draw_label_813(["draw_label"])
+    n_gui_bui_settings_c__draw_label_762(["draw_label"])
+    n_gui_bui_settings_c__draw_label_839(["draw_label"])
+    n_gui_bui_settings_c__draw_label_841(["draw_label"])
     n_gui_bui_settings_c__settings_open(["settings_open"])
     n_src_settings_page_c__stp_cat_from_query["settings_page.stp_cat_from_query"]
     n_gui_bui_settings_c__settings_press(["settings_press"])
@@ -50,9 +50,9 @@ flowchart LR
     n_gui_bui_settings_c__settings_field --> n_gui_bui_settings_c__settings_shown
     n_gui_bui_settings_c__settings_key --> n_gui_bui_settings_c__settings_field
     n_gui_bui_settings_c__settings_key --> n_gui_bui_settings_c__settings_field_changed
-    n_gui_bui_settings_c__draw_label_774 --> n_gui_bui_settings_c__draw_label_723
-    n_gui_bui_settings_c__draw_label_800 --> n_gui_bui_settings_c__draw_label_723
-    n_gui_bui_settings_c__draw_label_802 --> n_gui_bui_settings_c__draw_label_723
+    n_gui_bui_settings_c__draw_label_813 --> n_gui_bui_settings_c__draw_label_762
+    n_gui_bui_settings_c__draw_label_839 --> n_gui_bui_settings_c__draw_label_762
+    n_gui_bui_settings_c__draw_label_841 --> n_gui_bui_settings_c__draw_label_762
     n_gui_bui_settings_c__settings_open -.-> n_src_settings_page_c__stp_cat_from_query
     n_gui_bui_settings_c__settings_press -.-> n_gui_bui_shared_h__content_geometry
     n_gui_bui_settings_c__settings_press -.-> n_include_utf8_step_h__u8_next
@@ -92,7 +92,7 @@ struct settings_panel
 
 ### `host_pick`
 
-`struct` `const` | [gui/bui_settings.c:94](../../gui/bui_settings.c#L94)
+`struct` `const` | [gui/bui_settings.c:96](../../gui/bui_settings.c#L96)
 
 ```c
 typedef struct host_pick { const char *want; const char **v; size_t n, cap; } host_pick;
@@ -136,7 +136,7 @@ define SET_RADIUS   9.0 define SET_CTL_R    6.0 define SET_DIM      0.62 define 
 
 ### `settings_shown`
 
-`function` | [gui/bui_settings.c:416](../../gui/bui_settings.c#L416)
+`function` | [gui/bui_settings.c:455](../../gui/bui_settings.c#L455)
 
 ```c
 int settings_shown(const browser_window *w)
@@ -158,7 +158,7 @@ int settings_shown(const browser_window *w)
 
 ### `settings_free`
 
-`function` | [gui/bui_settings.c:418](../../gui/bui_settings.c#L418)
+`function` | [gui/bui_settings.c:457](../../gui/bui_settings.c#L457)
 
 ```c
 void settings_free(browser_window *w)
@@ -180,7 +180,7 @@ query names the category; 0 ok
 
 ### `settings_open`
 
-`function` | [gui/bui_settings.c:425](../../gui/bui_settings.c#L425)
+`function` | [gui/bui_settings.c:464](../../gui/bui_settings.c#L464)
 
 ```c
 int settings_open(browser_window *w, const char *query)
@@ -207,7 +207,7 @@ bui_settings.c: the native settings panel (spec/settings_page.md).
 
 ### `settings_field`
 
-`function` | [gui/bui_settings.c:441](../../gui/bui_settings.c#L441)
+`function` | [gui/bui_settings.c:480](../../gui/bui_settings.c#L480)
 
 ```c
 tf_field *settings_field(browser_window *w)
@@ -231,7 +231,7 @@ tf_field *settings_field(browser_window *w)
 
 ### `settings_field_changed`
 
-`function` | [gui/bui_settings.c:446](../../gui/bui_settings.c#L446)
+`function` | [gui/bui_settings.c:485](../../gui/bui_settings.c#L485)
 
 ```c
 void settings_field_changed(browser_window *w)
@@ -255,7 +255,7 @@ the field that has the keyboard, or NULL
 
 ### `settings_press`
 
-`function` | [gui/bui_settings.c:459](../../gui/bui_settings.c#L459)
+`function` | [gui/bui_settings.c:498](../../gui/bui_settings.c#L498)
 
 ```c
 void settings_press(browser_window *w, double x, double y)
@@ -277,7 +277,7 @@ void settings_press(browser_window *w, double x, double y)
 
 ### `settings_hover`
 
-`function` | [gui/bui_settings.c:488](../../gui/bui_settings.c#L488)
+`function` | [gui/bui_settings.c:527](../../gui/bui_settings.c#L527)
 
 ```c
 int settings_hover(browser_window *w, double x, double y)
@@ -301,7 +301,7 @@ int settings_hover(browser_window *w, double x, double y)
 
 ### `settings_focus_search`
 
-`function` | [gui/bui_settings.c:513](../../gui/bui_settings.c#L513)
+`function` | [gui/bui_settings.c:552](../../gui/bui_settings.c#L552)
 
 ```c
 void settings_focus_search(browser_window *w)
@@ -325,7 +325,7 @@ void settings_focus_search(browser_window *w)
 
 ### `settings_key`
 
-`function` | [gui/bui_settings.c:520](../../gui/bui_settings.c#L520)
+`function` | [gui/bui_settings.c:559](../../gui/bui_settings.c#L559)
 
 ```c
 int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)
@@ -355,7 +355,7 @@ returns the css_cursor
 
 ### `draw_label`
 
-`function` | [gui/bui_settings.c:723](../../gui/bui_settings.c#L723)
+`function` | [gui/bui_settings.c:762](../../gui/bui_settings.c#L762)
 
 ```c
 draw_label(cr, it->label, (stp_rect)
@@ -376,7 +376,7 @@ draw_label(cr, it->label, (stp_rect)
 
 ### `draw_label`
 
-`function` | [gui/bui_settings.c:774](../../gui/bui_settings.c#L774)
+`function` | [gui/bui_settings.c:813](../../gui/bui_settings.c#L813)
 
 ```c
 draw_label(cr, it->label, (stp_rect)
@@ -397,7 +397,7 @@ draw_label(cr, it->label, (stp_rect)
 
 ### `draw_label`
 
-`function` | [gui/bui_settings.c:800](../../gui/bui_settings.c#L800)
+`function` | [gui/bui_settings.c:839](../../gui/bui_settings.c#L839)
 
 ```c
 draw_label(cr, it->label, (stp_rect)
@@ -418,7 +418,7 @@ draw_label(cr, it->label, (stp_rect)
 
 ### `draw_label`
 
-`function` | [gui/bui_settings.c:802](../../gui/bui_settings.c#L802)
+`function` | [gui/bui_settings.c:841](../../gui/bui_settings.c#L841)
 
 ```c
 draw_label(cr, it->sub, (stp_rect)
@@ -439,7 +439,7 @@ draw_label(cr, it->sub, (stp_rect)
 
 ### `settings_paint`
 
-`function` | [gui/bui_settings.c:814](../../gui/bui_settings.c#L814)
+`function` | [gui/bui_settings.c:853](../../gui/bui_settings.c#L853)
 
 ```c
 void settings_paint(cairo_t *cr, browser_window *w, double top, double h)

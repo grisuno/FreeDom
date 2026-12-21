@@ -1,10 +1,10 @@
 # include: bui_settings
 
-*Community 13 | 16 files | cohesion 0.70*
+*Community 12 | 16 files | cohesion 0.70*
 
 ## Definition
 
-This community groups 16 file(s) rooted at `include` with dominant language c (cohesion 0.70). Central symbols: `BROWSER_CLOSED_MAX`, `BROWSER_STATUS_DURATION_MS`, `BROWSER_STATUS_MAX`, `BROWSER_URL_MAX`, `CTL_GAP`, `CTL_H`, `CTL_PAD`, `FREEDOM_ABOUT_PAGE_H`. Core file: `gui/bui_settings.c` (62 symbols). Documented purpose: libFuzzer harness for settings_page + about_page (spec/settings_page.md,.
+This community groups 16 file(s) rooted at `include` with dominant language c (cohesion 0.70). Central symbols: `BROWSER_CLOSED_MAX`, `BROWSER_STATUS_DURATION_MS`, `BROWSER_STATUS_MAX`, `BROWSER_URL_MAX`, `CTL_GAP`, `CTL_H`, `CTL_PAD`, `FREEDOM_ABOUT_PAGE_H`. Core file: `gui/bui_settings.c` (64 symbols). Documented purpose: libFuzzer harness for settings_page + about_page (spec/settings_page.md,.
 
 ## Files
 
@@ -12,10 +12,10 @@ This community groups 16 file(s) rooted at `include` with dominant language c (c
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_browser.c` | c | utility | 9 | no |
 | `fuzz/fuzz_settings_page.c` | c | presentation | 3 | yes |
-| `gui/bui_settings.c` | c | infrastructure | 62 | no |
+| `gui/bui_settings.c` | c | infrastructure | 64 | no |
 | `include/about_page.h` | h | presentation | 4 | no |
 | `include/browser.h` | h | utility | 28 | no |
-| `include/settings_page.h` | h | presentation | 34 | no |
+| `include/settings_page.h` | h | presentation | 35 | no |
 | `include/textfield.h` | h | utility | 15 | no |
 | `include/utf8_step.h` | h | utility | 4 | no |
 | `src/about_page.c` | c | presentation | 6 | no |
@@ -24,7 +24,7 @@ This community groups 16 file(s) rooted at `include` with dominant language c (c
 | `src/textfield.c` | c | utility | 13 | no |
 | `tests/test_about_page.c` | c | testing | 5 | yes |
 | `tests/test_browser.c` | c | testing | 29 | no |
-| `tests/test_settings_page.c` | c | testing | 15 | yes |
+| `tests/test_settings_page.c` | c | testing | 16 | yes |
 | `tests/test_textfield.c` | c | testing | 9 | no |
 
 ## Key Symbols
@@ -53,12 +53,12 @@ This community groups 16 file(s) rooted at `include` with dominant language c (c
 - `dir` (type_alias, `gui/bui_settings.c:23`) `typedef struct ext_entry { char dir[PATH_MAX];` - define SET_RADIUS   9.0 define SET_CTL_R    6.0 define SET_DIM      0.62 define SET_CARET_W  1.4 def
 - `ext_entry` (struct, `gui/bui_settings.c:24`)
 - `settings_panel` (struct, `gui/bui_settings.c:26`)
-- `use_font` (function, `gui/bui_settings.c:56`) `static void use_font(cairo_t *cr, stp_font f)`
-- `advance` (function, `gui/bui_settings.c:62`) `static double advance(cairo_t *cr, const char *s, size_t n)`
-- `measure` (function, `gui/bui_settings.c:73`) `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
-- `list_set` (function, `gui/bui_settings.c:81`) `static hb_set *list_set(const browser_window *w, stp_list l)`
-- `list_side` (function, `gui/bui_settings.c:82`) `static hb_list list_side(stp_list l)`
-- `list_window_id` (function, `gui/bui_settings.c:83`) `static int list_window_id(stp_list l)`
+- `use_font` (function, `gui/bui_settings.c:58`) `static void use_font(cairo_t *cr, stp_font f)`
+- `advance` (function, `gui/bui_settings.c:64`) `static double advance(cairo_t *cr, const char *s, size_t n)`
+- `measure` (function, `gui/bui_settings.c:75`) `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
+- `list_set` (function, `gui/bui_settings.c:83`) `static hb_set *list_set(const browser_window *w, stp_list l)`
+- `list_side` (function, `gui/bui_settings.c:84`) `static hb_list list_side(stp_list l)`
+- `list_window_id` (function, `gui/bui_settings.c:85`) `static int list_window_id(stp_list l)`
 
 ## Internal vs External Edges
 
@@ -67,8 +67,8 @@ This community groups 16 file(s) rooted at `include` with dominant language c (c
 
 ## Connections
 
-- [EXTRACTED] depends_on community 13 <-> 7 (strength 0.9): Extracted import edge crosses communities: gui/bui_settings.c imports gui/bui_shared.h.
-- [EXTRACTED] depends_on community 1 <-> 13 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/browser.h.
+- [EXTRACTED] depends_on community 12 <-> 8 (strength 0.9): Extracted import edge crosses communities: gui/bui_settings.c imports gui/bui_shared.h.
+- [EXTRACTED] depends_on community 1 <-> 12 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/browser.h.
 
 ## Risks
 

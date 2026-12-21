@@ -17,6 +17,7 @@
 #define STP_MAX_ITEMS   768      /* bound on the items of one layout */
 #define STP_MAX_HOSTS   200      /* host rows shown at once (the filter reaches the rest) */
 #define STP_MAX_EXTS    32       /* extension rows */
+#define STP_MAX_ENGINES 16       /* search engine rows */
 #define STP_SIDE_W      216.0    /* sidebar */
 #define STP_SIDE_NARROW 56.0     /* sidebar with icons only */
 #define STP_COMPACT_W   640.0    /* below this width the sidebar is narrow */
@@ -86,7 +87,8 @@ typedef enum stp_act {
     STP_ACT_ID_SAVE,
     STP_ACT_ID_RESET,
     STP_ACT_EXT,            /* arg: index in stp_state.exts: on/off */
-    STP_ACT_EXT_OPTIONS     /* arg: index in stp_state.ext_opts */
+    STP_ACT_EXT_OPTIONS,    /* arg: index in stp_state.ext_opts */
+    STP_ACT_ENGINE          /* arg: index in stp_state.engines (url_search_engine) */
 } stp_act;
 
 typedef enum stp_kind {
@@ -145,6 +147,10 @@ typedef struct stp_state {
     int                geo_on;
     const char        *id_note;      /* result of the last identity save, or NULL */
     const char        *list_note;    /* result of the last list edit, or NULL */
+    const char *const *engines;      /* search engines by name; index = url_search_engine */
+    size_t             n_engines;
+    int                engine;       /* the one in use; out of range selects none */
+    const char        *engine_note;  /* result of the last engine choice, or NULL */
 } stp_state;
 
 typedef struct stp_layout {
