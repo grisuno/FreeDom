@@ -1,8 +1,22 @@
-# Symbols (page 8 of 28)
+# Symbols (page 8 of 29)
 Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `jd_get_cookies` | function | `include/js_dom.h:192` | `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz);` |
+| `jd_iframe_track` | struct | `include/js_dom.h:41` | `` |
+| `jd_install_repl_api` | function | `include/js_dom.h:89` | `* jd_install_repl_api (the shim reads and deletes the carrier global, so a page script never * sees it). css == NULL...` |
+| `jd_opaque` | struct | `include/js_dom.h:46` | `` |
+| `jd_process_iframes` | function | `include/js_dom.h:242` | `* BEFORE jd_process_iframes() (so iframes are in the DOM for it to process). * ctx == NULL => JD_ERR_NULL_ARG. */...` |
+| `jd_status` | enum | `include/js_dom.h:25` | `` |
+| `jd_video_from_scripts` | function | `include/js_dom.h:263` | `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts, const size_t *script_lens, size_t...` |
+| `opaque` | function | `include/js_dom.h:73` | `* the engine runtime opaque (unreachable from script);` |
+| `out_status` | function | `include/js_dom.h:200` | `* On success returns 0 and sets *out_status (HTTP status, 0 if unknown), *out_body / * *out_body_len (response...` |
+| `place` | function | `include/js_dom.h:94` | `* configured place (spec/identity.md), no sensor, no network. Call it ONLY for a trusted host * with geolocation set...` |
+| `preventDefault` | function | `include/js_dom.h:144` | `* preventDefault() was called, 1 if the default (form submission) should proceed. * ctx == NULL or no form found =>...` |
+| `processed` | type_alias | `include/js_dom.h:41` | `typedef struct jd_iframe_track { dom_node_id processed[JD_IFRAME_TRACK_MAX];` |
+| `run` | function | `include/js_dom.h:134` | `* run (no handler registered, or handlers ran without calling preventDefault()), * and 0 if a handler called...` |
+| `FREEDOM_JS_ENV_H` | macro | `include/js_env.h:2` | `#define FREEDOM_JS_ENV_H` |
 | `JE_READBACK_EXACT` | macro | `include/js_env.h:59` | `#define JE_READBACK_EXACT` |
 | `je_status` | enum | `include/js_env.h:27` | `` |
 | `poisoned` | function | `include/js_env.h:49` | `* readback is poisoned (deterministic within an origin, unlinkable across * sessions and across origins) to defeat...` |
@@ -419,14 +433,14 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `PV_BR_CONT` | macro | `include/page_view.h:1367` | `#define PV_BR_CONT` |
 | `PV_BR_EMPTY` | macro | `include/page_view.h:1366` | `#define PV_BR_EMPTY` |
 | `PV_BSHADOW_LAYERS` | macro | `include/page_view.h:48` | `#define PV_BSHADOW_LAYERS` |
-| `PV_CANVAS_DEF_H` | macro | `include/page_view.h:1448` | `#define PV_CANVAS_DEF_H` |
-| `PV_CANVAS_DEF_W` | macro | `include/page_view.h:1447` | `#define PV_CANVAS_DEF_W` |
-| `PV_CANVAS_SCHEME` | macro | `include/page_view.h:1446` | `#define PV_CANVAS_SCHEME` |
+| `PV_CANVAS_DEF_H` | macro | `include/page_view.h:1457` | `#define PV_CANVAS_DEF_H` |
+| `PV_CANVAS_DEF_W` | macro | `include/page_view.h:1456` | `#define PV_CANVAS_DEF_W` |
+| `PV_CANVAS_SCHEME` | macro | `include/page_view.h:1455` | `#define PV_CANVAS_SCHEME` |
 | `PV_CONT_DEPTH` | macro | `include/page_view.h:93` | `#define PV_CONT_DEPTH` |
 | `PV_CQ_MAX` | macro | `include/page_view.h:1024` | `#define PV_CQ_MAX` |
 | `PV_CTL_MAX` | macro | `include/page_view.h:479` | `#define PV_CTL_MAX` |
-| `PV_FRAME_DEF_H` | macro | `include/page_view.h:1433` | `#define PV_FRAME_DEF_H` |
-| `PV_FRAME_DEF_W` | macro | `include/page_view.h:1432` | `#define PV_FRAME_DEF_W` |
+| `PV_FRAME_DEF_H` | macro | `include/page_view.h:1442` | `#define PV_FRAME_DEF_H` |
+| `PV_FRAME_DEF_W` | macro | `include/page_view.h:1441` | `#define PV_FRAME_DEF_W` |
 | `PV_FRAME_SCHEME` | macro | `include/page_view.h:1430` | `#define PV_FRAME_SCHEME` |
 | `PV_GAP_WORD_SPACE` | macro | `include/page_view.h:853` | `#define PV_GAP_WORD_SPACE` |
 | `PV_GRID_TRACKS` | macro | `include/page_view.h:79` | `#define PV_GRID_TRACKS` |
@@ -447,6 +461,10 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `PV_RAISE_BASE` | macro | `include/page_view.h:62` | `#define PV_RAISE_BASE` |
 | `PV_RAISE_MAX` | macro | `include/page_view.h:63` | `#define PV_RAISE_MAX` |
 | `PV_RAISE_PX` | macro | `include/page_view.h:66` | `#define PV_RAISE_PX(v)` |
+| `PV_SVG_H_IS_PCT` | macro | `include/page_view.h:1437` | `#define PV_SVG_H_IS_PCT(h)` |
+| `PV_SVG_H_PCT_BASE` | macro | `include/page_view.h:1435` | `#define PV_SVG_H_PCT_BASE` |
+| `PV_SVG_H_PCT_MAX` | macro | `include/page_view.h:1436` | `#define PV_SVG_H_PCT_MAX` |
+| `PV_SVG_H_PCT_OF` | macro | `include/page_view.h:1438` | `#define PV_SVG_H_PCT_OF(h)` |
 | `PV_UA_BODY_MARGIN` | macro | `include/page_view.h:952` | `#define PV_UA_BODY_MARGIN` |
 | `PV_UA_FIELD_BG` | macro | `include/page_view.h:954` | `#define PV_UA_FIELD_BG` |
 | `PV_VALIGN_IS_LEN` | macro | `include/page_view.h:56` | `#define PV_VALIGN_IS_LEN(v)` |
@@ -467,34 +485,16 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `declare` | function | `include/page_view.h:957` | `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...` |
 | `default` | function | `include/page_view.h:1148` | `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);` |
 | `form` | function | `include/page_view.h:1111` | `* form (-1 if none);` |
+| `img_h` | function | `include/page_view.h:1434` | `* img_h (a px height, or -1 unset) is above the base. */ #define PV_SVG_H_PCT_BASE (-1000000) #define...` |
 | `itself` | function | `include/page_view.h:395` | `* by itself (bx_width_cap2);` |
 | `kind` | type_alias | `include/page_view.h:152` | `typedef struct pv_run { pv_kind kind;` |
 | `node` | type_alias | `include/page_view.h:908` | `typedef struct pv_link_entry { dom_node_id node;` |
-| `node` | type_alias | `include/page_view.h:1451` | `typedef struct pv_canvas { int32_t node;` |
+| `node` | type_alias | `include/page_view.h:1460` | `typedef struct pv_canvas { int32_t node;` |
 | `nonzero` | function | `include/page_view.h:969` | `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...` |
 | `order` | function | `include/page_view.h:331` | `* groups the runs of ONE floated element in document order (-1 = not in a float);` |
 | `parent_id` | type_alias | `include/page_view.h:504` | `typedef struct pv_box_def { int parent_id;` |
 | `parent_id` | type_alias | `include/page_view.h:854` | `typedef struct pv_cont_def { int parent_id;` |
 | `policy` | function | `include/page_view.h:984` | `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...` |
 | `pv_at` | function | `include/page_view.h:1420` | `const pv_run *pv_at(const pv_view *v, size_t i);` |
-| `pv_box_at` | function | `include/page_view.h:1425` | `const pv_box_def *pv_box_at(const pv_view *v, size_t i);` |
-| `pv_box_count` | function | `include/page_view.h:1424` | `size_t pv_box_count(const pv_view *v);` |
-| `pv_box_def` | struct | `include/page_view.h:504` | `` |
-| `pv_canvas` | struct | `include/page_view.h:1451` | `` |
-| `pv_canvas_at` | function | `include/page_view.h:1462` | `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);` |
-| `pv_canvas_clear` | function | `include/page_view.h:1463` | `void pv_canvas_clear(pv_view *v);` |
-| `pv_canvas_count` | function | `include/page_view.h:1461` | `size_t pv_canvas_count(const pv_view *v);` |
-| `pv_canvas_find` | function | `include/page_view.h:1460` | `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);` |
-| `pv_canvas_src_node` | function | `include/page_view.h:1465` | `int32_t pv_canvas_src_node(const char *src);` |
-| `pv_computed` | type_alias | `include/page_view.h:1061` | `typedef struct pv_computed pv_computed;` |
-| `pv_computed_free` | function | `include/page_view.h:1076` | `void pv_computed_free(pv_computed *pc);` |
-| `pv_computed_get` | function | `include/page_view.h:1073` | `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color...` |
-| `pv_computed_new` | function | `include/page_view.h:1062` | `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...` |
-| `pv_computed_new_cached` | function | `include/page_view.h:1065` | `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...` |
-| `pv_cont_at` | function | `include/page_view.h:1391` | `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);` |
-| `pv_cont_count` | function | `include/page_view.h:1390` | `size_t pv_cont_count(const pv_view *v);` |
-| `pv_cont_def` | struct | `include/page_view.h:855` | `` |
-| `pv_count` | function | `include/page_view.h:1419` | `size_t pv_count(const pv_view *v);` |
-| `pv_cq_src` | struct | `include/page_view.h:1025` | `` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

@@ -1,6 +1,6 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 551 modules, 8015 documented entities, documentation coverage 42.1% (3346/7954 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 551 modules, 8054 documented entities, documentation coverage 42.1% (3365/7993 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
@@ -123,7 +123,7 @@ Languages: c (326), h (197), inc (3), js (1), py (19), sh (5)
 | [`gui/bui_export.c`](modules/gui.bui_export.c.md) |  | 0 | 24 | 40.0% |
 | [`gui/bui_ext.c`](modules/gui.bui_ext.c.md) |  | 0 | 7 | 37.5% |
 | [`gui/bui_fetch.c`](modules/gui.bui_fetch.c.md) |  | 0 | 37 | 57.9% |
-| [`gui/bui_flow.c`](modules/gui.bui_flow.c.md) |  | 0 | 12 | 38.5% |
+| [`gui/bui_flow.c`](modules/gui.bui_flow.c.md) |  | 0 | 13 | 42.9% |
 | [`gui/bui_frame.c`](modules/gui.bui_frame.c.md) |  | 1 | 10 | 33.3% |
 | [`gui/bui_freebug.c`](modules/gui.bui_freebug.c.md) |  | 0 | 16 | 11.8% |
 | [`gui/bui_grow.c`](modules/gui.bui_grow.c.md) | A nested flex container is laid out before the line it sits on has a height. | 0 | 2 | 66.7% |
@@ -143,8 +143,8 @@ Languages: c (326), h (197), inc (3), js (1), py (19), sh (5)
 | [`gui/bui_popup.c`](modules/gui.bui_popup.c.md) |  | 1 | 12 | 21.4% |
 | [`gui/bui_replaced.c`](modules/gui.bui_replaced.c.md) |  | 0 | 9 | 30.0% |
 | [`gui/bui_settings.c`](modules/gui.bui_settings.c.md) |  | 4 | 23 | 25.0% |
-| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 1 | 468 | 6.8% |
-| [`gui/bui_stack.c`](modules/gui.bui_stack.c.md) |  | 0 | 31 | 34.4% |
+| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 1 | 471 | 7.2% |
+| [`gui/bui_stack.c`](modules/gui.bui_stack.c.md) |  | 0 | 33 | 38.2% |
 | [`gui/bui_tabs.c`](modules/gui.bui_tabs.c.md) |  | 0 | 23 | 58.3% |
 | [`gui/bui_text.c`](modules/gui.bui_text.c.md) |  | 0 | 27 | 46.4% |
 | [`gui/bui_theme.c`](modules/gui.bui_theme.c.md) |  | 0 | 6 | 85.7% |
@@ -196,7 +196,7 @@ Languages: c (326), h (197), inc (3), js (1), py (19), sh (5)
 | [`include/dnr.h`](modules/include.dnr.h.md) |  | 4 | 12 | 23.5% |
 | [`include/dnr_regex.h`](modules/include.dnr_regex.h.md) |  | 2 | 7 | 50.0% |
 | [`include/doc_title.h`](modules/include.doc_title.h.md) | doc_title -- the <title> of a received document that has not been laid out yet | 0 | 2 | 100.0% |
-| [`include/dom.h`](modules/include.dom.h.md) |  | 4 | 32 | 54.1% |
+| [`include/dom.h`](modules/include.dom.h.md) |  | 4 | 36 | 53.7% |
 | [`include/dom_debug.h`](modules/include.dom_debug.h.md) |  | 0 | 3 | 75.0% |
 | [`include/download.h`](modules/include.download.h.md) |  | 1 | 7 | 11.1% |
 | [`include/exact_key.h`](modules/include.exact_key.h.md) | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | 1 | 7 | 88.9% |
@@ -283,7 +283,7 @@ Languages: c (326), h (197), inc (3), js (1), py (19), sh (5)
 | [`include/net_realm.h`](modules/include.net_realm.h.md) |  | 4 | 5 | 20.0% |
 | [`include/os_sandbox.h`](modules/include.os_sandbox.h.md) |  | 4 | 10 | 46.7% |
 | [`include/page_load.h`](modules/include.page_load.h.md) |  | 4 | 7 | 41.7% |
-| [`include/page_view.h`](modules/include.page_view.h.md) |  | 22 | 116 | 56.1% |
+| [`include/page_view.h`](modules/include.page_view.h.md) |  | 22 | 120 | 55.2% |
 | [`include/pdf_export.h`](modules/include.pdf_export.h.md) |  | 1 | 8 | 30.0% |
 | [`include/perf_trace.h`](modules/include.perf_trace.h.md) |  | 5 | 11 | 52.9% |
 | [`include/popup_link.h`](modules/include.popup_link.h.md) |  | 6 | 9 | 50.0% |
@@ -301,7 +301,7 @@ Languages: c (326), h (197), inc (3), js (1), py (19), sh (5)
 | [`include/scroll_req.h`](modules/include.scroll_req.h.md) |  | 7 | 6 | 35.7% |
 | [`include/secure_fetch.h`](modules/include.secure_fetch.h.md) |  | 9 | 40 | 52.0% |
 | [`include/sel_syntax.h`](modules/include.sel_syntax.h.md) | sel_syntax (sx_) -- is a selectors string well formed? | 0 | 2 | 66.7% |
-| [`include/settings_page.h`](modules/include.settings_page.h.md) |  | 17 | 16 | 64.7% |
+| [`include/settings_page.h`](modules/include.settings_page.h.md) |  | 17 | 17 | 65.7% |
 | [`include/sha2.h`](modules/include.sha2.h.md) |  | 1 | 4 | 50.0% |
 | [`include/sheet_cache.h`](modules/include.sheet_cache.h.md) |  | 5 | 7 | 69.2% |
 | [`include/shm_slots.h`](modules/include.shm_slots.h.md) |  | 2 | 4 | 42.9% |
@@ -318,7 +318,7 @@ Languages: c (326), h (197), inc (3), js (1), py (19), sh (5)
 | [`include/textfield.h`](modules/include.textfield.h.md) |  | 3 | 11 | 53.3% |
 | [`include/tls_impersonate.h`](modules/include.tls_impersonate.h.md) |  | 4 | 18 | 30.4% |
 | [`include/ui.h`](modules/include.ui.h.md) |  | 8 | 11 | 35.0% |
-| [`include/url.h`](modules/include.url.h.md) |  | 3 | 12 | 50.0% |
+| [`include/url.h`](modules/include.url.h.md) |  | 4 | 15 | 50.0% |
 | [`include/url_whatwg.h`](modules/include.url_whatwg.h.md) |  | 5 | 3 | 33.3% |
 | [`include/utf8_step.h`](modules/include.utf8_step.h.md) |  | 0 | 3 | 50.0% |
 | [`include/util.h`](modules/include.util.h.md) | util.h — shared pure helpers (no I/O except where noted). | 0 | 5 | 33.3% |
@@ -390,7 +390,7 @@ Languages: c (326), h (197), inc (3), js (1), py (19), sh (5)
 | [`src/dnr.c`](modules/src.dnr.c.md) | Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect. | 11 | 14 | 26.9% |
 | [`src/dnr_regex.c`](modules/src.dnr_regex.c.md) |  | 12 | 7 | 20.0% |
 | [`src/doc_title.c`](modules/src.doc_title.c.md) | doc_title -- the <title> of a received document that has not been laid out yet. | 1 | 4 | 33.3% |
-| [`src/dom.c`](modules/src.dom.c.md) |  | 7 | 52 | 25.0% |
+| [`src/dom.c`](modules/src.dom.c.md) |  | 8 | 59 | 26.5% |
 | [`src/dom_debug.c`](modules/src.dom_debug.c.md) |  | 1 | 2 | 75.0% |
 | [`src/download.c`](modules/src.download.c.md) |  | 0 | 5 | 16.7% |
 | [`src/exact_key.c`](modules/src.exact_key.c.md) |  | 0 | 6 | 85.7% |
@@ -492,8 +492,8 @@ Languages: c (326), h (197), inc (3), js (1), py (19), sh (5)
 | [`src/net_realm.c`](modules/src.net_realm.c.md) |  | 0 | 7 | 25.0% |
 | [`src/os_sandbox.c`](modules/src.os_sandbox.c.md) |  | 0 | 42 | 30.2% |
 | [`src/page_load.c`](modules/src.page_load.c.md) |  | 1 | 11 | 38.5% |
-| [`src/page_view.c`](modules/src.page_view.c.md) |  | 0 | 91 | 56.5% |
-| [`src/page_view_internal.h`](modules/src.page_view_internal.h.md) |  | 21 | 182 | 31.4% |
+| [`src/page_view.c`](modules/src.page_view.c.md) |  | 0 | 92 | 57.0% |
+| [`src/page_view_internal.h`](modules/src.page_view_internal.h.md) |  | 21 | 185 | 31.9% |
 | [`src/pdf_export.c`](modules/src.pdf_export.c.md) |  | 0 | 4 | 20.0% |
 | [`src/perf_trace.c`](modules/src.perf_trace.c.md) |  | 0 | 11 | 75.0% |
 | [`src/popup_link.c`](modules/src.popup_link.c.md) |  | 0 | 6 | 71.4% |
@@ -505,10 +505,10 @@ Languages: c (326), h (197), inc (3), js (1), py (19), sh (5)
 | [`src/pv_canvas.c`](modules/src.pv_canvas.c.md) |  | 0 | 6 | 14.3% |
 | [`src/pv_container.c`](modules/src.pv_container.c.md) |  | 0 | 42 | 58.1% |
 | [`src/pv_inline.c`](modules/src.pv_inline.c.md) |  | 0 | 24 | 28.0% |
-| [`src/pv_links.c`](modules/src.pv_links.c.md) |  | 0 | 5 | 50.0% |
+| [`src/pv_links.c`](modules/src.pv_links.c.md) |  | 0 | 5 | 33.3% |
 | [`src/pv_live.c`](modules/src.pv_live.c.md) |  | 2 | 17 | 15.0% |
 | [`src/pv_media.c`](modules/src.pv_media.c.md) |  | 0 | 16 | 41.2% |
-| [`src/pv_style.c`](modules/src.pv_style.c.md) |  | 1 | 23 | 56.0% |
+| [`src/pv_style.c`](modules/src.pv_style.c.md) |  | 1 | 26 | 57.1% |
 | [`src/pv_svg_markup.c`](modules/src.pv_svg_markup.c.md) |  | 1 | 2 | 0.0% |
 | [`src/render_doc.c`](modules/src.render_doc.c.md) |  | 0 | 20 | 47.6% |
 | [`src/render_policy.c`](modules/src.render_policy.c.md) |  | 0 | 5 | 50.0% |
@@ -540,7 +540,7 @@ Languages: c (326), h (197), inc (3), js (1), py (19), sh (5)
 | [`src/textfield.c`](modules/src.textfield.c.md) |  | 0 | 12 | 46.2% |
 | [`src/tls_impersonate.c`](modules/src.tls_impersonate.c.md) |  | 2 | 7 | 10.0% |
 | [`src/ui_layout.c`](modules/src.ui_layout.c.md) |  | 0 | 3 | 50.0% |
-| [`src/url.c`](modules/src.url.c.md) |  | 0 | 19 | 25.0% |
+| [`src/url.c`](modules/src.url.c.md) |  | 1 | 23 | 24.0% |
 | [`src/url_whatwg.c`](modules/src.url_whatwg.c.md) | url_whatwg -- see include/url_whatwg.h and spec/url_whatwg.md. | 3 | 5 | 66.7% |
 | [`src/video_controls.c`](modules/src.video_controls.c.md) |  | 0 | 9 | 70.0% |
 | [`src/video_pick.c`](modules/src.video_pick.c.md) | Only an absolute http(s) URL names a stream the decoder can fetch; anything else a script stored in src ("[object Object]", blob:, javascript:) is not a video. | 0 | 3 | 75.0% |

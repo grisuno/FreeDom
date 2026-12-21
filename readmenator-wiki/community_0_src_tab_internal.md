@@ -1,54 +1,54 @@
 # src: tab_internal
 
-*Community 0 | 104 files | cohesion 0.71*
+*Community 0 | 108 files | cohesion 0.72*
 
 ## Definition
 
-This community groups 104 file(s) rooted at `src` with dominant language c (cohesion 0.71). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `AbortController`, `CCM_NPROPS`, `CCM_VALUE_MAX`, `CHANGE`, `CHECK`, `DOC`. Core file: `tests/test_js_dom.c` (317 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
+This community groups 108 file(s) rooted at `src` with dominant language c (cohesion 0.72). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `AbortController`, `CCM_NPROPS`, `CCM_VALUE_MAX`, `CHANGE`, `CHECK`, `DOC`. Core file: `tests/test_js_dom.c` (329 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
 
 ## Files
 
-### `src` (47 files)
+### `src` (48 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/anchor.c` | c | utility | 11 | yes |
 | `src/css_computed.c` | c | utility | 54 | no |
+| `src/freebug.c` | c | utility | 9 | no |
 | `src/html_parse.c` | c | utility | 31 | no |
 | `src/js_adopt.c` | c | utility | 2 | no |
-| `src/js_css_props.inc` | inc | utility | 4 | yes |
 
-### `include` (34 files)
+### `include` (35 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/anchor.h` | h | utility | 9 | no |
 | `include/css_computed.h` | h | utility | 7 | no |
-| `include/dom.h` | h | utility | 37 | no |
+| `include/dom.h` | h | utility | 41 | no |
+| `include/freebug.h` | h | utility | 18 | no |
 | `include/html_parse.h` | h | utility | 26 | no |
-| `include/js_adopt.h` | h | utility | 5 | no |
 
-### `tests` (16 files)
+### `tests` (17 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `tests/test_anchor.c` | c | testing | 16 | yes |
 | `tests/test_css_computed.c` | c | testing | 10 | no |
 | `tests/test_dom.c` | c | testing | 48 | no |
+| `tests/test_freebug.c` | c | testing | 13 | no |
 | `tests/test_html_parse.c` | c | testing | 26 | no |
-| `tests/test_js_dom.c` | c | testing | 317 | no |
 
-### `fuzz` (7 files)
+### `fuzz` (8 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_anchor.c` | c | utility | 3 | yes |
 | `fuzz/fuzz_dom.c` | c | utility | 2 | no |
+| `fuzz/fuzz_freebug.c` | c | utility | 1 | no |
 | `fuzz/fuzz_js_dom.c` | c | utility | 3 | no |
 | `fuzz/fuzz_js_geom.c` | c | utility | 3 | no |
-| `fuzz/fuzz_js_sandbox.c` | c | utility | 5 | no |
 
-*... and 84 more files in this community.*
+*... and 88 more files in this community.*
 
 
 ## Key Symbols
@@ -58,6 +58,7 @@ This community groups 104 file(s) rooted at `src` with dominant language c (cohe
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_anchor.c:37`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `ensure_built` (function, `fuzz/fuzz_dom.c:41`) `static void ensure_built(void)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_dom.c:48`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_freebug.c:37`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `fz_dom_parent` (function, `fuzz/fuzz_js_dom.c:34`) `static dom_node_id fz_dom_parent(void *ctx, dom_node_id n)`
 - `FUZZ_JSDOM_MAX_NODES` (macro, `fuzz/fuzz_js_dom.c:39`) `#define FUZZ_JSDOM_MAX_NODES`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_js_dom.c:41`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
@@ -82,38 +83,39 @@ This community groups 104 file(s) rooted at `src` with dominant language c (cohe
 - `anc_scroll_for` (function, `include/anchor.h:68`) `double anc_scroll_for(double top, double max_scroll);` - The scroll offset that puts top at the top of the viewport, clamped to * [0, max_scroll]. Non-finite
 - `FREEDOM_CSS_COMPUTED_H` (macro, `include/css_computed.h:2`) `#define FREEDOM_CSS_COMPUTED_H`
 - `CCM_VALUE_MAX` (macro, `include/css_computed.h:17`) `#define CCM_VALUE_MAX`
-- `ccm_input` (struct, `include/css_computed.h:19`)
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 245
-- Cross-boundary resolved imports (EXTRACTED): 100
+- Internal resolved imports (EXTRACTED): 254
+- Cross-boundary resolved imports (EXTRACTED): 101
 
 ## Connections
 
 - [EXTRACTED] depends_on community 3 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
 - [EXTRACTED] depends_on community 10 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_html_parse.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 12 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
+- [EXTRACTED] depends_on community 4 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
 - [EXTRACTED] depends_on community 1 <-> 0 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/anchor.h.
 
 ## Risks
 
 - [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
 - [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
 - [cycle] `include/js_dom.h` -> `include/js_location.h` -> `include/js_dom.h`
 
 ## Open Questions
 
-- Why do 80 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom.c`)? What purpose do they serve?
+- Why do 84 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom.c`)? What purpose do they serve?
 - Can the cycle `include/js_dom.h` -> `include/js_location.h` be broken with an interface?
 - What would break if the most connected file in src: tab_internal changed?
-- Should src: tab_internal be split, given cohesion 0.71?
+- Should src: tab_internal be split, given cohesion 0.72?
 
 ## Sources
 
 - `fuzz/fuzz_anchor.c`
 - `fuzz/fuzz_dom.c`
+- `fuzz/fuzz_freebug.c`
 - `fuzz/fuzz_js_dom.c`
 - `fuzz/fuzz_js_geom.c`
 - `fuzz/fuzz_js_sandbox.c`
@@ -122,6 +124,7 @@ This community groups 104 file(s) rooted at `src` with dominant language c (cohe
 - `include/anchor.h`
 - `include/css_computed.h`
 - `include/dom.h`
+- `include/freebug.h`
 - `include/html_parse.h`
 - `include/js_adopt.h`
 - `include/js_canvas.h`
@@ -130,6 +133,4 @@ This community groups 104 file(s) rooted at `src` with dominant language c (cohe
 - `include/js_doc_all.h`
 - `include/js_dom.h`
 - `include/js_env.h`
-- `include/js_event_model.h`
-- `include/js_event_target.h`
-- *... and 84 more*
+- *... and 88 more*

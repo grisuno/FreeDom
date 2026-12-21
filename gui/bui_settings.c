@@ -35,6 +35,8 @@ struct settings_panel {
     size_t    n_hosts;
     char      more[64], zoom[16], saved[160], list_note[HE_MAX_HOST + 96], id_note[SET_NOTE_MAX];
     char      lang_now[IDN_LANG_MAX];
+    char      engine_note[SET_NOTE_MAX];
+    const char *engine_name[URL_SE_COUNT];
     ext_entry exts[STP_MAX_EXTS];
     const char *ext_name[STP_MAX_EXTS];
     unsigned char ext_on[STP_MAX_EXTS];
@@ -210,6 +212,11 @@ static stp_layout *panel_layout(browser_window *w, cairo_t *cr) {
     s.geo_on = id->geo_mode == IDN_GEO_FIXED;
     s.id_note = p->id_note[0] != '\0' ? p->id_note : NULL;
     s.list_note = p->list_note[0] != '\0' ? p->list_note : NULL;
+    for (int e = 0; e < URL_SE_COUNT; ++e) p->engine_name[e] = url_search_engine_name((url_search_engine)e);
+    s.engines = p->engine_name;
+    s.n_engines = URL_SE_COUNT;
+    s.engine = w->prefs.search_engine;
+    s.engine_note = p->engine_note[0] != '\0' ? p->engine_note : NULL;
     stp_build(&s, (double)w->width - UI_SCROLLBAR_W, w->scroll, measure, cr, &p->layout);
     w->content_total_h = p->layout.total_h;
     return &p->layout;
@@ -279,6 +286,37 @@ static void edit_host(browser_window *w, const char *host, int add) {
                                      : "The list could not be saved: the configuration directory is not writable.");
     if (r == LIST_APPENDED && add) tf_clear(&p->field[STP_F_HOST]);
     if (r != LIST_APPENDED && getenv("FREEDOM_TRACE_FETCH") != NULL) fprintf(stderr, "settings: %s: edit %d\n", file, r);
+    hosts_refresh(w);
+}
+
+/* Makes host explicit on a list; 0 when it is there now. */
+static int ensure_listed(browser_window *w, int sel, const char *host, int *added) {
+    const hb_set *set = sel == HOSTLIST_JS ? w->js_hosts : w->hosts;
+    if (hb_is_allowlisted(set, host)) return 0;
+    int r = host_list_edit(w, sel, host, 1);
+    if (r == LIST_APPENDED) *added = 1;
+    return (r == LIST_APPENDED || r == LIST_DUPLICATE) ? 0 : -1;
+}
+
+/* The engine the address bar searches. Its host goes on the trusted and JavaScript lists first:
+ * without them it fails the strict TLS policy or cannot run its scripts. Fails closed: if a list
+ * cannot be written, the engine does not change (spec/settings_page.md "Buscador"). */
+static void choose_engine(browser_window *w, int e) {
+    struct settings_panel *p = w->settings;
+    if (e < 0 || e >= (int)URL_SE_COUNT) return;
+    const char *host = url_search_engine_host((url_search_engine)e);
+    int added = 0;
+    if (ensure_listed(w, HOSTLIST_ALLOW, host, &added) != 0 || ensure_listed(w, HOSTLIST_JS, host, &added) != 0) {
+        snprintf(p->engine_note, sizeof p->engine_note,
+                 "Not changed: %s could not be added to the site lists (the configuration directory is not writable).", host);
+        return;
+    }
+    w->prefs.search_engine = e;
+    profile_sync(w);
+    if (added)
+        snprintf(p->engine_note, sizeof p->engine_note, "%s was added to the trusted and JavaScript sites.", host);
+    else
+        p->engine_note[0] = '\0';
     hosts_refresh(w);
 }
 
@@ -407,6 +445,7 @@ static void activate(browser_window *w, stp_act act, int arg) {
         }
         case STP_ACT_EXT:         toggle_ext(w, (size_t)arg); break;
         case STP_ACT_EXT_OPTIONS: open_ext_options(w, (size_t)arg); break;
+        case STP_ACT_ENGINE:      choose_engine(w, arg); break;
         default: break;
     }
 }
@@ -427,7 +466,7 @@ int settings_open(browser_window *w, const char *query) {
     if (w->settings == NULL) return -1;
     struct settings_panel *p = w->settings;
     if (query != NULL) p->cat = stp_cat_from_query(query);
-    p->list_note[0] = p->id_note[0] = '\0';
+    p->list_note[0] = p->id_note[0] = p->engine_note[0] = '\0';
     tf_clear(&p->field[STP_F_SEARCH]);
     tf_clear(&p->field[STP_F_HOST]);
     set_focus(p, STP_ACT_NONE, 0, 0);

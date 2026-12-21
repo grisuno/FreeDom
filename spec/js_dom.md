@@ -561,6 +561,28 @@ acotar, asi que `:host{...}` no casaba con nada y las reglas `.x` fugaban a toda
   `<slot>`; los atributos `data-fz*` son visibles al JS de la pagina. Abierto: el hidratado SSR de
   Lit (reddit) deja marcadores `$lit$` y no aplica `class`.
 
+## 7k.2 Árboles: consultas y formularios no cruzan un shadow root (2026-12-20)
+
+El espejo de 7k pone el contenido shadow entre los hijos del host para pintarlo, y con ello lo hacía
+visible a la página desde fuera. Medido en reddit: `faceplate-form` serializa sus campos con
+`querySelectorAll` y encontraba el `<input>` interno de cada `faceplate-text-input` además del propio
+elemento; el login enviaba `username` y `password` dos veces y el servidor respondía 400 a todo intento.
+
+- **Consultas de la página** (`querySelector(All)` de `Document`/`Element`, `getElementsByTagName`,
+  `getElementsByClassName`, `getElementsByName`, `document.links`): recorren el árbol del receptor
+  (DOM §4.2.6) y nunca entran en un nodo tope de shadow por debajo de él (`dom_tree_query_selector*`,
+  `dom_in_shadow_tree`, marca `ft_is_top`). La consulta de un `ShadowRoot` parte de sus nodos tope y
+  sigue viendo su árbol; un shadow anidado tampoco se cruza. Los recorridos internos del motor (hojas
+  `<link>` de un shadow, anclas, iframes) siguen usando las variantes que atraviesan.
+- **`form.elements`** (HTML §4.10.18.1): los elementos listados en el MISMO árbol que el formulario, en
+  orden de árbol, incluidos los custom elements asociados a formulario (`static formAssociated`).
+- **`new FormData(form)`** (HTML §4.10.21.4): un custom element asociado aporta lo que fijó
+  `ElementInternals.setFormValue()` (cadena con su `name`, o las entradas de un `FormData`); `null` o
+  `disabled` no aporta nada.
+- **Abierto:** `contains`, `childNodes`/`children` e `innerHTML` del host siguen mostrando el espejo; el
+  hidratado SSR de Lit no aplica bindings de atributo (el `faceplate-form-helper-text` de reddit conserva
+  `name=""` y el mensaje «Invalid username or password.» no se pinta aunque los campos se marcan inválidos).
+
 ## 7l. Errores no capturados, `ShadowRoot` como `EventTarget`, observar el documento (2026-10-24)
 
 - **Errores (HTML 8.1.5.5).** Una excepcion no capturada de un temporizador, un listener o el ciclo

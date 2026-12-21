@@ -1807,3 +1807,10 @@ página (`gui_viewport_h`); el headless conserva 1080. Abierto: redimensionar no
   es real (`bx_place`).
 - `::before`/`::after` con caja propia es una caja inline como la de un `<span>`.
 - `holds_floats` cruza el IPC (`TAB_WIRE_BOX_F_N` 281). `spec/float.md` §9.
+
+### Celda suelta con estructura (tanda 139, 2026-12-20)
+
+**Dado** un `display: table-cell` sin tabla alrededor (CSS 2.1 §17.2.1 lo envuelve en una tabla anónima)
+con texto y un enlace, **cuando** se construye la vista, **entonces** su contenido se recorre una sola vez
+como contenido normal: una celda rica (`cell_is_walked`) nunca se recolecta además en un run.
+Antes se emitía dos veces (banner de cookies de GitHub). Test: `test_build_lone_rich_table_cell_once`.

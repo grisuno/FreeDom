@@ -1270,6 +1270,12 @@ static unsigned cell_kind(pv_flow_reg *fr, const lxb_dom_node_t *cell) {
     return k;
 }
 
+/* A cell whose content is walked (rich or holding a nested table) rather than collected into one run:
+ * in_collected_cell suppresses nothing under it, so it must never be collected too, table or not. */
+int cell_is_walked(const lxb_dom_node_t *cell, pv_flow_reg *fr) {
+    return fr != NULL && cell != NULL && cell_kind(fr, cell) != 0u;
+}
+
 int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base,
                              pv_flow_reg *fr) {
     if (fr == NULL || cell == NULL || cell_kind(fr, cell) == 0u) return 0;

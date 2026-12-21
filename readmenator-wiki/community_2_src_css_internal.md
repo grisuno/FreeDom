@@ -92,16 +92,16 @@ This community groups 72 file(s) rooted at `src` with dominant language c (cohes
 ## Connections
 
 - [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.
-- [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_ext_api.c imports include/css.h.
+- [EXTRACTED] depends_on community 5 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_ext_api.c imports include/css.h.
 - [EXTRACTED] depends_on community 1 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_table_layout.c imports include/pres_hints.h.
-- [EXTRACTED] depends_on community 9 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
+- [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
 
 ## Risks
 
 - [taint medium] `include/tab.h` -> `include/css.h` via `input` (2 hops)
-- [taint medium] `include/tab.h` -> `include/css_color.h` via `input` (3 hops)
-- [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
 - [taint medium] `include/tab.h` -> `include/css_counter.h` via `input` (3 hops)
+- [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
+- [taint medium] `include/tab.h` -> `include/css_color.h` via `input` (3 hops)
 - [layer strict] `tests/test_css.c` (testing) -> `include/flex_layout.h` (presentation)
 
 ## Open Questions

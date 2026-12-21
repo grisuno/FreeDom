@@ -64,6 +64,35 @@ static void geom_add_layout(const browser_window *w, const rc_layout *L, double 
     }
 }
 
+/* A getBoundingClientRect is the box AFTER its transforms and its ancestors' (CSSOM View 6.1): the rects
+ * positioned box pb just added (from index first on) go through the matrix the painter puts on it, or a
+ * `translateY(-50%)` login modal reported its fields half its height low and the page aimed every
+ * click (elementFromPoint, its own hit-testing) at what is painted above them. A box that renders
+ * nothing keeps its rects. */
+static void geom_transform_range(const browser_window *w, const rc_layout *L, const bt_positioned *pb,
+                                 double left, double origin, jg_table *g, size_t first) {
+    cairo_matrix_t m;
+    int any = 0;
+    if (!positioned_matrix(w, L, pb, left, origin, &m, &any) || !any) return;
+    for (size_t i = first; i < g->n; ++i) {
+        jg_rect *r = &g->r[i];
+        double xs[4] = { r->x, r->x + r->w, r->x, r->x + r->w };
+        double ys[4] = { r->y, r->y, r->y + r->h, r->y + r->h };
+        double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+        for (int k = 0; k < 4; ++k) {
+            cairo_matrix_transform_point(&m, &xs[k], &ys[k]);
+            if (k == 0 || xs[k] < x0) x0 = xs[k];
+            if (k == 0 || ys[k] < y0) y0 = ys[k];
+            if (k == 0 || xs[k] > x1) x1 = xs[k];
+            if (k == 0 || ys[k] > y1) y1 = ys[k];
+        }
+        int32_t dx = (int32_t)lround(x0) - r->x, dyy = (int32_t)lround(y0) - r->y;
+        r->x += dx; r->y += dyy;
+        r->w = (int32_t)lround(x1 - x0); r->h = (int32_t)lround(y1 - y0);
+        r->ex += dx; r->ey += dyy;
+    }
+}
+
 /* One rect per element from a final layout, in document coordinates (spec/js_geom.md):
  * every text fragment under its node and every in-flow/positioned box under its
  * generating element, the content of a positioned box included. Shared by the window and
@@ -79,6 +108,7 @@ void geom_from_layout(const browser_window *w, const rc_layout *L, double left,
         const pv_box_def *bd = rd_box_at(doc, pb->box_index);
         double dy = (pin != 0.0 && bt_fixed_pinned(doc->boxes, rd_box_count(doc),
                                                    (int)pb->box_index)) ? pin : 0.0;
+        size_t first = g->n;
         if (bd != NULL)
             (void)jg_add_box(g, bd->node_id, left + pb->x, top0 + pb->y + dy, pb->w, pb->h,
                              bd->position == BT_POS_ABSOLUTE || bd->position == BT_POS_FIXED);
@@ -87,6 +117,7 @@ void geom_from_layout(const browser_window *w, const rc_layout *L, double left,
         if (sub != NULL && sub->L != NULL)
             geom_add_layout(w, sub->L, left + sub->dx, top0 + dy + sub->dy, sub->w,
                             (int)pb->box_index, g);
+        geom_transform_range(w, L, pb, left, top0 + dy, g, first);
     }
     (void)jg_finish(g);
 }

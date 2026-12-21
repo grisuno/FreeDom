@@ -1428,6 +1428,15 @@ const pv_box_def *pv_box_at(const pv_view *v, size_t i);
 /* Internal scheme of the src of a live <iframe> run (a PV_IMAGE): the frame's own document is its
  * pixels, never a fetched image (spec/frame_broker.md section 5). No <img> can resolve it. */
 #define PV_FRAME_SCHEME "freedom-frame:"
+/* An inline <svg> whose `height` is a percentage of a containing block the worker cannot size
+ * (an absolutely positioned wrapper of an auto-height box, CSS 2.1 10.5) carries it in its img_h as
+ * PV_SVG_H_PCT_BASE - per-mille, so the layout resolves it against the box it lays out in. Any other
+ * img_h (a px height, or -1 unset) is above the base. */
+#define PV_SVG_H_PCT_BASE (-1000000)
+#define PV_SVG_H_PCT_MAX  100000      /* 10000 %: past it the marker would not round-trip */
+#define PV_SVG_H_IS_PCT(h) ((h) < PV_SVG_H_PCT_BASE)
+#define PV_SVG_H_PCT_OF(h) (PV_SVG_H_PCT_BASE - (h))
+
 /* An <iframe> that declares no size (HTML Rendering 15.4.1). */
 #define PV_FRAME_DEF_W 300
 #define PV_FRAME_DEF_H 150

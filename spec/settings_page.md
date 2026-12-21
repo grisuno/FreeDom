@@ -17,7 +17,7 @@ aplicación; y las listas de sitios solo se editaban en archivos. Un panel nativ
 
 ## Categorías
 
-`general` (tema, colores, contenido, zoom, desplazamiento suave), `sites` (allow.conf / js.conf /
+`general` (tema, colores, contenido, zoom, desplazamiento suave, buscador), `sites` (allow.conf / js.conf /
 block.conf: buscar, añadir, quitar), `privacy` (JavaScript, historial, caché, auto-allow, garantías
 fijas), `network` (Tor, I2P, huella TLS de navegador), `identity` (UA, idiomas, ubicación),
 `extensions` (activar/desactivar, opciones), `about` (motor y atajos).
@@ -49,6 +49,17 @@ stp_cat stp_cat_from_query(const char *query);
 Todo interruptor o radio se aplica al pulsarlo y se guarda en el perfil cifrado. La identidad se
 aplica con *Save* o `Enter`; un valor inválido se dice **junto al botón** y el anterior se conserva.
 `Tab`/`Mayús+Tab` mueven el foco, `Espacio`/`Enter` activan, `Ctrl+F` va al buscador, `Esc` lo vacía.
+
+## Buscador
+
+Un grupo «Search» en `general` con un radio por motor (`STP_ACT_ENGINE`, arg = `url_search_engine`;
+`stp_state.engine`). Se guarda en el perfil como número (`search=`; fuera de rango ⇒ DuckDuckGo).
+
+- **Dado** que el usuario elige un motor cuyo host no está en `allow.conf`/`js.conf`, **entonces** se
+  añade a las dos listas del usuario (misma escritura atómica que «Add») y la nota del grupo lo dice;
+  sin eso el motor elegido fallaría por la política TLS estricta o no correría su JS.
+- **Dado** que la escritura falla, **entonces** el motor NO cambia y la nota dice por qué (fallar
+  cerrado: nunca queda elegido un buscador que no puede cargar).
 
 ## Listas de sitios
 

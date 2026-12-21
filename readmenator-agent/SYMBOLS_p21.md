@@ -1,8 +1,60 @@
-# Symbols (page 21 of 28)
+# Symbols (page 21 of 29)
 Previous: [SYMBOLS_p20.md](SYMBOLS_p20.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `wxs_id` | function | `src/webext_store.c:433` | `const char *wxs_id(const wxs_store *s, size_t i)` |
+| `wxs_is_disabled` | function | `src/webext_store.c:392` | `int wxs_is_disabled(const char *name)` |
+| `wxs_load_dirs` | function | `src/webext_store.c:419` | `wxs_store *wxs_load_dirs(const hcf_dirs *dirs)` |
+| `wxs_load_root` | function | `src/webext_store.c:411` | `wxs_store *wxs_load_root(const char *root)` |
+| `wxs_manifest_json` | function | `src/webext_store.c:498` | `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len)` |
+| `wxs_mime_of` | function | `src/webext_store.c:580` | `const char *wxs_mime_of(const char *path)` |
+| `wxs_name` | function | `src/webext_store.c:434` | `const char *wxs_name(const wxs_store *s, size_t i)` |
+| `wxs_net_decide` | function | `src/webext_store.c:557` | `dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, c...` |
+| `wxs_net_rule_count` | function | `src/webext_store.c:596` | `size_t wxs_net_rule_count(const wxs_store *s)` |
+| `wxs_options` | function | `src/webext_store.c:704` | `const char *wxs_options(const wxs_store *s, size_t ext)` |
+| `wxs_page_bundle` | function | `src/webext_store.c:708` | `uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, size_t *len)` |
+| `wxs_page_read` | function | `src/webext_store.c:723` | `char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const...` |
+| `wxs_popup` | function | `src/webext_store.c:700` | `const char *wxs_popup(const wxs_store *s, size_t ext)` |
+| `wxs_read` | function | `src/webext_store.c:667` | `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len)` |
+| `wxs_redirect_body` | function | `src/webext_store.c:567` | `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len)` |
+| `wxs_set_dynamic` | function | `src/webext_store.c:505` | `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len)` |
+| `wxs_set_net` | function | `src/webext_store.c:605` | `int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len,               ...` |
+| `wxs_src` | struct | `src/webext_store.c:32` | `` |
+| `wxs_store` | struct | `src/webext_store.c:66` | `` |
+| `wxs_styles` | function | `src/webext_store.c:475` | `int wxs_styles(const wxs_store *s, const char *url, int is_frame)` |
+| `candidates` | function | `src/webfont.c:7` | `* understanding just far enough to find candidates (family + first url() per * src entry + weight/style descriptors);` |
+| `ci_eq_span` | function | `src/webfont.c:28` | `static int ci_eq_span(const char *s, size_t n, const char *kw)` |
+| `emit` | function | `src/webfont.c:129` | `static void emit(wf_list *out, const char *family,                  const char *url, size_t ulen,...` |
+| `emit_data` | function | `src/webfont.c:146` | `static void emit_data(wf_list *out, const char *family,                       const char *span, s...` |
+| `emit_family_format` | function | `src/webfont.c:101` | `static void emit_family_format(wf_ref *r, const char *family, const char *format)` |
+| `emit_slot` | function | `src/webfont.c:86` | `static wf_ref *emit_slot(wf_list *out)` |
+| `has_face` | function | `src/webfont.c:219` | `static int has_face(const wf_list *l, const char *family, int bold, int italic)` |
+| `is_ws` | function | `src/webfont.c:19` | `static int is_ws(char c)` |
+| `lower_ch` | function | `src/webfont.c:23` | `static int lower_ch(char c)` |
+| `lower_ch` | function | `src/webfont.c:368` | `&& lower_ch(s[k]) == 's' && k + 3 < bend                 && lower_ch(s[k + 1]) == 'r' && lower_ch...` |
+| `range_covers` | function | `src/webfont.c:199` | `static int range_covers(const char *s, size_t n, unsigned long cp)` |
+| `range_hex` | function | `src/webfont.c:181` | `static size_t range_hex(const char *s, size_t n, unsigned long *lo, unsigned long *hi)` |
+| `scan_face_block` | function | `src/webfont.c:230` | `static void scan_face_block(const char *s, size_t bstart, size_t bend,                           ...` |
+| `span_is_data` | function | `src/webfont.c:117` | `static int span_is_data(const char *span, size_t slen)` |
+| `wf_list_free` | function | `src/webfont.c:49` | `void wf_list_free(wf_list *l)` |
+| `wf_ref_move` | function | `src/webfont.c:64` | `void wf_ref_move(wf_ref *dst, wf_ref *src)` |
+| `wf_scan` | function | `src/webfont.c:484` | `int wf_scan(const char *css, size_t len, wf_list *out)` |
+| `wf_supported_format` | function | `src/webfont.c:74` | `int wf_supported_format(const char *fmt)` |
+| `WF_DATA_URL_MAX` | macro | `src/webfont_load.c:93` | `#define WF_DATA_URL_MAX` |
+| `ctype_ok` | function | `src/webfont_load.c:25` | `static int ctype_ok(const char *ct)` |
+| `document_pass` | function | `src/webfont_load.c:245` | `static int document_pass(wf_fetch_fn fetch, void *fctx, const char *page_url,                    ...` |
+| `fetch` | type_alias | `src/webfont_load.c:57` | `typedef struct wf_cursor { wf_fetch_fn fetch;` |
+| `hash` | type_alias | `src/webfont_load.c:47` | `typedef struct wf_key { unsigned hash;` |
+| `here` | function | `src/webfont_load.c:23` | `* filtered here (a "" hint may still name one);` |
+| `key_find` | function | `src/webfont_load.c:68` | `static int key_find(wf_key *keys, size_t nkeys, unsigned h, int b, int i)` |
+| `process_refs` | function | `src/webfont_load.c:181` | `static void process_refs(wf_cursor *cur, const wf_ref *refs, size_t nrefs, const char *base_url)` |
+| `ref` | function | `src/webfont_load.c:173` | `* their ref (the register call copies what it keeps). */ if (!is_data) free(fbytes);` |
+| `scan_inline` | function | `src/webfont_load.c:194` | `static void scan_inline(const char *html, size_t len, const char *page_url,                      ...` |
+| `wf_cursor` | struct | `src/webfont_load.c:57` | `` |
+| `wf_key` | struct | `src/webfont_load.c:47` | `` |
+| `wf_load_document` | function | `src/webfont_load.c:280` | `int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,                      co...` |
+| `wf_prefetch_document` | function | `src/webfont_load.c:286` | `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url,                    ...` |
 | `WH2_EXPORT` | macro | `src/wire_h2.c:15` | `#define WH2_EXPORT` |
 | `_GNU_SOURCE` | macro | `src/wire_h2.c:8` | `#define _GNU_SOURCE` |
 | `nghttp2_session_set_local_window_size` | function | `src/wire_h2.c:42` | `WH2_EXPORT int nghttp2_session_set_local_window_size(nghttp2_session *session, uint8_t flags,    ...` |
@@ -444,57 +496,5 @@ Previous: [SYMBOLS_p20.md](SYMBOLS_p20.md)
 | `geometry` | function | `tests/test_css.c:3189` | `* hostile sheet never sees real window geometry (anti-fingerprinting) yet 100vh  * heroes and cal...` |
 | `grammar` | function | `tests/test_css.c:6059` | `* grammar (spec/css.md), so they parse instead of dropping. */ static void test_vendor_prefixes(v...` |
 | `invalid` | function | `tests/test_css.c:772` | `* invalid (fail closed), not silently coerced into some default. */ css_style s = css_parse_inline("color...` |
-| `main` | function | `tests/test_css.c:6317` | `int main(void)` |
-| `root_is_dark_html` | function | `tests/test_css.c:976` | `static int root_is_dark_html(void *ctx, const css_sel *sel)` |
-| `silent` | function | `tests/test_css.c:2803` | `* silent (anti-DoS truncation, not a parse failure). 500 filler rules is well past  * the OLD cap...` |
-| `terminator` | function | `tests/test_css.c:2204` | `* terminator (consumed, not painted);` |
-| `test_adjacent_sibling_combinator` | function | `tests/test_css.c:1658` | `static void test_adjacent_sibling_combinator(void **state)` |
-| `test_alignment_keywords` | function | `tests/test_css.c:3970` | `static void test_alignment_keywords(void **state)` |
-| `test_anim_iterations_huge_is_infinite` | function | `tests/test_css.c:6208` | `static void test_anim_iterations_huge_is_infinite(void **state)` |
-| `test_anim_keyframes_resolved_from_sheet` | function | `tests/test_css.c:5724` | `static void test_anim_keyframes_resolved_from_sheet(void **state)` |
-| `test_anim_transform_keyframes_from_sheet` | function | `tests/test_css.c:5757` | `static void test_anim_transform_keyframes_from_sheet(void **state)` |
-| `test_animation_none_resets` | function | `tests/test_css.c:3624` | `static void test_animation_none_resets(void **state)` |
-| `test_animation_shorthand_basic` | function | `tests/test_css.c:3599` | `static void test_animation_shorthand_basic(void **state)` |
-| `test_animation_shorthand_ignores_bezier` | function | `tests/test_css.c:3617` | `static void test_animation_shorthand_ignores_bezier(void **state)` |
-| `test_animation_shorthand_order_free` | function | `tests/test_css.c:3608` | `static void test_animation_shorthand_order_free(void **state)` |
-| `test_at_rules_skipped` | function | `tests/test_css.c:2851` | `static void test_at_rules_skipped(void **state)` |
-| `test_attr_case_insensitive_flag` | function | `tests/test_css.c:2638` | `static void test_attr_case_insensitive_flag(void **state)` |
-| `test_attr_equals` | function | `tests/test_css.c:2588` | `static void test_attr_equals(void **state)` |
-| `test_attr_in_combinator` | function | `tests/test_css.c:2695` | `static void test_attr_in_combinator(void **state)` |
-| `test_attr_malformed_fail_closed` | function | `tests/test_css.c:2711` | `static void test_attr_malformed_fail_closed(void **state)` |
-| `test_attr_name_case_insensitive` | function | `tests/test_css.c:2653` | `static void test_attr_name_case_insensitive(void **state)` |
-| `test_attr_operators` | function | `tests/test_css.c:2606` | `static void test_attr_operators(void **state)` |
-| `test_attr_presence` | function | `tests/test_css.c:2575` | `static void test_attr_presence(void **state)` |
-| `test_attr_quoted_value_with_space` | function | `tests/test_css.c:2664` | `static void test_attr_quoted_value_with_space(void **state)` |
-| `test_attr_specificity_and_compound` | function | `tests/test_css.c:2678` | `static void test_attr_specificity_and_compound(void **state)` |
-| `test_backdrop_filter_blur` | function | `tests/test_css.c:5663` | `static void test_backdrop_filter_blur(void **state)` |
-| `test_backdrop_filter_owns_slot` | function | `tests/test_css.c:5678` | `static void test_backdrop_filter_owns_slot(void **state)` |
-| `test_background_clip_text` | function | `tests/test_css.c:5509` | `static void test_background_clip_text(void **state)` |
-| `test_background_rgba_alpha` | function | `tests/test_css.c:5480` | `static void test_background_rgba_alpha(void **state)` |
-| `test_background_shorthand_multi_layer_takes_first` | function | `tests/test_css.c:4063` | `static void test_background_shorthand_multi_layer_takes_first(void **state)` |
-| `test_background_shorthand_resets_gradient` | function | `tests/test_css.c:628` | `static void test_background_shorthand_resets_gradient(void **state)` |
-| `test_background_shorthand_sets_layer_longhands` | function | `tests/test_css.c:4041` | `static void test_background_shorthand_sets_layer_longhands(void **state)` |
-| `test_bare_ms_box_sizing_drops` | function | `tests/test_css.c:4163` | `static void test_bare_ms_box_sizing_drops(void **state)` |
-| `test_bg_image_url_absolute` | function | `tests/test_css.c:667` | `static void test_bg_image_url_absolute(void **state)` |
-| `test_bg_image_url_basic` | function | `tests/test_css.c:649` | `static void test_bg_image_url_basic(void **state)` |
-| `test_bg_image_url_gradient_mutually_exclusive` | function | `tests/test_css.c:703` | `static void test_bg_image_url_gradient_mutually_exclusive(void **state)` |
-| `test_bg_image_url_none_and_junk_reset` | function | `tests/test_css.c:676` | `static void test_bg_image_url_none_and_junk_reset(void **state)` |
-| `test_bg_image_url_overlong_fails_closed` | function | `tests/test_css.c:690` | `static void test_bg_image_url_overlong_fails_closed(void **state)` |
-| `test_bg_image_url_quoted` | function | `tests/test_css.c:656` | `static void test_bg_image_url_quoted(void **state)` |
-| `test_bg_position_center_by_identity` | function | `tests/test_css.c:3685` | `static void test_bg_position_center_by_identity(void **state)` |
-| `test_bg_position_collision_drops` | function | `tests/test_css.c:3706` | `static void test_bg_position_collision_drops(void **state)` |
-| `test_bg_position_edge_offset` | function | `tests/test_css.c:3673` | `static void test_bg_position_edge_offset(void **state)` |
-| `test_bg_position_four_value` | function | `tests/test_css.c:3696` | `static void test_bg_position_four_value(void **state)` |
-| `test_bg_shorthand_captures_url_and_resets_color` | function | `tests/test_css.c:711` | `static void test_bg_shorthand_captures_url_and_resets_color(void **state)` |
-| `test_bg_size_and_repeat` | function | `tests/test_css.c:730` | `static void test_bg_size_and_repeat(void **state)` |
-| `test_border_color_alpha` | function | `tests/test_css.c:5636` | `static void test_border_color_alpha(void **state)` |
-| `test_border_longhands` | function | `tests/test_css.c:4245` | `static void test_border_longhands(void **state)` |
-| `test_border_shorthand` | function | `tests/test_css.c:4215` | `static void test_border_shorthand(void **state)` |
-| `test_box_auto_and_centering` | function | `tests/test_css.c:3022` | `static void test_box_auto_and_centering(void **state)` |
-| `test_box_clamp_anti_dos` | function | `tests/test_css.c:3279` | `static void test_box_clamp_anti_dos(void **state)` |
-| `test_box_extension_sheet_cascade` | function | `tests/test_css.c:3329` | `static void test_box_extension_sheet_cascade(void **state)` |
-| `test_box_orient_maps_to_flex_direction` | function | `tests/test_css.c:4393` | `static void test_box_orient_maps_to_flex_direction(void **state)` |
-| `test_box_shadow_and_outline` | function | `tests/test_css.c:4271` | `static void test_box_shadow_and_outline(void **state)` |
-| `test_box_shadow_layers_and_alpha` | function | `tests/test_css.c:6135` | `static void test_box_shadow_layers_and_alpha(void **state)` |
 
 Next: [SYMBOLS_p22.md](SYMBOLS_p22.md)

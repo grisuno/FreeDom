@@ -46,5 +46,21 @@ el hit-test de texto no encontró nada; las cajas salen del MISMO layout que se 
 ## Fuera de alcance
 
 - Oclusión exacta entre ramas posicionadas (un overlay posicionado sobre una caja en flujo más
-  pequeña de OTRA rama: gana la más pequeña). Cajas transformadas
-  (se usa su rect sin transformar).
+  pequeña de OTRA rama: gana la más pequeña).
+
+## Cajas transformadas (2026-12-20)
+
+Medido en reddit: el modal de login es `position:fixed; top:50%; transform:translateY(-50%)`; el
+pintor lo dibujaba subido 240 px y el hit-test usaba el rect sin transformar, así que un clic en el
+campo de usuario caía en el botón «Continue with Phone Number».
+
+- **Una sola matriz:** `positioned_matrix` (`gui/bui_stack.c`) compone las transformaciones que
+  `paint_positioned_one` aplica a una caja posicionada (las de sus ancestros, luego la suya si forma
+  grupo). El pintor, el hit-test y la geometría la leen.
+- **Hit-test:** el punto se lleva al espacio sin transformar de la caja (`positioned_unproject`,
+  matriz inversa) antes de probar su sub-maquetación, su oclusión y la caja misma. Una caja con
+  matriz no invertible no recibe clics (no se pinta).
+- **Cajas sin texto (`bh_rect`):** se proyectan hacia delante y se usa su caja envolvente.
+- **Geometría (`getBoundingClientRect`, `spec/js_geom.md`):** cada rect que añade una caja
+  posicionada transformada (la caja y su contenido) se lleva por la misma matriz (CSSOM View 6.1).
+  La página dirige su propio hit-testing con esos números.

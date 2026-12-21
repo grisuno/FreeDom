@@ -441,7 +441,7 @@ static bt_status layout_node(bt_node *node, double avail_w, unsigned depth) {
     if (node->child_count > BT_MAX_CHILDREN) return BT_ERR_RANGE;
 
     /* Collect the rendered (non-none) children; none children get a zero rect. */
-    bt_node *kids[BT_MAX_CHILDREN];
+    bt_node *kids[BT_MAX_CHILDREN] = { 0 };   /* GCC -O1 cannot see nk bounds every read */
     size_t nk = 0;
     for (size_t i = 0; i < node->child_count; ++i) {
         bt_node *c = &node->children[i];

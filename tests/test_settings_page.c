@@ -18,6 +18,7 @@ static double measure(void *ctx, const char *s, size_t n, stp_font f) {
 static const char *const HOSTS[] = { "a.com", "b.org", "c.net" };
 static const char *const EXTS[] = { "reader", "ublock" };
 static const unsigned char EXT_ON[] = { 1, 0 };
+static const char *const ENGINES[] = { "DuckDuckGo", "Brave Search", "Google" };
 
 static stp_state base(stp_cat cat) {
     stp_state s;
@@ -30,6 +31,7 @@ static stp_state base(stp_cat cat) {
     s.exts = EXTS; s.ext_on = EXT_ON; s.n_exts = 2;
     s.ext_opts = EXTS; s.n_ext_opts = 1;
     s.ua_now = "UA"; s.lang_now = "en";
+    s.engines = ENGINES; s.n_engines = 3; s.engine = 1;
     return s;
 }
 
@@ -96,6 +98,32 @@ static void test_state_is_shown(void **state) {
     assert_int_equal(item(STP_ACT_EXT, 0)->on, 1);
     assert_int_equal(item(STP_ACT_EXT, 1)->on, 0);
     assert_string_equal(item(STP_ACT_EXT_OPTIONS, 0)->label, "reader");
+}
+
+static void test_search_engine(void **state) {
+    (void)state;
+    stp_state s = base(STP_CAT_GENERAL);
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    assert_int_equal(item(STP_ACT_ENGINE, 1)->on, 1);
+    assert_int_equal(item(STP_ACT_ENGINE, 0)->on, 0);
+    assert_string_equal(item(STP_ACT_ENGINE, 2)->label, "Google");
+    assert_int_equal(stp_find(&L, STP_ACT_ENGINE, 3), -1);
+    check_geometry(1000.0);
+    s.engine_note = "search.brave.com was added to the trusted and JavaScript lists.";
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    assert_true(has_label(s.engine_note));
+    /* an engine out of range selects nothing; no engines, no group */
+    s.engine = 7;
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    for (int e = 0; e < 3; ++e) assert_int_equal(item(STP_ACT_ENGINE, e)->on, 0);
+    s.n_engines = 0;
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    assert_int_equal(stp_find(&L, STP_ACT_ENGINE, 0), -1);
+    /* found by the settings search */
+    s = base(STP_CAT_ABOUT);
+    s.search = "search engine";
+    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+    assert_true(stp_find(&L, STP_ACT_ENGINE, 0) >= 0);
 }
 
 static void test_sites(void **state) {
@@ -213,6 +241,7 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_every_category_lays_out),
         cmocka_unit_test(test_state_is_shown),
+        cmocka_unit_test(test_search_engine),
         cmocka_unit_test(test_sites),
         cmocka_unit_test(test_search_spans_categories),
         cmocka_unit_test(test_scroll_moves_content_not_sidebar),

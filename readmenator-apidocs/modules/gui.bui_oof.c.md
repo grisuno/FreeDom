@@ -141,7 +141,7 @@ An absolute child of one takes its static position as the container's sole item 
 
 **Returns:** `pv_cont_def *`
 
-> **Inherited:** Documentation from [`flex_container_of`](#flex_container_of) (gui/bui_shared.h:396).
+> **Inherited:** Documentation from [`flex_container_of`](#flex_container_of) (gui/bui_shared.h:397).
 
 *Called by:* [`chain`](#chain)
 
@@ -168,7 +168,7 @@ Records the static position of out-of-flow box `bid` (the first one wins).
 | `x` | `double` |  |  |
 | `y` | `double` |  |  |
 
-> **Inherited:** Documentation from [`oof_static_note`](#oof_static_note) (gui/bui_shared.h:393).
+> **Inherited:** Documentation from [`oof_static_note`](#oof_static_note) (gui/bui_shared.h:394).
 
 *Called by:* [`chain`](#chain), [`layout_doc`](#layout_doc), [`layout_float_band`](#layout_float_band)
 
@@ -195,7 +195,7 @@ Moves every static position recorded since the log held [`from`](include.smooth_
 | `dx` | `double` |  |  |
 | `dy` | `double` |  |  |
 
-> **Inherited:** Documentation from [`oof_static_shift`](#oof_static_shift) (gui/bui_shared.h:398).
+> **Inherited:** Documentation from [`oof_static_shift`](#oof_static_shift) (gui/bui_shared.h:399).
 
 *Called by:* [`layout_float_band`](#layout_float_band)
 

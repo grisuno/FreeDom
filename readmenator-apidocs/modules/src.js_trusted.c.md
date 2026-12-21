@@ -62,7 +62,7 @@ flowchart LR
 
 ### `jt_seed_ctx`
 
-`struct` | [src/js_trusted.c:671](../../src/js_trusted.c#L671)
+`struct` | [src/js_trusted.c:672](../../src/js_trusted.c#L672)
 
 ```c
 typedef struct jt_seed_ctx { JSContext *js; JSValue fn; JSValue global; } jt_seed_ctx;
@@ -329,7 +329,7 @@ Returns 1 when a live socket with that id received it.
 
 ### `jt_enable_frames`
 
-`function` | [src/js_trusted.c:625](../../src/js_trusted.c#L625)
+`function` | [src/js_trusted.c:626](../../src/js_trusted.c#L626)
 
 ```c
 jd_status jt_enable_frames(js_context *ctx, int frame_id)
@@ -354,7 +354,7 @@ jd_status jt_enable_frames(js_context *ctx, int frame_id)
 
 ### `jt_enable_storage`
 
-`function` | [src/js_trusted.c:683](../../src/js_trusted.c#L683)
+`function` | [src/js_trusted.c:684](../../src/js_trusted.c#L684)
 
 ```c
 jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)
@@ -380,7 +380,7 @@ jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)
 
 ### `jt_take_storage`
 
-`function` | [src/js_trusted.c:703](../../src/js_trusted.c#L703)
+`function` | [src/js_trusted.c:704](../../src/js_trusted.c#L704)
 
 ```c
 int jt_take_storage(js_context *ctx, char **out, size_t *len)
@@ -408,7 +408,7 @@ When the store changed since the last call, returns 1 with an owned snapshot of 
 
 ### `explicitly`
 
-`function` | [src/js_trusted.c:751](../../src/js_trusted.c#L751)
+`function` | [src/js_trusted.c:752](../../src/js_trusted.c#L752)
 
 ```c
 * explicitly (no window, no document). Delivery is always a timer task. */ static const char JT_W...
@@ -429,7 +429,7 @@ When the store changed since the last call, returns 1 with an owned snapshot of 
 
 ### `jt_enable_worker`
 
-`function` | [src/js_trusted.c:833](../../src/js_trusted.c#L833)
+`function` | [src/js_trusted.c:834](../../src/js_trusted.c#L834)
 
 ```c
 jd_status jt_enable_worker(js_context *ctx)

@@ -11,6 +11,7 @@
 #define _POSIX_C_SOURCE 200809L  /* strdup */
 
 #include "prefs.h"
+#include "url.h"
 #include "zoom.h"
 
 #include <stdio.h>
@@ -187,7 +188,7 @@ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len) {
     *out = NULL;
     *out_len = 0;
 
-    size_t cap = 320 + 3 + strlen(p->identity);  /* header + scalar keys + identity line */
+    size_t cap = 512 + 3 + strlen(p->identity);  /* header + scalar keys + identity line */
     for (size_t i = 0; i < p->bookmarks_len; ++i)
         cap += 4 + strlen(p->bookmarks[i].url) + strlen(p->bookmarks[i].title);
     for (size_t i = 0; i < p->history_len; ++i)
@@ -196,15 +197,17 @@ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len) {
 
     char *buf = (char *)malloc(cap);
     if (buf == NULL) return PREFS_ERR_OOM;
-    size_t n = (size_t)snprintf(buf, cap,
+    int hr = snprintf(buf, cap,
         PREFS_MAGIC " %u\n"
         "theme=%d\nforce=%d\nimages=%d\ncss=%d\nreader=%d\njs=%d\n"
         "tor=%d\ni2p=%d\ntorify=%d\nzoom=%d\nremhist=%d\n"
-        "smooth=%d\ncache=%d\nimpersonate=%d\n",
+        "smooth=%d\ncache=%d\nimpersonate=%d\nsearch=%d\n",
         PREFS_VERSION,
         p->theme_mode, p->force_theme, p->images, p->css, p->reader, p->js_mode,
         p->tor, p->i2p, p->torify, p->zoom_pct, p->remember_history,
-        p->smooth, p->disk_cache, p->impersonate);
+        p->smooth, p->disk_cache, p->impersonate, p->search_engine);
+    if (hr < 0 || (size_t)hr >= cap) { free(buf); return PREFS_ERR_FORMAT; }
+    size_t n = (size_t)hr;
     if (p->identity[0] != '\0') {
         size_t space = cap - n;
         int r = snprintf(buf + n, space, "id\t%s\n", p->identity);
@@ -248,6 +251,7 @@ static void apply_kv(prefs_state *out, const char *key, long val) {
     else if (strcmp(key, "smooth") == 0)  out->smooth = b;
     else if (strcmp(key, "cache") == 0)   out->disk_cache = b;
     else if (strcmp(key, "impersonate") == 0) out->impersonate = b;
+    else if (strcmp(key, "search") == 0)  out->search_engine = (val >= 0 && val < (long)URL_SE_COUNT) ? (int)val : 0;
     /* unknown key: ignored (forward compatibility) */
 }
 

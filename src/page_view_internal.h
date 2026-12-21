@@ -656,6 +656,11 @@ int nearest_ancestor_content_width(const lxb_dom_node_t *n,
                                           const lxb_dom_node_t *base,
                                           const css_sheet *sheet,
                                           pv_style_cache *cache);
+/* px a percentage height of n resolves against, 0 when indefinite (CSS 2.1 10.5). */
+int nearest_ancestor_definite_height(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+                                     const css_sheet *sheet, pv_style_cache *cache);
+/* A `NN%` attribute in per-mille, 0 when it is not a percentage. */
+int parse_pct_attr(const lxb_char_t *s, size_t len);
 int css_to_fx_justify(css_justify j);
 void mono_generic_size(const pv_text_ext *ext, int *font_scale);
 int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs,
@@ -742,6 +747,7 @@ int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len
                           long max);
 int table_cell_pos(pv_flow_reg *fr, const lxb_dom_node_t *table,
                           const lxb_dom_node_t *cell, int *row, int *col);
+int cell_is_walked(const lxb_dom_node_t *cell, pv_flow_reg *fr);
 int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base,
                              pv_flow_reg *fr);
 int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base,

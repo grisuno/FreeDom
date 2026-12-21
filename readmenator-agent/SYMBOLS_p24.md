@@ -1,8 +1,60 @@
-# Symbols (page 24 of 28)
+# Symbols (page 24 of 29)
 Previous: [SYMBOLS_p23.md](SYMBOLS_p23.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_push_loc_file_truncated` | function | `tests/test_freebug.c:214` | `static void test_push_loc_file_truncated(void **state)` |
+| `test_push_loc_null_file_and_negative_nums` | function | `tests/test_freebug.c:197` | `static void test_push_loc_null_file_and_negative_nums(void **state)` |
+| `test_push_loc_records_location` | function | `tests/test_freebug.c:175` | `static void test_push_loc_records_location(void **state)` |
+| `test_reset_reuses_and_no_leak` | function | `tests/test_freebug.c:140` | `static void test_reset_reuses_and_no_leak(void **state)` |
+| `test_total_bytes_cap_fails_closed` | function | `tests/test_freebug.c:93` | `static void test_total_bytes_cap_fails_closed(void **state)` |
+| `ERR_FILE` | macro | `tests/test_freedom.c:30` | `#define ERR_FILE` |
+| `FREEDOM_BIN` | macro | `tests/test_freedom.c:28` | `#define FREEDOM_BIN` |
+| `NAV_CSS` | macro | `tests/test_freedom.c:2810` | `#define NAV_CSS` |
+| `OUT_FILE` | macro | `tests/test_freedom.c:29` | `#define OUT_FILE` |
+| `PIXEL` | macro | `tests/test_freedom.c:535` | `#define PIXEL(yy, xx)` |
+| `_DEFAULT_SOURCE` | macro | `tests/test_freedom.c:1` | `#define _DEFAULT_SOURCE` |
+| `_POSIX_C_SOURCE` | macro | `tests/test_freedom.c:12` | `#define _POSIX_C_SOURCE` |
+| `ballooned` | function | `tests/test_freedom.c:2494` | `* ballooned (body + wrapper re-opened per child) and the LAST wrapper piece  * became the contain...` |
+| `band` | function | `tests/test_freedom.c:3808` | `* band (which already recurses into nested containers) owns it. */ static void test_dump_layout_c...` |
+| `blend` | function | `tests/test_freedom.c:1127` | `* not some other blend (double-composited or wrong alpha). */ static void test_download_png_group...` |
+| `blend` | function | `tests/test_freedom.c:2153` | `* visibly different from either input color or an OVER blend (which would show  * opaque blue). E...` |
+| `bottom` | function | `tests/test_freedom.c:3591` | `* at the page bottom (the grey-stripe bug had npositioned pushing it away). */ /* (Each sized float now has a box of...` |
+| `cleanup_files` | function | `tests/test_freedom.c:86` | `static void cleanup_files(void)` |
+| `count_color_in_row` | function | `tests/test_freedom.c:783` | `static int count_color_in_row(const img_pixels *px, uint32_t y, uint32_t rgb)` |
+| `dump_layout_of` | function | `tests/test_freedom.c:2661` | `static void dump_layout_of(const char *html, const char *path, char *out, size_t cap)` |
+| `has_box` | function | `tests/test_freedom.c:3239` | `static int has_box(const char *out, double w, double h, double t0, double t1)` |
+| `has_box_x` | function | `tests/test_freedom.c:3253` | `static int has_box_x(const char *out, double x0, double w0)` |
+| `has_row_x` | function | `tests/test_freedom.c:3266` | `static int has_row_x(const char *out, double x0)` |
+| `has_sub_x` | function | `tests/test_freedom.c:3277` | `static int has_sub_x(const char *out, double x0)` |
+| `ink_width` | function | `tests/test_freedom.c:1266` | `static double ink_width(const char *html)` |
+| `is_pdf_file` | function | `tests/test_freedom.c:66` | `static int is_pdf_file(const char *path)` |
+| `is_png_file` | function | `tests/test_freedom.c:76` | `static int is_png_file(const char *path)` |
+| `it` | function | `tests/test_freedom.c:2759` | `* the clip does not hide it (slashdot with JS on, tanda 53). */ static void test_dump_layout_rail...` |
+| `layout_of` | function | `tests/test_freedom.c:3225` | `static void layout_of(const char *html, const char *path, char *out, size_t cap)` |
+| `lost` | function | `tests/test_freedom.c:382` | `* lost (every code sample on animate.css lost its leading characters). */ static void test_pre_le...` |
+| `main` | function | `tests/test_freedom.c:4663` | `int main(void)` |
+| `markup` | function | `tests/test_freedom.c:2283` | `* against an unrotated control render of the identical markup (a 50-char-wide box  * at x:[24,975...` |
+| `markup` | function | `tests/test_freedom.c:2342` | `* unscaled control render of the identical markup (box y:[24,49] at x=500,  * center y~36.5): y=2...` |
+| `nav_layout_of` | function | `tests/test_freedom.c:2797` | `static void nav_layout_of(const char *html, const char *path, char *out, size_t cap)` |
+| `png_leftmost_ink` | function | `tests/test_freedom.c:366` | `static int png_leftmost_ink(const img_pixels *px, uint32_t y0, uint32_t y1, uint32_t *row)` |
+| `read_file_all` | function | `tests/test_freedom.c:92` | `static uint8_t *read_file_all(const char *path, size_t *out_len)` |
+| `render_html_pixels` | function | `tests/test_freedom.c:756` | `static int render_html_pixels(const char *html, img_pixels *out)` |
+| `rows` | function | `tests/test_freedom.c:1628` | `* rows (the bug) made it several times taller. */ assert_true(px.height < 60);` |
+| `run_freedom` | function | `tests/test_freedom.c:32` | `static int run_freedom(const char *arg, char *out, size_t out_size, int *exit_status)` |
+| `run_freedom_raw` | function | `tests/test_freedom.c:54` | `static int run_freedom_raw(const char *args, int *exit_status)` |
+| `test_absolute_font_size_lands_exact` | function | `tests/test_freedom.c:1313` | `static void test_absolute_font_size_lands_exact(void **state)` |
+| `test_absolute_span_honours_right_bottom` | function | `tests/test_freedom.c:1425` | `static void test_absolute_span_honours_right_bottom(void **state)` |
+| `test_author_can_unbold_a_heading` | function | `tests/test_freedom.c:1406` | `static void test_author_can_unbold_a_heading(void **state)` |
+| `test_author_font_size_on_heading_replaces_ua_scale` | function | `tests/test_freedom.c:1331` | `static void test_author_font_size_on_heading_replaces_ua_scale(void **state)` |
+| `test_download_pdf_local` | function | `tests/test_freedom.c:279` | `static void test_download_pdf_local(void **state)` |
+| `test_download_pdf_requires_path` | function | `tests/test_freedom.c:305` | `static void test_download_pdf_requires_path(void **state)` |
+| `test_download_png_absolute_shrinks_and_anchors_right` | function | `tests/test_freedom.c:1192` | `static void test_download_png_absolute_shrinks_and_anchors_right(void **state)` |
+| `test_download_png_background_clip_content_and_padding_box` | function | `tests/test_freedom.c:506` | `static void test_download_png_background_clip_content_and_padding_box(void **state)` |
+| `test_download_png_broken_image_keeps_row_order` | function | `tests/test_freedom.c:1748` | `static void test_download_png_broken_image_keeps_row_order(void **state)` |
+| `test_download_png_degenerate_transform_paints_rest` | function | `tests/test_freedom.c:1028` | `static void test_download_png_degenerate_transform_paints_rest(void **state)` |
+| `test_download_png_flex_container_paints_one_band` | function | `tests/test_freedom.c:4283` | `static void test_download_png_flex_container_paints_one_band(void **state)` |
+| `test_download_png_gradient_box_text_keeps_gradient` | function | `tests/test_freedom.c:4258` | `static void test_download_png_gradient_box_text_keeps_gradient(void **state)` |
 | `test_download_png_images_local` | function | `tests/test_freedom.c:845` | `static void test_download_png_images_local(void **state)` |
 | `test_download_png_inline_block_flows_in_line` | function | `tests/test_freedom.c:1574` | `static void test_download_png_inline_block_flows_in_line(void **state)` |
 | `test_download_png_inline_block_shrinks_and_centers` | function | `tests/test_freedom.c:4303` | `static void test_download_png_inline_block_shrinks_and_centers(void **state)` |
@@ -347,154 +399,102 @@ Previous: [SYMBOLS_p23.md](SYMBOLS_p23.md)
 | `test_shared_sheet_is_composed_once` | function | `tests/test_js_adopt.c:102` | `static void test_shared_sheet_is_composed_once(void **state)` |
 | `test_sheet_errors_and_owner` | function | `tests/test_js_adopt.c:201` | `static void test_sheet_errors_and_owner(void **state)` |
 | `view_has_text` | function | `tests/test_js_adopt.c:16` | `static int view_has_text(const pv_view *v, const char *want)` |
-| `CHANGE` | function | `tests/test_js_dom.c:3125` | `* size is reported first: code that only acts on a CHANGE (YouTube's home grid) would otherwise  ...` |
+| `CHANGE` | function | `tests/test_js_dom.c:3161` | `* size is reported first: code that only acts on a CHANGE (YouTube's home grid) would otherwise  ...` |
 | `EXPECT` | macro | `tests/test_js_dom.c:82` | `#define EXPECT(f, src, expected)` |
 | `EXPECT` | function | `tests/test_js_dom.c:329` | `EXPECT(f, "typeof (new MutationObserver(function()` |
 | `EXPECT` | function | `tests/test_js_dom.c:651` | `EXPECT(f, "typeof $ === 'undefined' ? (function()` |
 | `EXPECT` | function | `tests/test_js_dom.c:777` | `EXPECT(f, "['setText','appendChild','insertBefore','moveChildren','removeChild','setAttribute'," ...` |
-| `EXPECT` | function | `tests/test_js_dom.c:1156` | `EXPECT(f,         "setTimeout(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:1691` | `EXPECT(f, "document.getElementById('l').addEventListener('click',function(e)` |
-| `EXPECT` | function | `tests/test_js_dom.c:2454` | `EXPECT(f, "globalThis.$=function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:2514` | `EXPECT(f, "c.addEventListener('click',function(e)` |
-| `EXPECT` | function | `tests/test_js_dom.c:2516` | `EXPECT(f, "function radio()` |
-| `EXPECT` | function | `tests/test_js_dom.c:2656` | `EXPECT(f, "var mk=function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:2724` | `EXPECT(f, "function t(fn)` |
-| `EXPECT` | function | `tests/test_js_dom.c:2773` | `EXPECT(f, "function t(fn)` |
-| `EXPECT` | function | `tests/test_js_dom.c:2819` | `EXPECT(f, "function mk(css)` |
-| `EXPECT` | function | `tests/test_js_dom.c:2978` | `EXPECT(f, "R[2].declarations.concat(R[3].declarations).map(function(x)` |
-| `EXPECT` | function | `tests/test_js_dom.c:3113` | `EXPECT(f, "function onc()` |
-| `EXPECT` | function | `tests/test_js_dom.c:3787` | `EXPECT(f, "['DocumentType','CDATASection','ProcessingInstruction','Window','NamedNodeMap',"      ...` |
-| `EXPECT` | function | `tests/test_js_dom.c:4114` | `EXPECT(f, "function mk(h)` |
-| `EXPECT` | function | `tests/test_js_dom.c:4179` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4194` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4198` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4202` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4214` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4225` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4229` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4232` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4240` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4251` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4253` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:1157` | `EXPECT(f,         "setTimeout(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:1692` | `EXPECT(f, "document.getElementById('l').addEventListener('click',function(e)` |
+| `EXPECT` | function | `tests/test_js_dom.c:2455` | `EXPECT(f, "globalThis.$=function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:2515` | `EXPECT(f, "c.addEventListener('click',function(e)` |
+| `EXPECT` | function | `tests/test_js_dom.c:2517` | `EXPECT(f, "function radio()` |
+| `EXPECT` | function | `tests/test_js_dom.c:2687` | `EXPECT(f, "var mk=function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:2755` | `EXPECT(f, "function t(fn)` |
+| `EXPECT` | function | `tests/test_js_dom.c:2804` | `EXPECT(f, "function t(fn)` |
+| `EXPECT` | function | `tests/test_js_dom.c:2850` | `EXPECT(f, "function mk(css)` |
+| `EXPECT` | function | `tests/test_js_dom.c:3014` | `EXPECT(f, "R[2].declarations.concat(R[3].declarations).map(function(x)` |
+| `EXPECT` | function | `tests/test_js_dom.c:3149` | `EXPECT(f, "function onc()` |
+| `EXPECT` | function | `tests/test_js_dom.c:3823` | `EXPECT(f, "['DocumentType','CDATASection','ProcessingInstruction','Window','NamedNodeMap',"      ...` |
+| `EXPECT` | function | `tests/test_js_dom.c:4150` | `EXPECT(f, "function mk(h)` |
+| `EXPECT` | function | `tests/test_js_dom.c:4215` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4230` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4234` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4238` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4250` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4261` | `EXPECT(f, "(function()` |
 | `EXPECT` | function | `tests/test_js_dom.c:4265` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4275` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4286` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4295` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4308` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4319` | `EXPECT(f, "(function()` |
-| `EXPECT` | function | `tests/test_js_dom.c:4375` | `EXPECT(f, "c0.port2.onmessage=function(e)` |
-| `HANDLE` | macro | `tests/test_js_dom.c:1673` | `#define HANDLE(id)` |
-| `assert_int_equal` | function | `tests/test_js_dom.c:1145` | `assert_int_equal(run(f,         "window.onload=function()` |
-| `assert_int_equal` | function | `tests/test_js_dom.c:3228` | `assert_int_equal(run(f,         "(function()` |
-| `assert_int_equal` | function | `tests/test_js_dom.c:3243` | `assert_int_equal(run(f,         "(function()` |
-| `bundle` | function | `tests/test_js_dom.c:896` | `* library bundle (DuckDuckGo's l.js "cannot read property createElement of  * undefined"). This l...` |
-| `console_fixture` | function | `tests/test_js_dom.c:1339` | `static void console_fixture(hp_document **doc, dom_index **idx, js_context **ctx,                ...` |
-| `console_teardown` | function | `tests/test_js_dom.c:1352` | `static void console_teardown(hp_document *doc, dom_index *idx, js_context *ctx,                  ...` |
-| `fake_fetch` | function | `tests/test_js_dom.c:4025` | `static int fake_fetch(void *ctx, const char *method, const char *url, const char *body,          ...` |
-| `fake_net` | struct | `tests/test_js_dom.c:4024` | `` |
+| `EXPECT` | function | `tests/test_js_dom.c:4268` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4276` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4287` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4289` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4301` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4311` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4322` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4331` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4346` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4360` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4373` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4388` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4401` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4414` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4425` | `EXPECT(f, "(function()` |
+| `EXPECT` | function | `tests/test_js_dom.c:4481` | `EXPECT(f, "c0.port2.onmessage=function(e)` |
+| `HANDLE` | macro | `tests/test_js_dom.c:1674` | `#define HANDLE(id)` |
+| `assert_int_equal` | function | `tests/test_js_dom.c:1146` | `assert_int_equal(run(f,         "window.onload=function()` |
+| `assert_int_equal` | function | `tests/test_js_dom.c:3264` | `assert_int_equal(run(f,         "(function()` |
+| `assert_int_equal` | function | `tests/test_js_dom.c:3279` | `assert_int_equal(run(f,         "(function()` |
+| `bundle` | function | `tests/test_js_dom.c:897` | `* library bundle (DuckDuckGo's l.js "cannot read property createElement of  * undefined"). This l...` |
+| `console_fixture` | function | `tests/test_js_dom.c:1340` | `static void console_fixture(hp_document **doc, dom_index **idx, js_context **ctx,                ...` |
+| `console_teardown` | function | `tests/test_js_dom.c:1353` | `static void console_teardown(hp_document *doc, dom_index *idx, js_context *ctx,                  ...` |
+| `fake_fetch` | function | `tests/test_js_dom.c:4061` | `static int fake_fetch(void *ctx, const char *method, const char *url, const char *body,          ...` |
+| `fake_net` | struct | `tests/test_js_dom.c:4060` | `` |
 | `fixture` | struct | `tests/test_js_dom.c:47` | `` |
-| `geom_parent` | function | `tests/test_js_dom.c:2347` | `static dom_node_id geom_parent(void *ctx, dom_node_id n)` |
-| `handle_after` | function | `tests/test_js_dom.c:2148` | `static dom_node_id handle_after(fixture *f, const char *src)` |
-| `identity` | function | `tests/test_js_dom.c:863` | `* identity (the same one innerWidth and the CSS viewport units use);` |
+| `geom_parent` | function | `tests/test_js_dom.c:2348` | `static dom_node_id geom_parent(void *ctx, dom_node_id n)` |
+| `handle_after` | function | `tests/test_js_dom.c:2149` | `static dom_node_id handle_after(fixture *f, const char *src)` |
+| `identity` | function | `tests/test_js_dom.c:864` | `* identity (the same one innerWidth and the CSS viewport units use);` |
 | `ifr_fetch` | function | `tests/test_js_dom.c:658` | `static int ifr_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...` |
-| `it` | function | `tests/test_js_dom.c:1050` | `* itself no longer finds it (getElementById only answers with attached elements). */ assert_string_equal(r.value...` |
+| `it` | function | `tests/test_js_dom.c:1051` | `* itself no longer finds it (getElementById only answers with attached elements). */ assert_string_equal(r.value...` |
 | `jQuery` | function | `tests/test_js_dom.c:305` | `* page that ships jQuery (Slashdot). The fragment must be complete enough that the  * detection c...` |
-| `js_handle` | function | `tests/test_js_dom.c:2351` | `static dom_node_id js_handle(fixture *f, const char *expr)` |
-| `main` | function | `tests/test_js_dom.c:4605` | `int main(void)` |
-| `methods` | function | `tests/test_js_dom.c:912` | `* backed by the sealed dom methods (this element's own attributes only). */ static void test_elem...` |
-| `persisted` | function | `tests/test_js_dom.c:1203` | `* never persisted (process-lifetime only). */ static void test_cookie_jar_enabled_for_trusted_hos...` |
-| `pump_ticks` | function | `tests/test_js_dom.c:4329` | `static void pump_ticks(fixture *f, int n)` |
+| `js_handle` | function | `tests/test_js_dom.c:2352` | `static dom_node_id js_handle(fixture *f, const char *expr)` |
+| `main` | function | `tests/test_js_dom.c:4711` | `int main(void)` |
+| `methods` | function | `tests/test_js_dom.c:913` | `* backed by the sealed dom methods (this element's own attributes only). */ static void test_elem...` |
+| `persisted` | function | `tests/test_js_dom.c:1204` | `* never persisted (process-lifetime only). */ static void test_cookie_jar_enabled_for_trusted_hos...` |
+| `pump_ticks` | function | `tests/test_js_dom.c:4435` | `static void pump_ticks(fixture *f, int n)` |
+| `ran` | function | `tests/test_js_dom.c:4343` | `* deferred reconcile ran (reddit's login error text never found its helper). */ static void test_...` |
 | `run` | function | `tests/test_js_dom.c:78` | `static js_status run(fixture *f, const char *src, js_result *r)` |
-| `run_pane` | function | `tests/test_js_dom.c:2988` | `static void run_pane(fixture *f, int tab, const char *arg, js_result *r)` |
-| `set_https_location` | function | `tests/test_js_dom.c:1239` | `static void set_https_location(fixture *f, const char *url)` |
-| `set_loc` | function | `tests/test_js_dom.c:3292` | `static void set_loc(fixture *f, const char *href)` |
+| `run_pane` | function | `tests/test_js_dom.c:3024` | `static void run_pane(fixture *f, int tab, const char *arg, js_result *r)` |
+| `set_https_location` | function | `tests/test_js_dom.c:1240` | `static void set_https_location(fixture *f, const char *url)` |
+| `set_loc` | function | `tests/test_js_dom.c:3328` | `static void set_loc(fixture *f, const char *href)` |
 | `setup` | function | `tests/test_js_dom.c:54` | `static int setup(void **state)` |
 | `teardown` | function | `tests/test_js_dom.c:65` | `static int teardown(void **state)` |
-| `test_ambient_apis_do_not_throw` | function | `tests/test_js_dom.c:1228` | `static void test_ambient_apis_do_not_throw(void **state)` |
-| `test_anchor_url_decomposition` | function | `tests/test_js_dom.c:4015` | `static void test_anchor_url_decomposition(void **state)` |
-| `test_append_cycle_is_rejected` | function | `tests/test_js_dom.c:1133` | `static void test_append_cycle_is_rejected(void **state)` |
+| `test_ambient_apis_do_not_throw` | function | `tests/test_js_dom.c:1229` | `static void test_ambient_apis_do_not_throw(void **state)` |
+| `test_anchor_url_decomposition` | function | `tests/test_js_dom.c:4051` | `static void test_anchor_url_decomposition(void **state)` |
+| `test_append_cycle_is_rejected` | function | `tests/test_js_dom.c:1134` | `static void test_append_cycle_is_rejected(void **state)` |
 | `test_attributes` | function | `tests/test_js_dom.c:135` | `static void test_attributes(void **state)` |
 | `test_attributes_are_iterable` | function | `tests/test_js_dom.c:547` | `static void test_attributes_are_iterable(void **state)` |
-| `test_attributes_is_array_like` | function | `tests/test_js_dom.c:3859` | `static void test_attributes_is_array_like(void **state)` |
-| `test_blur_onblur_fires` | function | `tests/test_js_dom.c:1774` | `static void test_blur_onblur_fires(void **state)` |
+| `test_attributes_is_array_like` | function | `tests/test_js_dom.c:3895` | `static void test_attributes_is_array_like(void **state)` |
+| `test_blur_onblur_fires` | function | `tests/test_js_dom.c:1775` | `static void test_blur_onblur_fires(void **state)` |
 | `test_by_class_and_tag` | function | `tests/test_js_dom.c:117` | `static void test_by_class_and_tag(void **state)` |
 | `test_canvas_element_inherits_html_element` | function | `tests/test_js_dom.c:283` | `static void test_canvas_element_inherits_html_element(void **state)` |
-| `test_ce_attribute_changed` | function | `tests/test_js_dom.c:4293` | `static void test_ce_attribute_changed(void **state)` |
-| `test_ce_connected_callbacks` | function | `tests/test_js_dom.c:4284` | `static void test_ce_connected_callbacks(void **state)` |
-| `test_ce_create_runs_constructor` | function | `tests/test_js_dom.c:4263` | `static void test_ce_create_runs_constructor(void **state)` |
-| `test_ce_define_upgrades_existing` | function | `tests/test_js_dom.c:4273` | `static void test_ce_define_upgrades_existing(void **state)` |
-| `test_ce_define_validation` | function | `tests/test_js_dom.c:4317` | `static void test_ce_define_validation(void **state)` |
-| `test_ce_sync_on_mutation` | function | `tests/test_js_dom.c:4306` | `static void test_ce_sync_on_mutation(void **state)` |
+| `test_ce_attribute_changed` | function | `tests/test_js_dom.c:4329` | `static void test_ce_attribute_changed(void **state)` |
+| `test_ce_connected_callbacks` | function | `tests/test_js_dom.c:4320` | `static void test_ce_connected_callbacks(void **state)` |
+| `test_ce_create_runs_constructor` | function | `tests/test_js_dom.c:4299` | `static void test_ce_create_runs_constructor(void **state)` |
+| `test_ce_define_upgrades_existing` | function | `tests/test_js_dom.c:4309` | `static void test_ce_define_upgrades_existing(void **state)` |
+| `test_ce_define_upgrades_in_shadow` | function | `tests/test_js_dom.c:4358` | `static void test_ce_define_upgrades_in_shadow(void **state)` |
+| `test_ce_define_validation` | function | `tests/test_js_dom.c:4423` | `static void test_ce_define_validation(void **state)` |
+| `test_ce_sync_on_mutation` | function | `tests/test_js_dom.c:4412` | `static void test_ce_sync_on_mutation(void **state)` |
 | `test_classlist_backs_class_attr` | function | `tests/test_js_dom.c:227` | `static void test_classlist_backs_class_attr(void **state)` |
 | `test_classlist_is_iterable_like_domtokenlist` | function | `tests/test_js_dom.c:268` | `static void test_classlist_is_iterable_like_domtokenlist(void **state)` |
-| `test_click_add_event_listener_fires` | function | `tests/test_js_dom.c:1996` | `static void test_click_add_event_listener_fires(void **state)` |
-| `test_click_install_null_args` | function | `tests/test_js_dom.c:1990` | `static void test_click_install_null_args(void **state)` |
-| `test_click_no_handler_allows_default` | function | `tests/test_js_dom.c:2067` | `static void test_click_no_handler_allows_default(void **state)` |
-| `test_click_onclick_fires` | function | `tests/test_js_dom.c:2020` | `static void test_click_onclick_fires(void **state)` |
-| `test_click_prevent_default` | function | `tests/test_js_dom.c:2044` | `static void test_click_prevent_default(void **state)` |
-| `test_collections_hold_connected_elements_in_order` | function | `tests/test_js_dom.c:3835` | `static void test_collections_hold_connected_elements_in_order(void **state)` |
-| `test_console_captures_levels` | function | `tests/test_js_dom.c:1378` | `static void test_console_captures_levels(void **state)` |
-| `test_console_formats_errors_and_elements` | function | `tests/test_js_dom.c:1362` | `static void test_console_formats_errors_and_elements(void **state)` |
-| `test_console_methods_are_writable` | function | `tests/test_js_dom.c:1429` | `static void test_console_methods_are_writable(void **state)` |
-| `test_console_null_buffer_is_noop` | function | `tests/test_js_dom.c:1469` | `static void test_console_null_buffer_is_noop(void **state)` |
-| `test_console_null_ctx` | function | `tests/test_js_dom.c:1490` | `static void test_console_null_ctx(void **state)` |
-| `test_console_object_and_throwing_tostring` | function | `tests/test_js_dom.c:1405` | `static void test_console_object_and_throwing_tostring(void **state)` |
-| `test_cookie_and_referrer_leak_nothing` | function | `tests/test_js_dom.c:1189` | `static void test_cookie_and_referrer_leak_nothing(void **state)` |
-| `test_create_append_renders_in_tree` | function | `tests/test_js_dom.c:1065` | `static void test_create_append_renders_in_tree(void **state)` |
-| `test_create_html_document_is_detached` | function | `tests/test_js_dom.c:2670` | `static void test_create_html_document_is_detached(void **state)` |
-| `test_created_document_and_can_play_type` | function | `tests/test_js_dom.c:2682` | `static void test_created_document_and_can_play_type(void **state)` |
-| `test_cssom_style_declarations` | function | `tests/test_js_dom.c:2701` | `static void test_cssom_style_declarations(void **state)` |
-| `test_current_script_is_the_real_element` | function | `tests/test_js_dom.c:3668` | `static void test_current_script_is_the_real_element(void **state)` |
-| `test_current_script_values_and_methods` | function | `tests/test_js_dom.c:3654` | `static void test_current_script_values_and_methods(void **state)` |
-| `test_custom_element_defined_pseudo` | function | `tests/test_js_dom.c:488` | `static void test_custom_element_defined_pseudo(void **state)` |
-| `test_custom_element_found_in_subtree_with_many_definitions` | function | `tests/test_js_dom.c:4003` | `static void test_custom_element_found_in_subtree_with_many_definitions(void **state)` |
-| `test_custom_element_reactions_through_template_fragment` | function | `tests/test_js_dom.c:3954` | `static void test_custom_element_reactions_through_template_fragment(void **state)` |
-| `test_dataset_is_a_domstringmap` | function | `tests/test_js_dom.c:566` | `static void test_dataset_is_a_domstringmap(void **state)` |
-| `test_document_contains_and_position` | function | `tests/test_js_dom.c:258` | `static void test_document_contains_and_position(void **state)` |
-| `test_document_fragment_reparents` | function | `tests/test_js_dom.c:291` | `static void test_document_fragment_reparents(void **state)` |
-| `test_document_is_not_io` | function | `tests/test_js_dom.c:1056` | `static void test_document_is_not_io(void **state)` |
-| `test_document_order` | function | `tests/test_js_dom.c:142` | `static void test_document_order(void **state)` |
-| `test_document_parentnode_surface` | function | `tests/test_js_dom.c:538` | `static void test_document_parentnode_surface(void **state)` |
-| `test_document_shim_present` | function | `tests/test_js_dom.c:180` | `static void test_document_shim_present(void **state)` |
-| `test_document_title_set_reflects_in_tree` | function | `tests/test_js_dom.c:1014` | `static void test_document_title_set_reflects_in_tree(void **state)` |
-| `test_dom_childnode_mixins` | function | `tests/test_js_dom.c:3620` | `static void test_dom_childnode_mixins(void **state)` |
-| `test_dom_interface_prototypes` | function | `tests/test_js_dom.c:3632` | `static void test_dom_interface_prototypes(void **state)` |
-| `test_dom_mutators_are_sealed_after_install` | function | `tests/test_js_dom.c:775` | `static void test_dom_mutators_are_sealed_after_install(void **state)` |
-| `test_dom_ordered_insertion` | function | `tests/test_js_dom.c:3610` | `static void test_dom_ordered_insertion(void **state)` |
-| `test_dom_template_content` | function | `tests/test_js_dom.c:3641` | `static void test_dom_template_content(void **state)` |
-| `test_dynamic_inline_script_runs_once_on_insert` | function | `tests/test_js_dom.c:595` | `static void test_dynamic_inline_script_runs_once_on_insert(void **state)` |
-| `test_dynamic_script_src_loads_async_and_reports_load_or_error` | function | `tests/test_js_dom.c:610` | `static void test_dynamic_script_src_loads_async_and_reports_load_or_error(void **state)` |
-| `test_element_has_attribute` | function | `tests/test_js_dom.c:1107` | `static void test_element_has_attribute(void **state)` |
-| `test_element_local_name_namespace` | function | `tests/test_js_dom.c:574` | `static void test_element_local_name_namespace(void **state)` |
-| `test_element_matches_closest_query_from_js` | function | `tests/test_js_dom.c:201` | `static void test_element_matches_closest_query_from_js(void **state)` |
-| `test_element_members_survive_prototype_swaps_and_detached_calls` | function | `tests/test_js_dom.c:693` | `static void test_element_members_survive_prototype_swaps_and_detached_calls(void **state)` |
-| `test_element_nodevalue_is_null` | function | `tests/test_js_dom.c:555` | `static void test_element_nodevalue_is_null(void **state)` |
-| `test_element_remove_attribute` | function | `tests/test_js_dom.c:1113` | `static void test_element_remove_attribute(void **state)` |
-| `test_element_src_href_are_strings` | function | `tests/test_js_dom.c:1123` | `static void test_element_src_href_are_strings(void **state)` |
-| `test_element_traversal` | function | `tests/test_js_dom.c:218` | `static void test_element_traversal(void **state)` |
-| `test_event_add_event_listener_fires` | function | `tests/test_js_dom.c:1499` | `static void test_event_add_event_listener_fires(void **state)` |
-| `test_event_capture_target_bubble_order` | function | `tests/test_js_dom.c:2171` | `static void test_event_capture_target_bubble_order(void **state)` |
-| `test_event_click_bubbles_to_ancestor` | function | `tests/test_js_dom.c:2159` | `static void test_event_click_bubbles_to_ancestor(void **state)` |
-| `test_event_delegated_prevent_default` | function | `tests/test_js_dom.c:2249` | `static void test_event_delegated_prevent_default(void **state)` |
-| `test_event_focus_does_not_bubble` | function | `tests/test_js_dom.c:2284` | `static void test_event_focus_does_not_bubble(void **state)` |
-| `test_event_handle_event_object` | function | `tests/test_js_dom.c:2335` | `static void test_event_handle_event_object(void **state)` |
-| `test_event_handler_property_slot` | function | `tests/test_js_dom.c:2296` | `static void test_event_handler_property_slot(void **state)` |
-| `test_event_input_bypasses_instance_value_setter` | function | `tests/test_js_dom.c:1582` | `static void test_event_input_bypasses_instance_value_setter(void **state)` |
-| `test_event_input_handler_fires_with_value` | function | `tests/test_js_dom.c:1535` | `static void test_event_input_handler_fires_with_value(void **state)` |
-| `test_event_input_updates_element_value` | function | `tests/test_js_dom.c:1556` | `static void test_event_input_updates_element_value(void **state)` |
-| `test_event_listener_exception_continues` | function | `tests/test_js_dom.c:2323` | `static void test_event_listener_exception_continues(void **state)` |
-| `test_event_multiple_click_listeners` | function | `tests/test_js_dom.c:2210` | `static void test_event_multiple_click_listeners(void **state)` |
-| `test_event_no_handler_allows_default` | function | `tests/test_js_dom.c:1738` | `static void test_event_no_handler_allows_default(void **state)` |
-| `test_event_null_args` | function | `tests/test_js_dom.c:1745` | `static void test_event_null_args(void **state)` |
-| `test_event_once` | function | `tests/test_js_dom.c:2237` | `static void test_event_once(void **state)` |
-| `test_event_onkeydown_fires` | function | `tests/test_js_dom.c:1517` | `static void test_event_onkeydown_fires(void **state)` |
-| `test_event_prevent_default_suppresses` | function | `tests/test_js_dom.c:1721` | `static void test_event_prevent_default_suppresses(void **state)` |
-| `test_event_remove_listener` | function | `tests/test_js_dom.c:2223` | `static void test_event_remove_listener(void **state)` |
-| `test_event_script_dispatch_custom_event` | function | `tests/test_js_dom.c:2310` | `static void test_event_script_dispatch_custom_event(void **state)` |
-| `test_event_stop_immediate_propagation` | function | `tests/test_js_dom.c:2198` | `static void test_event_stop_immediate_propagation(void **state)` |
-| `test_event_stop_propagation` | function | `tests/test_js_dom.c:2185` | `static void test_event_stop_propagation(void **state)` |
-| `test_event_submit_bubbles_to_document` | function | `tests/test_js_dom.c:2259` | `static void test_event_submit_bubbles_to_document(void **state)` |
-| `test_ext_blob_family` | function | `tests/test_js_dom.c:3802` | `static void test_ext_blob_family(void **state)` |
-| `test_ext_compare_document_position` | function | `tests/test_js_dom.c:3693` | `static void test_ext_compare_document_position(void **state)` |
+| `test_click_add_event_listener_fires` | function | `tests/test_js_dom.c:1997` | `static void test_click_add_event_listener_fires(void **state)` |
+| `test_click_install_null_args` | function | `tests/test_js_dom.c:1991` | `static void test_click_install_null_args(void **state)` |
+| `test_click_no_handler_allows_default` | function | `tests/test_js_dom.c:2068` | `static void test_click_no_handler_allows_default(void **state)` |
+| `test_click_onclick_fires` | function | `tests/test_js_dom.c:2021` | `static void test_click_onclick_fires(void **state)` |
+| `test_click_prevent_default` | function | `tests/test_js_dom.c:2045` | `static void test_click_prevent_default(void **state)` |
+| `test_collections_hold_connected_elements_in_order` | function | `tests/test_js_dom.c:3871` | `static void test_collections_hold_connected_elements_in_order(void **state)` |
+| `test_console_captures_levels` | function | `tests/test_js_dom.c:1379` | `static void test_console_captures_levels(void **state)` |
+| `test_console_formats_errors_and_elements` | function | `tests/test_js_dom.c:1363` | `static void test_console_formats_errors_and_elements(void **state)` |
+| `test_console_methods_are_writable` | function | `tests/test_js_dom.c:1430` | `static void test_console_methods_are_writable(void **state)` |
+| `test_console_null_buffer_is_noop` | function | `tests/test_js_dom.c:1470` | `static void test_console_null_buffer_is_noop(void **state)` |
 
 Next: [SYMBOLS_p25.md](SYMBOLS_p25.md)

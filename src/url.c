@@ -300,13 +300,35 @@ static int looks_like_host(const char *s) {
     return 1;
 }
 
-static url_status build_search(const char *query, char *out, size_t outsz) {
-    if (copy_checked(out, outsz, URL_SEARCH_ENDPOINT) != 0) return URL_ERR_OVERFLOW;
+typedef struct se_row { const char *endpoint, *name, *host; } se_row;
+
+static const se_row SE[URL_SE_COUNT] = {
+    [URL_SE_DUCKDUCKGO] = { URL_SEARCH_ENDPOINT, "DuckDuckGo", "duckduckgo.com" },
+    [URL_SE_BRAVE]      = { "https://search.brave.com/search?q=", "Brave Search", "search.brave.com" },
+    [URL_SE_STARTPAGE]  = { "https://www.startpage.com/sp/search?query=", "Startpage", "startpage.com" },
+    [URL_SE_GOOGLE]     = { "https://www.google.com/search?q=", "Google", "google.com" },
+};
+
+static const se_row *se_of(url_search_engine e) {
+    return ((int)e >= 0 && (int)e < (int)URL_SE_COUNT) ? &SE[e] : &SE[URL_SE_DUCKDUCKGO];
+}
+
+const char *url_search_endpoint(url_search_engine e)    { return se_of(e)->endpoint; }
+const char *url_search_engine_name(url_search_engine e) { return se_of(e)->name; }
+const char *url_search_engine_host(url_search_engine e) { return se_of(e)->host; }
+
+static url_status build_search(url_search_engine e, const char *query, char *out, size_t outsz) {
+    if (copy_checked(out, outsz, se_of(e)->endpoint) != 0) return URL_ERR_OVERFLOW;
     if (append_query_encoded(out, outsz, query) != 0) return URL_ERR_OVERFLOW;
     return URL_OK;
 }
 
 url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t outsz) {
+    return url_omnibox_engine(input, URL_SE_DUCKDUCKGO, kind, out, outsz);
+}
+
+url_status url_omnibox_engine(const char *input, url_search_engine e, url_omni_kind *kind,
+                              char *out, size_t outsz) {
     if (input == NULL || kind == NULL || out == NULL || outsz == 0)
         return URL_ERR_NULL_ARG;
 
@@ -318,25 +340,25 @@ url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t
     while (end > start && is_space((unsigned char)end[-1])) --end;
     size_t trimlen = (size_t)(end - start);
 
-    if (trimlen == 0) { *kind = URL_OMNI_SEARCH; return build_search("", out, outsz); }
+    if (trimlen == 0) { *kind = URL_OMNI_SEARCH; return build_search(e, "", out, outsz); }
 
     /* Internal whitespace can never be a URL: it is a query. */
     for (size_t i = 0; i < trimlen; ++i) {
         if (is_space((unsigned char)start[i])) {
             *kind = URL_OMNI_SEARCH;
-            return build_search(start, out, outsz);
+            return build_search(e, start, out, outsz);
         }
     }
 
     /* The trimmed token has no whitespace; copy it NUL-terminated for the scheme
      * checks and host build (bounded by URL_MAX_LEN like every URL we act on). */
     char tok[URL_MAX_LEN + 1];
-    if (trimlen + 1 > sizeof tok) { *kind = URL_OMNI_SEARCH; return build_search(start, out, outsz); }
+    if (trimlen + 1 > sizeof tok) { *kind = URL_OMNI_SEARCH; return build_search(e, start, out, outsz); }
     memcpy(tok, start, trimlen);
     tok[trimlen] = '\0';
 
     if (ci_prefix(tok, "https://")) {
-        if (url_validate_https(tok) != URL_OK) { *kind = URL_OMNI_SEARCH; return build_search(start, out, outsz); }
+        if (url_validate_https(tok) != URL_OK) { *kind = URL_OMNI_SEARCH; return build_search(e, start, out, outsz); }
         *kind = URL_OMNI_NAVIGATE;
         return copy_checked(out, outsz, tok) != 0 ? URL_ERR_OVERFLOW : URL_OK;
     }
@@ -349,7 +371,7 @@ url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t
             cat_checked(up, sizeof up, tok + 7) != 0 ||
             url_validate_https(up) != URL_OK) {
             *kind = URL_OMNI_SEARCH;
-            return build_search(start, out, outsz);
+            return build_search(e, start, out, outsz);
         }
         *kind = URL_OMNI_NAVIGATE;
         return copy_checked(out, outsz, up) != 0 ? URL_ERR_OVERFLOW : URL_OK;
@@ -371,7 +393,7 @@ url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t
     /* Any remaining explicit scheme is never executed nor downgraded: search for it
      * (so "javascript:...", "file:...", "ftp://..." become harmless queries). */
     *kind = URL_OMNI_SEARCH;
-    return build_search(start, out, outsz);
+    return build_search(e, start, out, outsz);
 }
 
 /* Case-insensitive exact match of a url_parts hostname against want. */

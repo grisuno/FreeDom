@@ -97,31 +97,32 @@ This community groups 104 file(s) rooted at `include` with dominant language c (
 ## Connections
 
 - [EXTRACTED] depends_on community 1 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_table_layout.c imports include/pres_hints.h.
-- [EXTRACTED] depends_on community 7 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
+- [EXTRACTED] depends_on community 8 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
 - [EXTRACTED] depends_on community 1 <-> 0 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/anchor.h.
-- [EXTRACTED] depends_on community 1 <-> 13 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/browser.h.
+- [EXTRACTED] depends_on community 1 <-> 12 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/browser.h.
 - [EXTRACTED] depends_on community 1 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.
-- [EXTRACTED] depends_on community 1 <-> 5 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/svg_paint.h.
-- [EXTRACTED] depends_on community 1 <-> 15 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/freebug.h.
-- [EXTRACTED] depends_on community 1 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/identity.h.
-- [EXTRACTED] depends_on community 1 <-> 9 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/app_menu.h.
+- [EXTRACTED] depends_on community 1 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/svg_paint.h.
+- [EXTRACTED] depends_on community 1 <-> 14 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/fb_panes.h.
+- [EXTRACTED] depends_on community 1 <-> 7 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/identity.h.
+- [EXTRACTED] depends_on community 1 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/app_menu.h.
+- [EXTRACTED] depends_on community 1 <-> 10 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/media_decoder.h.
 
 ## Risks
 
 - [taint medium] `fuzz/fuzz_input_queue.c` -> `fuzz/fuzz_input_queue.c` via `input` (0 hops)
 - [taint medium] `fuzz/fuzz_input_queue.c` -> `include/input_queue.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/tab.h` via `input` (0 hops)
-- [taint medium] `include/tab.h` -> `include/mse_wire.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/page_view.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/scroll_req.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/input_queue.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/mse_store.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/scroll_req.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/mse_wire.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
-- [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
 - [taint medium] `include/tab.h` -> `include/css.h` via `input` (2 hops)
-- [taint medium] `include/tab.h` -> `include/css_color.h` via `input` (3 hops)
+- [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/mse_store.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/css_counter.h` via `input` (3 hops)
 - [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
 
 ## Open Questions

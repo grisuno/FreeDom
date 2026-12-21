@@ -5,6 +5,7 @@
 
 #define _POSIX_C_SOURCE 200809L
 
+#include <math.h>
 #include "page_view_internal.h"
 
 
@@ -1047,6 +1048,69 @@ int nearest_ancestor_content_width(const lxb_dom_node_t *n,
         }
     }
     return 0;
+}
+
+/* The height a percentage of n's containing block resolves against, in px, or 0 when it is not
+ * definite (CSS 2.1 10.5: against an auto height a percentage computes to auto). An ancestor with a
+ * px height answers (its content box; under border-box minus padding and borders); one with a
+ * percentage height scales its own reference, which for an absolutely positioned one is the padding
+ * box of its nearest positioned ancestor (10.1). Fixed (the viewport) and anything else is indefinite. */
+static int definite_height_from(const lxb_dom_node_t *p, const lxb_dom_node_t *stop, int padding_box,
+                                const css_sheet *sheet, pv_style_cache *cache) {
+    double f = 1.0;
+    for (int guard = 0; p != NULL && p != stop && guard < 256; ++guard) {
+        if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) { p = p->parent; continue; }
+        lxb_dom_element_t *el = lxb_dom_interface_element((lxb_dom_node_t *)p);
+        const css_style *st = cached_element_style_ref(el, sheet, cache);
+        int pt = st->pad_top > 0 ? st->pad_top : 0, pb = st->pad_bottom > 0 ? st->pad_bottom : 0;
+        int bt = st->border_top_width > 0 ? st->border_top_width : 0;
+        int bb = st->border_bottom_width > 0 ? st->border_bottom_width : 0;
+        if (st->pct[CSS_PCT_HEIGHT] == 0 && st->height > 0 && st->height <= CSS_LEN_MAX) {
+            double h = (double)st->height;
+            if (st->box_sizing == CSS_BOXS_BORDER) h -= pt + pb + bt + bb;
+            if (padding_box) h += pt + pb;
+            return h > 0.0 ? (int)lround(f * h) : 0;
+        }
+        if (st->pct[CSS_PCT_HEIGHT] <= 0 || st->height > 0) return 0;   /* auto, or a calc() mix */
+        f *= (double)st->pct[CSS_PCT_HEIGHT] / 1000.0;
+        if (st->position == CSS_POS_FIXED) return 0;
+        padding_box = (st->position == CSS_POS_ABSOLUTE);
+        p = p->parent;
+        if (padding_box) {   /* its containing block: the nearest positioned ancestor */
+            while (p != NULL && p != stop) {
+                if (p->type == LXB_DOM_NODE_TYPE_ELEMENT) {
+                    const css_style *a = cached_element_style_ref(
+                        lxb_dom_interface_element((lxb_dom_node_t *)p), sheet, cache);
+                    if (a->position == CSS_POS_RELATIVE || a->position == CSS_POS_ABSOLUTE
+                        || a->position == CSS_POS_FIXED || a->position == CSS_POS_STICKY) break;
+                }
+                p = p->parent;
+            }
+        }
+    }
+    return 0;
+}
+
+int nearest_ancestor_definite_height(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+                                     const css_sheet *sheet, pv_style_cache *cache) {
+    if (n == NULL) return 0;
+    return definite_height_from(n->parent, (base != NULL) ? base->parent : NULL, 0, sheet, cache);
+}
+
+/* A percentage attribute value (`100%`, `50.5%`) in per-mille, or 0 when it is not one. */
+int parse_pct_attr(const lxb_char_t *s, size_t len) {
+    if (s == NULL || len == 0) return 0;
+    size_t i = 0;
+    while (i < len && (s[i] == ' ' || s[i] == '\t')) ++i;
+    double v = 0.0, frac = 0.0, scale = 1.0;
+    int digits = 0;
+    for (; i < len && s[i] >= '0' && s[i] <= '9' && v < 1e6; ++i, ++digits) v = v * 10.0 + (s[i] - '0');
+    if (i < len && s[i] == '.') {
+        for (++i; i < len && s[i] >= '0' && s[i] <= '9'; ++i, ++digits) { scale /= 10.0; frac += (s[i] - '0') * scale; }
+    }
+    if (digits == 0 || i >= len || s[i] != '%') return 0;
+    double pm = (v + frac) * 10.0;
+    return pm >= 1.0 && pm <= 1e7 ? (int)lround(pm) : 0;
 }
 
 /* Maps a css_justify (resolved by the css cascade) to a flex_layout fx_justify.

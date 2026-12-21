@@ -16,19 +16,19 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (6.1)
+## fuzz (7.1)
 
 fuzz groups 7 files (c) around num, LLVMFuzzerTestOneInput, worker, poke_and_free, LLVMFuzzerTestOneInput. poke_and_free: Touch every claimed pixel corner so the sanitizer flags an...
 
-## include (6.2)
+## include (7.2)
 
 include groups 9 files (h) around FREEDOM_IMAGE_DECODE_H, guards, img_format, img_status, img_pixels. c2d_save: Setting width/height: cleared to transparent and the context state reset...
 
-## src (6.3)
+## src (7.3)
 
 src groups 11 files (c) around _GNU_SOURCE, C2D_COORD_LIMIT, kind, c2d_style, m. singular: Degenerate (draws nothing): not invertible, or scaling past C2D_MAX_SCALE...
 
-## tests (6.4)
+## tests (7.4)
 
 tests groups 9 files (c) around _GNU_SOURCE, px, assert_px, mk, set_fill. test_dash_work_is_bounded: A dash pattern with tiny segments over a huge path must not...
 

@@ -154,6 +154,25 @@ it also carries what the HTML ancestors inherit.
 Bounds, fail closed (NULL, and the page renders without that graphic): output
 over `SV_MAX_INPUT`, nesting deeper than `PV_SVG_MARKUP_DEPTH` (256), or OOM.
 
+## 4d. Percentage `width`/`height` of the outer `<svg>` (2026-12-20)
+
+The outer `<svg>`'s `width`/`height` attributes are presentation hints (SVG 2 §8.2), so a percentage
+is one of the containing block:
+
+- `width="N%"` (no CSS width) rides the run's `box_w_pct`, like a CSS percentage.
+- `height="N%"` (or a CSS `%` height) resolves against the nearest DEFINITE height: an ancestor with a
+  px height (content box), scaled by every `%`-height box in between; an absolutely positioned
+  `height:%` box measures against the padding box of its positioned ancestor
+  (`nearest_ancestor_definite_height`, worker). When that height is only known after layout (an
+  absolutely positioned wrapper of an `auto`-height box, Reddit's Apple sign-in overlay), the run
+  carries `PV_SVG_H_PCT_BASE - per-mille` in `img_h` and the window resolves it against the box it lays
+  out in (`svg_pct_height`, `gui/bui_flow.c`): Stage 2f already gave that box its height.
+- An `auto`-height box in the chain makes the height `auto` (CSS 2.1 §10.5): the viewBox ratio, or
+  without one the default 150 px. Firefox, same markup: 315×64 and 373×150; Freedom matches both.
+
+Measured on reddit: the overlay `<svg>` was laid out 315×315, invisible, over the login field, and took
+every click meant for it. Open: `svg_render` reads `width="100%"` on a `<rect>` as 100 user units.
+
 ## 5. Errores
 
 | Código | Cuándo |

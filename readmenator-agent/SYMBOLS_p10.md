@@ -1,8 +1,27 @@
-# Symbols (page 10 of 28)
+# Symbols (page 10 of 29)
 Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `replace` | type_alias | `include/tab.h:57` | `typedef struct tab_hist_op { int replace;` |
+| `returned` | function | `include/tab.h:510` | `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...` |
+| `string` | function | `include/tab.h:467` | `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...` |
+| `tab` | type_alias | `include/tab.h:49` | `typedef struct tab tab;` |
+| `tab_alive` | function | `include/tab.h:574` | `int tab_alive(const tab *t);` |
+| `tab_anchor` | struct | `include/tab.h:528` | `` |
+| `tab_anchor_free` | function | `include/tab.h:543` | `void tab_anchor_free(tab_anchor *a);` |
+| `tab_async_busy` | function | `include/tab.h:344` | `int tab_async_busy(const tab *t);` |
+| `tab_async_done` | function | `include/tab.h:345` | `int tab_async_done(const tab *t);` |
+| `tab_async_fd` | function | `include/tab.h:338` | `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...` |
+| `tab_child_pid` | function | `include/tab.h:577` | `pid_t tab_child_pid(const tab *t);` |
+| `tab_close` | function | `include/tab.h:594` | `void tab_close(tab *t);` |
+| `tab_dispose` | function | `include/tab.h:590` | `void tab_dispose(tab *t);` |
+| `tab_eval_result` | struct | `include/tab.h:176` | `` |
+| `tab_eval_result_free` | function | `include/tab.h:598` | `void tab_eval_result_free(tab_eval_result *r);` |
+| `tab_hist_op` | struct | `include/tab.h:57` | `` |
+| `tab_image` | struct | `include/tab.h:189` | `` |
+| `tab_image_free` | function | `include/tab.h:599` | `void tab_image_free(tab_image *img);` |
+| `tab_inflight_request_headers` | function | `include/tab.h:279` | `const char *tab_inflight_request_headers(void);` |
 | `tab_last_subreq_stats` | function | `include/tab.h:415` | `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);` |
 | `tab_open` | function | `include/tab.h:206` | `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...` |
 | `tab_page` | struct | `include/tab.h:96` | `` |
@@ -142,20 +161,24 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 | `ui_render_viewport_w` | function | `include/ui.h:156` | `int ui_render_viewport_w(void);` |
 | `ui_status` | enum | `include/ui.h:20` | `` |
 | `FREEDOM_URL_H` | macro | `include/url.h:2` | `#define FREEDOM_URL_H` |
-| `URL_ERR_NOT_HTTPS` | function | `include/url.h:109` | `* URL_ERR_NOT_HTTPS (out untouched);` |
+| `URL_ERR_NOT_HTTPS` | function | `include/url.h:128` | `* URL_ERR_NOT_HTTPS (out untouched);` |
 | `URL_MAX_LEN` | macro | `include/url.h:30` | `#define URL_MAX_LEN` |
 | `URL_SEARCH_ENDPOINT` | macro | `include/url.h:76` | `#define URL_SEARCH_ENDPOINT` |
-| `password` | function | `include/url.h:159` | `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...` |
-| `path` | function | `include/url.h:115` | `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);` |
-| `url` | function | `include/url.h:126` | `* Every field ALIASES the input url (not owned, valid while url is alive);` |
+| `password` | function | `include/url.h:178` | `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...` |
+| `path` | function | `include/url.h:134` | `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);` |
+| `url` | function | `include/url.h:145` | `* Every field ALIASES the input url (not owned, valid while url is alive);` |
 | `url_authority_len` | function | `include/url.h:51` | `size_t url_authority_len(const char *url);` |
-| `url_file_path` | function | `include/url.h:121` | `const char *url_file_path(const char *s);` |
+| `url_file_path` | function | `include/url.h:140` | `const char *url_file_path(const char *s);` |
 | `url_has_scheme` | function | `include/url.h:46` | `int url_has_scheme(const char *s);` |
-| `url_is_extension` | function | `include/url.h:183` | `int url_is_extension(const char *s);` |
+| `url_is_extension` | function | `include/url.h:202` | `int url_is_extension(const char *s);` |
 | `url_is_https` | function | `include/url.h:42` | `int url_is_https(const char *s);` |
 | `url_omni_kind` | enum | `include/url.h:78` | `` |
-| `url_parts` | struct | `include/url.h:129` | `` |
-| `url_split` | function | `include/url.h:153` | `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...` |
+| `url_parts` | struct | `include/url.h:148` | `` |
+| `url_search_endpoint` | function | `include/url.h:114` | `const char *url_search_endpoint(url_search_engine e);` |
+| `url_search_engine` | enum | `include/url.h:101` | `` |
+| `url_search_engine_host` | function | `include/url.h:116` | `const char *url_search_engine_host(url_search_engine e);` |
+| `url_search_engine_name` | function | `include/url.h:115` | `const char *url_search_engine_name(url_search_engine e);` |
+| `url_split` | function | `include/url.h:172` | `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...` |
 | `url_status` | enum | `include/url.h:32` | `` |
 | `FREEDOM_URL_WHATWG_H` | macro | `include/url_whatwg.h:6` | `#define FREEDOM_URL_WHATWG_H` |
 | `UW_MAX_LEN` | macro | `include/url_whatwg.h:14` | `#define UW_MAX_LEN` |
@@ -473,28 +496,5 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 | `fp_oscpu` | function | `src/anti_fp.c:77` | `const char *fp_oscpu(void)` |
 | `fp_perturb` | function | `src/anti_fp.c:128` | `void fp_perturb(uint8_t *buf, size_t len, uint64_t session_key)` |
 | `fp_platform` | function | `src/anti_fp.c:39` | `const char *fp_platform(void)` |
-| `fp_product` | function | `src/anti_fp.c:65` | `const char *fp_product(void)` |
-| `fp_product_sub` | function | `src/anti_fp.c:73` | `const char *fp_product_sub(void)` |
-| `fp_timezone` | function | `src/anti_fp.c:35` | `const char *fp_timezone(void)` |
-| `fp_user_agent` | function | `src/anti_fp.c:23` | `const char *fp_user_agent(void)` |
-| `fp_vendor` | function | `src/anti_fp.c:43` | `const char *fp_vendor(void)` |
-| `splitmix64` | function | `src/anti_fp.c:121` | `static uint64_t splitmix64(uint64_t *state)` |
-| `AM_N` | macro | `src/app_menu.c:32` | `#define AM_N` |
-| `am_compute` | function | `src/app_menu.c:55` | `void am_compute(double right, double top, double max_h, am_layout *out)` |
-| `am_count` | function | `src/app_menu.c:35` | `int am_count(void)` |
-| `am_hit` | function | `src/app_menu.c:110` | `int am_hit(const am_layout *l, double x, double y, am_part *part)` |
-| `am_item_at` | function | `src/app_menu.c:37` | `const am_item *am_item_at(int row)` |
-| `am_row_of` | function | `src/app_menu.c:41` | `int am_row_of(am_action a)` |
-| `am_step` | function | `src/app_menu.c:131` | `int am_step(int row, int dir)` |
-| `finite_or_zero` | function | `src/app_menu.c:47` | `static double finite_or_zero(double v)` |
-| `inside` | function | `src/app_menu.c:106` | `static int inside(am_rect r, double x, double y)` |
-| `natural_h` | function | `src/app_menu.c:49` | `static double natural_h(am_action a)` |
-| `AUS_PLAYERS` | macro | `src/audio_sink.c:15` | `#define AUS_PLAYERS` |
-| `AUS_RETRY_MS` | macro | `src/audio_sink.c:16` | `#define AUS_RETRY_MS` |
-| `_GNU_SOURCE` | macro | `src/audio_sink.c:4` | `#define _GNU_SOURCE` |
-| `aus_init` | function | `src/audio_sink.c:18` | `void aus_init(aus_sink *s, int pipe_bytes)` |
-| `aus_play` | function | `src/audio_sink.c:82` | `void aus_play(aus_sink *s, const uint8_t *pcm, size_t len, int rate, int ch, uint64_t now_ms)` |
-| `aus_stop` | function | `src/audio_sink.c:25` | `void aus_stop(aus_sink *s)` |
-| `exec_player` | function | `src/audio_sink.c:41` | `static void exec_player(int idx, int rate, int ch)` |
 
 Next: [SYMBOLS_p11.md](SYMBOLS_p11.md)

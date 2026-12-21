@@ -1,14 +1,14 @@
 # `include/page_view.h`
 
-> Source: [include/page_view.h:1](../../include/page_view.h#L1) | language `h` | coverage 56.1% | [API index](../index.md)
+> Source: [include/page_view.h:1](../../include/page_view.h#L1) | language `h` | coverage 55.2% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`pv_run`](#pv_run), [`pv_box_def`](#pv_box_def), [`pv_cont_def`](#pv_cont_def), [`pv_link_entry`](#pv_link_entry), [`pv_links`](#pv_links), [`pv_view`](#pv_view), [`shc_cache`](#shc_cache), [`pv_cq_src`](#pv_cq_src), [`pv_node_ids`](#pv_node_ids), [`pv_text_ext`](#pv_text_ext), [`pv_canvas`](#pv_canvas)
 - **Enums:** [`pv_status`](#pv_status), [`pv_kind`](#pv_kind), [`pv_input_type`](#pv_input_type), [`pv_form_method`](#pv_form_method)
 - **Type Aliases:** [`kind`](#kind), [`parent_id`](#parent_id), [`parent_id`](#parent_id), [`node`](#node), [`pv_computed`](#pv_computed), [`node`](#node)
-- **Functions:** [`declare`](#declare), [`nonzero`](#nonzero), [`resolved`](#resolved), [`policy`](#policy), [`pv_computed_new`](#pv_computed_new), [`pv_computed_new_cached`](#pv_computed_new_cached), [`pv_computed_get`](#pv_computed_get), [`pv_computed_free`](#pv_computed_free), [`cause`](#cause), [`pv_new`](#pv_new), [`form`](#form), [`pv_set_emphasis`](#pv_set_emphasis), [`default`](#default), [`pv_set_color`](#pv_set_color), [`pv_set_bgcolor`](#pv_set_bgcolor), [`pv_set_text_style`](#pv_set_text_style), [`pv_text_ext_reset`](#pv_text_ext_reset), [`ancestors`](#ancestors), [`pv_set_text_ext`](#pv_set_text_ext), [`pv_set_grad_text`](#pv_set_grad_text), [`run`](#run), [`pv_set_row_span`](#pv_set_row_span), [`pv_set_grid_area`](#pv_set_grid_area), [`pv_set_grid_rows`](#pv_set_grid_rows), [`pv_set_ua_tag`](#pv_set_ua_tag), [`pv_set_cont_box`](#pv_set_cont_box), [`pv_set_grid`](#pv_set_grid), [`pv_set_flex`](#pv_set_flex), [`pv_set_flex_mauto`](#pv_set_flex_mauto), [`pv_set_cont_item`](#pv_set_cont_item), [`pv_set_float_w`](#pv_set_float_w), [`pv_set_float`](#pv_set_float), [`pv_set_box`](#pv_set_box), [`pv_set_box_pct`](#pv_set_box_pct), [`pv_set_box_maxw`](#pv_set_box_maxw), [`pv_set_node_id`](#pv_set_node_id), [`pv_set_block_id`](#pv_set_block_id), [`pv_set_own_box`](#pv_set_own_box), [`pv_set_oof`](#pv_set_oof), [`pv_set_justify_self`](#pv_set_justify_self), [`pv_set_block_node`](#pv_set_block_node), [`pv_set_br_line`](#pv_set_br_line), [`pv_cont_count`](#pv_cont_count), [`pv_cont_at`](#pv_cont_at), [`pv_set_input_checked`](#pv_set_input_checked), [`pv_set_input_extent`](#pv_set_input_extent), [`pv_set_input_placeholder`](#pv_set_input_placeholder), [`pv_svg_append_root_attrs`](#pv_svg_append_root_attrs), [`pv_placeholder_color`](#pv_placeholder_color), [`pv_set_input_select_opts`](#pv_set_input_select_opts), [`pv_free`](#pv_free), [`pv_count`](#pv_count), [`pv_at`](#pv_at), [`pv_box_count`](#pv_box_count), [`pv_box_at`](#pv_box_at), [`pv_links_href`](#pv_links_href), [`pv_links_add`](#pv_links_add), [`pv_links_find`](#pv_links_find), [`pv_links_copy`](#pv_links_copy), [`pv_links_clear`](#pv_links_clear), [`pv_canvas_find`](#pv_canvas_find), [`pv_canvas_count`](#pv_canvas_count), [`pv_canvas_at`](#pv_canvas_at), [`pv_canvas_clear`](#pv_canvas_clear), [`pv_canvas_src_node`](#pv_canvas_src_node)
-- **Macros:** [`PV_ADOPTED_MARK`](#pv_adopted_mark), [`PV_BSHADOW_LAYERS`](#pv_bshadow_layers), [`PV_MAUTO_LEFT`](#pv_mauto_left), [`PV_MAUTO_RIGHT`](#pv_mauto_right), [`PV_VALIGN_LEN_BASE`](#pv_valign_len_base), [`PV_VALIGN_LEN_MAX`](#pv_valign_len_max), [`PV_VALIGN_LEN`](#pv_valign_len), [`PV_VALIGN_IS_LEN`](#pv_valign_is_len), [`PV_VALIGN_PX`](#pv_valign_px), [`PV_RAISE_BASE`](#pv_raise_base), [`PV_RAISE_MAX`](#pv_raise_max), [`PV_RAISE`](#pv_raise), [`PV_IS_RAISE`](#pv_is_raise), [`PV_RAISE_PX`](#pv_raise_px), [`PV_VALIGN_LINE_TOP`](#pv_valign_line_top), [`PV_VALIGN_LINE_BOTTOM`](#pv_valign_line_bottom), [`PV_MAUTO_TOP`](#pv_mauto_top), [`PV_MAUTO_BOTTOM`](#pv_mauto_bottom), [`PV_LEN_UNSET`](#pv_len_unset), [`PV_LEN_AUTO`](#pv_len_auto), [`PV_LEN_END`](#pv_len_end), [`PV_GRID_TRACKS`](#pv_grid_tracks), [`PV_MAX_CONTAINERS`](#pv_max_containers), [`PV_MAX_FLOATS`](#pv_max_floats), [`PV_CONT_DEPTH`](#pv_cont_depth), [`PV_BG_URL_MAX`](#pv_bg_url_max), [`PV_MASK_GEO_N`](#pv_mask_geo_n), [`PV_GAP_WORD_SPACE`](#pv_gap_word_space), [`PV_UA_BODY_MARGIN`](#pv_ua_body_margin), [`PV_UA_FIELD_BG`](#pv_ua_field_bg), [`PV_VIEWPORT_MAX`](#pv_viewport_max), [`PV_VIEWPORT`](#pv_viewport), [`PV_VIEWPORT_W`](#pv_viewport_w), [`PV_CQ_MAX`](#pv_cq_max), [`PV_BR_EMPTY`](#pv_br_empty), [`PV_BR_CONT`](#pv_br_cont), [`PV_BR_ATOM_SPACE`](#pv_br_atom_space), [`PV_PH_THEME`](#pv_ph_theme), [`PV_PH_HIDDEN`](#pv_ph_hidden), [`PV_FRAME_SCHEME`](#pv_frame_scheme), [`PV_FRAME_DEF_W`](#pv_frame_def_w), [`PV_CANVAS_SCHEME`](#pv_canvas_scheme), [`PV_CANVAS_DEF_W`](#pv_canvas_def_w)
+- **Functions:** [`declare`](#declare), [`nonzero`](#nonzero), [`resolved`](#resolved), [`policy`](#policy), [`pv_computed_new`](#pv_computed_new), [`pv_computed_new_cached`](#pv_computed_new_cached), [`pv_computed_get`](#pv_computed_get), [`pv_computed_free`](#pv_computed_free), [`cause`](#cause), [`pv_new`](#pv_new), [`form`](#form), [`pv_set_emphasis`](#pv_set_emphasis), [`default`](#default), [`pv_set_color`](#pv_set_color), [`pv_set_bgcolor`](#pv_set_bgcolor), [`pv_set_text_style`](#pv_set_text_style), [`pv_text_ext_reset`](#pv_text_ext_reset), [`ancestors`](#ancestors), [`pv_set_text_ext`](#pv_set_text_ext), [`pv_set_grad_text`](#pv_set_grad_text), [`run`](#run), [`pv_set_row_span`](#pv_set_row_span), [`pv_set_grid_area`](#pv_set_grid_area), [`pv_set_grid_rows`](#pv_set_grid_rows), [`pv_set_ua_tag`](#pv_set_ua_tag), [`pv_set_cont_box`](#pv_set_cont_box), [`pv_set_grid`](#pv_set_grid), [`pv_set_flex`](#pv_set_flex), [`pv_set_flex_mauto`](#pv_set_flex_mauto), [`pv_set_cont_item`](#pv_set_cont_item), [`pv_set_float_w`](#pv_set_float_w), [`pv_set_float`](#pv_set_float), [`pv_set_box`](#pv_set_box), [`pv_set_box_pct`](#pv_set_box_pct), [`pv_set_box_maxw`](#pv_set_box_maxw), [`pv_set_node_id`](#pv_set_node_id), [`pv_set_block_id`](#pv_set_block_id), [`pv_set_own_box`](#pv_set_own_box), [`pv_set_oof`](#pv_set_oof), [`pv_set_justify_self`](#pv_set_justify_self), [`pv_set_block_node`](#pv_set_block_node), [`pv_set_br_line`](#pv_set_br_line), [`pv_cont_count`](#pv_cont_count), [`pv_cont_at`](#pv_cont_at), [`pv_set_input_checked`](#pv_set_input_checked), [`pv_set_input_extent`](#pv_set_input_extent), [`pv_set_input_placeholder`](#pv_set_input_placeholder), [`pv_svg_append_root_attrs`](#pv_svg_append_root_attrs), [`pv_placeholder_color`](#pv_placeholder_color), [`pv_set_input_select_opts`](#pv_set_input_select_opts), [`pv_free`](#pv_free), [`pv_count`](#pv_count), [`pv_at`](#pv_at), [`pv_box_count`](#pv_box_count), [`pv_box_at`](#pv_box_at), [`img_h`](#img_h), [`pv_links_add`](#pv_links_add), [`pv_links_find`](#pv_links_find), [`pv_links_copy`](#pv_links_copy), [`pv_links_clear`](#pv_links_clear), [`pv_canvas_find`](#pv_canvas_find), [`pv_canvas_count`](#pv_canvas_count), [`pv_canvas_at`](#pv_canvas_at), [`pv_canvas_clear`](#pv_canvas_clear), [`pv_canvas_src_node`](#pv_canvas_src_node)
+- **Macros:** [`PV_ADOPTED_MARK`](#pv_adopted_mark), [`PV_BSHADOW_LAYERS`](#pv_bshadow_layers), [`PV_MAUTO_LEFT`](#pv_mauto_left), [`PV_MAUTO_RIGHT`](#pv_mauto_right), [`PV_VALIGN_LEN_BASE`](#pv_valign_len_base), [`PV_VALIGN_LEN_MAX`](#pv_valign_len_max), [`PV_VALIGN_LEN`](#pv_valign_len), [`PV_VALIGN_IS_LEN`](#pv_valign_is_len), [`PV_VALIGN_PX`](#pv_valign_px), [`PV_RAISE_BASE`](#pv_raise_base), [`PV_RAISE_MAX`](#pv_raise_max), [`PV_RAISE`](#pv_raise), [`PV_IS_RAISE`](#pv_is_raise), [`PV_RAISE_PX`](#pv_raise_px), [`PV_VALIGN_LINE_TOP`](#pv_valign_line_top), [`PV_VALIGN_LINE_BOTTOM`](#pv_valign_line_bottom), [`PV_MAUTO_TOP`](#pv_mauto_top), [`PV_MAUTO_BOTTOM`](#pv_mauto_bottom), [`PV_LEN_UNSET`](#pv_len_unset), [`PV_LEN_AUTO`](#pv_len_auto), [`PV_LEN_END`](#pv_len_end), [`PV_GRID_TRACKS`](#pv_grid_tracks), [`PV_MAX_CONTAINERS`](#pv_max_containers), [`PV_MAX_FLOATS`](#pv_max_floats), [`PV_CONT_DEPTH`](#pv_cont_depth), [`PV_BG_URL_MAX`](#pv_bg_url_max), [`PV_MASK_GEO_N`](#pv_mask_geo_n), [`PV_GAP_WORD_SPACE`](#pv_gap_word_space), [`PV_UA_BODY_MARGIN`](#pv_ua_body_margin), [`PV_UA_FIELD_BG`](#pv_ua_field_bg), [`PV_VIEWPORT_MAX`](#pv_viewport_max), [`PV_VIEWPORT`](#pv_viewport), [`PV_VIEWPORT_W`](#pv_viewport_w), [`PV_CQ_MAX`](#pv_cq_max), [`PV_BR_EMPTY`](#pv_br_empty), [`PV_BR_CONT`](#pv_br_cont), [`PV_BR_ATOM_SPACE`](#pv_br_atom_space), [`PV_PH_THEME`](#pv_ph_theme), [`PV_PH_HIDDEN`](#pv_ph_hidden), [`PV_FRAME_SCHEME`](#pv_frame_scheme), [`PV_SVG_H_PCT_BASE`](#pv_svg_h_pct_base), [`PV_SVG_H_PCT_MAX`](#pv_svg_h_pct_max), [`PV_SVG_H_IS_PCT`](#pv_svg_h_is_pct), [`PV_SVG_H_PCT_OF`](#pv_svg_h_pct_of), [`PV_FRAME_DEF_W`](#pv_frame_def_w), [`PV_CANVAS_SCHEME`](#pv_canvas_scheme), [`PV_CANVAS_DEF_W`](#pv_canvas_def_w)
 
 ## Type Diagram
 
@@ -404,7 +404,7 @@ The 20+ fields used to be positional parameters of pv_set_text_ext -- a signatur
 
 ### `pv_canvas`
 
-`struct` | [include/page_view.h:1451](../../include/page_view.h#L1451)
+`struct` | [include/page_view.h:1460](../../include/page_view.h#L1460)
 
 ```c
 typedef struct pv_canvas
@@ -554,7 +554,7 @@ A pv_computed retains the parsed sheet of a document so single elements can be r
 
 ### `node`
 
-`type_alias` | [include/page_view.h:1451](../../include/page_view.h#L1451)
+`type_alias` | [include/page_view.h:1460](../../include/page_view.h#L1460)
 
 ```c
 typedef struct pv_canvas { int32_t node;
@@ -1810,27 +1810,24 @@ const pv_box_def *pv_box_at(const pv_view *v, size_t i);
 
 ---
 
-<a id="pv_links_href"></a>
+<a id="img_h"></a>
 
-### `pv_links_href`
+### `img_h`
 
-`function` | [include/page_view.h:1436](../../include/page_view.h#L1436)
+`function` | [include/page_view.h:1434](../../include/page_view.h#L1434)
 
 ```c
-int pv_links_href(pv_links *l, const char *href, size_t len);
+* img_h (a px height, or -1 unset) is above the base. */ #define PV_SVG_H_PCT_BASE (-1000000) #define PV_SVG_H_PCT_MAX 100000 /* 10000 %: past it the marker would not round-trip */ #define PV_SVG_H_IS
 ```
-
-Interns one href: its index, or -1 (empty, over FC_LINK_HREF_MAX, table full, out of memory).
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `l` | `pv_links *` |  |  |
-| `href` | `char *` |  |  |
-| `len` | `size_t` |  |  |
+| `height` | `a px` |  |  |
+| `unset` | `or -1` |  |  |
 
-**Returns:** `int`
+**Returns:** `*`
 
 ---
 
@@ -1838,7 +1835,7 @@ Interns one href: its index, or -1 (empty, over FC_LINK_HREF_MAX, table full, ou
 
 ### `pv_links_add`
 
-`function` | [include/page_view.h:1438](../../include/page_view.h#L1438)
+`function` | [include/page_view.h:1447](../../include/page_view.h#L1447)
 
 ```c
 int pv_links_add(pv_links *l, dom_node_id node, int32_t href);
@@ -1864,7 +1861,7 @@ Says that [`node`](#node) belongs to the hyperlink of that index.
 
 ### `pv_links_find`
 
-`function` `const` | [include/page_view.h:1440](../../include/page_view.h#L1440)
+`function` `const` | [include/page_view.h:1449](../../include/page_view.h#L1449)
 
 ```c
 const char *pv_links_find(const pv_links *l, dom_node_id node);
@@ -1887,7 +1884,7 @@ The href [`node`](#node) navigates to, or NULL.
 
 ### `pv_links_copy`
 
-`function` | [include/page_view.h:1441](../../include/page_view.h#L1441)
+`function` | [include/page_view.h:1450](../../include/page_view.h#L1450)
 
 ```c
 int pv_links_copy(pv_links *dst, const pv_links *src);
@@ -1908,7 +1905,7 @@ int pv_links_copy(pv_links *dst, const pv_links *src);
 
 ### `pv_links_clear`
 
-`function` | [include/page_view.h:1442](../../include/page_view.h#L1442)
+`function` | [include/page_view.h:1451](../../include/page_view.h#L1451)
 
 ```c
 void pv_links_clear(pv_links *l);
@@ -1926,7 +1923,7 @@ void pv_links_clear(pv_links *l);
 
 ### `pv_canvas_find`
 
-`function` `const` | [include/page_view.h:1460](../../include/page_view.h#L1460)
+`function` `const` | [include/page_view.h:1469](../../include/page_view.h#L1469)
 
 ```c
 const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);
@@ -1947,7 +1944,7 @@ const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);
 
 ### `pv_canvas_count`
 
-`function` | [include/page_view.h:1461](../../include/page_view.h#L1461)
+`function` | [include/page_view.h:1470](../../include/page_view.h#L1470)
 
 ```c
 size_t pv_canvas_count(const pv_view *v);
@@ -1967,7 +1964,7 @@ size_t pv_canvas_count(const pv_view *v);
 
 ### `pv_canvas_at`
 
-`function` `const` | [include/page_view.h:1462](../../include/page_view.h#L1462)
+`function` `const` | [include/page_view.h:1471](../../include/page_view.h#L1471)
 
 ```c
 const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);
@@ -1988,7 +1985,7 @@ const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);
 
 ### `pv_canvas_clear`
 
-`function` | [include/page_view.h:1463](../../include/page_view.h#L1463)
+`function` | [include/page_view.h:1472](../../include/page_view.h#L1472)
 
 ```c
 void pv_canvas_clear(pv_view *v);
@@ -2006,7 +2003,7 @@ void pv_canvas_clear(pv_view *v);
 
 ### `pv_canvas_src_node`
 
-`function` | [include/page_view.h:1465](../../include/page_view.h#L1465)
+`function` | [include/page_view.h:1474](../../include/page_view.h#L1474)
 
 ```c
 int32_t pv_canvas_src_node(const char *src);
@@ -2588,11 +2585,67 @@ No <img> can resolve it.
 
 ---
 
+<a id="pv_svg_h_pct_base"></a>
+
+### `PV_SVG_H_PCT_BASE`
+
+`macro` | [include/page_view.h:1435](../../include/page_view.h#L1435)
+
+```c
+#define PV_SVG_H_PCT_BASE
+```
+
+An inline <svg> whose `height` is a percentage of a containing block the worker cannot size (an absolutely positioned wrapper of an auto-height box, CSS 2.1 10.5) carries it in its img_h as PV_SVG_H_PCT_BASE - per-mille, so the layout resolves it against the box it lays out in.
+
+Any other img_h (a px height, or -1 unset) is above the base.
+
+---
+
+<a id="pv_svg_h_pct_max"></a>
+
+### `PV_SVG_H_PCT_MAX`
+
+`macro` | [include/page_view.h:1436](../../include/page_view.h#L1436)
+
+```c
+#define PV_SVG_H_PCT_MAX
+```
+
+---
+
+<a id="pv_svg_h_is_pct"></a>
+
+### `PV_SVG_H_IS_PCT`
+
+`macro` | [include/page_view.h:1437](../../include/page_view.h#L1437)
+
+```c
+#define PV_SVG_H_IS_PCT(h)
+```
+
+10000 %: past it the marker would not round-trip
+
+---
+
+<a id="pv_svg_h_pct_of"></a>
+
+### `PV_SVG_H_PCT_OF`
+
+`macro` | [include/page_view.h:1438](../../include/page_view.h#L1438)
+
+```c
+#define PV_SVG_H_PCT_OF(h)
+```
+
+*Called by:* [`svg_pct_height`](gui.bui_flow.c.md#svg_pct_height)
+
+---
+
 <a id="pv_frame_def_w"></a>
 
 ### `PV_FRAME_DEF_W`
 
-`macro` | [include/page_view.h:1432](../../include/page_view.h#L1432)
+`macro` | [include/page_view.h:1441](../../include/page_view.h#L1441)
 
 ```c
 #define PV_FRAME_DEF_W
@@ -2606,7 +2659,7 @@ An <iframe> that declares no size (HTML Rendering 15.4.1).
 
 ### `PV_CANVAS_SCHEME`
 
-`macro` | [include/page_view.h:1446](../../include/page_view.h#L1446)
+`macro` | [include/page_view.h:1455](../../include/page_view.h#L1455)
 
 ```c
 #define PV_CANVAS_SCHEME
@@ -2622,7 +2675,7 @@ Its pixels are the pv_canvas of that node in the same view, never a fetched imag
 
 ### `PV_CANVAS_DEF_W`
 
-`macro` | [include/page_view.h:1447](../../include/page_view.h#L1447)
+`macro` | [include/page_view.h:1456](../../include/page_view.h#L1456)
 
 ```c
 #define PV_CANVAS_DEF_W

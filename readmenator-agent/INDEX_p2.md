@@ -18,7 +18,7 @@ Previous: [INDEX.md](INDEX.md)
 | `src/textfield.c` | - | src | 13 | 0 |
 | `src/tls_impersonate.c` | get_bytes: \| ((uint32_t)r->p[r->off + 3] << 24); r->off += 4; return v; } static uint64_t... | src | 20 | 0 |
 | `src/ui_layout.c` | - | src | 4 | 0 |
-| `src/url.c` | ci_prefix: produced; every assembly is bounded and reports overflow rather than truncate.... | src | 32 | 0 |
+| `src/url.c` | ci_prefix: produced; every assembly is bounded and reports overflow rather than truncate.... | src | 38 | 0 |
 | `src/url_whatwg.c` | url_whatwg -- see include/url_whatwg.h and spec/url_whatwg.md. | src | 24 | 0 |
 | `src/video_controls.c` | - | src | 11 | 0 |
 | `src/video_pick.c` | Only an absolute http(s) URL names a stream the decoder can fetch; anything else a script stored... | src | 3 | 0 |
@@ -110,12 +110,12 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_input_queue.c` | test_input_queue -- spec/input_queue.md | tests | 13 | 0 |
 | `tests/test_interp.c` | assert_float_equal: ip_ease_fn fns_0to0[] = { { .kind = IP_EASE_LINEAR }, { .kind = IP_EASE_EASE... | tests | 37 | 0 |
 | `tests/test_js_adopt.c` | test_shared_sheet_is_composed_once: Components that share one large sheet (every Lit + Tailwind... | tests | 15 | 0 |
-| `tests/test_js_dom.c` | fake_net: HTMLAnchorElement URL decomposition (HTML 4.6.3): YouTube routes on a.pathname and... | tests | 317 | 0 |
+| `tests/test_js_dom.c` | fake_net: HTMLAnchorElement URL decomposition (HTML 4.6.3): YouTube routes on a.pathname and... | tests | 329 | 0 |
 | `tests/test_js_env.c` | test_install_identity_override: The user's identity override (spec/identity.md) reaches... | tests | 37 | 0 |
 | `tests/test_js_event_target.c` | test_js_event_target -- spec/js_event_target.md, after the native seal as a page sees it. | tests | 8 | 0 |
 | `tests/test_js_geom.c` | test_same_node_unions: assert_int_equal(jg_add(&t, 2, 0, 0, 5, 5), 0)... | tests | 12 | 0 |
 | `tests/test_js_intl.c` | - | tests | 15 | 0 |
-| `tests/test_js_native.c` | test_gecko_errors: The engine reports errors the way the claimed browser's engine (SpiderMonkey)... | tests | 48 | 0 |
+| `tests/test_js_native.c` | test_gecko_errors: The engine reports errors the way the claimed browser's engine (SpiderMonkey)... | tests | 50 | 0 |
 | `tests/test_js_policy.c` | test_trusted_requires_both_signals: Hito 28: a host is TRUSTED (full author CSS + images, on top... | tests | 5 | 0 |
 | `tests/test_js_reflect.c` | test_js_reflect -- spec/js_reflect.md: each row is one page expression and the answer Firefox... | tests | 21 | 0 |
 | `tests/test_js_sandbox.c` | test_limits_default_heap_holds_real_bundles: A real site bundle (YouTube: ~1.2 MB of minified... | tests | 50 | 0 |
@@ -137,13 +137,13 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_net_realm.c` | test_classify_host_lookalikes: static void test_classify_host_i2p(void **state) { (void)state... | tests | 13 | 0 |
 | `tests/test_os_sandbox.c` | test_policy_denies_io_uring: io_uring is a seccomp-bypass primitive (its IORING_OP_* operations... | tests | 24 | 0 |
 | `tests/test_page_load.c` | test_page_load -- page_load, image_loader and the tab's non-waiting calls (spec/page_load.md) | tests | 18 | 0 |
-| `tests/test_page_view.c` | ids_probe: spec/page_view.md "Los ids de la vista son handles del DOM vivo": with a resolver the... | tests | 269 | 0 |
+| `tests/test_page_view.c` | ids_probe: spec/page_view.md "Los ids de la vista son handles del DOM vivo": with a resolver the... | tests | 271 | 0 |
 | `tests/test_pdf_export.c` | - | tests | 30 | 0 |
 | `tests/test_perf_trace.c` | - | tests | 12 | 0 |
 | `tests/test_popup_link.c` | test_popup_link -- CMocka suite for the pure opener/popup registry (spec/popup_link.md). | tests | 8 | 0 |
 | `tests/test_pq_seal.c` | test_requires_both_secrets_and_detects_tamper: static void test_each_seal_is_fresh(void **state)... | tests | 7 | 0 |
 | `tests/test_prefetch.c` | Tests for prefetch (Hito 29): pure lookahead scanner + parallel download pool. | tests | 19 | 0 |
-| `tests/test_prefs.c` | - | tests | 15 | 0 |
+| `tests/test_prefs.c` | - | tests | 16 | 0 |
 | `tests/test_pres_hints.c` | test_pres_hints -- HTML presentational attributes (spec/pres_hints.md). | tests | 14 | 0 |
 | `tests/test_profile.c` | dir: include "prefs.h" include "profile.h" | tests | 17 | 0 |
 | `tests/test_render_doc.c` | first_kind: #include "flex_layout.h" #include "page_view.h" #include "render_doc.h" #include... | tests | 38 | 0 |
@@ -154,7 +154,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_scroll_req.c` | test_scroll_req -- spec/scroll_req.md (tanda 104). | tests | 10 | 0 |
 | `tests/test_secure_fetch.c` | drop_srv: A loopback TLS server that takes each request and drops the connection without... | tests | 64 | 0 |
 | `tests/test_sel_syntax.c` | sel_syntax: selector strings Firefox 153 rejects with SyntaxError (spec/sel_syntax.md). | tests | 8 | 0 |
-| `tests/test_settings_page.c` | Suite for settings_page (spec/settings_page.md). | tests | 15 | 0 |
+| `tests/test_settings_page.c` | Suite for settings_page (spec/settings_page.md). | tests | 16 | 0 |
 | `tests/test_sha2.c` | test_sha2 -- CMocka suite for the pure SHA-1/256/384/512 (FIPS 180-4 vectors). | tests | 7 | 0 |
 | `tests/test_sheet_cache.c` | Suite for sheet_cache (spec/sheet_cache.md). | tests | 22 | 0 |
 | `tests/test_shm_slots.c` | - | tests | 4 | 0 |
@@ -164,14 +164,14 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_subreq_batch.c` | subreq_batch (spec/subreq_async.md): parallelism, issue order, refusals, reuse. | tests | 13 | 0 |
 | `tests/test_svg_raster.c` | tests/test_svg_raster.c -- CMocka suite for SVG-as-image rasterization (sr_). spec/svg_raster.md... | tests | 10 | 0 |
 | `tests/test_svg_render.c` | tests/test_svg_render.c — CMocka suite for the pure inline-SVG parser (sv_). | tests | 26 | 0 |
-| `tests/test_tab.c` | sink_cap: Served-stylesheet sink (spec/webfont.md b3b): the parent observes each served 2xx CSS... | tests | 238 | 0 |
+| `tests/test_tab.c` | sink_cap: Served-stylesheet sink (spec/webfont.md b3b): the parent observes each served 2xx CSS... | tests | 241 | 0 |
 | `tests/test_table_layout.c` | test_table_layout -- automatic table layout (spec/table_layout.md). | tests | 14 | 0 |
 | `tests/test_text_case.c` | - | tests | 4 | 0 |
 | `tests/test_text_shape.c` | inked_pixels: Given a Private Use Area code point that no installed face covers (an icon font... | tests | 30 | 0 |
 | `tests/test_textfield.c` | test_steps_whole_characters: assert_int_equal(tf_text(&f)[TF_CAP - 2], 'a'); /* set with an... | tests | 9 | 0 |
 | `tests/test_tls_impersonate.c` | - | tests | 11 | 0 |
 | `tests/test_ui.c` | assert_line: Build: make test   ;   ASan: make asan  #include <stdarg.h> #include <stddef.h>... | tests | 13 | 0 |
-| `tests/test_url.c` | test_validate_long_bundle_url: Modern bundle URLs exceed 2048 bytes (google.com's xjs script URL... | tests | 51 | 0 |
+| `tests/test_url.c` | test_validate_long_bundle_url: Modern bundle URLs exceed 2048 bytes (google.com's xjs script URL... | tests | 54 | 0 |
 | `tests/test_url_whatwg.c` | test_url_whatwg -- spec/url_whatwg.md. | tests | 5 | 0 |
 | `tests/test_video_controls.c` | - | tests | 8 | 0 |
 | `tests/test_video_pick.c` | page_driven_player_keeps_its_click: pv_view *f = view_with(fs, 1)... | tests | 10 | 0 |

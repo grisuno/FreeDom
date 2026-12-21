@@ -1,10 +1,10 @@
 # include: http_cache
 
-*Community 8 | 32 files | cohesion 0.78*
+*Community 9 | 32 files | cohesion 0.76*
 
 ## Definition
 
-This community groups 32 file(s) rooted at `include` with dominant language c (cohesion 0.78). Central symbols: `FREEDOM_DISK_STORE_H`, `FREEDOM_EXT_PERSIST_H`, `FREEDOM_HTTP_CACHE_H`, `FREEDOM_LAZY_LOAD_H`, `FREEDOM_LOCAL_STORE_H`, `FREEDOM_PQ_SEAL_H`, `FREEDOM_PREFS_H`, `FREEDOM_PROFILE_H`. Core file: `src/http_cache.c` (38 symbols).
+This community groups 32 file(s) rooted at `include` with dominant language c (cohesion 0.76). Central symbols: `FREEDOM_DISK_STORE_H`, `FREEDOM_EXT_PERSIST_H`, `FREEDOM_HTTP_CACHE_H`, `FREEDOM_LAZY_LOAD_H`, `FREEDOM_LOCAL_STORE_H`, `FREEDOM_PQ_SEAL_H`, `FREEDOM_PREFS_H`, `FREEDOM_PROFILE_H`. Core file: `src/http_cache.c` (38 symbols).
 
 ## Files
 
@@ -92,11 +92,11 @@ This community groups 32 file(s) rooted at `include` with dominant language c (c
 ## Internal vs External Edges
 
 - Internal resolved imports (EXTRACTED): 39
-- Cross-boundary resolved imports (EXTRACTED): 11
+- Cross-boundary resolved imports (EXTRACTED): 12
 
 ## Connections
 
-- [EXTRACTED] depends_on community 8 <-> 7 (strength 0.9): Extracted import edge crosses communities: gui/bui_ext.c imports gui/bui_shared.h.
+- [EXTRACTED] depends_on community 9 <-> 8 (strength 0.9): Extracted import edge crosses communities: gui/bui_ext.c imports gui/bui_shared.h.
 
 ## Risks
 
@@ -109,7 +109,7 @@ This community groups 32 file(s) rooted at `include` with dominant language c (c
 
 - Why do 32 file(s) lack file-level docs (e.g. `fuzz/fuzz_prefs.c`)? What purpose do they serve?
 - What would break if the most connected file in include: http_cache changed?
-- Should include: http_cache be split, given cohesion 0.78?
+- Should include: http_cache be split, given cohesion 0.76?
 
 ## Sources
 

@@ -1,8 +1,31 @@
-# Symbols (page 13 of 28)
+# Symbols (page 13 of 29)
 Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `interp_liststyle` | function | `src/css_internal.h:328` | `int interp_liststyle(const char *v);` |
+| `interp_lp` | function | `src/css_internal.h:302` | `int interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm);` |
+| `interp_mix_blend_mode` | function | `src/css_internal.h:370` | `int interp_mix_blend_mode(const char *v);` |
+| `interp_object_fit` | function | `src/css_internal.h:372` | `int interp_object_fit(const char *v);` |
+| `interp_object_pos` | function | `src/css_internal.h:371` | `int interp_object_pos(const char *v);` |
+| `interp_opacity` | function | `src/css_internal.h:319` | `int interp_opacity(const char *v);` |
+| `interp_outline_style` | function | `src/css_internal.h:394` | `int interp_outline_style(const char *v);` |
+| `interp_overflow` | function | `src/css_internal.h:336` | `int interp_overflow(const char *v);` |
+| `interp_overflow_wrap` | function | `src/css_internal.h:341` | `int interp_overflow_wrap(const char *v);` |
+| `interp_overscroll_behavior` | function | `src/css_internal.h:380` | `int interp_overscroll_behavior(const char *v);` |
+| `interp_pointer_events` | function | `src/css_internal.h:352` | `int interp_pointer_events(const char *v);` |
+| `interp_position` | function | `src/css_internal.h:331` | `int interp_position(const char *v);` |
+| `interp_print_color_adjust` | function | `src/css_internal.h:368` | `int interp_print_color_adjust(const char *v);` |
+| `interp_resize` | function | `src/css_internal.h:377` | `int interp_resize(const char *v);` |
+| `interp_scroll_behavior` | function | `src/css_internal.h:378` | `int interp_scroll_behavior(const char *v);` |
+| `interp_style` | function | `src/css_internal.h:311` | `int interp_style(const char *v);` |
+| `interp_table_layout` | function | `src/css_internal.h:346` | `int interp_table_layout(const char *v);` |
+| `interp_tabsize` | function | `src/css_internal.h:323` | `int interp_tabsize(const char *v);` |
+| `interp_text_overflow` | function | `src/css_internal.h:339` | `int interp_text_overflow(const char *v);` |
+| `interp_text_rendering` | function | `src/css_internal.h:375` | `int interp_text_rendering(const char *v);` |
+| `interp_textdeco` | function | `src/css_internal.h:312` | `int interp_textdeco(const char *v);` |
+| `interp_textdeco_style` | function | `src/css_internal.h:324` | `int interp_textdeco_style(const char *v);` |
+| `interp_textdeco_thickness` | function | `src/css_internal.h:325` | `int interp_textdeco_thickness(const char *v);` |
 | `interp_texttransform` | function | `src/css_internal.h:318` | `int interp_texttransform(const char *v);` |
 | `interp_time_ms` | function | `src/css_internal.h:385` | `int interp_time_ms(const char *v);` |
 | `interp_touch_action` | function | `src/css_internal.h:379` | `int interp_touch_action(const char *v);` |
@@ -414,87 +437,64 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `is_bidi_control` | function | `src/doc_title.c:23` | `static int is_bidi_control(uint32_t cp)` |
 | `lower` | function | `src/doc_title.c:28` | `static unsigned lower(unsigned c)` |
 | `utf8_next` | function | `src/doc_title.c:62` | `static size_t utf8_next(const unsigned char *s, size_t n, uint32_t *cp)` |
-| `DOM_QS_MAX_SELECTORS` | macro | `src/dom.c:464` | `#define DOM_QS_MAX_SELECTORS` |
-| `IH_BLOCK_SIZE` | macro | `src/dom.c:932` | `#define IH_BLOCK_SIZE` |
+| `DOM_QS_MAX_SELECTORS` | macro | `src/dom.c:475` | `#define DOM_QS_MAX_SELECTORS` |
+| `IH_BLOCK_SIZE` | macro | `src/dom.c:1048` | `#define IH_BLOCK_SIZE` |
 | `_POSIX_C_SOURCE` | macro | `src/dom.c:11` | `#define _POSIX_C_SOURCE` |
-| `char_kind` | function | `src/dom.c:1103` | `static int char_kind(const lxb_dom_node_t *n)` |
-| `copy_ids` | function | `src/dom.c:420` | `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)` |
-| `count` | function | `src/dom.c:528` | `* count (may exceed cap), and returns DOM_NODE_NONE. */ static dom_node_id qs_walk(const dom_inde...` |
-| `dom_append_child` | function | `src/dom.c:819` | `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)` |
-| `dom_attribute_names` | function | `src/dom.c:677` | `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,                            con...` |
+| `char_kind` | function | `src/dom.c:1223` | `static int char_kind(const lxb_dom_node_t *n)` |
+| `connected_by_id` | function | `src/dom.c:407` | `static dom_node_id connected_by_id(const dom_index *idx, const char *id, int tree_only)` |
+| `copy_ids` | function | `src/dom.c:431` | `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)` |
+| `count` | function | `src/dom.c:539` | `* count (may exceed cap), and returns DOM_NODE_NONE. */ /* node_next, without entering a shadow r...` |
+| `dom_append_child` | function | `src/dom.c:935` | `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)` |
+| `dom_attribute_names` | function | `src/dom.c:735` | `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,                            con...` |
 | `dom_build` | function | `src/dom.c:296` | `dom_status dom_build(const hp_document *doc, dom_index **out)` |
-| `dom_child_node` | function | `src/dom.c:1126` | `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)` |
-| `dom_clone_node` | function | `src/dom.c:1049` | `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)` |
-| `dom_closest` | function | `src/dom.c:587` | `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,                         const cha...` |
-| `dom_create_char_node` | function | `src/dom.c:1140` | `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,          ...` |
-| `dom_create_element` | function | `src/dom.c:799` | `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)` |
-| `dom_document_position` | function | `src/dom.c:603` | `size_t dom_document_position(const dom_index *idx, dom_node_id node)` |
-| `dom_document_title` | function | `src/dom.c:721` | `const char *dom_document_title(const dom_index *idx, size_t *len)` |
-| `dom_first_child` | function | `src/dom.c:628` | `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)` |
+| `dom_child_node` | function | `src/dom.c:1246` | `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)` |
+| `dom_clone_node` | function | `src/dom.c:1169` | `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)` |
+| `dom_closest` | function | `src/dom.c:645` | `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,                         const cha...` |
+| `dom_create_char_node` | function | `src/dom.c:1294` | `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,          ...` |
+| `dom_create_element` | function | `src/dom.c:915` | `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)` |
+| `dom_document_position` | function | `src/dom.c:661` | `size_t dom_document_position(const dom_index *idx, dom_node_id node)` |
+| `dom_document_title` | function | `src/dom.c:834` | `const char *dom_document_title(const dom_index *idx, size_t *len)` |
+| `dom_first_child` | function | `src/dom.c:686` | `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)` |
 | `dom_free` | function | `src/dom.c:338` | `void dom_free(dom_index *idx)` |
-| `dom_get_attribute` | function | `src/dom.c:655` | `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,                            ...` |
-| `dom_get_by_class` | function | `src/dom.c:454` | `size_t dom_get_by_class(const dom_index *idx, const char *cls,                         dom_node_i...` |
-| `dom_get_by_tag` | function | `src/dom.c:445` | `size_t dom_get_by_tag(const dom_index *idx, const char *tag,                       dom_node_id *o...` |
-| `dom_get_connected_by_id` | function | `src/dom.c:397` | `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)` |
+| `dom_get_attribute` | function | `src/dom.c:713` | `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,                            ...` |
+| `dom_get_by_class` | function | `src/dom.c:465` | `size_t dom_get_by_class(const dom_index *idx, const char *cls,                         dom_node_i...` |
+| `dom_get_by_tag` | function | `src/dom.c:456` | `size_t dom_get_by_tag(const dom_index *idx, const char *tag,                       dom_node_id *o...` |
+| `dom_get_connected_by_id` | function | `src/dom.c:399` | `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)` |
 | `dom_get_element_by_id` | function | `src/dom.c:387` | `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)` |
-| `dom_get_inner_html` | function | `src/dom.c:1001` | `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,                            ...` |
-| `dom_handle_of_native` | function | `src/dom.c:1154` | `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)` |
+| `dom_get_inner_html` | function | `src/dom.c:1117` | `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,                            ...` |
+| `dom_get_tree_by_id` | function | `src/dom.c:403` | `dom_node_id dom_get_tree_by_id(const dom_index *idx, const char *id)` |
+| `dom_handle_of_native` | function | `src/dom.c:1308` | `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)` |
+| `dom_in_shadow_tree` | function | `src/dom.c:618` | `int dom_in_shadow_tree(const dom_index *idx, dom_node_id node)` |
 | `dom_index` | struct | `src/dom.c:221` | `` |
-| `dom_insert_before` | function | `src/dom.c:1031` | `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,              ...` |
+| `dom_insert_before` | function | `src/dom.c:1151` | `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,              ...` |
 | `dom_is_connected` | function | `src/dom.c:393` | `int dom_is_connected(const dom_index *idx, dom_node_id node)` |
-| `dom_live_by_tag` | function | `src/dom.c:427` | `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)` |
-| `dom_matches` | function | `src/dom.c:578` | `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)` |
-| `dom_move_children` | function | `src/dom.c:1069` | `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,                ...` |
+| `dom_live_by_tag` | function | `src/dom.c:438` | `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)` |
+| `dom_matches` | function | `src/dom.c:636` | `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)` |
+| `dom_move_children` | function | `src/dom.c:1189` | `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,                ...` |
 | `dom_mutation_count` | function | `src/dom.c:350` | `uint64_t dom_mutation_count(const dom_index *idx)` |
-| `dom_native_node` | function | `src/dom.c:1160` | `const void *dom_native_node(const dom_index *idx, dom_node_id node)` |
-| `dom_next_sibling` | function | `src/dom.c:636` | `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)` |
-| `dom_node_at` | function | `src/dom.c:613` | `dom_node_id dom_node_at(const dom_index *idx, size_t position)` |
+| `dom_native_node` | function | `src/dom.c:1314` | `const void *dom_native_node(const dom_index *idx, dom_node_id node)` |
+| `dom_next_sibling` | function | `src/dom.c:694` | `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)` |
+| `dom_node_at` | function | `src/dom.c:671` | `dom_node_id dom_node_at(const dom_index *idx, size_t position)` |
 | `dom_node_count` | function | `src/dom.c:373` | `size_t dom_node_count(const dom_index *idx)` |
-| `dom_node_kind` | function | `src/dom.c:1122` | `int dom_node_kind(const dom_index *idx, dom_node_id node)` |
+| `dom_node_kind` | function | `src/dom.c:1242` | `int dom_node_kind(const dom_index *idx, dom_node_id node)` |
 | `dom_note_repaint` | function | `src/dom.c:369` | `void dom_note_repaint(dom_index *idx)` |
-| `dom_parent` | function | `src/dom.c:618` | `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)` |
-| `dom_precedes` | function | `src/dom.c:608` | `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)` |
-| `dom_query_selector` | function | `src/dom.c:558` | `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,                           ...` |
-| `dom_query_selector_all` | function | `src/dom.c:567` | `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,                            ...` |
-| `dom_remove_attribute` | function | `src/dom.c:873` | `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)` |
-| `dom_remove_child` | function | `src/dom.c:834` | `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)` |
-| `dom_set_attribute` | function | `src/dom.c:843` | `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,                              const...` |
-| `dom_set_custom_defined` | function | `src/dom.c:1182` | `dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)` |
-| `dom_set_document_title` | function | `src/dom.c:769` | `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)` |
+| `dom_parent` | function | `src/dom.c:676` | `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)` |
+| `dom_precedes` | function | `src/dom.c:666` | `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)` |
+| `dom_query_selector` | function | `src/dom.c:590` | `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,                           ...` |
+| `dom_query_selector_all` | function | `src/dom.c:625` | `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,                            ...` |
+| `dom_remove_attribute` | function | `src/dom.c:989` | `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)` |
+| `dom_remove_child` | function | `src/dom.c:950` | `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)` |
+| `dom_set_attribute` | function | `src/dom.c:959` | `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,                              const...` |
+| `dom_set_custom_defined` | function | `src/dom.c:1336` | `dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)` |
+| `dom_set_document_title` | function | `src/dom.c:885` | `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)` |
 | `dom_set_focus` | function | `src/dom.c:354` | `void dom_set_focus(dom_index *idx, dom_node_id node, int visible)` |
-| `dom_set_inner_html` | function | `src/dom.c:893` | `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,                               con...` |
+| `dom_set_inner_html` | function | `src/dom.c:1009` | `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,                               con...` |
 | `dom_set_shadow_top` | function | `src/dom.c:363` | `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on)` |
-| `dom_set_text_content` | function | `src/dom.c:734` | `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,                                ...` |
-| `dom_sibling_node` | function | `src/dom.c:1133` | `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)` |
-| `dom_tag_name` | function | `src/dom.c:644` | `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)` |
-| `dom_take_template_content` | function | `src/dom.c:1164` | `dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)` |
-| `dom_text_content` | function | `src/dom.c:695` | `const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)` |
-| `handle_of` | function | `src/dom.c:1114` | `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)` |
-| `id_of` | function | `src/dom.c:467` | `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)` |
-| `idx_push` | function | `src/dom.c:781` | `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)` |
-| `ih_acc` | struct | `src/dom.c:939` | `` |
-| `ih_append` | function | `src/dom.c:947` | `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)` |
-| `ih_block` | struct | `src/dom.c:934` | `` |
-| `ih_free` | function | `src/dom.c:974` | `static void ih_free(ih_acc *a)` |
-| `index_element` | function | `src/dom.c:259` | `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)` |
-| `index_subtree` | function | `src/dom.c:883` | `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)` |
-| `node_in_document` | function | `src/dom.c:381` | `static int node_in_document(const lxb_dom_node_t *node)` |
-| `node_matches_any` | function | `src/dom.c:519` | `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,          ...` |
-| `node_next` | function | `src/dom.c:237` | `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` |
-| `parse_selector_list` | function | `src/dom.c:477` | `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)` |
-| `pm_entry` | struct | `src/dom.c:155` | `` |
-| `pm_free` | function | `src/dom.c:212` | `static void pm_free(ptrmap *m)` |
-| `pm_get` | function | `src/dom.c:201` | `static int pm_get(const ptrmap *m, const void *key, dom_node_id *out)` |
-| `pm_grow` | function | `src/dom.c:167` | `static int pm_grow(ptrmap *m)` |
-| `pm_put` | function | `src/dom.c:184` | `static int pm_put(ptrmap *m, const void *key, dom_node_id id)` |
-| `ptr_hash` | function | `src/dom.c:46` | `static size_t ptr_hash(const void *p)` |
-| `ptrmap` | struct | `src/dom.c:161` | `` |
-| `sm_entry` | struct | `src/dom.c:56` | `` |
-| `sm_entry_append` | function | `src/dom.c:71` | `static int sm_entry_append(sm_entry *e, dom_node_id id)` |
-| `sm_find` | function | `src/dom.c:128` | `static const sm_entry *sm_find(const strmap *m, const char *key, size_t klen)` |
-| `sm_free` | function | `src/dom.c:140` | `static void sm_free(strmap *m)` |
-| `sm_grow` | function | `src/dom.c:83` | `static int sm_grow(strmap *m)` |
-| `sm_put` | function | `src/dom.c:100` | `static int sm_put(strmap *m, const char *key, size_t klen, dom_node_id id)` |
-| `strmap` | struct | `src/dom.c:65` | `` |
+| `dom_set_text_content` | function | `src/dom.c:847` | `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,                                ...` |
+| `dom_sibling_node` | function | `src/dom.c:1253` | `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)` |
+| `dom_tag_name` | function | `src/dom.c:702` | `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)` |
+| `dom_take_template_content` | function | `src/dom.c:1318` | `dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)` |
+| `dom_text_content` | function | `src/dom.c:808` | `const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)` |
+| `dom_tree_child_node` | function | `src/dom.c:1275` | `dom_node_id dom_tree_child_node(dom_index *idx, dom_node_id node, int last, int elements)` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

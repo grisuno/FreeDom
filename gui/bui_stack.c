@@ -112,6 +112,52 @@ static int apply_transforms_from(cairo_t *cr, const browser_window *w, const rc_
     return 1;
 }
 
+/* The transform paint_positioned_one puts on positioned box pb (its ancestors', then its own when it
+ * forms a group), as one matrix from its layout space to the window. *any = 0 when there is none (m is
+ * the identity). `origin` already carries the pinned scroll. 0 when the box renders nothing. */
+int positioned_matrix(const browser_window *w, const rc_layout *L, const bt_positioned *pb,
+                      double left, double origin, cairo_matrix_t *m, int *any) {
+    size_t nbox = rd_box_count(w->doc);
+    const pv_box_def *def = rd_box_at(w->doc, pb->box_index);
+    cairo_matrix_init_identity(m);
+    *any = 0;
+    if (def == NULL) return 0;
+    for (size_t guard = 0, id = pb->box_index; id < nbox && guard < nbox; ++guard) {
+        const pv_box_def *d = rd_box_at(w->doc, id);
+        if (d == NULL) break;
+        if (box_is_transformed(d)) { *any = 1; break; }
+        if (d->parent_id < 0) break;
+        id = (size_t)d->parent_id;
+    }
+    if (!*any) return 1;
+    cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_A8, 1, 1);
+    cairo_t *cr = cairo_create(s);
+    int ok = apply_transforms_from(cr, w, L, def->parent_id, left, origin);
+    if (ok && box_forms_stacking_context(def)) {
+        cairo_matrix_t own;
+        ok = box_transform_matrix(def, left + pb->x, origin + pb->y, pb->w, pb->h, &own,
+                                  (int64_t)(now_ms() - w->page_load_mono_ms));
+        if (ok) cairo_transform(cr, &own);
+    }
+    if (ok) cairo_get_matrix(cr, m);
+    cairo_destroy(cr);
+    cairo_surface_destroy(s);
+    return ok;
+}
+
+/* Maps the window point (*px, *py) into positioned box pb's untransformed layout space, so a hit lands on
+ * what is painted: a `top:50%; translateY(-50%)` login modal took every click half its height too high. */
+int positioned_unproject(const browser_window *w, const rc_layout *L, const bt_positioned *pb,
+                         double left, double origin, double *px, double *py) {
+    cairo_matrix_t m;
+    int any;
+    if (!positioned_matrix(w, L, pb, left, origin, &m, &any)) return 0;
+    if (!any) return 1;
+    if (cairo_matrix_invert(&m) != CAIRO_STATUS_SUCCESS) return 0;
+    cairo_matrix_transform_point(&m, px, py);
+    return 1;
+}
+
 /* Reconciles the cairo overflow clip stack: pops clips that are no longer
  * ancestors of block_id (common-prefix rule), pushes clips for new overflow:
  * hidden ancestors that aren't on the stack yet, outermost first. clip_stack

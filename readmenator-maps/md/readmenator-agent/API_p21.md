@@ -134,23 +134,29 @@ Depends on: `include/url.h`
 - `append_query_encoded` (function) `src/url.c:229` `static int append_query_encoded(char *out, size_t outsz, const char *src)` -- Percent-encodes src into a query value appended to out (space -> '+', every * non-unreserved byte -> %XX).
 - `assumed` (function) `src/url.c:254` `* assumed (the caller already routed whitespace to search). */
 static int looks_like_host(const c...`
-- `build_search` (function) `src/url.c:303` `static url_status build_search(const char *query, char *out, size_t outsz)`
-- `url_omnibox` (function) `src/url.c:309` `url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t outsz)`
-- `host_equals` (function) `src/url.c:378` `static int host_equals(const url_parts *p, const char *want)` -- Any remaining explicit scheme is never executed nor downgraded: search for it * (so "javascript:...", "file:..."...
-- `query_find_q` (function) `src/url.c:393` `static const char *query_find_q(const char *search, size_t len, size_t *vlen)` -- Returns a pointer to the value of the "q" parameter within a "?a=b&q=v&..." search span, with its length in *vlen...
-- `url_search_rewrite` (function) `src/url.c:411` `url_status url_search_rewrite(const char *url, char *out, size_t outsz)`
-- `url_extract_userinfo` (function) `src/url.c:431` `url_status url_extract_userinfo(const char *url, char *out, size_t outsz,
+- `se_of` (function) `src/url.c:312` `static const se_row *se_of(url_search_engine e)`
+- `url_search_endpoint` (function) `src/url.c:316` `const char *url_search_endpoint(url_search_engine e)`
+- `url_search_engine_name` (function) `src/url.c:317` `const char *url_search_engine_name(url_search_engine e)`
+- `url_search_engine_host` (function) `src/url.c:318` `const char *url_search_engine_host(url_search_engine e)`
+- `build_search` (function) `src/url.c:320` `static url_status build_search(url_search_engine e, const char *query, char *out, size_t outsz)`
+- `url_omnibox` (function) `src/url.c:326` `url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t outsz)`
+- `url_omnibox_engine` (function) `src/url.c:330` `url_status url_omnibox_engine(const char *input, url_search_engine e, url_omni_kind *kind,
+      ...`
+- `host_equals` (function) `src/url.c:400` `static int host_equals(const url_parts *p, const char *want)` -- Any remaining explicit scheme is never executed nor downgraded: search for it * (so "javascript:...", "file:..."...
+- `query_find_q` (function) `src/url.c:415` `static const char *query_find_q(const char *search, size_t len, size_t *vlen)` -- Returns a pointer to the value of the "q" parameter within a "?a=b&q=v&..." search span, with its length in *vlen...
+- `url_search_rewrite` (function) `src/url.c:433` `url_status url_search_rewrite(const char *url, char *out, size_t outsz)`
+- `url_extract_userinfo` (function) `src/url.c:453` `url_status url_extract_userinfo(const char *url, char *out, size_t outsz,
                        ...`
-- `url_is_file` (function) `src/url.c:525` `int url_is_file(const char *s)`
-- `url_file_path` (function) `src/url.c:531` `const char *url_file_path(const char *s)`
-- `url_resolve_file` (function) `src/url.c:535` `url_status url_resolve_file(const char *base, const char *ref, char *out, size_t outsz)`
-- `url_split` (function) `src/url.c:584` `url_status url_split(const char *url, url_parts *out)`
-- `copy_bounded` (function) `src/url.c:645` `static url_status copy_bounded(char *out, size_t outsz, const char *a, size_t alen,
+- `url_is_file` (function) `src/url.c:547` `int url_is_file(const char *s)`
+- `url_file_path` (function) `src/url.c:553` `const char *url_file_path(const char *s)`
+- `url_resolve_file` (function) `src/url.c:557` `url_status url_resolve_file(const char *base, const char *ref, char *out, size_t outsz)`
+- `url_split` (function) `src/url.c:606` `url_status url_split(const char *url, url_parts *out)`
+- `copy_bounded` (function) `src/url.c:667` `static url_status copy_bounded(char *out, size_t outsz, const char *a, size_t alen,
              ...`
-- `url_history_target` (function) `src/url.c:654` `url_status url_history_target(const char *base, const char *ref, char *out, size_t outsz)`
-- `url_split_location` (function) `src/url.c:688` `url_status url_split_location(const char *url, url_parts *out)`
-- `url_is_extension` (function) `src/url.c:718` `int url_is_extension(const char *s)`
-- `url_resolve_extension` (function) `src/url.c:725` `url_status url_resolve_extension(const char *base, const char *ref, char *out, size_t outsz)`
+- `url_history_target` (function) `src/url.c:676` `url_status url_history_target(const char *base, const char *ref, char *out, size_t outsz)`
+- `url_split_location` (function) `src/url.c:710` `url_status url_split_location(const char *url, url_parts *out)`
+- `url_is_extension` (function) `src/url.c:740` `int url_is_extension(const char *s)`
+- `url_resolve_extension` (function) `src/url.c:747` `url_status url_resolve_extension(const char *base, const char *ref, char *out, size_t outsz)`
 
 ## src/url_whatwg.c
 Depends on: `include/url.h`, `include/url_whatwg.h`

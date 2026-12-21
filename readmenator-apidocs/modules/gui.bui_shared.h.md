@@ -1,11 +1,11 @@
 # `gui/bui_shared.h`
 
-> Source: [gui/bui_shared.h:1](../../gui/bui_shared.h#L1) | language `h` | coverage 6.8% | [API index](../index.md)
+> Source: [gui/bui_shared.h:1](../../gui/bui_shared.h#L1) | language `h` | coverage 7.2% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`repl_fx`](#repl_fx)
-- **Functions:** [`now_ms`](#now_ms), [`apply_theme`](#apply_theme), [`apply_zoom`](#apply_zoom), [`ensure_buffer`](#ensure_buffer), [`read_file`](#read_file), [`read_file_bounded`](#read_file_bounded), [`build_file_origin`](#build_file_origin), [`build_host_filter`](#build_host_filter), [`build_js_filter`](#build_js_filter), [`build_impersonate_optin`](#build_impersonate_optin), [`freedom_write_dir`](#freedom_write_dir), [`aa_commit`](#aa_commit), [`add_current_host_to_list`](#add_current_host_to_list), [`host_list_edit`](#host_list_edit), [`http_cache_enable`](#http_cache_enable), [`settings_open`](#settings_open), [`settings_free`](#settings_free), [`settings_shown`](#settings_shown), [`settings_paint`](#settings_paint), [`settings_press`](#settings_press), [`settings_hover`](#settings_hover), [`settings_key`](#settings_key), [`settings_focus_search`](#settings_focus_search), [`settings_field`](#settings_field), [`settings_field_changed`](#settings_field_changed), [`load_favorites`](#load_favorites), [`omni_refresh`](#omni_refresh), [`profile_sync`](#profile_sync), [`remember_visit`](#remember_visit), [`bookmark_star_state`](#bookmark_star_state), [`bookmark_toggle_current`](#bookmark_toggle_current), [`init_net_config`](#init_net_config), [`is_https_url`](#is_https_url), [`is_overlay_http_url`](#is_overlay_http_url), [`host_from_url`](#host_from_url), [`toggle_fullscreen`](#toggle_fullscreen), [`input_is_editable`](#input_is_editable), [`free_images`](#free_images), [`find_image`](#find_image), [`free_bg_images`](#free_bg_images), [`find_bg_image`](#find_bg_image), [`repl_edges_x`](#repl_edges_x), [`repl_edges_y`](#repl_edges_y), [`set_packed_rgba`](#set_packed_rgba), [`paint_replaced_frame`](#paint_replaced_frame), [`image_display_size`](#image_display_size), [`image_is_alt_text`](#image_is_alt_text), [`image_alt_flows`](#image_alt_flows), [`placeholder_display_size`](#placeholder_display_size), [`rebuild_inputs`](#rebuild_inputs), [`refresh_inputs`](#refresh_inputs), [`find_input_state`](#find_input_state), [`set_doc`](#set_doc), [`clear_doc`](#clear_doc), [`load_requests_reset`](#load_requests_reset), [`set_cache`](#set_cache), [`img_css_w`](#img_css_w), [`img_css_h`](#img_css_h), [`surface_from_pixels`](#surface_from_pixels), [`apply_auth`](#apply_auth), [`page_policy_host`](#page_policy_host), [`page_host_allowlisted`](#page_host_allowlisted), [`apply_operator_override`](#apply_operator_override), [`net_ctx_lock`](#net_ctx_lock), [`net_ctx_unlock`](#net_ctx_unlock), [`gui_subresource_fetch`](#gui_subresource_fetch), [`gui_net_ctx_free`](#gui_net_ctx_free), [`gui_net_ctx_new`](#gui_net_ctx_new), [`gui_net_ctx_retire`](#gui_net_ctx_retire), [`gui_async_fetch`](#gui_async_fetch), [`gui_image_fetch`](#gui_image_fetch), [`gui_image_fetch_bg`](#gui_image_fetch_bg), [`prepare_fetch`](#prepare_fetch), [`fetch_job_free`](#fetch_job_free), [`nav_supersede`](#nav_supersede), [`fetch_launch`](#fetch_launch), [`memo_surface_free`](#memo_surface_free), [`is_frame_href`](#is_frame_href), [`is_canvas_href`](#is_canvas_href), [`fill_canvas_slot`](#fill_canvas_slot), [`image_ask`](#image_ask), [`load_images`](#load_images), [`load_bg_images`](#load_bg_images), [`page_js_host_allowlisted`](#page_js_host_allowlisted), [`compute_page_js`](#compute_page_js), [`page_trusted`](#page_trusted), [`seed_session_cookies`](#seed_session_cookies), [`gui_seed_extensions`](#gui_seed_extensions), [`seed_local_storage`](#seed_local_storage), [`collect_local_storage`](#collect_local_storage), [`live_release`](#live_release), [`close_page_worker`](#close_page_worker), [`drop_repl_worker`](#drop_repl_worker), [`gui_viewport_w`](#gui_viewport_w), [`gui_viewport_h`](#gui_viewport_h), [`schedule_js_tick`](#schedule_js_tick), [`fonts_drop`](#fonts_drop), [`fonts_sync`](#fonts_sync), [`page_leave`](#page_leave), [`show_images`](#show_images), [`render_apply`](#render_apply), [`render_current_ex`](#render_current_ex), [`load_launch`](#load_launch), [`render_current`](#render_current), [`show_busy`](#show_busy), [`show_fetch_error`](#show_fetch_error), [`identity_commit`](#identity_commit), [`identity_load`](#identity_load), [`do_load`](#do_load), [`tab_save`](#tab_save), [`tab_restore`](#tab_restore), [`tab_ctx_release`](#tab_ctx_release), [`tab_switch`](#tab_switch), [`tab_new`](#tab_new), [`uitab_close`](#uitab_close), [`tab_move`](#tab_move), [`tab_drag_motion`](#tab_drag_motion), [`tab_title`](#tab_title), [`toolbar_top`](#toolbar_top), [`content_geometry`](#content_geometry), [`page_gutter`](#page_gutter), [`content_margin_x`](#content_margin_x), [`content_width`](#content_width), [`html_center_offset`](#html_center_offset), [`scrollbar_metrics`](#scrollbar_metrics), [`scrollbar_drag_to`](#scrollbar_drag_to), [`draw_scrollbar`](#draw_scrollbar), [`resize_edge_at`](#resize_edge_at), [`hot_actionable`](#hot_actionable), [`rc_float_clear`](#rc_float_clear), [`rc_box_is_open`](#rc_box_is_open), [`rc_float_clear_side`](#rc_float_clear_side), [`line_limit`](#line_limit), [`rc_free`](#rc_free), [`snap_to_device`](#snap_to_device), [`print_layout`](#print_layout), [`rc_add_box`](#rc_add_box), [`rc_add_frag`](#rc_add_frag), [`drop_rows_past`](#drop_rows_past), [`clamp_lines`](#clamp_lines), [`rc_add_row`](#rc_add_row), [`content_font_ex`](#content_font_ex), [`content_font`](#content_font), [`set_rgb_alpha`](#set_rgb_alpha), [`utf8_clen`](#utf8_clen), [`measure_slice`](#measure_slice), [`draw_slice`](#draw_slice), [`frag_styled`](#frag_styled), [`styled_advance`](#styled_advance), [`styled_draw`](#styled_draw), [`block_style`](#block_style), [`block_margins`](#block_margins), [`leave_inline_box`](#leave_inline_box), [`flush_line`](#flush_line), [`open_line_height`](#open_line_height), [`open_line`](#open_line), [`flow_emit_frag`](#flow_emit_frag), [`flow_smallcaps_word`](#flow_smallcaps_word), [`svg_intrinsic_size`](#svg_intrinsic_size), [`replaced_is_inline_level`](#replaced_is_inline_level), [`line_mate_box`](#line_mate_box), [`replaced_opens_inline_line`](#replaced_opens_inline_line), [`place_inline_replaced`](#place_inline_replaced), [`shift_relative_images`](#shift_relative_images), [`emit_replaced_row`](#emit_replaced_row), [`block_text_style`](#block_text_style), [`flow_text_block`](#flow_text_block), [`flow_nested_block`](#flow_nested_block), [`css_align_to_bt`](#css_align_to_bt), [`box_edge_px`](#box_edge_px), [`box_pad_px`](#box_pad_px), [`rc_box_copy_decoration`](#rc_box_copy_decoration), [`nested_wrap_outer`](#nested_wrap_outer), [`container_box_of`](#container_box_of), [`empty_atom_outer_w`](#empty_atom_outer_w), [`measure_cell_w`](#measure_cell_w), [`measure_item_w_ex`](#measure_item_w_ex), [`measure_item_w_at`](#measure_item_w_at), [`balanced_wrap_width`](#balanced_wrap_width), [`item_inner_inset`](#item_inner_inset), [`item_inner_inset_max`](#item_inner_inset_max), [`measure_item_content_w`](#measure_item_content_w), [`run_cap_in_box`](#run_cap_in_box), [`run_width_cap`](#run_width_cap), [`def_width_cap`](#def_width_cap), [`def_declared_width`](#def_declared_width), [`cont_gap_px`](#cont_gap_px), [`item_least_w`](#item_least_w), [`item_declared_basis`](#item_declared_basis), [`nested_cont_basis`](#nested_cont_basis), [`flex_item_basis`](#flex_item_basis), [`flex_item_min_main`](#flex_item_min_main), [`box_declared_content_w`](#box_declared_content_w), [`item_segment_end`](#item_segment_end), [`cont_next_item`](#cont_next_item), [`empty_atom_continues_line`](#empty_atom_continues_line), [`close_top_box`](#close_top_box), [`grow_record`](#grow_record), [`grow_container`](#grow_container), [`icon_atom_box`](#icon_atom_box), [`text_atom_continues_line`](#text_atom_continues_line), [`item_at_level`](#item_at_level), [`child_cont_at_level`](#child_cont_at_level), [`cont_in_view`](#cont_in_view), [`root_cont_of`](#root_cont_of), [`collapse_into_parent`](#collapse_into_parent), [`box_under`](#box_under), [`box_inside_item`](#box_inside_item), [`root_cont_in`](#root_cont_in), [`item_order_at`](#item_order_at), [`block_leaves_flow`](#block_leaves_flow), [`item_segments_basis`](#item_segments_basis), [`table_solve`](#table_solve), [`layout_container`](#layout_container), [`box_line_visible`](#box_line_visible), [`close_all_boxes`](#close_all_boxes), [`rc_box_context`](#rc_box_context), [`box_path_has`](#box_path_has), [`deepest_open_on_path`](#deepest_open_on_path), [`float_in_pulled_column`](#float_in_pulled_column), [`float_item_stop`](#float_item_stop), [`float_founder_box`](#float_founder_box), [`defer_key_block`](#defer_key_block), [`defer_split`](#defer_split), [`float_group_pref_w`](#float_group_pref_w), [`float_founder_edges`](#float_founder_edges), [`run_width_in_float`](#run_width_in_float), [`defer_flush`](#defer_flush), [`blank_gap_run`](#blank_gap_run), [`float_gap_end`](#float_gap_end), [`layout_bfc`](#layout_bfc), [`one`](#one), [`place_line_atom`](#place_line_atom), [`atom_edges`](#atom_edges), [`atom_outer_width`](#atom_outer_width), [`holds`](#holds), [`nested_stop`](#nested_stop), [`box_shrink_width`](#box_shrink_width), [`reconcile_boxes_below`](#reconcile_boxes_below), [`reconcile_nested_run`](#reconcile_nested_run), [`reconcile_boxes`](#reconcile_boxes), [`oof_static_note`](#oof_static_note), [`flex_container_of`](#flex_container_of), [`oof_static_shift`](#oof_static_shift), [`oof_static_xy`](#oof_static_xy), [`band_common_box`](#band_common_box), [`band_shared_box`](#band_shared_box), [`runs_share_float`](#runs_share_float), [`layout_float_band`](#layout_float_band), [`layout_doc`](#layout_doc), [`position_doc`](#position_doc), [`defer_root_of`](#defer_root_of), [`defer_wants`](#defer_wants), [`input_box_width`](#input_box_width), [`input_field_width`](#input_field_width), [`field_chars_width`](#field_chars_width), [`field_text_height`](#field_text_height), [`select_box_width`](#select_box_width), [`control_content_width`](#control_content_width), [`control_atom_box`](#control_atom_box), [`control_atom_width`](#control_atom_width), [`control_pad`](#control_pad), [`control_font`](#control_font), [`button_box_width`](#button_box_width), [`draw_input_row`](#draw_input_row), [`blit_image_box`](#blit_image_box), [`image_row_rect`](#image_row_rect), [`paint_image_row`](#paint_image_row), [`video_stop`](#video_stop), [`video_read_frame`](#video_read_frame), [`video_play`](#video_play), [`video_seek_to`](#video_seek_to), [`video_position_s`](#video_position_s), [`video_toggle_pause`](#video_toggle_pause), [`mse_for_tab`](#mse_for_tab), [`mse_for_frame`](#mse_for_frame), [`mse_close_frame`](#mse_close_frame), [`video_display_size`](#video_display_size), [`video_row_rect`](#video_row_rect), [`paint_mse_frame`](#paint_mse_frame), [`mse_timeout`](#mse_timeout), [`mse_step`](#mse_step), [`blit_video_frame`](#blit_video_frame), [`paint_video_row`](#paint_video_row), [`row_line_slack`](#row_line_slack), [`row_align_offset`](#row_align_offset), [`align_inline_boxes`](#align_inline_boxes), [`row_justify_gap`](#row_justify_gap), [`box_path4`](#box_path4), [`box_path`](#box_path), [`box_ink_reach`](#box_ink_reach), [`bui_linear_grad`](#bui_linear_grad), [`border_default_color`](#border_default_color), [`paint_box_borders`](#paint_box_borders), [`paint_box_decoration`](#paint_box_decoration), [`fip_clear_hits`](#fip_clear_hits), [`fip_sync`](#fip_sync), [`fip_reveal`](#fip_reveal), [`paint_content_row`](#paint_content_row), [`paint_content_row_ex`](#paint_content_row_ex), [`ov_box_clips`](#ov_box_clips), [`box_is_transformed`](#box_is_transformed), [`box_transform_matrix`](#box_transform_matrix), [`repl_fx_begin`](#repl_fx_begin), [`repl_fx_end`](#repl_fx_end), [`width`](#width), [`repl_row_shift`](#repl_row_shift), [`valign_note_frag`](#valign_note_frag), [`valign_extend_line`](#valign_extend_line), [`valign_place_line`](#valign_place_line), [`valign_in_atom`](#valign_in_atom), [`valign_feed_parent`](#valign_feed_parent), [`valign_raise_atom`](#valign_raise_atom), [`valign_ibox_offset`](#valign_ibox_offset), [`valign_offset_line`](#valign_offset_line), [`valign_ibox_raise`](#valign_ibox_raise), [`repl_ascent`](#repl_ascent), [`paint_svg_box`](#paint_svg_box), [`ov_collect_chain`](#ov_collect_chain), [`row_owner_block_id`](#row_owner_block_id), [`ov_reconcile`](#ov_reconcile), [`box_forms_stacking_context`](#box_forms_stacking_context), [`bui_paint_backdrop_blur`](#bui_paint_backdrop_blur), [`flow_row_transparent`](#flow_row_transparent), [`flow_group_open`](#flow_group_open), [`flow_group_open_self`](#flow_group_open_self), [`flow_group_close`](#flow_group_close), [`bui_pop_group_composite`](#bui_pop_group_composite), [`paint_box_decoration_grouped`](#paint_box_decoration_grouped), [`paint_box_and_direct_rows`](#paint_box_and_direct_rows), [`negz_owner_box`](#negz_owner_box), [`pinned_dy_at`](#pinned_dy_at), [`box_within`](#box_within), [`paint_oof_sub`](#paint_oof_sub), [`paint_positioned_one`](#paint_positioned_one), [`paint_owned_negz`](#paint_owned_negz), [`paint_nested_children`](#paint_nested_children), [`geom_from_layout`](#geom_from_layout), [`paint_canvas_background`](#paint_canvas_background), [`paint_positioned_layer`](#paint_positioned_layer), [`gui_prof_now_ms`](#gui_prof_now_ms), [`gui_prof_log`](#gui_prof_log), [`layout_for_frame`](#layout_for_frame), [`layout_cache_free`](#layout_cache_free), [`paint_structured`](#paint_structured), [`export_pdf`](#export_pdf), [`png_content_box`](#png_content_box), [`live_frame_view`](#live_frame_view), [`fill_frame_slot`](#fill_frame_slot), [`refresh_canvas_slots`](#refresh_canvas_slots), [`images_land`](#images_land), [`refresh_frame_images`](#refresh_frame_images), [`frame_view_size`](#frame_view_size), [`blit_frame_box`](#blit_frame_box), [`repaint_frames_of`](#repaint_frames_of), [`export_png`](#export_png), [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`link_at_point`](#link_at_point), [`video_at_point`](#video_at_point), [`cursor_at_point`](#cursor_at_point), [`submit_proxy_for_box`](#submit_proxy_for_box), [`frames_after_input`](#frames_after_input), [`frame_press`](#frame_press), [`frame_capture_move`](#frame_capture_move), [`frame_hover`](#frame_hover), [`frame_capture_release`](#frame_capture_release), [`scroll_apply_request`](#scroll_apply_request), [`url_fragment`](#url_fragment), [`scroll_to_url_fragment`](#scroll_to_url_fragment), [`frag_hold_check`](#frag_hold_check), [`navigate_fragment_ex`](#navigate_fragment_ex), [`navigate_fragment`](#navigate_fragment), [`js_same_doc_fragment`](#js_same_doc_fragment), [`open_internal`](#open_internal), [`open_link_background`](#open_link_background), [`set_page_url`](#set_page_url), [`gui_ws_emit`](#gui_ws_emit), [`frames_drain`](#frames_drain), [`ws_apply_ops`](#ws_apply_ops), [`apply_history_ops`](#apply_history_ops), [`history_step`](#history_step), [`tab_index_of_uid`](#tab_index_of_uid), [`win_enqueue`](#win_enqueue), [`win_background_ticks`](#win_background_ticks), [`win_drain`](#win_drain), [`ext_bg_start`](#ext_bg_start), [`ext_bg_stop`](#ext_bg_stop), [`ext_storage_flush`](#ext_storage_flush), [`ext_route_page`](#ext_route_page), [`ext_from_bg`](#ext_from_bg), [`ext_action_count`](#ext_action_count), [`ext_grant_active`](#ext_grant_active), [`ext_action_name`](#ext_action_name), [`ext_panel_action`](#ext_panel_action), [`ext_panel_open`](#ext_panel_open), [`ext_panel_close`](#ext_panel_close), [`ext_panel_owns`](#ext_panel_owns), [`ext_panel_event`](#ext_panel_event), [`ext_panel_timeout`](#ext_panel_timeout), [`ext_panel_step`](#ext_panel_step), [`ext_panel_press`](#ext_panel_press), [`ext_panel_paint`](#ext_panel_paint), [`ext_view_surface`](#ext_view_surface), [`ext_window_gone`](#ext_window_gone), [`ext_page_index`](#ext_page_index), [`apply_click_result`](#apply_click_result), [`focus_follow_page`](#focus_follow_page), [`input_pump`](#input_pump), [`input_post`](#input_post), [`key_wait_step`](#key_wait_step), [`on_tab_async`](#on_tab_async), [`settle_page`](#settle_page), [`dispatch_click`](#dispatch_click), [`input_in_layout`](#input_in_layout), [`input_at_point`](#input_at_point), [`do_submit_post`](#do_submit_post), [`do_load_as`](#do_load_as), [`save_current_page`](#save_current_page), [`preview_drop`](#preview_drop), [`preview_step`](#preview_step), [`deliver_fetch_result`](#deliver_fetch_result), [`drain_fetch_results`](#drain_fetch_results), [`click_control`](#click_control), [`toggle_choice`](#toggle_choice), [`submit_form`](#submit_form), [`submit_form_now`](#submit_form_now), [`toggle_reader`](#toggle_reader), [`reopen_closed_tab`](#reopen_closed_tab), [`open_site_panel`](#open_site_panel), [`menu_activate`](#menu_activate), [`site_panel_now`](#site_panel_now), [`site_panel_act`](#site_panel_act), [`chrome_view_fill`](#chrome_view_fill), [`redraw`](#redraw), [`update_hover`](#update_hover), [`con_count`](#con_count), [`con_at`](#con_at), [`con_overflow`](#con_overflow), [`freebug_redraw`](#freebug_redraw), [`freebug_show`](#freebug_show), [`freebug_toggle`](#freebug_toggle), [`freebug_destroy`](#freebug_destroy), [`freebug_owns_surface`](#freebug_owns_surface), [`freebug_is_open`](#freebug_is_open), [`freebug_panes_invalidate`](#freebug_panes_invalidate), [`freebug_handle_key`](#freebug_handle_key), [`freebug_pointer_button`](#freebug_pointer_button), [`freebug_pointer_motion`](#freebug_pointer_motion), [`freebug_pointer_axis`](#freebug_pointer_axis), [`stop_loading`](#stop_loading), [`load_current`](#load_current), [`go_omnibox`](#go_omnibox), [`scroll_line_px`](#scroll_line_px), [`scroll_max`](#scroll_max), [`scroll_goal`](#scroll_goal), [`scroll_animate_to_ms`](#scroll_animate_to_ms), [`scroll_animate_to`](#scroll_animate_to), [`freebug_copy_console`](#freebug_copy_console), [`dispatch_js_event`](#dispatch_js_event), [`dispatch_mouse_event`](#dispatch_mouse_event), [`held`](#held), [`fip_open_bar`](#fip_open_bar), [`fip_close_bar`](#fip_close_bar), [`fip_click`](#fip_click), [`page_key_default`](#page_key_default), [`key_repeat_fire`](#key_repeat_fire)
+- **Functions:** [`now_ms`](#now_ms), [`apply_theme`](#apply_theme), [`apply_zoom`](#apply_zoom), [`ensure_buffer`](#ensure_buffer), [`read_file`](#read_file), [`read_file_bounded`](#read_file_bounded), [`build_file_origin`](#build_file_origin), [`build_host_filter`](#build_host_filter), [`build_js_filter`](#build_js_filter), [`build_impersonate_optin`](#build_impersonate_optin), [`freedom_write_dir`](#freedom_write_dir), [`aa_commit`](#aa_commit), [`add_current_host_to_list`](#add_current_host_to_list), [`host_list_edit`](#host_list_edit), [`http_cache_enable`](#http_cache_enable), [`settings_open`](#settings_open), [`settings_free`](#settings_free), [`settings_shown`](#settings_shown), [`settings_paint`](#settings_paint), [`settings_press`](#settings_press), [`settings_hover`](#settings_hover), [`settings_key`](#settings_key), [`settings_focus_search`](#settings_focus_search), [`settings_field`](#settings_field), [`settings_field_changed`](#settings_field_changed), [`load_favorites`](#load_favorites), [`omni_refresh`](#omni_refresh), [`profile_sync`](#profile_sync), [`remember_visit`](#remember_visit), [`bookmark_star_state`](#bookmark_star_state), [`bookmark_toggle_current`](#bookmark_toggle_current), [`init_net_config`](#init_net_config), [`is_https_url`](#is_https_url), [`is_overlay_http_url`](#is_overlay_http_url), [`host_from_url`](#host_from_url), [`toggle_fullscreen`](#toggle_fullscreen), [`input_is_editable`](#input_is_editable), [`free_images`](#free_images), [`find_image`](#find_image), [`free_bg_images`](#free_bg_images), [`find_bg_image`](#find_bg_image), [`repl_edges_x`](#repl_edges_x), [`repl_edges_y`](#repl_edges_y), [`set_packed_rgba`](#set_packed_rgba), [`paint_replaced_frame`](#paint_replaced_frame), [`image_display_size`](#image_display_size), [`image_is_alt_text`](#image_is_alt_text), [`image_alt_flows`](#image_alt_flows), [`placeholder_display_size`](#placeholder_display_size), [`rebuild_inputs`](#rebuild_inputs), [`refresh_inputs`](#refresh_inputs), [`find_input_state`](#find_input_state), [`set_doc`](#set_doc), [`clear_doc`](#clear_doc), [`load_requests_reset`](#load_requests_reset), [`set_cache`](#set_cache), [`img_css_w`](#img_css_w), [`img_css_h`](#img_css_h), [`surface_from_pixels`](#surface_from_pixels), [`apply_auth`](#apply_auth), [`page_policy_host`](#page_policy_host), [`page_host_allowlisted`](#page_host_allowlisted), [`apply_operator_override`](#apply_operator_override), [`net_ctx_lock`](#net_ctx_lock), [`net_ctx_unlock`](#net_ctx_unlock), [`gui_subresource_fetch`](#gui_subresource_fetch), [`gui_net_ctx_free`](#gui_net_ctx_free), [`gui_net_ctx_new`](#gui_net_ctx_new), [`gui_net_ctx_retire`](#gui_net_ctx_retire), [`gui_async_fetch`](#gui_async_fetch), [`gui_image_fetch`](#gui_image_fetch), [`gui_image_fetch_bg`](#gui_image_fetch_bg), [`prepare_fetch`](#prepare_fetch), [`fetch_job_free`](#fetch_job_free), [`nav_supersede`](#nav_supersede), [`fetch_launch`](#fetch_launch), [`memo_surface_free`](#memo_surface_free), [`is_frame_href`](#is_frame_href), [`is_canvas_href`](#is_canvas_href), [`fill_canvas_slot`](#fill_canvas_slot), [`image_ask`](#image_ask), [`load_images`](#load_images), [`load_bg_images`](#load_bg_images), [`page_js_host_allowlisted`](#page_js_host_allowlisted), [`compute_page_js`](#compute_page_js), [`page_trusted`](#page_trusted), [`seed_session_cookies`](#seed_session_cookies), [`gui_seed_extensions`](#gui_seed_extensions), [`seed_local_storage`](#seed_local_storage), [`collect_local_storage`](#collect_local_storage), [`live_release`](#live_release), [`close_page_worker`](#close_page_worker), [`drop_repl_worker`](#drop_repl_worker), [`gui_viewport_w`](#gui_viewport_w), [`gui_viewport_h`](#gui_viewport_h), [`schedule_js_tick`](#schedule_js_tick), [`fonts_drop`](#fonts_drop), [`fonts_sync`](#fonts_sync), [`page_leave`](#page_leave), [`show_images`](#show_images), [`render_apply`](#render_apply), [`render_current_ex`](#render_current_ex), [`load_launch`](#load_launch), [`render_current`](#render_current), [`show_busy`](#show_busy), [`show_fetch_error`](#show_fetch_error), [`identity_commit`](#identity_commit), [`identity_load`](#identity_load), [`do_load`](#do_load), [`tab_save`](#tab_save), [`tab_restore`](#tab_restore), [`tab_ctx_release`](#tab_ctx_release), [`tab_switch`](#tab_switch), [`tab_new`](#tab_new), [`uitab_close`](#uitab_close), [`tab_move`](#tab_move), [`tab_drag_motion`](#tab_drag_motion), [`tab_title`](#tab_title), [`toolbar_top`](#toolbar_top), [`content_geometry`](#content_geometry), [`page_gutter`](#page_gutter), [`content_margin_x`](#content_margin_x), [`content_width`](#content_width), [`html_center_offset`](#html_center_offset), [`scrollbar_metrics`](#scrollbar_metrics), [`scrollbar_drag_to`](#scrollbar_drag_to), [`draw_scrollbar`](#draw_scrollbar), [`resize_edge_at`](#resize_edge_at), [`hot_actionable`](#hot_actionable), [`rc_float_clear`](#rc_float_clear), [`rc_box_is_open`](#rc_box_is_open), [`rc_float_clear_side`](#rc_float_clear_side), [`line_limit`](#line_limit), [`rc_free`](#rc_free), [`snap_to_device`](#snap_to_device), [`print_layout`](#print_layout), [`rc_add_box`](#rc_add_box), [`rc_add_frag`](#rc_add_frag), [`drop_rows_past`](#drop_rows_past), [`clamp_lines`](#clamp_lines), [`rc_add_row`](#rc_add_row), [`content_font_ex`](#content_font_ex), [`content_font`](#content_font), [`set_rgb_alpha`](#set_rgb_alpha), [`utf8_clen`](#utf8_clen), [`measure_slice`](#measure_slice), [`draw_slice`](#draw_slice), [`frag_styled`](#frag_styled), [`styled_advance`](#styled_advance), [`styled_draw`](#styled_draw), [`block_style`](#block_style), [`block_margins`](#block_margins), [`leave_inline_box`](#leave_inline_box), [`flush_line`](#flush_line), [`open_line_height`](#open_line_height), [`open_line`](#open_line), [`flow_emit_frag`](#flow_emit_frag), [`flow_smallcaps_word`](#flow_smallcaps_word), [`svg_intrinsic_size`](#svg_intrinsic_size), [`svg_pct_height`](#svg_pct_height), [`replaced_is_inline_level`](#replaced_is_inline_level), [`line_mate_box`](#line_mate_box), [`replaced_opens_inline_line`](#replaced_opens_inline_line), [`place_inline_replaced`](#place_inline_replaced), [`shift_relative_images`](#shift_relative_images), [`emit_replaced_row`](#emit_replaced_row), [`block_text_style`](#block_text_style), [`flow_text_block`](#flow_text_block), [`flow_nested_block`](#flow_nested_block), [`css_align_to_bt`](#css_align_to_bt), [`box_edge_px`](#box_edge_px), [`box_pad_px`](#box_pad_px), [`rc_box_copy_decoration`](#rc_box_copy_decoration), [`nested_wrap_outer`](#nested_wrap_outer), [`container_box_of`](#container_box_of), [`empty_atom_outer_w`](#empty_atom_outer_w), [`measure_cell_w`](#measure_cell_w), [`measure_item_w_ex`](#measure_item_w_ex), [`measure_item_w_at`](#measure_item_w_at), [`balanced_wrap_width`](#balanced_wrap_width), [`item_inner_inset`](#item_inner_inset), [`item_inner_inset_max`](#item_inner_inset_max), [`measure_item_content_w`](#measure_item_content_w), [`run_cap_in_box`](#run_cap_in_box), [`run_width_cap`](#run_width_cap), [`def_width_cap`](#def_width_cap), [`def_declared_width`](#def_declared_width), [`cont_gap_px`](#cont_gap_px), [`item_least_w`](#item_least_w), [`item_declared_basis`](#item_declared_basis), [`nested_cont_basis`](#nested_cont_basis), [`flex_item_basis`](#flex_item_basis), [`flex_item_min_main`](#flex_item_min_main), [`box_declared_content_w`](#box_declared_content_w), [`item_segment_end`](#item_segment_end), [`cont_next_item`](#cont_next_item), [`empty_atom_continues_line`](#empty_atom_continues_line), [`close_top_box`](#close_top_box), [`grow_record`](#grow_record), [`grow_container`](#grow_container), [`icon_atom_box`](#icon_atom_box), [`text_atom_continues_line`](#text_atom_continues_line), [`item_at_level`](#item_at_level), [`child_cont_at_level`](#child_cont_at_level), [`cont_in_view`](#cont_in_view), [`root_cont_of`](#root_cont_of), [`collapse_into_parent`](#collapse_into_parent), [`box_under`](#box_under), [`box_inside_item`](#box_inside_item), [`root_cont_in`](#root_cont_in), [`item_order_at`](#item_order_at), [`block_leaves_flow`](#block_leaves_flow), [`item_segments_basis`](#item_segments_basis), [`table_solve`](#table_solve), [`layout_container`](#layout_container), [`box_line_visible`](#box_line_visible), [`close_all_boxes`](#close_all_boxes), [`rc_box_context`](#rc_box_context), [`box_path_has`](#box_path_has), [`deepest_open_on_path`](#deepest_open_on_path), [`float_in_pulled_column`](#float_in_pulled_column), [`float_item_stop`](#float_item_stop), [`float_founder_box`](#float_founder_box), [`defer_key_block`](#defer_key_block), [`defer_split`](#defer_split), [`float_group_pref_w`](#float_group_pref_w), [`float_founder_edges`](#float_founder_edges), [`run_width_in_float`](#run_width_in_float), [`defer_flush`](#defer_flush), [`blank_gap_run`](#blank_gap_run), [`float_gap_end`](#float_gap_end), [`layout_bfc`](#layout_bfc), [`one`](#one), [`place_line_atom`](#place_line_atom), [`atom_edges`](#atom_edges), [`atom_outer_width`](#atom_outer_width), [`holds`](#holds), [`nested_stop`](#nested_stop), [`box_shrink_width`](#box_shrink_width), [`reconcile_boxes_below`](#reconcile_boxes_below), [`reconcile_nested_run`](#reconcile_nested_run), [`reconcile_boxes`](#reconcile_boxes), [`oof_static_note`](#oof_static_note), [`flex_container_of`](#flex_container_of), [`oof_static_shift`](#oof_static_shift), [`oof_static_xy`](#oof_static_xy), [`band_common_box`](#band_common_box), [`band_shared_box`](#band_shared_box), [`runs_share_float`](#runs_share_float), [`layout_float_band`](#layout_float_band), [`layout_doc`](#layout_doc), [`position_doc`](#position_doc), [`defer_root_of`](#defer_root_of), [`defer_wants`](#defer_wants), [`input_box_width`](#input_box_width), [`input_field_width`](#input_field_width), [`field_chars_width`](#field_chars_width), [`field_text_height`](#field_text_height), [`select_box_width`](#select_box_width), [`control_content_width`](#control_content_width), [`control_atom_box`](#control_atom_box), [`control_atom_width`](#control_atom_width), [`control_pad`](#control_pad), [`control_font`](#control_font), [`button_box_width`](#button_box_width), [`draw_input_row`](#draw_input_row), [`blit_image_box`](#blit_image_box), [`image_row_rect`](#image_row_rect), [`paint_image_row`](#paint_image_row), [`video_stop`](#video_stop), [`video_read_frame`](#video_read_frame), [`video_play`](#video_play), [`video_seek_to`](#video_seek_to), [`video_position_s`](#video_position_s), [`video_toggle_pause`](#video_toggle_pause), [`mse_for_tab`](#mse_for_tab), [`mse_for_frame`](#mse_for_frame), [`mse_close_frame`](#mse_close_frame), [`video_display_size`](#video_display_size), [`video_row_rect`](#video_row_rect), [`paint_mse_frame`](#paint_mse_frame), [`mse_timeout`](#mse_timeout), [`mse_step`](#mse_step), [`blit_video_frame`](#blit_video_frame), [`paint_video_row`](#paint_video_row), [`row_line_slack`](#row_line_slack), [`row_align_offset`](#row_align_offset), [`align_inline_boxes`](#align_inline_boxes), [`row_justify_gap`](#row_justify_gap), [`box_path4`](#box_path4), [`box_path`](#box_path), [`box_ink_reach`](#box_ink_reach), [`bui_linear_grad`](#bui_linear_grad), [`border_default_color`](#border_default_color), [`paint_box_borders`](#paint_box_borders), [`paint_box_decoration`](#paint_box_decoration), [`fip_clear_hits`](#fip_clear_hits), [`fip_sync`](#fip_sync), [`fip_reveal`](#fip_reveal), [`paint_content_row`](#paint_content_row), [`paint_content_row_ex`](#paint_content_row_ex), [`ov_box_clips`](#ov_box_clips), [`box_is_transformed`](#box_is_transformed), [`box_transform_matrix`](#box_transform_matrix), [`repl_fx_begin`](#repl_fx_begin), [`repl_fx_end`](#repl_fx_end), [`width`](#width), [`repl_row_shift`](#repl_row_shift), [`valign_note_frag`](#valign_note_frag), [`valign_extend_line`](#valign_extend_line), [`valign_place_line`](#valign_place_line), [`valign_in_atom`](#valign_in_atom), [`valign_feed_parent`](#valign_feed_parent), [`valign_raise_atom`](#valign_raise_atom), [`valign_ibox_offset`](#valign_ibox_offset), [`valign_offset_line`](#valign_offset_line), [`valign_ibox_raise`](#valign_ibox_raise), [`repl_ascent`](#repl_ascent), [`paint_svg_box`](#paint_svg_box), [`ov_collect_chain`](#ov_collect_chain), [`row_owner_block_id`](#row_owner_block_id), [`ov_reconcile`](#ov_reconcile), [`box_forms_stacking_context`](#box_forms_stacking_context), [`bui_paint_backdrop_blur`](#bui_paint_backdrop_blur), [`flow_row_transparent`](#flow_row_transparent), [`flow_group_open`](#flow_group_open), [`flow_group_open_self`](#flow_group_open_self), [`flow_group_close`](#flow_group_close), [`bui_pop_group_composite`](#bui_pop_group_composite), [`paint_box_decoration_grouped`](#paint_box_decoration_grouped), [`paint_box_and_direct_rows`](#paint_box_and_direct_rows), [`negz_owner_box`](#negz_owner_box), [`pinned_dy_at`](#pinned_dy_at), [`positioned_matrix`](#positioned_matrix), [`positioned_unproject`](#positioned_unproject), [`box_within`](#box_within), [`paint_oof_sub`](#paint_oof_sub), [`paint_positioned_one`](#paint_positioned_one), [`paint_owned_negz`](#paint_owned_negz), [`paint_nested_children`](#paint_nested_children), [`geom_from_layout`](#geom_from_layout), [`paint_canvas_background`](#paint_canvas_background), [`paint_positioned_layer`](#paint_positioned_layer), [`gui_prof_now_ms`](#gui_prof_now_ms), [`gui_prof_log`](#gui_prof_log), [`layout_for_frame`](#layout_for_frame), [`layout_cache_free`](#layout_cache_free), [`paint_structured`](#paint_structured), [`export_pdf`](#export_pdf), [`png_content_box`](#png_content_box), [`live_frame_view`](#live_frame_view), [`fill_frame_slot`](#fill_frame_slot), [`refresh_canvas_slots`](#refresh_canvas_slots), [`images_land`](#images_land), [`refresh_frame_images`](#refresh_frame_images), [`frame_view_size`](#frame_view_size), [`blit_frame_box`](#blit_frame_box), [`repaint_frames_of`](#repaint_frames_of), [`export_png`](#export_png), [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`link_at_point`](#link_at_point), [`video_at_point`](#video_at_point), [`cursor_at_point`](#cursor_at_point), [`submit_proxy_for_box`](#submit_proxy_for_box), [`frames_after_input`](#frames_after_input), [`frame_press`](#frame_press), [`frame_capture_move`](#frame_capture_move), [`frame_hover`](#frame_hover), [`frame_capture_release`](#frame_capture_release), [`scroll_apply_request`](#scroll_apply_request), [`url_fragment`](#url_fragment), [`scroll_to_url_fragment`](#scroll_to_url_fragment), [`frag_hold_check`](#frag_hold_check), [`navigate_fragment_ex`](#navigate_fragment_ex), [`navigate_fragment`](#navigate_fragment), [`js_same_doc_fragment`](#js_same_doc_fragment), [`open_internal`](#open_internal), [`open_link_background`](#open_link_background), [`set_page_url`](#set_page_url), [`gui_ws_emit`](#gui_ws_emit), [`frames_drain`](#frames_drain), [`ws_apply_ops`](#ws_apply_ops), [`apply_history_ops`](#apply_history_ops), [`history_step`](#history_step), [`tab_index_of_uid`](#tab_index_of_uid), [`win_enqueue`](#win_enqueue), [`win_background_ticks`](#win_background_ticks), [`win_drain`](#win_drain), [`ext_bg_start`](#ext_bg_start), [`ext_bg_stop`](#ext_bg_stop), [`ext_storage_flush`](#ext_storage_flush), [`ext_route_page`](#ext_route_page), [`ext_from_bg`](#ext_from_bg), [`ext_action_count`](#ext_action_count), [`ext_grant_active`](#ext_grant_active), [`ext_action_name`](#ext_action_name), [`ext_panel_action`](#ext_panel_action), [`ext_panel_open`](#ext_panel_open), [`ext_panel_close`](#ext_panel_close), [`ext_panel_owns`](#ext_panel_owns), [`ext_panel_event`](#ext_panel_event), [`ext_panel_timeout`](#ext_panel_timeout), [`ext_panel_step`](#ext_panel_step), [`ext_panel_press`](#ext_panel_press), [`ext_panel_paint`](#ext_panel_paint), [`ext_view_surface`](#ext_view_surface), [`ext_window_gone`](#ext_window_gone), [`ext_page_index`](#ext_page_index), [`apply_click_result`](#apply_click_result), [`focus_follow_page`](#focus_follow_page), [`input_pump`](#input_pump), [`input_post`](#input_post), [`key_wait_step`](#key_wait_step), [`on_tab_async`](#on_tab_async), [`settle_page`](#settle_page), [`dispatch_click`](#dispatch_click), [`input_in_layout`](#input_in_layout), [`input_at_point`](#input_at_point), [`do_submit_post`](#do_submit_post), [`do_load_as`](#do_load_as), [`save_current_page`](#save_current_page), [`preview_drop`](#preview_drop), [`preview_step`](#preview_step), [`deliver_fetch_result`](#deliver_fetch_result), [`drain_fetch_results`](#drain_fetch_results), [`click_control`](#click_control), [`toggle_choice`](#toggle_choice), [`submit_form`](#submit_form), [`submit_form_now`](#submit_form_now), [`toggle_reader`](#toggle_reader), [`reopen_closed_tab`](#reopen_closed_tab), [`open_site_panel`](#open_site_panel), [`menu_activate`](#menu_activate), [`site_panel_now`](#site_panel_now), [`site_panel_act`](#site_panel_act), [`chrome_view_fill`](#chrome_view_fill), [`redraw`](#redraw), [`update_hover`](#update_hover), [`con_count`](#con_count), [`con_at`](#con_at), [`con_overflow`](#con_overflow), [`freebug_redraw`](#freebug_redraw), [`freebug_show`](#freebug_show), [`freebug_toggle`](#freebug_toggle), [`freebug_destroy`](#freebug_destroy), [`freebug_owns_surface`](#freebug_owns_surface), [`freebug_is_open`](#freebug_is_open), [`freebug_panes_invalidate`](#freebug_panes_invalidate), [`freebug_handle_key`](#freebug_handle_key), [`freebug_pointer_button`](#freebug_pointer_button), [`freebug_pointer_motion`](#freebug_pointer_motion), [`freebug_pointer_axis`](#freebug_pointer_axis), [`stop_loading`](#stop_loading), [`load_current`](#load_current), [`go_omnibox`](#go_omnibox), [`scroll_line_px`](#scroll_line_px), [`scroll_max`](#scroll_max), [`scroll_goal`](#scroll_goal), [`scroll_animate_to_ms`](#scroll_animate_to_ms), [`scroll_animate_to`](#scroll_animate_to), [`freebug_copy_console`](#freebug_copy_console), [`dispatch_js_event`](#dispatch_js_event), [`dispatch_mouse_event`](#dispatch_mouse_event), [`held`](#held), [`fip_open_bar`](#fip_open_bar), [`fip_close_bar`](#fip_close_bar), [`fip_click`](#fip_click), [`page_key_default`](#page_key_default), [`key_repeat_fire`](#key_repeat_fire)
 - **Variables:** [`fb_buffer_listener`](#fb_buffer_listener), [`g_operator_insecure`](#g_operator_insecure), [`g_net_closed`](#g_net_closed), [`FLOW_ELLIPSIS`](#flow_ellipsis), [`bui_mask_cache_key`](#bui_mask_cache_key), [`wm_base_listener`](#wm_base_listener), [`xdg_surface_listener`](#xdg_surface_listener), [`toplevel_listener`](#toplevel_listener), [`deco_listener`](#deco_listener), [`data_device_listener`](#data_device_listener), [`keyboard_listener`](#keyboard_listener)
 
 ## Structs
@@ -14,7 +14,7 @@
 
 ### `repl_fx`
 
-`struct` `const` | [gui/bui_shared.h:491](../../gui/bui_shared.h#L491)
+`struct` `const` | [gui/bui_shared.h:492](../../gui/bui_shared.h#L492)
 
 ```c
 typedef struct repl_fx { const pv_box_def *def; rc_box box; } repl_fx;
@@ -38,7 +38,7 @@ uint64_t now_ms(void);
 
 **Returns:** `uint64_t`
 
-*Called by:* [`chrome_view_fill`](gui.bui_events.c.md#chrome_view_fill), [`deliver_fetch_result`](gui.bui_events.c.md#deliver_fetch_result), [`redraw`](gui.bui_events.c.md#redraw), [`reopen_closed_tab`](gui.bui_events.c.md#reopen_closed_tab), [`save_current_page`](gui.bui_events.c.md#save_current_page), [`submit_form_now`](gui.bui_events.c.md#submit_form_now), [`toggle_reader`](gui.bui_events.c.md#toggle_reader), [`blit_frame_box`](gui.bui_export.c.md#blit_frame_box), [`export_pdf`](gui.bui_export.c.md#export_pdf), [`export_png`](gui.bui_export.c.md#export_png), [`fill_frame_slot`](gui.bui_export.c.md#fill_frame_slot), [`schedule_js_tick`](gui.bui_fetch.c.md#schedule_js_tick) and 22 more
+*Called by:* [`chrome_view_fill`](gui.bui_events.c.md#chrome_view_fill), [`deliver_fetch_result`](gui.bui_events.c.md#deliver_fetch_result), [`redraw`](gui.bui_events.c.md#redraw), [`reopen_closed_tab`](gui.bui_events.c.md#reopen_closed_tab), [`save_current_page`](gui.bui_events.c.md#save_current_page), [`submit_form_now`](gui.bui_events.c.md#submit_form_now), [`toggle_reader`](gui.bui_events.c.md#toggle_reader), [`blit_frame_box`](gui.bui_export.c.md#blit_frame_box), [`export_pdf`](gui.bui_export.c.md#export_pdf), [`export_png`](gui.bui_export.c.md#export_png), [`fill_frame_slot`](gui.bui_export.c.md#fill_frame_slot), [`schedule_js_tick`](gui.bui_fetch.c.md#schedule_js_tick) and 23 more
 
 ---
 
@@ -3488,11 +3488,32 @@ void svg_intrinsic_size(const rd_block *b, double *out_w, double *out_h);
 
 ---
 
+<a id="svg_pct_height"></a>
+
+### `svg_pct_height`
+
+`function` | [gui/bui_shared.h:232](../../gui/bui_shared.h#L232)
+
+```c
+int svg_pct_height(const rd_doc *doc, const rd_block *b);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `doc` | `rd_doc *` |  |  |
+| `b` | `rd_block *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="replaced_is_inline_level"></a>
 
 ### `replaced_is_inline_level`
 
-`function` | [gui/bui_shared.h:232](../../gui/bui_shared.h#L232)
+`function` | [gui/bui_shared.h:233](../../gui/bui_shared.h#L233)
 
 ```c
 int replaced_is_inline_level(const rc_state *s, const rd_block *b);
@@ -3515,7 +3536,7 @@ int replaced_is_inline_level(const rc_state *s, const rd_block *b);
 
 ### `line_mate_box`
 
-`function` | [gui/bui_shared.h:233](../../gui/bui_shared.h#L233)
+`function` | [gui/bui_shared.h:234](../../gui/bui_shared.h#L234)
 
 ```c
 int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align);
@@ -3540,7 +3561,7 @@ int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align)
 
 ### `replaced_opens_inline_line`
 
-`function` | [gui/bui_shared.h:234](../../gui/bui_shared.h#L234)
+`function` | [gui/bui_shared.h:235](../../gui/bui_shared.h#L235)
 
 ```c
 size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end);
@@ -3564,7 +3585,7 @@ size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end);
 
 ### `place_inline_replaced`
 
-`function` | [gui/bui_shared.h:235](../../gui/bui_shared.h#L235)
+`function` | [gui/bui_shared.h:236](../../gui/bui_shared.h#L236)
 
 ```c
 int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th, const browser_window *w, const rd_block *b, double content_w);
@@ -3592,7 +3613,7 @@ int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
 
 ### `shift_relative_images`
 
-`function` | [gui/bui_shared.h:238](../../gui/bui_shared.h#L238)
+`function` | [gui/bui_shared.h:239](../../gui/bui_shared.h#L239)
 
 ```c
 void shift_relative_images(rc_layout *L, const rd_doc *doc, double content_w);
@@ -3614,7 +3635,7 @@ void shift_relative_images(rc_layout *L, const rd_doc *doc, double content_w);
 
 ### `emit_replaced_row`
 
-`function` | [gui/bui_shared.h:239](../../gui/bui_shared.h#L239)
+`function` | [gui/bui_shared.h:240](../../gui/bui_shared.h#L240)
 
 ```c
 int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_block *b, double content_w, const rd_doc *doc);
@@ -3643,7 +3664,7 @@ int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `block_text_style`
 
-`function` | [gui/bui_shared.h:242](../../gui/bui_shared.h#L242)
+`function` | [gui/bui_shared.h:243](../../gui/bui_shared.h#L243)
 
 ```c
 void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b, double *size, int *bold, int *italic, int *underline, ui_rgb *color);
@@ -3670,7 +3691,7 @@ void block_text_style(const browser_window *w, const ui_theme *th, const rd_bloc
 
 ### `flow_text_block`
 
-`function` | [gui/bui_shared.h:245](../../gui/bui_shared.h#L245)
+`function` | [gui/bui_shared.h:246](../../gui/bui_shared.h#L246)
 
 ```c
 void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_block *b, double content_w);
@@ -3696,7 +3717,7 @@ void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L, rc_stat
 
 ### `flow_nested_block`
 
-`function` | [gui/bui_shared.h:248](../../gui/bui_shared.h#L248)
+`function` | [gui/bui_shared.h:249](../../gui/bui_shared.h#L249)
 
 ```c
 void flow_nested_block(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, size_t i, size_t end, double width);
@@ -3724,7 +3745,7 @@ void flow_nested_block(cairo_t *cr, const browser_window *w, rc_layout *L, rc_st
 
 ### `css_align_to_bt`
 
-`function` | [gui/bui_shared.h:251](../../gui/bui_shared.h#L251)
+`function` | [gui/bui_shared.h:252](../../gui/bui_shared.h#L252)
 
 ```c
 int css_align_to_bt(int align_kw);
@@ -3746,7 +3767,7 @@ int css_align_to_bt(int align_kw);
 
 ### `box_edge_px`
 
-`function` | [gui/bui_shared.h:252](../../gui/bui_shared.h#L252)
+`function` | [gui/bui_shared.h:253](../../gui/bui_shared.h#L253)
 
 ```c
 double box_edge_px(int wpx);
@@ -3760,7 +3781,7 @@ double box_edge_px(int wpx);
 
 **Returns:** `double`
 
-*Called by:* [`paint_box_borders`](gui.bui_border.c.md#paint_box_borders), [`atom_edges`](gui.bui_boxes.c.md#atom_edges), [`box_shrink_width`](gui.bui_boxes.c.md#box_shrink_width), [`children`](gui.bui_boxes.c.md#children), [`reconcile_boxes_below`](gui.bui_boxes.c.md#reconcile_boxes_below), [`control_atom_width`](gui.bui_control.c.md#control_atom_width), [`float_founder_edges`](gui.bui_defer.c.md#float_founder_edges), [`approximation`](gui.bui_docflow.c.md#approximation), [`layout_float_band`](gui.bui_oof.c.md#layout_float_band), [`paint_box_decoration`](gui.bui_paint.c.md#paint_box_decoration), [`replaced_edges`](gui.bui_replaced.c.md#replaced_edges), [`box`](gui.bui_stack.c.md#box) and 1 more
+*Called by:* [`paint_box_borders`](gui.bui_border.c.md#paint_box_borders), [`atom_edges`](gui.bui_boxes.c.md#atom_edges), [`box_shrink_width`](gui.bui_boxes.c.md#box_shrink_width), [`children`](gui.bui_boxes.c.md#children), [`reconcile_boxes_below`](gui.bui_boxes.c.md#reconcile_boxes_below), [`control_atom_width`](gui.bui_control.c.md#control_atom_width), [`float_founder_edges`](gui.bui_defer.c.md#float_founder_edges), [`approximation`](gui.bui_docflow.c.md#approximation), [`svg_pct_height`](gui.bui_flow.c.md#svg_pct_height), [`layout_float_band`](gui.bui_oof.c.md#layout_float_band), [`paint_box_decoration`](gui.bui_paint.c.md#paint_box_decoration), [`replaced_edges`](gui.bui_replaced.c.md#replaced_edges) and 2 more
 
 ---
 
@@ -3768,7 +3789,7 @@ double box_edge_px(int wpx);
 
 ### `box_pad_px`
 
-`function` | [gui/bui_shared.h:253](../../gui/bui_shared.h#L253)
+`function` | [gui/bui_shared.h:254](../../gui/bui_shared.h#L254)
 
 ```c
 double box_pad_px(int px_val, int pct_pm, double cb_w);
@@ -3792,7 +3813,7 @@ double box_pad_px(int px_val, int pct_pm, double cb_w);
 
 ### `rc_box_copy_decoration`
 
-`function` | [gui/bui_shared.h:254](../../gui/bui_shared.h#L254)
+`function` | [gui/bui_shared.h:255](../../gui/bui_shared.h#L255)
 
 ```c
 void rc_box_copy_decoration(rc_box *bx, const pv_box_def *def);
@@ -3813,7 +3834,7 @@ void rc_box_copy_decoration(rc_box *bx, const pv_box_def *def);
 
 ### `nested_wrap_outer`
 
-`function` | [gui/bui_shared.h:255](../../gui/bui_shared.h#L255)
+`function` | [gui/bui_shared.h:256](../../gui/bui_shared.h#L256)
 
 ```c
 double nested_wrap_outer(const rd_doc *doc, int child_cid, int item_box, int outer_box, double inner);
@@ -3839,7 +3860,7 @@ double nested_wrap_outer(const rd_doc *doc, int child_cid, int item_box, int out
 
 ### `container_box_of`
 
-`function` | [gui/bui_shared.h:260](../../gui/bui_shared.h#L260)
+`function` | [gui/bui_shared.h:261](../../gui/bui_shared.h#L261)
 
 ```c
 int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid);
@@ -3864,7 +3885,7 @@ int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid);
 
 ### `empty_atom_outer_w`
 
-`function` | [gui/bui_shared.h:261](../../gui/bui_shared.h#L261)
+`function` | [gui/bui_shared.h:262](../../gui/bui_shared.h#L262)
 
 ```c
 double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk);
@@ -3887,7 +3908,7 @@ double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk);
 
 ### `measure_cell_w`
 
-`function` | [gui/bui_shared.h:262](../../gui/bui_shared.h#L262)
+`function` | [gui/bui_shared.h:263](../../gui/bui_shared.h#L263)
 
 ```c
 double measure_cell_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, double measure_w, int cell);
@@ -3916,7 +3937,7 @@ double measure_cell_w(cairo_t *cr, const browser_window *w, const ui_theme *th, 
 
 ### `measure_item_w_ex`
 
-`function` | [gui/bui_shared.h:264](../../gui/bui_shared.h#L264)
+`function` | [gui/bui_shared.h:265](../../gui/bui_shared.h#L265)
 
 ```c
 double measure_item_w_ex(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, double measure_w, int inline_root);
@@ -3943,7 +3964,7 @@ double measure_item_w_ex(cairo_t *cr, const browser_window *w, const ui_theme *t
 
 ### `measure_item_w_at`
 
-`function` | [gui/bui_shared.h:267](../../gui/bui_shared.h#L267)
+`function` | [gui/bui_shared.h:268](../../gui/bui_shared.h#L268)
 
 ```c
 double measure_item_w_at(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, double measure_w);
@@ -3971,7 +3992,7 @@ double measure_item_w_at(cairo_t *cr, const browser_window *w, const ui_theme *t
 
 ### `balanced_wrap_width`
 
-`function` | [gui/bui_shared.h:270](../../gui/bui_shared.h#L270)
+`function` | [gui/bui_shared.h:271](../../gui/bui_shared.h#L271)
 
 ```c
 double balanced_wrap_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_block *b, double W);
@@ -3997,7 +4018,7 @@ double balanced_wrap_width(cairo_t *cr, const browser_window *w, const ui_theme 
 
 ### `item_inner_inset`
 
-`function` | [gui/bui_shared.h:272](../../gui/bui_shared.h#L272)
+`function` | [gui/bui_shared.h:273](../../gui/bui_shared.h#L273)
 
 ```c
 double item_inner_inset(const rd_doc *doc, size_t b0, size_t b1, int root);
@@ -4020,7 +4041,7 @@ double item_inner_inset(const rd_doc *doc, size_t b0, size_t b1, int root);
 
 ### `item_inner_inset_max`
 
-`function` | [gui/bui_shared.h:273](../../gui/bui_shared.h#L273)
+`function` | [gui/bui_shared.h:274](../../gui/bui_shared.h#L274)
 
 ```c
 double item_inner_inset_max(const rd_doc *doc, size_t b0, size_t b1, int root);
@@ -4043,7 +4064,7 @@ double item_inner_inset_max(const rd_doc *doc, size_t b0, size_t b1, int root);
 
 ### `measure_item_content_w`
 
-`function` | [gui/bui_shared.h:274](../../gui/bui_shared.h#L274)
+`function` | [gui/bui_shared.h:275](../../gui/bui_shared.h#L275)
 
 ```c
 double measure_item_content_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1);
@@ -4070,7 +4091,7 @@ double measure_item_content_w(cairo_t *cr, const browser_window *w, const ui_the
 
 ### `run_cap_in_box`
 
-`function` | [gui/bui_shared.h:279](../../gui/bui_shared.h#L279)
+`function` | [gui/bui_shared.h:280](../../gui/bui_shared.h#L280)
 
 ```c
 double run_cap_in_box(const rc_state *s, const rd_doc *doc, const rd_block *b, double avail_w);
@@ -4097,7 +4118,7 @@ run_width_cap for a run flowing in the innermost open box: 0 (no cap) when that 
 
 ### `run_width_cap`
 
-`function` | [gui/bui_shared.h:280](../../gui/bui_shared.h#L280)
+`function` | [gui/bui_shared.h:281](../../gui/bui_shared.h#L281)
 
 ```c
 double run_width_cap(const rd_block *b, double avail_w);
@@ -4120,7 +4141,7 @@ double run_width_cap(const rd_block *b, double avail_w);
 
 ### `def_width_cap`
 
-`function` | [gui/bui_shared.h:281](../../gui/bui_shared.h#L281)
+`function` | [gui/bui_shared.h:282](../../gui/bui_shared.h#L282)
 
 ```c
 double def_width_cap(const pv_box_def *d, double avail_w);
@@ -4143,7 +4164,7 @@ double def_width_cap(const pv_box_def *d, double avail_w);
 
 ### `def_declared_width`
 
-`function` | [gui/bui_shared.h:282](../../gui/bui_shared.h#L282)
+`function` | [gui/bui_shared.h:283](../../gui/bui_shared.h#L283)
 
 ```c
 double def_declared_width(const pv_box_def *d, double avail_w);
@@ -4166,7 +4187,7 @@ double def_declared_width(const pv_box_def *d, double avail_w);
 
 ### `cont_gap_px`
 
-`function` | [gui/bui_shared.h:283](../../gui/bui_shared.h#L283)
+`function` | [gui/bui_shared.h:284](../../gui/bui_shared.h#L284)
 
 ```c
 double cont_gap_px(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, const pv_cont_def *cd, size_t first_run);
@@ -4193,7 +4214,7 @@ double cont_gap_px(cairo_t *cr, const browser_window *w, const ui_theme *th, con
 
 ### `item_least_w`
 
-`function` | [gui/bui_shared.h:285](../../gui/bui_shared.h#L285)
+`function` | [gui/bui_shared.h:286](../../gui/bui_shared.h#L286)
 
 ```c
 double item_least_w(const item_sides *sd);
@@ -4215,7 +4236,7 @@ double item_least_w(const item_sides *sd);
 
 ### `item_declared_basis`
 
-`function` | [gui/bui_shared.h:286](../../gui/bui_shared.h#L286)
+`function` | [gui/bui_shared.h:287](../../gui/bui_shared.h#L287)
 
 ```c
 double item_declared_basis(const rd_doc *doc, const item_sides *sd, double content_w);
@@ -4239,7 +4260,7 @@ double item_declared_basis(const rd_doc *doc, const item_sides *sd, double conte
 
 ### `nested_cont_basis`
 
-`function` | [gui/bui_shared.h:288](../../gui/bui_shared.h#L288)
+`function` | [gui/bui_shared.h:289](../../gui/bui_shared.h#L289)
 
 ```c
 double nested_cont_basis(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, int cid, double content_w, int depth, int cyclic);
@@ -4270,7 +4291,7 @@ double nested_cont_basis(cairo_t *cr, const browser_window *w, const ui_theme *t
 
 ### `flex_item_basis`
 
-`function` | [gui/bui_shared.h:292](../../gui/bui_shared.h#L292)
+`function` | [gui/bui_shared.h:293](../../gui/bui_shared.h#L293)
 
 ```c
 double flex_item_basis(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, const item_sides *sd, double content_w, int row_axis);
@@ -4300,7 +4321,7 @@ double flex_item_basis(cairo_t *cr, const browser_window *w, const ui_theme *th,
 
 ### `flex_item_min_main`
 
-`function` | [gui/bui_shared.h:296](../../gui/bui_shared.h#L296)
+`function` | [gui/bui_shared.h:297](../../gui/bui_shared.h#L297)
 
 ```c
 double flex_item_min_main(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, const item_sides *sd, double content_w, int cid, int cont_box);
@@ -4331,7 +4352,7 @@ double flex_item_min_main(cairo_t *cr, const browser_window *w, const ui_theme *
 
 ### `box_declared_content_w`
 
-`function` | [gui/bui_shared.h:300](../../gui/bui_shared.h#L300)
+`function` | [gui/bui_shared.h:301](../../gui/bui_shared.h#L301)
 
 ```c
 double box_declared_content_w(const pv_box_def *d);
@@ -4351,7 +4372,7 @@ double box_declared_content_w(const pv_box_def *d);
 
 ### `item_segment_end`
 
-`function` | [gui/bui_shared.h:301](../../gui/bui_shared.h#L301)
+`function` | [gui/bui_shared.h:302](../../gui/bui_shared.h#L302)
 
 ```c
 size_t item_segment_end(const rd_doc *doc, size_t k, size_t end, int cid, int *seg_cont);
@@ -4377,7 +4398,7 @@ size_t item_segment_end(const rd_doc *doc, size_t k, size_t end, int cid, int *s
 
 ### `cont_next_item`
 
-`function` | [gui/bui_shared.h:302](../../gui/bui_shared.h#L302)
+`function` | [gui/bui_shared.h:303](../../gui/bui_shared.h#L303)
 
 ```c
 int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e);
@@ -4401,7 +4422,7 @@ int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e)
 
 ### `empty_atom_continues_line`
 
-`function` | [gui/bui_shared.h:303](../../gui/bui_shared.h#L303)
+`function` | [gui/bui_shared.h:304](../../gui/bui_shared.h#L304)
 
 ```c
 int empty_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
@@ -4425,7 +4446,7 @@ int empty_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
 
 ### `close_top_box`
 
-`function` | [gui/bui_shared.h:304](../../gui/bui_shared.h#L304)
+`function` | [gui/bui_shared.h:305](../../gui/bui_shared.h#L305)
 
 ```c
 void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th);
@@ -4447,7 +4468,7 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th);
 
 ### `grow_record`
 
-`function` | [gui/bui_shared.h:305](../../gui/bui_shared.h#L305)
+`function` | [gui/bui_shared.h:306](../../gui/bui_shared.h#L306)
 
 ```c
 void grow_record(rc_layout *L, const rc_grow_cont *c, const rc_grow_item *items);
@@ -4467,7 +4488,7 @@ void grow_record(rc_layout *L, const rc_grow_cont *c, const rc_grow_item *items)
 
 ### `grow_container`
 
-`function` | [gui/bui_shared.h:308](../../gui/bui_shared.h#L308)
+`function` | [gui/bui_shared.h:309](../../gui/bui_shared.h#L309)
 
 ```c
 int grow_container(rc_layout *L, int cont_id, double extra, unsigned depth);
@@ -4496,7 +4517,7 @@ Spends `extra` px of new cross space inside the recorded flex container [`cont_i
 
 ### `icon_atom_box`
 
-`function` | [gui/bui_shared.h:309](../../gui/bui_shared.h#L309)
+`function` | [gui/bui_shared.h:310](../../gui/bui_shared.h#L310)
 
 ```c
 int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate);
@@ -4520,7 +4541,7 @@ int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate);
 
 ### `text_atom_continues_line`
 
-`function` | [gui/bui_shared.h:310](../../gui/bui_shared.h#L310)
+`function` | [gui/bui_shared.h:311](../../gui/bui_shared.h#L311)
 
 ```c
 int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
@@ -4544,7 +4565,7 @@ int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
 
 ### `item_at_level`
 
-`function` | [gui/bui_shared.h:311](../../gui/bui_shared.h#L311)
+`function` | [gui/bui_shared.h:312](../../gui/bui_shared.h#L312)
 
 ```c
 int item_at_level(const rd_doc *doc, const rd_block *bk, int cid);
@@ -4568,7 +4589,7 @@ int item_at_level(const rd_doc *doc, const rd_block *bk, int cid);
 
 ### `child_cont_at_level`
 
-`function` | [gui/bui_shared.h:312](../../gui/bui_shared.h#L312)
+`function` | [gui/bui_shared.h:313](../../gui/bui_shared.h#L313)
 
 ```c
 int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid);
@@ -4592,7 +4613,7 @@ int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid);
 
 ### `cont_in_view`
 
-`function` | [gui/bui_shared.h:313](../../gui/bui_shared.h#L313)
+`function` | [gui/bui_shared.h:314](../../gui/bui_shared.h#L314)
 
 ```c
 int cont_in_view(const rd_doc *doc, int cid);
@@ -4615,7 +4636,7 @@ int cont_in_view(const rd_doc *doc, int cid);
 
 ### `root_cont_of`
 
-`function` | [gui/bui_shared.h:314](../../gui/bui_shared.h#L314)
+`function` | [gui/bui_shared.h:315](../../gui/bui_shared.h#L315)
 
 ```c
 int root_cont_of(const rd_doc *doc, int cid);
@@ -4638,7 +4659,7 @@ int root_cont_of(const rd_doc *doc, int cid);
 
 ### `collapse_into_parent`
 
-`function` | [gui/bui_shared.h:315](../../gui/bui_shared.h#L315)
+`function` | [gui/bui_shared.h:316](../../gui/bui_shared.h#L316)
 
 ```c
 int collapse_into_parent(rc_layout *L, rc_state *s, double mt);
@@ -4662,7 +4683,7 @@ int collapse_into_parent(rc_layout *L, rc_state *s, double mt);
 
 ### `box_under`
 
-`function` | [gui/bui_shared.h:316](../../gui/bui_shared.h#L316)
+`function` | [gui/bui_shared.h:317](../../gui/bui_shared.h#L317)
 
 ```c
 int box_under(const rd_doc *doc, int child, int anc);
@@ -4686,7 +4707,7 @@ int box_under(const rd_doc *doc, int child, int anc);
 
 ### `box_inside_item`
 
-`function` | [gui/bui_shared.h:318](../../gui/bui_shared.h#L318)
+`function` | [gui/bui_shared.h:319](../../gui/bui_shared.h#L319)
 
 ```c
 int box_inside_item(const rd_doc *doc, int bid, int cbox);
@@ -4712,7 +4733,7 @@ Box `bid` lies strictly below the box `cbox` a container lays its items out in.
 
 ### `root_cont_in`
 
-`function` | [gui/bui_shared.h:319](../../gui/bui_shared.h#L319)
+`function` | [gui/bui_shared.h:320](../../gui/bui_shared.h#L320)
 
 ```c
 int root_cont_in(const rd_doc *doc, int cid, int float_box);
@@ -4736,7 +4757,7 @@ int root_cont_in(const rd_doc *doc, int cid, int float_box);
 
 ### `item_order_at`
 
-`function` | [gui/bui_shared.h:320](../../gui/bui_shared.h#L320)
+`function` | [gui/bui_shared.h:321](../../gui/bui_shared.h#L321)
 
 ```c
 int item_order_at(const rd_doc *doc, size_t b0, int cid);
@@ -4760,7 +4781,7 @@ int item_order_at(const rd_doc *doc, size_t b0, int cid);
 
 ### `block_leaves_flow`
 
-`function` | [gui/bui_shared.h:321](../../gui/bui_shared.h#L321)
+`function` | [gui/bui_shared.h:322](../../gui/bui_shared.h#L322)
 
 ```c
 int block_leaves_flow(const rd_doc *doc, const rd_block *bk);
@@ -4783,7 +4804,7 @@ int block_leaves_flow(const rd_doc *doc, const rd_block *bk);
 
 ### `item_segments_basis`
 
-`function` | [gui/bui_shared.h:322](../../gui/bui_shared.h#L322)
+`function` | [gui/bui_shared.h:323](../../gui/bui_shared.h#L323)
 
 ```c
 double item_segments_basis(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, int cid, int item_box, int outer_box, double content_w, int depth, int cyclic)
@@ -4816,7 +4837,7 @@ double item_segments_basis(cairo_t *cr, const browser_window *w, const ui_theme 
 
 ### `table_solve`
 
-`function` | [gui/bui_shared.h:326](../../gui/bui_shared.h#L326)
+`function` | [gui/bui_shared.h:327](../../gui/bui_shared.h#L327)
 
 ```c
 double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, int cid, int item_cbox, double avail, double table_w, double *out, double *min_out, double *max_out, int depth)
@@ -4851,7 +4872,7 @@ double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th, con
 
 ### `layout_container`
 
-`function` | [gui/bui_shared.h:330](../../gui/bui_shared.h#L330)
+`function` | [gui/bui_shared.h:331](../../gui/bui_shared.h#L331)
 
 ```c
 void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double origin_x, double content_w, const rd_doc *doc, size_t start, size_t end, int cid);
@@ -4881,7 +4902,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `box_line_visible`
 
-`function` | [gui/bui_shared.h:334](../../gui/bui_shared.h#L334)
+`function` | [gui/bui_shared.h:335](../../gui/bui_shared.h#L335)
 
 ```c
 int box_line_visible(int style);
@@ -4903,7 +4924,7 @@ int box_line_visible(int style);
 
 ### `close_all_boxes`
 
-`function` | [gui/bui_shared.h:335](../../gui/bui_shared.h#L335)
+`function` | [gui/bui_shared.h:336](../../gui/bui_shared.h#L336)
 
 ```c
 void close_all_boxes(rc_layout *L, rc_state *s, const ui_theme *th);
@@ -4925,7 +4946,7 @@ void close_all_boxes(rc_layout *L, rc_state *s, const ui_theme *th);
 
 ### `rc_box_context`
 
-`function` | [gui/bui_shared.h:336](../../gui/bui_shared.h#L336)
+`function` | [gui/bui_shared.h:337](../../gui/bui_shared.h#L337)
 
 ```c
 void rc_box_context(const rc_state *s, double content_w, double *ctx_left, double *ctx_w);
@@ -4948,7 +4969,7 @@ void rc_box_context(const rc_state *s, double content_w, double *ctx_left, doubl
 
 ### `box_path_has`
 
-`function` | [gui/bui_shared.h:338](../../gui/bui_shared.h#L338)
+`function` | [gui/bui_shared.h:339](../../gui/bui_shared.h#L339)
 
 ```c
 int box_path_has(const rd_doc *doc, int block_id, int want);
@@ -4972,7 +4993,7 @@ int box_path_has(const rd_doc *doc, int block_id, int want);
 
 ### `deepest_open_on_path`
 
-`function` | [gui/bui_shared.h:339](../../gui/bui_shared.h#L339)
+`function` | [gui/bui_shared.h:340](../../gui/bui_shared.h#L340)
 
 ```c
 int deepest_open_on_path(const rc_state *outer, const rd_doc *doc, int block_id);
@@ -4996,7 +5017,7 @@ int deepest_open_on_path(const rc_state *outer, const rd_doc *doc, int block_id)
 
 ### `float_in_pulled_column`
 
-`function` | [gui/bui_shared.h:340](../../gui/bui_shared.h#L340)
+`function` | [gui/bui_shared.h:341](../../gui/bui_shared.h#L341)
 
 ```c
 int float_in_pulled_column(const rd_block *bk, int founder_key);
@@ -5019,7 +5040,7 @@ int float_in_pulled_column(const rd_block *bk, int founder_key);
 
 ### `float_item_stop`
 
-`function` | [gui/bui_shared.h:341](../../gui/bui_shared.h#L341)
+`function` | [gui/bui_shared.h:342](../../gui/bui_shared.h#L342)
 
 ```c
 int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop);
@@ -5044,7 +5065,7 @@ int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int 
 
 ### `float_founder_box`
 
-`function` | [gui/bui_shared.h:343](../../gui/bui_shared.h#L343)
+`function` | [gui/bui_shared.h:344](../../gui/bui_shared.h#L344)
 
 ```c
 int float_founder_box(const rd_doc *doc, size_t start, size_t end, int key);
@@ -5071,7 +5092,7 @@ The box of float `key` when [start, end) is its subtree, else -1.
 
 ### `defer_key_block`
 
-`function` | [gui/bui_shared.h:345](../../gui/bui_shared.h#L345)
+`function` | [gui/bui_shared.h:346](../../gui/bui_shared.h#L346)
 
 ```c
 int defer_key_block(const rd_block *bk);
@@ -5095,7 +5116,7 @@ Deferred float columns (bui_defer.c), shared with the band layout of bui_oof.c.
 
 ### `defer_split`
 
-`function` | [gui/bui_shared.h:346](../../gui/bui_shared.h#L346)
+`function` | [gui/bui_shared.h:347](../../gui/bui_shared.h#L347)
 
 ```c
 int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end, const int *outer, int nouter);
@@ -5122,7 +5143,7 @@ int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end, const 
 
 ### `float_group_pref_w`
 
-`function` | [gui/bui_shared.h:347](../../gui/bui_shared.h#L347)
+`function` | [gui/bui_shared.h:348](../../gui/bui_shared.h#L348)
 
 ```c
 double float_group_pref_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t g0, size_t g1, double ctx_w);
@@ -5150,7 +5171,7 @@ double float_group_pref_w(cairo_t *cr, const browser_window *w, const ui_theme *
 
 ### `float_founder_edges`
 
-`function` | [gui/bui_shared.h:348](../../gui/bui_shared.h#L348)
+`function` | [gui/bui_shared.h:349](../../gui/bui_shared.h#L349)
 
 ```c
 double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w);
@@ -5174,7 +5195,7 @@ double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w);
 
 ### `run_width_in_float`
 
-`function` | [gui/bui_shared.h:349](../../gui/bui_shared.h#L349)
+`function` | [gui/bui_shared.h:350](../../gui/bui_shared.h#L350)
 
 ```c
 int run_width_in_float(const rd_doc *doc, const rd_block *b);
@@ -5197,7 +5218,7 @@ int run_width_in_float(const rd_doc *doc, const rd_block *b);
 
 ### `defer_flush`
 
-`function` | [gui/bui_shared.h:350](../../gui/bui_shared.h#L350)
+`function` | [gui/bui_shared.h:351](../../gui/bui_shared.h#L351)
 
 ```c
 void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, rc_defer *d);
@@ -5224,7 +5245,7 @@ void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s
 
 ### `blank_gap_run`
 
-`function` | [gui/bui_shared.h:353](../../gui/bui_shared.h#L353)
+`function` | [gui/bui_shared.h:354](../../gui/bui_shared.h#L354)
 
 ```c
 int blank_gap_run(const rd_block *b);
@@ -5248,7 +5269,7 @@ A run of collapsible white space outside any float: between two floats, or where
 
 ### `float_gap_end`
 
-`function` | [gui/bui_shared.h:355](../../gui/bui_shared.h#L355)
+`function` | [gui/bui_shared.h:356](../../gui/bui_shared.h#L356)
 
 ```c
 size_t float_gap_end(const rd_doc *doc, size_t k);
@@ -5273,7 +5294,7 @@ One past the gap runs that start at k when another float of the same block follo
 
 ### `layout_bfc`
 
-`function` | [gui/bui_shared.h:360](../../gui/bui_shared.h#L360)
+`function` | [gui/bui_shared.h:361](../../gui/bui_shared.h#L361)
 
 ```c
 double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc, size_t start, size_t end, int key, int fbx, double col_w, double top, int valign);
@@ -5309,7 +5330,7 @@ Its height, margins included, or -1 (nothing emitted) on allocation failure.
 
 ### `one`
 
-`function` | [gui/bui_shared.h:364](../../gui/bui_shared.h#L364)
+`function` | [gui/bui_shared.h:365](../../gui/bui_shared.h#L365)
 
 ```c
 * not one (the one-line atoms of reconcile_boxes_below are cheaper and stay there). */ size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double
@@ -5329,7 +5350,7 @@ Its height, margins included, or -1 (nothing emitted) on allocation failure.
 
 ### `place_line_atom`
 
-`function` | [gui/bui_shared.h:368](../../gui/bui_shared.h#L368)
+`function` | [gui/bui_shared.h:369](../../gui/bui_shared.h#L369)
 
 ```c
 void place_line_atom(rc_layout *L, const rc_ibox *ib, double x, double baseline_y, int host_row);
@@ -5355,7 +5376,7 @@ Moves such an atom from 0,0 to its place on the line that closes as row host_row
 
 ### `atom_edges`
 
-`function` | [gui/bui_shared.h:370](../../gui/bui_shared.h#L370)
+`function` | [gui/bui_shared.h:371](../../gui/bui_shared.h#L371)
 
 ```c
 double atom_edges(const pv_box_def *d, double cb_w);
@@ -5380,7 +5401,7 @@ Horizontal padding + border of a box in a line cb_w wide, and its whole border-b
 
 ### `atom_outer_width`
 
-`function` | [gui/bui_shared.h:371](../../gui/bui_shared.h#L371)
+`function` | [gui/bui_shared.h:372](../../gui/bui_shared.h#L372)
 
 ```c
 double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t run_i, int box_id, double cb_w);
@@ -5408,7 +5429,7 @@ double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th
 
 ### `holds`
 
-`function` | [gui/bui_shared.h:374](../../gui/bui_shared.h#L374)
+`function` | [gui/bui_shared.h:375](../../gui/bui_shared.h#L375)
 
 ```c
 * beside what the line already holds (CSS 2.1 9.5.1). 0 with nothing changed when it does not. */ int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme
@@ -5428,7 +5449,7 @@ double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th
 
 ### `nested_stop`
 
-`function` | [gui/bui_shared.h:377](../../gui/bui_shared.h#L377)
+`function` | [gui/bui_shared.h:378](../../gui/bui_shared.h#L378)
 
 ```c
 int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at);
@@ -5453,7 +5474,7 @@ int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop
 
 ### `box_shrink_width`
 
-`function` | [gui/bui_shared.h:378](../../gui/bui_shared.h#L378)
+`function` | [gui/bui_shared.h:379](../../gui/bui_shared.h#L379)
 
 ```c
 double box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t start, int box_id);
@@ -5480,7 +5501,7 @@ double box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th
 
 ### `reconcile_boxes_below`
 
-`function` | [gui/bui_shared.h:381](../../gui/bui_shared.h#L381)
+`function` | [gui/bui_shared.h:382](../../gui/bui_shared.h#L382)
 
 ```c
 void reconcile_boxes_below(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, double content_w, int block_id, size_t run_i, int stop_at);
@@ -5509,7 +5530,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w, rc_layout *L, r
 
 ### `reconcile_nested_run`
 
-`function` | [gui/bui_shared.h:385](../../gui/bui_shared.h#L385)
+`function` | [gui/bui_shared.h:386](../../gui/bui_shared.h#L386)
 
 ```c
 void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, double content_w, size_t k, size_t end, int stop_at);
@@ -5538,7 +5559,7 @@ void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc
 
 ### `reconcile_boxes`
 
-`function` | [gui/bui_shared.h:388](../../gui/bui_shared.h#L388)
+`function` | [gui/bui_shared.h:389](../../gui/bui_shared.h#L389)
 
 ```c
 void reconcile_boxes(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, double content_w, int block_id, size_t run_i);
@@ -5566,7 +5587,7 @@ void reconcile_boxes(cairo_t *cr, const browser_window *w, rc_layout *L, rc_stat
 
 ### `oof_static_note`
 
-`function` | [gui/bui_shared.h:393](../../gui/bui_shared.h#L393)
+`function` | [gui/bui_shared.h:394](../../gui/bui_shared.h#L394)
 
 ```c
 void oof_static_note(rc_layout *L, size_t bid, double x, double y);
@@ -5591,7 +5612,7 @@ Records the static position of out-of-flow box `bid` (the first one wins).
 
 ### `flex_container_of`
 
-`function` `const` | [gui/bui_shared.h:396](../../gui/bui_shared.h#L396)
+`function` `const` | [gui/bui_shared.h:397](../../gui/bui_shared.h#L397)
 
 ```c
 const pv_cont_def *flex_container_of(const rd_doc *doc, int box);
@@ -5618,7 +5639,7 @@ An absolute child of one takes its static position as the container's sole item 
 
 ### `oof_static_shift`
 
-`function` | [gui/bui_shared.h:398](../../gui/bui_shared.h#L398)
+`function` | [gui/bui_shared.h:399](../../gui/bui_shared.h#L399)
 
 ```c
 void oof_static_shift(rc_layout *L, size_t from, double dx, double dy);
@@ -5643,7 +5664,7 @@ Moves every static position recorded since the log held [`from`](include.smooth_
 
 ### `oof_static_xy`
 
-`function` | [gui/bui_shared.h:399](../../gui/bui_shared.h#L399)
+`function` | [gui/bui_shared.h:400](../../gui/bui_shared.h#L400)
 
 ```c
 void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w, const pv_box_def *root, double *x, double *y);
@@ -5668,7 +5689,7 @@ void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w, cons
 
 ### `band_common_box`
 
-`function` | [gui/bui_shared.h:401](../../gui/bui_shared.h#L401)
+`function` | [gui/bui_shared.h:402](../../gui/bui_shared.h#L402)
 
 ```c
 int band_common_box(const rd_doc *doc, size_t start, size_t end);
@@ -5692,7 +5713,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end);
 
 ### `band_shared_box`
 
-`function` | [gui/bui_shared.h:402](../../gui/bui_shared.h#L402)
+`function` | [gui/bui_shared.h:403](../../gui/bui_shared.h#L403)
 
 ```c
 int band_shared_box(const rd_doc *doc, const rc_state *s, size_t start, size_t end);
@@ -5717,7 +5738,7 @@ int band_shared_box(const rd_doc *doc, const rc_state *s, size_t start, size_t e
 
 ### `runs_share_float`
 
-`function` | [gui/bui_shared.h:404](../../gui/bui_shared.h#L404)
+`function` | [gui/bui_shared.h:405](../../gui/bui_shared.h#L405)
 
 ```c
 int runs_share_float(const rd_doc *doc, size_t i, size_t j, int fid);
@@ -5742,7 +5763,7 @@ int runs_share_float(const rd_doc *doc, size_t i, size_t j, int fid);
 
 ### `layout_float_band`
 
-`function` | [gui/bui_shared.h:405](../../gui/bui_shared.h#L405)
+`function` | [gui/bui_shared.h:406](../../gui/bui_shared.h#L406)
 
 ```c
 void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, size_t start, size_t end, int band_box, int founder_key, int fml, int fmlpct, int fmr, int fmrpct)
@@ -5776,7 +5797,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_st
 
 ### `layout_doc`
 
-`function` | [gui/bui_shared.h:410](../../gui/bui_shared.h#L410)
+`function` | [gui/bui_shared.h:411](../../gui/bui_shared.h#L411)
 
 ```c
 void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layout *L);
@@ -5799,7 +5820,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `position_doc`
 
-`function` | [gui/bui_shared.h:412](../../gui/bui_shared.h#L412)
+`function` | [gui/bui_shared.h:413](../../gui/bui_shared.h#L413)
 
 ```c
 void position_doc(cairo_t *cr, const browser_window *w, double content_w, double vp_h, rc_layout *L);
@@ -5823,7 +5844,7 @@ void position_doc(cairo_t *cr, const browser_window *w, double content_w, double
 
 ### `defer_root_of`
 
-`function` | [gui/bui_shared.h:414](../../gui/bui_shared.h#L414)
+`function` | [gui/bui_shared.h:415](../../gui/bui_shared.h#L415)
 
 ```c
 int defer_root_of(const rc_layout *L, int bid);
@@ -5846,7 +5867,7 @@ int defer_root_of(const rc_layout *L, int bid);
 
 ### `defer_wants`
 
-`function` | [gui/bui_shared.h:415](../../gui/bui_shared.h#L415)
+`function` | [gui/bui_shared.h:416](../../gui/bui_shared.h#L416)
 
 ```c
 int defer_wants(const rc_layout *L, int bid, int only_root);
@@ -5870,7 +5891,7 @@ int defer_wants(const rc_layout *L, int bid, int only_root);
 
 ### `input_box_width`
 
-`function` | [gui/bui_shared.h:416](../../gui/bui_shared.h#L416)
+`function` | [gui/bui_shared.h:417](../../gui/bui_shared.h#L417)
 
 ```c
 double input_box_width(double content_w);
@@ -5890,7 +5911,7 @@ double input_box_width(double content_w);
 
 ### `input_field_width`
 
-`function` | [gui/bui_shared.h:417](../../gui/bui_shared.h#L417)
+`function` | [gui/bui_shared.h:418](../../gui/bui_shared.h#L418)
 
 ```c
 double input_field_width(cairo_t *cr, const browser_window *w, const rd_block *b, double content_w);
@@ -5913,7 +5934,7 @@ double input_field_width(cairo_t *cr, const browser_window *w, const rd_block *b
 
 ### `field_chars_width`
 
-`function` | [gui/bui_shared.h:418](../../gui/bui_shared.h#L418)
+`function` | [gui/bui_shared.h:419](../../gui/bui_shared.h#L419)
 
 ```c
 double field_chars_width(cairo_t *cr, const ui_theme *th, const rd_block *b);
@@ -5935,7 +5956,7 @@ double field_chars_width(cairo_t *cr, const ui_theme *th, const rd_block *b);
 
 ### `field_text_height`
 
-`function` | [gui/bui_shared.h:419](../../gui/bui_shared.h#L419)
+`function` | [gui/bui_shared.h:420](../../gui/bui_shared.h#L420)
 
 ```c
 double field_text_height(const rd_block *b, double line_h);
@@ -5956,7 +5977,7 @@ double field_text_height(const rd_block *b, double line_h);
 
 ### `select_box_width`
 
-`function` | [gui/bui_shared.h:420](../../gui/bui_shared.h#L420)
+`function` | [gui/bui_shared.h:421](../../gui/bui_shared.h#L421)
 
 ```c
 double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);
@@ -5979,7 +6000,7 @@ double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, doub
 
 ### `control_content_width`
 
-`function` | [gui/bui_shared.h:421](../../gui/bui_shared.h#L421)
+`function` | [gui/bui_shared.h:422](../../gui/bui_shared.h#L422)
 
 ```c
 double control_content_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);
@@ -6004,7 +6025,7 @@ double control_content_width(cairo_t *cr, const browser_window *w, const rd_bloc
 
 ### `control_atom_box`
 
-`function` | [gui/bui_shared.h:422](../../gui/bui_shared.h#L422)
+`function` | [gui/bui_shared.h:423](../../gui/bui_shared.h#L423)
 
 ```c
 int control_atom_box(const rd_doc *doc, const rd_block *b);
@@ -6027,7 +6048,7 @@ int control_atom_box(const rd_doc *doc, const rd_block *b);
 
 ### `control_atom_width`
 
-`function` | [gui/bui_shared.h:423](../../gui/bui_shared.h#L423)
+`function` | [gui/bui_shared.h:424](../../gui/bui_shared.h#L424)
 
 ```c
 double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);
@@ -6052,7 +6073,7 @@ double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *
 
 ### `control_pad`
 
-`function` | [gui/bui_shared.h:424](../../gui/bui_shared.h#L424)
+`function` | [gui/bui_shared.h:425](../../gui/bui_shared.h#L425)
 
 ```c
 void control_pad(const browser_window *w, const rd_block *b, double *px, double *py);
@@ -6075,7 +6096,7 @@ void control_pad(const browser_window *w, const rd_block *b, double *px, double 
 
 ### `control_font`
 
-`function` | [gui/bui_shared.h:425](../../gui/bui_shared.h#L425)
+`function` | [gui/bui_shared.h:426](../../gui/bui_shared.h#L426)
 
 ```c
 void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b);
@@ -6097,7 +6118,7 @@ void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b);
 
 ### `button_box_width`
 
-`function` | [gui/bui_shared.h:426](../../gui/bui_shared.h#L426)
+`function` | [gui/bui_shared.h:427](../../gui/bui_shared.h#L427)
 
 ```c
 double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);
@@ -6120,7 +6141,7 @@ double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, doub
 
 ### `draw_input_row`
 
-`function` | [gui/bui_shared.h:428](../../gui/bui_shared.h#L428)
+`function` | [gui/bui_shared.h:429](../../gui/bui_shared.h#L429)
 
 ```c
 void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b, double left, double content_w, double ry, double ascent, double height);
@@ -6147,7 +6168,7 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b, double le
 
 ### `blit_image_box`
 
-`function` | [gui/bui_shared.h:431](../../gui/bui_shared.h#L431)
+`function` | [gui/bui_shared.h:432](../../gui/bui_shared.h#L432)
 
 ```c
 void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double dw, double dh);
@@ -6171,7 +6192,7 @@ void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk, double 
 
 ### `image_row_rect`
 
-`function` | [gui/bui_shared.h:433](../../gui/bui_shared.h#L433)
+`function` | [gui/bui_shared.h:434](../../gui/bui_shared.h#L434)
 
 ```c
 int image_row_rect(const browser_window *w, const rd_block *blk, double left, double ry, double content_w, int flexed, double *x, double *y, double *dw, double *dh, int *pending);
@@ -6203,7 +6224,7 @@ int image_row_rect(const browser_window *w, const rd_block *blk, double left, do
 
 ### `paint_image_row`
 
-`function` | [gui/bui_shared.h:435](../../gui/bui_shared.h#L435)
+`function` | [gui/bui_shared.h:436](../../gui/bui_shared.h#L436)
 
 ```c
 void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w, double row_h, int flexed);
@@ -6230,7 +6251,7 @@ void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk, double
 
 ### `video_stop`
 
-`function` | [gui/bui_shared.h:437](../../gui/bui_shared.h#L437)
+`function` | [gui/bui_shared.h:438](../../gui/bui_shared.h#L438)
 
 ```c
 void video_stop(browser_window *w);
@@ -6250,7 +6271,7 @@ void video_stop(browser_window *w);
 
 ### `video_read_frame`
 
-`function` | [gui/bui_shared.h:438](../../gui/bui_shared.h#L438)
+`function` | [gui/bui_shared.h:439](../../gui/bui_shared.h#L439)
 
 ```c
 int video_read_frame(browser_window *w);
@@ -6272,7 +6293,7 @@ int video_read_frame(browser_window *w);
 
 ### `video_play`
 
-`function` | [gui/bui_shared.h:439](../../gui/bui_shared.h#L439)
+`function` | [gui/bui_shared.h:440](../../gui/bui_shared.h#L440)
 
 ```c
 int video_play(browser_window *w, const char *m3u8_url);
@@ -6293,7 +6314,7 @@ int video_play(browser_window *w, const char *m3u8_url);
 
 ### `video_seek_to`
 
-`function` | [gui/bui_shared.h:440](../../gui/bui_shared.h#L440)
+`function` | [gui/bui_shared.h:441](../../gui/bui_shared.h#L441)
 
 ```c
 void video_seek_to(browser_window *w, double t);
@@ -6314,7 +6335,7 @@ void video_seek_to(browser_window *w, double t);
 
 ### `video_position_s`
 
-`function` | [gui/bui_shared.h:441](../../gui/bui_shared.h#L441)
+`function` | [gui/bui_shared.h:442](../../gui/bui_shared.h#L442)
 
 ```c
 double video_position_s(const browser_window *w);
@@ -6336,7 +6357,7 @@ double video_position_s(const browser_window *w);
 
 ### `video_toggle_pause`
 
-`function` | [gui/bui_shared.h:442](../../gui/bui_shared.h#L442)
+`function` | [gui/bui_shared.h:443](../../gui/bui_shared.h#L443)
 
 ```c
 void video_toggle_pause(browser_window *w);
@@ -6356,7 +6377,7 @@ void video_toggle_pause(browser_window *w);
 
 ### `mse_for_tab`
 
-`function` | [gui/bui_shared.h:443](../../gui/bui_shared.h#L443)
+`function` | [gui/bui_shared.h:444](../../gui/bui_shared.h#L444)
 
 ```c
 msp_hub *mse_for_tab(tab *t);
@@ -6376,7 +6397,7 @@ msp_hub *mse_for_tab(tab *t);
 
 ### `mse_for_frame`
 
-`function` | [gui/bui_shared.h:444](../../gui/bui_shared.h#L444)
+`function` | [gui/bui_shared.h:445](../../gui/bui_shared.h#L445)
 
 ```c
 void *mse_for_frame(tab *t);
@@ -6396,7 +6417,7 @@ void *mse_for_frame(tab *t);
 
 ### `mse_close_frame`
 
-`function` | [gui/bui_shared.h:445](../../gui/bui_shared.h#L445)
+`function` | [gui/bui_shared.h:446](../../gui/bui_shared.h#L446)
 
 ```c
 void mse_close_frame(void *engine);
@@ -6414,7 +6435,7 @@ void mse_close_frame(void *engine);
 
 ### `video_display_size`
 
-`function` | [gui/bui_shared.h:446](../../gui/bui_shared.h#L446)
+`function` | [gui/bui_shared.h:447](../../gui/bui_shared.h#L447)
 
 ```c
 void video_display_size(const browser_window *w, const rd_block *blk, double box_w, double *dw, double *dh);
@@ -6438,7 +6459,7 @@ void video_display_size(const browser_window *w, const rd_block *blk, double box
 
 ### `video_row_rect`
 
-`function` | [gui/bui_shared.h:448](../../gui/bui_shared.h#L448)
+`function` | [gui/bui_shared.h:449](../../gui/bui_shared.h#L449)
 
 ```c
 void video_row_rect(const browser_window *w, const rd_block *blk, double left, double ry, double content_w, double *x, double *y, double *dw, double *dh);
@@ -6466,7 +6487,7 @@ void video_row_rect(const browser_window *w, const rd_block *blk, double left, d
 
 ### `paint_mse_frame`
 
-`function` | [gui/bui_shared.h:450](../../gui/bui_shared.h#L450)
+`function` | [gui/bui_shared.h:451](../../gui/bui_shared.h#L451)
 
 ```c
 int paint_mse_frame(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double wd, double h);
@@ -6494,7 +6515,7 @@ int paint_mse_frame(cairo_t *cr, browser_window *w, const rd_block *blk, double 
 
 ### `mse_timeout`
 
-`function` | [gui/bui_shared.h:452](../../gui/bui_shared.h#L452)
+`function` | [gui/bui_shared.h:453](../../gui/bui_shared.h#L453)
 
 ```c
 int mse_timeout(browser_window *w, uint64_t now);
@@ -6517,7 +6538,7 @@ int mse_timeout(browser_window *w, uint64_t now);
 
 ### `mse_step`
 
-`function` | [gui/bui_shared.h:453](../../gui/bui_shared.h#L453)
+`function` | [gui/bui_shared.h:454](../../gui/bui_shared.h#L454)
 
 ```c
 void mse_step(browser_window *w);
@@ -6537,7 +6558,7 @@ void mse_step(browser_window *w);
 
 ### `blit_video_frame`
 
-`function` | [gui/bui_shared.h:454](../../gui/bui_shared.h#L454)
+`function` | [gui/bui_shared.h:455](../../gui/bui_shared.h#L455)
 
 ```c
 int blit_video_frame(cairo_t *cr, browser_window *w, double x, double y, double wd, double h);
@@ -6564,7 +6585,7 @@ int blit_video_frame(cairo_t *cr, browser_window *w, double x, double y, double 
 
 ### `paint_video_row`
 
-`function` | [gui/bui_shared.h:456](../../gui/bui_shared.h#L456)
+`function` | [gui/bui_shared.h:457](../../gui/bui_shared.h#L457)
 
 ```c
 void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w, double row_h);
@@ -6590,7 +6611,7 @@ void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk, double
 
 ### `row_line_slack`
 
-`function` | [gui/bui_shared.h:458](../../gui/bui_shared.h#L458)
+`function` | [gui/bui_shared.h:459](../../gui/bui_shared.h#L459)
 
 ```c
 double row_line_slack(const rc_layout *L, const rc_row *r, double content_w);
@@ -6614,7 +6635,7 @@ double row_line_slack(const rc_layout *L, const rc_row *r, double content_w);
 
 ### `row_align_offset`
 
-`function` | [gui/bui_shared.h:459](../../gui/bui_shared.h#L459)
+`function` | [gui/bui_shared.h:460](../../gui/bui_shared.h#L460)
 
 ```c
 double row_align_offset(const rc_layout *L, const rc_row *r, double content_w);
@@ -6636,7 +6657,7 @@ double row_align_offset(const rc_layout *L, const rc_row *r, double content_w);
 
 ### `align_inline_boxes`
 
-`function` | [gui/bui_shared.h:460](../../gui/bui_shared.h#L460)
+`function` | [gui/bui_shared.h:461](../../gui/bui_shared.h#L461)
 
 ```c
 void align_inline_boxes(rc_layout *L, double content_w);
@@ -6657,7 +6678,7 @@ void align_inline_boxes(rc_layout *L, double content_w);
 
 ### `row_justify_gap`
 
-`function` | [gui/bui_shared.h:461](../../gui/bui_shared.h#L461)
+`function` | [gui/bui_shared.h:462](../../gui/bui_shared.h#L462)
 
 ```c
 double row_justify_gap(const rc_layout *L, const rc_row *r, double content_w);
@@ -6681,7 +6702,7 @@ double row_justify_gap(const rc_layout *L, const rc_row *r, double content_w);
 
 ### `box_path4`
 
-`function` | [gui/bui_shared.h:462](../../gui/bui_shared.h#L462)
+`function` | [gui/bui_shared.h:463](../../gui/bui_shared.h#L463)
 
 ```c
 void box_path4(cairo_t *cr, double x, double y, double w, double h, const double *rc);
@@ -6706,7 +6727,7 @@ void box_path4(cairo_t *cr, double x, double y, double w, double h, const double
 
 ### `box_path`
 
-`function` | [gui/bui_shared.h:464](../../gui/bui_shared.h#L464)
+`function` | [gui/bui_shared.h:465](../../gui/bui_shared.h#L465)
 
 ```c
 void box_path(cairo_t *cr, double x, double y, double w, double h, double r);
@@ -6731,7 +6752,7 @@ void box_path(cairo_t *cr, double x, double y, double w, double h, double r);
 
 ### `box_ink_reach`
 
-`function` | [gui/bui_shared.h:465](../../gui/bui_shared.h#L465)
+`function` | [gui/bui_shared.h:466](../../gui/bui_shared.h#L466)
 
 ```c
 double box_ink_reach(const rc_box *bx);
@@ -6753,7 +6774,7 @@ double box_ink_reach(const rc_box *bx);
 
 ### `bui_linear_grad`
 
-`function` | [gui/bui_shared.h:467](../../gui/bui_shared.h#L467)
+`function` | [gui/bui_shared.h:468](../../gui/bui_shared.h#L468)
 
 ```c
 cairo_pattern_t *bui_linear_grad(double x, double y, double w, double h, int angle_deg, const int *cols, const int *pos1000, int nst, double alpha);
@@ -6783,7 +6804,7 @@ cairo_pattern_t *bui_linear_grad(double x, double y, double w, double h, int ang
 
 ### `border_default_color`
 
-`function` | [gui/bui_shared.h:471](../../gui/bui_shared.h#L471)
+`function` | [gui/bui_shared.h:472](../../gui/bui_shared.h#L472)
 
 ```c
 int border_default_color(const ui_theme *th);
@@ -6807,7 +6828,7 @@ The colour of a border or outline the author gave none and no ancestor gave a [`
 
 ### `paint_box_borders`
 
-`function` | [gui/bui_shared.h:472](../../gui/bui_shared.h#L472)
+`function` | [gui/bui_shared.h:473](../../gui/bui_shared.h#L473)
 
 ```c
 void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double w, double h, double rad, const double radius_c[4], const ui_theme *th);
@@ -6835,7 +6856,7 @@ void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double
 
 ### `paint_box_decoration`
 
-`function` | [gui/bui_shared.h:474](../../gui/bui_shared.h#L474)
+`function` | [gui/bui_shared.h:475](../../gui/bui_shared.h#L475)
 
 ```c
 void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy, const ui_bg_image *bgimg, const ui_bg_image *bgimg2, const ui_theme *th);
@@ -6861,7 +6882,7 @@ void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy, c
 
 ### `fip_clear_hits`
 
-`function` | [gui/bui_shared.h:477](../../gui/bui_shared.h#L477)
+`function` | [gui/bui_shared.h:478](../../gui/bui_shared.h#L478)
 
 ```c
 void fip_clear_hits(browser_window *w);
@@ -6881,7 +6902,7 @@ void fip_clear_hits(browser_window *w);
 
 ### `fip_sync`
 
-`function` | [gui/bui_shared.h:478](../../gui/bui_shared.h#L478)
+`function` | [gui/bui_shared.h:479](../../gui/bui_shared.h#L479)
 
 ```c
 void fip_sync(browser_window *w, const rc_layout *L);
@@ -6902,7 +6923,7 @@ void fip_sync(browser_window *w, const rc_layout *L);
 
 ### `fip_reveal`
 
-`function` | [gui/bui_shared.h:479](../../gui/bui_shared.h#L479)
+`function` | [gui/bui_shared.h:480](../../gui/bui_shared.h#L480)
 
 ```c
 void fip_reveal(browser_window *w, double content_h);
@@ -6923,7 +6944,7 @@ void fip_reveal(browser_window *w, double content_h);
 
 ### `paint_content_row`
 
-`function` | [gui/bui_shared.h:480](../../gui/bui_shared.h#L480)
+`function` | [gui/bui_shared.h:481](../../gui/bui_shared.h#L481)
 
 ```c
 void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_row *r, double left, double ry, double content_w, double band_w);
@@ -6950,7 +6971,7 @@ void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L, const
 
 ### `paint_content_row_ex`
 
-`function` | [gui/bui_shared.h:483](../../gui/bui_shared.h#L483)
+`function` | [gui/bui_shared.h:484](../../gui/bui_shared.h#L484)
 
 ```c
 void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_row *r, double left, double ry, double content_w, double band_w, int mode);
@@ -6978,7 +6999,7 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L, co
 
 ### `ov_box_clips`
 
-`function` | [gui/bui_shared.h:486](../../gui/bui_shared.h#L486)
+`function` | [gui/bui_shared.h:487](../../gui/bui_shared.h#L487)
 
 ```c
 int ov_box_clips(const pv_box_def *d);
@@ -7000,7 +7021,7 @@ int ov_box_clips(const pv_box_def *d);
 
 ### `box_is_transformed`
 
-`function` | [gui/bui_shared.h:487](../../gui/bui_shared.h#L487)
+`function` | [gui/bui_shared.h:488](../../gui/bui_shared.h#L488)
 
 ```c
 int box_is_transformed(const pv_box_def *d);
@@ -7020,7 +7041,7 @@ int box_is_transformed(const pv_box_def *d);
 
 ### `box_transform_matrix`
 
-`function` | [gui/bui_shared.h:488](../../gui/bui_shared.h#L488)
+`function` | [gui/bui_shared.h:489](../../gui/bui_shared.h#L489)
 
 ```c
 int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, double box_w, double box_h, cairo_matrix_t *m, int64_t elapsed_ms);
@@ -7048,7 +7069,7 @@ int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, doub
 
 ### `repl_fx_begin`
 
-`function` | [gui/bui_shared.h:492](../../gui/bui_shared.h#L492)
+`function` | [gui/bui_shared.h:493](../../gui/bui_shared.h#L493)
 
 ```c
 int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e, double x, double y, double cw, double ch, repl_fx *fx);
@@ -7078,7 +7099,7 @@ int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_
 
 ### `repl_fx_end`
 
-`function` | [gui/bui_shared.h:494](../../gui/bui_shared.h#L494)
+`function` | [gui/bui_shared.h:495](../../gui/bui_shared.h#L495)
 
 ```c
 void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx);
@@ -7100,7 +7121,7 @@ void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx);
 
 ### `width`
 
-`function` | [gui/bui_shared.h:496](../../gui/bui_shared.h#L496)
+`function` | [gui/bui_shared.h:497](../../gui/bui_shared.h#L497)
 
 ```c
 * percentage width of it is its content width (CSS 2.1 10.3.2, box-sizing honoured). flexed: content_w is * already the used width a flex container gave it. */ double repl_avail(const rd_doc *doc, con
@@ -7123,7 +7144,7 @@ void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx);
 
 ### `repl_row_shift`
 
-`function` | [gui/bui_shared.h:499](../../gui/bui_shared.h#L499)
+`function` | [gui/bui_shared.h:500](../../gui/bui_shared.h#L500)
 
 ```c
 double repl_row_shift(const rd_doc *doc, const rd_block *b, double slack);
@@ -7147,7 +7168,7 @@ double repl_row_shift(const rd_doc *doc, const rd_block *b, double slack);
 
 ### `valign_note_frag`
 
-`function` | [gui/bui_shared.h:500](../../gui/bui_shared.h#L500)
+`function` | [gui/bui_shared.h:501](../../gui/bui_shared.h#L501)
 
 ```c
 void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap, double size, const rc_ext *x);
@@ -7172,7 +7193,7 @@ void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, d
 
 ### `valign_extend_line`
 
-`function` | [gui/bui_shared.h:502](../../gui/bui_shared.h#L502)
+`function` | [gui/bui_shared.h:503](../../gui/bui_shared.h#L503)
 
 ```c
 void valign_extend_line(const rc_state *s, double *h, double *baseline_off);
@@ -7194,7 +7215,7 @@ void valign_extend_line(const rc_state *s, double *h, double *baseline_off);
 
 ### `valign_place_line`
 
-`function` | [gui/bui_shared.h:503](../../gui/bui_shared.h#L503)
+`function` | [gui/bui_shared.h:504](../../gui/bui_shared.h#L504)
 
 ```c
 void valign_place_line(rc_layout *L, const rc_state *s, double h, double baseline_off);
@@ -7217,7 +7238,7 @@ void valign_place_line(rc_layout *L, const rc_state *s, double h, double baselin
 
 ### `valign_in_atom`
 
-`function` | [gui/bui_shared.h:504](../../gui/bui_shared.h#L504)
+`function` | [gui/bui_shared.h:505](../../gui/bui_shared.h#L505)
 
 ```c
 int valign_in_atom(const rc_state *s);
@@ -7239,7 +7260,7 @@ int valign_in_atom(const rc_state *s);
 
 ### `valign_feed_parent`
 
-`function` | [gui/bui_shared.h:505](../../gui/bui_shared.h#L505)
+`function` | [gui/bui_shared.h:506](../../gui/bui_shared.h#L506)
 
 ```c
 int valign_feed_parent(rc_state *s, const rc_ibox *ib);
@@ -7260,7 +7281,7 @@ int valign_feed_parent(rc_state *s, const rc_ibox *ib);
 
 ### `valign_raise_atom`
 
-`function` | [gui/bui_shared.h:506](../../gui/bui_shared.h#L506)
+`function` | [gui/bui_shared.h:507](../../gui/bui_shared.h#L507)
 
 ```c
 void valign_raise_atom(const rc_state *s, rc_ibox *ib);
@@ -7279,7 +7300,7 @@ void valign_raise_atom(const rc_state *s, rc_ibox *ib);
 
 ### `valign_ibox_offset`
 
-`function` | [gui/bui_shared.h:507](../../gui/bui_shared.h#L507)
+`function` | [gui/bui_shared.h:508](../../gui/bui_shared.h#L508)
 
 ```c
 void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double *y);
@@ -7302,7 +7323,7 @@ void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double 
 
 ### `valign_offset_line`
 
-`function` | [gui/bui_shared.h:508](../../gui/bui_shared.h#L508)
+`function` | [gui/bui_shared.h:509](../../gui/bui_shared.h#L509)
 
 ```c
 void valign_offset_line(rc_layout *L, const rc_state *s);
@@ -7323,7 +7344,7 @@ void valign_offset_line(rc_layout *L, const rc_state *s);
 
 ### `valign_ibox_raise`
 
-`function` | [gui/bui_shared.h:509](../../gui/bui_shared.h#L509)
+`function` | [gui/bui_shared.h:510](../../gui/bui_shared.h#L510)
 
 ```c
 double valign_ibox_raise(const rc_state *s, const rc_ibox *ib);
@@ -7346,7 +7367,7 @@ double valign_ibox_raise(const rc_state *s, const rc_ibox *ib);
 
 ### `repl_ascent`
 
-`function` | [gui/bui_shared.h:510](../../gui/bui_shared.h#L510)
+`function` | [gui/bui_shared.h:511](../../gui/bui_shared.h#L511)
 
 ```c
 double repl_ascent(const rd_block *b, double h, double font_px);
@@ -7370,7 +7391,7 @@ double repl_ascent(const rd_block *b, double h, double font_px);
 
 ### `paint_svg_box`
 
-`function` | [gui/bui_shared.h:511](../../gui/bui_shared.h#L511)
+`function` | [gui/bui_shared.h:512](../../gui/bui_shared.h#L512)
 
 ```c
 void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double ow, double oh, double cb_w);
@@ -7397,7 +7418,7 @@ void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x
 
 ### `ov_collect_chain`
 
-`function` | [gui/bui_shared.h:513](../../gui/bui_shared.h#L513)
+`function` | [gui/bui_shared.h:514](../../gui/bui_shared.h#L514)
 
 ```c
 int ov_collect_chain(const rd_doc *doc, int block_id, int *out, int cap);
@@ -7420,7 +7441,7 @@ int ov_collect_chain(const rd_doc *doc, int block_id, int *out, int cap);
 
 ### `row_owner_block_id`
 
-`function` | [gui/bui_shared.h:514](../../gui/bui_shared.h#L514)
+`function` | [gui/bui_shared.h:515](../../gui/bui_shared.h#L515)
 
 ```c
 int row_owner_block_id(const rc_layout *L, const rc_row *r);
@@ -7443,7 +7464,7 @@ int row_owner_block_id(const rc_layout *L, const rc_row *r);
 
 ### `ov_reconcile`
 
-`function` | [gui/bui_shared.h:515](../../gui/bui_shared.h#L515)
+`function` | [gui/bui_shared.h:516](../../gui/bui_shared.h#L516)
 
 ```c
 void ov_reconcile(cairo_t *cr, int *clip_stack, int *clip_depth, const rd_doc *doc, int block_id, const rc_layout *L, double origin, double left);
@@ -7470,7 +7491,7 @@ void ov_reconcile(cairo_t *cr, int *clip_stack, int *clip_depth, const rd_doc *d
 
 ### `box_forms_stacking_context`
 
-`function` | [gui/bui_shared.h:518](../../gui/bui_shared.h#L518)
+`function` | [gui/bui_shared.h:519](../../gui/bui_shared.h#L519)
 
 ```c
 int box_forms_stacking_context(const pv_box_def *def);
@@ -7492,7 +7513,7 @@ int box_forms_stacking_context(const pv_box_def *def);
 
 ### `bui_paint_backdrop_blur`
 
-`function` | [gui/bui_shared.h:519](../../gui/bui_shared.h#L519)
+`function` | [gui/bui_shared.h:520](../../gui/bui_shared.h#L520)
 
 ```c
 void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def, double bx, double by, double bw, double bh);
@@ -7517,7 +7538,7 @@ void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def, double bx, doub
 
 ### `flow_row_transparent`
 
-`function` | [gui/bui_shared.h:522](../../gui/bui_shared.h#L522)
+`function` | [gui/bui_shared.h:523](../../gui/bui_shared.h#L523)
 
 ```c
 int flow_row_transparent(const browser_window *w, int box, int stop);
@@ -7543,7 +7564,7 @@ Opacity of the boxes around a flat-painted box or row (bui_stack.c).
 
 ### `flow_group_open`
 
-`function` | [gui/bui_shared.h:523](../../gui/bui_shared.h#L523)
+`function` | [gui/bui_shared.h:524](../../gui/bui_shared.h#L524)
 
 ```c
 int flow_group_open(cairo_t *cr, const browser_window *w, int box, int stop, double *alpha);
@@ -7569,7 +7590,7 @@ int flow_group_open(cairo_t *cr, const browser_window *w, int box, int stop, dou
 
 ### `flow_group_open_self`
 
-`function` | [gui/bui_shared.h:524](../../gui/bui_shared.h#L524)
+`function` | [gui/bui_shared.h:525](../../gui/bui_shared.h#L525)
 
 ```c
 int flow_group_open_self(cairo_t *cr, const pv_box_def *def, const browser_window *w, double *alpha);
@@ -7594,7 +7615,7 @@ int flow_group_open_self(cairo_t *cr, const pv_box_def *def, const browser_windo
 
 ### `flow_group_close`
 
-`function` | [gui/bui_shared.h:525](../../gui/bui_shared.h#L525)
+`function` | [gui/bui_shared.h:526](../../gui/bui_shared.h#L526)
 
 ```c
 void flow_group_close(cairo_t *cr, double alpha);
@@ -7615,7 +7636,7 @@ void flow_group_close(cairo_t *cr, double alpha);
 
 ### `bui_pop_group_composite`
 
-`function` | [gui/bui_shared.h:526](../../gui/bui_shared.h#L526)
+`function` | [gui/bui_shared.h:527](../../gui/bui_shared.h#L527)
 
 ```c
 void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms, const rc_box *mbx, double mox, double moy, const bui_mask_ctx *mc);
@@ -7641,7 +7662,7 @@ void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapse
 
 ### `paint_box_decoration_grouped`
 
-`function` | [gui/bui_shared.h:529](../../gui/bui_shared.h#L529)
+`function` | [gui/bui_shared.h:530](../../gui/bui_shared.h#L530)
 
 ```c
 void paint_box_decoration_grouped(cairo_t *cr, browser_window *w, const rc_box *bx, double ox, double oy);
@@ -7663,7 +7684,7 @@ void paint_box_decoration_grouped(cairo_t *cr, browser_window *w, const rc_box *
 
 ### `paint_box_and_direct_rows`
 
-`function` | [gui/bui_shared.h:531](../../gui/bui_shared.h#L531)
+`function` | [gui/bui_shared.h:532](../../gui/bui_shared.h#L532)
 
 ```c
 void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_box *bx, double left, double origin, double content_w, double page_w, double content_top, double content_h, char *row_done)
@@ -7693,7 +7714,7 @@ void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *
 
 ### `negz_owner_box`
 
-`function` | [gui/bui_shared.h:536](../../gui/bui_shared.h#L536)
+`function` | [gui/bui_shared.h:537](../../gui/bui_shared.h#L537)
 
 ```c
 int negz_owner_box(const browser_window *w, const rc_layout *L, const bt_positioned *pb);
@@ -7717,7 +7738,7 @@ int negz_owner_box(const browser_window *w, const rc_layout *L, const bt_positio
 
 ### `pinned_dy_at`
 
-`function` | [gui/bui_shared.h:537](../../gui/bui_shared.h#L537)
+`function` | [gui/bui_shared.h:538](../../gui/bui_shared.h#L538)
 
 ```c
 double pinned_dy_at(const browser_window *w, int box_index, double pin);
@@ -7735,11 +7756,67 @@ double pinned_dy_at(const browser_window *w, int box_index, double pin);
 
 ---
 
+<a id="positioned_matrix"></a>
+
+### `positioned_matrix`
+
+`function` | [gui/bui_shared.h:540](../../gui/bui_shared.h#L540)
+
+```c
+int positioned_matrix(const browser_window *w, const rc_layout *L, const bt_positioned *pb, double left, double origin, cairo_matrix_t *m, int *any);
+```
+
+The painter's transform of positioned box pb, layout space -> window; *any = 0 when identity.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+| `L` | `rc_layout *` |  |  |
+| `pb` | `bt_positioned *` |  |  |
+| `left` | `double` |  |  |
+| `origin` | `double` |  |  |
+| `m` | `cairo_matrix_t *` |  |  |
+| `any` | `int *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="positioned_unproject"></a>
+
+### `positioned_unproject`
+
+`function` | [gui/bui_shared.h:544](../../gui/bui_shared.h#L544)
+
+```c
+int positioned_unproject(const browser_window *w, const rc_layout *L, const bt_positioned *pb, double left, double origin, double *px, double *py);
+```
+
+(*px, *py) mapped into positioned box pb's untransformed layout space, through the transforms the painter applies to it; 0 when it renders nothing.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+| `L` | `rc_layout *` |  |  |
+| `pb` | `bt_positioned *` |  |  |
+| `left` | `double` |  |  |
+| `origin` | `double` |  |  |
+| `px` | `double *` |  |  |
+| `py` | `double *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="box_within"></a>
 
 ### `box_within`
 
-`function` | [gui/bui_shared.h:538](../../gui/bui_shared.h#L538)
+`function` | [gui/bui_shared.h:546](../../gui/bui_shared.h#L546)
 
 ```c
 int box_within(const rd_doc *doc, int box, int root);
@@ -7761,7 +7838,7 @@ int box_within(const rd_doc *doc, int box, int root);
 
 ### `paint_oof_sub`
 
-`function` | [gui/bui_shared.h:539](../../gui/bui_shared.h#L539)
+`function` | [gui/bui_shared.h:547](../../gui/bui_shared.h#L547)
 
 ```c
 void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub, int anchor, double left, double origin, double page_w, double content_top, double content_h, int only_root);
@@ -7788,7 +7865,7 @@ void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub, int an
 
 ### `paint_positioned_one`
 
-`function` | [gui/bui_shared.h:542](../../gui/bui_shared.h#L542)
+`function` | [gui/bui_shared.h:550](../../gui/bui_shared.h#L550)
 
 ```c
 void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th, const bt_positioned *pb, double left, double origin, double content_top, double content_h, double page_w, int *clip_stack, int *clip_depth, const rc_layout *L)
@@ -7819,7 +7896,7 @@ void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th, co
 
 ### `paint_owned_negz`
 
-`function` | [gui/bui_shared.h:546](../../gui/bui_shared.h#L546)
+`function` | [gui/bui_shared.h:554](../../gui/bui_shared.h#L554)
 
 ```c
 void paint_owned_negz(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin, double content_top, double content_h, double page_w, int owner);
@@ -7847,7 +7924,7 @@ void paint_owned_negz(cairo_t *cr, browser_window *w, rc_layout *L, double left,
 
 ### `paint_nested_children`
 
-`function` | [gui/bui_shared.h:549](../../gui/bui_shared.h#L549)
+`function` | [gui/bui_shared.h:557](../../gui/bui_shared.h#L557)
 
 ```c
 void paint_nested_children(cairo_t *cr, browser_window *w, const rc_layout *L, int parent_id, double left, double origin, double content_w, double content_top, double content_h, char *box_done, char *row_done)
@@ -7875,7 +7952,7 @@ void paint_nested_children(cairo_t *cr, browser_window *w, const rc_layout *L, i
 
 ### `geom_from_layout`
 
-`function` | [gui/bui_shared.h:554](../../gui/bui_shared.h#L554)
+`function` | [gui/bui_shared.h:562](../../gui/bui_shared.h#L562)
 
 ```c
 void geom_from_layout(const browser_window *w, const rc_layout *L, double left, double top0, double content_w, double pin, jg_table *g);
@@ -7901,7 +7978,7 @@ void geom_from_layout(const browser_window *w, const rc_layout *L, double left, 
 
 ### `paint_canvas_background`
 
-`function` | [gui/bui_shared.h:556](../../gui/bui_shared.h#L556)
+`function` | [gui/bui_shared.h:564](../../gui/bui_shared.h#L564)
 
 ```c
 void paint_canvas_background(cairo_t *cr, rc_layout *L);
@@ -7922,7 +7999,7 @@ void paint_canvas_background(cairo_t *cr, rc_layout *L);
 
 ### `paint_positioned_layer`
 
-`function` | [gui/bui_shared.h:557](../../gui/bui_shared.h#L557)
+`function` | [gui/bui_shared.h:565](../../gui/bui_shared.h#L565)
 
 ```c
 void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, rc_layout *L, double left, double origin, double content_top, double content_h, double view_w, defer_paint_fn paint_deferred, void *dctx)
@@ -7950,7 +8027,7 @@ void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, 
 
 ### `gui_prof_now_ms`
 
-`function` | [gui/bui_shared.h:561](../../gui/bui_shared.h#L561)
+`function` | [gui/bui_shared.h:569](../../gui/bui_shared.h#L569)
 
 ```c
 double gui_prof_now_ms(void);
@@ -7966,7 +8043,7 @@ double gui_prof_now_ms(void);
 
 ### `gui_prof_log`
 
-`function` | [gui/bui_shared.h:562](../../gui/bui_shared.h#L562)
+`function` | [gui/bui_shared.h:570](../../gui/bui_shared.h#L570)
 
 ```c
 void gui_prof_log(const char *what, double ms);
@@ -7987,7 +8064,7 @@ void gui_prof_log(const char *what, double ms);
 
 ### `layout_for_frame`
 
-`function` | [gui/bui_shared.h:563](../../gui/bui_shared.h#L563)
+`function` | [gui/bui_shared.h:571](../../gui/bui_shared.h#L571)
 
 ```c
 rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w, double content_h);
@@ -8012,7 +8089,7 @@ rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w, do
 
 ### `layout_cache_free`
 
-`function` | [gui/bui_shared.h:565](../../gui/bui_shared.h#L565)
+`function` | [gui/bui_shared.h:573](../../gui/bui_shared.h#L573)
 
 ```c
 void layout_cache_free(browser_window *w);
@@ -8032,7 +8109,7 @@ void layout_cache_free(browser_window *w);
 
 ### `paint_structured`
 
-`function` | [gui/bui_shared.h:566](../../gui/bui_shared.h#L566)
+`function` | [gui/bui_shared.h:574](../../gui/bui_shared.h#L574)
 
 ```c
 void paint_structured(cairo_t *cr, browser_window *w, double content_top, double content_h);
@@ -8053,7 +8130,7 @@ void paint_structured(cairo_t *cr, browser_window *w, double content_top, double
 
 ### `export_pdf`
 
-`function` | [gui/bui_shared.h:568](../../gui/bui_shared.h#L568)
+`function` | [gui/bui_shared.h:576](../../gui/bui_shared.h#L576)
 
 ```c
 void export_pdf(browser_window *w);
@@ -8073,7 +8150,7 @@ void export_pdf(browser_window *w);
 
 ### `png_content_box`
 
-`function` | [gui/bui_shared.h:569](../../gui/bui_shared.h#L569)
+`function` | [gui/bui_shared.h:577](../../gui/bui_shared.h#L577)
 
 ```c
 void png_content_box(const browser_window *w, double page_w, double png_margin, double *left, double *content_w);
@@ -8097,7 +8174,7 @@ void png_content_box(const browser_window *w, double page_w, double png_margin, 
 
 ### `live_frame_view`
 
-`function` `const` | [gui/bui_shared.h:571](../../gui/bui_shared.h#L571)
+`function` `const` | [gui/bui_shared.h:579](../../gui/bui_shared.h#L579)
 
 ```c
 const pv_view *live_frame_view(const browser_window *w, const char *href, tab **ft, char abs[URL_MAX_LEN + 1]);
@@ -8122,7 +8199,7 @@ const pv_view *live_frame_view(const browser_window *w, const char *href, tab **
 
 ### `fill_frame_slot`
 
-`function` | [gui/bui_shared.h:573](../../gui/bui_shared.h#L573)
+`function` | [gui/bui_shared.h:581](../../gui/bui_shared.h#L581)
 
 ```c
 void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot, tab_fetch_fn img_fetch, void *fetch_ctx);
@@ -8146,7 +8223,7 @@ void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot, tab_f
 
 ### `refresh_canvas_slots`
 
-`function` | [gui/bui_shared.h:575](../../gui/bui_shared.h#L575)
+`function` | [gui/bui_shared.h:583](../../gui/bui_shared.h#L583)
 
 ```c
 void refresh_canvas_slots(browser_window *w);
@@ -8166,7 +8243,7 @@ void refresh_canvas_slots(browser_window *w);
 
 ### `images_land`
 
-`function` | [gui/bui_shared.h:576](../../gui/bui_shared.h#L576)
+`function` | [gui/bui_shared.h:584](../../gui/bui_shared.h#L584)
 
 ```c
 void images_land(browser_window *w);
@@ -8186,7 +8263,7 @@ void images_land(browser_window *w);
 
 ### `refresh_frame_images`
 
-`function` | [gui/bui_shared.h:577](../../gui/bui_shared.h#L577)
+`function` | [gui/bui_shared.h:585](../../gui/bui_shared.h#L585)
 
 ```c
 void refresh_frame_images(browser_window *w);
@@ -8206,7 +8283,7 @@ void refresh_frame_images(browser_window *w);
 
 ### `frame_view_size`
 
-`function` | [gui/bui_shared.h:578](../../gui/bui_shared.h#L578)
+`function` | [gui/bui_shared.h:586](../../gui/bui_shared.h#L586)
 
 ```c
 void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *bh);
@@ -8227,7 +8304,7 @@ void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *b
 
 ### `blit_frame_box`
 
-`function` | [gui/bui_shared.h:579](../../gui/bui_shared.h#L579)
+`function` | [gui/bui_shared.h:587](../../gui/bui_shared.h#L587)
 
 ```c
 void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh);
@@ -8251,7 +8328,7 @@ void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double d
 
 ### `repaint_frames_of`
 
-`function` | [gui/bui_shared.h:580](../../gui/bui_shared.h#L580)
+`function` | [gui/bui_shared.h:588](../../gui/bui_shared.h#L588)
 
 ```c
 void repaint_frames_of(browser_window *w, const void *engine);
@@ -8272,7 +8349,7 @@ void repaint_frames_of(browser_window *w, const void *engine);
 
 ### `export_png`
 
-`function` | [gui/bui_shared.h:581](../../gui/bui_shared.h#L581)
+`function` | [gui/bui_shared.h:589](../../gui/bui_shared.h#L589)
 
 ```c
 void export_png(browser_window *w);
@@ -8292,7 +8369,7 @@ void export_png(browser_window *w);
 
 ### `hit_layout`
 
-`function` `const` | [gui/bui_shared.h:582](../../gui/bui_shared.h#L582)
+`function` `const` | [gui/bui_shared.h:590](../../gui/bui_shared.h#L590)
 
 ```c
 const rc_layout *hit_layout(cairo_t *cr, browser_window *w, double content_w, double content_h, rc_layout *own, int *owned);
@@ -8319,7 +8396,7 @@ const rc_layout *hit_layout(cairo_t *cr, browser_window *w, double content_w, do
 
 ### `hit_layout_done`
 
-`function` | [gui/bui_shared.h:584](../../gui/bui_shared.h#L584)
+`function` | [gui/bui_shared.h:592](../../gui/bui_shared.h#L592)
 
 ```c
 void hit_layout_done(rc_layout *own, int owned);
@@ -8340,7 +8417,7 @@ void hit_layout_done(rc_layout *own, int owned);
 
 ### `hit_scroll`
 
-`function` | [gui/bui_shared.h:585](../../gui/bui_shared.h#L585)
+`function` | [gui/bui_shared.h:593](../../gui/bui_shared.h#L593)
 
 ```c
 double hit_scroll(const browser_window *w, const rc_layout *L, double content_h);
@@ -8364,7 +8441,7 @@ double hit_scroll(const browser_window *w, const rc_layout *L, double content_h)
 
 ### `link_at_point`
 
-`function` `const` | [gui/bui_shared.h:586](../../gui/bui_shared.h#L586)
+`function` `const` | [gui/bui_shared.h:594](../../gui/bui_shared.h#L594)
 
 ```c
 const char *link_at_point(browser_window *w, double px, double py);
@@ -8386,7 +8463,7 @@ const char *link_at_point(browser_window *w, double px, double py);
 
 ### `video_at_point`
 
-`function` `const` | [gui/bui_shared.h:587](../../gui/bui_shared.h#L587)
+`function` `const` | [gui/bui_shared.h:595](../../gui/bui_shared.h#L595)
 
 ```c
 const char *video_at_point(browser_window *w, double px, double py, const char **host_out);
@@ -8409,7 +8486,7 @@ const char *video_at_point(browser_window *w, double px, double py, const char *
 
 ### `cursor_at_point`
 
-`function` | [gui/bui_shared.h:589](../../gui/bui_shared.h#L589)
+`function` | [gui/bui_shared.h:597](../../gui/bui_shared.h#L597)
 
 ```c
 int cursor_at_point(browser_window *w, double px, double py);
@@ -8431,7 +8508,7 @@ int cursor_at_point(browser_window *w, double px, double py);
 
 ### `submit_proxy_for_box`
 
-`function` `const` | [gui/bui_shared.h:591](../../gui/bui_shared.h#L591)
+`function` `const` | [gui/bui_shared.h:599](../../gui/bui_shared.h#L599)
 
 ```c
 const rd_block *submit_proxy_for_box(const rd_doc *doc, int bid);
@@ -8454,7 +8531,7 @@ const rd_block *submit_proxy_for_box(const rd_doc *doc, int bid);
 
 ### `frames_after_input`
 
-`function` | [gui/bui_shared.h:594](../../gui/bui_shared.h#L594)
+`function` | [gui/bui_shared.h:602](../../gui/bui_shared.h#L602)
 
 ```c
 void frames_after_input(browser_window *w);
@@ -8472,7 +8549,7 @@ void frames_after_input(browser_window *w);
 
 ### `frame_press`
 
-`function` | [gui/bui_shared.h:595](../../gui/bui_shared.h#L595)
+`function` | [gui/bui_shared.h:603](../../gui/bui_shared.h#L603)
 
 ```c
 int frame_press(browser_window *w, double px, double py);
@@ -8494,7 +8571,7 @@ int frame_press(browser_window *w, double px, double py);
 
 ### `frame_capture_move`
 
-`function` | [gui/bui_shared.h:596](../../gui/bui_shared.h#L596)
+`function` | [gui/bui_shared.h:604](../../gui/bui_shared.h#L604)
 
 ```c
 int frame_capture_move(browser_window *w, double px, double py);
@@ -8516,7 +8593,7 @@ int frame_capture_move(browser_window *w, double px, double py);
 
 ### `frame_hover`
 
-`function` | [gui/bui_shared.h:597](../../gui/bui_shared.h#L597)
+`function` | [gui/bui_shared.h:605](../../gui/bui_shared.h#L605)
 
 ```c
 void frame_hover(browser_window *w, double px, double py);
@@ -8536,7 +8613,7 @@ void frame_hover(browser_window *w, double px, double py);
 
 ### `frame_capture_release`
 
-`function` | [gui/bui_shared.h:598](../../gui/bui_shared.h#L598)
+`function` | [gui/bui_shared.h:606](../../gui/bui_shared.h#L606)
 
 ```c
 int frame_capture_release(browser_window *w, double px, double py);
@@ -8558,7 +8635,7 @@ int frame_capture_release(browser_window *w, double px, double py);
 
 ### `scroll_apply_request`
 
-`function` | [gui/bui_shared.h:599](../../gui/bui_shared.h#L599)
+`function` | [gui/bui_shared.h:607](../../gui/bui_shared.h#L607)
 
 ```c
 int scroll_apply_request(browser_window *w, const srq_req *r, const dom_node_id *h, int allow_anim);
@@ -8583,7 +8660,7 @@ int scroll_apply_request(browser_window *w, const srq_req *r, const dom_node_id 
 
 ### `url_fragment`
 
-`function` `const` | [gui/bui_shared.h:601](../../gui/bui_shared.h#L601)
+`function` `const` | [gui/bui_shared.h:609](../../gui/bui_shared.h#L609)
 
 ```c
 const char *url_fragment(const char *url);
@@ -8603,7 +8680,7 @@ const char *url_fragment(const char *url);
 
 ### `scroll_to_url_fragment`
 
-`function` | [gui/bui_shared.h:602](../../gui/bui_shared.h#L602)
+`function` | [gui/bui_shared.h:610](../../gui/bui_shared.h#L610)
 
 ```c
 void scroll_to_url_fragment(browser_window *w);
@@ -8623,7 +8700,7 @@ void scroll_to_url_fragment(browser_window *w);
 
 ### `frag_hold_check`
 
-`function` | [gui/bui_shared.h:603](../../gui/bui_shared.h#L603)
+`function` | [gui/bui_shared.h:611](../../gui/bui_shared.h#L611)
 
 ```c
 void frag_hold_check(browser_window *w);
@@ -8643,7 +8720,7 @@ void frag_hold_check(browser_window *w);
 
 ### `navigate_fragment_ex`
 
-`function` | [gui/bui_shared.h:604](../../gui/bui_shared.h#L604)
+`function` | [gui/bui_shared.h:612](../../gui/bui_shared.h#L612)
 
 ```c
 void navigate_fragment_ex(browser_window *w, const char *fragment, int replace);
@@ -8665,7 +8742,7 @@ void navigate_fragment_ex(browser_window *w, const char *fragment, int replace);
 
 ### `navigate_fragment`
 
-`function` | [gui/bui_shared.h:605](../../gui/bui_shared.h#L605)
+`function` | [gui/bui_shared.h:613](../../gui/bui_shared.h#L613)
 
 ```c
 void navigate_fragment(browser_window *w, const char *fragment);
@@ -8684,7 +8761,7 @@ void navigate_fragment(browser_window *w, const char *fragment);
 
 ### `js_same_doc_fragment`
 
-`function` `const` | [gui/bui_shared.h:606](../../gui/bui_shared.h#L606)
+`function` `const` | [gui/bui_shared.h:614](../../gui/bui_shared.h#L614)
 
 ```c
 const char *js_same_doc_fragment(browser_window *w, const tab_page *p);
@@ -8707,7 +8784,7 @@ const char *js_same_doc_fragment(browser_window *w, const tab_page *p);
 
 ### `open_internal`
 
-`function` | [gui/bui_shared.h:607](../../gui/bui_shared.h#L607)
+`function` | [gui/bui_shared.h:615](../../gui/bui_shared.h#L615)
 
 ```c
 void open_internal(browser_window *w, const char *url);
@@ -8728,7 +8805,7 @@ void open_internal(browser_window *w, const char *url);
 
 ### `open_link_background`
 
-`function` | [gui/bui_shared.h:608](../../gui/bui_shared.h#L608)
+`function` | [gui/bui_shared.h:616](../../gui/bui_shared.h#L616)
 
 ```c
 void open_link_background(browser_window *w, const char *href);
@@ -8747,7 +8824,7 @@ void open_link_background(browser_window *w, const char *href);
 
 ### `set_page_url`
 
-`function` | [gui/bui_shared.h:609](../../gui/bui_shared.h#L609)
+`function` | [gui/bui_shared.h:617](../../gui/bui_shared.h#L617)
 
 ```c
 void set_page_url(browser_window *w, const char *url);
@@ -8768,7 +8845,7 @@ void set_page_url(browser_window *w, const char *url);
 
 ### `gui_ws_emit`
 
-`function` | [gui/bui_shared.h:610](../../gui/bui_shared.h#L610)
+`function` | [gui/bui_shared.h:618](../../gui/bui_shared.h#L618)
 
 ```c
 void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data, size_t len);
@@ -8791,7 +8868,7 @@ void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data, size_t
 
 ### `frames_drain`
 
-`function` | [gui/bui_shared.h:611](../../gui/bui_shared.h#L611)
+`function` | [gui/bui_shared.h:619](../../gui/bui_shared.h#L619)
 
 ```c
 void frames_drain(browser_window *w);
@@ -8811,7 +8888,7 @@ void frames_drain(browser_window *w);
 
 ### `ws_apply_ops`
 
-`function` | [gui/bui_shared.h:612](../../gui/bui_shared.h#L612)
+`function` | [gui/bui_shared.h:620](../../gui/bui_shared.h#L620)
 
 ```c
 void ws_apply_ops(browser_window *w, const tab_page *page);
@@ -8830,7 +8907,7 @@ void ws_apply_ops(browser_window *w, const tab_page *page);
 
 ### `apply_history_ops`
 
-`function` | [gui/bui_shared.h:613](../../gui/bui_shared.h#L613)
+`function` | [gui/bui_shared.h:621](../../gui/bui_shared.h#L621)
 
 ```c
 void apply_history_ops(browser_window *w, const tab_page *page);
@@ -8849,7 +8926,7 @@ void apply_history_ops(browser_window *w, const tab_page *page);
 
 ### `history_step`
 
-`function` | [gui/bui_shared.h:614](../../gui/bui_shared.h#L614)
+`function` | [gui/bui_shared.h:622](../../gui/bui_shared.h#L622)
 
 ```c
 void history_step(browser_window *w, int steps);
@@ -8868,7 +8945,7 @@ void history_step(browser_window *w, int steps);
 
 ### `tab_index_of_uid`
 
-`function` | [gui/bui_shared.h:616](../../gui/bui_shared.h#L616)
+`function` | [gui/bui_shared.h:624](../../gui/bui_shared.h#L624)
 
 ```c
 int tab_index_of_uid(const browser_window *w, uint32_t uid);
@@ -8891,7 +8968,7 @@ int tab_index_of_uid(const browser_window *w, uint32_t uid);
 
 ### `win_enqueue`
 
-`function` | [gui/bui_shared.h:617](../../gui/bui_shared.h#L617)
+`function` | [gui/bui_shared.h:625](../../gui/bui_shared.h#L625)
 
 ```c
 void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id, const char *data, size_t len);
@@ -8917,7 +8994,7 @@ void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id, co
 
 ### `win_background_ticks`
 
-`function` | [gui/bui_shared.h:619](../../gui/bui_shared.h#L619)
+`function` | [gui/bui_shared.h:627](../../gui/bui_shared.h#L627)
 
 ```c
 int win_background_ticks(browser_window *w, uint64_t now);
@@ -8940,7 +9017,7 @@ int win_background_ticks(browser_window *w, uint64_t now);
 
 ### `win_drain`
 
-`function` | [gui/bui_shared.h:620](../../gui/bui_shared.h#L620)
+`function` | [gui/bui_shared.h:628](../../gui/bui_shared.h#L628)
 
 ```c
 void win_drain(browser_window *w);
@@ -8960,7 +9037,7 @@ void win_drain(browser_window *w);
 
 ### `ext_bg_start`
 
-`function` | [gui/bui_shared.h:622](../../gui/bui_shared.h#L622)
+`function` | [gui/bui_shared.h:630](../../gui/bui_shared.h#L630)
 
 ```c
 void ext_bg_start(browser_window *w);
@@ -8982,7 +9059,7 @@ WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_backgrou
 
 ### `ext_bg_stop`
 
-`function` | [gui/bui_shared.h:623](../../gui/bui_shared.h#L623)
+`function` | [gui/bui_shared.h:631](../../gui/bui_shared.h#L631)
 
 ```c
 void ext_bg_stop(browser_window *w);
@@ -9002,7 +9079,7 @@ void ext_bg_stop(browser_window *w);
 
 ### `ext_storage_flush`
 
-`function` | [gui/bui_shared.h:626](../../gui/bui_shared.h#L626)
+`function` | [gui/bui_shared.h:634](../../gui/bui_shared.h#L634)
 
 ```c
 int ext_storage_flush(browser_window *w, uint64_t now, int force);
@@ -9030,7 +9107,7 @@ Returns ms until the next save is due, or -1.
 
 ### `ext_route_page`
 
-`function` | [gui/bui_shared.h:627](../../gui/bui_shared.h#L627)
+`function` | [gui/bui_shared.h:635](../../gui/bui_shared.h#L635)
 
 ```c
 void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url, const char *tab_url, int frame_id, const tab_page *page);
@@ -9054,7 +9131,7 @@ void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha
 
 ### `ext_from_bg`
 
-`function` | [gui/bui_shared.h:629](../../gui/bui_shared.h#L629)
+`function` | [gui/bui_shared.h:637](../../gui/bui_shared.h#L637)
 
 ```c
 void ext_from_bg(browser_window *w);
@@ -9074,7 +9151,7 @@ void ext_from_bg(browser_window *w);
 
 ### `ext_action_count`
 
-`function` | [gui/bui_shared.h:632](../../gui/bui_shared.h#L632)
+`function` | [gui/bui_shared.h:640](../../gui/bui_shared.h#L640)
 
 ```c
 int ext_action_count(const browser_window *w);
@@ -9098,7 +9175,7 @@ Extension action buttons and their popup panel (gui/bui_popup.c, spec/ext_pages.
 
 ### `ext_grant_active`
 
-`function` | [gui/bui_shared.h:634](../../gui/bui_shared.h#L634)
+`function` | [gui/bui_shared.h:642](../../gui/bui_shared.h#L642)
 
 ```c
 void ext_grant_active(browser_window *w, size_t ext);
@@ -9121,7 +9198,7 @@ The user invoked ext's action on the page in front: activeTab for that tab (bui_
 
 ### `ext_action_name`
 
-`function` `const` | [gui/bui_shared.h:635](../../gui/bui_shared.h#L635)
+`function` `const` | [gui/bui_shared.h:643](../../gui/bui_shared.h#L643)
 
 ```c
 const char *ext_action_name(const browser_window *w, int k);
@@ -9144,7 +9221,7 @@ const char *ext_action_name(const browser_window *w, int k);
 
 ### `ext_panel_action`
 
-`function` | [gui/bui_shared.h:636](../../gui/bui_shared.h#L636)
+`function` | [gui/bui_shared.h:644](../../gui/bui_shared.h#L644)
 
 ```c
 int ext_panel_action(const browser_window *w);
@@ -9166,7 +9243,7 @@ int ext_panel_action(const browser_window *w);
 
 ### `ext_panel_open`
 
-`function` | [gui/bui_shared.h:637](../../gui/bui_shared.h#L637)
+`function` | [gui/bui_shared.h:645](../../gui/bui_shared.h#L645)
 
 ```c
 void ext_panel_open(browser_window *w, int action);
@@ -9187,7 +9264,7 @@ slot of the open popup, -1 none
 
 ### `ext_panel_close`
 
-`function` | [gui/bui_shared.h:638](../../gui/bui_shared.h#L638)
+`function` | [gui/bui_shared.h:646](../../gui/bui_shared.h#L646)
 
 ```c
 void ext_panel_close(browser_window *w);
@@ -9207,7 +9284,7 @@ void ext_panel_close(browser_window *w);
 
 ### `ext_panel_owns`
 
-`function` | [gui/bui_shared.h:639](../../gui/bui_shared.h#L639)
+`function` | [gui/bui_shared.h:647](../../gui/bui_shared.h#L647)
 
 ```c
 int ext_panel_owns(const browser_window *w, uint32_t uid);
@@ -9230,7 +9307,7 @@ int ext_panel_owns(const browser_window *w, uint32_t uid);
 
 ### `ext_panel_event`
 
-`function` | [gui/bui_shared.h:640](../../gui/bui_shared.h#L640)
+`function` | [gui/bui_shared.h:648](../../gui/bui_shared.h#L648)
 
 ```c
 void ext_panel_event(browser_window *w, int kind, int id, const char *data, size_t len);
@@ -9254,7 +9331,7 @@ void ext_panel_event(browser_window *w, int kind, int id, const char *data, size
 
 ### `ext_panel_timeout`
 
-`function` | [gui/bui_shared.h:641](../../gui/bui_shared.h#L641)
+`function` | [gui/bui_shared.h:649](../../gui/bui_shared.h#L649)
 
 ```c
 int ext_panel_timeout(const browser_window *w, uint64_t now);
@@ -9277,7 +9354,7 @@ int ext_panel_timeout(const browser_window *w, uint64_t now);
 
 ### `ext_panel_step`
 
-`function` | [gui/bui_shared.h:642](../../gui/bui_shared.h#L642)
+`function` | [gui/bui_shared.h:650](../../gui/bui_shared.h#L650)
 
 ```c
 void ext_panel_step(browser_window *w);
@@ -9297,7 +9374,7 @@ void ext_panel_step(browser_window *w);
 
 ### `ext_panel_press`
 
-`function` | [gui/bui_shared.h:643](../../gui/bui_shared.h#L643)
+`function` | [gui/bui_shared.h:651](../../gui/bui_shared.h#L651)
 
 ```c
 int ext_panel_press(browser_window *w, double px, double py);
@@ -9319,7 +9396,7 @@ int ext_panel_press(browser_window *w, double px, double py);
 
 ### `ext_panel_paint`
 
-`function` | [gui/bui_shared.h:644](../../gui/bui_shared.h#L644)
+`function` | [gui/bui_shared.h:652](../../gui/bui_shared.h#L652)
 
 ```c
 void ext_panel_paint(cairo_t *cr, browser_window *w);
@@ -9338,7 +9415,7 @@ void ext_panel_paint(cairo_t *cr, browser_window *w);
 
 ### `ext_view_surface`
 
-`function` | [gui/bui_shared.h:646](../../gui/bui_shared.h#L646)
+`function` | [gui/bui_shared.h:654](../../gui/bui_shared.h#L654)
 
 ```c
 cairo_surface_t *ext_view_surface(const pv_view *view, tab *t, const char *url, tab_fetch_fn fetch, void *ctx, int bw, int max_h, long *out_h);
@@ -9367,7 +9444,7 @@ A view painted at bw wide (height = content, at most max_h); images via fetch.
 
 ### `ext_window_gone`
 
-`function` | [gui/bui_shared.h:650](../../gui/bui_shared.h#L650)
+`function` | [gui/bui_shared.h:658](../../gui/bui_shared.h#L658)
 
 ```c
 void ext_window_gone(browser_window *w, uint32_t uid);
@@ -9388,7 +9465,7 @@ void ext_window_gone(browser_window *w, uint32_t uid);
 
 ### `ext_page_index`
 
-`function` | [gui/bui_shared.h:652](../../gui/bui_shared.h#L652)
+`function` | [gui/bui_shared.h:660](../../gui/bui_shared.h#L660)
 
 ```c
 size_t ext_page_index(const browser_window *w, const char *url);
@@ -9411,7 +9488,7 @@ The installed extension whose own page url is (spec/ext_pages.md), or (size_t)-1
 
 ### `apply_click_result`
 
-`function` | [gui/bui_shared.h:653](../../gui/bui_shared.h#L653)
+`function` | [gui/bui_shared.h:661](../../gui/bui_shared.h#L661)
 
 ```c
 int apply_click_result(browser_window *w, tab_page *page);
@@ -9434,7 +9511,7 @@ int apply_click_result(browser_window *w, tab_page *page);
 
 ### `focus_follow_page`
 
-`function` | [gui/bui_shared.h:654](../../gui/bui_shared.h#L654)
+`function` | [gui/bui_shared.h:662](../../gui/bui_shared.h#L662)
 
 ```c
 void focus_follow_page(browser_window *w, dom_node_id node);
@@ -9453,7 +9530,7 @@ void focus_follow_page(browser_window *w, dom_node_id node);
 
 ### `input_pump`
 
-`function` | [gui/bui_shared.h:655](../../gui/bui_shared.h#L655)
+`function` | [gui/bui_shared.h:663](../../gui/bui_shared.h#L663)
 
 ```c
 void input_pump(browser_window *w);
@@ -9473,7 +9550,7 @@ void input_pump(browser_window *w);
 
 ### `input_post`
 
-`function` | [gui/bui_shared.h:656](../../gui/bui_shared.h#L656)
+`function` | [gui/bui_shared.h:664](../../gui/bui_shared.h#L664)
 
 ```c
 void input_post(browser_window *w, iq_item *it);
@@ -9494,7 +9571,7 @@ void input_post(browser_window *w, iq_item *it);
 
 ### `key_wait_step`
 
-`function` | [gui/bui_shared.h:657](../../gui/bui_shared.h#L657)
+`function` | [gui/bui_shared.h:665](../../gui/bui_shared.h#L665)
 
 ```c
 int key_wait_step(browser_window *w, uint64_t now);
@@ -9517,7 +9594,7 @@ int key_wait_step(browser_window *w, uint64_t now);
 
 ### `on_tab_async`
 
-`function` | [gui/bui_shared.h:658](../../gui/bui_shared.h#L658)
+`function` | [gui/bui_shared.h:666](../../gui/bui_shared.h#L666)
 
 ```c
 void on_tab_async(browser_window *w);
@@ -9537,7 +9614,7 @@ void on_tab_async(browser_window *w);
 
 ### `settle_page`
 
-`function` | [gui/bui_shared.h:659](../../gui/bui_shared.h#L659)
+`function` | [gui/bui_shared.h:667](../../gui/bui_shared.h#L667)
 
 ```c
 void settle_page(browser_window *w);
@@ -9557,7 +9634,7 @@ void settle_page(browser_window *w);
 
 ### `dispatch_click`
 
-`function` | [gui/bui_shared.h:660](../../gui/bui_shared.h#L660)
+`function` | [gui/bui_shared.h:668](../../gui/bui_shared.h#L668)
 
 ```c
 void dispatch_click(browser_window *w, double px, double py, int submit_node);
@@ -9578,7 +9655,7 @@ void dispatch_click(browser_window *w, double px, double py, int submit_node);
 
 ### `input_in_layout`
 
-`function` `const` | [gui/bui_shared.h:661](../../gui/bui_shared.h#L661)
+`function` `const` | [gui/bui_shared.h:669](../../gui/bui_shared.h#L669)
 
 ```c
 const rd_block *input_in_layout(cairo_t *cr, const browser_window *w, const rc_layout *Lp, double px, double py, double origin, double left, double content_w);
@@ -9607,7 +9684,7 @@ const rd_block *input_in_layout(cairo_t *cr, const browser_window *w, const rc_l
 
 ### `input_at_point`
 
-`function` `const` | [gui/bui_shared.h:664](../../gui/bui_shared.h#L664)
+`function` `const` | [gui/bui_shared.h:672](../../gui/bui_shared.h#L672)
 
 ```c
 const rd_block *input_at_point(browser_window *w, double px, double py);
@@ -9629,7 +9706,7 @@ const rd_block *input_at_point(browser_window *w, double px, double py);
 
 ### `do_submit_post`
 
-`function` | [gui/bui_shared.h:665](../../gui/bui_shared.h#L665)
+`function` | [gui/bui_shared.h:673](../../gui/bui_shared.h#L673)
 
 ```c
 void do_submit_post(browser_window *w, const char *url, const char *body, size_t body_len, const char *content_type, nav_cause why);
@@ -9654,7 +9731,7 @@ void do_submit_post(browser_window *w, const char *url, const char *body, size_t
 
 ### `do_load_as`
 
-`function` | [gui/bui_shared.h:667](../../gui/bui_shared.h#L667)
+`function` | [gui/bui_shared.h:675](../../gui/bui_shared.h#L675)
 
 ```c
 void do_load_as(browser_window *w, const char *url, nav_cause why);
@@ -9676,7 +9753,7 @@ void do_load_as(browser_window *w, const char *url, nav_cause why);
 
 ### `save_current_page`
 
-`function` | [gui/bui_shared.h:668](../../gui/bui_shared.h#L668)
+`function` | [gui/bui_shared.h:676](../../gui/bui_shared.h#L676)
 
 ```c
 void save_current_page(browser_window *w);
@@ -9694,7 +9771,7 @@ void save_current_page(browser_window *w);
 
 ### `preview_drop`
 
-`function` | [gui/bui_shared.h:669](../../gui/bui_shared.h#L669)
+`function` | [gui/bui_shared.h:677](../../gui/bui_shared.h#L677)
 
 ```c
 void preview_drop(browser_window *w);
@@ -9714,7 +9791,7 @@ void preview_drop(browser_window *w);
 
 ### `preview_step`
 
-`function` | [gui/bui_shared.h:670](../../gui/bui_shared.h#L670)
+`function` | [gui/bui_shared.h:678](../../gui/bui_shared.h#L678)
 
 ```c
 int preview_step(browser_window *w, uint64_t now);
@@ -9737,7 +9814,7 @@ int preview_step(browser_window *w, uint64_t now);
 
 ### `deliver_fetch_result`
 
-`function` | [gui/bui_shared.h:671](../../gui/bui_shared.h#L671)
+`function` | [gui/bui_shared.h:679](../../gui/bui_shared.h#L679)
 
 ```c
 void deliver_fetch_result(browser_window *w, fetch_job *j);
@@ -9756,7 +9833,7 @@ void deliver_fetch_result(browser_window *w, fetch_job *j);
 
 ### `drain_fetch_results`
 
-`function` | [gui/bui_shared.h:672](../../gui/bui_shared.h#L672)
+`function` | [gui/bui_shared.h:680](../../gui/bui_shared.h#L680)
 
 ```c
 void drain_fetch_results(browser_window *w);
@@ -9776,7 +9853,7 @@ void drain_fetch_results(browser_window *w);
 
 ### `click_control`
 
-`function` | [gui/bui_shared.h:673](../../gui/bui_shared.h#L673)
+`function` | [gui/bui_shared.h:681](../../gui/bui_shared.h#L681)
 
 ```c
 void click_control(browser_window *w, const rd_block *ctl);
@@ -9795,7 +9872,7 @@ void click_control(browser_window *w, const rd_block *ctl);
 
 ### `toggle_choice`
 
-`function` | [gui/bui_shared.h:674](../../gui/bui_shared.h#L674)
+`function` | [gui/bui_shared.h:682](../../gui/bui_shared.h#L682)
 
 ```c
 void toggle_choice(browser_window *w, const rd_block *ctl);
@@ -9814,7 +9891,7 @@ void toggle_choice(browser_window *w, const rd_block *ctl);
 
 ### `submit_form`
 
-`function` | [gui/bui_shared.h:675](../../gui/bui_shared.h#L675)
+`function` | [gui/bui_shared.h:683](../../gui/bui_shared.h#L683)
 
 ```c
 void submit_form(browser_window *w, const rd_block *rep);
@@ -9833,7 +9910,7 @@ void submit_form(browser_window *w, const rd_block *rep);
 
 ### `submit_form_now`
 
-`function` | [gui/bui_shared.h:676](../../gui/bui_shared.h#L676)
+`function` | [gui/bui_shared.h:684](../../gui/bui_shared.h#L684)
 
 ```c
 void submit_form_now(browser_window *w, const rd_block *rep);
@@ -9852,7 +9929,7 @@ void submit_form_now(browser_window *w, const rd_block *rep);
 
 ### `toggle_reader`
 
-`function` | [gui/bui_shared.h:677](../../gui/bui_shared.h#L677)
+`function` | [gui/bui_shared.h:685](../../gui/bui_shared.h#L685)
 
 ```c
 void toggle_reader(browser_window *w);
@@ -9870,7 +9947,7 @@ void toggle_reader(browser_window *w);
 
 ### `reopen_closed_tab`
 
-`function` | [gui/bui_shared.h:678](../../gui/bui_shared.h#L678)
+`function` | [gui/bui_shared.h:686](../../gui/bui_shared.h#L686)
 
 ```c
 void reopen_closed_tab(browser_window *w);
@@ -9888,7 +9965,7 @@ void reopen_closed_tab(browser_window *w);
 
 ### `open_site_panel`
 
-`function` | [gui/bui_shared.h:679](../../gui/bui_shared.h#L679)
+`function` | [gui/bui_shared.h:687](../../gui/bui_shared.h#L687)
 
 ```c
 void open_site_panel(browser_window *w);
@@ -9906,7 +9983,7 @@ void open_site_panel(browser_window *w);
 
 ### `menu_activate`
 
-`function` | [gui/bui_shared.h:680](../../gui/bui_shared.h#L680)
+`function` | [gui/bui_shared.h:688](../../gui/bui_shared.h#L688)
 
 ```c
 void menu_activate(browser_window *w, int row, am_part part);
@@ -9926,7 +10003,7 @@ void menu_activate(browser_window *w, int row, am_part part);
 
 ### `site_panel_now`
 
-`function` | [gui/bui_shared.h:681](../../gui/bui_shared.h#L681)
+`function` | [gui/bui_shared.h:689](../../gui/bui_shared.h#L689)
 
 ```c
 int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g);
@@ -9948,7 +10025,7 @@ int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g);
 
 ### `site_panel_act`
 
-`function` | [gui/bui_shared.h:682](../../gui/bui_shared.h#L682)
+`function` | [gui/bui_shared.h:690](../../gui/bui_shared.h#L690)
 
 ```c
 void site_panel_act(browser_window *w, sp_action a);
@@ -9967,7 +10044,7 @@ void site_panel_act(browser_window *w, sp_action a);
 
 ### `chrome_view_fill`
 
-`function` | [gui/bui_shared.h:683](../../gui/bui_shared.h#L683)
+`function` | [gui/bui_shared.h:691](../../gui/bui_shared.h#L691)
 
 ```c
 void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles, int *loading, bui_chrome_view *v);
@@ -9989,7 +10066,7 @@ void chrome_view_fill(browser_window *w, const chl_layout *l, const char **title
 
 ### `redraw`
 
-`function` | [gui/bui_shared.h:685](../../gui/bui_shared.h#L685)
+`function` | [gui/bui_shared.h:693](../../gui/bui_shared.h#L693)
 
 ```c
 void redraw(browser_window *w);
@@ -10009,7 +10086,7 @@ void redraw(browser_window *w);
 
 ### `update_hover`
 
-`function` | [gui/bui_shared.h:690](../../gui/bui_shared.h#L690)
+`function` | [gui/bui_shared.h:698](../../gui/bui_shared.h#L698)
 
 ```c
 void update_hover(browser_window *w);
@@ -10029,7 +10106,7 @@ void update_hover(browser_window *w);
 
 ### `con_count`
 
-`function` | [gui/bui_shared.h:691](../../gui/bui_shared.h#L691)
+`function` | [gui/bui_shared.h:699](../../gui/bui_shared.h#L699)
 
 ```c
 size_t con_count(const browser_window *w);
@@ -10051,7 +10128,7 @@ size_t con_count(const browser_window *w);
 
 ### `con_at`
 
-`function` `const` | [gui/bui_shared.h:692](../../gui/bui_shared.h#L692)
+`function` `const` | [gui/bui_shared.h:700](../../gui/bui_shared.h#L700)
 
 ```c
 const fb_entry *con_at(const browser_window *w, size_t i);
@@ -10074,7 +10151,7 @@ const fb_entry *con_at(const browser_window *w, size_t i);
 
 ### `con_overflow`
 
-`function` | [gui/bui_shared.h:693](../../gui/bui_shared.h#L693)
+`function` | [gui/bui_shared.h:701](../../gui/bui_shared.h#L701)
 
 ```c
 int con_overflow(const browser_window *w);
@@ -10096,7 +10173,7 @@ int con_overflow(const browser_window *w);
 
 ### `freebug_redraw`
 
-`function` | [gui/bui_shared.h:694](../../gui/bui_shared.h#L694)
+`function` | [gui/bui_shared.h:702](../../gui/bui_shared.h#L702)
 
 ```c
 void freebug_redraw(browser_window *w);
@@ -10116,7 +10193,7 @@ void freebug_redraw(browser_window *w);
 
 ### `freebug_show`
 
-`function` | [gui/bui_shared.h:695](../../gui/bui_shared.h#L695)
+`function` | [gui/bui_shared.h:703](../../gui/bui_shared.h#L703)
 
 ```c
 void freebug_show(browser_window *w);
@@ -10136,7 +10213,7 @@ void freebug_show(browser_window *w);
 
 ### `freebug_toggle`
 
-`function` | [gui/bui_shared.h:696](../../gui/bui_shared.h#L696)
+`function` | [gui/bui_shared.h:704](../../gui/bui_shared.h#L704)
 
 ```c
 void freebug_toggle(browser_window *w);
@@ -10156,7 +10233,7 @@ void freebug_toggle(browser_window *w);
 
 ### `freebug_destroy`
 
-`function` | [gui/bui_shared.h:697](../../gui/bui_shared.h#L697)
+`function` | [gui/bui_shared.h:705](../../gui/bui_shared.h#L705)
 
 ```c
 void freebug_destroy(browser_window *w);
@@ -10176,7 +10253,7 @@ void freebug_destroy(browser_window *w);
 
 ### `freebug_owns_surface`
 
-`function` | [gui/bui_shared.h:698](../../gui/bui_shared.h#L698)
+`function` | [gui/bui_shared.h:706](../../gui/bui_shared.h#L706)
 
 ```c
 int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf);
@@ -10197,7 +10274,7 @@ int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf);
 
 ### `freebug_is_open`
 
-`function` | [gui/bui_shared.h:699](../../gui/bui_shared.h#L699)
+`function` | [gui/bui_shared.h:707](../../gui/bui_shared.h#L707)
 
 ```c
 int freebug_is_open(const browser_window *w);
@@ -10217,7 +10294,7 @@ int freebug_is_open(const browser_window *w);
 
 ### `freebug_panes_invalidate`
 
-`function` | [gui/bui_shared.h:700](../../gui/bui_shared.h#L700)
+`function` | [gui/bui_shared.h:708](../../gui/bui_shared.h#L708)
 
 ```c
 void freebug_panes_invalidate(browser_window *w);
@@ -10237,7 +10314,7 @@ void freebug_panes_invalidate(browser_window *w);
 
 ### `freebug_handle_key`
 
-`function` | [gui/bui_shared.h:701](../../gui/bui_shared.h#L701)
+`function` | [gui/bui_shared.h:709](../../gui/bui_shared.h#L709)
 
 ```c
 void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift);
@@ -10260,7 +10337,7 @@ void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, i
 
 ### `freebug_pointer_button`
 
-`function` | [gui/bui_shared.h:703](../../gui/bui_shared.h#L703)
+`function` | [gui/bui_shared.h:711](../../gui/bui_shared.h#L711)
 
 ```c
 void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button, uint32_t state);
@@ -10281,7 +10358,7 @@ void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button,
 
 ### `freebug_pointer_motion`
 
-`function` | [gui/bui_shared.h:705](../../gui/bui_shared.h#L705)
+`function` | [gui/bui_shared.h:713](../../gui/bui_shared.h#L713)
 
 ```c
 void freebug_pointer_motion(browser_window *w);
@@ -10299,7 +10376,7 @@ void freebug_pointer_motion(browser_window *w);
 
 ### `freebug_pointer_axis`
 
-`function` | [gui/bui_shared.h:706](../../gui/bui_shared.h#L706)
+`function` | [gui/bui_shared.h:714](../../gui/bui_shared.h#L714)
 
 ```c
 void freebug_pointer_axis(browser_window *w, wl_fixed_t value);
@@ -10318,7 +10395,7 @@ void freebug_pointer_axis(browser_window *w, wl_fixed_t value);
 
 ### `stop_loading`
 
-`function` | [gui/bui_shared.h:707](../../gui/bui_shared.h#L707)
+`function` | [gui/bui_shared.h:715](../../gui/bui_shared.h#L715)
 
 ```c
 int stop_loading(browser_window *w);
@@ -10338,7 +10415,7 @@ int stop_loading(browser_window *w);
 
 ### `load_current`
 
-`function` | [gui/bui_shared.h:708](../../gui/bui_shared.h#L708)
+`function` | [gui/bui_shared.h:716](../../gui/bui_shared.h#L716)
 
 ```c
 void load_current(browser_window *w);
@@ -10358,7 +10435,7 @@ void load_current(browser_window *w);
 
 ### `go_omnibox`
 
-`function` | [gui/bui_shared.h:709](../../gui/bui_shared.h#L709)
+`function` | [gui/bui_shared.h:717](../../gui/bui_shared.h#L717)
 
 ```c
 void go_omnibox(browser_window *w);
@@ -10376,7 +10453,7 @@ void go_omnibox(browser_window *w);
 
 ### `scroll_line_px`
 
-`function` | [gui/bui_shared.h:710](../../gui/bui_shared.h#L710)
+`function` | [gui/bui_shared.h:718](../../gui/bui_shared.h#L718)
 
 ```c
 double scroll_line_px(const browser_window *w);
@@ -10398,7 +10475,7 @@ double scroll_line_px(const browser_window *w);
 
 ### `scroll_max`
 
-`function` | [gui/bui_shared.h:711](../../gui/bui_shared.h#L711)
+`function` | [gui/bui_shared.h:719](../../gui/bui_shared.h#L719)
 
 ```c
 double scroll_max(const browser_window *w);
@@ -10420,7 +10497,7 @@ double scroll_max(const browser_window *w);
 
 ### `scroll_goal`
 
-`function` | [gui/bui_shared.h:712](../../gui/bui_shared.h#L712)
+`function` | [gui/bui_shared.h:720](../../gui/bui_shared.h#L720)
 
 ```c
 double scroll_goal(browser_window *w);
@@ -10442,7 +10519,7 @@ double scroll_goal(browser_window *w);
 
 ### `scroll_animate_to_ms`
 
-`function` | [gui/bui_shared.h:713](../../gui/bui_shared.h#L713)
+`function` | [gui/bui_shared.h:721](../../gui/bui_shared.h#L721)
 
 ```c
 void scroll_animate_to_ms(browser_window *w, double target, double dur_ms);
@@ -10464,7 +10541,7 @@ void scroll_animate_to_ms(browser_window *w, double target, double dur_ms);
 
 ### `scroll_animate_to`
 
-`function` | [gui/bui_shared.h:714](../../gui/bui_shared.h#L714)
+`function` | [gui/bui_shared.h:722](../../gui/bui_shared.h#L722)
 
 ```c
 void scroll_animate_to(browser_window *w, double target);
@@ -10485,7 +10562,7 @@ void scroll_animate_to(browser_window *w, double target);
 
 ### `freebug_copy_console`
 
-`function` | [gui/bui_shared.h:716](../../gui/bui_shared.h#L716)
+`function` | [gui/bui_shared.h:724](../../gui/bui_shared.h#L724)
 
 ```c
 void freebug_copy_console(browser_window *w);
@@ -10505,7 +10582,7 @@ void freebug_copy_console(browser_window *w);
 
 ### `dispatch_js_event`
 
-`function` | [gui/bui_shared.h:717](../../gui/bui_shared.h#L717)
+`function` | [gui/bui_shared.h:725](../../gui/bui_shared.h#L725)
 
 ```c
 void dispatch_js_event(browser_window *w, dom_node_id node_id, const char *event_type, const char *key, int key_code, const char *value);
@@ -10528,7 +10605,7 @@ void dispatch_js_event(browser_window *w, dom_node_id node_id, const char *event
 
 ### `dispatch_mouse_event`
 
-`function` | [gui/bui_shared.h:720](../../gui/bui_shared.h#L720)
+`function` | [gui/bui_shared.h:728](../../gui/bui_shared.h#L728)
 
 ```c
 void dispatch_mouse_event(browser_window *w, dom_node_id node_id, const char *event_type, int client_x, int client_y, int button);
@@ -10551,7 +10628,7 @@ void dispatch_mouse_event(browser_window *w, dom_node_id node_id, const char *ev
 
 ### `held`
 
-`function` | [gui/bui_shared.h:724](../../gui/bui_shared.h#L724)
+`function` | [gui/bui_shared.h:732](../../gui/bui_shared.h#L732)
 
 ```c
 * press held (spec/input_queue.md "Pulsación"). */ void dispatch_mouse_release(browser_window *w, dom_node_id node_id, int client_x, int client_y);
@@ -10571,7 +10648,7 @@ void dispatch_mouse_event(browser_window *w, dom_node_id node_id, const char *ev
 
 ### `fip_open_bar`
 
-`function` | [gui/bui_shared.h:726](../../gui/bui_shared.h#L726)
+`function` | [gui/bui_shared.h:734](../../gui/bui_shared.h#L734)
 
 ```c
 void fip_open_bar(browser_window *w);
@@ -10591,7 +10668,7 @@ void fip_open_bar(browser_window *w);
 
 ### `fip_close_bar`
 
-`function` | [gui/bui_shared.h:727](../../gui/bui_shared.h#L727)
+`function` | [gui/bui_shared.h:735](../../gui/bui_shared.h#L735)
 
 ```c
 void fip_close_bar(browser_window *w);
@@ -10611,7 +10688,7 @@ void fip_close_bar(browser_window *w);
 
 ### `fip_click`
 
-`function` | [gui/bui_shared.h:728](../../gui/bui_shared.h#L728)
+`function` | [gui/bui_shared.h:736](../../gui/bui_shared.h#L736)
 
 ```c
 int fip_click(browser_window *w, double x, double y);
@@ -10633,7 +10710,7 @@ int fip_click(browser_window *w, double x, double y);
 
 ### `page_key_default`
 
-`function` | [gui/bui_shared.h:730](../../gui/bui_shared.h#L730)
+`function` | [gui/bui_shared.h:738](../../gui/bui_shared.h#L738)
 
 ```c
 void page_key_default(browser_window *w, xkb_keysym_t sym);
@@ -10654,7 +10731,7 @@ void page_key_default(browser_window *w, xkb_keysym_t sym);
 
 ### `key_repeat_fire`
 
-`function` | [gui/bui_shared.h:731](../../gui/bui_shared.h#L731)
+`function` | [gui/bui_shared.h:739](../../gui/bui_shared.h#L739)
 
 ```c
 void key_repeat_fire(browser_window *w);
@@ -10724,7 +10801,7 @@ extern const char FLOW_ELLIPSIS[4];
 
 ### `bui_mask_cache_key`
 
-`variable` `const` `extern` | [gui/bui_shared.h:466](../../gui/bui_shared.h#L466)
+`variable` `const` `extern` | [gui/bui_shared.h:467](../../gui/bui_shared.h#L467)
 
 ```c
 extern const cairo_user_data_key_t bui_mask_cache_key;
@@ -10736,7 +10813,7 @@ extern const cairo_user_data_key_t bui_mask_cache_key;
 
 ### `wm_base_listener`
 
-`variable` `const` `extern` | [gui/bui_shared.h:686](../../gui/bui_shared.h#L686)
+`variable` `const` `extern` | [gui/bui_shared.h:694](../../gui/bui_shared.h#L694)
 
 ```c
 extern const struct xdg_wm_base_listener wm_base_listener;
@@ -10748,7 +10825,7 @@ extern const struct xdg_wm_base_listener wm_base_listener;
 
 ### `xdg_surface_listener`
 
-`variable` `const` `extern` | [gui/bui_shared.h:687](../../gui/bui_shared.h#L687)
+`variable` `const` `extern` | [gui/bui_shared.h:695](../../gui/bui_shared.h#L695)
 
 ```c
 extern const struct xdg_surface_listener xdg_surface_listener;
@@ -10760,7 +10837,7 @@ extern const struct xdg_surface_listener xdg_surface_listener;
 
 ### `toplevel_listener`
 
-`variable` `const` `extern` | [gui/bui_shared.h:688](../../gui/bui_shared.h#L688)
+`variable` `const` `extern` | [gui/bui_shared.h:696](../../gui/bui_shared.h#L696)
 
 ```c
 extern const struct xdg_toplevel_listener toplevel_listener;
@@ -10772,7 +10849,7 @@ extern const struct xdg_toplevel_listener toplevel_listener;
 
 ### `deco_listener`
 
-`variable` `const` `extern` | [gui/bui_shared.h:689](../../gui/bui_shared.h#L689)
+`variable` `const` `extern` | [gui/bui_shared.h:697](../../gui/bui_shared.h#L697)
 
 ```c
 extern const struct zxdg_toplevel_decoration_v1_listener deco_listener;
@@ -10784,7 +10861,7 @@ extern const struct zxdg_toplevel_decoration_v1_listener deco_listener;
 
 ### `data_device_listener`
 
-`variable` `const` `extern` | [gui/bui_shared.h:715](../../gui/bui_shared.h#L715)
+`variable` `const` `extern` | [gui/bui_shared.h:723](../../gui/bui_shared.h#L723)
 
 ```c
 extern const struct wl_data_device_listener data_device_listener;
@@ -10796,7 +10873,7 @@ extern const struct wl_data_device_listener data_device_listener;
 
 ### `keyboard_listener`
 
-`variable` `const` `extern` | [gui/bui_shared.h:732](../../gui/bui_shared.h#L732)
+`variable` `const` `extern` | [gui/bui_shared.h:740](../../gui/bui_shared.h#L740)
 
 ```c
 extern const struct wl_keyboard_listener keyboard_listener;

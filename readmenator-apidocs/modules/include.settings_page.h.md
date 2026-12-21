@@ -1,6 +1,6 @@
 # `include/settings_page.h`
 
-> Source: [include/settings_page.h:1](../../include/settings_page.h#L1) | language `h` | coverage 64.7% | [API index](../index.md)
+> Source: [include/settings_page.h:1](../../include/settings_page.h#L1) | language `h` | coverage 65.7% | [API index](../index.md)
 
 ## Contents
 
@@ -8,7 +8,7 @@
 - **Enums:** [`stp_cat`](#stp_cat), [`stp_theme`](#stp_theme), [`stp_js`](#stp_js), [`stp_list`](#stp_list), [`stp_opt`](#stp_opt), [`stp_field`](#stp_field), [`stp_act`](#stp_act), [`stp_kind`](#stp_kind), [`stp_font`](#stp_font)
 - **Type Aliases:** [`h`](#h), [`kind`](#kind), [`cat`](#cat), [`it`](#it)
 - **Functions:** [`stp_build`](#stp_build), [`stp_hit`](#stp_hit), [`stp_step`](#stp_step), [`stp_find`](#stp_find), [`stp_wrap`](#stp_wrap), [`stp_line_h`](#stp_line_h), [`stp_cat_name`](#stp_cat_name), [`stp_cat_title`](#stp_cat_title), [`stp_list_file`](#stp_list_file)
-- **Macros:** [`STP_MAX_ITEMS`](#stp_max_items), [`STP_MAX_HOSTS`](#stp_max_hosts), [`STP_MAX_EXTS`](#stp_max_exts), [`STP_SIDE_W`](#stp_side_w), [`STP_SIDE_NARROW`](#stp_side_narrow), [`STP_COMPACT_W`](#stp_compact_w), [`STP_COLUMN_W`](#stp_column_w)
+- **Macros:** [`STP_MAX_ITEMS`](#stp_max_items), [`STP_MAX_HOSTS`](#stp_max_hosts), [`STP_MAX_EXTS`](#stp_max_exts), [`STP_MAX_ENGINES`](#stp_max_engines), [`STP_SIDE_W`](#stp_side_w), [`STP_SIDE_NARROW`](#stp_side_narrow), [`STP_COMPACT_W`](#stp_compact_w), [`STP_COLUMN_W`](#stp_column_w)
 
 ## Type Diagram
 
@@ -57,7 +57,7 @@ classDiagram
 
 ### `stp_rect`
 
-`struct` | [include/settings_page.h:110](../../include/settings_page.h#L110)
+`struct` | [include/settings_page.h:112](../../include/settings_page.h#L112)
 
 ```c
 typedef struct stp_rect { double x, y, w, h; } stp_rect;
@@ -69,7 +69,7 @@ typedef struct stp_rect { double x, y, w, h; } stp_rect;
 
 ### `stp_item`
 
-`struct` | [include/settings_page.h:113](../../include/settings_page.h#L113)
+`struct` | [include/settings_page.h:115](../../include/settings_page.h#L115)
 
 ```c
 typedef struct stp_item
@@ -83,7 +83,7 @@ Strings are borrowed: literals of the module or the caller's state.
 
 ### `stp_state`
 
-`struct` | [include/settings_page.h:126](../../include/settings_page.h#L126)
+`struct` | [include/settings_page.h:128](../../include/settings_page.h#L128)
 
 ```c
 typedef struct stp_state
@@ -99,7 +99,7 @@ Plain values: the window copies its state in.
 
 ### `stp_layout`
 
-`struct` | [include/settings_page.h:150](../../include/settings_page.h#L150)
+`struct` | [include/settings_page.h:156](../../include/settings_page.h#L156)
 
 ```c
 typedef struct stp_layout
@@ -113,7 +113,7 @@ typedef struct stp_layout
 
 ### `stp_cat`
 
-`enum` | [include/settings_page.h:25](../../include/settings_page.h#L25)
+`enum` | [include/settings_page.h:26](../../include/settings_page.h#L26)
 
 ```c
 typedef enum stp_cat
@@ -125,7 +125,7 @@ typedef enum stp_cat
 
 ### `stp_theme`
 
-`enum` | [include/settings_page.h:36](../../include/settings_page.h#L36)
+`enum` | [include/settings_page.h:37](../../include/settings_page.h#L37)
 
 ```c
 typedef enum stp_theme { STP_THEME_LIGHT = 0, STP_THEME_DARK, STP_THEME_SEPIA } stp_theme;
@@ -137,7 +137,7 @@ typedef enum stp_theme { STP_THEME_LIGHT = 0, STP_THEME_DARK, STP_THEME_SEPIA } 
 
 ### `stp_js`
 
-`enum` | [include/settings_page.h:37](../../include/settings_page.h#L37)
+`enum` | [include/settings_page.h:38](../../include/settings_page.h#L38)
 
 ```c
 typedef enum stp_js { STP_JS_OFF = 0, STP_JS_ALLOWLIST, STP_JS_ON } stp_js;
@@ -149,7 +149,7 @@ typedef enum stp_js { STP_JS_OFF = 0, STP_JS_ALLOWLIST, STP_JS_ON } stp_js;
 
 ### `stp_list`
 
-`enum` | [include/settings_page.h:40](../../include/settings_page.h#L40)
+`enum` | [include/settings_page.h:41](../../include/settings_page.h#L41)
 
 ```c
 typedef enum stp_list { STP_LIST_ALLOW = 0, STP_LIST_JS, STP_LIST_BLOCK, STP_LIST_COUNT } stp_list;
@@ -163,7 +163,7 @@ The host lists (allow.conf, js.conf, block.conf).
 
 ### `stp_opt`
 
-`enum` | [include/settings_page.h:43](../../include/settings_page.h#L43)
+`enum` | [include/settings_page.h:44](../../include/settings_page.h#L44)
 
 ```c
 typedef enum stp_opt
@@ -177,7 +177,7 @@ On/off settings: bit (1u << opt) of stp_state.on.
 
 ### `stp_field`
 
-`enum` | [include/settings_page.h:61](../../include/settings_page.h#L61)
+`enum` | [include/settings_page.h:62](../../include/settings_page.h#L62)
 
 ```c
 typedef enum stp_field
@@ -191,7 +191,7 @@ Editable lines; their text lives in the window.
 
 ### `stp_act`
 
-`enum` | [include/settings_page.h:73](../../include/settings_page.h#L73)
+`enum` | [include/settings_page.h:74](../../include/settings_page.h#L74)
 
 ```c
 typedef enum stp_act
@@ -205,7 +205,7 @@ What activating an item does; stp_item.arg is the operand.
 
 ### `stp_kind`
 
-`enum` | [include/settings_page.h:92](../../include/settings_page.h#L92)
+`enum` | [include/settings_page.h:94](../../include/settings_page.h#L94)
 
 ```c
 typedef enum stp_kind
@@ -217,7 +217,7 @@ typedef enum stp_kind
 
 ### `stp_font`
 
-`enum` | [include/settings_page.h:105](../../include/settings_page.h#L105)
+`enum` | [include/settings_page.h:107](../../include/settings_page.h#L107)
 
 ```c
 typedef enum stp_font { STP_FONT_BODY = 0, STP_FONT_SMALL, STP_FONT_H1, STP_FONT_H2, STP_FONT_COUNT } stp_font;
@@ -231,7 +231,7 @@ typedef enum stp_font { STP_FONT_BODY = 0, STP_FONT_SMALL, STP_FONT_H1, STP_FONT
 
 ### `h`
 
-`type_alias` | [include/settings_page.h:109](../../include/settings_page.h#L109)
+`type_alias` | [include/settings_page.h:111](../../include/settings_page.h#L111)
 
 ```c
 typedef struct stp_rect { double x, y, w, h;
@@ -243,7 +243,7 @@ typedef struct stp_rect { double x, y, w, h;
 
 ### `kind`
 
-`type_alias` | [include/settings_page.h:113](../../include/settings_page.h#L113)
+`type_alias` | [include/settings_page.h:115](../../include/settings_page.h#L115)
 
 ```c
 typedef struct stp_item { stp_kind kind;
@@ -257,7 +257,7 @@ Strings are borrowed: literals of the module or the caller's state.
 
 ### `cat`
 
-`type_alias` | [include/settings_page.h:126](../../include/settings_page.h#L126)
+`type_alias` | [include/settings_page.h:128](../../include/settings_page.h#L128)
 
 ```c
 typedef struct stp_state { stp_cat cat;
@@ -273,7 +273,7 @@ Plain values: the window copies its state in.
 
 ### `it`
 
-`type_alias` | [include/settings_page.h:149](../../include/settings_page.h#L149)
+`type_alias` | [include/settings_page.h:155](../../include/settings_page.h#L155)
 
 ```c
 typedef struct stp_layout { stp_item it[STP_MAX_ITEMS];
@@ -287,7 +287,7 @@ typedef struct stp_layout { stp_item it[STP_MAX_ITEMS];
 
 ### `stp_build`
 
-`function` | [include/settings_page.h:158](../../include/settings_page.h#L158)
+`function` | [include/settings_page.h:164](../../include/settings_page.h#L164)
 
 ```c
 void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);
@@ -316,7 +316,7 @@ NULL s, m or out: out is empty.
 
 ### `stp_hit`
 
-`function` `const` | [include/settings_page.h:162](../../include/settings_page.h#L162)
+`function` `const` | [include/settings_page.h:168](../../include/settings_page.h#L168)
 
 ```c
 const stp_item *stp_hit(const stp_layout *l, double x, double y);
@@ -344,7 +344,7 @@ The sidebar covers what scrolls under it.
 
 ### `stp_step`
 
-`function` | [include/settings_page.h:166](../../include/settings_page.h#L166)
+`function` | [include/settings_page.h:172](../../include/settings_page.h#L172)
 
 ```c
 int stp_step(const stp_layout *l, int from, int dir);
@@ -370,7 +370,7 @@ Keyboard focus: the next interactive item after index from in direction dir, wra
 
 ### `stp_find`
 
-`function` | [include/settings_page.h:169](../../include/settings_page.h#L169)
+`function` | [include/settings_page.h:175](../../include/settings_page.h#L175)
 
 ```c
 int stp_find(const stp_layout *l, stp_act act, int arg);
@@ -394,7 +394,7 @@ The item that does (act, arg), or -1.
 
 ### `stp_wrap`
 
-`function` | [include/settings_page.h:173](../../include/settings_page.h#L173)
+`function` | [include/settings_page.h:179](../../include/settings_page.h#L179)
 
 ```c
 size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);
@@ -423,7 +423,7 @@ Breaks at spaces; a word wider than w is cut at a character. 0 only for "".
 
 ### `stp_line_h`
 
-`function` | [include/settings_page.h:176](../../include/settings_page.h#L176)
+`function` | [include/settings_page.h:182](../../include/settings_page.h#L182)
 
 ```c
 double stp_line_h(stp_font f);
@@ -445,7 +445,7 @@ Line height of a font, px.
 
 ### `stp_cat_name`
 
-`function` `const` | [include/settings_page.h:182](../../include/settings_page.h#L182)
+`function` `const` | [include/settings_page.h:188](../../include/settings_page.h#L188)
 
 ```c
 const char *stp_cat_name(stp_cat c);
@@ -467,7 +467,7 @@ The name of a category ("general"), never NULL, and its title.
 
 ### `stp_cat_title`
 
-`function` `const` | [include/settings_page.h:183](../../include/settings_page.h#L183)
+`function` `const` | [include/settings_page.h:189](../../include/settings_page.h#L189)
 
 ```c
 const char *stp_cat_title(stp_cat c);
@@ -487,7 +487,7 @@ const char *stp_cat_title(stp_cat c);
 
 ### `stp_list_file`
 
-`function` `const` | [include/settings_page.h:186](../../include/settings_page.h#L186)
+`function` `const` | [include/settings_page.h:192](../../include/settings_page.h#L192)
 
 ```c
 const char *stp_list_file(stp_list l);
@@ -547,17 +547,31 @@ host rows shown at once (the filter reaches the rest)
 
 ---
 
+<a id="stp_max_engines"></a>
+
+### `STP_MAX_ENGINES`
+
+`macro` | [include/settings_page.h:20](../../include/settings_page.h#L20)
+
+```c
+#define STP_MAX_ENGINES
+```
+
+extension rows
+
+---
+
 <a id="stp_side_w"></a>
 
 ### `STP_SIDE_W`
 
-`macro` | [include/settings_page.h:20](../../include/settings_page.h#L20)
+`macro` | [include/settings_page.h:21](../../include/settings_page.h#L21)
 
 ```c
 #define STP_SIDE_W
 ```
 
-extension rows
+search engine rows
 
 ---
 
@@ -565,7 +579,7 @@ extension rows
 
 ### `STP_SIDE_NARROW`
 
-`macro` | [include/settings_page.h:21](../../include/settings_page.h#L21)
+`macro` | [include/settings_page.h:22](../../include/settings_page.h#L22)
 
 ```c
 #define STP_SIDE_NARROW
@@ -579,7 +593,7 @@ sidebar
 
 ### `STP_COMPACT_W`
 
-`macro` | [include/settings_page.h:22](../../include/settings_page.h#L22)
+`macro` | [include/settings_page.h:23](../../include/settings_page.h#L23)
 
 ```c
 #define STP_COMPACT_W
@@ -593,7 +607,7 @@ sidebar with icons only
 
 ### `STP_COLUMN_W`
 
-`macro` | [include/settings_page.h:23](../../include/settings_page.h#L23)
+`macro` | [include/settings_page.h:24](../../include/settings_page.h#L24)
 
 ```c
 #define STP_COLUMN_W

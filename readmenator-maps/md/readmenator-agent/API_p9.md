@@ -66,16 +66,16 @@ Imported by: `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_page_vi
 - `pv_at` (function) `include/page_view.h:1420` `const pv_run *pv_at(const pv_view *v, size_t i);`
 - `pv_box_count` (function) `include/page_view.h:1424` `size_t pv_box_count(const pv_view *v);` -- Box tree accessors (Step D). pv_box_count is the number of box definitions; * pv_box_at returns boxes[i] (i == a...
 - `pv_box_at` (function) `include/page_view.h:1425` `const pv_box_def *pv_box_at(const pv_view *v, size_t i);`
-- `pv_links_href` (function) `include/page_view.h:1436` `int pv_links_href(pv_links *l, const char *href, size_t len);` -- Internal scheme of the src of a live <iframe> run (a PV_IMAGE): the frame's own document is its * pixels, never a...
-- `pv_links_add` (function) `include/page_view.h:1438` `int pv_links_add(pv_links *l, dom_node_id node, int32_t href);` -- Internal scheme of the src of a live <iframe> run (a PV_IMAGE): the frame's own document is its * pixels, never a...
-- `pv_links_find` (function) `include/page_view.h:1440` `const char *pv_links_find(const pv_links *l, dom_node_id node);` -- Internal scheme of the src of a live <iframe> run (a PV_IMAGE): the frame's own document is its * pixels, never a...
-- `pv_links_copy` (function) `include/page_view.h:1441` `int pv_links_copy(pv_links *dst, const pv_links *src);`
-- `pv_links_clear` (function) `include/page_view.h:1442` `void pv_links_clear(pv_links *l);`
-- `pv_canvas_find` (function) `include/page_view.h:1460` `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);`
-- `pv_canvas_count` (function) `include/page_view.h:1461` `size_t pv_canvas_count(const pv_view *v);`
-- `pv_canvas_at` (function) `include/page_view.h:1462` `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);`
-- `pv_canvas_clear` (function) `include/page_view.h:1463` `void pv_canvas_clear(pv_view *v);`
-- `pv_canvas_src_node` (function) `include/page_view.h:1465` `int32_t pv_canvas_src_node(const char *src);` -- Attaches a copy of a canvas bitmap (src/pv_canvas.c).
+- `img_h` (function) `include/page_view.h:1434` `* img_h (a px height, or -1 unset) is above the base. */ #define PV_SVG_H_PCT_BASE (-1000000) #define...`
+- `pv_links_add` (function) `include/page_view.h:1447` `int pv_links_add(pv_links *l, dom_node_id node, int32_t href);` -- PV_SVG_H_PCT_BASE - per-mille, so the layout resolves it against the box it lays out in.
+- `pv_links_find` (function) `include/page_view.h:1449` `const char *pv_links_find(const pv_links *l, dom_node_id node);` -- #define PV_SVG_H_PCT_BASE (-1000000) #define PV_SVG_H_PCT_MAX  100000      /* 10000 %: past it the marker would not...
+- `pv_links_copy` (function) `include/page_view.h:1450` `int pv_links_copy(pv_links *dst, const pv_links *src);`
+- `pv_links_clear` (function) `include/page_view.h:1451` `void pv_links_clear(pv_links *l);`
+- `pv_canvas_find` (function) `include/page_view.h:1469` `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);`
+- `pv_canvas_count` (function) `include/page_view.h:1470` `size_t pv_canvas_count(const pv_view *v);`
+- `pv_canvas_at` (function) `include/page_view.h:1471` `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);`
+- `pv_canvas_clear` (function) `include/page_view.h:1472` `void pv_canvas_clear(pv_view *v);`
+- `pv_canvas_src_node` (function) `include/page_view.h:1474` `int32_t pv_canvas_src_node(const char *src);` -- Attaches a copy of a canvas bitmap (src/pv_canvas.c).
 
 ## include/pdf_export.h
 Imported by: `fuzz/fuzz_pdf_export.c`, `gui/bui_window.h`, `src/download.c`, `src/pdf_export.c`, `tests/test_pdf_export.c`
@@ -128,12 +128,12 @@ Imported by: `fuzz/fuzz_prefetch.c`, `gui/bui_window.h`, `src/freedom.c`, `src/p
 
 ## include/prefs.h
 Imported by: `fuzz/fuzz_prefs.c`, `gui/bui_window.h`, `include/profile.h`, `include/ui.h`, `src/prefs.c`, `tests/test_prefs.c`, `tests/test_profile.c`
-- `prefs_init` (function) `include/prefs.h:69` `void prefs_init(prefs_state *p);` -- Safe defaults (a virgin session: everything private/off, zoom 100%, * remember_history on).
-- `prefs_free` (function) `include/prefs.h:72` `void prefs_free(prefs_state *p);` -- Safe defaults (a virgin session: everything private/off, zoom 100%, * remember_history on).
-- `free` (function) `include/prefs.h:75` `* free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);`
-- `prefs_bookmark_index` (function) `include/prefs.h:85` `int prefs_bookmark_index(const prefs_state *p, const char *url);` -- Parses text[0..len) over an out ALREADY initialised with prefs_init.
-- `prefs_suggest` (function) `include/prefs.h:104` `int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows);` -- Omnibox autocomplete: up to max_rows distinct URLs matching query (case- insensitive) written to out (rows of...
-- `anyway` (function) `include/prefs.h:109` `* page is rendered by the normal confined pipeline anyway (defence in depth). * *out is owned (free());`
+- `prefs_init` (function) `include/prefs.h:70` `void prefs_init(prefs_state *p);` -- Safe defaults (a virgin session: everything private/off, zoom 100%, * remember_history on).
+- `prefs_free` (function) `include/prefs.h:73` `void prefs_free(prefs_state *p);` -- Safe defaults (a virgin session: everything private/off, zoom 100%, * remember_history on).
+- `free` (function) `include/prefs.h:76` `* free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);`
+- `prefs_bookmark_index` (function) `include/prefs.h:86` `int prefs_bookmark_index(const prefs_state *p, const char *url);` -- Parses text[0..len) over an out ALREADY initialised with prefs_init.
+- `prefs_suggest` (function) `include/prefs.h:105` `int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows);` -- Omnibox autocomplete: up to max_rows distinct URLs matching query (case- insensitive) written to out (rows of...
+- `anyway` (function) `include/prefs.h:110` `* page is rendered by the normal confined pipeline anyway (defence in depth). * *out is owned (free());`
 
 ## include/pres_hints.h
 Depends on: `include/css.h`
@@ -254,15 +254,15 @@ Imported by: `fuzz/fuzz_sel_syntax.c`, `src/js_dom.c`, `src/sel_syntax.c`, `test
 
 ## include/settings_page.h
 Imported by: `fuzz/fuzz_settings_page.c`, `gui/bui_window.h`, `src/settings_page.c`, `tests/test_settings_page.c`
-- `stp_build` (function) `include/settings_page.h:158` `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);` -- const char        *ua_now, *lang_now;        /* what sites see int                geo_on; const char...
-- `stp_hit` (function) `include/settings_page.h:162` `const stp_item *stp_hit(const stp_layout *l, double x, double y);` -- } stp_state; typedef struct stp_layout { stp_item it[STP_MAX_ITEMS]; int      n; double   side_w;                 /*...
-- `stp_step` (function) `include/settings_page.h:166` `int stp_step(const stp_layout *l, int from, int dir);` -- Keyboard focus: the next interactive item after index from in direction dir, wrapping. * from = -1 starts at the...
-- `stp_find` (function) `include/settings_page.h:169` `int stp_find(const stp_layout *l, stp_act act, int arg);` -- Keyboard focus: the next interactive item after index from in direction dir, wrapping. * from = -1 starts at the...
-- `stp_wrap` (function) `include/settings_page.h:173` `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);` -- First line of s at width w: returns where the next line starts, *len is what this line * shows.
-- `stp_line_h` (function) `include/settings_page.h:176` `double stp_line_h(stp_font f);` -- First line of s at width w: returns where the next line starts, *len is what this line * shows.
-- `stp_cat_name` (function) `include/settings_page.h:182` `const char *stp_cat_name(stp_cat c);` -- First line of s at width w: returns where the next line starts, *len is what this line * shows.
-- `stp_cat_title` (function) `include/settings_page.h:183` `const char *stp_cat_title(stp_cat c);`
-- `stp_list_file` (function) `include/settings_page.h:186` `const char *stp_list_file(stp_list l);` -- shows.
+- `stp_build` (function) `include/settings_page.h:164` `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);` -- const char *const *engines;      /* search engines by name; index = url_search_engine size_t             n_engines...
+- `stp_hit` (function) `include/settings_page.h:168` `const stp_item *stp_hit(const stp_layout *l, double x, double y);` -- } stp_state; typedef struct stp_layout { stp_item it[STP_MAX_ITEMS]; int      n; double   side_w;                 /*...
+- `stp_step` (function) `include/settings_page.h:172` `int stp_step(const stp_layout *l, int from, int dir);` -- Keyboard focus: the next interactive item after index from in direction dir, wrapping. * from = -1 starts at the...
+- `stp_find` (function) `include/settings_page.h:175` `int stp_find(const stp_layout *l, stp_act act, int arg);` -- Keyboard focus: the next interactive item after index from in direction dir, wrapping. * from = -1 starts at the...
+- `stp_wrap` (function) `include/settings_page.h:179` `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);` -- First line of s at width w: returns where the next line starts, *len is what this line * shows.
+- `stp_line_h` (function) `include/settings_page.h:182` `double stp_line_h(stp_font f);` -- First line of s at width w: returns where the next line starts, *len is what this line * shows.
+- `stp_cat_name` (function) `include/settings_page.h:188` `const char *stp_cat_name(stp_cat c);` -- First line of s at width w: returns where the next line starts, *len is what this line * shows.
+- `stp_cat_title` (function) `include/settings_page.h:189` `const char *stp_cat_title(stp_cat c);`
+- `stp_list_file` (function) `include/settings_page.h:192` `const char *stp_list_file(stp_list l);` -- shows.
 
 ## include/sha2.h
 Imported by: `src/js_env.c`, `src/sha2.c`, `tests/test_sha2.c`
@@ -464,17 +464,20 @@ Imported by: `gui/bui_window.h`, `gui/freedom_view.c`, `gui/ui_render.c`, `src/f
 - `ui_persisted_prefs` (function) `include/ui.h:161` `int ui_persisted_prefs(prefs_state *out);` -- The GUI's persisted choices (JS mode, images/CSS toggles, reader) from the encrypted profile, so `--as-gui` shows...
 
 ## include/url.h
-Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `include/form.h`, `include/js_dom.h`, `include/js_location.h`, `src/browser.c`, `src/freedom.c`, `src/js_location.c`, `src/link_nav.c`, `src/page_load.c`, `src/prefetch.c`, `src/render_doc.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `src/url.c`, `src/url_whatwg.c`, `src/webext_store.c`, `src/webfont_load.c`, `tests/test_js_dom.c`, `tests/test_js_event_target.c`, `tests/test_js_reflect.c`, `tests/test_tab.c`, `tests/test_url.c`
+Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `include/form.h`, `include/js_dom.h`, `include/js_location.h`, `src/browser.c`, `src/freedom.c`, `src/js_location.c`, `src/link_nav.c`, `src/page_load.c`, `src/prefetch.c`, `src/prefs.c`, `src/render_doc.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `src/url.c`, `src/url_whatwg.c`, `src/webext_store.c`, `src/webfont_load.c`, `tests/test_js_dom.c`, `tests/test_js_event_target.c`, `tests/test_js_reflect.c`, `tests/test_tab.c`, `tests/test_url.c`
 - `url_is_https` (function) `include/url.h:42` `int url_is_https(const char *s);` -- Nonzero iff s begins (case-insensitively) with "https://" and the host is * neither empty nor a leading '/'.
 - `url_has_scheme` (function) `include/url.h:46` `int url_has_scheme(const char *s);` -- Nonzero iff s begins with "<scheme>:" per RFC 3986 * (ALPHA *( ALPHA / DIGIT / "+" / "-" / "." ) ":").
 - `url_authority_len` (function) `include/url.h:51` `size_t url_authority_len(const char *url);` -- Length of "https://host[:port]" within a validated absolute https URL: the index of the first '/', '?' or '#' after...
-- `URL_ERR_NOT_HTTPS` (function) `include/url.h:109` `* URL_ERR_NOT_HTTPS (out untouched);`
-- `path` (function) `include/url.h:115` `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);`
-- `url_file_path` (function) `include/url.h:121` `const char *url_file_path(const char *s);` -- Returns the absolute filesystem path inside a "file:///path" URL (i.e. the "/path" part), or NULL when s is not a...
-- `url` (function) `include/url.h:126` `* Every field ALIASES the input url (not owned, valid while url is alive);`
-- `url_split` (function) `include/url.h:153` `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...`
-- `password` (function) `include/url.h:159` `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...`
-- `url_is_extension` (function) `include/url.h:183` `int url_is_extension(const char *s);` -- moz-extension://<id>/path (spec/ext_background.md): an extension page's own package.
+- `url_search_endpoint` (function) `include/url.h:114` `const char *url_search_endpoint(url_search_engine e);` -- URL template: a typed query only ever goes to one of these literal https prefixes. typedef enum url_search_engine {...
+- `url_search_engine_name` (function) `include/url.h:115` `const char *url_search_engine_name(url_search_engine e);`
+- `url_search_engine_host` (function) `include/url.h:116` `const char *url_search_engine_host(url_search_engine e);`
+- `URL_ERR_NOT_HTTPS` (function) `include/url.h:128` `* URL_ERR_NOT_HTTPS (out untouched);`
+- `path` (function) `include/url.h:134` `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);`
+- `url_file_path` (function) `include/url.h:140` `const char *url_file_path(const char *s);` -- Returns the absolute filesystem path inside a "file:///path" URL (i.e. the "/path" part), or NULL when s is not a...
+- `url` (function) `include/url.h:145` `* Every field ALIASES the input url (not owned, valid while url is alive);`
+- `url_split` (function) `include/url.h:172` `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...`
+- `password` (function) `include/url.h:178` `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...`
+- `url_is_extension` (function) `include/url.h:202` `int url_is_extension(const char *s);` -- moz-extension://<id>/path (spec/ext_background.md): an extension page's own package.
 
 ## include/url_whatwg.h
 Imported by: `fuzz/fuzz_url_whatwg.c`, `src/js_url.c`, `src/url_whatwg.c`, `tests/test_url_whatwg.c`
@@ -485,14 +488,6 @@ Imported by: `fuzz/fuzz_url_whatwg.c`, `src/js_url.c`, `src/url_whatwg.c`, `test
 Imported by: `gui/bui_settings.c`, `src/browser.c`, `src/settings_page.c`, `src/textfield.c`
 - `u8_prev` (function) `include/utf8_step.h:21` `static inline size_t u8_prev(const char *s, size_t pos)` -- utf8_step (u8_) -- one caret step over UTF-8 text: every editable line of the browser (page fields, omnibox...
 - `u8_next` (function) `include/utf8_step.h:29` `static inline size_t u8_next(const char *s, size_t len, size_t pos)` -- #define U8_MAX 4u   /* longest UTF-8 sequence static inline int u8_cont(char c) { return ((unsigned char)c & 0xC0u)...
-
-## include/util.h
-Imported by: `src/browser.c`, `src/disk_store.c`, `src/dom.c`, `src/hostblock.c`, `src/html_parse.c`, `src/media_decoder.c`, `src/mse_player.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/renderer.c`, `src/tab_internal.h`
-- `write_full` (function) `include/util.h:15` `static inline int write_full(int fd, const void *buf, size_t n)`
-- `read_full` (function) `include/util.h:26` `static inline int read_full(int fd, void *buf, size_t n)`
-- `mem_contains_ci` (function) `include/util.h:43` `static inline int mem_contains_ci(const void *hay, size_t hlen, const char *needle)` -- Returns 1 when the trusted lowercase-ASCII needle (letters/digits) occurs in the hostile, length-delimited haystack...
-- `utf8_seq_len` (function) `include/util.h:57` `static inline size_t utf8_seq_len(unsigned char c)`
-- `fnv1a` (function) `include/util.h:67` `static inline uint64_t fnv1a(const char *s, size_t n)`
 
 
 Next: [API_p10.md](API_p10.md)

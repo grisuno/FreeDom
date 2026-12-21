@@ -59,7 +59,7 @@ The colour of a border or outline the author gave none and no ancestor gave a [`
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`border_default_color`](#border_default_color) (gui/bui_shared.h:471).
+> **Inherited:** Documentation from [`border_default_color`](#border_default_color) (gui/bui_shared.h:472).
 
 *Called by:* [`paint_box_borders`](#paint_box_borders)
 

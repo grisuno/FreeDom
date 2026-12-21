@@ -1,9 +1,46 @@
-# Symbols (page 14 of 28)
+# Symbols (page 14 of 29)
 Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `dom_tree_query_selector` | function | `src/dom.c:599` | `dom_node_id dom_tree_query_selector(const dom_index *idx, dom_node_id root, const char *selector)` |
+| `dom_tree_query_selector_all` | function | `src/dom.c:607` | `size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root,                       ...` |
+| `dom_tree_sibling_node` | function | `src/dom.c:1281` | `dom_node_id dom_tree_sibling_node(dom_index *idx, dom_node_id node, int prev, int elements)` |
+| `dom_tree_text_content` | function | `src/dom.c:795` | `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len)` |
+| `handle_of` | function | `src/dom.c:1234` | `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)` |
+| `id_of` | function | `src/dom.c:478` | `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)` |
+| `idx_push` | function | `src/dom.c:897` | `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)` |
+| `ih_acc` | struct | `src/dom.c:1055` | `` |
+| `ih_append` | function | `src/dom.c:1063` | `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)` |
+| `ih_block` | struct | `src/dom.c:1050` | `` |
+| `ih_free` | function | `src/dom.c:1090` | `static void ih_free(ih_acc *a)` |
+| `index_element` | function | `src/dom.c:259` | `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)` |
+| `index_subtree` | function | `src/dom.c:999` | `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)` |
+| `node_in_document` | function | `src/dom.c:381` | `static int node_in_document(const lxb_dom_node_t *node)` |
+| `node_matches_any` | function | `src/dom.c:530` | `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,          ...` |
+| `node_next` | function | `src/dom.c:237` | `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` |
+| `parse_selector_list` | function | `src/dom.c:488` | `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)` |
+| `pm_entry` | struct | `src/dom.c:155` | `` |
+| `pm_free` | function | `src/dom.c:212` | `static void pm_free(ptrmap *m)` |
+| `pm_get` | function | `src/dom.c:201` | `static int pm_get(const ptrmap *m, const void *key, dom_node_id *out)` |
+| `pm_grow` | function | `src/dom.c:167` | `static int pm_grow(ptrmap *m)` |
+| `pm_put` | function | `src/dom.c:184` | `static int pm_put(ptrmap *m, const void *key, dom_node_id id)` |
+| `ptr_hash` | function | `src/dom.c:46` | `static size_t ptr_hash(const void *p)` |
+| `ptrmap` | struct | `src/dom.c:161` | `` |
+| `qs_walk` | function | `src/dom.c:559` | `static dom_node_id qs_walk(const dom_index *idx, dom_node_id root,                            con...` |
+| `same_tree` | function | `src/dom.c:1263` | `static int same_tree(const lxb_dom_node_t *a, const lxb_dom_node_t *b)` |
+| `sm_entry` | struct | `src/dom.c:56` | `` |
+| `sm_entry_append` | function | `src/dom.c:71` | `static int sm_entry_append(sm_entry *e, dom_node_id id)` |
+| `sm_find` | function | `src/dom.c:128` | `static const sm_entry *sm_find(const strmap *m, const char *key, size_t klen)` |
+| `sm_free` | function | `src/dom.c:140` | `static void sm_free(strmap *m)` |
+| `sm_grow` | function | `src/dom.c:83` | `static int sm_grow(strmap *m)` |
+| `sm_put` | function | `src/dom.c:100` | `static int sm_put(strmap *m, const char *key, size_t klen, dom_node_id id)` |
+| `strmap` | struct | `src/dom.c:65` | `` |
 | `to_lower_buf` | function | `src/dom.c:34` | `static int to_lower_buf(const char *s, size_t n, char *out, size_t outcap)` |
+| `top_slot` | struct | `src/dom.c:757` | `` |
+| `tops_restore` | function | `src/dom.c:787` | `static void tops_restore(top_slot *t, size_t count)` |
+| `tops_take` | function | `src/dom.c:759` | `static int tops_take(lxb_dom_node_t *root, top_slot **out, size_t *count)` |
+| `tree_step` | function | `src/dom.c:1268` | `static lxb_dom_node_t *tree_step(lxb_dom_node_t *c, int back, int elements)` |
 | `valid` | function | `src/dom.c:247` | `static int valid(const dom_index *idx, dom_node_id n)` |
 | `dd_align_name` | function | `src/dom_debug.c:108` | `static const char *dd_align_name(int a)` |
 | `dd_block_line` | function | `src/dom_debug.c:323` | `static void dd_block_line(dd_cursor *c, size_t i, const rd_block *b)` |
@@ -459,42 +496,5 @@ Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 | `do_uniform` | function | `src/gpu_exec.c:200` | `static void do_uniform(gctx *c, const glw_cmd *m)` |
 | `elements_backed` | function | `src/gpu_exec.c:193` | `static int elements_backed(gctx *c)` |
 | `fbits` | function | `src/gpu_exec.c:163` | `static float fbits(uint32_t v)` |
-| `fbo_target_bind` | function | `src/gpu_exec.c:275` | `static GLenum fbo_target_bind(gctx *c, uint32_t target, uint32_t id)` |
-| `gctx` | struct | `src/gpu_exec.c:31` | `` |
-| `gpu_exec` | struct | `src/gpu_exec.c:44` | `` |
-| `gpu_exec_close` | function | `src/gpu_exec.c:88` | `void gpu_exec_close(gpu_exec *x)` |
-| `gpu_exec_open` | function | `src/gpu_exec.c:57` | `gpu_exec *gpu_exec_open(void)` |
-| `gpu_exec_run` | function | `src/gpu_exec.c:293` | `int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t *rn, size_t *rcap)` |
-| `has_ext` | function | `src/gpu_exec.c:49` | `static int has_ext(const char *list, const char *name)` |
-| `live` | type_alias | `src/gpu_exec.c:30` | `typedef struct gctx { int live;` |
-| `loc` | type_alias | `src/gpu_exec.c:28` | `typedef struct ulocation { GLint loc;` |
-| `name_of` | function | `src/gpu_exec.c:233` | `static void name_of(const glw_cmd *m, char out[GLW_MAX_NAME + 1])` |
-| `obj` | function | `src/gpu_exec.c:157` | `static GLuint obj(gctx *c, int k, uint32_t id)` |
-| `present` | function | `src/gpu_exec.c:252` | `static int present(gctx *c, uint8_t **r, size_t *rn, size_t *rcap, uint32_t seq)` |
-| `process` | function | `src/gpu_exec.c:3` | `* the GPU process (or in-process in its test). Page ids are never GL names: each context maps * them through its own...` |
-| `raise_err` | function | `src/gpu_exec.c:154` | `static void raise_err(gctx *c, GLenum e)` |
-| `read_rgba` | function | `src/gpu_exec.c:239` | `static int read_rgba(gctx *c, GLint x0, GLint y0, uint32_t w, uint32_t h, int canvas, uint8_t **out)` |
-| `reply` | function | `src/gpu_exec.c:165` | `static int reply(uint8_t **r, size_t *n, size_t *cap, uint32_t seq, int32_t v, const void *b, uin...` |
-| `take_error` | function | `src/gpu_exec.c:286` | `static GLenum take_error(gctx *c)` |
-| `ulocation` | struct | `src/gpu_exec.c:29` | `` |
-| `_GNU_SOURCE` | macro | `src/gpu_proc.c:6` | `#define _GNU_SOURCE` |
-| `confine` | function | `src/gpu_proc.c:52` | `static int confine(void)` |
-| `denylist` | function | `src/gpu_proc.c:55` | `* seccomp denylist (no connect, bind, listen, accept, no non-AF_UNIX socket). */ (void)os_no_dump();` |
-| `gpu_client` | struct | `src/gpu_proc.c:108` | `` |
-| `gpu_client_exec` | function | `src/gpu_proc.c:198` | `gpu_status gpu_client_exec(gpu_client *g, const uint8_t *stream, size_t len,                     ...` |
-| `gpu_client_free` | function | `src/gpu_proc.c:140` | `void gpu_client_free(gpu_client *g)` |
-| `gpu_client_new` | function | `src/gpu_proc.c:115` | `gpu_client *gpu_client_new(const char *exe)` |
-| `gpu_client_reset` | function | `src/gpu_proc.c:128` | `void gpu_client_reset(gpu_client *g)` |
-| `gpu_proc_main` | function | `src/gpu_proc.c:75` | `void gpu_proc_main(int in_fd, int out_fd)` |
-| `now_ms` | function | `src/gpu_proc.c:173` | `static int64_t now_ms(void)` |
-| `rd_all` | function | `src/gpu_proc.c:35` | `static int rd_all(int fd, void *b, size_t n)` |
-| `rd_deadline` | function | `src/gpu_proc.c:180` | `static int rd_deadline(int fd, void *b, size_t n, int64_t deadline)` |
-| `spawn` | function | `src/gpu_proc.c:147` | `static int spawn(gpu_client *g)` |
-| `wr_all` | function | `src/gpu_proc.c:24` | `static int wr_all(int fd, const void *b, size_t n)` |
-| `GTK_EPS` | macro | `src/grid_tracks.c:6` | `#define GTK_EPS` |
-| `GTK_INF` | macro | `src/grid_tracks.c:5` | `#define GTK_INF` |
-| `fr_size` | function | `src/grid_tracks.c:106` | `static double fr_size(const gtk_track *t, const double *base, size_t n, double space)` |
-| `grow_to_limits` | function | `src/grid_tracks.c:124` | `static void grow_to_limits(double *base, const double *limit, size_t n, double free_px)` |
-| `gtk_columns` | function | `src/grid_tracks.c:140` | `double gtk_columns(gtk_mode mode, double avail, size_t ncols, double gap,                    cons...` |
 
 Next: [SYMBOLS_p15.md](SYMBOLS_p15.md)

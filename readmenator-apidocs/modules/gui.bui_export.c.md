@@ -186,7 +186,7 @@ A view painted at bw wide (height = content, at most max_h); images via fetch.
 
 **Returns:** `cairo_surface_t *`
 
-> **Inherited:** Documentation from [`ext_view_surface`](#ext_view_surface) (gui/bui_shared.h:646).
+> **Inherited:** Documentation from [`ext_view_surface`](#ext_view_surface) (gui/bui_shared.h:654).
 
 *Calls:* [`free_bg_images`](gui.bui_shared.h.md#free_bg_images), [`free_images`](gui.bui_shared.h.md#free_images), [`load_bg_images`](gui.bui_shared.h.md#load_bg_images), [`load_images`](gui.bui_shared.h.md#load_images), [`ui_theme_for`](gui.bui_theme.c.md#ui_theme_for), [`rdp_caps_safe`](src.render_policy.c.md#rdp_caps_safe)
 

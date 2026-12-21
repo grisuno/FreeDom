@@ -215,6 +215,40 @@ static void test_interface_inheritance_is_firefox(void **state) {
            "true,TypedArray,true,true,true");
 }
 
+/* Every element interface Firefox has exists (SvelteKit's hydration does `el instanceof
+ * SVGAElement`; a ReferenceError there left Brave Search blank), with Firefox's inheritance,
+ * and is not constructible, as in Firefox. Non-element interfaces are not invented. */
+static void test_element_interfaces_exist(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var gp=Object.getPrototypeOf;"
+              "[typeof SVGAElement, gp(SVGAElement.prototype)===SVGGraphicsElement.prototype, gp(SVGAElement)===SVGGraphicsElement,"
+              " typeof SVGFEBlendElement, gp(SVGFEBlendElement.prototype)===SVGElement.prototype,"
+              " typeof HTMLMarqueeElement, gp(HTMLMarqueeElement.prototype)===HTMLElement.prototype,"
+              " typeof MathMLElement, gp(MathMLElement.prototype)===Element.prototype,"
+              " document.createElement('div') instanceof SVGAElement,"
+              " SVGAElement.toString(), SVGAElement.name, Object.prototype.toString.call(SVGAElement.prototype)].join()",
+           "function,true,true,function,true,function,true,function,true,false,"
+           NATIVE("SVGAElement") ",SVGAElement,[object SVGAElement]");
+    EXPECT(f, "var e; try{ new SVGAElement(); }catch(x){ e=x; } String(e instanceof TypeError)", "true");
+    /* only element interfaces are filled in: what the engine lacks stays absent */
+    EXPECT(f, "[typeof RTCPeerConnection, typeof GPUDevice].join()", "undefined,undefined");
+}
+
+/* Document.prototype members called on ANOTHER document run that document's implementation, never
+ * the page's: DOMPurify calls the captured Document.prototype.getElementsByTagName on its
+ * DOMParser document, got the live <body> back, "sanitized" it and removed it from the page. */
+static void test_document_members_dispatch_on_receiver(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var gt=Document.prototype.getElementsByTagName, qs=Document.prototype.querySelector;"
+              "var d=new DOMParser().parseFromString('<b>x</b><i>y</i>','text/html');"
+              "var b=gt.call(d,'body')[0];"
+              "var h=document.implementation.createHTMLDocument('');"
+              "[b===document.body, b&&b.children.length, qs.call(d,'i')&&qs.call(d,'i').textContent,"
+              " gt.call(h,'body')[0]===document.body, qs.call(h,'#main'),"
+              " gt.call(document,'body')[0]===document.body].join()",
+           "false,2,y,false,,true");
+}
+
 static void test_event_target_is_shared(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f, "(function(){var P=EventTarget.prototype,o=Object.prototype.hasOwnProperty;"
@@ -430,6 +464,8 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_engine_tells, setup, teardown),
         cmocka_unit_test_setup_teardown(test_interface_inheritance_is_firefox, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_target_is_shared, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_element_interfaces_exist, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_document_members_dispatch_on_receiver, setup, teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

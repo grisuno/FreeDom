@@ -96,6 +96,25 @@ typedef enum url_omni_kind {
  * a built URL that does not fit => URL_ERR_OVERFLOW. */
 url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t outsz);
 
+/* The search engines the omnibox can use (spec/url.md). The profile stores the number, never a
+ * URL template: a typed query only ever goes to one of these literal https prefixes. */
+typedef enum url_search_engine {
+    URL_SE_DUCKDUCKGO = 0,   /* default: no-JS HTML endpoint */
+    URL_SE_BRAVE,
+    URL_SE_STARTPAGE,
+    URL_SE_GOOGLE,
+    URL_SE_COUNT
+} url_search_engine;
+
+/* url_omnibox with the search prefix of engine e. An e out of range is URL_SE_DUCKDUCKGO. */
+url_status url_omnibox_engine(const char *input, url_search_engine e, url_omni_kind *kind,
+                              char *out, size_t outsz);
+
+/* The query prefix, display name and host to trust of e; out of range => the default. Never NULL. */
+const char *url_search_endpoint(url_search_engine e);
+const char *url_search_engine_name(url_search_engine e);
+const char *url_search_engine_host(url_search_engine e);
+
 /* Rewrites a search-engine URL whose results are produced only by client-side
  * JavaScript we cannot fully run (DuckDuckGo's SPA, "duckduckgo.com/?q=...") into
  * its server-rendered no-JS equivalent (URL_SEARCH_ENDPOINT + the same query),

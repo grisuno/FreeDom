@@ -295,6 +295,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/prefetch.c` -> `include/req_meta.h`
 - `src/prefetch.c` -> `include/url.h`
 - `src/prefs.c` -> `include/prefs.h`
+- `src/prefs.c` -> `include/url.h`
 - `src/prefs.c` -> `include/zoom.h`
 - `src/pres_hints.c` -> `include/css_color.h`
 - `src/pres_hints.c` -> `include/pres_hints.h`
@@ -495,6 +496,5 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_css.c` -> `include/css_vars.h`
 - `tests/test_css.c` -> `include/flex_layout.h`
 - `tests/test_css.c` -> `include/webfont.h`
-- `tests/test_css_atrule.c` -> `include/css_atrule.h`
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

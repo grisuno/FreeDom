@@ -1,6 +1,65 @@
 # Subsystem: tests (page 7 of 11)
 Previous: [KB_tests_p6.md](KB_tests_p6.md)
 
+## tests/test_js_native.c
+- Doc: test_gecko_errors: The engine reports errors the way the claimed browser's engine (SpiderMonkey)...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `fixture` (struct, line 29)
+  - `K` (class, line 338)
+  - `K` (class, line 338)
+  - `setup` (function, line 36) `static int setup(void **state)`
+  - `teardown` (function, line 50) `static int teardown(void **state)`
+  - `test_gecko_errors` (function, line 74) `static void test_gecko_errors(void **state)`
+  - `EXPECT` (function, line 77) `EXPECT(f, "(function probe()`
+  - `EXPECT` (function, line 80) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 97) `EXPECT(f, "(function pg()`
+  - `EXPECT` (function, line 131) `EXPECT(f, "(function()`
+  - `test_host_keys_hidden` (function, line 136) `static void test_host_keys_hidden(void **state)`
+  - `EXPECT` (function, line 138) `EXPECT(f, "Object.getOwnPropertyNames(window).filter(function(k)`
+  - `EXPECT` (function, line 139) `EXPECT(f, "Object.keys(window).filter(function(k)`
+  - `test_firefox_small_fields` (function, line 158) `static void test_firefox_small_fields(void **state)`
+  - `test_idl_lengths` (function, line 174) `static void test_idl_lengths(void **state)`
+  - `test_engine_tells` (function, line 189) `static void test_engine_tells(void **state)`
+  - `test_interface_inheritance_is_firefox` (function, line 204) `static void test_interface_inheritance_is_firefox(void **state)`
+  - `test_element_interfaces_exist` (function, line 221) `static void test_element_interfaces_exist(void **state)`
+  - `test_document_members_dispatch_on_receiver` (function, line 240) `static void test_document_members_dispatch_on_receiver(void **state)`
+  - `test_event_target_is_shared` (function, line 252) `static void test_event_target_is_shared(void **state)`
+  - `EXPECT` (function, line 254) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 259) `EXPECT(f, "(function()`
+  - `test_null_and_idempotent` (function, line 269) `static void test_null_and_idempotent(void **state)`
+  - `test_members_live_on_their_interface` (function, line 278) `static void test_members_live_on_their_interface(void **state)`
+  - `EXPECT` (function, line 280) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 285) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 294) `EXPECT(f, "(function()`
+  - `test_host_functions_look_native` (function, line 302) `static void test_host_functions_look_native(void **state)`
+  - `test_no_global_leaks_source` (function, line 318) `static void test_no_global_leaks_source(void **state)`
+  - `EXPECT` (function, line 320) `EXPECT(f,
+        "(function()`
+  - `test_page_functions_keep_source` (function, line 332) `static void test_page_functions_keep_source(void **state)`
+  - `EXPECT` (function, line 334) `EXPECT(f, "function page(a)`
+  - `EXPECT` (function, line 335) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 340) `EXPECT(f, "window.mine=function()`
+  - `EXPECT` (function, line 342) `EXPECT(f, "'['+mine.name+']'+mine.toString()", "[]function()`
+  - `test_names` (function, line 348) `static void test_names(void **state)`
+  - `test_interface_tags` (function, line 355) `static void test_interface_tags(void **state)`
+  - `test_singleton_interfaces` (function, line 375) `static void test_singleton_interfaces(void **state)`
+  - `test_navigator_shape` (function, line 383) `static void test_navigator_shape(void **state)`
+  - `EXPECT` (function, line 386) `EXPECT(f, "['userAgent','webdriver','languages','plugins','platform','hardwareConcurrency']"
+    ...`
+  - `test_firefox_plugins` (function, line 399) `static void test_firefox_plugins(void **state)`
+  - `EXPECT` (function, line 402) `EXPECT(f, "Array.prototype.map.call(navigator.plugins,function(p)`
+  - `EXPECT` (function, line 406) `EXPECT(f, "Array.prototype.map.call(navigator.mimeTypes,function(m)`
+  - `test_css_supports` (function, line 412) `static void test_css_supports(void **state)`
+  - `test_document_shape` (function, line 423) `static void test_document_shape(void **state)`
+  - `EXPECT` (function, line 425) `EXPECT(f, "Object.getOwnPropertyNames(document).filter(function(k)`
+  - `EXPECT` (function, line 427) `EXPECT(f, "['getElementById','querySelector','querySelectorAll','getElementsByTagName','getElemen...`
+  - `main` (function, line 446) `int main(void)`
+  - `EXPECT` (macro, line 61) `#define EXPECT(f, src, expected)`
+  - `NATIVE` (macro, line 70) `#define NATIVE(n)`
+- Depends on: `include/dom.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_native.h`, `include/js_sandbox.h`
+
 ## tests/test_js_policy.c
 - Doc: test_trusted_requires_both_signals: Hito 28: a host is TRUSTED (full author CSS + images, on top...
 - Layer: testing
@@ -427,31 +486,6 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
   - `__has_feature` (macro, line 274) `#define __has_feature(x)`
   - `FREEDOM_TEST_ASAN` (macro, line 277) `#define FREEDOM_TEST_ASAN`
 - Depends on: `include/os_sandbox.h`
-
-## tests/test_page_load.c
-- Doc: test_page_load -- page_load, image_loader and the tab's non-waiting calls (spec/page_load.md)
-- Layer: testing
-- Language: c
-- Symbols:
-  - `seen` (struct, line 132)
-  - `n` (type_alias, line 131) `typedef struct seen { int n;`
-  - `now_s` (function, line 23) `static double now_s(void)`
-  - `no_fetch` (function, line 29) `static int no_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int *st,...`
-  - `next` (function, line 37) `static il_result *next(int fd)`
-  - `test_images_arrive_decoded` (function, line 45) `static void test_images_arrive_decoded(void **state)`
-  - `note_free` (function, line 68) `static void note_free(void *ctx)`
-  - `test_closing_a_loader_never_waits` (function, line 70) `static void test_closing_a_loader_never_waits(void **state)`
-  - `after` (function, line 91) `static int after(void *ctx)`
-  - `test_a_load_is_cancelled_while_its_script_runs` (function, line 93) `static void test_a_load_is_cancelled_while_its_script_runs(void **state)`
-  - `test_a_load_returns_the_page` (function, line 115) `static void test_a_load_returns_the_page(void **state)`
-  - `on_preview` (function, line 134) `static void on_preview(void *ctx, char *title, pv_view *v)`
-  - `load_with_preview` (function, line 145) `static seen load_with_preview(const char *script_src)`
-  - `test_preview_comes_before_the_scripts` (function, line 170) `static void test_preview_comes_before_the_scripts(void **state)`
-  - `test_input_job_and_dispose` (function, line 183) `static void test_input_job_and_dispose(void **state)`
-  - `main` (function, line 222) `int main(int argc, char **argv)`
-  - `_GNU_SOURCE` (macro, line 2) `#define _GNU_SOURCE`
-  - `PNG1` (macro, line 21) `#define PNG1`
-- Depends on: `include/image_loader.h`, `include/page_load.h`, `include/tab.h`
 
 
 Next: [KB_tests_p8.md](KB_tests_p8.md)

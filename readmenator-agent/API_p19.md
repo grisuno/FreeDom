@@ -30,64 +30,68 @@ int root_els_match(void *ctx, const ...`
 
 ## src/pv_style.c
 Depends on: `src/page_view_internal.h`
-- `pseudo_is_oof` (function) `src/pv_style.c:11` `int pseudo_is_oof(const css_style *ps)`
-- `pseudo_inline_box` (function) `src/pv_style.c:20` `int pseudo_inline_box(const css_style *ps)` -- A plain inline ::before/::after WITH TEXT that paints a background of its own (the run carries its element's) or...
-- `pseudo_is_block` (function) `src/pv_style.c:38` `int pseudo_is_block(const css_style *ps)`
-- `pseudo_key` (function) `src/pv_style.c:44` `const void *pseudo_key(const lxb_dom_node_t *el, int which)` -- declared values, so a ::before was neither its own colour nor the heading's weight. void pseudo_text_style(const...
-- `pv_ptr_hash` (function) `src/pv_style.c:48` `static size_t pv_ptr_hash(const void *p)`
-- `pv_cache_reindex` (function) `src/pv_style.c:56` `static void pv_cache_reindex(pv_style_cache *c)`
-- `pv_style_cache_init` (function) `src/pv_style.c:66` `int pv_style_cache_init(pv_style_cache *c)`
-- `pv_style_cache_free` (function) `src/pv_style.c:88` `void pv_style_cache_free(pv_style_cache *c)`
-- `pv_style_cache_reserve` (function) `src/pv_style.c:109` `void pv_style_cache_reserve(pv_style_cache *c, size_t n)` -- Sizes an EMPTY cache for n elements up front.
-- `pv_cache_find` (function) `src/pv_style.c:134` `static long pv_cache_find(const pv_style_cache *cache, const lxb_dom_node_t *node)` -- cch_element_style(el, sheet), memoized in *cache.
-- `pv_cached_font_px` (function) `src/pv_style.c:149` `double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node)` -- The COMPUTED font-size memoized for `node`, or 0 when it is not in the cache (no cache, or the element's style was...
-- `pv_cache_put` (function) `src/pv_style.c:154` `static void pv_cache_put(pv_style_cache *cache, const lxb_dom_node_t *node,
+- `pseudo_is_oof` (function) `src/pv_style.c:12` `int pseudo_is_oof(const css_style *ps)`
+- `pseudo_inline_box` (function) `src/pv_style.c:21` `int pseudo_inline_box(const css_style *ps)` -- A plain inline ::before/::after WITH TEXT that paints a background of its own (the run carries its element's) or...
+- `pseudo_is_block` (function) `src/pv_style.c:39` `int pseudo_is_block(const css_style *ps)`
+- `pseudo_key` (function) `src/pv_style.c:45` `const void *pseudo_key(const lxb_dom_node_t *el, int which)` -- declared values, so a ::before was neither its own colour nor the heading's weight. void pseudo_text_style(const...
+- `pv_ptr_hash` (function) `src/pv_style.c:49` `static size_t pv_ptr_hash(const void *p)`
+- `pv_cache_reindex` (function) `src/pv_style.c:57` `static void pv_cache_reindex(pv_style_cache *c)`
+- `pv_style_cache_init` (function) `src/pv_style.c:67` `int pv_style_cache_init(pv_style_cache *c)`
+- `pv_style_cache_free` (function) `src/pv_style.c:89` `void pv_style_cache_free(pv_style_cache *c)`
+- `pv_style_cache_reserve` (function) `src/pv_style.c:110` `void pv_style_cache_reserve(pv_style_cache *c, size_t n)` -- Sizes an EMPTY cache for n elements up front.
+- `pv_cache_find` (function) `src/pv_style.c:135` `static long pv_cache_find(const pv_style_cache *cache, const lxb_dom_node_t *node)` -- cch_element_style(el, sheet), memoized in *cache.
+- `pv_cached_font_px` (function) `src/pv_style.c:150` `double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node)` -- The COMPUTED font-size memoized for `node`, or 0 when it is not in the cache (no cache, or the element's style was...
+- `pv_cache_put` (function) `src/pv_style.c:155` `static void pv_cache_put(pv_style_cache *cache, const lxb_dom_node_t *node,
                      ...`
-- `pv_var_push` (function) `src/pv_style.c:204` `static const cvr_chain *pv_var_push(pv_style_cache *cache, cvr_table *own,
+- `pv_var_push` (function) `src/pv_style.c:205` `static const cvr_chain *pv_var_push(pv_style_cache *cache, cvr_table *own,
                       ...` -- Takes ownership of *own (left zeroed) as a new chain node over `parent`. * Returns the node's chain, or `parent`...
-- `pv_cq_push` (function) `src/pv_style.c:227` `static const cmq_container *pv_cq_push(pv_style_cache *cache, const lxb_dom_node_t *node,
+- `pv_cq_push` (function) `src/pv_style.c:228` `static const cmq_container *pv_cq_push(pv_style_cache *cache, const lxb_dom_node_t *node,
        ...` -- The scope an element's children see: `parent` unless the element is itself a query container, in which case a new...
-- `pv_parent_element` (function) `src/pv_style.c:266` `lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el)` -- int bw = (id != DOM_NODE_NONE) ? src->width(src->ctx, id) : -1; if (bw >= 0) n->width_px = (bw > edges) ? bw - edges...
-- `pv_hint_attr` (function) `src/pv_style.c:273` `static const char *pv_hint_attr(void *ctx, const char *name, size_t *len)` -- } } cache->cqn[cache->ncqn++] = n; return n; } /* The nearest ancestor that is an element, or NULL at the root....
-- `pv_cell_table` (function) `src/pv_style.c:294` `static lxb_dom_element_t *pv_cell_table(lxb_dom_element_t *el)` -- static int pv_centered_by_ancestor(lxb_dom_element_t *el) { lxb_dom_element_t *p = pv_parent_element(el); for (int...
-- `pv_apply_pres_hints` (function) `src/pv_style.c:310` `static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs)` -- border-spacing as the table grid's gap (spec/pres_hints.md): never negative, and * none at all in the collapsing...
-- `css_width_declared` (function) `src/pv_style.c:390` `static int css_width_declared(const css_style *cs)`
-- `attr_type_is` (function) `src/pv_style.c:395` `static int attr_type_is(const char *type, size_t tl, const char *want)`
-- `input_face` (function) `src/pv_style.c:402` `static ua_face input_face(lxb_dom_element_t *el, lxb_tag_id_t t)`
-- `ua_control_box` (function) `src/pv_style.c:420` `static void ua_control_box(css_style *cs, ua_face face)` -- Firefox's forms.css, filled into whatever the author left undeclared.
-- `column_stretches` (function) `src/pv_style.c:455` `static int column_stretches(const css_style *cs)` -- if (*bs[i] == CSS_BST_UNSET && *bw[i] != 0) bs[i] = native ?
-- `blockify_column_item` (function) `src/pv_style.c:463` `static void blockify_column_item(lxb_dom_element_t *el, css_style *cs)` -- An item of such a column is blockified (Display 3 2.7) and, with an auto width and no auto margin, as wide as the...
-- `ua_fieldset` (function) `src/pv_style.c:482` `static void ua_fieldset(css_style *cs, double font)` -- UA sheet: fieldset { margin: 0 2px; border: 2px groove; padding: .35em .75em .625em } (HTML 15.3.13), side by side *...
-- `pv_resolve_block_sizes` (function) `src/pv_style.c:507` `static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in)`
-- `cached_element_style_ref` (function) `src/pv_style.c:589` `const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet *sheet,
+- `pv_parent_element` (function) `src/pv_style.c:267` `lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el)` -- int bw = (id != DOM_NODE_NONE) ? src->width(src->ctx, id) : -1; if (bw >= 0) n->width_px = (bw > edges) ? bw - edges...
+- `pv_hint_attr` (function) `src/pv_style.c:274` `static const char *pv_hint_attr(void *ctx, const char *name, size_t *len)` -- } } cache->cqn[cache->ncqn++] = n; return n; } /* The nearest ancestor that is an element, or NULL at the root....
+- `pv_cell_table` (function) `src/pv_style.c:295` `static lxb_dom_element_t *pv_cell_table(lxb_dom_element_t *el)` -- static int pv_centered_by_ancestor(lxb_dom_element_t *el) { lxb_dom_element_t *p = pv_parent_element(el); for (int...
+- `pv_apply_pres_hints` (function) `src/pv_style.c:311` `static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs)` -- border-spacing as the table grid's gap (spec/pres_hints.md): never negative, and * none at all in the collapsing...
+- `css_width_declared` (function) `src/pv_style.c:391` `static int css_width_declared(const css_style *cs)`
+- `attr_type_is` (function) `src/pv_style.c:396` `static int attr_type_is(const char *type, size_t tl, const char *want)`
+- `input_face` (function) `src/pv_style.c:403` `static ua_face input_face(lxb_dom_element_t *el, lxb_tag_id_t t)`
+- `ua_control_box` (function) `src/pv_style.c:421` `static void ua_control_box(css_style *cs, ua_face face)` -- Firefox's forms.css, filled into whatever the author left undeclared.
+- `column_stretches` (function) `src/pv_style.c:456` `static int column_stretches(const css_style *cs)` -- if (*bs[i] == CSS_BST_UNSET && *bw[i] != 0) bs[i] = native ?
+- `blockify_column_item` (function) `src/pv_style.c:464` `static void blockify_column_item(lxb_dom_element_t *el, css_style *cs)` -- An item of such a column is blockified (Display 3 2.7) and, with an auto width and no auto margin, as wide as the...
+- `ua_fieldset` (function) `src/pv_style.c:483` `static void ua_fieldset(css_style *cs, double font)` -- UA sheet: fieldset { margin: 0 2px; border: 2px groove; padding: .35em .75em .625em } (HTML 15.3.13), side by side *...
+- `pv_resolve_block_sizes` (function) `src/pv_style.c:508` `static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in)`
+- `cached_element_style_ref` (function) `src/pv_style.c:590` `const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet *sheet,
         ...` -- The same, returning a pointer to the memoized entry instead of a copy: css_style is ~7 KB, and the ancestor/subtree...
-- `cached_element_style` (function) `src/pv_style.c:706` `css_style cached_element_style(lxb_dom_element_t *el, const css_sheet *sheet,
+- `cached_element_style` (function) `src/pv_style.c:707` `css_style cached_element_style(lxb_dom_element_t *el, const css_sheet *sheet,
                    ...`
-- `inherited_text_color` (function) `src/pv_style.c:771` `int inherited_text_color(const lxb_dom_node_t *node, const css_sheet *sheet,
+- `inherited_text_color` (function) `src/pv_style.c:772` `int inherited_text_color(const lxb_dom_node_t *node, const css_sheet *sheet,
                     ...` -- The computed `color` of an element: its own declaration, else its nearest ancestor's (`color` inherits). -1 when no...
-- `is_inline_container_style` (function) `src/pv_style.c:784` `int is_inline_container_style(const css_style *cs)` -- An inline-level flex/grid container (`inline-flex`, `inline-grid`; CSS Display 3 * section 2): an atom of its line...
-- `parent_is_author_container` (function) `src/pv_style.c:795` `int parent_is_author_container(const lxb_dom_node_t *node, const css_sheet *sheet,
+- `is_inline_container_style` (function) `src/pv_style.c:785` `int is_inline_container_style(const css_style *cs)` -- An inline-level flex/grid container (`inline-flex`, `inline-grid`; CSS Display 3 * section 2): an atom of its line...
+- `parent_is_author_container` (function) `src/pv_style.c:796` `int parent_is_author_container(const lxb_dom_node_t *node, const css_sheet *sheet,
               ...` -- The parent element's own display is flex or grid (an AUTHOR container, as opposed * to the anonymous row synthesised...
-- `settle_current_color` (function) `src/pv_style.c:826` `static void settle_current_color(pv_box_def *d, const lxb_dom_node_t *node,
+- `settle_current_color` (function) `src/pv_style.c:827` `static void settle_current_color(pv_box_def *d, const lxb_dom_node_t *node,
                      ...` -- A border, outline or shadow whose colour is undeclared or `currentColor` takes the element's computed `color`...
-- `clears_floats` (function) `src/pv_style.c:838` `static int clears_floats(const css_style *cs)`
-- `contains_floats` (function) `src/pv_style.c:843` `static int contains_floats(const lxb_dom_node_t *node, const css_style *cs,
+- `clears_floats` (function) `src/pv_style.c:839` `static int clears_floats(const css_style *cs)`
+- `contains_floats` (function) `src/pv_style.c:844` `static int contains_floats(const lxb_dom_node_t *node, const css_style *cs,
                      ...` -- const int width[5] = { d->bord_tw, d->bord_rw, d->bord_bw, d->bord_lw, d->outline_w }; int known = 0, cur = -1; for...
-- `box_reg_id_ex` (function) `src/pv_style.c:866` `int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
+- `box_reg_id_ex` (function) `src/pv_style.c:867` `int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
                ...`
-- `none` (function) `src/pv_style.c:871` `* inherited when it declares none (every hamburger bar and divider drawn as * a coloured empty box). A box cannot...`
-- `cached_pseudo_style` (function) `src/pv_style.c:936` `css_style cached_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet,
+- `none` (function) `src/pv_style.c:872` `* inherited when it declares none (every hamburger bar and divider drawn as * a coloured empty box). A box cannot...`
+- `cached_pseudo_style` (function) `src/pv_style.c:937` `css_style cached_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet,
                     ...` -- The ::before/::after generated box's style of el (spec/page_view.md "Cajas generadas"): resolved against el's...
-- `subtree_is_oof` (function) `src/pv_style.c:956` `int subtree_is_oof(const lxb_dom_node_t *el, const css_sheet *sheet,
+- `subtree_is_oof` (function) `src/pv_style.c:957` `int subtree_is_oof(const lxb_dom_node_t *el, const css_sheet *sheet,
                           pv...` -- True iff the element itself is out of flow (position:absolute/fixed) or descends from one.
-- `px_or_0` (function) `src/pv_style.c:968` `static int px_or_0(int v)`
-- `size` (function) `src/pv_style.c:978` `* viewBox natural size (~100px) instead of the CSS 40px, blowing up flex rows. */
+- `px_or_0` (function) `src/pv_style.c:969` `static int px_or_0(int v)`
+- `size` (function) `src/pv_style.c:979` `* viewBox natural size (~100px) instead of the CSS 40px, blowing up flex rows. */
 void apply_css_...`
-- `css_replaced_h_fixed` (function) `src/pv_style.c:1007` `int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet,
+- `css_replaced_h_fixed` (function) `src/pv_style.c:1008` `int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet,
                          ...` -- HTML 15.4.3).
-- `builder` (function) `src/pv_style.c:1025` `* unresolvable in this flat builder (no containing width in hand). box-sizing:border-box
+- `builder` (function) `src/pv_style.c:1026` `* unresolvable in this flat builder (no containing width in hand). box-sizing:border-box
  * (the ...`
-- `css_to_fx_justify` (function) `src/pv_style.c:1054` `int css_to_fx_justify(css_justify j)` -- Maps a css_justify (resolved by the css cascade) to a flex_layout fx_justify. * Unset / start / unknown all fall to...
+- `ancestor` (function) `src/pv_style.c:1057` `* box of its nearest positioned ancestor (10.1). Fixed (the viewport) and anything else is indefi...`
+- `nearest_ancestor_definite_height` (function) `src/pv_style.c:1094` `int nearest_ancestor_definite_height(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+       ...`
+- `parse_pct_attr` (function) `src/pv_style.c:1101` `int parse_pct_attr(const lxb_char_t *s, size_t len)` -- p = p->parent; } } } return 0; } int nearest_ancestor_definite_height(const lxb_dom_node_t *n, const lxb_dom_node_t...
+- `css_to_fx_justify` (function) `src/pv_style.c:1118` `int css_to_fx_justify(css_justify j)` -- Maps a css_justify (resolved by the css cascade) to a flex_layout fx_justify. * Unset / start / unknown all fall to...
 
 ## src/pv_svg_markup.c
 Depends on: `src/page_view_internal.h`
@@ -364,18 +368,18 @@ Depends on: `include/settings_page.h`, `include/utf8_step.h`
 - `button` (function) `src/settings_page.c:247` `static stp_item *button(builder *b, flow *f, stp_act act, int arg, const char *label)`
 - `field` (function) `src/settings_page.c:252` `static void field(builder *b, stp_field id, const char *label, const char *placeholder)`
 - `cat_general` (function) `src/settings_page.c:263` `static void cat_general(builder *b)`
-- `cat_sites` (function) `src/settings_page.c:289` `static void cat_sites(builder *b)`
-- `cat_privacy` (function) `src/settings_page.c:339` `static void cat_privacy(builder *b)`
-- `cat_network` (function) `src/settings_page.c:368` `static void cat_network(builder *b)`
-- `cat_identity` (function) `src/settings_page.c:382` `static void cat_identity(builder *b)`
-- `cat_extensions` (function) `src/settings_page.c:405` `static void cat_extensions(builder *b)`
-- `cat_about` (function) `src/settings_page.c:425` `static void cat_about(builder *b)`
-- `build_cat` (function) `src/settings_page.c:450` `static void build_cat(builder *b, stp_cat c)`
-- `sane` (function) `src/settings_page.c:464` `static double sane(double v)`
-- `stp_build` (function) `src/settings_page.c:466` `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout ...`
-- `stp_hit` (function) `src/settings_page.c:513` `const stp_item *stp_hit(const stp_layout *l, double x, double y)`
-- `stp_step` (function) `src/settings_page.c:524` `int stp_step(const stp_layout *l, int from, int dir)`
-- `stp_find` (function) `src/settings_page.c:535` `int stp_find(const stp_layout *l, stp_act act, int arg)`
+- `cat_sites` (function) `src/settings_page.c:298` `static void cat_sites(builder *b)`
+- `cat_privacy` (function) `src/settings_page.c:348` `static void cat_privacy(builder *b)`
+- `cat_network` (function) `src/settings_page.c:377` `static void cat_network(builder *b)`
+- `cat_identity` (function) `src/settings_page.c:391` `static void cat_identity(builder *b)`
+- `cat_extensions` (function) `src/settings_page.c:414` `static void cat_extensions(builder *b)`
+- `cat_about` (function) `src/settings_page.c:434` `static void cat_about(builder *b)`
+- `build_cat` (function) `src/settings_page.c:459` `static void build_cat(builder *b, stp_cat c)`
+- `sane` (function) `src/settings_page.c:473` `static double sane(double v)`
+- `stp_build` (function) `src/settings_page.c:475` `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout ...`
+- `stp_hit` (function) `src/settings_page.c:522` `const stp_item *stp_hit(const stp_layout *l, double x, double y)`
+- `stp_step` (function) `src/settings_page.c:533` `int stp_step(const stp_layout *l, int from, int dir)`
+- `stp_find` (function) `src/settings_page.c:544` `int stp_find(const stp_layout *l, stp_act act, int arg)`
 
 ## src/sha2.c
 Depends on: `include/sha2.h`

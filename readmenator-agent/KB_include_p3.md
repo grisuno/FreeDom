@@ -205,42 +205,46 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Language: h
 - Symbols:
   - `dom_status` (enum, line 26)
-  - `dom_place` (enum, line 216)
+  - `dom_place` (enum, line 230)
   - `dom_node_id` (type_alias, line 34) `typedef uint32_t dom_node_id;`
   - `dom_index` (type_alias, line 40) `typedef struct dom_index dom_index;`
   - `dom_free` (function, line 48) `void dom_free(dom_index *idx);`
   - `dom_node_count` (function, line 51) `size_t dom_node_count(const dom_index *idx);`
   - `tree` (function, line 59) `* tree (the index only grows, so a node a script removed is still registered and must not be * found);`
-  - `dom_is_connected` (function, line 65) `int dom_is_connected(const dom_index *idx, dom_node_id node);`
-  - `count` (function, line 68) `* match count (which may exceed cap, so the caller can size a buffer). */ /* getElementsByTagName: the elements IN...`
-  - `dom_get_by_tag` (function, line 73) `size_t dom_get_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap);`
-  - `dom_get_by_class` (function, line 75) `size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap);`
-  - `dom_matches` (function, line 104) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);`
-  - `dom_document_position` (function, line 114) `size_t dom_document_position(const dom_index *idx, dom_node_id node);`
-  - `dom_precedes` (function, line 117) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);`
-  - `dom_tag_name` (function, line 131) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);`
-  - `dom_get_attribute` (function, line 134) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);`
-  - `dom_attribute_names` (function, line 141) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);`
-  - `document` (function, line 147) `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...`
-  - `dom_document_title` (function, line 151) `const char *dom_document_title(const dom_index *idx, size_t *len);`
-  - `valid` (function, line 156) `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
-  - `DOM` (function, line 167) `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
-  - `dom_set_focus` (function, line 172) `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);`
-  - `dom_set_shadow_top` (function, line 176) `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);`
-  - `cycle` (function, line 198) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-  - `parent` (function, line 225) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `dom_node_kind` (function, line 250) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
-  - `index` (function, line 266) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `length` (function, line 291) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-  - `process` (function, line 298) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-  - `sight` (function, line 303) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
+  - `dom_is_connected` (function, line 67) `int dom_is_connected(const dom_index *idx, dom_node_id node);`
+  - `count` (function, line 70) `* match count (which may exceed cap, so the caller can size a buffer). */ /* getElementsByTagName: the elements IN...`
+  - `dom_get_by_tag` (function, line 75) `size_t dom_get_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap);`
+  - `dom_get_by_class` (function, line 77) `size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap);`
+  - `element` (function, line 108) `* every custom element (Reddit's login sent each field twice). The engine's own walks keep the * piercing variants...`
+  - `dom_tree_query_selector_all` (function, line 111) `size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root, const char *selector, dom_node_id *out...`
+  - `dom_in_shadow_tree` (function, line 115) `int dom_in_shadow_tree(const dom_index *idx, dom_node_id node);`
+  - `dom_matches` (function, line 118) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);`
+  - `dom_document_position` (function, line 128) `size_t dom_document_position(const dom_index *idx, dom_node_id node);`
+  - `dom_precedes` (function, line 131) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);`
+  - `dom_tag_name` (function, line 145) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);`
+  - `dom_get_attribute` (function, line 148) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);`
+  - `dom_attribute_names` (function, line 155) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);`
+  - `document` (function, line 161) `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...`
+  - `dom_document_title` (function, line 165) `const char *dom_document_title(const dom_index *idx, size_t *len);`
+  - `valid` (function, line 170) `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
+  - `DOM` (function, line 181) `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
+  - `dom_set_focus` (function, line 186) `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);`
+  - `dom_set_shadow_top` (function, line 190) `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);`
+  - `cycle` (function, line 212) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
+  - `parent` (function, line 239) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `dom_node_kind` (function, line 264) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
+  - `dom_tree_text_content` (function, line 280) `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);`
+  - `index` (function, line 289) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `length` (function, line 314) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
+  - `process` (function, line 321) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
+  - `sight` (function, line 326) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
   - `FREEDOM_DOM_H` (macro, line 2) `#define FREEDOM_DOM_H`
   - `DOM_NODE_NONE` (macro, line 37) `#define DOM_NODE_NONE`
-  - `DOM_KIND_NONE` (macro, line 241) `#define DOM_KIND_NONE`
-  - `DOM_KIND_ELEMENT` (macro, line 242) `#define DOM_KIND_ELEMENT`
-  - `DOM_KIND_TEXT` (macro, line 243) `#define DOM_KIND_TEXT`
-  - `DOM_KIND_COMMENT` (macro, line 244) `#define DOM_KIND_COMMENT`
-  - `DOM_MAX_HANDLES` (macro, line 247) `#define DOM_MAX_HANDLES`
+  - `DOM_KIND_NONE` (macro, line 255) `#define DOM_KIND_NONE`
+  - `DOM_KIND_ELEMENT` (macro, line 256) `#define DOM_KIND_ELEMENT`
+  - `DOM_KIND_TEXT` (macro, line 257) `#define DOM_KIND_TEXT`
+  - `DOM_KIND_COMMENT` (macro, line 258) `#define DOM_KIND_COMMENT`
+  - `DOM_MAX_HANDLES` (macro, line 261) `#define DOM_MAX_HANDLES`
 - Depends on: `include/html_parse.h`
 - Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_named.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
 

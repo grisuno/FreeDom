@@ -8,6 +8,17 @@
 - **Functions:** [`fit`](#fit), [`anc_collect`](#anc_collect), [`anc_target_top`](#anc_target_top), [`anc_target_box`](#anc_target_box), [`anc_scroll_for`](#anc_scroll_for)
 - **Macros:** [`ANC_MAX_FRAGMENT`](#anc_max_fragment), [`ANC_MAX_HANDLES`](#anc_max_handles)
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_include_anchor_h__ANC_MAX_HANDLES(["ANC_MAX_HANDLES"])
+    n_include_dom_h__element["dom.element"]
+    n_include_anchor_h__ANC_MAX_HANDLES -.-> n_include_dom_h__element
+```
+
 ## Enums
 
 <a id="anc_kind"></a>
@@ -183,5 +194,7 @@ Non-finite arguments or max_scroll < 0 => 0.
 ```
 
 bytes including the NUL (= LN_MAX_FRAGMENT)
+
+*Calls:* [`element`](include.dom.h.md#element)
 
 ---

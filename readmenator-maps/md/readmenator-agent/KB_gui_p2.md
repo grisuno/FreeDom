@@ -144,34 +144,36 @@ Previous: [KB_gui.md](KB_gui.md)
   - `ibx_advance` (function, line 40) `static void ibx_advance(const rc_layout *L, rc_state *s, double adv)`
   - `flow_text` (function, line 49) `static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,
                ...`
-  - `svg_display_size` (function, line 355) `static void svg_display_size(const rd_block *b, double avail_w, double *out_w, double *out_h)`
-  - `input_inline_eligible` (function, line 371) `static int input_inline_eligible(const rd_block *b)`
-  - `bare_tick` (function, line 384) `static int bare_tick(const rd_block *b)`
-  - `control_height` (function, line 389) `static double control_height(const rd_block *b, const cairo_font_extents_t *fe, double pad_y)`
-  - `input_inline_size` (function, line 395) `static int input_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_b...`
-  - `replaced_inline_size` (function, line 410) `static int replaced_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th,
+  - `svg_auto_height` (function, line 354) `static int svg_auto_height(const rd_block *b)`
+  - `svg_pct_height` (function, line 367) `int svg_pct_height(const rd_doc *doc, const rd_block *b)`
+  - `svg_display_size` (function, line 389) `static void svg_display_size(const rd_block *b, double avail_w, double *out_w, double *out_h)`
+  - `input_inline_eligible` (function, line 405) `static int input_inline_eligible(const rd_block *b)`
+  - `bare_tick` (function, line 418) `static int bare_tick(const rd_block *b)`
+  - `control_height` (function, line 423) `static double control_height(const rd_block *b, const cairo_font_extents_t *fe, double pad_y)`
+  - `input_inline_size` (function, line 429) `static int input_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_b...`
+  - `replaced_inline_size` (function, line 444) `static int replaced_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th,
        ...`
-  - `replaced_is_inline_level` (function, line 441) `int replaced_is_inline_level(const rc_state *s, const rd_block *b)`
-  - `line_mate_box` (function, line 450) `int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align)`
-  - `run_in_atom` (function, line 463) `static int run_in_atom(const rd_doc *doc, const rd_block *n, int outside)`
-  - `inlines` (function, line 479) `* next run may also be a replaced element without its own break: consecutive
+  - `replaced_is_inline_level` (function, line 475) `int replaced_is_inline_level(const rc_state *s, const rd_block *b)`
+  - `line_mate_box` (function, line 484) `int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align)`
+  - `run_in_atom` (function, line 497) `static int run_in_atom(const rd_doc *doc, const rd_block *n, int outside)`
+  - `inlines` (function, line 513) `* next run may also be a replaced element without its own break: consecutive
  * atomic inlines (`...`
-  - `place_inline_replaced` (function, line 518) `int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,
+  - `place_inline_replaced` (function, line 552) `int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,
            ...`
-  - `css_replaced_box` (function, line 621) `static int css_replaced_box(const rd_doc *doc, const rd_block *b, double avail_w,
+  - `css_replaced_box` (function, line 655) `static int css_replaced_box(const rd_doc *doc, const rd_block *b, double avail_w,
                ...`
-  - `emit_replaced_row_at` (function, line 666) `static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout *L,
+  - `emit_replaced_row_at` (function, line 700) `static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout *L,
              ...`
-  - `emit_replaced_row` (function, line 771) `int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
+  - `emit_replaced_row` (function, line 807) `int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
                       r...`
-  - `block_text_style` (function, line 791) `void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b,
+  - `block_text_style` (function, line 827) `void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b,
            ...`
-  - `flow_text_block` (function, line 802) `void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
+  - `flow_text_block` (function, line 838) `void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
                         ...`
   - `produced` (function, line 19) `* href tags every fragment produced (NULL for non-link runs) so a later hit-test * can recover the click target...`
   - `line` (function, line 120) `* its neighbours on the line (spec/page_view.md "Colapso de espacio en el borde * entre runs"). Read from src, the...`
-  - `time` (function, line 700) `* paint time (an icon button that is a flex item). */ r->x_off = repl_row_shift(doc, b, avail - sw);`
-  - `box` (function, line 717) `* declared intrinsic size reserves that box (broken-image parity);`
+  - `time` (function, line 736) `* paint time (an icon button that is a flex item). */ r->x_off = repl_row_shift(doc, b, avail - sw);`
+  - `box` (function, line 753) `* declared intrinsic size reserves that box (broken-image parity);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
@@ -180,43 +182,43 @@ Previous: [KB_gui.md](KB_gui.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `positioned_pass` (struct, line 194)
+  - `positioned_pass` (struct, line 225)
   - `geom_add_layout` (function, line 22) `static void geom_add_layout(const browser_window *w, const rc_layout *L, double left,
            ...`
-  - `geom_from_layout` (function, line 73) `void geom_from_layout(const browser_window *w, const rc_layout *L, double left,
+  - `geom_from_layout` (function, line 102) `void geom_from_layout(const browser_window *w, const rc_layout *L, double left,
                  ...`
-  - `publish_geometry` (function, line 97) `static void publish_geometry(browser_window *w, const rc_layout *L, double left,
+  - `publish_geometry` (function, line 128) `static void publish_geometry(browser_window *w, const rc_layout *L, double left,
                 ...`
-  - `defer_root_z` (function, line 155) `static int defer_root_z(const rd_doc *doc, size_t root)`
-  - `defer_root_before` (function, line 161) `static int defer_root_before(const rd_doc *doc, const rc_layout *L, size_t a, size_t b)`
-  - `pass_close_clips` (function, line 208) `static void pass_close_clips(positioned_pass *p)`
-  - `pass_paint_one` (function, line 212) `static void pass_paint_one(positioned_pass *p, const bt_positioned *pb)`
-  - `pass_next_root` (function, line 224) `static size_t pass_next_root(const positioned_pass *p)`
-  - `pass_paint_root` (function, line 234) `static void pass_paint_root(positioned_pass *p, size_t root)`
-  - `paint_positioned_layer` (function, line 245) `void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,
+  - `defer_root_z` (function, line 186) `static int defer_root_z(const rd_doc *doc, size_t root)`
+  - `defer_root_before` (function, line 192) `static int defer_root_before(const rd_doc *doc, const rc_layout *L, size_t a, size_t b)`
+  - `pass_close_clips` (function, line 239) `static void pass_close_clips(positioned_pass *p)`
+  - `pass_paint_one` (function, line 243) `static void pass_paint_one(positioned_pass *p, const bt_positioned *pb)`
+  - `pass_next_root` (function, line 255) `static size_t pass_next_root(const positioned_pass *p)`
+  - `pass_paint_root` (function, line 265) `static void pass_paint_root(positioned_pass *p, size_t root)`
+  - `paint_positioned_layer` (function, line 276) `void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,
                  ...`
-  - `flow_box_of` (function, line 292) `static const rc_box *flow_box_of(const screen_flow_ctx *c, int bid)`
-  - `flow_index_build` (function, line 306) `static void flow_index_build(screen_flow_ctx *c, void **blob)`
-  - `flow_index_free` (function, line 370) `static void flow_index_free(void **blob)`
-  - `paint_screen_inflow` (function, line 379) `static void paint_screen_inflow(const screen_flow_ctx *c, int only_root)`
-  - `bui_pop_group_composite` (function, line 466) `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,
+  - `flow_box_of` (function, line 323) `static const rc_box *flow_box_of(const screen_flow_ctx *c, int bid)`
+  - `flow_index_build` (function, line 337) `static void flow_index_build(screen_flow_ctx *c, void **blob)`
+  - `flow_index_free` (function, line 401) `static void flow_index_free(void **blob)`
+  - `paint_screen_inflow` (function, line 410) `static void paint_screen_inflow(const screen_flow_ctx *c, int only_root)`
+  - `bui_pop_group_composite` (function, line 497) `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,
              ...`
-  - `lazy_slot` (function, line 513) `static ui_image *lazy_slot(browser_window *w, const char *href, size_t *idx)`
-  - `load_lazy_bg_images` (function, line 566) `static void load_lazy_bg_images(browser_window *w, const rc_layout *L, double origin,
+  - `lazy_slot` (function, line 544) `static ui_image *lazy_slot(browser_window *w, const char *href, size_t *idx)`
+  - `load_lazy_bg_images` (function, line 597) `static void load_lazy_bg_images(browser_window *w, const rc_layout *L, double origin,
            ...`
-  - `paint_screen_deferred` (function, line 598) `static void paint_screen_deferred(void *ctx, int root)`
-  - `gui_prof_now_ms` (function, line 603) `double gui_prof_now_ms(void)`
-  - `gui_prof_log` (function, line 608) `void gui_prof_log(const char *what, double ms)`
-  - `layout_key_build` (function, line 619) `static void layout_key_build(const browser_window *w, double content_w, double content_h,
+  - `paint_screen_deferred` (function, line 629) `static void paint_screen_deferred(void *ctx, int root)`
+  - `gui_prof_now_ms` (function, line 634) `double gui_prof_now_ms(void)`
+  - `gui_prof_log` (function, line 639) `void gui_prof_log(const char *what, double ms)`
+  - `layout_key_build` (function, line 650) `static void layout_key_build(const browser_window *w, double content_w, double content_h,
        ...`
-  - `layout_diff` (function, line 665) `static const char *layout_diff(const rc_layout *a, const rc_layout *b)`
-  - `layout_for_frame` (function, line 705) `rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w,
+  - `layout_diff` (function, line 696) `static const char *layout_diff(const rc_layout *a, const rc_layout *b)`
+  - `layout_for_frame` (function, line 736) `rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w,
                    ...`
-  - `layout_cache_free` (function, line 746) `void layout_cache_free(browser_window *w)`
-  - `frame_undo_restore` (function, line 756) `static void frame_undo_restore(rc_layout *L, frame_undo *u)`
-  - `paint_structured` (function, line 767) `void paint_structured(cairo_t *cr, browser_window *w, double content_top,
+  - `layout_cache_free` (function, line 777) `void layout_cache_free(browser_window *w)`
+  - `frame_undo_restore` (function, line 787) `static void frame_undo_restore(rc_layout *L, frame_undo *u)`
+  - `paint_structured` (function, line 798) `void paint_structured(cairo_t *cr, browser_window *w, double content_top,
                        ...`
-  - `once` (function, line 565) `* box the layout never placed loads at once (fail open);`
+  - `once` (function, line 596) `* box the layout never placed loads at once (fail open);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
@@ -297,48 +299,49 @@ Previous: [KB_gui.md](KB_gui.md)
 ...`
   - `hit_text_frags` (function, line 135) `static int hit_text_frags(const browser_window *w, const rc_layout *L, double px, double py,
     ...`
-  - `hit_href` (function, line 162) `static int hit_href(void *ctx, const browser_window *w, const rc_frag *f)`
-  - `link_at_point` (function, line 169) `const char *link_at_point(browser_window *w, double px, double py)`
-  - `video_at_point` (function, line 217) `const char *video_at_point(browser_window *w, double px, double py,
+  - `hit_href` (function, line 164) `static int hit_href(void *ctx, const browser_window *w, const rc_frag *f)`
+  - `link_at_point` (function, line 171) `const char *link_at_point(browser_window *w, double px, double py)`
+  - `video_at_point` (function, line 219) `const char *video_at_point(browser_window *w, double px, double py,
                              ...`
-  - `resolve_box_cursor` (function, line 266) `static int resolve_box_cursor(const rd_doc *doc, int block_id)`
-  - `box_pointer_events_none` (function, line 280) `static int box_pointer_events_none(const rd_doc *doc, int block_id)`
-  - `hit_cursor` (function, line 296) `static int hit_cursor(void *ctx, const browser_window *w, const rc_frag *f)`
-  - `cursor_at_point` (function, line 301) `int cursor_at_point(browser_window *w, double px, double py)`
-  - `node_at_point` (function, line 338) `dom_node_id node_at_point(browser_window *w, double px, double py)`
-  - `Firefox` (function, line 346) `* on its face does in Firefox (spec/page_view.md, tanda 40). */
+  - `resolve_box_cursor` (function, line 268) `static int resolve_box_cursor(const rd_doc *doc, int block_id)`
+  - `box_pointer_events_none` (function, line 282) `static int box_pointer_events_none(const rd_doc *doc, int block_id)`
+  - `hit_cursor` (function, line 298) `static int hit_cursor(void *ctx, const browser_window *w, const rc_frag *f)`
+  - `cursor_at_point` (function, line 303) `int cursor_at_point(browser_window *w, double px, double py)`
+  - `node_at_point` (function, line 340) `dom_node_id node_at_point(browser_window *w, double px, double py)`
+  - `Firefox` (function, line 348) `* on its face does in Firefox (spec/page_view.md, tanda 40). */
 const rd_block *submit_proxy_for_...`
-  - `hit_node` (function, line 365) `static int hit_node(void *ctx, const browser_window *w, const rc_frag *f)`
-  - `frag_at_point` (function, line 374) `dom_node_id frag_at_point(browser_window *w, double px, double py,
+  - `hit_node` (function, line 367) `static int hit_node(void *ctx, const browser_window *w, const rc_frag *f)`
+  - `frag_at_point` (function, line 376) `dom_node_id frag_at_point(browser_window *w, double px, double py,
                               ...`
-  - `box_rects` (function, line 407) `static size_t box_rects(const browser_window *w, const rc_layout *L, double origin, double left,
+  - `rect_through` (function, line 410) `static bh_rect rect_through(bh_rect r, const cairo_matrix_t *m)`
+  - `box_rects` (function, line 426) `static size_t box_rects(const browser_window *w, const rc_layout *L, double origin, double left,
 ...`
-  - `frame_node_at` (function, line 454) `dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh,
+  - `frame_node_at` (function, line 481) `dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh,
                  ...`
-  - `frame_row_hit` (function, line 488) `static int frame_row_hit(browser_window *w, const rc_layout *L, double px, double py,
+  - `frame_row_hit` (function, line 515) `static int frame_row_hit(browser_window *w, const rc_layout *L, double px, double py,
            ...`
-  - `frame_box_above` (function, line 516) `static int frame_box_above(const rd_doc *doc, int fbox, int occ)`
-  - `frame_target_at` (function, line 538) `static int frame_target_at(browser_window *w, double px, double py, frame_tgt *out)`
-  - `frames_after_input` (function, line 576) `void frames_after_input(browser_window *w)`
-  - `frame_press` (function, line 583) `int frame_press(browser_window *w, double px, double py)`
-  - `frame_capture_move` (function, line 609) `int frame_capture_move(browser_window *w, double px, double py)`
-  - `frame_hover` (function, line 623) `void frame_hover(browser_window *w, double px, double py)`
-  - `frame_capture_release` (function, line 651) `int frame_capture_release(browser_window *w, double px, double py)`
-  - `SRQ_SMOOTH` (function, line 667) `* lets SRQ_SMOOTH (or SRQ_AUTO under root scroll-behavior: smooth) animate. Returns 1 when
+  - `frame_box_above` (function, line 543) `static int frame_box_above(const rd_doc *doc, int fbox, int occ)`
+  - `frame_target_at` (function, line 565) `static int frame_target_at(browser_window *w, double px, double py, frame_tgt *out)`
+  - `frames_after_input` (function, line 605) `void frames_after_input(browser_window *w)`
+  - `frame_press` (function, line 612) `int frame_press(browser_window *w, double px, double py)`
+  - `frame_capture_move` (function, line 638) `int frame_capture_move(browser_window *w, double px, double py)`
+  - `frame_hover` (function, line 652) `void frame_hover(browser_window *w, double px, double py)`
+  - `frame_capture_release` (function, line 680) `int frame_capture_release(browser_window *w, double px, double py)`
+  - `SRQ_SMOOTH` (function, line 696) `* lets SRQ_SMOOTH (or SRQ_AUTO under root scroll-behavior: smooth) animate. Returns 1 when
  * the...`
-  - `started` (function, line 717) `* fragment navigation they started (the hash set again) supersedes this one. */
+  - `started` (function, line 746) `* fragment navigation they started (the hash set again) supersedes this one. */
 static void scrol...`
-  - `scroll_to_fragment` (function, line 750) `static void scroll_to_fragment(browser_window *w, const char *fragment, const char *push_url,
+  - `scroll_to_fragment` (function, line 779) `static void scroll_to_fragment(browser_window *w, const char *fragment, const char *push_url,
    ...`
-  - `url_fragment` (function, line 756) `const char *url_fragment(const char *url)`
-  - `scroll_to_url_fragment_inner` (function, line 775) `static void scroll_to_url_fragment_inner(browser_window *w)`
-  - `frag_hold_check` (function, line 813) `void frag_hold_check(browser_window *w)`
-  - `navigate_fragment_ex` (function, line 837) `void navigate_fragment_ex(browser_window *w, const char *fragment, int replace)`
-  - `navigate_fragment` (function, line 863) `void navigate_fragment(browser_window *w, const char *fragment)`
+  - `url_fragment` (function, line 785) `const char *url_fragment(const char *url)`
+  - `scroll_to_url_fragment_inner` (function, line 804) `static void scroll_to_url_fragment_inner(browser_window *w)`
+  - `frag_hold_check` (function, line 842) `void frag_hold_check(browser_window *w)`
+  - `navigate_fragment_ex` (function, line 866) `void navigate_fragment_ex(browser_window *w, const char *fragment, int replace)`
+  - `navigate_fragment` (function, line 892) `void navigate_fragment(browser_window *w, const char *fragment)`
   - `scrolling` (function, line 3) `* plus pointer routing into frames and fragment scrolling (spec/anchor.md). */ #define _GNU_SOURCE #include...`
   - `box_node_at` (function, line 11) `static dom_node_id box_node_at(const browser_window *w, const rc_layout *L, double px, double py, double origin...`
-  - `box` (function, line 214) `* frame box (an embedded player) whose frame -- else the top document -- carries a video. * *host_out is the frame...`
-  - `fragment` (function, line 292) `* fragment (not just linked ones): cursor:pointer commonly styles a non-link * clickable element (a JS-driven...`
+  - `box` (function, line 216) `* frame box (an embedded player) whose frame -- else the top document -- carries a video. * *host_out is the frame...`
+  - `fragment` (function, line 294) `* fragment (not just linked ones): cursor:pointer commonly styles a non-link * clickable element (a JS-driven...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
