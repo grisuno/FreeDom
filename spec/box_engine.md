@@ -1181,3 +1181,22 @@ Sondas: `flex-column-axes`, `glued-punct` (= Firefox).
 - **El margen del bloque anterior** colapsa con la caja que abre un átomo inicial; antes se perdía.
 - **`width:0` es un ancho** y `min-width` le gana, también en % (`width:0;min-width:100%`, carruseles).
 - Sondas: `icon-atom-lead`, `max-height-flow`, `zero-width-min`.
+
+## Tanda 140 — el ítem que abre con blanco antes de su contenedor anidado
+
+Dado `<li>\n <ul class=in>…</ul>\n</li>` como ítem de una fila inline-block (la barra de
+slashdot: `Firehose › All Popular`), cuando se mide o se maqueta, entonces el ítem ES el
+contenedor anidado aunque su PRIMER run sea el blanco que precede al `<ul>`: la pregunta «¿qué
+contenedor anidado tiene este ítem?» se responde con el primero de sus runs que esté en uno
+(`item_child_cont`), en la medida (`nested_cont_basis`) y en la maquetación de la fila
+(`bui_container.c`, base flex). Leer solo el primer run medía la fila interior como texto plano
+(el padding de un enlace en lugar de tres): el flotante quedaba 16 px corto y «Software» bajaba
+a una segunda línea fuera de la barra, y dentro del ítem «Popular» también. Medido contra
+Firefox con `make geom`: las seis posiciones iguales al píxel.
+
+La medida max-content (`measure_item_w_ex`) también: (a) un `inline-block` con ancho px y
+texto gasta su caja una sola vez, en su primer run (la maquetación lo pone como átomo, no
+mide el avance del glifo); (b) `position: relative` solo desplaza la pintura
+(`valign_offset_line`), así que la medida lee el fragmento donde se maquetó
+(`x − rel_dx`): la flecha `left:-5px` de slashdot dejaba la etiqueta 5 px corta y la
+mandaba a otra línea.

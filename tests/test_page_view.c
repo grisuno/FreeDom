@@ -4564,6 +4564,40 @@ static void test_button_icon_invents_no_label(void **state) {
     hp_document_free(doc);
 }
 
+/* HTML 4.10.5.1.18-21: the value attribute IS the label even when empty; only an
+ * absent attribute gets the default (Submit/Reset; a plain button has none). */
+static const char *input_label_of(const pv_view *v, size_t nth) {
+    size_t k = 0;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->kind == PV_INPUT && (r->input_type == PV_IN_SUBMIT || r->input_type == PV_IN_BUTTON)) {
+            if (k == nth) return r->text != NULL ? r->text : "";
+            ++k;
+        }
+    }
+    return NULL;
+}
+
+static void test_input_button_label_from_value_attribute(void **state) {
+    (void)state;
+    hp_document *doc = parse("<form action='/s'>"
+                             "<input type=submit value=''>"
+                             "<input type=submit>"
+                             "<input type=reset>"
+                             "<input type=button>"
+                             "<input type=button value=Go>"
+                             "</form>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    assert_string_equal(input_label_of(v, 0), "");
+    assert_string_equal(input_label_of(v, 1), "Submit");
+    assert_string_equal(input_label_of(v, 2), "Reset");
+    assert_string_equal(input_label_of(v, 3), "");
+    assert_string_equal(input_label_of(v, 4), "Go");
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 /* The nearest element settles weight and style: an inherited `font-weight:400` never
  * unbolds the <b> or the heading inside it, and the author still can. */
 static void test_tag_emphasis_beats_inherited_weight(void **state) {
@@ -5442,6 +5476,115 @@ static void test_oof_before_text_not_left_on_host_box(void **state) {
     hp_document_free(doc);
 }
 
+/* An in-flow inline-block ::before with text (an icon font's glyph: slashdot's
+ * `.icon-angle-right:before{display:inline-block;width:1em}`) is painted once, by its
+ * run: neither its own box nor the host's may keep the text, or the box painter drew a
+ * second, theme-coloured copy at the top of the box. */
+static void test_inline_block_before_text_rides_run_only(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><p>Fire <i class='ic'></i> end</p></body>");
+    static const char CSS[] = ".ic::before{content:\">\";display:inline-block;width:1em;"
+        "margin:0 .2em;color:#ffaa00}";
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    int glyph_runs = 0, boxed = 0;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->kind == PV_TEXT && r->text != NULL && strcmp(r->text, ">") == 0) {
+            ++glyph_runs;
+            boxed = r->block_id >= 0;
+        }
+    }
+    assert_int_equal(glyph_runs, 1);
+    assert_true(boxed);
+    for (size_t b = 0; b < pv_box_count(v); ++b) {
+        const pv_box_def *d = pv_box_at(v, b);
+        assert_int_equal(d->content_str[0], '\0');
+        assert_int_equal(d->content_before_str[0], '\0');
+    }
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* A px-sized inline-block element is an atom of its line (CSS 2.1 10.3.9): it gets a box
+ * of its own, so its width is the box's and not a line width given to its run. */
+static void test_sized_inline_block_gets_box(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><div>Fire <b>&gt;</b> end</div></body>");
+    static const char CSS[] = "b{display:inline-block;width:14px}";
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    const pv_box_def *own = NULL;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->kind == PV_TEXT && r->text != NULL && strcmp(r->text, ">") == 0 && r->block_id >= 0)
+            own = pv_box_at(v, (size_t)r->block_id);
+    }
+    assert_non_null(own);
+    assert_int_equal(own->display, CSS_DISP_INLINE_BLOCK);
+    assert_int_equal(own->box_w, 14);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* An absolute ::after separator on an element whose first child is a blank before a
+ * nested list (slashdot's `<li>\n<ul class=filter-firehose>`): its generated box gets
+ * ONE run. A second one, armed by the blank at the element's end, made the box's
+ * out-of-flow layout span the whole item and paint "Firehose" again beside it. */
+static void test_abs_after_box_emitted_once(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><ul class='n'><li><a href='#'>Stories</a></li>\n"
+                             "<li>\n <ul class='f'>\n <li>Firehose <i></i></li>\n"
+                             " <li><a href='#'>All</a></li>\n </ul>\n</li></ul></body>");
+    static const char CSS[] = ".n>li{position:relative;display:inline-block}"
+        ".n>li:before,.n>li:after{content:\"\";position:absolute;height:100%;top:0}"
+        ".n>li:before{left:0;border-left:1px solid #000}"
+        ".n>li:after{right:0;border-right:1px solid #000}";
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    int nafter = 0;
+    for (size_t b = 0; b < pv_box_count(v); ++b) {
+        if (pv_box_at(v, b)->bord_rw <= 0) continue;
+        ++nafter;
+        int runs = 0;
+        for (size_t i = 0; i < pv_count(v); ++i)
+            if (pv_at(v, i)->block_id == (int)b) ++runs;
+        assert_int_equal(runs, 1);
+    }
+    assert_int_equal(nafter, 2);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* A pseudo-element's text is set in the pseudo's OWN font-family (CSS 2.1 12.1: it is
+ * styled by its own rules): an icon font named only on `[class^=icon-]:before` (slashdot's
+ * sdicon) drew its private-use glyphs in the host's font, i.e. as nothing. */
+static void test_pseudo_text_uses_its_own_font_family(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><p class='h'>Fire <i class='a'></i> <i class='b'></i>"
+                             " <i class='c'></i></p></body>");
+    static const char CSS[] = ".h{font-family:sans-serif}"
+        ".a::before{content:\"A\";display:inline-block;width:1em;font-family:monospace}"
+        ".b::before{content:\"B\";font-family:monospace}"
+        ".c::after{content:\"C\";font-family:monospace}";
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    int seen = 0;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->kind != PV_TEXT || r->text == NULL) continue;
+        if (strcmp(r->text, "A") == 0 || strcmp(r->text, "B") == 0 || strcmp(r->text, "C") == 0) {
+            assert_int_equal(r->font_family, CSS_FF_MONO);
+            ++seen;
+        } else if (strstr(r->text, "Fire") != NULL) {
+            assert_int_not_equal(r->font_family, CSS_FF_MONO);
+        }
+    }
+    assert_int_equal(seen, 3);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 static void test_before_box_before_text(void **state) {
     (void)state;
     hp_document *doc = parse("<body><p class='i'>Hi</p></body>");
@@ -5954,7 +6097,7 @@ static void test_style_path_matches_uncached_chain(void **state) {
         for (size_t k = 0; k < n; ++k) {
             lxb_dom_element_t *el = els[pass == 0 ? k : n - 1 - k];
             css_style want = cch_element_style_vars(el, sheet, 16.0, NULL, NULL);
-            css_style got = cch_element_style_path(path, el, sheet, 16.0, NULL, NULL, NULL);
+            css_style got = cch_element_style_path(path, el, sheet, 16.0, NULL, NULL, NULL, 0);
             assert_int_equal(got.color, want.color);
             assert_int_equal(got.background, want.background);
             assert_int_equal(got.margin_top, want.margin_top);
@@ -7087,6 +7230,10 @@ int main(void) {
         cmocka_unit_test(test_build_iframe_display_none_hidden),
         cmocka_unit_test(test_hidden_input_keeps_block_break),
         cmocka_unit_test(test_oof_before_text_not_left_on_host_box),
+        cmocka_unit_test(test_inline_block_before_text_rides_run_only),
+        cmocka_unit_test(test_sized_inline_block_gets_box),
+        cmocka_unit_test(test_abs_after_box_emitted_once),
+        cmocka_unit_test(test_pseudo_text_uses_its_own_font_family),
         cmocka_unit_test(test_build_live_iframe_is_a_sized_replaced_run),
         cmocka_unit_test(test_append_transcodes_latin1),
         cmocka_unit_test(test_append_transcodes_word),
@@ -7262,6 +7409,7 @@ int main(void) {
         cmocka_unit_test(test_build_form_post_and_hidden),
         cmocka_unit_test(test_build_textarea_value),
         cmocka_unit_test(test_button_icon_invents_no_label),
+        cmocka_unit_test(test_input_button_label_from_value_attribute),
         cmocka_unit_test(test_tag_emphasis_beats_inherited_weight),
         cmocka_unit_test(test_body_overflow_goes_to_viewport),
         cmocka_unit_test(test_decoration_stops_at_atoms),

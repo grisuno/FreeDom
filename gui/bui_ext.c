@@ -59,6 +59,26 @@ void ext_bg_start(browser_window *w) {
     w->xhosts = xh_group_start(w->webext, 0);
 }
 
+/* Applies what is installed now without a restart (spec/ext_install.md): the background
+ * workers stop (their storage is saved), a fresh store is read and they start again over it.
+ * The old store is retired, never freed here: a load thread or a frame may still hold it. */
+int ext_reload(browser_window *w) {
+    hcf_dirs wd;
+    hcf_search_dirs_from_env(&wd);
+    wxs_store *fresh = wxs_load_dirs(&wd);
+    if (w->webext != NULL) {
+        wxs_store **r = (wxs_store **)realloc(w->webext_retired, (w->n_webext_retired + 1) * sizeof *r);
+        if (r == NULL) { wxs_free(fresh); return -1; }
+        w->webext_retired = r;
+    }
+    ext_bg_stop(w);
+    if (w->webext != NULL) w->webext_retired[w->n_webext_retired++] = w->webext;
+    w->webext = fresh;
+    if (w->live.frames != NULL) fh_set_extensions(w->live.frames, fresh);
+    ext_bg_start(w);
+    return 0;
+}
+
 void ext_bg_stop(browser_window *w) {
     (void)ext_storage_flush(w, 0, 1);
     xh_group_free(w->xhosts);

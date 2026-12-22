@@ -36,6 +36,16 @@ void pseudo_text_style(const css_style *ps, int ctx_color, int ctx_bold,
     *italic = ps->italic >= 0 ? (ps->italic > 0) : (ctx_italic > 0);
 }
 
+void pseudo_text_ext(pv_text_ext *e, const css_style *ps) {
+    if (ps->font_family != CSS_FF_UNSET || ps->fontface != 0u || ps->font_list[0] != '\0') {
+        e->font_family = ps->font_family != CSS_FF_UNSET ? ps->font_family : 0;
+        e->fontface = ps->fontface;
+        memcpy(e->font_list, ps->font_list, sizeof e->font_list);
+        e->family_locked = 1;
+    }
+    if (ps->bold != -1) e->weight = ps->weight > 0 ? ps->weight : CSS_WEIGHT_NORMAL;
+}
+
 int pseudo_is_block(const css_style *ps) {
     return ps->display == CSS_DISP_BLOCK || ps->display == CSS_DISP_FLEX
         || ps->display == CSS_DISP_GRID || ps->display == CSS_DISP_LIST_ITEM;
@@ -563,6 +573,7 @@ static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in) {
     out.padbox = in.padbox;
     out.viewport = in.viewport;
     out.cq = in.cq;
+    out.line_scale = in.line_scale;   /* inherited; the caller sets the element's own */
     /* Definite, but only the layout knows it: the aspect-ratio of a laid-out width, an absolute
      * box between its insets, or a percentage of either. The children's percentages stay. */
     int auto_h = (cs->pct[CSS_PCT_HEIGHT] == 0 &&
@@ -646,7 +657,9 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
     css_style cs = { 0 };
     for (size_t k = n; k-- > 0; ) {
         cvr_table own = { 0 };
-        cs = cch_element_style_path(cache != NULL ? cache->path : NULL, stack[k], sheet, inherited, vars, cb_h.cq, &own);
+        const int inh_ls = cb_h.line_scale;
+        cs = cch_element_style_path(cache != NULL ? cache->path : NULL, stack[k], sheet, inherited, vars, cb_h.cq, &own,
+                                    inh_ls);
         if (cs.inherit != 0) {
             const lxb_dom_element_t *up = (k + 1 < n) ? stack[k + 1] : cur;
             long ph = (up != NULL) ? pv_cache_find(cache, (const lxb_dom_node_t *)up) : -1;
@@ -680,6 +693,7 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
             inherited = css_computed_font_size_for_tag(&cs, inherited, tagp);
         }
         cb_h = pv_resolve_block_sizes(&cs, cb_h);
+        cb_h.line_scale = cs.line_scale != 0 ? cs.line_scale : inh_ls;
         cb_h.cq = pv_cq_push(cache, (const lxb_dom_node_t *)stack[k], &cs, cb_h.cq);
         vars = pv_var_push(cache, &own, vars);
         pv_cache_put(cache, (const lxb_dom_node_t *)stack[k], &cs, inherited, vars, cb_h);

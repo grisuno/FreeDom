@@ -319,6 +319,7 @@ typedef struct {
     /* The query containers this element's CHILDREN see, nearest first (css_mq.h):
      * handed down with the heights because it is resolved in the same root-down pass. */
     const cmq_container *cq;
+    int line_scale;   /* the computed line-height children inherit (css_style encoding; 0 = normal) */
 } pv_def_h;
 
 #define PV_STYLE_RETIRE_MAX 40
@@ -614,6 +615,10 @@ int pseudo_inline_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
 int pseudo_generates_box(const css_style *ps);
 int pseudo_is_oof(const css_style *ps);
 int pseudo_inline_box(const css_style *ps);
+/* The generated text's font: the pseudo's own `font-family` (bucket, @font-face and list
+ * together, like pv_text_ext_merge) and weight replace the context's when it declares them
+ * (an icon font named on `[class^=icon-]:before`); otherwise e is left as it is. */
+void pseudo_text_ext(pv_text_ext *e, const css_style *ps);
 void pseudo_text_style(const css_style *ps, int ctx_color, int ctx_bold,
                               int ctx_italic, int *color, int *bold, int *italic);
 int pseudo_is_block(const css_style *ps);

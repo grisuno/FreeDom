@@ -108,12 +108,17 @@ void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b) {
                     tsh_local_handle(b->font_list));
 }
 
+/* A button's label is what page_view resolved from the markup (HTML 4.10.5.1.18-21), never
+ * an engine string: an empty value="" stays empty, as in Firefox. */
+static const char *button_label(const rd_block *b) {
+    return (b->text != NULL) ? b->text : "";
+}
+
 /* Width of a painted button: its label plus horizontal padding, clamped. */
 double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,
                                double content_w) {
     control_font(cr, th, b);
-    const char *label = (b->text != NULL && b->text[0] != '\0') ? b->text
-                        : rd_input_label(b->input_type);
+    const char *label = button_label(b);
     double bw = measure_slice(cr, label, strlen(label));
     if (b->own_box_id < 0) bw += 2.0 * UI_BUTTON_HPAD;   /* else its box carries the padding */
     return (bw > content_w) ? content_w : bw;
@@ -237,6 +242,16 @@ static size_t area_line_len(cairo_t *cr, const char *t, double maxw) {
     return (brk > 0) ? brk : fit;
 }
 
+/* An author text colour with its alpha (the 7-bit transparency in the top byte, as the
+ * text painter reads it): `color: transparent` on a field must paint nothing, never
+ * the opaque black of its RGB half -- Brave Search hides its search box's text that way
+ * and draws a mirror of it on top. */
+static void set_fg_packed(cairo_t *cr, int fg) {
+    ui_rgb c = rgb_from_packed(fg & 0xffffff);
+    double a = 1.0 - (double)((fg >> 24) & 0x7f) / 127.0;
+    cairo_set_source_rgba(cr, c.r, c.g, c.b, a);
+}
+
 /* The text of a textarea, or its placeholder: wrapped lines from the top, with the caret. */
 static void draw_area_text(cairo_t *cr, const browser_window *w, const rd_block *b, int author_face,
                            int focused, size_t cursor, const char *val, double x, double y,
@@ -247,8 +262,8 @@ static void draw_area_text(cairo_t *cr, const browser_window *w, const rd_block 
     int themed = w->force_theme;
     if (use_ph && b->ph_color >= 0 && !themed) set_rgb(cr, rgb_from_packed(b->ph_color));
     else if (use_ph) set_rgb(cr, th->input_placeholder);
-    else set_rgb(cr, (b->fg_rgb > 0 || (author_face && b->fg_rgb == 0)) && !themed
-                     ? rgb_from_packed(b->fg_rgb) : th->input_text);
+    else if ((b->fg_rgb > 0 || (author_face && b->fg_rgb == 0)) && !themed) set_fg_packed(cr, b->fg_rgb);
+    else set_rgb(cr, th->input_text);
     cairo_font_extents_t fe;
     cairo_font_extents(cr, &fe);
     size_t off = 0;
@@ -286,8 +301,7 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
     }
 
     if (b->input_type == PV_IN_SUBMIT || b->input_type == PV_IN_BUTTON) {
-        const char *label = (b->text != NULL && b->text[0] != '\0') ? b->text
-                            : rd_input_label(b->input_type);
+        const char *label = button_label(b);
         double bw = button_box_width(cr, th, b, content_w);
         int styled = input_author_face(w, b);
         double tw = measure_slice(cr, label, strlen(label));
@@ -297,7 +311,8 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
         cairo_rectangle(cr, left, ry, bw, height);
         cairo_clip(cr);
         if (w->force_theme) set_rgb(cr, th->button_text);
-        else set_rgb(cr, (b->fg_rgb >= 0) ? rgb_from_packed(b->fg_rgb) : (ui_rgb){ 0.0, 0.0, 0.0 });
+        else if (b->fg_rgb >= 0) set_fg_packed(cr, b->fg_rgb);
+        else set_rgb(cr, (ui_rgb){ 0.0, 0.0, 0.0 });
         control_font(cr, th, b);
         double bpx, bpy;
         control_pad(w, b, &bpx, &bpy);
@@ -344,7 +359,8 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
             shown = b->value;
         if (shown[0] == '\0' && b->text != NULL) shown = b->text;
         if (w->force_theme) set_rgb(cr, th->button_text);
-        else set_rgb(cr, (b->fg_rgb >= 0) ? rgb_from_packed(b->fg_rgb) : (ui_rgb){ 0.0, 0.0, 0.0 });
+        else if (b->fg_rgb >= 0) set_fg_packed(cr, b->fg_rgb);
+        else set_rgb(cr, (ui_rgb){ 0.0, 0.0, 0.0 });
         control_font(cr, th, b);
         cairo_save(cr);
         double ppx, ppy;
@@ -644,9 +660,8 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
         }
     } else {
         /* Black is the UA's own colour: on a native field it stays the theme's. */
-        set_rgb(cr, (b->fg_rgb > 0 || (author_face && b->fg_rgb == 0)) && !w->force_theme
-                    ? rgb_from_packed(b->fg_rgb)
-                                                    : th->input_text);
+        if ((b->fg_rgb > 0 || (author_face && b->fg_rgb == 0)) && !w->force_theme) set_fg_packed(cr, b->fg_rgb);
+        else set_rgb(cr, th->input_text);
         draw_slice(cr, tx, ty, shown, strlen(shown));
     }
 

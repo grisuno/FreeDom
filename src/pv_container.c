@@ -1184,6 +1184,25 @@ int box_reg_id(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
  * least 4-byte aligned, so the key can never equal a real node, and it is only ever
  * COMPARED, never dereferenced (the published node_id lookup simply misses: a
  * pseudo-element is not a DOM node). -1 when full or misaligned. */
+/* The generated text of el's `which` pseudo rides a run, as any box's text does: left on a
+ * definition (the pseudo's own or the element's), the painter drew it a second time inside
+ * the box, in the theme's colour (slashdot's `icon-angle-right:before` inline-block arrow). */
+static void pseudo_text_to_run(pv_box_reg *r, const lxb_dom_node_t *el, int which, size_t id) {
+    r->def[id].content_str[0] = '\0';
+    r->def[id].content_before_str[0] = '\0';
+    r->def[id].content_after_str[0] = '\0';
+    for (size_t i = 0; i < r->count; ++i) {
+        if (r->node[i] != el) continue;
+        if (which == CSS_PSEUDO_AFTER) {
+            r->def[i].content_after_str[0] = '\0';
+        } else {
+            r->def[i].content_str[0] = '\0';
+            r->def[i].content_before_str[0] = '\0';
+        }
+        break;
+    }
+}
+
 int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
                           const css_style *ps, int parent, double font_px) {
     uintptr_t k = (uintptr_t)el;
@@ -1199,6 +1218,7 @@ int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
     r->def[id].ua_tag = (int)BX_UA_NONE;
     if (font_px > 0.0 && font_px < (double)CSS_LEN_MAX)
         r->def[id].font_px = (int)(font_px + 0.5);
+    pseudo_text_to_run(r, el, which, id);
     return (int)id;
 }
 
@@ -1206,22 +1226,7 @@ int pseudo_inline_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
                       const css_style *ps, int parent, double font_px) {
     int id = pseudo_box_reg(r, el, which, ps, parent, font_px);
     if (id < 0) return id;
-    /* The generated text rides the run, as any inline box's text does; left on a definition
-     * too (its own or the element's), the painter drew it a second time inside the box. */
-    r->def[id].display = CSS_DISP_INLINE_BOX;
-    r->def[id].content_str[0] = '\0';
-    r->def[id].content_before_str[0] = '\0';
-    r->def[id].content_after_str[0] = '\0';
-    for (size_t i = 0; i < r->count; ++i) {
-        if (r->node[i] != el) continue;
-        if (which == CSS_PSEUDO_AFTER) {
-            r->def[i].content_after_str[0] = '\0';
-        } else {
-            r->def[i].content_str[0] = '\0';
-            r->def[i].content_before_str[0] = '\0';
-        }
-        break;
-    }
+    r->def[id].display = CSS_DISP_INLINE_BOX;   /* its text was moved to the run already */
     return id;
 }
 

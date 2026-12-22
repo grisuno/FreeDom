@@ -1271,6 +1271,16 @@ Dado-Cuando-Entonces:
 Fuera de alcance: `<input type=submit|button|reset>` sigue siendo un control pintado
 (no tiene hijos); el aspecto nativo `appearance:auto` más allá de la tabla de arriba.
 
+**Etiqueta de `<input type=submit|reset|button|image>`** (HTML §4.10.5.1.18–21): la etiqueta
+es el atributo `value` **si existe, aunque esté vacío**; solo sin atributo se usa la etiqueta
+por defecto, `Submit` (submit/image) o `Reset` (reset). `type=button` no tiene etiqueta por
+defecto. Inventar `Submit` sobre `value=""` pintaba la palabra con la fuente de iconos del
+autor (DuckDuckGo: `font-family:"ddg-serp-icons"`, lupa por `::before`) y salía un garabato
+encima de la lupa en cada página de resultados.
+- Dado `<input type=submit value="">`, entonces el texto del run es `""`.
+- Dado `<input type=submit>`, entonces `Submit`; `<input type=reset>`, `Reset`.
+- Dado `<input type=button>`, entonces `""`; con `value=Go`, `Go`.
+
 ## Cajas generadas: `::before` / `::after` con estilo propio (tanda 40)
 
 CSS 2.1 §12.1: el pseudo-elemento es una CAJA con su propio estilo, no solo un texto.
@@ -1814,3 +1824,26 @@ página (`gui_viewport_h`); el headless conserva 1080. Abierto: redimensionar no
 con texto y un enlace, **cuando** se construye la vista, **entonces** su contenido se recorre una sola vez
 como contenido normal: una celda rica (`cell_is_walked`) nunca se recolecta además en un run.
 Antes se emitía dos veces (banner de cookies de GitHub). Test: `test_build_lone_rich_table_cell_once`.
+
+## Tanda 140 — texto generado: una sola copia, con su propia fuente (2026-12-21)
+
+Medido en la barra de slashdot.org en la ventana real contra Firefox.
+
+- **Dado** un `::before`/`::after` con texto, **cuando** se construye la vista, **entonces** su
+  texto es UN run con el estilo del pseudo: color, peso, itálica **y `font-family`**
+  (familia, `@font-face` y lista juntas, `pseudo_text_ext`). Antes la familia era la del
+  anfitrión, así que una fuente de iconos declarada en el pseudo
+  (`[class^="icon-"]:before{font-family:sdicon}`) pintaba sus glifos de uso privado con la
+  fuente del texto: flecha, lupa e iconos sociales vacíos.
+- **Ninguna caja guarda el texto generado** (`pseudo_text_to_run`, también en
+  `pseudo_box_reg`), y el pintor de cajas ya no lo dibuja (pintor R8 retirado): pintaba cada
+  `content` por segunda vez, arriba a la izquierda de la caja, con la fuente y el color del
+  tema (los botones del anuncio de slashdot y la flecha del menú).
+- **Un `::after` emitido al entrar en su elemento no se vuelve a emitir al salir**
+  (`after_emitted`): si el primer hijo del elemento era un blanco (`<li>\n<ul>`), ese blanco
+  lo dejaba pendiente otra vez. Con dos runs, el sub-layout del separador absoluto abarcaba
+  todo el ítem y pintaba «Firehose» una segunda vez a su lado.
+- **Un `inline-block` con `width`/`height`/`min-width` en px es una caja** aunque no tenga
+  decoración: es un átomo de su línea (CSS 2.1 §10.3.9). Sin caja, su ancho viajaba en el run
+  como ancho de línea y `Fire <b style="display:inline-block;width:1em">&gt;</b> end` salía
+  en tres líneas.

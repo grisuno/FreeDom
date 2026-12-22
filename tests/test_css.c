@@ -1292,6 +1292,48 @@ static css_element cls_el(const char *tag, const char *const *cl, size_t n,
 }
 
 
+/* `lh` is the element's COMPUTED line-height (CSS Values 4 6.1.1), not its
+ * font-size: Brave Search clamps every snippet with `max-height: 2lh` and the
+ * last line was cut in half. Own declaration, inherited one, and `normal`. */
+static void test_lh_unit_is_the_computed_line_height(void **state) {
+    (void)state;
+    const char *css = ".a{font-size:20px;line-height:30px;max-height:2lh}"
+                      ".b{font-size:14px;line-height:1.5;max-height:3lh}"
+                      ".c{max-height:2lh}";
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse(css, strlen(css), &sh), CSS_OK);
+    const char *a[] = { "a" }, *b[] = { "b" }, *c[] = { "c" };
+    css_element ea = cls_el("div", a, 1, NULL, NULL);
+    css_element eb = cls_el("div", b, 1, NULL, NULL);
+    css_element ec = cls_el("div", c, 1, NULL, NULL);
+    assert_int_equal(css_resolve_el(sh, &ea, NULL, 0).max_height, 60);
+    assert_int_equal(css_resolve_el(sh, &eb, NULL, 0).max_height, 63);   /* 3 x 14 x 1.5 */
+    assert_int_equal(css_resolve_el(sh, &ec, NULL, 0).max_height, 44);   /* 2 x normal(16) */
+    ec.line_scale = CSS_LINE_ABS_BASE + 250;                          /* inherits 25px */
+    assert_int_equal(css_resolve_el(sh, &ec, NULL, 0).max_height, 50);
+    css_free(sh);
+}
+
+/* CSS Overflow 4: -webkit-box + vertical orient + a line clamp is a BLOCK
+ * container, so its inline children share lines; without the clamp it stays the
+ * 2009 flexbox (laid out as flex), and `display:flex` never changes. */
+static void test_webkit_box_line_clamp_is_block(void **state) {
+    (void)state;
+    const char *css = ".k{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}"
+                      ".n{display:-webkit-box;-webkit-box-orient:vertical}"
+                      ".f{display:flex;flex-direction:column;-webkit-line-clamp:2}";
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse(css, strlen(css), &sh), CSS_OK);
+    const char *k[] = { "k" }, *n[] = { "n" }, *f[] = { "f" };
+    css_element ek = cls_el("div", k, 1, NULL, NULL);
+    css_element en = cls_el("div", n, 1, NULL, NULL);
+    css_element ef = cls_el("div", f, 1, NULL, NULL);
+    assert_int_equal(css_resolve_el(sh, &ek, NULL, 0).display, CSS_DISP_BLOCK);
+    assert_int_equal(css_resolve_el(sh, &en, NULL, 0).display, CSS_DISP_FLEX);
+    assert_int_equal(css_resolve_el(sh, &ef, NULL, 0).display, CSS_DISP_FLEX);
+    css_free(sh);
+}
+
 /* The ::before / ::after GENERATED BOX has a style of its own (CSS 2.1 12.1):
  * resolving the pseudo applies every declaration of the rules whose subject
  * carries it -- and only those. The element itself still sees only `content`
@@ -4704,7 +4746,7 @@ static void test_table_sheet_cascade(void **state) {
     (void)state;
     css_sheet *sh = NULL;
     assert_int_equal(css_parse("table{border-collapse:collapse;empty-cells:hide;caption-side:bottom;table-layout:fixed}", 0, &sh), CSS_OK);
-    css_element el = { "table", NULL, NULL, 0, NULL, 0, NULL, 0, 0, NULL, 0, 0, -1, NULL, 0, 0.0, NULL, 0, 0, 0, NULL };
+    css_element el = { "table", NULL, NULL, 0, NULL, 0, NULL, 0, 0, NULL, 0, 0, -1, NULL, 0, 0.0, NULL, 0, 0, 0, NULL, 0 };
     css_style s = css_resolve_el(sh, &el, "border-spacing:4px", 0);
     assert_int_equal(s.border_collapse, CSS_BCOL_COLLAPSE);
     assert_int_equal(s.empty_cells, CSS_EC_HIDE);
@@ -6680,6 +6722,8 @@ int main(void) {
         cmocka_unit_test(test_not_complex_argument),
         cmocka_unit_test(test_not_with_pseudo_class),
         cmocka_unit_test(test_container_query_real_width),
+        cmocka_unit_test(test_lh_unit_is_the_computed_line_height),
+        cmocka_unit_test(test_webkit_box_line_clamp_is_block),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

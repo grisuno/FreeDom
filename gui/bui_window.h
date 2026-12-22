@@ -35,6 +35,7 @@
 #include "about_page.h"
 #include "app_menu.h"
 #include "settings_page.h"
+#include "ext_install.h"
 #include "hostblock.h"
 #include "hostedit.h"
 #include "image_decode.h"
@@ -445,7 +446,9 @@ typedef struct browser_window {
     rdp_caps  caps;     /* per-page render capabilities (images off by default) */
     hb_set   *hosts;    /* /etc/hosts-format blocklist + allowlist; consulted pre-fetch */
     hb_set   *js_hosts; /* js.conf allowlist (HB_LIST_ALLOW): hosts permitted to run JS */
-    wxs_store *webext;  /* the user's WebExtensions, loaded once, read-only (spec/webext.md) */
+    wxs_store *webext;  /* the user's WebExtensions, read-only (spec/webext.md); replaced by ext_reload */
+    wxs_store **webext_retired;   /* stores replaced by ext_reload: loads and frames may still read them, */
+    size_t      n_webext_retired; /* so they live until the window closes (spec/ext_install.md) */
     xh_group  *xhosts;  /* their backgrounds, one thread + worker each (spec/ext_background.md) */
     xm_router *xmr;     /* runtime messages in flight between pages and backgrounds */
     xa_state  *xapi;    /* storage, registrations, rulesets: the APIs that outlive a worker */
@@ -529,6 +532,9 @@ typedef struct browser_window {
 
     int         config_page;     /* this tab shows about:preferences (set only by do_load) */
     struct settings_panel *settings; /* the native panel's state (bui_settings.c), NULL until first shown */
+    uint8_t *xi_pkg;                 /* an extension package waiting for Add/Cancel (spec/ext_install.md) */
+    size_t   xi_len;
+    xi_info  xi;
     idn_config  identity;        /* user identity override (spec/identity.md), one source for wire + navigator */
     char        accept_lang[160]; /* idn_accept_language of identity, for sf_config.accept_language */
     /* Auto-allow of CDN hosts (spec/identity.md): the fetch threads only QUEUE a host here

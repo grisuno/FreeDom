@@ -88,7 +88,10 @@ typedef enum stp_act {
     STP_ACT_ID_RESET,
     STP_ACT_EXT,            /* arg: index in stp_state.exts: on/off */
     STP_ACT_EXT_OPTIONS,    /* arg: index in stp_state.ext_opts */
-    STP_ACT_ENGINE          /* arg: index in stp_state.engines (url_search_engine) */
+    STP_ACT_ENGINE,         /* arg: index in stp_state.engines (url_search_engine) */
+    STP_ACT_EXT_ADD,        /* install the offered package (spec/ext_install.md) */
+    STP_ACT_EXT_CANCEL,     /* drop the offered package */
+    STP_ACT_EXT_REMOVE      /* arg: index in stp_state.exts: uninstall */
 } stp_act;
 
 typedef enum stp_kind {
@@ -151,6 +154,9 @@ typedef struct stp_state {
     size_t             n_engines;
     int                engine;       /* the one in use; out of range selects none */
     const char        *engine_note;  /* result of the last engine choice, or NULL */
+    const char        *offer_name;   /* a package waiting for Add/Cancel, or NULL */
+    const char        *offer_version, *offer_perms;
+    const char        *ext_note;     /* result of the last install/remove, or NULL */
 } stp_state;
 
 typedef struct stp_layout {
@@ -158,6 +164,8 @@ typedef struct stp_layout {
     int      n;
     double   side_w;                 /* width of the sidebar */
     double   total_h;                /* height of the scrolled content */
+    char     offer_title[200];       /* the texts the layout composes (items point here) */
+    char     offer_sub[700];
 } stp_layout;
 
 /* Lays the panel out for an area w wide, scrolled by scroll. NULL s, m or out: out is empty. */

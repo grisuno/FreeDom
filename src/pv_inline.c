@@ -1005,6 +1005,14 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                 int cgrow = 0;
                 if (gen && has_deco) {
                     want_box = 1;
+                } else if (gen && cs->display == CSS_DISP_INLINE_BLOCK &&
+                           (cs->width > 0 || cs->height > 0 || cs->min_width > 0) &&
+                           !is_layout_item(p, sheet, style_cache)) {
+                    /* A sized inline-block is an ATOM of its line (CSS 2.1 10.3.9, 10.8):
+                     * its width is its box's, never a line width. Without a box the run
+                     * carried `w=` as a block width and `Fire <b style="display:
+                     * inline-block;width:1em">&gt;</b> end` broke into three lines. */
+                    want_box = 1;
                 } else if (gen && (cs->float_side == CSS_FLOAT_LEFT ||
                                    cs->float_side == CSS_FLOAT_RIGHT)) {
                     /* A float IS a box (CSS 2.1 9.5): the root of its own BFC, and the

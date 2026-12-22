@@ -30,6 +30,8 @@ int cb_expand_box2(const char *val, int slot_start, int slot_end,
 int cb_interp_lp(const char *v, int allow_auto, int allow_pct,
                  int *out_px, int *out_pm);
 int cb_value_em_milli(const char *v);
+/* The value's `lh` count in thousandths (bare token only), 0 if none. */
+int cb_value_lh_milli(const char *v);
 /* clip-path: inset(<length-percentage>{1,4} [round ...]) as the four edges of the clip
  * rectangle (top, right, bottom, left): px[i] + pm[i]/1000 of the border box (height for
  * top/bottom, width for left/right). A right/bottom inset r is the edge at 100% - r. The

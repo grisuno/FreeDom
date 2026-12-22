@@ -670,7 +670,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
              * wrapper's. Without this a Bootstrap `.col{flex:1 0 0%}` that wraps a
              * `.row` never grew -- it froze at the nested content's width. An undeclared
              * value is the property's initial one: the inner item's never stands in. */
-            int nb_child = child_cont_at_level(doc, bk, cid);
+            int nb_child = item_child_cont(doc, gstart[j], gstart[j + 1], cid);
             const pv_cont_def *ncd = (nb_child >= 0) ? rd_cont_at(doc, (size_t)nb_child) : NULL;
             int it_grow  = (ncd != NULL) ? ncd->item_grow   : bk->flex_grow;
             int it_shrink= (ncd != NULL) ? ncd->item_shrink : bk->flex_shrink;

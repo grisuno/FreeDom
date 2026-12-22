@@ -2586,6 +2586,43 @@ static void test_dump_layout_abspos_static_in_flex(void **state) {
     remove(path);
 }
 
+/* slashdot's bar: a float holding an inline-block row whose second item opens with white
+ * space and then nests another inline-block row. The float's max-content must spend that
+ * nested row as a row (all its links' padding), or the last item wraps under the bar; and
+ * the label's `position:relative; left:-5px` arrow moves only its paint, never the width. */
+static void test_dump_layout_float_nested_inline_block_row(void **state) {
+    (void)state;
+    const char *html =
+        "<!doctype html><html><head><style>body{margin:0;font:14px sans-serif}"
+        "ul{margin:0;padding:0;list-style:none}.f{float:left;line-height:40px}"
+        ".s{display:inline-block}.s li,.in li{display:inline-block;margin-left:-4px}"
+        "li>a{padding:0 15px}.in{padding-left:10px}"
+        ".lab i{position:relative;top:1px;left:-5px}.lab i:before{content:'>';display:inline-block;width:1em;margin:0 .2em}"
+        "</style></head><body><div class=f><ul class=s>\n"
+        "<li><a href=#>Stories</a></li>\n"
+        "<li>\n <ul class=in><li class=lab>Firehose <i></i></li> <li><a href=#>All</a></li> <li><a href=#>Popular</a></li></ul>\n</li>\n"
+        "<li><a href=#>Polls</a></li>\n<li><a href=#>Software</a></li>\n"
+        "</ul></div></body></html>";
+    const char *path = "__freedom_floatnest.html";
+    FILE *f = fopen(path, "w");
+    assert_non_null(f);
+    assert_int_equal(fwrite(html, 1, strlen(html), f), strlen(html));
+    fclose(f);
+    char out[16384];
+    int rc;
+    char args[256];
+    assert_true((size_t)snprintf(args, sizeof args, "--author-css --dump-layout %s", path) < sizeof args);
+    assert_int_equal(run_freedom(args, out, sizeof out, &rc), 0);
+    assert_int_equal(rc, 0);
+    /* Every row of the bar sits on its first line (top=0): none wrapped below it. */
+    for (const char *p = strstr(out, "row["); p != NULL; p = strstr(p + 1, "row[")) {
+        const char *t = strstr(p, "top=");
+        assert_non_null(t);
+        assert_true(strncmp(t, "top=0.0 ", 8) == 0);
+    }
+    remove(path);
+}
+
 static void test_dump_layout_oof_subtree_real_layout(void **state) {
     (void)state;
     const char *html =
@@ -4739,6 +4776,7 @@ int main(void) {
         cmocka_unit_test(test_dump_timings_prints_stages),
         cmocka_unit_test(test_dump_layout_no_wrapper_fragmentation),
         cmocka_unit_test(test_dump_layout_abspos_static_in_flex),
+        cmocka_unit_test(test_dump_layout_float_nested_inline_block_row),
         cmocka_unit_test(test_dump_layout_oof_subtree_real_layout),
         cmocka_unit_test(test_dump_layout_flex_item_sibling_boxes),
         cmocka_unit_test(test_dump_layout_flex_row_item_vmargin),

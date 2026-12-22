@@ -533,8 +533,6 @@ void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
     double x = ox + bx->x, y = oy + bx->top, w = bx->w, h = bx->h;
     if (w <= 0.0 || h <= 0.0) return;
     snap_to_device(cr, &x, &y, &w, &h);
-    double bt = box_edge_px(bx->bord_tw), br = box_edge_px(bx->bord_rw);
-    double bb = box_edge_px(bx->bord_bw), bl = box_edge_px(bx->bord_lw);
     /* Resolve each corner's percentage half now: a percentage radius measures
      * the box itself (CSS Backgrounds 3 5.1), and the box's height is only
      * final here. `border-radius: 50%` on a square is how every avatar on the
@@ -662,31 +660,9 @@ void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
         cairo_set_dash(cr, NULL, 0, 0.0);
         cairo_set_line_cap(cr, CAIRO_LINE_CAP_BUTT);
     }
-
-    /* R8: ::before/::after generated content text. When a box carries a non-empty
-     * content_str (a block-level pseudo-element with display:block), paint it as
-     * text inside the content area (inside padding, inside border). Inline
-     * pseudo-elements are already handled as text runs by page_view.c -- this only
-     * fires for boxes whose content is the generated text itself. Uses the theme's
-     * body font and text color as sensible defaults (the box itself does not carry
-     * font/color style independently in v1). */
-    if (bx->content_str[0] != '\0' && th != NULL) {
-        double cx = x + bl;  /* content area: inside the border */
-        double cy = y + bt;
-        double cw = w - bl - br;
-        if (cw > 4.0 && bx->h > bt + bb + 2.0) {
-            double fs = (double)th->body_font;
-            content_font(cr, fs, 0, 0, CSS_FF_UNSET, 0);
-            set_rgb(cr, th->text);
-            cairo_save(cr);
-            cairo_rectangle(cr, cx, cy, cw, bx->h - bt - bb);
-            cairo_clip(cr);
-            double tx = cx + 2.0, ty = cy + fs;
-            cairo_move_to(cr, tx, ty);
-            cairo_show_text(cr, bx->content_str);
-            cairo_restore(cr);
-        }
-    }
+    /* Generated ::before/::after text is never painted here: page_view emits it as a run
+     * of its own, styled by the pseudo (spec/page_view.md). Painting the box's copy too
+     * drew every such text twice, in the theme's font and colour (slashdot's ad buttons). */
 }
 
 /* Paints one text-decoration line at a given y. Shared by underline, strikethrough

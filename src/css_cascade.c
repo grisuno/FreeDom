@@ -189,10 +189,19 @@ static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
                                const char (*contenttab)[CSS_URL_MAX],
                                const css_sheet *sheet) {
     double fs = computed_font_size(o, el);
-    if (!isfinite(fs) || fs <= 0.0 || fs == CL_INITIAL_FONT_SIZE) return;
+    if (!isfinite(fs) || fs <= 0.0) return;
+    /* 1lh is the element's computed line-height (CSS Values 4 6.1.1): its own
+     * declaration, else the inherited one, else `normal`. ival took each lh at the
+     * initial context's, so the correction is (lines) x (used - initial). */
+    int ls = o->line_scale != 0 ? o->line_scale : (el != NULL ? el->line_scale : 0);
+    double lh_px = ls > 0 ? css_line_height_px(ls, fs) : CL_NORMAL_LINE_RATIO * fs;
+    const double lh0 = CL_NORMAL_LINE_RATIO * CL_INITIAL_FONT_SIZE;
+    if (!isfinite(lh_px) || lh_px <= 0.0) lh_px = lh0;
+    if (fs == CL_INITIAL_FONT_SIZE && lh_px == lh0) return;
 
     for (int slot = 0; slot < P_NSLOTS; ++slot) {
-        if (wem[slot] == 0) continue;
+        const int lhm = wem[P_NSLOTS + slot];
+        if (wem[slot] == 0 && lhm == 0) continue;
         /* CSS_LEN_AUTO/UNSET are sentinels, not lengths: scaling them would turn
          * `width:auto` into a number. The emitter already refuses to record a
          * coefficient for auto; this is the belt to that braces. */
@@ -201,11 +210,13 @@ static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
 
         double px = cl_em_refit((double)wv[slot], (double)wem[slot] / 1000.0,
                                 CL_INITIAL_FONT_SIZE, fs);
+        if (lhm != 0) px += (double)lhm / 1000.0 * (lh_px - lh0);
         css_decl folded = {
             .prop = slot,
             .ival = css_round_clamp(px, -CSS_LEN_MAX, CSS_LEN_MAX),
             .important = wi[slot],
             .emil = 0,   /* already folded: never fold twice */
+            .lhil = 0,
         };
         if (folded.ival == wv[slot]) continue;   /* nothing moved */
         apply_decl(o, wi, ws, wo, NULL, NULL, &folded,
@@ -365,9 +376,10 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
         .mask_geo = { CSS_BGR_UNSET, CSS_BGS_UNSET, CSS_LEN_UNSET, CSS_LEN_UNSET, 0, 0,
                       CSS_LEN_UNSET, CSS_LEN_UNSET, 0, 0 },
     };
-    int wi[P_NSLOTS], ws[P_NSLOTS], wo[P_NSLOTS], wem[P_NSLOTS], wv[P_NSLOTS];
+    /* wem holds two coefficients per slot: [slot] the winner's em, [P_NSLOTS + slot] its lh. */
+    int wi[P_NSLOTS], ws[P_NSLOTS], wo[P_NSLOTS], wem[2 * P_NSLOTS], wv[P_NSLOTS];
     for (int k = 0; k < P_NSLOTS; ++k) {
-        wi[k] = -1; ws[k] = -1; wo[k] = -1; wem[k] = 0; wv[k] = 0;
+        wi[k] = -1; ws[k] = -1; wo[k] = -1; wem[k] = 0; wem[P_NSLOTS + k] = 0; wv[k] = 0;
     }
 
     /* Pass 1: match once, remembering the rules. OOM degrades to the page-global
@@ -491,6 +503,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
         for (int k = 0; k < P_NSLOTS; ++k) {
             if (wv[k] != CSS_WIDE_RESET) { wi[k] = -1; ws[k] = -1; wo[k] = -1; }
             wem[k] = 0;
+            wem[P_NSLOTS + k] = 0;
             wv[k] = 0;
         }
     }
@@ -534,6 +547,13 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
     free(inl_cq);
     free(mt);
     cvr_free(&local);
+
+    /* CSS Overflow 4: `display:-webkit-box` + `-webkit-box-orient:vertical` +
+     * `-webkit-line-clamp` is laid out as a block container (flow-root), so its
+     * inline children share lines instead of each becoming a flex item. */
+    if (out.display_legacy_box && out.display == CSS_DISP_FLEX && out.line_clamp > 0 &&
+        (out.flex_direction == CSS_FD_COLUMN || out.flex_direction == CSS_FD_COLUMN_REVERSE))
+        out.display = CSS_DISP_BLOCK;
 
     fold_font_relative(&out, wi, ws, wo, wem, wv, el,
                        sheet != NULL ? sheet->bg_urls : NULL,

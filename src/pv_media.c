@@ -553,6 +553,7 @@ int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag,
     /* <input> */
     char *type = attr_dup(el, "type", 4);
     *out_type = classify_input(type);
+    const int is_reset = (type != NULL && ascii_ieq(type, "reset"));
     free(type);
     *out_name = attr_dup(el, "name", 4);
     *out_value = attr_dup(el, "value", 5);
@@ -576,8 +577,10 @@ int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag,
         (void)nw;
         *out_label = dup_n(meta, strlen(meta));
     } else if (*out_type == PV_IN_SUBMIT || *out_type == PV_IN_BUTTON) {
-        const char *def = (*out_type == PV_IN_SUBMIT) ? "Submit" : "Button";
-        const char *lab = (*out_value != NULL && (*out_value)[0] != '\0') ? *out_value : def;
+        /* HTML 4.10.5.1.18-21: a present value attribute is the label even when empty;
+         * only an absent one gets the default, and a plain button has none. */
+        const char *def = (*out_type == PV_IN_SUBMIT) ? "Submit" : is_reset ? "Reset" : "";
+        const char *lab = (*out_value != NULL) ? *out_value : def;
         *out_label = dup_n(lab, strlen(lab));
     } else {
         char *ph = attr_dup(el, "placeholder", 11);

@@ -260,6 +260,10 @@ typedef struct css_decl {
      * that computes to 16px is unaffected and the fold is a pure correction.
      * See spec/css_length.md section 8. */
     int emil;
+    /* The value's `lh` count in thousandths (cb_value_lh_milli): `ival` took each
+     * lh at the initial context's line-height, and the cascade corrects it against
+     * the element's computed one. 0 for everything else, like emil. */
+    int lhil;
     /* CSS Cascade 5 section 7.3: the declaration's value was a CSS-WIDE KEYWORD
      * (initial / inherit / unset / revert / revert-layer), which is valid on
      * EVERY property. The declaration still competes for -- and can win -- its

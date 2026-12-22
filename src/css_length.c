@@ -332,6 +332,7 @@ static cl_status cl_resolve_core(const char *value, const cl_ctx *ctx, cl_lp *ou
 
     out->px = 0.0;
     out->em = 0.0;
+    out->lh = 0.0;
     out->pct = 0.0;
     out->has_pct = 0;
 
@@ -371,6 +372,11 @@ static cl_status cl_resolve_core(const char *value, const cl_ctx *ctx, cl_lp *ou
 
     out->px = px;
     out->em = num * cl_unit_font_ratio(p, (size_t)(end - p));
+    out->lh = 0.0;
+    if (cl_unit_eq(p, (size_t)(end - p), "lh")) {   /* lines, not ems: see cl_lp.lh */
+        out->lh = num;
+        out->em = 0.0;
+    }
     return CL_OK;
 }
 

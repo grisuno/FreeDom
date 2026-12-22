@@ -429,6 +429,37 @@ Nada de esto cruza el códec IPC: el `font-size` se conoce del lado de
 - **Dado** un elemento cuyo `font-size` computado es 16 px,
   **entonces** todo valor sale **idéntico** al de antes de este cambio.
 
+### 8.7 `lh` es la altura de línea computada, no el `font-size` (tanda 140)
+
+`1lh` valía `font-size` (`CL_NORMAL_LINE_RATIO` era 1,0) y nunca miraba el
+`line-height` declarado. Brave Search recorta cada fragmento con
+`display:-webkit-box; -webkit-line-clamp:2; max-height:2lh`: la caja salía más baja
+que sus líneas y la última se pintaba cortada por la mitad (títulos sin
+descendentes, descripciones con solo la parte de arriba de los glifos).
+
+- `cl_lp.lh` cuenta las unidades `lh` de un token simple; `css_decl.lhil` lo lleva
+  en milésimas junto a `emil`; la cascada guarda los dos coeficientes del ganador
+  (`wem[slot]`, `wem[P_NSLOTS+slot]`) y `fold_font_relative` corrige
+  `líneas × (usado − inicial)`.
+- Altura usada: el `line-height` propio del elemento, si no el heredado
+  (`css_element.line_scale`, entrada del motor como `font_size`, que `pv_style`
+  baja por `pv_def_h.line_scale`), si no `normal`. Misma codificación que
+  `css_style.line_scale`, decodificada en UN sitio (`css_line_height_px`, que también
+  usa `bx_line_height_px`).
+- `normal` = `CL_NORMAL_LINE_RATIO` = 1,362: la caja natural de la sans por defecto
+  (Noto Sans), que es lo que pinta la ventana y lo que usa Firefox.
+- Fuera de alcance: `lh` dentro de `calc()` sigue con el valor del contexto inicial;
+  `rlh` no cambia.
+
+Dado `.a{font-size:20px;line-height:30px;max-height:2lh}`, entonces `max-height` = 60.
+Dado `line-height:1.5` a 14 px y `3lh`, entonces 63. Dado nada declarado, `2lh` = 44
+(normal a 16 px). Dado un padre con `line-height:25px`, `2lh` = 50.
+
+**`-webkit-box` con clamp es un bloque.** `display:-webkit-box` se maqueta como flex
+(marca `CSS_DISP_LEGACY_BOX` → `css_style.display_legacy_box`), pero con
+`-webkit-box-orient: vertical` y `-webkit-line-clamp` es un contenedor de bloque
+(CSS Overflow 4): sus hijos en línea comparten líneas. `display:flex` con clamp no cambia.
+
 ## 12. Unidades de consulta de contenedor (`cqw`/`cqh`/`cqi`/`cqb`/`cqmin`/`cqmax`) — tanda 122
 
 CSS Contain 3 §6. Dependen del **elemento** (su contenedor de consulta más cercano), así que no

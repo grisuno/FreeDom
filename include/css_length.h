@@ -38,11 +38,13 @@
  * is defined to resolve. */
 #define CL_INITIAL_FONT_SIZE 16.0
 
-/* Ratio used for `line_height` in cl_ctx_initial: `line-height: normal` is the
- * font's natural line box. The engine measures that box for real during layout
- * (see gui/bui_theme.c line_spacing) and passes it in; this is only the value
- * used when no font has been measured yet. */
-#define CL_NORMAL_LINE_RATIO 1.0
+/* Ratio used for `line_height` in cl_ctx_initial and for `lh` under
+ * `line-height: normal`: the font's natural line box (ascent + descent). The
+ * painter measures it per font (gui/bui_text.c); the worker, which never opens a
+ * font, uses the default sans face's -- Noto Sans, hhea 1069 + 293 per 1000 em,
+ * which is also what Firefox lays `normal` out with on this platform. A smaller
+ * value made every `max-height: Nlh` clamp cut its last line in half. */
+#define CL_NORMAL_LINE_RATIO 1.362
 
 /* Spec-named fallbacks for font metrics the caller has not supplied.
  * CSS Values 4:
@@ -139,6 +141,9 @@ cl_status cl_resolve(const char *value, const cl_ctx *ctx, double *out_px);
 typedef struct cl_lp {
     double px;       /* value resolved IN THE GIVEN ctx (font-relative part included) */
     double em;       /* d(px)/d(font_size): px gained per 1px of font-size, 0 if none */
+    double lh;       /* number of `lh` units in the value (a bare token only), 0 if none:
+                      * the cascade re-resolves them against the element's computed
+                      * line-height, which the initial ctx cannot know (section 8.6) */
     double pct;      /* percentage component (50% -> 50.0) */
     int    has_pct;  /* 1 when the value carries a percentage component */
 } cl_lp;

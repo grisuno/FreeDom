@@ -1535,6 +1535,8 @@ ui_status ui_run_browser(const char *start_url_arg) {
     settings_free(&w);
     ext_bg_stop(&w);          /* before the store its hosts read */
     wxs_free(w.webext);
+    for (size_t i = 0; i < w.n_webext_retired; ++i) wxs_free(w.webext_retired[i]);
+    free(w.webext_retired);
     /* impersonate_optin is a plain int flag: nothing to free. */
     free(w.favorites);
     free(w.cur_html);

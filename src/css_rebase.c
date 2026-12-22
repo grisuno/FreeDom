@@ -563,7 +563,7 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
          * find it without a second slot->field mapping. wem may be NULL for
          * callers that do not fold (css_parse_inline, which has no element and
          * therefore no computed font-size). */
-        if (wem != NULL) wem[slot] = d->emil;
+        if (wem != NULL) { wem[slot] = d->emil; wem[P_NSLOTS + slot] = d->lhil; }
         if (wv  != NULL) wv[slot]  = d->ival;
         switch (d->prop) {
             case P_COLOR:    o->color = d->ival; break;
@@ -635,6 +635,7 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
             case P_DISPLAY:
                 o->display = (css_display)(d->ival & CSS_DISP_INNER_MASK);
                 o->display_inline = (d->ival & CSS_DISP_INLINE_OUTER) != 0;
+                o->display_legacy_box = (d->ival & CSS_DISP_LEGACY_BOX) != 0;
                 break;
             case P_GAP:      o->gap = d->ival; break;
             case P_JUSTIFY:  o->justify = (css_justify)d->ival; break;

@@ -81,6 +81,10 @@ typedef enum css_display {
  * css_style.display_inline, so css_style.display only ever holds a css_display. */
 #define CSS_DISP_INLINE_OUTER 0x100
 #define CSS_DISP_INNER_MASK   0xff
+/* The declared display was the 2009 draft's `-webkit-box`/`-moz-box` (laid out as
+ * flex), which with `-webkit-box-orient: vertical` and a line clamp is a BLOCK
+ * container instead (CSS Overflow 4 "-webkit-line-clamp"). */
+#define CSS_DISP_LEGACY_BOX   0x200
 
 typedef enum css_justify {  /* justify-content (flex/grid main axis) */
     CSS_JUSTIFY_UNSET = 0,
@@ -112,6 +116,17 @@ typedef enum css_justify {  /* justify-content (flex/grid main axis) */
  * bx_line_height_px is the one place that reads either encoding. */
 #define CSS_LINE_ABS_BASE   100000
 #define CSS_LINE_ABS_MAX_PX 4000
+/* The used px of an encoded line-height at font_px; 0 for unset/normal (<= 0). */
+static inline double css_line_height_px(int line_scale, double font_px) {
+    if (line_scale <= 0) return 0.0;
+    if (line_scale >= CSS_LINE_ABS_BASE) {
+        long t = (long)line_scale - CSS_LINE_ABS_BASE;
+        if (t > (long)CSS_LINE_ABS_MAX_PX * 10) t = (long)CSS_LINE_ABS_MAX_PX * 10;
+        return (double)t / 10.0;
+    }
+    int pct = (line_scale > CSS_LINE_MAX) ? CSS_LINE_MAX : line_scale;
+    return (font_px > 0.0) ? font_px * (double)pct / 100.0 : 0.0;
+}
 #define CSS_SVG_PAINT_NONE (-5)  /* fill/stroke: none (distinct from every CC_COLOR_* sentinel) */
 #define CSS_FONT_LIST_MAX 192    /* bytes of a normalized font-family list (truncated at a name boundary) */
 #define CSS_URL_MAX       1024   /* cap on a captured background-image url() text (anti-DoS; longer -> dropped, fail closed, never truncated-and-fetched). Sized to comfortably hold the RESOLVED absolute URL too (render_doc.c resolves in place against the page origin), not just the raw author-CSS token -- real CDN asset URLs with hashed filenames/query strings routinely exceed a bare 256-byte cap. */
@@ -718,6 +733,7 @@ typedef struct css_style {
     css_display display;     /* CSS_DISP_UNSET if absent */
     int         display_inline; /* 1: the declared display is an inline-level flex/grid
                                  * container (Display 3 section 2); written with display */
+    int         display_legacy_box; /* 1: display came from -webkit-box (CSS_DISP_LEGACY_BOX) */
     int         gap;         /* px between flex/grid items, or -1 (unset) */
     css_justify justify;     /* justify-content; CSS_JUSTIFY_UNSET if absent */
     int         grid_cols;   /* grid-template-columns track count, or 0 (unset) */
@@ -1295,6 +1311,9 @@ typedef struct css_element {
      * input like font_size, supplied top-down. NULL = unknown, and every @container
      * rule then falls back to the layout-free bound (cmq_container_surely). */
     const struct cmq_container *containers;
+    /* The PARENT's computed line-height (css_style.line_scale encoding; 0 or
+     * CSS_LINE_NORMAL = normal): an engine input like font_size, for the `lh` unit. */
+    int line_scale;
 } css_element;
 
 /* As css_resolve, but matches descendant (`A B`) and child (`A > B`) combinators

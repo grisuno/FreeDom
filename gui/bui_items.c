@@ -205,8 +205,6 @@ void rc_box_copy_decoration(rc_box *bx, const pv_box_def *def) {
     bx->bg_size_w_pct = def->bg_size_w_pct; bx->bg_size_h_pct = def->bg_size_h_pct;
     memcpy(bx->bg_url2, def->bg_image_url2, sizeof bx->bg_url2);
     bx->bg_url2[sizeof bx->bg_url2 - 1] = '\0';
-    memcpy(bx->content_str, def->content_str, sizeof bx->content_str);
-    bx->content_str[sizeof bx->content_str - 1] = '\0';
     bx->box_h = def->box_h; bx->box_min_h = def->box_min_h;
     bx->box_max_h = def->box_max_h; bx->box_min_w = def->box_min_w;
     bx->box_h_set = def->box_h_set;
@@ -504,12 +502,11 @@ static double replaced_item_width(cairo_t *cr, const browser_window *w, const rd
 
 /* Outer width of a run that is an EMPTY inline-block with a declared width (an icon
  * atom), 0 otherwise -- the same edges reconcile_boxes_below spends placing it. */
-double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk) {
-    if (bk->kind != RD_PARAGRAPH || bk->block_id < 0 ||
-        (bk->text != NULL && bk->text[0] != '\0'))
+/* The outer width of the px-sized inline-block box d (its border box plus positive
+ * margins), or 0 when d is not one. */
+static double sized_atom_outer_w(const pv_box_def *d) {
+    if (d == NULL || d->display != CSS_DISP_INLINE_BLOCK || d->box_w <= 0 || d->box_w_pct != 0)
         return 0.0;
-    const pv_box_def *d = rd_box_at(doc, (size_t)bk->block_id);
-    if (d == NULL || d->display != CSS_DISP_INLINE_BLOCK || d->box_w <= 0) return 0.0;
     double pl = box_pad_px(d->pad_l, d->pad_l_pct, 0.0) + box_edge_px(d->bord_lw);
     double pr = box_pad_px(d->pad_r, d->pad_r_pct, 0.0) + box_edge_px(d->bord_rw);
     double ml = bx_lp_px(d->box_l, 0, 0.0) - box_pad_px(d->pad_l, d->pad_l_pct, 0.0);
@@ -518,6 +515,13 @@ double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk) {
     if (d->box_sizing != CSS_BOXS_BORDER) bw += pl + pr;
     else if (bw < pl + pr) bw = pl + pr;   /* the content box is never negative */
     return bw + (ml > 0.0 ? ml : 0.0) + (mr > 0.0 ? mr : 0.0);
+}
+
+double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk) {
+    if (bk->kind != RD_PARAGRAPH || bk->block_id < 0 ||
+        (bk->text != NULL && bk->text[0] != '\0'))
+        return 0.0;
+    return sized_atom_outer_w(rd_box_at(doc, (size_t)bk->block_id));
 }
 
 /* The content width a run's OWN block-level box declares in px (CSS 2.1 10.2), or 0
@@ -626,8 +630,17 @@ static double measure_runs_w(cairo_t *cr, const browser_window *w,
          * markup/alt flowed as text. An inline-level one is an atom of its line, so
          * it adds to that line's width exactly as the layout places it
          * (flow_nested_block); one on its own row counts as max, not sum. */
+        /* A px-sized inline-block is an atom of its line WITH its text too (an icon
+         * font's `:before{display:inline-block;width:1em}` glyph): the layout spends its
+         * box, never the glyph's advance, so the measure spends the box once, at the run
+         * that opens it. */
+        const pv_box_def *abd = (bk->kind == RD_PARAGRAPH && bk->block_id >= 0)
+                              ? rd_box_at(doc, (size_t)bk->block_id) : NULL;
+        double sized_ib = (abd != NULL && bk->text != NULL && bk->text[0] != '\0')
+                        ? sized_atom_outer_w(abd) : 0.0;
+        if (sized_ib > 0.0 && k > b0 && rd_at(doc, k - 1)->block_id == bk->block_id) continue;
         double rw = replaced_item_width(cr, w, bk);
-        double aw = empty_atom_outer_w(doc, bk);
+        double aw = (sized_ib > 0.0) ? sized_ib : empty_atom_outer_w(doc, bk);
         double dw = (cell >= 0 && bk->block_id == cell) ? 0.0 : sized_block_content_w(doc, bk);
         if (dw > 0.0) {
             /* A block with a definite width contributes that width to its container's
@@ -681,7 +694,10 @@ static double measure_runs_w(cairo_t *cr, const browser_window *w,
         if (rr->count == 0 || rr->first + rr->count > M.nfrag) continue;
         if (blank_row(&M, rr)) continue;
         const rc_frag *last = &M.frags[rr->first + rr->count - 1];
-        double lw = last->x + last->width;
+        /* `position: relative` only moves the painted fragment (valign_offset_line); the
+         * line still holds it where it was laid out, so the measure must too: slashdot's
+         * `left:-5px` arrow made its "Firehose" label 5px short and pushed it to a 2nd line. */
+        double lw = last->x - last->rel_dx + last->width;
         if (lw > maxw) maxw = lw;
     }
     rc_free(&M);
@@ -898,7 +914,12 @@ double nested_cont_basis(cairo_t *cr, const browser_window *w,
         size_t e = k + 1;
         while (e < b1 && it >= 0 && item_at_level(doc, rd_at(doc, e), cid) == it) ++e;
         item_sides isd = item_sides_at_level(cr, w, th, doc, k, e, cid, cd->box_id, content_w);
-        int child = child_cont_at_level(doc, rd_at(doc, k), cid);
+        /* The item holds a nested container if ANY of its runs is in one, not only its
+         * first: the white space before slashdot's `<li><ul class=filter-firehose>` is a
+         * run of the item itself, and reading only it measured the inline-block row
+         * inside as flat text (one link's padding instead of three), so the float was
+         * 16px short and its last link wrapped out of the bar. */
+        int child = item_child_cont(doc, k, e, cid);
         double base;
         /* This container's width is what is being measured, so an item's
          * PERCENTAGE width is cyclic here and behaves as auto (CSS Sizing 3
@@ -1062,6 +1083,12 @@ int item_at_level(const rd_doc *doc, const rd_block *bk, int cid) {
 /* The container on `bk`'s ancestor chain that is a DIRECT child of cid, or -1 when
  * the run sits directly in cid. That child is the nested container the item's
  * content must be laid out by. */
+int item_child_cont(const rd_doc *doc, size_t b0, size_t b1, int cid) {
+    int child = -1;
+    for (size_t j = b0; j < b1 && child < 0; ++j) child = child_cont_at_level(doc, rd_at(doc, j), cid);
+    return child;
+}
+
 int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid) {
     if (bk->cont_id == cid) return -1;
     int c = bk->cont_id;

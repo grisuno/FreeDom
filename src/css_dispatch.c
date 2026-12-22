@@ -977,6 +977,7 @@ static int wide_claim(const char *prop, css_decl *dst, int cap,
             dst[k].prop = tmp[k].prop;
             dst[k].ival = 0;
             dst[k].emil = 0;
+            dst[k].lhil = 0;
             dst[k].wide = 1;
         }
         return n;

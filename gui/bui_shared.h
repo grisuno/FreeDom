@@ -28,6 +28,10 @@ void http_cache_enable(browser_window *w, int on);
 /* bui_settings.c: the native settings panel (spec/settings_page.md). */
 int settings_open(browser_window *w, const char *query);   /* query names the category; 0 ok */
 void settings_free(browser_window *w);
+/* Takes bytes (malloc'd) as the package offered for install when it validates
+ * (spec/ext_install.md) and returns 1; otherwise returns 0, leaves bytes to the caller and
+ * writes why into why. */
+int settings_offer_extension(browser_window *w, const char *url, char *bytes, size_t len, char *why, size_t why_cap);
 int settings_shown(const browser_window *w);                /* this tab shows it */
 void settings_paint(cairo_t *cr, browser_window *w, double top, double h);
 void settings_press(browser_window *w, double x, double y);
@@ -311,6 +315,9 @@ int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate);
 int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
 int item_at_level(const rd_doc *doc, const rd_block *bk, int cid);
 int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid);
+/* The nested container an item [b0,b1) of cid holds: the first of its runs that sits in one
+ * (white space before a nested `<ul>` is a run of the item too), or -1. */
+int item_child_cont(const rd_doc *doc, size_t b0, size_t b1, int cid);
 int cont_in_view(const rd_doc *doc, int cid);
 int root_cont_of(const rd_doc *doc, int cid);
 int collapse_into_parent(rc_layout *L, rc_state *s, double mt);
@@ -629,6 +636,8 @@ void win_drain(browser_window *w);
 /* WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_background.md). */
 void ext_bg_start(browser_window *w);
 void ext_bg_stop(browser_window *w);
+/* Re-reads the installed extensions and restarts their workers; 0, or -1 on OOM. */
+int ext_reload(browser_window *w);
 /* Saves the extensions' changed storage.local/sync, sealed (spec/ext_background.md 4b): at most once
  * per FC_EXT_STORAGE_SAVE_MS unless force. Returns ms until the next save is due, or -1. */
 int ext_storage_flush(browser_window *w, uint64_t now, int force);

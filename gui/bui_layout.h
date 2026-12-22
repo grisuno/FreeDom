@@ -187,7 +187,6 @@ typedef struct rc_box {
     int    bg_pos_x_pct, bg_pos_y_pct;
     int    bg_size_w, bg_size_h, bg_size_w_pct, bg_size_h_pct;
     char   bg_url2[PV_BG_URL_MAX];  /* R5b: second bg layer */
-    char   content_str[64];         /* R8: ::before/::after generated content */
 } rc_box;
 
 struct rc_oof_sub;

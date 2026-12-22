@@ -292,7 +292,7 @@ int cb_interp_display(const char *v) {
      * `-webkit-box-orient: vertical` supplies the column case and is handled as an
      * alias of flex-direction. */
     if (csel_ci_eq(v, "-webkit-box") || csel_ci_eq(v, "-moz-box"))
-        return CSS_DISP_FLEX;
+        return CSS_DISP_FLEX | CSS_DISP_LEGACY_BOX;
     /* `contents`: no box of its own, children still generate theirs (Display 3
      * 2.5). page_view makes it transparent; never `none` (that would delete the
      * subtree) and never `block` (Apple's nav items stacked vertically). */
@@ -1216,6 +1216,21 @@ int cb_value_em_milli(const char *v) {
     return (int)(milli < 0.0 ? milli - 0.5 : milli + 0.5);
 }
 
+/* The `lh` count of `v` in thousandths, for the cascade to re-resolve against the
+ * element's computed line-height (spec/css_length.md section 8.6). A bare token
+ * only: inside calc() an `lh` keeps its initial-context value, as before. */
+int cb_value_lh_milli(const char *v) {
+    size_t cs, cl;
+    if (v == NULL || calc_unwrap(v, &cs, &cl)) return 0;
+    cl_ctx ctx = cl_ctx_initial();
+    cl_lp lp;
+    if (cl_resolve_lp(v, &ctx, &lp) != CL_OK || !isfinite(lp.lh) || lp.lh == 0.0) return 0;
+    double milli = lp.lh * 1000.0;
+    if (milli >  (double)CSS_EM_MILLI_MAX) milli =  (double)CSS_EM_MILLI_MAX;
+    if (milli < -(double)CSS_EM_MILLI_MAX) milli = -(double)CSS_EM_MILLI_MAX;
+    return (int)(milli < 0.0 ? milli - 0.5 : milli + 0.5);
+}
+
 int cb_clip_inset(const char *val, int px[4], int pm[4]) {
     if (val == NULL || px == NULL || pm == NULL) return 0;
     while (*val == ' ' || *val == '\t') ++val;
@@ -1348,11 +1363,13 @@ int cb_emit_len(css_decl *dst, int cap, int slot, const char *val,
         dst[0].prop = slot;
         dst[0].ival = CSS_LEN_UNSET;
         dst[0].emil = 0;
+        dst[0].lhil = 0;
         dst[0].wide = 2;
         if (ps < 0) return 1;
         dst[1].prop = P_PCT_FIRST + ps;
         dst[1].ival = 0;
         dst[1].emil = 0;
+        dst[1].lhil = 0;
         dst[1].wide = 2;
         return 2;
     }
@@ -1390,11 +1407,13 @@ int cb_emit_len(css_decl *dst, int cap, int slot, const char *val,
             dst[0].prop = slot;
             dst[0].ival = kw;
             dst[0].emil = 0;
+            dst[0].lhil = 0;
             dst[0].wide = 2;
             if (ps < 0) return 1;
             dst[1].prop = P_PCT_FIRST + ps;
             dst[1].ival = 0;
             dst[1].emil = 0;
+            dst[1].lhil = 0;
             dst[1].wide = 2;
             return 2;
         }
@@ -1410,6 +1429,7 @@ int cb_emit_len(css_decl *dst, int cap, int slot, const char *val,
      * length emitter is the ONLY thing that writes it, which is what guarantees
      * a non-length slot can never carry one. */
     dst[0].emil = (o == CSS_LEN_AUTO) ? 0 : cb_value_em_milli(val);
+    dst[0].lhil = (o == CSS_LEN_AUTO) ? 0 : cb_value_lh_milli(val);
     if (ps < 0) return 1;
     /* A pure percentage leaves the px half UNSET, not 0: `width: 50%` states
      * nothing about an absolute width, and zeroing it would read as `width: 0`
@@ -1452,7 +1472,7 @@ int cb_next_ws_token(const char **p, char *tok, size_t cap) {
  * (fail closed, never a partial box). Returns the number of decls written (<= cap). */
 int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg,
                        css_decl *dst, int cap) {
-    int px[4], pm[4], em[4], nv = 0;
+    int px[4], pm[4], em[4], lh[4], nv = 0;
     const char *p = val;
     char tok[CSS_TOK_MAX];
     int accepts_pct = pct_slot_of(slot_top) >= 0;
@@ -1462,6 +1482,7 @@ int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg,
         if (!allow_neg && !cb_lp_can_be_nonneg(o, q)) return 0;
         px[nv] = o; pm[nv] = q;
         em[nv] = (o == CSS_LEN_AUTO) ? 0 : cb_value_em_milli(tok);
+        lh[nv] = (o == CSS_LEN_AUTO) ? 0 : cb_value_lh_milli(tok);
         ++nv;
     }
     if (nv == 0) return 0;
@@ -1484,6 +1505,7 @@ int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg,
         /* Same rule as emit_len: a pure percentage leaves the px half unset. */
         dst[n].ival = (pm[src] != 0 && px[src] == 0) ? CSS_LEN_UNSET : px[src];
         dst[n].emil = em[src];
+        dst[n].lhil = lh[src];
         ++n;
         if (ps >= 0) {
             dst[n].prop = P_PCT_FIRST + ps;

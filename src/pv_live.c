@@ -94,6 +94,9 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     pv_after_pending after_p;        /* the ::after armed for the element being walked */
     pv_style_cache cache;  /* memoized cch_element_style() per element (see above) */
     pv_ptrmap pseudo_memo = { NULL, NULL, 0, 0 };  /* generated-box verdicts */
+    /* Elements whose ::after the entry emission already produced: the element's own text
+     * (a blank before its first child) must not arm it a second time at its end. */
+    pv_ptrmap after_emitted = { NULL, NULL, 0, 0 };
     memset(&after_p, 0, sizeof after_p);
     after_p.box = -1;
     (void)pv_style_cache_init(&cache);  /* on OOM: cap stays 0, every lookup degrades to uncached */
@@ -1322,7 +1325,9 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     pv_set_box_pct(v, ebox.w_pct, ebox.l_pct, ebox.r_pct,
                                    ebox.mt_pct, ebox.mb_pct);
                     pv_set_box_maxw(v, ebox.mw, ebox.mw_pct);
-                    pv_set_text_ext(v, &eext);
+                    pv_text_ext bext = eext;   /* the generated text's own font (pseudo_text_ext) */
+                    if (ecs->content_before_on) pseudo_text_ext(&bext, &bps);
+                    pv_set_text_ext(v, main_text[0] != '\0' ? &bext : &eext);
                     pv_set_block_id(v, (before_in_flow || glow_only) ? before_box : ebdeco);
                     if ((before_in_flow || glow_only) && bps.color >= 0) pv_set_color(v, bps.color);
                     pv_set_node_id(v, pv_node_map_id(&node_map, n));
@@ -1330,7 +1335,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                         pv_status sb = pv_append(v, PV_TEXT, 0, 0, leaf_text, NULL);
                         if (sb != PV_OK) { rc = sb; goto cleanup; }
                         annotate_flow_run(v, &reg, &items, &econt, &ebox);
-                        pv_set_text_ext(v, &eext);
+                        pv_set_text_ext(v, &bext);
                         pv_set_oof(v, 1);
                         pv_set_block_id(v, before_box);
                         if (bps.color >= 0) pv_set_color(v, bps.color);
@@ -1344,6 +1349,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                                                   (after_box >= 0 && ablock) ? 1 : 0,
                                                   ecs->content_after_str, NULL);
                         if (st2 != PV_OK) { rc = st2; goto cleanup; }
+                        pv_ptrmap_put(&after_emitted, n, 1);
                         pv_set_node_id(v, pv_node_map_id(&node_map, n));
                         int gc, gb, gi;
                         pseudo_text_style(&aps, pv_inherited_color(n, sheet, &cache),
@@ -1354,7 +1360,9 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                         pv_set_indent(v, edepth);
                         pv_set_text_style(v, ealign, efs, efs_abs, elh, edeco);
                         annotate_flow_run(v, &reg, &items, &econt, &ebox);
-                        pv_set_text_ext(v, &eext);
+                        pv_text_ext aext = eext;
+                        pseudo_text_ext(&aext, &aps);
+                        pv_set_text_ext(v, &aext);
                         pv_set_oof(v, (after_box >= 0 && pseudo_is_oof(&aps)) || host_oof);
                         pv_set_block_id(v, after_box >= 0 ? after_box : ebdeco);
                     }
@@ -1522,7 +1530,11 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     pv_set_text_style(v, align, font_scale, font_abs, line_scale,
                                       text_decoration);
                     annotate_flow_run(v, &reg, &items, &cont, &box);
-                    pv_set_text_ext(v, &ext);
+                    {
+                        pv_text_ext pext = ext;
+                        pseudo_text_ext(&pext, &pps);
+                        pv_set_text_ext(v, &pext);
+                    }
                     pv_set_block_id(v, verdict);
                     if (!poof) {
                         /* A block-level generated box ends its line: the element's
@@ -1574,6 +1586,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     if (st != PV_OK) { free(collapsed); rc = st; goto cleanup; }
                     pv_set_node_id(v, pv_node_map_id(&node_map, n->parent));
                     pv_set_oof(v, before_oof);
+                    pv_text_ext gext;
                     {
                         css_style gps = cached_pseudo_style(pel, sheet, &cache,
                                                             CSS_PSEUDO_BEFORE);
@@ -1582,6 +1595,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                                           bold, italic, &gc, &gb, &gi);
                         pv_set_color(v, gc);
                         pv_set_emphasis(v, gb, gi);
+                        gext = ext;
+                        pseudo_text_ext(&gext, &gps);
                     }
                     /* The element's box paints its own background; a run only carries the
                      * one its text would (bg), like the element's own text. */
@@ -1592,14 +1607,16 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     pv_set_text_style(v, align, font_scale, font_abs, line_scale,
                                       text_decoration);
                     annotate_flow_run(v, &reg, &items, &cont, &box);
-                    pv_set_text_ext(v, &ext);
+                    pv_set_text_ext(v, &gext);
                     pv_set_block_id(v, bdeco);
                     pending_break = 0;
                     prev_block = block;
                 }
             }
+                int after_seen = 0;
                 if (after_p.el == NULL && !pafter_hidden
-                    && (pcs->content_after_str[0] != '\0' || pafter_box >= 0)) {
+                    && (pcs->content_after_str[0] != '\0' || pafter_box >= 0)
+                    && !pv_ptrmap_get(&after_emitted, n->parent, &after_seen)) {
                     after_p.text = dup_n(pcs->content_after_str,
                                          strlen(pcs->content_after_str));
                     if (after_p.text == NULL) { free(collapsed); rc = PV_ERR_OOM; goto cleanup; }
@@ -1622,10 +1639,11 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                         pseudo_text_style(&gps, pv_inherited_color(n->parent, sheet, &cache),
                                           bold, italic, &after_p.color, &after_p.bold,
                                           &after_p.italic);
+                        after_p.ext = ext;
+                        pseudo_text_ext(&after_p.ext, &gps);
                     }
                     after_p.cont = cont;
                     after_p.boxinfo = box;
-                    after_p.ext = ext;
                 }
             }
             }
@@ -1912,6 +1930,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     pv_node_map_free(&node_map);
     pv_style_cache_free(&cache);
     pv_ptrmap_free(&pseudo_memo);
+    pv_ptrmap_free(&after_emitted);
     pv_ptrmap_free(&cell_pos);
     box_reg_free(&box_reg);
     cont_reg_free(&reg);
@@ -1926,6 +1945,7 @@ cleanup:
     pv_node_map_free(&node_map);
     pv_style_cache_free(&cache);
     pv_ptrmap_free(&pseudo_memo);
+    pv_ptrmap_free(&after_emitted);
     pv_ptrmap_free(&cell_pos);
     box_reg_free(&box_reg);
     cont_reg_free(&reg);

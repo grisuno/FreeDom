@@ -228,6 +228,30 @@ void deliver_fetch_result(browser_window *w, fetch_job *j) {
         }
     }
 
+    /* An extension package (an "Add to Firefox" link, a .crx) is offered for install, never
+     * installed without the user's click (spec/ext_install.md). One that does not validate is
+     * an ordinary download. */
+    if (xi_offer(j->url, j->resp_ctype)) {
+        (void)browser_abort_pending(&w->bs);
+        char why[160];
+        why[0] = '\0';
+        if (j->html != NULL && settings_offer_extension(w, j->url, j->html, j->html_len, why, sizeof why)) {
+            j->html = NULL;                 /* the offer owns the bytes now */
+            j->html_len = 0;
+            do_load(w, "about:preferences?cat=extensions");
+            redraw(w);
+            return;
+        }
+        save_download(w, j->url, j->html, j->html_len, j->resp_ctype, j->resp_disp);
+        if (why[0] != '\0') {
+            char msg[240];
+            snprintf(msg, sizeof msg, "Saved as a download, not installed: %s", why);
+            browser_set_status(&w->bs, msg, now_ms());
+            redraw(w);
+        }
+        return;
+    }
+
     /* A non-renderable response (PDF, archive, ...) or an explicit attachment is
      * saved to disk rather than parsed as HTML. The current page stays on screen. */
     if (dl_should_download(j->resp_ctype, j->resp_disp)) {

@@ -425,10 +425,20 @@ css_style cch_element_style_fs(lxb_dom_element_t *el, const css_sheet *sheet,
     return cch_element_style_vars(el, sheet, parent_font_size, NULL, NULL);
 }
 
+static css_style element_style_ls(lxb_dom_element_t *el, const css_sheet *sheet,
+                                  double parent_font_size, const struct cvr_chain *inherited,
+                                  struct cvr_table *own_out, int parent_line_scale);
+
 css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet,
                                  double parent_font_size,
                                  const struct cvr_chain *inherited,
                                  struct cvr_table *own_out) {
+    return element_style_ls(el, sheet, parent_font_size, inherited, own_out, 0);
+}
+
+static css_style element_style_ls(lxb_dom_element_t *el, const css_sheet *sheet,
+                                  double parent_font_size, const struct cvr_chain *inherited,
+                                  struct cvr_table *own_out, int parent_line_scale) {
     cch_node chain[CCH_CHAIN_MAX];
     cch_node sibs[CCH_SIB_MAX];
     lxb_dom_node_t *nodes[CCH_CHAIN_MAX];
@@ -443,6 +453,7 @@ css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet,
     if (subject != NULL) {
         chain[0].el.font_size = parent_font_size;
         chain[0].el.vars = inherited;   /* an engine input too, like font_size */
+        chain[0].el.line_scale = parent_line_scale;
     }
 
     /* Inline style= applies to the subject element only. */
@@ -489,7 +500,7 @@ void cch_path_free(cch_path *pa) {
 css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet,
                                  double parent_font_size, const struct cvr_chain *inherited,
                                  const struct cmq_container *containers,
-                                 struct cvr_table *own_out) {
+                                 struct cvr_table *own_out, int parent_line_scale) {
     lxb_dom_node_t *up[CCH_CHAIN_MAX];
     int d = 0;
     int overflow = 0;
@@ -501,11 +512,11 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
     /* A deeper chain keeps only its nearest ancestors (build_chain's rule), which a root-first
      * path cannot express: take the uncached route. */
     if (pa == NULL || overflow || d == 0) 
-        return cch_element_style_vars(el, sheet, parent_font_size, inherited, own_out);
+        return element_style_ls(el, sheet, parent_font_size, inherited, own_out, parent_line_scale);
     if (pa->nodes == NULL) {
         pa->nodes = (cch_node *)calloc(CCH_CHAIN_MAX, sizeof(cch_node));
         if (pa->nodes == NULL)
-            return cch_element_style_vars(el, sheet, parent_font_size, inherited, own_out);
+            return element_style_ls(el, sheet, parent_font_size, inherited, own_out, parent_line_scale);
     }
     int common = 0;
     while (common < pa->n && common < d && pa->dom[common] == up[d - 1 - common]) ++common;
@@ -546,6 +557,7 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
     subj->el.font_size = parent_font_size;
     subj->el.vars = inherited;
     subj->el.containers = containers;
+    subj->el.line_scale = parent_line_scale;
 
     size_t sl = 0;
     const lxb_char_t *st = lxb_dom_element_get_attribute(el, (const lxb_char_t *)"style", 5, &sl);
@@ -556,6 +568,7 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
     subj->el.font_size = 0.0;
     subj->el.vars = NULL;
     subj->el.containers = NULL;
+    subj->el.line_scale = 0;
     return out;
 }
 

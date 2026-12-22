@@ -129,7 +129,7 @@ int ct_expand_valign(const char *val, css_decl *dst, int cap) {
         kw = CSS_VA_UNSET;
     }
     dst[0].prop = P_VALIGN;        dst[0].ival = kw;
-    dst[1].prop = P_VALIGN_SHIFT;  dst[1].ival = shift; dst[1].emil = emil;
+    dst[1].prop = P_VALIGN_SHIFT;  dst[1].ival = shift; dst[1].emil = emil; dst[1].lhil = 0;
     dst[2].prop = P_PCT_FIRST + CSS_PCT_VALIGN; dst[2].ival = pm;
     return 3;
 }
@@ -347,6 +347,7 @@ int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val) {
     dst[0].ival = o;
     dst[0].emil = (o == 0) ? 0 : css_round_clamp((double)cb_value_em_milli(val) * CSS_SPACING_ONE,
                                                  -CSS_LEN_MAX, CSS_LEN_MAX);
+    dst[0].lhil = 0;
     return 1;
 }
 

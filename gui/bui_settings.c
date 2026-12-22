@@ -21,7 +21,7 @@
 #define SET_NOTE_MAX 200
 #define SET_PI       3.14159265358979323846
 
-typedef struct ext_entry { char dir[PATH_MAX]; char file[256]; char name[256]; } ext_entry;
+typedef struct ext_entry { char dir[PATH_MAX]; char file[256]; char name[256]; char shown[256]; } ext_entry;
 
 struct settings_panel {
     stp_cat   cat;
@@ -36,6 +36,7 @@ struct settings_panel {
     char      more[64], zoom[16], saved[160], list_note[HE_MAX_HOST + 96], id_note[SET_NOTE_MAX];
     char      lang_now[IDN_LANG_MAX];
     char      engine_note[SET_NOTE_MAX];
+    char      ext_note[2 * PATH_MAX + 2 * XI_NAME_MAX + 160];
     const char *engine_name[URL_SE_COUNT];
     ext_entry exts[STP_MAX_EXTS];
     const char *ext_name[STP_MAX_EXTS];
@@ -154,7 +155,16 @@ static void exts_refresh(browser_window *w) {
     }
     qsort(p->exts, p->n_exts, sizeof p->exts[0], ext_cmp);
     for (size_t i = 0; i < p->n_exts; ++i) {
-        p->ext_name[i] = p->exts[i].name;
+        ext_entry *e = &p->exts[i];
+        char stem[256];
+        snprintf(stem, sizeof stem, "%s", e->name);         /* the id webext_store gives a package */
+        size_t sl = strlen(stem);
+        if (sl > 4 && (strcmp(stem + sl - 4, ".xpi") == 0 || strcmp(stem + sl - 4, ".crx") == 0
+                       || strcmp(stem + sl - 4, ".zip") == 0)) stem[sl - 4] = '\0';
+        size_t k = wxs_ext_index(w->webext, stem);
+        const char *nm = k != (size_t)-1 ? wxs_name(w->webext, k) : NULL;
+        snprintf(e->shown, sizeof e->shown, "%s", (nm != NULL && nm[0] != '\0') ? nm : stem);
+        p->ext_name[i] = e->shown;
         p->ext_on[i] = !wxs_is_disabled(p->exts[i].file);
     }
     for (size_t i = 0; i < wxs_count(w->webext) && p->n_opts < STP_MAX_EXTS; ++i)
@@ -217,6 +227,12 @@ static stp_layout *panel_layout(browser_window *w, cairo_t *cr) {
     s.n_engines = URL_SE_COUNT;
     s.engine = w->prefs.search_engine;
     s.engine_note = p->engine_note[0] != '\0' ? p->engine_note : NULL;
+    if (w->xi_pkg != NULL) {
+        s.offer_name = w->xi.name[0] != '\0' ? w->xi.name : w->xi.id;
+        s.offer_version = w->xi.version;
+        s.offer_perms = w->xi.perms;
+    }
+    s.ext_note = p->ext_note[0] != '\0' ? p->ext_note : NULL;
     stp_build(&s, (double)w->width - UI_SCROLLBAR_W, w->scroll, measure, cr, &p->layout);
     w->content_total_h = p->layout.total_h;
     return &p->layout;
@@ -379,7 +395,102 @@ static void toggle_ext(browser_window *w, size_t i) {
     if (a <= 0 || b <= 0 || (size_t)a >= sizeof from || (size_t)b >= sizeof to) return;
     if (renameat2(AT_FDCWD, from, AT_FDCWD, to, RENAME_NOREPLACE) != 0)
         browser_set_status(&w->bs, "The extension could not be changed: its directory is not writable.", now_ms());
+    else
+        (void)ext_reload(w);
     exts_refresh(w);
+}
+
+/* The directory installs go to: the first configuration directory (FREEDOM_HOSTS_DIR, else
+ * ~/.config/freedom) + "/extensions", created 0700. 0 when there is none. */
+static int install_dir(char *out, size_t cap) {
+    hcf_dirs hd;
+    hcf_search_dirs_from_env(&hd);
+    if (hd.n == 0) return 0;
+    (void)mkdir(hd.path[0], 0700);
+    int r = snprintf(out, cap, "%s/extensions", hd.path[0]);
+    if (r <= 0 || (size_t)r >= cap) return 0;
+    if (mkdir(out, 0700) != 0 && errno != EEXIST) return 0;
+    return 1;
+}
+
+static void offer_drop(browser_window *w) {
+    free(w->xi_pkg);
+    w->xi_pkg = NULL;
+    w->xi_len = 0;
+    memset(&w->xi, 0, sizeof w->xi);
+}
+
+/* Writes the offered package beside its final name (0600, exclusive) and renames it in; a
+ * package of the same file name is the same extension, so the new one replaces it. */
+static void offer_install(browser_window *w) {
+    struct settings_panel *p = w->settings;
+    char dir[PATH_MAX], tmp[PATH_MAX + 32], dst[PATH_MAX + XI_FILE_MAX + 2];
+    if (w->xi_pkg == NULL) return;
+    int ok = install_dir(dir, sizeof dir);
+    int a = ok ? snprintf(tmp, sizeof tmp, "%s/.install-XXXXXX", dir) : -1;
+    int b = ok ? snprintf(dst, sizeof dst, "%s/%s", dir, w->xi.file) : -1;
+    int fd = (a > 0 && (size_t)a < sizeof tmp && b > 0 && (size_t)b < sizeof dst) ? mkostemp(tmp, O_CLOEXEC) : -1;
+    if (fd >= 0) {
+        size_t off = 0;
+        (void)fchmod(fd, 0600);
+        while (ok && off < w->xi_len) {
+            ssize_t n = write(fd, w->xi_pkg + off, w->xi_len - off);
+            if (n < 0 && errno == EINTR) continue;
+            if (n <= 0) ok = 0; else off += (size_t)n;
+        }
+        if (fsync(fd) != 0) ok = 0;
+        if (close(fd) != 0) ok = 0;
+        if (ok && rename(tmp, dst) != 0) ok = 0;
+        if (!ok) unlink(tmp);
+    } else {
+        ok = 0;
+    }
+    if (ok && ext_reload(w) == 0)
+        snprintf(p->ext_note, sizeof p->ext_note, "%s %s is installed and on. Pages opened from now on use it.",
+                 w->xi.name, w->xi.version);
+    else if (ok)
+        snprintf(p->ext_note, sizeof p->ext_note, "%s %s was installed in %s. Restart Freedom to use it.",
+                 w->xi.name, w->xi.version, dir);
+    else
+        snprintf(p->ext_note, sizeof p->ext_note, "%s could not be installed: the extensions directory is not writable.",
+                 w->xi.name);
+    offer_drop(w);
+    exts_refresh(w);
+}
+
+/* Removes an installed package file. A folder is the user's own (a development copy): it is
+ * never deleted from here. */
+static void remove_ext(browser_window *w, size_t i) {
+    struct settings_panel *p = w->settings;
+    if (i >= p->n_exts) return;
+    const ext_entry *e = &p->exts[i];
+    char path[PATH_MAX + 300];
+    int r = snprintf(path, sizeof path, "%s/%s", e->dir, e->file);
+    struct stat st;
+    if (r <= 0 || (size_t)r >= sizeof path || lstat(path, &st) != 0) return;
+    if (S_ISDIR(st.st_mode))
+        snprintf(p->ext_note, sizeof p->ext_note, "%s is a folder: delete it yourself from %s.", e->name, e->dir);
+    else if (!S_ISREG(st.st_mode) || unlink(path) != 0)
+        snprintf(p->ext_note, sizeof p->ext_note, "%s could not be removed: its directory is not writable.", e->name);
+    else
+        snprintf(p->ext_note, sizeof p->ext_note, ext_reload(w) == 0 ? "%s was removed."
+                                                  : "%s was removed. Restart Freedom to unload it.", e->name);
+    exts_refresh(w);
+}
+
+int settings_offer_extension(browser_window *w, const char *url, char *bytes, size_t len, char *why, size_t why_cap) {
+    xi_info in;
+    xi_status st = xi_check((const uint8_t *)bytes, len, &in);
+    if (st != XI_OK) {
+        snprintf(why, why_cap, "%s", xi_status_text(st));
+        return 0;
+    }
+    offer_drop(w);
+    w->xi_pkg = (uint8_t *)bytes;
+    w->xi_len = len;
+    w->xi = in;
+    (void)url;
+    return 1;
 }
 
 static void open_ext_options(browser_window *w, size_t i) {
@@ -446,6 +557,12 @@ static void activate(browser_window *w, stp_act act, int arg) {
         case STP_ACT_EXT:         toggle_ext(w, (size_t)arg); break;
         case STP_ACT_EXT_OPTIONS: open_ext_options(w, (size_t)arg); break;
         case STP_ACT_ENGINE:      choose_engine(w, arg); break;
+        case STP_ACT_EXT_ADD:     offer_install(w); break;
+        case STP_ACT_EXT_CANCEL:
+            snprintf(p->ext_note, sizeof p->ext_note, "%s was not installed.", w->xi.name);
+            offer_drop(w);
+            break;
+        case STP_ACT_EXT_REMOVE:  remove_ext(w, (size_t)arg); break;
         default: break;
     }
 }
@@ -455,6 +572,7 @@ static void activate(browser_window *w, stp_act act, int arg) {
 int settings_shown(const browser_window *w) { return w->config_page && w->settings != NULL; }
 
 void settings_free(browser_window *w) {
+    offer_drop(w);
     if (w->settings == NULL) return;
     hosts_free(w->settings);
     free(w->settings);
@@ -467,6 +585,7 @@ int settings_open(browser_window *w, const char *query) {
     struct settings_panel *p = w->settings;
     if (query != NULL) p->cat = stp_cat_from_query(query);
     p->list_note[0] = p->id_note[0] = p->engine_note[0] = '\0';
+    if (w->xi_pkg == NULL) p->ext_note[0] = '\0';
     tf_clear(&p->field[STP_F_SEARCH]);
     tf_clear(&p->field[STP_F_HOST]);
     set_focus(p, STP_ACT_NONE, 0, 0);
