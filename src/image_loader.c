@@ -17,6 +17,7 @@
 typedef struct il_req {
     struct il_req *next;
     char          *href;
+    char          *data;                /* the data: URL behind href, NULL for itself */
 } il_req;
 
 struct il_loader {
@@ -84,13 +85,14 @@ static void decode(il_loader *l, const char *href, const char *body, size_t len,
     pthread_mutex_unlock(&l->dec_mu);
 }
 
-static void serve(il_loader *l, char *href) {
+static void serve(il_loader *l, char *href, char *data) {
     il_result *r = (il_result *)calloc(1, sizeof *r);
-    if (r == NULL) { free(href); return; }
+    if (r == NULL) { free(href); free(data); return; }
     r->uid = l->uid;
     r->href = href;
-    if (du_is_data_url(href)) {
-        decode(l, href, NULL, 0, &r->pixels);
+    if (data != NULL || du_is_data_url(href)) {
+        decode(l, data != NULL ? data : href, NULL, 0, &r->pixels);
+        free(data);
     } else {
         int st = 0;
         char *body = NULL, *ctype = NULL;
@@ -111,9 +113,9 @@ static void *thread_main(void *arg) {
         l->head = q->next;
         if (l->head == NULL) l->tail = NULL;
         pthread_mutex_unlock(&l->mu);
-        char *href = q->href;
+        char *href = q->href, *data = q->data;
         free(q);
-        serve(l, href);
+        serve(l, href, data);
         pthread_mutex_lock(&l->mu);
         l->pending--;
     }
@@ -123,10 +125,14 @@ static void *thread_main(void *arg) {
     return NULL;
 }
 
-int il_request(il_loader *l, const char *href) {
+int il_request(il_loader *l, const char *href, const char *data) {
     if (l == NULL || href == NULL) return -1;
     il_req *q = (il_req *)calloc(1, sizeof *q);
-    if (q == NULL || (q->href = strdup(href)) == NULL) { free(q); return -1; }
+    if (q == NULL || (q->href = strdup(href)) == NULL || (data != NULL && (q->data = strdup(data)) == NULL)) {
+        if (q != NULL) free(q->href);
+        free(q);
+        return -1;
+    }
     pthread_mutex_lock(&l->mu);
     int ok = (l->pending < IL_MAX_PENDING);
     if (ok && l->threads < FC_IMG_THREADS) {      /* threads live while there is work */
@@ -144,7 +150,7 @@ int il_request(il_loader *l, const char *href) {
         l->pending++;
     }
     pthread_mutex_unlock(&l->mu);
-    if (!ok) { free(q->href); free(q); return -1; }
+    if (!ok) { free(q->href); free(q->data); free(q); return -1; }
     return 0;
 }
 
@@ -156,6 +162,7 @@ void il_close(il_loader *l) {
         il_req *q = l->head;
         l->head = q->next;
         free(q->href);
+        free(q->data);
         free(q);
     }
     l->tail = NULL;

@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"pd":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|http/:s/a.test/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"1lib*.js|"}}]
-httpjs?q
-https://a.ssl./p
-

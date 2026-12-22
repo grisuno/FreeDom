@@ -48,7 +48,7 @@ typedef struct il_req
 
 ### `il_loader`
 
-`struct` | [src/image_loader.c:22](../../src/image_loader.c#L22)
+`struct` | [src/image_loader.c:23](../../src/image_loader.c#L23)
 
 ```c
 struct il_loader
@@ -62,7 +62,7 @@ struct il_loader
 
 ### `il_result_free`
 
-`function` | [src/image_loader.c:38](../../src/image_loader.c#L38)
+`function` | [src/image_loader.c:39](../../src/image_loader.c#L39)
 
 ```c
 void il_result_free(il_result *r)
@@ -80,7 +80,7 @@ void il_result_free(il_result *r)
 
 ### `il_uid`
 
-`function` | [src/image_loader.c:45](../../src/image_loader.c#L45)
+`function` | [src/image_loader.c:46](../../src/image_loader.c#L46)
 
 ```c
 uint64_t il_uid(const il_loader *l)
@@ -100,7 +100,7 @@ uint64_t il_uid(const il_loader *l)
 
 ### `il_new`
 
-`function` | [src/image_loader.c:47](../../src/image_loader.c#L47)
+`function` | [src/image_loader.c:48](../../src/image_loader.c#L48)
 
 ```c
 il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd)
@@ -131,13 +131,13 @@ NULL on OOM (fetch_ctx is then released).
 
 ### `il_request`
 
-`function` | [src/image_loader.c:126](../../src/image_loader.c#L126)
+`function` | [src/image_loader.c:128](../../src/image_loader.c#L128)
 
 ```c
-int il_request(il_loader *l, const char *href)
+int il_request(il_loader *l, const char *href, const char *data)
 ```
 
-Queues href.
+Queues href; its bytes come from data, a data: URL, when given (spec/data_refs.md).
 
 0 on success, -1 refused (cap, OOM, no thread). Never blocks on network or decode.
 
@@ -147,6 +147,7 @@ Queues href.
 |---|---|---|---|
 | `l` | `il_loader *` |  |  |
 | `href` | `char *` |  |  |
+| `data` | `char *` |  |  |
 
 **Returns:** `int`
 
@@ -158,7 +159,7 @@ Queues href.
 
 ### `il_close`
 
-`function` | [src/image_loader.c:151](../../src/image_loader.c#L151)
+`function` | [src/image_loader.c:157](../../src/image_loader.c#L157)
 
 ```c
 void il_close(il_loader *l)

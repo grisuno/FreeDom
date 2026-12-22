@@ -42,6 +42,31 @@ typedef enum dl_status {
  * behavior for servers that omit it); an unknown/binary type downloads. See spec. */
 int dl_should_download(const char *content_type, const char *content_disposition);
 
+/* 1 when a document of this type is text to be read, not markup to be parsed: text/plain, JSON, XML,
+ * scripts, style sheets, any other text subtype. NULL/empty and HTML/XHTML are not. */
+int dl_is_text(const char *content_type);
+
+/* dl_is_text for a local file, by its extension (.txt, .json, .c, ...). */
+int dl_is_text_path(const char *path);
+
+/* The page that shows such a document: body escaped inside a <pre>, titled title (NULL = none), so
+ * nothing in it is ever markup or script. NUL-terminated, caller frees; NULL when out of memory. */
+char *dl_text_page(const char *body, size_t len, const char *title, size_t *out_len);
+
+/* The page that shows one image: content_type (or, when it is NULL, the extension of path) names an
+ * image Freedom decodes, and its bytes go inside the page, so showing it asks the network nothing.
+ * Caller frees; NULL when it is not such an image, is too large, or out of memory. */
+char *dl_image_page(const char *body, size_t len, const char *content_type, const char *path, size_t *out_len);
+
+/* 1 when html is exactly what dl_image_page makes: a page whose whole content is one image already
+ * inside it. That page shows its image whatever the images setting (the user asked for that very
+ * image), and whoever writes the same page by hand gains nothing but showing it. */
+int dl_is_image_page(const char *html, size_t len);
+
+/* The bytes a page made by dl_text_page or dl_image_page was made from, for saving, with their type in
+ * type. NULL when html is not such a page (or out of memory). Caller frees. */
+char *dl_original(const char *html, size_t len, char *type, size_t type_cap, size_t *out_len);
+
 /* Conventional dotted extension (".pdf", ".zip", ...) for a known media type
  * (params stripped, case-insensitive), or "" for an unknown one. The pointer is
  * a static string literal (never freed). */

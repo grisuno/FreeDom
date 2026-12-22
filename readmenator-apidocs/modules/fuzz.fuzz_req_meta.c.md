@@ -17,7 +17,6 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_fuzz_fuzz_req_meta_c__LLVMFuzzerTestOneInput(["LLVMFuzzerTestOneInput"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_req_meta_h__rqm_origin["req_meta.rqm_origin"]
     n_include_req_meta_h__rqm_origin_of["req_meta.rqm_origin_of"]
     n_include_req_meta_h__rqm_referer_policy["req_meta.rqm_referer_policy"]
@@ -30,7 +29,6 @@ flowchart LR
     n_src_req_meta_c__rqm_rp_parse["req_meta.rqm_rp_parse"]
     n_src_req_meta_c__rqm_site_of["req_meta.rqm_site_of"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_fuzz_fuzz_req_meta_c__LLVMFuzzerTestOneInput -.-> n_gui_bui_tabs_c__strcmp
     n_fuzz_fuzz_req_meta_c__LLVMFuzzerTestOneInput -.-> n_include_req_meta_h__rqm_origin
     n_fuzz_fuzz_req_meta_c__LLVMFuzzerTestOneInput -.-> n_include_req_meta_h__rqm_origin_of
     n_fuzz_fuzz_req_meta_c__LLVMFuzzerTestOneInput -.-> n_include_req_meta_h__rqm_referer_policy
@@ -66,6 +64,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`rqm_origin`](include.req_meta.h.md#rqm_origin), [`rqm_origin_of`](include.req_meta.h.md#rqm_origin_of), [`rqm_referer_policy`](include.req_meta.h.md#rqm_referer_policy), [`rqm_site_token`](include.req_meta.h.md#rqm_site_token), [`rqm_take_dest`](include.req_meta.h.md#rqm_take_dest), [`strncmp`](src.css_color.c.md#strncmp), [`rqm_referer`](src.req_meta.c.md#rqm_referer), [`rqm_rp_from_html`](src.req_meta.c.md#rqm_rp_from_html), [`rqm_rp_meta`](src.req_meta.c.md#rqm_rp_meta), [`rqm_rp_parse`](src.req_meta.c.md#rqm_rp_parse), [`rqm_site_of`](src.req_meta.c.md#rqm_site_of) and 1 more
+*Calls:* [`rqm_origin`](include.req_meta.h.md#rqm_origin), [`rqm_origin_of`](include.req_meta.h.md#rqm_origin_of), [`rqm_referer_policy`](include.req_meta.h.md#rqm_referer_policy), [`rqm_site_token`](include.req_meta.h.md#rqm_site_token), [`rqm_take_dest`](include.req_meta.h.md#rqm_take_dest), [`strncmp`](src.css_color.c.md#strncmp), [`rqm_referer`](src.req_meta.c.md#rqm_referer), [`rqm_rp_from_html`](src.req_meta.c.md#rqm_rp_from_html), [`rqm_rp_meta`](src.req_meta.c.md#rqm_rp_meta), [`rqm_rp_parse`](src.req_meta.c.md#rqm_rp_parse), [`rqm_site_of`](src.req_meta.c.md#rqm_site_of), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

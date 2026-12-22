@@ -6,6 +6,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "page_view_internal.h"
+#include "select_menu.h"
 
 
 /* Selects the best srcset candidate for a given viewport width. Returns the
@@ -268,11 +269,11 @@ char *collect_root_scope(lxb_dom_node_t *root) {
  * the sheet cache for it (cache == NULL parses afresh). The cache replays root_els_match
  * against the live roots to decide a hit, so a class or attribute a script flips on
  * <html>/<body> (a theme switch) re-parses on its own. NULL on OOM of the handle; the caller treats that as "no author CSS". */
-shc_sheet *acquire_page_sheet(lxb_dom_node_t *root, const char *extern_css,
+shc_sheet *acquire_page_sheet(dr_table *refs, lxb_dom_node_t *root, const char *extern_css,
                                      size_t extern_len, int prefers_dark, int viewport_w,
                                      shc_cache *cache) {
     size_t style_len = 0;
-    char *style_text = collect_page_css(root, extern_css, extern_len, &style_len);
+    char *style_text = collect_page_css(refs, root, extern_css, extern_len, &style_len);
     /* @media gated against the user's color scheme (auto dark mode) and the render
      * viewport width, so a responsive page selects the same breakpoint Firefox does
      * at the paint width (0 => the normalized CSS_MEDIA_DEFAULT_WIDTH desktop). Only
@@ -419,6 +420,7 @@ pv_input_type classify_input(const char *type) {
     if (ascii_ieq(type, "checkbox")) return PV_IN_CHECKBOX;
     if (ascii_ieq(type, "radio"))    return PV_IN_RADIO;
     if (ascii_ieq(type, "range"))    return PV_IN_RANGE;
+    if (ascii_ieq(type, "color"))    return PV_IN_COLOR;
     return PV_IN_TEXT;
 }
 
@@ -435,9 +437,60 @@ int control_chars(lxb_dom_element_t *el, const char *name) {
     return (n > PV_CTL_MAX) ? PV_CTL_MAX : n;
 }
 
+static int has_attr(lxb_dom_element_t *el, const char *name) {
+    return lxb_dom_element_has_attribute(el, (const lxb_char_t *)name, strlen(name));
+}
+
+/* pv_run.ctl_lock: its own attributes, or a disabled fieldset around it (HTML 4.10.18.5; the controls of
+ * the fieldset's first legend stay enabled). */
+int control_lock(lxb_dom_element_t *el) {
+    if (has_attr(el, "disabled")) return 2;
+    int legend = 0;
+    for (lxb_dom_node_t *n = lxb_dom_interface_node(el)->parent; n != NULL && n->type == LXB_DOM_NODE_TYPE_ELEMENT; n = n->parent) {
+        if (n->local_name == LXB_TAG_FIELDSET && !legend && has_attr(lxb_dom_interface_element(n), "disabled")) return 2;
+        legend = n->local_name == LXB_TAG_LEGEND;
+    }
+    return has_attr(el, "readonly") ? 1 : 0;
+}
+
+/* Appends the options under node (a <select>, or one of its <optgroup>s) to the wire string
+ * (spec/select_menu.md). off = the flags an ancestor gives them. 0, or -1 on OOM. */
+static int add_options(sm_buf *b, const lxb_dom_node_t *node, unsigned off, int in_group) {
+    for (lxb_dom_node_t *ch = node->first_child; ch != NULL; ch = ch->next) {
+        if (ch->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        lxb_dom_element_t *el = lxb_dom_interface_element(ch);
+        unsigned f = off | (has_attr(el, "disabled") ? SM_DISABLED : 0) | (has_attr(el, "hidden") ? SM_HIDDEN : 0);
+        char *label = attr_dup(el, "label", 5);
+        int rc = 0;
+        if (node_tag(ch) == LXB_TAG_OPTGROUP && !in_group) {
+            rc = sm_append(b, f | SM_GROUP, "", 0, label != NULL ? label : "", label != NULL ? strlen(label) : 0);
+            if (rc == 0) rc = add_options(b, ch, f & (SM_DISABLED | SM_HIDDEN), 1);
+        } else if (node_tag(ch) == LXB_TAG_OPTION) {
+            char *raw = collect_text(ch), *text = raw != NULL ? collapse_ws(raw, strlen(raw)) : NULL;
+            char *value = has_attr(el, "value") ? attr_dup(el, "value", 5) : text;
+            const char *t = text != NULL ? text : "", *v = value != NULL ? value : "";
+            const char *l = (label != NULL && label[0] != '\0') ? label : t;
+            while (*l == ' ') ++l;
+            size_t ln = strlen(l);
+            while (ln > 0 && l[ln - 1] == ' ') --ln;
+            if (value == text) { while (*v == ' ') ++v; }
+            size_t vn = strlen(v);
+            while (value == text && vn > 0 && v[vn - 1] == ' ') --vn;
+            f |= (in_group ? SM_IN_GROUP : 0) | (has_attr(el, "selected") ? SM_SELECTED : 0);
+            rc = sm_append(b, f, v, vn, l, ln);
+            if (value != text) free(value);
+            free(text);
+            free(raw);
+        }
+        free(label);
+        if (rc != 0) return -1;
+    }
+    return 0;
+}
+
 /* Fills owned label/name/value for a control element and its classified type,
- * plus the checked state (-1, 0, 1) and the pipe-separated options string for
- * <select>. Returns 0, or -1 on OOM (caller frees whatever is non-NULL). */
+ * plus the checked state (-1, 0, 1) and the options string of a <select>
+ * (select_menu). Returns 0, or -1 on OOM (caller frees whatever is non-NULL). */
 int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag,
                             const lxb_dom_node_t *node, pv_input_type *out_type,
                             char **out_label, char **out_name, char **out_value,
@@ -449,79 +502,16 @@ int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag,
     if (tag == LXB_TAG_SELECT) {
         *out_type = PV_IN_SELECT;
         *out_name = attr_dup(el, "name", 4);
-        /* Build pipe-separated "value||label||value||label" from <option> children */
-        size_t opts_cap = 256, opts_len = 0;
-        char *opts = (char *)malloc(opts_cap);
-        if (opts == NULL) return -1;
-        opts[0] = '\0';
-        /* The displayed value of a closed select is the label of its selected
-         * option: the LAST <option selected> in tree order, or -- with none --
-         * the FIRST option. Captured while the option list is walked below. */
-        char *first_label = NULL, *selected_label = NULL;
-        for (lxb_dom_node_t *ch = node->first_child; ch != NULL; ch = ch->next) {
-            if (ch->type != LXB_DOM_NODE_TYPE_ELEMENT || node_tag(ch) != LXB_TAG_OPTION)
-                continue;
-            lxb_dom_element_t *opt_el = lxb_dom_interface_element(ch);
-            /* value attribute, or the option's text content */
-            size_t vl = 0;
-            const lxb_char_t *vattr =
-                lxb_dom_element_get_attribute(opt_el, (const lxb_char_t *)"value", 5, &vl);
-            char *opt_val = NULL;
-            if (vattr != NULL && vl > 0) {
-                opt_val = dup_n((const char *)vattr, vl);
-            } else {
-                opt_val = collect_text(ch);
-            }
-            if (opt_val == NULL) continue;
-            char *opt_label = collect_text(ch);
-            if (opt_label == NULL) { free(opt_val); continue; }
-            if (first_label == NULL)
-                first_label = dup_n(opt_label, strlen(opt_label));
-            /* `selected` is a boolean attribute (present, no value), so presence
-             * -- not a non-NULL value -- is what marks the option selected. */
-            if (lxb_dom_element_has_attribute(
-                    opt_el, (const lxb_char_t *)"selected", 8)) {
-                free(selected_label);
-                selected_label = dup_n(opt_label, strlen(opt_label));
-            }
-            size_t need = strlen(opt_val) + 2 + strlen(opt_label) + 2;
-            if (opts_len + need >= opts_cap) {
-                size_t ncap = opts_cap * 2;
-                if (ncap < opts_len + need + 1) ncap = opts_len + need + 1;
-                char *g = (char *)realloc(opts, ncap);
-                if (g == NULL) { free(opt_val); free(opt_label); break; }
-                opts = g; opts_cap = ncap;
-            }
-            size_t space = opts_cap - opts_len;
-            if (space == 0) { free(opt_val); free(opt_label); continue; }
-            int r = snprintf(opts + opts_len, space, "%s||%s||", opt_val, opt_label);
-            if (r < 0 || (size_t)r >= space) { free(opt_val); free(opt_label); continue; }
-            opts_len += (size_t)r;
-            free(opt_val); free(opt_label);
-        }
-        /* Remove trailing || if present */
-        if (opts_len >= 2 && memcmp(opts + opts_len - 2, "||", 2) == 0) {
-            opts_len -= 2;
-            opts[opts_len] = '\0';
-        }
-        *out_select_opts = opts;
-        *out_label = dup_n("", 0);
-        char *ph = attr_dup(el, "placeholder", 11);
-        if (ph != NULL) { free(*out_label); *out_label = ph; }
-        /* Display value = selected option's label (last selected, else first),
-         * collapsed like all recolected text. Never the whole list concatenated. */
-        char *chosen = (selected_label != NULL) ? selected_label : first_label;
-        if (chosen != NULL) {
-            char *collapsed = collapse_ws(chosen, strlen(chosen));
-            *out_value = (collapsed != NULL) ? collapsed
-                                             : dup_n(chosen, strlen(chosen));
-        } else {
-            *out_value = dup_n("", 0);
-        }
-        free(first_label);
-        free(selected_label);
-        if (*out_label == NULL || *out_value == NULL) return -1;
-        return 0;
+        sm_buf opts = { 0 };
+        unsigned off = has_attr(el, "disabled") ? SM_DISABLED : 0;   /* a disabled select offers nothing */
+        if (add_options(&opts, node, off, 0) != 0) { free(opts.s); return -1; }
+        *out_select_opts = (opts.s != NULL) ? opts.s : dup_n("", 0);
+        *out_label = attr_dup(el, "placeholder", 11);
+        if (*out_label == NULL) *out_label = dup_n("", 0);
+        /* What the closed select shows: its current option's label, never the list. */
+        sm_opt cur;
+        *out_value = sm_current(*out_select_opts, -1, &cur) ? dup_n(cur.label, cur.llen) : dup_n("", 0);
+        return (*out_select_opts == NULL || *out_label == NULL || *out_value == NULL) ? -1 : 0;
     }
 
     if (tag == LXB_TAG_TEXTAREA) {

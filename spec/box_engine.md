@@ -31,12 +31,12 @@
 >   stacking pass. The values were already resolved into `pv_box_def.position` /
 >   `inset_*` / `z_index` (`include/page_view.h:193-195`); Stage 2 threads them
 >   through the layout and paints out-of-flow boxes in the correct stacking order.
->   `position:sticky` falls closed to `relative` (no scroll hooks in the render).
+>   `position:sticky` rests in the flow and moves with the scroll: `spec/sticky.md`.
 >   See below.
 >
 > Out of scope for this hito (own follow-ups): `%`/viewport units, corner-by-corner
 > radius, multi-layer shadow, layout invalidation ("dirty flag"),
-> `position:sticky` (no scroll hooks). The flex per-item sizing (grow/shrink/basis/
+> The flex per-item sizing (grow/shrink/basis/
 > order/direction) is closed by Stage 3a below; grid per-item (span N,
 > `grid-template-rows`, `grid-auto-flow`) and flex-wrap/align-items remain
 > resolved-but-unconsumed (Stage 3b).
@@ -370,7 +370,7 @@ boxes (a box broken by a flex container is not composed); nesting depth capped a
 | `BT_POS_RELATIVE` | 2 | In-flow; offset by insets. Siblings unaffected. |
 | `BT_POS_ABSOLUTE` | 3 | Out-of-flow; placed against nearest positioned ancestor. |
 | `BT_POS_FIXED` | 4 | Out-of-flow; placed against the viewport. |
-| `BT_POS_STICKY` | 5 | Fail-closed → treated as RELATIVE (no scroll hooks in v1). |
+| `BT_POS_STICKY` | 5 | In-flow; scrolling moves it (`spec/sticky.md`). |
 
 The `1` gap is intentional: `css_position` reserves `CSS_POS_STATIC = 1` for the
 explicit in-flow keyword; both 0 and 1 are "static" for layout purposes (the
@@ -432,7 +432,8 @@ Semantics:
    runs reference it.
 2. **For each box with `position != BT_POS_STATIC` (i.e. relative/absolute/fixed/
    sticky):**
-   - **`RELATIVE` / `STICKY` (treated as relative):** keep the in-flow geometry
+   - **`STICKY`:** keep the in-flow geometry (`spec/sticky.md`).
+   - **`RELATIVE`:** keep the in-flow geometry
      (`box_x[i]`, `box_y[i]`, `box_w[i]`, `box_h[i]`) and offset by
      `(inset_left, inset_top)`. If an inset is `CSS_LEN_UNSET`/`CSS_LEN_AUTO`, the
      offset on that axis is 0.
@@ -492,7 +493,7 @@ size_t        npositioned;
 
 1. Walk `rd_doc` blocks in document order.
 2. For a block with `block_id >= 0` and `pv_box_def[block_id].position ==
-   BT_POS_RELATIVE` (or STICKY), offset the open box's `(x, y)` by `(inset_left,
+   BT_POS_RELATIVE`, offset the open box's `(x, y)` by `(inset_left,
    inset_top)` in `open_box`/`reconcile_boxes`. Sibling rows are unaffected
    (the box's own content moves).
 3. For a block with `position == BT_POS_ABSOLUTE` or `BT_POS_FIXED`:
@@ -561,9 +562,8 @@ GUI's stacking pass). No desync risk on `tab.c` (nothing new on the wire).
   in document order, **when** the stacking pass runs, **then** the sorted order
   is `[z=-1, z=1, z=10]`; the painter paints the `z=-1` skip in v1, then
   `z=1` and `z=10` in that order on top of the in-flow content.
-- **Given** `position:sticky`, **when** laid out, **then** it is treated as
-  `position:relative` (fail-closed) and the same offset rules apply; `dom_debug`
-  still reports `pos=sticky` for honesty.
+- **Given** `position:sticky`, **when** laid out, **then** it keeps its in-flow
+  place; `spec/sticky.md` says how scrolling moves it.
 - **Given** author CSS **disabled** (`caps.css` off), **when** rendered, **then**
   the `rd_doc.boxes` list is empty, the in-flow layout runs unchanged, and
   `npositioned == 0` → byte-identical to the no-position render.
@@ -584,18 +584,13 @@ Carried from the previous steps plus the new positioning scope:
   algorithm blocker; just the containing-block math).
 - **`CSS_LEN_AUTO` for insets treated as `CSS_LEN_UNSET`.** No inset solver; the
   box uses its measured content size (see "Out-of-flow width" below).
-- **`position:sticky` → `relative`.** No scroll hooks in the render; the user
-  can still see the value in `dom_debug`. Real sticky needs an event from the
-  scroll path that the render currently doesn't have.
 - **Negative `z-index` skipped.** They would need to paint **before** in-flow,
   requiring a two-pass painter. The `z_index` value is read and sorted; the
   GUI skips `z_index < 0` entries for now and logs nothing (silent fail-closed;
   a hostile doc can't use this to hide content because the default is to NOT
   skip — only negative-z is the missing case).
-- **Containing block = border-box, not padding-box.** CSS says absolute's
-  containing block is the padding box of the nearest positioned ancestor; v1
-  uses the border-box (the difference is the border width, usually small).
-  Not a security issue; a precision issue documented here.
+- **Containing block = padding box** of the nearest positioned ancestor (CSS 2.1
+  10.1): `bt_containing_block` takes the borders off the ancestor's border box.
 - **No percentage or viewport units** for insets (`top: 50%` is ignored and
   treated as `top: 0`). The cascade already drops `%`/vw for box-model lengths
   (Hito 23b-3); the same fail-closed carries.
@@ -898,13 +893,11 @@ meter is centred in it with its track painted.
 
 ### Out of scope (Stage 2)
 
-- `position:sticky` with scroll (own follow-up: needs the scroll path).
 - `width:auto` stretched between `left` and `right` (see above).
 - `visibility:visible` re-entry under a `visibility:hidden` ancestor (both the
   in-flow and the positioned paths treat a hidden chain as hidden, matching the
   existing in-flow simplification).
 - Negative `z-index` paint (two-pass painter).
-- Padding-box vs border-box containing block (precision).
 - Flex/grid per-item sizing (Stage 3 of the plan).
 - Event dispatcher / click → JS (Stage 4 of the plan).
 - Layout invalidation / incremental repaint (gated by JS-mutation path;
@@ -1070,7 +1063,8 @@ retira del paso en flujo y se pinta en la capa posicionada, intercalado con P po
   la raíz diferida MÁS EXTERNA que contiene a la caja `i` (o `-1`) y devuelve cuántas raíces
   hay. Acotada por `nbox` enlaces; entradas inválidas (NULL, ciclos) fallan ABIERTO: `-1`,
   o sea pintado normal en flujo.
-- Una página sin absolutos anteriores a un relativo (la inmensa mayoría) no difiere nada:
+- Una caja `sticky` con `z >= 0` es raíz siempre: lo que la sigue se desplaza por debajo.
+- Una página sin absolutos anteriores a un relativo ni pegajosas no difiere nada:
   pintado byte-idéntico.
 - **Raíz anidada con `z` mayor (tanda 67):** un candidato en flujo DENTRO de otra raíz diferida
   conserva su propio turno cuando su `z` es ESTRICTAMENTE mayor que el de su raíz envolvente más
@@ -1200,3 +1194,62 @@ mide el avance del glifo); (b) `position: relative` solo desplaza la pintura
 (`valign_offset_line`), así que la medida lee el fragmento donde se maquetó
 (`x − rel_dx`): la flecha `left:-5px` de slashdot dejaba la etiqueta 5 px corta y la
 mandaba a otra línea.
+
+## Tanda 145 — cajas inline en la medida y al partir la línea
+
+- `measure_inner_w` es la ÚNICA medida max-content de un ítem: gasta margen, borde y relleno de cada caja inline
+  donde abre y donde cierra.
+- **Dado** una caja inline que no cabe, **cuando** la línea se parte, **entonces** sigue abierta en la siguiente
+  (`break_line`); una que aún no tiene contenido baja entera. Cada trozo lleva solo los lados que le tocan
+  (`box-decoration-break: slice`): el izquierdo el primero, el derecho el último.
+- El lado derecho de la caja cuenta para decidir si cabe su última palabra (`closing_side`).
+
+Abierto: una línea que solo tiene una caja de fuente más pequeña no toma el alto del *strut* del padre.
+
+## Tanda 145c — imágenes en porcentaje, palabra partida y tope de `<html>`
+
+- Dada una imagen con `width:%` y alto en px, entonces el alto declarado se respeta. El `%` mide contra la caja
+  abierta (`rc_box_context`), no contra la página.
+- Dada una imagen inline sola en su línea en modo estándar, entonces la línea suma el descendente (`img_strut`).
+- Una palabra repartida entre elementos inline se mueve entera; la que no cabe en una línea vacía se parte donde
+  dice `line_break`.
+- Dado `html{max-width}`, entonces acota el documento (`root_cap`), también en el PNG.
+- Los biseles `inset`/`outset` usan el color y dos tercios de él; el negro usa `#b2b2b2` y `#4c4c4c` (`bevel_shade`).
+
+## Tanda 145c — bloques vacíos y topes de contenido (2026-12-22)
+
+- **Un primer hijo vacío no separa los márgenes** (CSS 2.1 §8.3.1): su margen superior ya se fundió
+  con el de su padre; el inferior se une al mismo conjunto y el siguiente bloque sigue siendo «el
+  primero» (`rc_open_box.empty_box0`: hasta ahí solo hay cajas vacías). Antes se gastaba dos veces:
+  24 px de franja gris sobre el título de es.wikipedia (`#siteNotice` vacío).
+- **Un `display:table` generado (`::before` de un clearfix) sí los separa**: es un BFC, no una caja
+  vacía transparente.
+- **`max-width` en px acota lo que el contenido pide** (`cap_outer_w`): vale en la contribución
+  min-content, en la max-content y en el mínimo automático del ítem (Sizing 3 §5.2, Flexbox §4.5).
+  Un `%` es cíclico y no acota.
+- **El min-content de una fila de una sola línea es la SUMA de sus ítems** (Flexbox §9.9.1);
+  `cont_min_content_w` comparaba con el enum de la cascada (`CSS_DISP_FLEX`), no con el de las cajas.
+- **Un absoluto dentro de un ítem no es ítem** (`runs_flow`): lo que cuelga fuera de flujo del
+  flujo que se mide no aporta ancho, aunque lleve el sello del contenedor.
+- **Un ítem sin decorar que solo contiene una caja tiene la suya** (`holds_only`): la caja más externa
+  de un ítem es la que su contenedor estira y coloca, y no puede ser la de un descendiente (el botón
+  «Join» de Stack Overflow, dentro de `div > form`, medía 43 px en vez de 35). Con texto o cajas
+  inline alrededor no se crea: el ítem fluye como antes.
+
+## Tandas 152–153: ítems y menús
+
+- **Un ítem de grid tiene tamaño propio** (`grid_item_sizes`): `width`/`height`, `min-*`/`max-*` px o `%` se
+  miden contra su área; sin ellos se estira. Los que abarcan varias filas se alinean en la suma de ellas.
+- **Un reemplazado absoluto con `%`** mide contra la caja de relleno de su bloque contenedor
+  (`examples/abs-replaced-percent.html`). Un ítem flex vacío sin caja no ocupa ni gasta `gap`.
+- **Un desplegable absoluto dentro de un ítem no lo ensancha ni elige su caja**: `container_box_of` salta los
+  trozos que salen del flujo, y `flow_min_content_w` los juzga contra el flujo del tramo ENTERO: un pedazo que
+  empieza dentro del menú tomaba el flujo del menú por propio y «Products» de GitHub medía 158 px en vez de 98
+  (`examples/flex-dropdown.html` = Firefox).
+- **Celdas `display:table-cell` sin tabla** (CSS 2.1 §17.2.1): si todo lo que un bloque tiene en flujo son ≥ 2
+  celdas, comparten una fila anónima (`is_anon_cell_row`): contenedor flex sin envoltura, sin espacio entre
+  ellas, altura igualada; el ancho declarado nunca baja del contenido (§17.5.2.2) y no tienen margen.
+  `vertical-align: middle` centra (`vcenter`). Una celda hija de flex/grid es un bloque (Display 3 §2.7).
+  `examples/bare-table-cells.html`. Fuera de alcance: ancho en `%` de la celda (Firefox encoge la tabla
+  anónima), texto suelto entre celdas.
+- **El ancho de la caja del contenedor no es el de un ítem sin caja** (`sized_block_content_w`).

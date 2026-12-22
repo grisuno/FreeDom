@@ -1,3 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainTye":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"atps://.ads.test/lib1.js?q
-https://a.test/p
-

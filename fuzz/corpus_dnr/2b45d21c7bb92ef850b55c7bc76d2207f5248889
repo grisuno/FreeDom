@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||aes.trantestmain_fram^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"ÿÿÿction":{"type":"allow"},"condition":{"requelter":"/lib*.js|"}}]
-https://xq
-https://a.test/p
-

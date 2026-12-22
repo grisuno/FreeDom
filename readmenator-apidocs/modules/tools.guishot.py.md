@@ -1,6 +1,6 @@
 # `tools.guishot`
 
-> Source: [tools/guishot.py:1](../../tools/guishot.py#L1) | language `py` | coverage 33.3% | [API index](../index.md)
+> Source: [tools/guishot.py:1](../../tools/guishot.py#L1) | language `py` | coverage 40.0% | [API index](../index.md)
 
 guishot -- a picture of the REAL Freedom window for the README.
 
@@ -30,7 +30,7 @@ Exit 0 when the picture was written, 1 when it was not, 2 when the environment i
 
 ## Contents
 
-- **Functions:** [`xdo`](#xdo), [`main`](#main)
+- **Functions:** [`xdo`](#xdo), [`drag`](#drag), [`act`](#act), [`main`](#main)
 - **Constants:** [`TAB_GAP_S`](#tab_gap_s), [`KEY_DELAY_MS`](#key_delay_ms), [`SHOT_PERIOD_S`](#shot_period_s), [`POINTER_PARK`](#pointer_park)
 
 ## Call Graph
@@ -39,9 +39,16 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_tools_guishot_py__main(["main"])
+    n_tools_guishot_py__drag(["drag"])
     n_tools_guishot_py__xdo(["xdo"])
+    n_tools_guishot_py__act(["act"])
+    n_tools_guishot_py__main(["main"])
     n_tools_guitime_py__start_display["guitime.start_display"]
+    n_tools_guishot_py__drag --> n_tools_guishot_py__xdo
+    n_tools_guishot_py__act --> n_tools_guishot_py__drag
+    n_tools_guishot_py__act --> n_tools_guishot_py__xdo
+    n_tools_guishot_py__main --> n_tools_guishot_py__act
+    n_tools_guishot_py__main --> n_tools_guishot_py__drag
     n_tools_guishot_py__main --> n_tools_guishot_py__xdo
     n_tools_guishot_py__main -.-> n_tools_guitime_py__start_display
 ```
@@ -65,7 +72,59 @@ def xdo(env, *args)
 | `env` |  |  |  |
 | `*args` |  |  |  |
 
-*Called by:* [`main`](#main), [`drive`](tools.guistall.py.md#drive)
+*Called by:* [`act`](#act), [`drag`](#drag), [`main`](#main), [`drive`](tools.guistall.py.md#drive)
+
+---
+
+<a id="drag"></a>
+
+### `drag`
+
+`function` | [tools/guishot.py:52](../../tools/guishot.py#L52)
+
+```python
+def drag(xenv, spec)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `xenv` |  |  |  |
+| `spec` |  |  |  |
+
+*Calls:* [`xdo`](#xdo)
+
+*Called by:* [`act`](#act), [`main`](#main)
+
+---
+
+<a id="act"></a>
+
+### `act`
+
+`function` | [tools/guishot.py:64](../../tools/guishot.py#L64)
+
+```python
+def act(xenv, spec)
+```
+
+One step of --act.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `xenv` |  |  |  |
+| `spec` |  |  |  |
+
+**Raises**
+
+- `SystemExit`: (raised in the body, not documented)
+
+*Calls:* [`drag`](#drag), [`xdo`](#xdo)
+
+*Called by:* [`main`](#main)
 
 ---
 
@@ -73,13 +132,13 @@ def xdo(env, *args)
 
 ### `main`
 
-`function` | [tools/guishot.py:52](../../tools/guishot.py#L52)
+`function` | [tools/guishot.py:89](../../tools/guishot.py#L89)
 
 ```python
 def main()
 ```
 
-*Calls:* [`xdo`](#xdo), [`start_display`](tools.guitime.py.md#start_display)
+*Calls:* [`act`](#act), [`drag`](#drag), [`xdo`](#xdo), [`start_display`](tools.guitime.py.md#start_display)
 
 ---
 

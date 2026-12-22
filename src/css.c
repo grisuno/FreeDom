@@ -228,7 +228,7 @@ int interp_overflow(const char *v) {
 int expand_overflow(const char *val, css_decl *dst, int cap) {
     if (cap < 2) return 0;
     const char *p = val;
-    char tx[CSS_TOK_MAX], ty[CSS_TOK_MAX];
+    char tx[CSS_VAL_TOK_MAX], ty[CSS_VAL_TOK_MAX];
     if (!next_ws_token(&p, tx, sizeof tx)) return 0;
     int ox = interp_overflow(tx);
     if (ox < 0) return 0;
@@ -236,7 +236,7 @@ int expand_overflow(const char *val, css_decl *dst, int cap) {
     if (next_ws_token(&p, ty, sizeof ty)) {
         oy = interp_overflow(ty);
         if (oy < 0) return 0;
-        char extra[CSS_TOK_MAX];
+        char extra[CSS_VAL_TOK_MAX];
         if (next_ws_token(&p, extra, sizeof extra)) return 0;  /* at most two */
     }
     dst[0].prop = P_OVERFLOW_X; dst[0].ival = ox;
@@ -285,15 +285,15 @@ int interp_text_overflow(const char *v) {
 int interp_word_break(const char *v) {
     if (csel_ci_eq(v, "normal"))     return CSS_WB_NORMAL;
     if (csel_ci_eq(v, "break-all"))  return CSS_WB_BREAK;       /* greedy mid-line break */
-    if (csel_ci_eq(v, "break-word")) return CSS_WB_BREAK_WORD;  /* deprecated alias of overflow-wrap:break-word */
-    if (csel_ci_eq(v, "keep-all"))   return CSS_WB_NORMAL; /* CJK line-breaking not modeled */
+    if (csel_ci_eq(v, "break-word")) return CSS_WB_ANYWHERE;    /* = overflow-wrap:anywhere (Text 3 5.2) */
+    if (csel_ci_eq(v, "keep-all"))   return CSS_WB_KEEP_ALL;
     return -1;
 }
 
 int interp_overflow_wrap(const char *v) {
     if (csel_ci_eq(v, "normal"))     return CSS_WB_NORMAL;
     if (csel_ci_eq(v, "break-word")) return CSS_WB_BREAK_WORD;  /* last-resort break only */
-    if (csel_ci_eq(v, "anywhere"))   return CSS_WB_BREAK_WORD;  /* last-resort break only (min-content diff not modeled) */
+    if (csel_ci_eq(v, "anywhere"))   return CSS_WB_ANYWHERE;
     return -1;
 }
 
@@ -309,7 +309,7 @@ int interp_border_collapse(const char *v) {
  * clamped to [0, CSS_BORDER_SPACING_MAX]. -1 unsupported. Also accepts a bare
  * number (no unit) as px (common in shorthand context like "10 5"). */
 int interp_border_spacing(const char *v) {
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     size_t k = 0;
     const char *p = v;
     while (*p == ' ' || *p == '\t') ++p;
@@ -462,13 +462,13 @@ static int is_bg_position_tok(const char *t) {
 }
 
 int expand_background_layer(const char *val, css_decl *dst, int cap) {
-    char rep[2][CSS_TOK_MAX], pos[64], size[64];
+    char rep[2][CSS_VAL_TOK_MAX], pos[CSS_VAL_TOK_MAX], size[CSS_VAL_TOK_MAX];
     int nrep = 0;
     size_t np = 0, ns = 0;
     int in_size = 0, last = 0;
     pos[0] = size[0] = '\0';
     const char *p = val;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     while (!last && next_ws_token(&p, tok, sizeof tok)) {
         size_t tl = strlen(tok);
         int depth = 0;
@@ -511,7 +511,7 @@ int expand_background_layer(const char *val, css_decl *dst, int cap) {
                 continue;                       /* colour, image, attachment, box words */
             }
             size_t need = strlen(t) + 1;
-            if (*dn + need + 1 >= 64) return 0;
+            if (*dn + need + 1 >= sizeof pos) return 0;
             if (*dn > 0) dstbuf[(*dn)++] = ' ';
             memcpy(dstbuf + *dn, t, need);
             *dn += need - 1;
@@ -519,7 +519,7 @@ int expand_background_layer(const char *val, css_decl *dst, int cap) {
     }
     int n = 0;
     if (cap - n < 1) return n;
-    char rv[2 * CSS_TOK_MAX + 2];
+    char rv[2 * CSS_VAL_TOK_MAX + 2];
     if (nrep == 2) snprintf(rv, sizeof rv, "%s %s", rep[0], rep[1]);
     else snprintf(rv, sizeof rv, "%s", nrep == 1 ? rep[0] : "repeat");
     int r = interp_bg_repeat2(rv);
@@ -555,7 +555,7 @@ static int remap_to_mask(css_decl *dst, int n) {
 }
 
 int expand_mask_geometry(const char *prop, const char *val, css_decl *dst, int cap) {
-    char first[CSS_TOK_MAX];
+    char first[CSS_VAL_TOK_MAX];
     first_comma_item(val, first, sizeof first);
     if (strcmp(prop, "mask-repeat") == 0) {
         int r = interp_bg_repeat2(first);
@@ -636,7 +636,7 @@ int interp_contain(const char *v) {
     while (*p != '\0') {
         while (*p == ' ' || *p == '\t') ++p;
         if (*p == '\0') break;
-        char tok[CSS_TOK_MAX];
+        char tok[CSS_VAL_TOK_MAX];
         size_t k = 0;
         while (*p != '\0' && *p != ' ' && *p != '\t' && k + 1 < sizeof tok) tok[k++] = *p++;
         tok[k] = '\0';
@@ -661,23 +661,19 @@ int interp_image_rendering(const char *v) {
     if (csel_ci_eq(v, "crisp-edges")) return CSS_IR_CRISP_EDGES;
     return -1;
 }
-/* color-scheme: normal/light/dark; multi-keyword "light dark" -> first wins. -1 unknown. */
+/* color-scheme: normal, or a list naming light, dark or both (Color Adjust 1 2.2); `only` and
+ * unknown schemes add nothing. -1 when the list names neither. */
 int interp_color_scheme(const char *v) {
     if (csel_ci_eq(v, "normal")) return CSS_CSH_NORMAL;
-    if (csel_ci_eq(v, "light"))  return CSS_CSH_LIGHT;
-    if (csel_ci_eq(v, "dark"))   return CSS_CSH_DARK;
-    const char *p = v;
-    while (*p != '\0') {
+    int light = 0, dark = 0;
+    for (const char *p = v; *p != '\0';) {
         while (*p == ' ' || *p == '\t') ++p;
-        if (*p == '\0') break;
-        char tok[CSS_TOK_MAX];
-        size_t k = 0;
-        while (*p != '\0' && *p != ' ' && *p != '\t' && k + 1 < sizeof tok) tok[k++] = *p++;
-        tok[k] = '\0';
-        if (csel_ci_eq(tok, "light")) return CSS_CSH_LIGHT;
-        if (csel_ci_eq(tok, "dark"))  return CSS_CSH_DARK;
+        size_t n = strcspn(p, " \t");
+        if (n == 5 && csel_span_eq(p, "light", 5, 1)) light = 1;
+        if (n == 4 && csel_span_eq(p, "dark", 4, 1)) dark = 1;
+        p += n;
     }
-    return -1;
+    return light && dark ? CSS_CSH_BOTH : light ? CSS_CSH_LIGHT : dark ? CSS_CSH_DARK : -1;
 }
 /* accent-color: auto -> CSS_LEN_AUTO; color -> 0xRRGGBB; -1 unknown. */
 int interp_accent_color(const char *v) {
@@ -722,11 +718,11 @@ int interp_mix_blend_mode(const char *v) {
  * CSS_OBJPOS_PACK value or -1. One value sets one axis and centres the other;
  * with two, a vertical keyword first (or a horizontal one second) swaps the axes. */
 int interp_object_pos(const char *v) {
-    char t[2][CSS_TOK_MAX];
+    char t[2][CSS_VAL_TOK_MAX];
     const char *q = v;
     int n = 0;
     while (n < 2 && next_ws_token(&q, t[n], sizeof t[n])) ++n;
-    char extra[CSS_TOK_MAX];
+    char extra[CSS_VAL_TOK_MAX];
     if (n == 0 || next_ws_token(&q, extra, sizeof extra)) return -1;
     /* axis: 1 = horizontal only, 2 = vertical only, 0 = either. */
     int pm[2], axis[2];
@@ -739,7 +735,7 @@ int interp_object_pos(const char *v) {
         else {
             size_t len = strlen(t[i]);
             if (len < 2 || t[i][len - 1] != '%') return -1;
-            char num[CSS_TOK_MAX];
+            char num[CSS_VAL_TOK_MAX];
             memcpy(num, t[i], len - 1);
             num[len - 1] = '\0';
             char *end = NULL;
@@ -911,8 +907,7 @@ static int parse_one_decl(const char *s, size_t n, css_decl *dst, int cap,
             char v[CSS_URL_MAX];
             if (copy_trim(s, c + 1, n, v, sizeof v) == (size_t)-1) return 0;
             int imp = strip_important(v);
-            size_t vl = strlen(v);
-            if (vl == 0) return 0;
+            size_t vl = strlen(v);               /* 0 is a value: `--x: ;` */
             int idx = raw_add(rawsh, s + a, b - a, v, vl);
             if (idx < 0) return 0;
             memset(&dst[0], 0, sizeof dst[0]);
@@ -952,7 +947,13 @@ static int parse_one_decl(const char *s, size_t n, css_decl *dst, int cap,
              * element's own cascade may still resolve it, so it is not a drop;
              * without one it is invalid at computed-value time (CSS Variables 1). */
             if (!marker) drop_record(log, prop, val, CSS_DROP_BAD_VALUE);
-            return marker;
+            int inner = 0;
+            int nu = (cap > marker) ? interpret_prop(prop, "unset", dst + marker, cap - marker, urltab, nurl, urlcap,
+                                                     contenttab, ncontent, contentcap, &inner) : 0;
+            for (int k = 0; k < nu; ++k) dst[marker + k].important = important;
+            if (nu < 0) nu = 0;
+            if (marker) dst[0].span = nu;
+            return marker + nu;
         }
         use_val = resolved;
     } else if (csel_substr(val, "env(", 1)) {
@@ -997,6 +998,9 @@ static int parse_one_decl(const char *s, size_t n, css_decl *dst, int cap,
     if (nw == 0) {
         drop_record(log, prop, use_val,
                     known ? CSS_DROP_BAD_VALUE : CSS_DROP_UNKNOWN_PROP);
+        if (use_val == resolved && known && cap > marker)   /* it came from a var(): unset, not dropped */
+            nw = interpret_prop(prop, "unset", dst + marker, cap - marker, urltab, nurl, urlcap,
+                                contenttab, ncontent, contentcap, &known);
     }
     for (int i = 0; i < nw; ++i) dst[marker + i].important = important;
     if (marker) dst[0].span = nw;
@@ -1262,8 +1266,26 @@ static int at_keyword(const char *s, size_t i, size_t n, const char *kw) {
  * property interpreter accepts it (a var() value only needs a known property --
  * it is valid at parse time). Scratch pools with zero capacity make a url() or a
  * content string fail closed without being stored anywhere. */
+/* A page asks `@supports (-webkit-touch-callout: none)` to know which browser it is in, so a prefixed name is
+ * supported only where Firefox takes it (its -webkit- aliases and its own -moz- names). */
+static int prefixed_elsewhere(const char *prop) {
+    static const char *const ALIAS[] = {
+        "align-", "animation", "appearance", "backface-visibility", "background-", "border-", "box-align",
+        "box-direction", "box-flex", "box-ordinal-group", "box-orient", "box-pack", "box-shadow", "box-sizing",
+        "clip-path", "filter", "flex", "font-feature-settings", "justify-content", "line-clamp", "mask", "order",
+        "perspective", "text-fill-color", "text-security", "text-size-adjust", "text-stroke", "transform",
+        "transition", "user-select",
+    };
+    if (prop[0] != '-' || prop[1] == '-' || strncmp(prop, "-moz-", 5) == 0) return 0;
+    if (strncmp(prop, "-webkit-", 8) != 0) return 1;
+    for (size_t i = 0; i < sizeof ALIAS / sizeof *ALIAS; ++i)
+        if (strncmp(prop + 8, ALIAS[i], strlen(ALIAS[i])) == 0) return 0;
+    return 1;
+}
+
 static int supports_decl_ok(void *ctx, const char *prop, const char *val) {
     (void)ctx;
+    if (prefixed_elsewhere(prop)) return 0;
     css_decl tmp[CSS_DECL_SLOTS_MIN];
     memset(tmp, 0, sizeof tmp);
     size_t nurl = 0, ncontent = 0;
@@ -1758,11 +1780,16 @@ void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
                                         kbg = kdecls[dd].ival;
                                     else if (p == P_COLOR)
                                         kfg = kdecls[dd].ival;
-                                    else if (p == P_TRANSFORM_TX) ktx = kdecls[dd].ival;
-                                    else if (p == P_TRANSFORM_TY) kty = kdecls[dd].ival;
-                                    else if (p == P_TRANSFORM_SX) ksx = kdecls[dd].ival;
-                                    else if (p == P_TRANSFORM_SY) ksy = kdecls[dd].ival;
-                                    else if (p == P_TRANSFORM_ROTATE) krot = kdecls[dd].ival;
+                                    else if (kdecls[dd].ival != CSS_LEN_UNSET && (p == P_TRANSFORM_TX || p == P_INDIV_TX))
+                                        ktx = kdecls[dd].ival;
+                                    else if (kdecls[dd].ival != CSS_LEN_UNSET && (p == P_TRANSFORM_TY || p == P_INDIV_TY))
+                                        kty = kdecls[dd].ival;
+                                    else if (kdecls[dd].ival != CSS_LEN_UNSET && (p == P_TRANSFORM_SX || p == P_INDIV_SX))
+                                        ksx = kdecls[dd].ival;
+                                    else if (kdecls[dd].ival != CSS_LEN_UNSET && (p == P_TRANSFORM_SY || p == P_INDIV_SY))
+                                        ksy = kdecls[dd].ival;
+                                    else if (kdecls[dd].ival != CSS_LEN_UNSET && (p == P_TRANSFORM_ROTATE || p == P_INDIV_ROTATE))
+                                        krot = kdecls[dd].ival;
                                 }
                                 int kfi = sh->nkeyframes;
                                 sh->keyframes[kfi].stops[nst].pct = pct;

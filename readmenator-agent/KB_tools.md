@@ -19,6 +19,11 @@
   - `cstr` (function, line 25) `def cstr(s)`
   - `main` (function, line 29) `def main()`
 
+## tools/emoji_table.js
+- Doc: Prints src/emoji_pres.inc: the ranges with the Unicode property Emoji_Presentation (make...
+- Layer: utility
+- Language: js
+
 ## tools/fbench.py
 - Doc: fbench -- turn the PNG pairs `make parity` leaves behind into something you can act on.
 - Layer: utility
@@ -35,6 +40,14 @@
   - `publish_timing` (function, line 171) `def publish_timing(rows)`
   - `timing` (function, line 193) `def timing(names, runs, readme)`
   - `main` (function, line 227) `def main()`
+
+## tools/ffbreaks.py
+- Doc: ffbreaks -- where Firefox may break a line, as a fixture for tests/test_line_break.c.
+- Layer: utility
+- Language: py
+- Symbols:
+  - `samples` (function, line 55) `def samples()`
+  - `main` (function, line 68) `def main()`
 
 ## tools/ffgeom.py
 - Doc: ffgeom -- Firefox geometry as TEXT, no image reading.
@@ -106,7 +119,9 @@
 - Language: py
 - Symbols:
   - `xdo` (function, line 47) `def xdo(env)`
-  - `main` (function, line 52) `def main()`
+  - `drag` (function, line 52) `def drag(xenv, spec)`
+  - `act` (function, line 64) `def act(xenv, spec)`
+  - `main` (function, line 89) `def main()`
 - Depends on: `tools/guitime.py`
 
 ## tools/guistall.py

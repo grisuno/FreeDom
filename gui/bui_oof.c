@@ -334,7 +334,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
             double wbasis = ctx_w;
             if (bb->float_oid >= 0 && bb->float_oid != bb->float_id &&
                 founder_key != bb->float_oid) {   /* inside the outer's own column ctx_w IS it */
-                double ow = bx_width_cap(bb->float_ow, bb->float_ow_pct, ctx_w);
+                double ow = float_content_w(doc, bb->float_obox, bb->float_ow, bb->float_ow_pct, ctx_w);
                 if (ow > 0.0) wbasis = ow;
             }
             /* Only a DECLARED width sizes a float; a max-width alone is a ceiling on
@@ -347,7 +347,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
              * founder has no text of its own (a `nav{float:left;width:70%}` whose
              * content is a list): without it the float looked width-less and
              * shrink-wrapped, and every ancestor wrapper shrank with it. */
-            double fc = bx_width_cap(bb->float_w, bb->float_w_pct, wbasis);
+            double fc = float_declared_w(doc, bb->float_box, bb->float_w, bb->float_w_pct, wbasis);
             if (fc > founder_cap) {
                 founder_cap = fc;
                 founder_quant = (bb->float_w_pct != 0) ? 0.0005 * wbasis : 0.0;
@@ -521,6 +521,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
      * indices are non-decreasing). */
     double row_top = 0.0;
     double row_h = 0.0;
+    double itop[BT_MAX_CHILDREN], ih[BT_MAX_CHILDREN];
     size_t cur_row = 0;
     for (size_t j = 0; j < g; ++j) {
         if (outrow[j] != cur_row) {
@@ -709,6 +710,8 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
         /* ...and the last block's bottom margin stays inside the float. */
         if (si.prev_bottom > 0.0) si.cur_top += si.prev_bottom;
         if (si.cur_top > row_h) row_h = si.cur_top;
+        itop[j] = row_top;
+        ih[j] = si.cur_top;
         for (size_t r = sr; r < L->nrow; ++r) {
             L->rows[r].top += base_top + row_top;
             /* ADD, not assign: a plain flowed row is emitted at column-local x_off 0
@@ -732,24 +735,29 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
          * item's delta, exactly like its rows and boxes. */
         oof_static_shift(L, oof0, ctx_left + outx[j], base_top + row_top);
     }
-    /* A single float on a single row must NOT push the following content down: it
-     * shortens the line boxes beside it (CSS 2.1 §9.5). Register the exclusion and
-     * leave cur_top at the band's top, so the next paragraph flows alongside and
-     * widens again below the float. Multi-item / multi-row bands keep advancing
-     * exactly as before, which is what keeps the two-column era layout (Slashdot,
-     * 960.gs) byte-identical. spec/float.md §6b.3. */
-    if (g == 1 && cur_row == 0 && row_h > 0.0 && s->nfloats < RC_FLOAT_MAX) {
-        fx_float_rect *fr = &s->floats[s->nfloats++];
-        fr->top    = base_top;
-        fr->bottom = base_top + row_h;
-        /* The INNER edge the float steals, in the band context's coordinates: past
-         * its right side for a left float, its left side for a right float. Those
-         * are OUTER (margin) edges (fx_float_rect contract): outx is the border x,
-         * so the right outer edge adds the right margin and the left outer edge
-         * takes back the left one. Zero margins answer exactly the old formula. */
-        fr->edge   = ctx_left + ((side[0] == 1) ? outx[0] - fmls[0]
-                                                : outx[0] + width[0] + fmrs[0]);
-        fr->side   = side[0];
+    /* Floats must NOT push the following content down: they shorten the line boxes beside them
+     * (CSS 2.1 9.5). Register each exclusion and leave cur_top at the band's top, so the next
+     * paragraph flows alongside and widens again below. Where the caller cannot flow beside
+     * several (float_many 0), a band of more than one keeps advancing. spec/float.md 6b.3. */
+    if (((g == 1 && cur_row == 0) || s->float_many) && row_top + row_h > 0.0 &&
+        g <= (size_t)(RC_FLOAT_MAX - s->nfloats)) {
+        for (size_t j = 0; j < g; ++j) {
+            if (ih[j] <= 0.0) continue;
+            double omt = 0.0, omb = 0.0;
+            if (g > 1) block_margins(th, rd_at(doc, gstart[j]), ctx_w, &omt, &omb);
+            if (g > 1 && float_leads_with_child(doc, rd_at(doc, gstart[j]))) omb = 0.0;
+            fx_float_rect *fr = &s->floats[s->nfloats++];
+            fr->top    = base_top + itop[j];
+            fr->bottom = fr->top + ih[j] + omb;
+            /* The INNER edge the float steals, in the band context's coordinates: past
+             * its right side for a left float, its left side for a right float. Those
+             * are OUTER (margin) edges (fx_float_rect contract): outx is the border x,
+             * so the right outer edge adds the right margin and the left outer edge
+             * takes back the left one. Zero margins answer exactly the old formula. */
+            fr->edge   = ctx_left + ((side[j] == 1) ? outx[j] - fmls[j]
+                                                    : outx[j] + width[j] + fmrs[j]);
+            fr->side   = side[j];
+        }
         s->float_depth = s->box_depth;
         s->float_avail = content_w;
         s->cur_top = base_top;
@@ -777,6 +785,62 @@ int runs_share_float(const rd_doc *doc, size_t i, size_t j, int fid) {
     return text;
 }
 
+/* One floated element makes up the whole band [i, j). */
+static int band_is_one_float(const rd_doc *doc, size_t i, size_t j) {
+    int fid = rd_at(doc, i)->float_id;
+    for (size_t k = i; k < j; ++k) {
+        const rd_block *bk = rd_at(doc, k);
+        if (bk->float_id != fid && !block_leaves_flow(doc, bk) && !blank_gap_run(bk)) return 0;
+    }
+    return 1;
+}
+
+/* The float of block b goes under every live one, which keep shortening the lines beside them. */
+static int float_goes_under(const rc_state *s, const rd_block *b) {
+    int right = b->float_side == CSS_FLOAT_RIGHT;
+    if (s->nfloats <= s->float_base || s->nfloats >= RC_FLOAT_MAX) return 0;
+    if (b->float_clear == CSS_CLEAR_BOTH) return 1;
+    for (int f = s->float_base; f < s->nfloats; ++f)
+        if ((s->floats[f].side == 1) != right) return 0;
+    return 1;
+}
+
+/* Box `id` or one it is in, not open yet, is a formatting context of its own. */
+static int opens_bfc(const rd_doc *doc, const rc_state *s, int id) {
+    int open = (s->box_depth > 0) ? s->box_stack[s->box_depth - 1].block_id : -1;
+    for (int guard = 0; id >= 0 && id != open && guard < RC_BOX_STACK_MAX; ++guard) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)id);
+        if (d == NULL) return 0;
+        if (d->holds_floats >= 2) return 1;
+        id = d->parent_id;
+    }
+    return 0;
+}
+
+/* The rect of container cid (runs [i, j)), which has no box of its own, beside the live floats: a
+ * formatting context does not overlap them (CSS 2.1 9.5), so it takes the room they leave, or goes
+ * below when a table cannot be that narrow. */
+static void float_room(cairo_t *cr, const browser_window *w, rc_state *s, const ui_theme *th,
+                       const rd_doc *doc, size_t i, size_t j, int cid, double *left, double *wide) {
+    const pv_cont_def *cd = rd_cont_at(doc, (size_t)cid);
+    double need = RC_FLOAT_FIT_MIN;
+    if (cd != NULL && cd->is_table && cr != NULL)
+        (void)table_solve(cr, w, th, doc, i, j, cid, -1, *wide, -1.0, NULL, &need, NULL, 0);
+    for (int guard = 0; guard <= RC_FLOAT_MAX; ++guard) {
+        double fl, fr, y = s->cur_top + s->pending_gap;
+        rc_float_band(s, y, RC_FLOAT_STRUT, *left, *wide, &fl, &fr);
+        if (fl + fr <= 0.0) return;
+        if (*wide - fl - fr >= need) {
+            *left += fl;
+            *wide -= fl + fr;
+            return;
+        }
+        double next = rc_float_next(s, y);
+        if (next <= y) return;
+        s->cur_top = next - s->pending_gap;
+    }
+}
+
 void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                        rc_layout *L) {
     const rd_doc *doc = w->doc;
@@ -787,11 +851,14 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
     s.bg_rgb = -1;  /* 0 is opaque black; no background until a block sets one */
     /* s.box_depth starts 0 (memset): no open box -> default flat flow. */
     s.col_founder_set = doc->float_view;
+    s.float_many = 1;
     s.col_founder_box = doc->oof_view_root - 1;
     /* The root top inset (UA body margin, rd_doc.root_m) is a margin left behind
      * above the first block: it collapses with that block's own margin-top
      * (CSS 2.1 8.3.1; the body has no border or padding of its own here). */
     s.prev_bottom = (double)doc->root_m[0];
+    /* The root element's own margin never collapses with what is inside it. */
+    if (doc->html_margin_top > 0) s.cur_top = (double)doc->html_margin_top;
     /* Pull-up pre-pass (spec/float.md §7d.2): the set of outermost float
      * founder ids in the whole document. A band whose groups name one of
      * these — directly (its own id) or via float_oid — belongs to that outer
@@ -911,8 +978,8 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
              * author margin to give (a margin alone makes a box). */
             {
                 const pv_cont_def *rcd = rd_cont_at(doc, (size_t)rootc);
-                if (rcd != NULL && rcd->node_id != DOM_NODE_NONE
-                    && b->block_node != DOM_NODE_NONE && b->block_node != rcd->node_id) {
+                if (rcd != NULL && rcd->node_id != DOM_NODE_NONE && b->block_node != rcd->node_id
+                    && (b->block_node != DOM_NODE_NONE || rcd->box_id >= 0)) {
                     mt = 0.0;
                     mb = 0.0;
                 }
@@ -933,15 +1000,10 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
              * threw both away. The box is left OPEN: the next block's reconcile (or
              * close_all_boxes at the end) finalizes its height, so it wraps the whole
              * container. */
-            /* A flex/grid container establishes its own formatting context, so it
-             * goes BELOW any live float rather than flowing beside it. A
-             * source-later container likewise goes below pulled columns:
-             * flush first (no-op when nothing is deferred). */
-            /* The open line beside the float is committed where it is BEFORE the
-             * float context ends -- clearing first moved it to the float bottom. */
+            /* A source-later container goes below pulled columns: flush first (no-op when
+             * nothing is deferred). The live floats stay: it sits beside them (float_room). */
             flush_line(L, &s, th);
             defer_flush(cr, w, L, &s, th, content_w, doc, &df);
-            rc_float_clear(&s);
             int cbox = container_box_of(doc, i, j, rootc);
             /* A synthesised table grid stamps no container box, so container_box_of
              * finds none and every open box would be closed -- the table then starts
@@ -964,6 +1026,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             double in_l, in_w;
             rc_box_context(&s, content_w, &in_l, &in_w);
             if (cbox < 0 || cbox_was_open) s.pending_gap = bf_collapse(s.prev_bottom, mt);
+            if (s.nfloats > s.float_base) float_room(cr, w, &s, th, doc, i, j, rootc, &in_l, &in_w);
             s.indent_px = in_l;   /* degrade paths flow through the same rect */
             layout_container(cr, w, L, &s, th, in_l, in_w, doc, i, j, rootc);
             s.indent_px = 0.0;
@@ -994,8 +1057,14 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
         if (b->float_clear != 0 && b->float_id < 0 && b->block_break) {
             flush_line(L, &s, th);
             defer_flush(cr, w, L, &s, th, content_w, doc, &df);
+            /* The boxes it is outside of end above it: the clearance is not their height. */
+            while (b->block_id >= 0 && s.box_depth > 0 &&
+                   !box_path_has(doc, b->block_id, s.box_stack[s.box_depth - 1].block_id))
+                close_top_box(L, &s, th);
             const pv_box_def *own = b->block_id >= 0 ? rd_box_at(doc, (size_t)b->block_id) : NULL;
-            if (own == NULL || own->clear == 0) {   /* else its box clears, when it opens */
+            /* Else its box clears, when it opens; and the floats outside a formatting context about
+             * to open are not those its content clears (CSS 2.1 9.5.2). */
+            if ((own == NULL || own->clear == 0) && !opens_bfc(doc, &s, b->block_id)) {
                 double cmt, cmb;
                 block_margins(th, b, content_w, &cmt, &cmb);
                 (void)rc_float_clear_side(&s, b->float_clear, bf_collapse(s.prev_bottom, cmt));
@@ -1012,6 +1081,8 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
         if (b->float_id >= 0) {
             size_t j = i + 1;
             int outer_key = defer_key_block(b);
+            size_t joined = i + 1;           /* past the last float taken: white space and out-of-flow
+                                              * blocks before a float of another wrapper are not the band's */
             int mid_line = !b->block_break && s.line_open && L->nfrag > s.line_first;
             while (j < rd_count(doc)) {
                 const rd_block *bj = rd_at(doc, j);
@@ -1029,7 +1100,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                 /* A float met in mid-line shares nothing with those of the next block. */
                 if (mid_line && bj->block_break && bj->float_id != b->float_id) break;
                 /* The rest of a float that holds floats: never cut by what is inside it. */
-                if (outer_key == defer_key_block(bj)) { ++j; continue; }
+                if (outer_key == defer_key_block(bj)) { joined = ++j; continue; }
                 outer_key = defer_key_block(bj);
                 /* `clear` is a property of the ELEMENT, and page_view stamps it on
                  * every run of that element's subtree. A run that continues the
@@ -1047,9 +1118,9 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                  * founders' parent boxes; unknown (a founder with no box) joins as before. */
                 {
                     int pa = band_parent_box(doc, b), pb2 = band_parent_box(doc, bj);
-                    if (pa != -2 && pb2 != -2 && pa != pb2) break;
+                    if (pa != -2 && pb2 != -2 && pa != pb2) { j = joined; break; }
                 }
-                ++j;
+                joined = ++j;
             }
             if (!b->block_break && float_beside_line(cr, w, L, &s, th, content_w, doc, i, j)) {
                 i = j - 1;
@@ -1070,6 +1141,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                     flush_line(L, &s, th);
                     defer_flush(cr, w, L, &s, th, content_w, doc, &df);
                 }
+                int waiting = df.n;
                 int nkeys = defer_split(&df, doc, i, j, douter, dnouter);
                 if (nkeys > 0) {
                     /* The band's wrapper boxes (a white page panel, a padded container)
@@ -1086,6 +1158,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                         if (!founder)
                             reconcile_boxes(cr, w, L, &s, th, doc, content_w, shared, i);
                     }
+                    if (waiting == 0) defer_anchor_floor(&df, L, &s, doc, band_shared_box(doc, &s, i, j));
                     if (df.flush_now) {
                         flush_line(L, &s, th);
                         df.anchor_top = s.cur_top;
@@ -1104,16 +1177,35 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
              * as they always have (spec/float.md §6b.3). The line still open beside
              * the previous float is committed first, at its own top. */
             flush_line(L, &s, th);
-            rc_float_clear(&s);
+            int lone = band_is_one_float(doc, i, j);
+            int under = lone && float_goes_under(&s, b);
+            if (!under) rc_float_clear(&s);
             int shared = band_shared_box(doc, &s, i, j);
             reconcile_boxes(cr, w, L, &s, th, doc, content_w, shared, i);
             double mt, mb;
             block_margins(th, b, content_w, &mt, &mb);
             if (float_leads_with_child(doc, b)) mt = mb = 0.0;
-            s.pending_gap = bf_collapse(s.prev_bottom, mt);
+            /* A float's margins never collapse, and the flow it is met in stays where it was. */
+            double flow_top = s.cur_top;
+            int nf = s.nfloats;
+            s.pending_gap = lone ? s.prev_bottom + mt : bf_collapse(s.prev_bottom, mt);
+            if (under) {
+                double low = rc_float_bottom(&s);
+                if (low > s.cur_top + s.prev_bottom) { s.cur_top = low; s.pending_gap = mt; }
+            }
             layout_float_band(cr, w, L, &s, th, content_w, doc, i, j, shared,
                               -1, 0, 0, 0, 0);
-            s.prev_bottom = mb;
+            if (lone && s.nfloats == nf + 1) {
+                s.floats[nf].bottom += mb;
+                s.cur_top = flow_top;
+            } else if (s.nfloats > nf) {
+                s.cur_top = flow_top;
+            } else {
+                rc_float_clear(&s);
+                s.prev_bottom = mb;
+                s.band_flow = flow_top;
+                s.band_end = s.cur_top + mb;
+            }
             i = j - 1;  /* the loop's ++i moves past the band */
             continue;
         }

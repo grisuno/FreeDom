@@ -8,7 +8,9 @@
 
 #include "js_dom.h"
 #include "js_location_internal.h"
+#include "scroll_req.h"
 
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -263,6 +265,31 @@ int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N]) {
     JS_FreeValue(jsctx, r);
     if (!present) for (unsigned i = 0; i < JD_SCROLL_N; ++i) out[i] = 0.0;
     return present;
+}
+
+static const char JD_TAKE_INNER[] =
+    "(typeof __takeInner==='function')?__takeInner():null";
+
+size_t jd_take_inner_scroll(js_context *ctx, int32_t *out, size_t cap) {
+    JSContext *jsctx = (ctx != NULL && out != NULL) ? (JSContext *)js_context_raw(ctx) : NULL;
+    if (jsctx == NULL) return 0;
+    JSValue r = jn_host_eval(jsctx, JD_TAKE_INNER, sizeof JD_TAKE_INNER - 1, "<take-inner>");
+    size_t n = 0;
+    while (JS_IsObject(r) && n + 2 <= cap) {
+        double d[2] = { 0.0, 0.0 };
+        int ok = 1;
+        for (uint32_t k = 0; k < 2; ++k) {
+            JSValue v = JS_GetPropertyUint32(jsctx, r, (uint32_t)n + k);
+            ok = ok && JS_IsNumber(v) && JS_ToFloat64(jsctx, &d[k], v) == 0;
+            JS_FreeValue(jsctx, v);
+        }
+        if (!ok || !(d[0] > 0.0) || d[0] > (double)INT32_MAX || !(d[1] >= 0.0)) break;
+        out[n++] = (int32_t)d[0];
+        out[n++] = (int32_t)lround(fmin(d[1], (double)SRQ_MAX_COORD));
+    }
+    if (JS_IsException(r)) JS_FreeValue(jsctx, JS_GetException(jsctx));
+    JS_FreeValue(jsctx, r);
+    return n;
 }
 
 /* Serialises and clears globalThis.__histOps (["P"|"R", url] pairs) into

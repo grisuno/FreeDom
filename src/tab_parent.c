@@ -388,12 +388,13 @@ static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout) {
         }
         d[len] = '\0';
         bytes += len;
-        int ext_ok = kind == TAB_WS_EXT_MSG && id >= 0 && id < 64 && ((t->ext_mask >> id) & 1u);
-        if (!ext_ok && (kind < TAB_WS_OPEN || kind > TAB_WS_FORM_POST || !t->last_net_granted)) {
+        int ext_ok = kind == TAB_WS_EXT_MSG && id >= 0 && id < 64 && (((t->ext_mask | t->ext_injected) >> id) & 1u);
+        if (!ext_ok && (((kind < TAB_WS_OPEN || kind > TAB_WS_FORM_POST) && kind != TAB_WS_CLIPBOARD) || !t->last_net_granted)) {
             free(d);
             continue;
         }
         ops[k].kind = kind; ops[k].id = id; ops[k].data = d; ops[k].len = len;
+        ops[k].injected = ext_ok && ((t->ext_injected >> id) & 1u);
         ++k;
     }
     if (k == 0) { free(ops); return TAB_OK; }
@@ -570,6 +571,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
         tab_refresh_alive(t);
         return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
     }
+    t->ext_injected = 0;
     t->ext_mask = wx_bundle_ext_mask(t->ext_in, t->ext_in_len);
     tab_set_extensions(t, NULL, 0);   /* one load only: never reaches another document */
 
@@ -1473,9 +1475,11 @@ static tab_status do_ws_event(tab *t, int id, int kind, int code, const char *da
                         tab_page *out) {
     if (t == NULL || out == NULL || (data == NULL && len != 0)) return TAB_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
-    if (len > TAB_MAX_WS_MSG) return TAB_ERR_TOO_LARGE;
+    if (len > (kind == TAB_WSE_EXT_MSG ? JX_MAX_DELIVER : TAB_MAX_WS_MSG)) return TAB_ERR_TOO_LARGE;
     tab_refresh_alive(t);
     if (!t->alive) return TAB_ERR_DEAD;
+    if (kind == TAB_WSE_EXT_MSG && id >= 0 && id < 64 && len > 2 && data[0] == 'i' && data[1] == '\t')
+        t->ext_injected |= (uint64_t)1 << id;   /* the parent's injection is the grant */
     uint8_t op = OP_WS_EVENT;
     int32_t a[3] = { (int32_t)id, (int32_t)kind, (int32_t)code };
     if (write_op(t, op) != 0

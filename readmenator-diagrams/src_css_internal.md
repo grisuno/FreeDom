@@ -1,15 +1,17 @@
 # src: css_internal
 
-src: css_internal groups 72 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
+src: css_internal groups 81 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
 
 ```mermaid
 graph LR
     fuzz["fuzz"]
+    gui["gui"]
     include["include"]
     src["src"]
     tests["tests"]
     fuzz -- "calls into" --> include
     fuzz -- "calls into" --> src
+    gui -- "depends on" --> include
     include -- "calls into" --> src
     src -- "calls into" --> include
     src -- "calls into" --> tests
@@ -19,26 +21,33 @@ graph LR
 
 ## fuzz (3.1)
 
-fuzz groups 4 files (c) around fuzz_root_match, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput, there, LLVMFuzzerTestOneInput. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
+fuzz groups 5 files (c) around NEXT, SIDE, fuzz_root_match, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
 
-## include (3.2)
+## gui (3.2)
 
-include groups 21 files (h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. cx_style: A box's resolved style, in the SAME value-spaces as css.h: position uses...
+gui groups 1 files (c) around valign_note_frag, valign_extend_line, valign_place_line, valign_half_ex, valign_raise_atom. Freedom - vertical-align inside one line box (CSS 2.1 10.8.1, spec/page_view.md).
 
-## src (3.3)
+## include (3.3)
 
-src groups 29 files (c, h) around FREEDOM_CSS_INTERNAL_H, CSS_INIT_SELS, CSS_INIT_DECLS, emit, CSS_DECL_SLOTS_MIN. layout_block: Block container: stack non-none children vertically, collapsing each...
+include groups 22 files (h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. conflict resolution of the collapsing border model (CSS 2.1 17.6.2).
 
-## tests (3.4)
+## src (3.4)
 
-tests groups 18 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_isolation, test_sc_transform, test_sc_positioned_z. test_sort_matches_zindex_only_ordering: The positioned subset the painter already...
+src groups 34 files (c, h) around FREEDOM_CSS_INTERNAL_H, CSS_INIT_SELS, CSS_INIT_DECLS, emit, CSS_DECL_SLOTS_MIN. see border_collapse.h and spec/border_collapse.md.
+
+## tests (3.5)
+
+tests groups 19 files (c) around line, cell, test_winner, test_shared_once, test_table_frame. spec/border_collapse.md.
 
 **Files**:
 
+- fuzz/fuzz_border_collapse.c
 - fuzz/fuzz_css.c
 - fuzz/fuzz_css_counter.c
 - fuzz/fuzz_css_nest.c
 - fuzz/fuzz_text_case.c
+- gui/bui_valign.c
+- include/border_collapse.h
 - include/compositor.h
 - include/css.h
 - include/css_atrule.h
@@ -60,6 +69,7 @@ tests groups 18 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_iso
 - include/flat_tree.h
 - include/pres_hints.h
 - include/text_case.h
+- src/border_collapse.c
 - src/box_tree.c
 - src/compositor.c
 - src/css.c
@@ -73,22 +83,27 @@ tests groups 18 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_iso
 - src/css_expand.c
 - src/css_expand_fx.c
 - src/css_gradient.c
+- src/css_has.c
 - src/css_index.c
 - src/css_internal.h
 - src/css_length.c
 - src/css_mask.c
 - src/css_mq.c
 - src/css_nest.c
+- src/css_number.c
 - src/css_rebase.c
 - src/css_select.c
 - src/css_text.c
+- src/css_transform.c
 - src/css_values.c
 - src/css_vars.c
 - src/dom.c
 - src/flat_tree.c
 - src/pres_hints.c
+- src/pv_collapse.c
 - src/pv_live.c
 - src/text_case.c
+- tests/test_border_collapse.c
 - tests/test_compositor.c
 - tests/test_css.c
 - tests/test_css_atrule.c

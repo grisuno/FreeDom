@@ -16,11 +16,8 @@ flowchart LR
     n_src_hostedit_c__he_rewrite(["he_rewrite"])
     n_src_hostedit_c__he_make_line(["he_make_line"])
     n_src_css_internal_h__emit["css_internal.emit"]
-    n_src_hostedit_c__he_cdn_kind(["he_cdn_kind"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_hostedit_c__he_rewrite --> n_src_hostedit_c__he_make_line
     n_src_hostedit_c__he_rewrite -.-> n_src_css_internal_h__emit
-    n_src_hostedit_c__he_cdn_kind -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Structs
@@ -160,7 +157,5 @@ he_cdn_kind_t he_cdn_kind(const char *url)
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `url` | `char *` |  |  |
-
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---

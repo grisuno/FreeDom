@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- ::before / ::after on hosts whose only children are elements (no text node of their own). -->
+<style>
+body{margin:10px;font:16px/24px sans-serif}
+p,div{margin:0 0 8px}
+.u a{position:relative;display:inline-flex}
+.u a::after{content:'';position:absolute;left:0;bottom:0;width:100%;height:2px;background:#222}
+.t a::after{content:' >'}
+.b a::before{content:'* '}
+.f{display:flex;gap:6px}
+.f::after{content:'end';background:#cde}
+.f::before{content:'start';background:#edc}
+.i a::after{content:'';display:inline-block;width:12px;height:12px;background:#c33}
+.k::after{content:'';display:block;height:6px;background:#393}
+.c::after{content:'';display:table;clear:both}
+.g{position:relative;width:200px}
+.g::before{content:'';position:absolute;inset:0;border:1px solid #36c}
+</style>
+<p class=u><a href="#"><span>underline</span></a></p>
+<p class=t><a href="#"><span>text after</span></a> next</p>
+<p class=b><a href="#"><span>text before</span></a> next</p>
+<div class=f><span>one</span><span>two</span></div>
+<p class=i><a href="#"><span>icon after</span></a> next</p>
+<div class=k><div>block after</div></div>
+<div class=c><div>clearfix</div></div>
+<div class=g><b>frame</b></div>
+<p class=t><a href="#"><b><i>nested</i></b></a><a href="#"><i>twice</i></a></p>

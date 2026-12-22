@@ -31,7 +31,7 @@ int vsc_document(const char *body, size_t blen, char *out, size_t outsz)
 
 Scans a body buffer for `.m3u8` (HLS) or `.mp4` (progressive) video URLs.
 
-Writes the first found URL into `out` (bounded by `outsz`). Prefers .m3u8 over .mp4. Returns 1 if found, 0 otherwise.
+Writes the first found URL into [`out`](src.web_request.c.md#out) (bounded by `outsz`). Prefers .m3u8 over .mp4. Returns 1 if found, 0 otherwise.
 
 **Parameters**
 

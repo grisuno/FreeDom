@@ -478,6 +478,23 @@ static void test_commit_keeps_entry(void **state) {
     browser_free(&bs);
 }
 
+static void test_redirect_moves_the_pending_entry(void **state) {
+    (void)state;
+    browser_state bs = {0};
+    assert_int_equal(browser_init(&bs), BROWSER_OK);
+    assert_int_equal(browser_redirect_entry(&bs, "https://b.test/"), BROWSER_ERR_NO_BACK);
+    nav(&bs, "https://a.test/");
+    assert_int_equal(browser_navigate(&bs, "https://b.test/?x"), BROWSER_OK);
+    assert_int_equal(browser_redirect_entry(&bs, "ftp://x/"), BROWSER_ERR_INVALID_URL);
+    assert_int_equal(browser_redirect_entry(&bs, "https://c.test/"), BROWSER_OK);
+    assert_int_equal(browser_has_pending(&bs), 1);
+    assert_string_equal(browser_current_url(&bs), "https://c.test/");
+    assert_string_equal(bs.url_bar, "https://c.test/");
+    assert_int_equal(browser_abort_pending(&bs), 1);
+    assert_string_equal(browser_current_url(&bs), "https://a.test/");
+    browser_free(&bs);
+}
+
 static void test_navigate_replaces_pending(void **state) {
     (void)state;
     browser_state bs = {0};
@@ -636,6 +653,7 @@ int main(void) {
         cmocka_unit_test(test_stop_restores_history),
         cmocka_unit_test(test_commit_keeps_entry),
         cmocka_unit_test(test_navigate_replaces_pending),
+        cmocka_unit_test(test_redirect_moves_the_pending_entry),
         cmocka_unit_test(test_multi_step_back_is_one_pending),
         cmocka_unit_test(test_pending_guards_push_state),
         cmocka_unit_test(test_entry_scroll),

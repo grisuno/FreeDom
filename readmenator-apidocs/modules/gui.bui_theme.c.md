@@ -54,7 +54,7 @@ The single source of truth for the look of the browser.
 
 ### `ui_theme_dark`
 
-`function` | [gui/bui_theme.c:91](../../gui/bui_theme.c#L91)
+`function` | [gui/bui_theme.c:92](../../gui/bui_theme.c#L92)
 
 ```c
 ui_theme ui_theme_dark(void)
@@ -76,7 +76,7 @@ Shares all the metrics (font sizes, spacing) with the default theme; only the co
 
 ### `ui_theme_sepia`
 
-`function` | [gui/bui_theme.c:137](../../gui/bui_theme.c#L137)
+`function` | [gui/bui_theme.c:138](../../gui/bui_theme.c#L138)
 
 ```c
 ui_theme ui_theme_sepia(void)
@@ -98,7 +98,7 @@ Shares all the metrics with the default theme; only the colours change.
 
 ### `ui_theme_for`
 
-`function` | [gui/bui_theme.c:189](../../gui/bui_theme.c#L189)
+`function` | [gui/bui_theme.c:190](../../gui/bui_theme.c#L190)
 
 ```c
 ui_theme ui_theme_for(int mode)
@@ -116,7 +116,7 @@ The single place that maps the theme mode to a palette.
 
 *Calls:* [`ui_theme_dark`](#ui_theme_dark), [`ui_theme_default`](#ui_theme_default), [`ui_theme_sepia`](#ui_theme_sepia)
 
-*Called by:* [`apply_theme`](gui.browser_ui.c.md#apply_theme), [`caller`](gui.bui_export.c.md#caller), [`ext_view_surface`](gui.bui_export.c.md#ext_view_surface), [`origin`](gui.bui_export.c.md#origin), [`ui_dump_layout`](gui.bui_export.c.md#ui_dump_layout), [`ui_render_png`](gui.bui_export.c.md#ui_render_png), [`frame_node_at`](gui.bui_hit.c.md#frame_node_at)
+*Called by:* [`apply_theme`](gui.browser_ui.c.md#apply_theme), [`caller`](gui.bui_export.c.md#caller), [`origin`](gui.bui_export.c.md#origin), [`ui_dump_layout`](gui.bui_export.c.md#ui_dump_layout), [`ui_render_png`](gui.bui_export.c.md#ui_render_png), [`frame_node_at`](gui.bui_hit.c.md#frame_node_at), [`pane_new`](gui.bui_pane.c.md#pane_new)
 
 ---
 
@@ -124,7 +124,7 @@ The single place that maps the theme mode to a palette.
 
 ### `rgb_from_packed`
 
-`function` | [gui/bui_theme.c:198](../../gui/bui_theme.c#L198)
+`function` | [gui/bui_theme.c:199](../../gui/bui_theme.c#L199)
 
 ```c
 ui_rgb rgb_from_packed(int packed)
@@ -142,7 +142,7 @@ Converts a packed 0xRRGGBB author color into a theme RGB triple.
 
 *Calls:* [`cc_unpack`](src.css_color.c.md#cc_unpack)
 
-*Called by:* [`set_rgb`](gui.bui_control.c.md#set_rgb), [`set_rgb`](gui.bui_control.c.md#set_rgb), [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row), [`block_text_style`](gui.bui_flow.c.md#block_text_style), [`set_packed_rgba`](gui.bui_load.c.md#set_packed_rgba), [`paint_box_decoration`](gui.bui_paint.c.md#paint_box_decoration), [`paint_content_row_ex`](gui.bui_paint.c.md#paint_content_row_ex), [`bui_pop_group_composite`](gui.bui_stack.c.md#bui_pop_group_composite)
+*Called by:* [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row), [`paint_doc_layout`](gui.bui_export.c.md#paint_doc_layout), [`block_text_style`](gui.bui_flow.c.md#block_text_style), [`set_packed_rgba`](gui.bui_load.c.md#set_packed_rgba), [`paint_box_decoration`](gui.bui_paint.c.md#paint_box_decoration), [`paint_content_row_ex`](gui.bui_paint.c.md#paint_content_row_ex), [`bui_pop_group_composite`](gui.bui_stack.c.md#bui_pop_group_composite)
 
 ---
 
@@ -150,7 +150,7 @@ Converts a packed 0xRRGGBB author color into a theme RGB triple.
 
 ### `set_rgb`
 
-`function` | [gui/bui_theme.c:203](../../gui/bui_theme.c#L203)
+`function` | [gui/bui_theme.c:204](../../gui/bui_theme.c#L204)
 
 ```c
 void set_rgb(cairo_t *cr, ui_rgb c)
@@ -165,6 +165,6 @@ void set_rgb(cairo_t *cr, ui_rgb c)
 | `cr` | `cairo_t *` |  |  |
 | `c` | `ui_rgb` |  |  |
 
-> **Inherited:** Documentation from [`set_rgb`](#set_rgb) (gui/browser_ui_internal.h:120).
+> **Inherited:** Documentation from [`set_rgb`](#set_rgb) (gui/browser_ui_internal.h:121).
 
 ---

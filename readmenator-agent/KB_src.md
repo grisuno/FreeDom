@@ -1,5 +1,5 @@
-# Subsystem: src (page 1 of 16)
-Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_src_p3.md), [KB_src_p4.md](KB_src_p4.md), [KB_src_p5.md](KB_src_p5.md), [KB_src_p6.md](KB_src_p6.md), [KB_src_p7.md](KB_src_p7.md), [KB_src_p8.md](KB_src_p8.md), [KB_src_p9.md](KB_src_p9.md), [KB_src_p10.md](KB_src_p10.md), [KB_src_p11.md](KB_src_p11.md), [KB_src_p12.md](KB_src_p12.md), [KB_src_p13.md](KB_src_p13.md), [KB_src_p14.md](KB_src_p14.md), [KB_src_p15.md](KB_src_p15.md), [KB_src_p16.md](KB_src_p16.md)
+# Subsystem: src (page 1 of 18)
+Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_src_p3.md), [KB_src_p4.md](KB_src_p4.md), [KB_src_p5.md](KB_src_p5.md), [KB_src_p6.md](KB_src_p6.md), [KB_src_p7.md](KB_src_p7.md), [KB_src_p8.md](KB_src_p8.md), [KB_src_p9.md](KB_src_p9.md), [KB_src_p10.md](KB_src_p10.md), [KB_src_p11.md](KB_src_p11.md), [KB_src_p12.md](KB_src_p12.md), [KB_src_p13.md](KB_src_p13.md), [KB_src_p14.md](KB_src_p14.md), [KB_src_p15.md](KB_src_p15.md), [KB_src_p16.md](KB_src_p16.md), [KB_src_p17.md](KB_src_p17.md), [KB_src_p18.md](KB_src_p18.md)
 
 ## src/about_page.c
 - Doc: match_ci: Length of the case-insensitive match of the literal lit at s, or 0 when s does not *...
@@ -107,6 +107,18 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
   - `bf_margins_adjoin` (function, line 35) `int bf_margins_adjoin(double border_px, double padding_px)`
 - Depends on: `include/block_flow.h`
 
+## src/border_collapse.c
+- Doc: see border_collapse.h and spec/border_collapse.md.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `style_rank` (function, line 8) `static int style_rank(int style)`
+  - `bcl_winner` (function, line 16) `bcl_side bcl_winner(bcl_side a, bcl_side b)`
+  - `share` (function, line 25) `static bcl_side share(bcl_side w, int first)`
+  - `whole` (function, line 32) `static bcl_side whole(bcl_side w)`
+  - `bcl_resolve` (function, line 36) `int bcl_resolve(bcl_cell *cells, size_t n, const bcl_side *rows, int nrows, int ncols, const bcl_...`
+- Depends on: `include/border_collapse.h`, `include/css.h`
+
 ## src/box_blur.c
 - Doc: box_recip: floor((sum + bw/2) / bw) without a division: m = floor(2^32 / bw) + 1 makes (n * m)...
 - Layer: utility
@@ -133,9 +145,11 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
   - `inside` (function, line 16) `static int inside(int box, int anc, const int *parent, size_t nparent)`
   - `smallest` (function, line 25) `static const bh_rect *smallest(const bh_rect *r, size_t n, double px, double py,
                 ...`
-  - `bh_pick_tree` (function, line 40) `dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,
+  - `bh_pick_rect` (function, line 40) `const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py,
+                   ...`
+  - `bh_pick_tree` (function, line 52) `dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,
                       ...`
-  - `bh_pick` (function, line 52) `dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)`
+  - `bh_pick` (function, line 58) `dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)`
 - Depends on: `include/box_hit.h`
 
 ## src/box_style.c
@@ -144,48 +158,48 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Language: c
 - Symbols:
   - `tag_row` (struct, line 61)
-  - `disp_row` (struct, line 241)
+  - `disp_row` (struct, line 244)
   - `is_ws` (function, line 31) `static int is_ws(char c)`
   - `copy_lower_trim` (function, line 37) `static int copy_lower_trim(const char *in, char *out, size_t out_size)`
   - `name_cmp` (function, line 50) `static int name_cmp(const void *key, const void *elem)`
   - `bx_default_for_tag` (function, line 163) `bx_box bx_default_for_tag(const char *tag)`
   - `bx_table_role_of` (function, line 171) `bx_table_role bx_table_role_of(const char *tag, css_display display)`
-  - `bx_ua_of_tag` (function, line 210) `bx_ua_tag bx_ua_of_tag(const char *tag)`
-  - `bx_default_for_ua` (function, line 219) `bx_box bx_default_for_ua(bx_ua_tag id)`
-  - `bx_block_ua_box` (function, line 225) `bx_box bx_block_ua_box(int heading_level, int in_list, bx_ua_tag ua)`
-  - `bx_parse_display` (function, line 261) `bx_status bx_parse_display(const char *token, bx_display *out)`
-  - `bx_inset_used` (function, line 273) `static double bx_inset_used(double v)`
-  - `bx_place` (function, line 277) `bx_hplace bx_place(double inset_l, double inset_r, double width_cap, int center,
+  - `bx_ua_of_tag` (function, line 213) `bx_ua_tag bx_ua_of_tag(const char *tag)`
+  - `bx_default_for_ua` (function, line 222) `bx_box bx_default_for_ua(bx_ua_tag id)`
+  - `bx_block_ua_box` (function, line 228) `bx_box bx_block_ua_box(int heading_level, int in_list, bx_ua_tag ua)`
+  - `bx_parse_display` (function, line 264) `bx_status bx_parse_display(const char *token, bx_display *out)`
+  - `bx_inset_used` (function, line 276) `static double bx_inset_used(double v)`
+  - `bx_place` (function, line 280) `bx_hplace bx_place(double inset_l, double inset_r, double width_cap, int center,
                 ...`
-  - `bx_width_cap` (function, line 294) `double bx_width_cap(int w_px, int w_pct, double avail_w)`
-  - `bx_width_cap2` (function, line 319) `double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w)`
-  - `bx_replaced_box` (function, line 327) `int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den,
+  - `bx_width_cap` (function, line 297) `double bx_width_cap(int w_px, int w_pct, double avail_w)`
+  - `bx_width_cap2` (function, line 322) `double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w)`
+  - `bx_replaced_box` (function, line 330) `int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den,
                     doub...`
-  - `bx_border_box_h` (function, line 341) `double bx_border_box_h(double declared_h, int border_box,
+  - `bx_border_box_h` (function, line 344) `double bx_border_box_h(double declared_h, int border_box,
                        double pad_t, do...`
-  - `bx_pct_block_size` (function, line 352) `double bx_pct_block_size(int px_val, int pct_pm, double cb_h)`
-  - `bx_definite_content_h` (function, line 358) `double bx_definite_content_h(double h, double min_h, double max_h,
+  - `bx_pct_block_size` (function, line 355) `double bx_pct_block_size(int px_val, int pct_pm, double cb_h)`
+  - `bx_definite_content_h` (function, line 361) `double bx_definite_content_h(double h, double min_h, double max_h,
                              i...`
-  - `bx_content_clipped` (function, line 367) `int bx_content_clipped(int overflow_x, int overflow_y)`
-  - `rel_auto` (function, line 373) `static int rel_auto(int px, int pct, double basis)`
-  - `bx_rel_shift` (function, line 378) `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis)`
-  - `bx_lp_px` (function, line 384) `double bx_lp_px(int px_val, int pct_pm, double basis)`
-  - `bx_content_cap` (function, line 395) `double bx_content_cap(double width_cap, int border_box,
+  - `bx_content_clipped` (function, line 370) `int bx_content_clipped(int overflow_x, int overflow_y)`
+  - `rel_auto` (function, line 376) `static int rel_auto(int px, int pct, double basis)`
+  - `bx_rel_shift` (function, line 381) `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis)`
+  - `bx_lp_px` (function, line 387) `double bx_lp_px(int px_val, int pct_pm, double basis)`
+  - `bx_content_cap` (function, line 398) `double bx_content_cap(double width_cap, int border_box,
                       double pad_l, doubl...`
-  - `bx_flex_min_clamp` (function, line 406) `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box,
+  - `bx_flex_min_clamp` (function, line 409) `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box,
                       ...`
-  - `bx_border_span` (function, line 413) `double bx_border_span(double width_cap, int border_box,
+  - `bx_border_span` (function, line 416) `double bx_border_span(double width_cap, int border_box,
                       double pad_l, doubl...`
-  - `bg_size_component` (function, line 425) `static double bg_size_component(int px_val, int pct_pm, double area)`
-  - `bx_background_layer` (function, line 432) `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h,
+  - `bg_size_component` (function, line 428) `static double bg_size_component(int px_val, int pct_pm, double area)`
+  - `bx_background_layer` (function, line 435) `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h,
                     ...`
-  - `bx_display_name` (function, line 471) `const char *bx_display_name(bx_display d)`
-  - `bx_flex_max_clamp` (function, line 484) `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box,
+  - `bx_display_name` (function, line 474) `const char *bx_display_name(bx_display d)`
+  - `bx_flex_max_clamp` (function, line 487) `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box,
                      ...`
-  - `bx_place_ex` (function, line 491) `bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center,
+  - `bx_place_ex` (function, line 494) `bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center,
              ...`
-  - `bx_line_height_px` (function, line 501) `double bx_line_height_px(int line_scale, double font_px)`
-  - `take` (function, line 301) `* caller has to take (Sizing 3 section 5.1), so to a resolver that only sums a * px and a percentage half they read...`
+  - `bx_line_height_px` (function, line 504) `double bx_line_height_px(int line_scale, double font_px)`
+  - `take` (function, line 304) `* caller has to take (Sizing 3 section 5.1), so to a resolver that only sums a * px and a percentage half they read...`
   - `BX_TAG_MAX` (macro, line 24) `#define BX_TAG_MAX`
   - `BX_DISPLAY_MAX` (macro, line 25) `#define BX_DISPLAY_MAX`
   - `BLOCK` (macro, line 67) `#define BLOCK`
@@ -203,7 +217,7 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
   - `T_CAP` (macro, line 80) `#define T_CAP`
   - `T_COL` (macro, line 81) `#define T_COL`
   - `TAG_N` (macro, line 161) `#define TAG_N`
-  - `DISP_N` (macro, line 259) `#define DISP_N`
+  - `DISP_N` (macro, line 262) `#define DISP_N`
 - Depends on: `include/box_style.h`
 
 ## src/box_tree.c
@@ -211,8 +225,8 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Layer: utility
 - Language: c
 - Symbols:
-  - `sc_chain` (struct, line 623)
-  - `len` (type_alias, line 622) `typedef struct sc_chain { uint16_t len;`
+  - `sc_chain` (struct, line 673)
+  - `len` (type_alias, line 672) `typedef struct sc_chain { uint16_t len;`
   - `layout_block` (function, line 40) `static bt_status layout_block(bt_node *node, bt_node *const *kids, size_t nk,
                    ...`
   - `height` (function, line 77) `* exactly that height (Flexbox 9.4 step 15).
@@ -226,45 +240,51 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
   - `swap_auto_margins` (function, line 199) `static void swap_auto_margins(bt_node *const *kids, size_t nk)`
   - `layout_flex` (function, line 207) `static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
                     ...`
-  - `layout_grid` (function, line 280) `static bt_status layout_grid(bt_node *node, bt_node *const *kids, size_t nk,
+  - `rows_packed` (function, line 237) `static int rows_packed(const bt_node *node)`
+  - `grid_size_rows` (function, line 242) `static void grid_size_rows(const bt_node *node, double *rowh, size_t nrows, double rgap)`
+  - `size_px` (function, line 289) `static double size_px(const bt_size *z, double area)`
+  - `grid_item_width` (function, line 293) `static double grid_item_width(const bt_node *k, double area)`
+  - `grid_item_shift` (function, line 303) `static double grid_item_shift(const bt_node *k, double slack)`
+  - `layout_grid` (function, line 309) `static bt_status layout_grid(bt_node *node, bt_node *const *kids, size_t nk,
                     ...`
-  - `layout_node` (function, line 420) `static bt_status layout_node(bt_node *node, double avail_w, unsigned depth)`
-  - `bt_layout` (function, line 465) `bt_status bt_layout(bt_node *root, double avail_w)`
-  - `tree_order` (function, line 507) `static void tree_order(const pv_box_def *boxes, size_t nbox, size_t *order)`
-  - `find_positioned_ancestor` (function, line 537) `static int find_positioned_ancestor(const pv_box_def *boxes, size_t nbox,
+  - `layout_node` (function, line 463) `static bt_status layout_node(bt_node *node, double avail_w, unsigned depth)`
+  - `bt_layout` (function, line 508) `bt_status bt_layout(bt_node *root, double avail_w)`
+  - `tree_order` (function, line 550) `static void tree_order(const pv_box_def *boxes, size_t nbox, size_t *order)`
+  - `find_positioned_ancestor` (function, line 580) `static int find_positioned_ancestor(const pv_box_def *boxes, size_t nbox,
                        ...`
-  - `resolve_inset` (function, line 557) `static double resolve_inset(int v, int pct_pm, double basis)`
-  - `inset_unset` (function, line 566) `static int inset_unset(int v, int pct_pm)`
-  - `bt_containing_block` (function, line 570) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
+  - `resolve_inset` (function, line 600) `static double resolve_inset(int v, int pct_pm, double basis)`
+  - `inset_unset` (function, line 609) `static int inset_unset(int v, int pct_pm)`
+  - `border_px` (function, line 613) `static double border_px(int w)`
+  - `bt_containing_block` (function, line 615) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
                         ...`
-  - `block` (function, line 581) `* true block (same flow neighbourhood), strictly better than zeros. NULL
+  - `block` (function, line 626) `* true block (same flow neighbourhood), strictly better than zeros. NULL
      * placed keeps lega...`
-  - `bt_resolve_positioning` (function, line 600) `bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
+  - `bt_resolve_positioning` (function, line 650) `bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
                           ...`
-  - `box_has_transform` (function, line 629) `static int box_has_transform(const pv_box_def *b)`
-  - `sc_forms` (function, line 636) `static int sc_forms(const pv_box_def *b)`
-  - `sc_chain_compare` (function, line 646) `static int sc_chain_compare(const sc_chain *a, const sc_chain *b, const cx_item *by_ref)`
-  - `nest_in_contexts` (function, line 655) `static void nest_in_contexts(const pv_box_def *boxes, size_t nbox, const bt_positioned *tmp,
+  - `box_has_transform` (function, line 679) `static int box_has_transform(const pv_box_def *b)`
+  - `sc_forms` (function, line 686) `static int sc_forms(const pv_box_def *b)`
+  - `sc_chain_compare` (function, line 696) `static int sc_chain_compare(const sc_chain *a, const sc_chain *b, const cx_item *by_ref)`
+  - `nest_in_contexts` (function, line 705) `static void nest_in_contexts(const pv_box_def *boxes, size_t nbox, const bt_positioned *tmp,
     ...`
-  - `bt_abs_auto_shift` (function, line 723) `double bt_abs_auto_shift(double avail, double size, int horizontal)`
-  - `bt_position_of` (function, line 730) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,
+  - `bt_abs_auto_shift` (function, line 773) `double bt_abs_auto_shift(double avail, double size, int horizontal)`
+  - `bt_position_of` (function, line 780) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,
                    const doubl...`
-  - `bt_resolve_positioning_ex` (function, line 797) `bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
+  - `bt_resolve_positioning_ex` (function, line 850) `bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
                        ...`
-  - `oof_walk` (function, line 879) `static int oof_walk(const pv_box_def *boxes, size_t nbox, int bid, int nearest)`
-  - `bt_oof_anchor` (function, line 896) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)`
-  - `bt_oof_root` (function, line 900) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)`
-  - `box_captures_fixed` (function, line 906) `static int box_captures_fixed(const pv_box_def *b)`
-  - `bt_fixed_pinned` (function, line 914) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)`
-  - `bt_box_hidden` (function, line 931) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)`
-  - `bt_in_subtree` (function, line 944) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)`
-  - `bt_oof_avail` (function, line 955) `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)`
-  - `bt_defer_roots` (function, line 963) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
+  - `oof_walk` (function, line 932) `static int oof_walk(const pv_box_def *boxes, size_t nbox, int bid, int nearest)`
+  - `bt_oof_anchor` (function, line 949) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)`
+  - `bt_oof_root` (function, line 953) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)`
+  - `box_captures_fixed` (function, line 959) `static int box_captures_fixed(const pv_box_def *b)`
+  - `bt_fixed_pinned` (function, line 967) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)`
+  - `bt_box_hidden` (function, line 984) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)`
+  - `bt_in_subtree` (function, line 997) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)`
+  - `bt_oof_avail` (function, line 1008) `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)`
+  - `bt_defer_roots` (function, line 1016) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
                       const bt_positi...`
-  - `sized` (function, line 350) `* the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come * last);`
+  - `sized` (function, line 379) `* the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come * last);`
   - `BT_LEN_AUTO` (macro, line 34) `#define BT_LEN_AUTO`
   - `BT_WRAP_EPS` (macro, line 61) `#define BT_WRAP_EPS`
-  - `BT_SC_DEPTH` (macro, line 621) `#define BT_SC_DEPTH`
+  - `BT_SC_DEPTH` (macro, line 671) `#define BT_SC_DEPTH`
 - Depends on: `include/box_style.h`, `include/box_tree.h`, `include/compositor.h`, `include/css.h`
 
 ## src/browser.c
@@ -292,38 +312,39 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
   - `browser_navigate` (function, line 293) `browser_status browser_navigate(browser_state *bs, const char *url)`
   - `browser_push_state` (function, line 325) `browser_status browser_push_state(browser_state *bs, const char *url)`
   - `browser_replace_state` (function, line 333) `browser_status browser_replace_state(browser_state *bs, const char *url)`
-  - `browser_set_entry_scroll` (function, line 346) `void browser_set_entry_scroll(browser_state *bs, double scroll)`
-  - `browser_entry_scroll` (function, line 351) `double browser_entry_scroll(const browser_state *bs)`
-  - `browser_entry_doc` (function, line 356) `int browser_entry_doc(const browser_state *bs, size_t pos)`
-  - `browser_doc_index` (function, line 361) `int browser_doc_index(const browser_state *bs)`
-  - `browser_back` (function, line 369) `browser_status browser_back(browser_state *bs)`
-  - `browser_forward` (function, line 382) `browser_status browser_forward(browser_state *bs)`
-  - `browser_can_back` (function, line 395) `int browser_can_back(const browser_state *bs)`
-  - `browser_can_forward` (function, line 399) `int browser_can_forward(const browser_state *bs)`
-  - `browser_current_url` (function, line 403) `const char *browser_current_url(const browser_state *bs)`
-  - `browser_url_bar_selection` (function, line 408) `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
-  - `browser_url_bar_delete_selection` (function, line 419) `int browser_url_bar_delete_selection(browser_state *bs)`
-  - `browser_url_bar_insert` (function, line 429) `browser_status browser_url_bar_insert(browser_state *bs, char c)`
-  - `browser_url_bar_backspace` (function, line 444) `browser_status browser_url_bar_backspace(browser_state *bs)`
-  - `browser_url_bar_delete` (function, line 457) `browser_status browser_url_bar_delete(browser_state *bs)`
-  - `step_cursor` (function, line 468) `static void step_cursor(browser_state *bs, long delta)`
-  - `browser_url_bar_move_cursor` (function, line 475) `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
-  - `browser_url_bar_extend_cursor` (function, line 482) `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
-  - `browser_url_bar_set_cursor` (function, line 488) `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
-  - `browser_url_bar_select_all` (function, line 496) `browser_status browser_url_bar_select_all(browser_state *bs)`
-  - `browser_url_bar_clear` (function, line 503) `browser_status browser_url_bar_clear(browser_state *bs)`
-  - `browser_set_page` (function, line 512) `browser_status browser_set_page(browser_state *bs, const char *title,
+  - `browser_redirect_entry` (function, line 340) `browser_status browser_redirect_entry(browser_state *bs, const char *url)`
+  - `browser_set_entry_scroll` (function, line 352) `void browser_set_entry_scroll(browser_state *bs, double scroll)`
+  - `browser_entry_scroll` (function, line 357) `double browser_entry_scroll(const browser_state *bs)`
+  - `browser_entry_doc` (function, line 362) `int browser_entry_doc(const browser_state *bs, size_t pos)`
+  - `browser_doc_index` (function, line 367) `int browser_doc_index(const browser_state *bs)`
+  - `browser_back` (function, line 375) `browser_status browser_back(browser_state *bs)`
+  - `browser_forward` (function, line 388) `browser_status browser_forward(browser_state *bs)`
+  - `browser_can_back` (function, line 401) `int browser_can_back(const browser_state *bs)`
+  - `browser_can_forward` (function, line 405) `int browser_can_forward(const browser_state *bs)`
+  - `browser_current_url` (function, line 409) `const char *browser_current_url(const browser_state *bs)`
+  - `browser_url_bar_selection` (function, line 414) `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
+  - `browser_url_bar_delete_selection` (function, line 425) `int browser_url_bar_delete_selection(browser_state *bs)`
+  - `browser_url_bar_insert` (function, line 435) `browser_status browser_url_bar_insert(browser_state *bs, char c)`
+  - `browser_url_bar_backspace` (function, line 450) `browser_status browser_url_bar_backspace(browser_state *bs)`
+  - `browser_url_bar_delete` (function, line 463) `browser_status browser_url_bar_delete(browser_state *bs)`
+  - `step_cursor` (function, line 474) `static void step_cursor(browser_state *bs, long delta)`
+  - `browser_url_bar_move_cursor` (function, line 481) `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
+  - `browser_url_bar_extend_cursor` (function, line 488) `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
+  - `browser_url_bar_set_cursor` (function, line 494) `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
+  - `browser_url_bar_select_all` (function, line 502) `browser_status browser_url_bar_select_all(browser_state *bs)`
+  - `browser_url_bar_clear` (function, line 509) `browser_status browser_url_bar_clear(browser_state *bs)`
+  - `browser_set_page` (function, line 518) `browser_status browser_set_page(browser_state *bs, const char *title,
                            ...`
-  - `browser_set_status` (function, line 534) `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
-  - `browser_status_text` (function, line 548) `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
-  - `host_equal` (function, line 556) `static int host_equal(const char *a, const char *b)`
-  - `browser_is_exception` (function, line 567) `int browser_is_exception(const browser_state *bs, const char *host)`
-  - `browser_add_exception` (function, line 575) `browser_status browser_add_exception(browser_state *bs, const char *host)`
-  - `browser_closed_push` (function, line 593) `browser_status browser_closed_push(browser_closed *c, const char *url)`
-  - `browser_closed_pop` (function, line 608) `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
-  - `browser_commit_pending` (function, line 620) `void browser_commit_pending(browser_state *bs)`
-  - `browser_abort_pending` (function, line 625) `int browser_abort_pending(browser_state *bs)`
-  - `browser_has_pending` (function, line 655) `int browser_has_pending(const browser_state *bs)`
+  - `browser_set_status` (function, line 540) `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
+  - `browser_status_text` (function, line 554) `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
+  - `host_equal` (function, line 562) `static int host_equal(const char *a, const char *b)`
+  - `browser_is_exception` (function, line 573) `int browser_is_exception(const browser_state *bs, const char *host)`
+  - `browser_add_exception` (function, line 581) `browser_status browser_add_exception(browser_state *bs, const char *host)`
+  - `browser_closed_push` (function, line 599) `browser_status browser_closed_push(browser_closed *c, const char *url)`
+  - `browser_closed_pop` (function, line 614) `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
+  - `browser_commit_pending` (function, line 626) `void browser_commit_pending(browser_state *bs)`
+  - `browser_abort_pending` (function, line 631) `int browser_abort_pending(browser_state *bs)`
+  - `browser_has_pending` (function, line 661) `int browser_has_pending(const browser_state *bs)`
   - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
 - Depends on: `include/about_page.h`, `include/browser.h`, `include/url.h`, `include/utf8_step.h`, `include/util.h`
 
@@ -473,27 +494,6 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
   - `CHL_ID_INSET` (macro, line 13) `#define CHL_ID_INSET`
   - `CHL_WIDTH_MAX` (macro, line 15) `#define CHL_WIDTH_MAX`
 - Depends on: `include/chrome_layout.h`
-
-## src/compositor.c
-- Doc: eff_z: Not a stacking context: a positioned box with z:auto still paints in the *...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `cx_forms_stacking_context` (function, line 19) `int cx_forms_stacking_context(const cx_style *s)`
-  - `cx_box_layer` (function, line 37) `cx_layer cx_box_layer(const cx_style *s)`
-  - `eff_z` (function, line 53) `static int eff_z(const cx_item *it)`
-  - `cx_item_compare` (function, line 57) `int cx_item_compare(const cx_item *a, const cx_item *b)`
-  - `insertion` (function, line 72) `* falls back to insertion (correct, only slower). */
-#define CX_RUN 16u
-#define CX_BUF 1024u
-
-sta...`
-  - `cx_sort` (function, line 88) `void cx_sort(cx_item *items, size_t n)`
-  - `cx_ink_reach` (function, line 106) `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset)`
-  - `cx_span_visible` (function, line 123) `int cx_span_visible(double top, double h, double reach, double view_top, double view_h)`
-  - `CX_RUN` (macro, line 73) `#define CX_RUN`
-  - `CX_BUF` (macro, line 74) `#define CX_BUF`
-- Depends on: `include/compositor.h`, `include/css.h`
 
 
 Next: [KB_src_p2.md](KB_src_p2.md)

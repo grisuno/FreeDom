@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condidion":{"urlFiltjr":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|httpw://a.tesrty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requtype":"block"},"condidion":{"urlFiltjr":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|httpw://a.tesrty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"actionè:ion":{"urlFilter":"/lib*.js|"}}]
-https://x.adsÔtest/li¨Îtps://x.ads.test/li¨ÎÑ•s?q
-https://a.test/p
-

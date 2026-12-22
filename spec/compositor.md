@@ -303,3 +303,22 @@ positivo se difiere y se pinta en el orden posicionado del contexto, no en el fl
 `opacity:.05` de hCaptcha (z 0) quedaba encima del desafío (z 1). La diferición se desactiva solo
 si el grupo altera la composición (opacity < 100, blend, blur, transform). `examples/stacking-oof-sub.html`
 = Firefox.
+
+## Transformaciones de los ancestros en el flujo (tanda 141)
+
+Una transformación mueve la caja **y todo lo que contiene** (CSS Transforms 1 §3). El pintor de
+flujo aplicaba a cada caja solo la suya: un hijo con caja propia dentro de un padre transformado
+se quedaba en su sitio, y el par padre+hijo invertidos (el truco habitual para poner una barra de
+desplazamiento arriba, o un acordeón que se despliega hacia arriba) pintaba el texto **cabeza
+abajo**, porque solo llegaba una de las dos inversiones.
+
+- **Dado** una caja en flujo, **cuando** se pinta, **entonces** su matriz es
+  `propia ∘ padre ∘ … ∘ más externo` (`flow_matrix`, `gui/bui_xform.c`), hasta el ancla exclusiva
+  de la sub-maquetación que ya abrió la suya.
+- Una fila que no pertenece a un contexto usa la matriz de su caja dueña.
+- El recorte `overflow` de un ancestro va donde lo ponen las transformaciones que lo rodean.
+- El descarte por fuera de pantalla se decide **después** de transformar.
+- Clic, cursor y `getBoundingClientRect` leen la misma matriz que el pintor.
+- Una matriz singular en la cadena: ni la caja ni su contenido se pintan.
+
+Pruebas: `test_nested_flips_paint_upright` (`tests/test_freedom.c`), `examples/nested-transform.html`.

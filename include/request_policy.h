@@ -41,9 +41,9 @@ rp_decision rp_evaluate(const char *top_level_url, const char *request_url);
 
 /* --- Request headers a page may attach to its XHR/fetch (spec/request_headers.md) --- */
 #define RP_HDR_MAX_COUNT 32
-#define RP_HDR_MAX_BYTES 4096
+#define RP_HDR_MAX_BYTES 32768
 #define RP_HDR_NAME_MAX  64
-#define RP_HDR_VALUE_MAX 1024
+#define RP_HDR_VALUE_MAX 8192   /* a signed bearer token takes 1 to 4 KB */
 
 /* Filters the page-supplied header block `raw` ("Name: value" lines separated by '\n') into
  * `out` (same format, '\n'-terminated lines, NUL-terminated) keeping ONLY headers a page may
@@ -55,6 +55,18 @@ rp_decision rp_evaluate(const char *top_level_url, const char *request_url);
  * (anything doubtful is dropped, never rewritten). Returns the number of headers kept, or -1
  * on NULL/zero-capacity arguments. */
 int rp_sanitize_request_headers(const char *raw, char *out, size_t cap);
+
+/* Removes every line of the sanitized block `lines` whose name is `name` (lowercase), in place. */
+void rp_headers_drop(char *lines, const char *name);
+
+/* 1 when m is a method a page may ask for: an HTTP token of at most RP_METHOD_MAX bytes that is not
+ * CONNECT, TRACE or TRACK (Fetch 2.2.1). */
+#define RP_METHOD_MAX 32
+int rp_method_ok(const char *m);
+
+/* 1 when a redirect with status code answers method by GET without a body (Fetch 4.4 step 12):
+ * 303 for anything but GET/HEAD, 301 and 302 for POST. */
+int rp_redirect_to_get(long code, const char *method);
 
 /* 1 when the sanitized block `lines` carries a header called `name` (case-insensitive). Inline so
  * secure_fetch can ask it without linking the policy module. */

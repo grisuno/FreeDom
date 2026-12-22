@@ -51,7 +51,7 @@ flowchart LR
 
 ### `sc_chain`
 
-`struct` | [src/box_tree.c:623](../../src/box_tree.c#L623)
+`struct` | [src/box_tree.c:673](../../src/box_tree.c#L673)
 
 ```c
 typedef struct sc_chain
@@ -65,7 +65,7 @@ typedef struct sc_chain
 
 ### `len`
 
-`type_alias` | [src/box_tree.c:622](../../src/box_tree.c#L622)
+`type_alias` | [src/box_tree.c:672](../../src/box_tree.c#L672)
 
 ```c
 typedef struct sc_chain { uint16_t len;
@@ -105,7 +105,7 @@ Comparing chains level by level keeps every context's descendants together, righ
 
 ### `sized`
 
-`function` | [src/box_tree.c:350](../../src/box_tree.c#L350)
+`function` | [src/box_tree.c:379](../../src/box_tree.c#L379)
 
 ```c
 * the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come * last);
@@ -126,7 +126,7 @@ Comparing chains level by level keeps every context's descendants together, righ
 
 ### `bt_layout`
 
-`function` | [src/box_tree.c:465](../../src/box_tree.c#L465)
+`function` | [src/box_tree.c:508](../../src/box_tree.c#L508)
 
 ```c
 bt_status bt_layout(bt_node *root, double avail_w)
@@ -149,13 +149,13 @@ bt_status bt_layout(bt_node *root, double avail_w)
 
 ### `bt_containing_block`
 
-`function` | [src/box_tree.c:570](../../src/box_tree.c#L570)
+`function` | [src/box_tree.c:615](../../src/box_tree.c#L615)
 
 ```c
 void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const double *box_w, const double *box_h, const char *placed, double viewport_w, double viewport_h, double *cb_x, double *cb_y, double *cb_w, double *cb_h)
 ```
 
-The containing block of box i as the positioning solver resolves it: the viewport for FIXED (and for ABSOLUTE with no positioned ancestor), else the geometry of the nearest positioned ancestor -- climbing to the nearest PLACED ancestor when [`placed`](include.box_tree.h.md#placed) (may be NULL) says it never got a rect.
+The containing block of box i as the positioning solver resolves it: the viewport for FIXED (and for ABSOLUTE with no positioned ancestor), else the PADDING box of the nearest positioned ancestor (CSS 2.1 10.1) -- climbing to the nearest PLACED ancestor when [`placed`](include.box_tree.h.md#placed) (may be NULL) says it never got a rect.
 
 Any non-absolute box answers the viewport. Pure; out pointers must be non-NULL.
 
@@ -178,7 +178,7 @@ Any non-absolute box answers the viewport. Pure; out pointers must be non-NULL.
 | `cb_w` | `double *` |  |  |
 | `cb_h` | `double *` |  |  |
 
-> **Inherited:** Documentation from [`bt_containing_block`](#bt_containing_block) (include/box_tree.h:301).
+> **Inherited:** Documentation from [`bt_containing_block`](#bt_containing_block) (include/box_tree.h:315).
 
 *Called by:* [`bt_position_of`](#bt_position_of)
 
@@ -188,7 +188,7 @@ Any non-absolute box answers the viewport. Pure; out pointers must be non-NULL.
 
 ### `block`
 
-`function` | [src/box_tree.c:581](../../src/box_tree.c#L581)
+`function` | [src/box_tree.c:626](../../src/box_tree.c#L626)
 
 ```c
 * true block (same flow neighbourhood), strictly better than zeros. NULL * placed keeps lega...
@@ -208,7 +208,7 @@ Any non-absolute box answers the viewport. Pure; out pointers must be non-NULL.
 
 ### `bt_resolve_positioning`
 
-`function` | [src/box_tree.c:600](../../src/box_tree.c#L600)
+`function` | [src/box_tree.c:650](../../src/box_tree.c#L650)
 
 ```c
 bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox, const double *box_x, const double *box_y, const double *box_w, const double *box_h, double viewport_w, double viewport_h, bt_positioned *out, size_t out_cap, size_t *out_count)
@@ -240,7 +240,7 @@ bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox, const dou
 
 ### `bt_abs_auto_shift`
 
-`function` | [src/box_tree.c:723](../../src/box_tree.c#L723)
+`function` | [src/box_tree.c:773](../../src/box_tree.c#L773)
 
 ```c
 double bt_abs_auto_shift(double avail, double size, int horizontal)
@@ -260,7 +260,7 @@ Along the inline axis (horizontal) an overflowing box keeps its start edge; alon
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bt_abs_auto_shift`](#bt_abs_auto_shift) (include/box_tree.h:209).
+> **Inherited:** Documentation from [`bt_abs_auto_shift`](#bt_abs_auto_shift) (include/box_tree.h:223).
 
 ---
 
@@ -268,7 +268,7 @@ Along the inline axis (horizontal) an overflowing box keeps its start edge; alon
 
 ### `bt_position_of`
 
-`function` | [src/box_tree.c:730](../../src/box_tree.c#L730)
+`function` | [src/box_tree.c:780](../../src/box_tree.c#L780)
 
 ```c
 int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const double *box_w, const double *box_h, const double *static_x, const double *static_y, const char *placed, double viewport_w, double viewport_h, double *out_x, double *out_y)
@@ -309,7 +309,7 @@ Where box i goes once it is out of (or offset in) the flow: its border-box origi
 
 ### `bt_resolve_positioning_ex`
 
-`function` | [src/box_tree.c:797](../../src/box_tree.c#L797)
+`function` | [src/box_tree.c:850](../../src/box_tree.c#L850)
 
 ```c
 bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox, const double *box_x, const double *box_y, const double *box_w, const double *box_h, const double *static_x, const double *static_y, const char *placed, double viewport_w, double viewport_h, bt_positioned *out, size_t out_cap, size_t *out_count)
@@ -346,7 +346,7 @@ bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox, const 
 
 ### `bt_oof_anchor`
 
-`function` | [src/box_tree.c:896](../../src/box_tree.c#L896)
+`function` | [src/box_tree.c:949](../../src/box_tree.c#L949)
 
 ```c
 int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)
@@ -366,7 +366,7 @@ Both walk the parent_id chain from `bid` (self first) looking for a box whose po
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_oof_anchor`](#bt_oof_anchor) (include/box_tree.h:274).
+> **Inherited:** Documentation from [`bt_oof_anchor`](#bt_oof_anchor) (include/box_tree.h:288).
 
 ---
 
@@ -374,7 +374,7 @@ Both walk the parent_id chain from `bid` (self first) looking for a box whose po
 
 ### `bt_oof_root`
 
-`function` | [src/box_tree.c:900](../../src/box_tree.c#L900)
+`function` | [src/box_tree.c:953](../../src/box_tree.c#L953)
 
 ```c
 int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)
@@ -398,7 +398,7 @@ int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)
 
 ### `bt_fixed_pinned`
 
-`function` | [src/box_tree.c:914](../../src/box_tree.c#L914)
+`function` | [src/box_tree.c:967](../../src/box_tree.c#L967)
 
 ```c
 int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)
@@ -418,7 +418,7 @@ A pinned box keeps its place in the viewport while the page scrolls, and no over
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_fixed_pinned`](#bt_fixed_pinned) (include/box_tree.h:287).
+> **Inherited:** Documentation from [`bt_fixed_pinned`](#bt_fixed_pinned) (include/box_tree.h:301).
 
 ---
 
@@ -426,7 +426,7 @@ A pinned box keeps its place in the viewport while the page scrolls, and no over
 
 ### `bt_box_hidden`
 
-`function` | [src/box_tree.c:931](../../src/box_tree.c#L931)
+`function` | [src/box_tree.c:984](../../src/box_tree.c#L984)
 
 ```c
 int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)
@@ -446,7 +446,7 @@ The walk is bounded by nbox links and fails closed (returns 1, hidden) on NULL b
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_box_hidden`](#bt_box_hidden) (include/box_tree.h:254).
+> **Inherited:** Documentation from [`bt_box_hidden`](#bt_box_hidden) (include/box_tree.h:268).
 
 ---
 
@@ -454,7 +454,7 @@ The walk is bounded by nbox links and fails closed (returns 1, hidden) on NULL b
 
 ### `bt_in_subtree`
 
-`function` | [src/box_tree.c:944](../../src/box_tree.c#L944)
+`function` | [src/box_tree.c:997](../../src/box_tree.c#L997)
 
 ```c
 int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)
@@ -475,7 +475,7 @@ The walk is bounded by nbox links. An out-of-flow sub-layout owns its anchor's s
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_in_subtree`](#bt_in_subtree) (include/box_tree.h:260).
+> **Inherited:** Documentation from [`bt_in_subtree`](#bt_in_subtree) (include/box_tree.h:274).
 
 ---
 
@@ -483,7 +483,7 @@ The walk is bounded by nbox links. An out-of-flow sub-layout owns its anchor's s
 
 ### `bt_oof_avail`
 
-`function` | [src/box_tree.c:955](../../src/box_tree.c#L955)
+`function` | [src/box_tree.c:1008](../../src/box_tree.c#L1008)
 
 ```c
 double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)
@@ -510,7 +510,7 @@ double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)
 
 ### `bt_defer_roots`
 
-`function` | [src/box_tree.c:963](../../src/box_tree.c#L963)
+`function` | [src/box_tree.c:1016](../../src/box_tree.c#L1016)
 
 ```c
 size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char *in_flow, int *root_of, size_t *order_of)
@@ -545,7 +545,7 @@ malformed input fails OPEN: every entry -1, nothing deferred (normal paint).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`bt_defer_roots`](#bt_defer_roots) (include/box_tree.h:324).
+> **Inherited:** Documentation from [`bt_defer_roots`](#bt_defer_roots) (include/box_tree.h:338).
 
 *Calls:* [`bt_oof_root`](#bt_oof_root)
 
@@ -585,7 +585,7 @@ PV_LEN_UNSET comes from page_view.h (= INT_MIN). CSS_LEN_AUTO is INT_MIN + 1 in 
 
 ### `BT_SC_DEPTH`
 
-`macro` | [src/box_tree.c:621](../../src/box_tree.c#L621)
+`macro` | [src/box_tree.c:671](../../src/box_tree.c#L671)
 
 ```c
 #define BT_SC_DEPTH

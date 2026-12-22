@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initëatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|https://a.test/","resourceTypes":["maiÿ_frame"]}},{"id":4,"acorDo":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
-https://x.¦ds.test/lib2.js?qp:hts
-/t/a.test/p
-

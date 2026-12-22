@@ -9,9 +9,9 @@
 
 
 /* Bottom of the lowest live float exclusion, or 0.0 when there is none. */
-static double rc_float_bottom(const rc_state *s) {
+double rc_float_bottom(const rc_state *s) {
     double b = 0.0;
-    for (int i = 0; i < s->nfloats; ++i) if (s->floats[i].bottom > b) b = s->floats[i].bottom;
+    for (int i = s->float_base; i < s->nfloats; ++i) if (s->floats[i].bottom > b) b = s->floats[i].bottom;
     return b;
 }
 
@@ -19,10 +19,10 @@ static double rc_float_bottom(const rc_state *s) {
  * one. This is what puts a `clear:both` footer under the columns, and what keeps the
  * page tall enough when a float outlives the text beside it. */
 void rc_float_clear(rc_state *s) {
-    if (s->nfloats == 0) return;
+    if (s->nfloats <= s->float_base) return;
     double b = rc_float_bottom(s);
     if (b > s->cur_top) s->cur_top = b;
-    s->nfloats = 0;
+    s->nfloats = s->float_base;
     s->float_l = 0.0;
     s->float_r = 0.0;
     s->float_line_avail = 0.0;
@@ -30,8 +30,15 @@ void rc_float_clear(rc_state *s) {
 
 int rc_float_clear_side(rc_state *s, int clear, double margin) {
     double bottom = 0.0;
-    int keep = 0;
-    for (int i = 0; i < s->nfloats; ++i) {
+    int keep = s->float_base;
+    /* A band of several floats is no exclusion: the flow already stands at its bottom. */
+    if (clear != 0 && s->band_end > 0.0 && s->cur_top + s->prev_bottom == s->band_end) {
+        double natural = s->band_flow + margin;
+        s->cur_top = (natural > s->band_end ? natural : s->band_end) - margin;
+        s->band_end = 0.0;
+        return 1;
+    }
+    for (int i = s->float_base; i < s->nfloats; ++i) {
         int right = s->floats[i].side == 1;
         if (clear == CSS_CLEAR_BOTH || clear == (right ? CSS_CLEAR_RIGHT : CSS_CLEAR_LEFT)) {
             if (s->floats[i].bottom > bottom) bottom = s->floats[i].bottom;
@@ -45,31 +52,47 @@ int rc_float_clear_side(rc_state *s, int clear, double margin) {
     return 1;
 }
 
+/* What the live floats take from the sides of [ctx_left, ctx_left + avail) over [y, y + h). */
+void rc_float_band(const rc_state *s, double y, double h, double ctx_left, double avail,
+                   double *l, double *r) {
+    fx_float_rect here[RC_FLOAT_MAX];
+    size_t n = 0;
+    for (int i = s->float_base; i < s->nfloats; ++i) {
+        here[n] = s->floats[i];
+        here[n++].edge -= ctx_left;
+    }
+    *l = *r = 0.0;
+    if (fx_float_insets(here, n, y, h, avail, l, r) != FX_OK) *l = *r = 0.0;
+}
+
+/* The nearest bottom of a live float below y, or y when there is none. */
+double rc_float_next(const rc_state *s, double y) {
+    double next = y;
+    for (int i = s->float_base; i < s->nfloats; ++i) {
+        double b = s->floats[i].bottom;
+        if (b > y && (next == y || b < next)) next = b;
+    }
+    return next;
+}
+
 /* Recomputes the open line's float insets for its own cur_top, discarding exclusions
  * the flow has already passed. Called once per line by open_line, so a paragraph
  * narrows beside a float and widens again below it. */
 static void rc_float_refresh(rc_state *s, double line_h) {
-    if (s->nfloats == 0) { s->float_l = 0.0; s->float_r = 0.0; s->float_line_avail = 0.0; return; }
+    if (s->nfloats <= s->float_base) { s->float_l = 0.0; s->float_r = 0.0; s->float_line_avail = 0.0; return; }
     /* Leaving the context that registered the float ends the exclusion; ENTERING
      * a box nested inside it does not. A float shortens the line boxes of every
      * descendant in the same block formatting context (CSS 2.1 9.5), and
      * requiring the exact same depth meant the very next paragraph -- which
      * opens the article's own wrapper box -- dropped the exclusion and stacked
      * under the float instead of wrapping beside it. */
-    int keep = 0;
-    for (int i = 0; i < s->nfloats; ++i)
+    int keep = s->float_base;
+    for (int i = keep; i < s->nfloats; ++i)
         if (s->floats[i].bottom > s->cur_top) s->floats[keep++] = s->floats[i];
     s->nfloats = keep;
-    double ctx_left, avail;
+    double ctx_left, avail, l, r;
     rc_box_context(s, s->float_avail, &ctx_left, &avail);
-    fx_float_rect here[RC_FLOAT_MAX];
-    for (int i = 0; i < s->nfloats; ++i) {
-        here[i] = s->floats[i];
-        here[i].edge -= ctx_left;
-    }
-    double l = 0.0, r = 0.0;
-    if (fx_float_insets(here, (size_t)s->nfloats, s->cur_top, line_h, avail, &l, &r) != FX_OK)
-        l = r = 0.0;
+    rc_float_band(s, s->cur_top, line_h, ctx_left, avail, &l, &r);
     s->float_l = l;
     s->float_r = r;
     s->float_line_avail = avail - l - r;
@@ -87,14 +110,10 @@ static void rc_float_refresh(rc_state *s, double line_h) {
 static void rc_float_fit_line(rc_state *s, double line_h) {
     for (int guard = 0; guard <= RC_FLOAT_MAX; ++guard) {
         rc_float_refresh(s, line_h);
-        if (s->nfloats == 0) return;
+        if (s->nfloats <= s->float_base) return;
         if (s->float_line_avail >= RC_FLOAT_FIT_MIN) return;
         /* Drop to the bottom of the nearest float still in the way. */
-        double next = 0.0;
-        for (int i = 0; i < s->nfloats; ++i) {
-            double b = s->floats[i].bottom;
-            if (b > s->cur_top && (next == 0.0 || b < next)) next = b;
-        }
+        double next = rc_float_next(s, s->cur_top);
         if (next <= s->cur_top) return;   /* nothing left to clear past */
         s->cur_top = next;
     }
@@ -143,6 +162,7 @@ rc_box *rc_add_box(rc_layout *L) {
         L->boxes = g; L->capbox = nc;
     }
     rc_box *b = &L->boxes[L->nbox++];
+    memset(b, 0, sizeof *b);
     b->block_id = -1;  /* stamped by open_box; -1 = no associated pv_box_def */
     b->col_justify = 0;
     return b;
@@ -170,7 +190,11 @@ rc_row *rc_add_row(rc_layout *L) {
         if (g == NULL) return NULL;
         L->rows = g; L->caprow = nc;
     }
-    return &L->rows[L->nrow++];
+    /* Every field: a producer that skips one (atom_row) left heap garbage deciding where the line was
+     * aligned, so the same page laid out differently from one load to the next. */
+    rc_row *r = &L->rows[L->nrow++];
+    memset(r, 0, sizeof *r);
+    return r;
 }
 
 /* Maps an author font-family bucket (css_font_family) to a Cairo toy-font family.
@@ -397,13 +421,25 @@ void block_margins(const ui_theme *th, const rd_block *b,
                ? bx_lp_px(b->box_mb, b->box_mb_pct, cb_w) : box.margin.bottom * size;
 }
 
+/* `box-decoration-break: slice` (CSS Fragmentation 5.4): the side a line break cut has no border, padding
+ * or round corners. */
+static void slice_box_side(rc_box *bx, int right) {
+    if (right) bx->bord_rw = 0; else bx->bord_lw = 0;
+    bx->pad_px[right ? 1 : 3] = 0;
+    bx->pad_pct[right ? 1 : 3] = 0;
+    for (int c = 0; c < 4; ++c) {
+        if ((c == 1 || c == 2) != right) continue;
+        bx->radius_c[c] = 0.0;
+        bx->radius_pct[c] = 0;
+    }
+}
+
 /* Materialises every inline-level box of the line as an rc_box spanning the
  * fragments it produced, then clears them. The rect is known only now: x/width come
  * from the fragment extents, y/height from the row the caller is about to add
  * (top/h/baseline passed in). An inline-block spans the whole row; a display:inline
  * box spans its CONTENT area (the font's ascent + descent plus its vertical padding
- * and border), centred on the baseline, as in CSS 2.1 10.6.1. A box that survived a
- * line wrap simply ends at the wrap -- multi-line inline boxes are out of scope. */
+ * and border), centred on the baseline, as in CSS 2.1 10.6.1. */
 static void close_inline_boxes(rc_layout *L, rc_state *s, double row_top, double row_h,
                                double baseline) {
     for (int bi = 0; bi < s->n_ibx; ++bi) {
@@ -454,6 +490,8 @@ static void close_inline_boxes(rc_layout *L, rc_state *s, double row_top, double
         }
         valign_ibox_offset(s, ib, &bx->x, &bx->top);
         rc_box_copy_decoration(bx, d);
+        if (ib->cut_l) slice_box_side(bx, 0);
+        if (ib->cut_r) slice_box_side(bx, 1);
         bx->hidden = (s->hidden_from != 0) ||
                      (d->visibility == CSS_VIS_HIDDEN || d->visibility == CSS_VIS_COLLAPSE);
     }
@@ -528,7 +566,7 @@ static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,
                 double lasc = s->line_asc, ldesc = s->line_desc;
                 if (ib->valign == CSS_VA_TOP && lasc > 0.0) ib->up = lasc;
                 else if (ib->valign == CSS_VA_BOTTOM) ib->up = bh - ldesc;
-                else if (ib->valign == CSS_VA_MIDDLE) ib->up = bh / 2.0 + lasc * 0.27;
+                else if (ib->valign == CSS_VA_MIDDLE) ib->up = bh / 2.0 + valign_half_ex(s);
             }
             ib->down = bh - ib->up;
         } else if (has_text) {
@@ -675,6 +713,48 @@ double open_line_height(const rc_state *s, const ui_theme *th) {
     return (h > 0.0) ? h : 0.0;
 }
 
+void break_line(rc_layout *L, rc_state *s, const ui_theme *th) {
+    rc_ibox next[RC_IBOX_MAX];
+    int chain[RC_IBOX_MAX], n = 0, m = 0;
+    for (int o = s->ibx_open; o > 0 && n < RC_IBOX_MAX; o = s->ibx[o - 1].parent) chain[n++] = o - 1;
+    int whole = 0;                      /* boxes that hold nothing yet: they go down whole */
+    while (whole < n) {
+        const rc_ibox *ib = &s->ibx[chain[whole]];
+        if (chain[whole] != s->n_ibx - 1 - whole || ib->frag0 != L->nfrag ||
+            (whole == 0 && fabs(s->pen_x - ib->pen0 - ib->pad_l) > 0.01)) break;
+        ++whole;
+    }
+    for (int i = n - 1; i >= 0; --i) {
+        rc_ibox *ib = &s->ibx[chain[i]];
+        if (i >= whole && (ib->def == NULL || ib->def->display != CSS_DISP_INLINE_BOX)) continue;
+        next[m] = *ib;
+        if (i >= whole) {
+            next[m].cut_l = 1;
+            next[m].pad_l = next[m].mar_l = 0.0;
+            next[m].max_asc = next[m].max_desc = next[m].lead_px = 0.0;
+            next[m].holds_atom = 0;
+            ib->cut_r = 1;
+            ib->pad_r = ib->mar_r = 0.0;
+        }
+        ++m;
+    }
+    s->n_ibx -= whole;
+    s->ibx_open = (whole < n) ? chain[whole] + 1 : 0;
+    flush_line(L, s, th);
+    open_line(L, s);
+    for (int i = 0; i < m; ++i) {
+        rc_ibox *ib = &s->ibx[s->n_ibx++];
+        *ib = next[i];
+        s->pen_x += ib->mar_l;
+        ib->pen0 = s->pen_x;
+        ib->frag0 = L->nfrag;
+        ib->frag1 = (size_t)-1;
+        ib->parent = s->ibx_open;
+        s->ibx_open = s->n_ibx;
+        s->pen_x += ib->pad_l;
+    }
+}
+
 void open_line(rc_layout *L, rc_state *s) {
     if (s->line_open) return;
     /* The first block's margin applies too: it collapses with the root top inset
@@ -684,9 +764,10 @@ void open_line(rc_layout *L, rc_state *s) {
     s->line_open = 1;
     /* This line's float insets, measured at its own top: a line overlapping a float
      * starts past it, a line below it starts at 0 again (spec/float.md §6b). The
-     * height is not known until flush_line, so the line is probed as zero-height --
-     * fx_float_insets consults a float that starts exactly at this y for that reason. */
-    rc_float_fit_line(s, 0.0);
+     * height is not known until flush_line, so the line is probed as high as the text that opens
+     * it (a default strut for an atom): a gap lower than the line, between two floats, does not
+     * hold it. */
+    rc_float_fit_line(s, s->probe_h > 0.0 ? s->probe_h : RC_FLOAT_STRUT);
     /* Author text-indent (px) offsets the first line a block opens; cleared so wrapped
      * lines start at 0. Default pending_indent 0 -> identical to before. */
     s->pen_x = s->pending_indent + s->float_l;

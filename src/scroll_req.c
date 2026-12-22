@@ -43,7 +43,7 @@ int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out) {
     if (blk < SRQ_START || blk > SRQ_NEAREST) return -1;
     if (!coord_ok(in[3]) || !coord_ok(in[4]) || !coord_ok(in[5])) return -1;
     if (n < 0 || nsub < 0 || nsub > n || (size_t)n > max_handles) return -1;
-    if ((kind == SRQ_ELEMENT) != (n > 0)) return -1;
+    if (kind == SRQ_ELEMENT ? n == 0 : (n % 2 != 0 || nsub != 0)) return -1;
     out->kind = (int)kind;
     out->behavior = (int)beh;
     out->block = (int)blk;

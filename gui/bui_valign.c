@@ -4,6 +4,7 @@
  * the line box it hangs from; here, where the fonts are, the line grows to hold it. A line with
  * nothing shifted is laid out exactly as if this unit did not exist. */
 #include "bui_shared.h"
+#include "css_length.h"
 
 /* A shifted fragment never sets the line's own ascent/descent/leading: its line-height box counts
  * where it ends up, and a hanging one only by its height (10.8, step 3). */
@@ -55,13 +56,19 @@ void valign_place_line(rc_layout *L, const rc_state *s, double h, double baselin
     }
 }
 
+/* Half the x-height `middle` centres on. A line whose text is all shifted has no ascent of its own:
+ * the initial font's stands for the parent's. */
+double valign_half_ex(const rc_state *s) {
+    return s->line_asc > 0.0 ? s->line_asc * 0.27 : CL_INITIAL_FONT_SIZE * 0.26;
+}
+
 /* An atom with text stands with its first baseline on the line's unless vertical-align says
  * otherwise. up/down are its border box around that baseline, and come back moved. */
 void valign_raise_atom(const rc_state *s, rc_ibox *ib) {
     double tall = ib->up + ib->down, up = ib->up;
     if (!(tall > 0.0)) return;
     if (PV_VALIGN_IS_LEN(ib->valign)) up += (double)PV_VALIGN_PX(ib->valign);
-    else if (ib->valign == CSS_VA_MIDDLE && s->line_asc > 0.0) up = tall / 2.0 + s->line_asc * 0.27;
+    else if (ib->valign == CSS_VA_MIDDLE) up = tall / 2.0 + valign_half_ex(s);
     else if (ib->valign == CSS_VA_TOP && s->line_asc > 0.0) up = s->line_asc;
     else if (ib->valign == CSS_VA_BOTTOM && s->line_asc > 0.0) up = tall - s->line_desc;
     ib->raise = up - ib->up;

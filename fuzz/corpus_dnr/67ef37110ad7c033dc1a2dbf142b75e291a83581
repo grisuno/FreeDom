@@ -1,3 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["!.tas1AT"],"domuestDomains":["x.ads&test"]}},{"id":3,"action":{"type":"alto-allRequests"},"condition":{"urlFilter":"|https:st/","resourceedirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"~lib*.js|"}}]
-https://x./httpo://a.ssl./p
-

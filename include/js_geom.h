@@ -25,16 +25,18 @@
 #define JG_MAX_DEPTH  4096u       /* ancestors walked per rect by jg_aggregate */
 #define JG_COORD_MAX  (1 << 24)   /* |coordinate| and size bound, px */
 #define JG_HEADER_N   6u          /* scroll_x, scroll_y, view_w, view_h, doc_w, doc_h */
-#define JG_RECT_N     6u          /* node, x, y, w, h, flags */
+#define JG_RECT_N     8u          /* node, x, y, w, h, flags, scroll_top, scroll_max */
 
 #define JG_BOX 1                  /* the element's own laid-out box: its descendants never grow it */
 #define JG_OOF 2                  /* absolute/fixed: never grows a boxless ancestor */
+#define JG_SCROLL 8               /* a scroll container: what overflows it is not its ancestors' */
 
 typedef struct jg_rect {
     dom_node_id node;
     int32_t     x, y, w, h;       /* document coordinates, px */
     int32_t     flags;            /* JG_BOX | JG_OOF */
     int32_t     ex, ey, ew, eh;   /* the rect and everything below it (scrollWidth/Height) */
+    int32_t     scroll_top, scroll_max;   /* JG_SCROLL: its offset and the largest it takes */
 } jg_rect;
 
 typedef struct jg_table {
@@ -58,6 +60,10 @@ int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h
 
 /* The same for the element's own box (border box), out of the flow when oof. */
 int jg_add_box(jg_table *t, dom_node_id node, double x, double y, double w, double h, int oof);
+
+/* Makes rect i a scroll container at offset top of max (> 0). No-op on NULL, a rect that is not
+ * there or a value out of range. */
+void jg_scroller(jg_table *t, size_t i, double top, double max);
 
 /* Sorts by node and merges rects of the same node into their bounding box; a JG_BOX rect
  * stands for the node whatever its text fragments say. Returns 0, or -1 on NULL. */

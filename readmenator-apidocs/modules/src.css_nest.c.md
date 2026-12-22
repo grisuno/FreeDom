@@ -30,8 +30,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_css_nest_c__cn_flatten(["cn_flatten"])
-    n_src_css_nest_c__put_357(["put"])
-    n_src_css_nest_c__cn_flatten --> n_src_css_nest_c__put_357
+    n_src_css_nest_c__put_358(["put"])
+    n_src_css_nest_c__cn_flatten --> n_src_css_nest_c__put_358
 ```
 
 ## Structs
@@ -52,7 +52,7 @@ typedef struct cn_out
 
 ### `cn_item`
 
-`struct` | [src/css_nest.c:107](../../src/css_nest.c#L107)
+`struct` | [src/css_nest.c:108](../../src/css_nest.c#L108)
 
 ```c
 typedef struct cn_item { size_t a, b, open, close, next; } cn_item;
@@ -70,7 +70,7 @@ One item of a block body: a declaration [a,b) (open == 0) or a nested block with
 
 #### `cn_item.next`
 
-`type_alias` | [src/css_nest.c:107](../../src/css_nest.c#L107)
+`type_alias` | [src/css_nest.c:108](../../src/css_nest.c#L108)
 
 ```c
 typedef struct cn_item { size_t a, b, open, close, next;
@@ -84,7 +84,7 @@ One item of a block body: a declaration [a,b) (open == 0) or a nested block with
 
 ### `cn_sels`
 
-`struct` | [src/css_nest.c:169](../../src/css_nest.c#L169)
+`struct` | [src/css_nest.c:170](../../src/css_nest.c#L170)
 
 ```c
 typedef struct cn_sels
@@ -98,7 +98,7 @@ typedef struct cn_sels
 
 ### `put`
 
-`function` | [src/css_nest.c:357](../../src/css_nest.c#L357)
+`function` | [src/css_nest.c:358](../../src/css_nest.c#L358)
 
 ```c
 put(o, s + it.open + 1, e - (it.open + 1)) != 0 || put(o, "}", 1) != 0)
@@ -111,7 +111,7 @@ put(o, s + it.open + 1, e - (it.open + 1)) != 0 || put(o, "}", 1) != 0)
 | `open` | `s + it. + 1` |  |  |
 | `open` | `e - (it. + 1)` |  |  |
 
-*Called by:* [`cnt_format`](src.css_counter.c.md#cnt_format), [`cn_flatten`](#cn_flatten), [`XA_IMG_MAGIC`](src.ext_api.c.md#xa_img_magic), [`xa_inject_message`](src.ext_api.c.md#xa_inject_message), [`xa_net_state`](src.ext_api.c.md#xa_net_state), [`xa_scripts_manifest`](src.ext_api.c.md#xa_scripts_manifest), [`xa_storage_dump`](src.ext_api.c.md#xa_storage_dump)
+*Called by:* [`cnt_format`](src.css_counter.c.md#cnt_format), [`cn_flatten`](#cn_flatten), [`MAX_ADDS`](src.dnr_redirect.c.md#max_adds), [`drd_apply`](src.dnr_redirect.c.md#drd_apply), [`drd_parse`](src.dnr_redirect.c.md#drd_parse), [`wr_question`](src.web_request.c.md#wr_question)
 
 ---
 
@@ -119,7 +119,7 @@ put(o, s + it.open + 1, e - (it.open + 1)) != 0 || put(o, "}", 1) != 0)
 
 ### `cn_flatten`
 
-`function` | [src/css_nest.c:377](../../src/css_nest.c#L377)
+`function` | [src/css_nest.c:378](../../src/css_nest.c#L378)
 
 ```c
 cn_status cn_flatten(const char *css, size_t len, char **out, size_t *out_len)
@@ -146,7 +146,7 @@ cn_status cn_flatten(const char *css, size_t len, char **out, size_t *out_len)
 
 ### `cn_has_nesting`
 
-`function` | [src/css_nest.c:419](../../src/css_nest.c#L419)
+`function` | [src/css_nest.c:422](../../src/css_nest.c#L422)
 
 ```c
 int cn_has_nesting(const char *css, size_t len)

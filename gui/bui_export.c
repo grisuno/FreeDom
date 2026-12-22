@@ -203,7 +203,7 @@ static void paint_png_inflow(const png_flow_ctx *c, int only_root) {
         if (!flow_group_open(cr, w, L->boxes[bi].block_id, -1, &alpha)) continue;
         paint_box_and_direct_rows(cr, w, L, &L->boxes[bi], c->left, c->margin,
                                   c->content_w, c->page_w, c->no_cull_top, c->no_cull_h,
-                                  row_done);
+                                  -1, row_done);
         {
             const pv_box_def *sd = (L->boxes[bi].block_id >= 0)
                 ? rd_box_at(w->doc, (size_t)L->boxes[bi].block_id) : NULL;
@@ -225,10 +225,14 @@ static void paint_png_inflow(const png_flow_ctx *c, int only_root) {
             int row_bid = row_owner_block_id(L, r);
             if (!defer_wants(L, row_bid, only_root) || flow_row_transparent(w, row_bid, -1)) continue;
             /* (origin, left): the row paints at y = c->margin + top, x = c->left. */
-            ov_reconcile(cr, ov_stack, &ov_depth, w->doc, row_bid, L,
-                         c->margin, c->left);
+            cairo_matrix_t around;
+            if (flow_matrix(w, L, row_bid, -1, c->left, c->margin, &around) == FLOW_NOT_RENDERED) continue;
+            ov_reconcile(cr, ov_stack, &ov_depth, w, row_bid, -1, L, c->margin, c->left);
+            cairo_save(cr);
+            cairo_transform(cr, &around);
             paint_content_row_ex(cr, w, L, r, c->left,
                                  c->margin + r->top, c->content_w, c->page_w, pass);
+            cairo_restore(cr);
         }
         while (ov_depth > 0) { cairo_restore(cr); ov_depth--; }
     }
@@ -256,7 +260,7 @@ void png_content_box(const browser_window *w, double page_w, double png_margin,
     double cw = page_w - 2.0 * png_margin
               - ((w->doc != NULL) ? (double)(w->doc->root_m[1] + w->doc->root_m[3]) : 0.0);
     if (w->doc != NULL && w->doc->html_max_width > 0) {
-        double cap = (double)w->doc->html_max_width;
+        double cap = root_cap(w->doc);
         if (cap < cw) {
             if (w->doc->html_center) l += (cw - cap) / 2.0;
             cw = cap;
@@ -266,12 +270,45 @@ void png_content_box(const browser_window *w, double page_w, double png_margin,
     *content_w = cw;
 }
 
+/* Paints the laid-out document whole on cr, its content at `left` and its top at `origin`. */
+void paint_doc_layout(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin,
+                      double content_w, double page_w) {
+    const ui_theme *th = &w->theme;
+    if (w->doc != NULL && w->doc->canvas_bg >= 0 && !w->force_theme)
+        set_rgb(cr, rgb_from_packed(w->doc->canvas_bg));
+    else
+        cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);   /* white page */
+    cairo_paint(cr);
+
+    /* Nothing is culled: a viewport no box can fall outside of. */
+    const double no_cull_top = -1e9, no_cull_h = 2e9;
+
+    /* Stage 2, negative z-index PAINTS FIRST -- see paint_structured for the App E
+     * rationale; cx_sort groups L->positioned by layer, so z<0 is a prefix. */
+    paint_canvas_background(cr, L);
+    int neg_ov_stack[OV_MAX_DEPTH] = {0};
+    int neg_ov_depth = 0;
+    for (size_t i = 0; i < L->npositioned && L->positioned[i].z_index < 0; ++i) {
+        if (negz_owner_box(w, L, &L->positioned[i]) >= 0) continue;
+        paint_positioned_one(cr, w, th, &L->positioned[i], left, origin,
+                             no_cull_top, no_cull_h, page_w,
+                             neg_ov_stack, &neg_ov_depth, L);
+    }
+    while (neg_ov_depth > 0) { cairo_restore(cr); neg_ov_depth--; }
+
+    /* The normal in-flow pass, then the positioned layer: out-of-flow boxes and the
+     * in-flow positioned subtrees deferred behind them, merged by (z, tree order). */
+    png_flow_ctx pfc = { cr, w, L, left, origin, content_w, no_cull_top, no_cull_h, page_w };
+    paint_png_inflow(&pfc, -1);
+    paint_positioned_layer(cr, w, th, L, left, origin, no_cull_top, no_cull_h,
+                           page_w, paint_png_deferred, &pfc);
+}
+
 static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, double png_margin,
                                           double view_h, long max_h, long *out_h) {
     *out_h = 0;
     ui_theme saved = w->theme;
     w->theme = ui_theme_for(UI_THEME_LIGHT);
-    const ui_theme *th = &w->theme;
     /* The page sits inside the root insets (the UA body margin on undeclared
      * sides); the author's body margin is the body box's own. html_margin_top used
      * to be taken here as a margin on all four sides, which doubled a declared
@@ -315,39 +352,7 @@ static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, doub
         cairo_surface_destroy(surf); rc_free(&L); w->theme = saved; *out_h = -1; return NULL;
     }
     cairo_t *cr = cairo_create(surf);
-    if (w->doc != NULL && w->doc->canvas_bg >= 0 && !w->force_theme)
-        set_rgb(cr, rgb_from_packed(w->doc->canvas_bg));
-    else
-        cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);   /* white page */
-    cairo_paint(cr);
-
-    /* PNG export never scrolls/culls, so pass a viewport wide enough that
-     * paint_positioned_one's culling check never trips. */
-    const double no_cull_top = -1e9, no_cull_h = 2e9;
-
-    /* Stage 2, negative z-index PAINTS FIRST -- see paint_structured for the App E
-     * rationale; cx_sort groups L.positioned by layer, so z<0 is a prefix. */
-    {
-        paint_canvas_background(cr, &L);
-        int neg_ov_stack[OV_MAX_DEPTH] = {0};
-        int neg_ov_depth = 0;
-        for (size_t i = 0; i < L.npositioned && L.positioned[i].z_index < 0; ++i) {
-            if (negz_owner_box(w, &L, &L.positioned[i]) >= 0) continue;
-            paint_positioned_one(cr, w, th, &L.positioned[i], png_left, png_margin,
-                                 no_cull_top, no_cull_h, page_w,
-                                 neg_ov_stack, &neg_ov_depth, &L);
-        }
-        while (neg_ov_depth > 0) { cairo_restore(cr); neg_ov_depth--; }
-    }
-
-    /* The normal in-flow pass, then the positioned layer: out-of-flow boxes and the
-     * in-flow positioned subtrees deferred behind them, merged by (z, tree order). */
-    png_flow_ctx pfc = { cr, w, &L, png_left, png_margin, content_w,
-                         no_cull_top, no_cull_h, page_w };
-    paint_png_inflow(&pfc, -1);
-    paint_positioned_layer(cr, w, th, &L, png_left, png_margin, no_cull_top, no_cull_h,
-                           page_w, paint_png_deferred, &pfc);
-
+    paint_doc_layout(cr, w, &L, png_left, png_margin, content_w, page_w);
     cairo_destroy(cr);
     rc_free(&L);
     w->theme = saved;
@@ -363,34 +368,6 @@ static long write_doc_png(browser_window *w, const char *path) {
     cairo_status_t st = cairo_surface_write_to_png(surf, path);
     cairo_surface_destroy(surf);
     return (st == CAIRO_STATUS_SUCCESS) ? img_h : -1;
-}
-
-cairo_surface_t *ext_view_surface(const pv_view *view, tab *t, const char *url, tab_fetch_fn fetch,
-                                  void *ctx, int bw, int max_h, long *out_h) {
-    *out_h = 0;
-    rdp_caps caps = rdp_caps_safe();
-    caps.images = true;
-    caps.css = true;
-    rd_doc *doc = NULL;
-    cairo_surface_t *s = NULL;
-    if (rd_build(view, caps, url, &doc) == RD_OK && rd_count(doc) > 0) {
-        browser_window fw;
-        memset(&fw, 0, sizeof fw);
-        fw.theme = ui_theme_for(UI_THEME_LIGHT);
-        fw.doc = doc;
-        fw.focused_input = -1;
-        fw.cur_top = strdup(url);
-        if (t != NULL && fetch != NULL) {
-            load_images(&fw, t, fetch, ctx, 0);
-            load_bg_images(&fw, t, fetch, ctx, 0);
-        }
-        s = paint_doc_surface(&fw, (double)bw, 0.0, (double)max_h, max_h, out_h);
-        free_images(&fw);
-        free_bg_images(&fw);
-        free(fw.cur_top);
-    }
-    rd_free(doc);
-    return s;
 }
 
 /* Renders a frame's document at its box size: a white canvas bw x bh with the page laid out at
@@ -414,6 +391,10 @@ static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const
     caps.css = true;
     rd_doc *doc = NULL;
     if (rd_build(view, caps, url, &doc) == RD_OK && rd_count(doc) > 0) {
+        if (doc->canvas_bg >= 0) {     /* the root's background covers the canvas, past a short page */
+            set_rgb(cr, rgb_from_packed(doc->canvas_bg));
+            cairo_paint(cr);
+        }
         browser_window fw;
         memset(&fw, 0, sizeof fw);
         fw.theme = ui_theme_for(UI_THEME_LIGHT);
@@ -575,7 +556,7 @@ static void ensure_bg_slots(browser_window *w) {
         const char *urls[3] = { bx->bg_image_url, bx->bg_image_url2, bx->mask_url };
         for (int q = 0; q < 3; ++q) {
             const char *u = urls[q];
-            if (u[0] == '\0' || (w->cur_top == NULL && !du_is_data_url(u))) continue;
+            if (u[0] == '\0' || rd_image_url(w->doc, u) == NULL || (w->cur_top == NULL && !du_is_data_url(rd_image_url(w->doc, u)))) continue;
             size_t k = 0;
             while (k < w->bg_image_count && strcmp(w->bg_images[k].url != NULL ? w->bg_images[k].url : "", u) != 0) ++k;
             if (k < w->bg_image_count) {
@@ -640,6 +621,7 @@ void images_land(browser_window *w) {
     int shown = 0, frames = 0;
     while (read(w->img_pipe[0], &r, sizeof r) == (ssize_t)sizeof r) {
         cairo_surface_t *surf = surface_from_pixels(&r->pixels);
+        shown |= ext_icon_land(w, r, surf);
         if (w->live.imgs != NULL && il_uid(w->live.imgs) == r->uid) {
             if (w->live.imgs_pending > 0) w->live.imgs_pending--;
             image_fill(r, surf, w->images, w->image_count, w->bg_images, w->bg_image_count, w->doc);
@@ -776,9 +758,9 @@ ui_status ui_page_geometry(const rd_doc *doc, jg_table *out) {
     double margin = PNG_MARGIN;
     double left = margin + (double)doc->root_m[3];
     double content_w = PNG_PAGE_W - 2.0 * margin - (double)(doc->root_m[1] + doc->root_m[3]);
-    if (doc->html_max_width > 0 && (double)doc->html_max_width < content_w) {
-        if (doc->html_center) left += (content_w - (double)doc->html_max_width) / 2.0;
-        content_w = (double)doc->html_max_width;
+    if (doc->html_max_width > 0 && root_cap(doc) < content_w) {
+        if (doc->html_center) left += (content_w - root_cap(doc)) / 2.0;
+        content_w = root_cap(doc);
     }
     cairo_surface_t *meas = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 1, 1);
     cairo_t *mcr = cairo_create(meas);

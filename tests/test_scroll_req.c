@@ -169,6 +169,13 @@ static void test_decode_rejects(void **state) {
     }
     int32_t handles_on_to[SRQ_WIRE_N] = { SRQ_TO, 0, 0, 10, 0, 0, 1, 0 };
     assert_int_equal(srq_decode(handles_on_to, 3, &d), -1);
+    handles_on_to[6] = 2;                                /* one (node, scrollTop) pair */
+    assert_int_equal(srq_decode(handles_on_to, 3, &d), 0);
+    assert_int_equal(d.n, 2);
+    handles_on_to[0] = SRQ_NONE;
+    assert_int_equal(srq_decode(handles_on_to, 3, &d), 0);
+    handles_on_to[7] = 1;
+    assert_int_equal(srq_decode(handles_on_to, 3, &d), -1);
     assert_int_equal(srq_decode(NULL, 3, &d), -1);
     assert_int_equal(srq_decode(ok, 3, NULL), -1);
 }

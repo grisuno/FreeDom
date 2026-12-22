@@ -12,6 +12,7 @@
 #include <unistd.h>
 
 #include "ext_api.h"
+#include "header_ops.h"
 #include "json_lite.h"
 #include "req_meta.h"
 #include "url.h"
@@ -53,6 +54,7 @@ typedef struct wxs_ext {
 
 #define WXS_MAX_RULES_FILE ((size_t)(16u * 1024u * 1024u))
 #define WXS_MAX_REDIRECTS  256u
+#define WXS_MAX_ASSET      ((size_t)(32u * 1024u * 1024u))   /* a file served on request (a WebAssembly SDK) */
 #define WXS_ID_CAP         136u   /* an extension id (<= 128) + NUL */
 
 /* Content scripts an extension registered at run time (scripting.registerContentScripts): a
@@ -344,6 +346,16 @@ static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x) {
             x->entries[i].css = x->entries[i].js = NULL;
         }
     }
+    if (x->m.bg_page != NULL) {
+        size_t n = 0;
+        char *t = src_read(&src, x->m.bg_page, WX_MAX_FILE_BYTES, &n);
+        if (t == NULL) {
+            fprintf(stderr, "freedom: extension '%s': background page %s unreadable, no background\n", name, x->m.bg_page);
+            free(x->m.bg_page);
+            x->m.bg_page = NULL;
+        }
+        free(t);
+    }
     x->bg = x->m.bg_module ? NULL : read_list(&src, &x->m.bg_scripts);
     if (x->m.bg_module) {   /* modules load by URL from the package; check they are there */
         for (size_t i = 0; x->m.bg_module && i < x->m.bg_scripts.n; ++i) {
@@ -455,6 +467,7 @@ uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_
     if (len) *len = 0;
     if (s == NULL || url == NULL || s->n == 0) return NULL;
     wx_buf b;
+    int injects = 0;
     wx_buf_init(&b);
     pthread_mutex_lock((pthread_mutex_t *)&s->dmu);
     for (size_t i = 0; i < s->n; ++i) {
@@ -467,9 +480,11 @@ uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_
         ok = ok && add_layer(&b, ext, &x->m, x->entries, url, is_frame, &any, 0) == 0;
         ok = ok && (!d->on || add_layer(&b, ext, &d->m, d->entries, url, is_frame, &any, 0) == 0);
         if (!ok || !any) wx_buf_rollback(&b, mark, c0);
+        injects |= x->m.injects;
     }
     pthread_mutex_unlock((pthread_mutex_t *)&s->dmu);
-    return wx_buf_take(&b, len);
+    uint8_t *out = wx_buf_take(&b, len);
+    return out != NULL || !injects ? out : wx_empty_bundle(len);
 }
 
 int wxs_styles(const wxs_store *s, const char *url, int is_frame) {
@@ -500,6 +515,13 @@ const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len) {
     if (s == NULL || ext >= s->n || s->e[ext].m.json == NULL) return NULL;
     if (len) *len = s->e[ext].m.json_len;
     return s->e[ext].m.json;
+}
+
+const char *wxs_meta(const wxs_store *s, size_t ext, size_t *len) {
+    if (len) *len = 0;
+    if (s == NULL || ext >= s->n || s->e[ext].meta == NULL) return NULL;
+    if (len) *len = s->e[ext].meta_len;
+    return s->e[ext].meta;
 }
 
 int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len) {
@@ -554,13 +576,53 @@ static dnr_type dnr_type_of(int dest) {
     }
 }
 
-dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, const char *method) {
-    dnr_request q = { url, initiator, dnr_type_of(dest), method };
+typedef struct ext_perm { const wxs_store *s; const char *url, *initiator; } ext_perm;
+
+/* modifyHeaders and a redirect elsewhere need host access to the request and to who asks for it, as in Chrome. */
+static int ext_may(void *ctx, int ext) {
+    const ext_perm *p = (const ext_perm *)ctx;
+    return wxs_host_allowed(p->s, (size_t)ext, p->url)
+        && (p->initiator == NULL || p->initiator[0] == '\0' || wxs_host_allowed(p->s, (size_t)ext, p->initiator));
+}
+
+dnr_result wxs_net_route(const wxs_store *s, const char *url, const char *initiator, int dest, const char *method,
+                         char *to, size_t to_cap) {
+    ext_perm p = { s, url, initiator };
+    dnr_request q = { .url = url, .initiator = initiator, .type = dnr_type_of(dest), .method = method,
+                      .to = to, .to_cap = to_cap, .may_send = ext_may, .may_ctx = &p };
     if (s == NULL) return dnr_decide(NULL, &q);
     pthread_rwlock_t *l = (pthread_rwlock_t *)&s->nlk;
     pthread_rwlock_rdlock(l);
     dnr_result r = dnr_decide(s->dnr, &q);
     pthread_rwlock_unlock(l);
+    return r;
+}
+
+dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, const char *method) {
+    return wxs_net_route(s, url, initiator, dest, method, NULL, 0);
+}
+
+static size_t header_block(const wxs_hdr_ask *a, const char *url, const char *method, int response, char *out, size_t cap) {
+    if (cap > 0) out[0] = '\0';
+    if (a == NULL || a->s == NULL || url == NULL) return 0;
+    dnr_request q = { .url = url, .initiator = a->initiator, .type = dnr_type_of(a->dest), .method = method };
+    ext_perm perm = { a->s, url, a->initiator };
+    pthread_rwlock_t *l = (pthread_rwlock_t *)&a->s->nlk;
+    pthread_rwlock_rdlock(l);
+    size_t n = dnr_header_ops(a->s->dnr, &q, response, ext_may, &perm, out, cap);
+    pthread_rwlock_unlock(l);
+    return n;
+}
+
+size_t wxs_request_headers(void *ctx, const char *url, const char *method, const char *lines, char *out, size_t cap) {
+    (void)lines;
+    return header_block((const wxs_hdr_ask *)ctx, url, method, HO_REQUEST, out, cap);
+}
+
+char *wxs_response_headers(const wxs_hdr_ask *a, const char *url, const char *method, const char *lines) {
+    char *b = (char *)malloc(HO_BLOCK_MAX);
+    char *r = (b != NULL && header_block(a, url, method, HO_RESPONSE, b, HO_BLOCK_MAX) > 0) ? ho_apply(lines, b) : NULL;
+    free(b);
     return r;
 }
 
@@ -670,14 +732,14 @@ char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len) {
     while (*path == '/') ++path;
     const wxs_ext *x = &s->e[ext];
     if (x->src.dfd < 0 && x->src.zip == NULL) return NULL;
-    return src_read(&x->src, path, WX_MAX_FILE_BYTES, len);
+    return src_read(&x->src, path, WXS_MAX_ASSET, len);
 }
 
 uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len) {
     if (len) *len = 0;
     if (s == NULL || ext >= s->n || ext > 0xffff) return NULL;
     const wxs_ext *x = &s->e[ext];
-    if (x->m.bg_scripts.n == 0 || (x->bg == NULL && !x->m.bg_module)) return NULL;
+    if (x->m.bg_page == NULL && (x->m.bg_scripts.n == 0 || (x->bg == NULL && !x->m.bg_module))) return NULL;
     /* An extension page's realm is the extension's own: browser and chrome are globals there. */
     static const char globals[] = "window.browser=browser;window.chrome=chrome;";
     wx_buf b;
@@ -697,6 +759,10 @@ size_t wxs_ext_index(const wxs_store *s, const char *id) {
     return (size_t)-1;
 }
 
+int wxs_has_action(const wxs_store *s, size_t ext) {
+    return s != NULL && ext < s->n && s->e[ext].m.action;
+}
+
 const char *wxs_popup(const wxs_store *s, size_t ext) {
     return (s != NULL && ext < s->n) ? s->e[ext].m.popup : NULL;
 }
@@ -705,14 +771,17 @@ const char *wxs_options(const wxs_store *s, size_t ext) {
     return (s != NULL && ext < s->n) ? s->e[ext].m.options : NULL;
 }
 
-uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, size_t *len) {
+uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, int popup, size_t *len) {
     if (len) *len = 0;
     if (s == NULL || ext >= s->n || ext > 0xffff) return NULL;
     const wxs_ext *x = &s->e[ext];
     static const char globals[] = "window.browser=browser;window.chrome=chrome;";
+    static const char as_popup[] =   /* a page asks "am I the popup?" to choose its size */
+        "browser.extension.getViews=function(q){var t=q&&q.type;return !t||t==='popup'?[window]:[];};";
     wx_buf b;
     wx_buf_init(&b);
     if (wx_buf_add(&b, WX_ITEM_META, WX_RUN_IDLE, (uint16_t)ext, x->meta, x->meta_len) != 0
+        || (popup && wx_buf_add(&b, WX_ITEM_JS, WX_RUN_PAGE, (uint16_t)ext, as_popup, sizeof as_popup - 1) != 0)
         || wx_buf_add(&b, WX_ITEM_JS, WX_RUN_PAGE, (uint16_t)ext, globals, sizeof globals - 1) != 0) {
         wx_buf_free(&b);
         return NULL;
@@ -738,10 +807,16 @@ char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, s
     return b;
 }
 
+const char *wxs_bg_path(const wxs_store *s, size_t ext) {
+    if (s == NULL || ext >= s->n) return NULL;
+    return s->e[ext].m.bg_page != NULL ? s->e[ext].m.bg_page : "_generated_background_page.html";
+}
+
 char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len) {
     if (len) *len = 0;
     if (s == NULL || ext >= s->n || len == NULL) return NULL;
     const wxs_ext *x = &s->e[ext];
+    if (x->m.bg_page != NULL) return wxs_read(s, ext, x->m.bg_page, len);
     static const char head[] = "<!doctype html><meta charset=utf-8><title>background</title>";
     size_t cap = sizeof head + 1;
     for (size_t i = 0; x->m.bg_module && i < x->m.bg_scripts.n; ++i)
@@ -789,4 +864,22 @@ int wxs_apply_api(wxs_store *s, const xa_state *api, size_t ext, const xa_result
         free(rules);
     }
     return rc;
+}
+
+int wxs_host_allowed(const wxs_store *s, size_t ext, const char *url) {
+    size_t n = 0;
+    const char *mj = wxs_manifest_json(s, ext, &n);
+    jsl_doc *d = (mj != NULL && url != NULL) ? jsl_parse(mj, n, 0) : NULL;
+    if (d == NULL) return 0;
+    int r = jsl_root(d), ok = 0;
+    int lists[2] = { jsl_get(d, r, "permissions"), jsl_get(d, r, "host_permissions") };
+    for (int k = 0; k < 2 && !ok; ++k) {
+        if (jsl_type_of(d, lists[k]) != JSL_ARRAY) continue;
+        for (int c = jsl_first(d, lists[k]); c >= 0 && !ok; c = jsl_next(d, c)) {
+            const char *p = jsl_str(d, c, NULL);
+            ok = p != NULL && wx_match_pattern(p, url);
+        }
+    }
+    jsl_free(d);
+    return ok;
 }

@@ -241,6 +241,44 @@ static void test_decode_fails_closed(void **state) {
     jg_free(&u);
 }
 
+static dom_node_id table_parent(void *ctx, dom_node_id n) {
+    return n < 8u ? ((const dom_node_id *)ctx)[n] : DOM_NODE_NONE;
+}
+
+/* What overflows a scroll container is its own (scrollHeight), not its ancestors'; the offset
+ * travels. */
+static void test_scroll_container(void **state) {
+    (void)state;
+    jg_table t, u;
+    jg_init(&t);
+    jg_init(&u);
+    size_t i = t.n;
+    assert_int_equal(jg_add_box(&t, 5, 10, 10, 100, 80, 0), 0);
+    jg_scroller(&t, i, 30.0, 120.0);
+    jg_scroller(&t, 99, 30.0, 120.0);                         /* no such rect */
+    assert_int_equal(jg_add_box(&t, 6, 10, 10, 100, 200, 0), 0);
+    assert_int_equal(jg_add_box(&t, 1, 0, 0, 300, 100, 0), 0);
+    int32_t wire[64];
+    assert_int_equal(jg_encode(&t, wire, 64), 0);
+    size_t n = jg_wire_len(&t);
+    assert_int_equal(jg_decode(wire, n, &u), 0);
+    jg_free(&t);
+    dom_node_id up[8] = { DOM_NODE_NONE, DOM_NODE_NONE, DOM_NODE_NONE, DOM_NODE_NONE,
+                          DOM_NODE_NONE, 1, 5, DOM_NODE_NONE };
+    assert_int_equal(jg_aggregate(&u, table_parent, up), 0);
+    const jg_rect *c = jg_find(&u, 5), *p = jg_find(&u, 1);
+    assert_int_equal(c->scroll_top, 30);
+    assert_int_equal(c->scroll_max, 120);
+    assert_int_equal(c->eh, 200);
+    assert_int_equal(p->eh, 100);
+    jg_free(&u);
+    size_t top = JG_HEADER_N + 1u + 6u;
+    wire[top] = 121;                                          /* past its end */
+    assert_int_equal(jg_decode(wire, n, &u), -1);
+    wire[top] = -1;
+    assert_int_equal(jg_decode(wire, n, &u), -1);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_empty_table),
@@ -253,6 +291,7 @@ int main(void) {
         cmocka_unit_test(test_aggregate_cycle_terminates),
         cmocka_unit_test(test_wire_roundtrip),
         cmocka_unit_test(test_decode_fails_closed),
+        cmocka_unit_test(test_scroll_container),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

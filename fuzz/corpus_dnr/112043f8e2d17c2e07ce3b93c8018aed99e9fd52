@@ -1,3 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ad|.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"„ ttps://a.teslib*.js|"}}]
-https://x.us-east-¾ds.test/tps://a.test/p
-

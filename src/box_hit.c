@@ -37,15 +37,21 @@ static const bh_rect *smallest(const bh_rect *r, size_t n, double px, double py,
     return best;
 }
 
-dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,
-                         const int *parent, size_t nparent) {
-    if (r == NULL || !isfinite(px) || !isfinite(py)) return DOM_NODE_NONE;
+const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py,
+                            const int *parent, size_t nparent) {
+    if (r == NULL || !isfinite(px) || !isfinite(py)) return NULL;
     const bh_rect *best = smallest(r, n, px, py, NULL, NULL, 0);
     for (size_t depth = 0; best != NULL && parent != NULL && depth < nparent; ++depth) {
         const bh_rect *in = smallest(r, n, px, py, best, parent, nparent);
         if (in == NULL) break;
         best = in;
     }
+    return best;
+}
+
+dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,
+                         const int *parent, size_t nparent) {
+    const bh_rect *best = bh_pick_rect(r, n, px, py, parent, nparent);
     return (best != NULL) ? best->node : DOM_NODE_NONE;
 }
 

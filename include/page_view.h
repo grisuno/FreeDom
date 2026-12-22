@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include "dom.h"
+#include "data_refs.h"
 #include "html_parse.h"
 #include "css.h"   /* css_drop_log, for the pv_css_drops diagnostic */
 
@@ -47,6 +48,10 @@ typedef enum pv_status {
 /* box-shadow layers a box carries (mirrors CSS_BSHADOW_LAYERS). */
 #define PV_BSHADOW_LAYERS 4
 
+/* pv_box_def.legend of a table's caption, by its caption-side. */
+#define PV_CAPTION_TOP    2
+#define PV_CAPTION_BOTTOM 3
+
 #define PV_MAUTO_LEFT  1
 #define PV_MAUTO_RIGHT 2
 /* pv_run.valign of a replaced run whose vertical-align is a length (positive = raised). */
@@ -64,6 +69,12 @@ typedef enum pv_status {
 #define PV_RAISE(tenths)   (PV_RAISE_BASE + (tenths))
 #define PV_IS_RAISE(v)     ((v) >= PV_RAISE_BASE - PV_RAISE_MAX && (v) <= PV_RAISE_BASE + PV_RAISE_MAX)
 #define PV_RAISE_PX(v)     ((double)((v) - PV_RAISE_BASE) / 10.0)
+/* align-self of an item of an anonymous inline-block row (pv_cont_def.anon_row): align-self does not
+ * apply to an inline-level box, so the slot carries the item's own css_valign. */
+#define PV_ITEM_VA_BASE    64
+#define PV_ITEM_VA(kw)     (PV_ITEM_VA_BASE + (kw))
+#define PV_ITEM_VA_OF(a)   (((a) > PV_ITEM_VA_BASE && (a) <= PV_ITEM_VA_BASE + CSS_VA_BOTTOM) \
+                            ? (a) - PV_ITEM_VA_BASE : CSS_VA_UNSET)
 #define PV_VALIGN_LINE_TOP    400001
 #define PV_VALIGN_LINE_BOTTOM 400002
 #define PV_MAUTO_TOP   4   /* vertical auto margins: the main axis of a column */
@@ -128,7 +139,7 @@ typedef enum pv_input_type {
     PV_IN_SELECT,     /* <select> with <option> children: painted value, click->options */
     PV_IN_PROGRESS,   /* <progress>: value/max bar, not interactive */
     PV_IN_METER,      /* <meter>: colored bar with value/min/max/low/high/optimum */
-    PV_IN_LEGEND,     /* <legend> inside <fieldset>: text displayed overlapping border */
+    PV_IN_COLOR,      /* <input type="color">: a swatch of its value */
     PV_IN_SUBMIT_BOX  /* invisible proxy of a submit <button> whose face is its own
                        * content box: never laid out or painted; a click inside the
                        * button's box submits its form (spec/page_view.md, tanda 40) */
@@ -164,6 +175,8 @@ typedef struct pv_run {
     int     img_h;        /* PV_IMAGE/PV_VIDEO declared height in px, or -1 if unknown */
     int     img_h_css;    /* 1 when img_h is the element's CSS px height (not an
                            * attribute): with a % width it is kept, not scaled */
+    int     img_strut;    /* an inline-level <img>/<svg> of a standards-mode page, not a flex/grid item:
+                           * its line also holds the strut of its block (CSS 2.1 10.8.1) */
     int     img_lazy;     /* 1 when the <img> says loading="lazy": the front end defers its
                            * fetch until the image nears the viewport */
     int     img_inline;   /* 1 when the <img> is inline-level (display unset/inline):
@@ -218,6 +231,7 @@ typedef struct pv_run {
     int     text_indent;     /* signed px first-line indent, PV_LEN_UNSET unset */
     int     white_space;     /* css_white_space */
     int     text_balance;    /* text-wrap-style: balance (1), else 0; inherits */
+    int     unselectable;    /* user-select: none reaches it (0/1) */
     /* More text-presentation extensions (this batch, 2026-07-10): each resolved from
      * the nearest ancestor that sets it (they inherit). Presentation: render_doc
      * applies them only with caps.css. Defaults: tab_size 0 (unset -> 8 in <pre>),
@@ -480,11 +494,16 @@ typedef struct pv_run {
     /* The author cleared the control's frame on every side (border:0 / border:none): the
      * painter drops the native chrome, as Firefox does. 0 otherwise (UA frame). */
     int     ctl_bare;
+    int     ctl_lock;    /* a control the user cannot edit: 1 readonly, 2 disabled (not focusable either) */
+    int     ctl_dark;    /* the control's used `color-scheme` is dark: its native face is, too */
     /* The run's background (bg_rgb) is an INLINE element's (an `<a>`/`<mark>` with a
      * background and no box of its own): it paints behind the run's glyphs only, never
      * as the full-width band a block's background gives its lines (CSS 2.1 10.6.1). */
     int     bg_inline;
-    char   *select_opts;   /* NULL or "optval||lbl||optval||lbl" for <select> */
+    /* Bytes of text that are the list marker ("1. ") hanging outside the line, and its colour (the
+     * item's, -1 = the text's). 0: no marker, or `list-style-position: inside`. */
+    int     marker_len, marker_rgb;
+    char   *select_opts;   /* the options of a <select> (select_menu), or NULL */
     /* Author font-family list, normalized (css_style.font_list), owned; NULL =
      * none. The painter resolves it to a local family (spec/text_shape.md 7). */
     char   *font_list;
@@ -517,6 +536,10 @@ typedef struct pv_box_def {
                          * 0 when height is auto/unset. Sent so close_top_box can
                          * honour height:0 with overflow:hidden (clip content). */
     int box_min_h;      /* min-height (px >= 0), or 0 unset */
+    int legend;         /* 1 for the rendered <legend> of a fieldset: its border is drawn through the
+                         * middle of this box (HTML 15.3.13); PV_CAPTION_* for a table's <caption> */
+    int box_max_h_zero; /* `max-height:0`: box_max_h 0 alone means none */
+    int box_min_h_set;  /* 1 when the author declared it, 0 included (a flex item may then shrink) */
     int box_max_h;      /* max-height (px > 0), or 0 unset */
     int box_min_w;      /* min-width  (px >= 0), or 0 unset */
     /* text-align of the LINE an inline-level box sits on (its parent's inherited
@@ -579,6 +602,9 @@ typedef struct pv_box_def {
     /* A <button> that is not itself a flex/grid container: its contents are centred in the
      * block direction whenever the box is taller than them (HTML Rendering 15.5.3). */
     int vcenter;
+    /* vertical-align of the box itself, for an inline-level one: css_valign or PV_VALIGN_LEN(px). It
+     * does not inherit, so the runs inside cannot say it. */
+    int valign;
     /* The box is at least as tall as the floats inside it: it is a block formatting context
      * (CSS 2.1 10.6.7) = 2, or its last in-flow child clears them (the clearfix idiom, 9.5.2) = 1.
      * Only 2 also keeps its children's margins inside (8.3.1). 3 = a flex column laid out by the
@@ -852,6 +878,8 @@ typedef struct pv_box_def {
  * trusted side can measure (the worker has no fonts). Never set on an author container. */
 #define PV_GAP_WORD_SPACE (-2)
 
+#define PV_TABLE_AUTO  1
+#define PV_TABLE_FIXED 2     /* table-layout: fixed on a table of declared width (CSS 2.1 17.5.2.1) */
 typedef struct pv_cont_def {
     int parent_id;      /* enclosing container id, or -1 */
     int parent_item;    /* this container's item ordinal in its parent, or -1 */
@@ -870,6 +898,7 @@ typedef struct pv_cont_def {
     int align_content;  /* css_align_kw */
     int justify_items;  /* css_align_kw */
     int grid_flow;      /* css_grid_auto_flow */
+    int auto_col, auto_col_min;  /* implicit columns, encoded as col_w / col_min */
     int box_id;         /* box enclosing this container's items, or -1 */
     /* 1 = box_id is the container element's OWN box; 0 = it is the nearest
      * enclosing box further out (a container without decoration of its own). Only
@@ -885,7 +914,7 @@ typedef struct pv_cont_def {
      * automatic table layout); an author grid with auto tracks keeps the historical
      * equal split. Without the distinction there is no way to tell the two apart
      * downstream -- both arrive as display:grid with all-auto tracks. */
-    int is_table;
+    int is_table;            /* PV_TABLE_*: 0 not one */
     /* The flex/grid ITEM properties of the element this container occupies as one
      * item of its PARENT container: grow/shrink (x100, -1 unset), basis (px, or a
      * percentage encoded -(1000000+per_mille), or CSS_LEN_AUTO/CSS_LEN_UNSET), order
@@ -942,6 +971,7 @@ typedef struct pv_view {
     int         scroll_pad_top, scroll_pad_bottom;
     /* Pixels of the scripted <canvas> elements of this view (spec/js_canvas.md 4), attached by
      * the worker after the derivation and carried by the view codec. Owned. */
+    dr_table    data;       /* the long data: images its boxes name (spec/data_refs.md) */
     struct pv_canvas *canv;
     size_t      ncanv;
     size_t      canv_bytes;
@@ -1072,6 +1102,10 @@ pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
  * argument, a non-element node or OOM (outputs untouched). */
 int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
                     double *font_px, int *inherited_color, int *item);
+
+/* The computed value of the custom property `name` ("--x") of native_el, var() substituted. Its
+ * length; 0 when it has none; -1 on a bad argument, OOM or an out too small. */
+int pv_computed_var(pv_computed *pc, const void *native_el, const char *name, char *out, size_t cap);
 
 void pv_computed_free(pv_computed *pc);
 
@@ -1205,6 +1239,7 @@ typedef struct pv_text_ext {
     int    rel_dx, rel_dy; /* tenths of a px, see pv_run.rel_dx */
     int    raise_done;    /* the walk left the inline elements of the text's line */
     int text_balance;    /* 1 balance, 0 explicit other, -1 unset (inherits) */
+    int user_select;     /* css_user_select, 0 unset; `auto` looks further up */
     int list_style;
     int text_overflow, word_break;
     int visibility;      /* css_visibility, 0 unset -- inherits (CSS 2.1 11.2) */
@@ -1380,6 +1415,9 @@ void pv_set_br_line(pv_view *v, int br_line);
  * PV_ERR_NULL_ARG on NULL args. Used by pv_build (after the run walk) and by the IPC
  * deserialiser. */
 pv_status pv_add_box_def(pv_view *v, const pv_box_def *d);
+/* The box the user agent's sheet alone gives a form control of this type: no value of the author's
+ * (what a page rendered without author CSS shows). PV_IN_HIDDEN gives a bare block box. */
+void pv_ua_control_def(pv_input_type type, dom_node_id node, pv_box_def *out);
 
 /* Appends a container descriptor; its index becomes a cont_id. NULL args =>
  * PV_ERR_NULL_ARG, allocation failure => PV_ERR_OOM. */

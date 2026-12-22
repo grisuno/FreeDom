@@ -18,10 +18,8 @@ flowchart LR
     n_src_anchor_c__anc_percent_decode(["anc_percent_decode"])
     n_src_anchor_c__anc_target_top(["anc_target_top"])
     n_src_anchor_c__anc_target_box(["anc_target_box"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_anchor_c__anc_resolve --> n_src_anchor_c__anc_percent_decode
     n_src_anchor_c__anc_target_top --> n_src_anchor_c__anc_target_box
-    n_src_anchor_c__anc_resolve -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Functions
@@ -70,7 +68,7 @@ anc_kind anc_resolve(const dom_index *idx, const char *fragment, dom_node_id *ou
 
 **Returns:** `anc_kind`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`anc_percent_decode`](#anc_percent_decode)
+*Calls:* [`anc_percent_decode`](#anc_percent_decode)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`navigation`](src.tab_child_ev.c.md#navigation)
 

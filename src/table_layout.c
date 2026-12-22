@@ -206,3 +206,85 @@ double tl_columns(const tl_cell *cells, size_t n, size_t ncols, double gap,
     }
     return total;
 }
+
+double tl_columns_fixed(const tl_cell *cells, size_t n, size_t ncols, double gap,
+                        double table_w, double *out) {
+    if (out == NULL || ncols == 0 || ncols > TL_MAX_COLS) return 0.0;
+    if (!isfinite(table_w) || table_w < 0.0) return 0.0;
+    double gaps = tl_width(gap) * (double)(ncols - 1);
+    double room = tl_width(table_w) - gaps;
+    if (room < 0.0) room = 0.0;
+    int sized[TL_MAX_COLS];
+    for (size_t c = 0; c < ncols; ++c) { out[c] = 0.0; sized[c] = 0; }
+    if (cells == NULL) n = 0;
+    for (size_t i = 0; i < n; ++i) {
+        const tl_cell *k = &cells[i];
+        if (k->col < 0 || (size_t)k->col >= ncols) continue;
+        double want;
+        if (isfinite(k->decl_w) && k->decl_w >= 0.0) want = tl_width(k->decl_w);
+        else if (k->pct > 0)
+            want = room * (double)((k->pct > TL_PER_MILLE) ? TL_PER_MILLE : k->pct) / (double)TL_PER_MILLE;
+        else continue;
+        size_t c0 = (size_t)k->col, sp = (k->span > 1) ? (size_t)k->span : 1;
+        if (sp > ncols - c0) sp = ncols - c0;
+        want -= tl_width(gap) * (double)(sp - 1);
+        if (want < 0.0) want = 0.0;
+        for (size_t c = c0; c < c0 + sp; ++c)
+            if (!sized[c]) { out[c] = want / (double)sp; sized[c] = 1; }
+    }
+    double used = 0.0;
+    size_t open = 0;
+    for (size_t c = 0; c < ncols; ++c) { used += out[c]; open += !sized[c]; }
+    double left = room - used;
+    if (left > 0.0 && open > 0) {
+        for (size_t c = 0; c < ncols; ++c) if (!sized[c]) out[c] = left / (double)open;
+    } else if (left > 0.0) {
+        double weight[TL_MAX_COLS];
+        for (size_t c = 0; c < ncols; ++c) weight[c] = out[c];
+        tl_spread(out, weight, 0, ncols, left);
+    }
+    return gaps + ((used > room) ? used : room);
+}
+
+/* Distinct row tops above p (strictly), out of the n cells. Two tops closer than half a pixel are one row. */
+static size_t tl_tops_above(const double *y, size_t n, double p) {
+    size_t c = 0;
+    for (size_t i = 0; i < n; ++i) {
+        if (!(y[i] < p - 0.5)) continue;
+        size_t k = 0;
+        while (k < i && !(y[k] < p - 0.5 && fabs(y[k] - y[i]) <= 0.5)) ++k;
+        if (k == i) ++c;
+    }
+    return c;
+}
+
+/* Where an edge at p lands: rows above it (tops strictly over p) grew, the gaps after them did not. */
+static double tl_moved(double p, size_t gaps, size_t above, size_t rows, double gap, double tall, double extra) {
+    double share = (tall > 0.0) ? (p - gap * (double)gaps) / tall : (double)above / (double)rows;
+    return p + extra * fmin(fmax(share, 0.0), 1.0);
+}
+
+double tl_fill_rows(const double *y, const double *h, size_t n, double gap, double used_h, double fill_h,
+                    double *out_y, double *out_h) {
+    if (y == NULL || h == NULL || out_y == NULL || out_h == NULL || n == 0 || !isfinite(used_h) ||
+        !isfinite(fill_h) || used_h < 0.0 || fill_h <= used_h || fill_h > TL_WIDTH_MAX)
+        return used_h;
+    for (size_t i = 0; i < n; ++i)
+        if (!isfinite(y[i]) || !isfinite(h[i]) || y[i] < 0.0 || h[i] < 0.0 || y[i] + h[i] > TL_WIDTH_MAX)
+            return used_h;
+    if (!isfinite(gap) || gap < 0.0) gap = 0.0;
+    size_t rows = tl_tops_above(y, n, 2.0 * TL_WIDTH_MAX);
+    double tall = used_h - gap * (double)(rows - 1);
+    double extra = fill_h - used_h;
+    for (size_t i = 0; i < n; ++i) {
+        /* An edge at a row's top has one gap per row above; a bottom edge has one fewer. */
+        size_t over = tl_tops_above(y, n, y[i]);
+        size_t under = tl_tops_above(y, n, y[i] + h[i]);
+        if (under <= over) under = over + 1;               /* an empty cell still covers its row */
+        double top = tl_moved(y[i], over, over, rows, gap, tall, extra);
+        double bottom = tl_moved(y[i] + h[i], under - 1, under, rows, gap, tall, extra);
+        out_y[i] = top;
+        out_h[i] = (bottom > top) ? bottom - top : 0.0;
+    }
+    return fill_h;
+}

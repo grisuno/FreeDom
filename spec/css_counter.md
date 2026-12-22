@@ -48,6 +48,19 @@ size_t cnt_resolve(const cnt_state *, const char *marker, cnt_attr_fn attr, void
   counter-set:h3 h4 h5 h6}`). `CNT_MAX_DECL` es 8: el `counter-reset` de cinco nombres de
   MediaWiki superaba el tope de 4 y la declaración entera se descartaba (secciones «0.1»).
 
+## Comillas (`quotes`, `open-quote`, `close-quote`; CSS Content 3 §2.4) — tanda 145d
+`<q>` salía sin comillas y `content: open-quote` a secas se descartaba.
+- `cnt_parse_quotes` normaliza el valor: `n` (`none`), `a` (`auto`) o `l` + cadenas separadas por
+  `CNT_FIELD_SEP`; un número impar de cadenas, vacío o más largo que el tope ⇒ -1.
+- `open-quote`/`close-quote` son ítems del marcador, no texto: dependen de la PROFUNDIDAD en el
+  documento, que lleva `cnt_state`. Abrir escribe el par `min(d, n-1)` y suma; cerrar resta y
+  escribe el mismo par; cerrar a profundidad 0 no escribe nada. `no-open-quote`/`no-close-quote`
+  solo mueven la profundidad. Con `quotes: none` no hay texto, pero la profundidad se mueve.
+- `quotes` se hereda; el inicial es `auto`: el par del idioma del PADRE del elemento (`lang` más
+  cercano), con la tabla medida en Firefox 153. Idioma desconocido ⇒ `“ ” ‘ ’`.
+- La hoja UA lleva `q::before`/`q::after` solo si el documento tiene un `<q>`: el pre-pase recorre
+  el documento entero y una página sin comillas ni contadores no lo paga.
+
 ## Fuera de alcance
 Contadores con `list-item` implícito, estilos CJK/árabe-índico, `symbols()`,
 `@counter-style`.

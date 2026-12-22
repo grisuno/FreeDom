@@ -323,21 +323,43 @@ static void test_fit_uniform_and_centered(void **state) {
     assert_int_equal(parse(im,
         "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><rect width=\"1\" height=\"1\"/></svg>"),
         SV_OK);
-    double sc = 0, ox = 0, oy = 0;
-    sv_fit(im, 48.0, 48.0, &sc, &ox, &oy);
+    double sc = 0, sy = 0, ox = 0, oy = 0;
+    sv_fit(im, 48.0, 48.0, &sc, &sy, &ox, &oy);
     assert_true(fabs(sc - 2.0) < 0.01);
     assert_true(fabs(ox) < 0.01 && fabs(oy) < 0.01);
 
     /* Non-square destination: uniform scale from the tighter axis, centred on the other. */
-    sv_fit(im, 96.0, 48.0, &sc, &ox, &oy);
+    sv_fit(im, 96.0, 48.0, &sc, &sy, &ox, &oy);
     assert_true(fabs(sc - 2.0) < 0.01);
     assert_true(fabs(ox - 24.0) < 0.01);
     assert_true(fabs(oy) < 0.01);
 
     /* A degenerate viewBox must not divide by zero. */
     assert_int_equal(parse(im, "<svg viewBox=\"0 0 0 0\"><rect width=\"1\" height=\"1\"/></svg>"), SV_OK);
-    sv_fit(im, 10.0, 10.0, &sc, &ox, &oy);
+    sv_fit(im, 10.0, 10.0, &sc, &sy, &ox, &oy);
     assert_true(sc > 0.0);
+    free(im);
+}
+
+/* preserveAspectRatio (SVG 2 8.6): slice covers the box, none stretches, align places the slack. */
+static void test_fit_preserve_aspect_ratio(void **state) {
+    (void)state;
+    static const struct { const char *par; double sx, sy, ox, oy; } T[] = {
+        { "xMidYMin slice", 4, 4, 0, 0 },   { "xMidYMid slice", 4, 4, 0, -50 },
+        { "xMaxYMax slice", 4, 4, 0, -100 }, { "none", 4, 2, 0, 0 },
+        { "xMinYMid", 2, 2, 0, 0 },          { "xMaxYMid meet", 2, 2, 100, 0 },
+        { "junk", 2, 2, 50, 0 },             { "", 2, 2, 50, 0 },
+    };
+    sv_image *im = img_new();
+    for (size_t i = 0; i < sizeof T / sizeof *T; ++i) {
+        char m[200];
+        snprintf(m, sizeof m, "<svg viewBox=\"0 0 50 50\" preserveAspectRatio=\"%s\"><path d=\"M0 0h1v1\"/></svg>", T[i].par);
+        assert_int_equal(parse(im, m), SV_OK);
+        double sx = 0, sy = 0, ox = 0, oy = 0;
+        sv_fit(im, 200.0, 100.0, &sx, &sy, &ox, &oy);
+        if (fabs(sx - T[i].sx) + fabs(sy - T[i].sy) + fabs(ox - T[i].ox) + fabs(oy - T[i].oy) > 0.001)
+            fail_msg("%s: %g %g %g %g", T[i].par, sx, sy, ox, oy);
+    }
     free(im);
 }
 
@@ -347,8 +369,8 @@ static void test_fit_without_viewbox_is_one_to_one(void **state) {
     (void)state;
     sv_image *im = img_new();
     assert_int_equal(parse(im, "<svg><rect width=\"24\" height=\"24\"/></svg>"), SV_OK);
-    double sc = 0, ox = 9, oy = 9;
-    sv_fit(im, 40.0, 24.0, &sc, &ox, &oy);
+    double sc = 0, sy = 0, ox = 9, oy = 9;
+    sv_fit(im, 40.0, 24.0, &sc, &sy, &ox, &oy);
     assert_true(fabs(sc - 1.0) < 0.001);
     assert_true(fabs(ox) < 0.001 && fabs(oy) < 0.001);
     free(im);
@@ -458,6 +480,24 @@ static void test_use(void **state) {
 }
 
 /* References that multiply or loop stay bounded. */
+/* Without a viewBox on the <svg>, a <symbol width="100%"> fills the box the page gave it. */
+static void test_use_fills_the_used_box(void **state) {
+    (void)state;
+    static const char *const m = "<svg><use href='#l'/><defs><symbol id='l' width='100%' height='100%' "
+                                 "viewBox='0 0 400 400'><path d='M10 10H390'/></symbol></defs></svg>";
+    sv_image *im = calloc(1, sizeof *im);
+    assert_non_null(im);
+    assert_int_equal(sv_parse_box(m, strlen(m), im, 0, 128.0, 128.0), SV_OK);
+    assert_int_equal(im->nshape, 1);
+    assert_float_equal(im->shapes[0].m[0], 0.32, 1e-6);
+    assert_float_equal(im->shapes[0].m[4], 0.0, 1e-6);
+    /* A box nobody knows keeps the default 300x150 viewport. */
+    assert_int_equal(sv_parse_box(m, strlen(m), im, 0, 0.0, NAN), SV_OK);
+    assert_float_equal(im->shapes[0].m[0], 0.375, 1e-6);
+    assert_float_equal(im->shapes[0].m[4], 75.0, 1e-6);
+    free(im);
+}
+
 static void test_use_bomb(void **state) {
     (void)state;
     char m[8192];
@@ -498,6 +538,7 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_gradients),
         cmocka_unit_test(test_use),
+        cmocka_unit_test(test_use_fills_the_used_box),
         cmocka_unit_test(test_use_bomb),
         cmocka_unit_test(test_clip_mask_image),
         cmocka_unit_test(test_null_args),
@@ -515,6 +556,7 @@ int main(void) {
         cmocka_unit_test(test_malformed_values_degrade),
         cmocka_unit_test(test_text_element),
         cmocka_unit_test(test_fit_uniform_and_centered),
+        cmocka_unit_test(test_fit_preserve_aspect_ratio),
         cmocka_unit_test(test_fit_without_viewbox_is_one_to_one),
         cmocka_unit_test(test_inline_root_style_belongs_to_the_box),
         cmocka_unit_test(test_internal_style_sheet_cmocka),

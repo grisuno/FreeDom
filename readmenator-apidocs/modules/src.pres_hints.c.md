@@ -1,12 +1,12 @@
 # `src/pres_hints.c`
 
-> Source: [src/pres_hints.c:1](../../src/pres_hints.c#L1) | language `c` | coverage 85.7% | [API index](../index.md)
+> Source: [src/pres_hints.c:1](../../src/pres_hints.c#L1) | language `c` | coverage 90.9% | [API index](../index.md)
 
 pres_hints (ph_) -- see include/pres_hints.h and spec/pres_hints.md.
 
 ## Contents
 
-- **Functions:** [`ph_parse_dimension`](#ph_parse_dimension), [`ph_apply`](#ph_apply), [`ph_parse_nonneg`](#ph_parse_nonneg), [`ph_table_cellpadding`](#ph_table_cellpadding), [`ph_cell_padding`](#ph_cell_padding)
+- **Functions:** [`ph_parse_dimension`](#ph_parse_dimension), [`ph_apply`](#ph_apply), [`ph_parse_nonneg`](#ph_parse_nonneg), [`ph_parse_valign`](#ph_parse_valign), [`ph_table_cellpadding`](#ph_table_cellpadding), [`ph_cell_padding`](#ph_cell_padding), [`ph_table_border`](#ph_table_border), [`ph_frame`](#ph_frame), [`ph_row_box`](#ph_row_box)
 - **Macros:** [`PH_PER_MILLE_MAX`](#ph_per_mille_max)
 
 ## Call Graph
@@ -16,12 +16,15 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_pres_hints_c__ph_apply(["ph_apply"])
+    n_src_pres_hints_c__ph_frame(["ph_frame"])
     n_src_pres_hints_c__ph_parse_nonneg(["ph_parse_nonneg"])
+    n_src_pres_hints_c__ph_table_border(["ph_table_border"])
     n_src_pres_hints_c__ph_table_cellpadding(["ph_table_cellpadding"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
+    n_src_pres_hints_c__ph_apply --> n_src_pres_hints_c__ph_frame
     n_src_pres_hints_c__ph_apply --> n_src_pres_hints_c__ph_parse_nonneg
+    n_src_pres_hints_c__ph_apply --> n_src_pres_hints_c__ph_table_border
     n_src_pres_hints_c__ph_table_cellpadding --> n_src_pres_hints_c__ph_parse_nonneg
-    n_src_pres_hints_c__ph_apply -.-> n_gui_bui_tabs_c__strcmp
+    n_src_pres_hints_c__ph_table_border --> n_src_pres_hints_c__ph_parse_nonneg
 ```
 
 ## Functions
@@ -30,7 +33,7 @@ flowchart LR
 
 ### `ph_parse_dimension`
 
-`function` | [src/pres_hints.c:14](../../src/pres_hints.c#L14)
+`function` | [src/pres_hints.c:15](../../src/pres_hints.c#L15)
 
 ```c
 int ph_parse_dimension(const char *s, size_t len, int *px, int *per_mille)
@@ -57,7 +60,7 @@ Parses an HTML dimension: 1 with *px set (percent 0), 2 with *per_mille set, 0 =
 
 ### `ph_apply`
 
-`function` | [src/pres_hints.c:133](../../src/pres_hints.c#L133)
+`function` | [src/pres_hints.c:134](../../src/pres_hints.c#L134)
 
 ```c
 void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs)
@@ -79,7 +82,7 @@ No-op on a NULL tag, getter or style.
 
 > **Inherited:** Documentation from [`ph_apply`](#ph_apply) (include/pres_hints.h:31).
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`ph_parse_nonneg`](#ph_parse_nonneg)
+*Calls:* [`ph_frame`](#ph_frame), [`ph_parse_nonneg`](#ph_parse_nonneg), [`ph_table_border`](#ph_table_border)
 
 ---
 
@@ -87,7 +90,7 @@ No-op on a NULL tag, getter or style.
 
 ### `ph_parse_nonneg`
 
-`function` | [src/pres_hints.c:181](../../src/pres_hints.c#L181)
+`function` | [src/pres_hints.c:185](../../src/pres_hints.c#L185)
 
 ```c
 int ph_parse_nonneg(const char *s, size_t len, int *out)
@@ -107,7 +110,34 @@ HTML "rules for parsing non-negative integers": 1 with *out set (0 is valid), 0 
 
 > **Inherited:** Documentation from [`ph_parse_nonneg`](#ph_parse_nonneg) (include/pres_hints.h:34).
 
-*Called by:* [`ph_apply`](#ph_apply), [`ph_table_cellpadding`](#ph_table_cellpadding)
+*Called by:* [`ph_apply`](#ph_apply), [`ph_table_border`](#ph_table_border), [`ph_table_cellpadding`](#ph_table_cellpadding)
+
+---
+
+<a id="ph_parse_valign"></a>
+
+### `ph_parse_valign`
+
+`function` | [src/pres_hints.c:201](../../src/pres_hints.c#L201)
+
+```c
+int ph_parse_valign(const char *s, size_t len)
+```
+
+The `valign` of a table element as a css_align_kw (start, center, end), CSS_AK_UNSET when absent or unknown.
+
+`baseline` is laid out as the top.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`ph_parse_valign`](#ph_parse_valign) (include/pres_hints.h:38).
 
 ---
 
@@ -115,7 +145,7 @@ HTML "rules for parsing non-negative integers": 1 with *out set (0 is valid), 0 
 
 ### `ph_table_cellpadding`
 
-`function` | [src/pres_hints.c:197](../../src/pres_hints.c#L197)
+`function` | [src/pres_hints.c:211](../../src/pres_hints.c#L211)
 
 ```c
 int ph_table_cellpadding(ph_attr_fn get, void *ctx)
@@ -132,7 +162,7 @@ The cellpadding of a <table> whose attributes `get` reads: px, or -1 when absent
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ph_table_cellpadding`](#ph_table_cellpadding) (include/pres_hints.h:37).
+> **Inherited:** Documentation from [`ph_table_cellpadding`](#ph_table_cellpadding) (include/pres_hints.h:41).
 
 *Calls:* [`ph_parse_nonneg`](#ph_parse_nonneg)
 
@@ -142,7 +172,7 @@ The cellpadding of a <table> whose attributes `get` reads: px, or -1 when absent
 
 ### `ph_cell_padding`
 
-`function` | [src/pres_hints.c:205](../../src/pres_hints.c#L205)
+`function` | [src/pres_hints.c:219](../../src/pres_hints.c#L219)
 
 ```c
 void ph_cell_padding(int cellpad, css_style *cs)
@@ -159,7 +189,86 @@ No-op on a NULL style.
 | `cellpad` | `int` |  |  |
 | `cs` | `css_style *` |  |  |
 
-> **Inherited:** Documentation from [`ph_cell_padding`](#ph_cell_padding) (include/pres_hints.h:41).
+> **Inherited:** Documentation from [`ph_cell_padding`](#ph_cell_padding) (include/pres_hints.h:45).
+
+---
+
+<a id="ph_table_border"></a>
+
+### `ph_table_border`
+
+`function` | [src/pres_hints.c:229](../../src/pres_hints.c#L229)
+
+```c
+int ph_table_border(ph_attr_fn get, void *ctx, int *color)
+```
+
+<table border>: the frame width it asks for (absent 0, no number 1), and *color, its bordercolor or PH_FRAME_COLOR.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `get` | `ph_attr_fn` |  |  |
+| `ctx` | `void *` |  |  |
+| `color` | `int *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`ph_table_border`](#ph_table_border) (include/pres_hints.h:52).
+
+*Calls:* [`ph_parse_nonneg`](#ph_parse_nonneg)
+
+*Called by:* [`ph_apply`](#ph_apply)
+
+---
+
+<a id="ph_frame"></a>
+
+### `ph_frame`
+
+`function` | [src/pres_hints.c:242](../../src/pres_hints.c#L242)
+
+```c
+void ph_frame(int width, int style, int color, css_style *cs)
+```
+
+Fills the border sides the author left alone (HTML Rendering 15.3.8): width px, style CSS_BST_OUTSET for the table and CSS_BST_INSET for its cells. width <= 0 does nothing.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `width` | `int` |  |  |
+| `style` | `int` |  |  |
+| `color` | `int` |  |  |
+| `cs` | `css_style *` |  |  |
+
+> **Inherited:** Documentation from [`ph_frame`](#ph_frame) (include/pres_hints.h:56).
+
+*Called by:* [`ph_apply`](#ph_apply)
+
+---
+
+<a id="ph_row_box"></a>
+
+### `ph_row_box`
+
+`function` | [src/pres_hints.c:257](../../src/pres_hints.c#L257)
+
+```c
+void ph_row_box(css_style *cs)
+```
+
+A table row or row group has neither margin nor padding, whatever it declares (CSS 2.1 8.3, 8.4).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `css_style *` |  |  |
+
+> **Inherited:** Documentation from [`ph_row_box`](#ph_row_box) (include/pres_hints.h:59).
 
 ---
 
@@ -169,7 +278,7 @@ No-op on a NULL style.
 
 ### `PH_PER_MILLE_MAX`
 
-`macro` | [src/pres_hints.c:8](../../src/pres_hints.c#L8)
+`macro` | [src/pres_hints.c:9](../../src/pres_hints.c#L9)
 
 ```c
 #define PH_PER_MILLE_MAX

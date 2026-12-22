@@ -48,13 +48,15 @@ viewport `FC_HEADLESS_VIEW_H` 768, scroll 0) y entrega la tabla. Un `setTimeout`
 #define JG_COORD_MAX  (1<<24) /* |coordenada| y tamaño máximos en px */
 #define JG_HEADER_N       6   /* scroll_x, scroll_y, view_w, view_h, doc_w, doc_h */
 
-typedef struct jg_rect  { dom_node_id node; int32_t x, y, w, h; } jg_rect;
+typedef struct jg_rect  { dom_node_id node; int32_t x, y, w, h, flags;
+                          int32_t scroll_top, scroll_max; } jg_rect;   /* JG_RECT_N = 8 en el cable */
 typedef struct jg_table { jg_rect *r; size_t n, cap;
                           int32_t scroll_x, scroll_y, view_w, view_h, doc_w, doc_h; } jg_table;
 
 void  jg_init(jg_table *t);
 void  jg_free(jg_table *t);                       /* idempotente */
 int   jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h);
+void  jg_scroller(jg_table *t, size_t i, double top, double max);  /* JG_SCROLL, spec/inner_scroll.md */
 int   jg_finish(jg_table *t);                     /* ordena + une por nodo */
 const jg_rect *jg_find(const jg_table *t, dom_node_id node);   /* requiere finish */
 int   jg_aggregate(jg_table *t, dom_node_id (*parent)(void *, dom_node_id), void *ctx);

@@ -429,7 +429,33 @@ static void test_author_color_gated_by_css(void **state) {
     pv_free(v);
 }
 
-/* text_overflow/word_break are presentation, gated by caps.css like white_space. */
+/* With author CSS off, preformatted text keeps its white space and code its monospace; the author's
+ * nowrap and any other family stay behind the gate. */
+static void test_code_keeps_its_shape_without_css(void **state) {
+    (void)state;
+    static const struct { int ws, ff, want_ws, want_ff; } C[] = {
+        { CSS_WS_PRE, CSS_FF_MONO, CSS_WS_PRE, CSS_FF_MONO }, { CSS_WS_PRE_WRAP, CSS_FF_SERIF, CSS_WS_PRE_WRAP, 0 },
+        { CSS_WS_NOWRAP, CSS_FF_UNSET, 0, 0 },
+    };
+    for (size_t i = 0; i < sizeof C / sizeof C[0]; ++i) {
+        pv_view *v = pv_new();
+        assert_int_equal(pv_append(v, PV_TEXT, 0, 0, "x", NULL), PV_OK);
+        pv_text_ext te;
+        pv_text_ext_reset(&te);
+        te.white_space = C[i].ws;
+        te.font_family = C[i].ff;
+        pv_set_text_ext(v, &te);
+        rd_doc *d = NULL;
+        assert_int_equal(rd_build(v, rdp_caps_safe(), TOP, &d), RD_OK);
+        const rd_block *p = first_kind(d, RD_PARAGRAPH);
+        assert_int_equal(p->white_space, C[i].want_ws);
+        assert_int_equal(p->font_family, C[i].want_ff);
+        rd_free(d);
+        pv_free(v);
+    }
+}
+
+/* text_overflow/word_break are presentation, gated by caps.css like nowrap. */
 static void test_text_overflow_word_break_gated_by_css(void **state) {
     (void)state;
     pv_view *v = pv_new();
@@ -903,8 +929,50 @@ static void test_node_id_carried_on_image(void **state) {
     pv_free(v);
 }
 
+/* Without author CSS a control still has the user agent's box, so it stays in its line; nothing of
+ * the author's (here a red 40px padding, and a decorated wrapper) comes with it. */
+static void test_control_keeps_ua_box_without_author_css(void **state) {
+    (void)state;
+    pv_view *v = pv_new();
+    pv_box_def wrap, own, label;
+    pv_ua_control_def(PV_IN_TEXT, 5, &wrap);
+    pv_ua_control_def(PV_IN_SELECT, 7, &own);
+    pv_ua_control_def(PV_IN_TEXT, 8, &label);
+    own.parent_id = 0;
+    own.bg_rgb = 0xff0000;
+    own.pad_l = 40;
+    label.parent_id = 1;
+    assert_int_equal(pv_add_box_def(v, &wrap), PV_OK);
+    assert_int_equal(pv_add_box_def(v, &own), PV_OK);
+    assert_int_equal(pv_add_box_def(v, &label), PV_OK);
+    assert_int_equal(pv_append(v, PV_TEXT, 0, 1, "Pick", NULL), PV_OK);
+    pv_set_block_id(v, 0);
+    assert_int_equal(pv_append_input(v, 0, 0, PV_IN_SELECT, "", "q", "", NULL, -1, PV_METHOD_GET), PV_OK);
+    pv_set_node_id(v, 7);
+    pv_set_block_id(v, 1);
+    pv_set_own_box(v, 1);
+    assert_int_equal(pv_append(v, PV_TEXT, 0, 0, "deep", NULL), PV_OK);
+    pv_set_block_id(v, 2);
+    rd_doc *d = NULL;
+    assert_int_equal(rd_build(v, rdp_caps_safe(), TOP, &d), RD_OK);
+    assert_int_equal(rd_box_count(d), 1);
+    const pv_box_def *b = rd_box_at(d, 0);
+    assert_int_equal(b->parent_id, -1);
+    assert_int_equal(b->node_id, 7);
+    assert_int_equal(b->display, CSS_DISP_INLINE_BLOCK);
+    assert_int_equal(b->pad_l, 5);
+    assert_int_equal(b->bg_rgb, 0xe9e9ed);
+    assert_int_equal(rd_at(d, 0)->block_id, -1);
+    assert_int_equal(rd_at(d, 1)->block_id, 0);
+    assert_int_equal(rd_at(d, 1)->own_box_id, 0);
+    assert_int_equal(rd_at(d, 2)->block_id, 0);
+    rd_free(d);
+    pv_free(v);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_control_keeps_ua_box_without_author_css),
         cmocka_unit_test(test_node_id_carried_on_input),
         cmocka_unit_test(test_node_id_carried_on_image),
         cmocka_unit_test(test_build_null_out),
@@ -934,6 +1002,7 @@ int main(void) {
         cmocka_unit_test(test_kind_name_total),
         cmocka_unit_test(test_image_label_total),
         cmocka_unit_test(test_author_color_gated_by_css),
+        cmocka_unit_test(test_code_keeps_its_shape_without_css),
         cmocka_unit_test(test_text_overflow_word_break_gated_by_css),
         cmocka_unit_test(test_text_ext_2026_07_10_batch_gated_by_css),
         cmocka_unit_test(test_image_rendering_gated_on_image),

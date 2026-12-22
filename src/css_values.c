@@ -105,7 +105,7 @@ static int alpha_of_depth(const char *v, int depth);
  * absent) and its alpha in percent (transparent = 0, an opaque color = 100). 0 = malformed. */
 static int mix_arg(const char *s, size_t n, double *pct, double *alpha, int *rgb, int depth)
 {
-    char buf[CSS_TOK_MAX];
+    char buf[CSS_VAL_TOK_MAX];
     while (n > 0 && (s[0] == ' ' || s[0] == '\t')) { ++s; --n; }
     while (n > 0 && (s[n - 1] == ' ' || s[n - 1] == '\t')) --n;
     if (n == 0 || n >= sizeof buf) return 0;
@@ -351,7 +351,7 @@ static int alpha_of_depth(const char *v, int depth)
             {
                 const char *ae = close;
                 while (ae > a && (ae[-1] == ' ' || ae[-1] == '\t')) --ae;
-                char abuf[CSS_TOK_MAX];
+                char abuf[CSS_VAL_TOK_MAX];
                 size_t alen = (size_t)(ae - a);
                 if (alen == 0 || alen >= sizeof abuf) return CSS_LEN_UNSET;
                 memcpy(abuf, a, alen);
@@ -375,7 +375,7 @@ int cv_interp_bg(const char *v)
 {
     int result;
     const char *p;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     if (v == NULL) {
         return -1;
     }

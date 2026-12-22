@@ -107,6 +107,7 @@ void pv_style_cache_free(pv_style_cache *c) {
     }
     free(c->vn);
     pv_ptrmap_free(&c->flowcol);
+    pv_ptrmap_free(&c->hidden);
     for (size_t k = 0; k < c->ncqn; ++k) free(c->cqn[k]);
     free(c->cqn);
     memset(c, 0, sizeof *c);
@@ -151,6 +152,11 @@ static long pv_cache_find(const pv_style_cache *cache, const lxb_dom_node_t *nod
         h = (h + 1) & (cache->hcap - 1);
     }
     return -1;
+}
+
+css_style *pv_cached_style(pv_style_cache *cache, const lxb_dom_node_t *node) {
+    long h = pv_cache_find(cache, node);
+    return (h >= 0) ? &cache->style[h] : NULL;
 }
 
 /* The COMPUTED font-size memoized for `node`, or 0 when it is not in the cache
@@ -282,8 +288,14 @@ lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el) {
 
 /* Attribute getter for pres_hints over a Lexbor element. */
 static const char *pv_hint_attr(void *ctx, const char *name, size_t *len) {
-    return (const char *)lxb_dom_element_get_attribute((lxb_dom_element_t *)ctx,
+    const lxb_char_t *v = lxb_dom_element_get_attribute((lxb_dom_element_t *)ctx,
                                                        (const lxb_char_t *)name, strlen(name), len);
+    if (v == NULL && lxb_dom_element_has_attribute((lxb_dom_element_t *)ctx, (const lxb_char_t *)name,
+                                                   strlen(name))) {
+        *len = 0;
+        return "";      /* `<td nowrap>`: present, with no value */
+    }
+    return (const char *)v;
 }
 
 /* Whether an ancestor of el centres its block children: <center>, or align=center on a
@@ -336,7 +348,11 @@ static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs) {
     if (tid == LXB_TAG_TD || tid == LXB_TAG_TH) {
         lxb_dom_element_t *tbl = pv_cell_table(el);
         ph_cell_padding((tbl != NULL) ? ph_table_cellpadding(pv_hint_attr, tbl) : -1, cs);
+        int color = -1;
+        if (tbl != NULL && ph_table_border(pv_hint_attr, tbl, &color) > 0) ph_frame(1, CSS_BST_INSET, color, cs);
     }
+    int role = bx_table_role_of(tag, cs->display);
+    if ((role == BX_TROLE_ROW || role == BX_TROLE_ROW_GROUP) && !is_out_of_flow(cs)) ph_row_box(cs);
 }
 
 /*
@@ -408,10 +424,11 @@ static int attr_type_is(const char *type, size_t tl, const char *want) {
 }
 
 /* The box the UA sheet gives a form control. */
-typedef enum ua_face { UA_FACE_NONE = 0, UA_FACE_FIELD, UA_FACE_AREA, UA_FACE_BUTTON, UA_FACE_SELECT } ua_face;
+typedef enum ua_face { UA_FACE_NONE = 0, UA_FACE_FIELD, UA_FACE_AREA, UA_FACE_BUTTON, UA_FACE_SELECT,
+               UA_FACE_COLOR } ua_face;
 
 static ua_face input_face(lxb_dom_element_t *el, lxb_tag_id_t t) {
-    static const char *const none[] = { "checkbox", "radio", "hidden", "image", "range", "color", "file" };
+    static const char *const none[] = { "checkbox", "radio", "hidden", "image", "range", "file" };
     if (t == LXB_TAG_TEXTAREA) return UA_FACE_AREA;
     if (t == LXB_TAG_SELECT) return UA_FACE_SELECT;
     if (t == LXB_TAG_BUTTON) return UA_FACE_BUTTON;
@@ -420,6 +437,7 @@ static ua_face input_face(lxb_dom_element_t *el, lxb_tag_id_t t) {
     const char *type = (const char *)lxb_dom_element_get_attribute(el, (const lxb_char_t *)"type", 4, &tl);
     for (size_t i = 0; i < sizeof none / sizeof *none; ++i)
         if (attr_type_is(type, tl, none[i])) return UA_FACE_NONE;
+    if (attr_type_is(type, tl, "color")) return UA_FACE_COLOR;
     return (attr_type_is(type, tl, "submit") || attr_type_is(type, tl, "button") ||
             attr_type_is(type, tl, "reset")) ? UA_FACE_BUTTON : UA_FACE_FIELD;
 }
@@ -432,6 +450,7 @@ static void ua_control_box(css_style *cs, ua_face face) {
     static const int pad[][2] = {   /* block, inline */
         [UA_FACE_FIELD] = { 1, 2 }, [UA_FACE_AREA] = { 2, 2 },
         [UA_FACE_BUTTON] = { 1, 4 }, [UA_FACE_SELECT] = { 1, 4 },
+        [UA_FACE_COLOR] = { 4, 4 },
     };
     const int button = face == UA_FACE_BUTTON, text = face == UA_FACE_FIELD || face == UA_FACE_AREA;
     int *bw[4] = { &cs->border_top_width, &cs->border_right_width,
@@ -442,6 +461,10 @@ static void ua_control_box(css_style *cs, ua_face face) {
                    &cs->border_bottom_color, &cs->border_left_color };
     int *pd[4] = { &cs->pad_top, &cs->pad_right, &cs->pad_bottom, &cs->pad_left };
     static const int pc[4] = { CSS_PCT_PAD_TOP, CSS_PCT_PAD_RIGHT, CSS_PCT_PAD_BOTTOM, CSS_PCT_PAD_LEFT };
+    if (face == UA_FACE_COLOR) {
+        if (cs->width == CSS_LEN_UNSET && cs->pct[CSS_PCT_WIDTH] == 0) cs->width = PV_UA_COLOR_W;
+        if (cs->height == CSS_LEN_UNSET && cs->pct[CSS_PCT_HEIGHT] == 0) cs->height = PV_UA_COLOR_H;
+    }
     int native = cs->background == -1 && cs->bg_grad_n < 2 && cs->bg_image_url[0] == '\0' &&
                  cs->border_radius == CSS_LEN_UNSET;
     for (int i = 0; i < 4; ++i)
@@ -455,11 +478,66 @@ static void ua_control_box(css_style *cs, ua_face face) {
         if (*bc[i] == -1) *bc[i] = PV_UA_BUTTON_EDGE;
     }
     if (cs->background == -1 && cs->bg_grad_n < 2 && cs->bg_image_url[0] == '\0')
-        cs->background = text ? PV_UA_FIELD_BG : PV_UA_BUTTON_FACE;
+        cs->background = cs->color_scheme == CSS_CSH_DARK ? PV_DARK_FACE
+                       : text ? PV_UA_FIELD_BG : PV_UA_BUTTON_FACE;
     if (!text && cs->box_sizing == CSS_BOXS_UNSET) cs->box_sizing = CSS_BOXS_BORDER;
     if (native)
         cs->border_radius = cs->border_radius_tr = cs->border_radius_br = cs->border_radius_bl =
             text ? PV_UA_FIELD_RADIUS : PV_UA_BUTTON_RADIUS;
+}
+
+void pv_ua_control_def(pv_input_type type, dom_node_id node, pv_box_def *out) {
+    static const char tick[] = "display:inline-block;margin:3px 3px 3px 4px", dot[] = "display:inline-block;margin:3px 3px 0 5px",
+                      plain[] = "display:inline-block", bare[] = "display:block";
+    ua_face face = UA_FACE_NONE;
+    switch (type) {
+        case PV_IN_TEXT: case PV_IN_PASSWORD: face = UA_FACE_FIELD; break;
+        case PV_IN_TEXTAREA: face = UA_FACE_AREA; break;
+        case PV_IN_SELECT: face = UA_FACE_SELECT; break;
+        case PV_IN_SUBMIT: case PV_IN_BUTTON: case PV_IN_SUBMIT_BOX: face = UA_FACE_BUTTON; break;
+        case PV_IN_COLOR: face = UA_FACE_COLOR; break;
+        default: break;
+    }
+    css_style cs = type == PV_IN_CHECKBOX ? css_parse_inline(tick, sizeof tick - 1)
+                 : type == PV_IN_RADIO ? css_parse_inline(dot, sizeof dot - 1)
+                 : type == PV_IN_HIDDEN ? css_parse_inline(bare, sizeof bare - 1)
+                 : css_parse_inline(plain, sizeof plain - 1);
+    if (face != UA_FACE_NONE) ua_control_box(&cs, face);
+    memset(out, 0, sizeof *out);
+    boxdef_from_style(out, &cs);
+    out->node_id = node;
+    out->vcenter = type == PV_IN_SUBMIT_BOX;
+}
+
+void pv_scheme_init(pv_style_cache *cache, lxb_dom_node_t *root, int prefers_dark) {
+    cache->prefers_dark = prefers_dark != 0;
+    cache->page_scheme = CSS_CSH_UNSET;
+    for (lxb_dom_node_t *n = root; n != NULL; n = node_next(n, root)) {
+        if (n->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        if (node_tag(n) == LXB_TAG_BODY) return;   /* a metadata element: the head's */
+        if (node_tag(n) != LXB_TAG_META) continue;
+        lxb_dom_element_t *el = lxb_dom_interface_element(n);
+        size_t nl = 0, cl = 0;
+        const char *name = (const char *)lxb_dom_element_get_attribute(el, (const lxb_char_t *)"name", 4, &nl);
+        const char *val = (const char *)lxb_dom_element_get_attribute(el, (const lxb_char_t *)"content", 7, &cl);
+        if (!attr_type_is(name, nl, "color-scheme") || val == NULL) continue;
+        int s = interp_color_scheme(val);
+        if (s < 0) continue;
+        cache->page_scheme = s;
+        return;
+    }
+}
+
+/* The used colour scheme of an element (it inherits; the root's is the page's) and the system
+ * colours the UA sheet left to it. */
+static void settle_scheme(css_style *cs, const pv_style_cache *cache, int parent, int is_root) {
+    int s = cs->color_scheme != CSS_CSH_UNSET ? (int)cs->color_scheme : parent;
+    if (s == CSS_CSH_UNSET || s == CSS_CSH_NORMAL) s = cache != NULL ? cache->page_scheme : CSS_CSH_LIGHT;
+    int dark = s == CSS_CSH_DARK || (s == CSS_CSH_BOTH && cache != NULL && cache->prefers_dark);
+    cs->color_scheme = dark ? CSS_CSH_DARK : CSS_CSH_LIGHT;
+    if (cs->color == PV_UA_TEXT_MARK) cs->color = dark ? PV_DARK_TEXT : 0;
+    else if (cs->color == PV_UA_LINK_MARK) cs->color = dark ? PV_DARK_LINK : 0x0000ee;
+    else if (is_root && dark && cs->color == -1) cs->color = PV_DARK_TEXT;
 }
 
 /* A flex column that stretches its items across its width. */
@@ -486,6 +564,116 @@ static void blockify_column_item(lxb_dom_element_t *el, css_style *cs) {
     } else if (cs->display == CSS_DISP_INLINE_BLOCK) {
         cs->display = CSS_DISP_BLOCK;
     }
+}
+
+/* Text and nothing else, not all of it blank. */
+static int holds_plain_text(const lxb_dom_node_t *n) {
+    int text = 0;
+    for (const lxb_dom_node_t *c = n->first_child; c != NULL; c = c->next) {
+        if (c->type == LXB_DOM_NODE_TYPE_COMMENT) continue;
+        if (c->type != LXB_DOM_NODE_TYPE_TEXT) return 0;
+        const lexbor_str_t *s = &lxb_dom_interface_text((lxb_dom_node_t *)c)->char_data.data;
+        for (size_t i = 0; i < s->length && !text; ++i) text = strchr(" \t\n\r\f", s->data[i]) == NULL;
+    }
+    return text;
+}
+
+/* An `inline-flex` that holds only text has one anonymous item (Flexbox 4): it is the inline-block of
+ * that text, and shares its line as one. What it does with room to spare becomes text-align and vcenter. */
+static void flatten_text_flex(const lxb_dom_element_t *el, css_style *cs, int parent_disp) {
+    if (cs->display != CSS_DISP_FLEX || !cs->display_inline || is_out_of_flow(cs) ||
+        cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT ||
+        cs->content_before_on || cs->content_after_on ||
+        parent_disp == CSS_DISP_FLEX || parent_disp == CSS_DISP_GRID ||
+        !holds_plain_text((const lxb_dom_node_t *)el)) return;
+    int column = cs->flex_direction == CSS_FD_COLUMN || cs->flex_direction == CSS_FD_COLUMN_REVERSE;
+    int across = column ? cs->align_items == CSS_AK_CENTER : cs->justify == CSS_JUSTIFY_CENTER;
+    int down = column ? cs->justify == CSS_JUSTIFY_CENTER : cs->align_items == CSS_AK_CENTER;
+    int sized = cs->width > 0 || cs->min_width > 0 || cs->pct[CSS_PCT_WIDTH] > 0 || cs->pct[CSS_PCT_MIN_WIDTH] > 0;
+    cs->display = CSS_DISP_INLINE_BLOCK;
+    cs->display_inline = 0;
+    if (across && sized) cs->text_align = CSS_ALIGN_CENTER;
+    if (down) cs->vcenter = 1;
+}
+
+/* The rendered legend of a fieldset (HTML 15.3.13): its first in-flow <legend> child. */
+static const lxb_dom_node_t *legend_child(const lxb_dom_node_t *fs) {
+    for (const lxb_dom_node_t *c = fs->first_child; c != NULL; c = c->next)
+        if (c->type == LXB_DOM_NODE_TYPE_ELEMENT && c->local_name == LXB_TAG_LEGEND) return c;
+    return NULL;
+}
+
+/* UA sheet of a rendered legend: `padding: 0 2px`, as wide as its text, at the top of the fieldset's
+ * border box; the painter lowers the border to its middle (pv_box_def.legend). */
+static void ua_legend(const lxb_dom_element_t *el, css_style *cs, const css_style *fs, int behind) {
+    enum { UA_LEGEND_PAD = 2, UA_CANVAS_RGB = 0xFFFFFF };
+    const lxb_dom_node_t *n = (const lxb_dom_node_t *)el;
+    if (fs == NULL || n->parent == NULL || legend_child(n->parent) != n) return;
+    if (cs->pad_left == CSS_LEN_UNSET && cs->pct[CSS_PCT_PAD_LEFT] == 0) cs->pad_left = UA_LEGEND_PAD;
+    if (cs->pad_right == CSS_LEN_UNSET && cs->pct[CSS_PCT_PAD_RIGHT] == 0) cs->pad_right = UA_LEGEND_PAD;
+    if (cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT || pseudo_is_oof(cs)) return;
+    if (cs->width == CSS_LEN_UNSET && cs->pct[CSS_PCT_WIDTH] == 0) cs->width = CSS_LEN_FIT_CONTENT;
+    int pt = fs->pad_top > 0 ? fs->pad_top : 0;
+    int bt = fs->border_top_style > CSS_BST_NONE && fs->border_top_width > 0 ? fs->border_top_width : 0;
+    if (cs->margin_top == CSS_LEN_UNSET) cs->margin_top = 0;
+    if (cs->margin_bottom == CSS_LEN_UNSET) cs->margin_bottom = 0;
+    if (cs->margin_top == CSS_LEN_AUTO || cs->margin_bottom == CSS_LEN_AUTO) return;
+    cs->margin_top -= pt + bt;
+    cs->margin_bottom += pt;
+    cs->legend = 1;
+    /* The border is not drawn behind the legend. */
+    if (bt > 0 && cs->background < 0) cs->background = behind >= 0 ? behind : UA_CANVAS_RGB;
+}
+
+/* UA sheet of a table's caption (HTML 15.3.8), and the side of the table it goes to: caption-side
+ * inherits, so the table may be the one that says it. */
+static void ua_caption(css_style *cs, const css_style *table) {
+    if (cs->display == CSS_DISP_UNSET) cs->display = CSS_DISP_TABLE_CAPTION;
+    if (cs->text_align == CSS_ALIGN_UNSET) cs->text_align = CSS_ALIGN_CENTER;
+    if (cs->display != CSS_DISP_TABLE_CAPTION || table == NULL || is_out_of_flow(cs)) return;
+    int side = cs->caption_side != CSS_CS_UNSET ? cs->caption_side : table->caption_side;
+    cs->legend = (side == CSS_CS_BOTTOM) ? PV_CAPTION_BOTTOM : PV_CAPTION_TOP;
+}
+
+static int is_list_tag(lxb_tag_id_t t) {
+    return t == LXB_TAG_UL || t == LXB_TAG_OL || t == LXB_TAG_MENU || t == LXB_TAG_DIR || t == LXB_TAG_DL;
+}
+
+/* A paragraph that opens with an element: the line of atoms that may start there is a container of its own,
+ * and the margins have to be the paragraph's box, not the first atom's. */
+static int opens_with_element(const lxb_dom_node_t *n) {
+    for (n = n->first_child; n != NULL; n = n->next) {
+        if (n->type == LXB_DOM_NODE_TYPE_ELEMENT) return 1;
+        if (n->type != LXB_DOM_NODE_TYPE_TEXT) continue;
+        const lexbor_str_t *t = &lxb_dom_interface_text((lxb_dom_node_t *)n)->char_data.data;
+        for (size_t i = 0; i < t->length; ++i) if (!lexbor_utils_whitespace(t->data[i], ==, ||)) return 0;
+    }
+    return 0;
+}
+
+/* UA sheet of the blocks that hold other blocks (HTML 15.3.3, 15.3.7): lists take 1em above and below, none
+ * inside another list, and 40px of padding for their markers; blockquote and figure 1em 40px; dd 40px on the
+ * left. Declared on the element's own box, only where the author said nothing. */
+static void ua_flow_box(const lxb_dom_element_t *el, css_style *cs, double font) {
+    enum { UA_FLOW_INSET = 40 };
+    const lxb_dom_node_t *n = (const lxb_dom_node_t *)el;
+    lxb_tag_id_t t = n->local_name;
+    int list = is_list_tag(t), para = t == LXB_TAG_P && opens_with_element(n), quote = t == LXB_TAG_BLOCKQUOTE || t == LXB_TAG_FIGURE;
+    if (!list && !quote && !para && t != LXB_TAG_DD) return;
+    if (t != LXB_TAG_DD) {
+        int em = (int)(((font > 0.0) ? font : CL_INITIAL_FONT_SIZE) + 0.5);
+        for (const lxb_dom_node_t *p = n->parent; list && p != NULL; p = p->parent)
+            if (is_list_tag(p->local_name)) { em = 0; break; }
+        if (cs->margin_top == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_TOP] == 0) cs->margin_top = em;
+        if (cs->margin_bottom == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_BOTTOM] == 0) cs->margin_bottom = em;
+    }
+    if (para) return;
+    if (list && t != LXB_TAG_DL && cs->pad_left == CSS_LEN_UNSET && cs->pct[CSS_PCT_PAD_LEFT] == 0)
+        cs->pad_left = UA_FLOW_INSET;
+    if (!list && cs->margin_left == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_LEFT] == 0)
+        cs->margin_left = UA_FLOW_INSET;
+    if (quote && cs->margin_right == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_RIGHT] == 0)
+        cs->margin_right = UA_FLOW_INSET;
 }
 
 /* UA sheet: fieldset { margin: 0 2px; border: 2px groove; padding: .35em .75em .625em } (HTML 15.3.13), side by side
@@ -639,14 +827,17 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
     if (n == 0) {
         *scratch = cch_element_style_vars(el, sheet, inherited, vars, NULL);
         if (scratch->display == CSS_DISP_INHERIT) scratch->display = CSS_DISP_UNSET;
+        settle_scheme(scratch, cache, CSS_CSH_UNSET, 0);
         return scratch;
     }
     /* The computed display of the nearest resolved ancestor, for `display:inherit`. */
     int parent_disp = CSS_DISP_UNSET, parent_disp_inline = 0, parent_stretches = 0;
+    int parent_scheme = CSS_CSH_UNSET;
     if (cur != NULL) {
         long h = pv_cache_find(cache, (const lxb_dom_node_t *)cur);
         if (h >= 0) {
             parent_disp = cache->style[h].display;
+            parent_scheme = cache->style[h].color_scheme;
             parent_disp_inline = cache->style[h].display_inline;
             parent_stretches = column_stretches(&cache->style[h]);
         }
@@ -665,19 +856,57 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
             long ph = (up != NULL) ? pv_cache_find(cache, (const lxb_dom_node_t *)up) : -1;
             css_inherit_from(&cs, ph >= 0 ? &cache->style[ph] : NULL);
         }
+        settle_scheme(&cs, cache, parent_scheme, cur == NULL && k == n - 1);
+        parent_scheme = cs.color_scheme;
         pv_apply_pres_hints(stack[k], &cs);
         /* UA sheet: `slot { display: contents }` (HTML 15.3.10) -- what it holds is laid out as its
          * parent's own children. */
         if (cs.display == CSS_DISP_UNSET && lxb_dom_element_tag_id(stack[k]) == LXB_TAG_SLOT)
             cs.display = CSS_DISP_CONTENTS;
-        if (lxb_dom_element_tag_id(stack[k]) == LXB_TAG_FIELDSET) ua_fieldset(&cs, inherited);
+        ua_flow_box(stack[k], &cs, css_computed_font_size_for_tag(&cs, inherited, NULL));
+        /* A flex/grid item is blockified (Display 3 2.7). */
+        if (cs.display == CSS_DISP_TABLE_CELL && (parent_disp == CSS_DISP_FLEX || parent_disp == CSS_DISP_GRID))
+            cs.display = CSS_DISP_BLOCK;
+        /* Margins do not apply to a table cell (CSS 2.1 17.5); a float is none. */
+        if (cs.display == CSS_DISP_TABLE_CELL && !is_out_of_flow(&cs) && cs.float_side != CSS_FLOAT_LEFT && cs.float_side != CSS_FLOAT_RIGHT) {
+            cs.margin_top = cs.margin_right = cs.margin_bottom = cs.margin_left = 0;
+            cs.pct[CSS_PCT_MARGIN_TOP] = cs.pct[CSS_PCT_MARGIN_RIGHT] = 0;
+            cs.pct[CSS_PCT_MARGIN_BOTTOM] = cs.pct[CSS_PCT_MARGIN_LEFT] = 0;
+            const lxb_dom_node_t *row = ((const lxb_dom_node_t *)stack[k])->parent;
+            if (cs.valign == CSS_VA_MIDDLE && parent_disp != CSS_DISP_TABLE_ROW &&
+                (row == NULL || row->local_name != LXB_TAG_TR))
+                cs.vcenter = 1;             /* a real row aligns its cells itself */
+        }
+        if (lxb_dom_element_tag_id(stack[k]) == LXB_TAG_FIELDSET)
+            ua_fieldset(&cs, css_computed_font_size_for_tag(&cs, inherited, NULL));
+        else if (lxb_dom_element_tag_id(stack[k]) == LXB_TAG_LEGEND) {
+            const lxb_dom_node_t *up = ((const lxb_dom_node_t *)stack[k])->parent;
+            long ph = (up != NULL && up->local_name == LXB_TAG_FIELDSET) ? pv_cache_find(cache, up) : -1;
+            int behind = -1;
+            for (const lxb_dom_node_t *a = up; ph >= 0 && a != NULL && behind < 0; a = a->parent) {
+                long ah = pv_cache_find(cache, a);
+                if (ah >= 0) behind = cache->style[ah].background;
+            }
+            ua_legend(stack[k], &cs, ph >= 0 ? &cache->style[ph] : NULL, behind);
+        }
+        if (lxb_dom_element_tag_id(stack[k]) == LXB_TAG_CAPTION) {
+            const lxb_dom_node_t *up = ((const lxb_dom_node_t *)stack[k])->parent;
+            long th = (up != NULL && up->local_name == LXB_TAG_TABLE) ? pv_cache_find(cache, up) : -1;
+            ua_caption(&cs, th >= 0 ? &cache->style[th] : NULL);
+        }
         if (cs.display == CSS_DISP_INHERIT) {
             cs.display = (css_display)parent_disp;
             cs.display_inline = parent_disp_inline;
         }
+        flatten_text_flex(stack[k], &cs, parent_disp);
         if (parent_stretches) blockify_column_item(stack[k], &cs);
         ua_face face = input_face(stack[k], lxb_dom_element_tag_id(stack[k]));
         if (face != UA_FACE_NONE) ua_control_box(&cs, face);
+        /* `width: auto` on a control is its own size (HTML 15.5), unless a container stretches it. */
+        if (face != UA_FACE_NONE && parent_disp != CSS_DISP_FLEX && parent_disp != CSS_DISP_GRID &&
+            (cs.display == CSS_DISP_BLOCK || (pv_generates_items(&cs) && !cs.display_inline)) &&
+            cs.width == CSS_LEN_UNSET && cs.pct[CSS_PCT_WIDTH] == 0 && !pseudo_is_oof(&cs))
+            cs.width = CSS_LEN_FIT_CONTENT;
         parent_stretches = column_stretches(&cs);
         parent_disp = cs.display;
         parent_disp_inline = cs.display_inline;
@@ -796,6 +1025,10 @@ int inherited_text_color(const lxb_dom_node_t *node, const css_sheet *sheet,
 
 /* An inline-level flex/grid container (`inline-flex`, `inline-grid`; CSS Display 3
  * section 2): an atom of its line outside, a flex/grid formatting context inside. */
+int pv_generates_items(const css_style *cs) {
+    return cs->display == CSS_DISP_FLEX || cs->display == CSS_DISP_GRID;
+}
+
 int is_inline_container_style(const css_style *cs) {
     /* A float is blockified (CSS 2.1 9.7): it leaves the line it would sit in. */
     if (cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT) return 0;
@@ -850,7 +1083,7 @@ static void settle_current_color(pv_box_def *d, const lxb_dom_node_t *node,
     }
 }
 
-static int clears_floats(const css_style *cs) {
+int clears_floats(const css_style *cs) {
     return cs->clear == CSS_CLEAR_LEFT || cs->clear == CSS_CLEAR_RIGHT || cs->clear == CSS_CLEAR_BOTH;
 }
 
@@ -862,7 +1095,9 @@ static int contains_floats(const lxb_dom_node_t *node, const css_style *cs,
     /* A float's own height comes from its band: its box must not push the flow below it. */
     if (cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT) return 0;
     if (cs->overflow_x > CSS_OF_VISIBLE || cs->overflow_y > CSS_OF_VISIBLE ||
-        cs->display == CSS_DISP_INLINE_BLOCK || is_out_of_flow(cs) ||
+        cs->display == CSS_DISP_INLINE_BLOCK || cs->display == CSS_DISP_FLEX || cs->display == CSS_DISP_GRID ||
+        cs->display == CSS_DISP_TABLE || (cs->display == CSS_DISP_UNSET && node_tag(node) == LXB_TAG_TABLE) ||
+        is_out_of_flow(cs) ||
         parent_is_author_container(node, sheet, cache)) return 2;
     if (cs->content_after_on || cs->content_after_str[0] != '\0') {
         css_style ps = cached_pseudo_style(lxb_dom_interface_element((lxb_dom_node_t *)node), sheet,
@@ -885,8 +1120,10 @@ int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs
     /* `background-color: currentColor` is the element's own computed colour --
      * inherited when it declares none (every hamburger bar and divider drawn as
      * a coloured empty box). A box cannot know it from its style alone. */
-    if (id >= 0 && r->count > before && cs->background == CC_COLOR_CURRENT)
-        r->def[id].bg_rgb = inherited_text_color(node, sheet, cache);
+    if (id >= 0 && r->count > before && cs->background == CC_COLOR_CURRENT) {
+        int cur = inherited_text_color(node, sheet, cache);
+        r->def[id].bg_rgb = cur >= 0 ? cur : 0x000000;      /* nobody declared one: the initial colour */
+    }
     if (id >= 0 && r->count > before) settle_current_color(&r->def[id], node, sheet, cache);
     if (id >= 0 && r->count > before && cs->display == CSS_DISP_INLINE_BLOCK)
         r->def[id].line_align = inherited_line_align(node, sheet, cache);
@@ -895,6 +1132,7 @@ int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs
          node_tag(node) == LXB_TAG_SELECT) &&
         cs->display != CSS_DISP_FLEX && cs->display != CSS_DISP_GRID)
         r->def[id].vcenter = 1;
+    if (id >= 0 && r->count > before && cs->vcenter) r->def[id].vcenter = 1;
     /* A styled control is an inline-block (HTML Rendering 15.5): it shrinks to its content
      * instead of filling the line like a block. */
     if (id >= 0 && r->count > before && node->type == LXB_DOM_NODE_TYPE_ELEMENT &&
@@ -933,6 +1171,11 @@ int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs
         r->def[id].line_align = (cs->float_side == CSS_FLOAT_RIGHT) ? CSS_ALIGN_RIGHT
                                                                     : CSS_ALIGN_LEFT;
     }
+    /* A float is a block whatever its display says (CSS 2.1 9.7): never an atom of a line. */
+    if (id >= 0 && r->count > before && cs->display == CSS_DISP_INLINE_BLOCK
+        && cs->position != CSS_POS_ABSOLUTE && cs->position != CSS_POS_FIXED
+        && (cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT))
+        r->def[id].display = CSS_DISP_BLOCK;
     if (id >= 0 && r->count > before) r->def[id].holds_floats = contains_floats(node, cs, sheet, cache);
     if (id >= 0 && r->count > before) settle_canvas_box(&r->def[id], node, cs, sheet, cache);
     if (id >= 0 && r->count > before) {
@@ -1140,4 +1383,9 @@ int css_to_fx_justify(css_justify j) {
         case CSS_JUSTIFY_UNSET:
         default:                        return FX_JUSTIFY_START;
     }
+}
+
+const cvr_chain *pv_cached_vars(const pv_style_cache *c, const lxb_dom_node_t *n) {
+    long h = pv_cache_find(c, n);
+    return (h >= 0) ? c->vars[h] : NULL;
 }

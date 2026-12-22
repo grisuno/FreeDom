@@ -370,6 +370,19 @@ void dom_note_repaint(dom_index *idx) {
     if (idx != NULL) idx->mutations++;
 }
 
+void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off) {
+    if (!valid(idx, node) || ft_sheet_off(idx->nodes[node]) == (off != 0)) return;
+    size_t tl = 0;
+    const char *tag = dom_tag_name(idx, node, &tl);
+    if (tag == NULL || !((tl == 5 && memcmp(tag, "style", 5) == 0) || (tl == 4 && memcmp(tag, "link", 4) == 0))) return;
+    ft_set_sheet_off(idx->nodes[node], off);
+    idx->mutations++;
+}
+
+int dom_sheet_off(const dom_index *idx, dom_node_id node) {
+    return valid(idx, node) && ft_sheet_off(idx->nodes[node]);
+}
+
 size_t dom_node_count(const dom_index *idx) {
     return (idx != NULL) ? idx->count : 0;
 }

@@ -84,6 +84,8 @@ typedef enum sf_proxy_type {
 #define SF_META_MAX 256u
 #define SF_RESPONSE_HEADERS_MAX 8192u
 
+#define SF_HDR_CANCEL ((size_t)-1)   /* sf_config.hdr_cb: do not send it */
+
 typedef struct sf_config {
     sf_policy   policy;
     long        timeout_ms;     /* total request timeout; 0 => SF_DEFAULT_TIMEOUT_MS */
@@ -118,9 +120,24 @@ typedef struct sf_config {
     int         referrer_policy; /* the initiator's Referrer Policy (rqm_rpolicy); 0 = default */
     int         share_referrer;  /* the initiator may tell ANOTHER origin where it is (a page on
                                   * allow.conf AND js.conf); 0 = it stays private */
+    const char *method;          /* sent by sf_post in place of POST (PUT, PATCH, DELETE, HEAD...);
+                                  * validated with rp_method_ok. NULL => POST */
+    int         no_cookies;      /* send no cookie of the session and keep none (extensions) */
     const char *extra_headers;   /* page-set XHR/fetch headers, ALREADY filtered by
                                   * rp_sanitize_request_headers ("Name: value\n" lines); they replace the
                                   * default Accept / Content-Type of the same name. NULL => none. */
+    /* Changes the installed extensions make to the headers (spec/dnr.md 2b): called for EACH hop, on
+     * the transfer's thread, with its URL, method and the header lines about to leave ("Name: value\n",
+     * the session's Cookie included); writes a header_ops block and returns its length (0 = none), or
+     * SF_HDR_CANCEL to stop the request (SF_ERR_CANCELLED). NULL => none. */
+    void *hdr_ctx;
+    size_t (*hdr_cb)(void *ctx, const char *url, const char *method, const char *lines, char *out, size_t cap);
+    /* Whether a redirect may be followed (spec/web_request.md): called on the transfer's thread before
+     * anything is asked of `to`, with the method it would be asked with and the 3xx that sent it (code and
+     * raw header lines; 0 and NULL for a permanent redirect remembered from before). Nonzero stops the
+     * request with SF_ERR_CANCELLED. NULL => every redirect is followed. */
+    void *hop_ctx;
+    int (*hop_cb)(void *ctx, const char *from, const char *to, const char *method, long code, const char *headers);
     const char *referrer_url;    /* document that asks for a subresource; also the initiator of the
                                   * private-network guard. NULL => top-level navigation */
     const char *redirect_from;   /* URL of the hop whose redirect led here; set by the
@@ -256,6 +273,9 @@ void sf_global_init(void);
  * cookies are EXCLUDED (network-only, never exposed to JS) and expired cookies skipped.
  * Only for a TRUSTED host (the caller gates on allow.conf AND js.conf). 0 on empty/error. */
 size_t sf_cookie_header_for(const char *url, char *out, size_t outsz);
+
+/* The Cookie header url's request carries, HttpOnly ones included: for the extensions, never a page. */
+size_t sf_cookie_sent_for(const char *url, char *out, size_t outsz);
 
 /* Injects a JS-set cookie ("name=value") into the shared jar, scoped to url's host, as if
  * it arrived via Set-Cookie -- so a trusted page's document.cookie writes reach the next
@@ -427,6 +447,15 @@ sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *
 sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
                             size_t body_len, const char *content_type, sf_response *out,
                             int *downgraded, int allowlisted);
+
+/* An XHR/fetch request of any method (spec/secure_fetch.md "Metodos"). GET is
+ * sf_get_follow_navigable; any other follows redirects as Fetch 4.4 says (303, and 301/302 for
+ * POST, go on as GET without the body; the rest repeat method and body, as the server asked).
+ * A hop to another origin loses Authorization and the Basic credentials. A method that is not
+ * allowed is refused before any I/O. */
+sf_status sf_request_navigable(const char *url, sf_config *cfg, const char *method,
+                               const void *body, size_t body_len, sf_response *out,
+                               int *downgraded, int allowlisted);
 
 /* Permanent-redirect memory: a 301/308 seen by sf_get_follow is remembered in RAM only
  * (never on disk) for a day, so the same URL is not asked twice. Remembering changes

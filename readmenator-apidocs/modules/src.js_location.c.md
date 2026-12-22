@@ -1,10 +1,10 @@
 # `src/js_location.c`
 
-> Source: [src/js_location.c:1](../../src/js_location.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
+> Source: [src/js_location.c:1](../../src/js_location.c#L1) | language `c` | coverage 40.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`jl_m_hist_target`](#jl_m_hist_target), [`jd_set_location`](#jd_set_location), [`jd_take_nav_request`](#jd_take_nav_request), [`numbers`](#numbers), [`jd_take_scroll`](#jd_take_scroll), [`jd_take_history`](#jd_take_history), [`jd_frag_push`](#jd_frag_push), [`jd_pop_state`](#jd_pop_state)
+- **Functions:** [`jl_m_hist_target`](#jl_m_hist_target), [`jd_set_location`](#jd_set_location), [`jd_take_nav_request`](#jd_take_nav_request), [`numbers`](#numbers), [`jd_take_scroll`](#jd_take_scroll), [`jd_take_inner_scroll`](#jd_take_inner_scroll), [`jd_take_history`](#jd_take_history), [`jd_frag_push`](#jd_frag_push), [`jd_pop_state`](#jd_pop_state)
 
 ## Call Graph
 
@@ -21,6 +21,7 @@ flowchart LR
     n_src_js_location_c__jd_take_nav_request(["jd_take_nav_request"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_js_location_c__jd_take_scroll(["jd_take_scroll"])
+    n_src_js_location_c__jd_take_inner_scroll(["jd_take_inner_scroll"])
     n_src_js_location_c__jd_take_history(["jd_take_history"])
     n_src_js_location_c__jd_frag_push(["jd_frag_push"])
     n_src_js_location_c__jd_pop_state(["jd_pop_state"])
@@ -32,6 +33,8 @@ flowchart LR
     n_src_js_location_c__jd_take_nav_request -.-> n_src_wamr_glue_c__memcpy
     n_src_js_location_c__jd_take_scroll -.-> n_src_js_native_c__jn_host_eval
     n_src_js_location_c__jd_take_scroll -.-> n_src_js_sandbox_c__js_context_raw
+    n_src_js_location_c__jd_take_inner_scroll -.-> n_src_js_native_c__jn_host_eval
+    n_src_js_location_c__jd_take_inner_scroll -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_location_c__jd_take_history -.-> n_src_js_native_c__jn_host_eval
     n_src_js_location_c__jd_take_history -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_location_c__jd_take_history -.-> n_src_wamr_glue_c__memcpy
@@ -46,7 +49,7 @@ flowchart LR
 
 ### `jl_m_hist_target`
 
-`function` | [src/js_location.c:36](../../src/js_location.c#L36)
+`function` | [src/js_location.c:38](../../src/js_location.c#L38)
 
 ```c
 JSValue jl_m_hist_target(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)
@@ -75,7 +78,7 @@ A file:// target yields {href} only, like the location it replaces.
 
 ### `jd_set_location`
 
-`function` | [src/js_location.c:165](../../src/js_location.c#L165)
+`function` | [src/js_location.c:167](../../src/js_location.c#L167)
 
 ```c
 jd_status jd_set_location(js_context *ctx, const char *href, const url_parts *parts)
@@ -101,7 +104,7 @@ jd_status jd_set_location(js_context *ctx, const char *href, const url_parts *pa
 
 ### `jd_take_nav_request`
 
-`function` | [src/js_location.c:199](../../src/js_location.c#L199)
+`function` | [src/js_location.c:201](../../src/js_location.c#L201)
 
 ```c
 int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
@@ -128,7 +131,7 @@ int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
 
 ### `numbers`
 
-`function` | [src/js_location.c:238](../../src/js_location.c#L238)
+`function` | [src/js_location.c:240](../../src/js_location.c#L240)
 
 ```c
 * numbers (never as source);
@@ -148,7 +151,7 @@ int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
 
 ### `jd_take_scroll`
 
-`function` | [src/js_location.c:242](../../src/js_location.c#L242)
+`function` | [src/js_location.c:244](../../src/js_location.c#L244)
 
 ```c
 int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N])
@@ -169,11 +172,41 @@ int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N])
 
 ---
 
+<a id="jd_take_inner_scroll"></a>
+
+### `jd_take_inner_scroll`
+
+`function` | [src/js_location.c:273](../../src/js_location.c#L273)
+
+```c
+size_t jd_take_inner_scroll(js_context *ctx, int32_t *out, size_t cap)
+```
+
+Takes and clears the offsets the page asked for its inner scroll containers (spec/inner_scroll.md): (handle, scrollTop) pairs into out, whole and in range.
+
+Returns how many numbers were written: even, <= cap.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `out` | `int32_t *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+> **Inherited:** Documentation from [`jd_take_inner_scroll`](#jd_take_inner_scroll) (include/js_location.h:59).
+
+*Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+
+---
+
 <a id="jd_take_history"></a>
 
 ### `jd_take_history`
 
-`function` | [src/js_location.c:277](../../src/js_location.c#L277)
+`function` | [src/js_location.c:304](../../src/js_location.c#L304)
 
 ```c
 char *jd_take_history(js_context *ctx, int *go)
@@ -200,7 +233,7 @@ Drains the history operations page JS performed since the last call: an owned st
 
 ### `jd_frag_push`
 
-`function` | [src/js_location.c:308](../../src/js_location.c#L308)
+`function` | [src/js_location.c:335](../../src/js_location.c#L335)
 
 ```c
 int jd_frag_push(js_context *ctx, const char *url, int replace)
@@ -226,7 +259,7 @@ int jd_frag_push(js_context *ctx, const char *url, int replace)
 
 ### `jd_pop_state`
 
-`function` | [src/js_location.c:332](../../src/js_location.c#L332)
+`function` | [src/js_location.c:359](../../src/js_location.c#L359)
 
 ```c
 int jd_pop_state(js_context *ctx, int index)

@@ -1,13 +1,13 @@
 # `include/dnr_regex.h`
 
-> Source: [include/dnr_regex.h:1](../../include/dnr_regex.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
+> Source: [include/dnr_regex.h:1](../../include/dnr_regex.h#L1) | language `h` | coverage 64.3% | [API index](../index.md)
 
 ## Contents
 
 - **Enums:** [`drx_status`](#drx_status)
 - **Type Aliases:** [`drx`](#drx)
-- **Functions:** [`drx_search`](#drx_search), [`drx_search_slow`](#drx_search_slow), [`drx_free`](#drx_free)
-- **Macros:** [`DRX_MAX_PATTERN`](#drx_max_pattern), [`DRX_MAX_PROG`](#drx_max_prog), [`DRX_MAX_DEPTH`](#drx_max_depth), [`DRX_MAX_REPEAT`](#drx_max_repeat)
+- **Functions:** [`drx_groups`](#drx_groups), [`drx_match`](#drx_match), [`drx_search`](#drx_search), [`drx_search_slow`](#drx_search_slow), [`drx_free`](#drx_free)
+- **Macros:** [`DRX_MAX_PATTERN`](#drx_max_pattern), [`DRX_MAX_PROG`](#drx_max_prog), [`DRX_MAX_DEPTH`](#drx_max_depth), [`DRX_MAX_REPEAT`](#drx_max_repeat), [`DRX_CAPS`](#drx_caps), [`DRX_NONE`](#drx_none)
 
 ## Type Diagram
 
@@ -26,7 +26,7 @@ classDiagram
 
 ### `drx_status`
 
-`enum` | [include/dnr_regex.h:21](../../include/dnr_regex.h#L21)
+`enum` | [include/dnr_regex.h:23](../../include/dnr_regex.h#L23)
 
 ```c
 typedef enum drx_status
@@ -40,7 +40,7 @@ typedef enum drx_status
 
 ### `drx`
 
-`type_alias` | [include/dnr_regex.h:26](../../include/dnr_regex.h#L26)
+`type_alias` | [include/dnr_regex.h:28](../../include/dnr_regex.h#L28)
 
 ```c
 typedef struct drx drx;
@@ -50,11 +50,60 @@ typedef struct drx drx;
 
 ## Functions
 
+<a id="drx_groups"></a>
+
+### `drx_groups`
+
+`function` | [include/dnr_regex.h:38](../../include/dnr_regex.h#L38)
+
+```c
+int drx_groups(const drx *r);
+```
+
+How many capturing groups the pattern has, at most 9.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `r` | `drx *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="drx_match"></a>
+
+### `drx_match`
+
+`function` | [include/dnr_regex.h:42](../../include/dnr_regex.h#L42)
+
+```c
+int drx_match(const drx *r, const char *text, size_t len, size_t cap[DRX_CAPS]);
+```
+
+The leftmost match and its groups, preferring earlier alternatives as RE2 does.
+
+1, 0, or -1 when its memory bound is exceeded. Visits each (instruction, position) once.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `r` | `drx *` |  |  |
+| `text` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `DRX_CAPS` | `size_t cap[ ]` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="drx_search"></a>
 
 ### `drx_search`
 
-`function` | [include/dnr_regex.h:33](../../include/dnr_regex.h#L33)
+`function` | [include/dnr_regex.h:45](../../include/dnr_regex.h#L45)
 
 ```c
 int drx_search(const drx *r, const char *text, size_t len);
@@ -78,13 +127,13 @@ int drx_search(const drx *r, const char *text, size_t len);
 
 ### `drx_search_slow`
 
-`function` | [include/dnr_regex.h:37](../../include/dnr_regex.h#L37)
+`function` | [include/dnr_regex.h:50](../../include/dnr_regex.h#L50)
 
 ```c
-int drx_search_slow(const drx *r, const char *text, size_t len);
+int drx_search_slow(const drx *r, const char *text, size_t len, size_t *at);
 ```
 
-Reference search by backtracking over the parsed tree (the fuzz oracle): 1, 0, or -1 when its step budget ran out.
+Reference search by backtracking over the parsed tree (the fuzz oracle): 1, 0, or -1 when its step budget ran out. *at (may be NULL): where the leftmost match begins.
 
 Exponential: never call it on hostile input outside a fuzzer.
 
@@ -95,6 +144,7 @@ Exponential: never call it on hostile input outside a fuzzer.
 | `r` | `drx *` |  |  |
 | `text` | `char *` |  |  |
 | `len` | `size_t` |  |  |
+| `at` | `size_t *` |  |  |
 
 **Returns:** `int`
 
@@ -104,7 +154,7 @@ Exponential: never call it on hostile input outside a fuzzer.
 
 ### `drx_free`
 
-`function` | [include/dnr_regex.h:39](../../include/dnr_regex.h#L39)
+`function` | [include/dnr_regex.h:52](../../include/dnr_regex.h#L52)
 
 ```c
 void drx_free(drx *r);
@@ -173,5 +223,33 @@ instructions after counted repetitions are expanded
 ```
 
 nested groups
+
+---
+
+<a id="drx_caps"></a>
+
+### `DRX_CAPS`
+
+`macro` | [include/dnr_regex.h:20](../../include/dnr_regex.h#L20)
+
+```c
+#define DRX_CAPS
+```
+
+n and m of {n,m}, as RE2
+
+---
+
+<a id="drx_none"></a>
+
+### `DRX_NONE`
+
+`macro` | [include/dnr_regex.h:21](../../include/dnr_regex.h#L21)
+
+```c
+#define DRX_NONE
+```
+
+offsets of a match: [2g, 2g+1) is group g, 0 the whole match
 
 ---

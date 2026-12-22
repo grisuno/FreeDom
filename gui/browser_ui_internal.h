@@ -101,6 +101,7 @@ typedef struct ui_theme {
     /* Find in page: fixed in every theme, since they paint over the author's colours. */
     ui_rgb find_hl;         /* every match */
     ui_rgb find_hl_cur;     /* the current match */
+    ui_rgb select_bg;       /* selected text, painted translucent behind it */
 } ui_theme;
 
 /* Selectable palettes for the options menu. */
@@ -144,7 +145,13 @@ typedef struct bui_chrome_view {
     int                url_focused;
     chl_identity       identity;
     int                star;         /* bookmark star: 0 hidden, 1 empty, 2 bookmarked */
-    const char        *action_names[CHL_MAX_ACTIONS]; /* extension action buttons (NULL = none) */
+    struct {                         /* extension action buttons (spec/ext_action.md) */
+        const char      *name;       /* its letter stands in for a missing icon */
+        cairo_surface_t *icon;       /* borrowed; NULL: none (yet) */
+        const char      *badge;      /* NULL or "": none */
+        unsigned         badge_bg, badge_fg;   /* 0xAARRGGBB */
+        int              off;        /* disabled for this tab */
+    } actions[CHL_MAX_ACTIONS];
     int                action_open;  /* slot whose popup is open, -1 none */
 } bui_chrome_view;
 

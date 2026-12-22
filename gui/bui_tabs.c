@@ -116,6 +116,7 @@ void do_load(browser_window *w, const char *url) {
             free(w->auth_pass); w->auth_pass = NULL;
         }
 
+        w->ext_hops = 0;   /* ext_navigation_stopped restores it when it is the one navigating */
         /* Pre-fetch gates (host filter, exception, allowlist, Tor/I2P route) are
          * shared with the POST path so the two can never diverge (Zero Trust). */
         sf_config cfg;
@@ -192,6 +193,18 @@ void do_load(browser_window *w, const char *url) {
     }
     size_t html_len = 0;
     char *html = read_file(path, &html_len);
+    size_t image_len = 0;
+    char *image = html != NULL ? dl_image_page(html, html_len, NULL, path, &image_len) : NULL;
+    if (image != NULL) {
+        free(html);
+        html = image;
+        html_len = image_len;
+    }
+    if (html != NULL && image == NULL && dl_is_text_path(path)) {
+        char *page = dl_text_page(html, html_len, path, &html_len);
+        free(html);
+        html = page;
+    }
     if (html == NULL) {
         char msg[256];
         snprintf(msg, sizeof msg, "Cannot read file '%.160s': %s.", path, strerror(errno));
@@ -218,6 +231,7 @@ void tab_save(browser_window *w) {
     c->doc = w->doc;
     c->caps = w->caps;
     c->scroll = w->scroll;
+    c->iscroll = w->iscroll;
     c->config_page = w->config_page;
     c->content_total_h = w->content_total_h;
     c->inputs = w->inputs; c->input_count = w->input_count; c->focused_input = w->focused_input;
@@ -247,6 +261,8 @@ void tab_restore(browser_window *w) {
     set_doc(w, c->doc);
     w->caps = c->caps;
     w->scroll = c->scroll;
+    w->iscroll = c->iscroll;
+    sms_jump(&w->iscroll_anim, 0.0);
     w->config_page = c->config_page;   /* the panel itself is one per window */
     w->content_total_h = c->content_total_h;
     w->inputs = c->inputs; w->input_count = c->input_count; w->focused_input = c->focused_input;
@@ -298,7 +314,7 @@ void tab_ctx_release(tab_ctx *c) {
         }
         free(c->bg_images);
     }
-    free(c->inputs);
+    field_states_free(c->inputs, c->input_count);
     if (c->doc != NULL) rd_free(c->doc);
     free(c->cur_html);
     free(c->cur_top);
@@ -561,11 +577,16 @@ static double content_margins_x(const browser_window *w) {
     return w->reader ? 2.0 * l : l + page_side(w, 1);
 }
 
+double root_cap(const rd_doc *doc) {
+    double cap = (double)(doc->html_max_width - doc->root_m[1] - doc->root_m[3]);
+    return (cap < 1.0) ? 1.0 : cap;
+}
+
 double content_width(const browser_window *w) {
     double cw = (double)w->width - content_margins_x(w) - UI_SCROLLBAR_W;
     if (cw < 1.0) cw = 1.0;
     if (w->doc != NULL && w->doc->html_max_width > 0) {
-        double cap = (double)w->doc->html_max_width;
+        double cap = root_cap(w->doc);
         if (cap < cw) cw = cap;
     }
     return cw;
@@ -576,9 +597,13 @@ double html_center_offset(const browser_window *w) {
         return 0.0;
     double avail = (double)w->width - content_margins_x(w) - UI_SCROLLBAR_W;
     if (avail < 1.0) return 0.0;
-    double cap = (double)w->doc->html_max_width;
+    double cap = root_cap(w->doc);
     if (cap >= avail) return 0.0;
     return (avail - cap) / 2.0;
+}
+
+double content_left(const browser_window *w) {
+    return content_margin_x(w) + html_center_offset(w);
 }
 
 /* Geometry of the vertical scrollbar in surface coordinates, plus the current

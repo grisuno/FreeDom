@@ -29,7 +29,7 @@ Doubles are rounded and clamped to [-SRQ_MAX_COORD, SRQ_MAX_COORD] (NaN => 0); a
 | `r` | `srq_req *` |  |  |
 | `SRQ_WIRE_N` | `int32_t out[ ]` |  |  |
 
-> **Inherited:** Documentation from [`srq_encode`](#srq_encode) (include/scroll_req.h:58).
+> **Inherited:** Documentation from [`srq_encode`](#srq_encode) (include/scroll_req.h:59).
 
 ---
 
@@ -43,7 +43,7 @@ Doubles are rounded and clamped to [-SRQ_MAX_COORD, SRQ_MAX_COORD] (NaN => 0); a
 int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out)
 ```
 
-Reads a record written by srq_encode, validating EVERY field: enums in range, |coords| <= SRQ_MAX_COORD, n <= max_handles, nsub <= n, handles only (and always) for SRQ_ELEMENT.
+Reads a record written by srq_encode, validating EVERY field: enums in range, |coords| <= SRQ_MAX_COORD, n <= max_handles, nsub <= n, handles always for SRQ_ELEMENT and whole pairs for the rest.
 
 Returns 0 on success, -1 otherwise (*out is then SRQ_NONE when out is not NULL). A record of kind SRQ_NONE with every other field 0 is valid.
 
@@ -57,7 +57,7 @@ Returns 0 on success, -1 otherwise (*out is then SRQ_NONE when out is not NULL).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`srq_decode`](#srq_decode) (include/scroll_req.h:64).
+> **Inherited:** Documentation from [`srq_decode`](#srq_decode) (include/scroll_req.h:65).
 
 ---
 
@@ -87,7 +87,7 @@ The optimal viewing region is the viewport minus the root's scroll-padding (igno
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`srq_target`](#srq_target) (include/scroll_req.h:71).
+> **Inherited:** Documentation from [`srq_target`](#srq_target) (include/scroll_req.h:72).
 
 ---
 
@@ -114,6 +114,6 @@ int srq_smooth(const srq_req *r, int root_smooth)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`srq_smooth`](#srq_smooth) (include/scroll_req.h:76).
+> **Inherited:** Documentation from [`srq_smooth`](#srq_smooth) (include/scroll_req.h:77).
 
 ---

@@ -47,6 +47,7 @@ static void entry_clear(lks_entry *e) {
     free(e->url);
     free(e->media);
     free(e->text);
+    free(e->src);
     memset(e, 0, sizeof *e);
 }
 
@@ -155,20 +156,52 @@ const lks_entry *lks_take_new(lks_set *s) {
     return NULL;
 }
 
+static char *dup_text(const char *text, size_t len) {
+    if (text == NULL || len == (size_t)-1) return NULL;
+    char *t = (char *)malloc(len + 1);
+    if (t == NULL) return NULL;
+    memcpy(t, text, len);
+    t[len] = '\0';
+    return t;
+}
+
 int lks_deliver(lks_set *s, uint32_t id, const char *text, size_t len) {
     for (size_t i = 0; s != NULL && i < s->n; ++i) {
         lks_entry *e = &s->e[i];
         if (e->id != id || e->state != LKS_PENDING) continue;
-        if (text == NULL) { e->state = LKS_FAILED; return 0; }
-        if (len == (size_t)-1) return -1;
-        char *t = (char *)malloc(len + 1);
-        if (t == NULL) { e->state = LKS_FAILED; return -1; }
-        memcpy(t, text, len);
-        t[len] = '\0';
-        e->text = t;
+        e->state = LKS_FAILED;
+        if (text == NULL) return 0;
+        if ((e->text = dup_text(text, len)) == NULL) return -1;
         e->len = len;
         e->state = LKS_READY;
         return 0;
     }
     return -1;
+}
+
+static lks_entry *ready_sheet(lks_set *s, uint32_t id) {
+    for (size_t i = 0; s != NULL && i < s->n; ++i)
+        if (s->e[i].id == id && s->e[i].kind == LKS_SHEET && s->e[i].state == LKS_READY) return &s->e[i];
+    return NULL;
+}
+
+int lks_keep_source(lks_set *s, uint32_t id, const char *src, size_t len) {
+    lks_entry *e = ready_sheet(s, id);
+    if (e == NULL) return -1;
+    char *t = dup_text(src, len);
+    if (src != NULL && t == NULL) return -1;
+    free(e->src);
+    e->src = t;
+    e->src_len = t != NULL ? len : 0;
+    return 0;
+}
+
+int lks_replace(lks_set *s, uint32_t id, const char *text, size_t len) {
+    lks_entry *e = ready_sheet(s, id);
+    char *t = e != NULL ? dup_text(text, len) : NULL;
+    if (t == NULL) return -1;
+    free(e->text);
+    e->text = t;
+    e->len = len;
+    return 0;
 }

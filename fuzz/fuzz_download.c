@@ -34,6 +34,28 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     memcpy(buf, data, size);
     buf[size] = '\0';
 
+    size_t pn = 0;
+    char *page = dl_text_page(buf, size, buf, &pn);
+    if (page == NULL || strlen(page) != pn) abort();
+    const char *pre = strstr(page, "<pre");
+    pre = pre != NULL ? strchr(pre, '>') : NULL;
+    if (pre == NULL || strchr(pre + 1, '<') != page + pn - strlen("</pre></body></html>")) abort();
+    char type[64];
+    size_t on = 0;
+    char *orig = dl_original(page, pn, type, sizeof type, &on);
+    if (orig == NULL || (memchr(buf, '\0', size) == NULL && (on != size || memcmp(orig, buf, size) != 0))) abort();
+    free(orig);
+    free(page);
+    page = dl_image_page(buf, size, "image/png", NULL, &pn);
+    if (page != NULL) {
+        orig = dl_original(page, pn, type, sizeof type, &on);
+        if (!dl_is_image_page(page, pn) || orig == NULL || on != size || memcmp(orig, buf, size) != 0) abort();
+        free(orig);
+        free(page);
+    }
+    free(dl_original(buf, size, type, sizeof type, &on));
+    (void)dl_is_text_path(buf);
+
     /* Split into url \n disposition \n content_type (any field may be empty). */
     char *url = buf;
     char *disp = strchr(url, '\n');

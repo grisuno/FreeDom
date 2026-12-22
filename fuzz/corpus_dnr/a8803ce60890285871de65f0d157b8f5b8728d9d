@@ -1,3 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"type":"allow"},"condition":{"requestDomains":["x"]}},{"id":4,"action":{"type":"redirect","rediršct":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
-hest/p
-

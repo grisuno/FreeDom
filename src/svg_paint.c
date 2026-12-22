@@ -230,8 +230,8 @@ void svp_draw_images(cairo_t *cr, const sv_image *img, double x, double y, doubl
                      int current_rgb, int draw_text, svp_image_fn image, void *ctx) {
     if (cr == NULL || img == NULL || w <= 0.0 || h <= 0.0) return;
 
-    double scale = 1.0, off_x = 0.0, off_y = 0.0;
-    sv_fit(img, w, h, &scale, &off_x, &off_y);
+    double scale_x = 1.0, scale_y = 1.0, off_x = 0.0, off_y = 0.0;
+    sv_fit(img, w, h, &scale_x, &scale_y, &off_x, &off_y);
 
     cairo_save(cr);
     /* Clip to the box the layout reserved: a hostile transform inside the markup
@@ -239,7 +239,7 @@ void svp_draw_images(cairo_t *cr, const sv_image *img, double x, double y, doubl
     cairo_rectangle(cr, x, y, w, h);
     cairo_clip(cr);
     cairo_translate(cr, x + off_x, y + off_y);
-    cairo_scale(cr, scale, scale);
+    cairo_scale(cr, scale_x, scale_y);
     if (img->has_viewbox) cairo_translate(cr, -img->vb_x, -img->vb_y);
 
     for (size_t i = 0; i < img->nshape && i < SV_MAX_SHAPES; ++i) {

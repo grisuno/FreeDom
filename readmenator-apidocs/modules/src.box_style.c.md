@@ -40,9 +40,9 @@ flowchart LR
     n_src_box_style_c__bx_background_layer(["bx_background_layer"])
     n_src_box_style_c__bx_place_ex(["bx_place_ex"])
     n_src_box_style_c__bx_place(["bx_place"])
-    n_src_box_style_c__bx_ua_of_tag(["bx_ua_of_tag"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_css_h__CSS_LEN_IS_INTRINSIC["css.CSS_LEN_IS_INTRINSIC"]
+    n_src_box_style_c__bx_line_height_px(["bx_line_height_px"])
+    n_include_css_h__css_line_height_px["css.css_line_height_px"]
     n_src_box_style_c__T_COL --> n_src_box_style_c__EDG
     n_src_box_style_c__bx_default_for_ua --> n_src_box_style_c__bx_default_for_tag
     n_src_box_style_c__bx_block_ua_box --> n_src_box_style_c__bx_default_for_ua
@@ -53,8 +53,8 @@ flowchart LR
     n_src_box_style_c__bx_border_span --> n_src_box_style_c__bx_content_cap
     n_src_box_style_c__bx_background_layer --> n_src_box_style_c__bx_lp_px
     n_src_box_style_c__bx_place_ex --> n_src_box_style_c__bx_place
-    n_src_box_style_c__bx_ua_of_tag -.-> n_gui_bui_tabs_c__strcmp
     n_src_box_style_c__bx_width_cap -.-> n_include_css_h__CSS_LEN_IS_INTRINSIC
+    n_src_box_style_c__bx_line_height_px -.-> n_include_css_h__css_line_height_px
 ```
 
 ## Structs
@@ -79,7 +79,7 @@ One row of the user-agent sheet.
 
 ### `disp_row`
 
-`struct` | [src/box_style.c:241](../../src/box_style.c#L241)
+`struct` | [src/box_style.c:244](../../src/box_style.c#L244)
 
 ```c
 typedef struct disp_row
@@ -138,7 +138,7 @@ bx_table_role bx_table_role_of(const char *tag, css_display display)
 
 ### `bx_ua_of_tag`
 
-`function` | [src/box_style.c:210](../../src/box_style.c#L210)
+`function` | [src/box_style.c:213](../../src/box_style.c#L213)
 
 ```c
 bx_ua_tag bx_ua_of_tag(const char *tag)
@@ -152,15 +152,13 @@ bx_ua_tag bx_ua_of_tag(const char *tag)
 
 **Returns:** `bx_ua_tag`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
-
 ---
 
 <a id="bx_default_for_ua"></a>
 
 ### `bx_default_for_ua`
 
-`function` | [src/box_style.c:219](../../src/box_style.c#L219)
+`function` | [src/box_style.c:222](../../src/box_style.c#L222)
 
 ```c
 bx_box bx_default_for_ua(bx_ua_tag id)
@@ -184,7 +182,7 @@ bx_box bx_default_for_ua(bx_ua_tag id)
 
 ### `bx_block_ua_box`
 
-`function` | [src/box_style.c:225](../../src/box_style.c#L225)
+`function` | [src/box_style.c:228](../../src/box_style.c#L228)
 
 ```c
 bx_box bx_block_ua_box(int heading_level, int in_list, bx_ua_tag ua)
@@ -210,7 +208,7 @@ bx_box bx_block_ua_box(int heading_level, int in_list, bx_ua_tag ua)
 
 ### `bx_parse_display`
 
-`function` | [src/box_style.c:261](../../src/box_style.c#L261)
+`function` | [src/box_style.c:264](../../src/box_style.c#L264)
 
 ```c
 bx_status bx_parse_display(const char *token, bx_display *out)
@@ -231,7 +229,7 @@ bx_status bx_parse_display(const char *token, bx_display *out)
 
 ### `bx_place`
 
-`function` | [src/box_style.c:277](../../src/box_style.c#L277)
+`function` | [src/box_style.c:280](../../src/box_style.c#L280)
 
 ```c
 bx_hplace bx_place(double inset_l, double inset_r, double width_cap, int center, double avail_w)
@@ -257,7 +255,7 @@ bx_hplace bx_place(double inset_l, double inset_r, double width_cap, int center,
 
 ### `bx_width_cap`
 
-`function` | [src/box_style.c:294](../../src/box_style.c#L294)
+`function` | [src/box_style.c:297](../../src/box_style.c#L297)
 
 ```c
 double bx_width_cap(int w_px, int w_pct, double avail_w)
@@ -289,7 +287,7 @@ Never negative. Pure.
 
 ### `take`
 
-`function` | [src/box_style.c:301](../../src/box_style.c#L301)
+`function` | [src/box_style.c:304](../../src/box_style.c#L304)
 
 ```c
 * caller has to take (Sizing 3 section 5.1), so to a resolver that only sums a * px and a percentage half they read exactly like `auto` -- no declared width. * Letting the sentinel through would have
@@ -303,7 +301,7 @@ Never negative. Pure.
 
 **Returns:** `* caller has to`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_app_menu.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_smooth_scroll.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_video_controls.c.md#llvmfuzzertestoneinput), [`jt_take_ws`](src.js_trusted.c.md#jt_take_ws)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_app_menu.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_inner_scroll.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_smooth_scroll.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_video_controls.c.md#llvmfuzzertestoneinput), [`pagemenu_key`](gui.bui_pagemenu.c.md#pagemenu_key), [`pagemenu_press`](gui.bui_pagemenu.c.md#pagemenu_press), [`jt_take_ws`](src.js_trusted.c.md#jt_take_ws)
 
 ---
 
@@ -311,7 +309,7 @@ Never negative. Pure.
 
 ### `bx_width_cap2`
 
-`function` | [src/box_style.c:319](../../src/box_style.c#L319)
+`function` | [src/box_style.c:322](../../src/box_style.c#L322)
 
 ```c
 double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w)
@@ -343,7 +341,7 @@ Pure.
 
 ### `bx_replaced_box`
 
-`function` | [src/box_style.c:327](../../src/box_style.c#L327)
+`function` | [src/box_style.c:330](../../src/box_style.c#L330)
 
 ```c
 int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den, double avail_w, double *out_w, double *out_h)
@@ -390,7 +388,7 @@ caller's own fallback in place rather than inventing a height. Pure.
 
 ### `bx_border_box_h`
 
-`function` | [src/box_style.c:341](../../src/box_style.c#L341)
+`function` | [src/box_style.c:344](../../src/box_style.c#L344)
 
 ```c
 double bx_border_box_h(double declared_h, int border_box, double pad_t, double pad_b, double bord_t, double bord_b)
@@ -425,7 +423,7 @@ capped and heights are set. Pure.
 
 ### `bx_pct_block_size`
 
-`function` | [src/box_style.c:352](../../src/box_style.c#L352)
+`function` | [src/box_style.c:355](../../src/box_style.c#L355)
 
 ```c
 double bx_pct_block_size(int px_val, int pct_pm, double cb_h)
@@ -447,7 +445,7 @@ double bx_pct_block_size(int px_val, int pct_pm, double cb_h)
 
 ### `bx_definite_content_h`
 
-`function` | [src/box_style.c:358](../../src/box_style.c#L358)
+`function` | [src/box_style.c:361](../../src/box_style.c#L361)
 
 ```c
 double bx_definite_content_h(double h, double min_h, double max_h, int border_box, double v_edges)
@@ -471,7 +469,7 @@ double bx_definite_content_h(double h, double min_h, double max_h, int border_bo
 
 ### `bx_content_clipped`
 
-`function` | [src/box_style.c:367](../../src/box_style.c#L367)
+`function` | [src/box_style.c:370](../../src/box_style.c#L370)
 
 ```c
 int bx_content_clipped(int overflow_x, int overflow_y)
@@ -494,7 +492,7 @@ int bx_content_clipped(int overflow_x, int overflow_y)
 
 ### `bx_rel_shift`
 
-`function` | [src/box_style.c:378](../../src/box_style.c#L378)
+`function` | [src/box_style.c:381](../../src/box_style.c#L381)
 
 ```c
 double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis)
@@ -526,7 +524,7 @@ position:relative (CSS 2.1 9.4.3): the shift of one axis from its two insets (px
 
 ### `bx_lp_px`
 
-`function` | [src/box_style.c:384](../../src/box_style.c#L384)
+`function` | [src/box_style.c:387](../../src/box_style.c#L387)
 
 ```c
 double bx_lp_px(int px_val, int pct_pm, double basis)
@@ -566,7 +564,7 @@ usable length contributes nothing while the absolute half survives. Pure.
 
 ### `bx_content_cap`
 
-`function` | [src/box_style.c:395](../../src/box_style.c#L395)
+`function` | [src/box_style.c:398](../../src/box_style.c#L398)
 
 ```c
 double bx_content_cap(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r)
@@ -599,7 +597,7 @@ With border_box set, the declared width includes the horizontal padding and bord
 
 ### `bx_flex_min_clamp`
 
-`function` | [src/box_style.c:406](../../src/box_style.c#L406)
+`function` | [src/box_style.c:409](../../src/box_style.c#L409)
 
 ```c
 double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h)
@@ -629,7 +627,7 @@ Pure.
 
 ### `bx_border_span`
 
-`function` | [src/box_style.c:413](../../src/box_style.c#L413)
+`function` | [src/box_style.c:416](../../src/box_style.c#L416)
 
 ```c
 double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r)
@@ -662,7 +660,7 @@ CSS 2.1 10.3.3 / CSS Sizing 3 box-sizing: a content-box [`width`](include.chrome
 
 ### `bx_background_layer`
 
-`function` | [src/box_style.c:432](../../src/box_style.c#L432)
+`function` | [src/box_style.c:435](../../src/box_style.c#L435)
 
 ```c
 int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y)
@@ -688,7 +686,7 @@ int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, dou
 
 ### `bx_display_name`
 
-`function` `const` | [src/box_style.c:471](../../src/box_style.c#L471)
+`function` `const` | [src/box_style.c:474](../../src/box_style.c#L474)
 
 ```c
 const char *bx_display_name(bx_display d)
@@ -714,7 +712,7 @@ Never NULL; an unknown enum value yields "inline".
 
 ### `bx_flex_max_clamp`
 
-`function` | [src/box_style.c:484](../../src/box_style.c#L484)
+`function` | [src/box_style.c:487](../../src/box_style.c#L487)
 
 ```c
 double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h)
@@ -742,7 +740,7 @@ Flexbox 1 9.2.3: an item's OUTER flex base size clamped by its max-width (the hy
 
 ### `bx_place_ex`
 
-`function` | [src/box_style.c:491](../../src/box_style.c#L491)
+`function` | [src/box_style.c:494](../../src/box_style.c#L494)
 
 ```c
 bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center, double avail_w, int has_decl_width)
@@ -771,7 +769,7 @@ bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int cent
 
 ### `bx_line_height_px`
 
-`function` | [src/box_style.c:501](../../src/box_style.c#L501)
+`function` | [src/box_style.c:504](../../src/box_style.c#L504)
 
 ```c
 double bx_line_height_px(int line_scale, double font_px)
@@ -789,6 +787,8 @@ The used line-height in px of text at font_px for a css line_scale value (spec/b
 **Returns:** `double`
 
 > **Inherited:** Documentation from [`bx_line_height_px`](#bx_line_height_px) (include/box_style.h:240).
+
+*Calls:* [`css_line_height_px`](include.css.h.md#css_line_height_px)
 
 ---
 
@@ -1012,7 +1012,7 @@ Table roles, aliased like the display values above so a row stays one line.
 
 ### `DISP_N`
 
-`macro` | [src/box_style.c:259](../../src/box_style.c#L259)
+`macro` | [src/box_style.c:262](../../src/box_style.c#L262)
 
 ```c
 #define DISP_N

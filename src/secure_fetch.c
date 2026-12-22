@@ -17,6 +17,7 @@
 #include "anti_fp.h"
 #include "url.h"
 #include "request_policy.h"
+#include "header_ops.h"
 #include "net_guard.h"
 #include "wire_tls.h"
 
@@ -180,7 +181,10 @@ static int sf_url_host_path(const char *url, char *host, size_t hostsz,
     return 0;
 }
 
-size_t sf_cookie_header_for(const char *url, char *out, size_t outsz) {
+#define SF_COOKIE_MAX        4160u    /* name=value of one, as browsers cap it */
+#define SF_COOKIE_HEADER_MAX 32768u
+
+static size_t cookies_for(const char *url, int http_only, char *out, size_t outsz) {
     if (out != NULL && outsz > 0) out[0] = '\0';
     if (url == NULL || out == NULL || outsz == 0 || sf_share == NULL) return 0;
     char host[256], path[512];
@@ -196,8 +200,9 @@ size_t sf_cookie_header_for(const char *url, char *out, size_t outsz) {
     long now = (long)time(NULL);
     size_t used = 0;
     for (struct curl_slist *c = list; c != NULL; c = c->next) {
-        char nv[600];
-        if (!sf_cookie_line_matches(c->data, host, path, now, nv, sizeof nv)) continue;
+        char nv[SF_COOKIE_MAX];
+        const char *line = http_only && strncmp(c->data, "#HttpOnly_", 10) == 0 ? c->data + 10 : c->data;
+        if (!sf_cookie_line_matches(line, host, path, now, nv, sizeof nv)) continue;
         size_t nvlen = strlen(nv);
         size_t need = (used == 0) ? nvlen : nvlen + 2; /* "; " separator */
         if (used + need + 1 > outsz) break;
@@ -208,6 +213,10 @@ size_t sf_cookie_header_for(const char *url, char *out, size_t outsz) {
     curl_easy_cleanup(h);
     return used;
 }
+
+size_t sf_cookie_header_for(const char *url, char *out, size_t outsz) { return cookies_for(url, 0, out, outsz); }
+
+size_t sf_cookie_sent_for(const char *url, char *out, size_t outsz) { return cookies_for(url, 1, out, outsz); }
 
 void sf_cookie_put(const char *url, const char *namevalue) {
     if (url == NULL || namevalue == NULL || sf_share == NULL) return;
@@ -1146,6 +1155,62 @@ static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *l
     return sf_add_request_meta(hdrs, url, local, method) == 0 ? SF_OK : SF_ERR_OOM;
 }
 
+static void lines_put(char *out, size_t cap, size_t *n, const char *name, const char *value) {
+    int w = snprintf(out + *n, cap - *n, "%s: %s\n", name, value);
+    if (w > 0 && (size_t)w < cap - *n) *n += (size_t)w;
+    else out[*n] = '\0';                          /* one that does not fit is not shown */
+}
+
+/* The request's header lines as the extensions see them, those libcurl writes itself included. */
+static char *sf_header_lines(const struct curl_slist *h, const char *url, const sf_config *local) {
+    size_t cap = SF_COOKIE_HEADER_MAX + SF_MAX_URL + 4096, n = 0;
+    for (const struct curl_slist *i = h; i != NULL; i = i->next) cap += strlen(i->data) + 1;
+    char *out = (char *)malloc(cap), *ck = (char *)malloc(SF_COOKIE_HEADER_MAX);
+    char host[256], path[512];
+    if (out == NULL || ck == NULL) { free(out); free(ck); return NULL; }
+    out[0] = '\0';
+    if (sf_url_host_path(url, host, sizeof host, path, sizeof path) == 0) lines_put(out, cap, &n, "Host", host);
+    lines_put(out, cap, &n, "User-Agent", sf_user_agent_or_default(local->user_agent));
+    lines_put(out, cap, &n, "Accept-Encoding", sf_accept_encoding());
+    for (const struct curl_slist *i = h; i != NULL; i = i->next) {
+        size_t l = strlen(i->data);
+        const char *c = strchr(i->data, ':');
+        if (c == NULL || c[1] == '\0' || memchr(i->data, '\n', l) != NULL) continue;
+        memcpy(out + n, i->data, l);
+        n += l;
+        out[n++] = '\n';
+        out[n] = '\0';
+    }
+    if (!local->no_cookies && sf_cookie_sent_for(url, ck, SF_COOKIE_HEADER_MAX) > 0) lines_put(out, cap, &n, "Cookie", ck);
+    free(ck);
+    return out;
+}
+
+/* Rewrites the header list as the extensions ask. A removed header stays as "Name:", which also
+ * keeps libcurl from adding its own (User-Agent, Accept-Encoding, Authorization). */
+static int sf_apply_header_ops(struct curl_slist **h, const char *block) {
+    struct curl_slist *out = NULL;
+    for (const struct curl_slist *i = *h; i != NULL; i = i->next) {
+        size_t nl = strcspn(i->data, ":;");
+        const char *p = block;
+        ho_op o;
+        int drop = 0;
+        while (!drop && ho_next(&p, &o)) drop = o.op != '+' && o.name_len == nl && strncasecmp(o.name, i->data, nl) == 0;
+        if (!drop && add_header(&out, i->data) != 0) { curl_slist_free_all(out); return -1; }
+    }
+    ho_op o;
+    while (ho_next(&block, &o)) {
+        char line[HO_NAME_MAX + HO_VALUE_MAX + 8];
+        int n = snprintf(line, sizeof line, "%.*s:%s%.*s", (int)o.name_len, o.name, o.op == '-' ? "" : " ",
+                         (int)o.value_len, o.value);
+        if (n < 0 || (size_t)n >= sizeof line) continue;
+        if (add_header(&out, line) != 0) { curl_slist_free_all(out); return -1; }
+    }
+    curl_slist_free_all(*h);
+    *h = out;
+    return 0;
+}
+
 /* The shared request engine for sf_get and sf_post. When post_body == NULL it is a
  * GET; otherwise it is a POST carrying body (post_len bytes) with content_type. The
  * full TLS/PQ/chain policy is enforced identically for both methods (Zero Trust:
@@ -1172,13 +1237,17 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
         if (vs != SF_OK) { out->status = vs; return vs; }
     }
 
+    int has_body = post_body != NULL || post_len != 0;
+    const char *method = !has_body ? "GET" : local.method != NULL ? local.method : "POST";
+    char *hdr_ops = NULL;
+
     CURL *curl = curl_easy_init();
     if (curl == NULL) { out->status = SF_ERR_OOM; return SF_ERR_OOM; }
 
     /* Share the ephemeral cookie jar so cookies survive across requests (login ->
      * redirect -> profile). The share is created once in sf_global_init; if it is
      * NULL (init not called / OOM) we still proceed without cookies. */
-    if (sf_share != NULL) {
+    if (sf_share != NULL && !local.no_cookies) {
         curl_easy_setopt(curl, CURLOPT_SHARE, sf_share);
     }
     /* Enable libcurl's in-memory cookie engine on every handle. Even without the
@@ -1200,12 +1269,17 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
     struct curl_slist *hdrs = NULL;
     sf_status result = SF_ERR_INTERNAL;
 
-    result = sf_setup_handle(curl, url, &local, &ctx, NULL, &hdrs,
-                             (post_body != NULL || post_len != 0) ? "POST" : "GET");
+    result = rp_method_ok(method) ? sf_setup_handle(curl, url, &local, &ctx, NULL, &hdrs, method)
+                                  : SF_ERR_INVALID_URL;
     if (result != SF_OK) goto done;
     result = SF_ERR_INTERNAL;
 
-    if (post_body != NULL || post_len != 0) {
+    if (strcmp(method, "HEAD") == 0) {
+        curl_easy_setopt(curl, CURLOPT_NOBODY, 1L);
+    } else if (has_body && post_len == 0 && strcmp(method, "POST") != 0 && strcmp(method, "PUT") != 0
+               && strcmp(method, "PATCH") != 0) {   /* no body, so no Content-Length: 0 either */
+        curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, method);
+    } else if (has_body) {
         const char *ct = (content_type != NULL) ? content_type
                                                  : "application/x-www-form-urlencoded";
         char hbuf[256];
@@ -1216,6 +1290,7 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
         /* Suppress libcurl's "Expect: 100-continue" so a small POST is one round trip. */
         if (add_header(&hdrs, "Expect:") != 0) { result = SF_ERR_OOM; goto done; }
         curl_easy_setopt(curl, CURLOPT_POST, 1L);
+        if (strcmp(method, "POST") != 0) curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, method);
         curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE_LARGE, (curl_off_t)post_len);
         curl_easy_setopt(curl, CURLOPT_POSTFIELDS, (post_body != NULL) ? post_body : "");
     }
@@ -1230,6 +1305,19 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
             && strpbrk(local.if_modified_since, "\r\n") == NULL
             && snprintf(hbuf, sizeof hbuf, "If-Modified-Since: %.*s", (int)SF_META_MAX, local.if_modified_since) > 0
             && add_header(&hdrs, hbuf) != 0) { result = SF_ERR_OOM; goto done; }
+    }
+    if (local.hdr_cb != NULL) {
+        char *lines = sf_header_lines(hdrs, url, &local);
+        size_t n = SF_HDR_CANCEL;
+        hdr_ops = (char *)malloc(HO_BLOCK_MAX);
+        if (lines != NULL && hdr_ops != NULL) {
+            hdr_ops[0] = '\0';
+            n = local.hdr_cb(local.hdr_ctx, url, method, lines, hdr_ops, HO_BLOCK_MAX);
+        }
+        free(lines);
+        if (n == SF_HDR_CANCEL) { result = SF_ERR_CANCELLED; goto done; }
+        if (n > 0 && ho_removes(hdr_ops, "cookie")) curl_easy_setopt(curl, CURLOPT_SHARE, NULL);   /* and keeps none */
+        if (n > 0 && sf_apply_header_ops(&hdrs, hdr_ops) != 0) { result = SF_ERR_OOM; goto done; }
     }
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, hdrs);
     if (getenv("FREEDOM_TRACE_HEADERS") != NULL) {   /* operator diagnosis: what left, on stderr */
@@ -1320,9 +1408,11 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
     out->request_sent = ctx.request_sent;
     curl_slist_free_all(hdrs);
     curl_easy_cleanup(curl);
+    free(hdr_ops);
     return SF_OK;
 
 done:
+    free(hdr_ops);
     free(ctx.sink.data);
     out->status = result;
     out->request_sent = ctx.request_sent;
@@ -1454,8 +1544,53 @@ int sf_rcache_get(const char *from, time_t now, char *out, size_t cap) {
     return hit;
 }
 
+/* What a request carries from one redirect hop to the next. */
+typedef struct sf_hop {
+    sf_config cfg;
+    char      previous[SF_MAX_URL];
+    char     *headers;   /* owned copy of the page's headers once one had to go */
+} sf_hop;
+
+static int hop_drop_header(sf_hop *h, const char *name) {
+    if (!rp_headers_have(h->cfg.extra_headers, name)) return 0;
+    if (h->headers == NULL) {
+        h->headers = strdup(h->cfg.extra_headers);
+        if (h->headers == NULL) return -1;
+        h->cfg.extra_headers = h->headers;
+    }
+    rp_headers_drop(h->headers, name);
+    return 0;
+}
+
+/* The request goes on from `from` to `to`, asked with `method`: remote content caused it, not the
+ * user, and what authenticates it to one origin never reaches another (Fetch 4.4 step 13). r is the
+ * answer that sent it; NULL for a remembered redirect. */
+static sf_status hop_to(sf_hop *h, const char *from, const char *to, const char *method, const sf_response *r) {
+    if (h->cfg.hop_cb != NULL
+        && h->cfg.hop_cb(h->cfg.hop_ctx, from, to, method, r != NULL ? r->http_code : 0,
+                         r != NULL ? r->headers : NULL) != 0) return SF_ERR_CANCELLED;
+    char a[SF_MAX_URL], b[SF_MAX_URL];
+    memcpy(h->previous, from, strlen(from) + 1);
+    h->cfg.redirect_from = h->previous;
+    if (rqm_origin_of(from, a, sizeof a) == 0 && rqm_origin_of(to, b, sizeof b) == 0
+        && strcmp(a, b) == 0) return SF_OK;
+    h->cfg.username = h->cfg.password = NULL;
+    return hop_drop_header(h, "authorization") != 0 ? SF_ERR_OOM : SF_OK;
+}
+
+static sf_status get_follow(sf_hop *hop, const char *url, sf_response *out, int max_redirects);
+
 sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
                         int max_redirects) {
+    sf_hop hop;
+    memset(&hop, 0, sizeof hop);
+    hop.cfg = (cfg != NULL) ? *cfg : sf_config_default();
+    sf_status s = get_follow(&hop, url, out, max_redirects);
+    free(hop.headers);
+    return s;
+}
+
+static sf_status get_follow(sf_hop *hop, const char *url, sf_response *out, int max_redirects) {
     if (url == NULL || out == NULL) return SF_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
     if (max_redirects < 0) max_redirects = 0;
@@ -1466,11 +1601,6 @@ sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
         return SF_ERR_INVALID_URL;
     }
 
-    /* From the second hop on, the request was caused by a redirect -- remote content,
-     * not the user -- and the private-network guard judges it as such. */
-    sf_config hop_cfg = (cfg != NULL) ? *cfg : sf_config_default();
-    char previous[SF_MAX_URL];
-
     for (int hops = 0; ; ++hops) {
         /* A permanent redirect already seen this session is not asked again: the next
          * hop is requested directly, under the full policy like any other hop. */
@@ -1478,14 +1608,14 @@ sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
         if (hops < max_redirects && sf_rcache_get(current, time(NULL), known, sizeof known)) {
             if (getenv("FREEDOM_TRACE_FETCH") != NULL)
                 fprintf(stderr, "redirect-memory %s -> %s\n", current, known);
-            memcpy(previous, current, strlen(current) + 1);
-            hop_cfg.redirect_from = previous;
+            sf_status hs = hop_to(hop, current, known, "GET", NULL);
+            if (hs != SF_OK) { out->status = hs; return hs; }
             memcpy(current, known, strlen(known) + 1);
             continue;
         }
         /* Each hop is a fresh request: the full TLS/PQ/chain policy is enforced
          * again. Nothing from the previous hop is trusted but the resolved URL. */
-        sf_status s = sf_get(current, (cfg != NULL || hops > 0) ? &hop_cfg : NULL, out);
+        sf_status s = sf_get(current, &hop->cfg, out);
         if (s != SF_OK) return s; /* out carries the failure reason */
 
         if (!sf_is_redirect_code(out->http_code) || out->location == NULL) {
@@ -1500,7 +1630,7 @@ sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
         char next[SF_MAX_URL];
         /* An overlay (plain-http) hop resolves redirects in the http scheme; every
          * other request stays strictly https. */
-        int overlay = (cfg != NULL && cfg->allow_overlay_http && sf_url_is_http(current));
+        int overlay = (hop->cfg.allow_overlay_http && sf_url_is_http(current));
         sf_status rs = overlay
             ? sf_resolve_redirect_overlay(current, out->location, next, sizeof next)
             : sf_resolve_redirect(current, out->location, next, sizeof next);
@@ -1512,9 +1642,9 @@ sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
 
         if ((out->http_code == 301 || out->http_code == 308) && !overlay)
             (void)sf_rcache_put(current, next, time(NULL));
+        s = hop_to(hop, current, next, "GET", out);
         sf_response_free(out);
-        memcpy(previous, current, strlen(current) + 1);
-        hop_cfg.redirect_from = previous;
+        if (s != SF_OK) { out->status = s; return s; }
         memcpy(current, next, strlen(next) + 1);
     }
 }
@@ -1761,4 +1891,65 @@ sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
                             int *downgraded, int allowlisted) {
     return sf_navigable(sf_attempt_post, 0, url, cfg, out, body, body_len, content_type,
                         downgraded, allowlisted);
+}
+
+/* The body is gone with the method: so is what described it (Fetch 4.4 step 12). */
+static int hop_becomes_get(sf_hop *h) {
+    static const char *const names[] = { "content-type", "content-encoding", "content-language",
+                                         "content-location" };
+    int rc = 0;
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) rc |= hop_drop_header(h, names[i]);
+    h->cfg.method = NULL;
+    return rc;
+}
+
+/* Each hop runs its own fallback ladder: starting over from the first URL would send again a
+ * request that the first server already acted on. */
+static sf_status request_follow(sf_hop *h, const char *url, const char *method, const void *body,
+                                size_t body_len, sf_response *out, int *dg, int allowlisted) {
+    char current[SF_MAX_URL];
+    if (copy_checked(current, sizeof current, url) != 0) return SF_ERR_INVALID_URL;
+    h->cfg.method = method;
+    for (int hops = 0; ; ++hops) {
+        int one = SF_DOWNGRADE_NONE;
+        sf_status s = sf_navigable(sf_attempt_post, 0, current, &h->cfg, out, body, body_len, "",
+                                   &one, allowlisted);
+        if (one > *dg) *dg = one;
+        if (s != SF_OK || !sf_is_redirect_code(out->http_code) || out->location == NULL) return s;
+        char next[SF_MAX_URL];
+        int overlay = h->cfg.allow_overlay_http && sf_url_is_http(current);
+        s = hops >= SF_DEFAULT_MAX_REDIRECTS ? SF_ERR_TOO_MANY_REDIRECTS
+          : overlay ? sf_resolve_redirect_overlay(current, out->location, next, sizeof next)
+                    : sf_resolve_redirect(current, out->location, next, sizeof next);
+        int to_get = rp_redirect_to_get(out->http_code, method);
+        if (s == SF_OK) s = hop_to(h, current, next, to_get ? "GET" : method, out);
+        sf_response_free(out);
+        if (s != SF_OK) return s;
+        if (to_get) {
+            if (hop_becomes_get(h) != 0) return SF_ERR_OOM;
+            s = sf_get_follow_navigable(next, &h->cfg, out, &one, allowlisted);
+            if (one > *dg) *dg = one;
+            return s;
+        }
+        memcpy(current, next, strlen(next) + 1);
+    }
+}
+
+sf_status sf_request_navigable(const char *url, sf_config *cfg, const char *method,
+                               const void *body, size_t body_len, sf_response *out,
+                               int *downgraded, int allowlisted) {
+    if (url == NULL || cfg == NULL || out == NULL) return SF_ERR_NULL_ARG;
+    if (method == NULL || strcmp(method, "GET") == 0)
+        return sf_get_follow_navigable(url, cfg, out, downgraded, allowlisted);
+    memset(out, 0, sizeof *out);
+    int dg = SF_DOWNGRADE_NONE;
+    sf_hop h;
+    memset(&h, 0, sizeof h);
+    h.cfg = *cfg;
+    sf_status s = rp_method_ok(method)
+        ? request_follow(&h, url, method, body, body_len, out, &dg, allowlisted) : SF_ERR_INVALID_URL;
+    if (s != SF_OK) out->status = s;
+    free(h.headers);
+    if (downgraded != NULL) *downgraded = (s == SF_OK) ? dg : SF_DOWNGRADE_NONE;
+    return s;
 }

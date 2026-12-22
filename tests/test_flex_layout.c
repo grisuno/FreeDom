@@ -148,7 +148,7 @@ static void test_grid_column_count_for_column_flow(void **state) {
     assert_int_equal(fx_grid_column_count(2, 0, 0, 5), 5);
     assert_int_equal(fx_grid_column_count(1 /* row */, 1, 0, 3), 1);
     assert_int_equal(fx_grid_column_count(0 /* unset */, 4, 0, 9), 4);
-    assert_int_equal(fx_grid_column_count(2, 1, 2, 6), 1);
+    assert_int_equal(fx_grid_column_count(2, 1, 2, 6), 3);
     assert_int_equal(fx_grid_column_count(2, 3, 0, 2), 3);
     assert_int_equal(fx_grid_column_count(2, 1, 0, 0), 1);
     assert_int_equal(fx_grid_column_count(2, 1, 0, 100000), (int)FX_GRID_COLS_MAX);
@@ -316,6 +316,21 @@ static void test_grid_place_span_clamps_and_defaults(void **state) {
     assert_int_equal(fx_grid_place_span(0, 3, NULL, NULL, NULL, NULL, NULL, NULL), FX_OK);   /* no-op */
     assert_int_equal(fx_grid_place_span(2, 0, span, NULL, NULL, NULL, row, col), FX_ERR_RANGE);
     assert_int_equal(fx_grid_place_span(2, 3, span, NULL, NULL, NULL, NULL, col), FX_ERR_NULL_ARG);
+}
+
+static void test_grid_place_below_a_tall_named_item(void **state) {
+    (void)state;
+    /* `grid-area: 1 / 1 / span 4 / span 4` fills four rows of a four-column grid:
+     * the automatic item goes to the fifth, a row index past the item count. */
+    int span[2] = { 4, 1 }, rsp[2] = { 4, 1 };
+    int frow[2] = { 0, -1 }, fcol[2] = { 0, -1 };
+    size_t row[2], col[2];
+    assert_int_equal(fx_grid_place_span(2, 4, span, rsp, frow, fcol, row, col), FX_OK);
+    assert_int_equal(row[0], 0); assert_int_equal(col[0], 0);
+    assert_int_equal(row[1], 4); assert_int_equal(col[1], 0);
+    /* No free row at all fails closed instead of reading past the occupancy. */
+    rsp[0] = (int)FX_MAX_ITEMS;
+    assert_int_equal(fx_grid_place_span(2, 4, span, rsp, frow, fcol, row, col), FX_ERR_RANGE);
 }
 
 static void test_grid_place_rowspan(void **state) {
@@ -1365,6 +1380,7 @@ int main(void) {
         cmocka_unit_test(test_grid_place_span_basic),
         cmocka_unit_test(test_grid_place_span_wraps_when_it_does_not_fit),
         cmocka_unit_test(test_grid_place_span_clamps_and_defaults),
+        cmocka_unit_test(test_grid_place_below_a_tall_named_item),
         cmocka_unit_test(test_grid_place_rowspan),
         cmocka_unit_test(test_float_pack_left),
         cmocka_unit_test(test_float_pack_wrap_full_width_stack),

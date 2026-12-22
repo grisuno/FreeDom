@@ -40,7 +40,7 @@ typedef struct browser_state
 
 ### `browser_closed`
 
-`struct` | [include/browser.h:186](../../include/browser.h#L186)
+`struct` | [include/browser.h:190](../../include/browser.h#L190)
 
 ```c
 typedef struct browser_closed
@@ -132,7 +132,7 @@ Safe on NULL and zero-initialised.
 
 ### `one`
 
-`function` | [include/browser.h:104](../../include/browser.h#L104)
+`function` | [include/browser.h:108](../../include/browser.h#L108)
 
 ```c
 * A navigate while pending first aborts the pending one (the new one replaces it);
@@ -152,7 +152,7 @@ Safe on NULL and zero-initialised.
 
 ### `browser_commit_pending`
 
-`function` | [include/browser.h:107](../../include/browser.h#L107)
+`function` | [include/browser.h:111](../../include/browser.h#L111)
 
 ```c
 void browser_commit_pending(browser_state *bs);
@@ -176,7 +176,7 @@ A navigate while pending first aborts the pending one (the new one replaces it);
 
 ### `browser_abort_pending`
 
-`function` | [include/browser.h:108](../../include/browser.h#L108)
+`function` | [include/browser.h:112](../../include/browser.h#L112)
 
 ```c
 int browser_abort_pending(browser_state *bs);
@@ -198,7 +198,7 @@ int browser_abort_pending(browser_state *bs);
 
 ### `browser_has_pending`
 
-`function` | [include/browser.h:109](../../include/browser.h#L109)
+`function` | [include/browser.h:113](../../include/browser.h#L113)
 
 ```c
 int browser_has_pending(const browser_state *bs);
@@ -220,7 +220,7 @@ int browser_has_pending(const browser_state *bs);
 
 ### `browser_entry_doc`
 
-`function` | [include/browser.h:112](../../include/browser.h#L112)
+`function` | [include/browser.h:116](../../include/browser.h#L116)
 
 ```c
 int browser_entry_doc(const browser_state *bs, size_t pos);
@@ -243,7 +243,7 @@ Document id of entry pos, or -1 when out of range / NULL.
 
 ### `browser_doc_index`
 
-`function` | [include/browser.h:116](../../include/browser.h#L116)
+`function` | [include/browser.h:120](../../include/browser.h#L120)
 
 ```c
 int browser_doc_index(const browser_state *bs);
@@ -265,7 +265,7 @@ Index of the current entry within its document's contiguous run of entries (0 fo
 
 ### `browser_set_entry_scroll`
 
-`function` | [include/browser.h:122](../../include/browser.h#L122)
+`function` | [include/browser.h:126](../../include/browser.h#L126)
 
 ```c
 void browser_set_entry_scroll(browser_state *bs, double scroll);
@@ -288,7 +288,7 @@ A new entry starts at 0; a non-finite value is ignored and a negative one is sto
 
 ### `browser_entry_scroll`
 
-`function` | [include/browser.h:123](../../include/browser.h#L123)
+`function` | [include/browser.h:127](../../include/browser.h#L127)
 
 ```c
 double browser_entry_scroll(const browser_state *bs);
@@ -308,7 +308,7 @@ double browser_entry_scroll(const browser_state *bs);
 
 ### `browser_can_back`
 
-`function` | [include/browser.h:126](../../include/browser.h#L126)
+`function` | [include/browser.h:130](../../include/browser.h#L130)
 
 ```c
 int browser_can_back(const browser_state *bs);
@@ -330,7 +330,7 @@ Query helpers.
 
 ### `browser_can_forward`
 
-`function` | [include/browser.h:127](../../include/browser.h#L127)
+`function` | [include/browser.h:131](../../include/browser.h#L131)
 
 ```c
 int browser_can_forward(const browser_state *bs);
@@ -350,7 +350,7 @@ int browser_can_forward(const browser_state *bs);
 
 ### `browser_current_url`
 
-`function` `const` | [include/browser.h:128](../../include/browser.h#L128)
+`function` `const` | [include/browser.h:132](../../include/browser.h#L132)
 
 ```c
 const char *browser_current_url(const browser_state *bs);
@@ -370,7 +370,7 @@ const char *browser_current_url(const browser_state *bs);
 
 ### `browser_is_exception`
 
-`function` | [include/browser.h:131](../../include/browser.h#L131)
+`function` | [include/browser.h:135](../../include/browser.h#L135)
 
 ```c
 int browser_is_exception(const browser_state *bs, const char *host);
@@ -393,7 +393,7 @@ Exception list: hosts explicitly allowed to use weak TLS.
 
 ### `browser_url_bar_selection`
 
-`function` | [include/browser.h:163](../../include/browser.h#L163)
+`function` | [include/browser.h:167](../../include/browser.h#L167)
 
 ```c
 int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len);
@@ -419,7 +419,7 @@ Lets the GUI copy/cut the selected text and paint the highlight. NULL-safe.
 
 ### `browser_url_bar_delete_selection`
 
-`function` | [include/browser.h:167](../../include/browser.h#L167)
+`function` | [include/browser.h:171](../../include/browser.h#L171)
 
 ```c
 int browser_url_bar_delete_selection(browser_state *bs);
@@ -443,7 +443,7 @@ Used by cut and by an edit over a selection.
 
 ### `copied`
 
-`function` | [include/browser.h:175](../../include/browser.h#L175)
+`function` | [include/browser.h:179](../../include/browser.h#L179)
 
 ```c
 * copied (truncated to fit) and shown until now_ms reaches the expiry * (now_ms + BROWSER_STATUS_DURATION_MS). A NULL or empty msg clears it. now_ms is a * caller-supplied monotonic millisecond clock,
@@ -463,7 +463,7 @@ Used by cut and by an edit over a selection.
 
 ### `browser_status_text`
 
-`function` `const` | [include/browser.h:182](../../include/browser.h#L182)
+`function` `const` | [include/browser.h:186](../../include/browser.h#L186)
 
 ```c
 const char *browser_status_text(const browser_state *bs, uint64_t now_ms);
@@ -486,7 +486,7 @@ The active status text, or NULL when there is none or it has expired at now_ms.
 
 ### `browser_closed_pop`
 
-`function` | [include/browser.h:197](../../include/browser.h#L197)
+`function` | [include/browser.h:201](../../include/browser.h#L201)
 
 ```c
 int browser_closed_pop(browser_closed *c, char *out, size_t cap);
@@ -552,7 +552,7 @@ Transient status line (toast): capacity and how long it stays visible.
 
 ### `BROWSER_CLOSED_MAX`
 
-`macro` | [include/browser.h:185](../../include/browser.h#L185)
+`macro` | [include/browser.h:189](../../include/browser.h#L189)
 
 ```c
 #define BROWSER_CLOSED_MAX

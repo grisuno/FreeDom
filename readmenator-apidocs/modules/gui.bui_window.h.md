@@ -1,13 +1,13 @@
 # `gui/bui_window.h`
 
-> Source: [gui/bui_window.h:1](../../gui/bui_window.h#L1) | language `h` | coverage 55.3% | [API index](../index.md)
+> Source: [gui/bui_window.h:1](../../gui/bui_window.h#L1) | language `h` | coverage 58.5% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`ui_input_state`](#ui_input_state), [`ui_image`](#ui_image), [`ui_bg_image`](#ui_bg_image), [`page_live`](#page_live), [`tab_ctx`](#tab_ctx), [`browser_window`](#browser_window), [`fip_hit`](#fip_hit), [`tab_page`](#tab_page), [`repl_edges`](#repl_edges), [`gui_sub_prep`](#gui_sub_prep), [`gui_net_ctx`](#gui_net_ctx), [`fetch_prep`](#fetch_prep), [`gui_load`](#gui_load), [`fetch_job`](#fetch_job), [`gui_load`](#gui_load)
-- **Type Aliases:** [`ui_hot`](#ui_hot), [`bs`](#bs), [`addr`](#addr), [`freebug_window`](#freebug_window), [`pl`](#pl), [`ln`](#ln), [`allowlisted`](#allowlisted), [`write_fd`](#write_fd)
+- **Structs:** [`field_box`](#field_box), [`ui_input_state`](#ui_input_state), [`ui_image`](#ui_image), [`ui_bg_image`](#ui_bg_image), [`page_live`](#page_live), [`tab_ctx`](#tab_ctx), [`browser_window`](#browser_window), [`fip_hit`](#fip_hit), [`tab_page`](#tab_page), [`repl_edges`](#repl_edges), [`gui_sub_prep`](#gui_sub_prep), [`gui_net_ctx`](#gui_net_ctx), [`fetch_prep`](#fetch_prep), [`gui_load`](#gui_load), [`fetch_job`](#fetch_job), [`gui_load`](#gui_load)
+- **Type Aliases:** [`ui_hot`](#ui_hot), [`asc`](#asc), [`bs`](#bs), [`addr`](#addr), [`freebug_window`](#freebug_window), [`pl`](#pl), [`ln`](#ln), [`allowlisted`](#allowlisted), [`write_fd`](#write_fd)
 - **Functions:** [`painter`](#painter), [`fields`](#fields)
-- **Macros:** [`UI_MARGIN`](#ui_margin), [`UI_BTN_LEFT`](#ui_btn_left), [`UI_BTN_MIDDLE`](#ui_btn_middle), [`UI_LIST_INDENT`](#ui_list_indent), [`UI_SCROLLBAR_W`](#ui_scrollbar_w), [`UI_SCROLLBAR_MIN`](#ui_scrollbar_min), [`UI_SCROLLBAR_PAD`](#ui_scrollbar_pad), [`UI_RESIZE_MARGIN`](#ui_resize_margin), [`UI_CURSOR_SIZE`](#ui_cursor_size), [`UI_TOAST_PAD`](#ui_toast_pad), [`OMNI_MAX_SUGG`](#omni_max_sugg), [`UI_TWO_PI`](#ui_two_pi), [`UI_PLACEHOLDER_OPACITY`](#ui_placeholder_opacity), [`UI_FIELD_COLS`](#ui_field_cols), [`UI_FIELD_AVG_ADVANCE`](#ui_field_avg_advance), [`UI_FIELD_AVG_SERIF`](#ui_field_avg_serif), [`UI_AREA_ROWS`](#ui_area_rows), [`UI_AREA_SCROLL_W`](#ui_area_scroll_w), [`UI_TICK_SIZE`](#ui_tick_size), [`UI_FIELD_RADIUS`](#ui_field_radius), [`UI_SELECT_PAD_L`](#ui_select_pad_l), [`UI_SELECT_ARROW_W`](#ui_select_arrow_w), [`UI_SELECT_BOX_ARROW_W`](#ui_select_box_arrow_w), [`UI_SELECT_CHEVRON_W`](#ui_select_chevron_w), [`UI_INPUT_PAD`](#ui_input_pad), [`UI_CONTROL_FONT`](#ui_control_font), [`UI_INPUT_MEASURE_W`](#ui_input_measure_w), [`UI_INPUT_WIDTH`](#ui_input_width), [`UI_BUTTON_HPAD`](#ui_button_hpad), [`UI_FORM_FIELDS_MAX`](#ui_form_fields_max), [`UI_UNDERLINE_OFFSET`](#ui_underline_offset), [`UI_UNDERLINE_THICK`](#ui_underline_thick), [`UI_STRIKE_OFFSET`](#ui_strike_offset), [`UI_OVERLINE_OFFSET`](#ui_overline_offset), [`UI_SLICE_MAX`](#ui_slice_max), [`AA_QUEUE_MAX`](#aa_queue_max), [`UI_HOT_NONE`](#ui_hot_none), [`UI_HOT_PART`](#ui_hot_part), [`UI_HOT_TAB`](#ui_hot_tab), [`UI_IMAGE_MAX_BODY`](#ui_image_max_body), [`UI_MAX_TABS`](#ui_max_tabs), [`UI_READER_COLUMN_W`](#ui_reader_column_w), [`JS_NAV_MAX`](#js_nav_max), [`HIST_STEP_DEPTH_MAX`](#hist_step_depth_max)
+- **Macros:** [`UI_MARGIN`](#ui_margin), [`UI_BTN_LEFT`](#ui_btn_left), [`UI_BTN_MIDDLE`](#ui_btn_middle), [`UI_ACTIVATION_MS`](#ui_activation_ms), [`UI_DBLCLICK_MS`](#ui_dblclick_ms), [`UI_BTN_RIGHT`](#ui_btn_right), [`UI_LIST_INDENT`](#ui_list_indent), [`UI_SCROLLBAR_W`](#ui_scrollbar_w), [`UI_SCROLLBAR_MIN`](#ui_scrollbar_min), [`UI_ISCROLL_W`](#ui_iscroll_w), [`UI_SCROLLBAR_PAD`](#ui_scrollbar_pad), [`UI_RESIZE_MARGIN`](#ui_resize_margin), [`UI_CURSOR_SIZE`](#ui_cursor_size), [`UI_TOAST_PAD`](#ui_toast_pad), [`OMNI_MAX_SUGG`](#omni_max_sugg), [`UI_TWO_PI`](#ui_two_pi), [`UI_PLACEHOLDER_OPACITY`](#ui_placeholder_opacity), [`UI_FIELD_COLS`](#ui_field_cols), [`UI_FIELD_AVG_ADVANCE`](#ui_field_avg_advance), [`UI_FIELD_AVG_SERIF`](#ui_field_avg_serif), [`UI_AREA_ROWS`](#ui_area_rows), [`UI_AREA_SCROLL_W`](#ui_area_scroll_w), [`UI_TICK_SIZE`](#ui_tick_size), [`UI_FIELD_RADIUS`](#ui_field_radius), [`UI_SELECT_PAD_L`](#ui_select_pad_l), [`UI_SELECT_ARROW_W`](#ui_select_arrow_w), [`UI_SELECT_BOX_ARROW_W`](#ui_select_box_arrow_w), [`UI_SELECT_CHEVRON_W`](#ui_select_chevron_w), [`UI_INPUT_PAD`](#ui_input_pad), [`UI_CONTROL_FONT`](#ui_control_font), [`UI_INPUT_MEASURE_W`](#ui_input_measure_w), [`UI_INPUT_WIDTH`](#ui_input_width), [`UI_BUTTON_HPAD`](#ui_button_hpad), [`UI_FORM_FIELDS_MAX`](#ui_form_fields_max), [`UI_UNDERLINE_OFFSET`](#ui_underline_offset), [`UI_UNDERLINE_THICK`](#ui_underline_thick), [`UI_STRIKE_OFFSET`](#ui_strike_offset), [`UI_OVERLINE_OFFSET`](#ui_overline_offset), [`UI_SLICE_MAX`](#ui_slice_max), [`AA_QUEUE_MAX`](#aa_queue_max), [`UI_HOT_NONE`](#ui_hot_none), [`UI_HOT_PART`](#ui_hot_part), [`UI_HOT_TAB`](#ui_hot_tab), [`UI_IMAGE_MAX_BODY`](#ui_image_max_body), [`UI_MAX_TABS`](#ui_max_tabs), [`UI_READER_COLUMN_W`](#ui_reader_column_w), [`JS_NAV_MAX`](#js_nav_max), [`HIST_STEP_DEPTH_MAX`](#hist_step_depth_max)
 
 ## Type Diagram
 
@@ -16,6 +16,10 @@ classDiagram
     direction LR
     class ui_hot
     <<type_alias>> ui_hot
+    class asc
+    <<type_alias>> asc
+    class field_box
+    <<struct>> field_box
     class ui_input_state
     <<struct>> ui_input_state
     class ui_image
@@ -61,10 +65,6 @@ classDiagram
     <<struct>> fetch_prep
     class gui_load
     <<struct>> gui_load
-    class write_fd
-    <<type_alias>> write_fd
-    class fetch_job
-    <<struct>> fetch_job
 ```
 
 ## Call Graph
@@ -73,31 +73,38 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_gui_bui_window_h__UI_HOT_TAB(["UI_HOT_TAB"])
-    n_include_box_style_h__block["box_style.block"]
     n_gui_bui_window_h__UI_MAX_TABS(["UI_MAX_TABS"])
     n_gui_bui_oof_c__yet["bui_oof.yet"]
     n_src_js_dom_ext_c__identity["js_dom_ext.identity"]
-    n_gui_bui_window_h__UI_HOT_TAB -.-> n_include_box_style_h__block
     n_gui_bui_window_h__UI_MAX_TABS -.-> n_gui_bui_oof_c__yet
     n_gui_bui_window_h__UI_MAX_TABS -.-> n_src_js_dom_ext_c__identity
 ```
 
 ## Structs
 
+<a id="field_box"></a>
+
+### `field_box`
+
+`struct` | [gui/bui_window.h:220](../../gui/bui_window.h#L220)
+
+```c
+typedef struct field_box { double x, y, w, h, lh, asc; } field_box;
+```
+
+A field's text area: its top left, its size, and the metrics of its font.
+
+---
+
 <a id="ui_input_state"></a>
 
 ### `ui_input_state`
 
-`struct` | [gui/bui_window.h:209](../../gui/bui_window.h#L209)
+`struct` | [gui/bui_window.h:222](../../gui/bui_window.h#L222)
 
 ```c
 typedef struct ui_input_state
 ```
-
-Live editable state for one form text control, aliasing a block of the current rd_doc (not owned; valid until the doc is replaced).
-
-The field carries the value the user is editing; submission reads it back.
 
 ---
 
@@ -105,7 +112,7 @@ The field carries the value the user is editing; submission reads it back.
 
 ### `ui_image`
 
-`struct` | [gui/bui_window.h:236](../../gui/bui_window.h#L236)
+`struct` | [gui/bui_window.h:260](../../gui/bui_window.h#L260)
 
 ```c
 typedef struct ui_image
@@ -121,7 +128,7 @@ Matching by URL content instead is stable across a doc rebuild with no re-fetch 
 
 ### `ui_bg_image`
 
-`struct` | [gui/bui_window.h:251](../../gui/bui_window.h#L251)
+`struct` | [gui/bui_window.h:275](../../gui/bui_window.h#L275)
 
 ```c
 typedef struct ui_bg_image
@@ -137,7 +144,7 @@ Same shape as ui_image and the same reasoning applies: url is an OWNED copy (not
 
 ### `page_live`
 
-`struct` | [gui/bui_window.h:274](../../gui/bui_window.h#L274)
+`struct` | [gui/bui_window.h:298](../../gui/bui_window.h#L298)
 
 ```c
 typedef struct page_live
@@ -153,7 +160,7 @@ The foreground tab's lives in browser_window.live; a parked tab keeps its own in
 
 ### `tab_ctx`
 
-`struct` | [gui/bui_window.h:321](../../gui/bui_window.h#L321)
+`struct` | [gui/bui_window.h:346](../../gui/bui_window.h#L346)
 
 ```c
 typedef struct tab_ctx
@@ -165,7 +172,7 @@ typedef struct tab_ctx
 
 ### `browser_window`
 
-`struct` | [gui/bui_window.h:349](../../gui/bui_window.h#L349)
+`struct` | [gui/bui_window.h:375](../../gui/bui_window.h#L375)
 
 ```c
 typedef struct browser_window
@@ -185,7 +192,7 @@ typedef struct browser_window
 
 #### `browser_window.landed`
 
-`method` | [gui/bui_window.h:472](../../gui/bui_window.h#L472)
+`method` | [gui/bui_window.h:512](../../gui/bui_window.h#L512)
 
 ```c
 * yet when the document landed (spec/anchor.md);
@@ -203,7 +210,7 @@ typedef struct browser_window
 
 #### `browser_window.delay`
 
-`method` | [gui/bui_window.h:489](../../gui/bui_window.h#L489)
+`method` | [gui/bui_window.h:529](../../gui/bui_window.h#L529)
 
 ```c
 * timer delay (tab_page.next_timer_ms);
@@ -221,7 +228,7 @@ typedef struct browser_window
 
 #### `browser_window.sub_defer_item`
 
-`struct` | [gui/bui_window.h:512](../../gui/bui_window.h#L512)
+`struct` | [gui/bui_window.h:560](../../gui/bui_window.h#L560)
 
 ```c
 struct sub_defer_item
@@ -231,7 +238,7 @@ struct sub_defer_item
 
 #### `browser_window.win_act`
 
-`struct` | [gui/bui_window.h:640](../../gui/bui_window.h#L640)
+`struct` | [gui/bui_window.h:692](../../gui/bui_window.h#L692)
 
 ```c
 struct win_act { int act; uint32_t dest; int kind, id; char *data; size_t len; } win_q[64];
@@ -243,7 +250,7 @@ Cross-window actions recorded while a page operation is being applied, run from 
 
 #### `browser_window.main`
 
-`method` | [gui/bui_window.h:668](../../gui/bui_window.h#L668)
+`method` | [gui/bui_window.h:720](../../gui/bui_window.h#L720)
 
 ```c
 * * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never blocks on HTTP. The thread is spawned by * video_play() and joined by video_stop();
@@ -257,7 +264,7 @@ Cross-window actions recorded while a page operation is being applied, run from 
 
 ### `fip_hit`
 
-`struct` | [gui/bui_window.h:755](../../gui/bui_window.h#L755)
+`struct` | [gui/bui_window.h:808](../../gui/bui_window.h#L808)
 
 ```c
 typedef struct fip_hit
@@ -269,7 +276,7 @@ typedef struct fip_hit
 
 ### `tab_page`
 
-`struct` | [gui/bui_window.h:767](../../gui/bui_window.h#L767)
+`struct` | [gui/bui_window.h:820](../../gui/bui_window.h#L820)
 
 ```c
 struct tab_page;
@@ -283,7 +290,7 @@ spec/popup_link.md, spec/ext_pages.md 8
 
 ### `repl_edges`
 
-`struct` | [gui/bui_window.h:799](../../gui/bui_window.h#L799)
+`struct` | [gui/bui_window.h:852](../../gui/bui_window.h#L852)
 
 ```c
 typedef struct repl_edges
@@ -299,7 +306,7 @@ All zero without an own box.
 
 ### `gui_sub_prep`
 
-`struct` | [gui/bui_window.h:808](../../gui/bui_window.h#L808)
+`struct` | [gui/bui_window.h:861](../../gui/bui_window.h#L861)
 
 ```c
 typedef struct gui_sub_prep
@@ -311,7 +318,7 @@ typedef struct gui_sub_prep
 
 ### `gui_net_ctx`
 
-`struct` | [gui/bui_window.h:823](../../gui/bui_window.h#L823)
+`struct` | [gui/bui_window.h:882](../../gui/bui_window.h#L882)
 
 ```c
 typedef struct gui_net_ctx
@@ -327,7 +334,7 @@ It snapshots the page it serves, and once the page is gone (retired) a request s
 
 ### `fetch_prep`
 
-`struct` | [gui/bui_window.h:834](../../gui/bui_window.h#L834)
+`struct` | [gui/bui_window.h:896](../../gui/bui_window.h#L896)
 
 ```c
 typedef struct fetch_prep
@@ -343,7 +350,7 @@ Both MUST pass through the SAME host filter, per-host exception, allowlist overr
 
 ### `gui_load`
 
-`struct` | [gui/bui_window.h:843](../../gui/bui_window.h#L843)
+`struct` | [gui/bui_window.h:905](../../gui/bui_window.h#L905)
 
 ```c
 struct gui_load;
@@ -359,7 +366,7 @@ It owns deep copies of every input string (the window's buffers may change while
 
 ### `fetch_job`
 
-`struct` | [gui/bui_window.h:845](../../gui/bui_window.h#L845)
+`struct` | [gui/bui_window.h:907](../../gui/bui_window.h#L907)
 
 ```c
 typedef struct fetch_job
@@ -371,7 +378,7 @@ typedef struct fetch_job
 
 ### `gui_load`
 
-`struct` | [gui/bui_window.h:897](../../gui/bui_window.h#L897)
+`struct` | [gui/bui_window.h:967](../../gui/bui_window.h#L967)
 
 ```c
 typedef struct gui_load
@@ -389,7 +396,7 @@ One page's load (spec/page_load.md): prepared and applied on this thread, run on
 
 #### `gui_load.l`
 
-`type_alias` | [gui/bui_window.h:897](../../gui/bui_window.h#L897)
+`type_alias` | [gui/bui_window.h:967](../../gui/bui_window.h#L967)
 
 ```c
 typedef struct gui_load { pgl_load l;
@@ -405,7 +412,7 @@ One page's load (spec/page_load.md): prepared and applied on this thread, run on
 
 ### `ui_hot`
 
-`type_alias` | [gui/bui_window.h:201](../../gui/bui_window.h#L201)
+`type_alias` | [gui/bui_window.h:211](../../gui/bui_window.h#L211)
 
 ```c
 typedef int ui_hot;
@@ -417,11 +424,25 @@ One integer so a hover that moves between tabs (same part) still repaints.
 
 ---
 
+<a id="asc"></a>
+
+### `asc`
+
+`type_alias` | [gui/bui_window.h:220](../../gui/bui_window.h#L220)
+
+```c
+typedef struct field_box { double x, y, w, h, lh, asc;
+```
+
+A field's text area: its top left, its size, and the metrics of its font.
+
+---
+
 <a id="bs"></a>
 
 ### `bs`
 
-`type_alias` | [gui/bui_window.h:320](../../gui/bui_window.h#L320)
+`type_alias` | [gui/bui_window.h:345](../../gui/bui_window.h#L345)
 
 ```c
 typedef struct tab_ctx { browser_state bs;
@@ -433,7 +454,7 @@ typedef struct tab_ctx { browser_state bs;
 
 ### `addr`
 
-`type_alias` | [gui/bui_window.h:754](../../gui/bui_window.h#L754)
+`type_alias` | [gui/bui_window.h:807](../../gui/bui_window.h#L807)
 
 ```c
 typedef struct fip_hit { uintptr_t addr;
@@ -445,7 +466,7 @@ typedef struct fip_hit { uintptr_t addr;
 
 ### `freebug_window`
 
-`type_alias` | [gui/bui_window.h:764](../../gui/bui_window.h#L764)
+`type_alias` | [gui/bui_window.h:817](../../gui/bui_window.h#L817)
 
 ```c
 typedef struct freebug_window freebug_window;
@@ -459,7 +480,7 @@ Freebug second-window forward declarations (defined further down, but referenced
 
 ### `pl`
 
-`type_alias` | [gui/bui_window.h:799](../../gui/bui_window.h#L799)
+`type_alias` | [gui/bui_window.h:852](../../gui/bui_window.h#L852)
 
 ```c
 typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;
@@ -475,7 +496,7 @@ All zero without an own box.
 
 ### `ln`
 
-`type_alias` | [gui/bui_window.h:807](../../gui/bui_window.h#L807)
+`type_alias` | [gui/bui_window.h:860](../../gui/bui_window.h#L860)
 
 ```c
 typedef struct gui_sub_prep { ln_result ln;
@@ -487,7 +508,7 @@ typedef struct gui_sub_prep { ln_result ln;
 
 ### `allowlisted`
 
-`type_alias` | [gui/bui_window.h:834](../../gui/bui_window.h#L834)
+`type_alias` | [gui/bui_window.h:896](../../gui/bui_window.h#L896)
 
 ```c
 typedef struct fetch_prep { int allowlisted;
@@ -503,7 +524,7 @@ Both MUST pass through the SAME host filter, per-host exception, allowlist overr
 
 ### `write_fd`
 
-`type_alias` | [gui/bui_window.h:844](../../gui/bui_window.h#L844)
+`type_alias` | [gui/bui_window.h:906](../../gui/bui_window.h#L906)
 
 ```c
 typedef struct fetch_job { int write_fd;
@@ -517,7 +538,7 @@ typedef struct fetch_job { int write_fd;
 
 ### `painter`
 
-`function` | [gui/bui_window.h:123](../../gui/bui_window.h#L123)
+`function` | [gui/bui_window.h:128](../../gui/bui_window.h#L128)
 
 ```c
 * truth for the painter (gui/bui_chrome.c) and every pointer hit-test. */ #define UI_TOOLBAR_H CHL_TOOLBAR_H #define UI_MARGIN 6.0 #define UI_BTN_LEFT 0x110 /* BTN_LEFT */ #define UI_BTN_MIDDLE 0x112
@@ -537,7 +558,7 @@ typedef struct fetch_job { int write_fd;
 
 ### `fields`
 
-`function` | [gui/bui_window.h:266](../../gui/bui_window.h#L266)
+`function` | [gui/bui_window.h:290](../../gui/bui_window.h#L290)
 
 ```c
 * fields (so the 200+ render/event call sites stay unchanged);
@@ -559,7 +580,7 @@ typedef struct fetch_job { int write_fd;
 
 ### `UI_MARGIN`
 
-`macro` | [gui/bui_window.h:125](../../gui/bui_window.h#L125)
+`macro` | [gui/bui_window.h:130](../../gui/bui_window.h#L130)
 
 ```c
 #define UI_MARGIN
@@ -571,7 +592,7 @@ typedef struct fetch_job { int write_fd;
 
 ### `UI_BTN_LEFT`
 
-`macro` | [gui/bui_window.h:126](../../gui/bui_window.h#L126)
+`macro` | [gui/bui_window.h:131](../../gui/bui_window.h#L131)
 
 ```c
 #define UI_BTN_LEFT
@@ -583,7 +604,7 @@ typedef struct fetch_job { int write_fd;
 
 ### `UI_BTN_MIDDLE`
 
-`macro` | [gui/bui_window.h:127](../../gui/bui_window.h#L127)
+`macro` | [gui/bui_window.h:132](../../gui/bui_window.h#L132)
 
 ```c
 #define UI_BTN_MIDDLE
@@ -593,11 +614,53 @@ BTN_LEFT
 
 ---
 
+<a id="ui_activation_ms"></a>
+
+### `UI_ACTIVATION_MS`
+
+`macro` | [gui/bui_window.h:133](../../gui/bui_window.h#L133)
+
+```c
+#define UI_ACTIVATION_MS
+```
+
+BTN_MIDDLE
+
+---
+
+<a id="ui_dblclick_ms"></a>
+
+### `UI_DBLCLICK_MS`
+
+`macro` | [gui/bui_window.h:134](../../gui/bui_window.h#L134)
+
+```c
+#define UI_DBLCLICK_MS
+```
+
+how long a press or a key lets the page act for the user (Firefox)
+
+---
+
+<a id="ui_btn_right"></a>
+
+### `UI_BTN_RIGHT`
+
+`macro` | [gui/bui_window.h:135](../../gui/bui_window.h#L135)
+
+```c
+#define UI_BTN_RIGHT
+```
+
+two presses closer than this are one double click
+
+---
+
 <a id="ui_list_indent"></a>
 
 ### `UI_LIST_INDENT`
 
-`macro` | [gui/bui_window.h:131](../../gui/bui_window.h#L131)
+`macro` | [gui/bui_window.h:139](../../gui/bui_window.h#L139)
 
 ```c
 #define UI_LIST_INDENT
@@ -613,7 +676,7 @@ A level whose padding the author declared does not count (page_view), its paddin
 
 ### `UI_SCROLLBAR_W`
 
-`macro` | [gui/bui_window.h:136](../../gui/bui_window.h#L136)
+`macro` | [gui/bui_window.h:144](../../gui/bui_window.h#L144)
 
 ```c
 #define UI_SCROLLBAR_W
@@ -629,7 +692,7 @@ The gutter width is always reserved (subtracted from the content width) so the s
 
 ### `UI_SCROLLBAR_MIN`
 
-`macro` | [gui/bui_window.h:137](../../gui/bui_window.h#L137)
+`macro` | [gui/bui_window.h:145](../../gui/bui_window.h#L145)
 
 ```c
 #define UI_SCROLLBAR_MIN
@@ -639,17 +702,31 @@ reserved gutter width on the content's right edge
 
 ---
 
+<a id="ui_iscroll_w"></a>
+
+### `UI_ISCROLL_W`
+
+`macro` | [gui/bui_window.h:146](../../gui/bui_window.h#L146)
+
+```c
+#define UI_ISCROLL_W
+```
+
+minimum thumb height so it stays grabbable
+
+---
+
 <a id="ui_scrollbar_pad"></a>
 
 ### `UI_SCROLLBAR_PAD`
 
-`macro` | [gui/bui_window.h:138](../../gui/bui_window.h#L138)
+`macro` | [gui/bui_window.h:147](../../gui/bui_window.h#L147)
 
 ```c
 #define UI_SCROLLBAR_PAD
 ```
 
-minimum thumb height so it stays grabbable
+overlay thumb of a scroll container inside the page
 
 ---
 
@@ -657,7 +734,7 @@ minimum thumb height so it stays grabbable
 
 ### `UI_RESIZE_MARGIN`
 
-`macro` | [gui/bui_window.h:142](../../gui/bui_window.h#L142)
+`macro` | [gui/bui_window.h:151](../../gui/bui_window.h#L151)
 
 ```c
 #define UI_RESIZE_MARGIN
@@ -671,7 +748,7 @@ Border band (px) that starts an interactive window resize when dragged, used onl
 
 ### `UI_CURSOR_SIZE`
 
-`macro` | [gui/bui_window.h:145](../../gui/bui_window.h#L145)
+`macro` | [gui/bui_window.h:154](../../gui/bui_window.h#L154)
 
 ```c
 #define UI_CURSOR_SIZE
@@ -685,7 +762,7 @@ The pointer cursor size (the application menu geometry lives in app_menu.h).
 
 ### `UI_TOAST_PAD`
 
-`macro` | [gui/bui_window.h:146](../../gui/bui_window.h#L146)
+`macro` | [gui/bui_window.h:155](../../gui/bui_window.h#L155)
 
 ```c
 #define UI_TOAST_PAD
@@ -699,7 +776,7 @@ themed cursor size in px (XCURSOR_SIZE default)
 
 ### `OMNI_MAX_SUGG`
 
-`macro` | [gui/bui_window.h:147](../../gui/bui_window.h#L147)
+`macro` | [gui/bui_window.h:156](../../gui/bui_window.h#L156)
 
 ```c
 #define OMNI_MAX_SUGG
@@ -713,7 +790,7 @@ padding inside the toast banner
 
 ### `UI_TWO_PI`
 
-`macro` | [gui/bui_window.h:149](../../gui/bui_window.h#L149)
+`macro` | [gui/bui_window.h:158](../../gui/bui_window.h#L158)
 
 ```c
 #define UI_TWO_PI
@@ -727,7 +804,7 @@ height of one omnibox suggestion row
 
 ### `UI_PLACEHOLDER_OPACITY`
 
-`macro` | [gui/bui_window.h:153](../../gui/bui_window.h#L153)
+`macro` | [gui/bui_window.h:162](../../gui/bui_window.h#L162)
 
 ```c
 #define UI_PLACEHOLDER_OPACITY
@@ -741,7 +818,7 @@ Form control geometry: inner padding of a text box, the preferred text-box width
 
 ### `UI_FIELD_COLS`
 
-`macro` | [gui/bui_window.h:156](../../gui/bui_window.h#L156)
+`macro` | [gui/bui_window.h:165](../../gui/bui_window.h#L165)
 
 ```c
 #define UI_FIELD_COLS
@@ -755,7 +832,7 @@ A text field's width: size characters (20 by default) of the font's average adva
 
 ### `UI_FIELD_AVG_ADVANCE`
 
-`macro` | [gui/bui_window.h:157](../../gui/bui_window.h#L157)
+`macro` | [gui/bui_window.h:166](../../gui/bui_window.h#L166)
 
 ```c
 #define UI_FIELD_AVG_ADVANCE
@@ -767,7 +844,7 @@ A text field's width: size characters (20 by default) of the font's average adva
 
 ### `UI_FIELD_AVG_SERIF`
 
-`macro` | [gui/bui_window.h:158](../../gui/bui_window.h#L158)
+`macro` | [gui/bui_window.h:167](../../gui/bui_window.h#L167)
 
 ```c
 #define UI_FIELD_AVG_SERIF
@@ -779,7 +856,7 @@ A text field's width: size characters (20 by default) of the font's average adva
 
 ### `UI_AREA_ROWS`
 
-`macro` | [gui/bui_window.h:159](../../gui/bui_window.h#L159)
+`macro` | [gui/bui_window.h:168](../../gui/bui_window.h#L168)
 
 ```c
 #define UI_AREA_ROWS
@@ -791,7 +868,7 @@ A text field's width: size characters (20 by default) of the font's average adva
 
 ### `UI_AREA_SCROLL_W`
 
-`macro` | [gui/bui_window.h:160](../../gui/bui_window.h#L160)
+`macro` | [gui/bui_window.h:169](../../gui/bui_window.h#L169)
 
 ```c
 #define UI_AREA_SCROLL_W
@@ -803,11 +880,13 @@ A text field's width: size characters (20 by default) of the font's average adva
 
 ### `UI_TICK_SIZE`
 
-`macro` | [gui/bui_window.h:161](../../gui/bui_window.h#L161)
+`macro` | [gui/bui_window.h:171](../../gui/bui_window.h#L171)
 
 ```c
 #define UI_TICK_SIZE
 ```
+
+the swatch of an <input type=color> whose box says no height
 
 ---
 
@@ -815,7 +894,7 @@ A text field's width: size characters (20 by default) of the font's average adva
 
 ### `UI_FIELD_RADIUS`
 
-`macro` | [gui/bui_window.h:162](../../gui/bui_window.h#L162)
+`macro` | [gui/bui_window.h:172](../../gui/bui_window.h#L172)
 
 ```c
 #define UI_FIELD_RADIUS
@@ -829,7 +908,7 @@ checkbox and radio
 
 ### `UI_SELECT_PAD_L`
 
-`macro` | [gui/bui_window.h:163](../../gui/bui_window.h#L163)
+`macro` | [gui/bui_window.h:173](../../gui/bui_window.h#L173)
 
 ```c
 #define UI_SELECT_PAD_L
@@ -843,7 +922,7 @@ corners of the native frame
 
 ### `UI_SELECT_ARROW_W`
 
-`macro` | [gui/bui_window.h:164](../../gui/bui_window.h#L164)
+`macro` | [gui/bui_window.h:174](../../gui/bui_window.h#L174)
 
 ```c
 #define UI_SELECT_ARROW_W
@@ -855,7 +934,7 @@ corners of the native frame
 
 ### `UI_SELECT_BOX_ARROW_W`
 
-`macro` | [gui/bui_window.h:165](../../gui/bui_window.h#L165)
+`macro` | [gui/bui_window.h:175](../../gui/bui_window.h#L175)
 
 ```c
 #define UI_SELECT_BOX_ARROW_W
@@ -867,7 +946,7 @@ corners of the native frame
 
 ### `UI_SELECT_CHEVRON_W`
 
-`macro` | [gui/bui_window.h:166](../../gui/bui_window.h#L166)
+`macro` | [gui/bui_window.h:176](../../gui/bui_window.h#L176)
 
 ```c
 #define UI_SELECT_CHEVRON_W
@@ -881,7 +960,7 @@ the same inside a box that carries the padding
 
 ### `UI_INPUT_PAD`
 
-`macro` | [gui/bui_window.h:167](../../gui/bui_window.h#L167)
+`macro` | [gui/bui_window.h:177](../../gui/bui_window.h#L177)
 
 ```c
 #define UI_INPUT_PAD
@@ -893,7 +972,7 @@ the same inside a box that carries the padding
 
 ### `UI_CONTROL_FONT`
 
-`macro` | [gui/bui_window.h:170](../../gui/bui_window.h#L170)
+`macro` | [gui/bui_window.h:180](../../gui/bui_window.h#L180)
 
 ```c
 #define UI_CONTROL_FONT
@@ -907,7 +986,7 @@ The form-control font: Firefox's `font: -moz-field` is 13.333px whatever the pag
 
 ### `UI_INPUT_MEASURE_W`
 
-`macro` | [gui/bui_window.h:176](../../gui/bui_window.h#L176)
+`macro` | [gui/bui_window.h:186](../../gui/bui_window.h#L186)
 
 ```c
 #define UI_INPUT_MEASURE_W
@@ -923,7 +1002,7 @@ ONE value for both the width a flex item reserves and the width the field paints
 
 ### `UI_INPUT_WIDTH`
 
-`macro` | [gui/bui_window.h:177](../../gui/bui_window.h#L177)
+`macro` | [gui/bui_window.h:187](../../gui/bui_window.h#L187)
 
 ```c
 #define UI_INPUT_WIDTH
@@ -935,7 +1014,7 @@ ONE value for both the width a flex item reserves and the width the field paints
 
 ### `UI_BUTTON_HPAD`
 
-`macro` | [gui/bui_window.h:178](../../gui/bui_window.h#L178)
+`macro` | [gui/bui_window.h:188](../../gui/bui_window.h#L188)
 
 ```c
 #define UI_BUTTON_HPAD
@@ -947,7 +1026,7 @@ ONE value for both the width a flex item reserves and the width the field paints
 
 ### `UI_FORM_FIELDS_MAX`
 
-`macro` | [gui/bui_window.h:179](../../gui/bui_window.h#L179)
+`macro` | [gui/bui_window.h:189](../../gui/bui_window.h#L189)
 
 ```c
 #define UI_FORM_FIELDS_MAX
@@ -961,7 +1040,7 @@ Firefox button: 6px padding + 1px border
 
 ### `UI_UNDERLINE_OFFSET`
 
-`macro` | [gui/bui_window.h:184](../../gui/bui_window.h#L184)
+`macro` | [gui/bui_window.h:194](../../gui/bui_window.h#L194)
 
 ```c
 #define UI_UNDERLINE_OFFSET
@@ -977,7 +1056,7 @@ Underline offset is below the baseline; the line-through sits over the x-height 
 
 ### `UI_UNDERLINE_THICK`
 
-`macro` | [gui/bui_window.h:185](../../gui/bui_window.h#L185)
+`macro` | [gui/bui_window.h:195](../../gui/bui_window.h#L195)
 
 ```c
 #define UI_UNDERLINE_THICK
@@ -989,7 +1068,7 @@ Underline offset is below the baseline; the line-through sits over the x-height 
 
 ### `UI_STRIKE_OFFSET`
 
-`macro` | [gui/bui_window.h:186](../../gui/bui_window.h#L186)
+`macro` | [gui/bui_window.h:196](../../gui/bui_window.h#L196)
 
 ```c
 #define UI_STRIKE_OFFSET
@@ -1001,7 +1080,7 @@ Underline offset is below the baseline; the line-through sits over the x-height 
 
 ### `UI_OVERLINE_OFFSET`
 
-`macro` | [gui/bui_window.h:187](../../gui/bui_window.h#L187)
+`macro` | [gui/bui_window.h:197](../../gui/bui_window.h#L197)
 
 ```c
 #define UI_OVERLINE_OFFSET
@@ -1015,7 +1094,7 @@ above the baseline (≈ through the x-height)
 
 ### `UI_SLICE_MAX`
 
-`macro` | [gui/bui_window.h:191](../../gui/bui_window.h#L191)
+`macro` | [gui/bui_window.h:201](../../gui/bui_window.h#L201)
 
 ```c
 #define UI_SLICE_MAX
@@ -1031,7 +1110,7 @@ Words longer than this are still placed, just measured up to the cap.
 
 ### `AA_QUEUE_MAX`
 
-`macro` | [gui/bui_window.h:195](../../gui/bui_window.h#L195)
+`macro` | [gui/bui_window.h:205](../../gui/bui_window.h#L205)
 
 ```c
 #define AA_QUEUE_MAX
@@ -1043,7 +1122,7 @@ Words longer than this are still placed, just measured up to the cap.
 
 ### `UI_HOT_NONE`
 
-`macro` | [gui/bui_window.h:202](../../gui/bui_window.h#L202)
+`macro` | [gui/bui_window.h:212](../../gui/bui_window.h#L212)
 
 ```c
 #define UI_HOT_NONE
@@ -1055,13 +1134,13 @@ Words longer than this are still placed, just measured up to the cap.
 
 ### `UI_HOT_PART`
 
-`macro` | [gui/bui_window.h:203](../../gui/bui_window.h#L203)
+`macro` | [gui/bui_window.h:213](../../gui/bui_window.h#L213)
 
 ```c
 #define UI_HOT_PART(h)
 ```
 
-*Called by:* [`element`](gui.browser_ui.c.md#element), [`chrome_view_fill`](gui.bui_events.c.md#chrome_view_fill), [`hot_actionable`](gui.bui_tabs.c.md#hot_actionable)
+*Called by:* [`element`](gui.browser_ui.c.md#element), [`ext_action_tip`](gui.bui_action.c.md#ext_action_tip), [`chrome_view_fill`](gui.bui_events.c.md#chrome_view_fill), [`hot_actionable`](gui.bui_tabs.c.md#hot_actionable)
 
 ---
 
@@ -1069,15 +1148,13 @@ Words longer than this are still placed, just measured up to the cap.
 
 ### `UI_HOT_TAB`
 
-`macro` | [gui/bui_window.h:204](../../gui/bui_window.h#L204)
+`macro` | [gui/bui_window.h:214](../../gui/bui_window.h#L214)
 
 ```c
 #define UI_HOT_TAB(h)
 ```
 
-*Calls:* [`block`](include.box_style.h.md#block)
-
-*Called by:* [`chrome_view_fill`](gui.bui_events.c.md#chrome_view_fill)
+*Called by:* [`ext_action_tip`](gui.bui_action.c.md#ext_action_tip), [`chrome_view_fill`](gui.bui_events.c.md#chrome_view_fill)
 
 ---
 
@@ -1085,7 +1162,7 @@ Words longer than this are still placed, just measured up to the cap.
 
 ### `UI_IMAGE_MAX_BODY`
 
-`macro` | [gui/bui_window.h:217](../../gui/bui_window.h#L217)
+`macro` | [gui/bui_window.h:241](../../gui/bui_window.h#L241)
 
 ```c
 #define UI_IMAGE_MAX_BODY
@@ -1101,7 +1178,7 @@ Keeps a hostile server from streaming forever.
 
 ### `UI_MAX_TABS`
 
-`macro` | [gui/bui_window.h:262](../../gui/bui_window.h#L262)
+`macro` | [gui/bui_window.h:286](../../gui/bui_window.h#L286)
 
 ```c
 #define UI_MAX_TABS
@@ -1119,7 +1196,7 @@ Bounded so the per-tab snapshot array is a fixed, auditable size (no unbounded g
 
 ### `UI_READER_COLUMN_W`
 
-`macro` | [gui/bui_window.h:776](../../gui/bui_window.h#L776)
+`macro` | [gui/bui_window.h:829](../../gui/bui_window.h#L829)
 
 ```c
 #define UI_READER_COLUMN_W
@@ -1133,7 +1210,7 @@ Comfortable reading-column width (px) used by distraction-free mode: the text is
 
 ### `JS_NAV_MAX`
 
-`macro` | [gui/bui_window.h:892](../../gui/bui_window.h#L892)
+`macro` | [gui/bui_window.h:962](../../gui/bui_window.h#L962)
 
 ```c
 #define JS_NAV_MAX
@@ -1149,7 +1226,7 @@ Reset when a page settles.
 
 ### `HIST_STEP_DEPTH_MAX`
 
-`macro` | [gui/bui_window.h:894](../../gui/bui_window.h#L894)
+`macro` | [gui/bui_window.h:964](../../gui/bui_window.h#L964)
 
 ```c
 #define HIST_STEP_DEPTH_MAX

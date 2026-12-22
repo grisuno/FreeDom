@@ -214,3 +214,12 @@ Caso: el desafío de reCAPTCHA (`bframe`, `name="c-x"`) hace `parent.frames["a-x
 - **Dado** que ese tamaño cambia, **entonces** la página recibe `resize` en su ventana
   (`test_viewport_change_fires_resize`); un reproductor que se coloca con `innerHeight` lo necesita.
 - Su motor MSE: `spec/mse.md`.
+
+### 12b. `vh` y `@media` del frame (tanda 149)
+
+El frame se carga antes de conocer su caja. Cuando llega la geometría (`OP_GEOM`), el worker de un frame
+(`frame_id > 0`) adopta `view_w × view_h` como viewport de la cascada (`child_frame_viewport`): descarta
+los estilos computados y el siguiente tick re-deriva la vista; `tick_frame` pide ese tick aunque el frame
+no tenga timers. **Dado** un iframe de 500×200 con `padding: 25vh` **entonces** son 50 px (eran 270: el
+texto quedaba fuera de la caja). La página de una ventana conserva el viewport con que se cargó. El fondo
+del `<html>` cubre toda la caja del frame aunque el documento sea más corto.

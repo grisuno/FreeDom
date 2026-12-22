@@ -1,4 +1,4 @@
-# Subsystem: include (page 3 of 9)
+# Subsystem: include (page 3 of 11)
 Previous: [KB_include_p2.md](KB_include_p2.md)
 
 ## include/css_select.h
@@ -6,56 +6,64 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `css_attr_match` (struct, line 93)
-  - `css_sub_sel` (struct, line 100)
-  - `css_pseudo_match` (struct, line 121)
-  - `css_compound` (struct, line 131)
-  - `css_sel` (struct, line 148)
-  - `csel_is_alt` (struct, line 203)
-  - `name` (type_alias, line 93) `typedef struct css_attr_match { char name[CSS_TOK_MAX];`
-  - `tag` (type_alias, line 99) `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];`
-  - `kind` (type_alias, line 121) `typedef struct css_pseudo_match { int kind;`
-  - `tag` (type_alias, line 131) `typedef struct css_compound { char tag[CSS_TOK_MAX];`
-  - `comb` (type_alias, line 148) `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];`
-  - `text` (type_alias, line 203) `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];`
-  - `csel_anc_reject` (function, line 236) `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)`
-  - `csel_lower_ch` (function, line 281) `static inline char csel_lower_ch(char c)`
-  - `csel_ci_eq` (function, line 285) `static inline int csel_ci_eq(const char *a, const char *b)`
-  - `csel_ci_starts` (function, line 294) `static inline int csel_ci_starts(const char *a, const char *p)`
-  - `csel_span_eq` (function, line 303) `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)`
-  - `csel_substr` (function, line 314) `static inline int csel_substr(const char *hay, const char *needle, int ci)`
-  - `csel_ident_ch` (function, line 322) `static inline int csel_ident_ch(char c)`
-  - `csel_compact_size` (function, line 178) `size_t csel_compact_size(int nparts);`
-  - `csel_compact_dup` (function, line 183) `css_sel *csel_compact_dup(const css_sel *sel);`
-  - `csel_parse` (function, line 187) `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);`
-  - `csel_expand_is` (function, line 207) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);`
-  - `csel_is_shadow_scoped` (function, line 211) `int csel_is_shadow_scoped(const css_sel *sel);`
-  - `document` (function, line 214) `* of the document (css_sel.pierces == 0) does not style it. */ int csel_in_shadow(const css_element *el);`
-  - `csel_state_hit` (function, line 218) `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el);`
-  - `csel_matches` (function, line 227) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...`
-  - `csel_element_feature_bits` (function, line 235) `unsigned long long csel_element_feature_bits(const css_element *e);`
-  - `conservative` (function, line 243) `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...`
-  - `identifier` (function, line 249) `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...`
-  - `csel_emit_utf8` (function, line 261) `size_t csel_emit_utf8(unsigned int cp, char *out);`
-  - `csel_unescape` (function, line 263) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);`
-  - `csel_escape_len` (function, line 265) `size_t csel_escape_len(const char *s, size_t i, size_t b);`
-  - `csel_ident_fold` (function, line 267) `void csel_ident_fold(const char *src, size_t len, char *dst);`
-  - `csel_ident_eq` (function, line 269) `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);`
-  - `csel_read_ident` (function, line 272) `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);`
-  - `csel_decl_end` (function, line 277) `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);`
+  - `css_attr_match` (struct, line 97)
+  - `css_sub_sel` (struct, line 104)
+  - `css_pseudo_match` (struct, line 136)
+  - `css_compound` (struct, line 147)
+  - `css_sel` (struct, line 164)
+  - `csel_is_alt` (struct, line 221)
+  - `name` (type_alias, line 97) `typedef struct css_attr_match { char name[CSS_TOK_MAX];`
+  - `tag` (type_alias, line 103) `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];`
+  - `kind` (type_alias, line 136) `typedef struct css_pseudo_match { int kind;`
+  - `tag` (type_alias, line 147) `typedef struct css_compound { char tag[CSS_TOK_MAX];`
+  - `comb` (type_alias, line 164) `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];`
+  - `text` (type_alias, line 221) `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];`
+  - `csel_anc_reject` (function, line 258) `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)`
+  - `csel_lower_ch` (function, line 314) `static inline char csel_lower_ch(char c)`
+  - `csel_ci_eq` (function, line 318) `static inline int csel_ci_eq(const char *a, const char *b)`
+  - `csel_ci_starts` (function, line 327) `static inline int csel_ci_starts(const char *a, const char *p)`
+  - `csel_span_eq` (function, line 336) `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)`
+  - `csel_substr` (function, line 347) `static inline int csel_substr(const char *hay, const char *needle, int ci)`
+  - `csel_ident_ch` (function, line 355) `static inline int csel_ident_ch(char c)`
+  - `csel_sub_class` (function, line 128) `int csel_sub_class(const css_sub_sel *sub, int k, char *out);`
+  - `csel_compact_size` (function, line 195) `size_t csel_compact_size(int nparts);`
+  - `csel_compact_dup` (function, line 200) `css_sel *csel_compact_dup(const css_sel *sel);`
+  - `csel_parse` (function, line 204) `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);`
+  - `csel_expand_is` (function, line 225) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);`
+  - `csel_is_shadow_scoped` (function, line 229) `int csel_is_shadow_scoped(const css_sel *sel);`
+  - `document` (function, line 232) `* of the document (css_sel.pierces == 0) does not style it. */ int csel_in_shadow(const css_element *el);`
+  - `csel_state_hit` (function, line 236) `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el);`
+  - `csel_matches` (function, line 245) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...`
+  - `csel_element_feature_bits` (function, line 253) `unsigned long long csel_element_feature_bits(const css_element *e);`
+  - `csel_element_attr_bits` (function, line 257) `unsigned long long csel_element_attr_bits(const css_element *e);`
+  - `conservative` (function, line 266) `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...`
+  - `identifier` (function, line 272) `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...`
+  - `csel_emit_utf8` (function, line 284) `size_t csel_emit_utf8(unsigned int cp, char *out);`
+  - `csel_unescape` (function, line 286) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);`
+  - `csel_escape_len` (function, line 288) `size_t csel_escape_len(const char *s, size_t i, size_t b);`
+  - `csel_ident_fold` (function, line 290) `void csel_ident_fold(const char *src, size_t len, char *dst);`
+  - `csel_ident_eq` (function, line 292) `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);`
+  - `csel_read_ident` (function, line 295) `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);`
+  - `csel_attr_value_ok` (function, line 298) `int csel_attr_value_ok(const css_attr_match *am, const char *v);`
+  - `csel_has_matches` (function, line 303) `int csel_has_matches(const css_sel *sel, const css_pseudo_match *pm, const void *dom_node);`
+  - `csel_node_state` (function, line 305) `unsigned csel_node_state(const void *dom_node);`
+  - `csel_decl_end` (function, line 310) `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);`
   - `FREEDOM_CSS_SELECT_H` (macro, line 2) `#define FREEDOM_CSS_SELECT_H`
   - `CSS_TOK_MAX` (macro, line 27) `#define CSS_TOK_MAX`
-  - `CSS_MAX_CLASSES_PER_SEL` (macro, line 28) `#define CSS_MAX_CLASSES_PER_SEL`
-  - `CSS_MAX_SUB_SELS` (macro, line 88) `#define CSS_MAX_SUB_SELS`
-  - `CSS_SUB_MAX_ATTRS` (macro, line 89) `#define CSS_SUB_MAX_ATTRS`
-  - `CSS_SUB_MAX_PSEUDOS` (macro, line 90) `#define CSS_SUB_MAX_PSEUDOS`
-  - `CSEL_IS_TEXT_MAX` (macro, line 201) `#define CSEL_IS_TEXT_MAX`
-  - `CSEL_IS_MAX_ALT` (macro, line 202) `#define CSEL_IS_MAX_ALT`
-  - `CSEL_FOLD_PREFIX` (macro, line 256) `#define CSEL_FOLD_PREFIX`
-  - `CSEL_FOLD_MARK` (macro, line 257) `#define CSEL_FOLD_MARK`
-  - `CSEL_IDENT_SCRATCH` (macro, line 258) `#define CSEL_IDENT_SCRATCH`
+  - `CSS_VAL_TOK_MAX` (macro, line 31) `#define CSS_VAL_TOK_MAX`
+  - `CSS_MAX_CLASSES_PER_SEL` (macro, line 32) `#define CSS_MAX_CLASSES_PER_SEL`
+  - `CSS_MAX_SUB_SELS` (macro, line 92) `#define CSS_MAX_SUB_SELS`
+  - `CSS_SUB_MAX_ATTRS` (macro, line 93) `#define CSS_SUB_MAX_ATTRS`
+  - `CSS_SUB_MAX_PSEUDOS` (macro, line 94) `#define CSS_SUB_MAX_PSEUDOS`
+  - `CSEL_SUB_IS_ARG` (macro, line 131) `#define CSEL_SUB_IS_ARG(sub)`
+  - `CSEL_IS_TEXT_MAX` (macro, line 219) `#define CSEL_IS_TEXT_MAX`
+  - `CSEL_IS_MAX_ALT` (macro, line 220) `#define CSEL_IS_MAX_ALT`
+  - `CSEL_ATTRS_KNOWN` (macro, line 256) `#define CSEL_ATTRS_KNOWN`
+  - `CSEL_FOLD_PREFIX` (macro, line 279) `#define CSEL_FOLD_PREFIX`
+  - `CSEL_FOLD_MARK` (macro, line 280) `#define CSEL_FOLD_MARK`
+  - `CSEL_IDENT_SCRATCH` (macro, line 281) `#define CSEL_IDENT_SCRATCH`
 - Depends on: `include/css.h`
-- Imported by: `fuzz/fuzz_css.c`, `include/css_chain.h`, `include/css_decl.h`, `include/css_index.h`, `src/css_atrule.c`, `src/css_box.c`, `src/css_chain.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_select.c`, `src/css_text.c`, `src/css_values.c`, `src/css_vars.c`, `src/dom.c`, `src/sheet_cache.c`, `tests/test_css.c`
+- Imported by: `fuzz/fuzz_css.c`, `include/css_chain.h`, `include/css_decl.h`, `include/css_index.h`, `src/css_atrule.c`, `src/css_box.c`, `src/css_chain.c`, `src/css_gradient.c`, `src/css_has.c`, `src/css_internal.h`, `src/css_select.c`, `src/css_text.c`, `src/css_values.c`, `src/css_vars.c`, `src/dom.c`, `src/sheet_cache.c`, `tests/test_css.c`
 
 ## include/css_text.h
 - Layer: utility
@@ -123,6 +131,28 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `CVR_CHAIN_MAX` (macro, line 45) `#define CVR_CHAIN_MAX`
 - Imported by: `src/css_internal.h`, `src/css_vars.c`, `src/page_view_internal.h`, `tests/test_css.c`, `tests/test_css_vars.c`
 
+## include/data_refs.h
+- Doc: dr_add: Stores url[0, len) once.
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `dr_entry` (struct, line 20)
+  - `dr_table` (struct, line 26)
+  - `key` (type_alias, line 19) `typedef struct dr_entry { char key[DR_KEY_MAX];`
+  - `dr_add` (function, line 33) `const char *dr_add(dr_table *t, const char *url, size_t len);`
+  - `dr_find` (function, line 36) `const char *dr_find(const dr_table *t, const char *ref);`
+  - `dr_is_ref` (function, line 37) `int dr_is_ref(const char *s);`
+  - `dr_clear` (function, line 38) `void dr_clear(dr_table *t);`
+  - `dr_lift` (function, line 42) `char *dr_lift(dr_table *t, const char *css, size_t len, size_t *outlen);`
+  - `dr_expand` (function, line 45) `int dr_expand(const dr_table *t, const char *text, char *out, size_t cap);`
+  - `FREEDOM_DATA_REFS_H` (macro, line 2) `#define FREEDOM_DATA_REFS_H`
+  - `DR_SCHEME` (macro, line 14) `#define DR_SCHEME`
+  - `DR_KEY_MAX` (macro, line 15) `#define DR_KEY_MAX`
+  - `DR_MIN_LEN` (macro, line 16) `#define DR_MIN_LEN`
+  - `DR_MAX_ENTRIES` (macro, line 17) `#define DR_MAX_ENTRIES`
+  - `DR_MAX_BYTES` (macro, line 18) `#define DR_MAX_BYTES`
+- Imported by: `fuzz/fuzz_data_refs.c`, `include/page_view.h`, `src/data_refs.c`, `tests/test_data_refs.c`
+
 ## include/data_url.h
 - Doc: du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/...
 - Layer: data_access
@@ -135,7 +165,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `closed` (function, line 65) `* 4 fails closed (DU_ERR_BAD_BASE64) -- never decodes a partial prefix. * b64/out/out_len == NULL (with b64_len !=...`
   - `FREEDOM_DATA_URL_H` (macro, line 2) `#define FREEDOM_DATA_URL_H`
   - `DU_MAX_ENCODED_LEN` (macro, line 43) `#define DU_MAX_ENCODED_LEN`
-- Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_window.h`, `src/data_url.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/svg_raster.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
+- Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_pagemenu.c`, `gui/bui_window.h`, `src/data_url.c`, `src/ext_action.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/svg_raster.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
 
 ## include/disk_store.h
 - Doc: ds_free: Reads and decrypts path.
@@ -153,41 +183,61 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `dnr_request` (struct, line 31)
-  - `dnr_result` (struct, line 38)
-  - `dnr_engine` (type_alias, line 28) `typedef struct dnr_engine dnr_engine;`
-  - `verdict` (type_alias, line 37) `typedef struct dnr_result { dnr_verdict verdict;`
-  - `dnr_new` (function, line 45) `dnr_engine *dnr_new(void);`
-  - `exceeded` (function, line 50) `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...`
-  - `dnr_finish` (function, line 54) `int dnr_finish(dnr_engine *e);`
-  - `dnr_rule_count` (function, line 56) `size_t dnr_rule_count(const dnr_engine *e);`
-  - `dnr_redirect_paths` (function, line 64) `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);`
-  - `dnr_url_filter_match` (function, line 70) `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);`
-  - `dnr_type_from_name` (function, line 73) `int dnr_type_from_name(const char *name);`
-  - `dnr_free` (function, line 75) `void dnr_free(dnr_engine *e);`
+  - `dnr_request` (struct, line 37)
+  - `dnr_result` (struct, line 48)
+  - `dnr_engine` (type_alias, line 31) `typedef struct dnr_engine dnr_engine;`
+  - `verdict` (type_alias, line 47) `typedef struct dnr_result { dnr_verdict verdict;`
+  - `dnr_new` (function, line 55) `dnr_engine *dnr_new(void);`
+  - `exceeded` (function, line 60) `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...`
+  - `dnr_finish` (function, line 64) `int dnr_finish(dnr_engine *e);`
+  - `dnr_rule_count` (function, line 66) `size_t dnr_rule_count(const dnr_engine *e);`
+  - `dnr_header_ops` (function, line 75) `size_t dnr_header_ops(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx, char...`
+  - `dnr_header_ops_slow` (function, line 77) `size_t dnr_header_ops_slow(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx...`
+  - `dnr_redirect_paths` (function, line 82) `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);`
+  - `dnr_url_filter_match` (function, line 88) `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);`
+  - `dnr_type_from_name` (function, line 91) `int dnr_type_from_name(const char *name);`
+  - `dnr_free` (function, line 93) `void dnr_free(dnr_engine *e);`
   - `FREEDOM_DNR_H` (macro, line 2) `#define FREEDOM_DNR_H`
-  - `DNR_MAX_RULES` (macro, line 16) `#define DNR_MAX_RULES`
-  - `DNR_MAX_FILTER` (macro, line 17) `#define DNR_MAX_FILTER`
-  - `DNR_MAX_DOMAIN_ENTRIES` (macro, line 18) `#define DNR_MAX_DOMAIN_ENTRIES`
-  - `DNR_MAX_EXT_PATH` (macro, line 19) `#define DNR_MAX_EXT_PATH`
+  - `DNR_MAX_RULES` (macro, line 18) `#define DNR_MAX_RULES`
+  - `DNR_MAX_FILTER` (macro, line 19) `#define DNR_MAX_FILTER`
+  - `DNR_MAX_DOMAIN_ENTRIES` (macro, line 20) `#define DNR_MAX_DOMAIN_ENTRIES`
+  - `DNR_MAX_EXT_PATH` (macro, line 21) `#define DNR_MAX_EXT_PATH`
+- Depends on: `include/dnr_redirect.h`
 - Imported by: `fuzz/fuzz_dnr.c`, `include/webext_store.h`, `src/dnr.c`, `tests/test_dnr.c`
 
-## include/dnr_regex.h
-- Doc: drx_search: #define DRX_MAX_REPEAT  1000u   /* n and m of {n,m}, as RE2 typedef enum drx_status...
+## include/dnr_redirect.h
+- Doc: drd_parse: Compiles the action.redirect object `node` into a NUL-terminated plan (never holding...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `drx_status` (enum, line 21)
-  - `drx` (type_alias, line 26) `typedef struct drx drx;`
-  - `drx_search` (function, line 33) `int drx_search(const drx *r, const char *text, size_t len);`
-  - `drx_search_slow` (function, line 37) `int drx_search_slow(const drx *r, const char *text, size_t len);`
-  - `drx_free` (function, line 39) `void drx_free(drx *r);`
+  - `drd_parse` (function, line 27) `int drd_parse(const jsl_doc *d, int node, const drx *re, drd_kind *kind, char *plan, size_t cap);`
+  - `drd_apply` (function, line 31) `int drd_apply(drd_kind kind, const char *plan, const drx *re, const char *url, char *out, size_t cap);`
+  - `FREEDOM_DNR_REDIRECT_H` (macro, line 2) `#define FREEDOM_DNR_REDIRECT_H`
+  - `DRD_MAX_URL` (macro, line 19) `#define DRD_MAX_URL`
+  - `DRD_MAX_PLAN` (macro, line 20) `#define DRD_MAX_PLAN`
+- Depends on: `include/dnr_regex.h`, `include/json_lite.h`
+- Imported by: `include/dnr.h`, `src/dnr_redirect.c`
+
+## include/dnr_regex.h
+- Doc: drx_groups: DRX_OK = 0, DRX_ERR_SYNTAX,   /* outside the accepted subset (isRegexSupported...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `drx_status` (enum, line 23)
+  - `drx` (type_alias, line 28) `typedef struct drx drx;`
+  - `drx_groups` (function, line 38) `int drx_groups(const drx *r);`
+  - `drx_match` (function, line 42) `int drx_match(const drx *r, const char *text, size_t len, size_t cap[DRX_CAPS]);`
+  - `drx_search` (function, line 45) `int drx_search(const drx *r, const char *text, size_t len);`
+  - `drx_search_slow` (function, line 50) `int drx_search_slow(const drx *r, const char *text, size_t len, size_t *at);`
+  - `drx_free` (function, line 52) `void drx_free(drx *r);`
   - `FREEDOM_DNR_REGEX_H` (macro, line 2) `#define FREEDOM_DNR_REGEX_H`
   - `DRX_MAX_PATTERN` (macro, line 16) `#define DRX_MAX_PATTERN`
   - `DRX_MAX_PROG` (macro, line 17) `#define DRX_MAX_PROG`
   - `DRX_MAX_DEPTH` (macro, line 18) `#define DRX_MAX_DEPTH`
   - `DRX_MAX_REPEAT` (macro, line 19) `#define DRX_MAX_REPEAT`
-- Imported by: `fuzz/fuzz_dnr_regex.c`, `src/dnr.c`, `src/dnr_regex.c`, `src/ext_api.c`, `tests/test_dnr_regex.c`
+  - `DRX_CAPS` (macro, line 20) `#define DRX_CAPS`
+  - `DRX_NONE` (macro, line 21) `#define DRX_NONE`
+- Imported by: `fuzz/fuzz_dnr_regex.c`, `include/dnr_redirect.h`, `src/dnr.c`, `src/dnr_regex.c`, `src/ext_api.c`, `tests/test_dnr_regex.c`
 
 ## include/doc_title.h
 - Doc: doc_title -- the <title> of a received document that has not been laid out yet
@@ -205,7 +255,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Language: h
 - Symbols:
   - `dom_status` (enum, line 26)
-  - `dom_place` (enum, line 230)
+  - `dom_place` (enum, line 235)
   - `dom_node_id` (type_alias, line 34) `typedef uint32_t dom_node_id;`
   - `dom_index` (type_alias, line 40) `typedef struct dom_index dom_index;`
   - `dom_free` (function, line 48) `void dom_free(dom_index *idx);`
@@ -228,25 +278,27 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `dom_document_title` (function, line 165) `const char *dom_document_title(const dom_index *idx, size_t *len);`
   - `valid` (function, line 170) `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
   - `DOM` (function, line 181) `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
-  - `dom_set_focus` (function, line 186) `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);`
-  - `dom_set_shadow_top` (function, line 190) `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);`
-  - `cycle` (function, line 212) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-  - `parent` (function, line 239) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `dom_node_kind` (function, line 264) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
-  - `dom_tree_text_content` (function, line 280) `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);`
-  - `index` (function, line 289) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `length` (function, line 314) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-  - `process` (function, line 321) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-  - `sight` (function, line 326) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
+  - `dom_set_sheet_off` (function, line 186) `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off);`
+  - `dom_sheet_off` (function, line 187) `int dom_sheet_off(const dom_index *idx, dom_node_id node);`
+  - `dom_set_focus` (function, line 191) `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);`
+  - `dom_set_shadow_top` (function, line 195) `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);`
+  - `cycle` (function, line 217) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
+  - `parent` (function, line 244) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `dom_node_kind` (function, line 269) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
+  - `dom_tree_text_content` (function, line 285) `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);`
+  - `index` (function, line 294) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `length` (function, line 319) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
+  - `process` (function, line 326) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
+  - `sight` (function, line 331) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
   - `FREEDOM_DOM_H` (macro, line 2) `#define FREEDOM_DOM_H`
   - `DOM_NODE_NONE` (macro, line 37) `#define DOM_NODE_NONE`
-  - `DOM_KIND_NONE` (macro, line 255) `#define DOM_KIND_NONE`
-  - `DOM_KIND_ELEMENT` (macro, line 256) `#define DOM_KIND_ELEMENT`
-  - `DOM_KIND_TEXT` (macro, line 257) `#define DOM_KIND_TEXT`
-  - `DOM_KIND_COMMENT` (macro, line 258) `#define DOM_KIND_COMMENT`
-  - `DOM_MAX_HANDLES` (macro, line 261) `#define DOM_MAX_HANDLES`
+  - `DOM_KIND_NONE` (macro, line 260) `#define DOM_KIND_NONE`
+  - `DOM_KIND_ELEMENT` (macro, line 261) `#define DOM_KIND_ELEMENT`
+  - `DOM_KIND_TEXT` (macro, line 262) `#define DOM_KIND_TEXT`
+  - `DOM_KIND_COMMENT` (macro, line 263) `#define DOM_KIND_COMMENT`
+  - `DOM_MAX_HANDLES` (macro, line 266) `#define DOM_MAX_HANDLES`
 - Depends on: `include/html_parse.h`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_named.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
+- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/hit_stack.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_named.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
 
 ## include/dom_debug.h
 - Doc: dd_format: Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec...
@@ -267,14 +319,20 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Symbols:
   - `dl_status` (enum, line 33)
   - `dl_should_download` (function, line 43) `int dl_should_download(const char *content_type, const char *content_disposition);`
-  - `literal` (function, line 47) `* a static string literal (never freed). */ const char *dl_ext_for_type(const char *content_type);`
-  - `DL_ERR_OVERFLOW` (function, line 56) `* DL_ERR_OVERFLOW (out left empty). url/content_disposition NULL => absent. */ dl_status dl_pick_name(const char...`
-  - `basename` (function, line 61) `* sanitized basename (a name still containing '/' is rejected => DL_ERR_OVERFLOW, * so the path can never escape...`
+  - `dl_is_text` (function, line 47) `int dl_is_text(const char *content_type);`
+  - `dl_is_text_path` (function, line 50) `int dl_is_text_path(const char *path);`
+  - `dl_text_page` (function, line 54) `char *dl_text_page(const char *body, size_t len, const char *title, size_t *out_len);`
+  - `dl_image_page` (function, line 59) `char *dl_image_page(const char *body, size_t len, const char *content_type, const char *path, size_t *out_len);`
+  - `dl_is_image_page` (function, line 64) `int dl_is_image_page(const char *html, size_t len);`
+  - `dl_original` (function, line 68) `char *dl_original(const char *html, size_t len, char *type, size_t type_cap, size_t *out_len);`
+  - `literal` (function, line 72) `* a static string literal (never freed). */ const char *dl_ext_for_type(const char *content_type);`
+  - `DL_ERR_OVERFLOW` (function, line 81) `* DL_ERR_OVERFLOW (out left empty). url/content_disposition NULL => absent. */ dl_status dl_pick_name(const char...`
+  - `basename` (function, line 86) `* sanitized basename (a name still containing '/' is rejected => DL_ERR_OVERFLOW, * so the path can never escape...`
   - `FREEDOM_DOWNLOAD_H` (macro, line 2) `#define FREEDOM_DOWNLOAD_H`
   - `DL_NAME_MAX` (macro, line 29) `#define DL_NAME_MAX`
   - `DL_FALLBACK_NAME` (macro, line 30) `#define DL_FALLBACK_NAME`
   - `DL_MAX_BYTES` (macro, line 31) `#define DL_MAX_BYTES`
-- Imported by: `fuzz/fuzz_download.c`, `gui/bui_window.h`, `src/download.c`, `tests/test_download.c`
+- Imported by: `fuzz/fuzz_download.c`, `gui/bui_window.h`, `src/download.c`, `src/freedom.c`, `tests/test_download.c`
 
 ## include/exact_key.h
 - Doc: exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared
@@ -292,201 +350,141 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `EK_MAX_BYTES` (macro, line 15) `#define EK_MAX_BYTES`
 - Imported by: `fuzz/fuzz_exact_key.c`, `gui/bui_window.h`, `src/exact_key.c`, `tests/test_exact_key.c`
 
-## include/ext_api.h
-- Doc: xa_tab: tabs.reload/update/create/remove and runtime.openOptionsPage (spec/ext_pages.md 8): what...
+## include/ext_action.h
+- Doc: xc_view: #include <stddef.h> #include <stdint.h> #include "json_lite.h" #define XC_ICON_PX   32u...
 - Layer: presentation
 - Language: h
 - Symbols:
-  - `xa_result` (struct, line 26)
-  - `xa_tab` (struct, line 59)
-  - `xa_tab_op` (enum, line 54)
-  - `xa_state` (type_alias, line 23) `typedef struct xa_state xa_state;`
-  - `id` (type_alias, line 59) `typedef struct xa_tab { uint32_t id;`
-  - `xa_new` (function, line 68) `xa_state *xa_new(void);`
-  - `xa_free` (function, line 69) `void xa_free(xa_state *s);`
-  - `xa_add_ext` (function, line 72) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);`
-  - `xa_call` (function, line 76) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);`
-  - `xa_result_free` (function, line 77) `void xa_result_free(xa_result *r);`
-  - `res` (function, line 81) `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
-  - `xa_inject_message` (function, line 90) `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);`
-  - `xa_scripts_manifest` (function, line 94) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);`
-  - `rules` (function, line 97) `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
-  - `xa_storage_restore` (function, line 105) `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);`
-  - `xa_set_tabs` (function, line 109) `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);`
-  - `xa_grant_active_tab` (function, line 115) `int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id);`
-  - `xa_net_state` (function, line 117) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
+  - `xc_view` (struct, line 22)
+  - `xc_action` (type_alias, line 18) `typedef struct xc_action xc_action;`
+  - `xc_new` (function, line 35) `xc_action *xc_new(const jsl_doc *d, int root);`
+  - `xc_free` (function, line 36) `void xc_free(xc_action *a);`
+  - `xc_call_tab` (function, line 39) `uint32_t xc_call_tab(const char *what, const jsl_doc *d, int args);`
+  - `xc_call` (function, line 43) `int xc_call(xc_action *a, const char *what, const jsl_doc *d, int args, char **json, int *changed, const char **why);`
+  - `xc_view_of` (function, line 46) `void xc_view_of(const xc_action *a, uint32_t tab, xc_view *out);`
+  - `xc_tab_load` (function, line 49) `void xc_tab_load(xc_action *a, uint32_t tab);`
+  - `xc_tab_reset` (function, line 53) `int xc_tab_reset(xc_action *a, uint32_t tab, int gone);`
+  - `FREEDOM_EXT_ACTION_H` (macro, line 6) `#define FREEDOM_EXT_ACTION_H`
+  - `XC_ICON_PX` (macro, line 13) `#define XC_ICON_PX`
+  - `XC_ICON_MAX` (macro, line 14) `#define XC_ICON_MAX`
+  - `XC_TITLE_MAX` (macro, line 15) `#define XC_TITLE_MAX`
+  - `XC_BADGE_MAX` (macro, line 16) `#define XC_BADGE_MAX`
+  - `XC_MAX_TABS` (macro, line 17) `#define XC_MAX_TABS`
+- Depends on: `include/json_lite.h`
+- Imported by: `fuzz/fuzz_ext_action.c`, `include/ext_api.h`, `src/ext_action.c`, `tests/test_ext_action.c`
+
+## include/ext_api.h
+- Doc: xa_frame: window does. tab_url is NULL, an absolute http(s) URL, an extension URL (the caller...
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `xa_result` (struct, line 29)
+  - `xa_frame` (struct, line 69)
+  - `xa_tab` (struct, line 70)
+  - `xa_tab_op` (enum, line 64)
+  - `xa_state` (type_alias, line 26) `typedef struct xa_state xa_state;`
+  - `id` (type_alias, line 69) `typedef struct xa_frame { uint32_t id;`
+  - `id` (type_alias, line 70) `typedef struct xa_tab { uint32_t id;`
+  - `xa_new` (function, line 86) `xa_state *xa_new(void);`
+  - `xa_free` (function, line 87) `void xa_free(xa_state *s);`
+  - `xa_add_ext` (function, line 90) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);`
+  - `xa_call` (function, line 94) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);`
+  - `xa_result_free` (function, line 95) `void xa_result_free(xa_result *r);`
+  - `xa_set_caller` (function, line 100) `void xa_set_caller(xa_state *s, uint32_t tab);`
+  - `res` (function, line 104) `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
+  - `xa_may_inject` (function, line 112) `int xa_may_inject(const xa_state *s, uint16_t ext, uint32_t uid);`
+  - `xa_inject_message` (function, line 117) `char *xa_inject_message(const xa_result *r, uint64_t id, const char *text, size_t len, const char *meta, size_t...`
+  - `xa_scripts_manifest` (function, line 122) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);`
+  - `rules` (function, line 125) `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
+  - `xa_storage_restore` (function, line 134) `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);`
+  - `xa_set_tabs` (function, line 138) `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);`
+  - `xa_tab_events` (function, line 142) `char *xa_tab_events(const xa_state *s, uint16_t ext, size_t *len);`
+  - `xa_action_view` (function, line 145) `void xa_action_view(const xa_state *s, uint16_t ext, uint32_t tab, xc_view *out);`
+  - `xa_action_clicked` (function, line 149) `char *xa_action_clicked(const xa_state *s, uint16_t ext, uint32_t id, size_t *len);`
+  - `xa_menu_rows` (function, line 152) `size_t xa_menu_rows(const xa_state *s, uint16_t ext, const xu_ctx *c, xu_row *rows, size_t cap);`
+  - `NULL` (function, line 155) `* NULL (gone, disabled). *kept: the change must be stored (xa_storage_dump). */ char *xa_menu_clicked(xa_state *s...`
+  - `xa_grant_active_tab` (function, line 162) `int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id);`
+  - `xa_net_state` (function, line 164) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
   - `FREEDOM_EXT_API_H` (macro, line 8) `#define FREEDOM_EXT_API_H`
-  - `XA_MAX_EXTS` (macro, line 13) `#define XA_MAX_EXTS`
-  - `XA_MAX_AREA` (macro, line 14) `#define XA_MAX_AREA`
-  - `XA_MAX_KEYS` (macro, line 15) `#define XA_MAX_KEYS`
-  - `XA_MAX_SCRIPTS` (macro, line 16) `#define XA_MAX_SCRIPTS`
-  - `XA_MAX_RULES` (macro, line 17) `#define XA_MAX_RULES`
-  - `XA_MAX_REGEX_RULES` (macro, line 18) `#define XA_MAX_REGEX_RULES`
-  - `XA_MAX_CALL` (macro, line 19) `#define XA_MAX_CALL`
-  - `XA_MAX_TARGETS` (macro, line 20) `#define XA_MAX_TARGETS`
-  - `XA_MAX_FILES` (macro, line 21) `#define XA_MAX_FILES`
-  - `XA_MAX_INJECT` (macro, line 22) `#define XA_MAX_INJECT`
-  - `XA_MAX_TABS` (macro, line 66) `#define XA_MAX_TABS`
-- Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`
+  - `XA_MAX_EXTS` (macro, line 16) `#define XA_MAX_EXTS`
+  - `XA_MAX_AREA` (macro, line 17) `#define XA_MAX_AREA`
+  - `XA_MAX_KEYS` (macro, line 18) `#define XA_MAX_KEYS`
+  - `XA_MAX_SCRIPTS` (macro, line 19) `#define XA_MAX_SCRIPTS`
+  - `XA_MAX_RULES` (macro, line 20) `#define XA_MAX_RULES`
+  - `XA_MAX_REGEX_RULES` (macro, line 21) `#define XA_MAX_REGEX_RULES`
+  - `XA_MAX_CALL` (macro, line 22) `#define XA_MAX_CALL`
+  - `XA_MAX_TARGETS` (macro, line 23) `#define XA_MAX_TARGETS`
+  - `XA_MAX_FILES` (macro, line 24) `#define XA_MAX_FILES`
+  - `XA_MAX_INJECT` (macro, line 25) `#define XA_MAX_INJECT`
+  - `XA_VERSION_MAX` (macro, line 82) `#define XA_VERSION_MAX`
+  - `XA_MAX_FRAMES` (macro, line 83) `#define XA_MAX_FRAMES`
+  - `XA_MAX_TABS` (macro, line 84) `#define XA_MAX_TABS`
+  - `XA_CALLER_BG` (macro, line 99) `#define XA_CALLER_BG`
+- Depends on: `include/ext_action.h`, `include/ext_menu.h`
+- Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`, `tests/test_ext_host.c`
+
+## include/ext_buf.h
+- Doc: xb_str: while (c < b->n + l + 1) c *= 2; char *g = (char *)realloc(b->p, c); if (g == NULL) {...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `xb` (struct, line 14)
+  - `xb_put` (function, line 16) `static inline void xb_put(xb *b, const char *s, size_t l)`
+  - `xb_puts` (function, line 32) `static inline void xb_puts(xb *b, const char *s)`
+  - `xb_str` (function, line 35) `static inline void xb_str(xb *b, const char *s, size_t l)`
+  - `FREEDOM_EXT_BUF_H` (macro, line 6) `#define FREEDOM_EXT_BUF_H`
+  - `XB_MAX` (macro, line 12) `#define XB_MAX`
+- Imported by: `src/ext_action.c`, `src/ext_api.c`, `src/ext_menu.c`
 
 ## include/ext_host.h
 - Doc: xh_out: A message a background produced; data == NULL means that background is gone (crashed or...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `xh_out` (struct, line 24)
-  - `xh_group` (type_alias, line 19) `typedef struct xh_group xh_group;`
-  - `ext` (type_alias, line 24) `typedef struct xh_out { uint16_t ext;`
-  - `xh_group_start` (function, line 32) `xh_group *xh_group_start(const wxs_store *s, int verbose);`
-  - `xh_group_fd` (function, line 35) `int xh_group_fd(const xh_group *g);`
-  - `xh_group_has` (function, line 38) `int xh_group_has(const xh_group *g, uint16_t ext);`
-  - `xh_group_post` (function, line 42) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);`
-  - `xh_group_take` (function, line 45) `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);`
-  - `xh_group_free` (function, line 48) `void xh_group_free(xh_group *g);`
+  - `xh_out` (struct, line 26)
+  - `xh_net` (struct, line 35)
+  - `xh_gate` (struct, line 70)
+  - `xh_group` (type_alias, line 21) `typedef struct xh_group xh_group;`
+  - `ext` (type_alias, line 26) `typedef struct xh_out { uint16_t ext;`
+  - `mu` (type_alias, line 70) `typedef struct xh_gate { pthread_mutex_t mu;`
+  - `xh_group_start` (function, line 45) `xh_group *xh_group_start(const wxs_store *s, const xh_net *net, int verbose);`
+  - `xh_group_fd` (function, line 48) `int xh_group_fd(const xh_group *g);`
+  - `xh_group_has` (function, line 51) `int xh_group_has(const xh_group *g, uint16_t ext);`
+  - `xh_group_post` (function, line 55) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);`
+  - `xh_group_take` (function, line 58) `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);`
+  - `xh_gate_set` (function, line 78) `void xh_gate_set(xh_gate *t, xh_group *g);`
+  - `xh_group_free` (function, line 83) `void xh_group_free(xh_group *g);`
   - `FREEDOM_EXT_HOST_H` (macro, line 2) `#define FREEDOM_EXT_HOST_H`
-  - `XH_MAX_INBOX` (macro, line 17) `#define XH_MAX_INBOX`
-  - `XH_MAX_OUTBOX` (macro, line 18) `#define XH_MAX_OUTBOX`
-- Depends on: `include/webext_store.h`
-- Imported by: `gui/bui_window.h`, `src/ext_host.c`, `src/freedom.c`
+  - `XH_MAX_INBOX` (macro, line 19) `#define XH_MAX_INBOX`
+  - `XH_MAX_OUTBOX` (macro, line 20) `#define XH_MAX_OUTBOX`
+  - `XH_GATE_INIT` (macro, line 77) `#define XH_GATE_INIT`
+- Depends on: `include/web_request.h`, `include/webext_store.h`
+- Imported by: `gui/bui_window.h`, `src/ext_host.c`, `src/freedom.c`, `tests/test_ext_host.c`
 
-## include/ext_msg.h
-- Doc: xm_parsed: #endif #include <stddef.h> #include <stdint.h> #define XM_MAX_MSG      (1u << 20)...
-- Layer: utility
+## include/ext_inject.h
+- Doc: xj_done: A finished injection: data (malloc'd) is "b\t<call>\t[...]" or...
+- Layer: infrastructure
 - Language: h
 - Symbols:
-  - `xm_parsed` (struct, line 24)
-  - `xm_req` (struct, line 43)
-  - `xm_port` (struct, line 55)
-  - `xm_router` (struct, line 63)
-  - `xm_delivery` (struct, line 96)
-  - `xm_sender` (struct, line 105)
-  - `kind` (type_alias, line 24) `typedef struct xm_parsed { char kind;`
-  - `id` (type_alias, line 42) `typedef struct xm_req { uint64_t id;`
-  - `id` (type_alias, line 55) `typedef struct xm_port { uint64_t id;`
-  - `r` (type_alias, line 62) `typedef struct xm_router { xm_req r[XM_MAX_PENDING];`
-  - `to_bg` (type_alias, line 96) `typedef struct xm_delivery { int to_bg;`
-  - `uid` (type_alias, line 105) `typedef struct xm_sender { uint32_t uid;`
-  - `xm_parse` (function, line 33) `int xm_parse(const char *d, size_t len, xm_parsed *out);`
-  - `xm_format` (function, line 37) `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);`
-  - `xm_init` (function, line 69) `void xm_init(xm_router *x);`
-  - `xm_open` (function, line 73) `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);`
-  - `xm_close` (function, line 79) `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);`
-  - `out` (function, line 82) `* answer is closed and copied to out (up to cap) so the asker can be told, and every port it * held is closed and...`
-  - `xm_bg_gone` (function, line 87) `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);`
-  - `xm_live` (function, line 89) `size_t xm_live(const xm_router *x);`
-  - `xm_ports_live` (function, line 90) `size_t xm_ports_live(const xm_router *x);`
-  - `xm_from_window` (function, line 116) `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);`
-  - `xm_from_bg` (function, line 120) `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);`
-  - `xm_notice` (function, line 124) `int xm_notice(const xm_req *q, xm_delivery *out);`
-  - `xm_delivery_free` (function, line 126) `void xm_delivery_free(xm_delivery *d);`
-  - `FREEDOM_EXT_MSG_H` (macro, line 2) `#define FREEDOM_EXT_MSG_H`
-  - `XM_MAX_MSG` (macro, line 15) `#define XM_MAX_MSG`
-  - `XM_MAX_PENDING` (macro, line 16) `#define XM_MAX_PENDING`
-  - `XM_MAX_ID` (macro, line 17) `#define XM_MAX_ID`
-  - `XM_BG_UID` (macro, line 18) `#define XM_BG_UID`
-  - `XM_MAX_PORTS` (macro, line 19) `#define XM_MAX_PORTS`
-  - `XM_MAX_GONE` (macro, line 20) `#define XM_MAX_GONE`
-  - `XM_BG_KEY_BASE` (macro, line 21) `#define XM_BG_KEY_BASE`
-- Imported by: `fuzz/fuzz_ext_msg.c`, `gui/bui_window.h`, `src/ext_msg.c`, `tests/test_ext_msg.c`, `tests/test_webext.c`
-
-## include/ext_persist.h
-- Doc: xp_file_name: #define XP_DIR        "extdata" #define XP_NAME_LEN   64u                       /*...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `xp_status` (enum, line 24)
-  - `xp_file_name` (function, line 33) `int xp_file_name(const uint8_t key[LS_KEY_LEN], const char *ext_id, char out[XP_NAME_LEN + 1]);`
-  - `xp_free` (function, line 43) `void xp_free(uint8_t *buf, size_t len);`
-  - `FREEDOM_EXT_PERSIST_H` (macro, line 2) `#define FREEDOM_EXT_PERSIST_H`
-  - `XP_DIR` (macro, line 20) `#define XP_DIR`
-  - `XP_NAME_LEN` (macro, line 21) `#define XP_NAME_LEN`
-  - `XP_MAX_BYTES` (macro, line 22) `#define XP_MAX_BYTES`
-- Depends on: `include/local_store.h`
-- Imported by: `gui/bui_ext.c`, `src/ext_persist.c`, `tests/test_ext_persist.c`
-
-## include/fb_cmdline.h
-- Doc: fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path #define...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `fbc_history` (struct, line 20)
-  - `fbc_filter` (enum, line 54)
-  - `fbc_history_init` (function, line 27) `void fbc_history_init(fbc_history *h);`
-  - `fbc_history_free` (function, line 28) `void fbc_history_free(fbc_history *h);`
-  - `fbc_history_push` (function, line 31) `int fbc_history_push(fbc_history *h, const char *text, size_t len);`
-  - `fbc_history_prev` (function, line 35) `const char *fbc_history_prev(fbc_history *h, const char *cur, size_t curlen);`
-  - `fbc_history_next` (function, line 38) `const char *fbc_history_next(fbc_history *h);`
-  - `fbc_complete_split` (function, line 42) `long fbc_complete_split(const char *text, size_t n, char *base, size_t cap, size_t *prefix_off);`
-  - `fbc_names_expr` (function, line 46) `size_t fbc_names_expr(const char *base, char *out, size_t cap);`
-  - `fbc_complete_pick` (function, line 51) `size_t fbc_complete_pick(const char *names, const char *prefix, size_t plen, char *ins, size_t ins_cap, char *list...`
-  - `fbc_filter_passes` (function, line 62) `int fbc_filter_passes(int filter, int level);`
-  - `fbc_filter_next` (function, line 63) `int fbc_filter_next(int filter);`
-  - `fbc_filter_label` (function, line 64) `const char *fbc_filter_label(int filter);`
-  - `FREEDOM_FB_CMDLINE_H` (macro, line 2) `#define FREEDOM_FB_CMDLINE_H`
-  - `FBC_HIST_MAX` (macro, line 15) `#define FBC_HIST_MAX`
-  - `FBC_ENTRY_MAX` (macro, line 16) `#define FBC_ENTRY_MAX`
-  - `FBC_BASE_MAX` (macro, line 17) `#define FBC_BASE_MAX`
-  - `FBC_LIST_NAMES` (macro, line 18) `#define FBC_LIST_NAMES`
-- Imported by: `fuzz/fuzz_fb_cmdline.c`, `gui/bui_window.h`, `src/fb_cmdline.c`, `tests/test_fb_cmdline.c`, `tests/test_js_dom.c`
-
-## include/fb_panes.h
-- Doc: fbp_tab_label: FBP_CSS, FBP_SCRIPT, FBP_NET, FBP_PROFILE,   /* where the JS time went (sampling...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `fbp_tab` (enum, line 17)
-  - `fbp_tab_label` (function, line 34) `const char *fbp_tab_label(int tab);`
-  - `fbp_tab_from_name` (function, line 37) `int fbp_tab_from_name(const char *name);`
-  - `fbp_tab_wrap` (function, line 40) `int fbp_tab_wrap(int tab, int dir);`
-  - `fbp_tab_span` (function, line 43) `void fbp_tab_span(int tab, double cell_w, double pad_cells, double *x, double *w);`
-  - `fbp_tab_at` (function, line 46) `int fbp_tab_at(double x, double cell_w, double pad_cells);`
-  - `fbp_is_pane` (function, line 49) `int fbp_is_pane(int tab);`
-  - `fbp_js_quote` (function, line 53) `size_t fbp_js_quote(const char *s, size_t n, char *out, size_t cap);`
-  - `fbp_expr` (function, line 57) `size_t fbp_expr(int tab, const char *sel, size_t n, char *out, size_t cap);`
-  - `FREEDOM_FB_PANES_H` (macro, line 2) `#define FREEDOM_FB_PANES_H`
-  - `FBP_SELECTOR_MAX` (macro, line 30) `#define FBP_SELECTOR_MAX`
-  - `FBP_EXPR_MAX` (macro, line 31) `#define FBP_EXPR_MAX`
-- Imported by: `gui/bui_window.h`, `src/fb_cmdline.c`, `src/fb_panes.c`, `src/freedom.c`, `tests/test_fb_panes.c`, `tests/test_js_dom.c`
-
-## include/find_text.h
-- Doc: ft_piece: One laid-out text piece. gap_before = 1: white space separates it from the previous *...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ft_piece` (struct, line 24)
-  - `ft_pos` (struct, line 30)
-  - `ft_match` (struct, line 31)
-  - `ft_span` (struct, line 32)
-  - `ft_status` (enum, line 20)
-  - `piece` (type_alias, line 29) `typedef struct ft_pos { size_t piece;`
-  - `end` (type_alias, line 31) `typedef struct ft_match { ft_pos start, end;`
-  - `match` (type_alias, line 32) `typedef struct ft_span { size_t piece, start, end, match;`
-  - `find_text` (function, line 2) `* find_text (ft_) -- find in page over the rendered text (spec/find_text.md). * * Pure: no I/O, no global state...`
-  - `ft_fold` (function, line 35) `uint32_t ft_fold(uint32_t cp);`
-  - `written` (function, line 38) `* number of code points written (<= cap, <= FT_QUERY_MAX);`
-  - `ft_compile` (function, line 39) `size_t ft_compile(const char *q, size_t qlen, uint32_t *out, size_t cap);`
-  - `exist` (function, line 42) `* cap matches exist (truncated may be NULL). */ ft_status ft_search(const ft_piece *pieces, size_t n, const uint32_t...`
-  - `ft_spans` (function, line 48) `size_t ft_spans(const ft_piece *pieces, size_t n, const ft_match *m, size_t nm, ft_span *out, size_t cap);`
-  - `ft_step` (function, line 53) `long ft_step(long cur, size_t n, int dir);`
-  - `FREEDOM_FIND_TEXT_H` (macro, line 8) `#define FREEDOM_FIND_TEXT_H`
-  - `FT_QUERY_MAX` (macro, line 17) `#define FT_QUERY_MAX`
-  - `FT_MATCH_MAX` (macro, line 18) `#define FT_MATCH_MAX`
-- Imported by: `fuzz/fuzz_find_text.c`, `gui/bui_window.h`, `src/find_text.c`, `tests/test_find_text.c`
-
-## include/flat_tree.h
-- Doc: ft_mark_top: lxb_dom_node_t.user of an ELEMENT or text: bit 0 = the node is a direct child of...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ft_moves` (type_alias, line 35) `typedef struct ft_moves ft_moves;`
-  - `ft_mark_top` (function, line 21) `static inline void ft_mark_top(lxb_dom_node_t *n, int on)`
-  - `ft_is_top` (function, line 26) `static inline int ft_is_top(const lxb_dom_node_t *n)`
-  - `ft_logical_parent` (function, line 29) `static inline lxb_dom_node_t *ft_logical_parent(const lxb_dom_node_t *n)`
-  - `ft_project` (function, line 40) `ft_moves *ft_project(lxb_dom_node_t *root);`
-  - `ft_restore` (function, line 43) `void ft_restore(ft_moves *m);`
-  - `FREEDOM_FLAT_TREE_H` (macro, line 10) `#define FREEDOM_FLAT_TREE_H`
-  - `FT_MAX_MOVES` (macro, line 17) `#define FT_MAX_MOVES`
-- Imported by: `src/css_chain.c`, `src/dom.c`, `src/flat_tree.c`, `src/pv_live.c`
+  - `xj_done` (struct, line 24)
+  - `xj_table` (type_alias, line 19) `typedef struct xj_table xj_table;`
+  - `caller` (type_alias, line 24) `typedef struct xj_done { uint32_t caller;`
+  - `xj_new` (function, line 31) `xj_table *xj_new(void);`
+  - `xj_free` (function, line 32) `void xj_free(xj_table *t);`
+  - `id` (function, line 35) `* Returns its id (> 0), or 0 when the table is full, OOM or an argument is invalid. */ uint64_t xj_open(xj_table *t...`
+  - `xj_parse` (function, line 40) `int xj_parse(const char *d, size_t len, uint64_t *id, const char **body, size_t *blen);`
+  - `xj_answer` (function, line 44) `int xj_answer(xj_table *t, uint64_t id, uint32_t uid, uint16_t ext, const char *body, size_t blen, xj_done *out);`
+  - `xj_gone` (function, line 48) `size_t xj_gone(xj_table *t, uint32_t uid, uint64_t id, xj_done *out, size_t cap);`
+  - `xj_bg_gone` (function, line 51) `void xj_bg_gone(xj_table *t, uint16_t ext);`
+  - `xj_live` (function, line 53) `size_t xj_live(const xj_table *t);`
+  - `xj_done_free` (function, line 54) `void xj_done_free(xj_done *d);`
+  - `FREEDOM_EXT_INJECT_H` (macro, line 2) `#define FREEDOM_EXT_INJECT_H`
+  - `XJ_MAX_OPEN` (macro, line 14) `#define XJ_MAX_OPEN`
+  - `XJ_MAX_TARGETS` (macro, line 15) `#define XJ_MAX_TARGETS`
+  - `XJ_MAX_BYTES` (macro, line 16) `#define XJ_MAX_BYTES`
+  - `XJ_MAX_ID` (macro, line 17) `#define XJ_MAX_ID`
+  - `XJ_BG` (macro, line 18) `#define XJ_BG`
+- Imported by: `fuzz/fuzz_ext_inject.c`, `gui/bui_window.h`, `src/ext_inject.c`, `tests/test_ext_inject.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

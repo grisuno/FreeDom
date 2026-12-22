@@ -161,7 +161,7 @@ static uint64_t computed_signature(dom_index *idx) {
     for (size_t i = 0; i < n; ++i) {
         size_t len = 0;
         const char *t = dom_text_content(idx, ids[i], &len);
-        if (t != NULL) h = sig_mix(h, t, len);
+        if (t != NULL && !dom_sheet_off(idx, ids[i])) h = sig_mix(h, t, len);
     }
     free(ids_heap);
     static const char *const roots[2] = { "html", "body" };
@@ -252,6 +252,10 @@ int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t
     int inherited = -1;
     int item = 0;
     if (child_computed_style(cs, h, &st, &font_px, &inherited, &item) != 0) return 0;
+    if (strncmp(prop, "--", 2) == 0) {
+        int vn = pv_computed_var(cs->computed, dom_native_node(cs->idx, h), prop, out, cap);
+        return vn > 0 ? vn : 0;
+    }
     /* HTML 15.3.1: `[hidden]{display:none}` is a UA rule -- an author display wins over it,
      * exactly as the renderer applies it (page_view in_hidden_subtree). */
     if (st.display == CSS_DISP_UNSET && dom_get_attribute(cs->idx, h, "hidden", NULL) != NULL)
@@ -783,10 +787,11 @@ static int write_view_raw(int wfd, const pv_view *v) {
             (int32_t)r->ph_color,
             /* text-wrap-style: balance, tanda 43 (appended). */
             /* bit 0 = text_balance; bit 1 = ctl_bare (the control's frame was cleared);
-             * bit 2 = bg_inline (the background is an inline element's). */
-            (int32_t)(r->text_balance | (r->ctl_bare << 1) | ((r->bg_inline & 1) << 2)),
+             * bit 2 = bg_inline (the background is an inline element's); bit 3 = ctl_dark;
+             * bit 4 = unselectable; bits 5-6 = ctl_lock. */
+            (int32_t)(r->text_balance | (r->ctl_bare << 1) | ((r->bg_inline & 1) << 2) | (r->ctl_dark << 3) | (r->unselectable << 4) | ((r->ctl_lock & 3) << 5)),
             /* the image's height is its CSS px height, tanda 43 (appended). */
-            (int32_t)(r->img_h_css | (r->img_inline << 1) | (r->img_lazy << 2)),
+            (int32_t)(r->img_h_css | (r->img_inline << 1) | (r->img_lazy << 2) | (r->img_strut << 3)),
             /* the float founder's own width halves, tanda 44 (appended). */
             (int32_t)r->float_w, (int32_t)r->float_w_pct, (int32_t)r->float_box,
             /* the empty line a <br> leaves, br-line tanda (appended). */
@@ -801,6 +806,8 @@ static int write_view_raw(int wfd, const pv_view *v) {
             (int32_t)r->rel_dx, (int32_t)r->rel_dy,
             /* a text field's size in characters and lines (appended). */
             (int32_t)r->ctl_cols, (int32_t)r->ctl_rows,
+            /* the hanging list marker (appended). */
+            (int32_t)r->marker_len, (int32_t)r->marker_rgb,
         };
         /* Wire order (unchanged): head, text|href|src|poster, A, grid, B,
          * select_opts|name|value. */
@@ -1036,7 +1043,8 @@ static int write_view_raw(int wfd, const pv_view *v) {
             (int32_t)bd->vcenter,
             /* the box reaches below its floats, tanda 126 */
             (int32_t)bd->holds_floats,
-            (int32_t)bd->clear,
+            (int32_t)bd->clear, (int32_t)bd->box_min_h_set,
+            (int32_t)bd->box_max_h_zero, (int32_t)bd->legend, (int32_t)bd->valign,
         };
         if (tab_write_full(wfd, f, sizeof f) != 0) return -1;
         /* background-image url() text, 2026-07-16: length-prefixed like the run
@@ -1065,7 +1073,7 @@ static int write_view_raw(int wfd, const pv_view *v) {
     if (tab_write_full(wfd, &nc, sizeof nc) != 0) return -1;
     for (size_t ci = 0; ci < nc; ++ci) {
         const pv_cont_def *cd = pv_cont_at(v, ci);
-        int32_t cf[31 + 3 * PV_GRID_TRACKS];
+        int32_t cf[33 + 3 * PV_GRID_TRACKS];
         size_t k = 0;
         cf[k++] = (int32_t)cd->parent_id;
         cf[k++] = (int32_t)cd->parent_item;
@@ -1102,6 +1110,8 @@ static int write_view_raw(int wfd, const pv_view *v) {
         for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) cf[k++] = (int32_t)cd->col_w[gk];
         for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) cf[k++] = (int32_t)cd->row_h[gk];
         for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) cf[k++] = (int32_t)cd->col_min[gk];
+        cf[k++] = (int32_t)cd->auto_col;
+        cf[k++] = (int32_t)cd->auto_col_min;
         if (tab_write_full(wfd, cf, sizeof cf) != 0) return -1;
     }
     /* CSS 2.1 §14.2: canvas background + root <html> layout properties. These
@@ -1117,6 +1127,13 @@ static int write_view_raw(int wfd, const pv_view *v) {
             (int32_t)v->scroll_pad_top, (int32_t)v->scroll_pad_bottom,
         };
         if (tab_write_full(wfd, view_hdr, sizeof view_hdr) != 0) return -1;
+    }
+    /* The long data: images its boxes name (spec/data_refs.md): count, then each content. */
+    {
+        uint32_t nd = (uint32_t)v->data.n;
+        if (tab_write_full(wfd, &nd, sizeof nd) != 0) return -1;
+        for (uint32_t i = 0; i < nd; ++i)
+            if (write_field(wfd, v->data.v[i].url) != 0) return -1;
     }
     /* Scripted canvas pixels (spec/js_canvas.md 4): count, then per canvas node/w/h + bytes. */
     {

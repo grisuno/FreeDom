@@ -1,14 +1,14 @@
 # `include/js_sandbox.h`
 
-> Source: [include/js_sandbox.h:1](../../include/js_sandbox.h#L1) | language `h` | coverage 55.3% | [API index](../index.md)
+> Source: [include/js_sandbox.h:1](../../include/js_sandbox.h#L1) | language `h` | coverage 56.1% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`js_limits`](#js_limits), [`js_result`](#js_result)
 - **Enums:** [`js_status`](#js_status)
 - **Type Aliases:** [`js_context`](#js_context), [`status`](#status)
-- **Functions:** [`js_stack_limit_for`](#js_stack_limit_for), [`js_prime_stack_limit`](#js_prime_stack_limit), [`js_context_free`](#js_context_free), [`loaded`](#loaded), [`js_set_module_host`](#js_set_module_host), [`js_loc_from_stack`](#js_loc_from_stack), [`js_task_begin`](#js_task_begin), [`js_set_time_budget`](#js_set_time_budget), [`out`](#out), [`js_profile_enable`](#js_profile_enable), [`js_profile_report`](#js_profile_report), [`silently`](#silently), [`js_throws_report`](#js_throws_report), [`global`](#global), [`js_result_free`](#js_result_free), [`js_pump_jobs`](#js_pump_jobs), [`handle`](#handle), [`js_set_current_script`](#js_set_current_script)
-- **Macros:** [`JS_LOC_FILE_MAX`](#js_loc_file_max), [`JS_DEFAULT_MAX_SOURCE`](#js_default_max_source), [`JS_DEFAULT_MEM_LIMIT`](#js_default_mem_limit), [`JS_MIN_STACK_LIMIT`](#js_min_stack_limit), [`JS_MAX_STACK_LIMIT`](#js_max_stack_limit), [`JS_DEFAULT_STACK_LIMIT`](#js_default_stack_limit), [`JS_DEFAULT_TIME_BUDGET`](#js_default_time_budget), [`JS_MODULE_MAX`](#js_module_max), [`JS_MODULE_BYTES_MAX`](#js_module_bytes_max), [`JS_PROFILE_PERIOD_MS`](#js_profile_period_ms), [`JS_THROW_SLOTS`](#js_throw_slots), [`JS_REALM_MAX`](#js_realm_max), [`JS_REJECT_MAX`](#js_reject_max)
+- **Functions:** [`js_stack_limit_for`](#js_stack_limit_for), [`js_prime_stack_limit`](#js_prime_stack_limit), [`js_context_free`](#js_context_free), [`loaded`](#loaded), [`js_set_module_host`](#js_set_module_host), [`js_loc_from_stack`](#js_loc_from_stack), [`js_task_begin`](#js_task_begin), [`js_set_time_budget`](#js_set_time_budget), [`out`](#out), [`js_profile_enable`](#js_profile_enable), [`js_profile_report`](#js_profile_report), [`silently`](#silently), [`js_throws_report`](#js_throws_report), [`global`](#global), [`js_result_free`](#js_result_free), [`js_pump_jobs`](#js_pump_jobs), [`handle`](#handle), [`js_set_current_script`](#js_set_current_script), [`js_world_prepare`](#js_world_prepare), [`js_world_open`](#js_world_open)
+- **Macros:** [`JS_LOC_FILE_MAX`](#js_loc_file_max), [`JS_DEFAULT_MAX_SOURCE`](#js_default_max_source), [`JS_DEFAULT_MEM_LIMIT`](#js_default_mem_limit), [`JS_MIN_STACK_LIMIT`](#js_min_stack_limit), [`JS_MAX_STACK_LIMIT`](#js_max_stack_limit), [`JS_DEFAULT_STACK_LIMIT`](#js_default_stack_limit), [`JS_DEFAULT_TIME_BUDGET`](#js_default_time_budget), [`JS_MODULE_MAX`](#js_module_max), [`JS_MODULE_BYTES_MAX`](#js_module_bytes_max), [`JS_PROFILE_PERIOD_MS`](#js_profile_period_ms), [`JS_THROW_SLOTS`](#js_throw_slots), [`JS_REALM_MAX`](#js_realm_max), [`JS_WORLD_MAX`](#js_world_max), [`JS_REJECT_MAX`](#js_reject_max)
 
 ## Type Diagram
 
@@ -530,6 +530,51 @@ The script element is a fabricated plain object with {src, type, getAttribute} t
 
 ---
 
+<a id="js_world_prepare"></a>
+
+### `js_world_prepare`
+
+`function` | [include/js_sandbox.h:244](../../include/js_sandbox.h#L244)
+
+```c
+int js_world_prepare(js_context *ctx);
+```
+
+-- isolated worlds (spec/webext.md 6) --- A world is a realm of this runtime for host code that must not share a global with the page: its own built-ins and global scope, the page's global handed over once as `__page` (the first program evaluated there takes and deletes it).
+
+Keyed by the caller, freed with the context. js_world_prepare: takes the page's globals and prototypes as they are now, for every world opened later (`__clean`, taken and deleted like `__page`): called before the page's scripts, a world opened after them sees neither their variables nor their overrides. js_world_open calls it when nobody did. 0, or -1 (NULL, OOM). js_world_open: 1 = created now, 0 = it already existed, -1 = no room, OOM or NULL ctx. * js_world_eval: js_eval_named inside that world; an unknown key => JS_ERR_NULL_ARG. define JS_WORLD_MAX 64
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="js_world_open"></a>
+
+### `js_world_open`
+
+`function` | [include/js_sandbox.h:245](../../include/js_sandbox.h#L245)
+
+```c
+int js_world_open(js_context *ctx, uint32_t key);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `key` | `uint32_t` |  |  |
+
+**Returns:** `int`
+
+---
+
 ## Macros
 
 <a id="js_loc_file_max"></a>
@@ -697,11 +742,34 @@ JS_ERR_NULL_ARG; OOM => JS_ERR_OOM.
 
 ---
 
+<a id="js_world_max"></a>
+
+### `JS_WORLD_MAX`
+
+`macro` | [include/js_sandbox.h:243](../../include/js_sandbox.h#L243)
+
+```c
+#define JS_WORLD_MAX
+```
+
+--- isolated worlds (spec/webext.md 6) ---
+A world is a realm of this runtime for host code that must not share a global with the page:
+its own built-ins and global scope, the page's global handed over once as `__page` (the first
+program evaluated there takes and deletes it). Keyed by the caller, freed with the context.
+js_world_prepare: takes the page's globals and prototypes as they are now, for every world opened
+later (`__clean`, taken and deleted like `__page`): called before the page's scripts, a world
+opened after them sees neither their variables nor their overrides. js_world_open calls it when
+nobody did. 0, or -1 (NULL, OOM).
+js_world_open: 1 = created now, 0 = it already existed, -1 = no room, OOM or NULL ctx.
+js_world_eval: js_eval_named inside that world; an unknown key => JS_ERR_NULL_ARG.
+
+---
+
 <a id="js_reject_max"></a>
 
 ### `JS_REJECT_MAX`
 
-`macro` | [include/js_sandbox.h:234](../../include/js_sandbox.h#L234)
+`macro` | [include/js_sandbox.h:250](../../include/js_sandbox.h#L250)
 
 ```c
 #define JS_REJECT_MAX

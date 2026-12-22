@@ -25,7 +25,7 @@ flowchart LR
 
 ### `jrg_install`
 
-`function` | [src/js_range.c:152](../../src/js_range.c#L152)
+`function` | [src/js_range.c:169](../../src/js_range.c#L169)
 
 ```c
 int jrg_install(js_context *jc)

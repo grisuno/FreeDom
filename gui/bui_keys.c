@@ -191,11 +191,52 @@ offer:
     wl_display_roundtrip(w->display);
 }
 
+/* No control of the window holds the keyboard, so a paste goes where the keys go: the element the
+ * page itself focused (an editor, a frame's field). */
+static int paste_to_page(browser_window *w) {
+    if (w->focused_input >= 0 || w->url_bar_focused || w->fip_focused || settings_field(w) != NULL) return 0;
+    if (w->live.fkey_uid != 0 && w->live.frames != NULL) return 1;
+    return w->caps.js && w->live.tab_worker != NULL;
+}
+
 /* Inserts pasted bytes into whichever text target currently has focus (page input,
  * User-Agent box, or the URL bar). Control bytes -- including embedded CR/LF/TAB that
  * a multi-line clipboard would carry -- are dropped so a paste cannot inject a newline
  * into a single-line field; UTF-8 continuation bytes (>= 0x80) pass through. */
 static void insert_pasted_text(browser_window *w, const char *text, size_t len) {
+    if (ext_panel_editing(w)) {
+        char *t = (len == (size_t)-1) ? NULL : (char *)malloc(len + 1);
+        size_t k = 0;
+        for (size_t i = 0; t != NULL && i < len; ++i)
+            if ((unsigned char)text[i] >= 0x20 && text[i] != 0x7f) t[k++] = text[i];
+        if (t != NULL) t[k] = '\0';
+        if (k > 0) (void)ext_panel_key(w, "Paste", 0, t);
+        free(t);
+        return;
+    }
+    if (paste_to_page(w)) {
+        char *t = (len == (size_t)-1) ? NULL : (char *)malloc(len + 1);
+        if (t == NULL) return;
+        memcpy(t, text, len);
+        t[len] = '\0';
+        w->activation_ms = now_ms();
+        if (w->live.fkey_uid != 0 && w->live.frames != NULL) {
+            if (fh_window_key(w->live.frames, w->live.fkey_uid, "Paste", 0, t) == 0) frames_after_input(w);
+        } else {
+            iq_item it;
+            iq_item_init(&it, IQ_EVENT, (int)DOM_NODE_NONE);
+            snprintf(it.type, sizeof it.type, "hostkey");
+            snprintf(it.key, sizeof it.key, "Paste");
+            it.value = t;
+            it.value_len = strlen(t);
+            input_post(w, &it);
+            return;
+        }
+        free(t);
+        return;
+    }
+    if (!(w->fip_focused && w->fip_open) && settings_field(w) == NULL && !w->url_bar_focused
+        && field_paste(w, text, len)) return;
     for (size_t i = 0; i < len; ++i) {
         unsigned char c = (unsigned char)text[i];
         if (c < 0x20 || c == 0x7f) continue;
@@ -203,8 +244,6 @@ static void insert_pasted_text(browser_window *w, const char *text, size_t len) 
             fip_type(w, (const char *)&text[i], 1);
         } else if (settings_field(w) != NULL) {
             tf_insert(settings_field(w), (char)c);
-        } else if (w->focused_input >= 0 && (size_t)w->focused_input < w->input_count) {
-            tf_insert(&w->inputs[w->focused_input].field, (char)c);
         } else if (w->url_bar_focused) {
             browser_url_bar_insert(&w->bs, (char)c);
         } else {
@@ -218,10 +257,10 @@ static void insert_pasted_text(browser_window *w, const char *text, size_t len) 
  * Synchronous (like the v1 image fetch): a pipe is handed to the source, the display
  * is flushed so the source -- possibly ourselves -- writes, then we drain to EOF. The
  * read is capped so a hostile clipboard cannot exhaust memory. */
-static void clipboard_paste(browser_window *w) {
+void clipboard_paste(browser_window *w) {
     if (w->selection_offer == NULL || !w->selection_offer_has_text) return;
     /* Only paste when a text field is focused, else the bytes have nowhere to go. */
-    if (w->url_bar_focused == 0 && settings_field(w) == NULL && !(w->fip_open && w->fip_focused) &&
+    if (!ext_panel_editing(w) && !paste_to_page(w) && w->url_bar_focused == 0 && settings_field(w) == NULL && !(w->fip_open && w->fip_focused) &&
         !(w->focused_input >= 0 && (size_t)w->focused_input < w->input_count))
         return;
 
@@ -262,17 +301,18 @@ static void clipboard_paste(browser_window *w) {
 
 /* Ctrl+C: copy the focused field's text (or, with nothing focused, the page address)
  * to the clipboard by owning a wl_data_source that serves it on demand. */
-static void clipboard_copy(browser_window *w) {
-    if (w->data_device == NULL || w->data_device_manager == NULL) return;
-
+void clipboard_copy(browser_window *w) {
     const char *text = NULL;
     char selbuf[BROWSER_URL_MAX];
     if (w->fip_open && w->fip_focused) {
         text = tf_text(&w->fip_field);
     } else if (settings_field(w) != NULL) {
         text = tf_text(settings_field(w));
-    } else if (w->focused_input >= 0 && (size_t)w->focused_input < w->input_count) {
-        text = tf_text(&w->inputs[w->focused_input].field);
+    } else if (field_focused(w) != NULL && !w->url_bar_focused) {
+        char *t = field_selected(w);
+        clipboard_set(w, t);
+        free(t);
+        return;
     } else if (w->url_bar_focused) {
         /* Copy just the selection if there is one, else the whole URL bar. */
         size_t s = 0, l = 0;
@@ -284,10 +324,16 @@ static void clipboard_copy(browser_window *w) {
             text = w->bs.url_bar;
         }
     } else {
-        text = browser_current_url(&w->bs); /* copy the current page's address */
+        text = textsel_text(w, NULL);
+        if (text == NULL) text = browser_current_url(&w->bs); /* the page's address */
     }
-    if (text == NULL || text[0] == '\0') return;
+    clipboard_set(w, text);
+}
 
+/* Owns the clipboard with a copy of text. */
+void clipboard_set(browser_window *w, const char *text) {
+    if (w->data_device == NULL || w->data_device_manager == NULL) return;
+    if (text == NULL || text[0] == '\0') return;
     char *dup = strdup(text);
     if (dup == NULL) return;
     free(w->copy_text);
@@ -301,10 +347,20 @@ static void clipboard_copy(browser_window *w) {
     wl_data_device_set_selection(w->data_device, w->copy_source, w->last_serial);
 }
 
-/* Cut the omnibar selection: copy it to the clipboard, then remove it. v1 cut is the
- * URL bar only (page inputs / the UA box have no selection model yet). */
-static void clipboard_cut(browser_window *w) {
-    if (!w->url_bar_focused) return;
+/* What a page (or a frame, or an extension popup) on screen asked to copy: only right after the user
+ * pressed something in it, whatever its worker says (spec/js_clipboard.md). The last one wins. */
+void clipboard_from_page(browser_window *w, const tab_page *page) {
+    const tab_ws_op *op = NULL;
+    for (size_t i = 0; i < page->nws; ++i)
+        if (page->ws[i].kind == TAB_WS_CLIPBOARD) op = &page->ws[i];
+    if (op == NULL || w->activation_ms == 0 || now_ms() - w->activation_ms > UI_ACTIVATION_MS) return;
+    if (op->len == 0 || op->len > FC_CLIPBOARD_MAX || strlen(op->data) != op->len) return;
+    clipboard_set(w, op->data);
+}
+
+/* Copies the selection of the focused field, or of the URL bar, and removes it. */
+void clipboard_cut(browser_window *w) {
+    if (!w->url_bar_focused) { if (!w->fip_focused && settings_field(w) == NULL) field_cut(w); return; }
     if (!browser_url_bar_selection(&w->bs, NULL, NULL)) return;
     clipboard_copy(w);                       /* copies just the selection */
     browser_url_bar_delete_selection(&w->bs);
@@ -348,13 +404,14 @@ static void keyboard_leave(void *d, struct wl_keyboard *kbd, uint32_t s, struct 
 
 /* Maps an xkb keysym to a JS event.key string. Returns NULL for printable chars
  * (the utf8 bytes should be used as the key). */
-static const char *key_sym_to_js_key(xkb_keysym_t sym) {
+const char *key_sym_to_js_key(xkb_keysym_t sym) {
     switch (sym) {
     case XKB_KEY_Return: case XKB_KEY_KP_Enter: return "Enter";
     case XKB_KEY_BackSpace: return "Backspace";
     case XKB_KEY_Delete: case XKB_KEY_KP_Delete: return "Delete";
     case XKB_KEY_Escape: return "Escape";
     case XKB_KEY_Tab: case XKB_KEY_KP_Tab: return "Tab";
+    case XKB_KEY_ISO_Left_Tab: return "Shift+Tab";   /* the page sees key "Tab" with shiftKey */
     case XKB_KEY_Left: return "ArrowLeft";
     case XKB_KEY_Right: return "ArrowRight";
     case XKB_KEY_Up: return "ArrowUp";
@@ -374,7 +431,7 @@ static const char *key_sym_to_js_key(xkb_keysym_t sym) {
 
 /* Maps an xkb keysym to a JS keyCode number. For printable ASCII, returns the
  * ASCII value; for special keys, returns the standard JS keyCode. */
-static int key_sym_to_keycode(xkb_keysym_t sym) {
+int key_sym_to_keycode(xkb_keysym_t sym) {
     if (sym >= 'a' && sym <= 'z') return (int)(sym - 'a' + 'A');   /* the key, not the character */
     if ((sym >= 'A' && sym <= 'Z') || (sym >= '0' && sym <= '9') || sym == ' ') return (int)sym;
     if (sym > 0x20 && sym <= 0x7E) {                               /* Firefox, US layout */
@@ -569,6 +626,7 @@ chl_find_part fip_hot_at(const browser_window *w, double x, double y) {
 
 /* What a key does when no control of the window and no handler of the page took it. */
 void page_key_default(browser_window *w, xkb_keysym_t sym) {
+    if (select_open_focused(w, sym)) return;
     /* Player keys while the pointer is over a playing video (spec/video_controls.md):
      * they win over page scrolling only there, as in Firefox with a focused <video>. */
     if (w->video_active && w->video_rect_ok
@@ -624,6 +682,7 @@ static void key_released(browser_window *w, uint32_t key) {
     const char *name = (n > 0 && (unsigned char)utf8[0] >= 0x20 && utf8[0] != 0x7f) ? utf8
                                                                                    : key_sym_to_js_key(sym);
     if (name == NULL || name[0] == '\0') return;
+    if (ext_panel_key(w, name, key_sym_to_keycode(sym), NULL)) return;
     if (w->live.fkey_uid != 0 && w->live.frames != NULL) {
         if (fh_window_key(w->live.frames, w->live.fkey_uid, name, key_sym_to_keycode(sym), NULL) == 0)
             frames_after_input(w);
@@ -639,8 +698,7 @@ static void key_released(browser_window *w, uint32_t key) {
 }
 
 /* A key in a control the window edits: `text` is the control's value after it (NULL = unchanged). */
-static void dispatch_key(browser_window *w, dom_node_id nid, const char *key, int key_code,
-                         const char *text) {
+void dispatch_key(browser_window *w, dom_node_id nid, const char *key, int key_code, const char *text) {
     if (!w->caps.js || w->live.tab_worker == NULL || nid == DOM_NODE_NONE || key == NULL) return;
     iq_item it;
     iq_item_init(&it, IQ_EVENT, (int)nid);
@@ -719,7 +777,9 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
       /* Ctrl+L focuses and clears the URL bar. */
     if (ctrl && !shift && (sym == XKB_KEY_l || sym == XKB_KEY_L)) {
         w->fip_focused = 0;
+        ext_panel_close(w);           /* the keyboard is the bar's now */
         w->url_bar_focused = 1;
+        w->focused_input = -1;
         browser_url_bar_clear(&w->bs);
         redraw(w);
         return;
@@ -742,10 +802,16 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         redraw(w);
         return;
     }
+    if (field_key(w, sym, utf8, n, ctrl, shift)) return;     /* the focused field edits itself */
     /* Ctrl+A selects all of the URL bar when it is focused. */
     if (ctrl && !shift && (sym == XKB_KEY_a || sym == XKB_KEY_A) && w->url_bar_focused) {
         browser_url_bar_select_all(&w->bs);
         redraw(w);
+        return;
+    }
+    if (ctrl && !shift && (sym == XKB_KEY_a || sym == XKB_KEY_A) && w->focused_input < 0
+        && !settings_shown(w) && !w->live.js_edit_focus) {
+        textsel_all(w);
         return;
     }
 
@@ -895,6 +961,9 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         return;
     }
 
+    if (pagemenu_key(w, sym)) return;
+    if (!ctrl && select_key(w, sym, utf8, n)) return;
+
     /* The application menu takes the keyboard while open (spec/app_menu.md): Up/Down move
      * the focus, Enter runs the row, Left/Right step the zoom on its row, Escape closes. */
     if (w->menu_open) {
@@ -918,6 +987,18 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         }
     }
 
+    /* The open extension popup holds the keyboard (spec/ext_pages.md 7). */
+    if (!ctrl && ext_panel_action(w) >= 0) {
+        char txt[16] = "";
+        if (n > 0 && (unsigned char)utf8[0] >= 0x20 && utf8[0] != 0x7f && (size_t)n < sizeof txt) {
+            memcpy(txt, utf8, (size_t)n);
+            txt[n] = '\0';
+        }
+        key_mark_sent(w);
+        (void)ext_panel_key(w, txt[0] != '\0' ? txt : key_sym_to_js_key(sym), key_sym_to_keycode(sym), txt);
+        return;
+    }
+
     /* A frame the user pressed in holds the keyboard (spec/frame_broker.md 9): the key goes to
      * that frame's focused element, which edits itself; the page's own controls and scrolling do
      * not see it. Ctrl chords stay the browser's. */
@@ -933,6 +1014,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         if (k != NULL && k[0] != '\0'
             && fh_window_key(w->live.frames, w->live.fkey_uid, k, key_sym_to_keycode(sym), txt) == 0) {
             key_mark_sent(w);
+            w->activation_ms = now_ms();
             frames_after_input(w);
             return;
         }
@@ -982,21 +1064,6 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
                     submit_form(w, fb);
                 }
             }
-        } else if (sym == XKB_KEY_BackSpace) {
-            tf_backspace(field);
-            dispatch_key(w, nid, js_key, kc, tf_text(field));
-        } else if (sym == XKB_KEY_Delete || sym == XKB_KEY_KP_Delete) {
-            tf_delete(field);
-            dispatch_key(w, nid, js_key, kc, tf_text(field));
-        } else if (sym == XKB_KEY_Left || sym == XKB_KEY_Right
-                   || sym == XKB_KEY_Up || sym == XKB_KEY_Down
-                   || sym == XKB_KEY_Home || sym == XKB_KEY_End
-                   || sym == XKB_KEY_Page_Up || sym == XKB_KEY_Page_Down) {
-            tf_move(field, (sym == XKB_KEY_Right || sym == XKB_KEY_Down) ? 1 : -1);
-            dispatch_key(w, nid, js_key, kc, NULL);
-        } else if (n > 0 && (unsigned char)utf8[0] >= 0x20) {
-            for (int i = 0; i < n; ++i) tf_insert(field, utf8[i]);
-            dispatch_key(w, nid, (utf8[0] != '\0') ? utf8 : js_key, kc, tf_text(field));
         } else if (sym == XKB_KEY_Tab || sym == XKB_KEY_ISO_Left_Tab) {
             dispatch_key(w, nid, "Tab", 9, NULL);
             focus_next_field(w, sym == XKB_KEY_ISO_Left_Tab ? -1 : 1);
@@ -1013,7 +1080,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         && w->caps.js && w->live.tab_worker != NULL && sym != XKB_KEY_Escape) {
         int printable = (n > 0 && (unsigned char)utf8[0] >= 0x20);
         int editing = (sym == XKB_KEY_BackSpace || sym == XKB_KEY_Delete || sym == XKB_KEY_Return
-                       || sym == XKB_KEY_KP_Enter || sym == XKB_KEY_Tab);
+                       || sym == XKB_KEY_KP_Enter || sym == XKB_KEY_Tab || sym == XKB_KEY_ISO_Left_Tab);
         int nav = (sym == XKB_KEY_Left || sym == XKB_KEY_Right || sym == XKB_KEY_Up
                    || sym == XKB_KEY_Down || sym == XKB_KEY_Home || sym == XKB_KEY_End);
         if (printable || editing || (nav && w->live.js_edit_focus)) {

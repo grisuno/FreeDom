@@ -16,71 +16,18 @@ static void geom_add_replaced(const browser_window *w, const rd_block *b, double
     (void)jg_add_box(g, b->node_id, x + e.ml, y + e.mt, (bw > 0.0) ? bw : 0.0, (bh > 0.0) ? bh : 0.0, 0);
 }
 
-/* The rows and boxes of one layout (the page's or an out-of-flow subtree's own), shifted to
- * document coordinates. `anchor` is the box the subtree hangs from (-1 for the page): its
- * rect is the positioned one, and the zero-area boxes of a sub-layout are not its own. */
-static void geom_add_layout(const browser_window *w, const rc_layout *L, double left,
-                            double top0, double content_w, int anchor, jg_table *g) {
-    for (size_t i = 0; i < L->nrow; ++i) {
-        const rc_row *r = &L->rows[i];
-        if (r->kind == RC_IMAGE && r->blk != NULL) {   /* <img>, <canvas>: the painted picture */
-            int pending;
-            double x, y, dw, dh, cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
-            if (image_row_rect(w, r->blk, left + r->x_off, top0 + r->top, cw, r->flexed, &x, &y, &dw, &dh, &pending))
-                (void)jg_add_box(g, r->blk->node_id, x, y, dw, dh, 0);
-            continue;
-        }
-        if (r->kind == RC_VIDEO && r->blk != NULL) {
-            double x, y, dw, dh, cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
-            video_row_rect(w, r->blk, left + r->x_off, top0 + r->top, cw, &x, &y, &dw, &dh);
-            (void)jg_add_box(g, r->blk->node_id, x, y, dw, dh, 0);
-            continue;
-        }
-        if (r->kind == RC_SVG && r->blk != NULL) {
-            geom_add_replaced(w, r->blk, left + r->x_off, top0 + r->top, r->bg_w, r->height, g);
-            continue;
-        }
-        if (r->kind != RC_TEXT) continue;
-        double ax = row_align_offset(L, r, content_w);
-        for (size_t k = r->first; k < r->first + r->count && k < L->nfrag; ++k) {
-            const rc_frag *f = &L->frags[k];
-            if (f->repl != NULL && f->repl->kind != RD_INPUT) {
-                double asc = (f->repl_asc > 0.0) ? f->repl_asc : f->repl_h;
-                geom_add_replaced(w, f->repl, left + r->x_off + ax + f->x,
-                                  top0 + r->top + r->ascent - asc + f->repl_dy, f->repl_w, f->repl_h, g);
-                continue;
-            }
-            (void)jg_add(g, f->node_id, left + r->x_off + ax + f->x, top0 + r->top,
-                         f->width, r->height);
-        }
-    }
-    for (size_t i = 0; i < L->nbox; ++i) {
-        const rc_box *b = &L->boxes[i];
-        if (b->block_id < 0) continue;
-        if (anchor >= 0 && (b->block_id == anchor || (b->w <= 0.0 && b->h <= 0.0))) continue;
-        const pv_box_def *bd = rd_box_at(w->doc, (size_t)b->block_id);
-        if (bd != NULL)
-            (void)jg_add_box(g, bd->node_id, left + b->x, top0 + b->top, b->w, b->h, 0);
-    }
-}
-
 /* A getBoundingClientRect is the box AFTER its transforms and its ancestors' (CSSOM View 6.1): the rects
- * positioned box pb just added (from index first on) go through the matrix the painter puts on it, or a
- * `translateY(-50%)` login modal reported its fields half its height low and the page aimed every
- * click (elementFromPoint, its own hit-testing) at what is painted above them. A box that renders
- * nothing keeps its rects. */
-static void geom_transform_range(const browser_window *w, const rc_layout *L, const bt_positioned *pb,
-                                 double left, double origin, jg_table *g, size_t first) {
-    cairo_matrix_t m;
-    int any = 0;
-    if (!positioned_matrix(w, L, pb, left, origin, &m, &any) || !any) return;
+ * added from index `first` on go through the matrix the painter puts on them, or a `translateY(-50%)`
+ * login modal reported its fields half its height low and the page aimed every click
+ * (elementFromPoint, its own hit-testing) at what is painted above them. */
+static void geom_map_range(jg_table *g, size_t first, const cairo_matrix_t *m) {
     for (size_t i = first; i < g->n; ++i) {
         jg_rect *r = &g->r[i];
         double xs[4] = { r->x, r->x + r->w, r->x, r->x + r->w };
         double ys[4] = { r->y, r->y, r->y + r->h, r->y + r->h };
         double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
         for (int k = 0; k < 4; ++k) {
-            cairo_matrix_transform_point(&m, &xs[k], &ys[k]);
+            cairo_matrix_transform_point(m, &xs[k], &ys[k]);
             if (k == 0 || xs[k] < x0) x0 = xs[k];
             if (k == 0 || ys[k] < y0) y0 = ys[k];
             if (k == 0 || xs[k] > x1) x1 = xs[k];
@@ -90,6 +37,79 @@ static void geom_transform_range(const browser_window *w, const rc_layout *L, co
         r->x += dx; r->y += dyy;
         r->w = (int32_t)lround(x1 - x0); r->h = (int32_t)lround(y1 - y0);
         r->ex += dx; r->ey += dyy;
+    }
+}
+
+/* The flow transforms around box `id` up to the subtree's anchor, on what was added from `first` on. A
+ * box that renders nothing keeps its rects. */
+static void geom_flow_range(const browser_window *w, const rc_layout *L, int id, int anchor, double left,
+                            double origin, jg_table *g, size_t first) {
+    cairo_matrix_t m;
+    if (g->n > first && flow_matrix(w, L, id, anchor, left, origin, &m) == FLOW_MOVED)
+        geom_map_range(g, first, &m);
+}
+
+/* The rects of one row's content, in document coordinates. */
+static void geom_add_row(const browser_window *w, const rc_layout *L, const rc_row *r, double left,
+                         double top0, double content_w, jg_table *g) {
+    if (r->kind == RC_IMAGE && r->blk != NULL) {   /* <img>, <canvas>: the painted picture */
+        int pending;
+        double x, y, dw, dh, cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
+        if (image_row_rect(w, r->blk, left + r->x_off, top0 + r->top, cw, r->flexed, &x, &y, &dw, &dh, &pending))
+            (void)jg_add_box(g, r->blk->node_id, x, y, dw, dh, 0);
+        return;
+    }
+    if (r->kind == RC_VIDEO && r->blk != NULL) {
+        double x, y, dw, dh, cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
+        video_row_rect(w, r->blk, left + r->x_off, top0 + r->top, cw, &x, &y, &dw, &dh);
+        (void)jg_add_box(g, r->blk->node_id, x, y, dw, dh, 0);
+        return;
+    }
+    if (r->kind == RC_SVG && r->blk != NULL) {
+        geom_add_replaced(w, r->blk, left + r->x_off, top0 + r->top, r->bg_w, r->height, g);
+        return;
+    }
+    if (r->kind != RC_TEXT) return;
+    double ax = row_align_offset(L, r, content_w);
+    for (size_t k = r->first; k < r->first + r->count && k < L->nfrag; ++k) {
+        const rc_frag *f = &L->frags[k];
+        size_t first = g->n;
+        cairo_matrix_t fm;
+        int moved = frag_matrix(w, L, r, f, left, top0, &fm) == FLOW_MOVED;
+        if (f->repl != NULL && f->repl->kind != RD_INPUT) {
+            double asc = (f->repl_asc > 0.0) ? f->repl_asc : f->repl_h;
+            geom_add_replaced(w, f->repl, left + r->x_off + ax + f->x,
+                              top0 + r->top + r->ascent - asc + f->repl_dy, f->repl_w, f->repl_h, g);
+            if (moved) geom_map_range(g, first, &fm);
+            continue;
+        }
+        (void)jg_add(g, f->node_id, left + r->x_off + ax + f->x, top0 + r->top,
+                     f->width, r->height);
+        if (moved) geom_map_range(g, first, &fm);
+    }
+}
+
+/* The rows and boxes of one layout (the page's or an out-of-flow subtree's own), shifted to
+ * document coordinates. `anchor` is the box the subtree hangs from (-1 for the page): its
+ * rect is the positioned one, and the zero-area boxes of a sub-layout are not its own. */
+static void geom_add_layout(const browser_window *w, const rc_layout *L, double left,
+                            double top0, double content_w, int anchor, jg_table *g) {
+    for (size_t i = 0; i < L->nrow; ++i) {
+        const rc_row *r = &L->rows[i];
+        size_t first = g->n;
+        geom_add_row(w, L, r, left, top0, content_w, g);
+        geom_flow_range(w, L, row_owner_block_id(L, r), anchor, left, top0, g, first);
+    }
+    for (size_t i = 0; i < L->nbox; ++i) {
+        const rc_box *b = &L->boxes[i];
+        if (b->block_id < 0) continue;
+        if (anchor >= 0 && (b->block_id == anchor || (b->w <= 0.0 && b->h <= 0.0))) continue;
+        const pv_box_def *bd = rd_box_at(w->doc, (size_t)b->block_id);
+        size_t first = g->n;
+        if (bd != NULL)
+            (void)jg_add_box(g, bd->node_id, left + b->x, top0 + b->top, b->w, b->h, 0);
+        jg_scroller(g, first, b->scroll_y, b->scroll_max);
+        geom_flow_range(w, L, b->block_id, anchor, left, top0, g, first);
     }
 }
 
@@ -114,10 +134,15 @@ void geom_from_layout(const browser_window *w, const rc_layout *L, double left,
                              bd->position == BT_POS_ABSOLUTE || bd->position == BT_POS_FIXED);
         const rc_oof_sub *sub = (L->oof_sub != NULL && pb->box_index < L->noof_sub)
                                 ? &L->oof_sub[pb->box_index] : NULL;
+        for (size_t b = 0; sub != NULL && sub->L != NULL && b < sub->L->nbox; ++b)
+            if (sub->L->boxes[b].block_id == (int)pb->box_index && g->n > first)
+                jg_scroller(g, first, sub->L->boxes[b].scroll_y, sub->L->boxes[b].scroll_max);
         if (sub != NULL && sub->L != NULL)
             geom_add_layout(w, sub->L, left + sub->dx, top0 + dy + sub->dy, sub->w,
                             (int)pb->box_index, g);
-        geom_transform_range(w, L, pb, left, top0 + dy, g, first);
+        cairo_matrix_t m;
+        int any = 0;
+        if (positioned_matrix(w, L, pb, left, top0 + dy, &m, &any) && any) geom_map_range(g, first, &m);
     }
     (void)jg_finish(g);
 }
@@ -414,8 +439,6 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
     const double origin = c->origin, left = c->left;
     const double content_top = c->content_top, content_h = c->content_h;
     const double content_w = c->content_w;
-    const double *sticky_off = c->sticky_off;
-    const size_t nbox_total = c->nbox_total;
     /* Overflow clip state: stores block_id of each active overflow:hidden box
      * whose content rect is applied as a cairo clip. clip_depth = number of
      * active saves. Box decorations (borders/bg/shadow) are NOT clipped —
@@ -451,28 +474,13 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
     for (size_t ii = 0; ii < nbsel; ++ii) {
         size_t i = (bsel != NULL) ? bsel[ii] : ii;
         if (box_done != NULL && box_done[i]) continue;
-        const rc_box *orig_bx = &Lp->boxes[i];
-        int bid = orig_bx->block_id;
+        const rc_box *bx = &Lp->boxes[i];
+        int bid = bx->block_id;
         const pv_box_def *def = (bid >= 0) ? rd_box_at(w->doc, bid) : NULL;
         int is_sc = def ? box_forms_stacking_context(def) : 0;
-        /* Sticky boxes: create a local copy with adjusted top so the box
-         * decoration shifts with the viewport clamp. The direct rows of the
-         * sticky box were already adjusted in Lp->rows[].top above. Nested
-         * children (paint_nested_children) paint at their natural layout
-         * positions — for v1 this is a known limitation (sticky boxes
-         * with complex children get their decoration + direct text rows right,
-         * child boxes inside a sticky bar are uncommon in practice). */
-        double sticky_delta = 0.0;
-        if (sticky_off && bid >= 0 && (size_t)bid < nbox_total)
-            sticky_delta = sticky_off[bid];
-        rc_box sticky_bx;
-        const rc_box *bx = orig_bx;
-        if (sticky_delta != 0.0) {
-            sticky_bx = *orig_bx;
-            sticky_bx.top += sticky_delta;
-            bx = &sticky_bx;
-        }
-        if (!cx_span_visible(origin + bx->top, bx->h, box_ink_reach(bx), content_top, content_h))
+        cairo_matrix_t around;
+        if (!flow_span_shown(w, Lp, bid, -1, left, origin, (double)w->width, origin + bx->top, bx->h,
+                             box_ink_reach(bx), content_top, content_h, &around))
             continue;
 
         double alpha;
@@ -488,7 +496,7 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
             cairo_push_group(cr);
             paint_box_and_direct_rows(cr, w, Lp, bx, left, origin, content_w,
                                        (double)w->width, content_top, content_h,
-                                       row_done);
+                                       -1, row_done);
             if (box_done != NULL) box_done[i] = 1;
             paint_owned_negz(cr, w, Lp, left, origin, content_top, content_h,
                              (double)w->width, bid);
@@ -499,7 +507,7 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
         } else {
             paint_box_and_direct_rows(cr, w, Lp, bx, left, origin, content_w,
                                        (double)w->width, content_top, content_h,
-                                       row_done);
+                                       -1, row_done);
         }
         flow_group_close(cr, alpha);
     }
@@ -519,20 +527,24 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
         if (obx != NULL && (obx->box_h > 0 || obx->box_h_set) && obx->h >= 0.0) {
             const pv_box_def *bd = rd_box_at(w->doc, (size_t)row_bid);
             if (bd != NULL && bd->overflow_y != CSS_OF_VISIBLE
-                && bd->overflow_y != CSS_OF_UNSET) {
+                && bd->overflow_y != CSS_OF_UNSET && !iscroll_container(bd)) {
                 double box_bottom = obx->top + obx->h;
                 if (r->top + r->height > box_bottom) skip_overflowed = 1;
             }
         }
-        if (skip_overflowed) continue;
+        if (skip_overflowed || iscroll_out_of_view(&r->view, r->top, r->height)) continue;
         /* Each row is clipped to the innermost overflow:hidden ancestor's
          * padding-box (the content rect where children paint). */
-        ov_reconcile(cr, ov_stack, &ov_depth, w->doc, row_bid, Lp, origin, left);
         double ry = origin + r->top;
-        if (ry + r->height < content_top || ry > content_top + content_h)
-            continue;
+        cairo_matrix_t around;
+        if (!flow_span_shown(w, Lp, row_bid, -1, left, origin, (double)w->width, ry, r->height, 0.0,
+                             content_top, content_h, &around)) continue;
         if (flow_row_transparent(w, row_bid, -1)) continue;
+        ov_reconcile(cr, ov_stack, &ov_depth, w, row_bid, -1, Lp, origin, left);
+        cairo_save(cr);
+        cairo_transform(cr, &around);
         paint_content_row_ex(cr, w, Lp, r, left, ry, content_w, (double)w->width, pass);
+        cairo_restore(cr);
     }
     free(row_done);
     free(box_done);
@@ -685,7 +697,7 @@ static void layout_key_build(const browser_window *w, double content_w, double c
     ek_put(k, &w->focused_input, sizeof w->focused_input);
     for (size_t i = 0; i < w->input_count; ++i) {
         const void *blk = w->inputs[i].blk;
-        size_t st[2] = { (size_t)w->inputs[i].checked, w->inputs[i].field.len };
+        size_t st[2] = { (size_t)w->inputs[i].checked, w->inputs[i].field.len };   /* a select's choice changes no size */
         ek_put(k, &blk, sizeof blk);
         ek_put(k, st, sizeof st);
     }
@@ -693,13 +705,16 @@ static void layout_key_build(const browser_window *w, double content_w, double c
 
 /* First difference between two layouts of the same inputs, or NULL when they are the same
  * geometry: the differential oracle FREEDOM_LAYOUT_CACHE_CHECK=1 runs on every hit. */
+/* sticky_apply and iscroll_apply add and take away in place, so a sum may differ in its last bits. */
+static int same_y(double a, double b) { return fabs(a - b) < 1e-6; }
+
 static const char *layout_diff(const rc_layout *a, const rc_layout *b) {
     if (a->total_h != b->total_h) return "total_h";
     if (a->nrow != b->nrow || a->nfrag != b->nfrag || a->nbox != b->nbox) return "counts";
     if (a->npositioned != b->npositioned || a->ndefer != b->ndefer) return "positioned counts";
     for (size_t i = 0; i < a->nrow; ++i) {
         const rc_row *x = &a->rows[i], *y = &b->rows[i];
-        if (x->kind != y->kind || x->top != y->top || x->height != y->height ||
+        if (x->kind != y->kind || !same_y(x->top, y->top) || x->height != y->height ||
             x->ascent != y->ascent || x->first != y->first || x->count != y->count ||
             x->x_off != y->x_off || x->bg_rgb != y->bg_rgb || x->bg_w != y->bg_w ||
             x->align != y->align || x->blk != y->blk || x->hidden != y->hidden)
@@ -715,14 +730,14 @@ static const char *layout_diff(const rc_layout *a, const rc_layout *b) {
     }
     for (size_t i = 0; i < a->nbox; ++i) {
         const rc_box *x = &a->boxes[i], *y = &b->boxes[i];
-        if (x->x != y->x || x->top != y->top || x->w != y->w || x->h != y->h ||
+        if (x->x != y->x || !same_y(x->top, y->top) || x->w != y->w || x->h != y->h ||
             x->block_id != y->block_id || x->bg_rgb != y->bg_rgb)
             return "box";
     }
     for (size_t i = 0; i < a->npositioned; ++i) {
         const bt_positioned *x = &a->positioned[i], *y = &b->positioned[i];
         if (x->box_index != y->box_index || x->z_index != y->z_index || x->x != y->x ||
-            x->y != y->y || x->w != y->w || x->h != y->h)
+            !same_y(x->y, y->y) || x->w != y->w || x->h != y->h)
             return "positioned";
     }
     for (size_t i = 0; i < a->ndefer; ++i)
@@ -743,8 +758,12 @@ rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w,
         w->lc_key.bad = 1;   /* nothing retained yet: never a hit */
     }
     layout_key_build(w, content_w, content_h, &w->lc_probe);
+    iscroll_page(w);
     rc_layout *L = w->lc_layout;
     if (ek_equal(&w->lc_probe, &w->lc_key)) {
+        if (iscroll_apply(w, L, 0)) ++w->lc_gen;
+        iscroll_settle(w, L);
+        if (sticky_apply(w, L, w->scroll - page_gutter(w), content_h)) ++w->lc_gen;
         static int check = -1;
         if (check < 0) check = (getenv("FREEDOM_LAYOUT_CACHE_CHECK") != NULL);
         if (check) {
@@ -770,6 +789,7 @@ rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w,
     gui_prof_log("layout_doc", prof_t1 - prof_t0);
     gui_prof_log("position_doc", gui_prof_now_ms() - prof_t1);
     ek_swap(&w->lc_key, &w->lc_probe);
+    iscroll_settle(w, L);
     return L;
 }
 
@@ -784,21 +804,10 @@ void layout_cache_free(browser_window *w) {
     ek_free(&w->lc_probe);
 }
 
-static void frame_undo_restore(rc_layout *L, frame_undo *u) {
-    if (u->row_top != NULL)
-        for (size_t i = 0; i < L->nrow; ++i) L->rows[i].top = u->row_top[i];
-    if (u->pos_saved)
-        for (size_t i = 0; i < L->npositioned; ++i) L->positioned[i].y = u->pos_y[i];
-    for (size_t i = 0; i < L->nbox; ++i) L->boxes[i].canvas_done = 0;
-    free(u->row_top);
-    u->row_top = NULL;
-    u->pos_saved = 0;
-}
-
 void paint_structured(cairo_t *cr, browser_window *w, double content_top,
                              double content_h) {
     const ui_theme *th = &w->theme;
-    double left = content_margin_x(w) + html_center_offset(w);
+    double left = content_left(w);
     double content_w = content_width(w);
 
     /* The layout is retained across frames while its inputs stay the same (scroll, hover,
@@ -825,77 +834,15 @@ void paint_structured(cairo_t *cr, browser_window *w, double content_top,
         if (max_scroll < 0.0) max_scroll = 0.0;
         if (w->scroll < 0.0) w->scroll = 0.0;
         if (w->scroll > max_scroll) w->scroll = max_scroll;
+        if (sticky_apply(w, Lp, w->scroll - page_gutter(w), content_h)) ++w->lc_gen;
         origin = content_top + page_gutter(w) - w->scroll;
         load_lazy_images(w, Lp, origin, content_top, content_h);
     }
-    frame_undo undo = { NULL, { 0 }, 0 };
     w->pin_dy = w->scroll;
     double prof_g0 = gui_prof_now_ms();
     publish_geometry(w, Lp, left, content_w, content_h);
     load_lazy_bg_images(w, Lp, origin, content_top, content_h);
     gui_prof_log("geometry", gui_prof_now_ms() - prof_g0);
-
-    /* R4: sticky positioning for OUT-OF-FLOW boxes — clamp to viewport top
-     * (inset_top) when scrolled past. For in-flow sticky boxes (the common
-     * case, e.g. a nav bar), the row/box paint loop below adjusts positions
-     * directly rather than going through Lp->positioned (which drops in-flow
-     * boxes at position_doc). */
-    for (size_t i = 0; i < Lp->npositioned; ++i) {
-        int bid = (int)Lp->positioned[i].box_index;
-        if (bid < 0) continue;
-        const pv_box_def *bd = rd_box_at(w->doc, bid);
-        if (bd == NULL || bd->position != CSS_POS_STICKY) continue;
-        double inset = (bd->inset_top != PV_LEN_UNSET && bd->inset_top != CSS_LEN_AUTO)
-                     ? (double)bd->inset_top : 0.0;
-        double natural_y = origin + Lp->positioned[i].y;
-        double sticky_y = content_top + inset;
-        if (natural_y < sticky_y) {
-            if (!undo.pos_saved) {
-                for (size_t q = 0; q < Lp->npositioned; ++q) undo.pos_y[q] = Lp->positioned[q].y;
-                undo.pos_saved = 1;
-            }
-            Lp->positioned[i].y = sticky_y - origin;
-        }
-    }
-    /* R6: sticky positioning for IN-FLOW boxes — compute a viewport-relative
-     * sticky offset per box and apply it to the box's rows so the row paint
-     * loop paints them at the clamped (viewport-stuck) Y instead of the
-     * natural in-flow Y. The box loop below also creates a local copy of
-     * the rc_box with adjusted top so the box decoration shifts too.
-     * offset_by_bid[bid] = sticky Y delta in px, 0 = no adjustment needed. */
-    double *sticky_off = NULL;
-    size_t nbox_total = rd_box_count(w->doc);
-    if (nbox_total > 0) {
-        sticky_off = (double *)calloc(nbox_total, sizeof(double));
-        if (sticky_off) {
-            for (size_t i = 0; i < Lp->nbox; ++i) {
-                int bid = Lp->boxes[i].block_id;
-                if (bid < 0) continue;
-                const pv_box_def *bd = rd_box_at(w->doc, bid);
-                if (bd == NULL || bd->position != CSS_POS_STICKY) continue;
-                double inset = (bd->inset_top != PV_LEN_UNSET && bd->inset_top != CSS_LEN_AUTO)
-                             ? (double)bd->inset_top : 0.0;
-                double natural_y = Lp->boxes[i].top - w->scroll;  /* screen-space */
-                double target_y = inset;  /* viewport-relative target */
-                if (natural_y < target_y)
-                    sticky_off[bid] = target_y - natural_y;
-            }
-            /* Apply sticky offsets to row positions (saved first: the layout is retained) */
-            for (size_t i = 0; i < Lp->nrow && undo.row_top == NULL; ++i) {
-                int bid = row_owner_block_id(Lp, &Lp->rows[i]);
-                if (bid >= 0 && (size_t)bid < nbox_total && sticky_off[bid] != 0.0) {
-                    undo.row_top = (double *)malloc(Lp->nrow * sizeof *undo.row_top);
-                    if (undo.row_top != NULL)
-                        for (size_t q = 0; q < Lp->nrow; ++q) undo.row_top[q] = Lp->rows[q].top;
-                }
-            }
-            for (size_t i = 0; i < Lp->nrow; ++i) {
-                int bid = row_owner_block_id(Lp, &Lp->rows[i]);
-                if (bid >= 0 && (size_t)bid < nbox_total && sticky_off[bid] != 0.0)
-                    Lp->rows[i].top += sticky_off[bid];
-            }
-        }
-    }
 
     /* Stage 2, negative z-index PAINTS FIRST: CSS 2.1 App E layer 1 (NEG_Z)
      * precedes the in-flow BLOCK/FLOAT/INLINE layers, so an overlapping in-flow
@@ -916,7 +863,7 @@ void paint_structured(cairo_t *cr, browser_window *w, double content_top,
     }
 
     screen_flow_ctx sfc = { cr, w, Lp, origin, left, content_top, content_h, content_w,
-                            sticky_off, nbox_total, NULL, NULL, NULL, NULL, NULL, 0 };
+                            rd_box_count(w->doc), NULL, NULL, NULL, NULL, NULL, 0 };
     void *flow_index = NULL;
     if (Lp->ndefer > 0) flow_index_build(&sfc, &flow_index);
     double prof_i0 = gui_prof_now_ms();
@@ -933,8 +880,7 @@ void paint_structured(cairo_t *cr, browser_window *w, double content_top,
                            (double)w->width, paint_screen_deferred, &sfc);
     gui_prof_log("paint_positioned", gui_prof_now_ms() - prof_i1);
     flow_index_free(&flow_index);
-    free(sticky_off);
-    frame_undo_restore(Lp, &undo);
+    for (size_t i = 0; i < Lp->nbox; ++i) Lp->boxes[i].canvas_done = 0;
     w->pin_dy = 0.0;
     if (owned) rc_free(&Lown);
 }

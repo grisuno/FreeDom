@@ -17,8 +17,10 @@ flowchart LR
     n_src_svg_paint_c__svp_draw(["svp_draw"])
     n_src_svg_paint_c__svp_draw_ex(["svp_draw_ex"])
     n_src_svg_paint_c__svp_draw_images(["svp_draw_images"])
+    n_src_svg_render_c__sv_fit["svg_render.sv_fit"]
     n_src_svg_paint_c__svp_draw --> n_src_svg_paint_c__svp_draw_ex
     n_src_svg_paint_c__svp_draw_ex --> n_src_svg_paint_c__svp_draw_images
+    n_src_svg_paint_c__svp_draw_images -.-> n_src_svg_render_c__sv_fit
 ```
 
 ## Functions
@@ -116,6 +118,8 @@ Only the confined worker passes one: decoding hostile pixels is not the trusted 
 | `ctx` | `void *` |  |  |
 
 > **Inherited:** Documentation from [`svp_draw_images`](#svp_draw_images) (include/svg_paint.h:45).
+
+*Calls:* [`sv_fit`](src.svg_render.c.md#sv_fit)
 
 *Called by:* [`svp_draw_ex`](#svp_draw_ex)
 

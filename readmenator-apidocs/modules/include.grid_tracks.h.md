@@ -98,6 +98,8 @@ Measuring is what costs, so the caller asks first.
 
 **Returns:** `unsigned`
 
+*Called by:* [`grid_solve_columns`](gui.bui_minsize.c.md#grid_solve_columns)
+
 ---
 
 <a id="gtk_columns"></a>
@@ -133,5 +135,7 @@ Widths of `ncols` tracks into col_w and their left edges into col_x.
 | `col_w` | `double *` |  |  |
 
 **Returns:** `double`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_grid_tracks.c.md#llvmfuzzertestoneinput), [`grid_solve_columns`](gui.bui_minsize.c.md#grid_solve_columns)
 
 ---

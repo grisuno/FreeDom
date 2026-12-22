@@ -93,7 +93,7 @@ Browsers run each <script> as a separate program, so the worker evaluates them o
 
 **Returns:** `&&`
 
-*Called by:* [`dom_get_attribute`](src.dom.c.md#dom_get_attribute), [`hp_extract_script_list`](#hp_extract_script_list), [`in_closed_details_subtree`](src.page_view.c.md#in_closed_details_subtree), [`in_hidden_subtree`](src.page_view.c.md#in_hidden_subtree)
+*Called by:* [`dom_get_attribute`](src.dom.c.md#dom_get_attribute), [`hp_extract_script_list`](#hp_extract_script_list), [`in_closed_details_subtree`](src.page_view.c.md#in_closed_details_subtree)
 
 ---
 

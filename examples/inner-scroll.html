@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Inner scroll containers</title>
+<style>
+body { margin: 0; font: 16px/24px sans-serif; }
+.list { margin: 20px; width: 300px; height: 200px; overflow: auto; border: 2px solid #336; }
+.item { padding: 8px 12px; background: #eef; border-bottom: 1px solid #99c; }
+.item:nth-child(even) { background: #fff; }
+.inner { height: 80px; overflow-y: scroll; background: #ffe; }
+.pin { position: absolute; right: 4px; top: 4px; background: #c33; color: #fff; }
+.rel { position: relative; }
+.modal { position: fixed; left: 380px; top: 20px; width: 260px; height: 200px; overflow: auto;
+         background: #efe; border: 2px solid #363; }
+.after { margin: 20px; height: 1400px; background: #ddd; }
+</style>
+<div class="list" id="list">
+<div class="item">Row 1 <a href="#one">link one</a></div><div class="item rel">Row 2<span class="pin">pin</span></div>
+<div class="item inner">In 1<br>In 2<br>In 3<br>In 4<br>In 5<br>In 6</div>
+<div class="item">Row 4</div><div class="item">Row 5</div><div class="item">Row 6</div>
+<div class="item">Row 7 <a href="#seven">link seven</a></div><div class="item">Row 8</div><div class="item">Row 9</div>
+</div>
+<div class="modal"><p>Modal 1</p><p>Modal 2</p><p>Modal 3</p><p>Modal 4</p><p>Modal 5</p><p>Modal 6</p><p>Modal end</p></div>
+<div class="after">After the list</div>

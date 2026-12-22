@@ -253,6 +253,25 @@ instalada que tenga el glifo (CSS Fonts 4 §5, *system font fallback*).
   rápido es byte-idéntico al de antes.
 
 
+### 8b. Presentación emoji (tanda 156)
+
+Una fuente de texto (DejaVu, Noto Sans Symbols) tiene muchos emoji en blanco y negro; Firefox los
+pinta en color cuando el carácter pide presentación emoji (UTS #51, CSS Fonts 4 §5.3).
+
+- `tsh_segment` pregunta `cover(cp | TSH_COVER_EMOJI, ctx)` cuando el carácter pide color: tiene
+  `Emoji_Presentation` y no lo sigue U+FE0E, o lo sigue U+FE0F. En los demás, `cover(cp, ctx)`.
+- Lo que viene tras un ZWJ dentro de un tramo emoji se queda en ese tramo: la secuencia es un glifo.
+- `TSH_COVER_EMOJI`: gana la cara pedida si es una fuente en color (Twemoji de autor); si no, la
+  fuente de emoji en color instalada; si no hay o no tiene el glifo, el camino normal.
+- **Dado** `✅ ⚠️ ⚠ ✅︎` **entonces** los dos primeros en color y los dos últimos como texto.
+- La tabla (`src/emoji_pres.inc`) se genera con `make emoji-table`.
+
+### 8c. Qué cara de fallback
+
+La elección es la de `FcFontMatch` entre los patrones completos de las fuentes que tienen el carácter
+(prestados de `FcConfigGetFonts`). Un listado por propiedades (`FcFontList`) pierde las que no se
+piden y cambiaba la elección: el cingalés y el etíope salían en una cara mala.
+
 ## 9. Glifo PUA sin cara (tanda 54)
 
 - **Dado** un code point del Private Use Area (U+E000-F8FF, planos 15/16) que ninguna cara instalada ni registrada cubre (la icon font de la pagina no se cargo: hosts sin confianza, o fallo de fetch),
@@ -260,3 +279,16 @@ instalada que tenga el glifo (CSS Fonts 4 §5, *system font fallback*).
 - **Entonces** no se tinta nada (los navegadores dejan el PUA en blanco; el cuadro `.notdef` de Slashdot tapaba "Stories"/"Polls") y el avance del lapiz se conserva (el `width:1em` del autor sigue valiendo).
 - Un PUA **nunca** cae al fallback de fontconfig: los codepoints PUA no tienen significado fuera de la fuente de la pagina, y un glifo ajeno (Material Icons, Unifont) pinta un icono equivocado y filtra que fuentes tiene instaladas el usuario. Solo la cara registrada por `@font-face` (primaria) los cubre.
 - Fuera de alcance: caracteres NO-PUA sin cara siguen mostrando `.notdef` (como Firefox).
+
+## Estilos sintéticos y cara más cercana (tanda 145c)
+
+- Dada una familia web con una sola cara 400, cuando el texto pide negrita, entonces se usa ESA cara engrosada
+  (`font-synthesis:auto`), nunca otra familia; cada glifo suma px/48 de avance, como mide Firefox.
+- Dada una cursiva sin cara itálica, entonces se inclina 14° con la matriz de la fuente. La oblicua de Cairo
+  recorta el último glifo.
+- Una cara ya es negrita con peso ≥ 600: el de su instancia si es variable, si no el de OS/2. En una fuente variable
+  del sistema OS/2 describe la instancia por defecto y hay que preguntar a los ejes (`instance_weight`).
+- Las fuentes de color no se sintetizan.
+- Para un carácter de Asia oriental sin glifo se prueba antes la familia CJK (`cjk_family`).
+
+Abierto: el alto de línea no cuenta la fuente de respaldo (CJK: 23 px, Firefox 24).

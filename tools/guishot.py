@@ -49,6 +49,43 @@ def xdo(env, *args):
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def drag(xenv, spec):
+    x1, y1, x2, y2 = (int(v) for v in spec.split(","))
+    xdo(xenv, "mousemove", str(x1), str(y1))
+    time.sleep(0.3)
+    xdo(xenv, "mousedown", "1")
+    for k in range(1, 11):
+        xdo(xenv, "mousemove", str(x1 + (x2 - x1) * k // 10), str(y1 + (y2 - y1) * k // 10))
+        time.sleep(0.05)
+    xdo(xenv, "mouseup", "1")
+    time.sleep(0.5)
+
+
+def act(xenv, spec):
+    """One step of --act."""
+    kind, _, arg = spec.partition(":")
+    if kind == "drag":
+        drag(xenv, arg)
+    elif kind == "wait":
+        time.sleep(float(arg))
+    elif kind == "shot":
+        subprocess.run(["import", "-window", "root", arg], env=xenv, check=False)
+    elif kind == "keys":
+        xdo(xenv, "key", "--delay", str(KEY_DELAY_MS), *arg.split(","))
+    elif kind == "type":
+        xdo(xenv, "type", "--delay", str(KEY_DELAY_MS), arg)
+    elif kind in ("click", "rclick", "dbl", "tri", "move"):
+        x, y = arg.split(",")
+        xdo(xenv, "mousemove", x, y)
+        time.sleep(0.3)
+        times = {"move": 0, "dbl": 2, "tri": 3}.get(kind, 1)
+        if times:
+            xdo(xenv, "click", "--repeat", str(times), "--delay", "80", "3" if kind == "rclick" else "1")
+    else:
+        raise SystemExit("guishot: unknown action " + spec)
+    time.sleep(0.6)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", default="build/freedom")
@@ -63,6 +100,16 @@ def main():
                     help="reload the first tab after --wait (content scripts an extension registers at start-up)")
     ap.add_argument("--click", action="append", default=[],
                     help="X,Y: left click there after the pages loaded (repeatable, in order)")
+    ap.add_argument("--keys", action="append", default=[],
+                    help="after the clicks: text to type, or key names when it starts with '=' (=Tab,Return); repeatable, in order")
+    ap.add_argument("--drag", action="append", default=[],
+                    help="X1,Y1,X2,Y2: left-button drag after the wheel (repeatable); --rootshot is taken again after it")
+    ap.add_argument("--wheel", action="append", default=[],
+                    help="X,Y,N: N wheel notches down there (up when negative) after the clicks (repeatable)")
+    ap.add_argument("--act", action="append", default=[],
+                    help="one more action after all the others, in order: click:X,Y rclick:X,Y dbl:X,Y tri:X,Y "
+                         "move:X,Y drag:X1,Y1,X2,Y2 keys:ctrl+c,Return type:TEXT wait:SECONDS "
+                         "shot:PATH (the nested screen, now)")
     ap.add_argument("--rootshot", default=None,
                     help="also save the whole nested screen here before the clicks (to find click targets)")
     ap.add_argument("urls", nargs="+")
@@ -97,7 +144,7 @@ def main():
         proc = subprocess.Popen([os.path.abspath(a.bin), a.urls[0]], env=renv, cwd=a.cwd,
                                 stdout=subprocess.DEVNULL, stderr=errf)
         time.sleep(a.wait)
-        xdo(xenv, "mousemove", "650", "450")
+        xdo(xenv, "mousemove", "650", "700" if a.wheel else "450")
         if a.reload:
             xdo(xenv, "key", "F5")
             time.sleep(a.wait)
@@ -117,6 +164,24 @@ def main():
             xdo(xenv, "mousemove", x, y)
             xdo(xenv, "click", "1")
             time.sleep(a.wait / 2)
+        for spec in a.keys:
+            if spec.startswith("="):
+                xdo(xenv, "key", "--delay", str(KEY_DELAY_MS), *spec[1:].split(","))
+            else:
+                xdo(xenv, "type", "--delay", str(KEY_DELAY_MS), spec)
+            time.sleep(1.0)
+        for spec in a.wheel:
+            x, y, n = (int(v) for v in spec.split(","))
+            xdo(xenv, "mousemove", str(x), str(y))
+            for _ in range(abs(n)):
+                xdo(xenv, "click", "5" if n > 0 else "4")
+                time.sleep(0.3)
+        for spec in a.drag:
+            drag(xenv, spec)
+            if a.rootshot:
+                subprocess.run(["import", "-window", "root", a.rootshot], env=xenv, check=False)
+        for spec in a.act:
+            act(xenv, spec)
         # The painter writes at most one shot every 3 s: one scroll notch down and back up
         # forces two fresh frames of the settled first tab.
         xdo(xenv, "mousemove", "650", "450")

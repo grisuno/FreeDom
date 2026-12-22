@@ -1,10 +1,10 @@
 # `gui/bui_keys.c`
 
-> Source: [gui/bui_keys.c:1](../../gui/bui_keys.c#L1) | language `c` | coverage 46.2% | [API index](../index.md)
+> Source: [gui/bui_keys.c:1](../../gui/bui_keys.c#L1) | language `c` | coverage 65.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`control`](#control), [`freebug_copy_console`](#freebug_copy_console), [`loop`](#loop), [`dispatch_js_event`](#dispatch_js_event), [`dispatch_mouse_release`](#dispatch_mouse_release), [`fip_open_bar`](#fip_open_bar), [`fip_close_bar`](#fip_close_bar), [`fip_click`](#fip_click), [`fip_hot_at`](#fip_hot_at), [`page_key_default`](#page_key_default), [`key_repeat_fire`](#key_repeat_fire)
+- **Functions:** [`control`](#control), [`freebug_copy_console`](#freebug_copy_console), [`loop`](#loop), [`clipboard_copy`](#clipboard_copy), [`clipboard_set`](#clipboard_set), [`clipboard_from_page`](#clipboard_from_page), [`clipboard_cut`](#clipboard_cut), [`key_sym_to_js_key`](#key_sym_to_js_key), [`key_sym_to_keycode`](#key_sym_to_keycode), [`dispatch_js_event`](#dispatch_js_event), [`dispatch_mouse_release`](#dispatch_mouse_release), [`fip_open_bar`](#fip_open_bar), [`fip_close_bar`](#fip_close_bar), [`fip_click`](#fip_click), [`fip_hot_at`](#fip_hot_at), [`page_key_default`](#page_key_default), [`dispatch_key`](#dispatch_key), [`key_repeat_fire`](#key_repeat_fire)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -13,6 +13,10 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_gui_bui_keys_c__clipboard_copy(["clipboard_copy"])
+    n_gui_bui_keys_c__clipboard_set(["clipboard_set"])
+    n_gui_bui_keys_c__clipboard_from_page(["clipboard_from_page"])
+    n_gui_bui_keys_c__clipboard_cut(["clipboard_cut"])
     n_gui_bui_keys_c__fip_click(["fip_click"])
     n_gui_bui_keys_c__fip_close_bar(["fip_close_bar"])
     n_gui_bui_keys_c__page_key_default(["page_key_default"])
@@ -23,21 +27,21 @@ flowchart LR
     n_gui_bui_shared_h__con_overflow["bui_shared.con_overflow"]
     n_gui_bui_shared_h__now_ms["bui_shared.now_ms"]
     n_include_freebug_h__truncated["freebug.truncated"]
+    n_gui_bui_shared_h__field_focused["bui_shared.field_focused"]
+    n_gui_bui_shared_h__field_selected["bui_shared.field_selected"]
+    n_gui_bui_shared_h__settings_field["bui_shared.settings_field"]
+    n_gui_bui_shared_h__textsel_text["bui_shared.textsel_text"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_gui_bui_shared_h__field_cut["bui_shared.field_cut"]
     n_gui_bui_shared_h__input_post["bui_shared.input_post"]
     n_gui_bui_keys_c__dispatch_mouse_release(["dispatch_mouse_release"])
     n_gui_bui_shared_h__input_pump["bui_shared.input_pump"]
     n_gui_bui_keys_c__fip_open_bar(["fip_open_bar"])
     n_gui_bui_shared_h__redraw["bui_shared.redraw"]
     n_gui_bui_shared_h__fip_clear_hits["bui_shared.fip_clear_hits"]
-    n_src_chrome_layout_c__chl_findbar_compute["chrome_layout.chl_findbar_compute"]
-    n_src_chrome_layout_c__chl_findbar_hit["chrome_layout.chl_findbar_hit"]
-    n_gui_bui_keys_c__fip_hot_at(["fip_hot_at"])
-    n_gui_bui_hit_c__node_at_point["bui_hit.node_at_point"]
-    n_gui_bui_shared_h__scroll_animate_to["bui_shared.scroll_animate_to"]
-    n_gui_bui_shared_h__scroll_goal["bui_shared.scroll_goal"]
-    n_gui_bui_shared_h__scroll_line_px["bui_shared.scroll_line_px"]
-    n_gui_bui_shared_h__video_position_s["bui_shared.video_position_s"]
-    n_gui_bui_shared_h__video_seek_to["bui_shared.video_seek_to"]
+    n_gui_bui_keys_c__clipboard_copy --> n_gui_bui_keys_c__clipboard_set
+    n_gui_bui_keys_c__clipboard_from_page --> n_gui_bui_keys_c__clipboard_set
+    n_gui_bui_keys_c__clipboard_cut --> n_gui_bui_keys_c__clipboard_copy
     n_gui_bui_keys_c__fip_click --> n_gui_bui_keys_c__fip_close_bar
     n_gui_bui_keys_c__page_key_default --> n_gui_bui_keys_c__dispatch_js_event
     n_gui_bui_keys_c__freebug_copy_console -.-> n_gui_bui_shared_h__con_at
@@ -45,23 +49,20 @@ flowchart LR
     n_gui_bui_keys_c__freebug_copy_console -.-> n_gui_bui_shared_h__con_overflow
     n_gui_bui_keys_c__freebug_copy_console -.-> n_gui_bui_shared_h__now_ms
     n_gui_bui_keys_c__freebug_copy_console -.-> n_include_freebug_h__truncated
+    n_gui_bui_keys_c__clipboard_copy -.-> n_gui_bui_shared_h__field_focused
+    n_gui_bui_keys_c__clipboard_copy -.-> n_gui_bui_shared_h__field_selected
+    n_gui_bui_keys_c__clipboard_copy -.-> n_gui_bui_shared_h__settings_field
+    n_gui_bui_keys_c__clipboard_copy -.-> n_gui_bui_shared_h__textsel_text
+    n_gui_bui_keys_c__clipboard_copy -.-> n_src_wamr_glue_c__memcpy
+    n_gui_bui_keys_c__clipboard_from_page -.-> n_gui_bui_shared_h__now_ms
+    n_gui_bui_keys_c__clipboard_cut -.-> n_gui_bui_shared_h__field_cut
+    n_gui_bui_keys_c__clipboard_cut -.-> n_gui_bui_shared_h__settings_field
     n_gui_bui_keys_c__dispatch_js_event -.-> n_gui_bui_shared_h__input_post
     n_gui_bui_keys_c__dispatch_mouse_release -.-> n_gui_bui_shared_h__input_pump
     n_gui_bui_keys_c__fip_open_bar -.-> n_gui_bui_shared_h__redraw
     n_gui_bui_keys_c__fip_close_bar -.-> n_gui_bui_shared_h__fip_clear_hits
     n_gui_bui_keys_c__fip_close_bar -.-> n_gui_bui_shared_h__redraw
     n_gui_bui_keys_c__fip_click -.-> n_gui_bui_shared_h__redraw
-    n_gui_bui_keys_c__fip_click -.-> n_src_chrome_layout_c__chl_findbar_compute
-    n_gui_bui_keys_c__fip_click -.-> n_src_chrome_layout_c__chl_findbar_hit
-    n_gui_bui_keys_c__fip_hot_at -.-> n_src_chrome_layout_c__chl_findbar_compute
-    n_gui_bui_keys_c__fip_hot_at -.-> n_src_chrome_layout_c__chl_findbar_hit
-    n_gui_bui_keys_c__page_key_default -.-> n_gui_bui_hit_c__node_at_point
-    n_gui_bui_keys_c__page_key_default -.-> n_gui_bui_shared_h__redraw
-    n_gui_bui_keys_c__page_key_default -.-> n_gui_bui_shared_h__scroll_animate_to
-    n_gui_bui_keys_c__page_key_default -.-> n_gui_bui_shared_h__scroll_goal
-    n_gui_bui_keys_c__page_key_default -.-> n_gui_bui_shared_h__scroll_line_px
-    n_gui_bui_keys_c__page_key_default -.-> n_gui_bui_shared_h__video_position_s
-    n_gui_bui_keys_c__page_key_default -.-> n_gui_bui_shared_h__video_seek_to
 ```
 
 ## Functions
@@ -131,11 +132,153 @@ The format matches print_console in freedom.c. Called from the Copy button in th
 
 ---
 
+<a id="clipboard_copy"></a>
+
+### `clipboard_copy`
+
+`function` | [gui/bui_keys.c:304](../../gui/bui_keys.c#L304)
+
+```c
+void clipboard_copy(browser_window *w)
+```
+
+Ctrl+C: copy the focused field's text (or, with nothing focused, the page address) to the clipboard by owning a wl_data_source that serves it on demand.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+
+*Calls:* [`clipboard_set`](#clipboard_set), [`field_focused`](gui.bui_shared.h.md#field_focused), [`field_selected`](gui.bui_shared.h.md#field_selected), [`settings_field`](gui.bui_shared.h.md#settings_field), [`textsel_text`](gui.bui_shared.h.md#textsel_text), [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`clipboard_cut`](#clipboard_cut)
+
+---
+
+<a id="clipboard_set"></a>
+
+### `clipboard_set`
+
+`function` | [gui/bui_keys.c:334](../../gui/bui_keys.c#L334)
+
+```c
+void clipboard_set(browser_window *w, const char *text)
+```
+
+Owns the clipboard with a copy of text.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+| `text` | `char *` |  |  |
+
+*Called by:* [`clipboard_copy`](#clipboard_copy), [`clipboard_from_page`](#clipboard_from_page)
+
+---
+
+<a id="clipboard_from_page"></a>
+
+### `clipboard_from_page`
+
+`function` | [gui/bui_keys.c:352](../../gui/bui_keys.c#L352)
+
+```c
+void clipboard_from_page(browser_window *w, const tab_page *page)
+```
+
+What a page (or a frame, or an extension popup) on screen asked to copy: only right after the user pressed something in it, whatever its worker says (spec/js_clipboard.md).
+
+The last one wins.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+| `page` | `tab_page *` |  |  |
+
+*Calls:* [`clipboard_set`](#clipboard_set), [`now_ms`](gui.bui_shared.h.md#now_ms)
+
+---
+
+<a id="clipboard_cut"></a>
+
+### `clipboard_cut`
+
+`function` | [gui/bui_keys.c:362](../../gui/bui_keys.c#L362)
+
+```c
+void clipboard_cut(browser_window *w)
+```
+
+Copies the selection of the focused field, or of the URL bar, and removes it.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+
+*Calls:* [`clipboard_copy`](#clipboard_copy), [`field_cut`](gui.bui_shared.h.md#field_cut), [`settings_field`](gui.bui_shared.h.md#settings_field)
+
+---
+
+<a id="key_sym_to_js_key"></a>
+
+### `key_sym_to_js_key`
+
+`function` `const` | [gui/bui_keys.c:407](../../gui/bui_keys.c#L407)
+
+```c
+const char *key_sym_to_js_key(xkb_keysym_t sym)
+```
+
+Maps an xkb keysym to a JS event.key string.
+
+Returns NULL for printable chars (the utf8 bytes should be used as the key).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sym` | `xkb_keysym_t` |  |  |
+
+**Returns:** `char *`
+
+---
+
+<a id="key_sym_to_keycode"></a>
+
+### `key_sym_to_keycode`
+
+`function` | [gui/bui_keys.c:434](../../gui/bui_keys.c#L434)
+
+```c
+int key_sym_to_keycode(xkb_keysym_t sym)
+```
+
+Maps an xkb keysym to a JS keyCode number.
+
+For printable ASCII, returns the ASCII value; for special keys, returns the standard JS keyCode.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sym` | `xkb_keysym_t` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="dispatch_js_event"></a>
 
 ### `dispatch_js_event`
 
-`function` | [gui/bui_keys.c:407](../../gui/bui_keys.c#L407)
+`function` | [gui/bui_keys.c:464](../../gui/bui_keys.c#L464)
 
 ```c
 void dispatch_js_event(browser_window *w, dom_node_id node_id, const char *event_type, const char *key, int key_code, const char *value)
@@ -164,7 +307,7 @@ Queues a DOM event for node_id (spec/input_queue.md); value is the control's tex
 
 ### `dispatch_mouse_release`
 
-`function` | [gui/bui_keys.c:448](../../gui/bui_keys.c#L448)
+`function` | [gui/bui_keys.c:505](../../gui/bui_keys.c#L505)
 
 ```c
 void dispatch_mouse_release(browser_window *w, dom_node_id node_id, int client_x, int client_y)
@@ -187,7 +330,7 @@ void dispatch_mouse_release(browser_window *w, dom_node_id node_id, int client_x
 
 ### `fip_open_bar`
 
-`function` | [gui/bui_keys.c:467](../../gui/bui_keys.c#L467)
+`function` | [gui/bui_keys.c:524](../../gui/bui_keys.c#L524)
 
 ```c
 void fip_open_bar(browser_window *w)
@@ -209,7 +352,7 @@ Ctrl+F: opens the bar (or refocuses it) with the last query selected.
 
 ### `fip_close_bar`
 
-`function` | [gui/bui_keys.c:478](../../gui/bui_keys.c#L478)
+`function` | [gui/bui_keys.c:535](../../gui/bui_keys.c#L535)
 
 ```c
 void fip_close_bar(browser_window *w)
@@ -231,7 +374,7 @@ void fip_close_bar(browser_window *w)
 
 ### `fip_click`
 
-`function` | [gui/bui_keys.c:548](../../gui/bui_keys.c#L548)
+`function` | [gui/bui_keys.c:605](../../gui/bui_keys.c#L605)
 
 ```c
 int fip_click(browser_window *w, double x, double y)
@@ -259,7 +402,7 @@ Returns 1 when the bar took it.
 
 ### `fip_hot_at`
 
-`function` | [gui/bui_keys.c:563](../../gui/bui_keys.c#L563)
+`function` | [gui/bui_keys.c:620](../../gui/bui_keys.c#L620)
 
 ```c
 chl_find_part fip_hot_at(const browser_window *w, double x, double y)
@@ -277,13 +420,15 @@ chl_find_part fip_hot_at(const browser_window *w, double x, double y)
 
 *Calls:* [`chl_findbar_compute`](src.chrome_layout.c.md#chl_findbar_compute), [`chl_findbar_hit`](src.chrome_layout.c.md#chl_findbar_hit)
 
+*Called by:* [`pagemenu_open`](gui.bui_pagemenu.c.md#pagemenu_open)
+
 ---
 
 <a id="page_key_default"></a>
 
 ### `page_key_default`
 
-`function` | [gui/bui_keys.c:571](../../gui/bui_keys.c#L571)
+`function` | [gui/bui_keys.c:628](../../gui/bui_keys.c#L628)
 
 ```c
 void page_key_default(browser_window *w, xkb_keysym_t sym)
@@ -298,7 +443,33 @@ What a key does when no control of the window and no handler of the page took it
 | `w` | `browser_window *` |  |  |
 | `sym` | `xkb_keysym_t` |  |  |
 
-*Calls:* [`node_at_point`](gui.bui_hit.c.md#node_at_point), [`dispatch_js_event`](#dispatch_js_event), [`redraw`](gui.bui_shared.h.md#redraw), [`scroll_animate_to`](gui.bui_shared.h.md#scroll_animate_to), [`scroll_goal`](gui.bui_shared.h.md#scroll_goal), [`scroll_line_px`](gui.bui_shared.h.md#scroll_line_px), [`video_position_s`](gui.bui_shared.h.md#video_position_s), [`video_seek_to`](gui.bui_shared.h.md#video_seek_to), [`video_toggle_pause`](gui.bui_shared.h.md#video_toggle_pause), [`vcl_hit`](src.video_controls.c.md#vcl_hit)
+*Calls:* [`node_at_point`](gui.bui_hit.c.md#node_at_point), [`dispatch_js_event`](#dispatch_js_event), [`redraw`](gui.bui_shared.h.md#redraw), [`scroll_animate_to`](gui.bui_shared.h.md#scroll_animate_to), [`scroll_goal`](gui.bui_shared.h.md#scroll_goal), [`scroll_line_px`](gui.bui_shared.h.md#scroll_line_px), [`select_open_focused`](gui.bui_shared.h.md#select_open_focused), [`video_position_s`](gui.bui_shared.h.md#video_position_s), [`video_seek_to`](gui.bui_shared.h.md#video_seek_to), [`video_toggle_pause`](gui.bui_shared.h.md#video_toggle_pause), [`vcl_hit`](src.video_controls.c.md#vcl_hit)
+
+---
+
+<a id="dispatch_key"></a>
+
+### `dispatch_key`
+
+`function` | [gui/bui_keys.c:701](../../gui/bui_keys.c#L701)
+
+```c
+void dispatch_key(browser_window *w, dom_node_id nid, const char *key, int key_code, const char *text)
+```
+
+A key in a control the window edits: `text` is the control's value after it (NULL = unchanged).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+| `nid` | `dom_node_id` |  |  |
+| `key` | `char *` |  |  |
+| `key_code` | `int` |  |  |
+| `text` | `char *` |  |  |
+
+*Calls:* [`input_post`](gui.bui_shared.h.md#input_post)
 
 ---
 
@@ -306,7 +477,7 @@ What a key does when no control of the window and no handler of the page took it
 
 ### `key_repeat_fire`
 
-`function` | [gui/bui_keys.c:1142](../../gui/bui_keys.c#L1142)
+`function` | [gui/bui_keys.c:1209](../../gui/bui_keys.c#L1209)
 
 ```c
 void key_repeat_fire(browser_window *w)

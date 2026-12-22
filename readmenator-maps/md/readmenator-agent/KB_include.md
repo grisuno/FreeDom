@@ -1,5 +1,5 @@
-# Subsystem: include (page 1 of 9)
-Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB_include_p3.md](KB_include_p3.md), [KB_include_p4.md](KB_include_p4.md), [KB_include_p5.md](KB_include_p5.md), [KB_include_p6.md](KB_include_p6.md), [KB_include_p7.md](KB_include_p7.md), [KB_include_p8.md](KB_include_p8.md), [KB_include_p9.md](KB_include_p9.md)
+# Subsystem: include (page 1 of 11)
+Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB_include_p3.md](KB_include_p3.md), [KB_include_p4.md](KB_include_p4.md), [KB_include_p5.md](KB_include_p5.md), [KB_include_p6.md](KB_include_p6.md), [KB_include_p7.md](KB_include_p7.md), [KB_include_p8.md](KB_include_p8.md), [KB_include_p9.md](KB_include_p9.md), [KB_include_p10.md](KB_include_p10.md), [KB_include_p11.md](KB_include_p11.md)
 
 ## include/about_page.h
 - Doc: ab_query_len: Classifies url (case-insensitive name).
@@ -124,6 +124,18 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `FREEDOM_BLOCK_FLOW_H` (macro, line 11) `#define FREEDOM_BLOCK_FLOW_H`
 - Imported by: `gui/bui_window.h`, `src/block_flow.c`, `tests/test_block_flow.c`
 
+## include/border_collapse.h
+- Doc: conflict resolution of the collapsing border model (CSS 2.1 17.6.2).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `bcl_side` (struct, line 21)
+  - `bcl_cell` (struct, line 27)
+  - `bcl_resolve` (function, line 38) `int bcl_resolve(bcl_cell *cells, size_t n, const bcl_side *rows, int nrows, int ncols, const bcl_side table[4]);`
+  - `BORDER_COLLAPSE_H` (macro, line 7) `#define BORDER_COLLAPSE_H`
+  - `BCL_MAX_SLOTS` (macro, line 19) `#define BCL_MAX_SLOTS`
+- Imported by: `fuzz/fuzz_border_collapse.c`, `src/border_collapse.c`, `src/pv_collapse.c`, `tests/test_border_collapse.c`
+
 ## include/box_blur.h
 - Doc: Gaussian blur of an 8-bit alpha mask by three box passes per axis (spec/box_blur.md).
 - Layer: utility
@@ -137,12 +149,13 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Imported by: `fuzz/fuzz_box_blur.c`, `gui/bui_window.h`, `src/box_blur.c`, `tests/test_box_blur.c`
 
 ## include/box_hit.h
-- Doc: h: box_hit -- which element a point targets when no text fragment is under it (spec/box_hit.md).
+- Doc: bh_pick_rect: bh_pick, but a box never loses to one of its own ancestors: a child overflowing a...
 - Layer: utility
 - Language: h
 - Symbols:
   - `bh_rect` (struct, line 17)
   - `h` (type_alias, line 16) `typedef struct bh_rect { double x, y, w, h;`
+  - `bh_pick_rect` (function, line 36) `const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py, const int *parent, size_t nparent);`
   - `FREEDOM_BOX_HIT_H` (macro, line 2) `#define FREEDOM_BOX_HIT_H`
 - Depends on: `include/dom.h`
 - Imported by: `fuzz/fuzz_box_hit.c`, `gui/bui_window.h`, `src/box_hit.c`, `tests/test_box_hit.c`
@@ -188,32 +201,34 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Imported by: `gui/bui_mask_img.c`, `gui/bui_window.h`, `include/box_tree.h`, `src/box_style.c`, `src/box_tree.c`, `src/dom_debug.c`, `src/page_view_internal.h`, `src/render_doc.c`, `tests/test_box_style.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
 
 ## include/box_tree.h
-- Doc: bt_positioned: Stage 2: one positioned box in the final paint order.
+- Doc: bt_size: 0 (the zero-init default) is START, matching the layout's behaviour before this field...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `bt_node` (struct, line 67)
-  - `bt_positioned` (struct, line 153)
-  - `bt_status` (enum, line 160)
-  - `display` (type_alias, line 66) `typedef struct bt_node { bx_display display;`
-  - `box_index` (type_alias, line 153) `typedef struct bt_positioned { size_t box_index;`
+  - `bt_size` (struct, line 68)
+  - `bt_node` (struct, line 74)
+  - `bt_positioned` (struct, line 167)
+  - `bt_status` (enum, line 174)
+  - `set` (type_alias, line 68) `typedef struct bt_size { int set;`
+  - `display` (type_alias, line 73) `typedef struct bt_node { bx_display display;`
+  - `box_index` (type_alias, line 167) `typedef struct bt_positioned { size_t box_index;`
   - `closed` (function, line 34) `* fails closed (BT_ERR_RANGE) instead of overflowing the stack. */ #define BT_MAX_DEPTH 64u #define BT_MAX_CHILDREN...`
-  - `one` (function, line 101) `* of forcing them all onto one (flex-wrap);`
-  - `line` (function, line 122) `* its line (already resolved from align-self / the * container's align-items by the caller). */ /* this node as a...`
-  - `node` (function, line 169) `* node (x/y parent-relative, w/h border-box). display:none nodes get a zero rect and * take no space. The caller...`
-  - `bt_abs_auto_shift` (function, line 209) `double bt_abs_auto_shift(double avail, double size, int horizontal);`
-  - `bt_position_of` (function, line 214) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const...`
-  - `flow` (function, line 222) `* position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);`
-  - `bottom` (function, line 229) `* bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in...`
-  - `placed` (function, line 236) `* box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour)....`
-  - `bt_box_hidden` (function, line 254) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);`
-  - `bt_in_subtree` (function, line 260) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);`
-  - `bt_oof_anchor` (function, line 274) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);`
-  - `bt_oof_root` (function, line 275) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);`
-  - `bt_fixed_pinned` (function, line 287) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);`
-  - `insets` (function, line 291) `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
-  - `bt_containing_block` (function, line 301) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...`
-  - `bt_defer_roots` (function, line 324) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...`
+  - `one` (function, line 112) `* of forcing them all onto one (flex-wrap);`
+  - `line` (function, line 133) `* its line (already resolved from align-self / the * container's align-items by the caller). */ /* this node as a...`
+  - `node` (function, line 183) `* node (x/y parent-relative, w/h border-box). display:none nodes get a zero rect and * take no space. The caller...`
+  - `bt_abs_auto_shift` (function, line 223) `double bt_abs_auto_shift(double avail, double size, int horizontal);`
+  - `bt_position_of` (function, line 228) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const...`
+  - `flow` (function, line 236) `* position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);`
+  - `bottom` (function, line 243) `* bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in...`
+  - `placed` (function, line 250) `* box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour)....`
+  - `bt_box_hidden` (function, line 268) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);`
+  - `bt_in_subtree` (function, line 274) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);`
+  - `bt_oof_anchor` (function, line 288) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);`
+  - `bt_oof_root` (function, line 289) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);`
+  - `bt_fixed_pinned` (function, line 301) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);`
+  - `insets` (function, line 305) `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
+  - `bt_containing_block` (function, line 315) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...`
+  - `bt_defer_roots` (function, line 338) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...`
   - `FREEDOM_BOX_TREE_H` (macro, line 2) `#define FREEDOM_BOX_TREE_H`
   - `BT_MAX_DEPTH` (macro, line 35) `#define BT_MAX_DEPTH`
   - `BT_MAX_CHILDREN` (macro, line 36) `#define BT_MAX_CHILDREN`
@@ -238,33 +253,33 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Language: h
 - Symbols:
   - `browser_state` (struct, line 27)
-  - `browser_closed` (struct, line 186)
+  - `browser_closed` (struct, line 190)
   - `browser_status` (enum, line 65)
   - `state` (function, line 76) `* state (frees old history and page buffers). */ browser_status browser_init(browser_state *bs);`
   - `browser_free` (function, line 80) `void browser_free(browser_state *bs);`
   - `browser_set_page` (function, line 85) `* browser_set_page() with the result. */ browser_status browser_navigate(browser_state *bs, const char *url);`
-  - `one` (function, line 104) `* A navigate while pending first aborts the pending one (the new one replaces it);`
-  - `browser_commit_pending` (function, line 107) `void browser_commit_pending(browser_state *bs);`
-  - `browser_abort_pending` (function, line 108) `int browser_abort_pending(browser_state *bs);`
-  - `browser_has_pending` (function, line 109) `int browser_has_pending(const browser_state *bs);`
-  - `browser_entry_doc` (function, line 112) `int browser_entry_doc(const browser_state *bs, size_t pos);`
-  - `browser_doc_index` (function, line 116) `int browser_doc_index(const browser_state *bs);`
-  - `browser_set_entry_scroll` (function, line 122) `void browser_set_entry_scroll(browser_state *bs, double scroll);`
-  - `browser_entry_scroll` (function, line 123) `double browser_entry_scroll(const browser_state *bs);`
-  - `browser_can_back` (function, line 126) `int browser_can_back(const browser_state *bs);`
-  - `browser_can_forward` (function, line 127) `int browser_can_forward(const browser_state *bs);`
-  - `browser_current_url` (function, line 128) `const char *browser_current_url(const browser_state *bs);`
-  - `browser_is_exception` (function, line 131) `int browser_is_exception(const browser_state *bs, const char *host);`
-  - `browser_url_bar_selection` (function, line 163) `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len);`
-  - `browser_url_bar_delete_selection` (function, line 167) `int browser_url_bar_delete_selection(browser_state *bs);`
-  - `copied` (function, line 175) `* copied (truncated to fit) and shown until now_ms reaches the expiry * (now_ms + BROWSER_STATUS_DURATION_MS). A...`
-  - `browser_status_text` (function, line 182) `const char *browser_status_text(const browser_state *bs, uint64_t now_ms);`
-  - `browser_closed_pop` (function, line 197) `int browser_closed_pop(browser_closed *c, char *out, size_t cap);`
+  - `one` (function, line 108) `* A navigate while pending first aborts the pending one (the new one replaces it);`
+  - `browser_commit_pending` (function, line 111) `void browser_commit_pending(browser_state *bs);`
+  - `browser_abort_pending` (function, line 112) `int browser_abort_pending(browser_state *bs);`
+  - `browser_has_pending` (function, line 113) `int browser_has_pending(const browser_state *bs);`
+  - `browser_entry_doc` (function, line 116) `int browser_entry_doc(const browser_state *bs, size_t pos);`
+  - `browser_doc_index` (function, line 120) `int browser_doc_index(const browser_state *bs);`
+  - `browser_set_entry_scroll` (function, line 126) `void browser_set_entry_scroll(browser_state *bs, double scroll);`
+  - `browser_entry_scroll` (function, line 127) `double browser_entry_scroll(const browser_state *bs);`
+  - `browser_can_back` (function, line 130) `int browser_can_back(const browser_state *bs);`
+  - `browser_can_forward` (function, line 131) `int browser_can_forward(const browser_state *bs);`
+  - `browser_current_url` (function, line 132) `const char *browser_current_url(const browser_state *bs);`
+  - `browser_is_exception` (function, line 135) `int browser_is_exception(const browser_state *bs, const char *host);`
+  - `browser_url_bar_selection` (function, line 167) `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len);`
+  - `browser_url_bar_delete_selection` (function, line 171) `int browser_url_bar_delete_selection(browser_state *bs);`
+  - `copied` (function, line 179) `* copied (truncated to fit) and shown until now_ms reaches the expiry * (now_ms + BROWSER_STATUS_DURATION_MS). A...`
+  - `browser_status_text` (function, line 186) `const char *browser_status_text(const browser_state *bs, uint64_t now_ms);`
+  - `browser_closed_pop` (function, line 201) `int browser_closed_pop(browser_closed *c, char *out, size_t cap);`
   - `FREEDOM_BROWSER_H` (macro, line 2) `#define FREEDOM_BROWSER_H`
   - `BROWSER_URL_MAX` (macro, line 21) `#define BROWSER_URL_MAX`
   - `BROWSER_STATUS_MAX` (macro, line 24) `#define BROWSER_STATUS_MAX`
   - `BROWSER_STATUS_DURATION_MS` (macro, line 25) `#define BROWSER_STATUS_DURATION_MS`
-  - `BROWSER_CLOSED_MAX` (macro, line 185) `#define BROWSER_CLOSED_MAX`
+  - `BROWSER_CLOSED_MAX` (macro, line 189) `#define BROWSER_CLOSED_MAX`
 - Imported by: `fuzz/fuzz_browser.c`, `gui/bui_window.h`, `src/browser.c`, `tests/test_browser.c`
 
 ## include/cached_fetch.h

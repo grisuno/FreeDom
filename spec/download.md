@@ -48,12 +48,30 @@ should be rendered. Rules, in order:
 - Otherwise the media type of `content_type` (the part before any `;`, trimmed,
   lowercased) is classified:
   - renderable (=> 0): empty / NULL, `text/html`, `application/xhtml+xml`,
-    `text/plain`, or any `text/*`.
+    any `text/*`, and what `dl_is_text` calls text (JSON, XML, scripts...).
   - everything else (`application/pdf`, `application/zip`,
     `application/octet-stream`, `image/*`, ...) => 1.
 
 Fail-safe default: an unknown/binary type downloads (it would render as garbage),
 but a missing type renders (preserves today's behavior for servers that omit it).
+
+### `dl_is_text`, `dl_is_text_path`, `dl_text_page`
+
+A text document (`text/plain`, JSON, XML, CSS, scripts) is shown as Firefox and Chrome do: escaped
+inside a `<pre>`. **It is never parsed as HTML**: a `.txt` holding `<script>` on a trusted host must
+not run it. The network path decides by `Content-Type`, a local file by its extension; a response
+with no type keeps rendering as HTML. An attachment or an extension package keeps its bytes.
+
+### `dl_image_page`, `dl_is_image_page`
+
+Abrir la dirección de una imagen (PNG, JPEG, GIF, WebP, SVG) la muestra. Sus bytes, ya recibidos,
+van dentro de la página como `data:`: ninguna segunda petición. Esa página muestra su imagen aunque
+las imágenes estén apagadas (el usuario pidió esa imagen); se reconoce por ser **exactamente** la que
+construye esta función, así que un sitio que la imite solo consigue mostrar una imagen que ya mandó.
+`dl_should_download` sigue diciendo «guardar» para `image/*`: quien decide mostrarla es el hilo de
+carga, que cambia el tipo a `text/html` cuando la página se pudo construir.
+
+`dl_original` deshace las dos páginas: `Ctrl+S` guarda el archivo, no su envoltorio.
 
 ### `const char *dl_ext_for_type(const char *content_type)`
 

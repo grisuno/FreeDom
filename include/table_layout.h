@@ -47,10 +47,28 @@ typedef struct tl_cell {
 double tl_columns(const tl_cell *cells, size_t n, size_t ncols, double gap,
                   double avail, double table_w, double *out);
 
+/* `table-layout: fixed` (CSS 2.1 17.5.2.1) for a table of declared width table_w: only the cells
+ * passed -- the ones of the FIRST row -- say how wide a column is, by their declared width or
+ * percentage (a spanning cell shares it evenly); the columns nobody sized split what is left, and
+ * when every one is sized the surplus is shared in proportion. No content is measured. Returns the
+ * table's used width: table_w, or more when the declared widths alone pass it. Same failure
+ * contract as tl_columns, and 0.0 too when table_w is not a finite width >= 0. */
+double tl_columns_fixed(const tl_cell *cells, size_t n, size_t ncols, double gap,
+                        double table_w, double *out);
+
 /* The table's min-content and max-content widths (columns plus gaps): what it contributes
  * when it is itself a cell of an outer table. Either output may be NULL. Both are 0 for an
  * invalid ncols. */
 void tl_intrinsic(const tl_cell *cells, size_t n, size_t ncols, double gap,
                   double *min_total, double *max_total);
+
+/* Stretches a laid-out table of height used_h to fill_h (CSS 2.1 17.5.3): cell k covers
+ * [y[k], y[k] + h[k]] from the table's top, rows are the distinct tops, gap separates them. The
+ * surplus goes to the rows in proportion to their height (evenly when all are empty) and the
+ * gaps stay. Writes the new edges to out_y/out_h (distinct from the inputs) and returns the new
+ * height; used_h, with nothing written, when there is no surplus or an input is not finite.
+ * O(n^3) worst case without allocating; n is one grid's cells (BT_MAX_CHILDREN). */
+double tl_fill_rows(const double *y, const double *h, size_t n, double gap, double used_h, double fill_h,
+                    double *out_y, double *out_h);
 
 #endif /* FREEDOM_TABLE_LAYOUT_H */

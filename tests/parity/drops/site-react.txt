@@ -1,10 +1,12 @@
 React
-CSS drops: 16 declaration(s) dropped, 7 distinct
+CSS drops: 15 declaration(s) dropped, 9 distinct
   count  cause         property                     first value
-      6  bad-value     transform                    rotateX(-25.5deg) rotateY(45deg)
       3  unknown-prop  font-feature-settings        normal
       3  unknown-prop  font-variation-settings      normal
-      1  bad-value     list-style-type              "» "
+      2  bad-value     -webkit-backdrop-filter              
+      2  bad-value     backdrop-filter                      
       1  bad-value     max-width                    calc(min(700px,100%))
-      1  unknown-prop  transform-style              preserve-3d
+      1  bad-value     filter                               
       1  bad-value     overflow-y                   overlay
+      1  bad-value     list-style-type              "» "
+      1  unknown-prop  transform-style              preserve-3d

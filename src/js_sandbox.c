@@ -55,10 +55,15 @@ struct js_context {
     /* Realms (spec/js_sandbox.md 7c): extra contexts on rt, freed before ctx. */
     JSContext           *realms[JS_REALM_MAX];
     size_t               nrealms;
+    struct { JSContext *ctx; uint32_t key; } worlds[JS_WORLD_MAX];   /* js_world_open */
+    size_t               nworlds;
+    JSValue              clean;     /* js_world_prepare: the page's global before its scripts */
+    int                  has_clean;
     /* Promises rejected with no handler yet (spec/js_sandbox.md 7d): reported through the
      * page's __onUnhandledRejection once the job queue drains, unless a handler arrived. */
     JSValue              rej_promise[JS_REJECT_MAX];
     JSValue              rej_reason[JS_REJECT_MAX];
+    JSContext           *rej_ctx[JS_REJECT_MAX];   /* a world's own, else the page's */
     size_t               nrej;
     /* Sampling profiler (js_profile_enable): fixed table, zero when off. */
     int                  prof_on;
@@ -87,6 +92,7 @@ static void rej_remove(js_context *c, size_t i) {
     c->nrej--;
     c->rej_promise[i] = c->rej_promise[c->nrej];
     c->rej_reason[i]  = c->rej_reason[c->nrej];
+    c->rej_ctx[i]     = c->rej_ctx[c->nrej];
 }
 
 static void js_rejection_cb(JSContext *jc, JSValueConst promise, JSValueConst reason,
@@ -103,6 +109,9 @@ static void js_rejection_cb(JSContext *jc, JSValueConst promise, JSValueConst re
     if (c->nrej >= JS_REJECT_MAX) return;
     c->rej_promise[c->nrej] = JS_DupValue(jc, promise);
     c->rej_reason[c->nrej]  = JS_DupValue(jc, reason);
+    c->rej_ctx[c->nrej]     = c->ctx;
+    for (size_t i = 0; i < c->nworlds; ++i)
+        if (c->worlds[i].ctx == jc) c->rej_ctx[c->nrej] = jc;   /* never told to the page */
     c->nrej++;
 }
 
@@ -115,20 +124,22 @@ static void rej_report(js_context *c) {
     memcpy(ps, c->rej_promise, n * sizeof ps[0]);
     memcpy(rs, c->rej_reason,  n * sizeof rs[0]);
     c->nrej = 0;
-    JSValue g = JS_GetGlobalObject(c->ctx);
-    JSValue fn = JS_GetPropertyStr(c->ctx, g, "__onUnhandledRejection");
+    JSContext *cs[JS_REJECT_MAX];
+    memcpy(cs, c->rej_ctx, n * sizeof cs[0]);
     for (size_t i = 0; i < n; ++i) {
-        if (JS_IsFunction(c->ctx, fn)) {
+        JSValue g = JS_GetGlobalObject(cs[i]);
+        JSValue fn = JS_GetPropertyStr(cs[i], g, "__onUnhandledRejection");
+        if (JS_IsFunction(cs[i], fn)) {
             JSValue args[2] = { ps[i], rs[i] };
-            JSValue r = JS_Call(c->ctx, fn, JS_UNDEFINED, 2, args);
-            if (JS_IsException(r)) JS_FreeValue(c->ctx, JS_GetException(c->ctx));
-            JS_FreeValue(c->ctx, r);
+            JSValue r = JS_Call(cs[i], fn, JS_UNDEFINED, 2, args);
+            if (JS_IsException(r)) JS_FreeValue(cs[i], JS_GetException(cs[i]));
+            JS_FreeValue(cs[i], r);
         }
+        JS_FreeValue(cs[i], fn);
+        JS_FreeValue(cs[i], g);
         JS_FreeValue(c->ctx, ps[i]);
         JS_FreeValue(c->ctx, rs[i]);
     }
-    JS_FreeValue(c->ctx, fn);
-    JS_FreeValue(c->ctx, g);
 }
 
 /* --- bounded allocator (QuickJS backend) --- */
@@ -687,6 +698,10 @@ void js_context_free(js_context *ctx) {
     if (ctx->ctx != NULL) { JS_FreeValue(ctx->ctx, ctx->host_slot); ctx->host_slot = JS_UNDEFINED; }
     for (size_t i = 0; i < ctx->nrealms; ++i) JS_FreeContext(ctx->realms[i]);
     ctx->nrealms = 0;
+    for (size_t i = 0; i < ctx->nworlds; ++i) JS_FreeContext(ctx->worlds[i].ctx);
+    ctx->nworlds = 0;
+    if (ctx->has_clean) JS_FreeValue(ctx->ctx, ctx->clean);
+    ctx->has_clean = 0;
     if (ctx->ctx != NULL) JS_FreeContext(ctx->ctx);
     if (ctx->rt != NULL) JS_FreeRuntime(ctx->rt);
     free(ctx);
@@ -744,9 +759,8 @@ js_status js_eval_named(js_context *ctx, const char *src, size_t len,
     return js_eval_named_at(ctx, src, len, filename, 1, res);
 }
 
-js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,
-                           const char *filename, int line, js_result *res) {
-    if (ctx == NULL || src == NULL || res == NULL) return JS_ERR_NULL_ARG;
+static js_status eval_in(js_context *ctx, JSContext *jc, const char *src, size_t len,
+                         const char *filename, int line, js_result *res) {
     if (line < 1) line = 1;
     if (filename == NULL) filename = "<sandbox>";
 
@@ -767,39 +781,39 @@ js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,
     /* Phase 1: compile only, so syntax errors are distinct from runtime ones. */
     JSEvalOptions eo = { JS_EVAL_OPTIONS_VERSION, JS_EVAL_FLAG_COMPILE_ONLY | JS_EVAL_TYPE_GLOBAL,
                          filename, line };
-    JSValue compiled = JS_Eval2(ctx->ctx, code, len, &eo);
+    JSValue compiled = JS_Eval2(jc, code, len, &eo);
     if (JS_IsException(compiled)) {
         int was_interrupted = ctx->interrupted;
         disarm_deadline(ctx); /* disarm before formatting the message */
         size_t mlen = 0;
-        char *msg = capture_exception(ctx->ctx, &mlen, &res->file, &res->line, &res->col);
+        char *msg = capture_exception(jc, &mlen, &res->file, &res->line, &res->col);
         res->value = msg;
         res->value_len = (msg != NULL) ? mlen : 0;
         res->is_exception = 1;
         status = was_interrupted ? JS_ERR_TIMEOUT
                : ctx->mem.hit    ? JS_ERR_MEMORY
                                  : JS_ERR_SYNTAX;
-        JS_FreeValue(ctx->ctx, compiled);
+        JS_FreeValue(jc, compiled);
         free(code);
         res->status = status;
         return status;
     }
 
     /* Phase 2: run the compiled program (consumes `compiled`). */
-    JSValue result = JS_EvalFunction(ctx->ctx, compiled);
+    JSValue result = JS_EvalFunction(jc, compiled);
     int was_interrupted = ctx->interrupted;
     disarm_deadline(ctx); /* disarm before any further JS (toString etc.) */
 
     if (JS_IsException(result)) {
         size_t mlen = 0;
-        char *msg = capture_exception(ctx->ctx, &mlen, &res->file, &res->line, &res->col);
+        char *msg = capture_exception(jc, &mlen, &res->file, &res->line, &res->col);
         res->value = msg;
         res->value_len = (msg != NULL) ? mlen : 0;
         res->is_exception = 1;
         status = was_interrupted ? JS_ERR_TIMEOUT
                : ctx->mem.hit    ? JS_ERR_MEMORY
                                  : JS_ERR_RUNTIME;
-        JS_FreeValue(ctx->ctx, result);
+        JS_FreeValue(jc, result);
         free(code);
         res->status = status;
         return status;
@@ -807,18 +821,18 @@ js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,
 
     /* Success: stringify the result value into an owned buffer. */
     size_t vlen = 0;
-    const char *cval = JS_ToCStringLen(ctx->ctx, &vlen, result);
+    const char *cval = JS_ToCStringLen(jc, &vlen, result);
     if (cval == NULL) {
         /* Could not format the result: heap exhausted, or an exception escaped. */
         js_status fail = ctx->mem.hit ? JS_ERR_MEMORY : JS_ERR_INTERNAL;
-        JS_FreeValue(ctx->ctx, result);
+        JS_FreeValue(jc, result);
         free(code);
         res->status = fail;
         return fail;
     }
     char *val = host_dup(cval, vlen);
-    JS_FreeCString(ctx->ctx, cval);
-    JS_FreeValue(ctx->ctx, result);
+    JS_FreeCString(jc, cval);
+    JS_FreeValue(jc, result);
     free(code);
 
     if (val == NULL) { res->status = JS_ERR_OOM; return JS_ERR_OOM; }
@@ -827,6 +841,78 @@ js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,
     res->is_exception = 0;
     res->status = JS_OK;
     return JS_OK;
+}
+
+js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,
+                           const char *filename, int line, js_result *res) {
+    if (ctx == NULL || src == NULL || res == NULL) return JS_ERR_NULL_ARG;
+    return eval_in(ctx, ctx->ctx, src, len, filename, line, res);
+}
+
+static JSContext *world_find(const js_context *c, uint32_t key) {
+    for (size_t i = 0; i < c->nworlds; ++i)
+        if (c->worlds[i].key == key) return c->worlds[i].ctx;
+    return NULL;
+}
+
+int js_world_prepare(js_context *ctx) {
+    if (ctx == NULL || ctx->ctx == NULL) return -1;
+    if (ctx->has_clean) return 0;
+    JSContext *c = ctx->ctx;
+    JSPropertyEnum *tab = NULL;
+    uint32_t n = 0;
+    JSValue g = JS_GetGlobalObject(c), o = JS_NewObjectProto(c, JS_NULL);
+    int ok = !JS_IsException(o) && JS_XrayCapture(c) == 0
+          && JS_GetOwnPropertyNames(c, &tab, &n, g, JS_GPN_STRING_MASK) == 0;
+    for (uint32_t i = 0; i < n; ++i) {
+        JSPropertyDescriptor d;
+        if (ok && JS_GetOwnProperty(c, &d, g, tab[i].atom) > 0) {
+            int fl = d.flags & (JS_PROP_CONFIGURABLE | JS_PROP_WRITABLE | JS_PROP_ENUMERABLE);
+            ok = ((d.flags & JS_PROP_GETSET)
+                      ? JS_DefinePropertyGetSet(c, o, tab[i].atom, d.getter, d.setter, fl & ~JS_PROP_WRITABLE)
+                      : JS_DefinePropertyValue(c, o, tab[i].atom, d.value, fl)) >= 0;   /* both take the values */
+            if (!(d.flags & JS_PROP_GETSET)) { JS_FreeValue(c, d.getter); JS_FreeValue(c, d.setter); }
+            else JS_FreeValue(c, d.value);
+        }
+        JS_FreeAtom(c, tab[i].atom);
+    }
+    js_free(c, tab);
+    JS_FreeValue(c, g);
+    if (!ok) {
+        JS_FreeValue(c, JS_GetException(c));
+        JS_FreeValue(c, o);
+        return -1;
+    }
+    ctx->clean = o;
+    ctx->has_clean = 1;
+    return 0;
+}
+
+int js_world_open(js_context *ctx, uint32_t key) {
+    if (ctx == NULL || ctx->ctx == NULL) return -1;
+    if (world_find(ctx, key) != NULL) return 0;
+    if (ctx->nworlds >= JS_WORLD_MAX || js_world_prepare(ctx) != 0) return -1;
+    JSContext *w = JS_NewContext(ctx->rt);
+    if (w == NULL) return -1;
+    JSValue g = JS_GetGlobalObject(w);
+    int bad = (JS_GeckoErrorsOn(ctx->ctx) && JS_SetGeckoErrors(w) != 0)
+           || JS_DefinePropertyValueStr(w, g, "__page", JS_GetGlobalObject(ctx->ctx),
+                                        JS_PROP_CONFIGURABLE) < 0
+           || JS_DefinePropertyValueStr(w, g, "__clean", JS_DupValue(w, ctx->clean), JS_PROP_CONFIGURABLE) < 0;
+    /* the page's prototypes as captured; no world without them (fail closed) */
+    bad = bad || JS_XrayLookAt(w, ctx->ctx) != 0;
+    JS_FreeValue(w, g);
+    if (bad) { JS_FreeContext(w); return -1; }
+    ctx->worlds[ctx->nworlds].ctx = w;
+    ctx->worlds[ctx->nworlds++].key = key;
+    return 1;
+}
+
+js_status js_world_eval(js_context *ctx, uint32_t key, const char *src, size_t len,
+                        const char *filename, js_result *res) {
+    JSContext *w = (ctx != NULL) ? world_find(ctx, key) : NULL;
+    if (w == NULL || src == NULL || res == NULL) return JS_ERR_NULL_ARG;
+    return eval_in(ctx, w, src, len, filename, 1, res);
 }
 
 int js_pump_jobs(js_context *ctx, int max_jobs) {

@@ -19,6 +19,7 @@
 #include <string.h>
 
 #include "css_color.h"
+#include "css_length.h"
 
 /* --- small scanning helpers (no locale, no allocation) --- */
 
@@ -128,6 +129,23 @@ static int sv_span_copy(const char *s, size_t n, char *dst, size_t cap) {
     memcpy(dst, s, n);
     dst[n] = '\0';
     return 1;
+}
+
+/* The root's `width`/`height` in px: a bare number or any <length> (SVG 2 8.1), the last one written.
+ * 0 when there is none, it is not a length, or it is a percentage: no size of its own. */
+static double sv_root_len(const sv_attr *at, size_t nat, const char *name) {
+    for (size_t i = nat; i-- > 0; ) {
+        if (!sv_span_eq(at[i].name, at[i].nlen, name)) continue;
+        char v[32];
+        size_t k = 0;
+        double num = 0.0, px = 0.0;
+        if (!sv_span_copy(at[i].val, at[i].vlen, v, sizeof v)) return sv_attr_num(at + i, 1, name, 0.0);
+        if (!sv_number(v, strlen(v), &k, &num)) return 0.0;
+        if (v[k] == '\0') return num;
+        cl_ctx cx = cl_ctx_initial();
+        return cl_resolve(v, &cx, &px) == CL_OK ? px : 0.0;
+    }
+    return 0.0;
 }
 
 /* Parses a paint value ("none" | "currentColor" | any CSS colour) into the packed
@@ -999,35 +1017,70 @@ static void sv_collect_text(const char *s, size_t n, size_t *i, char *dst, size_
 /* --- viewBox / fitting ---------------------------------------------------- */
 
 void sv_fit(const sv_image *img, double dw, double dh,
-            double *scale, double *off_x, double *off_y) {
-    double sc = 1.0, ox = 0.0, oy = 0.0;
+            double *scale_x, double *scale_y, double *off_x, double *off_y) {
+    double sx = 1.0, sy = 1.0, ox = 0.0, oy = 0.0;
     /* Without a viewBox nothing maps the drawing to the box: a user unit is a CSS px from the top
      * left corner, whatever size the box has (SVG 2 8.2). */
     if (img != NULL && img->has_viewbox) {
         double uw = img->vb_w, uh = img->vb_h;
         if (uw > 0.0 && uh > 0.0 && dw > 0.0 && dh > 0.0) {
-            double sx = dw / uw, sy = dh / uh;
-            sc = (sx < sy) ? sx : sy;         /* "meet": the tighter axis wins */
-            ox = (dw - uw * sc) / 2.0;        /* xMidYMid: centre the slack */
-            oy = (dh - uh * sc) / 2.0;
+            sx = dw / uw;
+            sy = dh / uh;
+            if (img->fit != SV_FIT_NONE) {
+                int by_x = (img->fit == SV_FIT_SLICE) ? sx > sy : sx < sy;
+                sx = sy = by_x ? sx : sy;
+                ox = (dw - uw * sx) * (img->align_x + 1) / 2.0;
+                oy = (dh - uh * sy) * (img->align_y + 1) / 2.0;
+            }
         }
     }
-    if (scale != NULL) *scale = sc;
+    if (scale_x != NULL) *scale_x = sx;
+    if (scale_y != NULL) *scale_y = sy;
     if (off_x != NULL) *off_x = ox;
     if (off_y != NULL) *off_y = oy;
+}
+
+/* preserveAspectRatio="<align> [meet|slice]"; anything unreadable keeps the default. */
+static void sv_aspect(const sv_attr *at, size_t nat, sv_image *out) {
+    static const char *const POS[3] = { "min", "mid", "max" };
+    size_t l = 0, i = 0;
+    const char *v = sv_attr_get(at, nat, "preserveaspectratio", &l);
+    if (v == NULL) return;
+    while (i < l && (unsigned char)v[i] <= ' ') ++i;
+    size_t st = i;
+    while (i < l && (unsigned char)v[i] > ' ') ++i;
+    if (sv_span_eq(v + st, i - st, "none")) { out->fit = SV_FIT_NONE; return; }
+    if (i - st != 8 || !sv_span_eq(v + st, 1, "x") || !sv_span_eq(v + st + 4, 1, "y")) return;
+    int ax = -2, ay = -2;
+    for (int k = 0; k < 3; ++k) {
+        if (sv_span_eq(v + st + 1, 3, POS[k])) ax = k - 1;
+        if (sv_span_eq(v + st + 5, 3, POS[k])) ay = k - 1;
+    }
+    if (ax < -1 || ay < -1) return;
+    out->align_x = ax;
+    out->align_y = ay;
+    while (i < l && (unsigned char)v[i] <= ' ') ++i;
+    st = i;
+    while (i < l && (unsigned char)v[i] > ' ') ++i;
+    if (sv_span_eq(v + st, i - st, "slice")) out->fit = SV_FIT_SLICE;
 }
 
 /* --- entry point ---------------------------------------------------------- */
 
 static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, int root_fill,
-                               int inline_root);
+                               int inline_root, double box_w, double box_h);
 
 sv_status sv_parse(const char *markup, size_t len, sv_image *out) {
-    return sv_parse_root(markup, len, out, 0x000000, 0);
+    return sv_parse_root(markup, len, out, 0x000000, 0, 0.0, 0.0);
 }
 
 sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fill) {
-    return sv_parse_root(markup, len, out, root_fill, 1);
+    return sv_parse_root(markup, len, out, root_fill, 1, 0.0, 0.0);
+}
+
+sv_status sv_parse_box(const char *markup, size_t len, sv_image *out, int root_fill,
+                       double box_w, double box_h) {
+    return sv_parse_root(markup, len, out, root_fill, 1, box_w, box_h);
 }
 
 static int sv_viewbox(const sv_attr *at, size_t nat, double v[4]) {
@@ -1107,8 +1160,8 @@ static double sv_attr_len(const sv_attr *at, size_t nat, const char *name, doubl
     return (i < vl && v[i] == '%') ? x / 100.0 * ref : x;
 }
 
-static double sv_vw(const sv_image *im) { return im->has_viewbox ? im->vb_w : im->width > 0.0 ? im->width : SV_DEFAULT_W; }
-static double sv_vh(const sv_image *im) { return im->has_viewbox ? im->vb_h : im->height > 0.0 ? im->height : SV_DEFAULT_H; }
+static double sv_vw(const sv_image *im) { return im->has_viewbox ? im->vb_w : im->box_w > 0.0 ? im->box_w : im->width > 0.0 ? im->width : SV_DEFAULT_W; }
+static double sv_vh(const sv_image *im) { return im->has_viewbox ? im->vb_h : im->box_h > 0.0 ? im->box_h : im->height > 0.0 ? im->height : SV_DEFAULT_H; }
 
 static void sv_stop_prop(sv_stop *st, const char *n, size_t nl, const char *v, size_t vl) {
     size_t i = 0;
@@ -1345,9 +1398,11 @@ static void sv_walk(sv_parser *P, size_t i, int mode, sv_span stop, const sv_ctx
                 out->vb_w = v[2]; out->vb_h = v[3];
                 out->has_viewbox = 1;
             }
+            if (root) sv_aspect(at, nat, out);
             *seen_svg = 1;
-            double w = sv_attr_num(at, nat, "width", 0.0);
-            double h = sv_attr_num(at, nat, "height", 0.0);
+            /* the page appends the used size after the author's attributes: the last one counts */
+            double w = sv_root_len(at, nat, "width");
+            double h = sv_root_len(at, nat, "height");
             if (root && w > 0.0) out->width = w;
             if (root && h > 0.0) out->height = h;
             /* A nested <svg> keeps the outer dimensions; only the root sets them. */
@@ -1478,7 +1533,7 @@ static void sv_walk(sv_parser *P, size_t i, int mode, sv_span stop, const sv_ctx
 }
 
 static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, int root_fill,
-                               int inline_root) {
+                               int inline_root, double box_w, double box_h) {
     if (markup == NULL || out == NULL) return SV_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
     if (len > SV_MAX_INPUT) return SV_ERR_LIMIT;
@@ -1489,6 +1544,10 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
     if (root_fill < 0 && root_fill != CC_COLOR_CURRENT) root_fill = 0x000000;
 
     out->width = 0.0; out->height = 0.0;
+    if (box_w > 0.0 && box_h > 0.0 && box_w <= SV_MAX_BOX && box_h <= SV_MAX_BOX) {
+        out->box_w = box_w;
+        out->box_h = box_h;
+    }
 
     sv_ctx base;
     memset(&base, 0, sizeof base);
@@ -1520,8 +1579,12 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
         return SV_ERR_PARSE;
     }
 
-    /* Intrinsic size: explicit width/height, else the viewBox, else the CSS
-     * default replaced-element size. */
+    /* Intrinsic size: explicit width/height (one alone takes the other from the viewBox's ratio), else
+     * the viewBox, else the CSS default replaced-element size. */
+    if (out->has_viewbox && out->vb_w > 0.0 && out->vb_h > 0.0) {
+        if (out->width > 0.0 && out->height <= 0.0) out->height = out->width * out->vb_h / out->vb_w;
+        else if (out->height > 0.0 && out->width <= 0.0) out->width = out->height * out->vb_w / out->vb_h;
+    }
     if (out->width <= 0.0)
         out->width = out->has_viewbox ? out->vb_w : SV_DEFAULT_W;
     if (out->height <= 0.0)

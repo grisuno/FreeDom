@@ -242,6 +242,12 @@ static void test_omnibox_engine_prefix(void **state) {
     assert_int_equal(url_omnibox_engine("linux kernel", URL_SE_BRAVE, &k, out, sizeof out), URL_OK);
     assert_int_equal(k, URL_OMNI_SEARCH);
     assert_string_equal(out, "https://search.brave.com/search?q=linux+kernel");
+    char typed[URL_MAX_LEN + 1];
+    assert_int_equal(url_omnibox_engine("linux kernel", URL_SE_BRAVE, &k, typed, sizeof typed), URL_OK);
+    assert_int_equal(url_search_url("linux kernel", URL_SE_BRAVE, out, sizeof out), URL_OK);
+    assert_string_equal(out, typed);
+    assert_int_equal(url_search_url("example.org", URL_SE_BRAVE, out, sizeof out), URL_OK);
+    assert_non_null(strstr(out, "q=example.org"));
     assert_int_equal(url_omnibox_engine("a&b", URL_SE_STARTPAGE, &k, out, sizeof out), URL_OK);
     assert_string_equal(out, "https://www.startpage.com/sp/search?query=a%26b");
     assert_int_equal(url_omnibox_engine("x y", URL_SE_GOOGLE, &k, out, sizeof out), URL_OK);
@@ -774,6 +780,27 @@ static void test_history_target_cross_origin_rejected(void **state) {
                      URL_ERR_NOT_HTTPS);
 }
 
+/* An extension page routes inside its own package (Bitwarden's popup is an Angular app). */
+static void test_history_target_extension(void **state) {
+    (void)state;
+    char out[URL_MAX_LEN];
+    const char *b = "moz-extension://{a-b}/popup/index.html?q=1#/old";
+    assert_int_equal(url_history_target(b, "#/login", out, sizeof out), URL_OK);
+    assert_string_equal(out, "moz-extension://{a-b}/popup/index.html?q=1#/login");
+    assert_int_equal(url_history_target(b, "?z=2", out, sizeof out), URL_OK);
+    assert_string_equal(out, "moz-extension://{a-b}/popup/index.html?z=2");
+    assert_int_equal(url_history_target(b, "", out, sizeof out), URL_OK);
+    assert_string_equal(out, b);
+    assert_int_equal(url_history_target(b, "/x/y.html", out, sizeof out), URL_OK);
+    assert_string_equal(out, "moz-extension://{a-b}/x/y.html");
+    assert_int_equal(url_history_target(b, "moz-extension://{a-b}/z", out, sizeof out), URL_OK);
+    assert_string_equal(out, "moz-extension://{a-b}/z");
+    assert_int_equal(url_history_target(b, "moz-extension://other/z", out, sizeof out), URL_ERR_NOT_LOCAL);
+    assert_int_equal(url_history_target(b, "https://a.test/", out, sizeof out), URL_ERR_NOT_LOCAL);
+    assert_int_equal(url_history_target(b, "//a.test/", out, sizeof out), URL_ERR_NOT_LOCAL);
+    assert_int_equal(url_history_target("https://a.test/", b, out, sizeof out), URL_ERR_NOT_HTTPS);
+}
+
 static void test_history_target_file_query_fragment_only(void **state) {
     (void)state;
     char out[URL_MAX_LEN];
@@ -890,6 +917,7 @@ int main(void) {
         cmocka_unit_test(test_history_target_same_origin),
         cmocka_unit_test(test_history_target_cross_origin_rejected),
         cmocka_unit_test(test_history_target_file_query_fragment_only),
+        cmocka_unit_test(test_history_target_extension),
         cmocka_unit_test(test_history_target_bad_args),
         cmocka_unit_test(test_resolve_extension),
     };

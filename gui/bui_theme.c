@@ -83,6 +83,7 @@ ui_theme ui_theme_default(void) {
     t.id_overlay     = (ui_rgb){ 0.75, 0.55, 1.00 };
     t.find_hl        = (ui_rgb){ 1.00, 0.91, 0.30 };
     t.find_hl_cur    = (ui_rgb){ 1.00, 0.59, 0.20 };
+    t.select_bg      = (ui_rgb){ 0.21, 0.52, 0.96 };
     return t;
 }
 

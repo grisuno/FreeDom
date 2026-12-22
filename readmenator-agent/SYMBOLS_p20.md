@@ -1,500 +1,500 @@
-# Symbols (page 20 of 29)
+# Symbols (page 20 of 33)
 Previous: [SYMBOLS_p19.md](SYMBOLS_p19.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
-| `css_text` | struct | `src/tab_internal.h:188` | `` |
-| `ctype_is_css` | function | `src/tab_internal.h:437` | `int ctype_is_css(const char *ctype);` |
-| `ctype_is_javascript` | function | `src/tab_internal.h:436` | `int ctype_is_javascript(const char *ctype);` |
-| `data_script` | function | `src/tab_internal.h:465` | `char *data_script(const char *url, size_t *len);` |
-| `fd` | type_alias | `src/tab_internal.h:69` | `typedef struct tab_iobuf { int fd;` |
-| `fd_write_io` | function | `src/tab_internal.h:421` | `int fd_write_io(void *c, void *buf, size_t n);` |
-| `fetched` | function | `src/tab_internal.h:447` | `* load whose author sheets are not fetched (with them, every links compose includes it). */ void...` |
-| `fn` | type_alias | `src/tab_internal.h:391` | `typedef struct tab_net_fn { tab_fetch_fn fn;` |
-| `ignore_sigpipe` | function | `src/tab_internal.h:479` | `void ignore_sigpipe(void);` |
-| `inject_video_into_view` | function | `src/tab_internal.h:464` | `void inject_video_into_view(child_state *cs, pv_view **vp);` |
-| `load` | function | `src/tab_internal.h:315` | `* subresource requests this load (set per page: host in allow.conf AND js.conf);` |
-| `log_external_skip` | function | `src/tab_internal.h:462` | `void log_external_skip(fb_buffer *log, const char *kind, const char *why, const char *src);` |
-| `net_reply` | struct | `src/tab_internal.h:296` | `` |
-| `prof_lap` | function | `src/tab_internal.h:429` | `void prof_lap(const char *what, double *t0);` |
-| `prof_now_ms` | function | `src/tab_internal.h:427` | `double prof_now_ms(void);` |
-| `prof_on` | function | `src/tab_internal.h:428` | `int prof_on(void);` |
-| `read_console` | function | `src/tab_internal.h:483` | `int read_console(int fd, fb_buffer *out);` |
-| `read_field` | function | `src/tab_internal.h:481` | `int read_field(int fd, char **out, size_t *out_len);` |
-| `read_view` | function | `src/tab_internal.h:482` | `int read_view(int fd, pv_view **out);` |
-| `status` | type_alias | `src/tab_internal.h:296` | `typedef struct net_reply { int32_t status;` |
-| `tab` | struct | `src/tab_internal.h:308` | `` |
-| `tab_batch_fill` | function | `src/tab_internal.h:502` | `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs, sqb_res *out);` |
-| `tab_fetch_one` | function | `src/tab_internal.h:494` | `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, size_t blen, const...` |
-| `tab_fetch_with` | function | `src/tab_internal.h:491` | `int tab_fetch_with(tab_fetch_fn fn, void *fctx, rqm_ask ask, const char *method, const char *url, const char *body...` |
-| `tab_iobuf` | struct | `src/tab_internal.h:69` | `` |
-| `tab_net_fn` | struct | `src/tab_internal.h:391` | `` |
-| `tab_net_fn_free` | function | `src/tab_internal.h:501` | `void tab_net_fn_free(void *p);` |
-| `tab_op_budget_us` | function | `src/tab_internal.h:499` | `int64_t tab_op_budget_us(const tab *t);` |
-| `tab_read_full` | function | `src/tab_internal.h:402` | `int tab_read_full(int fd, void *buf, size_t n);` |
-| `tab_read_subreq_fields` | function | `src/tab_internal.h:497` | `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen, char **rawh, size_t *hlen);` |
-| `tab_refresh_alive` | function | `src/tab_internal.h:480` | `void tab_refresh_alive(tab *t);` |
-| `tab_retire_batch` | function | `src/tab_internal.h:487` | `void tab_retire_batch(tab *t);` |
-| `tab_serve_subreq` | function | `src/tab_internal.h:500` | `int tab_serve_subreq(tab *t, int net_granted, int css_granted);` |
-| `tab_spawned` | struct | `src/tab_internal.h:382` | `` |
-| `tab_subreq_permitted` | function | `src/tab_internal.h:488` | `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);` |
-| `tab_url_resolve` | function | `src/tab_internal.h:440` | `int tab_url_resolve(void *ctx, const char *base, const char *ref, char *out, size_t outsz);` |
-| `tab_wflush` | function | `src/tab_internal.h:400` | `int tab_wflush(void);` |
-| `tab_worker_run` | function | `src/tab_internal.h:478` | `void tab_worker_run(int rfd, int wfd);` |
-| `tab_write_full` | function | `src/tab_internal.h:401` | `int tab_write_full(int fd, const void *buf, size_t n);` |
-| `tab_write_reply` | function | `src/tab_internal.h:489` | `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen, const char *rctype, const char...` |
-| `tl_rbuf` | variable | `src/tab_internal.h:398` | `extern _Thread_local tab_iobuf tl_rbuf;` |
-| `tl_wbuf` | variable | `src/tab_internal.h:399` | `extern _Thread_local tab_iobuf tl_wbuf;` |
-| `unchanged` | function | `src/tab_internal.h:248` | `* is unchanged (spec/sheet_cache.md);` |
-| `write_console` | function | `src/tab_internal.h:434` | `int write_console(int wfd, const fb_buffer *log);` |
-| `write_history` | function | `src/tab_internal.h:466` | `int write_history(int wfd, child_state *cs);` |
-| `write_op` | function | `src/tab_internal.h:484` | `int write_op(tab *t, uint8_t op);` |
-| `write_opens` | function | `src/tab_internal.h:475` | `int write_opens(int wfd, child_state *cs);` |
-| `write_scroll` | function | `src/tab_internal.h:468` | `int write_scroll(int wfd, child_state *cs);` |
-| `write_storage` | function | `src/tab_internal.h:474` | `int write_storage(int wfd, child_state *cs);` |
-| `write_view` | function | `src/tab_internal.h:433` | `int write_view(int wfd, const pv_view *v);` |
-| `write_ws` | function | `src/tab_internal.h:473` | `int write_ws(int wfd, child_state *cs);` |
-| `_GNU_SOURCE` | macro | `src/tab_parent.c:6` | `#define _GNU_SOURCE` |
-| `deliver_input` | function | `src/tab_parent.c:1333` | `static tab_status deliver_input(tab *t, const iq_item *in, tab_page *out)` |
-| `dispose_main` | function | `src/tab_parent.c:1189` | `static void *dispose_main(void *arg)` |
-| `do_click_at` | function | `src/tab_parent.c:744` | `static tab_status do_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *...` |
-| `do_submit` | function | `src/tab_parent.c:774` | `static tab_status do_submit(tab *t, dom_node_id node_id, int *prevented)` |
-| `do_ws_event` | function | `src/tab_parent.c:1472` | `static tab_status do_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,  ...` |
-| `fd_read_io` | function | `src/tab_parent.c:174` | `static int fd_read_io(void *c, void *buf, size_t n)` |
-| `gate_js_nav` | function | `src/tab_parent.c:461` | `static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,        ...` |
-| `geometry_encode` | function | `src/tab_parent.c:1274` | `static int32_t *geometry_encode(const jg_table *g, size_t *words_out)` |
-| `hist_ops_free` | function | `src/tab_parent.c:223` | `static void hist_ops_free(tab_hist_op *ops, size_t n)` |
-| `is_activation_event` | function | `src/tab_parent.c:288` | `static int is_activation_event(const char *type)` |
-| `job_discard` | function | `src/tab_parent.c:1298` | `static void job_discard(tab *t)` |
-| `job_main` | function | `src/tab_parent.c:1351` | `static void *job_main(void *arg)` |
-| `job_start` | function | `src/tab_parent.c:1390` | `static tab_status job_start(tab *t)` |
-| `open_urls_free` | function | `src/tab_parent.c:297` | `static void open_urls_free(char **u, size_t n)` |
-| `read_opens` | function | `src/tab_parent.c:308` | `static tab_status read_opens(tab *t, const char *page_url, int gesture,                          ...` |
-| `read_scroll` | function | `src/tab_parent.c:431` | `static tab_status read_scroll(tab *t, tab_page *out)` |
-| `read_ws` | function | `src/tab_parent.c:363` | `static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout)` |
-| `tab_alive` | function | `src/tab_parent.c:1156` | `int tab_alive(const tab *t)` |
-| `tab_anchor_free` | function | `src/tab_parent.c:1510` | `void tab_anchor_free(tab_anchor *a)` |
-| `tab_anchor_query` | function | `src/tab_parent.c:1516` | `tab_status tab_anchor_query(tab *t, const char *fragment, const char *push_url,                  ...` |
-| `tab_anchor_query_ex` | function | `src/tab_parent.c:1521` | `tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_url,               ...` |
-| `tab_async_busy` | function | `src/tab_parent.c:1379` | `int tab_async_busy(const tab *t)` |
-| `tab_async_done` | function | `src/tab_parent.c:1383` | `int tab_async_done(const tab *t)` |
-| `tab_async_fd` | function | `src/tab_parent.c:1370` | `int tab_async_fd(tab *t)` |
-| `tab_async_finish` | function | `src/tab_parent.c:1443` | `tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *was_tick)` |
-| `tab_async_join` | function | `src/tab_parent.c:21` | `static void tab_async_join(tab *t);` |
-| `tab_async_sync` | function | `src/tab_parent.c:1311` | `static void tab_async_sync(tab *t)` |
-| `tab_await_result` | function | `src/tab_parent.c:908` | `static tab_status tab_await_result(tab *t)` |
-| `tab_await_result_inner` | function | `src/tab_parent.c:916` | `static tab_status tab_await_result_inner(tab *t)` |
-| `tab_batch` | function | `src/tab_parent.c:46` | `static sqb *tab_batch(tab *t)` |
-| `tab_batch_discard` | function | `src/tab_parent.c:215` | `static void tab_batch_discard(tab *t)` |
-| `tab_batch_run` | function | `src/tab_parent.c:36` | `static int tab_batch_run(void *vt, const sqb_req *rq, sqb_res *out)` |
-| `tab_batch_run_stable` | function | `src/tab_parent.c:28` | `static int tab_batch_run_stable(void *vn, const sqb_req *rq, sqb_res *out)` |
-| `tab_child_pid` | function | `src/tab_parent.c:1162` | `pid_t tab_child_pid(const tab *t)` |
-| `tab_click` | function | `src/tab_parent.c:740` | `tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out)` |
-| `tab_click_at` | function | `src/tab_parent.c:759` | `tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out)` |
-| `tab_close` | function | `src/tab_parent.c:1166` | `void tab_close(tab *t)` |
-| `tab_decode_image` | function | `src/tab_parent.c:1135` | `tab_status tab_decode_image(tab *t, const uint8_t *bytes, size_t len, tab_image *out)` |
-| `tab_decode_image_data_url` | function | `src/tab_parent.c:1142` | `tab_status tab_decode_image_data_url(tab *t, const char *data_url, tab_image *out)` |
-| `tab_decode_image_op` | function | `src/tab_parent.c:1088` | `static tab_status tab_decode_image_op(tab *t, uint8_t op, const char *bytes, size_t len,         ...` |
-| `tab_dispatch_event` | function | `src/tab_parent.c:850` | `tab_status tab_dispatch_event(tab *t, dom_node_id node_id,                               const ch...` |
-| `tab_dispatch_mouse` | function | `src/tab_parent.c:894` | `tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id,                               const ch...` |
-| `tab_dispose` | function | `src/tab_parent.c:1191` | `void tab_dispose(tab *t)` |
-| `tab_eval` | function | `src/tab_parent.c:1047` | `tab_status tab_eval(tab *t, const char *js, size_t len, tab_eval_result *out)` |
-| `tab_eval_result_free` | function | `src/tab_parent.c:1235` | `void tab_eval_result_free(tab_eval_result *r)` |
-| `tab_geometry_async` | function | `src/tab_parent.c:1428` | `tab_status tab_geometry_async(tab *t, const jg_table *g)` |
-| `tab_geometry_send` | function | `src/tab_parent.c:1256` | `static tab_status tab_geometry_send(tab *t, const int32_t *buf, size_t words)` |
-| `tab_image_free` | function | `src/tab_parent.c:1244` | `void tab_image_free(tab_image *img)` |
-| `tab_input_async` | function | `src/tab_parent.c:1413` | `tab_status tab_input_async(tab *t, iq_item *in)` |
-| `tab_load` | function | `src/tab_parent.c:483` | `tab_status tab_load(tab *t, const char *html, size_t len, tab_page *out)` |
-| `tab_load_ex` | function | `src/tab_parent.c:510` | `tab_status tab_load_ex(tab *t, const char *html, size_t len, int run_js, tab_page *out)` |
-| `tab_load_full` | function | `src/tab_parent.c:514` | `tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_url,             ...` |
-| `tab_page_free` | function | `src/tab_parent.c:1199` | `void tab_page_free(tab_page *p)` |
-| `tab_popstate` | function | `src/tab_parent.c:1465` | `tab_status tab_popstate(tab *t, int index, tab_page *out)` |
-| `tab_read_view` | function | `src/tab_parent.c:904` | `tab_status tab_read_view(tab *t, tab_page *out)` |
-| `tab_read_view_ex` | function | `src/tab_parent.c:925` | `static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture)` |
-| `tab_serve_gl` | function | `src/tab_parent.c:148` | `static int tab_serve_gl(tab *t, int net_granted)` |
-| `tab_serve_media` | function | `src/tab_parent.c:126` | `static int tab_serve_media(tab *t, int net_granted)` |
-| `tab_serve_mse` | function | `src/tab_parent.c:177` | `static int tab_serve_mse(tab *t, int net_granted)` |
-| `tab_serve_netwait` | function | `src/tab_parent.c:95` | `static int tab_serve_netwait(tab *t)` |
-| `tab_serve_tag` | function | `src/tab_parent.c:203` | `static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted)` |
-| `tab_set_cancel` | function | `src/tab_parent.c:493` | `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx)` |
-| `tab_set_geometry` | function | `src/tab_parent.c:1284` | `tab_status tab_set_geometry(tab *t, const jg_table *g)` |
-| `tab_set_preview` | function | `src/tab_parent.c:487` | `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx)` |
-| `tab_set_storage` | function | `src/tab_parent.c:1497` | `void tab_set_storage(tab *t, const char *blob, size_t len)` |
-| `tab_submit` | function | `src/tab_parent.c:802` | `tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented)` |
-| `tab_submit_async` | function | `src/tab_parent.c:69` | `static int tab_submit_async(tab *t, int net_granted, int css_granted)` |
-| `tab_take_preview` | function | `src/tab_parent.c:188` | `static int tab_take_preview(tab *t)` |
-| `tab_tick` | function | `src/tab_parent.c:764` | `tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out)` |
-| `tab_tick_async` | function | `src/tab_parent.c:1403` | `tab_status tab_tick_async(tab *t, int elapsed_ms)` |
-| `tab_write_full` | function | `src/tab_parent.c:1261` | `&& tab_write_full(t->req_fd, &words, sizeof words) == 0 && tab_write_full(t->req_fd, buf, words * sizeof *buf) == 0);` |
-| `tab_ws_event` | function | `src/tab_parent.c:1491` | `tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,        ...` |
-| `wait_reply` | function | `src/tab_parent.c:498` | `static int wait_reply(tab *t)` |
-| `ws_ops_free` | function | `src/tab_parent.c:354` | `static void ws_ops_free(tab_ws_op *ops, size_t n)` |
-| `tl_columns` | function | `src/table_layout.c:134` | `double tl_columns(const tl_cell *cells, size_t n, size_t ncols, double gap,                   dou...` |
-| `tl_distribute` | function | `src/table_layout.c:98` | `static void tl_distribute(const double *minw, const double *maxw, const int *sized,              ...` |
-| `tl_intrinsic` | function | `src/table_layout.c:78` | `void tl_intrinsic(const tl_cell *cells, size_t n, size_t ncols, double gap,                   dou...` |
-| `tl_measure` | function | `src/table_layout.c:23` | `static void tl_measure(const tl_cell *cells, size_t n, size_t ncols, double gap,                 ...` |
-| `tl_spread` | function | `src/table_layout.c:14` | `static void tl_spread(double *w, const double *weight, size_t c0, size_t c1, double extra)` |
-| `pair_parity` | function | `src/text_case.c:8` | `static int pair_parity(uint32_t cp)` |
-| `tc_is_lower` | function | `src/text_case.c:54` | `int tc_is_lower(uint32_t cp)` |
-| `tc_lower` | function | `src/text_case.c:37` | `uint32_t tc_lower(uint32_t cp)` |
-| `tc_smallcaps_runs` | function | `src/text_case.c:117` | `size_t tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap)` |
-| `tc_transform` | function | `src/text_case.c:95` | `size_t tc_transform(const char *s, size_t n, int transform, int word_start,                     c...` |
-| `tc_upper` | function | `src/text_case.c:18` | `uint32_t tc_upper(uint32_t cp)` |
-| `utf8_decode` | function | `src/text_case.c:61` | `static size_t utf8_decode(const unsigned char *s, size_t n, uint32_t *cp)` |
-| `utf8_len_of` | function | `src/text_case.c:91` | `static size_t utf8_len_of(uint32_t cp)` |
-| `utf8_put` | function | `src/text_case.c:79` | `static void utf8_put(uint32_t cp, size_t len, unsigned char *out)` |
-| `TSH_BLANK_GLYPH` | macro | `src/text_shape.c:815` | `#define TSH_BLANK_GLYPH` |
-| `TSH_CACHE_SLOTS` | macro | `src/text_shape.c:37` | `#define TSH_CACHE_SLOTS` |
-| `TSH_FB_BLOCKS` | macro | `src/text_shape.c:858` | `#define TSH_FB_BLOCKS` |
-| `TSH_FB_CP_SLOTS` | macro | `src/text_shape.c:875` | `#define TSH_FB_CP_SLOTS` |
-| `TSH_FB_SLOTS` | macro | `src/text_shape.c:857` | `#define TSH_FB_SLOTS` |
-| `TSH_MAX_FONT_BYTES` | macro | `src/text_shape.c:33` | `#define TSH_MAX_FONT_BYTES` |
-| `TSH_MAX_RUNS` | macro | `src/text_shape.c:1060` | `#define TSH_MAX_RUNS` |
-| `TSH_MEASURE_SLOTS` | macro | `src/text_shape.c:1133` | `#define TSH_MEASURE_SLOTS` |
-| `TSH_MEASURE_TEXT_MAX` | macro | `src/text_shape.c:1134` | `#define TSH_MEASURE_TEXT_MAX` |
-| `TSH_SUBS_MAX` | macro | `src/text_shape.c:600` | `#define TSH_SUBS_MAX` |
-| `TSH_VAR_AXES_MAX` | macro | `src/text_shape.c:313` | `#define TSH_VAR_AXES_MAX` |
-| `TSH_WEB_SLOTS` | macro | `src/text_shape.c:272` | `#define TSH_WEB_SLOTS` |
-| `TSH_WGHT_BOLD` | macro | `src/text_shape.c:312` | `#define TSH_WGHT_BOLD` |
-| `TSH_WGHT_REGULAR` | macro | `src/text_shape.c:311` | `#define TSH_WGHT_REGULAR` |
-| `_POSIX_C_SOURCE` | macro | `src/text_shape.c:12` | `#define _POSIX_C_SOURCE` |
-| `ascii_ieq` | function | `src/text_shape.c:531` | `static int ascii_ieq(const char *a, const char *b)` |
-| `backend_init` | function | `src/text_shape.c:119` | `static int backend_init(void)` |
-| `blob` | function | `src/text_shape.c:372` | `* blob (it shaped every character to .notdef): its face is built over the tables * FreeType already decoded. A bare...` |
-| `cairo_owning` | function | `src/text_shape.c:170` | `static cairo_font_face_t *cairo_owning(FT_Face ft, unsigned char *bytes)` |
-| `characters` | function | `src/text_shape.c:190` | `* hold characters ('-', ':') that the pattern syntax treats specially. */ static int load_entry_file(tsh_entry *e...` |
-| `cover_cp` | function | `src/text_shape.c:1013` | `static int cover_cp(unsigned cp, void *vctx)` |
-| `entry_apply_size` | function | `src/text_shape.c:66` | `static void entry_apply_size(tsh_entry *e, double px)` |
-| `entry_free` | function | `src/text_shape.c:520` | `static void entry_free(tsh_entry *e)` |
-| `entry_opsz_for` | function | `src/text_shape.c:57` | `static int entry_opsz_for(const tsh_entry *e, double px)` |
-| `face` | type_alias | `src/text_shape.c:154` | `typedef struct ft_owned { FT_Face face;` |
-| `fb_clear` | function | `src/text_shape.c:884` | `static void fb_clear(void)` |
-| `fb_entry` | function | `src/text_shape.c:926` | `static tsh_entry *fb_entry(unsigned cp, int bold)` |
-| `fb_entry_uncached` | function | `src/text_shape.c:943` | `static tsh_entry *fb_entry_uncached(unsigned cp, int bold)` |
-| `fb_match_covering` | function | `src/text_shape.c:904` | `static FcPattern *fb_match_covering(FcPattern *pat, FcCharSet *cs)` |
-| `fc_installed` | function | `src/text_shape.c:586` | `static int fc_installed(const char *name, void *ctx)` |
-| `fc_resolve` | function | `src/text_shape.c:629` | `static int fc_resolve(const char *name, char *out, size_t cap, void *ctx)` |
-| `file` | type_alias | `src/text_shape.c:859` | `typedef struct tsh_fb { char file[512];` |
-| `ft` | type_alias | `src/text_shape.c:107` | `typedef struct ft_lib { FT_Library ft;` |
-| `ft_lib` | struct | `src/text_shape.c:107` | `` |
-| `ft_owned` | struct | `src/text_shape.c:155` | `` |
-| `ft_owned_free` | function | `src/text_shape.c:161` | `static void ft_owned_free(void *p)` |
-| `generic_name` | function | `src/text_shape.c:93` | `static const char *generic_name(int family)` |
-| `get_entry` | function | `src/text_shape.c:256` | `static tsh_entry *get_entry(int family, int bold, int italic)` |
-| `get_entry_ex` | function | `src/text_shape.c:732` | `static tsh_entry *get_entry_ex(const tsh_font *f)` |
-| `is_private_use` | function | `src/text_shape.c:818` | `static int is_private_use(unsigned cp)` |
-| `key_weight` | function | `src/text_shape.c:405` | `static double key_weight(int bold)` |
-| `lfam_index` | function | `src/text_shape.c:685` | `static int lfam_index(const char *fam)` |
-| `lib_unref` | function | `src/text_shape.c:113` | `static void lib_unref(ft_lib *l)` |
-| `load_entry` | function | `src/text_shape.c:252` | `static int load_entry(tsh_entry *e, int family, int bold, int italic)` |
-| `load_entry_file` | function | `src/text_shape.c:223` | `static int load_entry_file(tsh_entry *e, const char *path, int index)` |
-| `load_entry_named` | function | `src/text_shape.c:193` | `static int load_entry_named(tsh_entry *e, const char *fam, int bold, int italic)` |
-| `loaded` | type_alias | `src/text_shape.c:38` | `typedef struct tsh_entry { int loaded;` |
-| `local_clear` | function | `src/text_shape.c:674` | `static void local_clear(void)` |
-| `local_entry` | function | `src/text_shape.c:712` | `static tsh_entry *local_entry(int handle, int bold, int italic)` |
-| `name` | type_alias | `src/text_shape.c:657` | `typedef struct tsh_lfam { char name[TSH_FAMILY_MAX];` |
-| `read_font_file` | function | `src/text_shape.c:139` | `static unsigned char *read_font_file(const char *path, long *out_n)` |
-| `rides_previous` | function | `src/text_shape.c:823` | `static int rides_previous(unsigned cp)` |
-| `shape_entry` | function | `src/text_shape.c:1027` | `static tsh_status shape_entry(tsh_entry *e, double px, const char *text, size_t len,             ...` |
-| `shape_runs` | function | `src/text_shape.c:1064` | `static tsh_status shape_runs(cairo_t *cr, const tsh_font *f, double px, double x,                ...` |
-| `slice` | function | `src/text_shape.c:295` | `* woff2 slice (spec/webfont.md);` |
-| `tsh_cover_ctx` | struct | `src/text_shape.c:1004` | `` |
-| `tsh_draw` | function | `src/text_shape.c:1180` | `tsh_status tsh_draw(cairo_t *cr, const tsh_font *f, double px,                     double x, doub...` |
-| `tsh_entry` | struct | `src/text_shape.c:39` | `` |
-| `tsh_face` | function | `src/text_shape.c:1187` | `cairo_font_face_t *tsh_face(const tsh_font *f)` |
-| `tsh_face_generation` | function | `src/text_shape.c:410` | `unsigned tsh_face_generation(void)` |
-| `tsh_family_is_generic` | function | `src/text_shape.c:540` | `int tsh_family_is_generic(const char *name)` |
-| `tsh_fb` | struct | `src/text_shape.c:860` | `` |
-| `tsh_fb_cp` | struct | `src/text_shape.c:876` | `` |
-| `tsh_lfam` | struct | `src/text_shape.c:658` | `` |
-| `tsh_llist` | struct | `src/text_shape.c:664` | `` |
-| `tsh_local_handle` | function | `src/text_shape.c:693` | `int tsh_local_handle(const char *list)` |
-| `tsh_measure` | function | `src/text_shape.c:1145` | `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len)` |
-| `tsh_measure_slot` | struct | `src/text_shape.c:1135` | `` |
-| `tsh_pick_family` | function | `src/text_shape.c:573` | `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong,         ...` |
-| `tsh_pick_from_list` | function | `src/text_shape.c:552` | `int tsh_pick_from_list(const char *list, tsh_name_resolver resolve, void *ctx,                   ...` |
-| `tsh_ready` | function | `src/text_shape.c:744` | `int tsh_ready(void)` |
-| `tsh_segment` | function | `src/text_shape.c:831` | `int tsh_segment(const char *text, size_t len, tsh_cover_fn cover, void *ctx,                 tsh_...` |
-| `tsh_shape` | function | `src/text_shape.c:749` | `tsh_status tsh_shape(const tsh_font *f, double px, const char *text, size_t len,                 ...` |
-| `tsh_shutdown` | function | `src/text_shape.c:1193` | `void tsh_shutdown(void)` |
-| `tsh_web` | struct | `src/text_shape.c:274` | `` |
-| `tsh_webfont_clear` | function | `src/text_shape.c:471` | `void tsh_webfont_clear(void)` |
-| `tsh_webfont_register` | function | `src/text_shape.c:412` | `int tsh_webfont_register(const char *name,                          const unsigned char *bytes, s...` |
-| `used` | type_alias | `src/text_shape.c:273` | `typedef struct tsh_web { int used;` |
-| `utf8_next` | function | `src/text_shape.c:799` | `static unsigned utf8_next(const char *s, size_t n, size_t *len)` |
-| `web_entry_free` | function | `src/text_shape.c:285` | `static void web_entry_free(tsh_web *w)` |
-| `web_find` | function | `src/text_shape.c:515` | `static tsh_entry *web_find(unsigned h, int bold, int italic)` |
-| `web_magic_ok` | function | `src/text_shape.c:296` | `static int web_magic_ok(const unsigned char *b, size_t n)` |
-| `web_make_entry` | function | `src/text_shape.c:353` | `static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbytes, double weight,...` |
-| `web_slot` | function | `src/text_shape.c:477` | `static tsh_entry *web_slot(unsigned h, int bold, int italic)` |
-| `web_weighted` | function | `src/text_shape.c:491` | `static tsh_entry *web_weighted(unsigned face, int bold, int italic)` |
-| `cut` | function | `src/textfield.c:49` | `static void cut(tf_field *f, size_t from, size_t to)` |
-| `tf_backspace` | function | `src/textfield.c:55` | `void tf_backspace(tf_field *f)` |
-| `tf_clear` | function | `src/textfield.c:22` | `void tf_clear(tf_field *f)` |
-| `tf_cursor` | function | `src/textfield.c:91` | `size_t tf_cursor(const tf_field *f)` |
-| `tf_delete` | function | `src/textfield.c:62` | `void tf_delete(tf_field *f)` |
-| `tf_end` | function | `src/textfield.c:78` | `void tf_end(tf_field *f)` |
-| `tf_home` | function | `src/textfield.c:73` | `void tf_home(tf_field *f)` |
-| `tf_insert` | function | `src/textfield.c:37` | `tf_status tf_insert(tf_field *f, char c)` |
-| `tf_len` | function | `src/textfield.c:87` | `size_t tf_len(const tf_field *f)` |
-| `tf_move` | function | `src/textfield.c:67` | `void tf_move(tf_field *f, long delta)` |
-| `tf_set` | function | `src/textfield.c:26` | `tf_status tf_set(tf_field *f, const char *s)` |
-| `tf_text` | function | `src/textfield.c:83` | `const char *tf_text(const tf_field *f)` |
-| `whole` | function | `src/textfield.c:6` | `* the buffer is rejected whole (fail closed), never applied partially.  */  #include "textfield.h...` |
-| `bounded_len` | function | `src/tls_impersonate.c:25` | `static size_t bounded_len(const char *s, size_t max)` |
-| `get_bytes` | function | `src/tls_impersonate.c:89` | `static void get_bytes(ti_rd *r, size_t cap, uint8_t **out, size_t *out_len)` |
-| `get_str` | function | `src/tls_impersonate.c:103` | `static char *get_str(ti_rd *r, size_t cap)` |
-| `get_u32` | function | `src/tls_impersonate.c:70` | `static uint32_t get_u32(ti_rd *r)` |
-| `get_u64` | function | `src/tls_impersonate.c:80` | `static uint64_t get_u64(ti_rd *r)` |
-| `get_u8` | function | `src/tls_impersonate.c:65` | `static uint8_t get_u8(ti_rd *r)` |
-| `put_blob` | function | `src/tls_impersonate.c:53` | `static void put_blob(ti_wr *w, const uint8_t *b, size_t n)` |
-| `put_u32` | function | `src/tls_impersonate.c:40` | `static void put_u32(ti_wr *w, uint32_t v)` |
-| `put_u64` | function | `src/tls_impersonate.c:48` | `static void put_u64(ti_wr *w, uint64_t v)` |
-| `put_u8` | function | `src/tls_impersonate.c:35` | `static void put_u8(ti_wr *w, uint8_t v)` |
-| `ti_decode_req` | function | `src/tls_impersonate.c:140` | `int ti_decode_req(const uint8_t *in, size_t len, ti_req *out)` |
-| `ti_decode_resp` | function | `src/tls_impersonate.c:196` | `int ti_decode_resp(const uint8_t *in, size_t len, ti_resp *out)` |
-| `ti_encode_req` | function | `src/tls_impersonate.c:122` | `size_t ti_encode_req(const ti_req *r, uint8_t *out, size_t out_cap)` |
-| `ti_encode_resp` | function | `src/tls_impersonate.c:177` | `size_t ti_encode_resp(const ti_resp *r, uint8_t *out, size_t out_cap)` |
-| `ti_rd` | struct | `src/tls_impersonate.c:63` | `` |
-| `ti_req_free` | function | `src/tls_impersonate.c:166` | `void ti_req_free(ti_req *r)` |
-| `ti_resp_free` | function | `src/tls_impersonate.c:230` | `void ti_resp_free(ti_resp *r)` |
-| `ti_should_impersonate` | function | `src/tls_impersonate.c:18` | `int ti_should_impersonate(int host_in_allowlist, int host_js_enabled,                           i...` |
-| `ti_wr` | struct | `src/tls_impersonate.c:33` | `` |
-| `valid_profile` | function | `src/tls_impersonate.c:116` | `static int valid_profile(int p)` |
-| `layout_push` | function | `src/ui_layout.c:13` | `static int layout_push(ui_layout *lay, size_t offset, size_t len)` |
-| `ui_clamp_scroll` | function | `src/ui_layout.c:99` | `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines)` |
-| `ui_layout_free` | function | `src/ui_layout.c:91` | `void ui_layout_free(ui_layout *lay)` |
-| `ui_wrap_text` | function | `src/ui_layout.c:27` | `ui_status ui_wrap_text(const char *text, size_t len, size_t max_cols, ui_layout *out)` |
-| `_POSIX_C_SOURCE` | macro | `src/url.c:9` | `#define _POSIX_C_SOURCE` |
-| `append_query_encoded` | function | `src/url.c:229` | `static int append_query_encoded(char *out, size_t outsz, const char *src)` |
-| `assumed` | function | `src/url.c:254` | `* assumed (the caller already routed whitespace to search). */ static int looks_like_host(const c...` |
-| `build_search` | function | `src/url.c:320` | `static url_status build_search(url_search_engine e, const char *query, char *out, size_t outsz)` |
-| `cat_checked` | function | `src/url.c:40` | `static int cat_checked(char *out, size_t outsz, const char *src)` |
-| `ci_prefix` | function | `src/url.c:20` | `static int ci_prefix(const char *haystack, const char *prefix)` |
-| `copy_bounded` | function | `src/url.c:667` | `static url_status copy_bounded(char *out, size_t outsz, const char *a, size_t alen,              ...` |
-| `copy_checked` | function | `src/url.c:32` | `static int copy_checked(char *out, size_t outsz, const char *src)` |
-| `dir_len` | function | `src/url.c:159` | `static size_t dir_len(const char *base)` |
-| `host_equals` | function | `src/url.c:400` | `static int host_equals(const url_parts *p, const char *want)` |
-| `is_space` | function | `src/url.c:218` | `static int is_space(int c)` |
-| `is_unreserved` | function | `src/url.c:222` | `static int is_unreserved(int c)` |
-| `ncat_checked` | function | `src/url.c:49` | `static int ncat_checked(char *out, size_t outsz, const char *src, size_t n)` |
-| `out_pop_segment` | function | `src/url.c:102` | `static void out_pop_segment(char *out, size_t *olen)` |
-| `query_find_q` | function | `src/url.c:415` | `static const char *query_find_q(const char *search, size_t len, size_t *vlen)` |
-| `se_of` | function | `src/url.c:312` | `static const se_row *se_of(url_search_engine e)` |
-| `se_row` | struct | `src/url.c:303` | `` |
-| `url_authority_len` | function | `src/url.c:91` | `size_t url_authority_len(const char *url)` |
-| `url_extract_userinfo` | function | `src/url.c:453` | `url_status url_extract_userinfo(const char *url, char *out, size_t outsz,                        ...` |
-| `url_file_path` | function | `src/url.c:553` | `const char *url_file_path(const char *s)` |
-| `url_has_scheme` | function | `src/url.c:59` | `int url_has_scheme(const char *s)` |
-| `url_history_target` | function | `src/url.c:676` | `url_status url_history_target(const char *base, const char *ref, char *out, size_t outsz)` |
-| `url_is_extension` | function | `src/url.c:740` | `int url_is_extension(const char *s)` |
-| `url_is_file` | function | `src/url.c:547` | `int url_is_file(const char *s)` |
-| `url_is_https` | function | `src/url.c:73` | `int url_is_https(const char *s)` |
-| `url_omnibox` | function | `src/url.c:326` | `url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t outsz)` |
-| `url_omnibox_engine` | function | `src/url.c:330` | `url_status url_omnibox_engine(const char *input, url_search_engine e, url_omni_kind *kind,       ...` |
-| `url_remove_dot_segments` | function | `src/url.c:109` | `url_status url_remove_dot_segments(const char *path, char *out, size_t outsz)` |
-| `url_resolve_extension` | function | `src/url.c:747` | `url_status url_resolve_extension(const char *base, const char *ref, char *out, size_t outsz)` |
-| `url_resolve_file` | function | `src/url.c:557` | `url_status url_resolve_file(const char *base, const char *ref, char *out, size_t outsz)` |
-| `url_resolve_https` | function | `src/url.c:170` | `url_status url_resolve_https(const char *base, const char *ref,                              char...` |
-| `url_search_endpoint` | function | `src/url.c:316` | `const char *url_search_endpoint(url_search_engine e)` |
-| `url_search_engine_host` | function | `src/url.c:318` | `const char *url_search_engine_host(url_search_engine e)` |
-| `url_search_engine_name` | function | `src/url.c:317` | `const char *url_search_engine_name(url_search_engine e)` |
-| `url_search_rewrite` | function | `src/url.c:433` | `url_status url_search_rewrite(const char *url, char *out, size_t outsz)` |
-| `url_split` | function | `src/url.c:606` | `url_status url_split(const char *url, url_parts *out)` |
-| `url_split_location` | function | `src/url.c:710` | `url_status url_split_location(const char *url, url_parts *out)` |
-| `url_validate_https` | function | `src/url.c:80` | `url_status url_validate_https(const char *url)` |
-| `LX` | macro | `src/url_whatwg.c:11` | `#define LX(s)` |
-| `MARK_N` | macro | `src/url_whatwg.c:43` | `#define MARK_N` |
-| `contains` | function | `src/url_whatwg.c:60` | `static int contains(const char *s, size_t n, const char *pat, size_t pn)` |
-| `emit` | function | `src/url_whatwg.c:128` | `static int emit(sink *k, const mark *m, uw_span *out)` |
-| `enc` | type_alias | `src/url_whatwg.c:44` | `typedef struct mark { char raw[4], enc[10];` |
-| `fill` | function | `src/url_whatwg.c:164` | `static uw_status fill(const lxb_url_t *url, const mark *m, uw_url *out)` |
-| `has_lone` | function | `src/url_whatwg.c:54` | `static int has_lone(const char *s, size_t n)` |
-| `has_tuple_origin` | function | `src/url_whatwg.c:136` | `static int has_tuple_origin(const uw_span *proto)` |
-| `is_hex` | function | `src/url_whatwg.c:46` | `static int is_hex(char c)` |
-| `lone_percent` | function | `src/url_whatwg.c:50` | `static int lone_percent(const char *s, size_t n, size_t i)` |
-| `mark` | struct | `src/url_whatwg.c:44` | `` |
-| `mark_pick` | function | `src/url_whatwg.c:67` | `static int mark_pick(mark *m, const char *a, size_t an, const char *b, size_t bn)` |
-| `marked` | function | `src/url_whatwg.c:86` | `static char *marked(const mark *m, const char *s, size_t n, size_t *out_n)` |
-| `origin_of` | function | `src/url_whatwg.c:143` | `static int origin_of(uw_url *u, int nested)` |
-| `parser_close` | function | `src/url_whatwg.c:206` | `static void parser_close(lxb_url_parser_t *p)` |
-| `parser_open` | function | `src/url_whatwg.c:200` | `static lxb_url_parser_t *parser_open(void)` |
-| `put` | function | `src/url_whatwg.c:16` | `static void put(sink *k, const char *d, size_t n)` |
-| `sink` | struct | `src/url_whatwg.c:14` | `` |
-| `sink_cb` | function | `src/url_whatwg.c:31` | `static lxb_status_t sink_cb(const lxb_char_t *data, size_t len, void *ctx)` |
-| `unmark` | function | `src/url_whatwg.c:100` | `static void unmark(const mark *m, sink *k)` |
-| `uw_free` | function | `src/url_whatwg.c:292` | `void uw_free(uw_url *u)` |
-| `uw_parse` | function | `src/url_whatwg.c:212` | `uw_status uw_parse(const char *in, size_t in_len, const char *base, size_t base_len, uw_url *out)` |
-| `uw_set` | function | `src/url_whatwg.c:241` | `uw_status uw_set(uw_url *u, uw_part part, const char *v, size_t n)` |
-| `valid_utf8` | function | `src/url_whatwg.c:113` | `static int valid_utf8(const char *s, size_t n)` |
-| `finite4` | function | `src/video_controls.c:7` | `static int finite4(double a, double b, double c, double d)` |
-| `in_rect` | function | `src/video_controls.c:11` | `static int in_rect(const vcl_rect *r, double px, double py)` |
-| `vcl_clamp_frac` | function | `src/video_controls.c:34` | `double vcl_clamp_frac(double f)` |
-| `vcl_format_time` | function | `src/video_controls.c:99` | `size_t vcl_format_time(double seconds, char *buf, size_t cap)` |
-| `vcl_hit` | function | `src/video_controls.c:39` | `vcl_hit_kind vcl_hit(const vcl_geom *g, const vcl_rect *video, double px, double py,             ...` |
-| `vcl_layout` | function | `src/video_controls.c:15` | `int vcl_layout(double x, double y, double w, double h, vcl_geom *g)` |
-| `vcl_position` | function | `src/video_controls.c:90` | `double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total)` |
-| `vcl_seg_duration` | function | `src/video_controls.c:54` | `double vcl_seg_duration(double d)` |
-| `vcl_segment_at` | function | `src/video_controls.c:66` | `size_t vcl_segment_at(const hls_playlist *pl, double t, double *start)` |
-| `vcl_segment_start` | function | `src/video_controls.c:82` | `double vcl_segment_start(const hls_playlist *pl, size_t idx)` |
-| `vcl_total` | function | `src/video_controls.c:59` | `double vcl_total(const hls_playlist *pl)` |
-| `vpk_first_video` | function | `src/video_pick.c:15` | `const char *vpk_first_video(const pv_view *v)` |
-| `vpk_for_frame` | function | `src/video_pick.c:35` | `const char *vpk_for_frame(const pv_view *frame_view, const char *frame_video, const char *top_video)` |
-| `vpk_own_player` | function | `src/video_pick.c:26` | `int vpk_own_player(const pv_view *v)` |
-| `vsc_document` | function | `src/video_scan.c:11` | `int vsc_document(const char *body, size_t blen, char *out, size_t outsz)` |
-| `WG_HDR` | macro | `src/wamr_glue.c:65` | `#define WG_HDR` |
-| `configuration` | function | `src/wamr_glue.c:3` | `* configuration (WAMR_CFLAGS);` |
-| `memcpy` | function | `src/wamr_glue.c:71` | `memcpy(p, &(size_t)` |
-| `memcpy` | function | `src/wamr_glue.c:94` | `memcpy(q, &(size_t)` |
-| `rt_of` | function | `src/wamr_glue.c:16` | `static wasm_module_inst_t rt_of(struct wasm_instance_t *inst)` |
-| `wg_engine_new` | function | `src/wamr_glue.c:99` | `struct wasm_engine_t *wg_engine_new(size_t budget)` |
-| `wg_free` | function | `src/wamr_glue.c:76` | `static void wg_free(void *ptr)` |
-| `wg_heap_used` | function | `src/wamr_glue.c:109` | `size_t wg_heap_used(void)` |
-| `wg_malloc` | function | `src/wamr_glue.c:67` | `static void *wg_malloc(unsigned int size)` |
-| `wg_memory` | function | `src/wamr_glue.c:29` | `int wg_memory(struct wasm_instance_t *inst, uint8_t **base, size_t *size)` |
-| `wg_memory_grow` | function | `src/wamr_glue.c:42` | `int64_t wg_memory_grow(struct wasm_instance_t *inst, uint32_t delta)` |
-| `wg_prime_stack` | function | `src/wamr_glue.c:57` | `void wg_prime_stack(void)` |
-| `wg_quiet` | function | `src/wamr_glue.c:53` | `void wg_quiet(void)` |
-| `wg_realloc` | function | `src/wamr_glue.c:85` | `static void *wg_realloc(void *ptr, unsigned int size)` |
-| `wg_set_budget` | function | `src/wamr_glue.c:20` | `int wg_set_budget(struct wasm_instance_t *inst, int instructions)` |
-| `check` | function | `src/web_storage.c:65` | `static int check(const char *blob, size_t len, size_t *bytes_out)` |
-| `find` | function | `src/web_storage.c:118` | `static wst_origin *find(const wst_db *db, const char *origin)` |
-| `get_u32` | function | `src/web_storage.c:25` | `static uint32_t get_u32(const unsigned char *p)` |
-| `key_cmp` | function | `src/web_storage.c:56` | `static int key_cmp(const void *a, const void *b)` |
-| `key_ref` | struct | `src/web_storage.c:54` | `` |
-| `put_u32` | function | `src/web_storage.c:201` | `static void put_u32(char *b, uint32_t v)` |
-| `utf8_ok` | function | `src/web_storage.c:32` | `static int utf8_ok(const unsigned char *s, size_t n)` |
-| `wst_db` | struct | `src/web_storage.c:20` | `` |
-| `wst_decode_check` | function | `src/web_storage.c:101` | `int wst_decode_check(const char *blob, size_t len)` |
-| `wst_encode` | function | `src/web_storage.c:125` | `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len)` |
-| `wst_foreach` | function | `src/web_storage.c:181` | `int wst_foreach(const char *blob, size_t len,                 void (*fn)(void *ctx, const char *k...` |
-| `wst_free` | function | `src/web_storage.c:109` | `void wst_free(wst_db *db)` |
-| `wst_new` | function | `src/web_storage.c:105` | `wst_db *wst_new(void)` |
-| `wst_origin` | struct | `src/web_storage.c:12` | `` |
-| `wst_origin_bytes` | function | `src/web_storage.c:175` | `size_t wst_origin_bytes(const wst_db *db, const char *origin)` |
-| `wst_pack` | function | `src/web_storage.c:206` | `int wst_pack(const char *const *keys, const size_t *klens,              const char *const *vals, ...` |
-| `wst_replace` | function | `src/web_storage.c:140` | `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len)` |
-| `wc_derive` | function | `src/webcaps.c:17` | `wc_caps wc_derive(wc_input in)` |
-| `wc_from_flags` | function | `src/webcaps.c:45` | `wc_caps wc_from_flags(bool js, bool css, bool images)` |
-| `wc_render_caps` | function | `src/webcaps.c:56` | `rdp_caps wc_render_caps(wc_caps c)` |
-| `wc_safe` | function | `src/webcaps.c:12` | `wc_caps wc_safe(void)` |
-| `wc_tick_quota` | function | `src/webcaps.c:63` | `int wc_tick_quota(const wc_caps *c)` |
-| `aes` | function | `src/webcrypto.c:209` | `static const EVP_CIPHER *aes(size_t klen, const char *mode)` |
-| `curve_of` | function | `src/webcrypto.c:76` | `static wcr_curve curve_of(EVP_PKEY *pkey)` |
-| `ec_key` | function | `src/webcrypto.c:31` | `static EVP_PKEY *ec_key(wcr_curve c, const uint8_t *d, const uint8_t *q)` |
-| `ec_parts` | function | `src/webcrypto.c:60` | `static int ec_parts(EVP_PKEY *pkey, wcr_curve c, uint8_t *d, uint8_t *q)` |
-| `p1363_from_der` | function | `src/webcrypto.c:142` | `static int p1363_from_der(const uint8_t *der, size_t n, size_t sl, uint8_t *sig)` |
-| `wcr_aes_cbc` | function | `src/webcrypto.c:259` | `int wcr_aes_cbc(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, const uint8_t *in, s...` |
-| `wcr_aes_ctr` | function | `src/webcrypto.c:277` | `int wcr_aes_ctr(const uint8_t *key, size_t klen, const uint8_t *counter, unsigned ctr_bits,      ...` |
-| `wcr_aes_gcm` | function | `src/webcrypto.c:218` | `int wcr_aes_gcm(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, size_t ivlen,       ...` |
-| `wcr_ec_check` | function | `src/webcrypto.c:96` | `int wcr_ec_check(wcr_curve c, const uint8_t *q, size_t qlen)` |
-| `wcr_ec_generate` | function | `src/webcrypto.c:88` | `int wcr_ec_generate(wcr_curve c, uint8_t *d, uint8_t *q)` |
-| `wcr_ec_pair_check` | function | `src/webcrypto.c:103` | `int wcr_ec_pair_check(wcr_curve c, const uint8_t *d, const uint8_t *q)` |
-| `wcr_ecdh` | function | `src/webcrypto.c:110` | `int wcr_ecdh(wcr_curve c, const uint8_t *d, const uint8_t *peer_q, uint8_t *z)` |
-| `wcr_ecdsa_sign` | function | `src/webcrypto.c:153` | `int wcr_ecdsa_sign(wcr_curve c, wcr_hash h, const uint8_t *d, const uint8_t *q,                  ...` |
-| `wcr_ecdsa_verify` | function | `src/webcrypto.c:170` | `int wcr_ecdsa_verify(wcr_curve c, wcr_hash h, const uint8_t *q, const uint8_t *msg, size_t n,    ...` |
-| `wcr_hash_len` | function | `src/webcrypto.c:23` | `size_t wcr_hash_len(wcr_hash h)` |
-| `wcr_hkdf` | function | `src/webcrypto.c:303` | `int wcr_hkdf(wcr_hash h, const uint8_t *ikm, size_t n, const uint8_t *salt, size_t sn,           ...` |
-| `wcr_hmac` | function | `src/webcrypto.c:200` | `int wcr_hmac(wcr_hash h, const uint8_t *key, size_t klen, const uint8_t *msg, size_t n, uint8_t *...` |
-| `wcr_pbkdf2` | function | `src/webcrypto.c:323` | `int wcr_pbkdf2(wcr_hash h, const uint8_t *pw, size_t pn, const uint8_t *salt, size_t sn,         ...` |
-| `wcr_pkcs8_decode` | function | `src/webcrypto.c:377` | `int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q)` |
-| `wcr_pkcs8_encode` | function | `src/webcrypto.c:363` | `int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, s...` |
-| `wcr_point_len` | function | `src/webcrypto.c:22` | `size_t wcr_point_len(wcr_curve c)` |
-| `wcr_prime` | function | `src/webcrypto.c:395` | `void wcr_prime(void)` |
-| `wcr_random` | function | `src/webcrypto.c:25` | `int wcr_random(uint8_t *out, size_t n)` |
-| `wcr_scalar_len` | function | `src/webcrypto.c:21` | `size_t wcr_scalar_len(wcr_curve c)` |
-| `wcr_spki_decode` | function | `src/webcrypto.c:348` | `int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q)` |
-| `wcr_spki_encode` | function | `src/webcrypto.c:335` | `int wcr_spki_encode(wcr_curve c, const uint8_t *q, uint8_t *out, size_t cap, size_t *len)` |
-| `SLIT` | macro | `src/webext.c:774` | `#define SLIT(s, lit)` |
-| `SLIT` | function | `src/webext.c:798` | `SLIT(&s, "(function()` |
-| `WX_HDR` | macro | `src/webext.c:11` | `#define WX_HDR` |
-| `WX_ID_MAX` | macro | `src/webext.c:10` | `#define WX_ID_MAX` |
-| `WX_ITEM_HDR` | macro | `src/webext.c:12` | `#define WX_ITEM_HDR` |
-| `WX_MAX_PATH_LEN` | macro | `src/webext.c:9` | `#define WX_MAX_PATH_LEN` |
-| `WX_MAX_PATTERN_LEN` | macro | `src/webext.c:8` | `#define WX_MAX_PATTERN_LEN` |
-| `any_glob` | function | `src/webext.c:173` | `static int any_glob(const wx_list *l, const char *url)` |
-| `any_pattern` | function | `src/webext.c:168` | `static int any_pattern(const wx_list *l, const char *url)` |
-| `cscript_free` | function | `src/webext.c:220` | `static void cscript_free(wx_cscript *c)` |
-| `dup_n` | function | `src/webext.c:16` | `static char *dup_n(const char *s, size_t n)` |
-| `eq_ci` | function | `src/webext.c:27` | `static int eq_ci(const char *a, size_t al, const char *b, size_t bl)` |
-| `gecko_id` | function | `src/webext.c:269` | `static const char *gecko_id(const jsl_doc *d, int root)` |
-| `has_permission` | function | `src/webext.c:294` | `static int has_permission(const jsl_doc *d, int root, const char *a, const char *b)` |
-| `ident_ok` | function | `src/webext.c:776` | `static int ident_ok(const char *c)` |
-| `le32` | function | `src/webext.c:505` | `static void le32(uint8_t *p, uint32_t v)` |
-| `list_free` | function | `src/webext.c:33` | `static void list_free(wx_list *l)` |
-| `lower` | function | `src/webext.c:25` | `static char lower(char c)` |
-| `message_of` | function | `src/webext.c:464` | `static const char *message_of(const jsl_doc *d, const char *name, size_t nl)` |
-| `name_char` | function | `src/webext.c:460` | `static int name_char(char c)` |
-| `page_path` | function | `src/webext.c:365` | `static char *page_path(const jsl_doc *d, int obj, const char *key, int *oom)` |
-| `rd32` | function | `src/webext.c:506` | `static uint32_t rd32(const uint8_t *p)` |
-| `read_cscript` | function | `src/webext.c:226` | `static int read_cscript(const jsl_doc *d, int o, wx_cscript *c)` |
-| `read_dnr` | function | `src/webext.c:306` | `static int read_dnr(const jsl_doc *d, int root, wx_manifest *m)` |
-| `read_pages` | function | `src/webext.c:377` | `static int read_pages(const jsl_doc *d, int root, wx_manifest *m)` |
-| `sanitized_id` | function | `src/webext.c:248` | `static char *sanitized_id(const char *s, int braces)` |
-| `sbuf` | struct | `src/webext.c:756` | `` |
-| `scheme_is` | function | `src/webext.c:108` | `static int scheme_is(const url_parts *u, const char *s)` |
-| `split_url` | function | `src/webext.c:80` | `static int split_url(const char *url, url_parts *u)` |
-| `sput` | function | `src/webext.c:758` | `static void sput(sbuf *s, const char *t, size_t l)` |
-| `star_match` | function | `src/webext.c:41` | `static int star_match(const char *p, size_t pl, const char *s, size_t sl, int qmark)` |
-| `text_field` | function | `src/webext.c:262` | `static char *text_field(const jsl_doc *d, int root, const char *key)` |
-| `url_no_fragment` | function | `src/webext.c:166` | `static size_t url_no_fragment(const char *url)` |
-| `url_parts` | struct | `src/webext.c:74` | `` |
-| `web_scheme` | function | `src/webext.c:110` | `static int web_scheme(const url_parts *u)` |
-| `wx_buf_add` | function | `src/webext.c:512` | `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, si...` |
-| `wx_buf_free` | function | `src/webext.c:510` | `void wx_buf_free(wx_buf *b)` |
-| `wx_buf_init` | function | `src/webext.c:508` | `void wx_buf_init(wx_buf *b)` |
-| `wx_buf_mark` | function | `src/webext.c:540` | `size_t wx_buf_mark(const wx_buf *b, uint32_t *count)` |
-| `wx_buf_rollback` | function | `src/webext.c:545` | `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)` |
-| `wx_buf_take` | function | `src/webext.c:551` | `uint8_t *wx_buf_take(wx_buf *b, size_t *len)` |
-| `wx_bundle_decode` | function | `src/webext.c:579` | `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)` |
-| `wx_bundle_ext_mask` | function | `src/webext.c:562` | `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n)` |
-| `wx_cscript_applies` | function | `src/webext.c:182` | `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame)` |
-| `wx_ext_url` | function | `src/webext.c:390` | `int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path_cap)` |
-| `wx_glob` | function | `src/webext.c:161` | `int wx_glob(const char *glob, const char *url)` |
-| `wx_i18n_expand` | function | `src/webext.c:474` | `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)` |
-| `wx_js_program` | function | `src/webext.c:827` | `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)` |
-| `wx_js_program_ch` | function | `src/webext.c:785` | `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,           ...` |
-| `wx_manifest_free` | function | `src/webext.c:279` | `void wx_manifest_free(wx_manifest *m)` |
-| `wx_manifest_parse` | function | `src/webext.c:417` | `wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)` |
-| `wx_match_pattern` | function | `src/webext.c:114` | `int wx_match_pattern(const char *pattern, const char *url)` |
-| `wx_path_ok` | function | `src/webext.c:55` | `int wx_path_ok(const char *rel)` |
-| `WXS_ID_CAP` | macro | `src/webext_store.c:56` | `#define WXS_ID_CAP` |
-| `WXS_MAX_REDIRECTS` | macro | `src/webext_store.c:55` | `#define WXS_MAX_REDIRECTS` |
-| `WXS_MAX_RULES_FILE` | macro | `src/webext_store.c:54` | `#define WXS_MAX_RULES_FILE` |
-| `_GNU_SOURCE` | macro | `src/webext_store.c:1` | `#define _GNU_SOURCE` |
-| `dfd` | type_alias | `src/webext_store.c:32` | `typedef struct wxs_src { int dfd;` |
-| `dnr_type_of` | function | `src/webext_store.c:541` | `static dnr_type dnr_type_of(int dest)` |
-| `dyn_free` | function | `src/webext_store.c:147` | `static void dyn_free(wxs_dyn *d)` |
-| `entries_free` | function | `src/webext_store.c:139` | `static void entries_free(wxs_entry *en, const wx_manifest *m)` |
-| `ext_free` | function | `src/webext_store.c:154` | `static void ext_free(wxs_ext *x)` |
-| `files_free` | function | `src/webext_store.c:131` | `static void files_free(wxs_file *f, size_t n)` |
-| `load_into` | function | `src/webext_store.c:370` | `static void load_into(wxs_store *s, const char *root)` |
-| `load_one` | function | `src/webext_store.c:299` | `static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x)` |
-| `m` | type_alias | `src/webext_store.c:36` | `typedef struct wxs_ext { wx_manifest m;` |
-| `m` | type_alias | `src/webext_store.c:60` | `typedef struct wxs_dyn { wx_manifest m;` |
-| `messages_of` | function | `src/webext_store.c:183` | `static char *messages_of(const wxs_src *src, const wx_manifest *m, size_t *len)` |
-| `name_cmp` | function | `src/webext_store.c:368` | `static int name_cmp(const void *a, const void *b)` |
-| `net_build` | function | `src/webext_store.c:245` | `static dnr_engine *net_build(const wxs_store *s, int verbose)` |
-| `net_start` | function | `src/webext_store.c:294` | `static void net_start(wxs_store *s)` |
-| `package_suffix` | function | `src/webext_store.c:200` | `static const char *package_suffix(const char *name)` |
-| `read_beneath` | function | `src/webext_store.c:77` | `static char *read_beneath(int dirfd, const char *rel, size_t cap, size_t *len)` |
-| `read_list` | function | `src/webext_store.c:170` | `static wxs_file *read_list(const wxs_src *src, const wx_list *l)` |
-| `src_close` | function | `src/webext_store.c:237` | `static void src_close(wxs_src *src, char *pkg)` |
-| `src_read` | function | `src/webext_store.c:122` | `static char *src_read(const wxs_src *s, const char *rel, size_t cap, size_t *len)` |
-| `store_new` | function | `src/webext_store.c:397` | `static wxs_store *store_new(void)` |
-| `war_extend` | function | `src/webext_store.c:269` | `static void war_extend(wxs_store *s, const dnr_engine *e)` |
-| `wxs_apply_api` | function | `src/webext_store.c:774` | `int wxs_apply_api(wxs_store *s, const xa_state *api, size_t ext, const xa_result *res)` |
-| `wxs_bg_bundle` | function | `src/webext_store.c:676` | `uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len)` |
-| `wxs_bg_doc` | function | `src/webext_store.c:741` | `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len)` |
-| `wxs_bundle_for` | function | `src/webext_store.c:454` | `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len)` |
-| `wxs_count` | function | `src/webext_store.c:432` | `size_t wxs_count(const wxs_store *s)` |
-| `wxs_dyn` | struct | `src/webext_store.c:60` | `` |
-| `wxs_entry` | struct | `src/webext_store.c:26` | `` |
-| `wxs_ext` | struct | `src/webext_store.c:37` | `` |
-| `wxs_ext_applies` | function | `src/webext_store.c:486` | `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame)` |
-| `wxs_ext_id` | function | `src/webext_store.c:663` | `const char *wxs_ext_id(const wxs_store *s, size_t ext)` |
-| `wxs_ext_index` | function | `src/webext_store.c:693` | `size_t wxs_ext_index(const wxs_store *s, const char *id)` |
-| `wxs_file` | struct | `src/webext_store.c:21` | `` |
-| `wxs_free` | function | `src/webext_store.c:651` | `void wxs_free(wxs_store *s)` |
+| `pgl_fonts_run` | function | `src/page_load.c:161` | `void pgl_fonts_run(pgl_fonts *f)` |
+| `pgl_fonts_url` | function | `src/page_load.c:171` | `const char *pgl_fonts_url(const pgl_fonts *f)` |
+| `pgl_run` | function | `src/page_load.c:74` | `void pgl_run(pgl_load *l)` |
+| `PM_QUOTE` | macro | `src/page_menu.c:8` | `#define PM_QUOTE` |
+| `add` | function | `src/page_menu.c:15` | `static pm_row *add(build *b, pm_action a, const char *label, const char *keys, int enabled)` |
+| `add_extension` | function | `src/page_menu.c:38` | `static void add_extension(build *b, const pm_ext *x)` |
+| `build` | struct | `src/page_menu.c:10` | `` |
+| `height_of` | function | `src/page_menu.c:12` | `static double height_of(pm_action a, double row_h)` |
+| `pm_build` | function | `src/page_menu.c:57` | `size_t pm_build(const pm_ctx *c, const pm_ext *x, size_t nx, double max_h, pm_row *out, size_t cap)` |
+| `pm_place` | function | `src/page_menu.c:112` | `void pm_place(double px, double py, double w, const pm_row *rows, size_t n,               double ...` |
+| `pm_row_at` | function | `src/page_menu.c:138` | `int pm_row_at(const pm_box *b, const pm_row *rows, size_t n, double x, double y)` |
+| `pm_row_y` | function | `src/page_menu.c:130` | `double pm_row_y(const pm_box *b, const pm_row *rows, size_t n, size_t i)` |
+| `pm_step` | function | `src/page_menu.c:149` | `int pm_step(const pm_row *rows, size_t n, int from, int dir)` |
+| `pm_takes` | function | `src/page_menu.c:136` | `int pm_takes(const pm_row *r)` |
+| `quote` | function | `src/page_menu.c:29` | `static void quote(const char *s, char *out, size_t cap)` |
+| `_POSIX_C_SOURCE` | macro | `src/page_view.c:7` | `#define _POSIX_C_SOURCE` |
+| `adopted_tail` | function | `src/page_view.c:1765` | `static const char *adopted_tail(const char *ext, size_t len, size_t *head_len, size_t *tail_len)` |
+| `annotate_replaced_run` | function | `src/page_view.c:1650` | `void annotate_replaced_run(pv_view *v, pv_container_reg *reg,                                   p...` |
+| `append_after` | function | `src/page_view.c:1780` | `static void append_after(char **text, size_t *len, const char *tail, size_t tl)` |
+| `append_hidden_controls` | function | `src/page_view.c:1876` | `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,       ...` |
+| `append_style_sheet` | function | `src/page_view.c:1446` | `static int append_style_sheet(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap)` |
+| `append_style_text` | function | `src/page_view.c:1415` | `static int append_style_text(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap)` |
+| `bg_from_inline` | function | `src/page_view.c:1848` | `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,                         ...` |
+| `cell_content_align` | function | `src/page_view.c:1318` | `int cell_content_align(const lxb_dom_node_t *cell, const css_sheet *sheet, pv_style_cache *cache)` |
+| `cell_has_nested_table` | function | `src/page_view.c:1160` | `int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr)` |
+| `cell_is_grid_item` | function | `src/page_view.c:1338` | `int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base,                    ...` |
+| `cell_is_rich` | function | `src/page_view.c:1265` | `static int cell_is_rich(const lxb_dom_node_t *cell, const pv_flow_reg *fr)` |
+| `cell_is_walked` | function | `src/page_view.c:1334` | `int cell_is_walked(const lxb_dom_node_t *cell, pv_flow_reg *fr)` |
+| `cell_kind` | function | `src/page_view.c:1289` | `static unsigned cell_kind(pv_flow_reg *fr, const lxb_dom_node_t *cell)` |
+| `cell_span_attr` | function | `src/page_view.c:1184` | `int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len,                ...` |
+| `collect_page_css` | function | `src/page_view.c:1804` | `char *collect_page_css(dr_table *refs, lxb_dom_node_t *root, const char *extern_css,             ...` |
+| `collect_style_text` | function | `src/page_view.c:1485` | `static char *collect_style_text(lxb_dom_node_t *root, size_t *outlen)` |
+| `cp1252_to_ucs` | function | `src/page_view.c:54` | `static unsigned int cp1252_to_ucs(unsigned char c)` |
+| `dup_n` | function | `src/page_view.c:115` | `char *dup_n(const char *s, size_t n)` |
+| `hides_itself` | function | `src/page_view.c:1537` | `static int hides_itself(const lxb_dom_node_t *p, const css_sheet *sheet, pv_style_cache *style_ca...` |
+| `ignored` | function | `src/page_view.c:651` | `* source is ignored (fail-visible: never invisible text from half a      * pattern). A real text-...` |
+| `in_boilerplate_subtree` | function | `src/page_view.c:1585` | `int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)` |
+| `in_closed_details_subtree` | function | `src/page_view.c:1600` | `int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)` |
+| `in_collected_cell` | function | `src/page_view.c:1348` | `int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base,                       ...` |
+| `in_hidden_subtree` | function | `src/page_view.c:1555` | `int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base,                       ...` |
+| `inherit_text` | function | `src/page_view.c:1960` | `static void inherit_text(css_style *st, const css_style *up)` |
+| `li_ordinal` | function | `src/page_view.c:987` | `static int li_ordinal(const lxb_dom_node_t *li)` |
+| `lift_data` | function | `src/page_view.c:1794` | `static char *lift_data(dr_table *refs, char *text, size_t *len)` |
+| `list_marker` | function | `src/page_view.c:1038` | `void list_marker(int ordered, const lxb_dom_node_t *li, int list_style,                         c...` |
+| `next_skip` | function | `src/page_view.c:1174` | `static lxb_dom_node_t *next_skip(lxb_dom_node_t *n, const lxb_dom_node_t *root)` |
+| `node_table_role` | function | `src/page_view.c:1067` | `bx_table_role node_table_role(const lxb_dom_node_t *n, const pv_flow_reg *fr)` |
+| `own_cell_align` | function | `src/page_view.c:1302` | `static int own_cell_align(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache)` |
+| `parent_is_table_internal` | function | `src/page_view.c:1128` | `int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr)` |
+| `positions` | function | `src/page_view.c:104` | `* positions (cp == 0) keep the legacy '?' fallback. */ unsigned int cp = cp1252_to_ucs(c);` |
+| `pv_add_box_def` | function | `src/page_view.c:930` | `pv_status pv_add_box_def(pv_view *v, const pv_box_def *d)` |
+| `pv_add_cont_def` | function | `src/page_view.c:908` | `pv_status pv_add_cont_def(pv_view *v, const pv_cont_def *d)` |
+| `pv_append` | function | `src/page_view.c:383` | `pv_status pv_append(pv_view *v, pv_kind kind, int heading, int block_break,                     c...` |
+| `pv_append_image` | function | `src/page_view.c:419` | `pv_status pv_append_image(pv_view *v, int heading, int block_break,                           con...` |
+| `pv_append_input` | function | `src/page_view.c:449` | `pv_status pv_append_input(pv_view *v, int heading, int block_break,                           pv_...` |
+| `pv_append_svg` | function | `src/page_view.c:525` | `pv_status pv_append_svg(pv_view *v, int heading, int block_break,                         const c...` |
+| `pv_append_video` | function | `src/page_view.c:489` | `pv_status pv_append_video(pv_view *v, int heading, int block_break,                           con...` |
+| `pv_at` | function | `src/page_view.c:968` | `const pv_run *pv_at(const pv_view *v, size_t i)` |
+| `pv_box_at` | function | `src/page_view.c:977` | `const pv_box_def *pv_box_at(const pv_view *v, size_t i)` |
+| `pv_box_count` | function | `src/page_view.c:973` | `size_t pv_box_count(const pv_view *v)` |
+| `pv_build` | function | `src/page_view.c:1620` | `pv_status pv_build(const hp_document *doc, pv_view **out)` |
+| `pv_build_cached` | function | `src/page_view.c:1859` | `pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,                    ...` |
+| `pv_build_cq` | function | `src/page_view.c:1866` | `pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader,                       i...` |
+| `pv_build_ex` | function | `src/page_view.c:1624` | `pv_status pv_build_ex(const hp_document *doc, int js_enabled, pv_view **out)` |
+| `pv_build_full` | function | `src/page_view.c:1628` | `pv_status pv_build_full(const hp_document *doc, int js_enabled, int reader,                      ...` |
+| `pv_build_styled` | function | `src/page_view.c:1838` | `pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,                    ...` |
+| `pv_computed_free` | function | `src/page_view.c:2022` | `void pv_computed_free(pv_computed *pc)` |
+| `pv_computed_get` | function | `src/page_view.c:1973` | `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,                     do...` |
+| `pv_computed_new` | function | `src/page_view.c:1936` | `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,   ...` |
+| `pv_computed_new_cached` | function | `src/page_view.c:1941` | `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,                    ...` |
+| `pv_computed_var` | function | `src/page_view.c:2008` | `int pv_computed_var(pv_computed *pc, const void *native_el, const char *name, char *out, size_t cap)` |
+| `pv_cont_at` | function | `src/page_view.c:925` | `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i)` |
+| `pv_cont_count` | function | `src/page_view.c:921` | `size_t pv_cont_count(const pv_view *v)` |
+| `pv_count` | function | `src/page_view.c:964` | `size_t pv_count(const pv_view *v)` |
+| `pv_css_drops` | function | `src/page_view.c:1906` | `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,                        const cha...` |
+| `pv_free` | function | `src/page_view.c:943` | `void pv_free(pv_view *v)` |
+| `pv_new` | function | `src/page_view.c:379` | `pv_view *pv_new(void)` |
+| `pv_node_map_build` | function | `src/page_view.c:368` | `int pv_node_map_build(pv_node_map *m, const lxb_dom_node_t *root,                              co...` |
+| `pv_node_map_free` | function | `src/page_view.c:316` | `void pv_node_map_free(pv_node_map *m)` |
+| `pv_node_map_init` | function | `src/page_view.c:306` | `static int pv_node_map_init(pv_node_map *m)` |
+| `pv_placeholder_color` | function | `src/page_view.c:892` | `int pv_placeholder_color(const css_style *ph)` |
+| `pv_ptrmap_free` | function | `src/page_view.c:300` | `void pv_ptrmap_free(pv_ptrmap *m)` |
+| `pv_ptrmap_get` | function | `src/page_view.c:270` | `int pv_ptrmap_get(const pv_ptrmap *m, const void *k, int *out)` |
+| `pv_ptrmap_put` | function | `src/page_view.c:278` | `void pv_ptrmap_put(pv_ptrmap *m, const void *k, int v)` |
+| `pv_ptrmap_slot` | function | `src/page_view.c:260` | `static size_t pv_ptrmap_slot(const pv_ptrmap *m, const void *k)` |
+| `pv_root_insets` | function | `src/page_view.c:1753` | `void pv_root_insets(const css_style *body, int out[4])` |
+| `pv_set_bgcolor` | function | `src/page_view.c:571` | `void pv_set_bgcolor(pv_view *v, int bg_rgb)` |
+| `pv_set_block_id` | function | `src/page_view.c:807` | `void pv_set_block_id(pv_view *v, int block_id)` |
+| `pv_set_block_node` | function | `src/page_view.c:836` | `void pv_set_block_node(pv_view *v, dom_node_id id)` |
+| `pv_set_box` | function | `src/page_view.c:766` | `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w,                 int box_center, int ...` |
+| `pv_set_box_maxw` | function | `src/page_view.c:789` | `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct)` |
+| `pv_set_box_pct` | function | `src/page_view.c:778` | `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct,                     ...` |
+| `pv_set_br_line` | function | `src/page_view.c:841` | `void pv_set_br_line(pv_view *v, int br_line)` |
+| `pv_set_color` | function | `src/page_view.c:566` | `void pv_set_color(pv_view *v, int fg_rgb)` |
+| `pv_set_cont_box` | function | `src/page_view.c:706` | `void pv_set_cont_box(pv_view *v, int cont_box_id)` |
+| `pv_set_cont_item` | function | `src/page_view.c:728` | `void pv_set_cont_item(pv_view *v, int cont_item)` |
+| `pv_set_container` | function | `src/page_view.c:666` | `void pv_set_container(pv_view *v, int cont_id, int cont_display,                       int cont_g...` |
+| `pv_set_emphasis` | function | `src/page_view.c:554` | `void pv_set_emphasis(pv_view *v, int bold, int italic)` |
+| `pv_set_flex` | function | `src/page_view.c:710` | `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis,                  int...` |
+| `pv_set_flex_mauto` | function | `src/page_view.c:722` | `void pv_set_flex_mauto(pv_view *v, int mauto)` |
+| `pv_set_float` | function | `src/page_view.c:744` | `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear,                 int ...` |
+| `pv_set_float_w` | function | `src/page_view.c:733` | `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box,                     ...` |
+| `pv_set_grad_text` | function | `src/page_view.c:587` | `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4)` |
+| `pv_set_grid` | function | `src/page_view.c:692` | `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span)` |
+| `pv_set_grid_area` | function | `src/page_view.c:685` | `void pv_set_grid_area(pv_view *v, int row_start, int col_start)` |
+| `pv_set_grid_rows` | function | `src/page_view.c:702` | `void pv_set_grid_rows(pv_view *v, int grid_rows)` |
+| `pv_set_indent` | function | `src/page_view.c:561` | `void pv_set_indent(pv_view *v, int indent)` |
+| `pv_set_input_checked` | function | `src/page_view.c:846` | `void pv_set_input_checked(pv_view *v, int checked)` |
+| `pv_set_input_extent` | function | `src/page_view.c:851` | `void pv_set_input_extent(pv_view *v, int cols, int rows)` |
+| `pv_set_input_placeholder` | function | `src/page_view.c:858` | `void pv_set_input_placeholder(pv_view *v, int ph_color)` |
+| `pv_set_input_select_opts` | function | `src/page_view.c:900` | `void pv_set_input_select_opts(pv_view *v, const char *select_opts)` |
+| `pv_set_justify_self` | function | `src/page_view.c:831` | `void pv_set_justify_self(pv_view *v, int justify_self)` |
+| `pv_set_node_id` | function | `src/page_view.c:802` | `void pv_set_node_id(pv_view *v, dom_node_id node_id)` |
+| `pv_set_oof` | function | `src/page_view.c:826` | `void pv_set_oof(pv_view *v, int oof)` |
+| `pv_set_own_box` | function | `src/page_view.c:812` | `void pv_set_own_box(pv_view *v, int box_id)` |
+| `pv_set_replaced_valign` | function | `src/page_view.c:817` | `void pv_set_replaced_valign(pv_view *v, const css_style *cs)` |
+| `pv_set_row_span` | function | `src/page_view.c:681` | `void pv_set_row_span(pv_view *v, int row_span)` |
+| `pv_set_text_ext` | function | `src/page_view.c:605` | `void pv_set_text_ext(pv_view *v, const pv_text_ext *e)` |
+| `pv_set_text_style` | function | `src/page_view.c:576` | `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs,                 ...` |
+| `pv_set_ua_tag` | function | `src/page_view.c:796` | `void pv_set_ua_tag(pv_view *v, int ua_tag)` |
+| `pv_settle_weights` | function | `src/page_view.c:595` | `void pv_settle_weights(pv_view *v)` |
+| `pv_svg_append_root_attrs` | function | `src/page_view.c:863` | `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs,                ...` |
+| `roman_marker` | function | `src/page_view.c:1013` | `static void roman_marker(int n, int upper, char *out, size_t cap)` |
+| `round_font` | function | `src/page_view.c:35` | `int round_font(double units)` |
+| `run_init_common` | function | `src/page_view.c:129` | `static void run_init_common(pv_run *r)` |
+| `style_media` | function | `src/page_view.c:1438` | `static const char *style_media(const lxb_dom_node_t *n, size_t *len)` |
+| `style_single_text` | function | `src/page_view.c:1401` | `static const char *style_single_text(const lxb_dom_node_t *n, size_t *len)` |
+| `table_columns` | function | `src/page_view.c:1364` | `int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr)` |
+| `table_columns_scan` | function | `src/page_view.c:1373` | `static int table_columns_scan(const lxb_dom_node_t *table, const pv_flow_reg *fr)` |
+| `table_is_its_row` | function | `src/page_view.c:1212` | `static int table_is_its_row(const lxb_dom_node_t *table, const pv_flow_reg *fr)` |
+| `table_next_row` | function | `src/page_view.c:1197` | `static const lxb_dom_node_t *table_next_row(const lxb_dom_node_t *table,                         ...` |
+| `tree_has_q` | function | `src/page_view.c:1725` | `static int tree_has_q(const lxb_dom_node_t *root)` |
+| `utf8_encode` | function | `src/page_view.c:68` | `static size_t utf8_encode(unsigned int cp, char *out)` |
+| `utf8_sanitized_dup` | function | `src/page_view.c:81` | `static char *utf8_sanitized_dup(const char *s)` |
+| `FREEDOM_PAGE_VIEW_INTERNAL_H` | macro | `src/page_view_internal.h:7` | `#define FREEDOM_PAGE_VIEW_INTERNAL_H` |
+| `PV_ATOM_SPACE_MAX` | macro | `src/page_view_internal.h:216` | `#define PV_ATOM_SPACE_MAX` |
+| `PV_BORDER_MEDIUM` | macro | `src/page_view_internal.h:843` | `#define PV_BORDER_MEDIUM` |
+| `PV_CELL_NESTED` | macro | `src/page_view_internal.h:472` | `#define PV_CELL_NESTED` |
+| `PV_CELL_RICH` | macro | `src/page_view_internal.h:473` | `#define PV_CELL_RICH` |
+| `PV_COLOR_TOKEN_MAX` | macro | `src/page_view_internal.h:95` | `#define PV_COLOR_TOKEN_MAX` |
+| `PV_CQ_NODES_MAX` | macro | `src/page_view_internal.h:379` | `#define PV_CQ_NODES_MAX` |
+| `PV_DARK_CANVAS` | macro | `src/page_view_internal.h:678` | `#define PV_DARK_CANVAS` |
+| `PV_DARK_FACE` | macro | `src/page_view_internal.h:681` | `#define PV_DARK_FACE` |
+| `PV_DARK_LINK` | macro | `src/page_view_internal.h:680` | `#define PV_DARK_LINK` |
+| `PV_DARK_TEXT` | macro | `src/page_view_internal.h:679` | `#define PV_DARK_TEXT` |
+| `PV_FONT_CHAIN_MAX` | macro | `src/page_view_internal.h:67` | `#define PV_FONT_CHAIN_MAX` |
+| `PV_FONT_REL_MAX` | macro | `src/page_view_internal.h:61` | `#define PV_FONT_REL_MAX` |
+| `PV_FONT_REL_MIN` | macro | `src/page_view_internal.h:60` | `#define PV_FONT_REL_MIN` |
+| `PV_FRAME_URL_MAX` | macro | `src/page_view_internal.h:428` | `#define PV_FRAME_URL_MAX` |
+| `PV_MAX_BOXES` | macro | `src/page_view_internal.h:111` | `#define PV_MAX_BOXES` |
+| `PV_MAX_DIM` | macro | `src/page_view_internal.h:55` | `#define PV_MAX_DIM` |
+| `PV_MAX_GRID_COLS` | macro | `src/page_view_internal.h:103` | `#define PV_MAX_GRID_COLS` |
+| `PV_MAX_INLINE_ROW_ITEMS` | macro | `src/page_view_internal.h:414` | `#define PV_MAX_INLINE_ROW_ITEMS` |
+| `PV_MAX_STYLE_BYTES` | macro | `src/page_view_internal.h:478` | `#define PV_MAX_STYLE_BYTES` |
+| `PV_NODE_MAP_INIT_CAP` | macro | `src/page_view_internal.h:83` | `#define PV_NODE_MAP_INIT_CAP` |
+| `PV_STYLE_RESERVE_MAX` | macro | `src/page_view_internal.h:383` | `#define PV_STYLE_RESERVE_MAX` |
+| `PV_STYLE_RETIRE_MAX` | macro | `src/page_view_internal.h:330` | `#define PV_STYLE_RETIRE_MAX` |
+| `PV_SVG_MARKUP_DEPTH` | macro | `src/page_view_internal.h:767` | `#define PV_SVG_MARKUP_DEPTH` |
+| `PV_TEXTLESS_DEPTH_MAX` | macro | `src/page_view_internal.h:418` | `#define PV_TEXTLESS_DEPTH_MAX` |
+| `PV_UA_BUTTON_EDGE` | macro | `src/page_view_internal.h:675` | `#define PV_UA_BUTTON_EDGE` |
+| `PV_UA_BUTTON_FACE` | macro | `src/page_view_internal.h:674` | `#define PV_UA_BUTTON_FACE` |
+| `PV_UA_BUTTON_RADIUS` | macro | `src/page_view_internal.h:676` | `#define PV_UA_BUTTON_RADIUS` |
+| `PV_UA_COLOR_H` | macro | `src/page_view_internal.h:688` | `#define PV_UA_COLOR_H` |
+| `PV_UA_COLOR_W` | macro | `src/page_view_internal.h:687` | `#define PV_UA_COLOR_W` |
+| `PV_UA_FIELD_RADIUS` | macro | `src/page_view_internal.h:689` | `#define PV_UA_FIELD_RADIUS` |
+| `PV_UA_LINK_MARK` | macro | `src/page_view_internal.h:685` | `#define PV_UA_LINK_MARK` |
+| `PV_UA_TEXT_MARK` | macro | `src/page_view_internal.h:684` | `#define PV_UA_TEXT_MARK` |
+| `acquire_page_sheet` | function | `src/page_view_internal.h:785` | `shc_sheet *acquire_page_sheet(dr_table *refs, lxb_dom_node_t *root, const char *extern_css, size_t extern_len, int...` |
+| `address` | function | `src/page_view_internal.h:114` | `* registry accepts must be one the solver can address (include/box_tree.h). */ _Static_assert(PV_MAX_BOXES <=...` |
+| `annotate_flow_run` | function | `src/page_view_internal.h:615` | `void annotate_flow_run(pv_view *v, pv_container_reg *reg, pv_item_track *items, const pv_cont_info *cont, const...` |
+| `annotate_replaced_run` | function | `src/page_view_internal.h:826` | `void annotate_replaced_run(pv_view *v, pv_container_reg *reg, pv_item_track *items, pv_cont_info *cont, const...` |
+| `append_hidden_controls` | function | `src/page_view_internal.h:854` | `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache *cache...` |
+| `apply_css_replaced_size` | function | `src/page_view_internal.h:713` | `void apply_css_replaced_size(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache, int *iw, int *ih);` |
+| `attr_dup` | function | `src/page_view_internal.h:789` | `char *attr_dup(lxb_dom_element_t *el, const char *name, size_t namelen);` |
+| `bg_from_inline` | function | `src/page_view_internal.h:852` | `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block, const css_sheet *sheet, pv_style_cache *cache);` |
+| `box_reg_free` | function | `src/page_view_internal.h:622` | `void box_reg_free(pv_box_reg *r);` |
+| `box_reg_has` | function | `src/page_view_internal.h:621` | `int box_reg_has(const pv_box_reg *r, const lxb_dom_node_t *node);` |
+| `box_reg_id` | function | `src/page_view_internal.h:623` | `int box_reg_id(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs, double font_px);` |
+| `box_reg_id_ex` | function | `src/page_view_internal.h:707` | `int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs, double font_px, const css_sheet...` |
+| `boxdef_from_style` | function | `src/page_view_internal.h:605` | `void boxdef_from_style(pv_box_def *d, const css_style *cs);` |
+| `cached_element_style_ref` | function | `src/page_view_internal.h:693` | `const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache);` |
+| `cap` | function | `src/page_view_internal.h:743` | `* depth cap (the caller then keeps n's own run). */ int has_flow_content(const lxb_dom_node_t *n, const...` |
+| `causes_block_break` | function | `src/page_view_internal.h:589` | `int causes_block_break(lxb_tag_id_t t, css_display display);` |
+| `cell_content_align` | function | `src/page_view_internal.h:814` | `int cell_content_align(const lxb_dom_node_t *cell, const css_sheet *sheet, pv_style_cache *cache);` |
+| `cell_has_nested_table` | function | `src/page_view_internal.h:809` | `int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr);` |
+| `cell_is_grid_item` | function | `src/page_view_internal.h:816` | `int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base, pv_flow_reg *fr);` |
+| `cell_is_walked` | function | `src/page_view_internal.h:815` | `int cell_is_walked(const lxb_dom_node_t *cell, pv_flow_reg *fr);` |
+| `cell_span_attr` | function | `src/page_view_internal.h:810` | `int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len, long max);` |
+| `chain` | type_alias | `src/page_view_internal.h:302` | `typedef struct pv_var_node { cvr_chain chain;` |
+| `child` | function | `src/page_view_internal.h:122` | `* child (NULL = anonymous item: text directly inside the container);` |
+| `clears_floats` | function | `src/page_view_internal.h:641` | `int clears_floats(const css_style *cs);` |
+| `col_free_share` | function | `src/page_view_internal.h:730` | `int col_free_share(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache *cache, int...` |
+| `collapse_ws` | function | `src/page_view_internal.h:770` | `char *collapse_ws(const char *s, size_t n);` |
+| `collect_page_css` | function | `src/page_view_internal.h:838` | `char *collect_page_css(dr_table *refs, lxb_dom_node_t *root, const char *extern_css, size_t extern_len, size_t *outlen);` |
+| `collect_root_scope` | function | `src/page_view_internal.h:784` | `char *collect_root_scope(lxb_dom_node_t *root);` |
+| `collect_text` | function | `src/page_view_internal.h:793` | `char *collect_text(const lxb_dom_node_t *el);` |
+| `cols` | type_alias | `src/page_view_internal.h:124` | `typedef struct pv_cont_info { int id, display, gap, justify, cols;` |
+| `cont_reg_free` | function | `src/page_view_internal.h:609` | `void cont_reg_free(pv_container_reg *reg);` |
+| `cont_reg_init` | function | `src/page_view_internal.h:608` | `int cont_reg_init(pv_container_reg *reg, size_t cap);` |
+| `container_id` | function | `src/page_view_internal.h:610` | `int container_id(pv_container_reg *reg, const lxb_dom_node_t *node);` |
+| `control_chars` | function | `src/page_view_internal.h:796` | `int control_chars(lxb_dom_element_t *el, const char *name);` |
+| `control_lock` | function | `src/page_view_internal.h:795` | `int control_lock(lxb_dom_element_t *el);` |
+| `css_has_boxdeco` | function | `src/page_view_internal.h:607` | `int css_has_boxdeco(const css_style *cs);` |
+| `css_has_hbox` | function | `src/page_view_internal.h:601` | `int css_has_hbox(const css_style *cs);` |
+| `css_hbox_resolve` | function | `src/page_view_internal.h:603` | `void css_hbox_resolve(const css_style *cs, pv_box_info *out);` |
+| `css_inline_boxdeco` | function | `src/page_view_internal.h:735` | `int css_inline_boxdeco(const css_style *cs);` |
+| `css_replaced_h_fixed` | function | `src/page_view_internal.h:715` | `int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache);` |
+| `css_to_fx_justify` | function | `src/page_view_internal.h:726` | `int css_to_fx_justify(css_justify j);` |
+| `describe_control` | function | `src/page_view_internal.h:797` | `int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag, const lxb_dom_node_t *node, pv_input_type *out_type...` |
+| `dup_n` | function | `src/page_view_internal.h:505` | `char *dup_n(const char *s, size_t n);` |
+| `element_is_content_leaf` | function | `src/page_view_internal.h:750` | `int element_is_content_leaf(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);` |
+| `find_body` | function | `src/page_view_internal.h:780` | `lxb_dom_node_t *find_body(lxb_dom_node_t *root);` |
+| `flex_column_flows_as_block` | function | `src/page_view_internal.h:728` | `int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache...` |
+| `font_color_attr` | function | `src/page_view_internal.h:597` | `int font_color_attr(lxb_dom_element_t *el);` |
+| `form_for` | function | `src/page_view_internal.h:791` | `int form_for(const form_table *ft, const lxb_dom_node_t *n, const lxb_dom_node_t *base);` |
+| `form_rec` | struct | `src/page_view_internal.h:441` | `` |
+| `form_table` | struct | `src/page_view_internal.h:447` | `` |
+| `forms_add` | function | `src/page_view_internal.h:790` | `int forms_add(form_table *ft, const lxb_dom_node_t *node);` |
+| `forms_free` | function | `src/page_view_internal.h:788` | `void forms_free(form_table *ft);` |
+| `generates_box_style` | function | `src/page_view_internal.h:588` | `int generates_box_style(lxb_tag_id_t t, const css_style *cs);` |
+| `heading_level` | function | `src/page_view_internal.h:593` | `int heading_level(lxb_tag_id_t t);` |
+| `id` | function | `src/page_view_internal.h:146` | `* group id (-1 = the nearest IS the outermost: single-level float, the * painter's old path);` |
+| `ignored` | function | `src/page_view_internal.h:94` | `* color and is ignored (fail closed). */ #define PV_COLOR_TOKEN_MAX 64u /* --- author flex/grid container layout...` |
+| `in_boilerplate_subtree` | function | `src/page_view_internal.h:824` | `int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base);` |
+| `in_closed_details_subtree` | function | `src/page_view_internal.h:825` | `int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base);` |
+| `in_collected_cell` | function | `src/page_view_internal.h:818` | `int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base, pv_flow_reg *fr);` |
+| `in_hidden_subtree` | function | `src/page_view_internal.h:821` | `int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache...` |
+| `in_skipped_subtree` | function | `src/page_view_internal.h:595` | `int in_skipped_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base, int js_enabled);` |
+| `inherited_text_color` | function | `src/page_view_internal.h:701` | `int inherited_text_color(const lxb_dom_node_t *node, const css_sheet *sheet, pv_style_cache *cache);` |
+| `is_block_like` | function | `src/page_view_internal.h:585` | `int is_block_like(lxb_tag_id_t t, css_display display);` |
+| `is_block_like_style` | function | `src/page_view_internal.h:587` | `int is_block_like_style(lxb_tag_id_t t, const css_style *cs);` |
+| `is_block_tag` | function | `src/page_view_internal.h:584` | `int is_block_tag(lxb_tag_id_t t);` |
+| `is_inline_container_style` | function | `src/page_view_internal.h:703` | `int is_inline_container_style(const css_style *cs);` |
+| `is_layout_container` | function | `src/page_view_internal.h:733` | `int is_layout_container(const lxb_dom_node_t *el, const css_style *cs, const css_sheet *sheet, pv_style_cache *cache);` |
+| `is_layout_item` | function | `src/page_view_internal.h:732` | `int is_layout_item(const lxb_dom_node_t *el, const css_sheet *sheet, pv_style_cache *cache);` |
+| `is_out_of_flow` | function | `src/page_view_internal.h:586` | `int is_out_of_flow(const css_style *cs);` |
+| `it` | function | `src/page_view_internal.h:320` | `* that stretch to it (Flexbox 9.8 rule 1);` |
+| `item_ordinal` | function | `src/page_view_internal.h:598` | `int item_ordinal(pv_item_track *tr, int cid, const lxb_dom_node_t *item);` |
+| `li_is_list_item` | function | `src/page_view_internal.h:736` | `int li_is_list_item(const lxb_dom_node_t *li, const css_sheet *sheet, pv_style_cache *cache);` |
+| `link_cont_chain` | function | `src/page_view_internal.h:611` | `void link_cont_chain(pv_container_reg *reg, pv_item_track *tr, const pv_cont_info *cont);` |
+| `link_table_cont` | function | `src/page_view_internal.h:613` | `void link_table_cont(pv_container_reg *reg, pv_item_track *tr, int cid, const pv_cont_info *cont);` |
+| `list_marker` | function | `src/page_view_internal.h:801` | `void list_marker(int ordered, const lxb_dom_node_t *li, int list_style, char *out, size_t cap);` |
+| `mb` | type_alias | `src/page_view_internal.h:221` | `typedef struct pv_box_info { int l, r, w, center, mt, mb;` |
+| `media_has_source` | function | `src/page_view_internal.h:749` | `int media_has_source(const lxb_dom_node_t *n);` |
+| `mono_generic_size` | function | `src/page_view_internal.h:727` | `void mono_generic_size(const pv_text_ext *ext, int *font_scale);` |
+| `nearest_ancestor_content_width` | function | `src/page_view_internal.h:717` | `int nearest_ancestor_content_width(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet...` |
+| `nearest_ancestor_definite_height` | function | `src/page_view_internal.h:722` | `int nearest_ancestor_definite_height(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet...` |
+| `nearest_row` | function | `src/page_view_internal.h:806` | `const lxb_dom_node_t *nearest_row(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const pv_flow_reg *fr);` |
+| `nearest_table` | function | `src/page_view_internal.h:804` | `const lxb_dom_node_t *nearest_table(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const pv_flow_reg *fr);` |
+| `node_next` | function | `src/page_view_internal.h:581` | `lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root);` |
+| `node_tag` | function | `src/page_view_internal.h:594` | `lxb_tag_id_t node_tag(const lxb_dom_node_t *n);` |
+| `oof_line` | struct | `src/page_view_internal.h:275` | `` |
+| `oof_line_step` | function | `src/page_view_internal.h:643` | `int oof_line_step(oof_line *o, int oof, int *pending_break, const lxb_dom_node_t **prev_block);` |
+| `out` | function | `src/page_view_internal.h:765` | `* attributes and display:none descendants left out (src/pv_svg_markup.c). NULL past * SV_MAX_INPUT /...` |
+| `parent_is_author_container` | function | `src/page_view_internal.h:705` | `int parent_is_author_container(const lxb_dom_node_t *node, const css_sheet *sheet, pv_style_cache *cache);` |
+| `parent_is_table_internal` | function | `src/page_view_internal.h:808` | `int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr);` |
+| `parse_dim` | function | `src/page_view_internal.h:772` | `int parse_dim(const lxb_char_t *s, size_t len);` |
+| `parse_pct_attr` | function | `src/page_view_internal.h:725` | `int parse_pct_attr(const lxb_char_t *s, size_t len);` |
+| `pending` | type_alias | `src/page_view_internal.h:275` | `typedef struct oof_line { int in, pending;` |
+| `pre_ancestor` | function | `src/page_view_internal.h:590` | `int pre_ancestor(const lxb_dom_node_t *n);` |
+| `pseudo_box_reg` | function | `src/page_view_internal.h:625` | `int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which, const css_style *ps, int parent, double font_px);` |
+| `pseudo_generates_box` | function | `src/page_view_internal.h:630` | `int pseudo_generates_box(const css_style *ps);` |
+| `pseudo_inline_box` | function | `src/page_view_internal.h:632` | `int pseudo_inline_box(const css_style *ps);` |
+| `pseudo_inline_reg` | function | `src/page_view_internal.h:628` | `int pseudo_inline_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which, const css_style *ps, int parent, double...` |
+| `pseudo_is_block` | function | `src/page_view_internal.h:639` | `int pseudo_is_block(const css_style *ps);` |
+| `pseudo_is_oof` | function | `src/page_view_internal.h:631` | `int pseudo_is_oof(const css_style *ps);` |
+| `pseudo_key` | function | `src/page_view_internal.h:640` | `const void *pseudo_key(const lxb_dom_node_t *el, int which);` |
+| `pseudo_text_ext` | function | `src/page_view_internal.h:636` | `void pseudo_text_ext(pv_text_ext *e, const css_style *ps);` |
+| `pseudo_text_style` | function | `src/page_view_internal.h:637` | `void pseudo_text_style(const css_style *ps, int ctx_color, int ctx_bold, int ctx_italic, int *color, int *bold, int...` |
+| `pv_after_pending` | struct | `src/page_view_internal.h:257` | `` |
+| `pv_box_info` | struct | `src/page_view_internal.h:221` | `` |
+| `pv_box_reg` | struct | `src/page_view_internal.h:280` | `` |
+| `pv_cached_font_px` | function | `src/page_view_internal.h:690` | `double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node);` |
+| `pv_cached_style` | function | `src/page_view_internal.h:846` | `css_style *pv_cached_style(pv_style_cache *cache, const lxb_dom_node_t *node);` |
+| `pv_cached_vars` | function | `src/page_view_internal.h:833` | `const cvr_chain *pv_cached_vars(const pv_style_cache *c, const lxb_dom_node_t *n);` |
+| `pv_clear_pass` | function | `src/page_view_internal.h:512` | `int pv_clear_pass(pv_view *v, const pv_node_map *map);` |
+| `pv_cnt_attr_ctx` | struct | `src/page_view_internal.h:488` | `` |
+| `pv_col_widths` | function | `src/page_view_internal.h:849` | `void pv_col_widths(lxb_dom_element_t *table, const css_sheet *sheet, pv_style_cache *cache);` |
+| `pv_collapse_pass` | function | `src/page_view_internal.h:851` | `void pv_collapse_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache);` |
+| `pv_computed` | struct | `src/page_view_internal.h:495` | `` |
+| `pv_cont_info` | struct | `src/page_view_internal.h:124` | `` |
+| `pv_container_reg` | struct | `src/page_view_internal.h:238` | `` |
+| `pv_control_frame_cleared` | function | `src/page_view_internal.h:604` | `int pv_control_frame_cleared(const css_style *cs);` |
+| `pv_counters_pass` | function | `src/page_view_internal.h:840` | `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache);` |
+| `pv_deep_text_oof_before` | function | `src/page_view_internal.h:738` | `int pv_deep_text_oof_before(lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);` |
+| `pv_def_h` | struct | `src/page_view_internal.h:311` | `` |
+| `pv_element_has_before` | function | `src/page_view_internal.h:740` | `int pv_element_has_before(lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);` |
+| `pv_flow_reg` | struct | `src/page_view_internal.h:420` | `` |
+| `pv_flow_reg` | struct | `src/page_view_internal.h:458` | `` |
+| `pv_frame_marked` | function | `src/page_view_internal.h:771` | `int pv_frame_marked(const lxb_dom_node_t *n);` |
+| `pv_free` | function | `src/page_view_internal.h:580` | `void pv_free(pv_view *v);` |
+| `pv_gen` | struct | `src/page_view_internal.h:647` | `` |
+| `pv_generates_items` | function | `src/page_view_internal.h:704` | `int pv_generates_items(const css_style *cs);` |
+| `pv_inherited_color` | function | `src/page_view_internal.h:695` | `int pv_inherited_color(const lxb_dom_node_t *el, const css_sheet *sheet, pv_style_cache *cache);` |
+| `pv_item_track` | struct | `src/page_view_internal.h:207` | `` |
+| `pv_keep_data` | function | `src/page_view_internal.h:837` | `void pv_keep_data(pv_view *v, const dr_table *refs, const pv_box_def *d);` |
+| `pv_lift_style` | function | `src/page_view_internal.h:835` | `char *pv_lift_style(void *refs, const char *style, size_t len, size_t *outlen);` |
+| `pv_link_table` | function | `src/page_view_internal.h:583` | `void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, const pv_node_map *ids);` |
+| `pv_mauto_of` | function | `src/page_view_internal.h:602` | `int pv_mauto_of(const css_style *cs);` |
+| `pv_new` | function | `src/page_view_internal.h:515` | `pv_view *pv_new(void);` |
+| `pv_node_map` | struct | `src/page_view_internal.h:85` | `` |
+| `pv_node_map_build` | function | `src/page_view_internal.h:513` | `int pv_node_map_build(pv_node_map *m, const lxb_dom_node_t *root, const pv_node_ids *ids);` |
+| `pv_node_map_free` | function | `src/page_view_internal.h:509` | `void pv_node_map_free(pv_node_map *m);` |
+| `pv_parent_element` | function | `src/page_view_internal.h:691` | `lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el);` |
+| `pv_placeholder_color` | function | `src/page_view_internal.h:576` | `int pv_placeholder_color(const css_style *ph);` |
+| `pv_ptrmap` | struct | `src/page_view_internal.h:77` | `` |
+| `pv_ptrmap_free` | function | `src/page_view_internal.h:508` | `void pv_ptrmap_free(pv_ptrmap *m);` |
+| `pv_ptrmap_get` | function | `src/page_view_internal.h:506` | `int pv_ptrmap_get(const pv_ptrmap *m, const void *k, int *out);` |
+| `pv_ptrmap_put` | function | `src/page_view_internal.h:507` | `void pv_ptrmap_put(pv_ptrmap *m, const void *k, int v);` |
+| `pv_root_els` | struct | `src/page_view_internal.h:432` | `` |
+| `pv_root_insets` | function | `src/page_view_internal.h:831` | `void pv_root_insets(const css_style *body, int out[4]);` |
+| `pv_scheme_init` | function | `src/page_view_internal.h:686` | `void pv_scheme_init(pv_style_cache *cache, lxb_dom_node_t *root, int prefers_dark);` |
+| `pv_set_bgcolor` | function | `src/page_view_internal.h:532` | `void pv_set_bgcolor(pv_view *v, int bg_rgb);` |
+| `pv_set_block_id` | function | `src/page_view_internal.h:564` | `void pv_set_block_id(pv_view *v, int block_id);` |
+| `pv_set_block_node` | function | `src/page_view_internal.h:570` | `void pv_set_block_node(pv_view *v, dom_node_id id);` |
+| `pv_set_box` | function | `src/page_view_internal.h:557` | `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);` |
+| `pv_set_box_maxw` | function | `src/page_view_internal.h:561` | `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);` |
+| `pv_set_box_pct` | function | `src/page_view_internal.h:559` | `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);` |
+| `pv_set_br_line` | function | `src/page_view_internal.h:571` | `void pv_set_br_line(pv_view *v, int br_line);` |
+| `pv_set_color` | function | `src/page_view_internal.h:531` | `void pv_set_color(pv_view *v, int fg_rgb);` |
+| `pv_set_cont_box` | function | `src/page_view_internal.h:545` | `void pv_set_cont_box(pv_view *v, int cont_box_id);` |
+| `pv_set_cont_item` | function | `src/page_view_internal.h:549` | `void pv_set_cont_item(pv_view *v, int cont_item);` |
+| `pv_set_container` | function | `src/page_view_internal.h:538` | `void pv_set_container(pv_view *v, int cont_id, int cont_display, int cont_gap, int cont_justify, int cont_cols, int...` |
+| `pv_set_emphasis` | function | `src/page_view_internal.h:529` | `void pv_set_emphasis(pv_view *v, int bold, int italic);` |
+| `pv_set_flex` | function | `src/page_view_internal.h:546` | `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...` |
+| `pv_set_flex_mauto` | function | `src/page_view_internal.h:548` | `void pv_set_flex_mauto(pv_view *v, int mauto);` |
+| `pv_set_float` | function | `src/page_view_internal.h:552` | `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...` |
+| `pv_set_float_w` | function | `src/page_view_internal.h:550` | `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...` |
+| `pv_set_grid` | function | `src/page_view_internal.h:543` | `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);` |
+| `pv_set_grid_area` | function | `src/page_view_internal.h:542` | `void pv_set_grid_area(pv_view *v, int row_start, int col_start);` |
+| `pv_set_grid_rows` | function | `src/page_view_internal.h:544` | `void pv_set_grid_rows(pv_view *v, int grid_rows);` |
+| `pv_set_indent` | function | `src/page_view_internal.h:530` | `void pv_set_indent(pv_view *v, int indent);` |
+| `pv_set_input_checked` | function | `src/page_view_internal.h:572` | `void pv_set_input_checked(pv_view *v, int checked);` |
+| `pv_set_input_placeholder` | function | `src/page_view_internal.h:573` | `void pv_set_input_placeholder(pv_view *v, int ph_color);` |
+| `pv_set_input_select_opts` | function | `src/page_view_internal.h:577` | `void pv_set_input_select_opts(pv_view *v, const char *select_opts);` |
+| `pv_set_justify_self` | function | `src/page_view_internal.h:569` | `void pv_set_justify_self(pv_view *v, int justify_self);` |
+| `pv_set_node_id` | function | `src/page_view_internal.h:563` | `void pv_set_node_id(pv_view *v, dom_node_id node_id);` |
+| `pv_set_oof` | function | `src/page_view_internal.h:566` | `void pv_set_oof(pv_view *v, int oof);` |
+| `pv_set_own_box` | function | `src/page_view_internal.h:565` | `void pv_set_own_box(pv_view *v, int box_id);` |
+| `pv_set_replaced_valign` | function | `src/page_view_internal.h:568` | `void pv_set_replaced_valign(pv_view *v, const css_style *cs);` |
+| `pv_set_row_span` | function | `src/page_view_internal.h:541` | `void pv_set_row_span(pv_view *v, int row_span);` |
+| `pv_set_text_ext` | function | `src/page_view_internal.h:535` | `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);` |
+| `pv_set_text_style` | function | `src/page_view_internal.h:533` | `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);` |
+| `pv_set_ua_tag` | function | `src/page_view_internal.h:562` | `void pv_set_ua_tag(pv_view *v, int ua_tag);` |
+| `pv_settle_weights` | function | `src/page_view_internal.h:537` | `void pv_settle_weights(pv_view *v);` |
+| `pv_style_cache` | struct | `src/page_view_internal.h:332` | `` |
+| `pv_style_cache_free` | function | `src/page_view_internal.h:671` | `void pv_style_cache_free(pv_style_cache *c);` |
+| `pv_style_cache_init` | function | `src/page_view_internal.h:670` | `int pv_style_cache_init(pv_style_cache *c);` |
+| `pv_style_cache_reserve` | function | `src/page_view_internal.h:672` | `void pv_style_cache_reserve(pv_style_cache *c, size_t n);` |
+| `pv_svg_append_root_attrs` | function | `src/page_view_internal.h:574` | `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);` |
+| `pv_table_spacing` | function | `src/page_view_internal.h:692` | `int pv_table_spacing(const css_style *cs);` |
+| `pv_text_ext_merge` | function | `src/page_view_internal.h:600` | `void pv_text_ext_merge(pv_text_ext *e, const css_style *cs);` |
+| `pv_text_ext_reset` | function | `src/page_view_internal.h:599` | `void pv_text_ext_reset(pv_text_ext *e);` |
+| `pv_var_node` | struct | `src/page_view_internal.h:302` | `` |
+| `resolve_context` | function | `src/page_view_internal.h:752` | `void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, const char **href...` |
+| `root_els_match` | function | `src/page_view_internal.h:783` | `int root_els_match(void *ctx, const css_sel *sel);` |
+| `root_style_dup` | function | `src/page_view_internal.h:782` | `char *root_style_dup(const pv_root_els *roots);` |
+| `round_font` | function | `src/page_view_internal.h:504` | `int round_font(double units);` |
+| `srcset_best_url` | function | `src/page_view_internal.h:773` | `void srcset_best_url(const lxb_char_t *srcset, size_t len, int slot_width, const char **out, size_t *out_len);` |
+| `srcset_first_url` | function | `src/page_view_internal.h:778` | `void srcset_first_url(const lxb_char_t *srcset, size_t len, const char **out, size_t *out_len);` |
+| `srcset_slot_width` | function | `src/page_view_internal.h:776` | `int srcset_slot_width(const lxb_char_t *sizes, size_t slen, int viewport_w);` |
+| `subtree_has_own_text` | function | `src/page_view_internal.h:746` | `int subtree_has_own_text(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache...` |
+| `subtree_is_oof` | function | `src/page_view_internal.h:711` | `int subtree_is_oof(const lxb_dom_node_t *el, const css_sheet *sheet, pv_style_cache *cache);` |
+| `svg_css_paint_attrs` | function | `src/page_view_internal.h:699` | `void svg_css_paint_attrs(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache, char *out, size_t cap);` |
+| `table_cell_pos` | function | `src/page_view_internal.h:812` | `int table_cell_pos(pv_flow_reg *fr, const lxb_dom_node_t *table, const lxb_dom_node_t *cell, int *row, int *col);` |
+| `table_columns` | function | `src/page_view_internal.h:820` | `int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr);` |
+| `text_node_is_blank` | function | `src/page_view_internal.h:591` | `int text_node_is_blank(const lxb_dom_node_t *c);` |
+| `them` | function | `src/page_view_internal.h:211` | `* them (PV_BR_ATOM_SPACE);` |
+| `ua_field_background` | function | `src/page_view_internal.h:606` | `void ua_field_background(pv_box_def *d, int frame_cleared, int ua_color);` |
+| `within` | function | `src/page_view_internal.h:668` | `* within (NULL = anywhere), emits the ::after nobody else did. */ pv_status pv_gen_leave(pv_gen *g, const...` |
+| `pe_build_path` | function | `src/pdf_export.c:91` | `pe_status pe_build_path(const char *dir, const char *title, char *out, size_t outsz)` |
+| `pe_build_path_ext` | function | `src/pdf_export.c:66` | `pe_status pe_build_path_ext(const char *dir, const char *title, const char *ext,                 ...` |
+| `pe_paginate` | function | `src/pdf_export.c:95` | `size_t pe_paginate(const double *tops, const double *heights, size_t n,                    double...` |
+| `pe_safe_basename` | function | `src/pdf_export.c:25` | `pe_status pe_safe_basename(const char *title, char *out, size_t outsz)` |
+| `PT_LINE_CAP` | macro | `src/perf_trace.c:107` | `#define PT_LINE_CAP` |
+| `cmp_u64` | function | `src/perf_trace.c:71` | `static int cmp_u64(const void *a, const void *b)` |
+| `pt_count` | function | `src/perf_trace.c:35` | `size_t pt_count(const pt_trace *t, pt_stage stage)` |
+| `pt_elapsed_us` | function | `src/perf_trace.c:21` | `uint64_t pt_elapsed_us(uint64_t start_us, uint64_t end_us)` |
+| `pt_format` | function | `src/perf_trace.c:109` | `size_t pt_format(const pt_trace *t, char *buf, size_t cap)` |
+| `pt_init` | function | `src/perf_trace.c:16` | `void pt_init(pt_trace *t)` |
+| `pt_last_us` | function | `src/perf_trace.c:40` | `uint64_t pt_last_us(const pt_trace *t, pt_stage stage)` |
+| `pt_max_us` | function | `src/perf_trace.c:60` | `uint64_t pt_max_us(const pt_trace *t, pt_stage stage)` |
+| `pt_median_us` | function | `src/perf_trace.c:79` | `uint64_t pt_median_us(const pt_trace *t, pt_stage stage)` |
+| `pt_min_us` | function | `src/perf_trace.c:49` | `uint64_t pt_min_us(const pt_trace *t, pt_stage stage)` |
+| `pt_record` | function | `src/perf_trace.c:26` | `void pt_record(pt_trace *t, pt_stage stage, uint64_t elapsed_us)` |
+| `pt_stage_name` | function | `src/perf_trace.c:89` | `const char *pt_stage_name(pt_stage stage)` |
+| `find_popup` | function | `src/popup_link.c:14` | `static const pl_link_entry *find_popup(const pl_table *t, uint32_t popup)` |
+| `find_token` | function | `src/popup_link.c:21` | `static const pl_link_entry *find_token(const pl_table *t, uint32_t opener, int token)` |
+| `pl_gone` | function | `src/popup_link.c:65` | `size_t pl_gone(pl_table *t, uint32_t uid, pl_note *out, size_t cap)` |
+| `pl_init` | function | `src/popup_link.c:10` | `void pl_init(pl_table *t)` |
+| `pl_link` | function | `src/popup_link.c:28` | `int pl_link(pl_table *t, uint32_t opener_uid, uint32_t popup_uid, int token)` |
+| `pl_opener_of` | function | `src/popup_link.c:42` | `int pl_opener_of(const pl_table *t, uint32_t popup_uid, uint32_t *opener_uid, int *token)` |
+| `pl_popup_of` | function | `src/popup_link.c:50` | `uint32_t pl_popup_of(const pl_table *t, uint32_t opener_uid, int token)` |
+| `pl_route` | function | `src/popup_link.c:55` | `int pl_route(const pl_table *t, uint32_t from_uid, int id, uint32_t *dest_uid, char *rel, size_t ...` |
+| `PQS_SS_LEN` | macro | `src/pq_seal.c:17` | `#define PQS_SS_LEN` |
+| `derive_key` | function | `src/pq_seal.c:81` | `static int derive_key(const uint8_t ss[PQS_SS_LEN], const uint8_t wrap[LS_KEY_LEN],              ...` |
+| `keys_wrap` | function | `src/pq_seal.c:35` | `static pqs_keys *keys_wrap(EVP_PKEY *pkey)` |
+| `pqs_buf_free` | function | `src/pq_seal.c:23` | `void pqs_buf_free(uint8_t *buf, size_t len)` |
+| `pqs_export` | function | `src/pq_seal.c:55` | `pqs_status pqs_export(const pqs_keys *k, uint8_t **der, size_t *len)` |
+| `pqs_free` | function | `src/pq_seal.c:29` | `void pqs_free(pqs_keys *k)` |
+| `pqs_generate` | function | `src/pq_seal.c:42` | `pqs_status pqs_generate(pqs_keys **out)` |
+| `pqs_import` | function | `src/pq_seal.c:68` | `pqs_status pqs_import(const uint8_t *der, size_t len, pqs_keys **out)` |
+| `pqs_keys` | struct | `src/pq_seal.c:19` | `` |
+| `pqs_open` | function | `src/pq_seal.c:147` | `pqs_status pqs_open(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN],                     const ...` |
+| `pqs_seal` | function | `src/pq_seal.c:106` | `pqs_status pqs_seal(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN],                     const ...` |
+| `PF_MAX_URL` | macro | `src/prefetch.c:25` | `#define PF_MAX_URL` |
+| `_POSIX_C_SOURCE` | macro | `src/prefetch.c:12` | `#define _POSIX_C_SOURCE` |
+| `attr_span` | struct | `src/prefetch.c:66` | `` |
+| `ci_eq_span` | function | `src/prefetch.c:59` | `static int ci_eq_span(const char *s, size_t n, const char *kw)` |
+| `ci_find` | function | `src/prefetch.c:50` | `static const char *ci_find(const char *p, const char *end, const char *kw)` |
+| `ci_starts` | function | `src/prefetch.c:41` | `static int ci_starts(const char *p, const char *end, const char *kw)` |
+| `emit` | function | `src/prefetch.c:121` | `static void emit(pf_list *out, pf_kind kind, const char *val, size_t vlen)` |
+| `is_name_char` | function | `src/prefetch.c:31` | `static int is_name_char(char c)` |
+| `is_ws` | function | `src/prefetch.c:27` | `static int is_ws(char c)` |
+| `js_ident_ch` | function | `src/prefetch.c:214` | `static int js_ident_ch(char c)` |
+| `js_skip_string` | function | `src/prefetch.c:226` | `static size_t js_skip_string(const char *s, size_t i, size_t n)` |
+| `js_skip_ws` | function | `src/prefetch.c:219` | `static size_t js_skip_ws(const char *s, size_t i, size_t n)` |
+| `js_take_spec` | function | `src/prefetch.c:233` | `static void js_take_spec(const char *s, size_t i, size_t n,                          char (*out)[...` |
+| `lower` | function | `src/prefetch.c:36` | `static int lower(int c)` |
+| `pf_find_importmap` | function | `src/prefetch.c:494` | `int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n)` |
+| `pf_follow_imports` | function | `src/prefetch.c:341` | `static void pf_follow_imports(pf_pool *p, const char *base, const char *body, size_t len)` |
+| `pf_is_js` | function | `src/prefetch.c:319` | `static int pf_is_js(const char *url, const char *ctype)` |
+| `pf_list_free` | function | `src/prefetch.c:203` | `void pf_list_free(pf_list *l)` |
+| `pf_pool_add` | function | `src/prefetch.c:295` | `int pf_pool_add(pf_pool *p, const char *url)` |
+| `pf_pool_finish` | function | `src/prefetch.c:554` | `void pf_pool_finish(pf_pool *p)` |
+| `pf_pool_start` | function | `src/prefetch.c:397` | `int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls,                   pf_fetch_f...` |
+| `pf_pool_start_page` | function | `src/prefetch.c:515` | `int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *page_url,           ...` |
+| `pf_pool_take` | function | `src/prefetch.c:455` | `int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status,                  char **body,...` |
+| `pf_pooled_fetch` | function | `src/prefetch.c:575` | `int pf_pooled_fetch(void *vctx, const char *method, const char *url,                     const ch...` |
+| `pf_scan` | function | `src/prefetch.c:134` | `int pf_scan(const char *html, size_t len, pf_list *out)` |
+| `pf_scan_imports` | function | `src/prefetch.c:248` | `size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], size_t cap)` |
+| `pf_url_cb` | function | `src/prefetch.c:327` | `static int pf_url_cb(void *ctx, const char *base, const char *ref, char *out, size_t outsz)` |
+| `pf_url_shaped` | function | `src/prefetch.c:332` | `static int pf_url_shaped(const char *sp)` |
+| `pf_worker` | function | `src/prefetch.c:357` | `static void *pf_worker(void *arg)` |
+| `pool_start` | function | `src/prefetch.c:404` | `static int pool_start(pf_pool *p, const char *const *urls, const int *dests, size_t nurls,       ...` |
+| `PREFS_MAGIC` | macro | `src/prefs.c:21` | `#define PREFS_MAGIC` |
+| `_POSIX_C_SOURCE` | macro | `src/prefs.c:11` | `#define _POSIX_C_SOURCE` |
+| `apply_kv` | function | `src/prefs.c:238` | `static void apply_kv(prefs_state *out, const char *key, long val)` |
+| `bookmark_push` | function | `src/prefs.c:94` | `static prefs_status bookmark_push(prefs_state *p, const char *url, const char *title)` |
+| `ci_contains` | function | `src/prefs.c:338` | `static int ci_contains(const char *s, const char *q)` |
+| `ci_eq` | function | `src/prefs.c:324` | `static int ci_eq(char a, char b)` |
+| `ci_starts` | function | `src/prefs.c:330` | `static int ci_starts(const char *s, const char *q)` |
+| `history_push_back` | function | `src/prefs.c:112` | `static prefs_status history_push_back(prefs_state *p, const char *url)` |
+| `prefs_bookmark_index` | function | `src/prefs.c:128` | `int prefs_bookmark_index(const prefs_state *p, const char *url)` |
+| `prefs_bookmark_toggle` | function | `src/prefs.c:135` | `prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url,                              ...` |
+| `prefs_bookmarks_page` | function | `src/prefs.c:432` | `prefs_status prefs_bookmarks_page(const prefs_state *p, char **out, size_t *out_len)` |
+| `prefs_format` | function | `src/prefs.c:186` | `prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len)` |
+| `prefs_free` | function | `src/prefs.c:77` | `void prefs_free(prefs_state *p)` |
+| `prefs_history_add` | function | `src/prefs.c:155` | `prefs_status prefs_history_add(prefs_state *p, const char *url)` |
+| `prefs_init` | function | `src/prefs.c:67` | `void prefs_init(prefs_state *p)` |
+| `prefs_parse` | function | `src/prefs.c:258` | `prefs_status prefs_parse(const char *text, size_t len, prefs_state *out)` |
+| `prefs_suggest` | function | `src/prefs.c:368` | `int prefs_suggest(const prefs_state *p, const char *query,                   char *out, size_t ro...` |
+| `sb_esc` | function | `src/prefs.c:411` | `static void sb_esc(sbuf *b, const char *s)` |
+| `sb_link_item` | function | `src/prefs.c:424` | `static void sb_link_item(sbuf *b, const char *url, const char *label)` |
+| `sb_put` | function | `src/prefs.c:393` | `static void sb_put(sbuf *b, const char *s, size_t n)` |
+| `sb_str` | function | `src/prefs.c:408` | `static void sb_str(sbuf *b, const char *s)` |
+| `sbuf` | struct | `src/prefs.c:391` | `` |
+| `sugg_push` | function | `src/prefs.c:359` | `static void sugg_push(char *out, size_t row_len, int max_rows, int *n,                       cons...` |
+| `title_clean` | function | `src/prefs.c:40` | `static char *title_clean(const char *src)` |
+| `url_prefix_match` | function | `src/prefs.c:347` | `static int url_prefix_match(const char *url, const char *q)` |
+| `url_valid` | function | `src/prefs.c:27` | `static int url_valid(const char *url)` |
+| `PH_PER_MILLE_MAX` | macro | `src/pres_hints.c:9` | `#define PH_PER_MILLE_MAX` |
+| `ph_align` | function | `src/pres_hints.c:54` | `static css_align ph_align(ph_attr_fn get, void *ctx)` |
+| `ph_apply` | function | `src/pres_hints.c:134` | `void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs)` |
+| `ph_bgcolor` | function | `src/pres_hints.c:94` | `static void ph_bgcolor(ph_attr_fn get, void *ctx, css_style *cs)` |
+| `ph_cell_padding` | function | `src/pres_hints.c:219` | `void ph_cell_padding(int cellpad, css_style *cs)` |
+| `ph_ci_eq` | function | `src/pres_hints.c:43` | `static int ph_ci_eq(const char *s, size_t len, const char *word)` |
+| `ph_color` | function | `src/pres_hints.c:82` | `static int ph_color(ph_attr_fn get, void *ctx, const char *name)` |
+| `ph_frame` | function | `src/pres_hints.c:242` | `void ph_frame(int width, int style, int color, css_style *cs)` |
+| `ph_hr` | function | `src/pres_hints.c:101` | `static void ph_hr(ph_attr_fn get, void *ctx, css_style *cs)` |
+| `ph_is_heading` | function | `src/pres_hints.c:77` | `static int ph_is_heading(const char *tag)` |
+| `ph_is_space` | function | `src/pres_hints.c:11` | `static int ph_is_space(char c)` |
+| `ph_parse_dimension` | function | `src/pres_hints.c:15` | `int ph_parse_dimension(const char *s, size_t len, int *px, int *per_mille)` |
+| `ph_parse_nonneg` | function | `src/pres_hints.c:185` | `int ph_parse_nonneg(const char *s, size_t len, int *out)` |
+| `ph_parse_valign` | function | `src/pres_hints.c:201` | `int ph_parse_valign(const char *s, size_t len)` |
+| `ph_row_box` | function | `src/pres_hints.c:257` | `void ph_row_box(css_style *cs)` |
+| `ph_table_border` | function | `src/pres_hints.c:229` | `int ph_table_border(ph_attr_fn get, void *ctx, int *color)` |
+| `ph_table_cellpadding` | function | `src/pres_hints.c:211` | `int ph_table_cellpadding(ph_attr_fn get, void *ctx)` |
+| `ph_width` | function | `src/pres_hints.c:65` | `static void ph_width(ph_attr_fn get, void *ctx, css_style *cs)` |
+| `PROFILE_KEYFILE_LEN` | macro | `src/profile.c:27` | `#define PROFILE_KEYFILE_LEN` |
+| `_POSIX_C_SOURCE` | macro | `src/profile.c:11` | `#define _POSIX_C_SOURCE` |
+| `join_path` | function | `src/profile.c:29` | `static int join_path(const profile_ctx *ctx, const char *name,                      char *out, si...` |
+| `keyfile_create` | function | `src/profile.c:36` | `static profile_status keyfile_create(const char *dir, const char *path,                          ...` |
+| `map_ds` | function | `src/profile.c:98` | `static profile_status map_ds(ds_status ds)` |
+| `profile_close` | function | `src/profile.c:149` | `void profile_close(profile_ctx *ctx)` |
+| `profile_load` | function | `src/profile.c:112` | `profile_status profile_load(const profile_ctx *ctx, prefs_state *out)` |
+| `profile_open` | function | `src/profile.c:59` | `profile_status profile_open(profile_ctx *ctx, const char *dir)` |
+| `profile_save` | function | `src/profile.c:133` | `profile_status profile_save(const profile_ctx *ctx, const prefs_state *p)` |
+| `pv_canvas_add` | function | `src/pv_canvas.c:12` | `pv_status pv_canvas_add(pv_view *v, int32_t node, uint32_t w, uint32_t h, const uint8_t *argb)` |
+| `pv_canvas_at` | function | `src/pv_canvas.c:45` | `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i)` |
+| `pv_canvas_clear` | function | `src/pv_canvas.c:49` | `void pv_canvas_clear(pv_view *v)` |
+| `pv_canvas_count` | function | `src/pv_canvas.c:43` | `size_t pv_canvas_count(const pv_view *v)` |
+| `pv_canvas_find` | function | `src/pv_canvas.c:37` | `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node)` |
+| `pv_canvas_src_node` | function | `src/pv_canvas.c:58` | `int32_t pv_canvas_src_node(const char *src)` |
 
 Next: [SYMBOLS_p21.md](SYMBOLS_p21.md)

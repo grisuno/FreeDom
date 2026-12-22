@@ -11,9 +11,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { N_EMPTY, N_BYTE, N_CLASS, N_CAT, N_ALT, N_REP, N_ASSERT };
+enum { N_EMPTY, N_BYTE, N_CLASS, N_CAT, N_ALT, N_REP, N_ASSERT, N_GROUP };
 enum { A_BOL, A_EOL, A_WB, A_NWB };
-enum { I_BYTE, I_CLASS, I_SPLIT, I_JMP, I_ASSERT, I_MATCH };
+enum { I_BYTE, I_CLASS, I_SPLIT, I_JMP, I_ASSERT, I_MATCH, I_SAVE };
 
 #define REP_INF 0xffffu
 #define DRX_LITS 4
@@ -36,6 +36,7 @@ struct drx {
     instr *prog;
     size_t np;
     int    root, fold;
+    int    groups, save;           /* capturing groups; emit I_SAVE for the first 9 */
     int    anchored;               /* the program starts with ^: only position 0 can begin a match */
     char   lit[DRX_LITS][32];      /* byte runs every match contains (folded like the text) */
     size_t litn[DRX_LITS];
@@ -196,9 +197,10 @@ static int parse_atom(parser *ps, unsigned depth) {
     switch (ch) {
     case '(': {
         if (depth >= DRX_MAX_DEPTH) { ps->err = DRX_ERR_SYNTAX; return -1; }
+        int gi = 0;
         if (ps->i < ps->n && ps->p[ps->i] == '?') {
             size_t j = ps->i + 1;
-            if (j < ps->n && ps->p[j] == ':') ps->i = j + 1;
+            if (j < ps->n && ps->p[j] == ':') { ps->i = j + 1; gi = -1; }
             else {
                 if (j < ps->n && ps->p[j] == 'P') ++j;
                 if (j >= ps->n || ps->p[j] != '<') { ps->err = DRX_ERR_SYNTAX; return -1; }
@@ -208,11 +210,17 @@ static int parse_atom(parser *ps, unsigned depth) {
                 ps->i = k + 1;
             }
         }
+        if (gi == 0) gi = ++ps->r->groups;         /* numbered by its '(' */
         int in = parse_alt(ps, depth + 1);
         if (in < 0) return -1;
         if (ps->i >= ps->n || ps->p[ps->i] != ')') { ps->err = DRX_ERR_SYNTAX; return -1; }
         ++ps->i;
-        return in;
+        if (gi < 1 || gi > 9 || !ps->r->save) return in;
+        int gn = new_node(ps, N_GROUP);
+        if (gn < 0) return -1;
+        ps->r->nodes[gn].a = in;
+        ps->r->nodes[gn].c = (uint8_t)gi;
+        return gn;
     }
     case '[': return parse_class(ps);
     case '.': return leaf_class(ps, '.');
@@ -316,6 +324,7 @@ static int parse_alt(parser *ps, unsigned depth) {
 static void top_items(const drx *r, int ni, int *out, size_t *n, size_t cap) {
     const node *x = &r->nodes[ni];
     if (x->type == N_CAT) { top_items(r, x->a, out, n, cap); top_items(r, x->b, out, n, cap); return; }
+    if (x->type == N_GROUP) { top_items(r, x->a, out, n, cap); return; }
     if (*n < cap) out[(*n)++] = ni;
 }
 
@@ -355,6 +364,9 @@ static int gen(drx *r, int ni) {
     case N_CLASS: return emit(r, I_CLASS, 0, x->a, 0) < 0 ? -1 : 0;
     case N_ASSERT: return emit(r, I_ASSERT, x->c, 0, 0) < 0 ? -1 : 0;
     case N_CAT: return (gen(r, x->a) < 0 || gen(r, x->b) < 0) ? -1 : 0;
+    case N_GROUP:
+        if (emit(r, I_SAVE, (uint8_t)(2 * x->c), 0, 0) < 0 || gen(r, x->a) < 0) return -1;
+        return emit(r, I_SAVE, (uint8_t)(2 * x->c + 1), 0, 0) < 0 ? -1 : 0;
     case N_ALT: {
         int s = emit(r, I_SPLIT, 0, 0, 0);
         if (s < 0) return -1;
@@ -405,12 +417,13 @@ void drx_free(drx *r) {
     free(r);
 }
 
-drx_status drx_compile(const char *pat, size_t len, int case_sensitive, drx **out) {
+static drx_status compile(const char *pat, size_t len, int case_sensitive, int save, drx **out) {
     if (out != NULL) *out = NULL;
     if (pat == NULL || out == NULL || len > DRX_MAX_PATTERN) return DRX_ERR_SYNTAX;
     drx *r = (drx *)calloc(1, sizeof *r);
     if (r == NULL) return DRX_ERR_MEMORY;
     r->fold = !case_sensitive;
+    r->save = save;
     if (len >= 4 && memcmp(pat, "(?i)", 4) == 0) { r->fold = 1; pat += 4; len -= 4; }
     r->ncap = 2 * len + 4;
     r->ccap = len + 1;
@@ -431,6 +444,16 @@ drx_status drx_compile(const char *pat, size_t len, int case_sensitive, drx **ou
     *out = r;
     return DRX_OK;
 }
+
+drx_status drx_compile(const char *pat, size_t len, int case_sensitive, drx **out) {
+    return compile(pat, len, case_sensitive, 0, out);
+}
+
+drx_status drx_compile_groups(const char *pat, size_t len, int case_sensitive, drx **out) {
+    return compile(pat, len, case_sensitive, 1, out);
+}
+
+int drx_groups(const drx *r) { return r == NULL ? 0 : r->groups > 9 ? 9 : r->groups; }
 
 /* --- matching --- */
 
@@ -466,6 +489,7 @@ static int add(vm *v, int *l, size_t *ln, int pc, size_t pos, uint32_t g) {
         switch (in->op) {
         case I_MATCH: return 1;
         case I_JMP: v->stack[sp++] = in->x; break;
+        case I_SAVE: v->stack[sp++] = p + 1; break;
         case I_SPLIT: v->stack[sp++] = in->y; v->stack[sp++] = in->x; break;
         case I_ASSERT: if (assert_holds(in->arg, v->t, v->len, pos)) v->stack[sp++] = p + 1; break;
         default: l[(*ln)++] = p; break;
@@ -531,6 +555,78 @@ out:
     return found;
 }
 
+/* --- groups: a depth-first walk that never visits an (instruction, position) pair twice --- */
+
+#define DRX_MAX_VISITS ((size_t)1 << 27)   /* bits */
+#define DRX_MAX_JOBS   ((size_t)1 << 20)
+
+typedef struct job { int pc; size_t pos; } job;   /* pc < 0: put pos back into cap[-pc - 1] */
+
+typedef struct walk { job *j; size_t n, cap; } walk;
+
+static int push(walk *w, int pc, size_t pos) {
+    if (w->n == w->cap) {
+        size_t nc = w->cap ? w->cap * 2 : 64;
+        if (nc > DRX_MAX_JOBS) return -1;
+        job *g = (job *)realloc(w->j, nc * sizeof *g);
+        if (g == NULL) return -1;
+        w->j = g;
+        w->cap = nc;
+    }
+    w->j[w->n++] = (job){ pc, pos };
+    return 0;
+}
+
+static int walk_from(const drx *r, const unsigned char *t, size_t len, size_t start, unsigned char *seen,
+                     walk *w, size_t *cap) {
+    w->n = 0;
+    if (push(w, 0, start) != 0) return -1;
+    while (w->n > 0) {
+        job j = w->j[--w->n];
+        if (j.pc < 0) { cap[-j.pc - 1] = j.pos; continue; }
+        int pc = j.pc;
+        size_t pos = j.pos;
+        for (;;) {
+            size_t bit = (size_t)pc * (len + 1) + pos;
+            if (seen[bit >> 3] & (1u << (bit & 7))) break;
+            seen[bit >> 3] |= (unsigned char)(1u << (bit & 7));
+            const instr *in = &r->prog[pc];
+            if (in->op == I_MATCH) { cap[0] = start; cap[1] = pos; return 1; }
+            if (in->op == I_JMP) { pc = in->x; continue; }
+            if (in->op == I_SPLIT) { if (push(w, in->y, pos) != 0) return -1; pc = in->x; continue; }
+            if (in->op == I_ASSERT) { if (!assert_holds(in->arg, t, len, pos)) break; ++pc; continue; }
+            if (in->op == I_SAVE) {
+                if (push(w, -(int)in->arg - 1, cap[in->arg]) != 0) return -1;
+                cap[in->arg] = pos;
+                ++pc;
+                continue;
+            }
+            if (pos >= len) break;
+            int c = r->fold ? lower(t[pos]) : t[pos];
+            if (in->op == I_BYTE ? in->arg != c : !has_bit(&r->classes[in->x], c)) break;
+            ++pc;
+            ++pos;
+        }
+    }
+    return 0;
+}
+
+int drx_match(const drx *r, const char *text, size_t len, size_t cap[DRX_CAPS]) {
+    if (r == NULL || text == NULL || cap == NULL) return 0;
+    for (size_t i = 0; i < DRX_CAPS; ++i) cap[i] = DRX_NONE;
+    if (!has_literal(r, (const unsigned char *)text, len)) return 0;
+    if (len >= DRX_MAX_VISITS / r->np) return -1;
+    unsigned char *seen = (unsigned char *)calloc((r->np * (len + 1) + 7) / 8, 1);
+    walk w = { NULL, 0, 0 };
+    int m = seen == NULL ? -1 : 0;
+    /* What failed from an earlier start fails from a later one too, so `seen` is never cleared. */
+    for (size_t i = 0; m == 0 && i <= len && (i == 0 || !r->anchored); ++i)
+        m = walk_from(r, (const unsigned char *)text, len, i, seen, &w, cap);
+    free(w.j);
+    free(seen);
+    return m;
+}
+
 /* --- reference: backtracking over the tree --- */
 
 typedef struct kont { int node, count; size_t start; const struct kont *next; } kont;
@@ -556,6 +652,7 @@ static int bt_node(bt *b, int ni, size_t pos, const kont *k) {
         int r = bt_node(b, x->a, pos, k);
         return r != 0 ? r : bt_node(b, x->b, pos, k);
     }
+    case N_GROUP: return bt_node(b, x->a, pos, k);
     case N_REP: { kont nk = { ni, 0, pos, k }; return bt_cont(b, pos, &nk) ; }
     default: return -1;
     }
@@ -581,12 +678,12 @@ static int bt_cont(bt *b, size_t pos, const kont *k) {
     return bt_rep(b, x, k->node, k->count, pos, k->next);
 }
 
-int drx_search_slow(const drx *r, const char *text, size_t len) {
+int drx_search_slow(const drx *r, const char *text, size_t len, size_t *at) {
     if (r == NULL || text == NULL) return 0;
     bt b = { r, (const unsigned char *)text, len, 20000 };
     for (size_t i = 0; i <= len; ++i) {
         int m = bt_node(&b, r->root, i, NULL);
-        if (m != 0) return m;
+        if (m != 0) { if (at != NULL) *at = i; return m; }
     }
     return 0;
 }

@@ -68,6 +68,9 @@ css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet,
  * route. The path must not outlive a DOM mutation: free it when the build ends. */
 typedef struct cch_path cch_path;
 cch_path *cch_path_new(void);
+/* Rewrites a style="" text before it is parsed: a new text (freed by the path) or NULL to keep it. */
+typedef char *(*cch_style_fn)(void *ctx, const char *style, size_t len, size_t *outlen);
+void      cch_path_on_style(cch_path *p, cch_style_fn fn, void *ctx);
 void cch_path_free(cch_path *pa);
 css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet,
                                  double parent_font_size, const struct cvr_chain *inherited,
@@ -107,6 +110,9 @@ typedef struct cch_state {
     int         focus_visible;
     unsigned    serial;
 } cch_state;
+
+/* The CSEL_STATE_* bits *s gives element dom_node (css_has.c). */
+unsigned cch_state_bits(const cch_state *s, const void *dom_node);
 
 /* doc_node's state, created zeroed on the first call (it lives as long as the document). NULL on a
  * NULL node or OOM. */

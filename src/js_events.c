@@ -131,7 +131,12 @@ static int32_t jd_call_host(JSContext *jsctx, const char *name, int argc, JSValu
 
 /* One key of the window (spec/js_dom.md 7d). "hostkey": sent to document.activeElement, where
  * `value` is the character it types ("" for a named key) and a text control edits itself.
- * "hostedit": the window edits the control `node` and `value` is its text after the key;
+ * "hostedit": the window edits the control `node` and `value` is its text after the key (for
+ * key "Paste", "Cut", "Undo" and "Redo" no key event is sent). After "hostedit" and "hostcaret"
+ * the key may carry the window's selection, "key\tstart\tend" in UTF-16 units; an empty key is the
+ * selection alone;
+ * "hostselect": the option number key_code of the select `node` was picked.
+ * "hostselection": the user selected the text `value` from `node` on (spec/text_select.md).
  * "hostcaret": a key there that changes no text (arrows, Tab). "hostkeyup": the key was released.
  * 0 cancelled, 1 not cancelled, 2 taken by a text control (the window then neither scrolls nor runs
  * a shortcut for it). */
@@ -214,20 +219,21 @@ int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id,
      * The default action survives only if no event in the list cancelled it. */
     char src[1536];
     int n = snprintf(src, sizeof src,
-        "(function(){ var b=__G.__ptrButtons|0, ok=true;"
+        "(function(){ var b=__G.__ptrButtons|0, ok=true, bit=%d;"
         " \"%s\".split(',').forEach(function(t){ if(!t) return;"
         "  var up=(t==='mouseup'||t==='pointerup');"
-        "  if(t==='mousedown'||t==='pointerdown') b=1;"
+        "  if(t==='mousedown'||t==='pointerdown') b=bit;"
         "  var o={clientX:%d,clientY:%d,screenX:%d,screenY:%d,button:%d,buttons:up?0:b};"
         "  var ptr=t.indexOf('pointer')===0;"
         "  if(ptr){ o.pointerId=0; o.pointerType='mouse'; o.isPrimary=true;"
         "   o.width=1; o.height=1; o.pressure=o.buttons?0.5:0; }"
-        /* Only a press or a release names a button (UI Events 3.5): -1 for a pointer, 0 for a mouse. */
-        "  if(!/(down|up)$/.test(t)) o.button=ptr?-1:0;"
+        /* Only a press, a release and what they add up to name a button (UI Events 3.5): -1 for any
+         * other pointer event, 0 for a mouse one. */
+        "  if(!/(down|up|click|menu)$/.test(t)) o.button=ptr?-1:0;"
         "  var d0=__dispatchEvent(%u,t,o); if(!d0) ok=false; if(up) b=0;"
         "  if(t==='mousedown'&&d0&&typeof __G.__focusFromPointer==='function') __G.__focusFromPointer(__G.__wrap(%u)); });"
         " __G.__ptrButtons=b; return ok; })()",
-        event_type, client_x, client_y, client_x, client_y, button, (unsigned)node_id, (unsigned)node_id);
+        button == 2 ? 2 : 1, event_type, client_x, client_y, client_x, client_y, button, (unsigned)node_id, (unsigned)node_id);
     if (n < 0 || (size_t)n >= sizeof src) return 1;
 
     return jd_eval_default_action(jsctx, src, (size_t)n, "<mouse-event>");

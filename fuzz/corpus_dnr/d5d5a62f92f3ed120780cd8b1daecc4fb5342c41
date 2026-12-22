@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condd":2,"ption":{"type":"allow"},"condition":{"requestDomains":["x.aframe"]}},{"id":8,"action":{"type":"redirect","redirect":{"exten;ionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
-https://x.adsttes./lib1.?q
-https://a+tgst/p
-

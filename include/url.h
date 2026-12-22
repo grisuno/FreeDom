@@ -106,6 +106,9 @@ typedef enum url_search_engine {
     URL_SE_COUNT
 } url_search_engine;
 
+/* The search of text with engine e: always a search, even of text that looks like an address. */
+url_status url_search_url(const char *text, url_search_engine e, char *out, size_t outsz);
+
 /* url_omnibox with the search prefix of engine e. An e out of range is URL_SE_DUCKDUCKGO. */
 url_status url_omnibox_engine(const char *input, url_search_engine e, url_omni_kind *kind,
                               char *out, size_t outsz);
@@ -206,11 +209,16 @@ int url_is_extension(const char *s);
  * network-path reference ("//") or another extension is refused (URL_ERR_NOT_LOCAL). */
 url_status url_resolve_extension(const char *base, const char *ref, char *out, size_t outsz);
 
+/* A subresource named by a page: an extension's own page resolves inside its package, unless ref is an
+ * https URL; any other base is url_resolve_https. */
+url_status url_resolve_page(const char *base, const char *ref, char *out, size_t outsz);
+
 /* Target of history.pushState/replaceState (spec/url.md 2.x): resolves ref against
  * the document base and requires the SAME origin (HTML 7.4.4). https base: resolved
  * with url_resolve_https, origin must match (else URL_ERR_NOT_HTTPS). file:// base:
  * only the query/fragment of the same file may change (ref empty or starting with
- * '?' or '#'; else URL_ERR_NOT_LOCAL). Empty ref => base unchanged. NULL args /
+ * '?' or '#'; else URL_ERR_NOT_LOCAL). moz-extension:// base: any path of the same extension
+ * (else URL_ERR_NOT_LOCAL). Empty ref => base unchanged. NULL args /
  * outsz == 0 => URL_ERR_NULL_ARG; overflow => URL_ERR_OVERFLOW. */
 url_status url_history_target(const char *base, const char *ref, char *out, size_t outsz);
 

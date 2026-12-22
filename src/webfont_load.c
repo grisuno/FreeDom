@@ -83,6 +83,7 @@ static int resolve_ref(const char *base, const char *ref,
         memcpy(out, ref, rl + 1);
         return 1;
     }
+    if (url_is_extension(base)) return url_resolve_extension(base, ref, out, outsz) == URL_OK;
     if (!url_is_https(base) || url_has_scheme(ref)) return 0;
     return url_resolve_https(base, ref, out, outsz) == URL_OK;
 }

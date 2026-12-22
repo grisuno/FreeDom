@@ -115,6 +115,7 @@ static void absorb(rc_layout *L, rc_layout *Ls, double view_w, double dy, const 
         b->top += dy;
         if (b->ibox_row > 0) b->ibox_row += (int)row0;
     }
+    for (size_t k = 0; k < BT_MAX_POSITIONED; ++k) L->cut_off[k] |= Ls->cut_off[k];
     for (size_t k = 0; k < Ls->noof_log; ++k) {
         size_t bid = Ls->oof_log[k];
         oof_static_note(L, bid, Ls->oof_sx[bid], Ls->oof_sy[bid] + dy);
@@ -252,7 +253,8 @@ int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
     if (!s->line_open || L->nfrag <= s->line_first || s->ibx_open > 0 || b->float_clear != 0) return 0;
     for (size_t k = start; k < end; ++k)
         if (rd_at(doc, k)->float_id != b->float_id || rd_at(doc, k)->float_oid >= 0) return 0;
-    for (int f = 0; f < s->nfloats; ++f)
+    if (s->float_base >= RC_FLOAT_MAX) return 0;
+    for (int f = s->float_base; f < s->nfloats; ++f)
         if (s->floats[f].bottom > s->cur_top + 0.01) return 0;
 
     size_t held;
@@ -263,7 +265,7 @@ int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
     rc_state t = *s;
     t.line_open = 0;
     t.n_ibx = 0;
-    t.nfloats = 0;
+    t.nfloats = t.float_base = 0;
     t.pending_gap = 0.0;
     layout_float_band(cr, w, L, &t, th, content_w, doc, start, end,
                       band_shared_box(doc, &t, start, end), -1, 0, 0, 0, 0);
@@ -291,8 +293,8 @@ int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
     for (size_t k = s->line_first; k < L->nfrag; ++k) L->frags[k].x += push;
     for (int k = 0; k < s->n_ibx; ++k) s->ibx[k].pen0 += push;
     s->pen_x += push;
-    s->floats[0] = t.floats[0];
-    s->nfloats = 1;
+    s->floats[s->float_base] = t.floats[0];
+    s->nfloats = s->float_base + 1;
     s->float_depth = t.float_depth;
     s->float_avail = t.float_avail;
     s->float_l = right ? 0.0 : stolen;
@@ -408,8 +410,9 @@ size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
     rc_ibox *ib = &s->ibx[s->n_ibx];
     memset(ib, 0, sizeof *ib);
     ib->sub_row0 = L->nrow; ib->sub_box0 = L->nbox; ib->sub_oof0 = L->noof_log;
-    ib->valign = (b->block_id == atom) ? b->valign : 0;
-    double h = layout_bfc(cr, w, L, doc, i, j, b->float_id, atom, aw, 0.0, ib->valign);
+    ib->valign = d->valign;
+    double h = layout_bfc(cr, w, L, doc, i, j, b->float_id, atom, aw, 0.0,
+                          (b->block_id == atom) ? b->valign : 0);
     ib->sub_row1 = L->nrow; ib->sub_box1 = L->nbox; ib->sub_oof1 = L->noof_log;
     for (size_t r = ib->sub_row0; r < ib->sub_row1; ++r) L->rows[r].x_local = 1;
     lower_line(L, s, line, held);

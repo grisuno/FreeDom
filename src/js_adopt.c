@@ -44,7 +44,7 @@ static const char JAD_SHIM[] =
     "  meth('removeRule',function removeRule(){ this.deleteRule(arguments[0]===undefined?0:arguments[0]); });\n"
     "  function rules(){ return me(this,'cssRules').store.rules(); }\n"
     "  acc('cssRules',rules); acc('rules',rules); acc('media',function(){ return me(this,'media').media; },function(v){ me(this,'media').media.mediaText=v; });\n"
-    "  acc('disabled',function(){ return me(this,'disabled').disabled; },function(v){ var s=me(this,'disabled'); s.disabled=!!v; s.v++; });\n"
+    "  acc('disabled',function(){ return me(this,'disabled').disabled; },function(v){ var s=me(this,'disabled'); s.disabled=!!v; s.v++; if(s.off) s.off(!!v); });\n"
     "  acc('ownerNode',function(){ return me(this,'ownerNode').owner; }); acc('href',function(){ return me(this,'href').href; });\n"
     "  acc('title',function(){ var s=me(this,'title'); return (s.owner&&s.owner.getAttribute('title'))||null; });\n"
     "  ['parentStyleSheet','ownerRule'].forEach(function(n){ acc(n,function(){ me(this,n); return null; }); });\n"

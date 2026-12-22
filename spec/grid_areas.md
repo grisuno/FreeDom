@@ -150,6 +150,9 @@ cursor de columna a su columna, si eso retrocede se baja una fila, y se baja has
 que no se superponga. Fila fija + columna auto: primera columna libre de esa fila.
 Con ambos fijos, comportamiento previo (byte-idéntico para `grid-area: <nombre>`).
 
+**Abierto:** una línea con nombre inexistente (`8 / 1 / last-line / 5`) anula la declaración entera; en
+CSS Grid 1 §8.3 es la primera línea implícita (selfawaresoup.com: su menú cae sobre el autor).
+
 ## 5. Seguridad
 
 Todo es aritmética y recorrido acotado sobre buffers de tamaño fijo. La plantilla

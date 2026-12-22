@@ -293,8 +293,15 @@ static int read_view_raw(int fd, pv_view **out) {
             v->runs[v->count - 1].img_h_css = (b[60] & 1) != 0;
             v->runs[v->count - 1].img_inline = (b[60] & 2) != 0;
             v->runs[v->count - 1].img_lazy = (b[60] & 4) != 0;
+            v->runs[v->count - 1].img_strut = (b[60] & 8) != 0;
         }
         free(opts);
+        if (kind == PV_TEXT || kind == PV_LINK) {
+            pv_run *mr = &v->runs[v->count - 1];
+            int ok = b[74] > 0 && mr->text != NULL && (size_t)b[74] <= strlen(mr->text);
+            mr->marker_len = ok ? (int)b[74] : 0;
+            mr->marker_rgb = (b[75] >= 0 && b[75] <= 0xffffff) ? (int)b[75] : -1;
+        }
         /* The text extensions ride every run kind (an input's caret_color and an
          * image's image_rendering would vanish inside the old non-input branch). */
         {
@@ -325,6 +332,7 @@ static int read_view_raw(int fd, pv_view **out) {
             if (b[70] >= -PV_RAISE_MAX && b[70] <= PV_RAISE_MAX) e.rel_dx = (int)b[70];
             if (b[71] >= -PV_RAISE_MAX && b[71] <= PV_RAISE_MAX) e.rel_dy = (int)b[71];
             e.text_balance = (b[59] & 1) ? 1 : 0;
+            e.user_select = (b[59] & 16) ? CSS_US_NONE : CSS_US_UNSET;
             /* A hostile worker's list is bounded like the cascade's own (anything
              * longer is not something css_style could have produced): fail closed
              * to the generic bucket. */
@@ -333,6 +341,8 @@ static int read_view_raw(int fd, pv_view **out) {
             pv_set_text_ext(v, &e);
             v->runs[v->count - 1].ctl_bare = (b[59] & 2) ? 1 : 0;
             v->runs[v->count - 1].bg_inline = (b[59] & 4) ? 1 : 0;
+            v->runs[v->count - 1].ctl_dark = (b[59] & 8) ? 1 : 0;
+            v->runs[v->count - 1].ctl_lock = (int)((b[59] >> 5) & 3);
             free(fontl);
             fontl = NULL;
             /* gradient text, 2026-07-19: already resolved at build time, so it
@@ -586,6 +596,10 @@ static int read_view_raw(int fd, pv_view **out) {
         for (int k = 0; k < PV_MASK_GEO_N; ++k) bd.mask_geo[k] = f[268 + k];
         bd.oof_inline = (f[278] != 0);
         bd.vcenter = (f[279] != 0);
+        bd.box_min_h_set = (f[282] != 0);
+        bd.box_max_h_zero = (f[283] != 0);
+        bd.legend = (f[284] >= 1 && f[284] <= PV_CAPTION_BOTTOM) ? f[284] : 0;
+        bd.valign = ((f[285] >= 0 && f[285] <= CSS_VA_BOTTOM) || PV_VALIGN_IS_LEN(f[285])) ? f[285] : 0;
         bd.clear = (f[281] >= CSS_CLEAR_LEFT && f[281] <= CSS_CLEAR_BOTH) ? f[281] : 0;
         bd.holds_floats = (f[280] == 2 || f[280] == 3) ? f[280] : (f[280] != 0);
         if (bd.mask_geo[CSS_MG_REPEAT] < CSS_BGR_UNSET || bd.mask_geo[CSS_MG_REPEAT] > CSS_BGR_ROUND)
@@ -654,7 +668,7 @@ static int read_view_raw(int fd, pv_view **out) {
         if (tab_read_full(fd, &nc, sizeof nc) != 0) { pv_free(v); return -1; }
         if (nc > PV_MAX_CONTAINERS_WIRE) { pv_free(v); return -1; }
         for (size_t ci = 0; ci < nc; ++ci) {
-            int32_t cf[31 + 3 * PV_GRID_TRACKS];
+            int32_t cf[33 + 3 * PV_GRID_TRACKS];
             if (tab_read_full(fd, cf, sizeof cf) != 0) { pv_free(v); return -1; }
             pv_cont_def cd;
             memset(&cd, 0, sizeof cd);
@@ -676,6 +690,7 @@ static int read_view_raw(int fd, pv_view **out) {
             cd.box_id        = cf[k++];
             cd.anon_row      = cf[k++];
             cd.is_table      = cf[k++];
+            if (cd.is_table < 0 || cd.is_table > PV_TABLE_FIXED) cd.is_table = PV_TABLE_AUTO;
             cd.box_own       = (cf[k++] != 0) ? 1 : 0;
             cd.is_item       = (cf[k++] != 0) ? 1 : 0;
             cd.item_grow       = cf[k++];
@@ -702,8 +717,11 @@ static int read_view_raw(int fd, pv_view **out) {
             /* A hostile minimum is a length like any other: clamped, never trusted. */
             for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) {
                 int m = cf[k++];
-                cd.col_min[gk] = (m < 0) ? 0 : (m > CSS_TMIN_AUTO) ? CSS_LEN_MAX : m;
+                cd.col_min[gk] = (m < 0) ? 0 : (m > CSS_TMIN_MAX) ? CSS_LEN_MAX : m;
             }
+            cd.auto_col = cf[k++];
+            cd.auto_col_min = cf[k++];
+            if (cd.auto_col_min < 0 || cd.auto_col_min > CSS_TMIN_MAX) cd.auto_col_min = 0;
             /* A hostile worker cannot make the parent chain point outside the
              * table: an out-of-range parent degrades the container to top level
              * (flat layout, exactly today's behaviour) instead of indexing wild. */
@@ -724,7 +742,7 @@ static int read_view_raw(int fd, pv_view **out) {
         if (rv == 0) {
             v->canvas_bg      = view_hdr[0];
             v->html_max_width  = view_hdr[1];
-            v->html_margin_top = view_hdr[2];
+            v->html_margin_top = (view_hdr[2] >= -1 && view_hdr[2] <= SRQ_MAX_COORD) ? view_hdr[2] : 0;
             v->html_center     = view_hdr[3];
             /* Root insets: a hostile worker gets at most the UA margin per side
              * (anything else is not something pv_root_insets produces). */
@@ -740,6 +758,19 @@ static int read_view_raw(int fd, pv_view **out) {
                 if (k == 0) v->scroll_pad_top = ok ? pd : 0;
                 else v->scroll_pad_bottom = ok ? pd : 0;
             }
+        }
+    }
+    /* Long data: images: the reference is computed here from the content, never taken from the worker. */
+    {
+        uint32_t nd = 0;
+        if (tab_read_full(fd, &nd, sizeof nd) != 0 || nd > DR_MAX_ENTRIES) { pv_free(v); return -1; }
+        for (uint32_t i = 0; i < nd; ++i) {
+            char *url = NULL;
+            size_t ulen = 0;
+            if (read_field(fd, &url, &ulen) != 0) { pv_free(v); return -1; }
+            const char *key = dr_add(&v->data, url, ulen);
+            free(url);
+            if (key == NULL) { pv_free(v); return -1; }
         }
     }
     /* Canvas pixels: every size re-validated by pv_canvas_add; anything malformed fails the read. */

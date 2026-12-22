@@ -32,13 +32,10 @@ flowchart LR
     n_src_css_mq_c__cmq_matches(["cmq_matches"])
     n_src_css_mq_c__cmq_container_holds(["cmq_container_holds"])
     n_src_css_mq_c__cmq_name_hash(["cmq_name_hash"])
-    n_src_css_mq_c__cmq_container_decl(["cmq_container_decl"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_css_mq_c__cmq_container_surely --> n_src_css_mq_c__cmq_matches
     n_src_css_mq_c__cmq_container_holds --> n_src_css_mq_c__cmq_container_surely
     n_src_css_mq_c__cmq_container_holds --> n_src_css_mq_c__cmq_matches
     n_src_css_mq_c__cmq_container_holds --> n_src_css_mq_c__cmq_name_hash
-    n_src_css_mq_c__cmq_container_decl -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Structs
@@ -227,8 +224,6 @@ Returns 1 when the value is valid for the property, 0 otherwise (nothing written
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`cmq_container_decl`](#cmq_container_decl) (include/css_mq.h:63).
-
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 

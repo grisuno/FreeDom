@@ -232,9 +232,56 @@ static void test_fail_closed(void **state) {
     assert_near(out[0], 150.0);
 }
 
+/* Given a table taller than its rows, when the surplus is shared, then every row grows in
+ * proportion to its height, the gaps keep theirs and a spanning cell covers the rows it covered. */
+static void test_fill_rows(void **state) {
+    (void)state;
+    double y[] = { 0, 0, 14, 0 }, h[] = { 10, 6, 30, 44 }, oy[4], oh[4];   /* rows 10 and 30, gap 4 */
+    assert_near(tl_fill_rows(y, h, 4, 4.0, 44.0, 84.0, oy, oh), 84.0);
+    assert_near(oy[0], 0.0);  assert_near(oh[0], 20.0);
+    assert_near(oy[2], 24.0); assert_near(oh[2], 60.0);
+    assert_near(oy[3], 0.0);  assert_near(oh[3], 84.0);
+
+    double ey[] = { 0, 1 }, eh[] = { 0, 0 };                               /* all rows empty: evenly */
+    assert_near(tl_fill_rows(ey, eh, 2, 1.0, 1.0, 21.0, oy, oh), 21.0);
+    assert_near(oh[0], 10.0); assert_near(oy[1], 11.0); assert_near(oh[1], 10.0);
+
+    oy[0] = -7.0;
+    assert_near(tl_fill_rows(y, h, 4, 4.0, 44.0, 44.0, oy, oh), 44.0);     /* no surplus */
+    assert_near(tl_fill_rows(y, h, 0, 4.0, 44.0, 90.0, oy, oh), 44.0);
+    double bad[] = { 0, NAN, 14, 0 };
+    assert_near(tl_fill_rows(bad, h, 4, 4.0, 44.0, 90.0, oy, oh), 44.0);
+    assert_true(oy[0] == -7.0);
+}
+
+static void test_fixed_layout_reads_the_first_row_only(void **state) {
+    (void)state;
+    double out[3];
+    /* nobody says: equal thirds, whatever the content asks for */
+    tl_cell none[3] = { { 0, 1, 500, 900, -1, 0 }, { 1, 1, 0, 0, -1, 0 }, { 2, 1, 0, 0, -1, 0 } };
+    assert_true(tl_columns_fixed(none, 3, 3, 0, 600, out) == 600.0);
+    for (int c = 0; c < 3; ++c) assert_true(fabs(out[c] - 200.0) < 1e-9);
+    /* a px width, a percentage, and the rest for the third */
+    tl_cell mix[2] = { { 0, 1, 0, 0, 100, 0 }, { 1, 1, 0, 0, -1, 500 } };
+    assert_true(tl_columns_fixed(mix, 2, 3, 0, 600, out) == 600.0);
+    assert_true(out[0] == 100.0 && out[1] == 300.0 && out[2] == 200.0);
+    /* a span shares its width, gaps excluded */
+    tl_cell span[1] = { { 0, 2, 0, 0, 210, 0 } };
+    assert_true(tl_columns_fixed(span, 1, 3, 10, 620, out) == 620.0);
+    assert_true(out[0] == 100.0 && out[1] == 100.0 && out[2] == 400.0);
+    /* every column sized: the surplus in proportion; too much: the table grows */
+    tl_cell all[2] = { { 0, 1, 0, 0, 100, 0 }, { 1, 1, 0, 0, 200, 0 } };
+    assert_true(tl_columns_fixed(all, 2, 2, 0, 600, out) == 600.0);
+    assert_true(out[0] == 200.0 && out[1] == 400.0);
+    assert_true(tl_columns_fixed(all, 2, 2, 0, 150, out) == 300.0);
+    assert_true(tl_columns_fixed(all, 2, 2, 0, -1.0, out) == 0.0);
+    assert_true(tl_columns_fixed(all, 2, 0, 0, 150, out) == 0.0);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_auto_table_takes_max_content),
+        cmocka_unit_test(test_fixed_layout_reads_the_first_row_only),
         cmocka_unit_test(test_declared_table_width_distributes_surplus),
         cmocka_unit_test(test_surplus_with_no_auto_column),
         cmocka_unit_test(test_between_min_and_max),
@@ -247,6 +294,7 @@ int main(void) {
         cmocka_unit_test(test_declared_cell_width),
         cmocka_unit_test(test_percent_columns),
         cmocka_unit_test(test_intrinsic),
+        cmocka_unit_test(test_fill_rows),
         cmocka_unit_test(test_fail_closed),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

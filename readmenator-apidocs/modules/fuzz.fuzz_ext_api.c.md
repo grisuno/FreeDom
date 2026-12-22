@@ -14,7 +14,6 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput(["LLVMFuzzerTestOneInput"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_ext_api_h__xa_add_ext["ext_api.xa_add_ext"]
     n_include_ext_api_h__xa_call["ext_api.xa_call"]
     n_include_ext_api_h__xa_free["ext_api.xa_free"]
@@ -32,7 +31,6 @@ flowchart LR
     n_src_ext_api_c__xa_wire["ext_api.xa_wire"]
     n_src_json_lite_c__jsl_type_of["json_lite.jsl_type_of"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_gui_bui_tabs_c__strcmp
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_include_ext_api_h__xa_add_ext
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_include_ext_api_h__xa_call
     n_fuzz_fuzz_ext_api_c__LLVMFuzzerTestOneInput -.-> n_include_ext_api_h__xa_free
@@ -58,7 +56,7 @@ flowchart LR
 
 ### `kv`
 
-`struct` | [fuzz/fuzz_ext_api.c:24](../../fuzz/fuzz_ext_api.c#L24)
+`struct` | [fuzz/fuzz_ext_api.c:25](../../fuzz/fuzz_ext_api.c#L25)
 
 ```c
 typedef struct { char k; int v; int on; } kv;
@@ -72,7 +70,7 @@ typedef struct { char k; int v; int on; } kv;
 
 ### `LLVMFuzzerTestOneInput`
 
-`function` | [fuzz/fuzz_ext_api.c:45](../../fuzz/fuzz_ext_api.c#L45)
+`function` | [fuzz/fuzz_ext_api.c:46](../../fuzz/fuzz_ext_api.c#L46)
 
 ```c
 int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
@@ -87,6 +85,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`xa_add_ext`](include.ext_api.h.md#xa_add_ext), [`xa_call`](include.ext_api.h.md#xa_call), [`xa_free`](include.ext_api.h.md#xa_free), [`xa_new`](include.ext_api.h.md#xa_new), [`xa_result_free`](include.ext_api.h.md#xa_result_free), [`xa_scripts_manifest`](include.ext_api.h.md#xa_scripts_manifest), [`xa_set_tabs`](include.ext_api.h.md#xa_set_tabs), [`xa_storage_restore`](include.ext_api.h.md#xa_storage_restore), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_len`](include.json_lite.h.md#jsl_len), [`jsl_parse`](include.json_lite.h.md#jsl_parse) and 6 more
+*Calls:* [`xa_add_ext`](include.ext_api.h.md#xa_add_ext), [`xa_call`](include.ext_api.h.md#xa_call), [`xa_free`](include.ext_api.h.md#xa_free), [`xa_new`](include.ext_api.h.md#xa_new), [`xa_result_free`](include.ext_api.h.md#xa_result_free), [`xa_scripts_manifest`](include.ext_api.h.md#xa_scripts_manifest), [`xa_set_tabs`](include.ext_api.h.md#xa_set_tabs), [`xa_storage_restore`](include.ext_api.h.md#xa_storage_restore), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_len`](include.json_lite.h.md#jsl_len), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root) and 5 more
 
 ---

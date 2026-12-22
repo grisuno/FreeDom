@@ -120,6 +120,15 @@ cualquier ventana de la extensión o su fondo; respuesta `b\t<n>\t<json>` o `B\t
 el padre (máscara de la carga / host del fondo): una página nunca toca el estado de otra
 extensión.
 
+**Página de fondo (`background.page`).** Los `<script src>` de esa página del paquete se ejecutan en orden, como si
+el manifest los listara en `background.scripts`.
+
+**Valores de `storage`.** Cruzan como JSON; lo que el *structured clone* conserva y JSON no (`Map`, `Set`, `Date`,
+`BigInt`, `RegExp`, `ArrayBuffer`, *typed arrays*, `DataView`) viaja como `{"$fxc":"<tipo>","v":…}`, y un objeto del autor
+con clave `$fxc` se envuelve igual, así que la ida y vuelta es exacta. Sin esto uBlock Origin releía su caché
+compilada como `{}` y tardaba 6,75 s en arrancar en vez de 0,41 s. Un mensaje de API admite 16 MiB (`JX_MAX_MSG`); una
+entrega al worker, 72 MiB (`JX_MAX_DELIVER`); un mensaje entre ventanas sigue en 1 MiB (`XM_MAX_MSG`).
+
 | Método | Semántica | Topes |
 | :-- | :-- | :-- |
 | `storage.{local,session,sync}.{get,set,remove,clear,getKeys,getBytesInUse}` | Chrome/Firefox: `get(null|clave|lista|objeto-con-defaults)`; valores = JSON | 64 MiB por área y extensión (`XA_MAX_AREA`), 4096 claves; `local`/`sync` persistentes y cifrados (tanda 134), `session` solo RAM |
@@ -143,6 +152,12 @@ dicen qué extensiones hay. `session` nunca toca el disco (Chrome: memoria).
   `[área u8][long. clave u32le][long. valor u32le][clave][valor]`, área 0 = `local`, 2 = `sync`. Al
   restaurar se valida TODO antes de tocar el estado: área conocida, clave sin NUL y no repetida, valor
   JSON válido, topes de `XA_MAX_AREA`/`XA_MAX_KEYS`; cualquier fallo deja el estado como estaba.
+- **Primera ejecución (`runtime.onInstalled`, tanda 145).** La imagen lleva además un registro de área 4,
+  sin clave, con la versión del manifiesto cuyo fondo arrancó por última vez (caracteres de versión, < 32
+  bytes). El fondo pregunta una vez al arrancar (`runtime.started`, solo se responde a un fondo): sin
+  registro ⇒ `onInstalled({reason:'install'})`; otra versión ⇒ `{reason:'update', previousVersion}`
+  y después `onStartup`; la misma ⇒ solo `onStartup`. Sin esto toda extensión se saltaba su
+  configuración inicial (SponsorBlock ahí crea su identificador y compartía el vacío con otros).
 - **Fallar cerrado, nunca pisar.** Un archivo que no autentica (otra clave, manipulado) o que no
   restaura deja la extensión **sin persistencia en esta sesión** (no se sobrescribe: se puede
   recuperar con la clave correcta); se avisa por stderr.
@@ -166,17 +181,42 @@ y `storage.<area>.onChanged(changes)`.
 `scripting.executeScript({files|func,args,target})` e `insertCSS({css|files,origin,target})`: el
 fondo convierte `func`+`args` en texto (`(func).apply(null, args)`; el padre nunca ve una función),
 el padre valida rutas (`wx_path_ok`) y destinos (`tabId` = uid de la pestaña, `frameIds` = uids de
-frames, 0 = la pestaña), lee los archivos del PAQUETE de la extensión y manda a cada ventana
-`e\t0\t{"css":0|1|2,"code":…}` **antes** de responder al fondo (misma cola por ventana: quien
-esperaba la inyección la encuentra hecha). Solo el canal de esa extensión en esa ventana la toma; una
-ventana donde la extensión no inyecta no tiene canal y la descarta. `css:2` es origen usuario
-(`spec/js_adopt.md` §6). `InjectionResult.result` es siempre `null` (no vuelve el valor).
+frames, 0 = la pestaña) y lee los archivos del PAQUETE de la extensión. La entrega a cada ventana, el
+mundo (`ISOLATED`/`MAIN`), `allFrames`, `removeCSS` y los resultados que vuelven (tanda 148) son
+`spec/ext_inject.md`; los ítems de `contextMenus`/`menus`, `spec/ext_menu.md`.
 
 El padre además comprueba que la extensión inyecta en la URL de la ventana que habla por ella
 (`wxs_ext_applies`, manifest + registradas): un worker no habla por una extensión ajena.
 
 Lo que es local al worker (sin estado compartido): `alarms` (temporizadores del propio worker),
 `action.*` (sin barra de herramientas: no-op), `commands`, `runtime.reload` (no-op).
+
+## 4c. Eventos de pestañas y navegación (`xa_tab_events`, puro) — 2026-12-22
+
+El padre **observa** su lista de pestañas en cada vuelta del bucle (`xa_set_tabs`: 1 = cambió) y la diferencia con
+la anterior produce los eventos; ningún sitio del navegador tiene que acordarse de avisar. Cable:
+`n\t0\t[["tabs.onUpdated",[…]],…]`, del padre al fondo y a las páginas abiertas de la extensión, nunca a un content script.
+
+| Cambio observado | Eventos, en orden |
+| :-- | :-- |
+| pestaña nueva | `tabs.onCreated(tab)` |
+| pestaña que ya no está | `tabs.onRemoved(id,{windowId,isWindowClosing})` |
+| empieza a cargar | `webNavigation.onBeforeNavigate` (URL pedida), `tabs.onUpdated {status:"loading"}` |
+| el documento cambia (`doc`) | `onBeforeNavigate` si no salió, `onCommitted`, `tabs.onUpdated {status:"loading",url}` |
+| termina de cargar | `onDOMContentLoaded`, `tabs.onUpdated {status:"complete"}`, `onCompleted` |
+| termina sin documento nuevo | `onErrorOccurred`, `tabs.onUpdated {status:"complete"}` |
+| cambia la URL sin documento nuevo | `onHistoryStateUpdated`, o `onReferenceFragmentUpdated` si solo cambia el `#`; `tabs.onUpdated {url}` |
+| cambia el título | `tabs.onUpdated {title}` |
+| iframe nuevo | `onBeforeNavigate`, `onCommitted`, `onDOMContentLoaded`, `onCompleted` con su `frameId` y `parentFrameId` 0 |
+| otra pestaña activa | `tabs.onActivated({tabId,windowId,previousTabId})` |
+
+- `url`/`title` en `tabs.*` solo si la extensión ve esa pestaña (misma regla que `tabs.query`); `webNavigation.*` exige
+  el permiso `webNavigation`.
+- Mientras carga y hasta que el documento llega, `tab.url` es la del documento anterior, como en Firefox.
+- `webNavigation.getFrame`/`getAllFrames` responden con la misma lista. `frameId` es el uid de la ventana del iframe,
+  igual que `sender.frameId` y `scripting` `frameIds`.
+- Aproximación: un iframe anidado informa `parentFrameId` 0; los filtros de `addListener` no se aplican (llegan de más,
+  nunca de menos).
 
 ## 5. Verificado
 
@@ -233,8 +273,8 @@ sin `onConnect`, `storage.onChanged` en un fondo con `alarms`). `fuzz-xm` con mo
 puertos. Ventana real: tres ida-vuelta y, tras recargar, `opened=2 closed=1`.
 
 **Ráfagas (tanda 136).** Una operación del worker puede encolar hasta `JX_MAX_PENDING` (8192)
-mensajes / `JX_MAX_PENDING_BYTES` (64 MiB); cada respuesta lleva a lo sumo `JX_MAX_QUEUE` (1024) /
-`JX_MAX_QUEUE_BYTES` (16 MiB) y el resto espera, en orden, a la siguiente. El fondo vuelve a dar un
+mensajes / `JX_MAX_PENDING_BYTES` (128 MiB); cada respuesta lleva a lo sumo `JX_MAX_QUEUE` (1024) /
+`JX_MAX_QUEUE_BYTES` (32 MiB) y el resto espera, en orden, a la siguiente. El fondo vuelve a dar un
 paso de inmediato cuando su respuesta salió llena, y solo si el buzón de salida
 (`XH_MAX_OUTBOX`) tiene sitio para una respuesta entera (nunca se descarta). El padre acepta por
 respuesta las operaciones de la página MÁS las de las extensiones (antes un tope compartido de 64

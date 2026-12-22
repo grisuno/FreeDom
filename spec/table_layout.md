@@ -55,6 +55,37 @@ bajo cada titular — caía al reparto en tercios iguales o directamente a flujo
    el sobrante se reparte por porcentaje. **Dado** una tabla `auto` **entonces** el porcentaje
    se ignora (no hay ancho del que tomar parte). `tl_intrinsic` lo ignora siempre.
 
+## Altura y alineación vertical (tanda 141)
+
+7. **Contenido de la celda** (CSS 2.1 §17.5.3; `cell_content_align`, lado worker). La celda llena su
+   fila; lo que se mueve es su contenido. Orden: `vertical-align` de la celda, su atributo `valign`
+   (`ph_parse_valign`, especificidad cero), lo mismo en su fila y su grupo, y `middle` (hoja UA) para
+   `<td>`/`<th>`; una celda creada solo por `display:table-cell` empieza arriba. `baseline` se maqueta
+   como `top` (límite conocido: no alinea líneas base entre celdas). Viaja en el `align_self` del ítem.
+8. **Altura declarada de la tabla** (`tl_fill_rows`, puro). **Dado** una tabla con `height` mayor que
+   sus filas **entonces** el sobrante se reparte en proporción a la altura de cada fila (a partes
+   iguales si todas están vacías) y los espacios no crecen. La `height` de una celda es un mínimo.
+9. **Fila anónima** (§17.2.1). Las celdas escritas directamente en una tabla sin ninguna fila
+   comparten una sola fila.
+10. **Tabla de una celda**: la caja que «comparten» sus celdas es la de la propia celda, así que el
+    límite de sus ítems es la caja de la tabla o la primera de más afuera (`box_outside_table`), y la
+    medida mínima usa el mismo límite (`cont_bound_box`). Sin eso la etiqueta de reCAPTCHA medía el
+    ancho de su contenedor, bajaba de línea y quedaba recortada.
+
+## `table-layout: fixed` y `<col>` (tanda 145c)
+
+- **Dado** `table-layout: fixed` en una tabla de ancho declarado, **entonces** `tl_columns_fixed`
+  resuelve las columnas SOLO con la primera fila (CSS 2.1 §17.5.2.1): ancho declarado o porcentaje,
+  repartido por igual bajo un `colspan`; las columnas sin declarar se reparten el resto y, si todas
+  declaran, el sobrante va en proporción. Ningún contenido se mide ni ensancha. Con `width: auto` es
+  la tabla automática, como en Firefox. Viaja en `pv_cont_def.is_table` (`PV_TABLE_FIXED`).
+- **Dado** `<col>` con `width` (atributo o CSS, `span` incluido), **entonces** las celdas de la primera
+  fila que no declaran ancho toman el de su columna, que es el de su caja de borde (`src/pv_cols.c`).
+  El ancho de `<colgroup>` no dimensiona nada, como en Firefox.
+- **Dada** una fila (o grupo) con caja propia, **entonces** la caja de cada celda llena igualmente la
+  altura de la fila y solo se mueve su contenido (`cell_fills_row`). En GitHub los bordes de las
+  celdas cortas quedaban 10 px por debajo de los de la primera.
+
 ## Errores / fail-closed
 
 | Entrada | Resultado |
@@ -68,6 +99,7 @@ bajo cada titular — caía al reparto en tercios iguales o directamente a flujo
 | `max_w < min_w` | `max_w = min_w` |
 | `avail` no finito o `< 1` | 1 |
 | `gap` no finito o `< 0` | 0 |
+| `tl_fill_rows`: puntero nulo, `n = 0`, sin sobrante, número no finito o negativo, `fill_h > TL_WIDTH_MAX` | devuelve `used_h`, no escribe |
 | `pct ≤ 0` | sin porcentaje; `pct > 1000` ⇒ 1000 |
 
 Ningún `out[c]` es negativo ni no finito. Coste `O(n · TL_MAX_SPAN_PASSES + n · ncols)`; sin bucles
@@ -75,6 +107,6 @@ dependientes de valores (solo de `n` y `ncols`).
 
 ## Fuera de alcance
 
-`table-layout: fixed`, `<col width>`, porcentaje en celdas con `colspan`,
-`rowspan` en la asignación de columna, `border-collapse`, altura de filas (la decide el motor de
-cajas), `caption`.
+porcentaje en celdas con `colspan`,
+`rowspan` en la asignación de columna, `border-collapse`, `height` de `<tr>`, reparto de altura en una
+tabla de más filas que una rejilla del motor de cajas, `caption`.

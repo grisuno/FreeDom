@@ -24,7 +24,7 @@
 
 #define CSS_MAX_KEYFRAMES 4
 #define CSS_MAX_KEYFRAME_STOPS 8
-#define CSS_MAX_KEYFRAME_DECLS 8
+#define CSS_MAX_KEYFRAME_DECLS 64
 #define CSS_INLINE_BG_URLS 8u
 
 /* Scratch size for the CSS-wide-keyword probe (wide_claim). Bounds the widest
@@ -90,7 +90,7 @@ enum { P_COLOR = 0, P_BG, P_ALIGN, P_FONTSIZE, P_FONTABS, P_LINEHEIGHT, P_WEIGHT
        P_FLEX_GROW, P_FLEX_SHRINK, P_FLEX_BASIS,
        P_ORDER, P_ALIGN_ITEMS, P_ALIGN_SELF, P_ALIGN_CONTENT, P_JUSTIFY_ITEMS, P_JUSTIFY_SELF,
        P_FLEX_DIR, P_FLEX_WRAP,
-       P_GRID_ROWS, P_ROW_GAP, P_GRID_FLOW,
+       P_GRID_ROWS, P_ROW_GAP, P_GRID_FLOW, P_GRID_AUTO_COL, P_GRID_AUTO_COL_MIN,
        /* grid-{column,row}-{start,end} (spec/grid_areas.md section 6): one encoded
         * placement SIDE each (flex_layout.h FX_GL_*). The shorthands write BOTH
         * sides of their axis so a later `span 2` clears an earlier end line. */
@@ -137,6 +137,10 @@ enum { P_COLOR = 0, P_BG, P_ALIGN, P_FONTSIZE, P_FONTABS, P_LINEHEIGHT, P_WEIGHT
         /* M1.2c: skew()/skewX()/skewY() whole degrees + transform-origin percent
          * slots (CSS_LEN_UNSET = 50% center default). */
         P_TRANSFORM_SKX, P_TRANSFORM_SKY, P_TRANSFORM_OX, P_TRANSFORM_OY,
+        /* The individual translate / rotate / scale, folded with `transform` after the cascade
+         * (fold_individual_transforms). The _PM pair holds translate's percentages. */
+        P_INDIV_TX, P_INDIV_TY, P_INDIV_TX_PM, P_INDIV_TY_PM,
+        P_INDIV_SX, P_INDIV_SY, P_INDIV_ROTATE,
         /* background-image: url(...) (2026-07-16). ival is an INDEX into a small
          * per-parse url table (css_sheet.bg_urls for stylesheet rules, a stack-local
          * table for inline style="") -- css_decl stays int-only, no per-declaration
@@ -244,6 +248,8 @@ enum { P_COLOR = 0, P_BG, P_ALIGN, P_FONTSIZE, P_FONTABS, P_LINEHEIGHT, P_WEIGHT
         P_SCROLL_MT, P_SCROLL_MB, P_SCROLL_PT, P_SCROLL_PB,
         /* counter-set (CSS Lists 3 section 4.3): same storage as P_CNT_RESET (APPENDED). */
         P_CNT_SET,
+        /* quotes (spec/css_counter.md): normalized by cnt_parse_quotes, in the content pool (APPENDED). */
+        P_QUOTES,
         P_NSLOTS };
 
 typedef struct css_decl {

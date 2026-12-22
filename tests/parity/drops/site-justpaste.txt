@@ -1,7 +1,7 @@
 JustPaste.it - paste text and share with your friends
-CSS drops: 7 declaration(s) dropped, 4 distinct
+CSS drops: 8 declaration(s) dropped, 4 distinct
   count  cause         property                     first value
       4  unknown-prop  animation-play-state         paused
+      2  bad-value     filter                       
       1  bad-value     text-align                   -webkit-match-parent
-      1  bad-value     filter                       url(#gaussian-blur)
       1  unknown-prop  text-decoration-skip-ink     none

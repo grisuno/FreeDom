@@ -273,6 +273,19 @@ int cnt_is_marker(const char *s) {
     return s != NULL && strncmp(s, CNT_SEQ_MARK, sizeof CNT_SEQ_MARK - 1) == 0;
 }
 
+/* A quote keyword outside every string of `v`. */
+static int has_quote_kw(const char *v) {
+    char q = 0;
+    for (const char *p = v; *p != '\0'; ++p) {
+        if (*p == '\\' && p[1] != '\0') { ++p; continue; }
+        if (q != 0) { if (*p == q) q = 0; continue; }
+        if (*p == '"' || *p == '\'') { q = *p; continue; }
+        if (*p == '-' && (p[1] | 32) == 'q' && (p[2] | 32) == 'u' && (p[3] | 32) == 'o' &&
+            (p[4] | 32) == 't' && (p[5] | 32) == 'e') return 1;
+    }
+    return 0;
+}
+
 static int has_counter_fn(const char *v) {
     for (const char *p = v; *p != '\0'; ++p) {
         if ((p[0] | 32) == 'c' && (p[1] | 32) == 'o' && (p[2] | 32) == 'u' && (p[3] | 32) == 'n' &&
@@ -284,7 +297,7 @@ static int has_counter_fn(const char *v) {
 }
 
 int cnt_parse_content(const char *val, char *out, size_t cap) {
-    if (!has_counter_fn(val)) return 0;
+    if (!has_counter_fn(val) && !has_quote_kw(val)) return 0;
     sink k = { out, 0, cap, 0 };
     sk_str(&k, CNT_SEQ_MARK);
     int saw_counter = 0, items = 0;
@@ -308,9 +321,12 @@ int cnt_parse_content(const char *val, char *out, size_t cap) {
         memcpy(word, w, wl);
         word[wl] = '\0';
         if (*p != '(') {
-            if (ci_eq(word, "open-quote")) { sk_char(&k, 'S'); sk_str(&k, "\xE2\x80\x9C"); sk_char(&k, CNT_ITEM_END); }
-            else if (ci_eq(word, "close-quote")) { sk_char(&k, 'S'); sk_str(&k, "\xE2\x80\x9D"); sk_char(&k, CNT_ITEM_END); }
-            else if (!(ci_eq(word, "no-open-quote") || ci_eq(word, "no-close-quote"))) return -1;
+            char op = ci_eq(word, "open-quote") ? 'O' : ci_eq(word, "close-quote") ? 'E'
+                    : ci_eq(word, "no-open-quote") ? 'o' : ci_eq(word, "no-close-quote") ? 'e' : '\0';
+            if (op == '\0') return -1;
+            sk_char(&k, op);
+            sk_char(&k, CNT_ITEM_END);
+            saw_counter = 1;
             continue;
         }
         const char *args = p + 1;
@@ -360,6 +376,8 @@ typedef struct { unsigned name; int value; int depth; } cnt_inst;
 
 struct cnt_state {
     size_t   n;
+    int      quote_depth;
+    char     quotes[CNT_QUOTES_MAX];   /* 'l' form or "n" */
     cnt_inst a[CNT_MAX_INSTANCES];
 };
 
@@ -423,7 +441,90 @@ void cnt_leave(cnt_state *s, int depth) {
     while (s->n > 0 && s->a[s->n - 1].depth >= depth) --s->n;
 }
 
-size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx,
+int cnt_parse_quotes(const char *val, char *out, size_t cap) {
+    while (is_ws(*val)) ++val;
+    if (cap < 2) return -1;
+    if (ci_eq(val, "none") || ci_eq(val, "auto")) {
+        out[0] = (char)(val[0] | 32);
+        out[1] = '\0';
+        return 0;
+    }
+    sink k = { out, 0, cap, 0 };
+    sk_char(&k, 'l');
+    int n = 0;
+    for (const char *p = val; *p != '\0'; ++n) {
+        char tmp[CNT_QUOTES_MAX];
+        if (*p != '"' && *p != '\'') return -1;
+        p = read_string(p, tmp, sizeof tmp);
+        if (p == NULL) return -1;
+        sk_str(&k, tmp);
+        sk_char(&k, CNT_FIELD_SEP);
+        while (is_ws(*p)) ++p;
+    }
+    if (n == 0 || n % 2 != 0 || k.bad || k.n + 1 > cap) return -1;
+    out[k.n] = '\0';
+    return 0;
+}
+
+#define QS "\x1f"
+#define Q_D "\xE2\x80\x9C" QS "\xE2\x80\x9D" QS   /* double, high 6-9 */
+#define Q_S "\xE2\x80\x98" QS "\xE2\x80\x99" QS
+#define Q_G "\xC2\xAB" QS "\xC2\xBB" QS             /* guillemets */
+#define Q_A "\xE2\x80\xB9" QS "\xE2\x80\xBA" QS
+#define Q_LD "\xE2\x80\x9E" QS "\xE2\x80\x9C" QS  /* low 9, high 6 */
+#define Q_LS "\xE2\x80\x9A" QS "\xE2\x80\x98" QS
+#define Q_L9 "\xE2\x80\x9E" QS "\xE2\x80\x9D" QS  /* low 9, high 9 */
+#define Q_9D "\xE2\x80\x9D" QS "\xE2\x80\x9D" QS
+#define Q_9S "\xE2\x80\x99" QS "\xE2\x80\x99" QS
+
+/* quotes:auto as Firefox 153 paints it. A tag matches a language and all its regions, so a region
+ * that differs comes before its language. */
+static const struct { const char *tag, *quotes; } CNT_LANG_QUOTES[] = {
+    { "it", "l" Q_G Q_D },     { "pt-pt", "l" Q_G Q_D },  { "el", "l" Q_G Q_D },  { "ca", "l" Q_G Q_D },
+    { "fr-ch", "l" Q_G Q_A },  { "fr", "l" Q_G Q_G },     { "fa", "l" Q_G Q_A },  { "no", "l" Q_G Q_S },
+    { "de", "l" Q_LD Q_LS },   { "cs", "l" Q_LD Q_LS },   { "hr", "l" Q_LD Q_LS }, { "sk", "l" Q_LD Q_LS },
+    { "sl", "l" Q_LD Q_LS },   { "et", "l" Q_LD Q_LS },   { "bg", "l" Q_LD Q_LD }, { "lt", "l" Q_LD Q_LD },
+    { "ru", "l" Q_G Q_LD },    { "uk", "l" Q_G Q_LD },    { "pl", "l" Q_L9 Q_G }, { "ro", "l" Q_L9 Q_G },
+    { "hu", "l" Q_L9 "\xC2\xBB" QS "\xC2\xAB" QS },    { "sr", "l" Q_L9 Q_9S },
+    { "nl", "l" Q_S Q_D },     { "sv", "l" Q_9D Q_9S },   { "fi", "l" Q_9D Q_9S }, { "he", "l" Q_9D Q_9S },
+    { "ar", "l" "\xE2\x80\x9D" QS "\xE2\x80\x9C" QS "\xE2\x80\x99" QS "\xE2\x80\x98" QS },
+    { "ja", "l" "\xE3\x80\x8C" QS "\xE3\x80\x8D" QS "\xE3\x80\x8E" QS "\xE3\x80\x8F" QS },
+};
+
+static const char *lang_quotes(const char *lang, size_t len) {
+    for (size_t i = 0; lang != NULL && i < sizeof CNT_LANG_QUOTES / sizeof CNT_LANG_QUOTES[0]; ++i) {
+        const char *t = CNT_LANG_QUOTES[i].tag;
+        size_t n = strlen(t), k = 0;
+        if (len < n || (len > n && lang[n] != '-')) continue;
+        while (k < n && (t[k] == '-' ? lang[k] == '-' : (lang[k] | 32) == t[k])) ++k;
+        if (k == n) return CNT_LANG_QUOTES[i].quotes;
+    }
+    return "l" Q_D Q_S;
+}
+
+void cnt_quotes(cnt_state *s, const char *quotes, const char *lang, size_t lang_len) {
+    if (s == NULL) return;
+    const char *q = (quotes == NULL || quotes[0] == '\0' || quotes[0] == 'a') ? lang_quotes(lang, lang_len) : quotes;
+    size_t n = strlen(q);
+    if (n >= sizeof s->quotes) n = 0;
+    memcpy(s->quotes, q, n);
+    s->quotes[n] = '\0';
+}
+
+/* Writes string `idx` of the list, or the same side of its last pair when the list is shorter. */
+static void sk_quote(sink *k, const cnt_state *s, int depth, int closing) {
+    if (s->quotes[0] != 'l') return;
+    int fields = 0;
+    for (const char *p = s->quotes + 1; *p != '\0'; ++p) fields += (*p == CNT_FIELD_SEP);
+    int pair = depth < fields / 2 ? depth : fields / 2 - 1;
+    int want = pair * 2 + closing;
+    for (const char *p = s->quotes + 1; *p != '\0' && want >= 0; ++p) {
+        if (*p == CNT_FIELD_SEP) --want;
+        else if (want == 0) sk_char(k, *p);
+    }
+}
+
+size_t cnt_resolve(cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx,
                    char *out, size_t cap) {
     if (cap == 0) return 0;
     sink k = { out, 0, cap, 0 };
@@ -444,6 +545,18 @@ size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, voi
         item[il] = '\0';
         p = e + 1;
         if (type == 'S') { sk_str(&k, item); continue; }
+        if (type == 'O' || type == 'o') {
+            if (s == NULL) continue;
+            if (type == 'O') sk_quote(&k, s, s->quote_depth, 0);
+            if (s->quote_depth < CNT_VALUE_LIMIT) ++s->quote_depth;
+            continue;
+        }
+        if (type == 'E' || type == 'e') {
+            if (s == NULL || s->quote_depth == 0) continue;
+            --s->quote_depth;
+            if (type == 'E') sk_quote(&k, s, s->quote_depth, 1);
+            continue;
+        }
         if (type == 'A') {
             const char *v = (attr != NULL) ? attr(ctx, item) : NULL;
             if (v != NULL) sk_str(&k, v);

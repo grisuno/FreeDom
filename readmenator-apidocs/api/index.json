@@ -2,37 +2,37 @@
  "schema_version": 1,
  "format": "jsonl",
  "meta": {
-  "modules": 551,
-  "entities": 8054,
+  "modules": 623,
+  "entities": 9207,
   "languages": {
-   "c": 326,
-   "h": 197,
-   "inc": 3,
-   "js": 1,
-   "py": 19,
+   "c": 377,
+   "h": 215,
+   "inc": 4,
+   "js": 2,
+   "py": 20,
    "sh": 5
   },
   "kinds": {
    "class": 4,
-   "constant": 40,
-   "enum": 211,
-   "function": 5032,
-   "macro": 1340,
+   "constant": 43,
+   "enum": 216,
+   "function": 5762,
+   "macro": 1544,
    "method": 29,
-   "module": 551,
-   "struct": 529,
-   "type_alias": 297,
+   "module": 623,
+   "struct": 621,
+   "type_alias": 344,
    "variable": 21
   },
   "truncated": false,
-  "skipped_files": 150,
+  "skipped_files": 167,
   "privacy_mode": false
  },
  "coverage": {
   "overall": {
-   "documented": 3365,
-   "total": 7993,
-   "percent": 42.1
+   "documented": 3985,
+   "total": 9143,
+   "percent": 43.6
   },
   "by_kind": {
    "class": {
@@ -42,18 +42,18 @@
    },
    "enum": {
     "documented": 89,
-    "total": 211,
-    "percent": 42.2
+    "total": 216,
+    "percent": 41.2
    },
    "function": {
-    "documented": 2189,
-    "total": 5032,
-    "percent": 43.5
+    "documented": 2637,
+    "total": 5762,
+    "percent": 45.8
    },
    "macro": {
-    "documented": 574,
-    "total": 1340,
-    "percent": 42.8
+    "documented": 662,
+    "total": 1544,
+    "percent": 42.9
    },
    "method": {
     "documented": 0,
@@ -61,19 +61,19 @@
     "percent": 0.0
    },
    "module": {
-    "documented": 134,
-    "total": 551,
-    "percent": 24.3
+    "documented": 164,
+    "total": 623,
+    "percent": 26.3
    },
    "struct": {
-    "documented": 193,
-    "total": 529,
-    "percent": 36.5
+    "documented": 220,
+    "total": 621,
+    "percent": 35.4
    },
    "type_alias": {
-    "documented": 185,
-    "total": 297,
-    "percent": 62.3
+    "documented": 212,
+    "total": 344,
+    "percent": 61.6
    }
   },
   "by_module": {
@@ -106,6 +106,11 @@
     "documented": 1,
     "total": 2,
     "percent": 50.0
+   },
+   "fuzz/fuzz_border_collapse.c": {
+    "documented": 1,
+    "total": 3,
+    "percent": 33.3
    },
    "fuzz/fuzz_box_blur.c": {
     "documented": 1,
@@ -157,6 +162,11 @@
     "total": 2,
     "percent": 50.0
    },
+   "fuzz/fuzz_data_refs.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
    "fuzz/fuzz_data_url.c": {
     "documented": 0,
     "total": 2,
@@ -197,9 +207,29 @@
     "total": 2,
     "percent": 50.0
    },
+   "fuzz/fuzz_ext_action.c": {
+    "documented": 1,
+    "total": 5,
+    "percent": 20.0
+   },
    "fuzz/fuzz_ext_api.c": {
     "documented": 0,
     "total": 3,
+    "percent": 0.0
+   },
+   "fuzz/fuzz_ext_inject.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
+   "fuzz/fuzz_ext_install.c": {
+    "documented": 0,
+    "total": 3,
+    "percent": 0.0
+   },
+   "fuzz/fuzz_ext_menu.c": {
+    "documented": 0,
+    "total": 4,
     "percent": 0.0
    },
    "fuzz/fuzz_ext_msg.c": {
@@ -247,10 +277,20 @@
     "total": 3,
     "percent": 33.3
    },
+   "fuzz/fuzz_grid_tracks.c": {
+    "documented": 1,
+    "total": 4,
+    "percent": 25.0
+   },
    "fuzz/fuzz_group_index.c": {
     "documented": 1,
     "total": 2,
     "percent": 50.0
+   },
+   "fuzz/fuzz_hit_stack.c": {
+    "documented": 0,
+    "total": 3,
+    "percent": 0.0
    },
    "fuzz/fuzz_hls.c": {
     "documented": 1,
@@ -282,6 +322,11 @@
     "total": 2,
     "percent": 0.0
    },
+   "fuzz/fuzz_inner_scroll.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
    "fuzz/fuzz_input_queue.c": {
     "documented": 0,
     "total": 2,
@@ -306,6 +351,11 @@
     "documented": 0,
     "total": 2,
     "percent": 0.0
+   },
+   "fuzz/fuzz_line_break.c": {
+    "documented": 1,
+    "total": 1,
+    "percent": 100.0
    },
    "fuzz/fuzz_link_preview.c": {
     "documented": 1,
@@ -397,6 +447,11 @@
     "total": 2,
     "percent": 50.0
    },
+   "fuzz/fuzz_select_menu.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
    "fuzz/fuzz_settings_page.c": {
     "documented": 1,
     "total": 2,
@@ -432,10 +487,20 @@
     "total": 2,
     "percent": 50.0
    },
+   "fuzz/fuzz_text_select.c": {
+    "documented": 1,
+    "total": 4,
+    "percent": 25.0
+   },
    "fuzz/fuzz_text_shape.c": {
     "documented": 0,
     "total": 5,
     "percent": 0.0
+   },
+   "fuzz/fuzz_textfield.c": {
+    "documented": 1,
+    "total": 3,
+    "percent": 33.3
    },
    "fuzz/fuzz_tls_impersonate.c": {
     "documented": 0,
@@ -461,6 +526,11 @@
     "documented": 1,
     "total": 2,
     "percent": 50.0
+   },
+   "fuzz/fuzz_web_request.c": {
+    "documented": 0,
+    "total": 3,
+    "percent": 0.0
    },
    "fuzz/fuzz_web_storage.c": {
     "documented": 0,
@@ -507,6 +577,11 @@
     "total": 28,
     "percent": 53.6
    },
+   "gui/bui_action.c": {
+    "documented": 5,
+    "total": 11,
+    "percent": 45.5
+   },
    "gui/bui_bfc.c": {
     "documented": 5,
     "total": 9,
@@ -522,10 +597,15 @@
     "total": 24,
     "percent": 29.2
    },
+   "gui/bui_caption.c": {
+    "documented": 2,
+    "total": 3,
+    "percent": 66.7
+   },
    "gui/bui_chrome.c": {
-    "documented": 19,
-    "total": 36,
-    "percent": 52.8
+    "documented": 21,
+    "total": 40,
+    "percent": 52.5
    },
    "gui/bui_clamp.c": {
     "documented": 2,
@@ -534,18 +614,18 @@
    },
    "gui/bui_container.c": {
     "documented": 2,
-    "total": 16,
-    "percent": 12.5
+    "total": 17,
+    "percent": 11.8
    },
    "gui/bui_control.c": {
-    "documented": 14,
+    "documented": 15,
     "total": 16,
-    "percent": 87.5
+    "percent": 93.8
    },
    "gui/bui_defer.c": {
-    "documented": 4,
-    "total": 10,
-    "percent": 40.0
+    "documented": 5,
+    "total": 11,
+    "percent": 45.5
    },
    "gui/bui_docflow.c": {
     "documented": 3,
@@ -563,19 +643,24 @@
     "percent": 40.0
    },
    "gui/bui_ext.c": {
-    "documented": 3,
-    "total": 8,
-    "percent": 37.5
+    "documented": 7,
+    "total": 13,
+    "percent": 53.8
    },
    "gui/bui_fetch.c": {
-    "documented": 22,
-    "total": 38,
-    "percent": 57.9
+    "documented": 24,
+    "total": 41,
+    "percent": 58.5
+   },
+   "gui/bui_field.c": {
+    "documented": 8,
+    "total": 21,
+    "percent": 38.1
    },
    "gui/bui_flow.c": {
-    "documented": 6,
-    "total": 14,
-    "percent": 42.9
+    "documented": 7,
+    "total": 16,
+    "percent": 43.8
    },
    "gui/bui_frame.c": {
     "documented": 4,
@@ -588,34 +673,39 @@
     "percent": 11.8
    },
    "gui/bui_grow.c": {
-    "documented": 2,
-    "total": 3,
-    "percent": 66.7
+    "documented": 3,
+    "total": 4,
+    "percent": 75.0
    },
    "gui/bui_hit.c": {
-    "documented": 9,
-    "total": 26,
-    "percent": 34.6
+    "documented": 11,
+    "total": 29,
+    "percent": 37.9
+   },
+   "gui/bui_iscroll.c": {
+    "documented": 15,
+    "total": 23,
+    "percent": 65.2
    },
    "gui/bui_items.c": {
-    "documented": 18,
-    "total": 42,
-    "percent": 42.9
+    "documented": 20,
+    "total": 44,
+    "percent": 45.5
    },
    "gui/bui_keys.c": {
-    "documented": 6,
-    "total": 13,
-    "percent": 46.2
+    "documented": 13,
+    "total": 20,
+    "percent": 65.0
    },
    "gui/bui_layout.h": {
-    "documented": 45,
-    "total": 82,
-    "percent": 54.9
+    "documented": 46,
+    "total": 84,
+    "percent": 54.8
    },
    "gui/bui_load.c": {
-    "documented": 31,
-    "total": 53,
-    "percent": 58.5
+    "documented": 34,
+    "total": 57,
+    "percent": 59.6
    },
    "gui/bui_mask_img.c": {
     "documented": 1,
@@ -633,9 +723,9 @@
     "percent": 30.0
    },
    "gui/bui_minsize.c": {
-    "documented": 2,
-    "total": 2,
-    "percent": 100.0
+    "documented": 5,
+    "total": 6,
+    "percent": 83.3
    },
    "gui/bui_mse.c": {
     "documented": 7,
@@ -649,48 +739,73 @@
    },
    "gui/bui_oof.c": {
     "documented": 5,
-    "total": 25,
-    "percent": 20.0
+    "total": 26,
+    "percent": 19.2
+   },
+   "gui/bui_pagemenu.c": {
+    "documented": 8,
+    "total": 21,
+    "percent": 38.1
    },
    "gui/bui_paint.c": {
     "documented": 6,
     "total": 24,
     "percent": 25.0
    },
+   "gui/bui_pane.c": {
+    "documented": 5,
+    "total": 17,
+    "percent": 29.4
+   },
    "gui/bui_popup.c": {
-    "documented": 3,
-    "total": 14,
-    "percent": 21.4
+    "documented": 11,
+    "total": 26,
+    "percent": 42.3
    },
    "gui/bui_replaced.c": {
-    "documented": 3,
-    "total": 10,
-    "percent": 30.0
+    "documented": 4,
+    "total": 11,
+    "percent": 36.4
+   },
+   "gui/bui_select.c": {
+    "documented": 6,
+    "total": 19,
+    "percent": 31.6
    },
    "gui/bui_settings.c": {
-    "documented": 7,
-    "total": 28,
-    "percent": 25.0
+    "documented": 8,
+    "total": 29,
+    "percent": 27.6
    },
    "gui/bui_shared.h": {
-    "documented": 34,
-    "total": 473,
-    "percent": 7.2
+    "documented": 108,
+    "total": 628,
+    "percent": 17.2
    },
    "gui/bui_stack.c": {
-    "documented": 13,
-    "total": 34,
-    "percent": 38.2
+    "documented": 12,
+    "total": 32,
+    "percent": 37.5
+   },
+   "gui/bui_sticky.c": {
+    "documented": 1,
+    "total": 3,
+    "percent": 33.3
    },
    "gui/bui_tabs.c": {
-    "documented": 14,
-    "total": 24,
-    "percent": 58.3
+    "documented": 15,
+    "total": 26,
+    "percent": 57.7
    },
    "gui/bui_text.c": {
-    "documented": 13,
-    "total": 28,
-    "percent": 46.4
+    "documented": 16,
+    "total": 33,
+    "percent": 48.5
+   },
+   "gui/bui_textsel.c": {
+    "documented": 11,
+    "total": 20,
+    "percent": 55.0
    },
    "gui/bui_theme.c": {
     "documented": 6,
@@ -698,14 +813,24 @@
     "percent": 85.7
    },
    "gui/bui_valign.c": {
-    "documented": 9,
-    "total": 9,
+    "documented": 10,
+    "total": 10,
     "percent": 100.0
    },
+   "gui/bui_webreq.c": {
+    "documented": 6,
+    "total": 9,
+    "percent": 66.7
+   },
    "gui/bui_window.h": {
-    "documented": 42,
-    "total": 76,
-    "percent": 55.3
+    "documented": 48,
+    "total": 82,
+    "percent": 58.5
+   },
+   "gui/bui_xform.c": {
+    "documented": 7,
+    "total": 11,
+    "percent": 63.6
    },
    "gui/freedom_view.c": {
     "documented": 0,
@@ -747,15 +872,20 @@
     "total": 4,
     "percent": 50.0
    },
+   "include/border_collapse.h": {
+    "documented": 3,
+    "total": 5,
+    "percent": 60.0
+   },
    "include/box_blur.h": {
     "documented": 3,
     "total": 5,
     "percent": 60.0
    },
    "include/box_hit.h": {
-    "documented": 1,
-    "total": 3,
-    "percent": 33.3
+    "documented": 2,
+    "total": 4,
+    "percent": 50.0
    },
    "include/box_style.h": {
     "documented": 21,
@@ -763,9 +893,9 @@
     "percent": 65.6
    },
    "include/box_tree.h": {
-    "documented": 16,
-    "total": 37,
-    "percent": 43.2
+    "documented": 17,
+    "total": 39,
+    "percent": 43.6
    },
    "include/browser.h": {
     "documented": 14,
@@ -793,9 +923,9 @@
     "percent": 90.9
    },
    "include/css.h": {
-    "documented": 115,
-    "total": 169,
-    "percent": 68.0
+    "documented": 121,
+    "total": 174,
+    "percent": 69.5
    },
    "include/css_atrule.h": {
     "documented": 7,
@@ -803,14 +933,14 @@
     "percent": 63.6
    },
    "include/css_box.h": {
-    "documented": 1,
-    "total": 29,
-    "percent": 3.4
+    "documented": 3,
+    "total": 32,
+    "percent": 9.4
    },
    "include/css_chain.h": {
-    "documented": 7,
-    "total": 17,
-    "percent": 41.2
+    "documented": 8,
+    "total": 19,
+    "percent": 42.1
    },
    "include/css_color.h": {
     "documented": 3,
@@ -823,9 +953,9 @@
     "percent": 42.9
    },
    "include/css_counter.h": {
-    "documented": 7,
-    "total": 20,
-    "percent": 35.0
+    "documented": 9,
+    "total": 23,
+    "percent": 39.1
    },
    "include/css_decl.h": {
     "documented": 2,
@@ -844,13 +974,13 @@
    },
    "include/css_index.h": {
     "documented": 4,
-    "total": 8,
-    "percent": 50.0
+    "total": 9,
+    "percent": 44.4
    },
    "include/css_length.h": {
     "documented": 14,
-    "total": 22,
-    "percent": 63.6
+    "total": 23,
+    "percent": 60.9
    },
    "include/css_mask.h": {
     "documented": 5,
@@ -868,9 +998,9 @@
     "percent": 57.1
    },
    "include/css_select.h": {
-    "documented": 30,
-    "total": 48,
-    "percent": 62.5
+    "documented": 38,
+    "total": 56,
+    "percent": 67.9
    },
    "include/css_text.h": {
     "documented": 0,
@@ -887,6 +1017,11 @@
     "total": 19,
     "percent": 73.7
    },
+   "include/data_refs.h": {
+    "documented": 7,
+    "total": 15,
+    "percent": 46.7
+   },
    "include/data_url.h": {
     "documented": 2,
     "total": 7,
@@ -898,14 +1033,19 @@
     "percent": 33.3
    },
    "include/dnr.h": {
-    "documented": 4,
-    "total": 17,
-    "percent": 23.5
+    "documented": 5,
+    "total": 19,
+    "percent": 26.3
+   },
+   "include/dnr_redirect.h": {
+    "documented": 3,
+    "total": 5,
+    "percent": 60.0
    },
    "include/dnr_regex.h": {
-    "documented": 5,
-    "total": 10,
-    "percent": 50.0
+    "documented": 9,
+    "total": 14,
+    "percent": 64.3
    },
    "include/doc_title.h": {
     "documented": 3,
@@ -913,9 +1053,9 @@
     "percent": 100.0
    },
    "include/dom.h": {
-    "documented": 22,
-    "total": 41,
-    "percent": 53.7
+    "documented": 23,
+    "total": 43,
+    "percent": 53.5
    },
    "include/dom_debug.h": {
     "documented": 3,
@@ -923,24 +1063,49 @@
     "percent": 75.0
    },
    "include/download.h": {
-    "documented": 1,
-    "total": 9,
-    "percent": 11.1
+    "documented": 7,
+    "total": 15,
+    "percent": 46.7
    },
    "include/exact_key.h": {
     "documented": 8,
     "total": 9,
     "percent": 88.9
    },
+   "include/ext_action.h": {
+    "documented": 10,
+    "total": 15,
+    "percent": 66.7
+   },
    "include/ext_api.h": {
-    "documented": 14,
-    "total": 30,
-    "percent": 46.7
+    "documented": 23,
+    "total": 42,
+    "percent": 54.8
+   },
+   "include/ext_buf.h": {
+    "documented": 1,
+    "total": 6,
+    "percent": 16.7
    },
    "include/ext_host.h": {
+    "documented": 14,
+    "total": 17,
+    "percent": 82.4
+   },
+   "include/ext_inject.h": {
     "documented": 10,
+    "total": 18,
+    "percent": 55.6
+   },
+   "include/ext_install.h": {
+    "documented": 2,
     "total": 12,
-    "percent": 83.3
+    "percent": 16.7
+   },
+   "include/ext_menu.h": {
+    "documented": 8,
+    "total": 23,
+    "percent": 34.8
    },
    "include/ext_msg.h": {
     "documented": 22,
@@ -968,9 +1133,9 @@
     "percent": 44.4
    },
    "include/flat_tree.h": {
-    "documented": 5,
-    "total": 8,
-    "percent": 62.5
+    "documented": 6,
+    "total": 11,
+    "percent": 54.5
    },
    "include/flex_layout.h": {
     "documented": 27,
@@ -1008,9 +1173,9 @@
     "percent": 72.2
    },
    "include/freedom_config.h": {
-    "documented": 47,
-    "total": 56,
-    "percent": 83.9
+    "documented": 49,
+    "total": 58,
+    "percent": 84.5
    },
    "include/gl_wire.h": {
     "documented": 16,
@@ -1031,6 +1196,16 @@
     "documented": 1,
     "total": 3,
     "percent": 33.3
+   },
+   "include/header_ops.h": {
+    "documented": 9,
+    "total": 13,
+    "percent": 69.2
+   },
+   "include/hit_stack.h": {
+    "documented": 3,
+    "total": 6,
+    "percent": 50.0
    },
    "include/hls.h": {
     "documented": 6,
@@ -1087,6 +1262,11 @@
     "total": 10,
     "percent": 30.0
    },
+   "include/inner_scroll.h": {
+    "documented": 7,
+    "total": 15,
+    "percent": 46.7
+   },
    "include/input_queue.h": {
     "documented": 7,
     "total": 22,
@@ -1106,6 +1286,16 @@
     "documented": 2,
     "total": 3,
     "percent": 66.7
+   },
+   "include/js_clipboard.h": {
+    "documented": 2,
+    "total": 2,
+    "percent": 100.0
+   },
+   "include/js_collection.h": {
+    "documented": 2,
+    "total": 2,
+    "percent": 100.0
    },
    "include/js_crypto.h": {
     "documented": 1,
@@ -1148,14 +1338,14 @@
     "percent": 0.0
    },
    "include/js_ext.h": {
-    "documented": 11,
-    "total": 20,
-    "percent": 55.0
+    "documented": 12,
+    "total": 21,
+    "percent": 57.1
    },
    "include/js_geom.h": {
-    "documented": 17,
-    "total": 22,
-    "percent": 77.3
+    "documented": 19,
+    "total": 24,
+    "percent": 79.2
    },
    "include/js_idl.h": {
     "documented": 3,
@@ -1178,9 +1368,9 @@
     "percent": 50.0
    },
    "include/js_location.h": {
-    "documented": 4,
-    "total": 9,
-    "percent": 44.4
+    "documented": 5,
+    "total": 11,
+    "percent": 45.5
    },
    "include/js_media.h": {
     "documented": 0,
@@ -1218,9 +1408,9 @@
     "percent": 66.7
    },
    "include/js_sandbox.h": {
-    "documented": 21,
-    "total": 38,
-    "percent": 55.3
+    "documented": 23,
+    "total": 41,
+    "percent": 56.1
    },
    "include/js_trusted.h": {
     "documented": 6,
@@ -1248,14 +1438,19 @@
     "percent": 0.0
    },
    "include/json_lite.h": {
-    "documented": 16,
-    "total": 22,
-    "percent": 72.7
+    "documented": 17,
+    "total": 23,
+    "percent": 73.9
    },
    "include/lazy_load.h": {
     "documented": 0,
     "total": 1,
     "percent": 0.0
+   },
+   "include/line_break.h": {
+    "documented": 6,
+    "total": 7,
+    "percent": 85.7
    },
    "include/link_nav.h": {
     "documented": 4,
@@ -1268,9 +1463,9 @@
     "percent": 16.7
    },
    "include/link_sheets.h": {
-    "documented": 7,
-    "total": 15,
-    "percent": 46.7
+    "documented": 9,
+    "total": 17,
+    "percent": 52.9
    },
    "include/local_store.h": {
     "documented": 2,
@@ -1347,10 +1542,15 @@
     "total": 12,
     "percent": 41.7
    },
+   "include/page_menu.h": {
+    "documented": 7,
+    "total": 18,
+    "percent": 38.9
+   },
    "include/page_view.h": {
-    "documented": 79,
-    "total": 143,
-    "percent": 55.2
+    "documented": 84,
+    "total": 153,
+    "percent": 54.9
    },
    "include/pdf_export.h": {
     "documented": 3,
@@ -1383,9 +1583,9 @@
     "percent": 38.9
    },
    "include/pres_hints.h": {
-    "documented": 8,
-    "total": 10,
-    "percent": 80.0
+    "documented": 13,
+    "total": 15,
+    "percent": 86.7
    },
    "include/profile.h": {
     "documented": 2,
@@ -1399,8 +1599,8 @@
    },
    "include/render_doc.h": {
     "documented": 14,
-    "total": 29,
-    "percent": 48.3
+    "total": 32,
+    "percent": 43.8
    },
    "include/render_policy.h": {
     "documented": 7,
@@ -1418,9 +1618,9 @@
     "percent": 44.4
    },
    "include/request_policy.h": {
-    "documented": 6,
-    "total": 11,
-    "percent": 54.5
+    "documented": 10,
+    "total": 15,
+    "percent": 66.7
    },
    "include/scroll_req.h": {
     "documented": 5,
@@ -1428,14 +1628,19 @@
     "percent": 35.7
    },
    "include/secure_fetch.h": {
-    "documented": 26,
-    "total": 50,
-    "percent": 52.0
+    "documented": 27,
+    "total": 52,
+    "percent": 51.9
    },
    "include/sel_syntax.h": {
     "documented": 2,
     "total": 3,
     "percent": 66.7
+   },
+   "include/select_menu.h": {
+    "documented": 11,
+    "total": 21,
+    "percent": 52.4
    },
    "include/settings_page.h": {
     "documented": 23,
@@ -1483,9 +1688,9 @@
     "percent": 66.7
    },
    "include/svg_render.h": {
-    "documented": 14,
-    "total": 31,
-    "percent": 45.2
+    "documented": 12,
+    "total": 33,
+    "percent": 36.4
    },
    "include/tab.h": {
     "documented": 44,
@@ -1493,24 +1698,29 @@
     "percent": 54.3
    },
    "include/table_layout.h": {
-    "documented": 6,
-    "total": 8,
-    "percent": 75.0
+    "documented": 8,
+    "total": 11,
+    "percent": 72.7
    },
    "include/text_case.h": {
     "documented": 6,
     "total": 8,
     "percent": 75.0
    },
+   "include/text_select.h": {
+    "documented": 8,
+    "total": 18,
+    "percent": 44.4
+   },
    "include/text_shape.h": {
-    "documented": 18,
-    "total": 25,
-    "percent": 72.0
+    "documented": 22,
+    "total": 30,
+    "percent": 73.3
    },
    "include/textfield.h": {
-    "documented": 8,
-    "total": 15,
-    "percent": 53.3
+    "documented": 11,
+    "total": 27,
+    "percent": 40.7
    },
    "include/tls_impersonate.h": {
     "documented": 7,
@@ -1562,6 +1772,11 @@
     "total": 10,
     "percent": 70.0
    },
+   "include/web_request.h": {
+    "documented": 12,
+    "total": 20,
+    "percent": 60.0
+   },
    "include/web_storage.h": {
     "documented": 8,
     "total": 13,
@@ -1578,14 +1793,14 @@
     "percent": 61.5
    },
    "include/webext.h": {
-    "documented": 17,
-    "total": 38,
-    "percent": 44.7
+    "documented": 19,
+    "total": 41,
+    "percent": 46.3
    },
    "include/webext_store.h": {
-    "documented": 22,
-    "total": 32,
-    "percent": 68.8
+    "documented": 28,
+    "total": 39,
+    "percent": 71.8
    },
    "include/webfont.h": {
     "documented": 4,
@@ -1677,15 +1892,20 @@
     "total": 4,
     "percent": 50.0
    },
+   "src/border_collapse.c": {
+    "documented": 2,
+    "total": 3,
+    "percent": 66.7
+   },
    "src/box_blur.c": {
     "documented": 2,
     "total": 6,
     "percent": 33.3
    },
    "src/box_hit.c": {
-    "documented": 0,
-    "total": 3,
-    "percent": 0.0
+    "documented": 1,
+    "total": 4,
+    "percent": 25.0
    },
    "src/box_style.c": {
     "documented": 15,
@@ -1699,8 +1919,8 @@
    },
    "src/browser.c": {
     "documented": 11,
-    "total": 38,
-    "percent": 28.9
+    "total": 39,
+    "percent": 28.2
    },
    "src/cached_fetch.c": {
     "documented": 2,
@@ -1733,19 +1953,19 @@
     "percent": 66.7
    },
    "src/css_box.c": {
-    "documented": 16,
-    "total": 36,
-    "percent": 44.4
+    "documented": 18,
+    "total": 38,
+    "percent": 47.4
    },
    "src/css_cascade.c": {
-    "documented": 5,
-    "total": 13,
-    "percent": 38.5
+    "documented": 6,
+    "total": 14,
+    "percent": 42.9
    },
    "src/css_chain.c": {
     "documented": 12,
-    "total": 25,
-    "percent": 48.0
+    "total": 26,
+    "percent": 46.2
    },
    "src/css_color.c": {
     "documented": 7,
@@ -1758,14 +1978,14 @@
     "percent": 33.3
    },
    "src/css_counter.c": {
-    "documented": 6,
-    "total": 21,
-    "percent": 28.6
+    "documented": 12,
+    "total": 33,
+    "percent": 36.4
    },
    "src/css_dispatch.c": {
     "documented": 2,
-    "total": 9,
-    "percent": 22.2
+    "total": 8,
+    "percent": 25.0
    },
    "src/css_expand.c": {
     "documented": 18,
@@ -1773,14 +1993,19 @@
     "percent": 56.2
    },
    "src/css_expand_fx.c": {
-    "documented": 14,
-    "total": 33,
-    "percent": 42.4
+    "documented": 16,
+    "total": 35,
+    "percent": 45.7
    },
    "src/css_gradient.c": {
     "documented": 4,
     "total": 18,
     "percent": 22.2
+   },
+   "src/css_has.c": {
+    "documented": 3,
+    "total": 5,
+    "percent": 60.0
    },
    "src/css_import.c": {
     "documented": 5,
@@ -1793,9 +2018,9 @@
     "percent": 100.0
    },
    "src/css_internal.h": {
-    "documented": 20,
-    "total": 198,
-    "percent": 10.1
+    "documented": 23,
+    "total": 203,
+    "percent": 11.3
    },
    "src/css_length.c": {
     "documented": 5,
@@ -1817,20 +2042,30 @@
     "total": 9,
     "percent": 33.3
    },
+   "src/css_number.c": {
+    "documented": 1,
+    "total": 4,
+    "percent": 25.0
+   },
    "src/css_rebase.c": {
     "documented": 5,
     "total": 18,
     "percent": 27.8
    },
    "src/css_select.c": {
-    "documented": 15,
-    "total": 27,
-    "percent": 55.6
+    "documented": 19,
+    "total": 33,
+    "percent": 57.6
    },
    "src/css_text.c": {
     "documented": 10,
     "total": 14,
     "percent": 71.4
+   },
+   "src/css_transform.c": {
+    "documented": 1,
+    "total": 3,
+    "percent": 33.3
    },
    "src/css_values.c": {
     "documented": 2,
@@ -1841,6 +2076,11 @@
     "documented": 5,
     "total": 9,
     "percent": 55.6
+   },
+   "src/data_refs.c": {
+    "documented": 5,
+    "total": 8,
+    "percent": 62.5
    },
    "src/data_url.c": {
     "documented": 1,
@@ -1853,14 +2093,19 @@
     "percent": 20.0
    },
    "src/dnr.c": {
-    "documented": 7,
-    "total": 26,
-    "percent": 26.9
+    "documented": 9,
+    "total": 31,
+    "percent": 29.0
+   },
+   "src/dnr_redirect.c": {
+    "documented": 4,
+    "total": 8,
+    "percent": 50.0
    },
    "src/dnr_regex.c": {
-    "documented": 4,
-    "total": 20,
-    "percent": 20.0
+    "documented": 8,
+    "total": 28,
+    "percent": 28.6
    },
    "src/doc_title.c": {
     "documented": 2,
@@ -1868,9 +2113,9 @@
     "percent": 33.3
    },
    "src/dom.c": {
-    "documented": 18,
-    "total": 68,
-    "percent": 26.5
+    "documented": 19,
+    "total": 70,
+    "percent": 27.1
    },
    "src/dom_debug.c": {
     "documented": 3,
@@ -1878,24 +2123,49 @@
     "percent": 75.0
    },
    "src/download.c": {
+    "documented": 7,
+    "total": 14,
+    "percent": 50.0
+   },
+   "src/emoji_pres.inc": {
     "documented": 1,
-    "total": 6,
-    "percent": 16.7
+    "total": 1,
+    "percent": 100.0
    },
    "src/exact_key.c": {
     "documented": 6,
     "total": 7,
     "percent": 85.7
    },
+   "src/ext_action.c": {
+    "documented": 8,
+    "total": 12,
+    "percent": 66.7
+   },
    "src/ext_api.c": {
-    "documented": 7,
-    "total": 28,
-    "percent": 25.0
+    "documented": 15,
+    "total": 42,
+    "percent": 35.7
    },
    "src/ext_host.c": {
-    "documented": 7,
-    "total": 11,
-    "percent": 63.6
+    "documented": 10,
+    "total": 16,
+    "percent": 62.5
+   },
+   "src/ext_inject.c": {
+    "documented": 4,
+    "total": 15,
+    "percent": 26.7
+   },
+   "src/ext_install.c": {
+    "documented": 2,
+    "total": 5,
+    "percent": 40.0
+   },
+   "src/ext_menu.c": {
+    "documented": 5,
+    "total": 15,
+    "percent": 33.3
    },
    "src/ext_msg.c": {
     "documented": 8,
@@ -1963,9 +2233,9 @@
     "percent": 70.0
    },
    "src/freedom.c": {
-    "documented": 4,
-    "total": 20,
-    "percent": 20.0
+    "documented": 5,
+    "total": 21,
+    "percent": 23.8
    },
    "src/gl_wire.c": {
     "documented": 6,
@@ -1991,6 +2261,16 @@
     "documented": 2,
     "total": 2,
     "percent": 100.0
+   },
+   "src/header_ops.c": {
+    "documented": 6,
+    "total": 9,
+    "percent": 66.7
+   },
+   "src/hit_stack.c": {
+    "documented": 3,
+    "total": 6,
+    "percent": 50.0
    },
    "src/hls.c": {
     "documented": 2,
@@ -2047,6 +2327,11 @@
     "total": 11,
     "percent": 45.5
    },
+   "src/inner_scroll.c": {
+    "documented": 6,
+    "total": 9,
+    "percent": 66.7
+   },
    "src/input_queue.c": {
     "documented": 6,
     "total": 10,
@@ -2067,6 +2352,16 @@
     "total": 10,
     "percent": 40.0
    },
+   "src/js_clipboard.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
+   "src/js_collection.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
    "src/js_crypto.c": {
     "documented": 1,
     "total": 3,
@@ -2079,8 +2374,8 @@
    },
    "src/js_cssom.c": {
     "documented": 1,
-    "total": 2,
-    "percent": 50.0
+    "total": 3,
+    "percent": 33.3
    },
    "src/js_cssrule.c": {
     "documented": 1,
@@ -2104,8 +2399,8 @@
    },
    "src/js_dom.c": {
     "documented": 3,
-    "total": 30,
-    "percent": 10.0
+    "total": 33,
+    "percent": 9.1
    },
    "src/js_dom_ext.c": {
     "documented": 0,
@@ -2158,9 +2453,9 @@
     "percent": 14.3
    },
    "src/js_geom.c": {
-    "documented": 12,
-    "total": 14,
-    "percent": 85.7
+    "documented": 13,
+    "total": 15,
+    "percent": 86.7
    },
    "src/js_idl.c": {
     "documented": 2,
@@ -2193,9 +2488,9 @@
     "percent": 71.4
    },
    "src/js_location.c": {
-    "documented": 3,
-    "total": 9,
-    "percent": 33.3
+    "documented": 4,
+    "total": 10,
+    "percent": 40.0
    },
    "src/js_location_internal.h": {
     "documented": 1,
@@ -2243,9 +2538,9 @@
     "percent": 66.7
    },
    "src/js_sandbox.c": {
-    "documented": 15,
-    "total": 37,
-    "percent": 40.5
+    "documented": 16,
+    "total": 40,
+    "percent": 40.0
    },
    "src/js_trusted.c": {
     "documented": 5,
@@ -2278,9 +2573,14 @@
     "percent": 100.0
    },
    "src/json_lite.c": {
-    "documented": 13,
-    "total": 21,
-    "percent": 61.9
+    "documented": 14,
+    "total": 22,
+    "percent": 63.6
+   },
+   "src/line_break.c": {
+    "documented": 11,
+    "total": 12,
+    "percent": 91.7
    },
    "src/link_nav.c": {
     "documented": 1,
@@ -2293,9 +2593,9 @@
     "percent": 66.7
    },
    "src/link_sheets.c": {
-    "documented": 6,
-    "total": 12,
-    "percent": 50.0
+    "documented": 8,
+    "total": 14,
+    "percent": 57.1
    },
    "src/local_store.c": {
     "documented": 5,
@@ -2377,15 +2677,20 @@
     "total": 13,
     "percent": 38.5
    },
+   "src/page_menu.c": {
+    "documented": 4,
+    "total": 9,
+    "percent": 44.4
+   },
    "src/page_view.c": {
-    "documented": 53,
+    "documented": 55,
     "total": 93,
-    "percent": 57.0
+    "percent": 59.1
    },
    "src/page_view_internal.h": {
-    "documented": 66,
-    "total": 207,
-    "percent": 31.9
+    "documented": 83,
+    "total": 235,
+    "percent": 35.3
    },
    "src/pdf_export.c": {
     "documented": 1,
@@ -2418,9 +2723,9 @@
     "percent": 30.8
    },
    "src/pres_hints.c": {
-    "documented": 6,
-    "total": 7,
-    "percent": 85.7
+    "documented": 10,
+    "total": 11,
+    "percent": 90.9
    },
    "src/profile.c": {
     "documented": 1,
@@ -2432,10 +2737,35 @@
     "total": 7,
     "percent": 14.3
    },
+   "src/pv_clear.c": {
+    "documented": 2,
+    "total": 2,
+    "percent": 100.0
+   },
+   "src/pv_collapse.c": {
+    "documented": 2,
+    "total": 3,
+    "percent": 66.7
+   },
+   "src/pv_cols.c": {
+    "documented": 2,
+    "total": 3,
+    "percent": 66.7
+   },
    "src/pv_container.c": {
-    "documented": 25,
-    "total": 43,
-    "percent": 58.1
+    "documented": 27,
+    "total": 46,
+    "percent": 58.7
+   },
+   "src/pv_counters.c": {
+    "documented": 0,
+    "total": 2,
+    "percent": 0.0
+   },
+   "src/pv_generated.c": {
+    "documented": 1,
+    "total": 4,
+    "percent": 25.0
    },
    "src/pv_inline.c": {
     "documented": 7,
@@ -2448,19 +2778,19 @@
     "percent": 33.3
    },
    "src/pv_live.c": {
-    "documented": 3,
-    "total": 20,
-    "percent": 15.0
+    "documented": 0,
+    "total": 17,
+    "percent": 0.0
    },
    "src/pv_media.c": {
-    "documented": 7,
-    "total": 17,
-    "percent": 41.2
+    "documented": 8,
+    "total": 18,
+    "percent": 44.4
    },
    "src/pv_style.c": {
-    "documented": 16,
-    "total": 28,
-    "percent": 57.1
+    "documented": 21,
+    "total": 34,
+    "percent": 61.8
    },
    "src/pv_svg_markup.c": {
     "documented": 0,
@@ -2469,8 +2799,8 @@
    },
    "src/render_doc.c": {
     "documented": 10,
-    "total": 21,
-    "percent": 47.6
+    "total": 23,
+    "percent": 43.5
    },
    "src/render_policy.c": {
     "documented": 3,
@@ -2488,9 +2818,9 @@
     "percent": 30.4
    },
    "src/request_policy.c": {
-    "documented": 5,
-    "total": 8,
-    "percent": 62.5
+    "documented": 8,
+    "total": 11,
+    "percent": 72.7
    },
    "src/scroll_req.c": {
     "documented": 4,
@@ -2498,14 +2828,19 @@
     "percent": 80.0
    },
    "src/secure_fetch.c": {
-    "documented": 16,
-    "total": 56,
-    "percent": 28.6
+    "documented": 20,
+    "total": 63,
+    "percent": 31.7
    },
    "src/sel_syntax.c": {
     "documented": 2,
     "total": 4,
     "percent": 50.0
+   },
+   "src/select_menu.c": {
+    "documented": 9,
+    "total": 13,
+    "percent": 69.2
    },
    "src/settings_page.c": {
     "documented": 14,
@@ -2548,9 +2883,9 @@
     "percent": 75.0
    },
    "src/svg_render.c": {
-    "documented": 8,
-    "total": 21,
-    "percent": 38.1
+    "documented": 7,
+    "total": 22,
+    "percent": 31.8
    },
    "src/tab.c": {
     "documented": 31,
@@ -2563,9 +2898,9 @@
     "percent": 50.0
    },
    "src/tab_child_css.c": {
-    "documented": 3,
-    "total": 9,
-    "percent": 33.3
+    "documented": 4,
+    "total": 10,
+    "percent": 40.0
    },
    "src/tab_child_ev.c": {
     "documented": 7,
@@ -2573,14 +2908,19 @@
     "percent": 46.7
    },
    "src/tab_child_js.c": {
-    "documented": 5,
-    "total": 17,
-    "percent": 29.4
+    "documented": 6,
+    "total": 20,
+    "percent": 30.0
+   },
+   "src/tab_child_point.c": {
+    "documented": 0,
+    "total": 2,
+    "percent": 0.0
    },
    "src/tab_internal.h": {
-    "documented": 39,
-    "total": 111,
-    "percent": 35.1
+    "documented": 41,
+    "total": 113,
+    "percent": 36.3
    },
    "src/tab_parent.c": {
     "documented": 9,
@@ -2588,24 +2928,29 @@
     "percent": 23.1
    },
    "src/table_layout.c": {
-    "documented": 2,
-    "total": 3,
-    "percent": 66.7
+    "documented": 4,
+    "total": 5,
+    "percent": 80.0
    },
    "src/text_case.c": {
     "documented": 3,
     "total": 6,
     "percent": 50.0
    },
+   "src/text_select.c": {
+    "documented": 7,
+    "total": 10,
+    "percent": 70.0
+   },
    "src/text_shape.c": {
-    "documented": 24,
-    "total": 49,
-    "percent": 49.0
+    "documented": 29,
+    "total": 55,
+    "percent": 52.7
    },
    "src/textfield.c": {
-    "documented": 6,
-    "total": 13,
-    "percent": 46.2
+    "documented": 12,
+    "total": 31,
+    "percent": 38.7
    },
    "src/tls_impersonate.c": {
     "documented": 1,
@@ -2619,8 +2964,8 @@
    },
    "src/url.c": {
     "documented": 6,
-    "total": 25,
-    "percent": 24.0
+    "total": 27,
+    "percent": 22.2
    },
    "src/url_whatwg.c": {
     "documented": 6,
@@ -2647,6 +2992,11 @@
     "total": 12,
     "percent": 58.3
    },
+   "src/web_request.c": {
+    "documented": 9,
+    "total": 21,
+    "percent": 42.9
+   },
    "src/web_storage.c": {
     "documented": 6,
     "total": 12,
@@ -2663,14 +3013,14 @@
     "percent": 68.2
    },
    "src/webext.c": {
-    "documented": 14,
-    "total": 28,
+    "documented": 17,
+    "total": 34,
     "percent": 50.0
    },
    "src/webext_store.c": {
-    "documented": 24,
-    "total": 41,
-    "percent": 58.5
+    "documented": 30,
+    "total": 50,
+    "percent": 60.0
    },
    "src/webfont.c": {
     "documented": 0,
@@ -2737,9 +3087,19 @@
     "total": 3,
     "percent": 33.3
    },
+   "tools/emoji_table.js": {
+    "documented": 1,
+    "total": 1,
+    "percent": 100.0
+   },
    "tools/fbench.py": {
     "documented": 4,
     "total": 12,
+    "percent": 33.3
+   },
+   "tools/ffbreaks.py": {
+    "documented": 1,
+    "total": 3,
     "percent": 33.3
    },
    "tools/ffgeom.py": {
@@ -2773,9 +3133,9 @@
     "percent": 40.0
    },
    "tools/guishot.py": {
-    "documented": 1,
-    "total": 3,
-    "percent": 33.3
+    "documented": 2,
+    "total": 5,
+    "percent": 40.0
    },
    "tools/guistall.py": {
     "documented": 1,
@@ -2866,6 +3226,11 @@
    "entities": 2
   },
   {
+   "uid": "fuzz/fuzz_border_collapse.c",
+   "path": "modules/fuzz.fuzz_border_collapse.c.jsonl",
+   "entities": 3
+  },
+  {
    "uid": "fuzz/fuzz_box_blur.c",
    "path": "modules/fuzz.fuzz_box_blur.c.jsonl",
    "entities": 2
@@ -2916,6 +3281,11 @@
    "entities": 2
   },
   {
+   "uid": "fuzz/fuzz_data_refs.c",
+   "path": "modules/fuzz.fuzz_data_refs.c.jsonl",
+   "entities": 2
+  },
+  {
    "uid": "fuzz/fuzz_data_url.c",
    "path": "modules/fuzz.fuzz_data_url.c.jsonl",
    "entities": 2
@@ -2956,9 +3326,29 @@
    "entities": 2
   },
   {
+   "uid": "fuzz/fuzz_ext_action.c",
+   "path": "modules/fuzz.fuzz_ext_action.c.jsonl",
+   "entities": 5
+  },
+  {
    "uid": "fuzz/fuzz_ext_api.c",
    "path": "modules/fuzz.fuzz_ext_api.c.jsonl",
    "entities": 3
+  },
+  {
+   "uid": "fuzz/fuzz_ext_inject.c",
+   "path": "modules/fuzz.fuzz_ext_inject.c.jsonl",
+   "entities": 2
+  },
+  {
+   "uid": "fuzz/fuzz_ext_install.c",
+   "path": "modules/fuzz.fuzz_ext_install.c.jsonl",
+   "entities": 3
+  },
+  {
+   "uid": "fuzz/fuzz_ext_menu.c",
+   "path": "modules/fuzz.fuzz_ext_menu.c.jsonl",
+   "entities": 4
   },
   {
    "uid": "fuzz/fuzz_ext_msg.c",
@@ -3006,9 +3396,19 @@
    "entities": 3
   },
   {
+   "uid": "fuzz/fuzz_grid_tracks.c",
+   "path": "modules/fuzz.fuzz_grid_tracks.c.jsonl",
+   "entities": 4
+  },
+  {
    "uid": "fuzz/fuzz_group_index.c",
    "path": "modules/fuzz.fuzz_group_index.c.jsonl",
    "entities": 2
+  },
+  {
+   "uid": "fuzz/fuzz_hit_stack.c",
+   "path": "modules/fuzz.fuzz_hit_stack.c.jsonl",
+   "entities": 3
   },
   {
    "uid": "fuzz/fuzz_hls.c",
@@ -3041,6 +3441,11 @@
    "entities": 2
   },
   {
+   "uid": "fuzz/fuzz_inner_scroll.c",
+   "path": "modules/fuzz.fuzz_inner_scroll.c.jsonl",
+   "entities": 2
+  },
+  {
    "uid": "fuzz/fuzz_input_queue.c",
    "path": "modules/fuzz.fuzz_input_queue.c.jsonl",
    "entities": 2
@@ -3064,6 +3469,11 @@
    "uid": "fuzz/fuzz_json_lite.c",
    "path": "modules/fuzz.fuzz_json_lite.c.jsonl",
    "entities": 2
+  },
+  {
+   "uid": "fuzz/fuzz_line_break.c",
+   "path": "modules/fuzz.fuzz_line_break.c.jsonl",
+   "entities": 1
   },
   {
    "uid": "fuzz/fuzz_link_preview.c",
@@ -3156,6 +3566,11 @@
    "entities": 2
   },
   {
+   "uid": "fuzz/fuzz_select_menu.c",
+   "path": "modules/fuzz.fuzz_select_menu.c.jsonl",
+   "entities": 2
+  },
+  {
    "uid": "fuzz/fuzz_settings_page.c",
    "path": "modules/fuzz.fuzz_settings_page.c.jsonl",
    "entities": 2
@@ -3191,9 +3606,19 @@
    "entities": 2
   },
   {
+   "uid": "fuzz/fuzz_text_select.c",
+   "path": "modules/fuzz.fuzz_text_select.c.jsonl",
+   "entities": 4
+  },
+  {
    "uid": "fuzz/fuzz_text_shape.c",
    "path": "modules/fuzz.fuzz_text_shape.c.jsonl",
    "entities": 5
+  },
+  {
+   "uid": "fuzz/fuzz_textfield.c",
+   "path": "modules/fuzz.fuzz_textfield.c.jsonl",
+   "entities": 3
   },
   {
    "uid": "fuzz/fuzz_tls_impersonate.c",
@@ -3219,6 +3644,11 @@
    "uid": "fuzz/fuzz_wasm.c",
    "path": "modules/fuzz.fuzz_wasm.c.jsonl",
    "entities": 2
+  },
+  {
+   "uid": "fuzz/fuzz_web_request.c",
+   "path": "modules/fuzz.fuzz_web_request.c.jsonl",
+   "entities": 3
   },
   {
    "uid": "fuzz/fuzz_web_storage.c",
@@ -3266,6 +3696,11 @@
    "entities": 28
   },
   {
+   "uid": "gui/bui_action.c",
+   "path": "modules/gui.bui_action.c.jsonl",
+   "entities": 11
+  },
+  {
    "uid": "gui/bui_bfc.c",
    "path": "modules/gui.bui_bfc.c.jsonl",
    "entities": 9
@@ -3281,9 +3716,14 @@
    "entities": 24
   },
   {
+   "uid": "gui/bui_caption.c",
+   "path": "modules/gui.bui_caption.c.jsonl",
+   "entities": 3
+  },
+  {
    "uid": "gui/bui_chrome.c",
    "path": "modules/gui.bui_chrome.c.jsonl",
-   "entities": 36
+   "entities": 40
   },
   {
    "uid": "gui/bui_clamp.c",
@@ -3293,7 +3733,7 @@
   {
    "uid": "gui/bui_container.c",
    "path": "modules/gui.bui_container.c.jsonl",
-   "entities": 16
+   "entities": 17
   },
   {
    "uid": "gui/bui_control.c",
@@ -3303,7 +3743,7 @@
   {
    "uid": "gui/bui_defer.c",
    "path": "modules/gui.bui_defer.c.jsonl",
-   "entities": 10
+   "entities": 11
   },
   {
    "uid": "gui/bui_docflow.c",
@@ -3323,17 +3763,22 @@
   {
    "uid": "gui/bui_ext.c",
    "path": "modules/gui.bui_ext.c.jsonl",
-   "entities": 8
+   "entities": 13
   },
   {
    "uid": "gui/bui_fetch.c",
    "path": "modules/gui.bui_fetch.c.jsonl",
-   "entities": 38
+   "entities": 41
+  },
+  {
+   "uid": "gui/bui_field.c",
+   "path": "modules/gui.bui_field.c.jsonl",
+   "entities": 21
   },
   {
    "uid": "gui/bui_flow.c",
    "path": "modules/gui.bui_flow.c.jsonl",
-   "entities": 14
+   "entities": 16
   },
   {
    "uid": "gui/bui_frame.c",
@@ -3348,32 +3793,37 @@
   {
    "uid": "gui/bui_grow.c",
    "path": "modules/gui.bui_grow.c.jsonl",
-   "entities": 3
+   "entities": 4
   },
   {
    "uid": "gui/bui_hit.c",
    "path": "modules/gui.bui_hit.c.jsonl",
-   "entities": 26
+   "entities": 29
+  },
+  {
+   "uid": "gui/bui_iscroll.c",
+   "path": "modules/gui.bui_iscroll.c.jsonl",
+   "entities": 23
   },
   {
    "uid": "gui/bui_items.c",
    "path": "modules/gui.bui_items.c.jsonl",
-   "entities": 42
+   "entities": 44
   },
   {
    "uid": "gui/bui_keys.c",
    "path": "modules/gui.bui_keys.c.jsonl",
-   "entities": 13
+   "entities": 20
   },
   {
    "uid": "gui/bui_layout.h",
    "path": "modules/gui.bui_layout.h.jsonl",
-   "entities": 82
+   "entities": 84
   },
   {
    "uid": "gui/bui_load.c",
    "path": "modules/gui.bui_load.c.jsonl",
-   "entities": 53
+   "entities": 57
   },
   {
    "uid": "gui/bui_mask_img.c",
@@ -3393,7 +3843,7 @@
   {
    "uid": "gui/bui_minsize.c",
    "path": "modules/gui.bui_minsize.c.jsonl",
-   "entities": 2
+   "entities": 6
   },
   {
    "uid": "gui/bui_mse.c",
@@ -3408,7 +3858,12 @@
   {
    "uid": "gui/bui_oof.c",
    "path": "modules/gui.bui_oof.c.jsonl",
-   "entities": 25
+   "entities": 26
+  },
+  {
+   "uid": "gui/bui_pagemenu.c",
+   "path": "modules/gui.bui_pagemenu.c.jsonl",
+   "entities": 21
   },
   {
    "uid": "gui/bui_paint.c",
@@ -3416,39 +3871,59 @@
    "entities": 24
   },
   {
+   "uid": "gui/bui_pane.c",
+   "path": "modules/gui.bui_pane.c.jsonl",
+   "entities": 17
+  },
+  {
    "uid": "gui/bui_popup.c",
    "path": "modules/gui.bui_popup.c.jsonl",
-   "entities": 14
+   "entities": 26
   },
   {
    "uid": "gui/bui_replaced.c",
    "path": "modules/gui.bui_replaced.c.jsonl",
-   "entities": 10
+   "entities": 11
+  },
+  {
+   "uid": "gui/bui_select.c",
+   "path": "modules/gui.bui_select.c.jsonl",
+   "entities": 19
   },
   {
    "uid": "gui/bui_settings.c",
    "path": "modules/gui.bui_settings.c.jsonl",
-   "entities": 28
+   "entities": 29
   },
   {
    "uid": "gui/bui_shared.h",
    "path": "modules/gui.bui_shared.h.jsonl",
-   "entities": 484
+   "entities": 639
   },
   {
    "uid": "gui/bui_stack.c",
    "path": "modules/gui.bui_stack.c.jsonl",
-   "entities": 34
+   "entities": 32
+  },
+  {
+   "uid": "gui/bui_sticky.c",
+   "path": "modules/gui.bui_sticky.c.jsonl",
+   "entities": 3
   },
   {
    "uid": "gui/bui_tabs.c",
    "path": "modules/gui.bui_tabs.c.jsonl",
-   "entities": 24
+   "entities": 26
   },
   {
    "uid": "gui/bui_text.c",
    "path": "modules/gui.bui_text.c.jsonl",
-   "entities": 28
+   "entities": 33
+  },
+  {
+   "uid": "gui/bui_textsel.c",
+   "path": "modules/gui.bui_textsel.c.jsonl",
+   "entities": 20
   },
   {
    "uid": "gui/bui_theme.c",
@@ -3458,12 +3933,22 @@
   {
    "uid": "gui/bui_valign.c",
    "path": "modules/gui.bui_valign.c.jsonl",
+   "entities": 10
+  },
+  {
+   "uid": "gui/bui_webreq.c",
+   "path": "modules/gui.bui_webreq.c.jsonl",
    "entities": 9
   },
   {
    "uid": "gui/bui_window.h",
    "path": "modules/gui.bui_window.h.jsonl",
-   "entities": 76
+   "entities": 82
+  },
+  {
+   "uid": "gui/bui_xform.c",
+   "path": "modules/gui.bui_xform.c.jsonl",
+   "entities": 11
   },
   {
    "uid": "gui/freedom_view.c",
@@ -3506,6 +3991,11 @@
    "entities": 4
   },
   {
+   "uid": "include/border_collapse.h",
+   "path": "modules/include.border_collapse.h.jsonl",
+   "entities": 5
+  },
+  {
    "uid": "include/box_blur.h",
    "path": "modules/include.box_blur.h.jsonl",
    "entities": 5
@@ -3513,7 +4003,7 @@
   {
    "uid": "include/box_hit.h",
    "path": "modules/include.box_hit.h.jsonl",
-   "entities": 3
+   "entities": 4
   },
   {
    "uid": "include/box_style.h",
@@ -3523,7 +4013,7 @@
   {
    "uid": "include/box_tree.h",
    "path": "modules/include.box_tree.h.jsonl",
-   "entities": 37
+   "entities": 39
   },
   {
    "uid": "include/browser.h",
@@ -3553,7 +4043,7 @@
   {
    "uid": "include/css.h",
    "path": "modules/include.css.h.jsonl",
-   "entities": 169
+   "entities": 174
   },
   {
    "uid": "include/css_atrule.h",
@@ -3563,12 +4053,12 @@
   {
    "uid": "include/css_box.h",
    "path": "modules/include.css_box.h.jsonl",
-   "entities": 29
+   "entities": 32
   },
   {
    "uid": "include/css_chain.h",
    "path": "modules/include.css_chain.h.jsonl",
-   "entities": 17
+   "entities": 19
   },
   {
    "uid": "include/css_color.h",
@@ -3583,7 +4073,7 @@
   {
    "uid": "include/css_counter.h",
    "path": "modules/include.css_counter.h.jsonl",
-   "entities": 20
+   "entities": 23
   },
   {
    "uid": "include/css_decl.h",
@@ -3603,12 +4093,12 @@
   {
    "uid": "include/css_index.h",
    "path": "modules/include.css_index.h.jsonl",
-   "entities": 8
+   "entities": 9
   },
   {
    "uid": "include/css_length.h",
    "path": "modules/include.css_length.h.jsonl",
-   "entities": 22
+   "entities": 23
   },
   {
    "uid": "include/css_mask.h",
@@ -3628,7 +4118,7 @@
   {
    "uid": "include/css_select.h",
    "path": "modules/include.css_select.h.jsonl",
-   "entities": 48
+   "entities": 56
   },
   {
    "uid": "include/css_text.h",
@@ -3646,6 +4136,11 @@
    "entities": 19
   },
   {
+   "uid": "include/data_refs.h",
+   "path": "modules/include.data_refs.h.jsonl",
+   "entities": 15
+  },
+  {
    "uid": "include/data_url.h",
    "path": "modules/include.data_url.h.jsonl",
    "entities": 7
@@ -3658,12 +4153,17 @@
   {
    "uid": "include/dnr.h",
    "path": "modules/include.dnr.h.jsonl",
-   "entities": 17
+   "entities": 19
+  },
+  {
+   "uid": "include/dnr_redirect.h",
+   "path": "modules/include.dnr_redirect.h.jsonl",
+   "entities": 5
   },
   {
    "uid": "include/dnr_regex.h",
    "path": "modules/include.dnr_regex.h.jsonl",
-   "entities": 10
+   "entities": 14
   },
   {
    "uid": "include/doc_title.h",
@@ -3673,7 +4173,7 @@
   {
    "uid": "include/dom.h",
    "path": "modules/include.dom.h.jsonl",
-   "entities": 41
+   "entities": 43
   },
   {
    "uid": "include/dom_debug.h",
@@ -3683,7 +4183,7 @@
   {
    "uid": "include/download.h",
    "path": "modules/include.download.h.jsonl",
-   "entities": 9
+   "entities": 15
   },
   {
    "uid": "include/exact_key.h",
@@ -3691,14 +4191,39 @@
    "entities": 9
   },
   {
+   "uid": "include/ext_action.h",
+   "path": "modules/include.ext_action.h.jsonl",
+   "entities": 15
+  },
+  {
    "uid": "include/ext_api.h",
    "path": "modules/include.ext_api.h.jsonl",
-   "entities": 30
+   "entities": 42
+  },
+  {
+   "uid": "include/ext_buf.h",
+   "path": "modules/include.ext_buf.h.jsonl",
+   "entities": 6
   },
   {
    "uid": "include/ext_host.h",
    "path": "modules/include.ext_host.h.jsonl",
+   "entities": 17
+  },
+  {
+   "uid": "include/ext_inject.h",
+   "path": "modules/include.ext_inject.h.jsonl",
+   "entities": 18
+  },
+  {
+   "uid": "include/ext_install.h",
+   "path": "modules/include.ext_install.h.jsonl",
    "entities": 12
+  },
+  {
+   "uid": "include/ext_menu.h",
+   "path": "modules/include.ext_menu.h.jsonl",
+   "entities": 23
   },
   {
    "uid": "include/ext_msg.h",
@@ -3728,7 +4253,7 @@
   {
    "uid": "include/flat_tree.h",
    "path": "modules/include.flat_tree.h.jsonl",
-   "entities": 8
+   "entities": 11
   },
   {
    "uid": "include/flex_layout.h",
@@ -3768,7 +4293,7 @@
   {
    "uid": "include/freedom_config.h",
    "path": "modules/include.freedom_config.h.jsonl",
-   "entities": 56
+   "entities": 58
   },
   {
    "uid": "include/gl_wire.h",
@@ -3789,6 +4314,16 @@
    "uid": "include/group_index.h",
    "path": "modules/include.group_index.h.jsonl",
    "entities": 3
+  },
+  {
+   "uid": "include/header_ops.h",
+   "path": "modules/include.header_ops.h.jsonl",
+   "entities": 13
+  },
+  {
+   "uid": "include/hit_stack.h",
+   "path": "modules/include.hit_stack.h.jsonl",
+   "entities": 6
   },
   {
    "uid": "include/hls.h",
@@ -3846,6 +4381,11 @@
    "entities": 10
   },
   {
+   "uid": "include/inner_scroll.h",
+   "path": "modules/include.inner_scroll.h.jsonl",
+   "entities": 15
+  },
+  {
    "uid": "include/input_queue.h",
    "path": "modules/include.input_queue.h.jsonl",
    "entities": 22
@@ -3864,6 +4404,16 @@
    "uid": "include/js_canvas.h",
    "path": "modules/include.js_canvas.h.jsonl",
    "entities": 3
+  },
+  {
+   "uid": "include/js_clipboard.h",
+   "path": "modules/include.js_clipboard.h.jsonl",
+   "entities": 2
+  },
+  {
+   "uid": "include/js_collection.h",
+   "path": "modules/include.js_collection.h.jsonl",
+   "entities": 2
   },
   {
    "uid": "include/js_crypto.h",
@@ -3908,12 +4458,12 @@
   {
    "uid": "include/js_ext.h",
    "path": "modules/include.js_ext.h.jsonl",
-   "entities": 20
+   "entities": 21
   },
   {
    "uid": "include/js_geom.h",
    "path": "modules/include.js_geom.h.jsonl",
-   "entities": 22
+   "entities": 24
   },
   {
    "uid": "include/js_idl.h",
@@ -3938,7 +4488,7 @@
   {
    "uid": "include/js_location.h",
    "path": "modules/include.js_location.h.jsonl",
-   "entities": 9
+   "entities": 11
   },
   {
    "uid": "include/js_media.h",
@@ -3978,7 +4528,7 @@
   {
    "uid": "include/js_sandbox.h",
    "path": "modules/include.js_sandbox.h.jsonl",
-   "entities": 38
+   "entities": 41
   },
   {
    "uid": "include/js_trusted.h",
@@ -4008,12 +4558,17 @@
   {
    "uid": "include/json_lite.h",
    "path": "modules/include.json_lite.h.jsonl",
-   "entities": 22
+   "entities": 23
   },
   {
    "uid": "include/lazy_load.h",
    "path": "modules/include.lazy_load.h.jsonl",
    "entities": 1
+  },
+  {
+   "uid": "include/line_break.h",
+   "path": "modules/include.line_break.h.jsonl",
+   "entities": 7
   },
   {
    "uid": "include/link_nav.h",
@@ -4028,7 +4583,7 @@
   {
    "uid": "include/link_sheets.h",
    "path": "modules/include.link_sheets.h.jsonl",
-   "entities": 15
+   "entities": 17
   },
   {
    "uid": "include/local_store.h",
@@ -4106,9 +4661,14 @@
    "entities": 12
   },
   {
+   "uid": "include/page_menu.h",
+   "path": "modules/include.page_menu.h.jsonl",
+   "entities": 18
+  },
+  {
    "uid": "include/page_view.h",
    "path": "modules/include.page_view.h.jsonl",
-   "entities": 143
+   "entities": 153
   },
   {
    "uid": "include/pdf_export.h",
@@ -4143,7 +4703,7 @@
   {
    "uid": "include/pres_hints.h",
    "path": "modules/include.pres_hints.h.jsonl",
-   "entities": 10
+   "entities": 15
   },
   {
    "uid": "include/profile.h",
@@ -4158,7 +4718,7 @@
   {
    "uid": "include/render_doc.h",
    "path": "modules/include.render_doc.h.jsonl",
-   "entities": 29
+   "entities": 32
   },
   {
    "uid": "include/render_policy.h",
@@ -4178,7 +4738,7 @@
   {
    "uid": "include/request_policy.h",
    "path": "modules/include.request_policy.h.jsonl",
-   "entities": 11
+   "entities": 15
   },
   {
    "uid": "include/scroll_req.h",
@@ -4188,12 +4748,17 @@
   {
    "uid": "include/secure_fetch.h",
    "path": "modules/include.secure_fetch.h.jsonl",
-   "entities": 50
+   "entities": 52
   },
   {
    "uid": "include/sel_syntax.h",
    "path": "modules/include.sel_syntax.h.jsonl",
    "entities": 3
+  },
+  {
+   "uid": "include/select_menu.h",
+   "path": "modules/include.select_menu.h.jsonl",
+   "entities": 21
   },
   {
    "uid": "include/settings_page.h",
@@ -4243,7 +4808,7 @@
   {
    "uid": "include/svg_render.h",
    "path": "modules/include.svg_render.h.jsonl",
-   "entities": 31
+   "entities": 33
   },
   {
    "uid": "include/tab.h",
@@ -4253,7 +4818,7 @@
   {
    "uid": "include/table_layout.h",
    "path": "modules/include.table_layout.h.jsonl",
-   "entities": 8
+   "entities": 11
   },
   {
    "uid": "include/text_case.h",
@@ -4261,14 +4826,19 @@
    "entities": 8
   },
   {
+   "uid": "include/text_select.h",
+   "path": "modules/include.text_select.h.jsonl",
+   "entities": 18
+  },
+  {
    "uid": "include/text_shape.h",
    "path": "modules/include.text_shape.h.jsonl",
-   "entities": 25
+   "entities": 30
   },
   {
    "uid": "include/textfield.h",
    "path": "modules/include.textfield.h.jsonl",
-   "entities": 15
+   "entities": 27
   },
   {
    "uid": "include/tls_impersonate.h",
@@ -4321,6 +4891,11 @@
    "entities": 10
   },
   {
+   "uid": "include/web_request.h",
+   "path": "modules/include.web_request.h.jsonl",
+   "entities": 20
+  },
+  {
    "uid": "include/web_storage.h",
    "path": "modules/include.web_storage.h.jsonl",
    "entities": 13
@@ -4338,12 +4913,12 @@
   {
    "uid": "include/webext.h",
    "path": "modules/include.webext.h.jsonl",
-   "entities": 38
+   "entities": 41
   },
   {
    "uid": "include/webext_store.h",
    "path": "modules/include.webext_store.h.jsonl",
-   "entities": 32
+   "entities": 39
   },
   {
    "uid": "include/webfont.h",
@@ -4436,6 +5011,11 @@
    "entities": 4
   },
   {
+   "uid": "src/border_collapse.c",
+   "path": "modules/src.border_collapse.c.jsonl",
+   "entities": 3
+  },
+  {
    "uid": "src/box_blur.c",
    "path": "modules/src.box_blur.c.jsonl",
    "entities": 6
@@ -4443,7 +5023,7 @@
   {
    "uid": "src/box_hit.c",
    "path": "modules/src.box_hit.c.jsonl",
-   "entities": 3
+   "entities": 4
   },
   {
    "uid": "src/box_style.c",
@@ -4458,7 +5038,7 @@
   {
    "uid": "src/browser.c",
    "path": "modules/src.browser.c.jsonl",
-   "entities": 38
+   "entities": 39
   },
   {
    "uid": "src/cached_fetch.c",
@@ -4493,17 +5073,17 @@
   {
    "uid": "src/css_box.c",
    "path": "modules/src.css_box.c.jsonl",
-   "entities": 36
+   "entities": 38
   },
   {
    "uid": "src/css_cascade.c",
    "path": "modules/src.css_cascade.c.jsonl",
-   "entities": 13
+   "entities": 14
   },
   {
    "uid": "src/css_chain.c",
    "path": "modules/src.css_chain.c.jsonl",
-   "entities": 25
+   "entities": 26
   },
   {
    "uid": "src/css_color.c",
@@ -4518,12 +5098,12 @@
   {
    "uid": "src/css_counter.c",
    "path": "modules/src.css_counter.c.jsonl",
-   "entities": 21
+   "entities": 33
   },
   {
    "uid": "src/css_dispatch.c",
    "path": "modules/src.css_dispatch.c.jsonl",
-   "entities": 9
+   "entities": 8
   },
   {
    "uid": "src/css_expand.c",
@@ -4533,12 +5113,17 @@
   {
    "uid": "src/css_expand_fx.c",
    "path": "modules/src.css_expand_fx.c.jsonl",
-   "entities": 33
+   "entities": 35
   },
   {
    "uid": "src/css_gradient.c",
    "path": "modules/src.css_gradient.c.jsonl",
    "entities": 18
+  },
+  {
+   "uid": "src/css_has.c",
+   "path": "modules/src.css_has.c.jsonl",
+   "entities": 5
   },
   {
    "uid": "src/css_import.c",
@@ -4553,7 +5138,7 @@
   {
    "uid": "src/css_internal.h",
    "path": "modules/src.css_internal.h.jsonl",
-   "entities": 198
+   "entities": 203
   },
   {
    "uid": "src/css_length.c",
@@ -4576,6 +5161,11 @@
    "entities": 9
   },
   {
+   "uid": "src/css_number.c",
+   "path": "modules/src.css_number.c.jsonl",
+   "entities": 4
+  },
+  {
    "uid": "src/css_rebase.c",
    "path": "modules/src.css_rebase.c.jsonl",
    "entities": 18
@@ -4583,12 +5173,17 @@
   {
    "uid": "src/css_select.c",
    "path": "modules/src.css_select.c.jsonl",
-   "entities": 27
+   "entities": 33
   },
   {
    "uid": "src/css_text.c",
    "path": "modules/src.css_text.c.jsonl",
    "entities": 14
+  },
+  {
+   "uid": "src/css_transform.c",
+   "path": "modules/src.css_transform.c.jsonl",
+   "entities": 3
   },
   {
    "uid": "src/css_values.c",
@@ -4599,6 +5194,11 @@
    "uid": "src/css_vars.c",
    "path": "modules/src.css_vars.c.jsonl",
    "entities": 9
+  },
+  {
+   "uid": "src/data_refs.c",
+   "path": "modules/src.data_refs.c.jsonl",
+   "entities": 8
   },
   {
    "uid": "src/data_url.c",
@@ -4613,12 +5213,17 @@
   {
    "uid": "src/dnr.c",
    "path": "modules/src.dnr.c.jsonl",
-   "entities": 26
+   "entities": 31
+  },
+  {
+   "uid": "src/dnr_redirect.c",
+   "path": "modules/src.dnr_redirect.c.jsonl",
+   "entities": 8
   },
   {
    "uid": "src/dnr_regex.c",
    "path": "modules/src.dnr_regex.c.jsonl",
-   "entities": 20
+   "entities": 28
   },
   {
    "uid": "src/doc_title.c",
@@ -4628,7 +5233,7 @@
   {
    "uid": "src/dom.c",
    "path": "modules/src.dom.c.jsonl",
-   "entities": 68
+   "entities": 70
   },
   {
    "uid": "src/dom_debug.c",
@@ -4638,7 +5243,12 @@
   {
    "uid": "src/download.c",
    "path": "modules/src.download.c.jsonl",
-   "entities": 6
+   "entities": 14
+  },
+  {
+   "uid": "src/emoji_pres.inc",
+   "path": "modules/src.emoji_pres.inc.jsonl",
+   "entities": 1
   },
   {
    "uid": "src/exact_key.c",
@@ -4646,14 +5256,34 @@
    "entities": 7
   },
   {
+   "uid": "src/ext_action.c",
+   "path": "modules/src.ext_action.c.jsonl",
+   "entities": 12
+  },
+  {
    "uid": "src/ext_api.c",
    "path": "modules/src.ext_api.c.jsonl",
-   "entities": 28
+   "entities": 42
   },
   {
    "uid": "src/ext_host.c",
    "path": "modules/src.ext_host.c.jsonl",
-   "entities": 11
+   "entities": 16
+  },
+  {
+   "uid": "src/ext_inject.c",
+   "path": "modules/src.ext_inject.c.jsonl",
+   "entities": 15
+  },
+  {
+   "uid": "src/ext_install.c",
+   "path": "modules/src.ext_install.c.jsonl",
+   "entities": 5
+  },
+  {
+   "uid": "src/ext_menu.c",
+   "path": "modules/src.ext_menu.c.jsonl",
+   "entities": 15
   },
   {
    "uid": "src/ext_msg.c",
@@ -4723,7 +5353,7 @@
   {
    "uid": "src/freedom.c",
    "path": "modules/src.freedom.c.jsonl",
-   "entities": 20
+   "entities": 21
   },
   {
    "uid": "src/gl_wire.c",
@@ -4749,6 +5379,16 @@
    "uid": "src/group_index.c",
    "path": "modules/src.group_index.c.jsonl",
    "entities": 2
+  },
+  {
+   "uid": "src/header_ops.c",
+   "path": "modules/src.header_ops.c.jsonl",
+   "entities": 9
+  },
+  {
+   "uid": "src/hit_stack.c",
+   "path": "modules/src.hit_stack.c.jsonl",
+   "entities": 6
   },
   {
    "uid": "src/hls.c",
@@ -4806,6 +5446,11 @@
    "entities": 11
   },
   {
+   "uid": "src/inner_scroll.c",
+   "path": "modules/src.inner_scroll.c.jsonl",
+   "entities": 9
+  },
+  {
    "uid": "src/input_queue.c",
    "path": "modules/src.input_queue.c.jsonl",
    "entities": 10
@@ -4826,6 +5471,16 @@
    "entities": 10
   },
   {
+   "uid": "src/js_clipboard.c",
+   "path": "modules/src.js_clipboard.c.jsonl",
+   "entities": 2
+  },
+  {
+   "uid": "src/js_collection.c",
+   "path": "modules/src.js_collection.c.jsonl",
+   "entities": 2
+  },
+  {
    "uid": "src/js_crypto.c",
    "path": "modules/src.js_crypto.c.jsonl",
    "entities": 3
@@ -4838,7 +5493,7 @@
   {
    "uid": "src/js_cssom.c",
    "path": "modules/src.js_cssom.c.jsonl",
-   "entities": 2
+   "entities": 3
   },
   {
    "uid": "src/js_cssrule.c",
@@ -4863,7 +5518,7 @@
   {
    "uid": "src/js_dom.c",
    "path": "modules/src.js_dom.c.jsonl",
-   "entities": 30
+   "entities": 33
   },
   {
    "uid": "src/js_dom_ext.c",
@@ -4918,7 +5573,7 @@
   {
    "uid": "src/js_geom.c",
    "path": "modules/src.js_geom.c.jsonl",
-   "entities": 14
+   "entities": 15
   },
   {
    "uid": "src/js_idl.c",
@@ -4953,7 +5608,7 @@
   {
    "uid": "src/js_location.c",
    "path": "modules/src.js_location.c.jsonl",
-   "entities": 9
+   "entities": 10
   },
   {
    "uid": "src/js_location_internal.h",
@@ -5003,7 +5658,7 @@
   {
    "uid": "src/js_sandbox.c",
    "path": "modules/src.js_sandbox.c.jsonl",
-   "entities": 37
+   "entities": 40
   },
   {
    "uid": "src/js_trusted.c",
@@ -5038,7 +5693,12 @@
   {
    "uid": "src/json_lite.c",
    "path": "modules/src.json_lite.c.jsonl",
-   "entities": 21
+   "entities": 22
+  },
+  {
+   "uid": "src/line_break.c",
+   "path": "modules/src.line_break.c.jsonl",
+   "entities": 12
   },
   {
    "uid": "src/link_nav.c",
@@ -5053,7 +5713,7 @@
   {
    "uid": "src/link_sheets.c",
    "path": "modules/src.link_sheets.c.jsonl",
-   "entities": 12
+   "entities": 14
   },
   {
    "uid": "src/local_store.c",
@@ -5136,6 +5796,11 @@
    "entities": 13
   },
   {
+   "uid": "src/page_menu.c",
+   "path": "modules/src.page_menu.c.jsonl",
+   "entities": 9
+  },
+  {
    "uid": "src/page_view.c",
    "path": "modules/src.page_view.c.jsonl",
    "entities": 93
@@ -5143,7 +5808,7 @@
   {
    "uid": "src/page_view_internal.h",
    "path": "modules/src.page_view_internal.h.jsonl",
-   "entities": 207
+   "entities": 235
   },
   {
    "uid": "src/pdf_export.c",
@@ -5178,7 +5843,7 @@
   {
    "uid": "src/pres_hints.c",
    "path": "modules/src.pres_hints.c.jsonl",
-   "entities": 7
+   "entities": 11
   },
   {
    "uid": "src/profile.c",
@@ -5191,9 +5856,34 @@
    "entities": 7
   },
   {
+   "uid": "src/pv_clear.c",
+   "path": "modules/src.pv_clear.c.jsonl",
+   "entities": 2
+  },
+  {
+   "uid": "src/pv_collapse.c",
+   "path": "modules/src.pv_collapse.c.jsonl",
+   "entities": 3
+  },
+  {
+   "uid": "src/pv_cols.c",
+   "path": "modules/src.pv_cols.c.jsonl",
+   "entities": 3
+  },
+  {
    "uid": "src/pv_container.c",
    "path": "modules/src.pv_container.c.jsonl",
-   "entities": 43
+   "entities": 46
+  },
+  {
+   "uid": "src/pv_counters.c",
+   "path": "modules/src.pv_counters.c.jsonl",
+   "entities": 2
+  },
+  {
+   "uid": "src/pv_generated.c",
+   "path": "modules/src.pv_generated.c.jsonl",
+   "entities": 4
   },
   {
    "uid": "src/pv_inline.c",
@@ -5208,17 +5898,17 @@
   {
    "uid": "src/pv_live.c",
    "path": "modules/src.pv_live.c.jsonl",
-   "entities": 20
+   "entities": 17
   },
   {
    "uid": "src/pv_media.c",
    "path": "modules/src.pv_media.c.jsonl",
-   "entities": 17
+   "entities": 18
   },
   {
    "uid": "src/pv_style.c",
    "path": "modules/src.pv_style.c.jsonl",
-   "entities": 28
+   "entities": 34
   },
   {
    "uid": "src/pv_svg_markup.c",
@@ -5228,7 +5918,7 @@
   {
    "uid": "src/render_doc.c",
    "path": "modules/src.render_doc.c.jsonl",
-   "entities": 21
+   "entities": 23
   },
   {
    "uid": "src/render_policy.c",
@@ -5248,7 +5938,7 @@
   {
    "uid": "src/request_policy.c",
    "path": "modules/src.request_policy.c.jsonl",
-   "entities": 8
+   "entities": 11
   },
   {
    "uid": "src/scroll_req.c",
@@ -5258,12 +5948,17 @@
   {
    "uid": "src/secure_fetch.c",
    "path": "modules/src.secure_fetch.c.jsonl",
-   "entities": 56
+   "entities": 63
   },
   {
    "uid": "src/sel_syntax.c",
    "path": "modules/src.sel_syntax.c.jsonl",
    "entities": 4
+  },
+  {
+   "uid": "src/select_menu.c",
+   "path": "modules/src.select_menu.c.jsonl",
+   "entities": 13
   },
   {
    "uid": "src/settings_page.c",
@@ -5308,7 +6003,7 @@
   {
    "uid": "src/svg_render.c",
    "path": "modules/src.svg_render.c.jsonl",
-   "entities": 21
+   "entities": 22
   },
   {
    "uid": "src/tab.c",
@@ -5323,7 +6018,7 @@
   {
    "uid": "src/tab_child_css.c",
    "path": "modules/src.tab_child_css.c.jsonl",
-   "entities": 9
+   "entities": 10
   },
   {
    "uid": "src/tab_child_ev.c",
@@ -5333,12 +6028,17 @@
   {
    "uid": "src/tab_child_js.c",
    "path": "modules/src.tab_child_js.c.jsonl",
-   "entities": 17
+   "entities": 20
+  },
+  {
+   "uid": "src/tab_child_point.c",
+   "path": "modules/src.tab_child_point.c.jsonl",
+   "entities": 2
   },
   {
    "uid": "src/tab_internal.h",
    "path": "modules/src.tab_internal.h.jsonl",
-   "entities": 113
+   "entities": 115
   },
   {
    "uid": "src/tab_parent.c",
@@ -5348,7 +6048,7 @@
   {
    "uid": "src/table_layout.c",
    "path": "modules/src.table_layout.c.jsonl",
-   "entities": 3
+   "entities": 5
   },
   {
    "uid": "src/text_case.c",
@@ -5356,14 +6056,19 @@
    "entities": 6
   },
   {
+   "uid": "src/text_select.c",
+   "path": "modules/src.text_select.c.jsonl",
+   "entities": 10
+  },
+  {
    "uid": "src/text_shape.c",
    "path": "modules/src.text_shape.c.jsonl",
-   "entities": 49
+   "entities": 55
   },
   {
    "uid": "src/textfield.c",
    "path": "modules/src.textfield.c.jsonl",
-   "entities": 13
+   "entities": 31
   },
   {
    "uid": "src/tls_impersonate.c",
@@ -5378,7 +6083,7 @@
   {
    "uid": "src/url.c",
    "path": "modules/src.url.c.jsonl",
-   "entities": 25
+   "entities": 27
   },
   {
    "uid": "src/url_whatwg.c",
@@ -5406,6 +6111,11 @@
    "entities": 12
   },
   {
+   "uid": "src/web_request.c",
+   "path": "modules/src.web_request.c.jsonl",
+   "entities": 21
+  },
+  {
    "uid": "src/web_storage.c",
    "path": "modules/src.web_storage.c.jsonl",
    "entities": 12
@@ -5423,12 +6133,12 @@
   {
    "uid": "src/webext.c",
    "path": "modules/src.webext.c.jsonl",
-   "entities": 28
+   "entities": 34
   },
   {
    "uid": "src/webext_store.c",
    "path": "modules/src.webext_store.c.jsonl",
-   "entities": 41
+   "entities": 50
   },
   {
    "uid": "src/webfont.c",
@@ -5496,9 +6206,19 @@
    "entities": 5
   },
   {
+   "uid": "tools/emoji_table.js",
+   "path": "modules/tools.emoji_table.js.jsonl",
+   "entities": 1
+  },
+  {
    "uid": "tools/fbench.py",
    "path": "modules/tools.fbench.py.jsonl",
    "entities": 20
+  },
+  {
+   "uid": "tools/ffbreaks.py",
+   "path": "modules/tools.ffbreaks.py.jsonl",
+   "entities": 6
   },
   {
    "uid": "tools/ffgeom.py",
@@ -5533,7 +6253,7 @@
   {
    "uid": "tools/guishot.py",
    "path": "modules/tools.guishot.py.jsonl",
-   "entities": 7
+   "entities": 9
   },
   {
    "uid": "tools/guistall.py",
@@ -5593,7 +6313,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 4629
+  "total": 5159
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

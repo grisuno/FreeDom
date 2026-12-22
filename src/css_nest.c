@@ -63,6 +63,7 @@ static size_t block_end(const char *s, size_t i, size_t n) {
     int d = 1;
     while (i < n) {
         char c = s[i];
+        if (c > '\\' && c < '{') { ++i; continue; }    /* letters: nearly every byte */
         if (c == '"' || c == '\'' || c == '\\') { i = skip_quoted(s, i, n); continue; }
         if (c == '{') ++d;
         else if (c == '}' && --d == 0) return i;
@@ -411,6 +412,8 @@ static int has_in(const char *s, size_t a, size_t b, int style, int depth) {
             if (at_is_group(nm) && has_in(s, it.open + 1, it.close, 0, depth + 1)) return 1;
             continue;
         }
+        /* Most rules nest nothing: without a brace in the body there is no block to find. */
+        if (depth + 1 < CN_STACK_MAX && memchr(s + it.open + 1, '{', it.close - it.open - 1) == NULL) continue;
         if (has_in(s, it.open + 1, it.close, 1, depth + 1)) return 1;
     }
     return 0;

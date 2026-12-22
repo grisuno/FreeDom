@@ -7,19 +7,6 @@
 - **Functions:** [`cm_is_mask_prop`](#cm_is_mask_prop), [`cm_encode_layer`](#cm_encode_layer), [`cm_decode_layer`](#cm_decode_layer), [`cm_expand`](#cm_expand)
 - **Macros:** [`CM_TOK_MAX`](#cm_tok_max), [`CM_MAX_TOKS`](#cm_max_toks)
 
-## Call Graph
-
-Solid arrows stay in this module, dashed arrows leave it.
-
-```mermaid
-flowchart LR
-    n_src_css_mask_c__cm_is_mask_prop(["cm_is_mask_prop"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
-    n_src_css_mask_c__cm_expand(["cm_expand"])
-    n_src_css_mask_c__cm_is_mask_prop -.-> n_gui_bui_tabs_c__strcmp
-    n_src_css_mask_c__cm_expand -.-> n_gui_bui_tabs_c__strcmp
-```
-
 ## Functions
 
 <a id="cm_is_mask_prop"></a>
@@ -43,8 +30,6 @@ True for every property name this module owns (after the vendor prefix is remove
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`cm_is_mask_prop`](#cm_is_mask_prop) (include/css_mask.h:28).
-
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 
@@ -115,8 +100,6 @@ int cm_expand(const char *prop, const char *val, css_decl *dst, int cap, int web
 | `webkit_vocab` | `int` |  |  |
 
 **Returns:** `int`
-
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 

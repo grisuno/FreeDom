@@ -1,5 +1,5 @@
 YouTube
-CSS drops: 5463 declaration(s) dropped, 57 distinct
+CSS drops: 5461 declaration(s) dropped, 56 distinct
   count  cause         property                     first value
    2207  unknown-prop  -moz-box-direction           normal
    1529  bad-value     display                      box
@@ -33,7 +33,7 @@ CSS drops: 5463 declaration(s) dropped, 57 distinct
       2  unknown-prop  unicode-bidi                 -moz-plaintext
       2  bad-value     padding-left                 -20px
       2  unknown-prop  -webkit-text-stroke          .5px #000
-      2  bad-value     transform                    rotateX(180deg)
+      1  bad-value     word-wrap                    none
       1  bad-value     word-break                   none
       1  bad-value     border-radius                none
       1  bad-value     outline-color                transparent
@@ -57,4 +57,3 @@ CSS drops: 5463 declaration(s) dropped, 57 distinct
       1  unknown-prop  overscroll-behavior-x        contain
       1  unknown-prop  overflow-anchor              none
       1  unknown-prop  transform-style              preserve-3d
-      1  bad-value     word-wrap                    none

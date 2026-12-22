@@ -18,7 +18,8 @@
 #include "json_lite.h"
 
 static const char MANIFEST[] =
-    "{\"manifest_version\":3,\"name\":\"F\",\"version\":\"1\",\"permissions\":[\"storage\"],"
+    "{\"manifest_version\":3,\"name\":\"F\",\"version\":\"1\",\"permissions\":[\"storage\",\"contextMenus\"],"
+    "\"background\":{\"service_worker\":\"b.js\"},"
     "\"declarative_net_request\":{\"rule_resources\":[{\"id\":\"r\",\"enabled\":true,\"path\":\"r.json\"}]}}";
 
 typedef struct { char k; int v; int on; } kv;
@@ -57,7 +58,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n) {
                 for (size_t q = 4; q + 9 <= n + 4; ) {
                     size_t kl = img[q + 1] | (size_t)img[q + 2] << 8 | (size_t)img[q + 3] << 16 | (size_t)img[q + 4] << 24;
                     size_t vl = img[q + 5] | (size_t)img[q + 6] << 8 | (size_t)img[q + 7] << 16 | (size_t)img[q + 8] << 24;
-                    want[img[q] % 3]++;
+                    if (img[q] < 3) want[img[q]]++;
                     q += 9 + kl + vl;
                 }
                 static const char *const gk[3] = { "[\"storage.local.getKeys\",[]]", NULL, "[\"storage.sync.getKeys\",[]]" };
@@ -155,8 +156,8 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n) {
     static const char *const urls[] = { "https://a.test/x", "about:blank", "http://b.test/", "" };
     size_t ntb = n % 5;
     for (size_t i = 0; i < ntb && i < 4; ++i)
-        tb[i] = (xa_tab){ (uint32_t)(i + 1), (int)i, i == 0, urls[(n + i) % 4], n > i ? "T\"<" : "" };
-    assert(xa_set_tabs(s, tb, ntb < 4 ? ntb : 4) == 0);
+        tb[i] = (xa_tab){ .id = (uint32_t)(i + 1), .index = (int)i, .active = i == 0, .url = urls[(n + i) % 4], .title = n > i ? "T\"<" : "" };
+    assert(xa_set_tabs(s, tb, ntb < 4 ? ntb : 4) >= 0);
     if (n > 2 && d[0] == '{') {
         char *q = (char *)malloc(n + 32);
         if (q != NULL) {

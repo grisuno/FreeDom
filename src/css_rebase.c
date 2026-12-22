@@ -473,7 +473,11 @@ void css_inherit_from(css_style *st, const css_style *parent) {
     if (in & (bit)) { st->field = parent->field; st->pct[slot] = parent->pct[slot]; }
     if (in & CSS_INH_BOX_SIZING) st->box_sizing = parent->box_sizing;
     if (in & CSS_INH_OPACITY) st->opacity = parent->opacity;
-    if (in & CSS_INH_BACKGROUND) { st->background = parent->background; st->bg_alpha = parent->bg_alpha; }
+    if (in & CSS_INH_BACKGROUND) {
+        /* A parent nobody painted is transparent, which is not "undeclared": a button has a face then. */
+        st->background = parent->background == -1 ? CC_COLOR_TRANSPARENT : parent->background;
+        st->bg_alpha = parent->bg_alpha;
+    }
     INH_LEN(CSS_INH_WIDTH, width, CSS_PCT_WIDTH)
     INH_LEN(CSS_INH_HEIGHT, height, CSS_PCT_HEIGHT)
     INH_LEN(CSS_INH_MIN_HEIGHT, min_height, CSS_PCT_MIN_HEIGHT)
@@ -755,6 +759,8 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
             case P_GRID_ROWS:     o->grid_rows = d->ival; break;
             case P_ROW_GAP:       o->row_gap = d->ival; break;
             case P_GRID_FLOW:     o->grid_auto_flow = d->ival; break;
+            case P_GRID_AUTO_COL:     o->grid_auto_col = d->ival; break;
+            case P_GRID_AUTO_COL_MIN: o->grid_auto_col_min = d->ival; break;
             case P_GRID_COL_START: o->grid_col_start = d->ival; break;
             case P_GRID_COL_END:   o->grid_col_end = d->ival; break;
             case P_GRID_ROW_START: o->grid_row_start = d->ival; break;
@@ -805,6 +811,13 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
             case P_TRANSFORM_SKY:       o->transform_sky = d->ival; break;
             case P_TRANSFORM_OX:        o->transform_ox = d->ival; break;
             case P_TRANSFORM_OY:        o->transform_oy = d->ival; break;
+            case P_INDIV_TX:            o->indiv_tx = d->ival; break;
+            case P_INDIV_TY:            o->indiv_ty = d->ival; break;
+            case P_INDIV_TX_PM:         o->indiv_tx_pm = d->ival; break;
+            case P_INDIV_TY_PM:         o->indiv_ty_pm = d->ival; break;
+            case P_INDIV_SX:            o->indiv_sx = d->ival; break;
+            case P_INDIV_SY:            o->indiv_sy = d->ival; break;
+            case P_INDIV_ROTATE:        o->indiv_rotate = d->ival; break;
             case P_OBJECT_FIT:          o->object_fit = d->ival; break;
             case P_OBJECT_POS:          o->object_pos = d->ival; break;
             case P_CNT_RESET:
@@ -819,6 +832,12 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
                 *dn = (pn > 0) ? pn : 0;
                 break;
             }
+            case P_QUOTES:
+                if (d->ival >= 0 && contenttab != NULL) {
+                    memcpy(o->quotes, contenttab[d->ival], sizeof o->quotes);
+                    o->quotes[sizeof o->quotes - 1] = '\0';
+                }
+                break;
             case P_LIST_STYLE_POS:      o->list_style_pos = d->ival; break;
             case P_FONT_KERNING:        o->font_kerning = d->ival; break;
             case P_TEXT_RENDERING:      o->text_rendering = d->ival; break;

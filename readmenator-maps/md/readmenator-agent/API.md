@@ -1,5 +1,5 @@
-# API (page 1 of 22)
-Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md), [API_p16.md](API_p16.md), [API_p17.md](API_p17.md), [API_p18.md](API_p18.md), [API_p19.md](API_p19.md), [API_p20.md](API_p20.md), [API_p21.md](API_p21.md), [API_p22.md](API_p22.md)
+# API (page 1 of 25)
+Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md), [API_p16.md](API_p16.md), [API_p17.md](API_p17.md), [API_p18.md](API_p18.md), [API_p19.md](API_p19.md), [API_p20.md](API_p20.md), [API_p21.md](API_p21.md), [API_p22.md](API_p22.md), [API_p23.md](API_p23.md), [API_p24.md](API_p24.md), [API_p25.md](API_p25.md)
 
 ## app.py
 - `read_fuzz_stats` (function) `app.py:30` `def read_fuzz_stats()` -- Reads the current status of the active AFL++ fuzzing session.
@@ -73,17 +73,21 @@ Depends on: `include/css_nest.h`
 #include <stddef.h>
 #include <st...`
 
+## fuzz/fuzz_data_refs.c
+Depends on: `include/data_refs.h`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_data_refs.c:11` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
 ## fuzz/fuzz_data_url.c
 Depends on: `include/data_url.h`
 - `worker` (function) `fuzz/fuzz_data_url.c:6` `* confined tab worker (OP_DECODE_IMAGE_B64) on bytes the parent only sliced, never
  * interpreted...`
 
 ## fuzz/fuzz_dnr.c
-Depends on: `include/dnr.h`
-- `lo` (function) `fuzz/fuzz_dnr.c:17` `static unsigned char lo(unsigned char c)`
-- `ref_glob` (function) `fuzz/fuzz_dnr.c:20` `static int ref_glob(const char *b, size_t m, const char *u, size_t s0, size_t n, int lead, int tr...` -- #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include <string.h> #include "dnr.h" static int...
-- `ref_match` (function) `fuzz/fuzz_dnr.c:38` `static int ref_match(const char *f, const char *u)`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_dnr.c:62` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+Depends on: `include/dnr.h`, `include/header_ops.h`
+- `lo` (function) `fuzz/fuzz_dnr.c:18` `static unsigned char lo(unsigned char c)`
+- `ref_glob` (function) `fuzz/fuzz_dnr.c:21` `static int ref_glob(const char *b, size_t m, const char *u, size_t s0, size_t n, int lead, int tr...` -- #include <stdint.h> #include <stdlib.h> #include <string.h> #include "dnr.h" #include "header_ops.h" static int...
+- `ref_match` (function) `fuzz/fuzz_dnr.c:39` `static int ref_match(const char *f, const char *u)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_dnr.c:63` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_doc_title.c
 Depends on: `include/doc_title.h`
@@ -108,10 +112,36 @@ Depends on: `include/download.h`
 Depends on: `include/exact_key.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_exact_key.c:22` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_ext_action.c
+Depends on: `include/ext_action.h`, `include/webext.h`
+- `mix` (function) `fuzz/fuzz_ext_action.c:17` `static uint64_t mix(uint64_t h, const void *p, size_t n)`
+- `hash_of` (function) `fuzz/fuzz_ext_action.c:23` `static uint64_t hash_of(const xc_view *v)`
+- `text_ok` (function) `fuzz/fuzz_ext_action.c:35` `static void text_ok(const char *s, size_t max)`
+- `look` (function) `fuzz/fuzz_ext_action.c:41` `static snap look(const xc_action *a)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_ext_action.c:62` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
 ## fuzz/fuzz_ext_api.c
 Depends on: `include/css.h`, `include/ext_api.h`, `include/json_lite.h`
-- `run` (function) `fuzz/fuzz_ext_api.c:28` `static char *run(xa_state *s, const char *c)`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_ext_api.c:45` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- `run` (function) `fuzz/fuzz_ext_api.c:29` `static char *run(xa_state *s, const char *c)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_ext_api.c:46` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+
+## fuzz/fuzz_ext_inject.c
+Depends on: `include/ext_inject.h`, `include/json_lite.h`
+- `check` (function) `fuzz/fuzz_ext_inject.c:11` `static void check(xj_done *d)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_ext_inject.c:26` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+
+## fuzz/fuzz_ext_install.c
+Depends on: `include/ext_install.h`
+- `stem_char` (function) `fuzz/fuzz_ext_install.c:15` `static int stem_char(unsigned char c)`
+- `all_zero` (function) `fuzz/fuzz_ext_install.c:20` `static int all_zero(const void *p, size_t n)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_ext_install.c:27` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_ext_menu.c
+Depends on: `include/ext_menu.h`
+- `same` (function) `fuzz/fuzz_ext_menu.c:23` `static int same(char *a, char *b)`
+- `call` (function) `fuzz/fuzz_ext_menu.c:30` `static void call(xu_menu *m, const char *line, size_t n)`
+- `clicks` (function) `fuzz/fuzz_ext_menu.c:45` `static void clicks(xu_menu *m)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_ext_menu.c:71` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_ext_msg.c
 Depends on: `include/ext_msg.h`
@@ -155,9 +185,20 @@ Depends on: `include/flex_layout.h`
 - `rd_i32` (function) `fuzz/fuzz_grid_minmax.c:14` `static int rd_i32(const uint8_t **p, size_t *n)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_grid_minmax.c:22` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_grid_tracks.c
+Depends on: `include/css.h`, `include/grid_tracks.h`
+- `u16` (function) `fuzz/fuzz_grid_tracks.c:14` `static unsigned u16(rd *r)`
+- `track_code` (function) `fuzz/fuzz_grid_tracks.c:22` `static int track_code(rd *r)`
+- `min_code` (function) `fuzz/fuzz_grid_tracks.c:35` `static int min_code(rd *r)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_grid_tracks.c:47` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
 ## fuzz/fuzz_group_index.c
 Depends on: `include/group_index.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_group_index.c:9` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_hit_stack.c
+Depends on: `include/hit_stack.h`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_hit_stack.c:14` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t size)`
 
 ## fuzz/fuzz_hls.c
 Depends on: `include/hls.h`, `include/request_policy.h`
@@ -181,6 +222,11 @@ Depends on: `include/img_memo.h`
 Depends on: `include/import_map.h`
 - `fres` (function) `fuzz/fuzz_import_map.c:17` `static int fres(void *ctx, const char *base, const char *ref, char *out, size_t outsz)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_import_map.c:24` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_inner_scroll.c
+Depends on: `include/inner_scroll.h`
+- `take` (function) `fuzz/fuzz_inner_scroll.c:10` `static double take(const uint8_t **d, size_t *n)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_inner_scroll.c:17` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_input_queue.c
 Depends on: `include/input_queue.h`
@@ -278,6 +324,10 @@ Depends on: `include/scroll_req.h`
 Depends on: `include/sel_syntax.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_sel_syntax.c:10` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_select_menu.c
+Depends on: `include/select_menu.h`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_select_menu.c:10` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
 ## fuzz/fuzz_settings_page.c
 Depends on: `include/about_page.h`, `include/settings_page.h`
 - `measure` (function) `fuzz/fuzz_settings_page.c:17` `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
@@ -314,11 +364,23 @@ Depends on: `include/pres_hints.h`, `include/table_layout.h`
 Depends on: `include/css.h`, `include/text_case.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_text_case.c:13` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_text_select.c
+Depends on: `include/text_select.h`
+- `blank` (function) `fuzz/fuzz_text_select.c:11` `static int blank(char c)`
+- `slow` (function) `fuzz/fuzz_text_select.c:14` `static size_t slow(const txs_block *b, size_t n, txs_pos s, txs_pos e, char *o)` -- libFuzzer harness for text_select (spec/text_select.md).
+- `is_start` (function) `fuzz/fuzz_text_select.c:33` `static int is_start(const txs_block *b, size_t off)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_text_select.c:37` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t size)`
+
 ## fuzz/fuzz_text_shape.c
 Depends on: `include/text_shape.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_text_shape.c:25` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `glyph` (function) `fuzz/fuzz_text_shape.c:54` `* one lacks a glyph (spec/text_shape.md 8);`
 - `ASCII` (function) `fuzz/fuzz_text_shape.c:56` `* printable ASCII (one run, the requested face) the two must agree. */ double m = tsh_measure(&f, px, text, len);`
+
+## fuzz/fuzz_textfield.c
+Depends on: `include/textfield.h`
+- `check` (function) `fuzz/fuzz_textfield.c:14` `static void check(const tf_field *f)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_textfield.c:19` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_url.c
 Depends on: `include/link_nav.h`, `include/url.h`
@@ -338,6 +400,11 @@ Depends on: `include/video_controls.h`
 ## fuzz/fuzz_wasm.c
 Depends on: `include/freedom_config.h`, `include/wamr_glue.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_wasm.c:14` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+
+## fuzz/fuzz_web_request.c
+Depends on: `include/json_lite.h`, `include/web_request.h`
+- `cut` (function) `fuzz/fuzz_web_request.c:17` `static char *cut(const uint8_t **p, size_t *n, uint8_t sep)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_web_request.c:30` `int LLVMFuzzerTestOneInput(const uint8_t *p, size_t n)`
 
 ## fuzz/fuzz_webcrypto.c
 Depends on: `include/webcrypto.h`
@@ -378,102 +445,46 @@ Depends on: `gui/bui_shared.h`, `include/dom_debug.h`
  * even without...`
 - `update_hover` (function) `gui/browser_ui.c:162` `void update_hover(browser_window *w)` -- The pointer shape: the page's `cursor` when it set one, else a hand over a link or * an actionable chrome part, an...
 - `update_hover_inner` (function) `gui/browser_ui.c:168` `static void update_hover_inner(browser_window *w)`
-- `ptr_enter` (function) `gui/browser_ui.c:213` `static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
+- `ptr_enter` (function) `gui/browser_ui.c:217` `static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
                       struct wl_...`
-- `ptr_leave` (function) `gui/browser_ui.c:231` `static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *sf)`
-- `ptr_motion` (function) `gui/browser_ui.c:249` `static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, wl_fixed_t y)`
-- `stop_loading` (function) `gui/browser_ui.c:281` `int stop_loading(browser_window *w)` -- Stop (spec/browser.md 3c): the in-flight navigation is superseded -- its transfer aborts at the next libcurl poll...
-- `load_current` (function) `gui/browser_ui.c:293` `void load_current(browser_window *w)`
-- `go_omnibox` (function) `gui/browser_ui.c:306` `void go_omnibox(browser_window *w)` -- Commits the URL bar like a real omnibox: an existing local file is opened as before; otherwise url_omnibox_engine...
-- `ptr_button` (function) `gui/browser_ui.c:360` `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,
+- `ptr_leave` (function) `gui/browser_ui.c:235` `static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *sf)`
+- `ptr_motion` (function) `gui/browser_ui.c:253` `static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, wl_fixed_t y)`
+- `stop_loading` (function) `gui/browser_ui.c:288` `int stop_loading(browser_window *w)` -- Stop (spec/browser.md 3c): the in-flight navigation is superseded -- its transfer aborts at the next libcurl poll...
+- `load_current` (function) `gui/browser_ui.c:300` `void load_current(browser_window *w)`
+- `go_omnibox` (function) `gui/browser_ui.c:313` `void go_omnibox(browser_window *w)` -- Commits the URL bar like a real omnibox: an existing local file is opened as before; otherwise url_omnibox_engine...
+- `ptr_button` (function) `gui/browser_ui.c:367` `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,
               ...`
-- `scroll_line_px` (function) `gui/browser_ui.c:645` `double scroll_line_px(const browser_window *w)` -- /* Clicking non-input: dispatch blur on old if any. if (old_nid != DOM_NODE_NONE) dispatch_js_event(w, old_nid...
-- `scroll_max` (function) `gui/browser_ui.c:650` `double scroll_max(const browser_window *w)` -- (void)frag_at_point(w, w->ptr_x, w->ptr_y, &hit_bid); const rd_block *proxy = submit_proxy_for_box(w->doc, hit_bid)...
-- `smooth_scroll_step` (function) `gui/browser_ui.c:666` `static int smooth_scroll_step(browser_window *w)` -- Cancel by observation (spec/smooth_scroll.md): a scroll offset the animation did not write means another path moved...
-- `scroll_goal` (function) `gui/browser_ui.c:677` `double scroll_goal(browser_window *w)` -- Where the page is heading: a running animation's target, else where it is.
-- `scroll_animate_to_ms` (function) `gui/browser_ui.c:684` `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)` -- Scrolls the page to target (clamped to the document) over dur_ms, animated unless * disabled.
-- `scroll_animate_to` (function) `gui/browser_ui.c:702` `void scroll_animate_to(browser_window *w, double target)`
-- `ptr_axis` (function) `gui/browser_ui.c:706` `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
+- `scroll_line_px` (function) `gui/browser_ui.c:680` `double scroll_line_px(const browser_window *w)` -- /* A link or a button is pressed, not selected. if (proxy == NULL && link_at_point(w, w->ptr_x, w->ptr_y) == NULL)...
+- `scroll_max` (function) `gui/browser_ui.c:685` `double scroll_max(const browser_window *w)` -- else textsel_clear(w); dispatch_click(w, w->ptr_x, w->ptr_y, (proxy != NULL) ?
+- `smooth_scroll_step` (function) `gui/browser_ui.c:701` `static int smooth_scroll_step(browser_window *w)` -- Cancel by observation (spec/smooth_scroll.md): a scroll offset the animation did not write means another path moved...
+- `scroll_goal` (function) `gui/browser_ui.c:712` `double scroll_goal(browser_window *w)` -- Where the page is heading: a running animation's target, else where it is.
+- `scroll_animate_to_ms` (function) `gui/browser_ui.c:719` `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)` -- Scrolls the page to target (clamped to the document) over dur_ms, animated unless * disabled.
+- `scroll_animate_to` (function) `gui/browser_ui.c:737` `void scroll_animate_to(browser_window *w, double target)`
+- `ptr_axis` (function) `gui/browser_ui.c:741` `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
                      uint32...`
-- `ptr_frame` (function) `gui/browser_ui.c:739` `static void ptr_frame(void *d, struct wl_pointer *p)`
-- `ptr_axis_source` (function) `gui/browser_ui.c:745` `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)` -- dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y); if (nid != DOM_NODE_NONE) { dispatch_mouse_event(w, nid...
-- `ptr_axis_stop` (function) `gui/browser_ui.c:750` `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t axis)`
-- `ptr_axis_discrete` (function) `gui/browser_ui.c:754` `static void ptr_axis_discrete(void *d, struct wl_pointer *p, uint32_t axis, int32_t discrete)`
-- `seat_caps` (function) `gui/browser_ui.c:772` `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
-- `seat_name` (function) `gui/browser_ui.c:783` `static void seat_name(void *d, struct wl_seat *s, const char *name)`
-- `registry_global` (function) `gui/browser_ui.c:790` `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,
+- `ptr_frame` (function) `gui/browser_ui.c:781` `static void ptr_frame(void *d, struct wl_pointer *p)`
+- `ptr_axis_source` (function) `gui/browser_ui.c:787` `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)` -- dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y); if (nid != DOM_NODE_NONE) { dispatch_mouse_event(w, nid...
+- `ptr_axis_stop` (function) `gui/browser_ui.c:792` `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t axis)`
+- `ptr_axis_discrete` (function) `gui/browser_ui.c:796` `static void ptr_axis_discrete(void *d, struct wl_pointer *p, uint32_t axis, int32_t discrete)`
+- `seat_caps` (function) `gui/browser_ui.c:814` `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
+- `seat_name` (function) `gui/browser_ui.c:825` `static void seat_name(void *d, struct wl_seat *s, const char *name)`
+- `registry_global` (function) `gui/browser_ui.c:832` `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,
                  ...`
-- `registry_remove` (function) `gui/browser_ui.c:812` `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)`
-- `eval_dump_console` (function) `gui/browser_ui.c:822` `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)`
-- `gui_is_idle` (function) `gui/browser_ui.c:833` `static int gui_is_idle(const browser_window *w)` -- The page has nothing left to do: loaded, no background job, no JS tick due, no deferred repaint.
-- `gui_timing_step` (function) `gui/browser_ui.c:839` `static int gui_timing_step(browser_window *w, uint64_t now)`
-- `gui_eval_step` (function) `gui/browser_ui.c:874` `static int gui_eval_step(browser_window *w, uint64_t now)`
-- `http_cache_enable` (function) `gui/browser_ui.c:913` `void http_cache_enable(browser_window *w, int on)` -- The sealed HTTP cache on or off (the setting, and the start).
-- `startup_abort_release` (function) `gui/browser_ui.c:933` `static void startup_abort_release(browser_window *w)` -- Release what ui_run_browser opened before the window exists (profile, sealed cache, prefs) so a * failed start -- no...
-- `absolute_start` (function) `gui/browser_ui.c:948` `static const char *absolute_start(const char *start, char *abs, size_t cap)` -- A relative local path on the command line becomes its canonical absolute path, as in Firefox: the URL bar, the link...
-- `ui_run_browser` (function) `gui/browser_ui.c:954` `ui_status ui_run_browser(const char *start_url_arg)`
-- `saving` (function) `gui/browser_ui.c:979` `* disables saving (never clobber);`
-- `redraws` (function) `gui/browser_ui.c:1073` `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
-- `moves` (function) `gui/browser_ui.c:1086` `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-- `flow` (function) `gui/browser_ui.c:1439` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
-- `cost` (function) `gui/browser_ui.c:1461` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+- `registry_remove` (function) `gui/browser_ui.c:854` `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)`
+- `eval_dump_console` (function) `gui/browser_ui.c:864` `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)`
+- `gui_is_idle` (function) `gui/browser_ui.c:875` `static int gui_is_idle(const browser_window *w)` -- The page has nothing left to do: loaded, no background job, no JS tick due, no deferred repaint.
+- `gui_timing_step` (function) `gui/browser_ui.c:881` `static int gui_timing_step(browser_window *w, uint64_t now)`
+- `gui_eval_step` (function) `gui/browser_ui.c:916` `static int gui_eval_step(browser_window *w, uint64_t now)`
+- `http_cache_enable` (function) `gui/browser_ui.c:955` `void http_cache_enable(browser_window *w, int on)` -- The sealed HTTP cache on or off (the setting, and the start).
+- `startup_abort_release` (function) `gui/browser_ui.c:975` `static void startup_abort_release(browser_window *w)` -- Release what ui_run_browser opened before the window exists (profile, sealed cache, prefs) so a * failed start -- no...
+- `absolute_start` (function) `gui/browser_ui.c:990` `static const char *absolute_start(const char *start, char *abs, size_t cap)` -- A relative local path on the command line becomes its canonical absolute path, as in Firefox: the URL bar, the link...
+- `ui_run_browser` (function) `gui/browser_ui.c:996` `ui_status ui_run_browser(const char *start_url_arg)`
+- `saving` (function) `gui/browser_ui.c:1021` `* disables saving (never clobber);`
+- `redraws` (function) `gui/browser_ui.c:1116` `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
+- `moves` (function) `gui/browser_ui.c:1129` `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
+- `flow` (function) `gui/browser_ui.c:1493` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+- `cost` (function) `gui/browser_ui.c:1515` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
-
-## gui/browser_ui_internal.h
-Depends on: `include/app_menu.h`, `include/chrome_layout.h`, `include/freedom_config.h`, `include/link_preview.h`, `include/video_controls.h`
-Imported by: `gui/bui_chrome.c`, `gui/bui_mask_img.c`, `gui/bui_menu.c`, `gui/bui_theme.c`, `gui/bui_window.h`
-- `set_rgb` (function) `gui/browser_ui_internal.h:120` `void set_rgb(cairo_t *cr, ui_rgb c);` -- /* Selectable palettes for the options menu. typedef enum ui_theme_mode { UI_THEME_LIGHT = 0, UI_THEME_DARK...
-- `bui_paint_findbar` (function) `gui/browser_ui_internal.h:166` `void bui_paint_findbar(cairo_t *cr, const bui_find_view *v);`
-- `bui_chrome_font` (function) `gui/browser_ui_internal.h:168` `void bui_chrome_font(cairo_t *cr, double size);`
-- `bui_paint_chrome` (function) `gui/browser_ui_internal.h:170` `void bui_paint_chrome(cairo_t *cr, const bui_chrome_view *v);` -- const char        *text;        /* query size_t             len, cursor; int                focused; int...
-- `bui_url_text_x` (function) `gui/browser_ui_internal.h:173` `double bui_url_text_x(const bui_chrome_view *v, cairo_t *cr, double *shift);` -- X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry the painter and...
-- `bui_url_index_at` (function) `gui/browser_ui_internal.h:175` `size_t bui_url_index_at(cairo_t *cr, const bui_chrome_view *v, double x);` -- X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry the painter and...
-- `bui_round_rect` (function) `gui/browser_ui_internal.h:177` `void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r);` -- X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry the painter and...
-- `bui_paint_video_bar` (function) `gui/browser_ui_internal.h:182` `void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total);` -- The browser's player bar over a playing video (spec/video_controls.md), drawn in the * geometry g the pointer...
-- `bui_paint_site_panel` (function) `gui/browser_ui_internal.h:186` `void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, const sp_geom *g, int hot_action);` -- The browser's player bar over a playing video (spec/video_controls.md), drawn in the * geometry g the pointer...
-- `bui_paint_link_status` (function) `gui/browser_ui_internal.h:193` `double bui_paint_link_status(cairo_t *cr, const ui_theme *th, const lp_preview *p, double left, double right, double...` -- The status strip for the link under the pointer (spec/link_preview.md): bottom-left of the content area [left...
-- `bui_link_status_flips` (function) `gui/browser_ui_internal.h:198` `int bui_link_status_flips(const double zone[3], double ptr_x, double ptr_y);` -- Whether the pointer sits over the strip's left placement `zone` (left, top, right) that the * last paint reported...
-- `bui_paint_menu` (function) `gui/browser_ui_internal.h:213` `void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v);`
-- `area` (function) `gui/browser_ui_internal.h:218` `* tiled over the mask area (ax, ay, aw, ah) by the layer geometry `geo` (css.h CSS_MG_*, * resolved by...`
-
-## gui/bui_bfc.c
-Depends on: `gui/bui_shared.h`
-- `reroot_run` (function) `gui/bui_bfc.c:13` `static void reroot_run(rd_block *b, int key, int fbx)` -- One run of the view: the founder's float is gone (it is the root), and a run whose founder sits * inside another...
-- `name_outer_founders` (function) `gui/bui_bfc.c:31` `static void name_outer_founders(const rd_doc *vd, rd_block *blk, size_t n, int *run_of_box)` -- Names every nested run's outermost founder inside the view, from the box tree: the wire carries * only the innermost...
-- `drop_founder_clear` (function) `gui/bui_bfc.c:57` `static void drop_founder_clear(rd_block *blk, size_t n)` -- page_view stamps an element's `clear` on every run below it: one that all the founder's own runs * share is the...
-- `settle_atom_runs` (function) `gui/bui_bfc.c:71` `static void settle_atom_runs(const rd_doc *vd, rd_block *blk, size_t n, int atom, int valign)` -- vertical-align places the atom on ITS line, not its text inside it: page_view stamps it on the atom's own runs...
-- `original_run` (function) `gui/bui_bfc.c:86` `static const rd_block *original_run(const rd_block *p, const rd_block *copy, size_t n,
-          ...`
-- `absorb` (function) `gui/bui_bfc.c:92` `static void absorb(rc_layout *L, rc_layout *Ls, double view_w, double dy, const rd_block *copy,
- ...` -- id = d->parent_id; } if (id != atom) continue; blk[k].box_mt = blk[k].box_mb = 0; blk[k].box_mt_pct =...
-- `adopt_text_bufs` (function) `gui/bui_bfc.c:127` `static int adopt_text_bufs(rc_layout *L, rc_layout *Ls)` -- Takes over the text buffers the fragments of Ls point into.
-- `blank_gap_run` (function) `gui/bui_bfc.c:142` `int blank_gap_run(const rd_block *b)`
-- `float_gap_end` (function) `gui/bui_bfc.c:151` `size_t float_gap_end(const rd_doc *doc, size_t k)`
-- `float_founder_box` (function) `gui/bui_bfc.c:163` `int float_founder_box(const rd_doc *doc, size_t start, size_t end, int key)`
-- `layout_bfc` (function) `gui/bui_bfc.c:180` `double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc,
-        ...`
-- `lift_line` (function) `gui/bui_bfc.c:226` `static rc_frag *lift_line(rc_layout *L, const rc_state *s, size_t *held)` -- The fragments of a line are contiguous: what is laid out while one is open goes before them. * Takes the open line's...
-- `lower_line` (function) `gui/bui_bfc.c:235` `static void lower_line(rc_layout *L, rc_state *s, rc_frag *line, size_t held)`
-- `float_beside_line` (function) `gui/bui_bfc.c:249` `int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
-          ...`
-- `unopened_atom` (function) `gui/bui_bfc.c:305` `static int unopened_atom(const rc_state *s, const rd_doc *doc, const rd_block *b)` -- for (size_t k = s->line_first; k < L->nfrag; ++k) L->frags[k].x += push; for (int k = 0; k < s->n_ibx; ++k)...
-- `last_baseline` (function) `gui/bui_bfc.c:334` `static double last_baseline(const rc_layout *L, size_t r0, size_t r1)` -- static size_t atom_runs_end(const rd_doc *doc, size_t i, int atom, int *breaks) { const rd_block *b = rd_at(doc, i)...
-- `flow_line_atom` (function) `gui/bui_bfc.c:342` `size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
-          ...`
-- `place_line_atom` (function) `gui/bui_bfc.c:444` `void place_line_atom(rc_layout *L, const rc_ibox *ib, double x, double baseline_y, int host_row)`
-
-## gui/bui_border.c
-Depends on: `gui/bui_shared.h`
-- `border_default_color` (function) `gui/bui_border.c:9` `int border_default_color(const ui_theme *th)`
-- `set_bevel` (function) `gui/bui_border.c:16` `static void set_bevel(cairo_t *cr, int col, int dark)` -- Trusted side.
-- `set_rgb` (function) `gui/bui_border.c:19` `set_rgb(cr, (ui_rgb)`
-- `side_color` (function) `gui/bui_border.c:23` `static int side_color(int style, int col, int k, const ui_theme *th)` -- int border_default_color(const ui_theme *th) { if (th == NULL) return 0x333333; return ((int)(th->text.r * 255.0 +...
-- `paint_box_borders` (function) `gui/bui_border.c:100` `void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double w, double h,
-   ...`
-- `cairo_set_dash` (function) `gui/bui_border.c:132` `cairo_set_dash(cr, (double[])`
-- `cairo_set_dash` (function) `gui/bui_border.c:135` `cairo_set_dash(cr, (double[])`
-- `cairo_set_dash` (function) `gui/bui_border.c:181` `cairo_set_dash(cr, (double[])`
-- `cairo_set_dash` (function) `gui/bui_border.c:184` `cairo_set_dash(cr, (double[])`
 
 
 Next: [API_p2.md](API_p2.md)

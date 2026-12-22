@@ -2,6 +2,7 @@
 #include "pres_hints.h"
 
 #include <string.h>
+#include <strings.h>
 
 #include "css_color.h"
 
@@ -142,6 +143,9 @@ void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_st
 
     if (is_table) {
         ph_width(get, ctx, cs);
+        int frame_color = PH_FRAME_COLOR;
+        int frame = ph_table_border(get, ctx, &frame_color);
+        ph_frame(frame, CSS_BST_OUTSET, frame_color, cs);
         if (cs->border_spacing == CSS_LEN_UNSET) {
             size_t len = 0;
             const char *v = get(ctx, "cellspacing", &len);
@@ -194,6 +198,16 @@ int ph_parse_nonneg(const char *s, size_t len, int *out) {
     return 1;
 }
 
+int ph_parse_valign(const char *s, size_t len) {
+    static const struct { const char *kw; int align; } map[] = {
+        { "top", CSS_AK_START }, { "baseline", CSS_AK_START },
+        { "middle", CSS_AK_CENTER }, { "center", CSS_AK_CENTER }, { "bottom", CSS_AK_END } };
+    if (s == NULL) return CSS_AK_UNSET;
+    for (size_t k = 0; k < sizeof map / sizeof map[0]; ++k)
+        if (strlen(map[k].kw) == len && strncasecmp(s, map[k].kw, len) == 0) return map[k].align;
+    return CSS_AK_UNSET;
+}
+
 int ph_table_cellpadding(ph_attr_fn get, void *ctx) {
     if (get == NULL) return -1;
     size_t len = 0;
@@ -210,4 +224,42 @@ void ph_cell_padding(int cellpad, css_style *cs) {
                                  CSS_PCT_PAD_LEFT };
     for (int k = 0; k < 4; ++k)
         if (*side[k] == CSS_LEN_UNSET && cs->pct[slot[k]] == 0) *side[k] = px;
+}
+
+int ph_table_border(ph_attr_fn get, void *ctx, int *color) {
+    if (get == NULL) return 0;
+    size_t len = 0;
+    const char *v = get(ctx, "border", &len);
+    if (v == NULL) return 0;
+    if (color != NULL) {
+        int c = ph_color(get, ctx, "bordercolor");
+        *color = (c >= 0) ? c : PH_FRAME_COLOR;
+    }
+    int px = 0;
+    return ph_parse_nonneg(v, len, &px) ? px : 1;
+}
+
+void ph_frame(int width, int style, int color, css_style *cs) {
+    if (cs == NULL || width <= 0) return;
+    int *bw[4] = { &cs->border_top_width, &cs->border_right_width,
+                   &cs->border_bottom_width, &cs->border_left_width };
+    int *bs[4] = { &cs->border_top_style, &cs->border_right_style,
+                   &cs->border_bottom_style, &cs->border_left_style };
+    int *bc[4] = { &cs->border_top_color, &cs->border_right_color,
+                   &cs->border_bottom_color, &cs->border_left_color };
+    for (int k = 0; k < 4; ++k) {
+        if (*bw[k] == CSS_LEN_UNSET) *bw[k] = width;
+        if (*bs[k] == CSS_BST_UNSET) *bs[k] = style;
+        if (*bc[k] == -1) *bc[k] = color;
+    }
+}
+
+void ph_row_box(css_style *cs) {
+    if (cs == NULL) return;
+    int *side[8] = { &cs->pad_top, &cs->pad_right, &cs->pad_bottom, &cs->pad_left,
+                     &cs->margin_top, &cs->margin_right, &cs->margin_bottom, &cs->margin_left };
+    static const int slot[8] = { CSS_PCT_PAD_TOP, CSS_PCT_PAD_RIGHT, CSS_PCT_PAD_BOTTOM, CSS_PCT_PAD_LEFT,
+                                 CSS_PCT_MARGIN_TOP, CSS_PCT_MARGIN_RIGHT, CSS_PCT_MARGIN_BOTTOM,
+                                 CSS_PCT_MARGIN_LEFT };
+    for (int k = 0; k < 8; ++k) { *side[k] = CSS_LEN_UNSET; cs->pct[slot[k]] = 0; }
 }

@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainTy™e":"thirdParty"}},{"id":2,"priori":{"type":"allowAllRequests"},"condition":{"urlFilter":"ib*.js|"}}]
-https://x.ads.test://x.ads.test/lib0.js?q
-htt:p//sa.test/p
-

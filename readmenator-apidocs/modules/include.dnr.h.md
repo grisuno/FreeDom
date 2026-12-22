@@ -1,12 +1,12 @@
 # `include/dnr.h`
 
-> Source: [include/dnr.h:1](../../include/dnr.h#L1) | language `h` | coverage 23.5% | [API index](../index.md)
+> Source: [include/dnr.h:1](../../include/dnr.h#L1) | language `h` | coverage 26.3% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`dnr_request`](#dnr_request), [`dnr_result`](#dnr_result)
 - **Type Aliases:** [`dnr_engine`](#dnr_engine), [`verdict`](#verdict)
-- **Functions:** [`dnr_new`](#dnr_new), [`exceeded`](#exceeded), [`dnr_finish`](#dnr_finish), [`dnr_rule_count`](#dnr_rule_count), [`dnr_redirect_paths`](#dnr_redirect_paths), [`dnr_url_filter_match`](#dnr_url_filter_match), [`dnr_type_from_name`](#dnr_type_from_name), [`dnr_free`](#dnr_free)
+- **Functions:** [`dnr_new`](#dnr_new), [`exceeded`](#exceeded), [`dnr_finish`](#dnr_finish), [`dnr_rule_count`](#dnr_rule_count), [`dnr_header_ops`](#dnr_header_ops), [`dnr_header_ops_slow`](#dnr_header_ops_slow), [`dnr_redirect_paths`](#dnr_redirect_paths), [`dnr_url_filter_match`](#dnr_url_filter_match), [`dnr_type_from_name`](#dnr_type_from_name), [`dnr_free`](#dnr_free)
 - **Macros:** [`DNR_MAX_RULES`](#dnr_max_rules), [`DNR_MAX_FILTER`](#dnr_max_filter), [`DNR_MAX_DOMAIN_ENTRIES`](#dnr_max_domain_entries), [`DNR_MAX_EXT_PATH`](#dnr_max_ext_path)
 
 ## Type Diagram
@@ -30,7 +30,7 @@ classDiagram
 
 ### `dnr_request`
 
-`struct` | [include/dnr.h:31](../../include/dnr.h#L31)
+`struct` | [include/dnr.h:37](../../include/dnr.h#L37)
 
 ```c
 typedef struct dnr_request
@@ -42,7 +42,7 @@ typedef struct dnr_request
 
 ### `dnr_result`
 
-`struct` | [include/dnr.h:38](../../include/dnr.h#L38)
+`struct` | [include/dnr.h:48](../../include/dnr.h#L48)
 
 ```c
 typedef struct dnr_result
@@ -56,7 +56,7 @@ typedef struct dnr_result
 
 ### `dnr_engine`
 
-`type_alias` | [include/dnr.h:28](../../include/dnr.h#L28)
+`type_alias` | [include/dnr.h:31](../../include/dnr.h#L31)
 
 ```c
 typedef struct dnr_engine dnr_engine;
@@ -68,7 +68,7 @@ typedef struct dnr_engine dnr_engine;
 
 ### `verdict`
 
-`type_alias` | [include/dnr.h:37](../../include/dnr.h#L37)
+`type_alias` | [include/dnr.h:47](../../include/dnr.h#L47)
 
 ```c
 typedef struct dnr_result { dnr_verdict verdict;
@@ -82,7 +82,7 @@ typedef struct dnr_result { dnr_verdict verdict;
 
 ### `dnr_new`
 
-`function` | [include/dnr.h:45](../../include/dnr.h#L45)
+`function` | [include/dnr.h:55](../../include/dnr.h#L55)
 
 ```c
 dnr_engine *dnr_new(void);
@@ -98,7 +98,7 @@ dnr_engine *dnr_new(void);
 
 ### `exceeded`
 
-`function` | [include/dnr.h:50](../../include/dnr.h#L50)
+`function` | [include/dnr.h:60](../../include/dnr.h#L60)
 
 ```c
 * file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long dnr_add_rules(dnr_engine *e, int ext, const char *json, size_t len);
@@ -118,7 +118,7 @@ dnr_engine *dnr_new(void);
 
 ### `dnr_finish`
 
-`function` | [include/dnr.h:54](../../include/dnr.h#L54)
+`function` | [include/dnr.h:64](../../include/dnr.h#L64)
 
 ```c
 int dnr_finish(dnr_engine *e);
@@ -144,7 +144,7 @@ Idempotent. 0 or -1 (OOM).
 
 ### `dnr_rule_count`
 
-`function` | [include/dnr.h:56](../../include/dnr.h#L56)
+`function` | [include/dnr.h:66](../../include/dnr.h#L66)
 
 ```c
 size_t dnr_rule_count(const dnr_engine *e);
@@ -160,11 +160,71 @@ size_t dnr_rule_count(const dnr_engine *e);
 
 ---
 
+<a id="dnr_header_ops"></a>
+
+### `dnr_header_ops`
+
+`function` | [include/dnr.h:75](../../include/dnr.h#L75)
+
+```c
+size_t dnr_header_ops(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx, char *out, size_t cap);
+```
+
+What the matching modifyHeaders rules do to the request (response 0) or its response (1), as a header_ops block in out.
+
+Returns its length, 0 when nothing changes. Does not say whether the request passes: that is dnr_decide. ok NULL = every extension may.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `e` | `dnr_engine *` |  |  |
+| `req` | `dnr_request *` |  |  |
+| `response` | `int` |  |  |
+| `ok` | `dnr_ext_ok` |  |  |
+| `ok_ctx` | `void *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_dnr.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="dnr_header_ops_slow"></a>
+
+### `dnr_header_ops_slow`
+
+`function` | [include/dnr.h:77](../../include/dnr.h#L77)
+
+```c
+size_t dnr_header_ops_slow(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx, char *out, size_t cap);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `e` | `dnr_engine *` |  |  |
+| `req` | `dnr_request *` |  |  |
+| `response` | `int` |  |  |
+| `ok` | `dnr_ext_ok` |  |  |
+| `ok_ctx` | `void *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_dnr.c.md#llvmfuzzertestoneinput)
+
+---
+
 <a id="dnr_redirect_paths"></a>
 
 ### `dnr_redirect_paths`
 
-`function` | [include/dnr.h:64](../../include/dnr.h#L64)
+`function` | [include/dnr.h:82](../../include/dnr.h#L82)
 
 ```c
 size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);
@@ -191,7 +251,7 @@ Returns how many were written.
 
 ### `dnr_url_filter_match`
 
-`function` | [include/dnr.h:70](../../include/dnr.h#L70)
+`function` | [include/dnr.h:88](../../include/dnr.h#L88)
 
 ```c
 int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);
@@ -217,7 +277,7 @@ Chrome's urlFilter match of filter against url (exposed for tests and the fuzz o
 
 ### `dnr_type_from_name`
 
-`function` | [include/dnr.h:73](../../include/dnr.h#L73)
+`function` | [include/dnr.h:91](../../include/dnr.h#L91)
 
 ```c
 int dnr_type_from_name(const char *name);
@@ -239,7 +299,7 @@ Maps a resource type name ("script", "xmlhttprequest", ...) to dnr_type, or -1.
 
 ### `dnr_free`
 
-`function` | [include/dnr.h:75](../../include/dnr.h#L75)
+`function` | [include/dnr.h:93](../../include/dnr.h#L93)
 
 ```c
 void dnr_free(dnr_engine *e);
@@ -261,7 +321,7 @@ void dnr_free(dnr_engine *e);
 
 ### `DNR_MAX_RULES`
 
-`macro` | [include/dnr.h:16](../../include/dnr.h#L16)
+`macro` | [include/dnr.h:18](../../include/dnr.h#L18)
 
 ```c
 #define DNR_MAX_RULES
@@ -273,7 +333,7 @@ void dnr_free(dnr_engine *e);
 
 ### `DNR_MAX_FILTER`
 
-`macro` | [include/dnr.h:17](../../include/dnr.h#L17)
+`macro` | [include/dnr.h:19](../../include/dnr.h#L19)
 
 ```c
 #define DNR_MAX_FILTER
@@ -285,7 +345,7 @@ void dnr_free(dnr_engine *e);
 
 ### `DNR_MAX_DOMAIN_ENTRIES`
 
-`macro` | [include/dnr.h:18](../../include/dnr.h#L18)
+`macro` | [include/dnr.h:20](../../include/dnr.h#L20)
 
 ```c
 #define DNR_MAX_DOMAIN_ENTRIES
@@ -297,7 +357,7 @@ void dnr_free(dnr_engine *e);
 
 ### `DNR_MAX_EXT_PATH`
 
-`macro` | [include/dnr.h:19](../../include/dnr.h#L19)
+`macro` | [include/dnr.h:21](../../include/dnr.h#L21)
 
 ```c
 #define DNR_MAX_EXT_PATH

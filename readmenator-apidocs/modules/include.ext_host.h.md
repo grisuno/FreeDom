@@ -1,13 +1,13 @@
 # `include/ext_host.h`
 
-> Source: [include/ext_host.h:1](../../include/ext_host.h#L1) | language `h` | coverage 83.3% | [API index](../index.md)
+> Source: [include/ext_host.h:1](../../include/ext_host.h#L1) | language `h` | coverage 82.4% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`xh_out`](#xh_out)
-- **Type Aliases:** [`xh_group`](#xh_group), [`ext`](#ext)
-- **Functions:** [`xh_group_start`](#xh_group_start), [`xh_group_fd`](#xh_group_fd), [`xh_group_has`](#xh_group_has), [`xh_group_post`](#xh_group_post), [`xh_group_take`](#xh_group_take), [`xh_group_free`](#xh_group_free)
-- **Macros:** [`XH_MAX_INBOX`](#xh_max_inbox), [`XH_MAX_OUTBOX`](#xh_max_outbox)
+- **Structs:** [`xh_out`](#xh_out), [`xh_net`](#xh_net), [`xh_gate`](#xh_gate)
+- **Type Aliases:** [`xh_group`](#xh_group), [`ext`](#ext), [`mu`](#mu)
+- **Functions:** [`xh_group_start`](#xh_group_start), [`xh_group_fd`](#xh_group_fd), [`xh_group_has`](#xh_group_has), [`xh_group_post`](#xh_group_post), [`xh_group_take`](#xh_group_take), [`xh_gate_set`](#xh_gate_set), [`xh_group_free`](#xh_group_free)
+- **Macros:** [`XH_MAX_INBOX`](#xh_max_inbox), [`XH_MAX_OUTBOX`](#xh_max_outbox), [`XH_GATE_INIT`](#xh_gate_init)
 
 ## Type Diagram
 
@@ -20,6 +20,12 @@ classDiagram
     <<type_alias>> ext
     class xh_out
     <<struct>> xh_out
+    class xh_net
+    <<struct>> xh_net
+    class mu
+    <<type_alias>> mu
+    class xh_gate
+    <<struct>> xh_gate
 ```
 
 ## Structs
@@ -28,7 +34,7 @@ classDiagram
 
 ### `xh_out`
 
-`struct` | [include/ext_host.h:24](../../include/ext_host.h#L24)
+`struct` | [include/ext_host.h:26](../../include/ext_host.h#L26)
 
 ```c
 typedef struct xh_out
@@ -38,13 +44,45 @@ A message a background produced; data == NULL means that background is gone (cra
 
 ---
 
+<a id="xh_net"></a>
+
+### `xh_net`
+
+`struct` | [include/ext_host.h:35](../../include/ext_host.h#L35)
+
+```c
+typedef struct xh_net
+```
+
+The caller's network for backgrounds (spec/ext_background.md "Red"): runs on the background's own thread, decides everything (page is the background's URL, the host permissions are its to check) and polls stop(stop_ctx) while it waits.
+
+Same outputs as tab_fetch_fn; 0, or -1 when refused.
+
+---
+
+<a id="xh_gate"></a>
+
+### `xh_gate`
+
+`struct` | [include/ext_host.h:70](../../include/ext_host.h#L70)
+
+```c
+typedef struct xh_gate
+```
+
+A slot network threads read the current group from: they may outlive a group that is being replaced. xh_gate_set returns once no thread is inside the previous group, which the caller may then free.
+
+Statically initialised with XH_GATE_INIT.
+
+---
+
 ## Type Aliases
 
 <a id="xh_group"></a>
 
 ### `xh_group`
 
-`type_alias` | [include/ext_host.h:19](../../include/ext_host.h#L19)
+`type_alias` | [include/ext_host.h:21](../../include/ext_host.h#L21)
 
 ```c
 typedef struct xh_group xh_group;
@@ -58,7 +96,7 @@ messages waiting for the caller, all backgrounds
 
 ### `ext`
 
-`type_alias` | [include/ext_host.h:24](../../include/ext_host.h#L24)
+`type_alias` | [include/ext_host.h:26](../../include/ext_host.h#L26)
 
 ```c
 typedef struct xh_out { uint16_t ext;
@@ -68,27 +106,44 @@ A message a background produced; data == NULL means that background is gone (cra
 
 ---
 
+<a id="mu"></a>
+
+### `mu`
+
+`type_alias` | [include/ext_host.h:70](../../include/ext_host.h#L70)
+
+```c
+typedef struct xh_gate { pthread_mutex_t mu;
+```
+
+A slot network threads read the current group from: they may outlive a group that is being replaced. xh_gate_set returns once no thread is inside the previous group, which the caller may then free.
+
+Statically initialised with XH_GATE_INIT.
+
+---
+
 ## Functions
 
 <a id="xh_group_start"></a>
 
 ### `xh_group_start`
 
-`function` | [include/ext_host.h:32](../../include/ext_host.h#L32)
+`function` | [include/ext_host.h:45](../../include/ext_host.h#L45)
 
 ```c
-xh_group *xh_group_start(const wxs_store *s, int verbose);
+xh_group *xh_group_start(const wxs_store *s, const xh_net *net, int verbose);
 ```
 
 Starts a host for every extension of s that has a background.
 
-The store must outlive the group. Returns NULL when there is none (or on OOM).
+The store and what net points to must outlive the group; net == NULL: backgrounds have no network. Returns NULL when there is none (or on OOM).
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `s` | `wxs_store *` |  |  |
+| `net` | `xh_net *` |  |  |
 | `verbose` | `int` |  |  |
 
 **Returns:** `xh_group *`
@@ -99,7 +154,7 @@ The store must outlive the group. Returns NULL when there is none (or on OOM).
 
 ### `xh_group_fd`
 
-`function` | [include/ext_host.h:35](../../include/ext_host.h#L35)
+`function` | [include/ext_host.h:48](../../include/ext_host.h#L48)
 
 ```c
 int xh_group_fd(const xh_group *g);
@@ -121,7 +176,7 @@ Readable while messages wait (eventfd), or -1.
 
 ### `xh_group_has`
 
-`function` | [include/ext_host.h:38](../../include/ext_host.h#L38)
+`function` | [include/ext_host.h:51](../../include/ext_host.h#L51)
 
 ```c
 int xh_group_has(const xh_group *g, uint16_t ext);
@@ -144,7 +199,7 @@ int xh_group_has(const xh_group *g, uint16_t ext);
 
 ### `xh_group_post`
 
-`function` | [include/ext_host.h:42](../../include/ext_host.h#L42)
+`function` | [include/ext_host.h:55](../../include/ext_host.h#L55)
 
 ```c
 int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);
@@ -171,7 +226,7 @@ Queues one wire message for extension ext's background.
 
 ### `xh_group_take`
 
-`function` | [include/ext_host.h:45](../../include/ext_host.h#L45)
+`function` | [include/ext_host.h:58](../../include/ext_host.h#L58)
 
 ```c
 size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);
@@ -193,11 +248,32 @@ Clears the fd.
 
 ---
 
+<a id="xh_gate_set"></a>
+
+### `xh_gate_set`
+
+`function` | [include/ext_host.h:78](../../include/ext_host.h#L78)
+
+```c
+void xh_gate_set(xh_gate *t, xh_group *g);
+```
+
+define XH_GATE_INIT { PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, NULL, 0, 0 }
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `xh_gate *` |  |  |
+| `g` | `xh_group *` |  |  |
+
+---
+
 <a id="xh_group_free"></a>
 
 ### `xh_group_free`
 
-`function` | [include/ext_host.h:48](../../include/ext_host.h#L48)
+`function` | [include/ext_host.h:83](../../include/ext_host.h#L83)
 
 ```c
 void xh_group_free(xh_group *g);
@@ -221,7 +297,7 @@ Idempotent on NULL.
 
 ### `XH_MAX_INBOX`
 
-`macro` | [include/ext_host.h:17](../../include/ext_host.h#L17)
+`macro` | [include/ext_host.h:19](../../include/ext_host.h#L19)
 
 ```c
 #define XH_MAX_INBOX
@@ -233,12 +309,24 @@ Idempotent on NULL.
 
 ### `XH_MAX_OUTBOX`
 
-`macro` | [include/ext_host.h:18](../../include/ext_host.h#L18)
+`macro` | [include/ext_host.h:20](../../include/ext_host.h#L20)
 
 ```c
 #define XH_MAX_OUTBOX
 ```
 
 messages waiting for one background (answers to a burst of API calls)
+
+---
+
+<a id="xh_gate_init"></a>
+
+### `XH_GATE_INIT`
+
+`macro` | [include/ext_host.h:77](../../include/ext_host.h#L77)
+
+```c
+#define XH_GATE_INIT
+```
 
 ---

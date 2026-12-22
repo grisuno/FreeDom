@@ -255,6 +255,11 @@ el worker (antes de actualizar `location`) y el padre (re-valida cada operación
 - `ref` vacío ⇒ `base` sin cambios (pushState(state, '') conserva la URL).
 - NULL/`outsz == 0` ⇒ `URL_ERR_NULL_ARG`; resultado que no cabe ⇒ `URL_ERR_OVERFLOW`.
 
+**Página de una extensión** (tanda 143): Dado un documento `moz-extension://<id>/…`, Cuando su SPA llama a
+`pushState`/`replaceState`, Entonces cualquier ruta de SU paquete vale (`url_resolve_extension`); otra
+extensión, `https:` o `//host` dan `URL_ERR_NOT_LOCAL`. Antes todo daba `SecurityError` y el popup de Bitwarden
+(Angular) quedaba en blanco.
+
 ### 2.y `url_split_location` — lado de lectura de `location` (tanda 103, 2026-11-23)
 
 ```c
@@ -284,6 +289,12 @@ decisión de red o de almacenamiento sigue usando `url_split` (solo https, falla
   (se devuelve `URL_ERR_OVERFLOW`).
 - **Determinismo:** salida canónica (segmentos punto colapsados), apta para comparación estable.
 - Objetivo de auditoría: `-fsanitize=address,undefined` limpio.
+
+## 3bis. Subrecursos de una página (`url_resolve_page`, tanda 143)
+
+Con base https es `url_resolve_https`. Con base `moz-extension://<id>/…` la referencia se resuelve
+dentro del paquete de esa extensión (`url_resolve_extension`), salvo que sea una URL https absoluta.
+Otro esquema u otra extensión se rechaza. Que una URL se resuelva no la autoriza: decide el padre.
 
 ## 4. Tabla de estados
 

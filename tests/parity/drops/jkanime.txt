@@ -1,9 +1,7 @@
 Ver Anime Online - todos los animes gratis
-CSS drops: 43 declaration(s) dropped, 25 distinct
+CSS drops: 35 declaration(s) dropped, 23 distinct
   count  cause         property                     first value
       6  bad-value     background                   rgb(255 118 0 / 85%)     z-index: 9
-      4  bad-value     -webkit-transform            rotateX(90deg)
-      4  bad-value     transform                    rotateX(90deg)
       2  unknown-prop  line-break                   auto
       2  bad-value     margin-right                 calc((calc(10px * .7) - 2) * -1)
       2  unknown-prop  -webkit-perspective          500px
@@ -11,18 +9,18 @@ CSS drops: 43 declaration(s) dropped, 25 distinct
       2  unknown-prop  ms-box-sizing                border-box
       2  unknown-prop  webkit-box-sizing            border-box
       2  unknown-prop  moz-box-sizing               border-box
-      1  bad-value     margin                       -5px/2 0 0
+      1  unknown-prop  box-decoration-break         clone
+      1  bad-value     outline                      5px auto -webkit-focus-ring-color
+      1  bad-value     margin                       - 5px/2 0 0
       1  unknown-prop  -khtml-user-select           none
       1  unknown-prop  transform-style              preserve-3d
       1  unknown-prop  *zoom                        1
       1  unknown-prop  orphans                      1
-      1  unknown-prop  font-variant-numeric         tabular-nums
+      1  unknown-prop  widows                       1
       1  unknown-prop  -webkit-perspective-origin   center
       1  unknown-prop  perspective-origin           center
       1  unknown-prop  text-decoration-skip-ink     none
-      1  bad-value     outline                      5px auto -webkit-focus-ring-color
+      1  unknown-prop  font-variant-numeric         tabular-nums
       1  unknown-prop  -webkit-box-decoration-break clone
-      1  unknown-prop  box-decoration-break         clone
-      1  unknown-prop  widows                       1
       1  unknown-prop  -webkit-text-decoration-skip-ink none
       1  bad-value     padding-bottom               -50px

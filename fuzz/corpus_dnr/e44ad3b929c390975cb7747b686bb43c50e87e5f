@@ -1,3 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":4,"priority":2,"action":{"type":"allow"},"condition":{"requestMethods":["x.a#s.test"]}},{"id":3,"action":{"type":"allo.s3-wtest/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFiltstylesheewww.ckter":"b*2.lijs|"}}]
-https://x.a
-https

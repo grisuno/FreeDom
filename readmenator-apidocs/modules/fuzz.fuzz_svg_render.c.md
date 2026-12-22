@@ -13,10 +13,12 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_fuzz_fuzz_svg_render_c__LLVMFuzzerTestOneInput(["LLVMFuzzerTestOneInput"])
-    n_include_svg_render_h__sv_fit["svg_render.sv_fit"]
+    n_src_svg_render_c__sv_fit["svg_render.sv_fit"]
     n_src_svg_render_c__sv_parse["svg_render.sv_parse"]
-    n_fuzz_fuzz_svg_render_c__LLVMFuzzerTestOneInput -.-> n_include_svg_render_h__sv_fit
+    n_src_svg_render_c__sv_parse_box["svg_render.sv_parse_box"]
+    n_fuzz_fuzz_svg_render_c__LLVMFuzzerTestOneInput -.-> n_src_svg_render_c__sv_fit
     n_fuzz_fuzz_svg_render_c__LLVMFuzzerTestOneInput -.-> n_src_svg_render_c__sv_parse
+    n_fuzz_fuzz_svg_render_c__LLVMFuzzerTestOneInput -.-> n_src_svg_render_c__sv_parse_box
 ```
 
 ## Functions
@@ -40,6 +42,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`sv_fit`](include.svg_render.h.md#sv_fit), [`sv_parse`](src.svg_render.c.md#sv_parse)
+*Calls:* [`sv_fit`](src.svg_render.c.md#sv_fit), [`sv_parse`](src.svg_render.c.md#sv_parse), [`sv_parse_box`](src.svg_render.c.md#sv_parse_box)
 
 ---

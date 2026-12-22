@@ -180,21 +180,23 @@ static void test_bundle_round_trip_and_corruption(void **state) {
     wx_buf_free(&b);
 }
 
-static void test_js_program_wraps_without_globals(void **state) {
+static void test_js_world_program(void **state) {
     (void)state;
-    wx_item it[3] = {
-        { WX_ITEM_META, WX_RUN_IDLE, 0, "{\"id\":\"e\"}", 10 },
-        { WX_ITEM_JS, WX_RUN_IDLE, 0, "var a = 1 // no newline", 23 },
-        { WX_ITEM_JS, WX_RUN_IDLE, 0, "a++", 3 },
-    };
+    wx_item meta = { WX_ITEM_META, WX_RUN_IDLE, 0, "{\"id\":\"e\"}", 10 };
+    wx_item js = { WX_ITEM_JS, WX_RUN_IDLE, 0, "a++", 3 };
     size_t n = 0;
-    char *src = wx_js_program(it, 3, 0, WX_RUN_IDLE, &n);
+    char *src = wx_js_world(&meta, "__fx0123", &n);
     assert_non_null(src);
-    assert_non_null(strstr(src, "var a = 1 // no newline\n"));
-    assert_non_null(strstr(src, "function(browser,chrome)"));
+    assert_int_equal(n, strlen(src));
+    assert_true(strncmp(src, "(function(){var P=__page,ch=null;ch=P.__fx0123;delete P.__fx0123;", 65) == 0);
     free(src);
-    assert_null(wx_js_program(it, 3, 0, WX_RUN_START, &n));   /* nothing at that phase */
-    assert_null(wx_js_program(it + 1, 2, 0, WX_RUN_IDLE, &n)); /* no META */
+    src = wx_js_world(&meta, NULL, &n);      /* no channel */
+    assert_non_null(src);
+    assert_null(strstr(src, "ch=P."));
+    free(src);
+    assert_null(wx_js_world(&meta, "bad name;", &n));   /* only an identifier */
+    assert_null(wx_js_world(&js, NULL, &n));
+    assert_null(wx_js_world(NULL, NULL, &n));
 }
 
 static void test_manifest_background(void **state) {
@@ -224,6 +226,15 @@ static void test_manifest_background(void **state) {
     assert_int_equal(wx_manifest_parse(D, sizeof D - 1, "d", &m), WX_OK);   /* an unsafe path: none */
     assert_int_equal(m.bg_scripts.n, 0);
     wx_manifest_free(&m);
+    static const char E[] = "{\"manifest_version\":2,\"name\":\"n\",\"version\":\"1\",\"background\":{\"page\":\"/bg/b.html\"}}";
+    static const char F[] = "{\"manifest_version\":2,\"name\":\"n\",\"version\":\"1\",\"background\":{\"page\":\"../b.html\"}}";
+    assert_int_equal(wx_manifest_parse(E, sizeof E - 1, "d", &m), WX_OK);
+    assert_string_equal(m.bg_page, "bg/b.html");
+    assert_int_equal(m.bg_scripts.n, 0);
+    wx_manifest_free(&m);
+    assert_int_equal(wx_manifest_parse(F, sizeof F - 1, "d", &m), WX_OK);
+    assert_null(m.bg_page);
+    wx_manifest_free(&m);
 }
 
 static void test_program_takes_channel_first(void **state) {
@@ -241,11 +252,11 @@ static void test_program_takes_channel_first(void **state) {
     assert_null(strstr(src, "a++"));
     assert_non_null(strstr(src, ",__freedomCh,1)"));   /* background mode */
     free(src);
-    src = wx_js_program_ch(it, 3, 0, WX_RUN_IDLE, "__fx0123", &n);
-    assert_non_null(strstr(src, ",__freedomCh,0)"));
-    free(src);
-    assert_null(wx_js_program_ch(it, 3, 0, WX_RUN_IDLE, "bad name;", &n));   /* only an identifier */
-    src = wx_js_program_ch(it, 3, 0, WX_RUN_IDLE, NULL, &n);              /* no channel: as before */
+    assert_null(wx_js_program_ch(it, 3, 0, WX_RUN_IDLE, "__fx0123", &n));   /* content: wx_js_world */
+    assert_null(wx_js_program_ch(it, 3, 0, WX_RUN_BG, "bad name;", &n));    /* only an identifier */
+    assert_null(wx_js_program_ch(it, 3, 0, WX_RUN_PAGE, NULL, &n));         /* nothing at that phase */
+    assert_null(wx_js_program_ch(it + 1, 2, 0, WX_RUN_BG, NULL, &n));       /* no META */
+    src = wx_js_program_ch(it, 3, 0, WX_RUN_BG, NULL, &n);                  /* no channel */
     assert_true(strncmp(src, "(function(){var __freedomCh=null;var __freedomWx=", 49) == 0);
     free(src);
     uint8_t *b;
@@ -301,7 +312,7 @@ static int setup_store(void **state) {
     put("demo/_locales/en/messages.json",
         "{\"n\":{\"message\":\"Demo\"},\"hi\":{\"message\":\"hi $NAME$\","
         "\"placeholders\":{\"name\":{\"content\":\"$1\"}}}}");
-    put("demo/early.js", "window.__early = (typeof browser) + '/' + (typeof window.chrome);");
+    put("demo/early.js", "document.documentElement.setAttribute('data-early', (typeof browser) + '/' + (typeof window.chrome));");
     put("demo/s.css", "p.hide { display: none }");
     put("demo/late.js",
         "document.title = [browser.runtime.id, chrome.i18n.getMessage('hi', ['Ana']),"
@@ -319,6 +330,16 @@ static int teardown_store(void **state) {
     return system(cmd) == 0 ? 0 : -1;
 }
 
+/* The bundle for url carries no item: absent, or empty (an extension that may inject later). */
+static int no_scripts_for(const wxs_store *s, const char *url) {
+    size_t n = 0, c = 9;
+    wx_item it[4];
+    uint8_t *b = wxs_bundle_for(s, url, 0, &n);
+    int none = b == NULL || (wx_bundle_decode(b, n, it, 4, &c) == 0 && c == 0);
+    free(b);
+    return none;
+}
+
 static void test_store_loads_and_selects(void **state) {
     (void)state;
     wxs_store *s = wxs_load_root(g_root);
@@ -331,9 +352,8 @@ static void test_store_loads_and_selects(void **state) {
     assert_false(wxs_styles(s, "https://a.test/page", 1));     /* not all_frames */
     assert_false(wxs_styles(NULL, "https://a.test/page", 0));
     size_t n = 0;
-    uint8_t *b = wxs_bundle_for(s, "https://other.test/", 0, &n);
-    assert_null(b);
-    assert_int_equal(n, 0);
+    assert_true(no_scripts_for(s, "https://other.test/"));
+    uint8_t *b = NULL;
     b = wxs_bundle_for(s, "https://a.test/page", 0, &n);
     assert_non_null(b);
     wx_item it[16];
@@ -447,6 +467,44 @@ static void test_store_loads_packages(void **state) {
     assert_int_equal(system(cmd), 0);
 }
 
+/* modifyHeaders needs host access to the request and to its initiator (spec/dnr.md 2b). */
+static void test_store_modify_headers(void **state) {
+    (void)state;
+    char root[64];
+    strcpy(root, "/tmp/freedom-wxh-XXXXXX");
+    assert_non_null(mkdtemp(root));
+    mz x = {0};
+    mz_add(&x, "manifest.json",
+           "{\"manifest_version\":3,\"name\":\"Hdr\",\"version\":\"1\",\"permissions\":[\"declarativeNetRequest\"],"
+           "\"host_permissions\":[\"https://*.mine.test/*\"],"
+           "\"declarative_net_request\":{\"rule_resources\":[{\"id\":\"a\",\"enabled\":true,\"path\":\"r.json\"}]}}");
+    mz_add(&x, "r.json",
+           "[{\"id\":1,\"action\":{\"type\":\"modifyHeaders\",\"requestHeaders\":[{\"header\":\"X-D\",\"operation\":\"set\","
+           "\"value\":\"1\"}],\"responseHeaders\":[{\"header\":\"Server\",\"operation\":\"remove\"}]},"
+           "\"condition\":{\"resourceTypes\":[\"main_frame\",\"xmlhttprequest\"]}}]");
+    mz_finish(&x);
+    write_bytes(root, "hdr.zip", NULL, 0, x.b, x.n);
+    wxs_store *s = wxs_load_root(root);
+    assert_non_null(s);
+    char b[256];
+    wxs_hdr_ask doc = { s, NULL, RQM_DOCUMENT }, own = { s, "https://a.mine.test/", RQM_FETCH },
+                far = { s, "https://other.test/", RQM_FETCH }, none = { NULL, NULL, RQM_DOCUMENT };
+    assert_int_equal(wxs_request_headers(&doc, "https://a.mine.test/", "GET", NULL, b, sizeof b), 8);
+    assert_string_equal(b, "=x-d: 1\n");
+    assert_int_equal(wxs_request_headers(&own, "https://b.mine.test/", "GET", NULL, b, sizeof b), 8);
+    assert_int_equal(wxs_request_headers(&far, "https://b.mine.test/", "GET", NULL, b, sizeof b), 0);
+    assert_int_equal(wxs_request_headers(&doc, "https://other.test/", "GET", NULL, b, sizeof b), 0);
+    assert_int_equal(wxs_request_headers(&none, "https://a.mine.test/", "GET", NULL, b, sizeof b), 0);
+    char *r = wxs_response_headers(&own, "https://b.mine.test/", "GET", "server: x\nage: 1\n");
+    assert_string_equal(r, "age: 1\n");
+    free(r);
+    assert_null(wxs_response_headers(&far, "https://b.mine.test/", "GET", "server: x\n"));
+    wxs_free(s);
+    char cmd[128];
+    snprintf(cmd, sizeof cmd, "rm -rf '%s'", root);
+    assert_int_equal(system(cmd), 0);
+}
+
 /* declarativeNetRequest (spec/dnr.md): enabled rulesets of an extension with the permission. */
 static void test_store_network_rules(void **state) {
     (void)state;
@@ -528,7 +586,7 @@ static void test_store_network_rules(void **state) {
 }
 
 static const char PAGE[] = "<title>T</title><p id=o>none</p><p class=hide>h</p>"
-                           "<script>document.getElementById('o').textContent = String(window.__early);</script>";
+                           "<script>document.getElementById('o').textContent = String(document.documentElement.getAttribute('data-early'));</script>";
 
 static void test_worker_injects_css_and_js(void **state) {
     (void)state;
@@ -544,7 +602,7 @@ static void test_worker_injects_css_and_js(void **state) {
     assert_int_equal(tab_load_full(t, PAGE, sizeof PAGE - 1, "https://a.test/page", 1, 0, 0, &p), TAB_OK);
     assert_non_null(p.title);
     assert_string_equal(p.title,
-        "demo@t|hi Ana|object/undefined|none|Demo|moz-extension://demo@t/x.png|undefined");
+        "demo@t|hi Ana|object/object|none|Demo|moz-extension://demo@t/x.png|undefined");
     tab_page_free(&p);
 
     /* Page JS off (as Firefox with javascript.enabled=false): the PAGE's script does not run, the
@@ -565,9 +623,69 @@ static void test_worker_injects_css_and_js(void **state) {
     wxs_free(s);
 }
 
-/* insertCSS({origin:'USER'}) reaches the worker as "e\t0\t{"css":2,...}" from the parent: its
- * !important beats the page's, and the page can neither spell the origin nor receive it for an
- * extension this load was not given (spec/js_adopt.md 6). */
+/* One injection into t; the "I" answer it gives (static), "" when none. */
+static const char *inject_say(tab *t, const char *msg, int *injected) {
+    static char buf[512];
+    tab_page p;
+    memset(&p, 0, sizeof p);
+    buf[0] = '\0';
+    assert_int_equal(tab_ws_event(t, 3, TAB_WSE_EXT_MSG, 0, msg, strlen(msg), &p), TAB_OK);
+    for (size_t i = 0; i < p.nws; ++i)
+        if (p.ws[i].kind == TAB_WS_EXT_MSG) {
+            assert_int_equal(p.ws[i].id, 3);
+            *injected = p.ws[i].injected;
+            snprintf(buf + strlen(buf), sizeof buf - strlen(buf), "%s%s", buf[0] ? "|" : "", p.ws[i].data);
+        }
+    tab_page_free(&p);
+    return buf;
+}
+
+/* executeScript in a page where the extension has no content script (spec/ext_inject.md). */
+static void test_worker_inject_answers(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    int in = 0;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    static const char DOC[] = "<title>Hello</title><p>x</p><script>var pageVar=41;"
+                              "window.setTimeout=1;Array.prototype.map=1;Document.prototype.querySelector=null;</script>";
+    size_t bl = 0;
+    uint8_t *b = wx_empty_bundle(&bl);   /* what a store with an extension that injects sends */
+    assert_int_equal(wx_bundle_ext_mask(b, bl), 0);
+    tab_set_extensions(t, b, bl);
+    free(b);
+    assert_int_equal(tab_load_full(t, DOC, sizeof DOC - 1, "https://a.test/page", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+#define META ",\"meta\":\"{\\\"id\\\":\\\"x@y\\\",\\\"manifest\\\":{\\\"manifest_version\\\":3},\\\"messages\\\":{}}\"}"
+#define ISO(id, code) "i\t" id "\t{\"css\":0,\"remove\":false,\"main\":false,\"code\":\"" code "\"" META
+#define MAINW(id, code) "i\t" id "\t{\"css\":0,\"remove\":false,\"main\":true,\"code\":\"" code "\"" META
+    assert_string_equal(inject_say(t, ISO("7", "document.title+typeof pageVar+chrome.runtime.id"), &in), "I\t7\t1\"Helloundefinedx@y\"");
+    assert_int_equal(in, 1);
+    /* the page's overrides are not the extension's (js_world_prepare) */
+    assert_string_equal(inject_say(t, ISO("7", "[typeof setTimeout,document.querySelector('p').textContent,typeof [].map,wrappedJSObject.pageVar]"), &in),
+                        "I\t7\t1[\"function\",\"x\",\"function\",41]");
+    assert_string_equal(inject_say(t, ISO("8", "(async function(a){return [a,await 2];}).apply(null,[1]);\\n;\\n"), &in), "I\t8\t1[1,2]");
+    assert_true(strncmp(inject_say(t, ISO("9", "throw new Error('boom')"), &in), "I\t9\t0\"boom\"", 10) == 0);
+    assert_true(strncmp(inject_say(t, ISO("10", "var a={};a.a=a;a"), &in), "I\t10\t0", 6) == 0);   /* a cycle */
+    assert_string_equal(inject_say(t, ISO("11", "undefined"), &in), "I\t11\t1null");
+    /* the page's own world: its variables, no extension API, no channel left behind */
+    assert_string_equal(inject_say(t, MAINW("12", "[pageVar+1,typeof chrome,Object.getOwnPropertyNames(globalThis).filter(function(k){return k.indexOf('__fx')===0;}).length]"), &in),
+                        "I\t12\t1[42,\"undefined\",0]");
+    /* and it can speak from here on */
+    assert_true(strstr(inject_say(t, ISO("13", "chrome.runtime.sendMessage('hi');1"), &in), "\t\"hi\"") != NULL);
+    assert_int_equal(in, 1);
+    /* the grant ends with the document */
+    assert_int_equal(tab_load_full(t, DOC, sizeof DOC - 1, "https://b.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    assert_string_equal(inject_say(t, "t\t5\t1", &in), "");
+    assert_string_equal(inject_say(t, "i\t0\t{broken", &in), "");
+    assert_string_equal(inject_say(t, "i\t4\t{broken", &in), "I\t4\t0\"the script could not run in this page\"");
+    tab_close(t);
+}
+
+/* insertCSS({origin:'USER'}) reaches the worker as "i\t0\t{"css":2,...}" from the parent: its
+ * !important beats the page's, and the page can neither spell the origin nor spell it in a
+ * message of another kind (spec/js_adopt.md 6, spec/ext_inject.md). */
 static void test_worker_user_origin_css(void **state) {
     (void)state;
     wxs_store *s = wxs_load_root(g_root);
@@ -591,18 +709,26 @@ static void test_worker_user_origin_css(void **state) {
     assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
     assert_string_equal(r.value, "block/block");          /* the forged wrapper is page CSS */
     tab_eval_result_free(&r);
-    static const char FOREIGN[] = "e\t0\t{\"css\":2,\"code\":\"#i{display:none !important}\"}";
-    memset(&p, 0, sizeof p);
-    assert_int_equal(tab_ws_event(t, 5, TAB_WSE_EXT_MSG, 0, FOREIGN, sizeof FOREIGN - 1, &p), TAB_OK);
-    tab_page_free(&p);
-    assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
-    assert_string_equal(r.value, "block/block");          /* extension 5 was not given to this load */
-    tab_eval_result_free(&r);
+    static const char FOREIGN[] = "c\t0\t{\"css\":2,\"code\":\"#i{display:none !important}\"}";
+    static const char ADD[] = "i\t0\t{\"css\":2,\"remove\":false,\"code\":\"#i{display:none !important}\"}";
+    static const char DEL[] = "i\t0\t{\"css\":2,\"remove\":true,\"code\":\"#i{display:none !important}\"}";
     memset(&p, 0, sizeof p);
     assert_int_equal(tab_ws_event(t, 0, TAB_WSE_EXT_MSG, 0, FOREIGN, sizeof FOREIGN - 1, &p), TAB_OK);
     tab_page_free(&p);
     assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
+    assert_string_equal(r.value, "block/block");          /* not an injection */
+    tab_eval_result_free(&r);
+    memset(&p, 0, sizeof p);
+    assert_int_equal(tab_ws_event(t, 0, TAB_WSE_EXT_MSG, 0, ADD, sizeof ADD - 1, &p), TAB_OK);
+    tab_page_free(&p);
+    assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
     assert_string_equal(r.value, "none/block");
+    tab_eval_result_free(&r);
+    memset(&p, 0, sizeof p);
+    assert_int_equal(tab_ws_event(t, 0, TAB_WSE_EXT_MSG, 0, DEL, sizeof DEL - 1, &p), TAB_OK);
+    tab_page_free(&p);
+    assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
+    assert_string_equal(r.value, "block/block");
     tab_eval_result_free(&r);
     tab_close(t);
     free(b);
@@ -708,7 +834,7 @@ static void test_ext_page_worker(void **state) {
 
     size_t hl = 0, bl = 0;
     char *html = wxs_read(s, g_pext, "p.html", &hl);
-    uint8_t *bun = wxs_page_bundle(s, g_pext, &bl);
+    uint8_t *bun = wxs_page_bundle(s, g_pext, 0, &bl);
     assert_non_null(html);
     assert_non_null(bun);
     tab *t = NULL;
@@ -728,6 +854,20 @@ static void test_ext_page_worker(void **state) {
     tab_eval_result r;
     assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
     assert_string_equal(r.value, "function/function");
+    tab_eval_result_free(&r);
+    /* extension.getViews: the same page is the popup in the action's panel, and a tab otherwise */
+    static const char V[] = "['popup','tab',''].map(function(t){"
+                            "return chrome.extension.getViews(t?{type:t}:undefined).length;}).join()";
+    assert_int_equal(tab_eval(t, V, sizeof V - 1, &r), TAB_OK);
+    assert_string_equal(r.value, "0,1,1");
+    tab_eval_result_free(&r);
+    free(bun);
+    bun = wxs_page_bundle(s, g_pext, 1, &bl);
+    tab_set_extensions(t, bun, bl);
+    assert_int_equal(tab_load_full(t, html, hl, "moz-extension://pg@t/p.html", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    assert_int_equal(tab_eval(t, V, sizeof V - 1, &r), TAB_OK);
+    assert_string_equal(r.value, "1,0,1");
     tab_eval_result_free(&r);
     tab_close(t);
     free(html);
@@ -817,7 +957,7 @@ static void test_background_messaging(void **state) {
     wfile(d, "cs.js", "var q=browser.runtime.connect();q.onDisconnect.addListener(function(){"
                       "document.documentElement.setAttribute('data-dc',String(browser.runtime.lastError&&1));});"
                       "browser.runtime.sendMessage(1).then(function(){document.title='resolved';},"
-                      "function(e){document.title='rejected:'+e.message+'|'+window.__leak;});");
+                      "function(e){document.title='rejected:'+e.message+'|'+document.documentElement.dataset.leak;});");
 
     wxs_store *s = wxs_load_root(root);
     assert_int_equal(wxs_count(s), 2);
@@ -959,7 +1099,7 @@ static void test_background_messaging(void **state) {
     tab_set_extensions(t, dc, dl);
     /* the page's own script runs right after the document_start content script: it must not
      * find the channel under any global name */
-    static const char DPG[] = "<title>T</title><script>window.__leak=Object.getOwnPropertyNames(window)"
+    static const char DPG[] = "<title>T</title><script>document.documentElement.dataset.leak=Object.getOwnPropertyNames(window)"
         ".filter(function(n){return n.indexOf('__fx')===0;}).length+typeof __freedomCh+typeof __freedomWx;</script>";
     assert_int_equal(tab_load_full(t, DPG, sizeof DPG - 1, "https://d.test/", 1, 0, 0, &pp), TAB_OK);
     pump(&x, t, bg, &pp, 0, 0);
@@ -1019,16 +1159,16 @@ static void test_store_dynamic_scripts(void **state) {
     /* replaced whole; an empty list removes them */
     assert_int_equal(wxs_set_dynamic(s, 0, "[]", 2), 0);
     assert_false(wxs_styles(s, "https://b.test/", 0));
-    assert_null(wxs_bundle_for(s, "https://b.test/x", 0, &n));
+    assert_true(no_scripts_for(s, "https://b.test/x"));
     /* a file outside the package loads nothing; a bad list or index is refused */
     assert_int_equal(wxs_set_dynamic(s, 0, "[{\"matches\":[\"<all_urls>\"],\"js\":[\"../x.js\"]}]", 45), 0);
-    assert_null(wxs_bundle_for(s, "https://b.test/x", 0, &n));   /* the unsafe path never loads */
+    assert_true(no_scripts_for(s, "https://b.test/x"));   /* the unsafe path never loads */
     assert_int_equal(wxs_set_dynamic(s, 0, "{", 1), -1);
     assert_int_equal(wxs_set_dynamic(s, 5, "[]", 2), -1);
     /* a missing file turns only that script off */
     static const char MISS[] = "[{\"matches\":[\"https://b.test/*\"],\"js\":[\"nope.js\"]}]";
     assert_int_equal(wxs_set_dynamic(s, 0, MISS, sizeof MISS - 1), 0);
-    assert_null(wxs_bundle_for(s, "https://b.test/x", 0, &n));
+    assert_true(no_scripts_for(s, "https://b.test/x"));
     wxs_free(s);
 }
 
@@ -1082,6 +1222,75 @@ static void test_worker_storage_on_changed(void **state) {
     assert_int_equal(system(cmd), 0);
 }
 
+/* Content scripts live in their own world (spec/webext.md 6): globalThis.browser is there, a file
+ * sees the last one's top-level names, the page sees neither and cannot reach them. */
+static void test_worker_isolated_world(void **state) {
+    (void)state;
+    char root[64];
+    strcpy(root, "/tmp/freedom-wxi-XXXXXX");
+    assert_non_null(mkdtemp(root));
+    char p[128];
+    snprintf(p, sizeof p, "%s/iso", root);
+    assert_int_equal(mkdir(p, 0700), 0);
+    wfile(p, "manifest.json",
+          "{\"manifest_version\":2,\"name\":\"Iso\",\"version\":\"1\","
+          "\"content_scripts\":[{\"matches\":[\"https://i.test/*\"],\"js\":[\"a.js\",\"bad.js\",\"b.js\"],\"run_at\":\"document_start\"},"
+          "{\"matches\":[\"https://i.test/*\"],\"js\":[\"c.js\"],\"run_at\":\"document_idle\"}]}");
+    wfile(p, "a.js",
+          "var top1=1;let let1=2;function fn1(){return 3;}self.vAPI={on:1};"
+          "document.addEventListener('DOMContentLoaded',function(){});");
+    wfile(p, "bad.js", "throw new Error('one file down');");
+    wfile(p, "b.js",
+          "var o=[];o.push(typeof globalThis.browser.runtime.sendMessage,typeof chrome,top1+let1+fn1(),typeof vAPI);"
+          "o.push(self===window,window===window.top,document instanceof HTMLDocument,document.body===null||document.body instanceof Object);"
+          "o.push(typeof setTimeout(function(){},1),typeof getComputedStyle(document.documentElement).display);"
+          "window.addEventListener('message',function(e){document.documentElement.setAttribute('data-src',String(e.source===window&&e.data===7));});");
+    wfile(p, "c.js",
+          "o.push(document.querySelector('p').textContent,typeof wrappedJSObject.pageVar,Object.getOwnPropertyDescriptor(Document.prototype,'title').get.call(document));"
+          "Element.prototype.mine=1;o.push(document.body.mine,'mine' in document.body);"
+          "o.push(typeof pageVar,[].map===Array.prototype.map,String([1].map(function(x){return x+1;})),typeof vAPI,typeof browser.runtime);"
+          "window.postMessage(7,'*');"
+          "document.documentElement.setAttribute('data-iso',o.join());");
+    wxs_store *s = wxs_load_root(root);
+    assert_non_null(s);
+    size_t n = 0;
+    uint8_t *b = wxs_bundle_for(s, "https://i.test/", 0, &n);
+    assert_non_null(b);
+    tab *t = NULL;
+    tab_page pg;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    tab_set_extensions(t, b, n);
+    /* a hostile page: it poisons a built-in and takes the constructor of a callback it is handed */
+    static const char DOC[] = "<title>I</title><p>i</p><script>var pageVar=1,got='none';"
+        "Array.prototype.map=function(){return 'poisoned';};"
+        "Document.prototype.querySelector=function(){return {textContent:'forged'};};"
+        "Object.defineProperty(Document.prototype,'title',{get:function(){return 'forged';},configurable:true});"
+        "var add=document.addEventListener;window.addEventListener=function(){};"
+        "window.leak=[typeof browser,typeof chrome,typeof vAPI,typeof top1,typeof fn1].join();</script>";
+    assert_int_equal(tab_load_full(t, DOC, sizeof DOC - 1, "https://i.test/", 1, 0, 0, &pg), TAB_OK);
+    tab_page_free(&pg);
+    for (int i = 0; i < 3; ++i) {
+        assert_int_equal(tab_tick(t, 20, &pg), TAB_OK);
+        tab_page_free(&pg);
+    }
+    static const char Q[] = "document.documentElement.getAttribute('data-iso')";
+    tab_eval_result r;
+    assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
+    assert_string_equal(r.value, "function,object,6,object,true,true,true,true,number,string,i,number,I,1,true,undefined,true,2,object,object");
+    tab_eval_result_free(&r);
+    static const char L[] = "leak+document.body.mine+document.querySelector('p').textContent+'|'+document.documentElement.getAttribute('data-src')";
+    assert_int_equal(tab_eval(t, L, sizeof L - 1, &r), TAB_OK);
+    assert_string_equal(r.value, "undefined,undefined,undefined,undefined,undefinedundefinedforged|true");
+    tab_eval_result_free(&r);
+    tab_close(t);
+    free(b);
+    wxs_free(s);
+    char cmd[128];
+    snprintf(cmd, sizeof cmd, "rm -rf '%s'", root);
+    assert_int_equal(system(cmd), 0);
+}
+
 int main(int argc, char **argv) {
     tab_worker_dispatch(argc, argv);
     const struct CMUnitTest tests[] = {
@@ -1092,15 +1301,17 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_manifest_rejects),
         cmocka_unit_test(test_i18n_expand),
         cmocka_unit_test(test_bundle_round_trip_and_corruption),
-        cmocka_unit_test(test_js_program_wraps_without_globals),
+        cmocka_unit_test(test_js_world_program),
         cmocka_unit_test(test_manifest_background),
         cmocka_unit_test(test_program_takes_channel_first),
         cmocka_unit_test(test_store_loads_and_selects),
         cmocka_unit_test(test_store_dynamic_scripts),
         cmocka_unit_test(test_worker_injects_css_and_js),
-        cmocka_unit_test(test_worker_user_origin_css),
+        cmocka_unit_test(test_worker_user_origin_css), cmocka_unit_test(test_worker_inject_answers),
         cmocka_unit_test(test_worker_storage_on_changed),
+        cmocka_unit_test(test_worker_isolated_world),
         cmocka_unit_test(test_store_loads_packages),
+        cmocka_unit_test(test_store_modify_headers),
         cmocka_unit_test(test_store_network_rules),
         cmocka_unit_test(test_background_messaging),
         cmocka_unit_test(test_manifest_pages),

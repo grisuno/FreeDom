@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||a.llow"},"condition":{"requestDomains":["xFvvv;;;;;;;;;;;;;;;;;"]}},{"id":3,"action":{"type":"allowEllRequests|"}}]
-https://x.ads.test/lib1.js?q
-https://a.test/p
-

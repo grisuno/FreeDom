@@ -29,8 +29,8 @@ typedef struct il_result {
  * ends. write_fd is borrowed. NULL on OOM (fetch_ctx is then released). */
 il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd);
 
-/* Queues href. 0 on success, -1 refused (cap, OOM, no thread). Never blocks on network or decode. */
-int      il_request(il_loader *l, const char *href);
+/* Queues href; its bytes come from data, a data: URL, when given (spec/data_refs.md). 0 on success, -1 refused (cap, OOM, no thread). Never blocks on network or decode. */
+int      il_request(il_loader *l, const char *href, const char *data);
 uint64_t il_uid(const il_loader *l);
 
 /* Drops what is queued and lets go: never waits for a transfer or a decode. */

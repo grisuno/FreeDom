@@ -1,12 +1,12 @@
 # `include/flat_tree.h`
 
-> Source: [include/flat_tree.h:1](../../include/flat_tree.h#L1) | language `h` | coverage 62.5% | [API index](../index.md)
+> Source: [include/flat_tree.h:1](../../include/flat_tree.h#L1) | language `h` | coverage 54.5% | [API index](../index.md)
 
 ## Contents
 
 - **Type Aliases:** [`ft_moves`](#ft_moves)
-- **Functions:** [`ft_mark_top`](#ft_mark_top), [`ft_is_top`](#ft_is_top), [`ft_logical_parent`](#ft_logical_parent), [`ft_project`](#ft_project), [`ft_restore`](#ft_restore)
-- **Macros:** [`FT_MAX_MOVES`](#ft_max_moves)
+- **Functions:** [`ft_set_sheet_off`](#ft_set_sheet_off), [`ft_sheet_off`](#ft_sheet_off), [`ft_mark_top`](#ft_mark_top), [`ft_is_top`](#ft_is_top), [`ft_logical_parent`](#ft_logical_parent), [`ft_project`](#ft_project), [`ft_restore`](#ft_restore)
+- **Macros:** [`FT_MAX_MOVES`](#ft_max_moves), [`FT_FLAGS`](#ft_flags)
 
 ## Type Aliases
 
@@ -14,7 +14,7 @@
 
 ### `ft_moves`
 
-`type_alias` | [include/flat_tree.h:35](../../include/flat_tree.h#L35)
+`type_alias` | [include/flat_tree.h:43](../../include/flat_tree.h#L43)
 
 ```c
 typedef struct ft_moves ft_moves;
@@ -24,17 +24,60 @@ typedef struct ft_moves ft_moves;
 
 ## Functions
 
+<a id="ft_set_sheet_off"></a>
+
+### `ft_set_sheet_off`
+
+`function` `inline` `static` | [include/flat_tree.h:23](../../include/flat_tree.h#L23)
+
+```c
+static inline void ft_set_sheet_off(lxb_dom_node_t *n, int off)
+```
+
+lxb_dom_node_t.user of an ELEMENT or text: bit 0 = the node is a direct child of its parent's shadow root; bit 1 = a <style>/<link> whose sheet script disabled (CSSOM 6.2 `disabled`); the * rest = for a <slot> holding projected nodes, its host. define FT_FLAGS ((uintptr_t)3)
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `n` | `lxb_dom_node_t *` |  |  |
+| `off` | `int` |  |  |
+
+*Called by:* [`dom_set_sheet_off`](src.dom.c.md#dom_set_sheet_off)
+
+---
+
+<a id="ft_sheet_off"></a>
+
+### `ft_sheet_off`
+
+`function` `inline` `static` | [include/flat_tree.h:27](../../include/flat_tree.h#L27)
+
+```c
+static inline int ft_sheet_off(const lxb_dom_node_t *n)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `n` | `lxb_dom_node_t *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`dom_set_sheet_off`](src.dom.c.md#dom_set_sheet_off), [`dom_sheet_off`](src.dom.c.md#dom_sheet_off)
+
+---
+
 <a id="ft_mark_top"></a>
 
 ### `ft_mark_top`
 
-`function` `inline` `static` | [include/flat_tree.h:21](../../include/flat_tree.h#L21)
+`function` `inline` `static` | [include/flat_tree.h:29](../../include/flat_tree.h#L29)
 
 ```c
 static inline void ft_mark_top(lxb_dom_node_t *n, int on)
 ```
-
-lxb_dom_node_t.user of an ELEMENT or text: bit 0 = the node is a direct child of its parent's shadow root; the rest = for a <slot> holding projected nodes, its host.
 
 **Parameters**
 
@@ -51,7 +94,7 @@ lxb_dom_node_t.user of an ELEMENT or text: bit 0 = the node is a direct child of
 
 ### `ft_is_top`
 
-`function` `inline` `static` | [include/flat_tree.h:26](../../include/flat_tree.h#L26)
+`function` `inline` `static` | [include/flat_tree.h:34](../../include/flat_tree.h#L34)
 
 ```c
 static inline int ft_is_top(const lxb_dom_node_t *n)
@@ -73,7 +116,7 @@ static inline int ft_is_top(const lxb_dom_node_t *n)
 
 ### `ft_logical_parent`
 
-`function` `inline` `static` | [include/flat_tree.h:29](../../include/flat_tree.h#L29)
+`function` `inline` `static` | [include/flat_tree.h:37](../../include/flat_tree.h#L37)
 
 ```c
 static inline lxb_dom_node_t *ft_logical_parent(const lxb_dom_node_t *n)
@@ -97,7 +140,7 @@ The parent the author wrote: a node projected into a slot is still its host's ch
 
 ### `ft_project`
 
-`function` | [include/flat_tree.h:40](../../include/flat_tree.h#L40)
+`function` | [include/flat_tree.h:48](../../include/flat_tree.h#L48)
 
 ```c
 ft_moves *ft_project(lxb_dom_node_t *root);
@@ -123,7 +166,7 @@ Returns the undo record, NULL when nothing moved (no shadow root, or out of memo
 
 ### `ft_restore`
 
-`function` | [include/flat_tree.h:43](../../include/flat_tree.h#L43)
+`function` | [include/flat_tree.h:51](../../include/flat_tree.h#L51)
 
 ```c
 void ft_restore(ft_moves *m);
@@ -156,5 +199,19 @@ NULL is a no-op.
 ```
 
 Light children projected in one derivation; past it the rest stay where they are.
+
+---
+
+<a id="ft_flags"></a>
+
+### `FT_FLAGS`
+
+`macro` | [include/flat_tree.h:22](../../include/flat_tree.h#L22)
+
+```c
+#define FT_FLAGS
+```
+
+lxb_dom_node_t.user of an ELEMENT or text: bit 0 = the node is a direct child of its parent's shadow root; bit 1 = a <style>/<link> whose sheet script disabled (CSSOM 6.2 `disabled`); the rest = for a <slot> holding projected nodes, its host.
 
 ---

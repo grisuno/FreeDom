@@ -487,8 +487,6 @@ capped and heights are set. Pure.
 
 **Returns:** `* indefinite containing`
 
-*Called by:* [`UI_HOT_TAB`](gui.bui_window.h.md#ui_hot_tab)
-
 ---
 
 <a id="bx_line_height_px"></a>

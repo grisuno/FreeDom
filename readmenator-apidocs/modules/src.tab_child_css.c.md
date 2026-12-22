@@ -1,11 +1,11 @@
 # `src/tab_child_css.c`
 
-> Source: [src/tab_child_css.c:1](../../src/tab_child_css.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
+> Source: [src/tab_child_css.c:1](../../src/tab_child_css.c#L1) | language `c` | coverage 40.0% | [API index](../index.md)
 
 ## Contents
 
 - **Functions:** [`child_ext_css_compose`](#child_ext_css_compose), [`window`](#window), [`child_links_free`](#child_links_free), [`child_links_install`](#child_links_install), [`child_links_sync`](#child_links_sync), [`child_user_css`](#child_user_css), [`child_js_flush`](#child_js_flush)
-- **Macros:** [`_GNU_SOURCE`](#_gnu_source)
+- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`TAB_EXT_PATH_CAP`](#tab_ext_path_cap)
 
 ## Call Graph
 
@@ -15,11 +15,15 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_tab_child_css_c___GNU_SOURCE(["_GNU_SOURCE"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_tab_child_css_c__TAB_EXT_PATH_CAP(["TAB_EXT_PATH_CAP"])
+    n_include_link_sheets_h__lks_keep_source["link_sheets.lks_keep_source"]
+    n_include_req_meta_h__rqm_origin_of["req_meta.rqm_origin_of"]
     n_src_tab_child_css_c__window(["window"])
     n_include_link_sheets_h__lks_deliver["link_sheets.lks_deliver"]
     n_include_link_sheets_h__lks_new["link_sheets.lks_new"]
     n_include_link_sheets_h__lks_take_new["link_sheets.lks_take_new"]
     n_src_dom_c__dom_mutation_count["dom.dom_mutation_count"]
+    n_src_js_dom_c__jd_set_link_sheet["js_dom.jd_set_link_sheet"]
     n_src_tab_internal_h__child_fetch_stylesheets["tab_internal.child_fetch_stylesheets"]
     n_src_tab_child_css_c__child_links_free(["child_links_free"])
     n_include_link_sheets_h__lks_free["link_sheets.lks_free"]
@@ -30,19 +34,17 @@ flowchart LR
     n_include_js_link_h__jl_fire["js_link.jl_fire"]
     n_include_js_link_h__jl_start["js_link.jl_start"]
     n_src_tab_child_css_c__child_user_css(["child_user_css"])
-    n_include_json_lite_h__jsl_free["json_lite.jsl_free"]
-    n_include_json_lite_h__jsl_get["json_lite.jsl_get"]
-    n_include_json_lite_h__jsl_parse["json_lite.jsl_parse"]
-    n_include_json_lite_h__jsl_root["json_lite.jsl_root"]
-    n_include_json_lite_h__jsl_str["json_lite.jsl_str"]
     n_src_css_atrule_c__css_defang_origin["css_atrule.css_defang_origin"]
     n_src_tab_child_css_c__child_js_flush(["child_js_flush"])
     n_src_js_adopt_c__jad_take["js_adopt.jad_take"]
     n_src_tab_child_css_c___GNU_SOURCE -.-> n_src_wamr_glue_c__memcpy
+    n_src_tab_child_css_c__TAB_EXT_PATH_CAP -.-> n_include_link_sheets_h__lks_keep_source
+    n_src_tab_child_css_c__TAB_EXT_PATH_CAP -.-> n_include_req_meta_h__rqm_origin_of
     n_src_tab_child_css_c__window -.-> n_include_link_sheets_h__lks_deliver
     n_src_tab_child_css_c__window -.-> n_include_link_sheets_h__lks_new
     n_src_tab_child_css_c__window -.-> n_include_link_sheets_h__lks_take_new
     n_src_tab_child_css_c__window -.-> n_src_dom_c__dom_mutation_count
+    n_src_tab_child_css_c__window -.-> n_src_js_dom_c__jd_set_link_sheet
     n_src_tab_child_css_c__window -.-> n_src_tab_internal_h__child_fetch_stylesheets
     n_src_tab_child_css_c__child_links_free -.-> n_include_link_sheets_h__lks_free
     n_src_tab_child_css_c__child_links_install -.-> n_src_js_link_c__jl_install
@@ -51,11 +53,6 @@ flowchart LR
     n_src_tab_child_css_c__child_links_sync -.-> n_include_js_link_h__jl_start
     n_src_tab_child_css_c__child_links_sync -.-> n_include_link_sheets_h__lks_take_new
     n_src_tab_child_css_c__child_links_sync -.-> n_src_dom_c__dom_mutation_count
-    n_src_tab_child_css_c__child_user_css -.-> n_include_json_lite_h__jsl_free
-    n_src_tab_child_css_c__child_user_css -.-> n_include_json_lite_h__jsl_get
-    n_src_tab_child_css_c__child_user_css -.-> n_include_json_lite_h__jsl_parse
-    n_src_tab_child_css_c__child_user_css -.-> n_include_json_lite_h__jsl_root
-    n_src_tab_child_css_c__child_user_css -.-> n_include_json_lite_h__jsl_str
     n_src_tab_child_css_c__child_user_css -.-> n_src_css_atrule_c__css_defang_origin
     n_src_tab_child_css_c__child_user_css -.-> n_src_wamr_glue_c__memcpy
     n_src_tab_child_css_c__child_js_flush -.-> n_src_js_adopt_c__jad_take
@@ -87,7 +84,7 @@ void child_ext_css_compose(child_state *cs)
 
 ### `window`
 
-`function` | [src/tab_child_css.c:323](../../src/tab_child_css.c#L323)
+`function` | [src/tab_child_css.c:357](../../src/tab_child_css.c#L357)
 
 ```c
 * the net window (cs->net_active). */ void child_fetch_stylesheets(child_state *cs)
@@ -101,7 +98,7 @@ void child_ext_css_compose(child_state *cs)
 
 **Returns:** `* the net`
 
-*Calls:* [`lks_deliver`](include.link_sheets.h.md#lks_deliver), [`lks_new`](include.link_sheets.h.md#lks_new), [`lks_take_new`](include.link_sheets.h.md#lks_take_new), [`dom_mutation_count`](src.dom.c.md#dom_mutation_count), [`child_fetch_stylesheets`](src.tab_internal.h.md#child_fetch_stylesheets)
+*Calls:* [`lks_deliver`](include.link_sheets.h.md#lks_deliver), [`lks_new`](include.link_sheets.h.md#lks_new), [`lks_take_new`](include.link_sheets.h.md#lks_take_new), [`dom_mutation_count`](src.dom.c.md#dom_mutation_count), [`jd_set_link_sheet`](src.js_dom.c.md#jd_set_link_sheet), [`child_fetch_stylesheets`](src.tab_internal.h.md#child_fetch_stylesheets)
 
 ---
 
@@ -109,7 +106,7 @@ void child_ext_css_compose(child_state *cs)
 
 ### `child_links_free`
 
-`function` | [src/tab_child_css.c:343](../../src/tab_child_css.c#L343)
+`function` | [src/tab_child_css.c:379](../../src/tab_child_css.c#L379)
 
 ```c
 void child_links_free(child_state *cs)
@@ -129,7 +126,7 @@ void child_links_free(child_state *cs)
 
 ### `child_links_install`
 
-`function` | [src/tab_child_css.c:378](../../src/tab_child_css.c#L378)
+`function` | [src/tab_child_css.c:415](../../src/tab_child_css.c#L415)
 
 ```c
 int child_links_install(child_state *cs)
@@ -151,7 +148,7 @@ int child_links_install(child_state *cs)
 
 ### `child_links_sync`
 
-`function` | [src/tab_child_css.c:384](../../src/tab_child_css.c#L384)
+`function` | [src/tab_child_css.c:421](../../src/tab_child_css.c#L421)
 
 ```c
 void child_links_sync(child_state *cs)
@@ -175,10 +172,10 @@ Trusted page with the network window open only.
 
 ### `child_user_css`
 
-`function` | [src/tab_child_css.c:406](../../src/tab_child_css.c#L406)
+`function` | [src/tab_child_css.c:443](../../src/tab_child_css.c#L443)
 
 ```c
-int child_user_css(child_state *cs, const char *data, size_t len)
+void child_user_css(child_state *cs, const char *code, size_t n, int remove)
 ```
 
 An extension's user-origin CSS from the parent ("e\t0\t{"css":2,...}"): kept for this page and composed.
@@ -190,14 +187,13 @@ Returns 1 when data was such a message (taken or refused), 0 otherwise.
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `cs` | `child_state *` |  |  |
-| `data` | `char *` |  |  |
-| `len` | `size_t` |  |  |
+| `code` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+| `remove` | `int` |  |  |
 
-**Returns:** `int`
+> **Inherited:** Documentation from [`child_user_css`](#child_user_css) (src/tab_internal.h:457).
 
-> **Inherited:** Documentation from [`child_user_css`](#child_user_css) (src/tab_internal.h:454).
-
-*Calls:* [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_get`](include.json_lite.h.md#jsl_get), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`css_defang_origin`](src.css_atrule.c.md#css_defang_origin), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`css_defang_origin`](src.css_atrule.c.md#css_defang_origin), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -205,7 +201,7 @@ Returns 1 when data was such a message (taken or refused), 0 otherwise.
 
 ### `child_js_flush`
 
-`function` | [src/tab_child_css.c:429](../../src/tab_child_css.c#L429)
+`function` | [src/tab_child_css.c:475](../../src/tab_child_css.c#L475)
 
 ```c
 void child_js_flush(child_state *cs)
@@ -221,7 +217,7 @@ Call before deriving a view.
 |---|---|---|---|
 | `cs` | `child_state *` |  |  |
 
-> **Inherited:** Documentation from [`child_js_flush`](#child_js_flush) (src/tab_internal.h:451).
+> **Inherited:** Documentation from [`child_js_flush`](#child_js_flush) (src/tab_internal.h:454).
 
 *Calls:* [`jad_take`](src.js_adopt.c.md#jad_take)
 
@@ -240,5 +236,21 @@ Call before deriving a view.
 ```
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+---
+
+<a id="tab_ext_path_cap"></a>
+
+### `TAB_EXT_PATH_CAP`
+
+`macro` | [src/tab_child_css.c:320](../../src/tab_child_css.c#L320)
+
+```c
+#define TAB_EXT_PATH_CAP
+```
+
+Script of the page's own origin may read a sheet it could have fetched as text (CSSOM 6.6.1).
+
+*Calls:* [`lks_keep_source`](include.link_sheets.h.md#lks_keep_source), [`rqm_origin_of`](include.req_meta.h.md#rqm_origin_of)
 
 ---

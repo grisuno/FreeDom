@@ -1,12 +1,12 @@
 # `include/css_index.h`
 
-> Source: [include/css_index.h:1](../../include/css_index.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
+> Source: [include/css_index.h:1](../../include/css_index.h#L1) | language `h` | coverage 44.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`cix_entry`](#cix_entry), [`cix_index`](#cix_index)
 - **Type Aliases:** [`key`](#key)
-- **Functions:** [`cix_build`](#cix_build), [`cix_build_ptrs`](#cix_build_ptrs), [`cix_free`](#cix_free), [`index`](#index)
+- **Functions:** [`selector`](#selector), [`cix_build`](#cix_build), [`cix_build_ptrs`](#cix_build_ptrs), [`cix_free`](#cix_free), [`index`](#index)
 
 ## Type Diagram
 
@@ -27,7 +27,7 @@ classDiagram
 
 ### `cix_entry`
 
-`struct` | [include/css_index.h:18](../../include/css_index.h#L18)
+`struct` | [include/css_index.h:19](../../include/css_index.h#L19)
 
 ```c
 typedef struct cix_entry
@@ -39,7 +39,7 @@ typedef struct cix_entry
 
 ### `cix_index`
 
-`struct` | [include/css_index.h:23](../../include/css_index.h#L23)
+`struct` | [include/css_index.h:27](../../include/css_index.h#L27)
 
 ```c
 typedef struct cix_index
@@ -53,7 +53,7 @@ typedef struct cix_index
 
 ### `key`
 
-`type_alias` | [include/css_index.h:17](../../include/css_index.h#L17)
+`type_alias` | [include/css_index.h:18](../../include/css_index.h#L18)
 
 ```c
 typedef struct cix_entry { uint64_t key;
@@ -65,11 +65,33 @@ include <stddef.h> include <stdint.h>
 
 ## Functions
 
+<a id="selector"></a>
+
+### `selector`
+
+`function` | [include/css_index.h:5](../../include/css_index.h#L5)
+
+```c
+* selective simple selector (id, else first class, else tag, else universal). * cix_candidates returns, in ascending document order and without duplicates, * every selector that CAN match an element (
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `class` | `else first` |  |  |
+| `tag` | `else` |  |  |
+| `universal` | `else` |  |  |
+
+**Returns:** `* selective simple`
+
+---
+
 <a id="cix_build"></a>
 
 ### `cix_build`
 
-`function` | [include/css_index.h:34](../../include/css_index.h#L34)
+`function` | [include/css_index.h:38](../../include/css_index.h#L38)
 
 ```c
 void cix_build(const css_sel *sels, size_t n, cix_index *idx);
@@ -93,7 +115,7 @@ On OOM leaves *idx invalid (valid == 0).
 
 ### `cix_build_ptrs`
 
-`function` | [include/css_index.h:37](../../include/css_index.h#L37)
+`function` | [include/css_index.h:41](../../include/css_index.h#L41)
 
 ```c
 void cix_build_ptrs(css_sel *const *sels, size_t n, cix_index *idx);
@@ -115,7 +137,7 @@ Same over a table of pointers (a sheet keeps its selectors compact, one allocati
 
 ### `cix_free`
 
-`function` | [include/css_index.h:40](../../include/css_index.h#L40)
+`function` | [include/css_index.h:44](../../include/css_index.h#L44)
 
 ```c
 void cix_free(cix_index *idx);
@@ -137,7 +159,7 @@ Leaves it invalid.
 
 ### `index`
 
-`function` | [include/css_index.h:44](../../include/css_index.h#L44)
+`function` | [include/css_index.h:48](../../include/css_index.h#L48)
 
 ```c
 * index (the caller then scans linearly). */ size_t cix_candidates(const cix_index *idx, const css_element *el, uint32_t **buf, size_t *cap);

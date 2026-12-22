@@ -7,6 +7,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "page_view_internal.h"
+#include "flat_tree.h"
 #include "webfont.h"
 #include "css_import.h"
 #include "style_set.h"
@@ -136,6 +137,7 @@ static void run_init_common(pv_run *r) {
     r->img_w = -1;
     r->img_h = -1;
     r->img_h_css = 0;
+    r->img_strut = 0;
     r->img_inline = 0;
     r->img_lazy = 0;
     r->bold = 0;
@@ -164,10 +166,13 @@ static void run_init_common(pv_run *r) {
     r->text_indent = PV_LEN_UNSET;
     r->white_space = 0;
     r->text_balance = 0;
+    r->unselectable = 0;
     r->tab_size = 0;
     r->direction = 0;
     r->font_variant = 0;
     r->list_style_pos = 0;
+    r->marker_len = 0;
+    r->marker_rgb = -1;
     r->text_overflow = 0;
     r->word_break = 0;
     r->visibility = 0;
@@ -239,6 +244,8 @@ static void run_init_common(pv_run *r) {
     r->ph_color = PV_PH_THEME;
     r->ctl_cols = 0; r->ctl_rows = 0;
     r->ctl_bare = 0;
+    r->ctl_dark = 0;
+    r->ctl_lock = 0;
     r->bg_inline = 0;
     r->input_type = 0;
     r->name = NULL;
@@ -405,6 +412,7 @@ pv_status pv_append(pv_view *v, pv_kind kind, int heading, int block_break,
     r->img_w = -1;
     r->img_h = -1;
     r->img_h_css = 0;
+    r->img_strut = 0;
     return PV_OK;
 }
 
@@ -619,6 +627,7 @@ void pv_set_text_ext(pv_view *v, const pv_text_ext *e) {
     r->text_indent = e->text_indent;
     r->white_space = e->white_space;
     r->text_balance = (e->text_balance == 1);
+    r->unselectable = (e->user_select == CSS_US_NONE);
     r->text_overflow = e->text_overflow;
     r->word_break = e->word_break;
     r->visibility = e->visibility;
@@ -947,6 +956,7 @@ void pv_free(pv_view *v) {
     free(v->boxes);
     free(v->conts);
     pv_canvas_clear(v);
+    dr_clear(&v->data);
     pv_links_clear(&v->links);
     free(v);
 }
@@ -1040,8 +1050,12 @@ void list_marker(int ordered, const lxb_dom_node_t *li, int list_style,
         case CSS_LS_UPPER_ROMAN: roman_marker(ord, 1, out, cap); return;
         default: break;  /* unset: UA default below */
     }
-    if (ordered && li != NULL) snprintf(out, cap, "%d. ", ord);
-    else                       snprintf(out, cap, "\xE2\x80\xA2 ");
+    if (ordered && li != NULL) { snprintf(out, cap, "%d. ", ord); return; }
+    /* UA sheet (HTML 15.3.7): disc, circle inside one more list, square from there on. */
+    int depth = 0;
+    for (const lxb_dom_node_t *p = li; p != NULL && depth < 3; p = p->parent)
+        if (p->local_name == LXB_TAG_UL || p->local_name == LXB_TAG_OL || p->local_name == LXB_TAG_MENU) ++depth;
+    snprintf(out, cap, "%s ", depth <= 1 ? "\xE2\x80\xA2" : depth == 2 ? "\xE2\x97\xA6" : "\xE2\x96\xAA");
 }
 
 /* The table role of an element: its computed `display` when that names one, else the
@@ -1067,11 +1081,15 @@ bx_table_role node_table_role(const lxb_dom_node_t *n, const pv_flow_reg *fr) {
     return bx_table_role_of(tagp, d);
 }
 
-/* Nearest ancestor of n (up to base) that is a table box, or NULL. */
+/* The table box around n (up to base), or NULL. A cell inside another cell with no table between them is
+ * not of the outer table: it makes an anonymous one of its own (CSS 2.1 17.2.1). */
 const lxb_dom_node_t *nearest_table(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                                            const pv_flow_reg *fr) {
+    int is_cell = node_table_role(n, fr) == BX_TROLE_CELL;
     for (const lxb_dom_node_t *p = n->parent; p != NULL; p = p->parent) {
-        if (node_table_role(p, fr) == BX_TROLE_TABLE) return p;
+        int role = node_table_role(p, fr);
+        if (role == BX_TROLE_TABLE) return p;
+        if (is_cell && role == BX_TROLE_CELL) return NULL;
         /* `table{display:block}` blockifies the element, but its rows and cells still
          * form an anonymous table (CSS 2.1 17.2.1): the element is the table's identity. */
         if (p->type == LXB_DOM_NODE_TYPE_ELEMENT &&
@@ -1189,6 +1207,12 @@ static const lxb_dom_node_t *table_next_row(const lxb_dom_node_t *table,
     return NULL;
 }
 
+/* Cells written straight inside a table that has no row at all share ONE anonymous row (CSS 2.1
+ * 17.2.1), which the table itself then stands for. */
+static int table_is_its_row(const lxb_dom_node_t *table, const pv_flow_reg *fr) {
+    return node_table_role(table, fr) == BX_TROLE_TABLE && table_next_row(table, NULL, fr) == NULL;
+}
+
 /* The 0-based (row, column) a cell occupies in its table: the row's ordinal among the
  * table's rows and the sum of the colspans of the cells before it in that row. rowspan does
  * not shift later rows (spec/table_layout.md, out of scope). Returns 0 with both outputs
@@ -1202,9 +1226,10 @@ int table_cell_pos(pv_flow_reg *fr, const lxb_dom_node_t *table,
         return 1;
     }
     const lxb_dom_node_t *rown = cell->parent;
-    if (rown == NULL || node_table_role(rown, fr) != BX_TROLE_ROW) return 0;
-    int idx = -1;
-    if (fr->pos != NULL) {
+    int anon = (rown == table && table_is_its_row(table, fr));
+    if (rown == NULL || (!anon && node_table_role(rown, fr) != BX_TROLE_ROW)) return 0;
+    int idx = anon ? 0 : -1;
+    if (!anon && fr->pos != NULL) {
         if (!pv_ptrmap_get(fr->pos, table, &v)) {
             int i = 0;
             for (const lxb_dom_node_t *r = table_next_row(table, NULL, fr); r != NULL;
@@ -1235,9 +1260,9 @@ int table_cell_pos(pv_flow_reg *fr, const lxb_dom_node_t *table,
 }
 
 /* Nonzero when flattening the cell to one text run would lose structure: it holds a
- * line break, a replaced element or control, a block, or text beside its one link
+ * line break, a replaced element or control, a block, a cell of its own, or text beside its one link
  * (the collected run would make the whole cell the link). Bounded by the subtree. */
-static int cell_is_rich(const lxb_dom_node_t *cell) {
+static int cell_is_rich(const lxb_dom_node_t *cell, const pv_flow_reg *fr) {
     for (lxb_dom_node_t *k = cell->first_child; k != NULL; k = node_next(k, cell)) {
         if (k->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
         lxb_tag_id_t t = node_tag(k);
@@ -1249,7 +1274,7 @@ static int cell_is_rich(const lxb_dom_node_t *cell) {
             default:
                 break;
         }
-        if (is_block_tag(t)) return 1;
+        if (is_block_tag(t) || node_table_role(k, fr) == BX_TROLE_CELL) return 1;
         if (t == LXB_TAG_A) {
             size_t hl = 0;
             const lxb_char_t *h = lxb_dom_element_get_attribute(
@@ -1264,10 +1289,44 @@ static int cell_is_rich(const lxb_dom_node_t *cell) {
 static unsigned cell_kind(pv_flow_reg *fr, const lxb_dom_node_t *cell) {
     if (fr->kind_cell == cell) return fr->kind;
     unsigned k = cell_has_nested_table(cell, fr) ? PV_CELL_NESTED : 0u;
-    if (k == 0u && cell_is_rich(cell)) k = PV_CELL_RICH;
+    /* A lone `display: table-cell` has no grid to be collected into: it flows like any block, so its
+     * text stays in the flex/grid item, and keeps the inherited context, of what encloses it. */
+    if (k == 0u && (cell_is_rich(cell, fr) || nearest_table(cell, NULL, fr) == NULL)) k = PV_CELL_RICH;
     fr->kind_cell = cell;
     fr->kind = (unsigned char)k;
     return k;
+}
+
+/* The vertical-align a table element settles for the cells inside it: its author style, else its
+ * `valign` attribute (a presentational hint). CSS_AK_UNSET when it says nothing. */
+static int own_cell_align(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache) {
+    lxb_dom_element_t *el = lxb_dom_interface_element((lxb_dom_node_t *)n);
+    switch (cached_element_style_ref(el, sheet, cache)->valign) {
+        case CSS_VA_UNSET:  break;
+        case CSS_VA_MIDDLE: return CSS_AK_CENTER;
+        case CSS_VA_BOTTOM: return CSS_AK_END;
+        default:            return CSS_AK_START;
+    }
+    size_t len = 0;
+    const char *v = (const char *)lxb_dom_element_get_attribute(el, (const lxb_char_t *)"valign", 6, &len);
+    return ph_parse_valign(v, len);
+}
+
+/* Where a cell's content sits when its row is taller (CSS 2.1 17.5.3), as a css_align_kw. An HTML cell
+ * inherits from its row and its row group, which the UA sheet makes `middle`; a cell made by `display`
+ * alone starts at `baseline`, laid out here as the top. spec/table_layout.md 7. */
+int cell_content_align(const lxb_dom_node_t *cell, const css_sheet *sheet, pv_style_cache *cache) {
+    int a = own_cell_align(cell, sheet, cache);
+    lxb_tag_id_t t = node_tag(cell);
+    if (a != CSS_AK_UNSET) return a;
+    if (t != LXB_TAG_TD && t != LXB_TAG_TH) return CSS_AK_START;
+    for (const lxb_dom_node_t *p = cell->parent; p != NULL && p->type == LXB_DOM_NODE_TYPE_ELEMENT; p = p->parent) {
+        lxb_tag_id_t pt = node_tag(p);
+        if (pt != LXB_TAG_TR && pt != LXB_TAG_TBODY && pt != LXB_TAG_THEAD && pt != LXB_TAG_TFOOT) break;
+        a = own_cell_align(p, sheet, cache);
+        if (a != CSS_AK_UNSET) return a;
+    }
+    return CSS_AK_CENTER;
 }
 
 /* A cell whose content is walked (rich or holding a nested table) rather than collected into one run:
@@ -1313,8 +1372,10 @@ int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr) {
 
 static int table_columns_scan(const lxb_dom_node_t *table, const pv_flow_reg *fr) {
     int maxc = 1;
-    for (lxb_dom_node_t *n = table->first_child; n != NULL; n = node_next(n, table)) {
-        if (node_table_role(n, fr) != BX_TROLE_ROW) continue;
+    int anon = table_is_its_row(table, fr);
+    for (const lxb_dom_node_t *n = anon ? table : table->first_child; n != NULL;
+         n = anon ? NULL : node_next((lxb_dom_node_t *)n, table)) {
+        if (!anon && node_table_role(n, fr) != BX_TROLE_ROW) continue;
         int c = 0;
         for (const lxb_dom_node_t *k = n->first_child; k != NULL; k = k->next) {
             if (node_table_role(k, fr) != BX_TROLE_CELL) continue;
@@ -1425,7 +1486,7 @@ static char *collect_style_text(lxb_dom_node_t *root, size_t *outlen) {
     *outlen = 0;
     size_t ns = 0;
     for (lxb_dom_node_t *n = root; n != NULL; n = node_next(n, root))
-        if (n->type == LXB_DOM_NODE_TYPE_ELEMENT && node_tag(n) == LXB_TAG_STYLE) ++ns;
+        if (n->type == LXB_DOM_NODE_TYPE_ELEMENT && node_tag(n) == LXB_TAG_STYLE && !ft_sheet_off(n)) ++ns;
     if (ns == 0) return NULL;
     lxb_dom_node_t **nodes = (lxb_dom_node_t **)calloc(ns, sizeof *nodes);
     const char **txt = (const char **)calloc(ns, sizeof *txt);
@@ -1436,7 +1497,7 @@ static char *collect_style_text(lxb_dom_node_t *root, size_t *outlen) {
     if (nodes == NULL || txt == NULL || tl == NULL || keep == NULL) goto done;
     size_t k = 0;
     for (lxb_dom_node_t *n = root; n != NULL && k < ns; n = node_next(n, root)) {
-        if (n->type != LXB_DOM_NODE_TYPE_ELEMENT || node_tag(n) != LXB_TAG_STYLE) continue;
+        if (n->type != LXB_DOM_NODE_TYPE_ELEMENT || node_tag(n) != LXB_TAG_STYLE || ft_sheet_off(n)) continue;
         nodes[k] = n;
         size_t ml = 0;
         /* Equal texts under different media are different sheets: never compared. */
@@ -1473,32 +1534,49 @@ done:
  * the page would show no content at all. Stylesheet-level display:none is still
  * honored regardless of JS state — that is an author's structural choice.
  * js_enabled == 1 means full JS; the page is expected to toggle its own tabs. */
+static int hides_itself(const lxb_dom_node_t *p, const css_sheet *sheet, pv_style_cache *style_cache) {
+    lxb_dom_element_t *el = lxb_dom_interface_element((lxb_dom_node_t *)p);
+    int disp = cached_element_style_ref(el, sheet, style_cache)->display;
+    if (disp == CSS_DISP_NONE) return 1;
+    /* Engine mark (js_dom_ext __shSync): a shadow host's light child whose slot is absent or
+     * hidden is not rendered. */
+    if (lxb_dom_element_has_attribute(el, (const lxb_char_t *)"data-fzu", 8)) return 1;
+    if (disp != CSS_DISP_UNSET) return 0;
+    /* HTML Rendering 15.3.1: `[hidden]{display:none}` is a UA rule, so an author `display` on the
+     * element wins over it -- and it is structure, so it holds with author CSS off too. */
+    if (lxb_dom_element_has_attribute(el, (const lxb_char_t *)"hidden", 6)) return 1;
+    /* Same section: `dialog:not([open]){display:none}`. */
+    return lxb_dom_element_tag_id(el) == LXB_TAG_DIALOG &&
+           !lxb_dom_element_has_attribute(el, (const lxb_char_t *)"open", 4);
+}
+
+/* The verdict is the element's own or its parent's, so it is kept per element: the walk stops at
+ * the first ancestor already answered, and the elements below it take the same answer. */
 int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                              const css_sheet *sheet, pv_style_cache *style_cache,
                              int js_enabled) {
     (void)js_enabled;
-    for (const lxb_dom_node_t *p = n; p != NULL; p = p->parent) {
+    pv_ptrmap *memo = style_cache != NULL ? &style_cache->hidden : NULL;
+    if (memo != NULL && style_cache->hidden_base != base) {
+        pv_ptrmap_free(memo);
+        style_cache->hidden_base = base;
+    }
+    int hidden = 0;
+    const lxb_dom_node_t *p = n;
+    for (; p != NULL; p = p->parent) {
         if (p->type == LXB_DOM_NODE_TYPE_ELEMENT) {
-            lxb_dom_element_t *el = lxb_dom_interface_element((lxb_dom_node_t *)p);
-            int disp = cached_element_style_ref(el, sheet, style_cache)->display;
-            if (disp == CSS_DISP_NONE) return 1;
-            /* Engine mark (js_dom_ext __shSync): a shadow host's light child whose slot is absent or
-             * hidden is not rendered. */
-            if (lxb_dom_element_has_attribute(el, (const lxb_char_t *)"data-fzu", 8)) return 1;
-            /* HTML Rendering 15.3.1: `[hidden]{display:none}` is a UA rule, so
-             * an author `display` on the element wins over it -- and it is
-             * structure, so it holds with author CSS off too. */
-            if (disp == CSS_DISP_UNSET &&
-                lxb_dom_element_has_attribute(el, (const lxb_char_t *)"hidden", 6))
-                return 1;
-            /* Same section: `dialog:not([open]){display:none}`. */
-            if (disp == CSS_DISP_UNSET && lxb_dom_element_tag_id(el) == LXB_TAG_DIALOG &&
-                !lxb_dom_element_has_attribute(el, (const lxb_char_t *)"open", 4))
-                return 1;
+            if (memo != NULL && pv_ptrmap_get(memo, p, &hidden)) break;
+            hidden = hides_itself(p, sheet, style_cache);
+            if (hidden) break;
         }
         if (p == base) break;
     }
-    return 0;
+    if (memo == NULL) return hidden;
+    for (const lxb_dom_node_t *q = n; q != NULL; q = q->parent) {
+        if (q->type == LXB_DOM_NODE_TYPE_ELEMENT) pv_ptrmap_put(memo, q, hidden);
+        if (q == p) break;
+    }
+    return hidden;
 }
 
 /* Nonzero if n or any ancestor up to base is page boilerplate (<nav>/<header>/
@@ -1618,11 +1696,11 @@ void annotate_replaced_run(pv_view *v, pv_container_reg *reg,
  * the layer order). */
 static const char PV_UA_CSS[] =
     "@layer " CSS_UA_LAYER "{"
-    "button{display:inline-block;color:#000;text-align:center}"
+    "button{display:inline-block;color:#000001;text-align:center}"
     /* HTML Rendering 15.5.1: a control starts from its own font, not the page's. */
     "button,input,select,textarea{font:400 13.3333px sans-serif;letter-spacing:normal;"
     "word-spacing:normal;text-transform:none}"
-    "input,select,textarea{color:#000;text-align:left}"
+    "input,select,textarea{color:#000001;text-align:left}"
     "input[type=checkbox]{margin:3px 3px 3px 4px}input[type=radio]{margin:3px 3px 0 5px}"
     "textarea{font-family:monospace;font-size:12px}"
     /* HTML Rendering 15.3.4: the phrasing-content faces. */
@@ -1635,19 +1713,37 @@ static const char PV_UA_CSS[] =
     "sub{vertical-align:sub}sup{vertical-align:super}"
     "hr{display:block;border:1px inset;margin:0.5em auto;color:#808080}"
     /* Firefox's UA link colour. Only :link: with no history there is no :visited. */
-    "a:link,area:link{color:#0000ee}"
+    "a:link,area:link{color:#0000ef}"
     "abbr[title],acronym[title]{text-decoration:underline dotted}"
     "}\n";
 
+/* HTML Rendering 15.3.4. Only for a document that has a <q>: a sheet with quote content makes the
+ * generated-content pass walk the whole tree. */
+static const char PV_UA_Q_CSS[] =
+    "@layer " CSS_UA_LAYER "{q::before{content:open-quote}q::after{content:close-quote}}\n";
+
+static int tree_has_q(const lxb_dom_node_t *root) {
+    for (const lxb_dom_node_t *n = root; n != NULL;) {
+        if (node_tag(n) == LXB_TAG_Q) return 1;
+        if (n->first_child != NULL) { n = n->first_child; continue; }
+        while (n != root && n->next == NULL) n = n->parent;
+        if (n == root) break;
+        n = n->next;
+    }
+    return 0;
+}
+
 /* Returns a fresh "UA + text" buffer (NUL-terminated) and updates *len, or NULL
  * on OOM (the caller keeps the author text alone: no UA face, never a failure). */
-static char *prepend_ua_css(const char *text, size_t *len) {
-    size_t ul = sizeof PV_UA_CSS - 1;
+static char *prepend_ua_css(const char *text, size_t *len, int has_q) {
+    size_t ul = sizeof PV_UA_CSS - 1, ql = has_q ? sizeof PV_UA_Q_CSS - 1 : 0;
     size_t tl = (text != NULL) ? *len : 0;
     if (tl > PV_MAX_STYLE_BYTES) tl = PV_MAX_STYLE_BYTES;
-    char *out = (char *)malloc(ul + tl + 1);
+    char *out = (char *)malloc(ul + ql + tl + 1);
     if (out == NULL) return NULL;
     memcpy(out, PV_UA_CSS, ul);
+    memcpy(out + ul, PV_UA_Q_CSS, ql);
+    ul += ql;
     if (tl != 0) memcpy(out + ul, text, tl);
     out[ul + tl] = '\0';
     *len = ul + tl;
@@ -1693,7 +1789,19 @@ static void append_after(char **text, size_t *len, const char *tail, size_t tl) 
     *text = g;
 }
 
-char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
+/* text (owned) with its long data: images named by references kept in refs (spec/data_refs.md); refs ==
+ * NULL drops them, for a caller that paints nothing but must parse the very same text. */
+static char *lift_data(dr_table *refs, char *text, size_t *len) {
+    dr_table none = { 0 };
+    char *out = (text != NULL) ? dr_lift(refs != NULL ? refs : &none, text, *len, len) : NULL;
+    dr_clear(&none);
+    if (out == NULL) return text;
+    free(text);
+    return out;
+}
+
+/* The page's whole CSS text: the external sheets, the <style> ones, then the adopted. */
+char *collect_page_css(dr_table *refs, lxb_dom_node_t *root, const char *extern_css,
                               size_t extern_len, size_t *outlen) {
     size_t style_len = 0;
     char *style_text = collect_style_text(root, &style_len);
@@ -1718,99 +1826,13 @@ char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
         }
     }
     append_after(&style_text, &style_len, tail, tail_len);
+    style_text = lift_data(refs, style_text, &style_len);
     /* The UA layer goes FIRST of everything, external sheets included: a layer's
      * rank is the order of its first declaration. */
-    char *ua = prepend_ua_css(style_text, &style_len);
+    char *ua = prepend_ua_css(style_text, &style_len, tree_has_q(root));
     if (ua != NULL) { free(style_text); style_text = ua; }
     *outlen = style_len;
     return style_text;
-}
-
-static const char *pv_cnt_attr(void *ctx, const char *name) {
-    pv_cnt_attr_ctx *c = (pv_cnt_attr_ctx *)ctx;
-    size_t vl = 0;
-    const lxb_char_t *v = lxb_dom_element_get_attribute(c->el, (const lxb_char_t *)name,
-                                                        strlen(name), &vl);
-    if (v == NULL) return NULL;
-    if (vl >= sizeof c->val) vl = sizeof c->val - 1;
-    memcpy(c->val, v, vl);
-    c->val[vl] = '\0';
-    return c->val;
-}
-
-/* Replaces `field` (CSS_URL_MAX bytes) by its resolved text when it holds a marker. */
-static void pv_cnt_resolve_field(const cnt_state *st, lxb_dom_element_t *el, char *field) {
-    if (!cnt_is_marker(field)) return;
-    char out[CSS_URL_MAX];
-    pv_cnt_attr_ctx ctx = { el, { 0 } };
-    cnt_resolve(st, field, pv_cnt_attr, &ctx, out, sizeof out);
-    memcpy(field, out, sizeof out);
-}
-
-/* Element entry: its own counter operations, then its ::before's, then the resolution of
- * the generated text. Returns 0 for display:none (no box, so no counter effects and no
- * descent), 1 otherwise. */
-static int pv_cnt_enter(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
-                        pv_style_cache *cache) {
-    lxb_dom_element_t *el = lxb_dom_interface_element(n);
-    const css_style *cs = cached_element_style_ref(el, sheet, cache);
-    if (cs->display == CSS_DISP_NONE) return 0;
-    cnt_reset(st, depth, cs->cnt_reset, cs->cnt_reset_n);
-    cnt_increment(st, depth, cs->cnt_inc, cs->cnt_inc_n);
-    cnt_set(st, depth, cs->cnt_set, cs->cnt_set_n);
-    int before = cs->content_before_on, own = cs->content_on;
-    if (before) {
-        css_style bps = cached_pseudo_style(el, sheet, cache, CSS_PSEUDO_BEFORE);
-        cnt_reset(st, depth + 1, bps.cnt_reset, bps.cnt_reset_n);
-        cnt_increment(st, depth + 1, bps.cnt_inc, bps.cnt_inc_n);
-        cnt_set(st, depth + 1, bps.cnt_set, bps.cnt_set_n);
-    }
-    if (before || own) {
-        /* Re-read the entry: asking for the pseudo style may have grown (and retired)
-         * the block the first pointer pointed into. */
-        css_style *w = (css_style *)cached_element_style_ref(el, sheet, cache);
-        pv_cnt_resolve_field(st, el, w->content_before_str);
-        pv_cnt_resolve_field(st, el, w->content_str);
-    }
-    return 1;
-}
-
-/* Element exit (its children are done): its ::after. */
-static void pv_cnt_exit(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
-                        pv_style_cache *cache) {
-    lxb_dom_element_t *el = lxb_dom_interface_element(n);
-    const css_style *cs = cached_element_style_ref(el, sheet, cache);
-    if (cs->display == CSS_DISP_NONE || !cs->content_after_on) return;
-    css_style aps = cached_pseudo_style(el, sheet, cache, CSS_PSEUDO_AFTER);
-    cnt_reset(st, depth + 1, aps.cnt_reset, aps.cnt_reset_n);
-    cnt_increment(st, depth + 1, aps.cnt_inc, aps.cnt_inc_n);
-    cnt_set(st, depth + 1, aps.cnt_set, aps.cnt_set_n);
-    css_style *w = (css_style *)cached_element_style_ref(el, sheet, cache);
-    pv_cnt_resolve_field(st, el, w->content_after_str);
-}
-
-void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache) {
-    if (!css_sheet_uses_counters(sheet)) return;
-    cnt_state *st = cnt_state_new();
-    if (st == NULL) return;
-    int depth = 0;
-    int enter = 1;
-    lxb_dom_node_t *n = root;
-    while (n != NULL) {
-        int is_el = (n->type == LXB_DOM_NODE_TYPE_ELEMENT);
-        if (enter) {
-            int descend = is_el ? pv_cnt_enter(st, n, depth, sheet, cache) : 1;
-            if (descend && n->first_child != NULL) { n = n->first_child; ++depth; continue; }
-        }
-        if (is_el) pv_cnt_exit(st, n, depth, sheet, cache);
-        if (n == root) break;
-        if (n->next != NULL) { n = n->next; enter = 1; continue; }
-        n = n->parent;
-        --depth;
-        cnt_leave(st, depth + 1);
-        enter = 0;
-    }
-    cnt_state_free(st);
 }
 
 pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,
@@ -1892,7 +1914,7 @@ pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
     if (root == NULL) return PV_OK;  /* empty document: nothing was dropped */
 
     size_t style_len = 0;
-    char *style_text = collect_page_css(root, extern_css, extern_len, &style_len);
+    char *style_text = collect_page_css(NULL, root, extern_css, extern_len, &style_len);
 
     int media_w = (viewport_w > 0) ? PV_VIEWPORT_W(viewport_w) : CSS_MEDIA_DEFAULT_WIDTH;
     pv_root_els roots = find_root_els(root);
@@ -1924,9 +1946,13 @@ pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
     if (root == NULL) return NULL;
     pv_computed *pc = (pv_computed *)calloc(1, sizeof *pc);
     if (pc == NULL) return NULL;
-    pc->sheet_ref = acquire_page_sheet(root, extern_css, extern_len, prefers_dark,
+    pc->sheet_ref = acquire_page_sheet(&pc->refs, root, extern_css, extern_len, prefers_dark,
                                        viewport_w, sheets);
     pc->sheet = shc_css(pc->sheet_ref);
+    pv_style_cache sc = { 0 };
+    pv_scheme_init(&sc, root, prefers_dark);
+    pc->prefers_dark = sc.prefers_dark;
+    pc->page_scheme = sc.page_scheme;
     return pc;
 }
 
@@ -1951,6 +1977,8 @@ int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
     if (node->type != LXB_DOM_NODE_TYPE_ELEMENT) return -1;
     pv_style_cache cache;
     if (pv_style_cache_init(&cache) != 0) return -1;
+    cache.prefers_dark = pc->prefers_dark;
+    cache.page_scheme = pc->page_scheme;
     lxb_dom_element_t *el = lxb_dom_interface_element((lxb_dom_node_t *)node);
     *st = cached_element_style(el, pc->sheet, &cache);
     if (font_px != NULL) {
@@ -1977,8 +2005,23 @@ int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
     return 0;
 }
 
+int pv_computed_var(pv_computed *pc, const void *native_el, const char *name, char *out, size_t cap) {
+    if (out == NULL || cap == 0) return -1;
+    out[0] = '\0';
+    const lxb_dom_node_t *node = (const lxb_dom_node_t *)native_el;
+    pv_style_cache cache;
+    if (pc == NULL || node == NULL || name == NULL || node->type != LXB_DOM_NODE_TYPE_ELEMENT ||
+        pv_style_cache_init(&cache) != 0) return -1;
+    (void)cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)node), pc->sheet, &cache);
+    char value[CVR_VALUE_MAX];
+    int ok = css_custom_value(pc->sheet, pv_cached_vars(&cache, node), name, value, sizeof value);
+    pv_style_cache_free(&cache);
+    return ok ? dr_expand(&pc->refs, value, out, cap) : 0;
+}
+
 void pv_computed_free(pv_computed *pc) {
     if (pc == NULL) return;
     shc_release(pc->sheet_ref);
+    dr_clear(&pc->refs);
     free(pc);
 }

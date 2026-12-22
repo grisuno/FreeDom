@@ -1,12 +1,12 @@
 # `include/webext.h`
 
-> Source: [include/webext.h:1](../../include/webext.h#L1) | language `h` | coverage 44.7% | [API index](../index.md)
+> Source: [include/webext.h:1](../../include/webext.h#L1) | language `h` | coverage 46.3% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`wx_list`](#wx_list), [`wx_cscript`](#wx_cscript), [`wx_manifest`](#wx_manifest), [`wx_buf`](#wx_buf), [`wx_item`](#wx_item)
 - **Type Aliases:** [`exclude_globs`](#exclude_globs), [`manifest_version`](#manifest_version), [`kind`](#kind)
-- **Functions:** [`wx_manifest_free`](#wx_manifest_free), [`wx_ext_url`](#wx_ext_url), [`wx_path_ok`](#wx_path_ok), [`wx_match_pattern`](#wx_match_pattern), [`wx_glob`](#wx_glob), [`wx_cscript_applies`](#wx_cscript_applies), [`wx_i18n_expand`](#wx_i18n_expand), [`wx_buf_init`](#wx_buf_init), [`wx_buf_add`](#wx_buf_add), [`wx_buf_mark`](#wx_buf_mark), [`wx_buf_rollback`](#wx_buf_rollback), [`wx_buf_take`](#wx_buf_take), [`wx_buf_free`](#wx_buf_free), [`wx_bundle_ext_mask`](#wx_bundle_ext_mask), [`inconsistency`](#inconsistency), [`global`](#global), [`wx_js_program_ch`](#wx_js_program_ch)
+- **Functions:** [`wx_manifest_free`](#wx_manifest_free), [`wx_ext_url`](#wx_ext_url), [`wx_path_ok`](#wx_path_ok), [`wx_match_pattern`](#wx_match_pattern), [`wx_glob`](#wx_glob), [`wx_cscript_applies`](#wx_cscript_applies), [`wx_i18n_expand`](#wx_i18n_expand), [`wx_buf_init`](#wx_buf_init), [`wx_buf_add`](#wx_buf_add), [`wx_buf_mark`](#wx_buf_mark), [`wx_buf_rollback`](#wx_buf_rollback), [`wx_buf_take`](#wx_buf_take), [`wx_buf_free`](#wx_buf_free), [`wx_empty_bundle`](#wx_empty_bundle), [`wx_bundle_ext_mask`](#wx_bundle_ext_mask), [`inconsistency`](#inconsistency), [`page`](#page), [`wx_js_world`](#wx_js_world), [`chan`](#chan), [`wx_js_program_ch`](#wx_js_program_ch)
 - **Macros:** [`WX_MAX_MANIFEST`](#wx_max_manifest), [`WX_MAX_SCRIPTS`](#wx_max_scripts), [`WX_MAX_PATTERNS`](#wx_max_patterns), [`WX_MAX_FILES`](#wx_max_files), [`WX_MAX_RULESETS`](#wx_max_rulesets), [`WX_MAX_DECLARED_RULESETS`](#wx_max_declared_rulesets), [`WX_MAX_FILE_BYTES`](#wx_max_file_bytes), [`WX_MAX_BUNDLE`](#wx_max_bundle), [`WX_MAX_ITEMS`](#wx_max_items), [`WX_MAX_EXTS`](#wx_max_exts), [`WX_MAX_TEXT_FIELD`](#wx_max_text_field), [`WX_URL_MAX`](#wx_url_max)
 
 ## Type Diagram
@@ -76,7 +76,7 @@ typedef struct wx_manifest
 
 ### `wx_buf`
 
-`struct` | [include/webext.h:108](../../include/webext.h#L108)
+`struct` | [include/webext.h:111](../../include/webext.h#L111)
 
 ```c
 typedef struct wx_buf
@@ -88,7 +88,7 @@ typedef struct wx_buf
 
 ### `wx_item`
 
-`struct` | [include/webext.h:132](../../include/webext.h#L132)
+`struct` | [include/webext.h:135](../../include/webext.h#L135)
 
 ```c
 typedef struct wx_item
@@ -128,7 +128,7 @@ typedef struct wx_manifest { int manifest_version;
 
 ### `kind`
 
-`type_alias` | [include/webext.h:131](../../include/webext.h#L131)
+`type_alias` | [include/webext.h:134](../../include/webext.h#L134)
 
 ```c
 typedef struct wx_item { wx_item_kind kind;
@@ -142,7 +142,7 @@ typedef struct wx_item { wx_item_kind kind;
 
 ### `wx_manifest_free`
 
-`function` | [include/webext.h:79](../../include/webext.h#L79)
+`function` | [include/webext.h:82](../../include/webext.h#L82)
 
 ```c
 void wx_manifest_free(wx_manifest *m);
@@ -156,7 +156,7 @@ Idempotent; leaves *m zeroed.
 |---|---|---|---|
 | `m` | `wx_manifest *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`xi_check`](src.ext_install.c.md#xi_check)
 
 ---
 
@@ -164,7 +164,7 @@ Idempotent; leaves *m zeroed.
 
 ### `wx_ext_url`
 
-`function` | [include/webext.h:84](../../include/webext.h#L84)
+`function` | [include/webext.h:87](../../include/webext.h#L87)
 
 ```c
 int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path_cap);
@@ -194,7 +194,7 @@ Splits moz-extension://<id>/<path>[?q][#f] (or chrome-extension://) into id and 
 
 ### `wx_path_ok`
 
-`function` | [include/webext.h:88](../../include/webext.h#L88)
+`function` | [include/webext.h:91](../../include/webext.h#L91)
 
 ```c
 int wx_path_ok(const char *rel);
@@ -212,7 +212,7 @@ A leading "./" is allowed.
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`zr_open`](src.zip_read.c.md#zr_open)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`XA_NO_ACCESS`](src.ext_api.c.md#xa_no_access), [`zr_open`](src.zip_read.c.md#zr_open)
 
 ---
 
@@ -220,7 +220,7 @@ A leading "./" is allowed.
 
 ### `wx_match_pattern`
 
-`function` | [include/webext.h:92](../../include/webext.h#L92)
+`function` | [include/webext.h:95](../../include/webext.h#L95)
 
 ```c
 int wx_match_pattern(const char *pattern, const char *url);
@@ -239,7 +239,7 @@ The URL's fragment is ignored.
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`wxs_host_allowed`](src.webext_store.c.md#wxs_host_allowed)
 
 ---
 
@@ -247,7 +247,7 @@ The URL's fragment is ignored.
 
 ### `wx_glob`
 
-`function` | [include/webext.h:95](../../include/webext.h#L95)
+`function` | [include/webext.h:98](../../include/webext.h#L98)
 
 ```c
 int wx_glob(const char *glob, const char *url);
@@ -274,7 +274,7 @@ Bounded work.
 
 ### `wx_cscript_applies`
 
-`function` | [include/webext.h:99](../../include/webext.h#L99)
+`function` | [include/webext.h:102](../../include/webext.h#L102)
 
 ```c
 int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);
@@ -300,7 +300,7 @@ int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);
 
 ### `wx_i18n_expand`
 
-`function` | [include/webext.h:104](../../include/webext.h#L104)
+`function` | [include/webext.h:107](../../include/webext.h#L107)
 
 ```c
 char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);
@@ -320,7 +320,7 @@ Returns a malloc'd string, or NULL on OOM / over WX_MAX_TEXT_FIELD. messages may
 
 **Returns:** `char *`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`xi_check`](src.ext_install.c.md#xi_check)
 
 ---
 
@@ -328,7 +328,7 @@ Returns a malloc'd string, or NULL on OOM / over WX_MAX_TEXT_FIELD. messages may
 
 ### `wx_buf_init`
 
-`function` | [include/webext.h:115](../../include/webext.h#L115)
+`function` | [include/webext.h:118](../../include/webext.h#L118)
 
 ```c
 void wx_buf_init(wx_buf *b);
@@ -350,7 +350,7 @@ Starts an empty bundle.
 
 ### `wx_buf_add`
 
-`function` | [include/webext.h:119](../../include/webext.h#L119)
+`function` | [include/webext.h:122](../../include/webext.h#L122)
 
 ```c
 int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);
@@ -379,7 +379,7 @@ Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MA
 
 ### `wx_buf_mark`
 
-`function` | [include/webext.h:123](../../include/webext.h#L123)
+`function` | [include/webext.h:126](../../include/webext.h#L126)
 
 ```c
 size_t wx_buf_mark(const wx_buf *b, uint32_t *count);
@@ -404,7 +404,7 @@ Size of the bundle as it stands (to roll back a partly added extension).
 
 ### `wx_buf_rollback`
 
-`function` | [include/webext.h:124](../../include/webext.h#L124)
+`function` | [include/webext.h:127](../../include/webext.h#L127)
 
 ```c
 void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);
@@ -426,7 +426,7 @@ void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);
 
 ### `wx_buf_take`
 
-`function` | [include/webext.h:128](../../include/webext.h#L128)
+`function` | [include/webext.h:131](../../include/webext.h#L131)
 
 ```c
 uint8_t *wx_buf_take(wx_buf *b, size_t *len);
@@ -453,7 +453,7 @@ NULL for an empty bundle or OOM. The buffer is reset either way.
 
 ### `wx_buf_free`
 
-`function` | [include/webext.h:130](../../include/webext.h#L130)
+`function` | [include/webext.h:133](../../include/webext.h#L133)
 
 ```c
 void wx_buf_free(wx_buf *b);
@@ -465,7 +465,31 @@ void wx_buf_free(wx_buf *b);
 |---|---|---|---|
 | `b` | `wx_buf *` |  |  |
 
-*Called by:* [`wxs_bg_bundle`](src.webext_store.c.md#wxs_bg_bundle), [`wxs_page_bundle`](src.webext_store.c.md#wxs_page_bundle)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`wxs_bg_bundle`](src.webext_store.c.md#wxs_bg_bundle), [`wxs_page_bundle`](src.webext_store.c.md#wxs_page_bundle)
+
+---
+
+<a id="wx_empty_bundle"></a>
+
+### `wx_empty_bundle`
+
+`function` | [include/webext.h:145](../../include/webext.h#L145)
+
+```c
+uint8_t *wx_empty_bundle(size_t *len);
+```
+
+A bundle with no item: nothing runs, but the page prepares for an injection later (js_world_prepare, spec/ext_inject.md). malloc'd; NULL on OOM.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `len` | `size_t *` |  |  |
+
+**Returns:** `uint8_t *`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`wxs_bundle_for`](src.webext_store.c.md#wxs_bundle_for)
 
 ---
 
@@ -473,7 +497,7 @@ void wx_buf_free(wx_buf *b);
 
 ### `wx_bundle_ext_mask`
 
-`function` | [include/webext.h:141](../../include/webext.h#L141)
+`function` | [include/webext.h:148](../../include/webext.h#L148)
 
 ```c
 uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);
@@ -496,7 +520,7 @@ The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anythin
 
 ### `inconsistency`
 
-`function` | [include/webext.h:144](../../include/webext.h#L144)
+`function` | [include/webext.h:151](../../include/webext.h#L151)
 
 ```c
 * inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same ext. */ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, s
@@ -512,23 +536,72 @@ The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anythin
 
 ---
 
-<a id="global"></a>
+<a id="page"></a>
 
-### `global`
+### `page`
 
-`function` | [include/webext.h:150](../../include/webext.h#L150)
+`function` | [include/webext.h:158](../../include/webext.h#L158)
 
 ```c
-* defines no global (spec/webext.md section 6). NULL when there is nothing to run, no META, * or on OOM. */ char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *
+* under that global of the page (js_ext.h: an identifier, taken and deleted);
 ```
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `section` | `spec/webext.md 6` |  |  |
+| `identifier` | `js_ext.h: an` |  |  |
+| `deleted` | `taken and` |  |  |
 
-**Returns:** `* defines no`
+**Returns:** `* under that global of the`
+
+---
+
+<a id="wx_js_world"></a>
+
+### `wx_js_world`
+
+`function` | [include/webext.h:160](../../include/webext.h#L160)
+
+```c
+char *wx_js_world(const wx_item *meta, const char *chan, size_t *len);
+```
+
+The program that turns a fresh realm (js_world_open: the page's global is its __page) into the isolated world of the extension whose META item is meta: browser/chrome as globals, the page's platform names, none of the page's script (spec/webext.md 6). chan: the messaging channel offered under that global of the page (js_ext.h: an identifier, taken and deleted); NULL = none, the API then answers like Firefox with no receiver.
+
+NULL on a bad argument or OOM.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `meta` | `wx_item *` |  |  |
+| `chan` | `char *` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="chan"></a>
+
+### `chan`
+
+`function` | [include/webext.h:163](../../include/webext.h#L163)
+
+```c
+* channel offered as chan (taken and deleted first). json: the object of the wire message "i" * (spec/ext_inject.md), parent-made. NULL on a bad argument or OOM. */ char *wx_js_inject_main(const char
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `first` | `taken and deleted` |  |  |
+
+**Returns:** `*`
 
 ---
 
@@ -536,13 +609,15 @@ The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anythin
 
 ### `wx_js_program_ch`
 
-`function` | [include/webext.h:157](../../include/webext.h#L157)
+`function` | [include/webext.h:170](../../include/webext.h#L170)
 
 ```c
 char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len);
 ```
 
-wx_js_program whose code receives the messaging channel offered under the global `chan` (js_ext.h: an identifier, captured and deleted before anything else runs); NULL = none, the API then answers like Firefox with no receiver. run_at WX_RUN_BG builds the background.
+The program of a background (WX_RUN_BG) or of the extension's own page (WX_RUN_PAGE): META and the JS items of ext at run_at, in order, as one function that receives browser/chrome.
+
+NULL for any other phase, when there is nothing to run, no META, or on OOM. chan as above.
 
 **Parameters**
 
@@ -556,6 +631,8 @@ wx_js_program whose code receives the messaging channel offered under the global
 | `len` | `size_t *` |  |  |
 
 **Returns:** `char *`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput)
 
 ---
 

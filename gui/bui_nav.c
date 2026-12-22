@@ -293,7 +293,7 @@ static void refresh_fragment_target(browser_window *w) {
     settle_page(w);
     if (tab_anchor_query(w->live.tab_worker, (f != NULL) ? f : "", NULL, &a, &page) == TAB_OK
         && page.view != NULL) {
-        page.scroll.kind = SRQ_NONE;   /* the entry's saved scroll is what comes back */
+        page.scroll = (srq_req){ .kind = SRQ_NONE };   /* the entry's saved scroll is what comes back */
         (void)apply_click_result(w, &page);
     }
     tab_page_free(&page);
@@ -502,6 +502,7 @@ static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const ch
 static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable,
                              const tab_page *page) {
     if (self == 0 || self_url == NULL) return;
+    if (self == w->live.uid || frame_owner_tab(w, self) == w->active_tab) clipboard_from_page(w, page);
     for (size_t i = 0; i < page->nws; ++i) {
         const tab_ws_op *pop = &page->ws[i];
         if (pop->kind == TAB_WS_PORT_POST) {   /* spec/msg_port.md: capability, no origin check */
@@ -575,6 +576,8 @@ static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
         w->active_tab = idx;
         tab_restore(w);
     }
+    /* The worker calls below discard a job in flight: its posts, opens and extension messages first. */
+    settle_page(w);
     if (a->act == WIN_ACT_EVENT && a->dest != w->live.uid) {   /* a frame of this tab's page */
         if (fh_window_event(w->live.frames, a->dest, a->kind, a->id, a->data, a->len) == 0) {
             frames_drain(w);
@@ -583,13 +586,20 @@ static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
             uint64_t soon = now_ms() + 16;
             if (w->live.frames != NULL && (w->live.frames_due_ms == 0 || w->live.frames_due_ms > soon))
                 w->live.frames_due_ms = soon;
+        } else {
+            ext_inject_lost(w, a->dest, a->data, a->len);
         }
+    } else if (a->act == WIN_ACT_EVENT && w->live.tab_worker != NULL && w->live.uid == back) {
+        gui_ws_emit(w, a->id, a->kind, 0, a->data, a->len);   /* in front: queued, the window never waits */
     } else if (a->act == WIN_ACT_EVENT && w->live.tab_worker != NULL) {
         tab_page page;
         memset(&page, 0, sizeof page);
         if (tab_ws_event(w->live.tab_worker, a->id, a->kind, 0, a->data, a->len, &page) == TAB_OK)
             (void)apply_click_result(w, &page);
+        else ext_inject_lost(w, a->dest, a->data, a->len);
         tab_page_free(&page);
+    } else if (a->act == WIN_ACT_EVENT) {   /* a tab without a document */
+        ext_inject_lost(w, a->dest, a->data, a->len);
     } else if (a->act == WIN_ACT_RELOAD) {
         load_current(w);
     } else if (a->act == WIN_ACT_NAV && a->data != NULL) {
@@ -653,6 +663,10 @@ void win_drain(browser_window *w) {
         memmove(&w->win_q[0], &w->win_q[1], (w->win_qn - 1) * sizeof w->win_q[0]);
         w->win_qn--;
         int idx = tab_index_of_uid(w, a.dest);
+        if (a.act == WIN_ACT_EVENT && a.kind == TAB_WSE_EXT_MSG && ext_inject_drop(w, a.dest, a.id, a.data, a.len)) {
+            free(a.data);
+            continue;
+        }
         if (ext_panel_owns(w, a.dest)) {   /* the extension popup: a window, never a tab */
             if (a.act == WIN_ACT_EVENT) ext_panel_event(w, a.kind, a.id, a.data, a.len);
             else if (a.act == WIN_ACT_CLOSE) ext_panel_close(w);
@@ -805,6 +819,8 @@ void input_pump(browser_window *w) {
 /* Queues one event for the page; its default action waits for the page's verdict. */
 void input_post(browser_window *w, iq_item *it) {
     if (!w->caps.js || w->live.tab_worker == NULL) { iq_item_free(it); return; }
+    if (it->kind == IQ_CLICK || (it->kind == IQ_MOUSE && (strcmp(it->type, IQ_T_DOWN) == 0 || strcmp(it->type, IQ_T_UP) == 0))
+        || (it->kind == IQ_EVENT && strcmp(it->type, "hostkey") == 0)) w->activation_ms = now_ms();
     (void)iq_push(&w->live.inputs, it);
     input_pump(w);
 }
@@ -824,10 +840,16 @@ static int input_default(browser_window *w, const iq_item *it, int prevented, in
         for (size_t i = 0; i < w->input_count; ++i) {
             const rd_block *ib = w->inputs[i].blk;
             if (ib != NULL && (int)ib->node_id == it->node)
-                (void)tf_set(&w->inputs[i].field, ib->value != NULL ? ib->value : "");
+                {
+                    size_t at = tf_cursor(&w->inputs[i].field);
+                    (void)tf_set(&w->inputs[i].field, ib->value != NULL ? ib->value : "");
+                    tf_to(&w->inputs[i].field, at, 0);
+                }
         }
         return 1;
     }
+    if (it->kind == IQ_MOUSE && it->button == 0 && prevented && strcmp(it->type, IQ_T_DOWN) == 0) textsel_cancel_press(w);
+    if (it->kind == IQ_MOUSE && strcmp(it->type, "contextmenu") == 0) pagemenu_allowed(w, prevented || navigated);
     if (navigated || prevented) return 0;
     if (it->kind == IQ_EVENT && it->submit_node >= 0) {      /* Enter in a field: implicit submission */
         submit_form(w, control_of_node(w, it->submit_node, -1));
@@ -1005,7 +1027,7 @@ const rd_block *input_at_point(browser_window *w, double px, double py) {
     double content_top, content_h;
     content_geometry(w, &content_top, &content_h);
     if (py < content_top || py > content_top + content_h) return NULL;
-    double left = content_margin_x(w);
+    double left = content_left(w);
     double content_w = content_width(w);
     cairo_t *cr = cairo_create(w->cairo_surface);
     rc_layout Lown;

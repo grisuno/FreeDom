@@ -5,6 +5,7 @@
 
 #define _GNU_SOURCE
 
+#include "json_lite.h"
 #include "tab_internal.h"
 #include "js_webgl.h"
 #include "data_url.h"
@@ -156,6 +157,14 @@ int write_scroll(int wfd, child_state *cs) {
             }
         }
     }
+    if (cs->js != NULL && r.kind != SRQ_ELEMENT) {   /* with SRQ_ELEMENT they wait for the next reply */
+        int32_t in[2 * JD_INNER_MAX];
+        size_t n = jd_take_inner_scroll(cs->js, in, sizeof in / sizeof in[0]);
+        if (n != 0 && (hv = (int32_t *)calloc(n, sizeof *hv)) != NULL) {
+            memcpy(hv, in, n * sizeof *hv);
+            r.n = n;
+        }
+    }
     dom_node_id focus = (cs->js != NULL) ? jd_focus_node(cs->js) : DOM_NODE_NONE;
     if (focus == DOM_NODE_NONE && !cs->last_run_js) focus = autofocus_node(cs->idx);
     int32_t rec[SRQ_WIRE_N];
@@ -259,41 +268,132 @@ wx_item *child_ext_decode(child_state *cs, size_t *n) {
     return it;
 }
 
+/* One program of extension ext: in its isolated world, or (background, own page) in the page's
+ * own global. A throw is reported and never stops the next program. */
+static void ext_eval(child_state *cs, uint16_t ext, int world, const char *what, const char *src, size_t len) {
+    char name[64];
+    int nr = snprintf(name, sizeof name, "extension #%u %s", (unsigned)ext, what);
+    if (nr < 0 || (size_t)nr >= sizeof name) name[sizeof name - 1] = '\0';
+    js_set_time_budget(cs->js, FC_WEBEXT_TASK_BUDGET_MS);
+    js_result r;
+    memset(&r, 0, sizeof r);
+    js_status st = world ? js_world_eval(cs->js, ext, src, len, name, &r)
+                         : js_eval_named(cs->js, src, len, name, &r);
+    if (st != JS_OK && r.is_exception && r.value != NULL)
+        fb_buffer_push_loc(&cs->log, FB_ERROR, r.value, r.value_len, r.file != NULL ? r.file : name, r.line, r.col);
+    js_result_free(&r);
+}
+
+static void ext_settle(child_state *cs) {
+    (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
+    child_js_flush(cs);
+    (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
+}
+
+/* Offers a channel to ext in the page's global. 1 when chan was filled. */
+static int ext_offer(child_state *cs, uint16_t ext, char *chan) {
+    if (cs->xport == NULL && (cs->xport = jx_port_new(cs->js)) != NULL) jx_port_set_seq(cs->xport, cs->xseq);
+    return cs->xport != NULL && jx_port_offer(cs->xport, ext, chan) == 0;
+}
+
+/* Runs a program that takes chan; without one (out of memory) the offer is withdrawn. Frees src. */
+static void ext_boot(child_state *cs, uint16_t ext, int world, const char *what, char *src, size_t len, const char *chan) {
+    char del[JX_NAME_LEN + 16];
+    if (src != NULL) {
+        ext_eval(cs, ext, world, what, src, len);
+    } else if (chan != NULL) {
+        int dl = snprintf(del, sizeof del, "delete %s", chan);
+        if (dl > 0 && (size_t)dl < sizeof del) ext_eval(cs, ext, 0, "script", del, (size_t)dl);
+    }
+    free(src);
+}
+
 void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at) {
     if (cs->js == NULL || it == NULL) return;
+    int content = at != WX_RUN_BG && at != WX_RUN_PAGE;
     for (size_t i = 0; i < n; ++i) {
         if (it[i].kind != WX_ITEM_META) continue;
-        size_t pl = 0;
-        if (cs->xport == NULL && (cs->xport = jx_port_new(cs->js)) != NULL) jx_port_set_seq(cs->xport, cs->xseq);
-        char chan[JX_NAME_LEN + 1];
-        int has = cs->xport != NULL && jx_port_offer(cs->xport, it[i].ext, chan) == 0;
-        char *src = wx_js_program_ch(it, n, it[i].ext, at, has ? chan : NULL, &pl);
-        if (src == NULL) {
-            if (has) {   /* nothing to run: take the offer back */
-                char del[JX_NAME_LEN + 16];
-                int dl = snprintf(del, sizeof del, "delete %s", chan);
-                js_result dr;
-                memset(&dr, 0, sizeof dr);
-                if (dl > 0 && (size_t)dl < sizeof del) (void)js_eval_named(cs->js, del, (size_t)dl, "<ext>", &dr);
-                js_result_free(&dr);
+        uint16_t ext = it[i].ext;
+        size_t js = 0, own = 0, pl = 0;
+        for (size_t k = 0; k < n; ++k)
+            if (it[k].ext == ext && it[k].kind == WX_ITEM_JS) {
+                js += it[k].run_at == at;
+                own += it[k].run_at == WX_RUN_BG || it[k].run_at == WX_RUN_PAGE;
             }
+        if (content ? own > 0 : js == 0) continue;
+        /* a content script's world opens with the document, before any script of the page */
+        int fresh = content ? js_world_open(cs->js, ext) : 1;
+        if (fresh < 0) {
+            static const char why[] = "extension: no room for its isolated world, its content scripts did not run";
+            fb_buffer_push(&cs->log, FB_ERROR, why, sizeof why - 1);
             continue;
         }
-        char name[48];
-        int nr = snprintf(name, sizeof name, "extension #%u content script", (unsigned)it[i].ext);
-        if (nr < 0 || (size_t)nr >= sizeof name) name[sizeof name - 1] = '\0';
-        js_set_time_budget(cs->js, FC_WEBEXT_TASK_BUDGET_MS);
-        js_result r;
-        memset(&r, 0, sizeof r);
-        if (js_eval_named(cs->js, src, pl, name, &r) != JS_OK && r.is_exception && r.value != NULL)
-            fb_buffer_push_loc(&cs->log, FB_ERROR, r.value, r.value_len,
-                               r.file != NULL ? r.file : name, r.line, r.col);
-        js_result_free(&r);
-        free(src);
-        (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
-        child_js_flush(cs);
-        (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
+        if (fresh) {
+            char chan[JX_NAME_LEN + 1];
+            const char *ch = ext_offer(cs, ext, chan) ? chan : NULL;
+            char *src = content ? wx_js_world(&it[i], ch, &pl) : wx_js_program_ch(it, n, ext, at, ch, &pl);
+            ext_boot(cs, ext, content, content ? "world" : "script", src, pl, ch);
+        }
+        if (content)
+            for (size_t k = 0; k < n; ++k)
+                if (it[k].ext == ext && it[k].kind == WX_ITEM_JS && it[k].run_at == at)
+                    ext_eval(cs, ext, 1, "content script", it[k].data, it[k].len);
+        if (js > 0) ext_settle(cs);
     }
+}
+
+typedef struct inject_msg { uint64_t id; const char *json; size_t len; } inject_msg;
+
+/* "i\t<id>\t<json>" -> its parts. 0 or -1. */
+static int inject_head(const char *d, size_t len, inject_msg *o) {
+    size_t i = 2;
+    o->id = 0;
+    if (d == NULL || len < 5 || d[0] != 'i' || d[1] != '\t') return -1;
+    for (; i < len && i < 18 && d[i] >= '0' && d[i] <= '9'; ++i) o->id = o->id * 10u + (uint64_t)(d[i] - '0');
+    if (i == 2 || i + 1 >= len || d[i] != '\t') return -1;
+    o->json = d + i + 1;
+    o->len = len - i - 1;
+    return 0;
+}
+
+static void inject_failed(child_state *cs, uint16_t ext, uint64_t id) {
+    char m[80];
+    int n = snprintf(m, sizeof m, "I\t%llu\t0\"the script could not run in this page\"", (unsigned long long)id);
+    if (id != 0 && cs->xport != NULL && n > 0 && (size_t)n < sizeof m) (void)jx_port_push(cs->xport, ext, m, (size_t)n);
+}
+
+void child_ext_inject(child_state *cs, uint16_t ext, const char *data, size_t len) {
+    inject_msg pi;
+    if (ext >= 64 || inject_head(data, len, &pi) != 0 || cs->js == NULL) return;
+    cs->ext_given |= (uint64_t)1 << ext;
+    if (cs->xport == NULL && (cs->xport = jx_port_new(cs->js)) != NULL) jx_port_set_seq(cs->xport, cs->xseq);
+    jsl_doc *d = jsl_parse(pi.json, pi.len, 0);
+    if (d == NULL) { inject_failed(cs, ext, pi.id); return; }
+    int root = jsl_root(d), css = (int)jsl_num(d, jsl_get(d, root, "css"));
+    size_t n = 0, ml = 0, pl = 0;
+    char chan[JX_NAME_LEN + 1];
+    if (css == 2) {   /* user origin: applied here, never by code the page can reach */
+        const char *code = jsl_str(d, jsl_get(d, root, "code"), &n);
+        child_user_css(cs, code, n, jsl_type_of(d, jsl_get(d, root, "remove")) == JSL_TRUE);
+    } else if (css == 0 && jsl_type_of(d, jsl_get(d, root, "main")) == JSL_TRUE) {
+        const char *ch = ext_offer(cs, ext, chan) ? chan : NULL;
+        char *src = wx_js_inject_main(ch, pi.id, pi.json, pi.len, &pl);
+        if (src == NULL) inject_failed(cs, ext, pi.id);
+        ext_boot(cs, ext, 0, "injected script", src, pl, ch);
+        ext_settle(cs);
+    } else {
+        int fresh = js_world_open(cs->js, ext);
+        const char *meta = jsl_str(d, jsl_get(d, root, "meta"), &ml);
+        if (fresh == 1 && meta != NULL) {
+            wx_item it = { .kind = WX_ITEM_META, .run_at = WX_RUN_IDLE, .ext = ext, .data = meta, .len = ml };
+            const char *ch = ext_offer(cs, ext, chan) ? chan : NULL;
+            char *src = wx_js_world(&it, ch, &pl);
+            ext_boot(cs, ext, 1, "world", src, pl, ch);
+        }
+        if (fresh < 0 || cs->xport == NULL || jx_port_deliver(cs->xport, ext, data, len) == 0) inject_failed(cs, ext, pi.id);
+        ext_settle(cs);
+    }
+    jsl_free(d);
 }
 
 void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
@@ -395,10 +495,12 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                          (void)jt_ws_event(cs->js, 0, JT_WSE_FRAME_MSG, 0, cs->frame_names, strlen(cs->frame_names));
                      prof_lap("en-frames", &ph);
                      (void)jt_enable_windows(cs->js, cs->frame_id == 0 && cs->has_opener);
+                     (void)jcb_install(cs->js);
                      (void)jw_install(cs->js); prof_lap("en-wasm", &ph);
                      (void)jt_enable_worker(cs->js); prof_lap("en-worker", &ph);
                      (void)jt_enable_observers(cs->js); prof_lap("en-observers", &ph);
-                     (void)jd_set_computed(cs->js, child_computed, cs); }
+                     (void)jd_set_computed(cs->js, child_computed, cs);
+                     (void)jd_set_point(cs->js, child_elements_at, cs); }
         /* Last install step, before any page script: the host surface describes itself as a
          * native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */
         (void)jc_install(cs->js, net);   /* 2D canvas; script images on a trusted page */
@@ -455,6 +557,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             (void)js_eval_named(cs->js, cs->prelude, cs->prelude_len, "<prelude>", &pr);
             js_result_free(&pr);
         }
+        if (cs->ext_len > 0) (void)js_world_prepare(cs->js);   /* a world opened later is as clean as one opened now */
         child_ext_run(cs, wxi, wxn, WX_RUN_BG);   /* only a background bundle has these */
         child_ext_run(cs, wxi, wxn, WX_RUN_PAGE); /* only an extension page's bundle has these */
         child_ext_run(cs, wxi, wxn, WX_RUN_START);

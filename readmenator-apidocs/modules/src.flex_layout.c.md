@@ -164,7 +164,7 @@ With `grid-auto-flow: column` (flow == 2, css_grid_flow) and no explicit rows, i
 
 ### `fx_autofill_count`
 
-`function` | [src/flex_layout.c:151](../../src/flex_layout.c#L151)
+`function` | [src/flex_layout.c:154](../../src/flex_layout.c#L154)
 
 ```c
 size_t fx_autofill_count(double avail, double gap, double minw)
@@ -192,7 +192,7 @@ Pure: floor((avail+gap)/(min+gap)) clamped to [1, FX_MAX_ITEMS]. Non-positive/Na
 
 ### `fx_grid_columns_weighted`
 
-`function` | [src/flex_layout.c:161](../../src/flex_layout.c#L161)
+`function` | [src/flex_layout.c:164](../../src/flex_layout.c#L164)
 
 ```c
 fx_status fx_grid_columns_weighted(double avail, size_t ncols, double gap, const int *track, size_t ntrack, double *col_x, double *col_w)
@@ -220,7 +220,7 @@ fx_status fx_grid_columns_weighted(double avail, size_t ncols, double gap, const
 
 ### `fx_grid_columns_minmax`
 
-`function` | [src/flex_layout.c:195](../../src/flex_layout.c#L195)
+`function` | [src/flex_layout.c:198](../../src/flex_layout.c#L198)
 
 ```c
 fx_status fx_grid_columns_minmax(double avail, size_t ncols, double gap, const int *track, const int *minv, size_t ntrack, double *col_x, double *col_w)
@@ -249,7 +249,7 @@ fx_status fx_grid_columns_minmax(double avail, size_t ncols, double gap, const i
 
 ### `fx_grid_place_span`
 
-`function` | [src/flex_layout.c:265](../../src/flex_layout.c#L265)
+`function` | [src/flex_layout.c:268](../../src/flex_layout.c#L268)
 
 ```c
 fx_status fx_grid_place_span(size_t nitems, size_t ncols, const int *span, const int *row_span, const int *fixed_row, const int *fixed_col, size_t *out_row, size_t *out_col)
@@ -270,13 +270,15 @@ fx_status fx_grid_place_span(size_t nitems, size_t ncols, const int *span, const
 
 **Returns:** `fx_status`
 
+*Called by:* [`grid_solve_columns`](gui.bui_minsize.c.md#grid_solve_columns)
+
 ---
 
 <a id="fx_grid_area_hash"></a>
 
 ### `fx_grid_area_hash`
 
-`function` | [src/flex_layout.c:407](../../src/flex_layout.c#L407)
+`function` | [src/flex_layout.c:410](../../src/flex_layout.c#L410)
 
 ```c
 unsigned fx_grid_area_hash(const char *name)
@@ -304,7 +306,7 @@ NULL/empty/blank -> 0. Comparing hashes rather than strings is what lets an item
 
 ### `fx_grid_areas_parse`
 
-`function` | [src/flex_layout.c:437](../../src/flex_layout.c#L437)
+`function` | [src/flex_layout.c:440](../../src/flex_layout.c#L440)
 
 ```c
 fx_status fx_grid_areas_parse(const char *tmpl, fx_area_map *out)
@@ -321,7 +323,7 @@ fx_status fx_grid_areas_parse(const char *tmpl, fx_area_map *out)
 
 *Calls:* [`fx_grid_area_hash`](#fx_grid_area_hash)
 
-*Called by:* [`container`](src.pv_inline.c.md#container), [`walk`](src.pv_inline.c.md#walk)
+*Called by:* [`container`](src.pv_inline.c.md#container)
 
 ---
 
@@ -329,7 +331,7 @@ fx_status fx_grid_areas_parse(const char *tmpl, fx_area_map *out)
 
 ### `fx_grid_area_rect`
 
-`function` | [src/flex_layout.c:512](../../src/flex_layout.c#L512)
+`function` | [src/flex_layout.c:515](../../src/flex_layout.c#L515)
 
 ```c
 fx_status fx_grid_area_rect(const fx_area_map *m, unsigned name, int *row, int *col, int *row_span, int *col_span)
@@ -348,15 +350,13 @@ fx_status fx_grid_area_rect(const fx_area_map *m, unsigned name, int *row, int *
 
 **Returns:** `fx_status`
 
-*Called by:* [`walk`](src.pv_inline.c.md#walk)
-
 ---
 
 <a id="fx_float_insets"></a>
 
 ### `fx_float_insets`
 
-`function` | [src/flex_layout.c:599](../../src/flex_layout.c#L599)
+`function` | [src/flex_layout.c:602](../../src/flex_layout.c#L602)
 
 ```c
 fx_status fx_float_insets(const fx_float_rect *r, size_t n, double y, double h, double avail, double *out_l, double *out_r)
@@ -376,13 +376,15 @@ fx_status fx_float_insets(const fx_float_rect *r, size_t n, double y, double h, 
 
 **Returns:** `fx_status`
 
+*Called by:* [`rc_float_band`](gui.bui_text.c.md#rc_float_band)
+
 ---
 
 <a id="fx_float_pack"></a>
 
 ### `fx_float_pack`
 
-`function` | [src/flex_layout.c:639](../../src/flex_layout.c#L639)
+`function` | [src/flex_layout.c:642](../../src/flex_layout.c#L642)
 
 ```c
 fx_status fx_float_pack(const double *width, const int *side, size_t n, double avail, double gap, double *out_x)
@@ -407,7 +409,7 @@ fx_status fx_float_pack(const double *width, const int *side, size_t n, double a
 
 ### `fx_float_pack_wrap`
 
-`function` | [src/flex_layout.c:644](../../src/flex_layout.c#L644)
+`function` | [src/flex_layout.c:647](../../src/flex_layout.c#L647)
 
 ```c
 fx_status fx_float_pack_wrap(const double *width, const int *side, size_t n, double avail, double gap, double *out_x, size_t *out_row)
@@ -433,7 +435,7 @@ fx_status fx_float_pack_wrap(const double *width, const int *side, size_t n, dou
 
 ### `fx_float_pack_mq`
 
-`function` | [src/flex_layout.c:661](../../src/flex_layout.c#L661)
+`function` | [src/flex_layout.c:664](../../src/flex_layout.c#L664)
 
 ```c
 fx_status fx_float_pack_mq(const double *width, const int *side, const double *ml, const double *mr, const double *quant, size_t n, double avail, double gap, double *out_x, size_t *out_row)
@@ -464,7 +466,7 @@ fx_status fx_float_pack_mq(const double *width, const int *side, const double *m
 
 ### `fx_grid_cell`
 
-`function` | [src/flex_layout.c:693](../../src/flex_layout.c#L693)
+`function` | [src/flex_layout.c:696](../../src/flex_layout.c#L696)
 
 ```c
 void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col)
@@ -489,7 +491,7 @@ Row and column of the index-th item placed row-major into ncols columns. ncols =
 
 ### `fx_auto_margins`
 
-`function` | [src/flex_layout.c:705](../../src/flex_layout.c#L705)
+`function` | [src/flex_layout.c:708](../../src/flex_layout.c#L708)
 
 ```c
 fx_status fx_auto_margins(fx_result *res, size_t n, const unsigned char *auto_l, const unsigned char *auto_r, double avail, double gap)
@@ -520,7 +522,7 @@ See the contract in flex_layout.h.
 
 ### `fx_auto_min_size`
 
-`function` | [src/flex_layout.c:728](../../src/flex_layout.c#L728)
+`function` | [src/flex_layout.c:731](../../src/flex_layout.c#L731)
 
 ```c
 double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container)
@@ -566,7 +568,7 @@ Pure, total, no allocation. The result is never negative.
 
 ### `fx_multicol_used`
 
-`function` | [src/flex_layout.c:745](../../src/flex_layout.c#L745)
+`function` | [src/flex_layout.c:748](../../src/flex_layout.c#L748)
 
 ```c
 fx_status fx_multicol_used(double avail_w, int column_count, double column_width, double gap, int *out_n, double *out_w)
@@ -593,7 +595,7 @@ fx_status fx_multicol_used(double avail_w, int column_count, double column_width
 
 ### `fx_multicol_balance`
 
-`function` | [src/flex_layout.c:782](../../src/flex_layout.c#L782)
+`function` | [src/flex_layout.c:785](../../src/flex_layout.c#L785)
 
 ```c
 fx_status fx_multicol_balance(const double *heights, size_t n, int ncol, int *out_col, double *out_colh)
@@ -619,7 +621,7 @@ fx_status fx_multicol_balance(const double *heights, size_t n, int ncol, int *ou
 
 ### `fx_justify_name`
 
-`function` `const` | [src/flex_layout.c:813](../../src/flex_layout.c#L813)
+`function` `const` | [src/flex_layout.c:816](../../src/flex_layout.c#L816)
 
 ```c
 const char *fx_justify_name(fx_justify j)
@@ -645,7 +647,7 @@ Never NULL; an unknown enum value yields "start".
 
 ### `fx_column_place`
 
-`function` | [src/flex_layout.c:826](../../src/flex_layout.c#L826)
+`function` | [src/flex_layout.c:829](../../src/flex_layout.c#L829)
 
 ```c
 fx_status fx_column_place(const double *h, const double *grow, size_t n, double gap, double inner_h, int justify, int reverse, double *y_out, double *h_out, double *extent)
@@ -676,7 +678,7 @@ fx_status fx_column_place(const double *h, const double *grow, size_t n, double 
 
 ### `fx_column_place_m`
 
-`function` | [src/flex_layout.c:833](../../src/flex_layout.c#L833)
+`function` | [src/flex_layout.c:836](../../src/flex_layout.c#L836)
 
 ```c
 fx_status fx_column_place_m(const double *h, const double *grow, const int *mauto, size_t n, double gap, double inner_h, int justify, int reverse, double *y_out, double *h_out, double *extent)
@@ -708,7 +710,7 @@ fx_status fx_column_place_m(const double *h, const double *grow, const int *maut
 
 ### `fx_cross_offset`
 
-`function` | [src/flex_layout.c:894](../../src/flex_layout.c#L894)
+`function` | [src/flex_layout.c:897](../../src/flex_layout.c#L897)
 
 ```c
 double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r)
@@ -738,7 +740,7 @@ Never negative.
 
 ### `fx_grid_line_side`
 
-`function` | [src/flex_layout.c:961](../../src/flex_layout.c#L961)
+`function` | [src/flex_layout.c:964](../../src/flex_layout.c#L964)
 
 ```c
 int fx_grid_line_side(const char *s, int *out)
@@ -761,7 +763,7 @@ int fx_grid_line_side(const char *s, int *out)
 
 ### `fx_grid_line_parse`
 
-`function` | [src/flex_layout.c:969](../../src/flex_layout.c#L969)
+`function` | [src/flex_layout.c:972](../../src/flex_layout.c#L972)
 
 ```c
 int fx_grid_line_parse(const char *v, int *start, int *end)
@@ -789,7 +791,7 @@ The shorthand `<side> [ / <side> ]` (no slash => end is auto).
 
 ### `fx_grid_line_resolve`
 
-`function` | [src/flex_layout.c:989](../../src/flex_layout.c#L989)
+`function` | [src/flex_layout.c:992](../../src/flex_layout.c#L992)
 
 ```c
 void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span)
@@ -817,7 +819,7 @@ Never fails: anything unresolvable falls back to auto placement.
 
 ### `fx_col_free_split`
 
-`function` | [src/flex_layout.c:1031](../../src/flex_layout.c#L1031)
+`function` | [src/flex_layout.c:1034](../../src/flex_layout.c#L1034)
 
 ```c
 fx_status fx_col_free_split(double free_px, const int *grow, const int *mauto, size_t n, double *before, double *grow_px, double *after)
@@ -843,7 +845,7 @@ fx_status fx_col_free_split(double free_px, const int *grow, const int *mauto, s
 
 ### `fx_abspos_static`
 
-`function` | [src/flex_layout.c:1061](../../src/flex_layout.c#L1061)
+`function` | [src/flex_layout.c:1064](../../src/flex_layout.c#L1064)
 
 ```c
 void fx_abspos_static(int justify, int align, int direction, double cw, double ch, double w, double h, double *dx, double *dy)

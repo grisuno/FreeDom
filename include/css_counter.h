@@ -17,6 +17,7 @@
 #define CNT_MAX_DECL       8
 #define CNT_MAX_INSTANCES  1024
 #define CNT_NAME_MAX       64
+#define CNT_QUOTES_MAX     64   /* bytes of a normalized `quotes` value, NUL included */
 
 typedef struct cnt_decl {
     unsigned name;   /* cnt_hash of the identifier */
@@ -38,8 +39,12 @@ unsigned cnt_hash(const char *name, size_t len);
  * integer: 0 for reset, 1 for increment. */
 int cnt_parse_decls(const char *val, int dflt, cnt_decl out[CNT_MAX_DECL]);
 
-/* Parses a `content` value that uses counter()/counters(). Writes a marker into
- * `out` and returns 1; returns 0 when the value has no counter function (not this
+/* Normalizes a `quotes` value into `out`: "n" (none), "a" (auto) or 'l' followed by the strings,
+ * each closed by a separator. Returns 0, or -1 when invalid or longer than `cap`. */
+int cnt_parse_quotes(const char *val, char *out, size_t cap);
+
+/* Parses a `content` value that uses counter()/counters() or a quote keyword. Writes a marker into
+ * `out` and returns 1; returns 0 when the value has neither (not this
  * module's), -1 when it is malformed or does not fit in `cap`. */
 int cnt_parse_content(const char *val, char *out, size_t cap);
 int cnt_is_marker(const char *s);
@@ -65,9 +70,13 @@ void cnt_leave(cnt_state *s, int depth);
 /* Attribute lookup for attr() items; returns NULL when absent. */
 typedef const char *(*cnt_attr_fn)(void *ctx, const char *name);
 
-/* Expands a marker against the live state. A string that is not a marker is copied
+/* The quotation marks the next cnt_resolve writes: a normalized `quotes` value (NULL or "" is
+ * auto) and, for auto, the language they follow (NULL when unknown). Both are copied. */
+void cnt_quotes(cnt_state *s, const char *quotes, const char *lang, size_t lang_len);
+
+/* Expands a marker against the live state, moving its quote depth. A string that is not a marker is copied
  * verbatim. Returns the length written, NUL-terminated, never beyond `cap`. */
-size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx,
+size_t cnt_resolve(cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx,
                    char *out, size_t cap);
 
 #endif

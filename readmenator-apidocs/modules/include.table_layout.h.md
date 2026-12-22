@@ -1,6 +1,6 @@
 # `include/table_layout.h`
 
-> Source: [include/table_layout.h:1](../../include/table_layout.h#L1) | language `h` | coverage 75.0% | [API index](../index.md)
+> Source: [include/table_layout.h:1](../../include/table_layout.h#L1) | language `h` | coverage 72.7% | [API index](../index.md)
 
 table_layout (tl_) -- used column widths of a table (automatic table layout).
 
@@ -8,7 +8,7 @@ table_layout (tl_) -- used column widths of a table (automatic table layout).
 
 - **Structs:** [`tl_cell`](#tl_cell)
 - **Type Aliases:** [`col`](#col)
-- **Functions:** [`px`](#px), [`tl_intrinsic`](#tl_intrinsic)
+- **Functions:** [`px`](#px), [`percentage`](#percentage), [`tl_columns_fixed`](#tl_columns_fixed), [`tl_intrinsic`](#tl_intrinsic), [`tl_fill_rows`](#tl_fill_rows)
 - **Macros:** [`TL_MAX_COLS`](#tl_max_cols), [`TL_WIDTH_MAX`](#tl_width_max), [`TL_PER_MILLE`](#tl_per_mille)
 
 ## Type Diagram
@@ -76,11 +76,62 @@ A table past this is laid out by the caller's fallback. #define TL_MAX_COLS 64u 
 
 ---
 
+<a id="percentage"></a>
+
+### `percentage`
+
+`function` | [include/table_layout.h:52](../../include/table_layout.h#L52)
+
+```c
+* percentage (a spanning cell shares it evenly);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `evenly` | `a spanning cell shares it` |  |  |
+
+**Returns:** `*`
+
+---
+
+<a id="tl_columns_fixed"></a>
+
+### `tl_columns_fixed`
+
+`function` | [include/table_layout.h:56](../../include/table_layout.h#L56)
+
+```c
+double tl_columns_fixed(const tl_cell *cells, size_t n, size_t ncols, double gap, double table_w, double *out);
+```
+
+`table-layout: fixed` (CSS 2.1 17.5.2.1) for a table of declared width table_w: only the cells passed -- the ones of the FIRST row -- say how wide a column is, by their declared width or percentage (a spanning cell shares it evenly); the columns nobody sized split what is left, and when every one is sized the surplus is shared in proportion.
+
+No content is measured. Returns the table's used width: table_w, or more when the declared widths alone pass it. Same failure contract as tl_columns, and 0.0 too when table_w is not a finite width >= 0.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cells` | `tl_cell *` |  |  |
+| `n` | `size_t` |  |  |
+| `ncols` | `size_t` |  |  |
+| `gap` | `double` |  |  |
+| `table_w` | `double` |  |  |
+| `out` | `double *` |  |  |
+
+**Returns:** `double`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_table_layout.c.md#llvmfuzzertestoneinput)
+
+---
+
 <a id="tl_intrinsic"></a>
 
 ### `tl_intrinsic`
 
-`function` | [include/table_layout.h:53](../../include/table_layout.h#L53)
+`function` | [include/table_layout.h:62](../../include/table_layout.h#L62)
 
 ```c
 void tl_intrinsic(const tl_cell *cells, size_t n, size_t ncols, double gap, double *min_total, double *max_total);
@@ -100,6 +151,39 @@ Either output may be NULL. Both are 0 for an invalid ncols.
 | `gap` | `double` |  |  |
 | `min_total` | `double *` |  |  |
 | `max_total` | `double *` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_table_layout.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="tl_fill_rows"></a>
+
+### `tl_fill_rows`
+
+`function` | [include/table_layout.h:71](../../include/table_layout.h#L71)
+
+```c
+double tl_fill_rows(const double *y, const double *h, size_t n, double gap, double used_h, double fill_h, double *out_y, double *out_h);
+```
+
+Stretches a laid-out table of height used_h to fill_h (CSS 2.1 17.5.3): cell k covers [y[k], y[k] + h[k]] from the table's top, rows are the distinct tops, gap separates them.
+
+The surplus goes to the rows in proportion to their height (evenly when all are empty) and the gaps stay. Writes the new edges to out_y/out_h (distinct from the inputs) and returns the new height; used_h, with nothing written, when there is no surplus or an input is not finite. O(n^3) worst case without allocating; n is one grid's cells (BT_MAX_CHILDREN).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `y` | `double *` |  |  |
+| `h` | `double *` |  |  |
+| `n` | `size_t` |  |  |
+| `gap` | `double` |  |  |
+| `used_h` | `double` |  |  |
+| `fill_h` | `double` |  |  |
+| `out_y` | `double *` |  |  |
+| `out_h` | `double *` |  |  |
+
+**Returns:** `double`
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_table_layout.c.md#llvmfuzzertestoneinput)
 

@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFiltypes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redricet":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
-https://x.ads.test/lib1.js?q
-ttps://a.test/p
-

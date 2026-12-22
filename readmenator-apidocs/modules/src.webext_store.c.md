@@ -1,13 +1,13 @@
 # `src/webext_store.c`
 
-> Source: [src/webext_store.c:1](../../src/webext_store.c#L1) | language `c` | coverage 58.5% | [API index](../index.md)
+> Source: [src/webext_store.c:1](../../src/webext_store.c#L1) | language `c` | coverage 60.0% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`wxs_file`](#wxs_file), [`wxs_entry`](#wxs_entry), [`wxs_src`](#wxs_src), [`wxs_ext`](#wxs_ext), [`wxs_dyn`](#wxs_dyn), [`wxs_store`](#wxs_store)
+- **Structs:** [`wxs_file`](#wxs_file), [`wxs_entry`](#wxs_entry), [`wxs_src`](#wxs_src), [`wxs_ext`](#wxs_ext), [`wxs_dyn`](#wxs_dyn), [`wxs_store`](#wxs_store), [`ext_perm`](#ext_perm)
 - **Type Aliases:** [`dfd`](#dfd), [`m`](#m), [`m`](#m)
-- **Functions:** [`wxs_is_disabled`](#wxs_is_disabled), [`wxs_load_root`](#wxs_load_root), [`wxs_load_dirs`](#wxs_load_dirs), [`wxs_count`](#wxs_count), [`wxs_id`](#wxs_id), [`wxs_name`](#wxs_name), [`wxs_bundle_for`](#wxs_bundle_for), [`wxs_styles`](#wxs_styles), [`wxs_ext_applies`](#wxs_ext_applies), [`wxs_manifest_json`](#wxs_manifest_json), [`wxs_set_dynamic`](#wxs_set_dynamic), [`wxs_net_decide`](#wxs_net_decide), [`wxs_redirect_body`](#wxs_redirect_body), [`wxs_mime_of`](#wxs_mime_of), [`wxs_net_rule_count`](#wxs_net_rule_count), [`wxs_set_net`](#wxs_set_net), [`wxs_free`](#wxs_free), [`wxs_ext_id`](#wxs_ext_id), [`wxs_read`](#wxs_read), [`wxs_bg_bundle`](#wxs_bg_bundle), [`wxs_ext_index`](#wxs_ext_index), [`wxs_popup`](#wxs_popup), [`wxs_options`](#wxs_options), [`wxs_page_bundle`](#wxs_page_bundle), [`wxs_page_read`](#wxs_page_read), [`wxs_bg_doc`](#wxs_bg_doc), [`wxs_apply_api`](#wxs_apply_api)
-- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`WXS_MAX_RULES_FILE`](#wxs_max_rules_file), [`WXS_MAX_REDIRECTS`](#wxs_max_redirects), [`WXS_ID_CAP`](#wxs_id_cap)
+- **Functions:** [`wxs_is_disabled`](#wxs_is_disabled), [`wxs_load_root`](#wxs_load_root), [`wxs_load_dirs`](#wxs_load_dirs), [`wxs_count`](#wxs_count), [`wxs_id`](#wxs_id), [`wxs_name`](#wxs_name), [`wxs_bundle_for`](#wxs_bundle_for), [`wxs_styles`](#wxs_styles), [`wxs_ext_applies`](#wxs_ext_applies), [`wxs_manifest_json`](#wxs_manifest_json), [`wxs_meta`](#wxs_meta), [`wxs_set_dynamic`](#wxs_set_dynamic), [`wxs_net_route`](#wxs_net_route), [`wxs_net_decide`](#wxs_net_decide), [`wxs_request_headers`](#wxs_request_headers), [`wxs_response_headers`](#wxs_response_headers), [`wxs_redirect_body`](#wxs_redirect_body), [`wxs_mime_of`](#wxs_mime_of), [`wxs_net_rule_count`](#wxs_net_rule_count), [`wxs_set_net`](#wxs_set_net), [`wxs_free`](#wxs_free), [`wxs_ext_id`](#wxs_ext_id), [`wxs_read`](#wxs_read), [`wxs_bg_bundle`](#wxs_bg_bundle), [`wxs_ext_index`](#wxs_ext_index), [`wxs_has_action`](#wxs_has_action), [`wxs_popup`](#wxs_popup), [`wxs_options`](#wxs_options), [`wxs_page_bundle`](#wxs_page_bundle), [`wxs_page_read`](#wxs_page_read), [`wxs_bg_path`](#wxs_bg_path), [`wxs_bg_doc`](#wxs_bg_doc), [`wxs_apply_api`](#wxs_apply_api), [`wxs_host_allowed`](#wxs_host_allowed)
+- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`WXS_MAX_RULES_FILE`](#wxs_max_rules_file), [`WXS_MAX_REDIRECTS`](#wxs_max_redirects), [`WXS_MAX_ASSET`](#wxs_max_asset), [`WXS_ID_CAP`](#wxs_id_cap)
 
 ## Type Diagram
 
@@ -32,6 +32,8 @@ classDiagram
     <<struct>> wxs_dyn
     class wxs_store
     <<struct>> wxs_store
+    class ext_perm
+    <<struct>> ext_perm
 ```
 
 ## Call Graph
@@ -40,21 +42,25 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_src_webext_store_c__wxs_net_decide(["wxs_net_decide"])
+    n_src_webext_store_c__wxs_net_route(["wxs_net_route"])
     n_src_webext_store_c__wxs_page_read(["wxs_page_read"])
     n_src_webext_store_c__wxs_ext_index(["wxs_ext_index"])
     n_src_webext_store_c__wxs_mime_of(["wxs_mime_of"])
     n_src_webext_store_c__wxs_read(["wxs_read"])
+    n_src_webext_store_c__wxs_bg_doc(["wxs_bg_doc"])
     n_src_webext_store_c__wxs_apply_api(["wxs_apply_api"])
     n_src_webext_store_c__wxs_set_dynamic(["wxs_set_dynamic"])
     n_src_webext_store_c__wxs_set_net(["wxs_set_net"])
-    n_src_webext_store_c__wxs_is_disabled(["wxs_is_disabled"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
+    n_src_webext_store_c__wxs_host_allowed(["wxs_host_allowed"])
+    n_src_webext_store_c__wxs_manifest_json(["wxs_manifest_json"])
     n_src_webext_store_c__wxs_bundle_for(["wxs_bundle_for"])
     n_include_webext_h__wx_buf_add["webext.wx_buf_add"]
     n_include_webext_h__wx_buf_init["webext.wx_buf_init"]
     n_include_webext_h__wx_buf_mark["webext.wx_buf_mark"]
     n_include_webext_h__wx_buf_rollback["webext.wx_buf_rollback"]
     n_include_webext_h__wx_buf_take["webext.wx_buf_take"]
+    n_include_webext_h__wx_empty_bundle["webext.wx_empty_bundle"]
     n_src_webext_store_c__wxs_ext_applies(["wxs_ext_applies"])
     n_include_webext_h__wx_ext_url["webext.wx_ext_url"]
     n_include_json_lite_h__jsl_free["json_lite.jsl_free"]
@@ -63,22 +69,24 @@ flowchart LR
     n_src_json_lite_c__jsl_type_of["json_lite.jsl_type_of"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_webext_c__wx_manifest_parse["webext.wx_manifest_parse"]
-    n_src_webext_store_c__wxs_net_decide(["wxs_net_decide"])
     n_src_dnr_c__dnr_decide["dnr.dnr_decide"]
-    n_src_webext_store_c__wxs_redirect_body(["wxs_redirect_body"])
+    n_src_webext_store_c__wxs_response_headers(["wxs_response_headers"])
+    n_include_header_ops_h__ho_apply["header_ops.ho_apply"]
     n_include_json_lite_h__jsl_first["json_lite.jsl_first"]
+    n_src_webext_store_c__wxs_net_decide --> n_src_webext_store_c__wxs_net_route
     n_src_webext_store_c__wxs_page_read --> n_src_webext_store_c__wxs_ext_index
     n_src_webext_store_c__wxs_page_read --> n_src_webext_store_c__wxs_mime_of
     n_src_webext_store_c__wxs_page_read --> n_src_webext_store_c__wxs_read
+    n_src_webext_store_c__wxs_bg_doc --> n_src_webext_store_c__wxs_read
     n_src_webext_store_c__wxs_apply_api --> n_src_webext_store_c__wxs_set_dynamic
     n_src_webext_store_c__wxs_apply_api --> n_src_webext_store_c__wxs_set_net
-    n_src_webext_store_c__wxs_is_disabled -.-> n_gui_bui_tabs_c__strcmp
+    n_src_webext_store_c__wxs_host_allowed --> n_src_webext_store_c__wxs_manifest_json
     n_src_webext_store_c__wxs_bundle_for -.-> n_include_webext_h__wx_buf_add
     n_src_webext_store_c__wxs_bundle_for -.-> n_include_webext_h__wx_buf_init
     n_src_webext_store_c__wxs_bundle_for -.-> n_include_webext_h__wx_buf_mark
     n_src_webext_store_c__wxs_bundle_for -.-> n_include_webext_h__wx_buf_rollback
     n_src_webext_store_c__wxs_bundle_for -.-> n_include_webext_h__wx_buf_take
-    n_src_webext_store_c__wxs_ext_applies -.-> n_gui_bui_tabs_c__strcmp
+    n_src_webext_store_c__wxs_bundle_for -.-> n_include_webext_h__wx_empty_bundle
     n_src_webext_store_c__wxs_ext_applies -.-> n_include_webext_h__wx_ext_url
     n_src_webext_store_c__wxs_set_dynamic -.-> n_include_json_lite_h__jsl_free
     n_src_webext_store_c__wxs_set_dynamic -.-> n_include_json_lite_h__jsl_parse
@@ -86,10 +94,8 @@ flowchart LR
     n_src_webext_store_c__wxs_set_dynamic -.-> n_src_json_lite_c__jsl_type_of
     n_src_webext_store_c__wxs_set_dynamic -.-> n_src_wamr_glue_c__memcpy
     n_src_webext_store_c__wxs_set_dynamic -.-> n_src_webext_c__wx_manifest_parse
-    n_src_webext_store_c__wxs_net_decide -.-> n_src_dnr_c__dnr_decide
-    n_src_webext_store_c__wxs_redirect_body -.-> n_gui_bui_tabs_c__strcmp
-    n_src_webext_store_c__wxs_mime_of -.-> n_gui_bui_tabs_c__strcmp
-    n_src_webext_store_c__wxs_set_net -.-> n_gui_bui_tabs_c__strcmp
+    n_src_webext_store_c__wxs_net_route -.-> n_src_dnr_c__dnr_decide
+    n_src_webext_store_c__wxs_response_headers -.-> n_include_header_ops_h__ho_apply
     n_src_webext_store_c__wxs_set_net -.-> n_include_json_lite_h__jsl_first
 ```
 
@@ -99,7 +105,7 @@ flowchart LR
 
 ### `wxs_file`
 
-`struct` | [src/webext_store.c:21](../../src/webext_store.c#L21)
+`struct` | [src/webext_store.c:22](../../src/webext_store.c#L22)
 
 ```c
 typedef struct wxs_file
@@ -111,7 +117,7 @@ typedef struct wxs_file
 
 ### `wxs_entry`
 
-`struct` | [src/webext_store.c:26](../../src/webext_store.c#L26)
+`struct` | [src/webext_store.c:27](../../src/webext_store.c#L27)
 
 ```c
 typedef struct wxs_entry
@@ -123,7 +129,7 @@ typedef struct wxs_entry
 
 ### `wxs_src`
 
-`struct` | [src/webext_store.c:32](../../src/webext_store.c#L32)
+`struct` | [src/webext_store.c:33](../../src/webext_store.c#L33)
 
 ```c
 typedef struct wxs_src
@@ -139,7 +145,7 @@ Every read goes through src_read.
 
 ### `wxs_ext`
 
-`struct` | [src/webext_store.c:37](../../src/webext_store.c#L37)
+`struct` | [src/webext_store.c:38](../../src/webext_store.c#L38)
 
 ```c
 typedef struct wxs_ext
@@ -151,7 +157,7 @@ typedef struct wxs_ext
 
 ### `wxs_dyn`
 
-`struct` | [src/webext_store.c:60](../../src/webext_store.c#L60)
+`struct` | [src/webext_store.c:62](../../src/webext_store.c#L62)
 
 ```c
 typedef struct wxs_dyn
@@ -165,10 +171,22 @@ Content scripts an extension registered at run time (scripting.registerContentSc
 
 ### `wxs_store`
 
-`struct` | [src/webext_store.c:66](../../src/webext_store.c#L66)
+`struct` | [src/webext_store.c:68](../../src/webext_store.c#L68)
 
 ```c
 struct wxs_store
+```
+
+---
+
+<a id="ext_perm"></a>
+
+### `ext_perm`
+
+`struct` `const` | [src/webext_store.c:579](../../src/webext_store.c#L579)
+
+```c
+typedef struct ext_perm { const wxs_store *s; const char *url, *initiator; } ext_perm;
 ```
 
 ---
@@ -179,7 +197,7 @@ struct wxs_store
 
 ### `dfd`
 
-`type_alias` | [src/webext_store.c:32](../../src/webext_store.c#L32)
+`type_alias` | [src/webext_store.c:33](../../src/webext_store.c#L33)
 
 ```c
 typedef struct wxs_src { int dfd;
@@ -195,7 +213,7 @@ Every read goes through src_read.
 
 ### `m`
 
-`type_alias` | [src/webext_store.c:36](../../src/webext_store.c#L36)
+`type_alias` | [src/webext_store.c:37](../../src/webext_store.c#L37)
 
 ```c
 typedef struct wxs_ext { wx_manifest m;
@@ -207,7 +225,7 @@ typedef struct wxs_ext { wx_manifest m;
 
 ### `m`
 
-`type_alias` | [src/webext_store.c:60](../../src/webext_store.c#L60)
+`type_alias` | [src/webext_store.c:62](../../src/webext_store.c#L62)
 
 ```c
 typedef struct wxs_dyn { wx_manifest m;
@@ -223,7 +241,7 @@ Content scripts an extension registered at run time (scripting.registerContentSc
 
 ### `wxs_is_disabled`
 
-`function` | [src/webext_store.c:392](../../src/webext_store.c#L392)
+`function` | [src/webext_store.c:404](../../src/webext_store.c#L404)
 
 ```c
 int wxs_is_disabled(const char *name)
@@ -241,15 +259,13 @@ An entry of the extensions directory with this suffix is installed but switched 
 
 > **Inherited:** Documentation from [`wxs_is_disabled`](#wxs_is_disabled) (include/webext_store.h:31).
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
-
 ---
 
 <a id="wxs_load_root"></a>
 
 ### `wxs_load_root`
 
-`function` | [src/webext_store.c:411](../../src/webext_store.c#L411)
+`function` | [src/webext_store.c:423](../../src/webext_store.c#L423)
 
 ```c
 wxs_store *wxs_load_root(const char *root)
@@ -275,7 +291,7 @@ A broken extension is skipped (a line on stderr), never fatal. NULL only on OOM 
 
 ### `wxs_load_dirs`
 
-`function` | [src/webext_store.c:419](../../src/webext_store.c#L419)
+`function` | [src/webext_store.c:431](../../src/webext_store.c#L431)
 
 ```c
 wxs_store *wxs_load_dirs(const hcf_dirs *dirs)
@@ -299,7 +315,7 @@ Loads <d>/extensions for every directory of dirs (first wins on a repeated id).
 
 ### `wxs_count`
 
-`function` | [src/webext_store.c:432](../../src/webext_store.c#L432)
+`function` | [src/webext_store.c:444](../../src/webext_store.c#L444)
 
 ```c
 size_t wxs_count(const wxs_store *s)
@@ -319,7 +335,7 @@ size_t wxs_count(const wxs_store *s)
 
 ### `wxs_id`
 
-`function` `const` | [src/webext_store.c:433](../../src/webext_store.c#L433)
+`function` `const` | [src/webext_store.c:445](../../src/webext_store.c#L445)
 
 ```c
 const char *wxs_id(const wxs_store *s, size_t i)
@@ -340,7 +356,7 @@ const char *wxs_id(const wxs_store *s, size_t i)
 
 ### `wxs_name`
 
-`function` `const` | [src/webext_store.c:434](../../src/webext_store.c#L434)
+`function` `const` | [src/webext_store.c:446](../../src/webext_store.c#L446)
 
 ```c
 const char *wxs_name(const wxs_store *s, size_t i)
@@ -361,7 +377,7 @@ const char *wxs_name(const wxs_store *s, size_t i)
 
 ### `wxs_bundle_for`
 
-`function` | [src/webext_store.c:454](../../src/webext_store.c#L454)
+`function` | [src/webext_store.c:466](../../src/webext_store.c#L466)
 
 ```c
 uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len)
@@ -384,7 +400,7 @@ NULL (*len 0) when no extension applies. malloc'd.
 
 > **Inherited:** Documentation from [`wxs_bundle_for`](#wxs_bundle_for) (include/webext_store.h:42).
 
-*Calls:* [`wx_buf_add`](include.webext.h.md#wx_buf_add), [`wx_buf_init`](include.webext.h.md#wx_buf_init), [`wx_buf_mark`](include.webext.h.md#wx_buf_mark), [`wx_buf_rollback`](include.webext.h.md#wx_buf_rollback), [`wx_buf_take`](include.webext.h.md#wx_buf_take)
+*Calls:* [`wx_buf_add`](include.webext.h.md#wx_buf_add), [`wx_buf_init`](include.webext.h.md#wx_buf_init), [`wx_buf_mark`](include.webext.h.md#wx_buf_mark), [`wx_buf_rollback`](include.webext.h.md#wx_buf_rollback), [`wx_buf_take`](include.webext.h.md#wx_buf_take), [`wx_empty_bundle`](include.webext.h.md#wx_empty_bundle)
 
 ---
 
@@ -392,7 +408,7 @@ NULL (*len 0) when no extension applies. malloc'd.
 
 ### `wxs_styles`
 
-`function` | [src/webext_store.c:475](../../src/webext_store.c#L475)
+`function` | [src/webext_store.c:490](../../src/webext_store.c#L490)
 
 ```c
 int wxs_styles(const wxs_store *s, const char *url, int is_frame)
@@ -418,7 +434,7 @@ int wxs_styles(const wxs_store *s, const char *url, int is_frame)
 
 ### `wxs_ext_applies`
 
-`function` | [src/webext_store.c:486](../../src/webext_store.c#L486)
+`function` | [src/webext_store.c:501](../../src/webext_store.c#L501)
 
 ```c
 int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame)
@@ -437,9 +453,9 @@ int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_fram
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wxs_ext_applies`](#wxs_ext_applies) (include/webext_store.h:92).
+> **Inherited:** Documentation from [`wxs_ext_applies`](#wxs_ext_applies) (include/webext_store.h:106).
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`wx_ext_url`](include.webext.h.md#wx_ext_url)
+*Calls:* [`wx_ext_url`](include.webext.h.md#wx_ext_url)
 
 ---
 
@@ -447,7 +463,7 @@ int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_fram
 
 ### `wxs_manifest_json`
 
-`function` `const` | [src/webext_store.c:498](../../src/webext_store.c#L498)
+`function` `const` | [src/webext_store.c:513](../../src/webext_store.c#L513)
 
 ```c
 const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len)
@@ -465,7 +481,35 @@ ext's manifest as canonical JSON (borrowed), or NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wxs_manifest_json`](#wxs_manifest_json) (include/webext_store.h:95).
+> **Inherited:** Documentation from [`wxs_manifest_json`](#wxs_manifest_json) (include/webext_store.h:109).
+
+*Called by:* [`wxs_host_allowed`](#wxs_host_allowed)
+
+---
+
+<a id="wxs_meta"></a>
+
+### `wxs_meta`
+
+`function` `const` | [src/webext_store.c:520](../../src/webext_store.c#L520)
+
+```c
+const char *wxs_meta(const wxs_store *s, size_t ext, size_t *len)
+```
+
+ext's WX_ITEM_META text ({"id","manifest","messages"}, borrowed), or NULL.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+> **Inherited:** Documentation from [`wxs_meta`](#wxs_meta) (include/webext_store.h:112).
 
 ---
 
@@ -473,7 +517,7 @@ ext's manifest as canonical JSON (borrowed), or NULL.
 
 ### `wxs_set_dynamic`
 
-`function` | [src/webext_store.c:505](../../src/webext_store.c#L505)
+`function` | [src/webext_store.c:527](../../src/webext_store.c#L527)
 
 ```c
 int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len)
@@ -494,7 +538,7 @@ Later wxs_bundle_for/wxs_styles include them. 0, or -1 (nothing changed). Thread
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wxs_set_dynamic`](#wxs_set_dynamic) (include/webext_store.h:88).
+> **Inherited:** Documentation from [`wxs_set_dynamic`](#wxs_set_dynamic) (include/webext_store.h:102).
 
 *Calls:* [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of), [`memcpy`](src.wamr_glue.c.md#memcpy), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
 
@@ -502,11 +546,41 @@ Later wxs_bundle_for/wxs_styles include them. 0, or -1 (nothing changed). Thread
 
 ---
 
+<a id="wxs_net_route"></a>
+
+### `wxs_net_route`
+
+`function` | [src/webext_store.c:588](../../src/webext_store.c#L588)
+
+```c
+dnr_result wxs_net_route(const wxs_store *s, const char *url, const char *initiator, int dest, const char *method, char *to, size_t to_cap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `url` | `char *` |  |  |
+| `initiator` | `char *` |  |  |
+| `dest` | `int` |  |  |
+| `method` | `char *` |  |  |
+| `to` | `char *` |  |  |
+| `to_cap` | `size_t` |  |  |
+
+**Returns:** `dnr_result`
+
+*Calls:* [`dnr_decide`](src.dnr.c.md#dnr_decide)
+
+*Called by:* [`ext_hop`](gui.bui_webreq.c.md#ext_hop), [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max), [`gets`](src.freedom.c.md#gets), [`wxs_net_decide`](#wxs_net_decide)
+
+---
+
 <a id="wxs_net_decide"></a>
 
 ### `wxs_net_decide`
 
-`function` | [src/webext_store.c:557](../../src/webext_store.c#L557)
+`function` | [src/webext_store.c:601](../../src/webext_store.c#L601)
 
 ```c
 dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, const char *method)
@@ -524,9 +598,69 @@ dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initi
 
 **Returns:** `dnr_result`
 
-*Calls:* [`dnr_decide`](src.dnr.c.md#dnr_decide)
+*Calls:* [`wxs_net_route`](#wxs_net_route)
 
-*Called by:* [`prepare_fetch`](gui.bui_load.c.md#prepare_fetch), [`ws_apply_ops`](gui.bui_nav.c.md#ws_apply_ops), [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max), [`gets`](src.freedom.c.md#gets)
+*Called by:* [`prepare_fetch`](gui.bui_load.c.md#prepare_fetch), [`ws_apply_ops`](gui.bui_nav.c.md#ws_apply_ops)
+
+---
+
+<a id="wxs_request_headers"></a>
+
+### `wxs_request_headers`
+
+`function` | [src/webext_store.c:617](../../src/webext_store.c#L617)
+
+```c
+size_t wxs_request_headers(void *ctx, const char *url, const char *method, const char *lines, char *out, size_t cap)
+```
+
+sf_config.hdr_cb: the header_ops block of a request about to leave. ctx is a wxs_hdr_ask.
+
+Any thread.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `void *` |  |  |
+| `url` | `char *` |  |  |
+| `method` | `char *` |  |  |
+| `lines` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+> **Inherited:** Documentation from [`wxs_request_headers`](#wxs_request_headers) (include/webext_store.h:62).
+
+---
+
+<a id="wxs_response_headers"></a>
+
+### `wxs_response_headers`
+
+`function` | [src/webext_store.c:622](../../src/webext_store.c#L622)
+
+```c
+char *wxs_response_headers(const wxs_hdr_ask *a, const char *url, const char *method, const char *lines)
+```
+
+The response header lines as the extensions leave them: a new string, or NULL when they change nothing.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `a` | `wxs_hdr_ask *` |  |  |
+| `url` | `char *` |  |  |
+| `method` | `char *` |  |  |
+| `lines` | `char *` |  |  |
+
+**Returns:** `char *`
+
+> **Inherited:** Documentation from [`wxs_response_headers`](#wxs_response_headers) (include/webext_store.h:65).
+
+*Calls:* [`ho_apply`](include.header_ops.h.md#ho_apply)
 
 ---
 
@@ -534,7 +668,7 @@ dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initi
 
 ### `wxs_redirect_body`
 
-`function` `const` | [src/webext_store.c:567](../../src/webext_store.c#L567)
+`function` `const` | [src/webext_store.c:629](../../src/webext_store.c#L629)
 
 ```c
 const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len)
@@ -553,9 +687,7 @@ The bytes of a DNR redirect target (r->ext, r->path), preloaded at startup: borr
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wxs_redirect_body`](#wxs_redirect_body) (include/webext_store.h:55).
-
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
+> **Inherited:** Documentation from [`wxs_redirect_body`](#wxs_redirect_body) (include/webext_store.h:69).
 
 ---
 
@@ -563,7 +695,7 @@ The bytes of a DNR redirect target (r->ext, r->path), preloaded at startup: borr
 
 ### `wxs_mime_of`
 
-`function` `const` | [src/webext_store.c:580](../../src/webext_store.c#L580)
+`function` `const` | [src/webext_store.c:642](../../src/webext_store.c#L642)
 
 ```c
 const char *wxs_mime_of(const char *path)
@@ -579,9 +711,7 @@ The Content-Type a redirect target is served with, by its file extension.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wxs_mime_of`](#wxs_mime_of) (include/webext_store.h:58).
-
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
+> **Inherited:** Documentation from [`wxs_mime_of`](#wxs_mime_of) (include/webext_store.h:72).
 
 *Called by:* [`wxs_page_read`](#wxs_page_read)
 
@@ -591,7 +721,7 @@ The Content-Type a redirect target is served with, by its file extension.
 
 ### `wxs_net_rule_count`
 
-`function` | [src/webext_store.c:596](../../src/webext_store.c#L596)
+`function` | [src/webext_store.c:658](../../src/webext_store.c#L658)
 
 ```c
 size_t wxs_net_rule_count(const wxs_store *s)
@@ -607,7 +737,7 @@ Number of network rules the extensions brought.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`wxs_net_rule_count`](#wxs_net_rule_count) (include/webext_store.h:75).
+> **Inherited:** Documentation from [`wxs_net_rule_count`](#wxs_net_rule_count) (include/webext_store.h:89).
 
 ---
 
@@ -615,7 +745,7 @@ Number of network rules the extensions brought.
 
 ### `wxs_set_net`
 
-`function` | [src/webext_store.c:605](../../src/webext_store.c#L605)
+`function` | [src/webext_store.c:667](../../src/webext_store.c#L667)
 
 ```c
 int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len, const char *rules, size_t rules_len)
@@ -638,9 +768,9 @@ Rebuilds the engine and swaps it in; concurrent wxs_net_decide calls see the old
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wxs_set_net`](#wxs_set_net) (include/webext_store.h:65).
+> **Inherited:** Documentation from [`wxs_set_net`](#wxs_set_net) (include/webext_store.h:79).
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`jsl_first`](include.json_lite.h.md#jsl_first), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_next`](include.json_lite.h.md#jsl_next), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`jsl_first`](include.json_lite.h.md#jsl_first), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_next`](include.json_lite.h.md#jsl_next), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`wxs_apply_api`](#wxs_apply_api)
 
@@ -650,7 +780,7 @@ Rebuilds the engine and swaps it in; concurrent wxs_net_decide calls see the old
 
 ### `wxs_free`
 
-`function` | [src/webext_store.c:651](../../src/webext_store.c#L651)
+`function` | [src/webext_store.c:713](../../src/webext_store.c#L713)
 
 ```c
 void wxs_free(wxs_store *s)
@@ -664,7 +794,7 @@ Idempotent on NULL.
 |---|---|---|---|
 | `s` | `wxs_store *` |  |  |
 
-> **Inherited:** Documentation from [`wxs_free`](#wxs_free) (include/webext_store.h:78).
+> **Inherited:** Documentation from [`wxs_free`](#wxs_free) (include/webext_store.h:92).
 
 ---
 
@@ -672,7 +802,7 @@ Idempotent on NULL.
 
 ### `wxs_ext_id`
 
-`function` `const` | [src/webext_store.c:663](../../src/webext_store.c#L663)
+`function` `const` | [src/webext_store.c:725](../../src/webext_store.c#L725)
 
 ```c
 const char *wxs_ext_id(const wxs_store *s, size_t ext)
@@ -689,7 +819,7 @@ The id of extension ext, or NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wxs_ext_id`](#wxs_ext_id) (include/webext_store.h:105).
+> **Inherited:** Documentation from [`wxs_ext_id`](#wxs_ext_id) (include/webext_store.h:132).
 
 ---
 
@@ -697,7 +827,7 @@ The id of extension ext, or NULL.
 
 ### `wxs_read`
 
-`function` | [src/webext_store.c:667](../../src/webext_store.c#L667)
+`function` | [src/webext_store.c:729](../../src/webext_store.c#L729)
 
 ```c
 char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len)
@@ -714,7 +844,7 @@ char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len)
 
 **Returns:** `char *`
 
-*Called by:* [`wxs_page_read`](#wxs_page_read)
+*Called by:* [`wxs_bg_doc`](#wxs_bg_doc), [`wxs_page_read`](#wxs_page_read)
 
 ---
 
@@ -722,7 +852,7 @@ char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len)
 
 ### `wxs_bg_bundle`
 
-`function` | [src/webext_store.c:676](../../src/webext_store.c#L676)
+`function` | [src/webext_store.c:738](../../src/webext_store.c#L738)
 
 ```c
 uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len)
@@ -748,7 +878,7 @@ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len)
 
 ### `wxs_ext_index`
 
-`function` | [src/webext_store.c:693](../../src/webext_store.c#L693)
+`function` | [src/webext_store.c:755](../../src/webext_store.c#L755)
 
 ```c
 size_t wxs_ext_index(const wxs_store *s, const char *id)
@@ -767,22 +897,20 @@ The index of the extension with that id, or (size_t)-1.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`wxs_ext_index`](#wxs_ext_index) (include/webext_store.h:112).
-
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
+> **Inherited:** Documentation from [`wxs_ext_index`](#wxs_ext_index) (include/webext_store.h:139).
 
 *Called by:* [`wxs_page_read`](#wxs_page_read)
 
 ---
 
-<a id="wxs_popup"></a>
+<a id="wxs_has_action"></a>
 
-### `wxs_popup`
+### `wxs_has_action`
 
-`function` `const` | [src/webext_store.c:700](../../src/webext_store.c#L700)
+`function` | [src/webext_store.c:762](../../src/webext_store.c#L762)
 
 ```c
-const char *wxs_popup(const wxs_store *s, size_t ext)
+int wxs_has_action(const wxs_store *s, size_t ext)
 ```
 
 The extension's popup / options page path, or NULL.
@@ -794,9 +922,34 @@ The extension's popup / options page path, or NULL.
 | `s` | `wxs_store *` |  |  |
 | `ext` | `size_t` |  |  |
 
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`wxs_has_action`](#wxs_has_action) (include/webext_store.h:142).
+
+---
+
+<a id="wxs_popup"></a>
+
+### `wxs_popup`
+
+`function` `const` | [src/webext_store.c:766](../../src/webext_store.c#L766)
+
+```c
+const char *wxs_popup(const wxs_store *s, size_t ext)
+```
+
+a toolbar button, with a popup or without
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wxs_popup`](#wxs_popup) (include/webext_store.h:115).
+> **Inherited:** Documentation from [`wxs_popup`](#wxs_popup) (include/webext_store.h:143).
 
 ---
 
@@ -804,7 +957,7 @@ The extension's popup / options page path, or NULL.
 
 ### `wxs_options`
 
-`function` `const` | [src/webext_store.c:704](../../src/webext_store.c#L704)
+`function` `const` | [src/webext_store.c:770](../../src/webext_store.c#L770)
 
 ```c
 const char *wxs_options(const wxs_store *s, size_t ext)
@@ -825,13 +978,13 @@ const char *wxs_options(const wxs_store *s, size_t ext)
 
 ### `wxs_page_bundle`
 
-`function` | [src/webext_store.c:708](../../src/webext_store.c#L708)
+`function` | [src/webext_store.c:774](../../src/webext_store.c#L774)
 
 ```c
-uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, size_t *len)
+uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, int popup, size_t *len)
 ```
 
-The worker bundle of one of ext's own pages: META + the API as globals at WX_RUN_PAGE.
+The worker bundle of one of ext's own pages: META + the API as globals at WX_RUN_PAGE. popup: it is shown in the action's panel, not in a tab (extension.getViews tells it).
 
 **Parameters**
 
@@ -839,13 +992,14 @@ The worker bundle of one of ext's own pages: META + the API as globals at WX_RUN
 |---|---|---|---|
 | `s` | `wxs_store *` |  |  |
 | `ext` | `size_t` |  |  |
+| `popup` | `int` |  |  |
 | `len` | `size_t *` |  |  |
 
 **Returns:** `uint8_t *`
 
-> **Inherited:** Documentation from [`wxs_page_bundle`](#wxs_page_bundle) (include/webext_store.h:119).
+> **Inherited:** Documentation from [`wxs_page_bundle`](#wxs_page_bundle) (include/webext_store.h:148).
 
-*Calls:* [`wx_buf_add`](include.webext.h.md#wx_buf_add), [`wx_buf_free`](include.webext.h.md#wx_buf_free), [`wx_buf_init`](include.webext.h.md#wx_buf_init), [`wx_buf_take`](include.webext.h.md#wx_buf_take)
+*Calls:* [`wx_buf_add`](include.webext.h.md#wx_buf_add), [`wx_buf_free`](include.webext.h.md#wx_buf_free), [`wx_buf_init`](include.webext.h.md#wx_buf_init), [`wx_buf_take`](include.webext.h.md#wx_buf_take), [`function`](src.css_expand_fx.c.md#function)
 
 ---
 
@@ -853,7 +1007,7 @@ The worker bundle of one of ext's own pages: META + the API as globals at WX_RUN
 
 ### `wxs_page_read`
 
-`function` | [src/webext_store.c:723](../../src/webext_store.c#L723)
+`function` | [src/webext_store.c:792](../../src/webext_store.c#L792)
 
 ```c
 char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const char **mime)
@@ -875,9 +1029,34 @@ Anything else (network, another extension, a web page asking) is NULL. *mime is 
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wxs_page_read`](#wxs_page_read) (include/webext_store.h:124).
+> **Inherited:** Documentation from [`wxs_page_read`](#wxs_page_read) (include/webext_store.h:153).
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`url_has_scheme`](include.url.h.md#url_has_scheme), [`url_is_extension`](include.url.h.md#url_is_extension), [`wx_ext_url`](include.webext.h.md#wx_ext_url), [`url_resolve_extension`](src.url.c.md#url_resolve_extension), [`wxs_ext_index`](#wxs_ext_index), [`wxs_mime_of`](#wxs_mime_of), [`wxs_read`](#wxs_read)
+*Calls:* [`url_has_scheme`](include.url.h.md#url_has_scheme), [`url_is_extension`](include.url.h.md#url_is_extension), [`wx_ext_url`](include.webext.h.md#wx_ext_url), [`url_resolve_extension`](src.url.c.md#url_resolve_extension), [`wxs_ext_index`](#wxs_ext_index), [`wxs_mime_of`](#wxs_mime_of), [`wxs_read`](#wxs_read)
+
+---
+
+<a id="wxs_bg_path"></a>
+
+### `wxs_bg_path`
+
+`function` `const` | [src/webext_store.c:810](../../src/webext_store.c#L810)
+
+```c
+const char *wxs_bg_path(const wxs_store *s, size_t ext)
+```
+
+The package path of extension ext's background document (background.page, or the name of the generated one), or NULL on a bad index.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+
+**Returns:** `char *`
+
+> **Inherited:** Documentation from [`wxs_bg_path`](#wxs_bg_path) (include/webext_store.h:118).
 
 ---
 
@@ -885,13 +1064,13 @@ Anything else (network, another extension, a web page asking) is NULL. *mime is 
 
 ### `wxs_bg_doc`
 
-`function` | [src/webext_store.c:741](../../src/webext_store.c#L741)
+`function` | [src/webext_store.c:815](../../src/webext_store.c#L815)
 
 ```c
 char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len)
 ```
 
-The generated background page of extension ext: a blank document, plus one module script per background file when the background is an ES module (loaded from moz-extension://<id>/...).
+The background page of extension ext: its background.page file, or a generated blank document, plus one module script per background file when the background is an ES module (loaded from moz-extension://<id>/...).
 
 Owned; NULL on OOM or a bad index.
 
@@ -905,9 +1084,9 @@ Owned; NULL on OOM or a bad index.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wxs_bg_doc`](#wxs_bg_doc) (include/webext_store.h:102).
+> **Inherited:** Documentation from [`wxs_bg_doc`](#wxs_bg_doc) (include/webext_store.h:124).
 
-*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy), [`wxs_read`](#wxs_read)
 
 ---
 
@@ -915,7 +1094,7 @@ Owned; NULL on OOM or a bad index.
 
 ### `wxs_apply_api`
 
-`function` | [src/webext_store.c:774](../../src/webext_store.c#L774)
+`function` | [src/webext_store.c:849](../../src/webext_store.c#L849)
 
 ```c
 int wxs_apply_api(wxs_store *s, const xa_state *api, size_t ext, const xa_result *res)
@@ -936,9 +1115,35 @@ Applies what an ext_api call changed to the store: registered content scripts (l
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wxs_apply_api`](#wxs_apply_api) (include/webext_store.h:72).
+> **Inherited:** Documentation from [`wxs_apply_api`](#wxs_apply_api) (include/webext_store.h:86).
 
 *Calls:* [`xa_net_state`](include.ext_api.h.md#xa_net_state), [`xa_scripts_manifest`](include.ext_api.h.md#xa_scripts_manifest), [`wxs_set_dynamic`](#wxs_set_dynamic), [`wxs_set_net`](#wxs_set_net)
+
+---
+
+<a id="wxs_host_allowed"></a>
+
+### `wxs_host_allowed`
+
+`function` | [src/webext_store.c:869](../../src/webext_store.c#L869)
+
+```c
+int wxs_host_allowed(const wxs_store *s, size_t ext, const char *url)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+| `url` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`jsl_first`](include.json_lite.h.md#jsl_first), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_get`](include.json_lite.h.md#jsl_get), [`jsl_next`](include.json_lite.h.md#jsl_next), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`wx_match_pattern`](include.webext.h.md#wx_match_pattern), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of), [`wxs_manifest_json`](#wxs_manifest_json)
+
+*Called by:* [`EXT_INITIATOR`](gui.bui_load.c.md#ext_initiator)
 
 ---
 
@@ -960,7 +1165,7 @@ Applies what an ext_api call changed to the store: registered content scripts (l
 
 ### `WXS_MAX_RULES_FILE`
 
-`macro` | [src/webext_store.c:54](../../src/webext_store.c#L54)
+`macro` | [src/webext_store.c:55](../../src/webext_store.c#L55)
 
 ```c
 #define WXS_MAX_RULES_FILE
@@ -972,10 +1177,22 @@ Applies what an ext_api call changed to the store: registered content scripts (l
 
 ### `WXS_MAX_REDIRECTS`
 
-`macro` | [src/webext_store.c:55](../../src/webext_store.c#L55)
+`macro` | [src/webext_store.c:56](../../src/webext_store.c#L56)
 
 ```c
 #define WXS_MAX_REDIRECTS
+```
+
+---
+
+<a id="wxs_max_asset"></a>
+
+### `WXS_MAX_ASSET`
+
+`macro` | [src/webext_store.c:57](../../src/webext_store.c#L57)
+
+```c
+#define WXS_MAX_ASSET
 ```
 
 ---
@@ -984,10 +1201,12 @@ Applies what an ext_api call changed to the store: registered content scripts (l
 
 ### `WXS_ID_CAP`
 
-`macro` | [src/webext_store.c:56](../../src/webext_store.c#L56)
+`macro` | [src/webext_store.c:58](../../src/webext_store.c#L58)
 
 ```c
 #define WXS_ID_CAP
 ```
+
+a file served on request (a WebAssembly SDK)
 
 ---

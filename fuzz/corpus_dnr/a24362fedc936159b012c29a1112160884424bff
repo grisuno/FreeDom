@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||a.dstest^","initiatoresourceTypes":["maiÿ_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
-https://x.ads.test/lib1.j
-stpthq?s://a.test/p
-

@@ -23,7 +23,6 @@ flowchart LR
     n_src_frame_broker_c__fbk_remove(["fbk_remove"])
     n_src_frame_broker_c__fbk_serial(["fbk_serial"])
     n_src_frame_broker_c__fbk_origin(["fbk_origin"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_frame_broker_c__fbk_init --> n_src_frame_broker_c__fbk_origin_of
     n_src_frame_broker_c__fbk_add --> n_src_frame_broker_c__fbk_origin_of
     n_src_frame_broker_c__fbk_set_url --> n_src_frame_broker_c__fbk_origin_of
@@ -35,7 +34,6 @@ flowchart LR
     n_src_frame_broker_c__fbk_remove -.-> n_src_gpu_exec_c__live
     n_src_frame_broker_c__fbk_serial -.-> n_src_gpu_exec_c__live
     n_src_frame_broker_c__fbk_origin -.-> n_src_gpu_exec_c__live
-    n_src_frame_broker_c__fbk_target_admits -.-> n_gui_bui_tabs_c__strcmp
     n_src_frame_broker_c__fbk_route -.-> n_src_gpu_exec_c__live
 ```
 
@@ -260,7 +258,7 @@ int fbk_target_admits(const char *target, const char *snd, const char *recv)
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`fbk_origin_of`](#fbk_origin_of)
+*Calls:* [`fbk_origin_of`](#fbk_origin_of)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_popup_link.c.md#llvmfuzzertestoneinput), [`fbk_route`](#fbk_route)
 

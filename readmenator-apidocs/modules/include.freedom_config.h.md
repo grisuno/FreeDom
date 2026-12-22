@@ -1,10 +1,10 @@
 # `include/freedom_config.h`
 
-> Source: [include/freedom_config.h:1](../../include/freedom_config.h#L1) | language `h` | coverage 83.9% | [API index](../index.md)
+> Source: [include/freedom_config.h:1](../../include/freedom_config.h#L1) | language `h` | coverage 84.5% | [API index](../index.md)
 
 ## Contents
 
-- **Macros:** [`FC_PNG_PAGE_W`](#fc_png_page_w), [`FC_MONO_DEFAULT_PX`](#fc_mono_default_px), [`FC_SMOOTH_SCROLL_MS`](#fc_smooth_scroll_ms), [`FC_SMOOTH_SCROLL_FRAME_MS`](#fc_smooth_scroll_frame_ms), [`FC_GUI_STALL_LOG_MS`](#fc_gui_stall_log_ms), [`FC_IMG_THREADS`](#fc_img_threads), [`FC_KEY_RESPONSE_MS`](#fc_key_response_ms), [`FC_PREVIEW_SCRIPT_BYTES`](#fc_preview_script_bytes), [`FC_PREVIEW_HOLD_MS`](#fc_preview_hold_ms), [`FC_SMOOTH_SCROLL_ANCHOR_MS`](#fc_smooth_scroll_anchor_ms), [`FC_ANCHOR_HOLD_MS`](#fc_anchor_hold_ms), [`FC_JS_FRAGMENT_DEPTH`](#fc_js_fragment_depth), [`FC_TRUSTED_JS_BUDGET_MS`](#fc_trusted_js_budget_ms), [`FC_TRUSTED_TASK_BUDGET_MS`](#fc_trusted_task_budget_ms), [`FC_WEBEXT_TASK_BUDGET_MS`](#fc_webext_task_budget_ms), [`FC_PNG_MARGIN`](#fc_png_margin), [`FC_FLEX_MEASURE_W`](#fc_flex_measure_w), [`FC_FLEX_MIN_MEASURE_W`](#fc_flex_min_measure_w), [`FC_FONT_CHAIN_MAX`](#fc_font_chain_max), [`FC_MAX_BOXES`](#fc_max_boxes), [`FC_FONT_FALLBACK_PX`](#fc_font_fallback_px), [`FC_UI_FONT_SIZE`](#fc_ui_font_size), [`FC_MAX_AUTHOR_CSS_BYTES`](#fc_max_author_css_bytes), [`FC_SHC_MAX_TEXT_BYTES`](#fc_shc_max_text_bytes), [`FC_SHC_MAX_QUERIES`](#fc_shc_max_queries), [`FC_MASK_CACHE_BYTES`](#fc_mask_cache_bytes), [`FC_MASK_CACHE_ENTRIES`](#fc_mask_cache_entries), [`FC_LAZY_IMAGE_MARGIN_PX`](#fc_lazy_image_margin_px), [`FC_TAB_OP_NET_BUDGET_MS`](#fc_tab_op_net_budget_ms), [`FC_NET_LOAD_SETTLE_MS`](#fc_net_load_settle_ms), [`FC_NET_POLL_MS`](#fc_net_poll_ms), [`FC_NET_TICK_SETTLE_MS`](#fc_net_tick_settle_ms), [`FC_HOVER_VIEW_MS`](#fc_hover_view_ms), [`FC_TABLE_TRACK_MAX_PX`](#fc_table_track_max_px), [`FC_WASM_MAX_MODULE_BYTES`](#fc_wasm_max_module_bytes), [`FC_WASM_MAX_PAGES`](#fc_wasm_max_pages), [`FC_WASM_STACK_BYTES`](#fc_wasm_stack_bytes), [`FC_WASM_INSN_PER_CALL`](#fc_wasm_insn_per_call), [`FC_WASM_MAX_IMPORTS`](#fc_wasm_max_imports), [`FC_WORKER_DATA_BYTES`](#fc_worker_data_bytes), [`FC_TRUSTED_JS_HEAP_BYTES`](#fc_trusted_js_heap_bytes), [`FC_WASM_HEAP_BYTES`](#fc_wasm_heap_bytes), [`FC_CANVAS_MAX_PIXELS`](#fc_canvas_max_pixels), [`FC_CANVAS_TOTAL_BYTES`](#fc_canvas_total_bytes), [`FC_CANVAS_MAX_LIVE`](#fc_canvas_max_live), [`FC_LINKS_MAX`](#fc_links_max), [`FC_LINK_HREF_MAX`](#fc_link_href_max), [`FC_CANVAS_VIEW_BYTES`](#fc_canvas_view_bytes), [`FC_FRAME_IMG_MEMO_ENTRIES`](#fc_frame_img_memo_entries), [`FC_FRAME_IMG_MEMO_BYTES`](#fc_frame_img_memo_bytes), [`FC_JS_IMAGE_BYTES`](#fc_js_image_bytes), [`FC_EXT_STORAGE_SAVE_MS`](#fc_ext_storage_save_ms), [`FC_EXT_POPUP_W`](#fc_ext_popup_w), [`FC_EXT_POPUP_MIN_W`](#fc_ext_popup_min_w), [`FC_EXT_POPUP_PAD`](#fc_ext_popup_pad)
+- **Macros:** [`FC_PNG_PAGE_W`](#fc_png_page_w), [`FC_MONO_DEFAULT_PX`](#fc_mono_default_px), [`FC_SMOOTH_SCROLL_MS`](#fc_smooth_scroll_ms), [`FC_SMOOTH_SCROLL_FRAME_MS`](#fc_smooth_scroll_frame_ms), [`FC_GUI_STALL_LOG_MS`](#fc_gui_stall_log_ms), [`FC_IMG_THREADS`](#fc_img_threads), [`FC_KEY_RESPONSE_MS`](#fc_key_response_ms), [`FC_PREVIEW_SCRIPT_BYTES`](#fc_preview_script_bytes), [`FC_PREVIEW_HOLD_MS`](#fc_preview_hold_ms), [`FC_SMOOTH_SCROLL_ANCHOR_MS`](#fc_smooth_scroll_anchor_ms), [`FC_ANCHOR_HOLD_MS`](#fc_anchor_hold_ms), [`FC_JS_FRAGMENT_DEPTH`](#fc_js_fragment_depth), [`FC_TRUSTED_JS_BUDGET_MS`](#fc_trusted_js_budget_ms), [`FC_TRUSTED_TASK_BUDGET_MS`](#fc_trusted_task_budget_ms), [`FC_WEBEXT_TASK_BUDGET_MS`](#fc_webext_task_budget_ms), [`FC_PNG_MARGIN`](#fc_png_margin), [`FC_FLEX_MEASURE_W`](#fc_flex_measure_w), [`FC_FLEX_MIN_MEASURE_W`](#fc_flex_min_measure_w), [`FC_FONT_CHAIN_MAX`](#fc_font_chain_max), [`FC_MAX_BOXES`](#fc_max_boxes), [`FC_FONT_FALLBACK_PX`](#fc_font_fallback_px), [`FC_UI_FONT_SIZE`](#fc_ui_font_size), [`FC_MAX_AUTHOR_CSS_BYTES`](#fc_max_author_css_bytes), [`FC_SHC_MAX_TEXT_BYTES`](#fc_shc_max_text_bytes), [`FC_SHC_MAX_QUERIES`](#fc_shc_max_queries), [`FC_MASK_CACHE_BYTES`](#fc_mask_cache_bytes), [`FC_MASK_CACHE_ENTRIES`](#fc_mask_cache_entries), [`FC_LAZY_IMAGE_MARGIN_PX`](#fc_lazy_image_margin_px), [`FC_TAB_OP_NET_BUDGET_MS`](#fc_tab_op_net_budget_ms), [`FC_NET_LOAD_SETTLE_MS`](#fc_net_load_settle_ms), [`FC_NET_POLL_MS`](#fc_net_poll_ms), [`FC_NET_TICK_SETTLE_MS`](#fc_net_tick_settle_ms), [`FC_HOVER_VIEW_MS`](#fc_hover_view_ms), [`FC_TABLE_TRACK_MAX_PX`](#fc_table_track_max_px), [`FC_WASM_MAX_MODULE_BYTES`](#fc_wasm_max_module_bytes), [`FC_WASM_MAX_PAGES`](#fc_wasm_max_pages), [`FC_WASM_STACK_BYTES`](#fc_wasm_stack_bytes), [`FC_WASM_INSN_PER_CALL`](#fc_wasm_insn_per_call), [`FC_WASM_MAX_IMPORTS`](#fc_wasm_max_imports), [`FC_WORKER_DATA_BYTES`](#fc_worker_data_bytes), [`FC_TRUSTED_JS_HEAP_BYTES`](#fc_trusted_js_heap_bytes), [`FC_WASM_HEAP_BYTES`](#fc_wasm_heap_bytes), [`FC_CANVAS_MAX_PIXELS`](#fc_canvas_max_pixels), [`FC_CANVAS_TOTAL_BYTES`](#fc_canvas_total_bytes), [`FC_CANVAS_MAX_LIVE`](#fc_canvas_max_live), [`FC_LINKS_MAX`](#fc_links_max), [`FC_LINK_HREF_MAX`](#fc_link_href_max), [`FC_CANVAS_VIEW_BYTES`](#fc_canvas_view_bytes), [`FC_FRAME_IMG_MEMO_ENTRIES`](#fc_frame_img_memo_entries), [`FC_CLIPBOARD_MAX`](#fc_clipboard_max), [`FC_FRAME_IMG_MEMO_BYTES`](#fc_frame_img_memo_bytes), [`FC_JS_IMAGE_BYTES`](#fc_js_image_bytes), [`FC_EXT_STORAGE_SAVE_MS`](#fc_ext_storage_save_ms), [`FC_WEBREQUEST_TIMEOUT_MS`](#fc_webrequest_timeout_ms), [`FC_WEBREQUEST_WINDOW_MS`](#fc_webrequest_window_ms), [`FC_EXT_POPUP_W`](#fc_ext_popup_w), [`FC_EXT_POPUP_MIN_W`](#fc_ext_popup_min_w)
 
 ## Macros
 
@@ -720,17 +720,31 @@ canvas pixels carried by one view
 
 ---
 
+<a id="fc_clipboard_max"></a>
+
+### `FC_CLIPBOARD_MAX`
+
+`macro` | [include/freedom_config.h:189](../../include/freedom_config.h#L189)
+
+```c
+#define FC_CLIPBOARD_MAX
+```
+
+decoded frame images kept per page
+
+---
+
 <a id="fc_frame_img_memo_bytes"></a>
 
 ### `FC_FRAME_IMG_MEMO_BYTES`
 
-`macro` | [include/freedom_config.h:189](../../include/freedom_config.h#L189)
+`macro` | [include/freedom_config.h:190](../../include/freedom_config.h#L190)
 
 ```c
 #define FC_FRAME_IMG_MEMO_BYTES
 ```
 
-decoded frame images kept per page
+text a page may copy (spec/js_clipboard.md)
 
 ---
 
@@ -738,7 +752,7 @@ decoded frame images kept per page
 
 ### `FC_JS_IMAGE_BYTES`
 
-`macro` | [include/freedom_config.h:190](../../include/freedom_config.h#L190)
+`macro` | [include/freedom_config.h:191](../../include/freedom_config.h#L191)
 
 ```c
 #define FC_JS_IMAGE_BYTES
@@ -750,7 +764,7 @@ decoded frame images kept per page
 
 ### `FC_EXT_STORAGE_SAVE_MS`
 
-`macro` | [include/freedom_config.h:193](../../include/freedom_config.h#L193)
+`macro` | [include/freedom_config.h:194](../../include/freedom_config.h#L194)
 
 ```c
 #define FC_EXT_STORAGE_SAVE_MS
@@ -760,11 +774,37 @@ Extension storage.local/sync: at most one sealed save per this many ms (spec/ext
 
 ---
 
+<a id="fc_webrequest_timeout_ms"></a>
+
+### `FC_WEBREQUEST_TIMEOUT_MS`
+
+`macro` | [include/freedom_config.h:197](../../include/freedom_config.h#L197)
+
+```c
+#define FC_WEBREQUEST_TIMEOUT_MS
+```
+
+How long a request waits for an extension that may block it (spec/web_request.md): a live background that does not answer cancels it; one still starting up lets it go.
+
+---
+
+<a id="fc_webrequest_window_ms"></a>
+
+### `FC_WEBREQUEST_WINDOW_MS`
+
+`macro` | [include/freedom_config.h:198](../../include/freedom_config.h#L198)
+
+```c
+#define FC_WEBREQUEST_WINDOW_MS
+```
+
+---
+
 <a id="fc_ext_popup_w"></a>
 
 ### `FC_EXT_POPUP_W`
 
-`macro` | [include/freedom_config.h:195](../../include/freedom_config.h#L195)
+`macro` | [include/freedom_config.h:200](../../include/freedom_config.h#L200)
 
 ```c
 #define FC_EXT_POPUP_W
@@ -778,22 +818,10 @@ An extension's action popup panel (spec/ext_pages.md 7): fixed width, height = i
 
 ### `FC_EXT_POPUP_MIN_W`
 
-`macro` | [include/freedom_config.h:198](../../include/freedom_config.h#L198)
+`macro` | [include/freedom_config.h:203](../../include/freedom_config.h#L203)
 
 ```c
 #define FC_EXT_POPUP_MIN_W
-```
-
----
-
-<a id="fc_ext_popup_pad"></a>
-
-### `FC_EXT_POPUP_PAD`
-
-`macro` | [include/freedom_config.h:199](../../include/freedom_config.h#L199)
-
-```c
-#define FC_EXT_POPUP_PAD
 ```
 
 ---

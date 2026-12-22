@@ -32,13 +32,10 @@ flowchart LR
     n_src_zip_read_c__zr_free(["zr_free"])
     n_include_webext_h__wx_path_ok["webext.wx_path_ok"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_src_zip_read_c__zr_find(["zr_find"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_zip_read_c__zr_extract(["zr_extract"])
     n_src_zip_read_c__zr_open --> n_src_zip_read_c__zr_free
     n_src_zip_read_c__zr_open -.-> n_include_webext_h__wx_path_ok
     n_src_zip_read_c__zr_open -.-> n_src_wamr_glue_c__memcpy
-    n_src_zip_read_c__zr_find -.-> n_gui_bui_tabs_c__strcmp
     n_src_zip_read_c__zr_extract -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -211,8 +208,6 @@ Index of the entry named exactly name, or -1.
 
 > **Inherited:** Documentation from [`zr_find`](#zr_find) (include/zip_read.h:40).
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
-
 ---
 
 <a id="zr_extract"></a>
@@ -237,6 +232,8 @@ uint8_t *zr_extract(const zr_archive *a, size_t i, size_t cap, size_t *len)
 **Returns:** `uint8_t *`
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`xi_check`](src.ext_install.c.md#xi_check)
 
 ---
 

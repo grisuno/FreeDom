@@ -1110,6 +1110,8 @@ Regla (`flex_column_flows_as_block`, pura): un contenedor `display:flex` con
 `align-items` inicial/`stretch` **no se registra como contenedor**: sus ítems fluyen
 por el motor de bloques normal. Cualquier otra combinación (`column-reverse`,
 `align-items:center`, `justify-content:space-between`, …) sigue por `layout_container`.
+También la columna cuyo hijo cede (recorta, o `min-height:0`, y la columna tiene un alto que
+repartir): solo el contenedor real sabe encogerlo (`column_item_gives_way`, `spec/inner_scroll.md` §3).
 
 Dado `div{display:flex;flex-direction:column}` con dos `<p>`, cuando se construye la
 vista, entonces sus runs no tienen `cont_id`; y con `align-items:center` sí.
@@ -1299,6 +1301,12 @@ padre es la caja del elemento, y el run del pseudo lleva ese `block_id`.
   vez aunque cada nodo de texto del elemento pregunte.
 - Un `::before` en flujo toma el run del elemento vacío; uno posicionado añade su propio
   run fuera del flujo y el elemento conserva el suyo.
+
+- **Un elemento cuyos hijos son solo elementos** (`<a><span>Leer</span></a>`) no tiene nodo de texto que
+  lleve sus pseudos (`src/pv_generated.c`, `pv_gen_*`): el `::before` sale al entrar en él y el `::after` al
+  salir, una vez, con el contexto (contenedor, caja, estilo) de un nodo de texto suyo en ese sitio. En un
+  contenedor flex/grid es un ítem propio con sus `flex-*`/`align-self`. Un clearfix sin caja no emite nada.
+  Página `examples/pseudo-element-only-host.html` (= Firefox); antes se perdían todos.
 
 Dado `.thumb::before{content:"";display:block;padding-top:56.25%}`, entonces la caja
 generada existe con el padding porcentual y la miniatura reserva el alto 16:9
@@ -1847,3 +1855,96 @@ Medido en la barra de slashdot.org en la ventana real contra Firefox.
   decoración: es un átomo de su línea (CSS 2.1 §10.3.9). Sin caja, su ancho viajaba en el run
   como ancho de línea y `Fire <b style="display:inline-block;width:1em">&gt;</b> end` salía
   en tres líneas.
+
+## Tanda 142 — el espacio entre dos elementos `nowrap` (2026-12-22)
+
+Un espacio colapsable que sigue a otro mide cero pero conserva su oportunidad de salto (CSS Text 3
+§4.1.1). En `<li>a</li> <li>b</li>` con `li{white-space:nowrap}` y `li::after{content:" · "}` (los
+navbox de Wikipedia) el espacio de la `<ul>` colapsa contra el del generado y aun así ahí se parte.
+
+- `rc_state.prev_ws_wraps`: el espacio que termina el run anterior viene de texto que sí se parte.
+- `rc_state.break_frag`: primer fragmento tras la última oportunidad; una palabra `nowrap` que no
+  cabe baja con todo lo que hay desde ahí (hasta `RC_GLUE_TAIL_MAX` fragmentos). Sin oportunidad en
+  la línea, desborda.
+
+Un pseudo absoluto al principio de un segmento no aporta ancho a su ítem flex
+(`item_segments_basis`).
+
+## Tanda 143 — celdas sueltas y campo de color (2026-12-22)
+
+- Un `display:table-cell` sin tabla alrededor se recorre como contenido de su ítem flex/grid.
+- Una celda CSS dentro de un `<td>` no pertenece a la tabla de fuera (`nearest_table` se detiene en
+  la celda que la contiene), y cuenta como contenido estructurado de ese `<td>`.
+- `<input type=color>` es `PV_IN_COLOR`: una muestra del color de su valor, 64×32 de borde a borde.
+  **Abierto:** al pulsarlo no se abre ningún selector de color.
+- Una caja fuera de flujo cuyo bloque contenedor quedó más allá del recorte de un ancestro
+  (`rc_layout.cut_off`) no se pinta.
+
+## Tanda 145 — ítems generados, `<legend>`, márgenes de la hoja UA y viñetas (2026-12-22)
+
+- **Dado** un host flex/grid, su `::before`/`::after` es un ítem propio (Flexbox §4), blockificado, aunque esté
+  vacío: `space-between` cuenta el hueco de un `::after{content:""}` como en Firefox. En un host de bloque un
+  clearfix vacío sigue sin generar nada. Límite: una caja generada vacía mide 1 px, no 0.
+- `height:0` y `max-height:0` terminan la caja (`pv_box_def.box_max_h_zero`): lo que sigue no baja.
+- `<legend>` es el primer bloque de su `<fieldset>`, encogido a su contenido y centrado sobre el borde
+  superior, que se interrumpe detrás de él (HTML §15.3.13).
+- Márgenes UA (`ua_flow_box`): `ul/ol/menu/dir/dl` 1em arriba y abajo, 0 si están dentro de otra lista;
+  `padding-left` 40 px salvo `dl`; `blockquote`/`figure` 1em 40px; `dd` 40 px a la izquierda.
+- La viñeta cuelga fuera de la línea: `pv_run.marker_len` bytes del principio del texto, con `marker_rgb`;
+  `b[74]`, `b[75]` en el códec, validados por el padre. • / ◦ / ▪ según la profundidad.
+- Un `inline-flex` que solo tiene texto, fuera de un contenedor flex/grid, es un `inline-block` centrado en
+  vertical si `align-items:center` (`flatten_text_flex`).
+- `width: calc(100% - Npx)` de un flotante conserva las dos mitades (`float_width_px`).
+- Un botón de nivel bloque con `width:auto` mide su contenido (HTML §15.5.3), salvo que lo estire un contenedor.
+- Un `<p>` que empieza por un elemento lleva sus márgenes UA en su propia caja: antes iban dentro del primer átomo.
+
+## `color-scheme` (tanda 145b)
+
+- Dado `html{color-scheme:dark}` sin colores de autor, cuando se construye la vista, entonces el lienzo es
+  `#1c1b22`, el texto `#fbfbfe` y un enlace `#00ddff`.
+- Dado un `<button>`/`<input>` sin color bajo `color-scheme:dark`, entonces su texto es `#fbfbfe` (no negro), su
+  cara `#2b2a33`, y `pv_run.ctl_dark` cruza el códec (bit 3 de `b[59]`) para las casillas, que pinta la ventana.
+- Dado un subárbol `color-scheme:light` dentro, entonces sus controles vuelven a la cara clara.
+- Dado `light dark`, entonces decide `prefers_dark`. Un color declarado por el autor gana siempre.
+
+## Tanda 145c
+
+- `<wbr>` antepone U+200B al texto siguiente (`after_wbr`). `pv_run.img_strut` cruza el códec en el bit 3 de `b[60]`.
+- `border-collapse` se resuelve antes de registrar cajas (`pv_collapse_pass`, `spec/border_collapse.md`).
+
+### Leyendas de tabla, `vertical-align` de cajas y anchos
+
+- `<caption>` es una caja `table-caption` centrada y FUERA del marco de su tabla (CSS 2.1 §17.4):
+  `pv_box_def.legend` vale `PV_CAPTION_TOP` o `PV_CAPTION_BOTTOM` según el `caption-side` heredado, y
+  `gui/bui_caption.c` la aparta del borde; el alto declarado de la tabla no la incluye.
+- `pv_box_def.valign` (palabra clave o `PV_VALIGN_LEN(px)`) es la alineación de la CAJA en su línea. La del
+  texto de dentro es otra: leerla de ahí movía cada icono. Un `middle` en una línea sin texto propio usa la
+  media altura de la x de la fuente inicial.
+- El `width` de una celda crea caja aunque la celda no tenga relleno ni borde: es lo que mide su columna.
+- Un `<svg>` con ancho en px desborda una columna más estrecha; solo `max-width` lo encoge.
+
+## Código sin CSS de autor (tanda 146)
+
+`<pre>` (y `listing`/`xmp`/`plaintext`) es monoespaciado por la hoja UA aunque el autor declare su
+`white-space`: antes las dos cosas iban unidas y `<pre style="white-space:pre-wrap">` salía en serif.
+Con `caps.css` apagado, `rd_build` conserva `white-space` (salvo `nowrap`, que va con el recorte del
+autor) y la familia genérica monoespaciada: son estructura, y sin ellas todo código de un sitio
+fuera de `allow.conf` perdía su sangría.
+
+### Controles sin CSS de autor
+
+La caja de un control (campo, lista, botón) es de la hoja del navegador, no del autor: con `caps.css`
+apagado `rd_build` crea una por control con `pv_ua_control_def`, que no lee ningún valor de la página,
+y `block_id`/`own_box_id`/`cont_box_id`/`float_box` pasan a apuntar a esa tabla o a ninguna caja.
+- **DADO** `Nombre <input> <button>Ir</button>` en un sitio fuera de `allow.conf` **ENTONCES** es una
+  sola línea con sus caras nativas (antes cada control abría un renglón y el botón era texto suelto).
+- El relleno, color o caja envolvente del autor no aparece. `size`/`cols`/`rows` sí: son marcado.
+- La caja del fundador de un flotante que contiene controles se conserva, desnuda: el flotante se
+  maqueta dentro de ella y mide la suma de los controles de su línea.
+
+## Tandas 151–153: controles y color
+
+- `ctl_lock`: 1 = `readonly`, 2 = `disabled` (propio o de un `<fieldset disabled>` que lo contiene; tampoco
+  recibe el foco). Cruza el IPC, y la ventana no deja editar ese campo.
+- Un control con `display:block` del autor abre su línea y conserva su caja nativa.
+- `currentColor` en fondo o borde es el `color` computado del elemento, heredado incluido.

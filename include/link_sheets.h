@@ -40,6 +40,8 @@ typedef struct lks_entry {
     int       disabled;
     char     *text;             /* READY sheets: the expanded CSS (may be "") */
     size_t    len;
+    char     *src;              /* the author's own text, kept for script of the same origin; or NULL */
+    size_t    src_len;
 } lks_entry;
 
 typedef struct lks_set lks_set;
@@ -62,6 +64,12 @@ const lks_entry *lks_take_new(lks_set *s);
 /* The reply of entry id: text[0,len) copied and READY, or FAILED when text is NULL. Returns 0, or
  * -1 when no such entry waits for one (a stale reply) or on OOM. */
 int lks_deliver(lks_set *s, uint32_t id, const char *text, size_t len);
+
+/* Keeps src[0,len) as the author's text of READY sheet id (NULL = forget it). 0, or -1. */
+int lks_keep_source(lks_set *s, uint32_t id, const char *src, size_t len);
+
+/* Script edited READY sheet id: text[0,len) is what it contributes from now on. 0, or -1. */
+int lks_replace(lks_set *s, uint32_t id, const char *text, size_t len);
 
 /* Nonzero iff e contributes text to the cascade. */
 int lks_applies(const lks_entry *e);

@@ -64,6 +64,13 @@
 #define BT_MAUTO_LEFT  1
 #define BT_MAUTO_RIGHT 2
 
+/* A declared outer size of a grid item: px plus per mille of its grid area. */
+typedef struct bt_size {
+    int    set;
+    double px;
+    int    pm;
+} bt_size;
+
 typedef struct bt_node {
     bx_display      display;     /* BLOCK / FLEX / GRID / NONE; others => block leaf */
     bx_edges        margin;      /* px; used by the parent when placing this node */
@@ -79,6 +86,8 @@ typedef struct bt_node {
     size_t          grid_ntrack; /* valid entries in grid_track (tracks past it are auto) */
     const int      *grid_track_min; /* GRID: minmax() minimums per track (0 none, N>0 =
                                      * N-1 px); NULL (default) = no minmax anywhere */
+    const double   *grid_col_x;  /* GRID: the columns already solved (left edge and width of */
+    const double   *grid_col_w;  /* grid_cols of them); NULL (default) = solve grid_track */
     const int      *grid_row_track;  /* GRID: per-ROW sizes, same encoding as grid_track;
                                       * NULL (default) = every row content-sized */
     size_t          grid_nrow_track; /* valid entries in grid_row_track */
@@ -93,7 +102,9 @@ typedef struct bt_node {
                                       * Alignment 6.1): it is this wide (clamped to the
                                       * column) and placed by `justify_self`. 0 (default) =
                                       * the column's width, unchanged. */
-    int             justify_self;    /* GRID item: BT_ALIGN_* used with fit_w */
+    int             justify_self;    /* GRID item: BT_ALIGN_*, for an item narrower than its area */
+    bt_size         size;            /* GRID item: its declared width; it wins over fit_w and may overflow */
+    bt_size         size_min, size_max; /* GRID item: min-width / max-width */
     int             grid_align;      /* GRID: 1 = place each item in its grid area by
                                       * its `align` (Box Alignment 6.1; stretch fills
                                       * the area). 0 (default) = top, content height. */
@@ -134,6 +145,9 @@ typedef struct bt_node {
      * caller that predates named placement pin its items to cell (0,0), which is
      * exactly the class of bug V-002 exists to prevent. See spec/grid_areas.md. */
     int             grid_row_start, grid_col_start;
+    int             gives;       /* its automatic minimum height is 0 (a scroll container, or
+                                  * `min-height:0`): it may end up shorter than its content in a
+                                  * grid of definite height (CSS Grid 1 6.6) */
 
     /* leaf content height in px (ignored for containers; computed): */
     double          content_h;
@@ -295,7 +309,7 @@ double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both);
 
 /* The containing block of box i as the positioning solver resolves it: the
  * viewport for FIXED (and for ABSOLUTE with no positioned ancestor), else the
- * geometry of the nearest positioned ancestor -- climbing to the nearest PLACED
+ * PADDING box of the nearest positioned ancestor (CSS 2.1 10.1) -- climbing to the nearest PLACED
  * ancestor when `placed` (may be NULL) says it never got a rect. Any non-absolute
  * box answers the viewport. Pure; out pointers must be non-NULL. */
 void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,

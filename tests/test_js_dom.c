@@ -19,6 +19,8 @@
 #include "dom.h"
 #include "html_parse.h"
 #include "js_dom.h"
+#include "js_location.h"
+#include "scroll_req.h"
 #include "js_webauthn.h"
 #include "js_reflect.h"
 #include "js_trusted.h"
@@ -1651,6 +1653,18 @@ static void test_host_edit_is_a_real_key(void **state) {
     EXPECT(f, "log.length+u.value", "1a");
     assert_int_equal(jd_fire_event(f->ctx, u, "hostcaret", "ArrowLeft", 37, ""), 2);
     EXPECT(f, "log.length+u.value", "2a");
+    /* The window's caret is the page's: after a key, and on its own when the pointer selects. */
+    assert_int_equal(jd_fire_event(f->ctx, u, "hostedit", "b\t1\t1", 66, "ba"), 2);
+    EXPECT(f, "u.value+u.selectionStart+u.selectionEnd", "ba11");
+    EXPECT(f, "log=[]; 'x'", "x");
+    assert_int_equal(jd_fire_event(f->ctx, u, "hostcaret", "\t0\t2", 0, ""), 2);
+    EXPECT(f, "var sc=0; document.addEventListener('selectionchange',function(e){ if(e.target===u) sc++; }); 'x'", "x");
+    assert_int_equal(jd_fire_event(f->ctx, u, "hostcaret", "\t0\t1", 0, ""), 2);
+    assert_int_equal(jd_fire_event(f->ctx, u, "hostcaret", "\t0\t1", 0, ""), 2);
+    EXPECT(f, "String(sc)", "1");
+    assert_int_equal(jd_fire_event(f->ctx, u, "hostedit", "Undo\t1\t1", 0, "a"), 2);
+    EXPECT(f, "[u.value,u.selectionStart,log.join(' ')].join()", "a,1,beforeinput:null:historyUndo:0:2 input:null:historyUndo:0:1");
+    EXPECT(f, "log=[]; u.setSelectionRange(0,1); 'x'", "x");
     char *big = (char *)malloc(5001);
     assert_non_null(big);
     memset(big, '"', 5000);
@@ -1919,6 +1933,24 @@ static void test_mouse_mousemove_sees_coords(void **state) {
     assert_int_not_equal(h, DOM_NODE_NONE);
     assert_int_not_equal(jd_fire_mouse_event(f->ctx, h, "mousemove", 42, 73, 0), 0);
     EXPECT(f, "document.getElementById('main').textContent", "42,73");
+}
+
+/* The right button: which one it is, what is down, and no click (UI Events 3.5). */
+static void test_mouse_right_button(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var p=document.getElementById('main'), rb='';"
+              "['mousedown','contextmenu','mouseup','auxclick','click','dblclick'].forEach(function(t){"
+              " p.addEventListener(t,function(e){ rb+=t+e.button+'/'+e.buttons+' '; if(t==='contextmenu') e.preventDefault(); }); }); 1", "1");
+    js_result r;
+    assert_int_equal(js_eval(f->ctx, "p._h", 4, &r), JS_OK);
+    dom_node_id h = (dom_node_id)strtoull(r.value, NULL, 10);
+    js_result_free(&r);
+    assert_int_not_equal(jd_fire_mouse_event(f->ctx, h, "pointerdown,mousedown", 1, 1, 2), 0);
+    assert_int_equal(jd_fire_mouse_event(f->ctx, h, "contextmenu", 1, 1, 2), 0);
+    (void)jd_fire_mouse_event(f->ctx, h, "pointerup,mouseup,auxclick", 1, 1, 2);
+    EXPECT(f, "rb", "mousedown2/2 contextmenu2/2 mouseup2/0 auxclick2/0 ");
+    (void)jd_fire_mouse_event(f->ctx, h, "dblclick", 1, 1, 0);
+    EXPECT(f, "rb.slice(-13)", " dblclick0/0 ");
 }
 
 /* Fires on multiple mouse event types and verifies each triggers separately. */
@@ -2761,6 +2793,37 @@ static void test_cssom_style_declarations(void **state) {
            "TypeError,TypeError,TypeError,1152,true,get color");
 }
 
+/* Declared shorthands read as their longhands (spec/js_cssom.md); the expected values are Firefox's. */
+static void test_cssom_shorthands(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "globalThis.D1=function(c){var e=document.createElement('p');e.setAttribute('style',c);return e;};"
+              "globalThis.V=function(c){var s=D1(c).style,o=[];for(var i=0;i<s.length;i++)o.push(s.getPropertyValue(s[i]));return o.join(';');}; 1", "1");
+    EXPECT(f, "V('background:#fff')", "rgb(255, 255, 255);0%;0%;repeat;scroll;none;auto;padding-box;border-box");
+    EXPECT(f, "V('background:url(\"a b.png\") center/cover fixed, none #123456')",
+           "rgb(18, 52, 86);center, 0%;center, 0%;repeat, repeat;fixed, scroll;url(\"a b.png\"), none;cover, auto;"
+           "padding-box, padding-box;border-box, border-box");
+    EXPECT(f, "V('background:left 10px top 5px / 50% auto repeat-x url(q.png) content-box')",
+           "rgba(0, 0, 0, 0);left 10px;top 5px;repeat-x;scroll;url(\"q.png\");50% auto;content-box;content-box");
+    EXPECT(f, "V('background:var(--x)')", ";;;;;;;;");
+    EXPECT(f, "V('border-top:2px dashed')+'|'+V('outline:0')+'|'+V('border-radius:1px 2px / 3px')",
+           "2px;dashed;currentcolor|currentcolor;none;0px|1px 3px;2px 3px;1px 3px;2px 3px");
+    EXPECT(f, "V('flex:1 30px')+'|'+V('flex:none')+'|'+V('list-style:none inside')+'|'+V('overflow:hidden auto')+'|'+V('columns:3')",
+           "1;1;30px|0;0;auto|inside;none;none|hidden;auto|auto;3");
+    EXPECT(f, "V('text-decoration:underline dotted red 2px')+'|'+V('flex-flow:column wrap')+'|'+V('gap:0 1px')",
+           "red;underline;dotted;2px|column;wrap|0px;1px");
+    /* the later one wins, and what is written back means the same */
+    EXPECT(f, "var e=D1('background:red;color:#fff8'); e.style.backgroundColor='blue';"
+              "[e.style.backgroundColor,e.style.color,e.getAttribute('style')].join('|')",
+           "blue|rgba(255, 255, 255, 0.533)|background: red; color: rgba(255, 255, 255, 0.533); background-color: blue;");
+    EXPECT(f, "var e=D1('border:1px solid red;top:0'); e.style.borderLeft=''; [e.style.border,e.style.borderTop,e.style.borderLeftWidth,"
+              "/border: /.test(e.getAttribute('style')),e.style.cssText.indexOf('border-top-width: 1px')].join('|')",
+           "|1px solid red||false|0");
+    EXPECT(f, "var e=D1('border:1px solid red;margin:1px'); e.style.border=''; e.getAttribute('style')", "margin: 1px;");
+    /* a value this module does not know is kept whole */
+    EXPECT(f, "var e=D1('background:zz(1) q;color:red'); e.style.color='blue'; e.getAttribute('style')+'|'+e.style.background",
+           "background: zz(1) q; color: blue;|zz(1) q");
+}
+
 /* WebAuthn answers as Firefox on Linux with no authenticator (spec/js_webauthn.md). */
 static void test_webauthn_without_authenticator(void **state) {
     fixture *f = (fixture *)*state;
@@ -2840,6 +2903,37 @@ static void test_slotted_nodes_unrendered_through_nested_shadow(void **state) {
               "tip.innerHTML='<span slot=content id=t>Open</span>';"
               "__shSync(); tip.querySelector('#t').hasAttribute('data-fzu')",
            "true");
+}
+
+/* HTMLCollection (spec/js_collection.md): live, item/namedItem, by name, not an Array. */
+static void test_html_collections(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var h=document.createElement('div'); document.body.appendChild(h);"
+              "h.innerHTML='<p class=\"b a\">1</p><p id=q>2</p><form name=login></form>';"
+              "var c=h.children, p=h.getElementsByTagName('p'), k=[c instanceof HTMLCollection, Array.isArray(c), c.length,"
+              " c.item(1)===c[1], c.item(9), c.namedItem('q')===c[1], c.login===c[2], c.nope, [...c].length, Object.keys(c).join(''),"
+              " document.forms.login===c[2], 'login' in c, h.getElementsByClassName('a b').length, document.getElementsByClassName('a').length];"
+              "c[0]=5; k.push(c[0].tagName); while(p.length) p[0].remove(); k.push(p.length, c.length, 0 in p,"
+              " document.getElementsByName('login') instanceof NodeList, c===h.children); k.join()",
+           "true,false,3,true,,true,true,,3,012,true,true,1,1,P,0,1,false,true,true");
+}
+
+/* ::slotted(x) (CSS Scoping 1 3.3) reaches the light nodes assigned to the scope's slots, flattened
+ * through a slot that is itself slotted, and only those; what precedes it selects the slot. */
+static void test_slotted_selector_matches_assigned_nodes(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "function box(css,html){ var h=document.createElement('div'); var s=h.attachShadow({mode:'open'});"
+              "  s.innerHTML='<style>'+css+'</style>'+html; return h; }"
+              "var out=box('','<p></p>'); document.body.appendChild(out); var so=out.shadowRoot;"
+              "var inn=box('::slotted(:not([slot])){color:red}.w ::slotted(i){top:0}slot[name=n]::slotted(b)::before{left:0}',"
+              "            '<div class=w><slot></slot></div><slot name=n></slot>'); so.appendChild(inn);"
+              "var ds=document.createElement('slot'); inn.appendChild(ds);"
+              "var bn=document.createElement('b'); bn.setAttribute('slot','n'); inn.appendChild(bn);"
+              "out.innerHTML='<i id=u><em></em></i>'; __shSync();"
+              "var t=inn.shadowRoot.querySelector('style').textContent, sel=t.split(/\\{[^}]*\\}/), u=out.querySelector('#u');"
+              "[sel.length, u.matches(sel[0]), u.firstChild.matches(sel[0]), bn.matches(sel[0]), u.matches(sel[1]),"
+              " bn.matches(sel[1]), /::before$/.test(sel[2]), bn.matches(sel[2].replace('::before','')), u.matches(sel[2].replace('::before',''))].join()",
+           "4,true,false,false,true,false,true,true,false");
 }
 
 /* Instances of one component share their shadow scope id (spec/js_dom.md 7k.1): identical
@@ -2933,6 +3027,17 @@ static void test_indexeddb_core(void **state) {
               "  var t2=db.transaction('p'); t2.objectStore('p').count().onsuccess=function(e){ M.push('count:'+e.target.result); }; }; }; 0", "0");
     (void)js_pump_jobs(f->ctx, 4096);
     EXPECT(f, "M.join('|')", "abort|count:3");
+    /* the cursor is one object of a real interface (`idb` reads IDBCursor.prototype unguarded) */
+    EXPECT(f, "globalThis.C=[]; var q=indexedDB.open('db',1); q.onsuccess=function(){ var db=q.result, tx=db.transaction('p','readwrite'), st=tx.objectStore('p'), n=0, first;"
+              " function E(g){ try{ g(); return 'ok'; }catch(x){ return x.name; } }"
+              " var rq=st.openCursor(null,'prev'); rq.onsuccess=function(e){ var c=e.target.result; n++; if(n===1){ first=c;"
+              "  C.push(c instanceof IDBCursorWithValue&&c instanceof IDBCursor, c.request===rq, c.direction, c.key, c.value===c.value, E(function(){c.advance(0)}), E(function(){c.continue(9)}));"
+              "  c.update({id:3,name:'zz'}); c.continue(1); C.push(E(function(){c.continue()})); return; }"
+              "  if(n===2){ C.push(c===first, c.key); c.delete(); c.continue(); return; } C.push(c); };"
+              " tx.oncomplete=function(){ var t=db.transaction('p').objectStore('p'); t.getAllKeys().onsuccess=function(e){ C.push('keys:'+e.target.result); };"
+              "  t.index('byName').openKeyCursor().onsuccess=function(e){ var c=e.target.result; if(c&&c.key==='a'){ C.push('value' in c); c.continuePrimaryKey('zz',3); } else if(c) C.push(c.key+c.primaryKey); }; }; }; 0", "0");
+    (void)js_pump_jobs(f->ctx, 4096);
+    EXPECT(f, "C.join('|')", "true|true|prev|3|true|TypeError|DataError|InvalidStateError|true|1||keys:2,3|false|zz3");
     EXPECT(f, "var e1=null; try{ IDBKeyRange.bound(5,1); }catch(x){ e1=x.name; } e1+','+indexedDB.cmp(1,'a')+','+indexedDB.cmp([1,2],[1,3])", "DataError,-1,-1");
 }
 
@@ -3255,6 +3360,51 @@ static void test_io_real_follows_scroll(void **state) {
     assert_int_equal(jt_geometry_changed(f->ctx), JD_OK);
     EXPECT(f, "__log.length", "4");
     jg_free(&t);
+}
+
+/* A scroll container inside the page (spec/inner_scroll.md): its offset, its 'scroll' event, what it
+ * asks the parent for, and what it hides from an IntersectionObserver. */
+static void test_inner_scroll_container(void **state) {
+    fixture *f = (fixture *)*state;
+    assert_int_equal(jt_enable_observers(f->ctx), JD_OK);
+    dom_node_id go = js_handle(f, "document.getElementById('go')._h");
+    dom_node_id box = js_handle(f, "document.getElementById('main')._h");
+    EXPECT(f, "globalThis.__log=[]; var m=document.getElementById('main');"
+              "m.addEventListener('scroll',function(e){ __log.push('s'+m.scrollTop+e.bubbles); });"
+              "new IntersectionObserver(function(es){ es.forEach(function(e){"
+              "  __log.push('v'+(e.isIntersecting?1:0)); }); }).observe(document.getElementById('go'));"
+              "new IntersectionObserver(function(es){ es.forEach(function(e){"
+              "  __log.push('r'+(e.isIntersecting?1:0)+e.rootBounds.height); }); },{root:m})"
+              "  .observe(document.getElementById('go'));"
+              "m.scrollTop=9; m.scrollTop", "0");           /* no layout: nothing to scroll */
+    for (int step = 0; step < 2; ++step) {
+        jg_table t;
+        jg_init(&t);
+        t.view_w = 1000; t.view_h = 700; t.doc_w = 1000; t.doc_h = 700;
+        assert_int_equal(jg_add_box(&t, box, 0, 100, 300, 200, 0), 0);
+        jg_scroller(&t, 0, step * 150.0, 400.0);
+        assert_int_equal(jg_add_box(&t, go, 10, 400 - step * 150, 200, 50, 0), 0);
+        assert_int_equal(jg_aggregate(&t, geom_parent, f->idx), 0);
+        assert_int_equal(jd_set_geometry(f->ctx, &t), JD_OK);
+        assert_int_equal(jt_geometry_changed(f->ctx), JD_OK);
+        if (step == 0) {
+            EXPECT(f, "__log.join()", "v0,r0200");
+            int32_t q[8];
+            EXPECT(f, "[m.scrollTop,m.scrollHeight,m.clientHeight].join()", "0,600,200");
+            EXPECT(f, "m.scrollTop=120; m.scrollBy(0,30); m.scrollTop", "150");
+            assert_int_equal(jd_take_inner_scroll(f->ctx, q, 8), 2);
+            assert_int_equal(q[0], (int32_t)box);
+            assert_int_equal(q[1], 150);
+            assert_int_equal(jd_take_inner_scroll(f->ctx, q, 8), 0);
+            EXPECT(f, "m.scrollTop=m.scrollHeight; m.scrollTop", "400");   /* the end, wherever */
+            assert_int_equal(jd_take_inner_scroll(f->ctx, q, 8), 2);
+            assert_int_equal(q[1], SRQ_MAX_COORD);
+        } else {
+            EXPECT(f, "__log.join()", "v0,r0200,s150false,v1,r1200");
+        }
+        assert_int_equal(jd_set_geometry(f->ctx, NULL), JD_OK);
+        jg_free(&t);
+    }
 }
 
 /* A library that swaps a fragment's prototype (ShadyDOM) owns its accessors, setters included. */
@@ -3769,6 +3919,53 @@ static void test_ext_document_helpers(void **state) {
 
 /* spec/js_range.md: text at the top of a contextual fragment stays (Google's suggestions lost the
  * typed prefix), and the mutators leave the tree and the range where Firefox does. */
+static void test_host_keys_edit_move_and_press(void **state) {
+    fixture *f = (fixture *)*state;
+#define KEY(k, t) jd_fire_event(f->ctx, DOM_NODE_NONE, "hostkey", k, 0, t)
+    EXPECT(f, "document.body.innerHTML='<form id=f><a href=#z id=l>l</a><input id=i><input id=h type=hidden>"
+              "<input id=c type=checkbox><button id=b>go</button><textarea id=t></textarea></form><p tabindex=-1 id=p>x</p>';"
+              "var log=[], $=function(i){ return document.getElementById(i); };"
+              "$('b').addEventListener('click',function(e){ log.push('b'); e.preventDefault(); });"
+              "$('i').addEventListener('input',function(e){ log.push(e.inputType); }); $('i').focus(); 'x'", "x");
+    assert_int_equal(KEY("a", "a"), 2);
+    assert_int_equal(KEY("c", "c"), 2);
+    assert_int_equal(KEY("ArrowLeft", ""), 2);
+    assert_int_equal(KEY("b", "b"), 2);
+    EXPECT(f, "$('i').value+$('i').selectionStart", "abc2");
+    assert_int_equal(KEY("Delete", ""), 2);
+    assert_int_equal(KEY("Home", ""), 2);
+    assert_int_equal(KEY("Backspace", ""), 2);           /* nothing before the caret */
+    assert_int_equal(KEY("Paste", "x\ny"), 2);
+    EXPECT(f, "$('i').value+$('i').selectionStart+log.pop()+log.length", "x yab3insertFromPaste4");
+    /* A paste the window made in its own field: the page sees the pasted text and may refuse it. */
+    EXPECT(f, "var got=[]; $('i').addEventListener('paste',function(e){ got.push(e.clipboardData.getData('text'));"
+              " if(got.length>1) e.preventDefault(); }); 'x'", "x");
+    dom_node_id fld = dom_get_element_by_id(f->idx, "i");
+    assert_int_equal(jd_fire_event(f->ctx, fld, "hostedit", "Paste\t5\t5", 0, "x yxyab"), 2);
+    assert_int_equal(jd_fire_event(f->ctx, fld, "hostedit", "Paste\t10\t10", 0, "x yxyabzzz"), 0);
+    EXPECT(f, "got.join()+$('i').value+log.pop()", "xy,zzzx yxyabinsertFromPaste");
+    assert_int_equal(KEY("Enter", ""), 2);               /* the form's default button */
+    EXPECT(f, "log.pop()", "b");
+    assert_int_equal(KEY("Tab", ""), 0);                 /* hidden inputs are skipped */
+    EXPECT(f, "document.activeElement.id", "c");
+    assert_int_equal(KEY(" ", " "), 0);
+    EXPECT(f, "String($('c').checked)", "true");
+    assert_int_equal(KEY("Tab", ""), 0);
+    assert_int_equal(KEY(" ", " "), 0);
+    EXPECT(f, "document.activeElement.id+log.pop()", "bb");
+    assert_int_equal(KEY("Tab", ""), 2);
+    assert_int_equal(KEY("Enter", ""), 2);
+    EXPECT(f, "JSON.stringify($('t').value)", "\"\\n\"");
+    assert_int_equal(KEY("Tab", ""), 0);                 /* past the last one: the first */
+    EXPECT(f, "document.activeElement.id", "l");
+    assert_int_equal(KEY("Shift+Tab", ""), 2);
+    EXPECT(f, "document.activeElement.id", "t");
+    EXPECT(f, "$('p').focus(); document.activeElement.id", "p");
+    assert_int_equal(KEY("Shift+Tab", ""), 2);           /* not in the order itself, but after t */
+    EXPECT(f, "document.activeElement.id", "t");
+#undef KEY
+}
+
 static void test_range_and_selection(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f, "var rg=document.createRange(); rg.selectNodeContents(document.body);"
@@ -3786,6 +3983,30 @@ static void test_range_and_selection(void **state) {
     assert_int_equal(jd_fire_event(f->ctx, DOM_NODE_NONE, "hostkey", "Backspace", 8, ""), 2);
     assert_int_equal(jd_fire_event(f->ctx, DOM_NODE_NONE, "hostkey", "d", 68, "d"), 2);
     EXPECT(f, "ce.innerHTML", "abd");
+}
+
+/* What the user selects in the window is the page's selection (spec/text_select.md). */
+static void test_window_selection_reaches_page(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var w1=document.createElement('p'); w1.innerHTML='one two\\n  <b>one</b> two';"
+              "var w2=document.createElement('p'); w2.textContent='three'; document.body.appendChild(w1); document.body.appendChild(w2);"
+              "var sc=0; document.addEventListener('selectionchange',function(){ sc++; }); String(w1._h>0)", "true");
+    js_result r;
+    assert_int_equal(js_eval(f->ctx, "w1._h", 5, &r), JS_OK);
+    dom_node_id h = (dom_node_id)atoi(r.value);
+    js_result_free(&r);
+    assert_int_equal(jd_fire_event(f->ctx, h, "hostselection", NULL, 0, "one two \x1fone two\nthr"), 1);
+    (void)js_pump_jobs(f->ctx, 64);
+    EXPECT(f, "var gs=getSelection(); [gs.anchorNode===w1.querySelector('b').firstChild,gs.anchorOffset,gs.focusNode===w2.firstChild,gs.focusOffset,gs.type].join()",
+           "true,0,true,3,Range");
+    EXPECT(f, "sc", "1");
+    /* The window's text lacks a word of the page: the ends still are where they are. */
+    EXPECT(f, "w2.textContent='three and a rather long line of text that goes on (4) four'; 1", "1");
+    assert_int_equal(jd_fire_event(f->ctx, h, "hostselection", NULL, 0,
+                                   "\x1fone two one two\nthree and a rather long line of text that goes on four"), 1);
+    EXPECT(f, "String(gs).slice(-8)", "(4) four");
+    assert_int_equal(jd_fire_event(f->ctx, DOM_NODE_NONE, "hostselection", NULL, 0, NULL), 1);
+    EXPECT(f, "gs.rangeCount", "0");
 }
 
 /* A page that rebinds the global identifier `globalThis` (core-js style polyfills;
@@ -4889,10 +5110,13 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_created_document_and_can_play_type, setup, teardown),
         cmocka_unit_test_setup_teardown(test_invalid_selector_throws, setup, teardown),
         cmocka_unit_test_setup_teardown(test_cssom_style_declarations, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_cssom_shorthands, setup, teardown),
         cmocka_unit_test_setup_teardown(test_webauthn_without_authenticator, setup, teardown),
         cmocka_unit_test_setup_teardown(test_url_members_shadowed_on_non_anchor, setup, teardown),
         cmocka_unit_test_setup_teardown(test_slotted_nodes_unrendered_when_slot_hidden, setup, teardown),
         cmocka_unit_test_setup_teardown(test_slotted_nodes_unrendered_through_nested_shadow, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_html_collections, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_slotted_selector_matches_assigned_nodes, setup, teardown),
         cmocka_unit_test_setup_teardown(test_slotted_nodes_unrendered_under_hidden_light_child, setup, teardown),
         cmocka_unit_test_setup_teardown(test_shadow_sync_skips_unchanged_dom, setup, teardown),
         cmocka_unit_test_setup_teardown(test_shadow_scope_id_shared_by_identical_sheets, setup, teardown),
@@ -4901,6 +5125,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_platform_streams, setup, teardown),
         cmocka_unit_test_setup_teardown(test_platform_element_surface, setup, teardown),
         cmocka_unit_test_setup_teardown(test_repl_rules_lists_matching_rules_by_cascade, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_inner_scroll_container, setup, teardown),
         cmocka_unit_test_setup_teardown(test_fragment_setter_yields_to_prototype, setup, teardown),
         cmocka_unit_test_setup_teardown(test_import_node_upgrades_custom_elements, setup, teardown),
         cmocka_unit_test_setup_teardown(test_io_observe_after_layout_reports, setup, teardown),
@@ -4933,6 +5158,9 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_ext_compare_document_position, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ext_shadow_root, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ext_tree_walker_terminates, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_host_keys_edit_move_and_press, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_mouse_right_button, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_window_selection_reaches_page, setup, teardown),
         cmocka_unit_test_setup_teardown(test_range_and_selection, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ext_document_helpers, setup, teardown),
         cmocka_unit_test_setup_teardown(test_shims_survive_globalthis_rebinding, setup, teardown),

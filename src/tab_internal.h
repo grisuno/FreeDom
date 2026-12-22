@@ -30,6 +30,7 @@
 #include "image_decode.h"
 #include "svg_raster.h"
 #include "js_canvas.h"
+#include "js_clipboard.h"
 #include "js_media.h"
 #include "js_mse.h"
 #include "js_dom.h"
@@ -98,8 +99,8 @@ typedef struct tab_iobuf {
  * Change requires same-diff in both functions; _Static_assert below enforces. */
 #define TAB_WIRE_HEAD_N 6
 #define TAB_WIRE_A_N 40
-#define TAB_WIRE_B_N 74
-#define TAB_WIRE_BOX_F_N 282
+#define TAB_WIRE_B_N 76
+#define TAB_WIRE_BOX_F_N 286
 #define TAB_WIRE_GRID_N (PV_GRID_TRACKS + 1)
 
 /* Anti-amplification cap on the number of display-list runs the parent will
@@ -355,6 +356,7 @@ struct tab {
     uint64_t       subreq_us;     /* wall time spent serving them (microseconds) */
     int            last_net_granted; /* the current page was loaded with net granted */
     uint64_t       ext_mask;         /* extensions (bit = index) this load was given: only they may speak */
+    uint64_t       ext_injected;     /* ...and those the parent injected into it since (spec/ext_inject.md) */
     char          *storage_in;    /* localStorage seed for the next load (owned) */
     uint8_t       *ext_in;        /* WebExtension bundle for the next load only (owned, spec/webext.md) */
     size_t         ext_in_len;
@@ -413,6 +415,7 @@ void child_pointer_state(child_state *cs, const char *events, dom_node_id node, 
 void child_reset_page(child_state *cs);
 int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
                                 double *font_px, int *inherited, int *item);
+int child_elements_at(void *ctx, double x, double y, dom_node_id *out, size_t cap);   /* jd_point_fn */
 int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);
 int child_fetch(void *vctx, const char *method, const char *url,
                        const char *body, size_t body_len, const char *req_headers,
@@ -451,7 +454,7 @@ void child_ext_css_compose(child_state *cs);
 void child_js_flush(child_state *cs);
 /* An extension's user-origin CSS from the parent ("e\t0\t{"css":2,...}"): kept for this page and
  * composed. Returns 1 when data was such a message (taken or refused), 0 otherwise. */
-int child_user_css(child_state *cs, const char *data, size_t len);
+void child_user_css(child_state *cs, const char *code, size_t n, int remove);
 
 /* Decodes this load's bundle and keeps its sheets in cs->ext_css. Returns the items (pointing
  * into cs->ext; caller frees the array) or NULL, with *n their count. */
@@ -459,6 +462,8 @@ wx_item *child_ext_decode(child_state *cs, size_t *n);
 
 /* Runs the extensions' content scripts of phase at (spec/webext.md section 6). */
 void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at);
+/* One "i" message of the parent (spec/ext_inject.md): the grant to run ext here, and the injection. */
+void child_ext_inject(child_state *cs, uint16_t ext, const char *data, size_t len);
 void log_external_skip(fb_buffer *log, const char *kind, const char *why,
                               const char *src);
 void inject_video_into_view(child_state *cs, pv_view **vp);

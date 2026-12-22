@@ -12,21 +12,28 @@ int border_default_color(const ui_theme *th) {
            (int)(th->text.b * 255.0 + 0.5);
 }
 
-/* One side of a 3D border: the author's colour, or the darker shade Gecko gives its shadowed sides. */
-static void set_bevel(cairo_t *cr, int col, int dark) {
-    const double f = dark ? 2.0 / 3.0 : 1.0;
-    ui_rgb c = rgb_from_packed(col);
-    set_rgb(cr, (ui_rgb){ c.r * f, c.g * f, c.b * f });
+/* Channel value up to which a colour is black for a bevel: the theme's own text colour included. */
+#define BEVEL_BLACK 0x1a
+
+/* The shade of one side of a 3D border, as Gecko paints it: the author's colour and two thirds of it on
+ * the shadowed sides; black, which has no darker shade, takes two grays. */
+static int bevel_shade(int col, int dark) {
+    if (((col >> 16) & 0xff) <= BEVEL_BLACK && ((col >> 8) & 0xff) <= BEVEL_BLACK && (col & 0xff) <= BEVEL_BLACK)
+        return (col & ~0xffffff) | (dark ? 0x4c4c4c : 0xb2b2b2);
+    if (!dark) return col;
+    int r = (col >> 16) & 0xff, g = (col >> 8) & 0xff, b = col & 0xff;
+    return (col & ~0xffffff) | ((r * 2 / 3) << 16) | ((g * 2 / 3) << 8) | (b * 2 / 3);
 }
+
+static void set_bevel(cairo_t *cr, int col, int dark) { set_rgb(cr, rgb_from_packed(bevel_shade(col, dark))); }
 
 /* The packed colour a side is filled with; the shadowed side of a bevel is the darker shade. */
 static int side_color(int style, int col, int k, const ui_theme *th) {
     if (col == CC_COLOR_TRANSPARENT) return col;
     if (col < 0) col = border_default_color(th);
     int lt = (k == 0 || k == 3);
-    if ((style != CSS_BST_INSET && style != CSS_BST_OUTSET) || lt != (style == CSS_BST_INSET)) return col;
-    int r = (col >> 16) & 0xff, g = (col >> 8) & 0xff, b = col & 0xff;
-    return (col & ~0xffffff) | ((r * 2 / 3) << 16) | ((g * 2 / 3) << 8) | (b * 2 / 3);
+    if (style != CSS_BST_INSET && style != CSS_BST_OUTSET) return col;
+    return bevel_shade(col, lt == (style == CSS_BST_INSET));
 }
 
 /* Every side that has a width is solid or a plain bevel, and they do not all look the same: fills each side's share

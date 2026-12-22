@@ -1,6 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condidion":{"urlFilt":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|httpw://a.tesrty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"block"},"condidion":{"urlFilt":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|httpw://a.tesrty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"actionè:ion":{"urlFilter":"/lib*.js|"}}]
-https://x.ads.test/lib1.js?q
-Ëhttps://a.te,"actionè:ion":{"urlFil"/lib*.js|"}}]
-https://x.ads.test/lib1.js?q
-Ëhttps://a.test/p
-

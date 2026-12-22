@@ -48,6 +48,12 @@ typedef struct jd_opaque {
     const jg_table  *geom;  /* laid-out geometry (trusted host only), NULL = none */
     int            (*computed)(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);
     void            *computed_ctx; /* cascade provider (trusted host only), NULL = none */
+    /* link sheet provider (jd_set_link_sheet), NULL = none */
+    int            (*link_sheet)(void *ctx, dom_node_id h, const char *set, size_t set_len,
+                                 const char **text, size_t *len);
+    void            *link_sheet_ctx;
+    int            (*point)(void *ctx, double x, double y, dom_node_id *out, size_t cap);
+    void            *point_ctx;    /* elementsFromPoint provider (trusted host only), NULL = none */
     jd_click_state  *click;
     jd_iframe_track  iframe_track;
 } jd_opaque;
@@ -120,6 +126,19 @@ jd_status jd_set_geometry(js_context *ctx, const jg_table *geom);
  * is the gate. ctx must outlive the JS context. */
 typedef int (*jd_computed_fn)(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);
 jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx);
+
+/* The sheet of <link> h behind dom.linkSheet (spec/js_cssrule.md): JD_LS_NONE = not loaded,
+ * JD_LS_OPAQUE = another origin's, JD_LS_TEXT = *text[0,*len) is the author's text (borrowed until
+ * the next call). set non-NULL replaces that text first, only where it could be read. */
+enum { JD_LS_NONE = 0, JD_LS_OPAQUE, JD_LS_TEXT };
+typedef int (*jd_link_sheet_fn)(void *ctx, dom_node_id h, const char *set, size_t set_len,
+                                const char **text, size_t *len);
+jd_status jd_set_link_sheet(js_context *ctx, jd_link_sheet_fn fn, void *fn_ctx);
+
+/* The elements under a viewport point, topmost first, behind dom.at (spec/hit_stack.md): how many
+ * were written, or -1 when the point is outside the viewport or nothing is laid out. */
+typedef int (*jd_point_fn)(void *ctx, double x, double y, dom_node_id *out, size_t cap);
+jd_status jd_set_point(js_context *ctx, jd_point_fn fn, void *fn_ctx);
 
 /* Click-event state. Allocate with jd_click_state_new(), free with
  * jd_click_state_free(). Bound to one context via jd_install_events(). */

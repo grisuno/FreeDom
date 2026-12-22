@@ -119,7 +119,7 @@ static void test_individual_transform_properties(void **state) {
     assert_int_equal(s.transform_sy, 300);
     s = css_parse_inline("rotate:30deg;translate:none", 0);
     assert_int_equal(s.transform_rotate, 30);
-    assert_int_equal(s.transform_tx, 0);
+    assert_int_equal(s.transform_tx, CSS_LEN_UNSET);
     css_drop items[8];
     css_drop_log log;
     css_sheet *sh = parse_logged("a{translate:1px 2px;scale:2;rotate:z 10deg}", items, 8, &log);
@@ -127,9 +127,9 @@ static void test_individual_transform_properties(void **state) {
     css_free(sh);
 }
 
-/* Given grid-auto-columns / grid-auto-rows, then only the sizings the engine really
- * performs (an equal share: auto, 1fr, minmax(0,1fr)) are accepted; a fixed track size
- * stays a visible drop instead of pretending to be supported. */
+/* Given grid-auto-columns / grid-auto-rows, then one implicit column size is taken and
+ * implicit rows are always auto; a list of columns or any other row size stays a visible
+ * drop instead of pretending to be supported. */
 static void test_grid_auto_tracks_only_what_the_engine_does(void **state) {
     (void)state;
     css_drop items[8];
@@ -138,7 +138,7 @@ static void test_grid_auto_tracks_only_what_the_engine_does(void **state) {
                                  "grid-auto-columns:minmax(0, 1fr)}", items, 8, &log);
     assert_int_equal((int)log.total, 0);
     css_free(sh);
-    sh = parse_logged("a{grid-auto-columns:200px;grid-auto-rows:1fr}", items, 8, &log);
+    sh = parse_logged("a{grid-auto-columns:200px;grid-auto-columns:1px 2px;grid-auto-rows:1fr}", items, 8, &log);
     assert_int_equal((int)log.total, 2);
     css_free(sh);
 }

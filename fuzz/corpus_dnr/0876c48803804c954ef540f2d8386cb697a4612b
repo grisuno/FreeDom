@@ -1,3 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFiltjr":"||ads.test^","initiatorDomains":["a.test"],"destDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|htups://a.test/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"redirect","rerlFilter":"/lb*.js|"}}]
-https://x.ads.te/a.etst/p
-

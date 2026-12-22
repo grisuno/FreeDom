@@ -26,7 +26,11 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     sv_image *im = (sv_image *)calloc(1, sizeof *im);
     if (im == NULL) return 0;
 
-    sv_status st = sv_parse((const char *)data, size, im);
+    /* The first byte also picks a used box: every value must stay finite with one. */
+    static const double BOX[4] = { 0.0, 1.0, 640.0, 1e9 };
+    sv_status st = (size > 0 && (data[0] & 1u))
+                       ? sv_parse_box((const char *)data, size, im, 0, BOX[(data[0] >> 1) & 3u], BOX[(data[0] >> 3) & 3u])
+                       : sv_parse((const char *)data, size, im);
 
     if (st != SV_OK) {
         /* A rejected parse leaves nothing behind for a caller to walk. */
@@ -77,9 +81,9 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     const double dims[] = { 0.0, 1.0, 1000.0 };
     for (size_t a = 0; a < sizeof dims / sizeof dims[0]; ++a) {
         for (size_t b = 0; b < sizeof dims / sizeof dims[0]; ++b) {
-            double sc = 0.0, ox = 0.0, oy = 0.0;
-            sv_fit(im, dims[a], dims[b], &sc, &ox, &oy);
-            if (!isfinite(sc) || !isfinite(ox) || !isfinite(oy)) abort();
+            double sc = 0.0, sy = 0.0, ox = 0.0, oy = 0.0;
+            sv_fit(im, dims[a], dims[b], &sc, &sy, &ox, &oy);
+            if (!isfinite(sc) || !isfinite(sy) || !isfinite(ox) || !isfinite(oy)) abort();
         }
     }
 

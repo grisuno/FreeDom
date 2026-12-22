@@ -4,7 +4,7 @@
 
 ## Contents
 
-- **Functions:** [`export_pdf`](#export_pdf), [`ui_persisted_prefs`](#ui_persisted_prefs), [`ui_render_viewport_w`](#ui_render_viewport_w), [`first`](#first), [`ext_view_surface`](#ext_view_surface), [`live_frame_view`](#live_frame_view), [`frame_view_size`](#frame_view_size), [`blit_frame_box`](#blit_frame_box), [`fill_frame_slot`](#fill_frame_slot), [`refresh_canvas_slots`](#refresh_canvas_slots), [`images_land`](#images_land), [`repaint_frames_of`](#repaint_frames_of), [`refresh_frame_images`](#refresh_frame_images), [`export_png`](#export_png), [`caller`](#caller), [`ui_render_png`](#ui_render_png), [`origin`](#origin), [`ui_render_png_images`](#ui_render_png_images), [`ui_render_png_frames`](#ui_render_png_frames), [`ui_render_pdf_images`](#ui_render_pdf_images), [`print_layout`](#print_layout), [`in`](#in), [`ui_dump_layout`](#ui_dump_layout)
+- **Functions:** [`export_pdf`](#export_pdf), [`ui_persisted_prefs`](#ui_persisted_prefs), [`ui_render_viewport_w`](#ui_render_viewport_w), [`first`](#first), [`paint_doc_layout`](#paint_doc_layout), [`live_frame_view`](#live_frame_view), [`frame_view_size`](#frame_view_size), [`blit_frame_box`](#blit_frame_box), [`fill_frame_slot`](#fill_frame_slot), [`refresh_canvas_slots`](#refresh_canvas_slots), [`images_land`](#images_land), [`repaint_frames_of`](#repaint_frames_of), [`refresh_frame_images`](#refresh_frame_images), [`export_png`](#export_png), [`caller`](#caller), [`ui_render_png`](#ui_render_png), [`origin`](#origin), [`ui_render_png_images`](#ui_render_png_images), [`ui_render_png_frames`](#ui_render_png_frames), [`ui_render_pdf_images`](#ui_render_pdf_images), [`print_layout`](#print_layout), [`in`](#in), [`ui_dump_layout`](#ui_dump_layout)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -36,11 +36,11 @@ flowchart LR
     n_gui_bui_shared_h__flow_group_close["bui_shared.flow_group_close"]
     n_gui_bui_shared_h__flow_group_open["bui_shared.flow_group_open"]
     n_gui_bui_shared_h__flow_group_open_self["bui_shared.flow_group_open_self"]
+    n_gui_bui_shared_h__flow_matrix["bui_shared.flow_matrix"]
     n_gui_bui_shared_h__flow_row_transparent["bui_shared.flow_row_transparent"]
     n_gui_bui_shared_h__ov_reconcile["bui_shared.ov_reconcile"]
     n_gui_bui_shared_h__paint_box_and_direct_rows["bui_shared.paint_box_and_direct_rows"]
     n_gui_bui_shared_h__paint_content_row_ex["bui_shared.paint_content_row_ex"]
-    n_gui_bui_shared_h__paint_owned_negz["bui_shared.paint_owned_negz"]
     n_gui_bui_export_c__fill_frame_slot --> n_gui_bui_export_c__frame_view_size
     n_gui_bui_export_c__fill_frame_slot --> n_gui_bui_export_c__live_frame_view
     n_gui_bui_export_c__images_land --> n_gui_bui_export_c__refresh_frame_images
@@ -60,11 +60,11 @@ flowchart LR
     n_gui_bui_export_c__first -.-> n_gui_bui_shared_h__flow_group_close
     n_gui_bui_export_c__first -.-> n_gui_bui_shared_h__flow_group_open
     n_gui_bui_export_c__first -.-> n_gui_bui_shared_h__flow_group_open_self
+    n_gui_bui_export_c__first -.-> n_gui_bui_shared_h__flow_matrix
     n_gui_bui_export_c__first -.-> n_gui_bui_shared_h__flow_row_transparent
     n_gui_bui_export_c__first -.-> n_gui_bui_shared_h__ov_reconcile
     n_gui_bui_export_c__first -.-> n_gui_bui_shared_h__paint_box_and_direct_rows
     n_gui_bui_export_c__first -.-> n_gui_bui_shared_h__paint_content_row_ex
-    n_gui_bui_export_c__first -.-> n_gui_bui_shared_h__paint_owned_negz
 ```
 
 ## Functions
@@ -155,40 +155,35 @@ The headless driver feeds it to tab_set_viewport_w so @media width queries match
 
 **Returns:** `* decoration`
 
-*Calls:* [`box_forms_stacking_context`](gui.bui_shared.h.md#box_forms_stacking_context), [`defer_wants`](gui.bui_shared.h.md#defer_wants), [`flow_group_close`](gui.bui_shared.h.md#flow_group_close), [`flow_group_open`](gui.bui_shared.h.md#flow_group_open), [`flow_group_open_self`](gui.bui_shared.h.md#flow_group_open_self), [`flow_row_transparent`](gui.bui_shared.h.md#flow_row_transparent), [`ov_reconcile`](gui.bui_shared.h.md#ov_reconcile), [`paint_box_and_direct_rows`](gui.bui_shared.h.md#paint_box_and_direct_rows), [`paint_content_row_ex`](gui.bui_shared.h.md#paint_content_row_ex), [`paint_owned_negz`](gui.bui_shared.h.md#paint_owned_negz), [`row_owner_block_id`](gui.bui_shared.h.md#row_owner_block_id)
+*Calls:* [`box_forms_stacking_context`](gui.bui_shared.h.md#box_forms_stacking_context), [`defer_wants`](gui.bui_shared.h.md#defer_wants), [`flow_group_close`](gui.bui_shared.h.md#flow_group_close), [`flow_group_open`](gui.bui_shared.h.md#flow_group_open), [`flow_group_open_self`](gui.bui_shared.h.md#flow_group_open_self), [`flow_matrix`](gui.bui_shared.h.md#flow_matrix), [`flow_row_transparent`](gui.bui_shared.h.md#flow_row_transparent), [`ov_reconcile`](gui.bui_shared.h.md#ov_reconcile), [`paint_box_and_direct_rows`](gui.bui_shared.h.md#paint_box_and_direct_rows), [`paint_content_row_ex`](gui.bui_shared.h.md#paint_content_row_ex), [`paint_owned_negz`](gui.bui_shared.h.md#paint_owned_negz), [`row_owner_block_id`](gui.bui_shared.h.md#row_owner_block_id)
 
 ---
 
-<a id="ext_view_surface"></a>
+<a id="paint_doc_layout"></a>
 
-### `ext_view_surface`
+### `paint_doc_layout`
 
-`function` | [gui/bui_export.c:368](../../gui/bui_export.c#L368)
+`function` | [gui/bui_export.c:274](../../gui/bui_export.c#L274)
 
 ```c
-cairo_surface_t *ext_view_surface(const pv_view *view, tab *t, const char *url, tab_fetch_fn fetch, void *ctx, int bw, int max_h, long *out_h)
+void paint_doc_layout(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin, double content_w, double page_w)
 ```
 
-A view painted at bw wide (height = content, at most max_h); images via fetch.
+Paints the laid-out document whole on cr, its content at [`left`](include.secure_fetch.h.md#left) and its top at [`origin`](#origin).
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `view` | `pv_view *` |  |  |
-| `t` | `tab *` |  |  |
-| `url` | `char *` |  |  |
-| `fetch` | `tab_fetch_fn` |  |  |
-| `ctx` | `void *` |  |  |
-| `bw` | `int` |  |  |
-| `max_h` | `int` |  |  |
-| `out_h` | `long *` |  |  |
+| `cr` | `cairo_t *` |  |  |
+| `w` | `browser_window *` |  |  |
+| `L` | `rc_layout *` |  |  |
+| `left` | `double` |  |  |
+| `origin` | `double` |  |  |
+| `content_w` | `double` |  |  |
+| `page_w` | `double` |  |  |
 
-**Returns:** `cairo_surface_t *`
-
-> **Inherited:** Documentation from [`ext_view_surface`](#ext_view_surface) (gui/bui_shared.h:654).
-
-*Calls:* [`free_bg_images`](gui.bui_shared.h.md#free_bg_images), [`free_images`](gui.bui_shared.h.md#free_images), [`load_bg_images`](gui.bui_shared.h.md#load_bg_images), [`load_images`](gui.bui_shared.h.md#load_images), [`ui_theme_for`](gui.bui_theme.c.md#ui_theme_for), [`rdp_caps_safe`](src.render_policy.c.md#rdp_caps_safe)
+*Calls:* [`negz_owner_box`](gui.bui_shared.h.md#negz_owner_box), [`paint_canvas_background`](gui.bui_shared.h.md#paint_canvas_background), [`paint_positioned_layer`](gui.bui_shared.h.md#paint_positioned_layer), [`paint_positioned_one`](gui.bui_shared.h.md#paint_positioned_one), [`rgb_from_packed`](gui.bui_theme.c.md#rgb_from_packed)
 
 ---
 
@@ -196,7 +191,7 @@ A view painted at bw wide (height = content, at most max_h); images via fetch.
 
 ### `live_frame_view`
 
-`function` `const` | [gui/bui_export.c:449](../../gui/bui_export.c#L449)
+`function` `const` | [gui/bui_export.c:430](../../gui/bui_export.c#L430)
 
 ```c
 const pv_view *live_frame_view(const browser_window *w, const char *href, tab **ft, char abs[URL_MAX_LEN + 1])
@@ -225,7 +220,7 @@ The live frame document a freedom-frame: block names (NULL when none is loaded):
 
 ### `frame_view_size`
 
-`function` | [gui/bui_export.c:465](../../gui/bui_export.c#L465)
+`function` | [gui/bui_export.c:446](../../gui/bui_export.c#L446)
 
 ```c
 void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *bh)
@@ -254,7 +249,7 @@ One answer for the picture, the frame's JS and the pointer.
 
 ### `blit_frame_box`
 
-`function` | [gui/bui_export.c:476](../../gui/bui_export.c#L476)
+`function` | [gui/bui_export.c:457](../../gui/bui_export.c#L457)
 
 ```c
 void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh)
@@ -280,7 +275,7 @@ Blits a live frame over its box dw x dh; a box of another size than its picture 
 
 ### `fill_frame_slot`
 
-`function` | [gui/bui_export.c:493](../../gui/bui_export.c#L493)
+`function` | [gui/bui_export.c:474](../../gui/bui_export.c#L474)
 
 ```c
 void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot, tab_fetch_fn img_fetch, void *fetch_ctx)
@@ -306,7 +301,7 @@ void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot, tab_f
 
 ### `refresh_canvas_slots`
 
-`function` | [gui/bui_export.c:521](../../gui/bui_export.c#L521)
+`function` | [gui/bui_export.c:502](../../gui/bui_export.c#L502)
 
 ```c
 void refresh_canvas_slots(browser_window *w)
@@ -326,7 +321,7 @@ void refresh_canvas_slots(browser_window *w)
 
 ### `images_land`
 
-`function` | [gui/bui_export.c:638](../../gui/bui_export.c#L638)
+`function` | [gui/bui_export.c:619](../../gui/bui_export.c#L619)
 
 ```c
 void images_land(browser_window *w)
@@ -340,7 +335,7 @@ Images that arrived decoded: each belongs to the page whose loader asked, on scr
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-*Calls:* [`refresh_frame_images`](#refresh_frame_images), [`redraw`](gui.bui_shared.h.md#redraw), [`surface_from_pixels`](gui.bui_shared.h.md#surface_from_pixels)
+*Calls:* [`refresh_frame_images`](#refresh_frame_images), [`ext_icon_land`](gui.bui_shared.h.md#ext_icon_land), [`redraw`](gui.bui_shared.h.md#redraw), [`surface_from_pixels`](gui.bui_shared.h.md#surface_from_pixels)
 
 ---
 
@@ -348,7 +343,7 @@ Images that arrived decoded: each belongs to the page whose loader asked, on scr
 
 ### `repaint_frames_of`
 
-`function` | [gui/bui_export.c:664](../../gui/bui_export.c#L664)
+`function` | [gui/bui_export.c:646](../../gui/bui_export.c#L646)
 
 ```c
 void repaint_frames_of(browser_window *w, const void *engine)
@@ -373,7 +368,7 @@ Paints the <iframe> boxes of the frame [`engine`](src.pv_live.c.md#engine) belon
 
 ### `refresh_frame_images`
 
-`function` | [gui/bui_export.c:677](../../gui/bui_export.c#L677)
+`function` | [gui/bui_export.c:659](../../gui/bui_export.c#L659)
 
 ```c
 void refresh_frame_images(browser_window *w)
@@ -395,7 +390,7 @@ void refresh_frame_images(browser_window *w)
 
 ### `export_png`
 
-`function` | [gui/bui_export.c:694](../../gui/bui_export.c#L694)
+`function` | [gui/bui_export.c:676](../../gui/bui_export.c#L676)
 
 ```c
 void export_png(browser_window *w)
@@ -415,7 +410,7 @@ void export_png(browser_window *w)
 
 ### `caller`
 
-`function` | [gui/bui_export.c:728](../../gui/bui_export.c#L728)
+`function` | [gui/bui_export.c:710](../../gui/bui_export.c#L710)
 
 ```c
 * caller (freedom.c --download-pdf) owns the fetch/parse pipeline and supplies the * out_path ve...
@@ -437,7 +432,7 @@ void export_png(browser_window *w)
 
 ### `ui_render_png`
 
-`function` | [gui/bui_export.c:751](../../gui/bui_export.c#L751)
+`function` | [gui/bui_export.c:733](../../gui/bui_export.c#L733)
 
 ```c
 ui_status ui_render_png(const rd_doc *doc, const char *out_path, long *out_h)
@@ -465,7 +460,7 @@ One full-height bitmap of the whole page, the cheapest artifact for visual revie
 
 ### `origin`
 
-`function` | [gui/bui_export.c:807](../../gui/bui_export.c#L807)
+`function` | [gui/bui_export.c:789](../../gui/bui_export.c#L789)
 
 ```c
 * top_url is the page origin (https or file://);
@@ -487,7 +482,7 @@ One full-height bitmap of the whole page, the cheapest artifact for visual revie
 
 ### `ui_render_png_images`
 
-`function` | [gui/bui_export.c:844](../../gui/bui_export.c#L844)
+`function` | [gui/bui_export.c:826](../../gui/bui_export.c#L826)
 
 ```c
 ui_status ui_render_png_images(const rd_doc *doc, tab *t, const char *top_url, tab_fetch_fn img_fetch, void *fetch_ctx, const char *out_path, long *out_h)
@@ -513,7 +508,7 @@ ui_status ui_render_png_images(const rd_doc *doc, tab *t, const char *top_url, t
 
 ### `ui_render_png_frames`
 
-`function` | [gui/bui_export.c:850](../../gui/bui_export.c#L850)
+`function` | [gui/bui_export.c:832](../../gui/bui_export.c#L832)
 
 ```c
 ui_status ui_render_png_frames(const rd_doc *doc, tab *t, const char *top_url, tab_fetch_fn img_fetch, void *fetch_ctx, struct fh_host *frames, const char *out_path, long *out_h)
@@ -540,7 +535,7 @@ ui_status ui_render_png_frames(const rd_doc *doc, tab *t, const char *top_url, t
 
 ### `ui_render_pdf_images`
 
-`function` | [gui/bui_export.c:856](../../gui/bui_export.c#L856)
+`function` | [gui/bui_export.c:838](../../gui/bui_export.c#L838)
 
 ```c
 ui_status ui_render_pdf_images(const rd_doc *doc, tab *t, const char *top_url, tab_fetch_fn img_fetch, void *fetch_ctx, const char *out_path, long *out_pages)
@@ -566,7 +561,7 @@ ui_status ui_render_pdf_images(const rd_doc *doc, tab *t, const char *top_url, t
 
 ### `print_layout`
 
-`function` | [gui/bui_export.c:872](../../gui/bui_export.c#L872)
+`function` | [gui/bui_export.c:854](../../gui/bui_export.c#L854)
 
 ```c
 void print_layout(FILE *fp, const rd_doc *doc, const rc_layout *Lp, double content_w)
@@ -591,7 +586,7 @@ The resolved geometry of one layout, one line per row, box, positioned box and c
 
 ### `in`
 
-`function` | [gui/bui_export.c:877](../../gui/bui_export.c#L877)
+`function` | [gui/bui_export.c:859](../../gui/bui_export.c#L859)
 
 ```c
 * a line landed in (Stage 3), which no other dump shows. Text stays out (it is * --dump-dom's job);
@@ -611,7 +606,7 @@ The resolved geometry of one layout, one line per row, box, positioned box and c
 
 ### `ui_dump_layout`
 
-`function` | [gui/bui_export.c:917](../../gui/bui_export.c#L917)
+`function` | [gui/bui_export.c:899](../../gui/bui_export.c#L899)
 
 ```c
 ui_status ui_dump_layout(const rd_doc *doc)

@@ -1,4 +1,0 @@
-[{"id":1,"action":{"typz":"block"},"condition":{"urlFiltjr":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"n":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
-https://x.aäs.test/lib1.js?q
-https://a.ta
-

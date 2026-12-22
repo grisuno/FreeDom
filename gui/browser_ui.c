@@ -166,6 +166,8 @@ void update_hover(browser_window *w) {
 }
 
 static void update_hover_inner(browser_window *w) {
+    if (pagemenu_motion(w, w->ptr_x, w->ptr_y)) return;
+    if (select_motion(w, w->ptr_x, w->ptr_y)) return;
     if (w->menu_open) {
         am_layout ml = menu_layout_of(w);
         am_part part = AM_PART_NONE;
@@ -196,6 +198,8 @@ static void update_hover_inner(browser_window *w) {
     chl_find_part fhot = fip_hot_at(w, w->ptr_x, w->ptr_y);
     if (fhot != CHL_FIND_NONE) { h = NULL; cur = CSS_CUR_UNSET; }
     if (fhot != w->fip_hot) { w->fip_hot = fhot; redraw(w); }
+    int pcur = ext_panel_cursor(w);
+    if (pcur >= 0) { h = NULL; cur = pcur; hot = UI_HOT_NONE; }   /* the popup covers what is under it */
     if (h != NULL && h == w->hover_href &&
         bui_link_status_flips(w->ls_zone, w->ptr_x, w->ptr_y) != w->ls_flipped)
         redraw(w);   /* the status strip moves out from under the pointer */
@@ -253,8 +257,11 @@ static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, 
     w->ptr_y = wl_fixed_to_double(y);
     if (freebug_owns_surface(w, w->ptr_focus)) { freebug_pointer_motion(w); return; }
     if (w->dragging_scroll) { scrollbar_drag_to(w); return; }
+    if (w->iscroll_drag) { iscroll_drag_to(w); return; }
     if (w->tab_press >= 0) { tab_drag_motion(w); return; }
+    if (ext_panel_motion(w, w->ptr_x, w->ptr_y)) { update_hover(w); return; }
     if (frame_capture_move(w, w->ptr_x, w->ptr_y)) return;   /* a drag inside an iframe */
+    if (!field_motion(w, w->ptr_x, w->ptr_y)) (void)textsel_motion(w, w->ptr_x, w->ptr_y);
     frame_hover(w, w->ptr_x, w->ptr_y);
     update_hover(w);
     /* The page sees the pointer as Firefox reports it: out/over on a node change, then the
@@ -393,11 +400,23 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
         }
         if (button == UI_BTN_MIDDLE) return;
     }
+    if (button == UI_BTN_RIGHT) {
+        if (state == WL_POINTER_BUTTON_STATE_PRESSED)
+            pagemenu_open(w, w->ptr_x, w->ptr_y, w->xkb_state != NULL
+                          && xkb_state_mod_name_is_active(w->xkb_state, XKB_MOD_NAME_SHIFT, XKB_STATE_MODS_EFFECTIVE) > 0);
+        else pagemenu_release(w, w->ptr_x, w->ptr_y);
+        return;
+    }
     if (button != UI_BTN_LEFT) return;
     if (getenv("FREEDOM_TRACE_PTR") != NULL) fprintf(stderr, "ptr %s %.0f,%.0f\n", state == WL_POINTER_BUTTON_STATE_PRESSED ? "down" : "up", w->ptr_x, w->ptr_y);
     if (state == WL_POINTER_BUTTON_STATE_RELEASED) {
         if (w->dragging_scroll) { w->dragging_scroll = 0; redraw(w); }
+        if (w->iscroll_drag) { w->iscroll_drag = 0; redraw(w); return; }
         if (w->tab_press >= 0) { w->tab_press = -1; w->tab_dragging = 0; update_hover(w); }
+        if (select_release(w)) return;
+        if (ext_panel_release(w, w->ptr_x, w->ptr_y)) return;
+        field_release(w);
+        (void)textsel_release(w);
         if (frame_capture_release(w, w->ptr_x, w->ptr_y)) { dispatch_mouse_release(w, DOM_NODE_NONE, 0, 0); return; }
         /* pointerup/mouseup on the element under the pointer -- content area only, like the
          * press: a release on the tab strip or the toolbar has no DOM element. Then the click. */
@@ -407,10 +426,15 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE)
             up_nid = node_at_point(w, w->ptr_x, w->ptr_y);
         dispatch_mouse_release(w, up_nid, (int)w->ptr_x, (int)w->ptr_y);
+        if (w->press_twice && up_nid != DOM_NODE_NONE)
+            dispatch_mouse_event(w, up_nid, "dblclick", (int)w->ptr_x, (int)w->ptr_y, 0);
+        w->press_twice = 0;
         return;
     }
     /* state == WL_POINTER_BUTTON_STATE_PRESSED below. An open extension popup takes the press:
      * inside it goes to its worker, outside it dismisses it (spec/ext_pages.md 7). */
+    if (pagemenu_press(w, w->ptr_x, w->ptr_y)) return;
+    if (select_press(w, w->ptr_x, w->ptr_y)) return;
     if (ext_panel_press(w, w->ptr_x, w->ptr_y)) { redraw(w); return; }
     /* Dispatch mousedown before any chrome logic so JS handlers see the press even
      * when the UI consumes the release (e.g. toolbar click). Only content-area
@@ -423,6 +447,11 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE) {
             const rd_block *pressed = input_at_point(w, w->ptr_x, w->ptr_y);
             dom_node_id nid = (pressed != NULL) ? pressed->node_id : node_at_point(w, w->ptr_x, w->ptr_y);
+            uint64_t at = now_ms();
+            w->press_twice = at - w->press_ms < UI_DBLCLICK_MS && fabs(w->ptr_x - w->press_x) < 4.0 && fabs(w->ptr_y - w->press_y) < 4.0;
+            w->press_ms = w->press_twice ? 0 : at;      /* a third press starts again */
+            w->press_x = w->ptr_x;
+            w->press_y = w->ptr_y;
             if (nid != DOM_NODE_NONE)
                 dispatch_mouse_event(w, nid, IQ_T_DOWN, (int)w->ptr_x, (int)w->ptr_y, 0);
         }
@@ -505,6 +534,8 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             return;
         }
     }
+
+    if (iscroll_press(w)) return;
 
     /* Row 1: window controls (CSD) and the free strip, which moves the window. */
     if (w->ptr_y < cl.toolbar_top) {
@@ -614,17 +645,14 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             } else if (ctl->input_type == PV_IN_CHECKBOX || ctl->input_type == PV_IN_RADIO) {
                 toggle_choice(w, ctl);
                 click_control(w, ctl);           /* the page's own state and listeners */
-            } else if (input_is_editable(ctl->input_type)) {
-                for (size_t i = 0; i < w->input_count; ++i) {
-                    if (w->inputs[i].blk == ctl) {
-                        /* Dispatch blur on old, focus on new. */
-                        if (old_nid != ctl->node_id && old_nid != DOM_NODE_NONE)
-                            dispatch_js_event(w, old_nid, "blur", NULL, 0, NULL);
-                        w->focused_input = (int)i;
-                        dispatch_js_event(w, ctl->node_id, "focus", NULL, 0, NULL);
-                        break;
-                    }
-                }
+            } else if (ctl->input_type == PV_IN_SELECT) {
+                click_control(w, ctl);
+                select_open(w, ctl);
+            } else if (input_is_editable(ctl->input_type) && ctl->ctl_lock != 2) {
+                field_focus(w, ctl, old_nid);
+                field_press(w, w->ptr_x, w->ptr_y, w->xkb_state != NULL
+                            && xkb_state_mod_name_is_active(w->xkb_state, XKB_MOD_NAME_SHIFT,
+                                                            XKB_STATE_MODS_EFFECTIVE) > 0);
             }
             if (input_is_editable(ctl->input_type) || ctl->input_type == PV_IN_BUTTON) click_control(w, ctl);
         } else {
@@ -635,6 +663,13 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             int hit_bid = -1;
             (void)frag_at_point(w, w->ptr_x, w->ptr_y, &hit_bid);
             const rd_block *proxy = submit_proxy_for_box(w->doc, hit_bid);
+            /* A link or a button is pressed, not selected. */
+            if (proxy == NULL && link_at_point(w, w->ptr_x, w->ptr_y) == NULL)
+                textsel_press(w, w->ptr_x, w->ptr_y, w->xkb_state != NULL
+                              && xkb_state_mod_name_is_active(w->xkb_state, XKB_MOD_NAME_SHIFT,
+                                                              XKB_STATE_MODS_EFFECTIVE) > 0);
+            else
+                textsel_clear(w);
             dispatch_click(w, w->ptr_x, w->ptr_y, (proxy != NULL) ? (int)proxy->node_id : -1);
         }
     }
@@ -712,18 +747,25 @@ static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
     if (w->ptr_y < toolbar_top(w) + UI_TOOLBAR_H) return; /* the wheel scrolls the page, not the chrome */
 
     double v = wl_fixed_to_double(value);
-    if (w->axis_source == WL_POINTER_AXIS_SOURCE_FINGER ||
-        w->axis_source == WL_POINTER_AXIS_SOURCE_CONTINUOUS) {
+    int finger = w->axis_source == WL_POINTER_AXIS_SOURCE_FINGER || w->axis_source == WL_POINTER_AXIS_SOURCE_CONTINUOUS;
+    double notch = w->theme.scroll_step_lines * scroll_line_px(w);
+    if (pagemenu_shown(w)) return;
+    if (select_wheel(w, finger ? v : v < 0.0 ? -notch : notch)) return;
+    if (ext_panel_wheel(w, w->ptr_x, w->ptr_y, finger ? v : v < 0.0 ? -notch : notch)) return;
+    if (field_wheel(w, w->ptr_x, w->ptr_y, finger ? v : v < 0.0 ? -notch : notch)) return;
+    if (finger) {
         /* A touchpad reports surface pixels many times per gesture: the finger is the
          * animation. Before seat v5 every one of these advanced a whole wheel step. */
-        double t = scroll_goal(w) + v;
-        if (t < 0.0) t = 0.0;
-        sms_jump(&w->sscroll, t);
-        w->scroll = t;      /* the upper bound is clamped during paint */
-        redraw(w);
+        if (!iscroll_by(w, w->ptr_x, w->ptr_y, v, 0)) {
+            double t = scroll_goal(w) + v;
+            if (t < 0.0) t = 0.0;
+            sms_jump(&w->sscroll, t);
+            w->scroll = t;      /* the upper bound is clamped during paint */
+            redraw(w);
+        }
     } else {
-        double step = w->theme.scroll_step_lines * scroll_line_px(w);
-        scroll_animate_to(w, scroll_goal(w) + ((v > 0.0) ? step : -step));
+        double step = v < 0.0 ? -notch : notch;
+        if (!iscroll_by(w, w->ptr_x, w->ptr_y, step, 1)) scroll_animate_to(w, scroll_goal(w) + step);
     }
 
     /* Dispatch wheel + scroll events to the element under the pointer. */
@@ -1002,6 +1044,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     w.tab_count = 1;            /* the foreground tab lives in the window's own fields */
     w.live.uid = ++w.next_tab_uid;
     w.live.mouse_hover_node = DOM_NODE_NONE;
+    w.pm_node = DOM_NODE_NONE;
     pl_init(&w.popups);
     mp_init(&w.ports);
     w.tab_press = -1;
@@ -1210,6 +1253,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
         /* Hosts that lazy loads queued for auto-allow. Every fetch pool is joined by now, and
          * aa_commit quiesces the async tick before it touches the lists. */
         aa_commit(&w);
+        ext_tabs_sync(&w);
         /* Before the read is prepared: the probe may end the session, and the loop must notice. */
         int tw_step = gui_timing_step(&w, now_ms());
         {
@@ -1231,7 +1275,9 @@ ui_status ui_run_browser(const char *start_url_arg) {
             timeout = (exp > t) ? (int)(exp - t) : 0;
         }
         {
-            int pv = preview_step(&w, t), kw = key_wait_step(&w, t);
+            int pv = preview_step(&w, t), kw = key_wait_step(&w, t), ts = textsel_step(&w), pm = pagemenu_step(&w, t);
+            if (pm >= 0 && (timeout < 0 || pm < timeout)) timeout = pm;
+            if (ts >= 0 && (timeout < 0 || ts < timeout)) timeout = ts;
             if (pv >= 0 && (timeout < 0 || pv < timeout)) timeout = pv;
             if (kw >= 0 && (timeout < 0 || kw < timeout)) timeout = kw;
         }
@@ -1278,7 +1324,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
             if (timeout < 0 || ai < timeout) timeout = ai;
         }
         /* An animated scroll in flight wakes the loop for its next frame. */
-        if (sms_active(&w.sscroll) && (timeout < 0 || FC_SMOOTH_SCROLL_FRAME_MS < timeout))
+        if ((sms_active(&w.sscroll) || sms_active(&w.iscroll_anim)) && (timeout < 0 || FC_SMOOTH_SCROLL_FRAME_MS < timeout))
             timeout = FC_SMOOTH_SCROLL_FRAME_MS;
         /* Cross-window actions recorded by the last page operation run now (spec/popup_link.md). */
         {
@@ -1290,7 +1336,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
 
         /* Poll the Wayland fd, the key-repeat timer, the async-fetch result pipe,
          * and the video decoder + feeder-thread eventfds together. */
-        struct pollfd pfds[9 + WH_MAX];
+        struct pollfd pfds[10 + WH_MAX];
         int ws_ids[WH_MAX];
         int nfds = 0;
         pfds[nfds].fd = wl_display_get_fd(w.display); pfds[nfds].events = POLLIN; pfds[nfds].revents = 0; nfds++;
@@ -1330,6 +1376,11 @@ ui_status ui_run_browser(const char *start_url_arg) {
         if (xh_group_fd(w.xhosts) >= 0) {   /* extension backgrounds spoke (spec/ext_background.md) */
             pfds[nfds].fd = xh_group_fd(w.xhosts); pfds[nfds].events = POLLIN; pfds[nfds].revents = 0;
             xh_idx = nfds++;
+        }
+        int xp_idx = -1;
+        if (ext_panel_fd(&w) >= 0) {        /* the extension popup's worker answered */
+            pfds[nfds].fd = ext_panel_fd(&w); pfds[nfds].events = POLLIN; pfds[nfds].revents = 0;
+            xp_idx = nfds++;
         }
         int ws_notify_idx = -1, ws_first = nfds;
         size_t ws_n = 0;
@@ -1382,6 +1433,8 @@ ui_status ui_run_browser(const char *start_url_arg) {
         /* The background tick/geometry job finished: apply it on this (main) thread. */
         if (pr > 0 && async_idx >= 0 && (pfds[async_idx].revents & POLLIN)) on_tab_async(&w);
 
+        if (pr > 0 && xp_idx >= 0 && (pfds[xp_idx].revents & POLLIN)) ext_panel_async(&w);
+
         /* One or more fetches completed: render them on this (main) thread. */
         if (pr > 0 && fetch_idx >= 0 && (pfds[fetch_idx].revents & POLLIN))
             drain_fetch_results(&w);
@@ -1405,6 +1458,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
             }
         }
 
+        if (sms_active(&w.iscroll_anim)) iscroll_step(&w);
         smooth_scroll_step(&w); /* animated scroll: next frame (no-op when idle) */
 
         /* Frame timers: advance each iframe worker's virtual clock, route what they posted. */
@@ -1538,6 +1592,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     for (size_t i = 0; i < w.n_webext_retired; ++i) wxs_free(w.webext_retired[i]);
     free(w.webext_retired);
     /* impersonate_optin is a plain int flag: nothing to free. */
+    tf_free(&w.fip_field);
     free(w.favorites);
     free(w.cur_html);
     free(w.cur_top);

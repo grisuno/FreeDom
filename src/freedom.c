@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
+#include "download.h"
 #include "dom_debug.h"
 #include "html_parse.h"
 #include "freebug.h"
@@ -401,10 +402,6 @@ static void print_doc(const rd_doc *doc) {
                     memset(bar + filled, ' ', (size_t)(bar_width - filled));
                     bar[bar_width] = '\0';
                     printf("[%s] %d%%\n", bar, pct);
-                } else if (b->input_type == PV_IN_LEGEND) {
-                    const char *legend = (b->text != NULL && b->text[0] != '\0') ? b->text
-                                       : (b->value != NULL ? b->value : "");
-                    printf("== %s ==\n", (legend[0] != '\0') ? legend : "(legend)");
                 } else {
                     /* An editable field: show its current value, then the placeholder. */
                     printf("[%s: %s]", rd_input_label(b->input_type),
@@ -481,6 +478,21 @@ static void print_dom_css(const rd_doc *doc) {
     free(buf);
 }
 
+/* sf_config.hop_cb without a window: a redirect to a blocked host, or one an extension's rules stop or
+ * send elsewhere, is not followed. */
+typedef struct headless_hop { const wxs_hdr_ask *a; int page_trusted; /* -1: a document */ } headless_hop;
+
+static int headless_hop_ends(void *ctx, const char *from, const char *to, const char *method, long code, const char *headers) {
+    const headless_hop *h = (const headless_hop *)ctx;
+    char host[512], away[SF_MAX_URL];
+    (void)code; (void)headers;
+    int no = rp_host_of(to, host, sizeof host) != 0
+          || (g_hosts != NULL && h->page_trusted >= 0 && hb_check_subresource(g_hosts, host, h->page_trusted) == HB_BLOCK)
+          || wxs_net_route(h->a->s, to, h->a->initiator, h->a->dest, method, away, sizeof away).verdict != DNR_PASS;
+    if (no && getenv("FREEDOM_TRACE_FETCH") != NULL) fprintf(stderr, "fetch[headless] %s -> redirect refused: %s\n", from, to);
+    return no;
+}
+
 /* Loads html into a fresh tab and prints the structured render of the page.
  * top_url is the page's https origin (for per-image policy decisions) or NULL for
  * a local file. Runs the page's JS when g_headless_js (so --dump-console can show
@@ -492,9 +504,9 @@ static void print_dom_css(const rd_doc *doc) {
  * subresources work. Realm-routed (fail-closed); no per-host allowlist here (headless
  * is operator-driven -- enabling --js is the trust signal). The confined worker never
  * touches a socket; this runs in the trusted parent. */
-static int headless_fetch(void *ctx, const char *method, const char *url,
-                          const char *body, size_t body_len,
-                          int *st, char **ob, size_t *ol, char **oct) {
+static int headless_fetch_hop(void *ctx, const char *method, const char *url,
+                              const char *body, size_t body_len,
+                              int *st, char **ob, size_t *ol, char **oct, int hops) {
     const char *base = (const char *)ctx;
     ln_result ln;
     *st = 0; *ob = NULL; *ol = 0; *oct = NULL;
@@ -510,12 +522,16 @@ static int headless_fetch(void *ctx, const char *method, const char *url,
     rqm_ask ask = rqm_get_ask();
     /* The extensions' declarativeNetRequest rules (spec/dnr.md), as in the window. */
     {
-        dnr_result dr = wxs_net_decide(g_webext, url, ask.initiator != NULL ? ask.initiator : base,
-                                       (int)ask.dest, method);
+        char to[SF_MAX_URL];
+        dnr_result dr = wxs_net_route(g_webext, url, ask.initiator != NULL ? ask.initiator : base,
+                                      (int)ask.dest, method, to, sizeof to);
         if (dr.verdict != DNR_PASS && getenv("FREEDOM_TRACE_FETCH") != NULL)
             fprintf(stderr, "fetch[headless] %s -> %s by extension rule %d\n", url,
                     dr.verdict == DNR_BLOCK ? "blocked" : "redirected", dr.rule_id);
         if (dr.verdict == DNR_BLOCK) return -1;
+        if (dr.verdict == DNR_REDIRECT_URL)      /* a new request, judged from the start */
+            return (hops > 0 && strncmp(to, "https://", 8) == 0)
+                 ? headless_fetch_hop(ctx, method, to, body, body_len, st, ob, ol, oct, hops - 1) : -1;
         if (dr.verdict == DNR_REDIRECT) {
             size_t n = 0;
             const char *b = wxs_redirect_body(g_webext, dr.ext, dr.path, &n);
@@ -534,12 +550,12 @@ static int headless_fetch(void *ctx, const char *method, const char *url,
     cfg.share_referrer = g_headless_js;   /* --js=on is this mode's trust signal */
     if (ask.initiator == NULL) cfg.referrer_policy = g_headless_rpolicy;
     apply_identity(&cfg);
+    int page_trusted = 0;
     if (g_hosts != NULL) {
         char host[512];
         if (rp_host_of(url, host, sizeof host) == 0) {
             /* same gate as the GUI fetcher: a trusted page (allow.conf AND js.conf host) is
              * not stopped by the blocklist for its third parties (owner decision 2026-10-26). */
-            int page_trusted = 0;
             char ph0[512];
             if (base != NULL && g_js_hosts != NULL && rp_host_of(base, ph0, sizeof ph0) == 0)
                 page_trusted = hb_is_allowlisted(g_hosts, ph0) && hb_is_allowlisted(g_js_hosts, ph0);
@@ -563,7 +579,6 @@ static int headless_fetch(void *ctx, const char *method, const char *url,
 
     sf_response resp;
     memset(&resp, 0, sizeof resp);
-    int is_post = (method != NULL && (strcmp(method, "POST") == 0 || strcmp(method, "post") == 0));
     int host_allowed = 0;
     {
         char h2[512];
@@ -577,11 +592,13 @@ static int headless_fetch(void *ctx, const char *method, const char *url,
             page_allowed = hb_is_allowlisted(g_hosts, ph);
     }
     int relaxed = host_allowed || page_allowed || g_headless_js;
+    wxs_hdr_ask hq = { g_webext, cfg.referrer_url, (int)ask.dest };
+    headless_hop hh = { &hq, page_trusted };
+    cfg.hop_cb = headless_hop_ends;
+    cfg.hop_ctx = &hh;
+    if (g_webext != NULL) { cfg.hdr_cb = wxs_request_headers; cfg.hdr_ctx = &hq; }
     uint64_t t_req0 = now_us();
-    sf_status s = is_post
-        ? sf_post_navigable(url, &cfg, body, body_len, "",
-                            &resp, NULL, relaxed)
-        : sf_get_follow_navigable(url, &cfg, &resp, NULL, relaxed);
+    sf_status s = sf_request_navigable(url, &cfg, method, body, body_len, &resp, NULL, relaxed);
     if (getenv("FREEDOM_TRACE_FETCH") != NULL)
         fprintf(stderr, "fetch[headless] %s -> %s (sf_status=%d, %.1f ms)\n", url,
                 s == SF_OK ? "ok" : "FAIL", (int)s, (double)(now_us() - t_req0) / 1000.0);
@@ -594,10 +611,17 @@ static int headless_fetch(void *ctx, const char *method, const char *url,
     rb[resp.body_len] = '\0';
     *st = (int)resp.http_code; *ob = rb; *ol = resp.body_len;
     *oct = (resp.content_type != NULL) ? strdup(resp.content_type) : NULL;
-    tab_report_response_headers(resp.headers);   /* what the page's XHR/fetch may read */
+    char *eh = wxs_response_headers(&hq, resp.final_url, method, resp.headers);
+    tab_report_response_headers(eh != NULL ? eh : resp.headers);   /* what the page's XHR/fetch may read */
     tab_report_final_url(resp.final_url);
+    free(eh);
     sf_response_free(&resp);
     return 0;
+}
+
+static int headless_fetch(void *ctx, const char *method, const char *url, const char *body, size_t body_len,
+                          int *st, char **ob, size_t *ol, char **oct) {
+    return headless_fetch_hop(ctx, method, url, body, body_len, st, ob, ol, oct, WR_MAX_REDIRECTS);
 }
 
 /* out_nav (may be NULL): receives an owned copy of the JS-requested navigation
@@ -753,6 +777,14 @@ static int hl_publish_geometry(tab *t, const tab_page *page, wc_caps wc, const c
     return sent;
 }
 
+/* The page that shows a document which is not markup, or NULL when it is parsed as it came. A local
+ * file has no type (ctype NULL): its path says. Caller frees. */
+static char *shown_page(const char *body, size_t len, const char *ctype, const char *path, const char *title, size_t *n) {
+    char *image = dl_image_page(body, len, ctype, path, n);
+    if (image != NULL) return image;
+    return (ctype != NULL ? dl_is_text(ctype) : dl_is_text_path(path)) ? dl_text_page(body, len, title, n) : NULL;
+}
+
 static int render_page(const char *html, size_t len, const char *top_url,
                        char **out_nav) {
     tab *t = NULL;
@@ -774,6 +806,7 @@ static int render_page(const char *html, size_t len, const char *top_url,
     wc_caps wc = g_as_gui ? g_gui_wc
                           : wc_from_flags(g_headless_js, g_author_css,
                                           g_images || getenv("FREEDOM_IMAGES") != NULL);
+    if (dl_is_image_page(html, len)) wc.images = true;
     wc.ext_styles = wxs_styles(g_webext, top_url, 0);   /* the user's styles: presentation only */
     tab_set_net_allowed(t, wc.net);
     (void)tab_set_webgl(t, 1, "/proc/self/exe");   /* served only on allow∩js loads (spec/webgl.md) */
@@ -1090,7 +1123,13 @@ static int fetch_and_render_one(const char *url, char **out_nav) {
     if (g_auth_user[0] != '\0') { cfg.username = g_auth_user; cfg.password = g_auth_pass; }
 
     /* An extension's main_frame rule (spec/dnr.md), as in the window's prepare_fetch. */
-    dnr_result dr = wxs_net_decide(g_webext, url, NULL, RQM_DOCUMENT, "GET");
+    char ext_to[SF_MAX_URL];
+    dnr_result dr = wxs_net_route(g_webext, url, NULL, RQM_DOCUMENT, "GET", ext_to, sizeof ext_to);
+    if (dr.verdict == DNR_REDIRECT_URL && out_nav != NULL && strncmp(ext_to, "https://", 8) == 0
+        && (*out_nav = strdup(ext_to)) != NULL) {
+        sf_response_free(&resp);
+        return EXIT_OK;
+    }
     if (dr.verdict != DNR_PASS) {
         const char *who = wxs_name(g_webext, (size_t)dr.ext);
         fprintf(stderr, "freedom: '%s' blocked by the extension '%s' (rule %d)\n", url, who ? who : "?", dr.rule_id);
@@ -1117,6 +1156,11 @@ static int fetch_and_render_one(const char *url, char **out_nav) {
      * full policy on every hop. */
     timings_ensure_init();
     uint64_t fetch_t0 = now_us();
+    wxs_hdr_ask hq = { g_webext, NULL, RQM_DOCUMENT };
+    headless_hop hh = { &hq, -1 };
+    cfg.hop_cb = headless_hop_ends;
+    cfg.hop_ctx = &hh;
+    if (g_webext != NULL) { cfg.hdr_cb = wxs_request_headers; cfg.hdr_ctx = &hq; }
     sf_status ss = sf_get_follow(url, &cfg, &resp, SF_DEFAULT_MAX_REDIRECTS);
     pt_record(&g_timings, PT_FETCH, pt_elapsed_us(fetch_t0, now_us()));
     if (ss != SF_OK) {
@@ -1132,7 +1176,13 @@ static int fetch_and_render_one(const char *url, char **out_nav) {
         return EXIT_ERROR;
     }
     g_headless_rpolicy = (int)rqm_rp_from_html((const char *)resp.body, resp.body_len);
-    int rc = render_page((const char *)resp.body, resp.body_len, doc_url, out_nav);
+    size_t shown_len = 0;
+    char *shown = shown_page((const char *)resp.body, resp.body_len, resp.content_type != NULL ? resp.content_type : "",
+                             NULL, doc_url, &shown_len);
+    int rc = shown != NULL ? render_page(shown, shown_len, doc_url, out_nav)
+           : dl_is_text(resp.content_type) ? EXIT_ERROR
+           : render_page((const char *)resp.body, resp.body_len, doc_url, out_nav);
+    free(shown);
     sf_response_free(&resp);
     return rc;
 }
@@ -1173,6 +1223,11 @@ static int render_local(const char *target, int hop) {
     timings_ensure_init();
     uint64_t fetch_t0 = now_us();
     char *html = read_file(target, &len);
+    if (html != NULL) {
+        size_t n = 0;
+        char *page = shown_page(html, len, NULL, target, target, &n);
+        if (page != NULL) { free(html); html = page; len = n; }
+    }
     pt_record(&g_timings, PT_FETCH, pt_elapsed_us(fetch_t0, now_us()));
     if (html == NULL) {
         fprintf(stderr, "freedom: cannot read '%s'\n", target);
@@ -1374,7 +1429,7 @@ static int run_dump_video(const char *url) {
  * they printed (diagnosis; spec/ext_background.md). Messages they send have no page to go to. */
 static int run_ext_backgrounds(long ms) {
     headless_load_hosts();
-    xh_group *g = xh_group_start(g_webext, 1);
+    xh_group *g = xh_group_start(g_webext, NULL, 1);
     if (g == NULL) { fprintf(stderr, "freedom: no extension has a background\n"); wxs_free(g_webext); return EXIT_OK; }
     xa_state *api = xa_new();
     for (size_t i = 0; api != NULL && i < wxs_count(g_webext) && i < XA_MAX_EXTS; ++i) {

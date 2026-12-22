@@ -280,6 +280,7 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
                 placed[b] = 1;
             }
             for (size_t k = 0; k < nbox; ++k) {
+                L->cut_off[k] |= Ls->cut_off[k];
                 if (!Ls->oof_static_set[k]) continue;
                 oof_static_note(L, k, Ls->oof_sx[k] + dx, Ls->oof_sy[k] + dy);
             }
@@ -302,7 +303,7 @@ static void extend_total_to_overflow(rc_layout *L) {
     double h = L->total_h;
     for (size_t i = 0; i < L->nbox; ++i) {
         double bot = L->boxes[i].top + L->boxes[i].h;
-        if (bot > h) h = bot;
+        if (bot > h && !L->boxes[i].view.on) h = bot;   /* reached by scrolling its container */
     }
     for (size_t i = 0; i < L->npositioned; ++i) {
         double bot = L->positioned[i].y + L->positioned[i].h;
@@ -314,7 +315,19 @@ static void extend_total_to_overflow(rc_layout *L) {
 void position_doc(cairo_t *cr, const browser_window *w, double content_w,
                          double vp_h, rc_layout *L) {
     position_boxes(cr, w, content_w, vp_h, L);
+    (void)iscroll_apply(w, L, 1);
     extend_total_to_overflow(L);
+    (void)sticky_apply(w, L, w->scroll - page_gutter(w), vp_h);
+}
+
+/* The containing block of the out-of-flow box bid was cut off with the rest of what a clipping
+ * ancestor does not show (CSS Overflow 3 section 3). */
+static int hidden_with_cb(const rd_doc *doc, const rc_layout *L, const char *in_flow, size_t bid) {
+    size_t nbox = rd_box_count(doc);
+    int p = (bid < nbox) ? doc->boxes[bid].parent_id : -1;
+    for (size_t guard = 0; p >= 0 && (size_t)p < nbox && guard < nbox; ++guard, p = doc->boxes[p].parent_id)
+        if (doc->boxes[p].position > CSS_POS_STATIC) return L->cut_off[p] && !in_flow[p];
+    return 0;
 }
 
 static void position_boxes(cairo_t *cr, const browser_window *w, double content_w,
@@ -415,7 +428,7 @@ static void position_boxes(cairo_t *cr, const browser_window *w, double content_
                  * the padding of the boxes between the text and this one (a padded
                  * `<a display:flex>` entry is as wide as its label PLUS its padding). */
                 double sw = box_shrink_width(cr, w, th, doc, i, anchor);
-                bw = ((sw > 0.0) ? sw : measure_item_content_w(cr, w, th, doc, i, bend)) + edges;
+                bw = ((sw > 0.0) ? sw : measure_inner_w(cr, w, th, doc, i, bend, FLEX_MEASURE_W, anchor)) + edges;
             }
             if (bw > content_w) bw = content_w;
             /* max-width still bounds a shrink-to-fit box (CSS 2.1 10.4). */
@@ -492,6 +505,7 @@ static void position_boxes(cairo_t *cr, const browser_window *w, double content_
     for (size_t i = 0; i < L->npositioned; ++i) {
         size_t bid = L->positioned[i].box_index;
         if (bid < BT_MAX_POSITIONED && in_flow[bid]) continue;
+        if (hidden_with_cb(doc, L, in_flow, bid)) continue;
         L->positioned[keep] = L->positioned[i];
         /* The solver puts the MARGIN box at the insets. With its subtree laid out the border box is
          * known: clips, the transform's pivot, clicks and script geometry all read this rect. */
@@ -595,7 +609,11 @@ void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
                        blk->image_rendering == CSS_IR_CRISP_EDGES);
         cairo_pattern_set_filter(cairo_get_source(cr),
                                  nearest ? CAIRO_FILTER_NEAREST : CAIRO_FILTER_GOOD);
-        cairo_paint(cr);
+        /* The filter samples past the edge: the edge pixel itself, not transparency, or an enlarged
+         * picture fades out at its borders. */
+        cairo_pattern_set_extend(cairo_get_source(cr), CAIRO_EXTEND_PAD);
+        cairo_rectangle(cr, 0.0, 0.0, (double)im->nat_w, (double)im->nat_h);
+        cairo_fill(cr);
         cairo_restore(cr);
         return;
     }

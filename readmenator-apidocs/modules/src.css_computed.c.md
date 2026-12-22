@@ -8,19 +8,6 @@
 - **Functions:** [`ccm_ua_display`](#ccm_ua_display), [`ccm_get`](#ccm_get), [`ccm_property_count`](#ccm_property_count), [`ccm_property_name`](#ccm_property_name)
 - **Macros:** [`LEN_FIELD`](#len_field), [`LP_FIELD`](#lp_field), [`CCM_NPROPS`](#ccm_nprops)
 
-## Call Graph
-
-Solid arrows stay in this module, dashed arrows leave it.
-
-```mermaid
-flowchart LR
-    n_src_css_computed_c__ccm_ua_display(["ccm_ua_display"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
-    n_src_css_computed_c__ccm_get(["ccm_get"])
-    n_src_css_computed_c__ccm_ua_display -.-> n_gui_bui_tabs_c__strcmp
-    n_src_css_computed_c__ccm_get -.-> n_gui_bui_tabs_c__strcmp
-```
-
 ## Structs
 
 <a id="ccm_prop"></a>
@@ -57,8 +44,6 @@ The HTML Rendering UA sheet's `display` for a tag when the cascade declared none
 
 **Returns:** `char *`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
-
 ---
 
 <a id="ccm_get"></a>
@@ -87,8 +72,6 @@ Returns its length, or 0 when the property is unknown, in which case out is "". 
 **Returns:** `size_t`
 
 > **Inherited:** Documentation from [`ccm_get`](#ccm_get) (include/css_computed.h:30).
-
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 

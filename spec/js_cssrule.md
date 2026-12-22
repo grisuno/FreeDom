@@ -36,7 +36,11 @@ la portada de Google.
 | una regla dentro de `@media` | se modifica | el texto de la hoja cambia |
 | `insertRule('a{}',9)` en hoja vacía | — | `IndexSizeError` |
 | `insertRule('')`, dos reglas, sin bloque | — | `SyntaxError`, hoja intacta |
-| `<link>` de hoja | `cssRules` | `SecurityError` (el worker no entrega su texto) |
+| `<link>` del mismo origen, ya cargado | `cssRules` | sus reglas tal como las escribió el autor; editarlas cambia el render |
+| `<link>` de otro origen (o que falló) | `cssRules` | `SecurityError` |
+| `<link>` que aún no llegó | `.sheet` | `null` (CSSOM §6.6.1) |
+| `<style>`/`<link>` cargado | `sheet.disabled=true` y luego `false` | sus reglas salen de la cascada (también para `getComputedStyle`) y vuelven; no toca el DOM |
+| `@media screen, (min-width:1px)` | `rule.media[1]`, `[...rule.media]` | cada consulta: `MediaList` es indexada e iterable |
 | `style.textContent` cambia | `.sheet` | hoja nueva, la vieja queda suelta |
 
 ## 3. Cotas
@@ -45,4 +49,4 @@ Profundidad de grupos 32 (por encima, el texto se conserva y `cssRules` sale vac
 
 ## 4. Fuera de alcance
 
-Normalizar valores al serializar, `@import` con su `styleSheet`, reglas de hojas `<link>`.
+Normalizar valores al serializar, `@import` con su `styleSheet`, `crossorigin` (CORS) en una hoja de otro origen.

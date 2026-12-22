@@ -1,13 +1,13 @@
 # `include/pres_hints.h`
 
-> Source: [include/pres_hints.h:1](../../include/pres_hints.h#L1) | language `h` | coverage 80.0% | [API index](../index.md)
+> Source: [include/pres_hints.h:1](../../include/pres_hints.h#L1) | language `h` | coverage 86.7% | [API index](../index.md)
 
 pres_hints (ph_) -- HTML presentational attributes as zero-specificity style.
 
 ## Contents
 
-- **Functions:** [`ph_parse_dimension`](#ph_parse_dimension), [`ph_apply`](#ph_apply), [`ph_parse_nonneg`](#ph_parse_nonneg), [`ph_table_cellpadding`](#ph_table_cellpadding), [`ph_cell_padding`](#ph_cell_padding)
-- **Macros:** [`PH_ATTR_MAX`](#ph_attr_max), [`PH_DIM_MAX_PX`](#ph_dim_max_px), [`PH_CENTERED`](#ph_centered), [`PH_QUIRKS`](#ph_quirks)
+- **Functions:** [`ph_parse_dimension`](#ph_parse_dimension), [`ph_apply`](#ph_apply), [`ph_parse_nonneg`](#ph_parse_nonneg), [`ph_parse_valign`](#ph_parse_valign), [`ph_table_cellpadding`](#ph_table_cellpadding), [`ph_cell_padding`](#ph_cell_padding), [`ph_table_border`](#ph_table_border), [`ph_frame`](#ph_frame), [`ph_row_box`](#ph_row_box)
+- **Macros:** [`PH_ATTR_MAX`](#ph_attr_max), [`PH_DIM_MAX_PX`](#ph_dim_max_px), [`PH_CENTERED`](#ph_centered), [`PH_QUIRKS`](#ph_quirks), [`PH_FRAME_COLOR`](#ph_frame_color)
 
 ## Functions
 
@@ -90,11 +90,38 @@ HTML "rules for parsing non-negative integers": 1 with *out set (0 is valid), 0 
 
 ---
 
+<a id="ph_parse_valign"></a>
+
+### `ph_parse_valign`
+
+`function` | [include/pres_hints.h:38](../../include/pres_hints.h#L38)
+
+```c
+int ph_parse_valign(const char *s, size_t len);
+```
+
+The `valign` of a table element as a css_align_kw (start, center, end), CSS_AK_UNSET when absent or unknown.
+
+`baseline` is laid out as the top.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_table_layout.c.md#llvmfuzzertestoneinput)
+
+---
+
 <a id="ph_table_cellpadding"></a>
 
 ### `ph_table_cellpadding`
 
-`function` | [include/pres_hints.h:37](../../include/pres_hints.h#L37)
+`function` | [include/pres_hints.h:41](../../include/pres_hints.h#L41)
 
 ```c
 int ph_table_cellpadding(ph_attr_fn get, void *ctx);
@@ -117,7 +144,7 @@ The cellpadding of a <table> whose attributes `get` reads: px, or -1 when absent
 
 ### `ph_cell_padding`
 
-`function` | [include/pres_hints.h:41](../../include/pres_hints.h#L41)
+`function` | [include/pres_hints.h:45](../../include/pres_hints.h#L45)
 
 ```c
 void ph_cell_padding(int cellpad, css_style *cs);
@@ -132,6 +159,73 @@ No-op on a NULL style.
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `cellpad` | `int` |  |  |
+| `cs` | `css_style *` |  |  |
+
+---
+
+<a id="ph_table_border"></a>
+
+### `ph_table_border`
+
+`function` | [include/pres_hints.h:52](../../include/pres_hints.h#L52)
+
+```c
+int ph_table_border(ph_attr_fn get, void *ctx, int *color);
+```
+
+<table border>: the frame width it asks for (absent 0, no number 1), and *color, its bordercolor or PH_FRAME_COLOR.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `get` | `ph_attr_fn` |  |  |
+| `ctx` | `void *` |  |  |
+| `color` | `int *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="ph_frame"></a>
+
+### `ph_frame`
+
+`function` | [include/pres_hints.h:56](../../include/pres_hints.h#L56)
+
+```c
+void ph_frame(int width, int style, int color, css_style *cs);
+```
+
+Fills the border sides the author left alone (HTML Rendering 15.3.8): width px, style CSS_BST_OUTSET for the table and CSS_BST_INSET for its cells. width <= 0 does nothing.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `width` | `int` |  |  |
+| `style` | `int` |  |  |
+| `color` | `int` |  |  |
+| `cs` | `css_style *` |  |  |
+
+---
+
+<a id="ph_row_box"></a>
+
+### `ph_row_box`
+
+`function` | [include/pres_hints.h:59](../../include/pres_hints.h#L59)
+
+```c
+void ph_row_box(css_style *cs);
+```
+
+A table row or row group has neither margin nor padding, whatever it declares (CSS 2.1 8.3, 8.4).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
 | `cs` | `css_style *` |  |  |
 
 ---
@@ -187,5 +281,19 @@ longest attribute value read; longer is ignored
 ```
 
 an ancestor centres its block children (<center>, align=center)
+
+---
+
+<a id="ph_frame_color"></a>
+
+### `PH_FRAME_COLOR`
+
+`macro` | [include/pres_hints.h:48](../../include/pres_hints.h#L48)
+
+```c
+#define PH_FRAME_COLOR
+```
+
+The colour of a table frame without bordercolor: the element's own.
 
 ---

@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Panes that scroll inside an application</title><style>
+*{box-sizing:border-box}body{margin:0;font:16px/20px sans-serif}
+.app{display:flex;height:300px;width:600px;border:1px solid #333;margin:10px}
+.nav{width:120px;overflow-y:auto;background:#efe;padding:10px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.bar{height:40px;background:#cde;flex:none}
+.list{flex:1;min-height:0;overflow-y:auto;background:#ffe;padding:8px}
+.row{height:30px;border-bottom:1px solid #bbb}
+.two{display:flex;flex-direction:column;height:300px;width:300px;border:1px solid #333;margin:10px;position:absolute;left:640px;top:0}
+.two>div{flex:1;overflow:auto;border:1px solid red}
+.dlg{display:flex;flex-direction:column;max-height:200px;width:300px;border:2px solid #333;position:absolute;left:640px;top:320px}
+.dlg .b{overflow:auto;background:#fee}
+.g{display:grid;grid-template-rows:auto 1fr auto;height:200px;width:300px;border:1px solid #333;position:absolute;left:10px;top:330px}
+.g .m{overflow:auto;background:#eef}
+</style></head><body>
+<div class=app><div class=nav><div class=row>row 1</div><div class=row>row 2</div><div class=row>row 3</div><div class=row>row 4</div><div class=row>row 5</div><div class=row>row 6</div><div class=row>row 7</div><div class=row>row 8</div><div class=row>row 9</div><div class=row>row 10</div><div class=row>row 11</div><div class=row>row 12</div><div class=row>row 13</div><div class=row>row 14</div><div class=row>row 15</div></div><div class=main><div class=bar>bar</div><div class=list><div class=row>row 1</div><div class=row>row 2</div><div class=row>row 3</div><div class=row>row 4</div><div class=row>row 5</div><div class=row>row 6</div><div class=row>row 7</div><div class=row>row 8</div><div class=row>row 9</div><div class=row>row 10</div><div class=row>row 11</div><div class=row>row 12</div><div class=row>row 13</div><div class=row>row 14</div><div class=row>row 15</div></div><div class=bar>composer</div></div></div>
+<div class=two><div><div class=row>row 1</div><div class=row>row 2</div><div class=row>row 3</div><div class=row>row 4</div><div class=row>row 5</div><div class=row>row 6</div><div class=row>row 7</div><div class=row>row 8</div><div class=row>row 9</div><div class=row>row 10</div><div class=row>row 11</div><div class=row>row 12</div><div class=row>row 13</div><div class=row>row 14</div><div class=row>row 15</div></div><div>short</div></div>
+<div class=dlg><div class=bar>Title</div><div class=b><div class=row>row 1</div><div class=row>row 2</div><div class=row>row 3</div><div class=row>row 4</div><div class=row>row 5</div><div class=row>row 6</div><div class=row>row 7</div><div class=row>row 8</div><div class=row>row 9</div><div class=row>row 10</div><div class=row>row 11</div><div class=row>row 12</div><div class=row>row 13</div><div class=row>row 14</div><div class=row>row 15</div></div><div class=bar>OK</div></div>
+<div class=g><div class=bar>grid</div><div class=m><div class=row>row 1</div><div class=row>row 2</div><div class=row>row 3</div><div class=row>row 4</div><div class=row>row 5</div><div class=row>row 6</div><div class=row>row 7</div><div class=row>row 8</div><div class=row>row 9</div><div class=row>row 10</div><div class=row>row 11</div><div class=row>row 12</div><div class=row>row 13</div><div class=row>row 14</div><div class=row>row 15</div></div><div class=bar>end</div></div>
+</body></html>

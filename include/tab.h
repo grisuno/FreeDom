@@ -70,8 +70,9 @@ typedef enum tab_ws_kind {
     /* transferred MessagePort ends (spec/msg_port.md); mirrors jt_ws_kind */
     TAB_WS_PORT_POST = 12, TAB_WS_PORT_CLOSE = 13,
     TAB_WS_FORM_POST = 14,  /* "action\nurlencoded body": the page submitted a POST form (spec/form.md) */
-    TAB_WS_EXT_MSG = 15     /* id = extension index, data one ext_msg wire message (spec/ext_background.md);
+    TAB_WS_EXT_MSG = 15,    /* id = extension index, data one ext_msg wire message (spec/ext_background.md);
                              * kept for any page, but only for an extension this load was given */
+    TAB_WS_CLIPBOARD = 16   /* data: text for the clipboard; the parent checks the gesture (spec/js_clipboard.md) */
 } tab_ws_kind;
 
 typedef enum tab_ws_event_kind {
@@ -89,6 +90,7 @@ typedef struct tab_ws_op {
     int    id;
     char  *data;   /* NUL-terminated; binary may contain NULs (use len) */
     size_t len;
+    int    injected;   /* TAB_WS_EXT_MSG: the parent injected this extension into the document (spec/ext_inject.md) */
 } tab_ws_op;
 
 #define TAB_MAX_OPENS 4u   /* window.open targets kept per operation */

@@ -22,7 +22,6 @@ flowchart LR
     n_src_js_events_c__jd_fire_submit_from(["jd_fire_submit_from"])
     n_src_js_events_c__jd_fire_submit(["jd_fire_submit"])
     n_src_js_events_c__jd_fire_event(["jd_fire_event"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_css_expand_fx_c__function["css_expand_fx.function"]
     n_src_js_events_c__jd_focus_node(["jd_focus_node"])
@@ -34,7 +33,6 @@ flowchart LR
     n_src_js_events_c__jd_fire_click_at -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_events_c__jd_fire_submit_from -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_events_c__jd_fire_submit -.-> n_src_js_sandbox_c__js_context_raw
-    n_src_js_events_c__jd_fire_event -.-> n_gui_bui_tabs_c__strcmp
     n_src_js_events_c__jd_fire_event -.-> n_src_css_color_c__strncmp
     n_src_js_events_c__jd_fire_event -.-> n_src_css_expand_fx_c__function
     n_src_js_events_c__jd_fire_event -.-> n_src_js_sandbox_c__js_context_raw
@@ -228,7 +226,7 @@ int jd_fire_submit(js_context *ctx, dom_node_id form_node_id)
 
 ### `jd_fire_event`
 
-`function` | [src/js_events.c:150](../../src/js_events.c#L150)
+`function` | [src/js_events.c:155](../../src/js_events.c#L155)
 
 ```c
 int jd_fire_event(js_context *ctx, dom_node_id node_id, const char *event_type, const char *key, int key_code, const char *value)
@@ -247,7 +245,7 @@ int jd_fire_event(js_context *ctx, dom_node_id node_id, const char *event_type, 
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`strncmp`](src.css_color.c.md#strncmp), [`function`](src.css_expand_fx.c.md#function), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`function`](src.css_expand_fx.c.md#function), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput)
 
@@ -257,7 +255,7 @@ int jd_fire_event(js_context *ctx, dom_node_id node_id, const char *event_type, 
 
 ### `jd_focus_node`
 
-`function` | [src/js_events.c:187](../../src/js_events.c#L187)
+`function` | [src/js_events.c:192](../../src/js_events.c#L192)
 
 ```c
 dom_node_id jd_focus_node(js_context *ctx)
@@ -281,7 +279,7 @@ dom_node_id jd_focus_node(js_context *ctx)
 
 ### `jd_fire_mouse_event`
 
-`function` | [src/js_events.c:199](../../src/js_events.c#L199)
+`function` | [src/js_events.c:204](../../src/js_events.c#L204)
 
 ```c
 int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y, int button)

@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainTy™e":"thirdParty"}},{"id":2,"priori":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"act":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainTy™e":"thirdParty"}},{"id":2,"priori":{"type":"allow"},"condition":{"cityestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"5r":"ib*.js|"}}]
-https:/[x.ads.test://x.ads.test/lib0.js33333333333333333333333333333333tion":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainTy™e":"thirdParty"}},{"id":2,"priori":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"act":1,"action":{"type":"block"},"conion":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainTy™ty"}},{"id":2,"priori":{"type":"allow"},"condition":{"cityestDomains":["x.ads3333?q
-htt:p//sa.test/p
-

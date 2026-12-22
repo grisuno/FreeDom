@@ -1,10 +1,10 @@
 # `gui/bui_hit.c`
 
-> Source: [gui/bui_hit.c:1](../../gui/bui_hit.c#L1) | language `c` | coverage 34.6% | [API index](../index.md)
+> Source: [gui/bui_hit.c:1](../../gui/bui_hit.c#L1) | language `c` | coverage 37.9% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`scrolling`](#scrolling), [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`link_at_point`](#link_at_point), [`box`](#box), [`video_at_point`](#video_at_point), [`fragment`](#fragment), [`cursor_at_point`](#cursor_at_point), [`node_at_point`](#node_at_point), [`Firefox`](#firefox), [`frag_at_point`](#frag_at_point), [`frame_node_at`](#frame_node_at), [`frames_after_input`](#frames_after_input), [`frame_press`](#frame_press), [`frame_capture_move`](#frame_capture_move), [`frame_hover`](#frame_hover), [`frame_capture_release`](#frame_capture_release), [`SRQ_SMOOTH`](#srq_smooth), [`started`](#started), [`url_fragment`](#url_fragment), [`frag_hold_check`](#frag_hold_check), [`navigate_fragment_ex`](#navigate_fragment_ex), [`navigate_fragment`](#navigate_fragment)
+- **Functions:** [`scrolling`](#scrolling), [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`link_at_point`](#link_at_point), [`image_at_point`](#image_at_point), [`box`](#box), [`video_at_point`](#video_at_point), [`fragment`](#fragment), [`cursor_at_point`](#cursor_at_point), [`node_at_point`](#node_at_point), [`Firefox`](#firefox), [`frag_at_point`](#frag_at_point), [`box_at_point`](#box_at_point), [`doc_hit_at`](#doc_hit_at), [`frame_node_at`](#frame_node_at), [`frames_after_input`](#frames_after_input), [`frame_press`](#frame_press), [`frame_capture_move`](#frame_capture_move), [`frame_hover`](#frame_hover), [`frame_capture_release`](#frame_capture_release), [`SRQ_SMOOTH`](#srq_smooth), [`started`](#started), [`url_fragment`](#url_fragment), [`frag_hold_check`](#frag_hold_check), [`navigate_fragment_ex`](#navigate_fragment_ex), [`navigate_fragment`](#navigate_fragment)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -17,23 +17,26 @@ flowchart LR
     n_gui_bui_hit_c__hit_layout(["hit_layout"])
     n_gui_bui_hit_c__hit_layout_done(["hit_layout_done"])
     n_gui_bui_hit_c__hit_scroll(["hit_scroll"])
+    n_gui_bui_hit_c__image_at_point(["image_at_point"])
     n_gui_bui_hit_c__video_at_point(["video_at_point"])
     n_gui_bui_hit_c__cursor_at_point(["cursor_at_point"])
     n_gui_bui_hit_c__node_at_point(["node_at_point"])
     n_gui_bui_hit_c__frag_at_point(["frag_at_point"])
+    n_gui_bui_hit_c__box_at_point(["box_at_point"])
+    n_gui_bui_hit_c__frame_node_at(["frame_node_at"])
+    n_gui_bui_hit_c__doc_hit_at(["doc_hit_at"])
     n_gui_bui_hit_c__frame_press(["frame_press"])
     n_gui_bui_hit_c__frames_after_input(["frames_after_input"])
     n_gui_bui_hit_c__frame_capture_move(["frame_capture_move"])
     n_gui_bui_hit_c__frame_hover(["frame_hover"])
     n_gui_bui_hit_c__frame_capture_release(["frame_capture_release"])
     n_gui_bui_hit_c__SRQ_SMOOTH(["SRQ_SMOOTH"])
-    n_gui_bui_hit_c__navigate_fragment(["navigate_fragment"])
-    n_gui_bui_hit_c__navigate_fragment_ex(["navigate_fragment_ex"])
-    n_gui_bui_shared_h__layout_doc["bui_shared.layout_doc"]
-    n_gui_bui_shared_h__layout_for_frame["bui_shared.layout_for_frame"]
     n_gui_bui_hit_c__link_at_point --> n_gui_bui_hit_c__hit_layout
     n_gui_bui_hit_c__link_at_point --> n_gui_bui_hit_c__hit_layout_done
     n_gui_bui_hit_c__link_at_point --> n_gui_bui_hit_c__hit_scroll
+    n_gui_bui_hit_c__image_at_point --> n_gui_bui_hit_c__hit_layout
+    n_gui_bui_hit_c__image_at_point --> n_gui_bui_hit_c__hit_layout_done
+    n_gui_bui_hit_c__image_at_point --> n_gui_bui_hit_c__hit_scroll
     n_gui_bui_hit_c__video_at_point --> n_gui_bui_hit_c__hit_layout
     n_gui_bui_hit_c__video_at_point --> n_gui_bui_hit_c__hit_layout_done
     n_gui_bui_hit_c__video_at_point --> n_gui_bui_hit_c__hit_scroll
@@ -44,17 +47,14 @@ flowchart LR
     n_gui_bui_hit_c__frag_at_point --> n_gui_bui_hit_c__hit_layout
     n_gui_bui_hit_c__frag_at_point --> n_gui_bui_hit_c__hit_layout_done
     n_gui_bui_hit_c__frag_at_point --> n_gui_bui_hit_c__hit_scroll
+    n_gui_bui_hit_c__box_at_point --> n_gui_bui_hit_c__hit_scroll
+    n_gui_bui_hit_c__frame_node_at --> n_gui_bui_hit_c__doc_hit_at
     n_gui_bui_hit_c__frame_press --> n_gui_bui_hit_c__frames_after_input
     n_gui_bui_hit_c__frame_press --> n_gui_bui_hit_c__video_at_point
     n_gui_bui_hit_c__frame_capture_move --> n_gui_bui_hit_c__frames_after_input
     n_gui_bui_hit_c__frame_hover --> n_gui_bui_hit_c__frames_after_input
     n_gui_bui_hit_c__frame_capture_release --> n_gui_bui_hit_c__frames_after_input
     n_gui_bui_hit_c__SRQ_SMOOTH --> n_gui_bui_hit_c__hit_layout
-    n_gui_bui_hit_c__SRQ_SMOOTH --> n_gui_bui_hit_c__hit_layout_done
-    n_gui_bui_hit_c__SRQ_SMOOTH --> n_gui_bui_hit_c__hit_scroll
-    n_gui_bui_hit_c__navigate_fragment --> n_gui_bui_hit_c__navigate_fragment_ex
-    n_gui_bui_hit_c__hit_layout -.-> n_gui_bui_shared_h__layout_doc
-    n_gui_bui_hit_c__hit_layout -.-> n_gui_bui_shared_h__layout_for_frame
 ```
 
 ## Functions
@@ -104,7 +104,7 @@ const rc_layout *hit_layout(cairo_t *cr, browser_window *w, double content_w, do
 
 *Calls:* [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`layout_for_frame`](gui.bui_shared.h.md#layout_for_frame), [`position_doc`](gui.bui_shared.h.md#position_doc)
 
-*Called by:* [`SRQ_SMOOTH`](#srq_smooth), [`cursor_at_point`](#cursor_at_point), [`frag_at_point`](#frag_at_point), [`link_at_point`](#link_at_point), [`video_at_point`](#video_at_point)
+*Called by:* [`SRQ_SMOOTH`](#srq_smooth), [`cursor_at_point`](#cursor_at_point), [`frag_at_point`](#frag_at_point), [`image_at_point`](#image_at_point), [`link_at_point`](#link_at_point), [`video_at_point`](#video_at_point)
 
 ---
 
@@ -127,7 +127,7 @@ void hit_layout_done(rc_layout *own, int owned)
 
 *Calls:* [`rc_free`](gui.bui_shared.h.md#rc_free)
 
-*Called by:* [`SRQ_SMOOTH`](#srq_smooth), [`cursor_at_point`](#cursor_at_point), [`frag_at_point`](#frag_at_point), [`link_at_point`](#link_at_point), [`video_at_point`](#video_at_point)
+*Called by:* [`SRQ_SMOOTH`](#srq_smooth), [`cursor_at_point`](#cursor_at_point), [`frag_at_point`](#frag_at_point), [`image_at_point`](#image_at_point), [`link_at_point`](#link_at_point), [`video_at_point`](#video_at_point)
 
 ---
 
@@ -153,7 +153,7 @@ The scroll the last frame was painted at: w->scroll clamped to the page, exactly
 
 **Returns:** `double`
 
-*Called by:* [`SRQ_SMOOTH`](#srq_smooth), [`cursor_at_point`](#cursor_at_point), [`frag_at_point`](#frag_at_point), [`link_at_point`](#link_at_point), [`video_at_point`](#video_at_point)
+*Called by:* [`SRQ_SMOOTH`](#srq_smooth), [`box_at_point`](#box_at_point), [`cursor_at_point`](#cursor_at_point), [`frag_at_point`](#frag_at_point), [`image_at_point`](#image_at_point), [`link_at_point`](#link_at_point), [`video_at_point`](#video_at_point)
 
 ---
 
@@ -161,7 +161,7 @@ The scroll the last frame was painted at: w->scroll clamped to the page, exactly
 
 ### `link_at_point`
 
-`function` `const` | [gui/bui_hit.c:171](../../gui/bui_hit.c#L171)
+`function` `const` | [gui/bui_hit.c:182](../../gui/bui_hit.c#L182)
 
 ```c
 const char *link_at_point(browser_window *w, double px, double py)
@@ -177,7 +177,35 @@ const char *link_at_point(browser_window *w, double px, double py)
 
 **Returns:** `char *`
 
-*Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_margin_x`](gui.bui_shared.h.md#content_margin_x), [`content_width`](gui.bui_shared.h.md#content_width), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
+*Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_left`](gui.bui_shared.h.md#content_left), [`content_width`](gui.bui_shared.h.md#content_width), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
+
+---
+
+<a id="image_at_point"></a>
+
+### `image_at_point`
+
+`function` `const` | [gui/bui_hit.c:216](../../gui/bui_hit.c#L216)
+
+```c
+const rd_block *image_at_point(browser_window *w, double px, double py)
+```
+
+The picture painted at a point, or NULL.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+| `px` | `double` |  |  |
+| `py` | `double` |  |  |
+
+**Returns:** `rd_block *`
+
+> **Inherited:** Documentation from [`image_at_point`](#image_at_point) (gui/bui_shared.h:999).
+
+*Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_left`](gui.bui_shared.h.md#content_left), [`content_width`](gui.bui_shared.h.md#content_width), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
 
 ---
 
@@ -185,7 +213,7 @@ const char *link_at_point(browser_window *w, double px, double py)
 
 ### `box`
 
-`function` | [gui/bui_hit.c:216](../../gui/bui_hit.c#L216)
+`function` | [gui/bui_hit.c:250](../../gui/bui_hit.c#L250)
 
 ```c
 * frame box (an embedded player) whose frame -- else the top document -- carries a video. * *host_out is the frame block's href the playback paints in (NULL for a <video> row);
@@ -205,7 +233,7 @@ const char *link_at_point(browser_window *w, double px, double py)
 
 ### `video_at_point`
 
-`function` `const` | [gui/bui_hit.c:219](../../gui/bui_hit.c#L219)
+`function` `const` | [gui/bui_hit.c:253](../../gui/bui_hit.c#L253)
 
 ```c
 const char *video_at_point(browser_window *w, double px, double py, const char **host_out)
@@ -224,7 +252,7 @@ The video a click at (px,py) plays, or NULL: a <video> row under the cursor, or 
 
 **Returns:** `char *`
 
-*Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_margin_x`](gui.bui_shared.h.md#content_margin_x), [`content_width`](gui.bui_shared.h.md#content_width), [`is_frame_href`](gui.bui_shared.h.md#is_frame_href), [`live_frame_view`](gui.bui_shared.h.md#live_frame_view), [`page_gutter`](gui.bui_shared.h.md#page_gutter), [`vpk_playable`](include.video_pick.h.md#vpk_playable)
+*Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_left`](gui.bui_shared.h.md#content_left), [`content_width`](gui.bui_shared.h.md#content_width), [`is_frame_href`](gui.bui_shared.h.md#is_frame_href), [`live_frame_view`](gui.bui_shared.h.md#live_frame_view), [`page_gutter`](gui.bui_shared.h.md#page_gutter), [`vpk_playable`](include.video_pick.h.md#vpk_playable)
 
 *Called by:* [`frame_press`](#frame_press)
 
@@ -234,7 +262,7 @@ The video a click at (px,py) plays, or NULL: a <video> row under the cursor, or 
 
 ### `fragment`
 
-`function` | [gui/bui_hit.c:294](../../gui/bui_hit.c#L294)
+`function` | [gui/bui_hit.c:328](../../gui/bui_hit.c#L328)
 
 ```c
 * fragment (not just linked ones): cursor:pointer commonly styles a non-link * clickable element (a JS-driven button/div). A separate layout+hit-test walk from * link_at_point/node_at_point (matching
@@ -254,7 +282,7 @@ The video a click at (px,py) plays, or NULL: a <video> row under the cursor, or 
 
 ### `cursor_at_point`
 
-`function` | [gui/bui_hit.c:303](../../gui/bui_hit.c#L303)
+`function` | [gui/bui_hit.c:337](../../gui/bui_hit.c#L337)
 
 ```c
 int cursor_at_point(browser_window *w, double px, double py)
@@ -270,7 +298,7 @@ int cursor_at_point(browser_window *w, double px, double py)
 
 **Returns:** `int`
 
-*Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_margin_x`](gui.bui_shared.h.md#content_margin_x), [`content_width`](gui.bui_shared.h.md#content_width), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
+*Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_left`](gui.bui_shared.h.md#content_left), [`content_width`](gui.bui_shared.h.md#content_width), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
 
 ---
 
@@ -278,7 +306,7 @@ int cursor_at_point(browser_window *w, double px, double py)
 
 ### `node_at_point`
 
-`function` | [gui/bui_hit.c:340](../../gui/bui_hit.c#L340)
+`function` | [gui/bui_hit.c:374](../../gui/bui_hit.c#L374)
 
 ```c
 dom_node_id node_at_point(browser_window *w, double px, double py)
@@ -296,7 +324,7 @@ dom_node_id node_at_point(browser_window *w, double px, double py)
 
 *Calls:* [`frag_at_point`](#frag_at_point)
 
-*Called by:* [`page_key_default`](gui.bui_keys.c.md#page_key_default), [`input_at_point`](gui.bui_nav.c.md#input_at_point)
+*Called by:* [`page_key_default`](gui.bui_keys.c.md#page_key_default), [`input_at_point`](gui.bui_nav.c.md#input_at_point), [`pagemenu_open`](gui.bui_pagemenu.c.md#pagemenu_open)
 
 ---
 
@@ -304,7 +332,7 @@ dom_node_id node_at_point(browser_window *w, double px, double py)
 
 ### `Firefox`
 
-`function` | [gui/bui_hit.c:348](../../gui/bui_hit.c#L348)
+`function` | [gui/bui_hit.c:382](../../gui/bui_hit.c#L382)
 
 ```c
 * on its face does in Firefox (spec/page_view.md, tanda 40). */ const rd_block *submit_proxy_for_...
@@ -327,7 +355,7 @@ dom_node_id node_at_point(browser_window *w, double px, double py)
 
 ### `frag_at_point`
 
-`function` | [gui/bui_hit.c:376](../../gui/bui_hit.c#L376)
+`function` | [gui/bui_hit.c:410](../../gui/bui_hit.c#L410)
 
 ```c
 dom_node_id frag_at_point(browser_window *w, double px, double py, int *out_block_id)
@@ -344,9 +372,66 @@ dom_node_id frag_at_point(browser_window *w, double px, double py, int *out_bloc
 
 **Returns:** `dom_node_id`
 
-*Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_margin_x`](gui.bui_shared.h.md#content_margin_x), [`content_width`](gui.bui_shared.h.md#content_width), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
+*Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_left`](gui.bui_shared.h.md#content_left), [`content_width`](gui.bui_shared.h.md#content_width), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
 
 *Called by:* [`node_at_point`](#node_at_point)
+
+---
+
+<a id="box_at_point"></a>
+
+### `box_at_point`
+
+`function` | [gui/bui_hit.c:537](../../gui/bui_hit.c#L537)
+
+```c
+int box_at_point(browser_window *w, double px, double py)
+```
+
+Reads the retained layout, the one on screen.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+| `px` | `double` |  |  |
+| `py` | `double` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_left`](gui.bui_shared.h.md#content_left), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
+
+---
+
+<a id="doc_hit_at"></a>
+
+### `doc_hit_at`
+
+`function` | [gui/bui_hit.c:547](../../gui/bui_hit.c#L547)
+
+```c
+void doc_hit_at(cairo_t *cr, const browser_window *w, const rc_layout *L, double x, double y, double origin, double left, double content_w, double scroll, doc_hit *out)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `w` | `browser_window *` |  |  |
+| `L` | `rc_layout *` |  |  |
+| `x` | `double` |  |  |
+| `y` | `double` |  |  |
+| `origin` | `double` |  |  |
+| `left` | `double` |  |  |
+| `content_w` | `double` |  |  |
+| `scroll` | `double` |  |  |
+| `out` | `doc_hit *` |  |  |
+
+*Calls:* [`doc_hit.node`](gui.bui_shared.h.md#doc_hit-node), [`input_in_layout`](gui.bui_shared.h.md#input_in_layout), [`input_is_editable`](gui.bui_shared.h.md#input_is_editable)
+
+*Called by:* [`frame_node_at`](#frame_node_at)
 
 ---
 
@@ -354,7 +439,7 @@ dom_node_id frag_at_point(browser_window *w, double px, double py, int *out_bloc
 
 ### `frame_node_at`
 
-`function` | [gui/bui_hit.c:481](../../gui/bui_hit.c#L481)
+`function` | [gui/bui_hit.c:566](../../gui/bui_hit.c#L566)
 
 ```c
 dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh, double lx, double ly)
@@ -373,9 +458,7 @@ dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh, 
 
 **Returns:** `dom_node_id`
 
-*Calls:* [`input_in_layout`](gui.bui_shared.h.md#input_in_layout), [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`png_content_box`](gui.bui_shared.h.md#png_content_box), [`position_doc`](gui.bui_shared.h.md#position_doc), [`rc_free`](gui.bui_shared.h.md#rc_free), [`ui_theme_for`](gui.bui_theme.c.md#ui_theme_for), [`rdp_caps_safe`](src.render_policy.c.md#rdp_caps_safe)
-
-*Called by:* [`ext_panel_press`](gui.bui_popup.c.md#ext_panel_press)
+*Calls:* [`doc_hit_at`](#doc_hit_at), [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`png_content_box`](gui.bui_shared.h.md#png_content_box), [`position_doc`](gui.bui_shared.h.md#position_doc), [`rc_free`](gui.bui_shared.h.md#rc_free), [`ui_theme_for`](gui.bui_theme.c.md#ui_theme_for), [`rd_build`](src.render_doc.c.md#rd_build), [`rdp_caps_safe`](src.render_policy.c.md#rdp_caps_safe)
 
 ---
 
@@ -383,7 +466,7 @@ dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh, 
 
 ### `frames_after_input`
 
-`function` | [gui/bui_hit.c:605](../../gui/bui_hit.c#L605)
+`function` | [gui/bui_hit.c:687](../../gui/bui_hit.c#L687)
 
 ```c
 void frames_after_input(browser_window *w)
@@ -407,7 +490,7 @@ After a worker call into a frame: its timers may be armed (hCaptcha: setTimeout(
 
 ### `frame_press`
 
-`function` | [gui/bui_hit.c:612](../../gui/bui_hit.c#L612)
+`function` | [gui/bui_hit.c:694](../../gui/bui_hit.c#L694)
 
 ```c
 int frame_press(browser_window *w, double px, double py)
@@ -423,7 +506,7 @@ int frame_press(browser_window *w, double px, double py)
 
 **Returns:** `int`
 
-*Calls:* [`frames_after_input`](#frames_after_input), [`video_at_point`](#video_at_point)
+*Calls:* [`frames_after_input`](#frames_after_input), [`video_at_point`](#video_at_point), [`now_ms`](gui.bui_shared.h.md#now_ms)
 
 ---
 
@@ -431,7 +514,7 @@ int frame_press(browser_window *w, double px, double py)
 
 ### `frame_capture_move`
 
-`function` | [gui/bui_hit.c:638](../../gui/bui_hit.c#L638)
+`function` | [gui/bui_hit.c:721](../../gui/bui_hit.c#L721)
 
 ```c
 int frame_capture_move(browser_window *w, double px, double py)
@@ -457,7 +540,7 @@ A move while a frame holds the pointer: frame-local, to the pressed node (it bub
 
 ### `frame_hover`
 
-`function` | [gui/bui_hit.c:652](../../gui/bui_hit.c#L652)
+`function` | [gui/bui_hit.c:735](../../gui/bui_hit.c#L735)
 
 ```c
 void frame_hover(browser_window *w, double px, double py)
@@ -483,7 +566,7 @@ Throttled to one worker call per 30 ms: each one re-lays out the frame for its h
 
 ### `frame_capture_release`
 
-`function` | [gui/bui_hit.c:680](../../gui/bui_hit.c#L680)
+`function` | [gui/bui_hit.c:763](../../gui/bui_hit.c#L763)
 
 ```c
 int frame_capture_release(browser_window *w, double px, double py)
@@ -501,7 +584,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 **Returns:** `int`
 
-*Calls:* [`frames_after_input`](#frames_after_input)
+*Calls:* [`frames_after_input`](#frames_after_input), [`now_ms`](gui.bui_shared.h.md#now_ms)
 
 ---
 
@@ -509,7 +592,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 ### `SRQ_SMOOTH`
 
-`function` | [gui/bui_hit.c:696](../../gui/bui_hit.c#L696)
+`function` | [gui/bui_hit.c:780](../../gui/bui_hit.c#L780)
 
 ```c
 * lets SRQ_SMOOTH (or SRQ_AUTO under root scroll-behavior: smooth) animate. Returns 1 when * the...
@@ -523,7 +606,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 **Returns:** `* lets`
 
-*Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_margin_x`](gui.bui_shared.h.md#content_margin_x), [`content_width`](gui.bui_shared.h.md#content_width), [`geom_from_layout`](gui.bui_shared.h.md#geom_from_layout), [`page_gutter`](gui.bui_shared.h.md#page_gutter), [`redraw`](gui.bui_shared.h.md#redraw), [`scroll_animate_to_ms`](gui.bui_shared.h.md#scroll_animate_to_ms), [`scroll_apply_request`](gui.bui_shared.h.md#scroll_apply_request)
+*Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_left`](gui.bui_shared.h.md#content_left), [`content_width`](gui.bui_shared.h.md#content_width), [`geom_from_layout`](gui.bui_shared.h.md#geom_from_layout), [`iscroll_request`](gui.bui_shared.h.md#iscroll_request), [`iscroll_reveal`](gui.bui_shared.h.md#iscroll_reveal), [`page_gutter`](gui.bui_shared.h.md#page_gutter), [`redraw`](gui.bui_shared.h.md#redraw), [`scroll_animate_to_ms`](gui.bui_shared.h.md#scroll_animate_to_ms) and 1 more
 
 ---
 
@@ -531,7 +614,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 ### `started`
 
-`function` | [gui/bui_hit.c:746](../../gui/bui_hit.c#L746)
+`function` | [gui/bui_hit.c:832](../../gui/bui_hit.c#L832)
 
 ```c
 * fragment navigation they started (the hash set again) supersedes this one. */ static void scrol...
@@ -553,7 +636,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 ### `url_fragment`
 
-`function` `const` | [gui/bui_hit.c:785](../../gui/bui_hit.c#L785)
+`function` `const` | [gui/bui_hit.c:871](../../gui/bui_hit.c#L871)
 
 ```c
 const char *url_fragment(const char *url)
@@ -575,7 +658,7 @@ The fragment of url (after the first '#', bounded), or NULL when it has none.
 
 ### `frag_hold_check`
 
-`function` | [gui/bui_hit.c:842](../../gui/bui_hit.c#L842)
+`function` | [gui/bui_hit.c:928](../../gui/bui_hit.c#L928)
 
 ```c
 void frag_hold_check(browser_window *w)
@@ -597,7 +680,7 @@ Called after every frame: re-applies a held fragment when the document height mo
 
 ### `navigate_fragment_ex`
 
-`function` | [gui/bui_hit.c:866](../../gui/bui_hit.c#L866)
+`function` | [gui/bui_hit.c:952](../../gui/bui_hit.c#L952)
 
 ```c
 void navigate_fragment_ex(browser_window *w, const char *fragment, int replace)
@@ -613,7 +696,7 @@ Same-document fragment navigation (spec/anchor.md 3): the entry being left keeps
 | `fragment` | `char *` |  |  |
 | `replace` | `int` |  |  |
 
-*Calls:* [`set_page_url`](gui.bui_shared.h.md#set_page_url), [`strcmp`](gui.bui_tabs.c.md#strcmp), [`browser_push_state`](src.browser.c.md#browser_push_state), [`browser_replace_state`](src.browser.c.md#browser_replace_state)
+*Calls:* [`set_page_url`](gui.bui_shared.h.md#set_page_url), [`browser_push_state`](src.browser.c.md#browser_push_state), [`browser_replace_state`](src.browser.c.md#browser_replace_state)
 
 *Called by:* [`navigate_fragment`](#navigate_fragment)
 
@@ -623,7 +706,7 @@ Same-document fragment navigation (spec/anchor.md 3): the entry being left keeps
 
 ### `navigate_fragment`
 
-`function` | [gui/bui_hit.c:892](../../gui/bui_hit.c#L892)
+`function` | [gui/bui_hit.c:978](../../gui/bui_hit.c#L978)
 
 ```c
 void navigate_fragment(browser_window *w, const char *fragment)

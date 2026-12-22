@@ -1,11 +1,11 @@
 # `include/js_location.h`
 
-> Source: [include/js_location.h:1](../../include/js_location.h#L1) | language `h` | coverage 44.4% | [API index](../index.md)
+> Source: [include/js_location.h:1](../../include/js_location.h#L1) | language `h` | coverage 45.5% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`reads`](#reads), [`jd_take_history`](#jd_take_history), [`jd_pop_state`](#jd_pop_state), [`kind`](#kind), [`url`](#url), [`acting`](#acting)
-- **Macros:** [`JD_HIST_MAX`](#jd_hist_max), [`JD_SCROLL_N`](#jd_scroll_n)
+- **Functions:** [`reads`](#reads), [`jd_take_history`](#jd_take_history), [`jd_pop_state`](#jd_pop_state), [`kind`](#kind), [`jd_take_inner_scroll`](#jd_take_inner_scroll), [`url`](#url), [`acting`](#acting)
+- **Macros:** [`JD_HIST_MAX`](#jd_hist_max), [`JD_SCROLL_N`](#jd_scroll_n), [`JD_INNER_MAX`](#jd_inner_max)
 
 ## Functions
 
@@ -27,6 +27,8 @@
 | `defaults` | `the rest fall back to stub` |  |  |
 
 **Returns:** `*`
+
+*Called by:* [`txs_rebase`](src.text_select.c.md#txs_rebase)
 
 ---
 
@@ -92,11 +94,37 @@ Returns 1 when applied, 0 when index is out of range or no location is installed
 
 ---
 
+<a id="jd_take_inner_scroll"></a>
+
+### `jd_take_inner_scroll`
+
+`function` | [include/js_location.h:59](../../include/js_location.h#L59)
+
+```c
+size_t jd_take_inner_scroll(js_context *ctx, int32_t *out, size_t cap);
+```
+
+Takes and clears the offsets the page asked for its inner scroll containers (spec/inner_scroll.md): (handle, scrollTop) pairs into out, whole and in range.
+
+Returns how many numbers were written: even, <= cap.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `out` | `int32_t *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+---
+
 <a id="url"></a>
 
 ### `url`
 
-`function` | [include/js_location.h:55](../../include/js_location.h#L55)
+`function` | [include/js_location.h:62](../../include/js_location.h#L62)
 
 ```c
 * pushes url (resolved by the page's own same-origin check, dom.histTarget) as a new * entry of the page's history, moves location and dispatches hashchange when the URL * changed. replace != 0 replac
@@ -116,7 +144,7 @@ Returns 1 when applied, 0 when index is out of range or no location is installed
 
 ### `acting`
 
-`function` | [include/js_location.h:66](../../include/js_location.h#L66)
+`function` | [include/js_location.h:73](../../include/js_location.h#L73)
 
 ```c
 * The caller MUST gate the raw target with ln_resolve before acting (Zero Trust). */ int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace);
@@ -163,5 +191,17 @@ Past it pushState behaves as replaceState.
 Takes and CLEARS the page's pending scroll request (window.scrollTo/scrollBy, Element.scrollIntoView, root scrollTop=; spec/scroll_req.md) as JD_SCROLL_N numbers: kind (srq_kind), y, behavior (srq_behavior), block (srq_block), element handle.
 
 Returns 1 when one was pending, 0 otherwise (out then all 0). The values are UNVALIDATED page data: the caller range-checks them before use.
+
+---
+
+<a id="jd_inner_max"></a>
+
+### `JD_INNER_MAX`
+
+`macro` | [include/js_location.h:54](../../include/js_location.h#L54)
+
+```c
+#define JD_INNER_MAX
+```
 
 ---

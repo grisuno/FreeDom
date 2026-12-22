@@ -90,12 +90,12 @@ static void test_inline_line_height(void **state) {
     (void)state;
     assert_int_equal(css_parse_inline("line-height:1.5", 0).line_scale, 150);  /* unitless */
     assert_int_equal(css_parse_inline("line-height:2", 0).line_scale, 200);
-    assert_int_equal(css_parse_inline("line-height:160%", 0).line_scale, 160); /* percent */
+    assert_int_equal(css_parse_inline("line-height:160%", 0).line_scale, CSS_LINE_ABS_BASE + 256); /* a length once computed */
     assert_int_equal(css_parse_inline("line-height:normal", 0).line_scale, CSS_LINE_NORMAL);
     /* An absolute <length> is that many px, not a multiple of the font-size
      * (CSS 2.1 10.8.1): it travels as CSS_LINE_ABS_BASE + tenths of px. */
     assert_int_equal(css_parse_inline("line-height:24px", 0).line_scale, CSS_LINE_ABS_BASE + 240);
-    assert_int_equal(css_parse_inline("line-height:1.5em", 0).line_scale, 150); /* em: 1.5*100 */
+    assert_int_equal(css_parse_inline("line-height:1.5em", 0).line_scale, CSS_LINE_ABS_BASE + 240);
     assert_int_equal(css_parse_inline("line-height:2rem", 0).line_scale, CSS_LINE_ABS_BASE + 320);
     assert_int_equal(css_parse_inline("color:red", 0).line_scale, 0);          /* unset */
     /* Clamped to the anti-DoS range [CSS_LINE_MIN, CSS_LINE_MAX]. */
@@ -768,10 +768,10 @@ static void test_custom_prop_var_fallback_used_when_missing(void **state) {
 
 static void test_custom_prop_var_no_fallback_drops_decl(void **state) {
     (void)state;
-    /* No matching custom property and no fallback: the whole declaration is
-     * invalid (fail closed), not silently coerced into some default. */
+    /* No matching custom property and no fallback: the declaration is `unset`
+     * (CSS Variables 1 section 3), which for `color` is the inherited one. */
     css_style s = css_parse_inline("color: var(--missing); background: #00ff00", 0);
-    assert_int_equal(s.color, -1);
+    assert_int_equal(s.color, CC_COLOR_CURRENT);
     assert_int_equal(s.background, 0x00ff00);
 }
 
@@ -786,9 +786,9 @@ static void test_custom_prop_var_chain(void **state) {
 static void test_custom_prop_var_self_reference_fails_closed(void **state) {
     (void)state;
     /* A cyclic reference never infinite-loops or crashes: it just fails to
-     * resolve past CSS_VAR_MAX_DEPTH, dropping the declaration. */
+     * resolve past CSS_VAR_MAX_DEPTH, which makes the declaration `unset`. */
     css_style s = css_parse_inline("--a: var(--a); color: var(--a); background: #010101", 0);
-    assert_int_equal(s.color, -1);
+    assert_int_equal(s.color, CC_COLOR_CURRENT);
     assert_int_equal(s.background, 0x010101);
 }
 
@@ -1078,6 +1078,32 @@ static void test_supports_true_block_applies(void **state) {
     assert_int_equal(s.color, 0x010203);
     assert_int_equal(s.background, -1);
     assert_int_equal(s.pad_top, 5);
+    css_free(sh);
+}
+
+/* A var() whose value the property does not take is invalid at computed-value time: the weaker rule does
+ * not come back (CSS Variables 1 3). */
+static void test_var_of_the_wrong_type_unsets(void **state) {
+    (void)state;
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse(":root{--n:none}p{background-color:#010203}p{background-color:var(--n)}", 0, &sh), CSS_OK);
+    css_style cs = css_resolve(sh, "p", NULL, NULL, 0, NULL, 0);
+    assert_int_equal(cs.background, CC_COLOR_TRANSPARENT);
+    css_free(sh);
+}
+
+/* A prefixed name Firefox does not take is another browser's fingerprint, not a feature. */
+static void test_supports_is_not_another_browser(void **state) {
+    (void)state;
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse(
+        "@supports (-webkit-overflow-scrolling:touch){p{color:#010203}}"
+        "@supports (-webkit-touch-callout:none){p{color:#010204}}"
+        "@supports (-ms-overflow-style:none){p{color:#010205}}"
+        "@supports (-webkit-appearance:none){p{padding-top:5px}}", 0, &sh), CSS_OK);
+    css_style cs = css_resolve(sh, "p", NULL, NULL, 0, NULL, 0);
+    assert_int_equal(cs.color, -1);
+    assert_int_equal(cs.pad_top, 5);
     css_free(sh);
 }
 
@@ -1506,10 +1532,10 @@ static void test_custom_prop_var_unbalanced_paren_drops(void **state) {
      * section 5.4.4): the ';' inside it is not a separator, so the would-be
      * `background` is part of the invalid `color` value -- Firefox drops both. */
     css_style s = css_parse_inline("color: var(--a; background:#00ff00", 0);
-    assert_int_equal(s.color, -1);
+    assert_int_equal(s.color, CC_COLOR_CURRENT);
     assert_int_equal(s.background, -1);
     s = css_parse_inline("background:#00ff00; color: var(--a", 0);
-    assert_int_equal(s.color, -1);
+    assert_int_equal(s.color, CC_COLOR_CURRENT);
     assert_int_equal(s.background, 0x00ff00);
 }
 
@@ -1971,13 +1997,15 @@ static void test_not_unreadable_argument_fails_closed(void **state) {
     (void)state;
     css_sheet *sh = NULL;
     assert_int_equal(css_parse("p:not(.x + y){color:#111111} "
-                               "q:not(.a.b){color:#333333} "
+                               "q:not(.a.b){color:#333333} r:not(.a + b){color:#333333} "
                                "s:is(.x > y, .ok){color:#222222}", 0, &sh), CSS_OK);
     css_element p = el_node("p", NULL, NULL, 0, NULL);
     assert_int_equal(css_resolve_el(sh, &p, NULL, 0).color, -1);
     const char *b[] = { "b" };
     css_element q = el_node("q", NULL, b, 1, NULL);
-    assert_int_equal(css_resolve_el(sh, &q, NULL, 0).color, -1);
+    assert_int_equal(css_resolve_el(sh, &q, NULL, 0).color, 0x333333);   /* .b alone is not .a.b */
+    css_element r = el_node("r", NULL, b, 1, NULL);
+    assert_int_equal(css_resolve_el(sh, &r, NULL, 0).color, -1);
     const char *ok[] = { "ok" };
     css_element s = el_node("s", NULL, ok, 1, NULL);
     assert_int_equal(css_resolve_el(sh, &s, NULL, 0).color, 0x222222);
@@ -2068,6 +2096,39 @@ static void test_is_where_complex_argument(void **state) {
     assert_int_equal(css_resolve_el(sh, &m, NULL, 0).color, 0x888888);   /* 110 > 20 */
     css_element bw = el_node("b", NULL, NULL, 0, &root);
     assert_int_equal(css_resolve_el(sh, &bw, NULL, 0).color, -1);         /* b is not i */
+    css_free(sh);
+}
+
+/* A functional pseudo-class inside an argument: Tailwind's reset hides with
+ * `[hidden]:where(:not([hidden="until-found"]))`, and the argument was dropped in silence, so the
+ * rule matched nothing (Bitwarden's popup showed its empty, hidden field prefix). */
+static void test_nested_functional_argument(void **state) {
+    (void)state;
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse("p:where(:not(.x)){color:#111111}"
+                               "b:is(:not(.x, .y .z)){color:#222222}"
+                               "i:not(:is(.x, .y)){color:#333333}"
+                               "u:is(:not(#q)){color:#444444} u.x{color:#555555}"
+                               "s:where(:not(#q)){color:#444444} s{color:#555555}"
+                               "q:is(:not(:is(:not(.x)))){color:#666666}", 0, &sh), CSS_OK);
+    const char *x[] = { "x" }, *y[] = { "y" }, *z[] = { "z" };
+    css_element yy = el_node("div", NULL, y, 1, NULL);
+#define COL(tag, cls, par) (e = el_node(tag, NULL, cls, (cls) != NULL, par), css_resolve_el(sh, &e, NULL, 0).color)
+    css_element e;
+    const char **none = NULL;
+    assert_int_equal(COL("p", none, NULL), 0x111111);
+    assert_int_equal(COL("p", x, NULL), -1);
+    assert_int_equal(COL("b", none, NULL), 0x222222);
+    assert_int_equal(COL("b", x, NULL), -1);
+    assert_int_equal(COL("b", z, NULL), 0x222222);
+    assert_int_equal(COL("b", z, &yy), -1);
+    assert_int_equal(COL("i", z, NULL), 0x333333);
+    assert_int_equal(COL("i", y, NULL), -1);
+    assert_int_equal(COL("u", x, NULL), 0x444444);      /* 101 > 11 */
+    assert_int_equal(COL("s", none, NULL), 0x555555);   /* :where() adds nothing */
+    assert_int_equal(COL("q", x, NULL), -1);            /* two levels: never a wrong match */
+    assert_int_equal(COL("q", none, NULL), -1);
+#undef COL
     css_free(sh);
 }
 
@@ -4224,7 +4285,7 @@ static void test_text_overflow_and_word_break(void **state) {
     /* word-break: break-all is the GREEDY mid-line break (fills each line). */
     assert_int_equal(css_parse_inline("word-break:break-all", 0).word_break, CSS_WB_BREAK);
     assert_int_equal(css_parse_inline("word-break:normal", 0).word_break, CSS_WB_NORMAL);
-    assert_int_equal(css_parse_inline("word-break:keep-all", 0).word_break, CSS_WB_NORMAL);
+    assert_int_equal(css_parse_inline("word-break:keep-all", 0).word_break, CSS_WB_KEEP_ALL);
     assert_int_equal(css_parse_inline("word-break:bogus", 0).word_break, CSS_WB_UNSET);
 
     /* overflow-wrap / word-wrap: break-word|anywhere are the LAST-RESORT break: they
@@ -4232,10 +4293,10 @@ static void test_text_overflow_and_word_break(void **state) {
      * that cannot fit on a line by itself. word-break:break-word is a deprecated alias
      * for overflow-wrap:break-word (same last-resort semantics). */
     assert_int_equal(css_parse_inline("overflow-wrap:break-word", 0).word_break, CSS_WB_BREAK_WORD);
-    assert_int_equal(css_parse_inline("overflow-wrap:anywhere", 0).word_break, CSS_WB_BREAK_WORD);
+    assert_int_equal(css_parse_inline("overflow-wrap:anywhere", 0).word_break, CSS_WB_ANYWHERE);
     assert_int_equal(css_parse_inline("overflow-wrap:normal", 0).word_break, CSS_WB_NORMAL);
     assert_int_equal(css_parse_inline("word-wrap:break-word", 0).word_break, CSS_WB_BREAK_WORD);
-    assert_int_equal(css_parse_inline("word-break:break-word", 0).word_break, CSS_WB_BREAK_WORD);
+    assert_int_equal(css_parse_inline("word-break:break-word", 0).word_break, CSS_WB_ANYWHERE);
     assert_int_not_equal(CSS_WB_BREAK, CSS_WB_BREAK_WORD);
     assert_int_equal(css_parse_inline("color:red", 0).word_break, CSS_WB_UNSET);
 
@@ -4746,7 +4807,7 @@ static void test_table_sheet_cascade(void **state) {
     (void)state;
     css_sheet *sh = NULL;
     assert_int_equal(css_parse("table{border-collapse:collapse;empty-cells:hide;caption-side:bottom;table-layout:fixed}", 0, &sh), CSS_OK);
-    css_element el = { "table", NULL, NULL, 0, NULL, 0, NULL, 0, 0, NULL, 0, 0, -1, NULL, 0, 0.0, NULL, 0, 0, 0, NULL, 0 };
+    css_element el = { .tag = "table", .child_count = -1 };
     css_style s = css_resolve_el(sh, &el, "border-spacing:4px", 0);
     assert_int_equal(s.border_collapse, CSS_BCOL_COLLAPSE);
     assert_int_equal(s.empty_cells, CSS_EC_HIDE);
@@ -4878,7 +4939,7 @@ static void test_inline_color_scheme(void **state) {
     assert_int_equal(css_parse_inline("color-scheme:normal", 0).color_scheme, CSS_CSH_NORMAL);
     assert_int_equal(css_parse_inline("color-scheme:light", 0).color_scheme, CSS_CSH_LIGHT);
     assert_int_equal(css_parse_inline("color-scheme:dark", 0).color_scheme, CSS_CSH_DARK);
-    assert_int_equal(css_parse_inline("color-scheme:light dark", 0).color_scheme, CSS_CSH_LIGHT);
+    assert_int_equal(css_parse_inline("color-scheme:light dark", 0).color_scheme, CSS_CSH_BOTH);
     assert_int_equal(css_parse_inline("color-scheme:auto", 0).color_scheme, CSS_CSH_UNSET);
     assert_int_equal(css_parse_inline("color:red", 0).color_scheme, CSS_CSH_UNSET);
 }
@@ -4928,6 +4989,50 @@ static void test_inline_mix_blend_mode(void **state) {
     assert_int_equal(css_parse_inline("color:red", 0).mix_blend_mode, CSS_MB_UNSET);
 }
 
+/* `transform` is one property (CSS Transforms 1 section 6): a later value replaces the whole
+ * transform. A surviving rotate(180deg) under `transform: translateX(4px)` drew text upside down. */
+static void test_transform_replaces_whole_transform(void **state) {
+    (void)state;
+    static const char *const later[] = { "translateX(4px)", "translate(4px,0)", "scale(1)", "scaleX(1)",
+                                         "skewX(1deg)", "translateZ(0)", "none" };
+    for (size_t i = 0; i < sizeof later / sizeof later[0]; ++i) {
+        char css[128];
+        assert_true((size_t)snprintf(css, sizeof css, ".a{transform:rotate(180deg) translate(10%%,20%%)}#b{transform:%s}",
+                                     later[i]) < sizeof css);
+        css_sheet *sh = NULL;
+        assert_int_equal(css_parse(css, strlen(css), &sh), CSS_OK);
+        const char *cls[] = { "a" };
+        css_style s = css_resolve(sh, "div", "b", cls, 1, NULL, 0);
+        if (s.transform_rotate != CSS_LEN_UNSET && s.transform_rotate != 0) fail_msg("%s kept the turn", later[i]);
+        assert_int_equal(s.pct[CSS_PCT_TRANSLATE_Y], 0);
+        css_free(sh);
+    }
+}
+
+/* The individual properties multiply with `transform` (CSS Transforms 2 section 3), whichever rule
+ * or order they come in, and `none` clears only its own. */
+static void test_individual_transforms_compose(void **state) {
+    (void)state;
+    css_style s = css_parse_inline("rotate:180deg;transform:rotate(180deg)", 0);
+    assert_int_equal(((s.transform_rotate % 360) + 360) % 360, 0);
+    s = css_parse_inline("rotate:180deg;transform:translate(10px,10%)", 0);
+    assert_int_equal(abs(s.transform_rotate), 180);
+    assert_int_equal(s.transform_tx, -10);
+    assert_int_equal(s.pct[CSS_PCT_TRANSLATE_Y], -100);
+    s = css_parse_inline("transform:scale(2);translate:5px 6px;scale:.5", 0);
+    assert_int_equal(s.transform_sx, 100);
+    assert_int_equal(s.transform_sy, 100);
+    assert_int_equal(s.transform_tx, 5);
+    assert_int_equal(s.transform_ty, 6);
+    s = css_parse_inline("transform:rotate(30deg);rotate:9deg;rotate:none", 0);
+    assert_int_equal(s.transform_rotate, 30);
+    s = css_parse_inline("translate:-50% 0;rotate:45deg", 0);
+    assert_int_equal(s.pct[CSS_PCT_TRANSLATE_X], -500);
+    assert_int_equal(s.transform_rotate, 45);
+    s = css_parse_inline("scale:0;transform:rotate(5deg)", 0);
+    assert_int_equal(s.transform_sx, 0);
+}
+
 /* transform (M1.2, 2D translate only). */
 static void test_inline_transform_translate(void **state) {
     (void)state;
@@ -4956,14 +5061,13 @@ static void test_inline_transform_translate(void **state) {
     /* `none` is the INITIAL value, not a malformed one: it is how a rule cancels a
      * transform an earlier rule applied, so it must claim its cascade slots and
      * write the identity. Dropping it left the earlier transform in place. */
-    s = css_parse_inline("transform:none", 0);
-    assert_int_equal(s.transform_tx, 0);
-    assert_int_equal(s.transform_ty, 0);
-    assert_int_equal(s.transform_sx, 100);
-    assert_int_equal(s.transform_sy, 100);
-    assert_int_equal(s.transform_rotate, 0);
-    assert_int_equal(s.transform_skx, 0);
-    assert_int_equal(s.transform_sky, 0);
+    s = css_parse_inline("transform:rotate(9deg) translate(-50%,4px);transform:none", 0);
+    assert_int_equal(s.transform_tx, CSS_LEN_UNSET);
+    assert_int_equal(s.transform_ty, CSS_LEN_UNSET);
+    assert_int_equal(s.pct[CSS_PCT_TRANSLATE_X], 0);
+    assert_int_equal(s.transform_sx, CSS_LEN_UNSET);
+    assert_int_equal(s.transform_rotate, CSS_LEN_UNSET);
+    assert_int_equal(s.transform_skx, CSS_LEN_UNSET);
 
     /* Unsupported/malformed still fails closed, never a half-applied transform. */
     s = css_parse_inline("transform:translate(10%,10%)", 0); /* % rides the pct half */
@@ -5168,20 +5272,23 @@ static void test_transform_origin(void **state) {
     assert_int_equal(s.transform_oy, CSS_LEN_UNSET);
 }
 
-/* Independent-cascade combination (M1.2b): translate/scale/rotate are separate
- * cascade slots, so two DIFFERENT rules matching the same element -- neither of
- * which chains functions -- can still combine into one composite transform. */
-static void test_inline_transform_independent_cascade_combines(void **state) {
+/* A tilt without perspective is a scale of the other axis; edge-on it renders nothing; past it the
+ * identity, which still replaces a weaker transform. An invalid var() is `unset`, not a dropped
+ * declaration (CSS Variables 1 section 3). */
+static void test_transform_tilt_and_invalid_var(void **state) {
     (void)state;
+    assert_int_equal(css_parse_inline("transform:rotateX(60deg)", 0).transform_sy, 50);
+    assert_int_equal(css_parse_inline("transform:rotateY(60deg)", 0).transform_sx, 50);
+    assert_int_equal(css_parse_inline("transform:rotateX(90deg)", 0).transform_sy, 0);
+    css_style s = css_parse_inline("transform:rotate(180deg);transform:rotateX(180deg)", 0);
+    assert_int_equal(s.transform_rotate, CSS_LEN_UNSET);
     css_sheet *sh = NULL;
-    assert_int_equal(css_parse(
-        "#a { transform: translate(5px,6px); }"
-        "#a.hot { transform: rotate(30deg); }", 0, &sh), CSS_OK);
-    const char *cls[] = { "hot" };
-    css_style s = css_resolve(sh, "div", "a", cls, 1, NULL, 0);
-    assert_int_equal(s.transform_tx, 5);
-    assert_int_equal(s.transform_ty, 6);
-    assert_int_equal(s.transform_rotate, 30);
+    assert_int_equal(css_parse(".a{transform:rotate(180deg)}#b{transform:var(--nope)}", 0, &sh), CSS_OK);
+    const char *cls[] = { "a" };
+    s = css_resolve(sh, "div", "b", cls, 1, NULL, 0);
+    assert_int_equal(s.transform_rotate, CSS_LEN_UNSET);
+    s = css_resolve(sh, "div", "c", cls, 1, "--x:1;transform:var(--nope)", 0);
+    assert_int_equal(s.transform_rotate, CSS_LEN_UNSET);
     css_free(sh);
 }
 
@@ -6224,7 +6331,7 @@ static void test_inline_line_height_calc(void **state) {
                      CSS_LINE_ABS_BASE + 280);
     assert_int_equal(css_parse_inline("line-height:calc(1.25rem - .0625rem*2)", 0).line_scale,
                      CSS_LINE_ABS_BASE + 180);
-    assert_int_equal(css_parse_inline("line-height:calc(1.5em)", 0).line_scale, 150);
+    assert_int_equal(css_parse_inline("line-height:calc(1.5em)", 0).line_scale, CSS_LINE_ABS_BASE + 240);
     assert_int_equal(css_parse_inline("line-height:max(20px, 1rem)", 0).line_scale,
                      CSS_LINE_ABS_BASE + 200);
     assert_int_equal(css_parse_inline("line-height:calc(1em + 4px)", 0).line_scale, 0);
@@ -6356,8 +6463,49 @@ static void test_rebase_survives_quoted_url_with_parens(void **state) {
     css_free(sh);
 }
 
+/* An argument of :is()/:where()/:not() with several classes, and a list longer than a selector's slots:
+ * what lightningcss and Svelte write for a nested rule. Both dropped the whole rule. */
+static void test_is_with_compound_and_long_lists(void **state) {
+    (void)state;
+    static const char CSS[] =
+        ":is(.d.s,.e.s) .k{margin-right:9px}"
+        ":is(.a1.s,.a2.s,.a3.s,.a4.s,.a5.s,.a6.s,.a7.s,.d.s.w) .k{margin-left:7px}"
+        ".k:not(.k.z){margin-top:5px}.k:not(.q.z){margin-bottom:4px}";
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse(CSS, sizeof CSS - 1, &sh), CSS_OK);
+    const char *up3[] = { "w", "s", "d" }, *up2[] = { "d" }, *kc[] = { "k", "z" };
+    css_element par = { .tag = "div", .classes = up3, .nclasses = 3 };
+    css_element el = { .tag = "i", .classes = kc, .nclasses = 2, .parent = &par };
+    css_style st = css_resolve_el(sh, &el, NULL, 0);
+    assert_int_equal(st.margin_right, 9);
+    assert_int_equal(st.margin_left, 7);
+    assert_int_equal(st.margin_top, CSS_LEN_UNSET);
+    assert_int_equal(st.margin_bottom, 4);
+    par.classes = up2; par.nclasses = 1;             /* one of the two classes is not enough */
+    st = css_resolve_el(sh, &el, NULL, 0);
+    assert_int_equal(st.margin_right, CSS_LEN_UNSET);
+    assert_int_equal(st.margin_left, CSS_LEN_UNSET);
+    css_free(sh);
+}
+
+/* A component of a value longer than a selector's name: what a fluid spacing scale resolves to. It was
+ * cut at 64 bytes and the whole padding lost. */
+static void test_long_value_components(void **state) {
+    (void)state;
+#define FL "clamp(.25rem, calc(.23rem + .1rem), .31rem)"
+    static const char V[] = "padding:8px calc(calc(" FL " + 1.5em + " FL ") + " FL ") 8px 3px;margin-top:calc(" FL " + " FL ")";
+#undef FL
+    css_style s = css_parse_inline(V, sizeof V - 1);
+    assert_int_equal(s.pad_left, 3);
+    assert_int_equal(s.pad_top, 8);
+    assert_int_equal(s.pad_right, 39);
+    assert_int_equal(s.margin_top, 10);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_long_value_components),
+        cmocka_unit_test(test_is_with_compound_and_long_lists),
         cmocka_unit_test(test_rebase_survives_quoted_url_with_parens),
         cmocka_unit_test(test_position_and_insets),
         cmocka_unit_test(test_float_and_clear),
@@ -6535,6 +6683,8 @@ int main(void) {
         cmocka_unit_test(test_media_range_syntax_applies),
         cmocka_unit_test(test_supports_true_block_applies),
         cmocka_unit_test(test_supports_collects_custom_props),
+        cmocka_unit_test(test_supports_is_not_another_browser),
+        cmocka_unit_test(test_var_of_the_wrong_type_unsets),
         cmocka_unit_test(test_layer_block_applies),
         cmocka_unit_test(test_unlayered_beats_layer_despite_specificity),
         cmocka_unit_test(test_layer_order_statement),
@@ -6657,12 +6807,14 @@ int main(void) {
         cmocka_unit_test(test_inline_print_forced_adjust),
         cmocka_unit_test(test_inline_mix_blend_mode),
         cmocka_unit_test(test_inline_transform_translate),
+        cmocka_unit_test(test_transform_replaces_whole_transform),
+        cmocka_unit_test(test_individual_transforms_compose),
         cmocka_unit_test(test_inline_transform_scale),
         cmocka_unit_test(test_inline_transform_rotate),
         cmocka_unit_test(test_inline_transform_skew),
         cmocka_unit_test(test_inline_transform_matrix_decomposes),
         cmocka_unit_test(test_transform_origin),
-        cmocka_unit_test(test_inline_transform_independent_cascade_combines),
+        cmocka_unit_test(test_transform_tilt_and_invalid_var),
         cmocka_unit_test(test_inline_object_fit),
         cmocka_unit_test(test_inline_object_position),
         cmocka_unit_test(test_inline_text_underline_offset),
@@ -6719,6 +6871,7 @@ int main(void) {
         cmocka_unit_test(test_selector_list_splits_top_level_commas_only),
         cmocka_unit_test(test_not_unreadable_argument_fails_closed),
         cmocka_unit_test(test_is_where_complex_argument),
+        cmocka_unit_test(test_nested_functional_argument),
         cmocka_unit_test(test_not_complex_argument),
         cmocka_unit_test(test_not_with_pseudo_class),
         cmocka_unit_test(test_container_query_real_width),

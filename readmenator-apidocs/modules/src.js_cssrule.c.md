@@ -25,7 +25,7 @@ flowchart LR
 
 ### `jcu_install`
 
-`function` | [src/js_cssrule.c:150](../../src/js_cssrule.c#L150)
+`function` | [src/js_cssrule.c:157](../../src/js_cssrule.c#L157)
 
 ```c
 int jcu_install(js_context *jc)

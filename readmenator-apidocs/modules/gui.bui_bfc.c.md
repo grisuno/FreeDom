@@ -68,7 +68,7 @@ flowchart LR
 
 ### `blank_gap_run`
 
-`function` | [gui/bui_bfc.c:142](../../gui/bui_bfc.c#L142)
+`function` | [gui/bui_bfc.c:143](../../gui/bui_bfc.c#L143)
 
 ```c
 int blank_gap_run(const rd_block *b)
@@ -84,7 +84,7 @@ A run of collapsible white space outside any float: between two floats, or where
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`blank_gap_run`](#blank_gap_run) (gui/bui_shared.h:354).
+> **Inherited:** Documentation from [`blank_gap_run`](#blank_gap_run) (gui/bui_shared.h:480).
 
 *Called by:* [`float_gap_end`](#float_gap_end)
 
@@ -94,7 +94,7 @@ A run of collapsible white space outside any float: between two floats, or where
 
 ### `float_gap_end`
 
-`function` | [gui/bui_bfc.c:151](../../gui/bui_bfc.c#L151)
+`function` | [gui/bui_bfc.c:152](../../gui/bui_bfc.c#L152)
 
 ```c
 size_t float_gap_end(const rd_doc *doc, size_t k)
@@ -111,7 +111,7 @@ One past the gap runs that start at k when another float of the same block follo
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`float_gap_end`](#float_gap_end) (gui/bui_shared.h:356).
+> **Inherited:** Documentation from [`float_gap_end`](#float_gap_end) (gui/bui_shared.h:482).
 
 *Calls:* [`blank_gap_run`](#blank_gap_run), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`box_path_has`](gui.bui_shared.h.md#box_path_has)
 
@@ -121,7 +121,7 @@ One past the gap runs that start at k when another float of the same block follo
 
 ### `float_founder_box`
 
-`function` | [gui/bui_bfc.c:163](../../gui/bui_bfc.c#L163)
+`function` | [gui/bui_bfc.c:164](../../gui/bui_bfc.c#L164)
 
 ```c
 int float_founder_box(const rd_doc *doc, size_t start, size_t end, int key)
@@ -140,7 +140,7 @@ The box of float `key` when [start, end) is its subtree, else -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`float_founder_box`](#float_founder_box) (gui/bui_shared.h:344).
+> **Inherited:** Documentation from [`float_founder_box`](#float_founder_box) (gui/bui_shared.h:467).
 
 *Calls:* [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`box_path_has`](gui.bui_shared.h.md#box_path_has)
 
@@ -150,7 +150,7 @@ The box of float `key` when [start, end) is its subtree, else -1.
 
 ### `layout_bfc`
 
-`function` | [gui/bui_bfc.c:180](../../gui/bui_bfc.c#L180)
+`function` | [gui/bui_bfc.c:181](../../gui/bui_bfc.c#L181)
 
 ```c
 double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc, size_t start, size_t end, int key, int fbx, double col_w, double top, int valign)
@@ -178,7 +178,7 @@ Its height, margins included, or -1 (nothing emitted) on allocation failure.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`layout_bfc`](#layout_bfc) (gui/bui_shared.h:361).
+> **Inherited:** Documentation from [`layout_bfc`](#layout_bfc) (gui/bui_shared.h:487).
 
 *Calls:* [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`rc_free`](gui.bui_shared.h.md#rc_free), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -190,7 +190,7 @@ Its height, margins included, or -1 (nothing emitted) on allocation failure.
 
 ### `float_beside_line`
 
-`function` | [gui/bui_bfc.c:249](../../gui/bui_bfc.c#L249)
+`function` | [gui/bui_bfc.c:250](../../gui/bui_bfc.c#L250)
 
 ```c
 int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, size_t start, size_t end)
@@ -222,7 +222,7 @@ int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `flow_line_atom`
 
-`function` | [gui/bui_bfc.c:342](../../gui/bui_bfc.c#L342)
+`function` | [gui/bui_bfc.c:344](../../gui/bui_bfc.c#L344)
 
 ```c
 size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, size_t i)
@@ -253,7 +253,7 @@ size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `place_line_atom`
 
-`function` | [gui/bui_bfc.c:444](../../gui/bui_bfc.c#L444)
+`function` | [gui/bui_bfc.c:447](../../gui/bui_bfc.c#L447)
 
 ```c
 void place_line_atom(rc_layout *L, const rc_ibox *ib, double x, double baseline_y, int host_row)
@@ -271,7 +271,7 @@ Moves such an atom from 0,0 to its place on the line that closes as row host_row
 | `baseline_y` | `double` |  |  |
 | `host_row` | `int` |  |  |
 
-> **Inherited:** Documentation from [`place_line_atom`](#place_line_atom) (gui/bui_shared.h:369).
+> **Inherited:** Documentation from [`place_line_atom`](#place_line_atom) (gui/bui_shared.h:495).
 
 ---
 

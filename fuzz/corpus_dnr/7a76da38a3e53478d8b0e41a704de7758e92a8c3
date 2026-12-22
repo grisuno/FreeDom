@@ -1,2 +1,0 @@
-[{"id":1,"acôion":{"type":"block"},"condition":{"urlFilter":"||ad|.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":1,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.atest"]}},{"id":3,"a~tion":{"type":"allowAllRequests"},"condition":{"urlFiltrceTypes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
-2

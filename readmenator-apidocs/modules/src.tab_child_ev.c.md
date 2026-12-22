@@ -36,10 +36,10 @@ flowchart LR
     n_src_os_sandbox_c__os_isolate_namespaces["os_sandbox.os_isolate_namespaces"]
     n_src_os_sandbox_c__os_landlock_restrict["os_sandbox.os_landlock_restrict"]
     n_src_os_sandbox_c__os_no_dump["os_sandbox.os_no_dump"]
+    n_src_tab_internal_h__child_ext_inject["tab_internal.child_ext_inject"]
     n_src_tab_internal_h__child_handle_load["tab_internal.child_handle_load"]
     n_src_tab_internal_h__child_prepare_js["tab_internal.child_prepare_js"]
     n_src_tab_internal_h__child_reset_page["tab_internal.child_reset_page"]
-    n_src_tab_internal_h__child_user_css["tab_internal.child_user_css"]
     n_src_tab_child_ev_c__write_ws --> n_src_tab_child_ev_c__tab_write_full
     n_src_tab_child_ev_c__write_storage --> n_src_tab_child_ev_c__tab_write_full
     n_src_tab_child_ev_c__write_opens --> n_src_tab_child_ev_c__tab_write_full
@@ -60,10 +60,10 @@ flowchart LR
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_isolate_namespaces
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_landlock_restrict
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_no_dump
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_ext_inject
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_handle_load
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_prepare_js
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_reset_page
-    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_user_css
 ```
 
 ## Functions
@@ -235,7 +235,7 @@ Does NOT touch the console transcript.
 
 ### `child_attach_canvases`
 
-`function` | [src/tab_child_ev.c:459](../../src/tab_child_ev.c#L459)
+`function` | [src/tab_child_ev.c:471](../../src/tab_child_ev.c#L471)
 
 ```c
 void child_attach_canvases(js_context *js, pv_view *v)
@@ -258,7 +258,7 @@ Attaches the pixels of every scripted canvas the view emitted (spec/js_canvas.md
 
 ### `tab_worker_run`
 
-`function` | [src/tab_child_ev.c:539](../../src/tab_child_ev.c#L539)
+`function` | [src/tab_child_ev.c:551](../../src/tab_child_ev.c#L551)
 
 ```c
 void tab_worker_run(int rfd, int wfd)
@@ -275,7 +275,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 | `rfd` | `int` |  |  |
 | `wfd` | `int` |  |  |
 
-*Calls:* [`view`](include.tab.h.md#view), [`wcr_prime`](include.webcrypto.h.md#wcr_prime), [`os_cap_memory`](src.os_sandbox.c.md#os_cap_memory), [`os_harden`](src.os_sandbox.c.md#os_harden), [`os_isolate_namespaces`](src.os_sandbox.c.md#os_isolate_namespaces), [`os_landlock_restrict`](src.os_sandbox.c.md#os_landlock_restrict), [`os_no_dump`](src.os_sandbox.c.md#os_no_dump), [`tab_write_full`](#tab_write_full), [`tzset`](#tzset), [`child_handle_load`](src.tab_internal.h.md#child_handle_load), [`child_prepare_js`](src.tab_internal.h.md#child_prepare_js), [`child_reset_page`](src.tab_internal.h.md#child_reset_page) and 5 more
+*Calls:* [`view`](include.tab.h.md#view), [`wcr_prime`](include.webcrypto.h.md#wcr_prime), [`os_cap_memory`](src.os_sandbox.c.md#os_cap_memory), [`os_harden`](src.os_sandbox.c.md#os_harden), [`os_isolate_namespaces`](src.os_sandbox.c.md#os_isolate_namespaces), [`os_landlock_restrict`](src.os_sandbox.c.md#os_landlock_restrict), [`os_no_dump`](src.os_sandbox.c.md#os_no_dump), [`tab_write_full`](#tab_write_full), [`tzset`](#tzset), [`child_ext_inject`](src.tab_internal.h.md#child_ext_inject), [`child_handle_load`](src.tab_internal.h.md#child_handle_load), [`child_prepare_js`](src.tab_internal.h.md#child_prepare_js) and 5 more
 
 ---
 
@@ -283,7 +283,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `EPIPE`
 
-`function` | [src/tab_child_ev.c:541](../../src/tab_child_ev.c#L541)
+`function` | [src/tab_child_ev.c:553](../../src/tab_child_ev.c#L553)
 
 ```c
 * surfaces as EPIPE (graceful loop exit), not a signal. */ ignore_sigpipe();
@@ -303,7 +303,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `tzset`
 
-`function` | [src/tab_child_ev.c:557](../../src/tab_child_ev.c#L557)
+`function` | [src/tab_child_ev.c:569](../../src/tab_child_ev.c#L569)
 
 ```c
 * tzset() caches it while syscalls are still unrestricted. */ setenv("TZ", "UTC0", 1);
@@ -319,7 +319,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `depth`
 
-`function` | [src/tab_child_ev.c:573](../../src/tab_child_ev.c#L573)
+`function` | [src/tab_child_ev.c:585](../../src/tab_child_ev.c#L585)
 
 ```c
 * defense in depth (seccomp already excludes open/socket/exec);
@@ -333,7 +333,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 **Returns:** `* defense in`
 
-*Called by:* [`form`](include.render_doc.h.md#form), [`img_decode_png`](src.image_decode.c.md#img_decode_png)
+*Called by:* [`RD_UA_CONTROL_INK`](include.render_doc.h.md#rd_ua_control_ink), [`img_decode_png`](src.image_decode.c.md#img_decode_png)
 
 ---
 
@@ -341,7 +341,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `jx_port_deliver`
 
-`function` | [src/tab_child_ev.c:642](../../src/tab_child_ev.c#L642)
+`function` | [src/tab_child_ev.c:653](../../src/tab_child_ev.c#L653)
 
 ```c
 && jx_port_deliver(cs.xport, (uint16_t)wid, wdata, wlen) == 0 && wlen > 2 && ...
@@ -360,7 +360,7 @@ Returns how many took it (0: nobody listens).
 
 **Returns:** `&&`
 
-> **Inherited:** Documentation from [`jx_port_deliver`](#jx_port_deliver) (include/js_ext.h:62).
+> **Inherited:** Documentation from [`jx_port_deliver`](#jx_port_deliver) (include/js_ext.h:63).
 
 ---
 

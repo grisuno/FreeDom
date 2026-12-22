@@ -23,6 +23,8 @@
 #include "flex_layout.h"
 #include "html_parse.h"
 #include "page_view.h"
+#include "select_menu.h"
+#include "svg_render.h"
 #include "sheet_cache.h"
 #include "css_chain.h"
 #include "webfont.h"
@@ -305,7 +307,7 @@ static void test_build_inline_emphasis(void **state) {
 }
 
 /* Unordered list: each <li>'s first run is prefixed with a bullet marker and
- * carries list depth 1. */
+ * hangs in the padding of the list's own box. */
 static void test_build_unordered_list(void **state) {
     (void)state;
     hp_document *doc = parse("<body><ul><li>apple</li><li>pear</li></ul></body>");
@@ -314,16 +316,17 @@ static void test_build_unordered_list(void **state) {
 
     const pv_run *a = find_text(v, "\xE2\x80\xA2 apple"); /* "* apple" */
     assert_non_null(a);
-    assert_int_equal(a->indent, 1);
+    assert_int_equal(a->indent, 0);
+    assert_int_equal(a->marker_len, 4);
     const pv_run *p = find_text(v, "\xE2\x80\xA2 pear");
     assert_non_null(p);
-    assert_int_equal(p->indent, 1);
+    assert_int_equal(p->indent, 0);
 
     pv_free(v);
     hp_document_free(doc);
 }
 
-/* Ordered list: markers are 1-based ordinals; nested lists deepen the indent. */
+/* Ordered list: markers are 1-based ordinals. */
 static void test_build_ordered_and_nested_list(void **state) {
     (void)state;
     hp_document *doc = parse("<body><ol><li>one</li><li>two<ul><li>sub</li></ul></li></ol></body>");
@@ -332,14 +335,15 @@ static void test_build_ordered_and_nested_list(void **state) {
 
     const pv_run *one = find_text(v, "1. one");
     assert_non_null(one);
-    assert_int_equal(one->indent, 1);
+    assert_int_equal(one->indent, 0);
     const pv_run *two = find_text(v, "2. two");
     assert_non_null(two);
-    assert_int_equal(two->indent, 1);
-    /* The nested <ul> item is a bullet at depth 2. */
-    const pv_run *sub = find_text(v, "\xE2\x80\xA2 sub");
+    assert_int_equal(two->indent, 0);
+    assert_int_equal(two->marker_len, 3);
+    /* The nested <ul> item is a ring: the bullet of depth 2. */
+    const pv_run *sub = find_text(v, "\xE2\x97\xA6 sub");
     assert_non_null(sub);
-    assert_int_equal(sub->indent, 2);
+    assert_int_equal(sub->indent, 0);
 
     pv_free(v);
     hp_document_free(doc);
@@ -1027,11 +1031,12 @@ static void test_build_ua_mono_and_italic_tags(void **state) {
     hp_document *doc = parse(
         "<body><p>t <code>c1</code> <kbd>k1</kbd> <samp>s1</samp> <tt>t1</tt>"
         " <var>v1</var> <cite>ci1</cite> <dfn>d1</dfn> <code class='own'>o1</code>"
-        " <code><span class='own'>n1</span></code></p></body>");
+        " <code><span class='own'>n1</span></code></p>"
+        "<pre style='white-space:pre-wrap'>p1</pre></body>");
     pv_view *v = NULL;
     assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
-    const char *mono[] = { "c1", "k1", "s1", "t1" };
-    for (size_t i = 0; i < 4; ++i) {
+    const char *mono[] = { "c1", "k1", "s1", "t1", "p1" };
+    for (size_t i = 0; i < 5; ++i) {
         const pv_run *r = find_text(v, mono[i]);
         assert_non_null(r);
         assert_int_equal(r->font_family, CSS_FF_MONO);
@@ -1349,6 +1354,32 @@ static void test_build_svg_fill_current_color_takes_text_color(void **state) {
     assert_int_equal(s->fg_rgb, 0xffffff);
     pv_free(v);
     hp_document_free(doc);
+}
+
+/* `.icon{height:1rem;width:1rem}` over `<svg><use href=#a>` (Violentmonkey's toolbar): the used size
+ * is the viewport the symbol fills, over whatever the attributes say. */
+static void test_svg_without_viewbox_knows_its_used_size(void **state) {
+    (void)state;
+    static const char CSS[] = "svg{height:1rem;width:20px}";
+    static const char *const ATTR[] = { "", " width='300' height='100%'" };
+    for (int i = 0; i < 2; ++i) {
+        char h[512];
+        snprintf(h, sizeof h, "<body><p><svg%s><symbol id=a viewBox='0 0 10 10'><path d='M0 0h10v10z'/></symbol>"
+                              "<use href='#a'></use></svg></p></body>", ATTR[i]);
+        hp_document *doc = parse(h);
+        pv_view *v = NULL;
+        assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+        const pv_run *s = find_svg(v);
+        assert_non_null(s);
+        sv_image *im = (sv_image *)malloc(sizeof *im);
+        assert_non_null(im);
+        assert_int_equal(sv_parse_ex(s->text, strlen(s->text), im, 0), SV_OK);
+        assert_true(im->width == 20.0 && im->height == 16.0);
+        assert_true(im->shapes[0].m[0] == 1.6 && im->shapes[0].m[4] == 2.0);
+        free(im);
+        pv_free(v);
+        hp_document_free(doc);
+    }
 }
 
 /* A viewBox-only inline <svg> (no width/height attribute AND no CSS width/height of
@@ -2062,7 +2093,7 @@ static void test_build_flex_wrap_align_row_gap(void **state) {
     const pv_run *n = find_text(v, "nowrap");
     assert_non_null(n);
     assert_int_equal(n->cont_wrap, CSS_FW_UNSET);
-    assert_int_equal(n->cont_row_gap, -1);
+    assert_int_equal(n->cont_row_gap, 0);
     assert_int_equal(n->cont_align_items, CSS_AK_UNSET);
 
     pv_free(v);
@@ -3059,6 +3090,106 @@ static void test_build_inline_block_row_ignores_oof_child(void **state) {
 }
 
 
+/* `background-color: currentColor` where nobody declared a colour is the initial one, black: every icon
+ * drawn as a mask over it was invisible. */
+static void test_build_current_color_background_has_initial(void **state) {
+    (void)state;
+    static const char *const H[] = {
+        "<html><body><i style='display:inline-block;width:9px;height:9px;background-color:currentColor'></i></body></html>",
+        "<html><body style='color:#123456'><i style='display:inline-block;width:9px;height:9px;background-color:currentColor'></i></body></html>" };
+    static const int want[] = { 0x000000, 0x123456 };
+    for (size_t k = 0; k < 2; ++k) {
+        hp_document *doc = parse(H[k]);
+        pv_view *v = NULL;
+        assert_int_equal(pv_build(doc, &v), PV_OK);
+        int seen = 0;
+        for (size_t i = 0; pv_box_at(v, i) != NULL; ++i)
+            if (pv_box_at(v, i)->display == CSS_DISP_INLINE_BLOCK) { ++seen; assert_int_equal(pv_box_at(v, i)->bg_rgb, want[k]); }
+        assert_int_equal(seen, 1);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
+/* `width: auto` on a block-level control is the control's own size (HTML 15.5), not the line's; and
+ * what the user may not edit is marked, through a disabled fieldset too (not its first legend). */
+/* A grid item that is itself a container sits in its named area like any other; `span` keeps the start. */
+static void test_named_area_of_a_nested_container(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><head><style>.g{display:grid;grid-template-areas:'a a a' 'b b b' '. c c'}"
+        ".a{grid-area:a;display:grid}.b{grid-area:b;display:flex}.c{grid-area:c;display:flex;grid-row-end:span 2}"
+        "</style></head><body><div class=g><div class=c><i>c</i></div><div class=b><i>b</i></div>"
+        "<div class=a><i>a</i></div></div></body></html>";
+    static const int want[3][4] = { { 2, 1, 2, 2 }, { 1, 0, 0, 3 }, { 0, 0, 0, 3 } };
+    hp_document *doc = parse(H);
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    int seen = 0;
+    for (size_t i = 0; i < pv_cont_count(v); ++i) {
+        const pv_cont_def *d = pv_cont_at(v, i);
+        if (d->parent_id < 0) continue;
+        assert_true(seen < 3);
+        assert_int_equal(d->item_row_start, want[seen][0]);
+        assert_int_equal(d->item_col_start, want[seen][1]);
+        assert_int_equal(d->item_row_span, want[seen][2]);
+        assert_int_equal(d->item_col_span, want[seen][3]);
+        ++seen;
+    }
+    assert_int_equal(seen, 3);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* Cells with no table around them share an anonymous row (CSS 2.1 17.2.1). */
+static void test_bare_table_cells_share_a_row(void **state) {
+    (void)state;
+    hp_document *doc = parse("<html><head><style>.c{display:table-cell;padding:4px}</style></head><body><div id=o>"
+                             "<span class=c><svg width=24 height=24></svg></span> <p class=c>text <a href=x>l</a></p></div>"
+                             "<div><p class=c>alone</p></div></body></html>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    assert_int_equal(pv_cont_count(v), 1);
+    const pv_cont_def *d = pv_cont_at(v, 0);
+    assert_int_equal(d->display, BX_DISPLAY_FLEX);
+    assert_int_equal(d->wrap, CSS_FW_NOWRAP);
+    assert_int_equal(d->anon_row, 0);
+    int item[2] = { 0, 0 };
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->kind == PV_SVG) item[0] = r->cont_item;
+        if (r->text != NULL && strstr(r->text, "text") != NULL) item[1] = r->cont_item;
+        if (r->text != NULL && strstr(r->text, "alone") != NULL) assert_int_equal(r->cont_id, -1);
+    }
+    assert_true(item[0] > 0 && item[1] > 0 && item[0] != item[1]);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+static void test_build_block_control_keeps_its_size(void **state) {
+    (void)state;
+    hp_document *doc = parse(
+        "<html><body><input style='display:block' value=v0><textarea style='display:block'>v1</textarea>"
+        "<input style='display:block;width:50%' value=v2 readonly><input value=v3 disabled>"
+        "<fieldset disabled><legend><input value=v4></legend><p><input value=v5></p></fieldset></body></html>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    static const int fit[] = { 1, 1, 0 }, lock[] = { 0, 0, 1, 2, 0, 2 };
+    size_t k = 0;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->kind != PV_INPUT) continue;
+        assert_true(k < 6);
+        assert_int_equal(r->value[1], '0' + (int)k);
+        assert_int_equal(r->ctl_lock, lock[k]);
+        if (k < 3) assert_int_equal(pv_box_at(v, (size_t)r->own_box_id)->box_w_intrinsic, fit[k]);
+        ++k;
+    }
+    assert_int_equal(k, 6);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 /* display:inline-flex|inline-grid is an INLINE-level flex/grid container (CSS Display 3
  * section 2): it shrinks to fit like an inline-block and shares a row with its inline-level
  * siblings. As a flex ITEM it is blockified and its container sizes it. */
@@ -3066,8 +3197,8 @@ static void test_build_inline_flex_is_inline_level(void **state) {
     (void)state;
     hp_document *doc = parse(
         "<html><body>"
-        "<div><a style='display:inline-flex;border:1px solid #000'>one</a> "
-        "<a style='display:inline-grid;border:1px solid #000'>two</a></div>"
+        "<div><a style='display:inline-flex;border:1px solid #000'><b>one</b></a> "
+        "<a style='display:inline-grid;border:1px solid #000'><b>two</b></a></div>"
         "<div><span style='display:flex;border:1px solid #000'>blk</span></div>"
         "<div><a style='display:inline-flex;width:200px;border:1px solid #000'>wide</a></div>"
         "<div style='display:flex'><a style='display:inline-flex;border:1px solid #000'>item</a></div>"
@@ -3308,6 +3439,22 @@ static void test_build_text_balance_inherits(void **state) {
     assert_int_equal(pv_build(doc, &v), PV_OK);
     assert_int_equal(find_text(v, "bal")->text_balance, 1);
     assert_int_equal(find_text(v, "plain")->text_balance, 0);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* user-select: none reaches the text below it until something allows it again. */
+static void test_build_user_select(void **state) {
+    (void)state;
+    hp_document *doc = parse(
+        "<html><head><style>nav{user-select:none}.a{user-select:auto}.t{-webkit-user-select:text}</style></head>"
+        "<body><p>free</p><nav><p>bar</p><p class=\"a\">still</p><p class=\"t\">again</p></nav></body></html>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    assert_int_equal(find_text(v, "free")->unselectable, 0);
+    assert_int_equal(find_text(v, "bar")->unselectable, 1);
+    assert_int_equal(find_text(v, "still")->unselectable, 1);
+    assert_int_equal(find_text(v, "again")->unselectable, 0);
     pv_free(v);
     hp_document_free(doc);
 }
@@ -5615,6 +5762,42 @@ static void test_pseudo_display_none_generates_nothing(void **state) {
     hp_document_free(doc);
 }
 
+/* A host whose only children are elements has no text node to carry its ::before/::after: they go
+ * out where the walk enters and leaves it, once, in order, inside nested hosts too. */
+static void test_pseudo_of_an_element_only_host(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><p><a href='https://x.example/'><b><i>one</i></b></a><b>two</b></p>"
+                             "<div class='f'><i>three</i></div><div class='c'><i>four</i></div>"
+                             "<p class='o'><b>five</b></p><p hidden class='h'><b>six</b></p></body>");
+    static const char CSS[] = "a::before{content:'<'}a::after{content:'>'}a b::after{content:'!'}"
+        ".f{display:flex}.f::before{content:'S'}.f::after{content:'E';flex-grow:3}"
+        ".c::after{content:'.';clear:both;visibility:hidden;display:block;width:1px;height:0}.c::before{content:' ';visibility:hidden;display:block;height:0}"
+        ".o{position:relative}.o::after{content:'';position:absolute;width:9px;height:2px;background:red}"
+        ".h::before{content:'H'}.h::after{content:'H'}";
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    char all[256];
+    size_t n = 0;
+    const pv_run *bar = NULL;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->text != NULL && r->text[0] != '\0')
+            n += (size_t)snprintf(all + n, sizeof all - n, "%s%s", r->block_break ? "/" : "", r->text);
+        else if (r->oof_subtree) bar = r;
+    }
+    assert_string_equal(all, "/<one!>two/S/three/E/four/five");
+    const pv_run *s0 = run_with_text(v, "S"), *t = run_with_text(v, "three"), *e = run_with_text(v, "E");
+    assert_int_equal(s0->cont_id, t->cont_id);
+    assert_int_equal(t->cont_id, e->cont_id);
+    assert_true(s0->cont_item < t->cont_item && t->cont_item < e->cont_item);
+    assert_int_equal(e->flex_grow, 300);
+    assert_int_equal(run_with_text(v, ">")->kind, PV_LINK);
+    assert_non_null(bar);
+    assert_int_equal(pv_box_at(v, (size_t)bar->block_id)->box_w, 9);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 /* An INLINE generated box (no display) is part of its line. Undecorated it registers no box
  * (Wikipedia's `[`/`]` round every reference); with a background, margin or padding of its own
  * it gets the INLINE box a `display:inline` element with that style gets, which flows in the
@@ -5822,6 +6005,40 @@ static void test_build_two_forms_distinct_groups(void **state) {
     assert_string_equal(y->href, "/b");
     pv_free(v);
     hp_document_free(doc);
+}
+
+/* color-scheme (Color Adjust 1): the page's own switch to the dark system colours. It was parsed and
+ * did nothing: a dark page's undeclared button text stayed black on its dark panel (SponsorBlock). */
+static void test_color_scheme_dark(void **state) {
+    (void)state;
+    static const char *const ON[] = {
+        "<html><head><style>html{color-scheme:dark}</style></head><body>",
+        "<html><head><meta name=color-scheme content='only dark'></head><body>",
+        "<html><head><style>:root{color-scheme:light dark}</style></head><body>", NULL };
+    static const char BODY[] = "<p>text</p><a href=x>link</a><button>btn</button><input type=checkbox>"
+        "<button style='color:#000'>own</button><div style='color-scheme:light'><button>lit</button></div>";
+    for (int k = 0; ON[k] != NULL; ++k) {
+        for (int dark = 0; dark < 2; ++dark) {
+            char html[1024];
+            assert_true(snprintf(html, sizeof html, "%s%s", ON[k], BODY) < (int)sizeof html);
+            hp_document *doc = parse(html);
+            pv_view *v = NULL;
+            assert_int_equal(pv_build_full(doc, 0, 0, dark, &v), PV_OK);
+            int on = k < 2 || dark;
+            assert_int_equal(v->canvas_bg, on ? 0x1c1b22 : -1);
+            assert_int_equal(find_text(v, "text")->fg_rgb, on ? 0xfbfbfe : -1);
+            assert_int_equal(find_text(v, "link")->fg_rgb, on ? 0x00ddff : 0x0000ee);
+            assert_int_equal(find_text(v, "btn")->fg_rgb, on ? 0xfbfbfe : 0);
+            assert_int_equal(find_text(v, "own")->fg_rgb, 0);
+            assert_int_equal(find_text(v, "lit")->fg_rgb, 0);
+            int ticks = 0;
+            for (size_t i = 0; i < v->count; ++i)
+                if (v->runs[i].kind == PV_INPUT) { ++ticks; assert_int_equal(v->runs[i].ctl_dark, on); }
+            assert_int_equal(ticks, 1);
+            pv_free(v);
+            hp_document_free(doc);
+        }
+    }
 }
 
 /* --- author CSS from <style> blocks + the new text_align/font_scale fields --- */
@@ -6054,7 +6271,7 @@ static void test_collect_css_drops_identical_earlier_style(void **state) {
     hp_document *doc = NULL;
     assert_int_equal(hp_parse(html, sizeof html - 1, NULL, &doc), HP_OK);
     size_t n = 0;
-    char *css = collect_page_css((lxb_dom_node_t *)(uintptr_t)hp_document_root(doc), NULL, 0, &n);
+    char *css = collect_page_css(NULL, (lxb_dom_node_t *)(uintptr_t)hp_document_root(doc), NULL, 0, &n);
     assert_non_null(css);
     const char *first = strstr(css, ".a{color:red}");
     assert_non_null(first);
@@ -6170,7 +6387,7 @@ static void test_build_line_height(void **state) {
     assert_int_equal(pv_build(doc, &v), PV_OK);
     assert_int_equal(find_text(v, "sheet ")->line_scale, 180);
     assert_int_equal(find_text(v, "inherited")->line_scale, 180); /* inherited from <p> */
-    assert_int_equal(find_text(v, "inlined")->line_scale, 160);
+    assert_int_equal(find_text(v, "inlined")->line_scale, CSS_LINE_ABS_BASE + 256); /* a length */
     /* An <h2> is not matched by the p{} rule and sets no line-height: unset. */
     assert_int_equal(find_text(v, "nolh")->line_scale, 0);
     pv_free(v);
@@ -6394,10 +6611,12 @@ static void test_author_list_padding_replaces_ua_indent(void **state) {
     assert_int_equal(zero->indent, 0);
     const pv_run *ua = find_sub(v, "ua");
     assert_non_null(ua);
-    assert_int_equal(ua->indent, 1);
+    assert_int_equal(ua->indent, 0);
     const pv_run *inner = find_sub(v, "inner");
     assert_non_null(inner);
-    assert_int_equal(inner->indent, 1);
+    assert_int_equal(inner->indent, 0);
+    assert_int_equal(pv_box_at(v, (size_t)ua->block_id)->pad_l, 40);
+    assert_int_equal(inner->block_id, ua->block_id);   /* the inner list adds nothing */
     pv_free(v);
     hp_document_free(doc);
 }
@@ -7208,8 +7427,118 @@ static void test_viewport_height_reaches_the_cascade(void **state) {
     assert_int_equal(PV_VIEWPORT_H(1012), 0);
 }
 
+/* A `display: table-cell` with no table around it is a block of its flex item: collected as a grid
+ * cell its text left the item, which came apart in two (SponsorBlock's options page). */
+static void test_lone_table_cell_stays_in_its_flex_item(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><div class=o><div><p>one</p><div><label class=l>Force</label></div>"
+                             "<p>two</p></div></div></body>");
+    pv_view *v = styled(doc, ".o{display:flex}.l{display:table-cell}");
+    const pv_run *a = run_with_text(v, "one"), *b = run_with_text(v, "Force"), *c = run_with_text(v, "two");
+    assert_non_null(a); assert_non_null(b); assert_non_null(c);
+    assert_true(a->cont_id >= 0);
+    assert_int_equal(b->cont_id, a->cont_id);
+    assert_int_equal(b->cont_item, a->cont_item);
+    assert_int_equal(c->cont_id, a->cont_id);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* A `display: table-cell` inside a <td> is not a cell of that <td>'s table (CSS 2.1 17.2.1): its text
+ * stays in the slot of the <td>, printed once. */
+static void test_table_cell_inside_a_td_is_not_of_the_outer_table(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><table><tr><td>a</td><td>b</td></tr>"
+                             "<tr><td><label class=l>inner</label></td></tr><tr><td>c</td></tr></table></body>");
+    pv_view *v = styled(doc, ".l{display:table-cell}");
+    int seen = 0;
+    for (size_t i = 0; i < pv_count(v); ++i) seen += strcmp(pv_at(v, i)->text, "inner") == 0;
+    assert_int_equal(seen, 1);
+    const pv_run *r = run_with_text(v, "inner"), *a = run_with_text(v, "a");
+    assert_int_equal(r->cont_id, a->cont_id);
+    assert_int_equal(r->grid_row_start, 1);
+    assert_int_equal(r->grid_col_start, 0);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* CSS 2.1 8.4: padding does not apply to a table row; a row's is not added to its cells'. */
+static void test_row_padding_does_not_apply(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><table><tr class=r><td>a <a href=x>l</a></td></tr></table></body>");
+    pv_view *v = styled(doc, ".r{padding:5px 0 0 20px;margin-left:9px}td{padding:0 0 0 20px}");
+    pv_view *u = styled(doc, "td{padding:0 0 0 20px}");
+    const pv_run *r = run_with_text(v, "a "), *q = run_with_text(u, "a ");
+    assert_non_null(r); assert_non_null(q);
+    assert_int_equal(r->box_l, q->box_l);
+    pv_free(v); pv_free(u);
+    hp_document_free(doc);
+}
+
+/* Given nested <q> and an author ::before whose element has an inline child, when the view is built,
+ * then each mark follows its depth and its language, and is written once. */
+static void test_build_quotation_marks(void **state) {
+    (void)state;
+    static const struct { const char *html, *want; } T[] = {
+        { "<p>a <q>b <q>c</q> d</q></p>", "a \xE2\x80\x9C" "b \xE2\x80\x98" "c\xE2\x80\x99 d\xE2\x80\x9D" },
+        { "<p lang=de><q lang=fr>x</q></p>", "\xE2\x80\x9E" "x\xE2\x80\x9C" },
+        { "<style>q{quotes:none}</style><p><q>x</q></p>", "x" },
+        { "<style>b::before{content:'['}</style><p><b>x <i>y</i> z</b></p>", "[x y z" },
+    };
+    for (size_t t = 0; t < sizeof T / sizeof T[0]; ++t) {
+        hp_document *d = NULL;
+        assert_int_equal(hp_parse(T[t].html, strlen(T[t].html), NULL, &d), HP_OK);
+        pv_view *v = NULL;
+        assert_int_equal(pv_build(d, &v), PV_OK);
+        char all[128] = "";
+        for (size_t i = 0; i < v->count; ++i)
+            if (v->runs[i].text != NULL) strncat(all, v->runs[i].text, sizeof all - strlen(all) - 1);
+        assert_string_equal(all, T[t].want);
+        pv_free(v);
+        hp_document_free(d);
+    }
+}
+
+static int opt_is(const sm_opt *o, const char *value, const char *label, unsigned flags, int index) {
+    return o->vlen == strlen(value) && memcmp(o->value, value, o->vlen) == 0 && o->llen == strlen(label)
+        && memcmp(o->label, label, o->llen) == 0 && o->flags == flags && o->index == index;
+}
+
+/* Groups, disabled options, an empty value and the label attribute (HTML 4.10.10). */
+static void test_select_options_with_groups(void **state) {
+    (void)state;
+    hp_document *doc = parse(
+        "<form><select name=a><option value=''>Any</option>"
+        "<optgroup label='Old' disabled><option value=x>X</option></optgroup>"
+        "<optgroup label='New'><option>  Two  words </option><option value=z label='Zed' selected>zz</option></optgroup>"
+        "</select><select name=b disabled><option value=q>Q</option></select></form>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    const pv_run *a = find_input(v, "a"), *b = find_input(v, "b");
+    assert_non_null(a);
+    assert_non_null(b);
+    sm_opt o[8];
+    assert_int_equal(sm_parse(a->select_opts, 0, o, 8), 6);
+    assert_true(opt_is(&o[0], "", "Any", 0, 0));
+    assert_true(opt_is(&o[1], "", "Old", SM_GROUP | SM_DISABLED, -1));
+    assert_true(opt_is(&o[2], "x", "X", SM_IN_GROUP | SM_DISABLED, 1));
+    assert_true(opt_is(&o[3], "", "New", SM_GROUP, -1));
+    assert_true(opt_is(&o[4], "Two words", "Two words", SM_IN_GROUP, 2));
+    assert_true(opt_is(&o[5], "z", "Zed", SM_IN_GROUP | SM_SELECTED, 3));
+    assert_string_equal(a->value, "Zed");
+    assert_int_equal(sm_parse(b->select_opts, 0, o, 8), 1);
+    assert_true(opt_is(&o[0], "q", "Q", SM_DISABLED, 0));
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_select_options_with_groups),
+        cmocka_unit_test(test_color_scheme_dark),
+        cmocka_unit_test(test_row_padding_does_not_apply),
+        cmocka_unit_test(test_table_cell_inside_a_td_is_not_of_the_outer_table),
+        cmocka_unit_test(test_lone_table_cell_stays_in_its_flex_item),
         cmocka_unit_test(test_viewport_height_reaches_the_cascade),
         cmocka_unit_test(test_collect_css_drops_identical_earlier_style),
         cmocka_unit_test(test_new_is_empty),
@@ -7288,6 +7617,7 @@ int main(void) {
         cmocka_unit_test(test_build_img_css_auto_beats_attributes),
         cmocka_unit_test(test_build_pre_trailing_newline_breaks),
         cmocka_unit_test(test_build_svg_fill_current_color_takes_text_color),
+        cmocka_unit_test(test_svg_without_viewbox_knows_its_used_size),
         cmocka_unit_test(test_build_svg_fills_narrow_ancestor),
         cmocka_unit_test(test_build_svg_fills_border_box_ancestor),
         cmocka_unit_test(test_build_svg_no_ancestor_width_unset),
@@ -7319,6 +7649,10 @@ int main(void) {
         cmocka_unit_test(test_build_anon_row_word_space_gap),
         cmocka_unit_test(test_build_live_uses_resolver_ids),
         cmocka_unit_test(test_build_anon_inline_block_row_wraps),
+        cmocka_unit_test(test_build_current_color_background_has_initial),
+        cmocka_unit_test(test_named_area_of_a_nested_container),
+        cmocka_unit_test(test_bare_table_cells_share_a_row),
+        cmocka_unit_test(test_build_block_control_keeps_its_size),
         cmocka_unit_test(test_build_inline_flex_is_inline_level),
         cmocka_unit_test(test_build_container_registry_holds_a_real_page),
         cmocka_unit_test(test_build_box_registry_holds_2000_boxes),
@@ -7365,6 +7699,7 @@ int main(void) {
         cmocka_unit_test(test_build_lone_rich_table_cell_once),
         cmocka_unit_test(test_build_svg_descendant_css_paint),
         cmocka_unit_test(test_build_text_balance_inherits),
+        cmocka_unit_test(test_build_user_select),
         cmocka_unit_test(test_build_root_element_style_inherits),
         cmocka_unit_test(test_build_root_font_size_is_overridable),
         cmocka_unit_test(test_build_abs_child_is_not_a_flex_item),
@@ -7436,6 +7771,7 @@ int main(void) {
         cmocka_unit_test(test_root_scroll_behavior),
         cmocka_unit_test(test_before_box_on_host_with_only_element_children),
         cmocka_unit_test(test_pseudo_display_none_generates_nothing),
+        cmocka_unit_test(test_pseudo_of_an_element_only_host),
         cmocka_unit_test(test_inline_pseudo_flows_in_its_line),
         cmocka_unit_test(test_flex_column_blockifies_inline_items),
         cmocka_unit_test(test_pseudo_content_inherits_color),
@@ -7503,6 +7839,7 @@ int main(void) {
         cmocka_unit_test(test_build_pct_height_under_aspect_parent_reaches_layout),
         cmocka_unit_test(test_build_pct_height_under_definite_auto_parent),
         cmocka_unit_test(test_build_cached_reuses_sheet_and_tracks_root_attributes),
+        cmocka_unit_test(test_build_quotation_marks),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

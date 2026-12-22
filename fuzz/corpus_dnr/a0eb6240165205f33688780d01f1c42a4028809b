@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":4,"priori":{"type":"allow"},"condition":{"reqwesuvlFilter":"/lib*.js|"}}]
-https://x.ads.test://x.ads.test/"type":"bloc¤k"},"condit“on":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"inType
-https://a.test/p
-

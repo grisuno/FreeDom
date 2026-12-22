@@ -343,6 +343,15 @@ compatibilidad, como Firefox. `buttons` es estado del worker (1 desde un `down` 
 acción por defecto sobrevive solo si ningún evento de la lista la canceló. Las coordenadas siguen la
 doctrina de geometría (solo allow∩js).
 
+**Teclas de un campo (tanda 151).** La ventana edita (`spec/textfield.md`) y entrega al worker
+`"tecla\tinicio\tfin"`: la selección que queda, con `Paste`/`Cut`/`Undo`/`Redo` como teclas, para que
+`selectionStart`/`selectionEnd` digan lo que el usuario ve. Copiar desde la página: `spec/js_clipboard.md`.
+
+**Botones y selección (tanda 149).** Botón derecho: `mousedown` (`button` 2, `buttons` 2) → `contextmenu`
+→ `mouseup` → `auxclick`; `preventDefault()` en `contextmenu` suprime el menú del navegador, salvo con
+Shift. El segundo clic dentro de `UI_DBLCLICK_MS` añade `dblclick`. Una selección hecha con el ratón llega
+a `getSelection()` y dispara `selectionchange` (`hostselection`, solo allow∩js; `spec/text_select.md`).
+
 ## 7e. `history` real y navegación JS después de la carga (2026-09-30)
 
 **Navegación posterior a la carga (B4a).** Una navegación que un handler, un timer o un
@@ -557,9 +566,13 @@ acotar, asi que `:host{...}` no casaba con nada y las reglas `.x` fugaban a toda
   agotaban el presupuesto de la tarea en reddit y dejaban hosts con un id viejo (sus hojas no
   coincidian: tooltips y textos de lector de pantalla visibles). Limite: un cambio de viewport sin
   mutacion no re-evalua los slots.
-- Limites conocidos: el CSS del documento sigue alcanzando nodos shadow; sin distribucion real de
-  `<slot>`; los atributos `data-fz*` son visibles al JS de la pagina. Abierto: el hidratado SSR de
+- Limites conocidos: el CSS del documento sigue alcanzando nodos shadow; los atributos `data-fz*` (con
+  `data-fzl`, abajo) son visibles al JS de la pagina. Abierto: el hidratado SSR de
   Lit (reddit) deja marcadores `$lit$` y no aplica `class`.
+- **`::slotted(x)`** (CSS Scoping 1 §3.2.2): `selScope` lo reescribe a `x:where([data-fzl~="TOKEN"])` y
+  `shSlots` escribe en `data-fzl` de cada hijo light los tokens de los slots a los que está asignado, slots
+  anidados incluidos. `#s::slotted(x)` usa un token propio de ese selector de slot. Antes no coincidía casi
+  nunca (velo gris sobre el feed de reddit, carrusel y barra de vídeo sin colocar).
 
 ## 7k.2 Árboles: consultas y formularios no cruzan un shadow root (2026-12-20)
 

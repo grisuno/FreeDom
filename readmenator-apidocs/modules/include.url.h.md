@@ -30,7 +30,7 @@ classDiagram
 
 ### `url_parts`
 
-`struct` | [include/url.h:148](../../include/url.h#L148)
+`struct` | [include/url.h:151](../../include/url.h#L151)
 
 ```c
 typedef struct url_parts
@@ -166,7 +166,7 @@ Assumes url passed url_validate_https.
 
 ### `url_search_endpoint`
 
-`function` `const` | [include/url.h:114](../../include/url.h#L114)
+`function` `const` | [include/url.h:117](../../include/url.h#L117)
 
 ```c
 const char *url_search_endpoint(url_search_engine e);
@@ -190,7 +190,7 @@ Never NULL.
 
 ### `url_search_engine_name`
 
-`function` `const` | [include/url.h:115](../../include/url.h#L115)
+`function` `const` | [include/url.h:118](../../include/url.h#L118)
 
 ```c
 const char *url_search_engine_name(url_search_engine e);
@@ -210,7 +210,7 @@ const char *url_search_engine_name(url_search_engine e);
 
 ### `url_search_engine_host`
 
-`function` `const` | [include/url.h:116](../../include/url.h#L116)
+`function` `const` | [include/url.h:119](../../include/url.h#L119)
 
 ```c
 const char *url_search_engine_host(url_search_engine e);
@@ -230,7 +230,7 @@ const char *url_search_engine_host(url_search_engine e);
 
 ### `URL_ERR_NOT_HTTPS`
 
-`function` | [include/url.h:128](../../include/url.h#L128)
+`function` | [include/url.h:131](../../include/url.h#L131)
 
 ```c
 * URL_ERR_NOT_HTTPS (out untouched);
@@ -244,7 +244,7 @@ const char *url_search_engine_host(url_search_engine e);
 
 ### `path`
 
-`function` | [include/url.h:134](../../include/url.h#L134)
+`function` | [include/url.h:137](../../include/url.h#L137)
 
 ```c
 * absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);
@@ -264,7 +264,7 @@ const char *url_search_engine_host(url_search_engine e);
 
 ### `url_file_path`
 
-`function` `const` | [include/url.h:140](../../include/url.h#L140)
+`function` `const` | [include/url.h:143](../../include/url.h#L143)
 
 ```c
 const char *url_file_path(const char *s);
@@ -288,7 +288,7 @@ The pointer aliases s (not owned).
 
 ### `url`
 
-`function` | [include/url.h:145](../../include/url.h#L145)
+`function` | [include/url.h:148](../../include/url.h#L148)
 
 ```c
 * Every field ALIASES the input url (not owned, valid while url is alive);
@@ -309,7 +309,7 @@ The pointer aliases s (not owned).
 
 ### `url_split`
 
-`function` | [include/url.h:172](../../include/url.h#L172)
+`function` | [include/url.h:175](../../include/url.h#L175)
 
 ```c
 * it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const char *url, url_parts *out);
@@ -331,7 +331,7 @@ The pointer aliases s (not owned).
 
 ### `password`
 
-`function` | [include/url.h:178](../../include/url.h#L178)
+`function` | [include/url.h:181](../../include/url.h#L181)
 
 ```c
 * username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When there is no userinfo ("@") in the * URL, writes the original URL into out and sets *user
@@ -345,7 +345,7 @@ The pointer aliases s (not owned).
 
 **Returns:** `* username and`
 
-*Called by:* [`SF_RESPONSE_HEADERS_MAX`](include.secure_fetch.h.md#sf_response_headers_max)
+*Called by:* [`SF_HDR_CANCEL`](include.secure_fetch.h.md#sf_hdr_cancel)
 
 ---
 
@@ -353,7 +353,7 @@ The pointer aliases s (not owned).
 
 ### `url_is_extension`
 
-`function` | [include/url.h:202](../../include/url.h#L202)
+`function` | [include/url.h:205](../../include/url.h#L205)
 
 ```c
 int url_is_extension(const char *s);

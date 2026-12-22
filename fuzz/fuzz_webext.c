@@ -100,12 +100,16 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
             for (size_t i = 0; i < c; ++i)
                 if (wx_buf_add(&b, it[i].kind, it[i].run_at, it[i].ext, it[i].data, it[i].len) != 0) abort();
             size_t rl = 0;
-            uint8_t *re = wx_buf_take(&b, &rl);
+            uint8_t *re = c == 0 ? wx_empty_bundle(&rl) : wx_buf_take(&b, &rl);
+            if (c == 0) wx_buf_free(&b);
             if (re == NULL || rl != n || memcmp(re, p, n) != 0) abort();
             free(re);
             for (size_t i = 0; i < c && i < 4; ++i) {
                 size_t pl = 0;
-                free(wx_js_program(it, c, it[i].ext, it[i].run_at, &pl));
+                free(wx_js_program_ch(it, c, it[i].ext, it[i].run_at, NULL, &pl));
+                char *w = wx_js_world(&it[i], (i & 1) ? "__c1" : NULL, &pl);
+                if (w != NULL && (it[i].kind != WX_ITEM_META || strlen(w) != pl)) abort();
+                free(w);
             }
         }
         free(it);

@@ -15,14 +15,12 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_gui_bui_freebug_c__freebug_toggle(["freebug_toggle"])
     n_gui_bui_freebug_c__freebug_show(["freebug_show"])
-    n_include_textfield_h__tf_init["textfield.tf_init"]
     n_gui_bui_freebug_c__freebug_handle_key(["freebug_handle_key"])
     n_gui_bui_shared_h__freebug_copy_console["bui_shared.freebug_copy_console"]
     n_gui_bui_shared_h__redraw["bui_shared.redraw"]
     n_src_textfield_c__tf_insert["textfield.tf_insert"]
     n_gui_bui_freebug_c__freebug_pointer_button(["freebug_pointer_button"])
     n_gui_bui_freebug_c__freebug_toggle --> n_gui_bui_freebug_c__freebug_show
-    n_gui_bui_freebug_c__freebug_show -.-> n_include_textfield_h__tf_init
     n_gui_bui_freebug_c__freebug_handle_key -.-> n_gui_bui_shared_h__freebug_copy_console
     n_gui_bui_freebug_c__freebug_handle_key -.-> n_gui_bui_shared_h__redraw
     n_gui_bui_freebug_c__freebug_handle_key -.-> n_src_textfield_c__tf_insert
@@ -128,8 +126,6 @@ void freebug_show(browser_window *w)
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-*Calls:* [`tf_init`](include.textfield.h.md#tf_init)
-
 *Called by:* [`freebug_toggle`](#freebug_toggle)
 
 ---
@@ -176,7 +172,7 @@ void freebug_destroy(browser_window *w)
 
 ### `freebug_owns_surface`
 
-`function` | [gui/bui_freebug.c:486](../../gui/bui_freebug.c#L486)
+`function` | [gui/bui_freebug.c:487](../../gui/bui_freebug.c#L487)
 
 ```c
 int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf)
@@ -197,7 +193,7 @@ int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf)
 
 ### `freebug_is_open`
 
-`function` | [gui/bui_freebug.c:490](../../gui/bui_freebug.c#L490)
+`function` | [gui/bui_freebug.c:491](../../gui/bui_freebug.c#L491)
 
 ```c
 int freebug_is_open(const browser_window *w)
@@ -217,7 +213,7 @@ int freebug_is_open(const browser_window *w)
 
 ### `sees`
 
-`function` | [gui/bui_freebug.c:504](../../gui/bui_freebug.c#L504)
+`function` | [gui/bui_freebug.c:505](../../gui/bui_freebug.c#L505)
 
 ```c
 * what the user already sees (present-trust included). */ wc_caps wc = page_wc(w);
@@ -237,7 +233,7 @@ int freebug_is_open(const browser_window *w)
 
 ### `freebug_panes_invalidate`
 
-`function` | [gui/bui_freebug.c:590](../../gui/bui_freebug.c#L590)
+`function` | [gui/bui_freebug.c:591](../../gui/bui_freebug.c#L591)
 
 ```c
 void freebug_panes_invalidate(browser_window *w)
@@ -257,7 +253,7 @@ A new page (or a dropped worker) makes every fetched panel stale: forget them an
 
 ### `freebug_handle_key`
 
-`function` | [gui/bui_freebug.c:678](../../gui/bui_freebug.c#L678)
+`function` | [gui/bui_freebug.c:679](../../gui/bui_freebug.c#L679)
 
 ```c
 void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift)
@@ -282,7 +278,7 @@ void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, i
 
 ### `freebug_pointer_button`
 
-`function` | [gui/bui_freebug.c:731](../../gui/bui_freebug.c#L731)
+`function` | [gui/bui_freebug.c:732](../../gui/bui_freebug.c#L732)
 
 ```c
 void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button, uint32_t state)
@@ -305,7 +301,7 @@ void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button,
 
 ### `freebug_pointer_motion`
 
-`function` | [gui/bui_freebug.c:760](../../gui/bui_freebug.c#L760)
+`function` | [gui/bui_freebug.c:761](../../gui/bui_freebug.c#L761)
 
 ```c
 void freebug_pointer_motion(browser_window *w)
@@ -323,7 +319,7 @@ void freebug_pointer_motion(browser_window *w)
 
 ### `freebug_pointer_axis`
 
-`function` | [gui/bui_freebug.c:782](../../gui/bui_freebug.c#L782)
+`function` | [gui/bui_freebug.c:783](../../gui/bui_freebug.c#L783)
 
 ```c
 void freebug_pointer_axis(browser_window *w, wl_fixed_t value)

@@ -1,13 +1,13 @@
 # `src/dnr_regex.c`
 
-> Source: [src/dnr_regex.c:1](../../src/dnr_regex.c#L1) | language `c` | coverage 20.0% | [API index](../index.md)
+> Source: [src/dnr_regex.c:1](../../src/dnr_regex.c#L1) | language `c` | coverage 28.6% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`node`](#node), [`instr`](#instr), [`cls`](#cls), [`drx`](#drx), [`parser`](#parser), [`vm`](#vm), [`kont`](#kont), [`bt`](#bt)
-- **Type Aliases:** [`greedy`](#greedy), [`arg`](#arg), [`bits`](#bits), [`count`](#count)
-- **Functions:** [`drx_free`](#drx_free), [`drx_compile`](#drx_compile), [`drx_search`](#drx_search), [`drx_search_slow`](#drx_search_slow)
-- **Macros:** [`REP_INF`](#rep_inf), [`DRX_LITS`](#drx_lits), [`DRX_STACK_PROG`](#drx_stack_prog)
+- **Structs:** [`node`](#node), [`instr`](#instr), [`cls`](#cls), [`drx`](#drx), [`parser`](#parser), [`vm`](#vm), [`job`](#job), [`walk`](#walk), [`kont`](#kont), [`bt`](#bt)
+- **Type Aliases:** [`greedy`](#greedy), [`arg`](#arg), [`bits`](#bits), [`pc`](#pc), [`count`](#count)
+- **Functions:** [`drx_free`](#drx_free), [`drx_compile`](#drx_compile), [`drx_compile_groups`](#drx_compile_groups), [`drx_groups`](#drx_groups), [`drx_search`](#drx_search), [`drx_match`](#drx_match), [`drx_search_slow`](#drx_search_slow)
+- **Macros:** [`REP_INF`](#rep_inf), [`DRX_LITS`](#drx_lits), [`DRX_STACK_PROG`](#drx_stack_prog), [`DRX_MAX_VISITS`](#drx_max_visits), [`DRX_MAX_JOBS`](#drx_max_jobs)
 
 ## Type Diagram
 
@@ -32,6 +32,12 @@ classDiagram
     <<struct>> parser
     class vm
     <<struct>> vm
+    class pc
+    <<type_alias>> pc
+    class job
+    <<struct>> job
+    class walk
+    <<struct>> walk
     class count
     <<type_alias>> count
     class kont
@@ -46,16 +52,11 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_src_dnr_regex_c__drx_compile(["drx_compile"])
-    n_src_dnr_regex_c__drx_free(["drx_free"])
     n_src_dnr_regex_c__DRX_LITS(["DRX_LITS"])
     n_gui_bui_boxes_c__children["bui_boxes.children"]
-    n_src_css_internal_h__emit["css_internal.emit"]
     n_src_dnr_regex_c__drx_search_slow(["drx_search_slow"])
     n_include_box_tree_h__bt_node["box_tree.bt_node"]
-    n_src_dnr_regex_c__drx_compile --> n_src_dnr_regex_c__drx_free
     n_src_dnr_regex_c__DRX_LITS -.-> n_gui_bui_boxes_c__children
-    n_src_dnr_regex_c__drx_compile -.-> n_src_css_internal_h__emit
     n_src_dnr_regex_c__drx_search_slow -.-> n_include_box_tree_h__bt_node
 ```
 
@@ -113,7 +114,7 @@ struct drx
 
 ### `parser`
 
-`struct` | [src/dnr_regex.c:44](../../src/dnr_regex.c#L44)
+`struct` | [src/dnr_regex.c:45](../../src/dnr_regex.c#L45)
 
 ```c
 typedef struct parser
@@ -125,10 +126,34 @@ typedef struct parser
 
 ### `vm`
 
-`struct` | [src/dnr_regex.c:448](../../src/dnr_regex.c#L448)
+`struct` | [src/dnr_regex.c:471](../../src/dnr_regex.c#L471)
 
 ```c
 typedef struct vm
+```
+
+---
+
+<a id="job"></a>
+
+### `job`
+
+`struct` | [src/dnr_regex.c:563](../../src/dnr_regex.c#L563)
+
+```c
+typedef struct job { int pc; size_t pos; } job; /* pc < 0: put pos back into cap[-pc - 1] */
+```
+
+---
+
+<a id="walk"></a>
+
+### `walk`
+
+`struct` | [src/dnr_regex.c:565](../../src/dnr_regex.c#L565)
+
+```c
+typedef struct walk { job *j; size_t n, cap; } walk;
 ```
 
 ---
@@ -137,7 +162,7 @@ typedef struct vm
 
 ### `kont`
 
-`struct` `const` | [src/dnr_regex.c:536](../../src/dnr_regex.c#L536)
+`struct` `const` | [src/dnr_regex.c:632](../../src/dnr_regex.c#L632)
 
 ```c
 typedef struct kont { int node, count; size_t start; const struct kont *next; } kont;
@@ -149,7 +174,7 @@ typedef struct kont { int node, count; size_t start; const struct kont *next; } 
 
 ### `bt`
 
-`struct` `const` | [src/dnr_regex.c:537](../../src/dnr_regex.c#L537)
+`struct` `const` | [src/dnr_regex.c:633](../../src/dnr_regex.c#L633)
 
 ```c
 typedef struct bt { const drx *r; const unsigned char *t; size_t len; long budget; } bt;
@@ -197,11 +222,25 @@ typedef struct cls { uint8_t bits[32];
 
 ---
 
+<a id="pc"></a>
+
+### `pc`
+
+`type_alias` | [src/dnr_regex.c:562](../../src/dnr_regex.c#L562)
+
+```c
+typedef struct job { int pc;
+```
+
+out: if (heap) { free(mark); free(cur); free(nxt); free(stack); } return found; } /* --- groups: a depth-first walk that never visits an (instruction, position) pair twice --- #define DRX_MAX_VISITS ((size_t)1 << 27)   /* bits define DRX_MAX_JOBS   ((size_t)1 << 20)
+
+---
+
 <a id="count"></a>
 
 ### `count`
 
-`type_alias` | [src/dnr_regex.c:535](../../src/dnr_regex.c#L535)
+`type_alias` | [src/dnr_regex.c:631](../../src/dnr_regex.c#L631)
 
 ```c
 typedef struct kont { int node, count;
@@ -217,7 +256,7 @@ typedef struct kont { int node, count;
 
 ### `drx_free`
 
-`function` | [src/dnr_regex.c:400](../../src/dnr_regex.c#L400)
+`function` | [src/dnr_regex.c:412](../../src/dnr_regex.c#L412)
 
 ```c
 void drx_free(drx *r)
@@ -229,15 +268,13 @@ void drx_free(drx *r)
 |---|---|---|---|
 | `r` | `drx *` |  |  |
 
-*Called by:* [`drx_compile`](#drx_compile)
-
 ---
 
 <a id="drx_compile"></a>
 
 ### `drx_compile`
 
-`function` | [src/dnr_regex.c:408](../../src/dnr_regex.c#L408)
+`function` | [src/dnr_regex.c:448](../../src/dnr_regex.c#L448)
 
 ```c
 drx_status drx_compile(const char *pat, size_t len, int case_sensitive, drx **out)
@@ -254,7 +291,52 @@ drx_status drx_compile(const char *pat, size_t len, int case_sensitive, drx **ou
 
 **Returns:** `drx_status`
 
-*Calls:* [`emit`](src.css_internal.h.md#emit), [`drx_free`](#drx_free)
+---
+
+<a id="drx_compile_groups"></a>
+
+### `drx_compile_groups`
+
+`function` | [src/dnr_regex.c:452](../../src/dnr_regex.c#L452)
+
+```c
+drx_status drx_compile_groups(const char *pat, size_t len, int case_sensitive, drx **out)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `pat` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `case_sensitive` | `int` |  |  |
+| `out` | `drx **` |  |  |
+
+**Returns:** `drx_status`
+
+---
+
+<a id="drx_groups"></a>
+
+### `drx_groups`
+
+`function` | [src/dnr_regex.c:456](../../src/dnr_regex.c#L456)
+
+```c
+int drx_groups(const drx *r)
+```
+
+How many capturing groups the pattern has, at most 9.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `r` | `drx *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`drx_groups`](#drx_groups) (include/dnr_regex.h:38).
 
 ---
 
@@ -262,7 +344,7 @@ drx_status drx_compile(const char *pat, size_t len, int case_sensitive, drx **ou
 
 ### `drx_search`
 
-`function` | [src/dnr_regex.c:495](../../src/dnr_regex.c#L495)
+`function` | [src/dnr_regex.c:519](../../src/dnr_regex.c#L519)
 
 ```c
 int drx_search(const drx *r, const char *text, size_t len)
@@ -280,7 +362,36 @@ int drx_search(const drx *r, const char *text, size_t len)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`drx_search`](#drx_search) (include/dnr_regex.h:33).
+> **Inherited:** Documentation from [`drx_search`](#drx_search) (include/dnr_regex.h:45).
+
+---
+
+<a id="drx_match"></a>
+
+### `drx_match`
+
+`function` | [src/dnr_regex.c:614](../../src/dnr_regex.c#L614)
+
+```c
+int drx_match(const drx *r, const char *text, size_t len, size_t cap[DRX_CAPS])
+```
+
+The leftmost match and its groups, preferring earlier alternatives as RE2 does.
+
+1, 0, or -1 when its memory bound is exceeded. Visits each (instruction, position) once.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `r` | `drx *` |  |  |
+| `text` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `DRX_CAPS` | `size_t cap[ ]` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`drx_match`](#drx_match) (include/dnr_regex.h:42).
 
 ---
 
@@ -288,13 +399,13 @@ int drx_search(const drx *r, const char *text, size_t len)
 
 ### `drx_search_slow`
 
-`function` | [src/dnr_regex.c:584](../../src/dnr_regex.c#L584)
+`function` | [src/dnr_regex.c:681](../../src/dnr_regex.c#L681)
 
 ```c
-int drx_search_slow(const drx *r, const char *text, size_t len)
+int drx_search_slow(const drx *r, const char *text, size_t len, size_t *at)
 ```
 
-Reference search by backtracking over the parsed tree (the fuzz oracle): 1, 0, or -1 when its step budget ran out.
+Reference search by backtracking over the parsed tree (the fuzz oracle): 1, 0, or -1 when its step budget ran out. *at (may be NULL): where the leftmost match begins.
 
 Exponential: never call it on hostile input outside a fuzzer.
 
@@ -305,10 +416,11 @@ Exponential: never call it on hostile input outside a fuzzer.
 | `r` | `drx *` |  |  |
 | `text` | `char *` |  |  |
 | `len` | `size_t` |  |  |
+| `at` | `size_t *` |  |  |
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`drx_search_slow`](#drx_search_slow) (include/dnr_regex.h:37).
+> **Inherited:** Documentation from [`drx_search_slow`](#drx_search_slow) (include/dnr_regex.h:50).
 
 *Calls:* [`bt_node`](include.box_tree.h.md#bt_node)
 
@@ -346,10 +458,36 @@ Exponential: never call it on hostile input outside a fuzzer.
 
 ### `DRX_STACK_PROG`
 
-`macro` | [src/dnr_regex.c:493](../../src/dnr_regex.c#L493)
+`macro` | [src/dnr_regex.c:517](../../src/dnr_regex.c#L517)
 
 ```c
 #define DRX_STACK_PROG
 ```
+
+---
+
+<a id="drx_max_visits"></a>
+
+### `DRX_MAX_VISITS`
+
+`macro` | [src/dnr_regex.c:560](../../src/dnr_regex.c#L560)
+
+```c
+#define DRX_MAX_VISITS
+```
+
+---
+
+<a id="drx_max_jobs"></a>
+
+### `DRX_MAX_JOBS`
+
+`macro` | [src/dnr_regex.c:561](../../src/dnr_regex.c#L561)
+
+```c
+#define DRX_MAX_JOBS
+```
+
+bits
 
 ---

@@ -443,6 +443,23 @@ static void test_document_shape(void **state) {
     EXPECT(f, "document.foo=1; Object.prototype.hasOwnProperty.call(document,'foo')", "true");
 }
 
+/* The legacy statics of RegExp, as Firefox answers; a match of a host shim is not the page's. */
+static void test_regexp_statics(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "RegExp.lastMatch+'|'+RegExp.$1+'|'+RegExp.input", "undefined||");
+    EXPECT(f, "/(b)(x)?(c)/.test('abcd'); [RegExp.$1,RegExp.$2,RegExp.$3,RegExp.$9,RegExp.input,RegExp['$&'],"
+              "RegExp.lastParen,RegExp.leftContext,RegExp[\"$'\"]].join()", "b,,c,,abcd,bc,c,a,d");
+    EXPECT(f, "/zzz/.test('q'); RegExp.$1", "b");
+    EXPECT(f, "'k=v; m=n'.replace(/(\\w)=(\\w)/g,''); RegExp.$1+RegExp.$2+RegExp.leftContext", "mnk=v; ");
+    EXPECT(f, "'a1b2'.replace(/([a-z])(\\d)/g,function(){return RegExp.$2+RegExp.$1+RegExp.leftContext.length})", "1a02b2");
+    EXPECT(f, "/(u)/.test('u'); document.querySelector('#main p').getAttribute('class'); CSS.supports('display','grid');"
+              "RegExp.$1", "u");
+    EXPECT(f, "RegExp.input='zz'; RegExp.$_+RegExp.$1", "zzu");
+    EXPECT(f, "(function(){'use strict'; try{ RegExp.$1='q'; return 'no'; }catch(e){ return e.message; }})()",
+           "setting getter-only property \"$1\"");
+    EXPECT(f, "Object.keys(RegExp).join('')", "$1$2$3$4$5$6$7$8$9");
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test_setup_teardown(test_null_and_idempotent, setup, teardown),
@@ -456,6 +473,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_singleton_interfaces, setup, teardown),
         cmocka_unit_test_setup_teardown(test_navigator_shape, setup, teardown),
         cmocka_unit_test_setup_teardown(test_firefox_plugins, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_regexp_statics, setup, teardown),
         cmocka_unit_test_setup_teardown(test_css_supports, setup, teardown),
         cmocka_unit_test_setup_teardown(test_gecko_errors, setup, teardown),
         cmocka_unit_test_setup_teardown(test_host_keys_hidden, setup, teardown),

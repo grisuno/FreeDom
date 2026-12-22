@@ -334,6 +334,12 @@ browser_status browser_replace_state(browser_state *bs, const char *url) {
     if (bs == NULL || url == NULL) return BROWSER_ERR_NULL;
     if (bs->history_len == 0) return BROWSER_ERR_NO_BACK;
     if (bs->pending != PENDING_NONE) return BROWSER_ERR_PENDING;
+    return browser_redirect_entry(bs, url);
+}
+
+browser_status browser_redirect_entry(browser_state *bs, const char *url) {
+    if (bs == NULL || url == NULL) return BROWSER_ERR_NULL;
+    if (bs->history_len == 0) return BROWSER_ERR_NO_BACK;
     if (!url_is_allowed(url)) return BROWSER_ERR_INVALID_URL;
     char *copy = xstrdup(url);
     if (copy == NULL) return BROWSER_ERR_OOM;

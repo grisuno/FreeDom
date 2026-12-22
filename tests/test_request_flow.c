@@ -1,0 +1,320 @@
+/*
+ * Requests of any method end to end (spec/secure_fetch.md "Metodos"): a TLS server on the loopback
+ * inside this process records what arrives and answers with redirects.
+ */
+#define _GNU_SOURCE
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <setjmp.h>
+#include <cmocka.h>
+
+#include <arpa/inet.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/socket.h>
+#include <unistd.h>
+
+#include <openssl/evp.h>
+#include <openssl/ssl.h>
+#include <openssl/x509.h>
+
+#include "request_policy.h"
+#include "secure_fetch.h"
+
+#define MAX_SEEN 8
+
+static struct server {
+    int       fd, port;
+    SSL_CTX  *ctx;
+    pthread_t th;
+    char      seen[MAX_SEEN][4096];
+    size_t    n;
+} S;
+
+static void answer(SSL *ssl, const char *req) {
+    char path[128] = "", out[512];
+    if (sscanf(req, "%*31s %127s", path) != 1) return;
+    int code = 0;
+    char host[64] = "", rest[64] = "";
+    int n;
+    if (sscanf(path, "/%d/%63[^/]/%63s", &code, host, rest) == 3 && code >= 300 && code < 400)
+        n = snprintf(out, sizeof out, "HTTP/1.1 %d X\r\nLocation: https://%s:%d/%s\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                     code, host, S.port, rest);
+    else
+        n = snprintf(out, sizeof out, "HTTP/1.1 200 OK\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s", 2,
+                     strncmp(req, "HEAD ", 5) == 0 ? "" : "ok");
+    if (n > 0 && (size_t)n < sizeof out) SSL_write(ssl, out, n);
+}
+
+static void *serve(void *arg) {
+    (void)arg;
+    for (;;) {
+        int c = accept(S.fd, NULL, NULL);
+        if (c < 0) return NULL;
+        SSL *ssl = SSL_new(S.ctx);
+        SSL_set_fd(ssl, c);
+        if (SSL_accept(ssl) == 1 && S.n < MAX_SEEN) {
+            char *b = S.seen[S.n];
+            size_t n = 0, want = 0;
+            while (n + 1 < sizeof S.seen[0]) {
+                int r = SSL_read(ssl, b + n, (int)(sizeof S.seen[0] - 1 - n));
+                if (r <= 0) break;
+                n += (size_t)r;
+                b[n] = '\0';
+                char *end = strstr(b, "\r\n\r\n");
+                if (end == NULL) continue;
+                char *cl = strcasestr(b, "\r\ncontent-length:");
+                want = (size_t)(end + 4 - b) + (cl != NULL && cl < end ? (size_t)atoi(cl + 17) : 0);
+                if (n >= want) break;
+            }
+            if (n > 0) { ++S.n; answer(ssl, b); }
+            SSL_shutdown(ssl);
+        }
+        SSL_free(ssl);
+        close(c);
+    }
+}
+
+static int setup(void **state) {
+    (void)state;
+    sf_global_init();
+    EVP_PKEY *k = EVP_RSA_gen(3072);
+    X509 *x = X509_new();
+    ASN1_INTEGER_set(X509_get_serialNumber(x), 1);
+    X509_gmtime_adj(X509_getm_notBefore(x), -60);
+    X509_gmtime_adj(X509_getm_notAfter(x), 3600);
+    X509_set_pubkey(x, k);
+    X509_NAME_add_entry_by_txt(X509_get_subject_name(x), "CN", MBSTRING_ASC, (const unsigned char *)"localhost", -1, -1, 0);
+    X509_set_issuer_name(x, X509_get_subject_name(x));
+    if (!X509_sign(x, k, EVP_sha256())) return -1;
+    S.ctx = SSL_CTX_new(TLS_server_method());
+    if (S.ctx == NULL || SSL_CTX_use_certificate(S.ctx, x) != 1 || SSL_CTX_use_PrivateKey(S.ctx, k) != 1) return -1;
+    X509_free(x);
+    EVP_PKEY_free(k);
+    struct sockaddr_in a = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
+    socklen_t al = sizeof a;
+    S.fd = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    if (S.fd < 0 || bind(S.fd, (struct sockaddr *)&a, sizeof a) != 0 || listen(S.fd, 8) != 0
+        || getsockname(S.fd, (struct sockaddr *)&a, &al) != 0) return -1;
+    S.port = ntohs(a.sin_port);
+    return pthread_create(&S.th, NULL, serve, NULL);
+}
+
+static int teardown(void **state) {
+    (void)state;
+    shutdown(S.fd, SHUT_RDWR);
+    close(S.fd);
+    pthread_join(S.th, NULL);
+    SSL_CTX_free(S.ctx);
+    return 0;
+}
+
+static size_t (*g_hdr_cb)(void *, const char *, const char *, const char *, char *, size_t);
+
+static int (*g_hop_cb)(void *, const char *, const char *, const char *, long, const char *);
+
+static sf_status ask(const char *method, const char *path, const char *body, const char *headers, long *code) {
+    char url[256];
+    snprintf(url, sizeof url, "https://127.0.0.1:%d%s", S.port, path);
+    sf_config cfg = sf_config_default();
+    cfg.insecure = 1;
+    cfg.policy = SF_POLICY_PERMISSIVE;
+    cfg.dest = RQM_FETCH;
+    cfg.extra_headers = headers;
+    cfg.hdr_cb = g_hdr_cb;
+    cfg.hop_cb = g_hop_cb;
+    cfg.username = "user";
+    cfg.password = "secret";
+    S.n = 0;
+    memset(S.seen, 0, sizeof S.seen);
+    sf_response r;
+    memset(&r, 0, sizeof r);
+    int dg = 0;
+    sf_status s = sf_request_navigable(url, &cfg, method, body, body != NULL ? strlen(body) : 0, &r, &dg, 0);
+    if (code != NULL) *code = r.http_code;
+    sf_response_free(&r);
+    return s;
+}
+
+static int starts(size_t i, const char *line) { return strncmp(S.seen[i], line, strlen(line)) == 0; }
+static int has(size_t i, const char *what) { return strcasestr(S.seen[i], what) != NULL; }
+
+#define HDRS "Content-Type: application/json\nX-Page: 1\n"
+
+static void test_every_method_reaches_the_server(void **state) {
+    (void)state;
+    static const char *const m[] = { "PUT", "PATCH", "DELETE", "POST", "OPTIONS" };
+    for (size_t i = 0; i < sizeof m / sizeof m[0]; ++i) {
+        long code = 0;
+        char line[64];
+        assert_int_equal(ask(m[i], "/x", "{\"a\":1}", HDRS, &code), SF_OK);
+        assert_int_equal(code, 200);
+        assert_int_equal(S.n, 1);
+        snprintf(line, sizeof line, "%s /x HTTP/1.1\r\n", m[i]);
+        assert_true(starts(0, line));
+        assert_true(has(0, "content-type: application/json"));
+        assert_true(has(0, "\r\n\r\n{\"a\":1}"));
+    }
+    assert_int_equal(ask("DELETE", "/x", NULL, NULL, NULL), SF_OK);
+    assert_true(starts(0, "DELETE /x "));
+    assert_false(has(0, "content-length"));
+    assert_int_equal(ask("HEAD", "/x", NULL, NULL, NULL), SF_OK);
+    assert_true(starts(0, "HEAD /x "));
+    assert_int_equal(ask("GET", "/x", NULL, NULL, NULL), SF_OK);
+    assert_true(starts(0, "GET /x "));
+}
+
+static void test_a_method_no_page_may_use_never_leaves(void **state) {
+    (void)state;
+    static const char *const m[] = { "CONNECT", "TRACE", "track", "GET /y HTTP/1.1\r\nX:", "", "A B" };
+    for (size_t i = 0; i < sizeof m / sizeof m[0]; ++i) {
+        assert_int_not_equal(ask(m[i], "/x", "b", NULL, NULL), SF_OK);
+        assert_int_equal(S.n, 0);
+    }
+}
+
+static void test_redirects_follow_the_method(void **state) {
+    (void)state;
+    static const struct { const char *method, *path, *then; int body; } c[] = {
+        { "POST", "/302/127.0.0.1/y", "GET /y ", 0 }, { "POST", "/301/127.0.0.1/y", "GET /y ", 0 },
+        { "PUT", "/303/127.0.0.1/y", "GET /y ", 0 },  { "PUT", "/302/127.0.0.1/y", "PUT /y ", 1 },
+        { "POST", "/307/127.0.0.1/y", "POST /y ", 1 }, { "DELETE", "/308/127.0.0.1/y", "DELETE /y ", 1 },
+    };
+    for (size_t i = 0; i < sizeof c / sizeof c[0]; ++i) {
+        long code = 0;
+        assert_int_equal(ask(c[i].method, c[i].path, "{}", HDRS, &code), SF_OK);
+        assert_int_equal(code, 200);
+        assert_int_equal(S.n, 2);
+        assert_true(starts(1, c[i].then));
+        assert_int_equal(has(1, "\r\n\r\n{}"), c[i].body);
+        assert_int_equal(has(1, "content-type"), c[i].body);
+        assert_true(has(1, "x-page: 1"));
+    }
+}
+
+/* What proves who the user is to one origin never reaches the one it redirects to. */
+static void test_credentials_stay_with_their_origin(void **state) {
+    (void)state;
+    static const char *const m[] = { "GET", "POST", "PUT" };
+    for (size_t i = 0; i < sizeof m / sizeof m[0]; ++i) {
+        assert_int_equal(ask(m[i], "/307/127.0.0.1/y", "b", NULL, NULL), SF_OK);
+        assert_true(has(1, "authorization: basic"));
+        assert_int_equal(ask(m[i], "/307/localhost/y", "b", NULL, NULL), SF_OK);
+        assert_int_equal(S.n, 2);
+        assert_true(has(0, "authorization: basic"));
+        assert_false(has(1, "authorization"));
+        assert_int_equal(ask(m[i], "/307/localhost/y", "b", "Authorization: Bearer t\nX-Page: 1\n", NULL), SF_OK);
+        assert_true(has(0, "bearer t"));
+        assert_false(has(1, "authorization"));
+        assert_true(has(1, "x-page: 1"));
+    }
+}
+
+/* An extension's modifyHeaders: judged on every hop, also over the headers libcurl writes itself. */
+static size_t refuse(void *ctx, const char *url, const char *method, const char *lines, char *out, size_t cap) {
+    (void)ctx; (void)url; (void)method; (void)lines; (void)out; (void)cap;
+    return SF_HDR_CANCEL;
+}
+
+static size_t first_host_only(void *ctx, const char *url, const char *method, const char *lines, char *out, size_t cap) {
+    (void)ctx;
+    assert_non_null(strstr(lines, "User-Agent: "));
+    assert_non_null(strstr(lines, "Accept-Encoding: "));
+    assert_non_null(strstr(lines, "X-Page: 1\n"));
+    (void)method;
+    static const char ops[] = "-user-agent\n-accept-encoding\n-authorization\n=accept: x/y\n=x-page: 2\n=x-secret: k\n+via: v\n";
+    if (strstr(url, "127.0.0.1") == NULL || sizeof ops > cap) return 0;
+    memcpy(out, ops, sizeof ops);
+    return sizeof ops - 1;
+}
+
+static void test_extension_headers_apply_per_hop(void **state) {
+    (void)state;
+    g_hdr_cb = refuse;                           /* stopped before a byte of it leaves */
+    assert_int_equal(ask("GET", "/307/localhost/y", NULL, HDRS, NULL), SF_ERR_CANCELLED);
+    assert_int_equal(S.n, 0);
+    g_hdr_cb = first_host_only;
+    sf_status s = ask("GET", "/307/localhost/y", NULL, HDRS, NULL);
+    g_hdr_cb = NULL;
+    assert_int_equal(s, SF_OK);
+    assert_int_equal(S.n, 2);
+    static const char *const gone[] = { "user-agent", "accept-encoding", "authorization", "x-page: 1" };
+    for (size_t i = 0; i < 4; ++i) assert_false(has(0, gone[i]));
+    assert_true(has(0, "\r\naccept: x/y\r\n"));
+    assert_true(has(0, "\r\nx-page: 2\r\n"));
+    assert_true(has(0, "\r\nx-secret: k\r\n"));
+    assert_true(has(0, "\r\nvia: v\r\n"));
+    assert_false(has(1, "x-secret"));
+    assert_true(has(1, "user-agent"));
+    assert_true(has(1, "x-page: 1"));
+}
+
+/* Where a redirect leads is judged before a connection is opened to it. */
+static char g_hop[4][256];
+static size_t g_hops;
+
+static int note_hop(void *ctx, const char *from, const char *to, const char *method, long code, const char *headers) {
+    (void)ctx;
+    assert_true(g_hops < 4);
+    snprintf(g_hop[g_hops++], sizeof g_hop[0], "%s %s>%s %ld %d", method, strrchr(from, '/'), strstr(to, "://") + 3, code,
+             headers != NULL && strcasestr(headers, "location: ") != NULL);
+    return strstr(to, "/stop") != NULL;
+}
+
+static void test_every_redirect_is_judged(void **state) {
+    (void)state;
+    static const char *const m[] = { "GET", "POST", "PUT" };
+    static const char *const then[] = { "GET", "GET", "PUT" };   /* a 302 turns a POST into a GET */
+    g_hop_cb = note_hop;
+    for (size_t i = 0; i < 3; ++i) {
+        char want[128];
+        g_hops = 0;
+        assert_int_equal(ask(m[i], "/302/localhost/y", "b", NULL, NULL), SF_OK);
+        assert_int_equal(S.n, 2);
+        assert_int_equal(g_hops, 1);
+        snprintf(want, sizeof want, "%s /y>localhost:%d/y 302 1", then[i], S.port);
+        assert_string_equal(g_hop[0], want);
+        assert_int_equal(ask(m[i], "/302/localhost/stop", "b", NULL, NULL), SF_ERR_CANCELLED);
+        assert_int_equal(S.n, 1);
+    }
+    /* A remembered permanent redirect is judged too, with no answer to show. */
+    sf_rcache_clear();
+    assert_int_equal(ask("GET", "/301/localhost/y", NULL, NULL, NULL), SF_OK);
+    g_hops = 0;
+    assert_int_equal(ask("GET", "/301/localhost/y", NULL, NULL, NULL), SF_OK);
+    assert_int_equal(S.n, 1);
+    assert_int_equal(g_hops, 1);
+    assert_non_null(strstr(g_hop[0], " 0 0"));
+    sf_rcache_clear();
+    g_hop_cb = NULL;
+}
+
+static void test_pure_rules(void **state) {
+    (void)state;
+    char h[] = "A: 1\nAuthorization: x\nB: 2\nauthorization: y";
+    rp_headers_drop(h, "authorization");
+    assert_string_equal(h, "A: 1\nB: 2\n");
+    rp_headers_drop(h, "a");
+    assert_string_equal(h, "B: 2\n");
+    assert_true(rp_method_ok("PROPFIND"));
+    assert_false(rp_method_ok(NULL));
+    assert_false(rp_method_ok("ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFG"));
+    assert_false(rp_redirect_to_get(303, "HEAD"));
+}
+
+int main(void) {
+    const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_extension_headers_apply_per_hop),
+        cmocka_unit_test(test_every_redirect_is_judged),
+        cmocka_unit_test(test_pure_rules),
+        cmocka_unit_test(test_every_method_reaches_the_server),
+        cmocka_unit_test(test_a_method_no_page_may_use_never_leaves),
+        cmocka_unit_test(test_redirects_follow_the_method),
+        cmocka_unit_test(test_credentials_stay_with_their_origin),
+    };
+    return cmocka_run_group_tests(tests, setup, teardown);
+}

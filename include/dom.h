@@ -181,6 +181,11 @@ uint64_t dom_mutation_count(const dom_index *idx);
  * DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */
 void dom_note_repaint(dom_index *idx);
 
+/* The sheet of <style>/<link> node is out of the cascade by script (`sheet.disabled`). Setting it
+ * counts as a mutation: the view derived before is stale. */
+void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off);
+int  dom_sheet_off(const dom_index *idx, dom_node_id node);
+
 /* Records node as the focused element the :focus* pseudo-classes match (DOM_NODE_NONE: none);
  * visible: :focus-visible too. Does not count as a mutation. */
 void dom_set_focus(dom_index *idx, dom_node_id node, int visible);

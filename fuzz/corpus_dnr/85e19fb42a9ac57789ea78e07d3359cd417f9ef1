@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|https://a.test/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js<"}}]
-https://x.ads.telib1.js?q
-https://a.ssl./p
-

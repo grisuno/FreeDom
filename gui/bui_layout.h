@@ -26,6 +26,9 @@ typedef struct rc_frag {
     ui_rgb      color;
     const char *text;     /* slice into a rd_block text (not owned) */
     size_t      len;
+    /* The bytes of the document it shows when text is a tab-expanded copy (NULL: text itself). */
+    const char *src;
+    size_t      src_len;
     const char *href;     /* link target (aliases the rd_block href, not owned); NULL if not a link */
     dom_node_id node_id;  /* element that produced this fragment (DOM_NODE_NONE if none) */
     int         block_id; /* owning box-def index (-1 if none), for hover-cursor lookup */
@@ -91,6 +94,9 @@ typedef struct rc_frag {
 
 typedef enum rc_rowkind { RC_TEXT = 0, RC_IMAGE, RC_INPUT, RC_VIDEO, RC_SVG } rc_rowkind;
 
+/* The part of the layout the scroll containers around something leave in sight (on = 0: no limit). */
+typedef struct rc_view { int on; double top, bottom; } rc_view;
+
 typedef struct rc_row {
     rc_rowkind      kind;
     /* 1 = x_off already carries an offset WITHIN its flex/grid item (a float
@@ -114,6 +120,7 @@ typedef struct rc_row {
      * text-align shift moves it too. */
     int             atom_row;
     int             flexed;        /* RC_IMAGE: a flex item, its % width already taken (repl_avail) */
+    rc_view         view;
 } rc_row;
 
 /* One painted block box (Hito 23b-8 Step C): a border-box rectangle in layout space
@@ -123,6 +130,11 @@ typedef struct rc_row {
  * resolved out-of-flow rect to the right ancestor). */
 typedef struct rc_box {
     double x, top, w, h;   /* border-box rect (layout space) */
+    /* A scroll container (spec/inner_scroll.md): how far its content can move, 0 = it fits, and how
+     * far the layout has it moved. */
+    double scroll_max, scroll_y;
+    double stick;          /* how far `position: sticky` has it moved (sticky_apply) */
+    rc_view view;
     /* 1-based index of the text row an inline-level box sits on (0 = not an inline box):
      * the row's text-align shift moves the box with its glyphs. */
     int    ibox_row;
@@ -154,6 +166,9 @@ typedef struct rc_box {
      * caps the painted height. 0 = unset. Applied at open_box time; aspect_ratio
      * (num/den x1000) sizes a box that has one dimension only. */
     int    box_h, box_min_h, box_max_h, box_min_w;
+    int    box_max_h_zero;   /* `max-height:0` */
+    int    legend;           /* pv_box_def.legend */
+    double legend_dy;        /* how far down its border starts, at the middle of its legend */
     int    box_h_set;  /* 1 = author declared height (incl. 0px), 0 = auto/unset */
     /* pv_box_def.col_grow / col_mauto: this box's share of its flex-column
      * parent's free space, spent (and cleared) when that parent closes. */
@@ -198,6 +213,7 @@ typedef struct rc_table_ctx {
     int    track[TL_MAX_COLS];     /* used column widths, px */
     size_t ncols;
     int    row_base;               /* table row the current chunk starts at */
+    double fill_h;                 /* height the rows share out when the author sized the table, 0 = none */
 } rc_table_ctx;
 
 #define RC_TABLE_SOLVED_N 8u
@@ -209,11 +225,18 @@ typedef struct rc_grow_item {
     int    cont_id;                              /* the container that IS this item, or -1 */
     int    align;                                /* BT_ALIGN_* on the cross axis */
     int    vcenter;                              /* its box centres what it holds */
+    double h, nat, edge, margins;                /* border box, the one it asks for; vertical px */
+    double content;                              /* its content with its edges, whatever cap it has */
+    double basis, min, max;                      /* border-box main sizes: < 0 = auto, max 0 = none */
+    double grow, shrink;
+    int    clips, scrolls;                       /* overflow is not visible; is a scroll container */
 } rc_grow_item;
 typedef struct rc_grow_cont {
     int    cont_id;
     int    is_col, wraps;
     int    pack;           /* css_align_kw: align-content of a wrapping row, justify-content of a column */
+    double gap, extent;    /* between items along a column; height of the content */
+    int    reverse;
     size_t nlines;
     size_t item0, nitem;   /* into rc_layout.grow_items */
 } rc_grow_cont;
@@ -260,6 +283,9 @@ typedef struct rc_layout {
     double oof_sx[BT_MAX_POSITIONED];
     double oof_sy[BT_MAX_POSITIONED];
     char   oof_static_set[BT_MAX_POSITIONED];
+    /* Boxes drop_rows_past cut: below the end of a clipping ancestor. What is placed against one is
+     * out of sight with it (hidden_with_cb), not placed against the next ancestor up. */
+    char   cut_off[BT_MAX_POSITIONED];
     /* The boxes in the order their static position was recorded: a column or item whose
      * content was laid out in its own coordinates shifts the ones recorded since it began
      * (oof_static_shift), exactly like its rows and boxes. */
@@ -311,6 +337,7 @@ typedef struct rc_open_box {
     int    col_n;
     double col_w, col_gap;
     size_t col_row0, col_box0;
+    size_t empty_box0;       /* the boxes up to here are empty ones whose margins went through (8.3.1) */
     double col_content_top;
     /* line-clamp: at most this many line boxes survive inside the box (0 = no
      * clamp). Cut when the box closes, from the same row range multicol uses. */
@@ -321,11 +348,17 @@ typedef struct rc_open_box {
      * used height then ends the page flow there: close_top_box drops the rows
      * past the cap like line-clamp does and rewinds the cursor. */
     int    clip_content;
+    int    scrolls;   /* what does not fit is reached by scrolling: kept, not dropped */
     int    bfc;   /* a block formatting context: its children's margins never leave it (CSS 2.1 8.3.1) */
     /* The box's own USED margin-bottom, resolved at open time (that is when the
      * containing block width the percentage half needs is in hand). close_top_box
      * publishes it as prev_bottom so the NEXT sibling can collapse against it --
      * which is the whole of CSS 2.1 8.3.1 for adjacent siblings. */
+    /* The <caption> laid out inside this table's box: its rows and boxes, and the height they take
+     * from the top of the content (0 = none). bui_caption.c */
+    size_t cap_row0, cap_row1, cap_box0, cap_box1;
+    double cap_h;
+    int    float_base;      /* rc_state.float_base to restore when the box closes */
     double margin_bottom;
     /* PARENT-CHILD collapsing state (CSS 2.1 8.3.1, second half). A block's top
      * margin collapses with its FIRST in-flow child's when nothing separates them
@@ -361,7 +394,8 @@ typedef struct rc_ibox {
     double pen0;        /* pen at the border-box left edge */
     double pad_l;       /* left padding + border: the text starts this far in */
     double pad_r;       /* right padding + border, added once the box closes */
-    double mar_r;       /* right margin, spent after the box (outside its border box) */
+    double mar_l, mar_r; /* margins, spent outside its border box */
+    int    cut_l, cut_r; /* sliced by a line break on that side: no border, padding or corners there */
     /* Tallest font extents of the fragments it produced: an inline box's content
      * area is the font's ascent + descent, not the whole line box (CSS 2.1 10.6.1). */
     double max_asc, max_desc;
@@ -397,7 +431,7 @@ typedef struct rc_ibox {
 
 /* Live float exclusions one layout state tracks (anti-DoS). A ninth float is
  * dropped, so a pathological page overlaps a float instead of losing content. */
-#define RC_FLOAT_MAX 8
+#define RC_FLOAT_MAX 32
 
 /* Narrowest strip beside a float that still counts as room for a line box.
  * Below it the line is shifted under the float instead (CSS 2.1 9.5). It is a
@@ -405,6 +439,7 @@ typedef struct rc_ibox {
  * word cannot hold a line box, and pretending it can is what makes text paint
  * on top of the float. */
 #define RC_FLOAT_FIT_MIN 32.0
+#define RC_FLOAT_STRUT   16.0   /* least height a line asks for beside floats, before its text is known */
 
 typedef struct rc_state {
     /* Inside a float band column whose width was SHRUNK TO FIT: the float
@@ -446,6 +481,7 @@ typedef struct rc_state {
     int    line_any_theme;  /* 1 when a fragment of the open line has no author line-height */
     double pending_indent;/* author text-indent (px) to apply to the next opened line, 0 normally */
     int    nowrap;       /* current block's white-space suppresses line wrapping */
+    int    keep_all;     /* word-break: keep-all */
     int    break_words;  /* mid-word split mode: 0 none; 1 greedy (word-break:break-all,
                           * fills each line); 2 last-resort (overflow-wrap:break-word,
                           * split only a word that cannot fit on a line by itself). */
@@ -461,6 +497,10 @@ typedef struct rc_state {
      * did not open a line, so `<strong>bold</strong>,` painted as `bold ,`.
      * spec/page_view.md "Colapso de espacio en el borde entre runs". */
     int    prev_ended_ws;
+    /* That whitespace is an opportunity to break although the words around it are
+     * `nowrap`: a space keeps its own opportunity when it collapses (CSS Text 3 4.1.1). */
+    int    prev_ws_wraps;
+    size_t break_frag;   /* first fragment after the last opportunity on this line */
     double prev_space_w;   /* the space advance of that run, for an atom that follows it */
     int    line_atoms;     /* inline-block atoms the flow has LEFT on the open line */
     /* INLINE-LEVEL boxes of the open line: a display:inline-block sitting in a line
@@ -500,7 +540,14 @@ typedef struct rc_state {
      * becomes its parent's when that box closes.
      * All zero by default (memset), which is exactly "no float on this page". */
     fx_float_rect floats[RC_FLOAT_MAX];
+    int    float_many;           /* a band of several floats lets the flow in beside it too */
+    double probe_h;              /* height of the text about to open a line, for its floats */
+    double band_flow, band_end; /* where the last band of several floats started, and its bottom margin
+                                 * edge while nothing has flowed since; band_end 0 = none */
     int         nfloats;
+    /* floats[0, float_base) lie outside the innermost open box that is a formatting context of its
+     * own (CSS 2.1 9.4.1): nothing inside it is shortened by them, clears them or holds them. */
+    int         float_base;
     int         float_depth;
     double      float_avail;
     double      float_l, float_r;
@@ -694,7 +741,6 @@ typedef struct screen_flow_ctx {
     browser_window *w;
     rc_layout *L;
     double origin, left, content_top, content_h, content_w;
-    const double *sticky_off;
     size_t nbox_total;
     /* Frame index (spec/group_index.md), NULL = full scans (same result, slower): boxes and
      * rows grouped by deferred root, and block_id -> first box index (-1 = none). */
@@ -702,15 +748,6 @@ typedef struct screen_flow_ctx {
     const int *box_of_bid;
     size_t nbid;
 } screen_flow_ctx;
-
-/* What the painter changes on a layout during one frame, so a retained layout can be put back
- * exactly as layout_doc + position_doc left it: the sticky shifts of rows and positioned boxes
- * (saved before they are applied) and the canvas pre-pass mark. */
-typedef struct frame_undo {
-    double *row_top;     /* nrow saved row tops, NULL = no row moved */
-    double  pos_y[BT_MAX_POSITIONED];
-    int     pos_saved;
-} frame_undo;
 
 /* PDF page geometry: US Letter at 72 dpi (Cairo's PDF user-space unit is 1 point =
  * 1/72 inch), with a uniform margin. */

@@ -42,6 +42,9 @@ int cb_next_ws_token(const char **p, char *tok, size_t cap);
 int cb_interp_align(const char *v);
 int cb_interp_fontsize_ex(const char *v, int *abs_out);
 int cb_interp_lineheight(const char *v);
+/* 1 when `line` (cb_interp_lineheight of v) came from an em or %: its computed value is a length
+ * of the declaring element, inherited as such, unlike a number (CSS 2.1 10.8.1). */
+int cb_lineheight_is_length(const char *v, int line);
 int cb_interp_weight(const char *v);
 int cb_interp_style(const char *v);
 int cb_interp_textdeco(const char *v);
@@ -50,6 +53,7 @@ int cb_interp_gap(const char *v);
 int cb_interp_justify(const char *v);
 int cb_interp_gridcols(const char *v);
 int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap);
+int cb_expand_grid_auto_cols(const char *v, css_decl *dst, int cap);
 /* grid-template-rows: P_GRID_ROWS (count) + P_GRID_RTRACK0..7 (sizes) in lock-step.
  * Quoted area strings (the grid-template shorthand's row half) are skipped. */
 int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap);

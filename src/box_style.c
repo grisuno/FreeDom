@@ -182,6 +182,9 @@ bx_table_role bx_table_role_of(const char *tag, css_display display) {
         case CSS_DISP_UNSET:            break;   /* no author display: ask the UA sheet */
         default:                        return BX_TROLE_NONE;  /* block/flex/none/... */
     }
+    /* Every tag TAG_TABLE gives a role to starts with t or c (table parts, caption, col): most
+     * elements of a page are answered here. */
+    if (tag != NULL && tag[0] >= 'a' && tag[0] <= 'z' && tag[0] != 't' && tag[0] != 'c') return BX_TROLE_NONE;
     char buf[BX_TAG_MAX];
     if (copy_lower_trim(tag, buf, sizeof buf) != 0) return BX_TROLE_NONE;
     const tag_row *r = bsearch(buf, TAG_TABLE, TAG_N, sizeof TAG_TABLE[0], name_cmp);

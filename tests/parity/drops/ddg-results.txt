@@ -1,5 +1,4 @@
 linux kernel at DuckDuckGo
-CSS drops: 4 declaration(s) dropped, 2 distinct
+CSS drops: 3 declaration(s) dropped, 1 distinct
   count  cause         property                     first value
       3  unknown-prop  -khtml-user-select           none
-      1  unknown-prop  quotes                       none

@@ -30,7 +30,7 @@ Start of the character that ends at pos (0 stays 0).
 
 **Returns:** `size_t`
 
-*Called by:* [`browser_url_bar_backspace`](src.browser.c.md#browser_url_bar_backspace), [`tf_backspace`](src.textfield.c.md#tf_backspace), [`tf_move`](src.textfield.c.md#tf_move)
+*Called by:* [`browser_url_bar_backspace`](src.browser.c.md#browser_url_bar_backspace), [`tf_step`](src.textfield.c.md#tf_step)
 
 ---
 
@@ -56,7 +56,7 @@ End of the character that starts at pos (len stays len).
 
 **Returns:** `size_t`
 
-*Called by:* [`settings_press`](gui.bui_settings.c.md#settings_press), [`browser_url_bar_delete`](src.browser.c.md#browser_url_bar_delete), [`stp_wrap`](src.settings_page.c.md#stp_wrap), [`tf_delete`](src.textfield.c.md#tf_delete), [`tf_move`](src.textfield.c.md#tf_move)
+*Called by:* [`settings_press`](gui.bui_settings.c.md#settings_press), [`browser_url_bar_delete`](src.browser.c.md#browser_url_bar_delete), [`stp_wrap`](src.settings_page.c.md#stp_wrap), [`tf_step`](src.textfield.c.md#tf_step)
 
 ---
 

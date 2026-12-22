@@ -167,28 +167,6 @@ static int shadow_top_encapsulated(const lxb_dom_node_t *n) {
     return 1;
 }
 
-/* True when e is el or an ancestor of it: the elements :hover, :active and :focus-within cover. */
-static int covers(const lxb_dom_element_t *e, const void *el) {
-    for (const lxb_dom_node_t *n = (const lxb_dom_node_t *)el; n != NULL; n = n->parent)
-        if (n == lxb_dom_interface_node(e)) return 1;
-    return 0;
-}
-
-static unsigned state_bits(const cch_state *s, const lxb_dom_element_t *e) {
-    unsigned b = 0;
-    if (s->target == e) b |= CSEL_STATE_TARGET;
-    if (s->focus == e) b |= CSEL_STATE_FOCUS | (s->focus_visible ? CSEL_STATE_FOCUS_VISIBLE : 0u);
-    if (s->focus != NULL && covers(e, s->focus)) b |= CSEL_STATE_FOCUS_WITHIN;
-    if (s->hover != NULL && covers(e, s->hover)) b |= CSEL_STATE_HOVER;
-    if (s->active != NULL && covers(e, s->active)) b |= CSEL_STATE_ACTIVE;
-    return b;
-}
-
-static unsigned dynamic_bits(lxb_dom_element_t *e) {
-    const lxb_dom_document_t *owner = lxb_dom_interface_node(e)->owner_document;
-    return (owner != NULL && owner->user != NULL) ? state_bits((const cch_state *)owner->user, e) : 0u;
-}
-
 /* Fills *node with element e's tag/id/class tokens (no style=, no parent link yet).
  * Over-long tokens are simply absent, which fails closed (does not match). */
 static void fill_css_node(lxb_dom_element_t *e, cch_node *node) {
@@ -205,7 +183,7 @@ static void fill_css_node(lxb_dom_element_t *e, cch_node *node) {
      * the ASan build did not. Zero-init by construction so the next field added to
      * css_element cannot repeat it. */
     node->el = (css_element){ 0 };
-    node->el.state = dynamic_bits(e);
+    node->el.state = csel_node_state(lxb_dom_interface_node(e));
     lxb_dom_node_t *up = lxb_dom_interface_node(e)->parent;   /* unscoped :scope is :root */
     if (up != NULL && up->type == LXB_DOM_NODE_TYPE_DOCUMENT) node->el.state |= CSEL_STATE_SCOPE;
     if (shadow_top_encapsulated(lxb_dom_interface_node(e))) node->el.state |= CSEL_STATE_SHADOW_TOP;
@@ -377,6 +355,7 @@ static const css_element *build_chain(lxb_dom_element_t *el,
             chain[i].el.anc_bloom = acc;
             chain[i].el.anc_bloom_valid = 1;
             chain[i].el.own_bloom = csel_element_feature_bits(&chain[i].el);
+            chain[i].el.own_attrs = csel_element_attr_bits(&chain[i].el);
             acc |= chain[i].el.own_bloom;
         }
     }
@@ -477,7 +456,15 @@ struct cch_path {
     cch_node         *nodes;                 /* CCH_CHAIN_MAX, allocated on first use */
     lxb_dom_node_t   *dom[CCH_CHAIN_MAX];
     int               n;
+    cch_style_fn    on_style;
+    void           *on_style_ctx;
 };
+
+void cch_path_on_style(cch_path *p, cch_style_fn fn, void *ctx) {
+    if (p == NULL) return;
+    p->on_style = fn;
+    p->on_style_ctx = ctx;
+}
 
 cch_path *cch_path_new(void) {
     return (cch_path *)calloc(1, sizeof(cch_path));
@@ -529,6 +516,7 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
         nd->el.anc_bloom = (i > 0) ? (pa->nodes[i - 1].el.anc_bloom | pa->nodes[i - 1].el.own_bloom) : 0ull;
         nd->el.anc_bloom_valid = 1;
         nd->el.own_bloom = csel_element_feature_bits(&nd->el);
+        nd->el.own_attrs = csel_element_attr_bits(&nd->el);
         sibling_position(dn, &nd->el.nth, &nd->el.nsib);
         sibling_type_position(dn, &nd->el.nth_of_type, &nd->el.nsib_of_type);
         nd->el.child_count = count_children(dn);
@@ -561,7 +549,9 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
 
     size_t sl = 0;
     const lxb_char_t *st = lxb_dom_element_get_attribute(el, (const lxb_char_t *)"style", 5, &sl);
-    css_style out = css_resolve_el_ex(sheet, &subj->el, (const char *)st, sl, own_out);
+    char *own_st = (st != NULL && pa->on_style != NULL) ? pa->on_style(pa->on_style_ctx, (const char *)st, sl, &sl) : NULL;
+    css_style out = css_resolve_el_ex(sheet, &subj->el, own_st != NULL ? own_st : (const char *)st, sl, own_out);
+    free(own_st);
     release_nodes(sibs, ns);
     /* The node stays in the path as an ancestor of what follows: drop what only a subject has. */
     subj->el.prev = NULL;
@@ -662,7 +652,7 @@ int cch_state_matters(const css_sheet *sheet, const cch_state *was, const cch_st
         for (lxb_dom_node_t *n = (lxb_dom_node_t *)start[i]; n != NULL; n = n->parent) {
             if (n->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
             lxb_dom_element_t *e = lxb_dom_interface_element(n);
-            unsigned diff = state_bits(was, e) ^ state_bits(now, e);
+            unsigned diff = cch_state_bits(was, e) ^ cch_state_bits(now, e);
             if (diff == 0) continue;
             cch_node self;
             fill_css_node(e, &self);

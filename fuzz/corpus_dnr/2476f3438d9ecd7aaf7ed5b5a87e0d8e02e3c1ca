@@ -1,3 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.tllRequests"},"condition":{"urlFilter":"|https://ÿÿÿÿÿÿÿÿa.test/","resourceTypes":["main_frame"]}},{"id":7,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.jsÿÿÿÿ|"}}]
-https://x.ads.test/lib1.js.test/p
-

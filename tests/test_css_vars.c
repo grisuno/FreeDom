@@ -58,7 +58,7 @@ static void test_bounds_drop_whole(void **state) {
     assert_int_equal(cvr_set(&t, "--v", 3, val, CVR_VALUE_MAX - 1), 1);
     assert_int_equal(set(&t, "-x", "1"), 0);
     assert_int_equal(set(&t, "--", "1"), 0);
-    assert_int_equal(set(&t, "--e", ""), 0);
+    assert_int_equal(set(&t, "--e", ""), 1);      /* an empty value is a value */
     free(val);
     cvr_free(&t);
 }
@@ -182,6 +182,27 @@ static void test_resolve_overflow_fails(void **state) {
     cvr_free(&t);
 }
 
+/* An empty value is a value (CSS Variables 1 section 2): var() of it is nothing, not its fallback --
+ * the switch lightningcss compiles light-dark() to. What a var() gives never glues to its neighbour. */
+static void test_empty_value_is_a_value(void **state) {
+    (void)state;
+    static const char D[] = "--on:initial;--off: ;--none:;--n:12;--last: ";
+    cvr_table t;
+    memset(&t, 0, sizeof t);
+    cvr_collect_decls(&t, D, 0, sizeof D - 1);
+    cvr_scope sc;
+    memset(&sc, 0, sizeof sc);
+    sc.first = &t;
+    char out[64];
+    assert_int_equal(cvr_resolve("var(--on,#0a0)var(--off,#a00)", out, sizeof out, &sc), 1);
+    assert_string_equal(out, "#0a0");
+    assert_int_equal(cvr_resolve("[var(--none,x)var(--last,y)]", out, sizeof out, &sc), 1);
+    assert_string_equal(out, "[]");
+    assert_int_equal(cvr_resolve("var(--n)px var(--n)var(--n) 3var(--n)", out, sizeof out, &sc), 1);
+    assert_string_equal(out, "12 px 12 12 3 12");
+    cvr_free(&t);
+}
+
 static void test_css_wide_keyword_values(void **state) {
     (void)state;
     cvr_table own = { 0 }, parent = { 0 }, sheet = { 0 }, init = { 0 };
@@ -229,6 +250,7 @@ int main(void) {
         cmocka_unit_test(test_cycle_takes_fallback),
         cmocka_unit_test(test_fallback_fanout_is_budgeted),
         cmocka_unit_test(test_resolve_overflow_fails),
+        cmocka_unit_test(test_empty_value_is_a_value),
         cmocka_unit_test(test_css_wide_keyword_values),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

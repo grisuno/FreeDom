@@ -91,6 +91,9 @@ static void test_host_bridge_names(void **state) {
         { "(0,eval)('var dom=5; dom')", "5" },
         { "(0,eval)('var locale_data=7; locale_data')", "7" },
         { "'__NEXT_PRELOADREADY' in window", "false" },
+        /* read unguarded at start-up (Violentmonkey: `{getAsFileSystemHandle}=DataTransferItem.prototype`) */
+        { "[typeof DataTransferItem.prototype,T(function(){new DataTransferItem()})]", "object,TypeError" },
+        { "FileSystemFileEntry.prototype instanceof FileSystemEntry&&RadioNodeList.prototype instanceof NodeList", "true" },
         { "document.getElementsByTagName('p').length>=0&&document.body.tagName", "BODY" },
     };
     check(state, R, sizeof R / sizeof R[0]);
@@ -129,6 +132,14 @@ static void test_event_model(void **state) {
 /* What pages look for on prototypes and on the window (spec/js_idl.md). */
 static void test_idl_members(void **state) {
     static const row R[] = {
+        { "(function(){var t=new DataTransfer();t.setData('Text','a');t.setData('text/HTML','<b>');t.setData('text/plain','b');"
+          "return [t.types.join('+'),t.getData('text'),t.getData('zz'),t.items.length,t.items[0].kind,t.items[1].type,t.files.length,"
+          "t.effectAllowed,t.dropEffect].join()})()", "text/html+text/plain,b,,2,string,text/plain,0,none,none" },
+        { "(function(){var t=new DataTransfer();t.items.add(new File(['x'],'f.txt',{type:'text/plain'}));t.items.add('s','text/plain');"
+          "t.clearData('text/plain');var r=[t.types.join('+'),t.files[0].name,t.items[0].getAsFile().size];t.items.clear();"
+          "return r.concat(t.items.length,typeof t.items[0]).join()})()", "Files,f.txt,1,0,undefined" },
+        { "T(function(){DataTransfer()})+T(function(){DataTransfer.prototype.types})+Object.prototype.toString.call(new DataTransfer)",
+          "TypeErrorTypeError[object DataTransfer]" },
         { "'isIntersecting' in IntersectionObserverEntry.prototype&&'intersectionRatio' in IntersectionObserverEntry.prototype&&"
           "'contentBoxSize' in ResizeObserverEntry.prototype", "true" },
         { "T(function(){new IntersectionObserverEntry({})})+T(function(){IntersectionObserverEntry.prototype.time})", "TypeErrorTypeError" },

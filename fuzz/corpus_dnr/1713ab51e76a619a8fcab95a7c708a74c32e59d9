@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"ur":"||aes.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"ida~tionriority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"tipe":"allowAllrect","rdirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
-https://x.ads.test/lib1.js?q
-https://atps://aétest/p
-

@@ -39,3 +39,8 @@ Para cualquier otro host el objeto sigue devolviendo solo el `style` en línea
 
 Valores *usados* de layout (`width:auto` -> px medidos; eso sigue siendo `getBoundingClientRect`),
 pseudo-elementos (`getComputedStyle(el, '::before')`), transiciones en curso.
+
+## Propiedades personalizadas
+
+`getComputedStyle(el).getPropertyValue('--x')` devuelve el valor de la cascada del elemento, heredado y con sus
+`var()` resueltas (`pv_computed_var` → `css_custom_value`), con los `data:` restituidos (`dr_expand`); `''` si no existe.

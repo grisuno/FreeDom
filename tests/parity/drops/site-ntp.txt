@@ -1,8 +1,9 @@
 pool.ntp.org: the internet cluster of ntp servers
-CSS drops: 14 declaration(s) dropped, 7 distinct
+CSS drops: 15 declaration(s) dropped, 8 distinct
   count  cause         property                     first value
       5  unknown-prop  stroke-dasharray             2,2,2,2
       4  unknown-prop  shape-rendering              crispEdges
+      1  bad-value     filter                       
       1  bad-value     padding                      .6rem .75rem .5reml .5rem
       1  unknown-prop  stroke-linecap               round
       1  unknown-prop  stroke-linejoin              round

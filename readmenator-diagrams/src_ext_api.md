@@ -1,81 +1,101 @@
 # src: ext_api
 
-src: ext_api groups 44 files (c, h) around FREEDOM_REQ_META_H, RQM_REFERER_MAX, RQM_ORIGIN_MAX, rqm_accept, rqm_dest_token. ref_glob: #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include...
+src: ext_api groups 58 files (c, h) around FREEDOM_JSON_LITE_H, JSL_MAX_TEXT, JSL_MAX_NODES, JSL_MAX_NODES_LARGE, JSL_MAX_DEPTH. ref_glob: #include <stdint.h> #include <stdlib.h> #include <string.h> #include "dnr.h"...
 
 ```mermaid
 graph LR
     fuzz["fuzz"]
+    gui["gui"]
     include["include"]
     src["src"]
     tests["tests"]
     fuzz -- "calls into" --> include
     fuzz -- "calls into" --> src
+    gui -- "depends on" --> include
+    gui -- "calls into" --> src
     include -- "calls into" --> src
     src -- "calls into" --> include
-    src -- "calls into" --> tests
     tests -- "calls into" --> include
     tests -- "calls into" --> src
 ```
 
-## fuzz (6.1)
+## fuzz (5.1)
 
-fuzz groups 8 files (c) around lo, ref_glob, ref_match, LLVMFuzzerTestOneInput, kv. ref_glob: #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include...
+fuzz groups 12 files (c) around lo, ref_glob, ref_match, LLVMFuzzerTestOneInput, FUZZ_TABS. ref_glob: #include <stdint.h> #include <stdlib.h> #include <string.h> #include "dnr.h"...
 
-## include (6.2)
+## gui (5.2)
 
-include groups 13 files (h) around FREEDOM_REQ_META_H, RQM_REFERER_MAX, RQM_ORIGIN_MAX, rqm_accept, rqm_dest_token. dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext...
+gui groups 1 files (c) around _GNU_SOURCE, build_file_origin, build_host_filter, build_js_filter, build_impersonate_optin. build_file_origin: Builds a "file:///<canonical absolute path>" origin from a local...
 
-## src (6.3)
+## include (5.3)
 
-src groups 14 files (c) around DNR_MAX_EXTS, DNR_MAX_REGEX_RULES, DNR_HOST_MAX, DNR_RULES_FILE, act_rank. Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect.
+include groups 16 files (h) around FREEDOM_JSON_LITE_H, JSL_MAX_TEXT, JSL_MAX_NODES, JSL_MAX_NODES_LARGE, JSL_MAX_DEPTH. dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext...
 
-## tests (6.4)
+## src (5.4)
 
-tests groups 9 files (c) around ask, engine, test_conditions, test_redirect_and_allow_all, test_priority_ties_and_extensions. test_partial_tokens_not_indexed: A token cut by the end of an unanchored filter (or by...
+src groups 17 files (c) around DNR_MAX_EXTS, DNR_MAX_REGEX_RULES, DNR_HOST_MAX, DNR_RULES_FILE, act_rank. Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect.
+
+## tests (5.5)
+
+tests groups 12 files (c) around ask, engine, test_conditions, test_redirect_and_allow_all, test_priority_ties_and_extensions. test_partial_tokens_not_indexed: A token cut by the end of an unanchored filter (or by...
 
 **Files**:
 
 - fuzz/fuzz_dnr.c
 - fuzz/fuzz_dnr_regex.c
+- fuzz/fuzz_ext_action.c
 - fuzz/fuzz_ext_api.c
-- fuzz/fuzz_ext_msg.c
+- fuzz/fuzz_ext_inject.c
+- fuzz/fuzz_ext_install.c
+- fuzz/fuzz_ext_menu.c
 - fuzz/fuzz_json_lite.c
 - fuzz/fuzz_req_meta.c
+- fuzz/fuzz_web_request.c
 - fuzz/fuzz_webext.c
 - fuzz/fuzz_zip_read.c
+- gui/bui_load.c
 - include/dnr.h
+- include/dnr_redirect.h
 - include/dnr_regex.h
+- include/ext_action.h
 - include/ext_api.h
-- include/ext_host.h
-- include/ext_msg.h
-- include/js_ext.h
+- include/ext_buf.h
+- include/ext_inject.h
+- include/ext_install.h
+- include/ext_menu.h
+- include/header_ops.h
 - include/json_lite.h
+- include/link_sheets.h
 - include/req_meta.h
-- include/video_pick.h
-- include/video_scan.h
+- include/web_request.h
 - include/webext.h
-- include/webext_store.h
 - include/zip_read.h
 - src/dnr.c
+- src/dnr_redirect.c
 - src/dnr_regex.c
+- src/ext_action.c
 - src/ext_api.c
-- src/ext_host.c
-- src/ext_msg.c
-- src/frame_host.c
-- src/js_ext.c
+- src/ext_inject.c
+- src/ext_install.c
+- src/ext_menu.c
+- src/header_ops.c
 - src/json_lite.c
+- src/link_sheets.c
 - src/req_meta.c
-- src/video_pick.c
-- src/video_scan.c
+- src/tab_child_css.c
+- src/web_request.c
 - src/webext.c
 - src/webext_store.c
 - src/zip_read.c
 - tests/test_dnr.c
 - tests/test_dnr_regex.c
+- tests/test_ext_action.c
 - tests/test_ext_api.c
-- tests/test_ext_msg.c
+- tests/test_ext_inject.c
+- tests/test_ext_install.c
+- tests/test_ext_menu.c
 - tests/test_json_lite.c
+- tests/test_link_sheets.c
 - tests/test_req_meta.c
-- tests/test_video_pick.c
-- tests/test_webext.c
+- tests/test_web_request.c
 - tests/test_zip_read.c

@@ -43,7 +43,7 @@ flowchart LR
 
 ### `cat_info`
 
-`struct` `const` | [src/settings_page.c:30](../../src/settings_page.c#L30)
+`struct` `const` | [src/settings_page.c:31](../../src/settings_page.c#L31)
 
 ```c
 typedef struct cat_info { const char *name, *title; } cat_info;
@@ -55,7 +55,7 @@ typedef struct cat_info { const char *name, *title; } cat_info;
 
 ### `builder`
 
-`struct` | [src/settings_page.c:97](../../src/settings_page.c#L97)
+`struct` | [src/settings_page.c:98](../../src/settings_page.c#L98)
 
 ```c
 typedef struct builder
@@ -67,7 +67,7 @@ typedef struct builder
 
 ### `flow`
 
-`struct` | [src/settings_page.c:227](../../src/settings_page.c#L227)
+`struct` | [src/settings_page.c:228](../../src/settings_page.c#L228)
 
 ```c
 typedef struct flow { double x; } flow;
@@ -85,7 +85,7 @@ Controls of one line, left to right, wrapping when the line is full.
 
 #### `flow.x`
 
-`type_alias` | [src/settings_page.c:227](../../src/settings_page.c#L227)
+`type_alias` | [src/settings_page.c:228](../../src/settings_page.c#L228)
 
 ```c
 typedef struct flow { double x;
@@ -101,7 +101,7 @@ Controls of one line, left to right, wrapping when the line is full.
 
 ### `stp_cat_name`
 
-`function` `const` | [src/settings_page.c:44](../../src/settings_page.c#L44)
+`function` `const` | [src/settings_page.c:45](../../src/settings_page.c#L45)
 
 ```c
 const char *stp_cat_name(stp_cat c)
@@ -117,7 +117,7 @@ The name of a category ("general"), never NULL, and its title.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`stp_cat_name`](#stp_cat_name) (include/settings_page.h:188).
+> **Inherited:** Documentation from [`stp_cat_name`](#stp_cat_name) (include/settings_page.h:196).
 
 ---
 
@@ -125,7 +125,7 @@ The name of a category ("general"), never NULL, and its title.
 
 ### `stp_cat_title`
 
-`function` `const` | [src/settings_page.c:48](../../src/settings_page.c#L48)
+`function` `const` | [src/settings_page.c:49](../../src/settings_page.c#L49)
 
 ```c
 const char *stp_cat_title(stp_cat c)
@@ -145,7 +145,7 @@ const char *stp_cat_title(stp_cat c)
 
 ### `stp_list_file`
 
-`function` `const` | [src/settings_page.c:52](../../src/settings_page.c#L52)
+`function` `const` | [src/settings_page.c:53](../../src/settings_page.c#L53)
 
 ```c
 const char *stp_list_file(stp_list l)
@@ -161,7 +161,7 @@ The file behind a list ("allow.conf"), never NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`stp_list_file`](#stp_list_file) (include/settings_page.h:192).
+> **Inherited:** Documentation from [`stp_list_file`](#stp_list_file) (include/settings_page.h:200).
 
 ---
 
@@ -169,7 +169,7 @@ The file behind a list ("allow.conf"), never NULL.
 
 ### `stp_cat_from_query`
 
-`function` | [src/settings_page.c:56](../../src/settings_page.c#L56)
+`function` | [src/settings_page.c:57](../../src/settings_page.c#L57)
 
 ```c
 stp_cat stp_cat_from_query(const char *query)
@@ -191,7 +191,7 @@ stp_cat stp_cat_from_query(const char *query)
 
 ### `stp_line_h`
 
-`function` | [src/settings_page.c:68](../../src/settings_page.c#L68)
+`function` | [src/settings_page.c:69](../../src/settings_page.c#L69)
 
 ```c
 double stp_line_h(stp_font f)
@@ -207,7 +207,7 @@ Line height of a font, px.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`stp_line_h`](#stp_line_h) (include/settings_page.h:182).
+> **Inherited:** Documentation from [`stp_line_h`](#stp_line_h) (include/settings_page.h:190).
 
 *Called by:* [`stp_build`](#stp_build)
 
@@ -217,7 +217,7 @@ Line height of a font, px.
 
 ### `stp_wrap`
 
-`function` | [src/settings_page.c:77](../../src/settings_page.c#L77)
+`function` | [src/settings_page.c:78](../../src/settings_page.c#L78)
 
 ```c
 size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len)
@@ -240,7 +240,7 @@ Breaks at spaces; a word wider than w is cut at a character. 0 only for "".
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`stp_wrap`](#stp_wrap) (include/settings_page.h:179).
+> **Inherited:** Documentation from [`stp_wrap`](#stp_wrap) (include/settings_page.h:187).
 
 *Calls:* [`u8_next`](include.utf8_step.h.md#u8_next)
 
@@ -250,7 +250,7 @@ Breaks at spaces; a word wider than w is cut at a character. 0 only for "".
 
 ### `stp_build`
 
-`function` | [src/settings_page.c:475](../../src/settings_page.c#L475)
+`function` | [src/settings_page.c:509](../../src/settings_page.c#L509)
 
 ```c
 void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out)
@@ -271,7 +271,7 @@ NULL s, m or out: out is empty.
 | `ctx` | `void *` |  |  |
 | `out` | `stp_layout *` |  |  |
 
-> **Inherited:** Documentation from [`stp_build`](#stp_build) (include/settings_page.h:164).
+> **Inherited:** Documentation from [`stp_build`](#stp_build) (include/settings_page.h:172).
 
 *Calls:* [`stp_line_h`](#stp_line_h)
 
@@ -281,7 +281,7 @@ NULL s, m or out: out is empty.
 
 ### `stp_hit`
 
-`function` `const` | [src/settings_page.c:522](../../src/settings_page.c#L522)
+`function` `const` | [src/settings_page.c:556](../../src/settings_page.c#L556)
 
 ```c
 const stp_item *stp_hit(const stp_layout *l, double x, double y)
@@ -301,7 +301,7 @@ The sidebar covers what scrolls under it.
 
 **Returns:** `stp_item *`
 
-> **Inherited:** Documentation from [`stp_hit`](#stp_hit) (include/settings_page.h:168).
+> **Inherited:** Documentation from [`stp_hit`](#stp_hit) (include/settings_page.h:176).
 
 ---
 
@@ -309,7 +309,7 @@ The sidebar covers what scrolls under it.
 
 ### `stp_step`
 
-`function` | [src/settings_page.c:533](../../src/settings_page.c#L533)
+`function` | [src/settings_page.c:567](../../src/settings_page.c#L567)
 
 ```c
 int stp_step(const stp_layout *l, int from, int dir)
@@ -327,7 +327,7 @@ Keyboard focus: the next interactive item after index from in direction dir, wra
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`stp_step`](#stp_step) (include/settings_page.h:172).
+> **Inherited:** Documentation from [`stp_step`](#stp_step) (include/settings_page.h:180).
 
 ---
 
@@ -335,7 +335,7 @@ Keyboard focus: the next interactive item after index from in direction dir, wra
 
 ### `stp_find`
 
-`function` | [src/settings_page.c:544](../../src/settings_page.c#L544)
+`function` | [src/settings_page.c:578](../../src/settings_page.c#L578)
 
 ```c
 int stp_find(const stp_layout *l, stp_act act, int arg)
@@ -353,7 +353,7 @@ The item that does (act, arg), or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`stp_find`](#stp_find) (include/settings_page.h:175).
+> **Inherited:** Documentation from [`stp_find`](#stp_find) (include/settings_page.h:183).
 
 ---
 
@@ -363,7 +363,7 @@ The item that does (act, arg), or -1.
 
 ### `PAD_PAGE`
 
-`macro` | [src/settings_page.c:14](../../src/settings_page.c#L14)
+`macro` | [src/settings_page.c:15](../../src/settings_page.c#L15)
 
 ```c
 #define PAD_PAGE
@@ -375,7 +375,7 @@ The item that does (act, arg), or -1.
 
 ### `PAD_CARD`
 
-`macro` | [src/settings_page.c:15](../../src/settings_page.c#L15)
+`macro` | [src/settings_page.c:16](../../src/settings_page.c#L16)
 
 ```c
 #define PAD_CARD
@@ -389,7 +389,7 @@ around the content column
 
 ### `PAD_CARD_Y`
 
-`macro` | [src/settings_page.c:16](../../src/settings_page.c#L16)
+`macro` | [src/settings_page.c:17](../../src/settings_page.c#L17)
 
 ```c
 #define PAD_CARD_Y
@@ -401,7 +401,7 @@ around the content column
 
 ### `GAP_CARD`
 
-`macro` | [src/settings_page.c:17](../../src/settings_page.c#L17)
+`macro` | [src/settings_page.c:18](../../src/settings_page.c#L18)
 
 ```c
 #define GAP_CARD
@@ -413,7 +413,7 @@ around the content column
 
 ### `ROW_PAD`
 
-`macro` | [src/settings_page.c:18](../../src/settings_page.c#L18)
+`macro` | [src/settings_page.c:19](../../src/settings_page.c#L19)
 
 ```c
 #define ROW_PAD
@@ -425,7 +425,7 @@ around the content column
 
 ### `SWITCH_W`
 
-`macro` | [src/settings_page.c:19](../../src/settings_page.c#L19)
+`macro` | [src/settings_page.c:20](../../src/settings_page.c#L20)
 
 ```c
 #define SWITCH_W
@@ -439,7 +439,7 @@ above and below a row
 
 ### `RADIO_IND`
 
-`macro` | [src/settings_page.c:20](../../src/settings_page.c#L20)
+`macro` | [src/settings_page.c:21](../../src/settings_page.c#L21)
 
 ```c
 #define RADIO_IND
@@ -453,7 +453,7 @@ the switch at the right of its row, with its gap
 
 ### `CTL_GAP`
 
-`macro` | [src/settings_page.c:22](../../src/settings_page.c#L22)
+`macro` | [src/settings_page.c:23](../../src/settings_page.c#L23)
 
 ```c
 #define CTL_GAP
@@ -467,7 +467,7 @@ fields, buttons and segments
 
 ### `CTL_PAD`
 
-`macro` | [src/settings_page.c:23](../../src/settings_page.c#L23)
+`macro` | [src/settings_page.c:24](../../src/settings_page.c#L24)
 
 ```c
 #define CTL_PAD
@@ -479,7 +479,7 @@ fields, buttons and segments
 
 ### `NAV_PAD`
 
-`macro` | [src/settings_page.c:26](../../src/settings_page.c#L26)
+`macro` | [src/settings_page.c:27](../../src/settings_page.c#L27)
 
 ```c
 #define NAV_PAD
@@ -491,7 +491,7 @@ fields, buttons and segments
 
 ### `SEARCH_TOP`
 
-`macro` | [src/settings_page.c:27](../../src/settings_page.c#L27)
+`macro` | [src/settings_page.c:28](../../src/settings_page.c#L28)
 
 ```c
 #define SEARCH_TOP
@@ -503,7 +503,7 @@ fields, buttons and segments
 
 ### `MAX_SIZE`
 
-`macro` | [src/settings_page.c:28](../../src/settings_page.c#L28)
+`macro` | [src/settings_page.c:29](../../src/settings_page.c#L29)
 
 ```c
 #define MAX_SIZE

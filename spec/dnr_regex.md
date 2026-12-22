@@ -56,7 +56,15 @@ de patrón y texto se comparan sin distinción de mayúsculas.
   `DRX_MAX_DEPTH` (anidamiento de grupos).
 - `fuzz-drx`: oráculo de backtracking sobre el árbol (mismo lenguaje), comprobado con mutante.
 
-Fuera de alcance: `regexSubstitution` (redirecciones con grupos), Unicode.
+## Grupos
+
+`drx_compile_groups` guarda dónde cae cada grupo (hasta 9) y `drx_match` devuelve la coincidencia más a la
+izquierda, prefiriendo la primera alternativa, como RE2. Recorre en profundidad con una marca por par
+(instrucción, posición), que no se limpia entre comienzos: lineal también con `(a+)+$`. Si su memoria no
+alcanza devuelve -1 y la regla no redirige. `fuzz-drx` exige que coincida con `drx_search` y que el comienzo
+sea el del oráculo con retroceso.
+
+Fuera de alcance: Unicode.
 
 ## 5. Verificado (tanda 136)
 

@@ -32,10 +32,7 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_css_color_c__cc_parse(["cc_parse"])
     n_src_css_color_c__strncmp(["strncmp"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_css_color_c__cc_parse --> n_src_css_color_c__strncmp
-    n_src_css_color_c__cc_parse -.-> n_gui_bui_tabs_c__strcmp
-    n_src_css_color_c__strncmp -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Structs
@@ -135,7 +132,7 @@ cc_status cc_parse(const char *token, cc_rgb *out)
 
 **Returns:** `cc_status`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`strncmp`](#strncmp)
+*Calls:* [`strncmp`](#strncmp)
 
 ---
 
@@ -156,9 +153,7 @@ strncmp(buf, "oklab(", 6) == 0 || strncmp(buf, "oklch(", 6) == 0)
 | `oklab` |  |  |  |
 | `6)` |  | `= 0 \|\| strncmp(buf, "oklch(", 6) == 0)` |  |
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
-
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_download.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_pdf_export.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_req_meta.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput), [`live_frame_view`](gui.bui_export.c.md#live_frame_view), [`is_frame_href`](gui.bui_fetch.c.md#is_frame_href), [`bookmark_star_state`](gui.bui_load.c.md#bookmark_star_state), [`bookmark_toggle_current`](gui.bui_load.c.md#bookmark_toggle_current), [`is_https_url`](gui.bui_load.c.md#is_https_url), [`remember_visit`](gui.bui_load.c.md#remember_visit), [`arrives`](gui.bui_tabs.c.md#arrives) and 29 more
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_download.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_pdf_export.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_req_meta.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_web_request.c.md#llvmfuzzertestoneinput), [`live_frame_view`](gui.bui_export.c.md#live_frame_view), [`is_frame_href`](gui.bui_fetch.c.md#is_frame_href), [`SUB_REDIRECT`](gui.bui_load.c.md#sub_redirect), [`bookmark_star_state`](gui.bui_load.c.md#bookmark_star_state), [`bookmark_toggle_current`](gui.bui_load.c.md#bookmark_toggle_current), [`is_https_url`](gui.bui_load.c.md#is_https_url) and 38 more
 
 ---
 

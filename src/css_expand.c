@@ -50,7 +50,7 @@ int interp_time_ms(const char *v) {
  * intent than a circular approximation of it. */
 int expand_border_radius(const char *val, css_decl *dst, int cap) {
     /* Everything after '/' is the vertical radius set: cut it off. */
-    char horiz[CSS_TOK_MAX];
+    char horiz[CSS_VAL_TOK_MAX];
     size_t hn = 0;
     for (const char *q = val; *q != '\0' && *q != '/' && hn + 1 < sizeof horiz; ++q)
         horiz[hn++] = *q;
@@ -61,7 +61,7 @@ int expand_border_radius(const char *val, css_decl *dst, int cap) {
 /* One corner longhand (border-top-left-radius and friends). Same elliptical
  * simplification as the shorthand: `8px 4px` keeps the horizontal 8px. */
 int emit_radius_corner(css_decl *dst, int cap, int slot, const char *val) {
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     const char *p = val;
     if (!next_ws_token(&p, tok, sizeof tok)) return 0;
     return emit_len(dst, cap, slot, tok, 0, 0);
@@ -81,7 +81,7 @@ int interp_bc_tok(const char *t, int *o) { int r = interp_border_color(t); if (!
 int expand_quad(const char *val, int slot_top, tok_interp f, css_decl *dst, int cap) {
     int vals[4], nv = 0;
     const char *p = val;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     while (nv < 4 && next_ws_token(&p, tok, sizeof tok)) {
         int o;
         if (!f(tok, &o)) return 0;
@@ -109,7 +109,7 @@ static int classify_box_edge(const char *val, int *w, int *hw, int *s, int *hs,
     *hw = *hs = *hc = 0;
     if (csel_substr(val, "url(", 1)) return 0;
     const char *p = val;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     while (next_ws_token(&p, tok, sizeof tok)) {
         int tmp;
         if (!*hw && interp_border_width(tok, &tmp)) { *w = tmp; *hw = 1; }
@@ -125,6 +125,7 @@ static int classify_box_edge(const char *val, int *w, int *hw, int *s, int *hs,
  * emitted (omitted longhands stay unset — no initial-value reset). */
 int expand_border_shorthand(const char *val, int mask, css_decl *dst, int cap) {
     int w = 0, s = 0, c = 0, hw, hs, hc;
+    if (csel_ci_eq(val, "initial") || csel_ci_eq(val, "unset")) val = "0 none";
     if (!classify_box_edge(val, &w, &hw, &s, &hs, &c, &hc)) return 0;
     int n = 0;
     for (int side = 0; side < 4; ++side) {
@@ -148,7 +149,7 @@ int expand_outline(const char *val, css_decl *dst, int cap) {
     int w = 0, s = 0, c = 0, hw = 0, hs = 0, hc = 0;
     if (csel_substr(val, "url(", 1)) return 0;
     const char *p = val;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     while (next_ws_token(&p, tok, sizeof tok)) {
         int tmp;
         if (!hw && interp_border_width(tok, &tmp)) { w = tmp; hw = 1; }
@@ -197,7 +198,7 @@ int expand_columns(const char *val, css_decl *dst, int cap) {
     if (cap < 2) return 0;
     int count = 0, width = 0, have_count = 0, have_width = 0, nauto = 0;
     const char *p = val;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     int ntok = 0;
     while (ntok < 3 && next_ws_token(&p, tok, sizeof tok)) {
         ++ntok;
@@ -227,7 +228,7 @@ int expand_columns(const char *val, css_decl *dst, int cap) {
 int expand_flex_flow(const char *val, css_decl *dst, int cap) {
     int dir = -1, wrap = -1;
     const char *p = val;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     int ntok = 0;
     while (ntok < 3 && next_ws_token(&p, tok, sizeof tok)) {
         ++ntok;
@@ -435,7 +436,7 @@ int expand_animation(const char *val, css_decl *dst, int cap) {
     first_comma_item(val, first, sizeof first);
     /* Blank-split keeping (...) groups whole. Over-long tokens truncate and
      * then match nothing (fail closed per token, never the declaration). */
-    char toks[8][CSS_TOK_MAX];
+    char toks[8][CSS_VAL_TOK_MAX];
     int nt = 0;
     {
         const char *p = first;
@@ -448,30 +449,30 @@ int expand_animation(const char *val, css_decl *dst, int cap) {
             while (*p != '\0') {
                 char c = *p;
                 if (quote != 0) {
-                    if (k + 1 < CSS_TOK_MAX) toks[nt][k++] = c;
+                    if (k + 1 < CSS_VAL_TOK_MAX) toks[nt][k++] = c;
                     ++p;
                     if (c == '\\' && *p != '\0') {
-                        if (k + 1 < CSS_TOK_MAX) toks[nt][k++] = *p;
+                        if (k + 1 < CSS_VAL_TOK_MAX) toks[nt][k++] = *p;
                         ++p;
                     } else if (c == quote) {
                         quote = 0;
                     }
                 } else if (c == '"' || c == '\'') {
                     quote = c;
-                    if (k + 1 < CSS_TOK_MAX) toks[nt][k++] = c;
+                    if (k + 1 < CSS_VAL_TOK_MAX) toks[nt][k++] = c;
                     ++p;
                 } else if (c == '(') {
                     ++depth;
-                    if (k + 1 < CSS_TOK_MAX) toks[nt][k++] = c;
+                    if (k + 1 < CSS_VAL_TOK_MAX) toks[nt][k++] = c;
                     ++p;
                 } else if (c == ')') {
                     if (depth > 0) --depth;
-                    if (k + 1 < CSS_TOK_MAX) toks[nt][k++] = c;
+                    if (k + 1 < CSS_VAL_TOK_MAX) toks[nt][k++] = c;
                     ++p;
                 } else if ((c == ' ' || c == '\t') && depth == 0) {
                     break;
                 } else {
-                    if (k + 1 < CSS_TOK_MAX) toks[nt][k++] = c;
+                    if (k + 1 < CSS_VAL_TOK_MAX) toks[nt][k++] = c;
                     ++p;
                 }
             }
@@ -556,13 +557,13 @@ int expand_transition(const char *val, css_decl *dst, int cap) {
     }
     char first[CSS_URL_MAX];
     first_comma_item(val, first, sizeof first);
-    char tok[CSS_TOK_MAX];
-    char toks[4][CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
+    char toks[4][CSS_VAL_TOK_MAX];
     int nt = 0;
     const char *p = first;
     while (nt < 4 && next_ws_token(&p, tok, sizeof tok)) {
         size_t tl = strlen(tok);
-        if (tl >= CSS_TOK_MAX) break;
+        if (tl >= CSS_VAL_TOK_MAX) break;
         memcpy(toks[nt], tok, tl + 1);
         ++nt;
     }
@@ -625,7 +626,7 @@ int expand_filter(const char *val, css_decl *dst, int cap) {
     int v[F_N] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1 };
     if (!csel_ci_eq(val, "none")) {
         const char *p = val;
-        char tok[CSS_TOK_MAX];
+        char tok[CSS_VAL_TOK_MAX];
         int any = 0;
         while (next_ws_token(&p, tok, sizeof tok)) {
             /* Each function with its default for an empty argument (`grayscale()`
@@ -658,7 +659,7 @@ int expand_filter(const char *val, css_decl *dst, int cap) {
             if (body == NULL) continue;
             int lens[3], nl = 0, color = -1, ok = 1;
             const char *q = body;
-            char arg[CSS_TOK_MAX];
+            char arg[CSS_VAL_TOK_MAX];
             while (next_ws_token(&q, arg, sizeof arg)) {
                 int px;
                 if (interp_len(arg, 0, &px)) {
@@ -703,7 +704,7 @@ int expand_backdrop_filter(const char *val, css_decl *dst, int cap) {
     if (csel_substr(val, "url(", 1)) return 0;
     if (csel_ci_eq(val, "none")) return 1;
     const char *p = val;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     int blur = 0, any = 0;
     while (next_ws_token(&p, tok, sizeof tok)) {
         size_t n = strlen(tok), k = 0;
@@ -753,7 +754,7 @@ int expand_bg_position(const char *val, css_decl *dst, int cap) {
     int seen[2] = { 0, 0 };
     int center_on[2] = { 0, 0 }; /* axis claimed by a bare center (yieldable) */
     const char *p = val;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     int order = 0;              /* next axis for an axis-agnostic component */
     int pending = -1;           /* axis whose edge awaits its optional offset */
     int any = 0;
@@ -803,7 +804,7 @@ int expand_bg_position(const char *val, css_decl *dst, int cap) {
         int edge_axis = pending;
         if (pending >= 0) {
             const char *q = p;
-            char nx[CSS_TOK_MAX];
+            char nx[CSS_VAL_TOK_MAX];
             if (next_ws_token(&q, nx, sizeof nx)) {
                 is_offset = 1;
             } else {
@@ -862,7 +863,7 @@ int expand_bg_size(const char *val, css_decl *dst, int cap) {
         /* A keyword sizes both axes; the explicit pair must not survive under it. */
     } else {
         const char *p = val;
-        char tok[CSS_TOK_MAX];
+        char tok[CSS_VAL_TOK_MAX];
         int n = 0;
         int comp_px[2] = { CSS_LEN_AUTO, CSS_LEN_AUTO };
         int comp_pm[2] = { 0, 0 };
@@ -877,7 +878,7 @@ int expand_bg_size(const char *val, css_decl *dst, int cap) {
             ++n;
         }
         if (n == 0) return 0;
-        char extra[CSS_TOK_MAX];
+        char extra[CSS_VAL_TOK_MAX];
         if (next_ws_token(&p, extra, sizeof extra)) return 0;   /* at most two */
         w = comp_px[0]; wp = comp_pm[0];
         h = (n == 2) ? comp_px[1] : CSS_LEN_AUTO;

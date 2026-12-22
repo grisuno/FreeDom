@@ -8,6 +8,7 @@
 
 
 #include "smooth_scroll.h"
+#include "inner_scroll.h"
 #include "anchor.h"
 #include "scroll_req.h"
 #include "group_index.h"
@@ -21,6 +22,7 @@
 #include "exact_key.h"
 #include "box_blur.h"
 #include "text_case.h"
+#include "line_break.h"
 #include "css.h"
 #include "svg_paint.h"
 #include "svg_render.h"
@@ -34,6 +36,7 @@
 #include "identity.h"
 #include "about_page.h"
 #include "app_menu.h"
+#include "select_menu.h"
 #include "settings_page.h"
 #include "ext_install.h"
 #include "hostblock.h"
@@ -53,6 +56,7 @@
 #include "ext_api.h"
 #include "ext_host.h"
 #include "ext_msg.h"
+#include "ext_inject.h"
 #include "prefs.h"
 #include "profile.h"
 #include "cached_fetch.h"
@@ -126,6 +130,9 @@
 #define UI_MARGIN      6.0
 #define UI_BTN_LEFT    0x110  /* BTN_LEFT */
 #define UI_BTN_MIDDLE  0x112  /* BTN_MIDDLE */
+#define UI_ACTIVATION_MS 5000u /* how long a press or a key lets the page act for the user (Firefox) */
+#define UI_DBLCLICK_MS 450u    /* two presses closer than this are one double click */
+#define UI_BTN_RIGHT   0x111  /* BTN_RIGHT */
 /* Left indent (px) per UA-padded list level: the HTML UA sheet gives ul/ol
  * `padding-inline-start: 40px` (HTML rendering 15.3.7). A level whose padding the
  * author declared does not count (page_view), its padding goes through the box model. */
@@ -136,6 +143,7 @@
  * the click hit-test share one geometry and never overlap the text. */
 #define UI_SCROLLBAR_W   12.0  /* reserved gutter width on the content's right edge */
 #define UI_SCROLLBAR_MIN 28.0  /* minimum thumb height so it stays grabbable */
+#define UI_ISCROLL_W     10.0  /* overlay thumb of a scroll container inside the page */
 #define UI_SCROLLBAR_PAD 2.0   /* inset of the thumb inside the track */
 
 /* Border band (px) that starts an interactive window resize when dragged, used
@@ -159,6 +167,7 @@
 #define UI_FIELD_AVG_SERIF   0.595
 #define UI_AREA_ROWS         2
 #define UI_AREA_SCROLL_W     12.0
+#define UI_COLOR_H       20.0  /* the swatch of an <input type=color> whose box says no height */
 #define UI_TICK_SIZE     13.0  /* checkbox and radio */
 #define UI_FIELD_RADIUS  2.0   /* corners of the native frame */
 #define UI_SELECT_PAD_L  5.0
@@ -207,10 +216,24 @@ typedef int ui_hot;
 /* Live editable state for one form text control, aliasing a block of the current
  * rd_doc (not owned; valid until the doc is replaced). The field carries the value
  * the user is editing; submission reads it back. */
+/* A field's text area: its top left, its size, and the metrics of its font. */
+typedef struct field_box { double x, y, w, h, lh, asc; } field_box;
+
 typedef struct ui_input_state {
     const rd_block *blk;   /* the RD_INPUT block (aliases w->doc) */
     tf_field        field; /* live editable value */
     int             checked; /* live state of a checkbox / radio (seeded from the markup) */
+    int             choice;  /* option the user picked in a select, -1 = the document's */
+    /* bui_field: the last painted text area (window pixels), its scroll, and its visual lines. */
+    field_box       at;
+    double          sx, sy;
+    size_t         *rows;    /* where each starts (owned); valid for rows_gen/rows_w/rows_em */
+    size_t          nrows;
+    unsigned        rows_gen;
+    double          rows_w, rows_em;
+    size_t          seen;    /* the caret the scroll last followed */
+    unsigned        seen_gen;
+    double          goal;    /* the x a run of Up / Down keeps, -1 none */
 } ui_input_state;
 
 /* Hard cap on the response body of an image subresource (a PNG/JPEG; the decoder
@@ -316,6 +339,7 @@ typedef struct page_live {
     char           *frame_q[32];
     size_t          frame_qn;
     uint32_t        uid;             /* stable tab identity (tabs reorder; spec/popup_link.md) */
+    uint64_t        doc_gen;         /* documents this tab has shown (ext_tabs_sync) */
     int             script_opened;   /* opened by window.open: window.close() may close it */
 } page_live;
 
@@ -324,6 +348,7 @@ typedef struct tab_ctx {
     rd_doc         *doc;         /* structured render, or NULL (text mode) */
     rdp_caps        caps;        /* per-tab render capabilities (images/CSS/JS) */
     double          scroll, content_total_h;
+    isc_table       iscroll;     /* offsets of its scroll containers */
     int             config_page; /* shows the settings panel */
     ui_input_state *inputs; size_t input_count; int focused_input;
     ui_image       *images; size_t image_count;
@@ -449,7 +474,11 @@ typedef struct browser_window {
     wxs_store *webext;  /* the user's WebExtensions, read-only (spec/webext.md); replaced by ext_reload */
     wxs_store **webext_retired;   /* stores replaced by ext_reload: loads and frames may still read them, */
     size_t      n_webext_retired; /* so they live until the window closes (spec/ext_install.md) */
+    int        ext_hops;  /* webRequest redirects of the navigation in flight (WR_MAX_REDIRECTS) */
     xh_group  *xhosts;  /* their backgrounds, one thread + worker each (spec/ext_background.md) */
+    il_loader *icon_loader; /* icons of the extensions' buttons (gui/bui_action.c) */
+    imc_cache *icons;
+    xj_table  *xinj;    /* executeScript waiting for its windows (spec/ext_inject.md) */
     xm_router *xmr;     /* runtime messages in flight between pages and backgrounds */
     xa_state  *xapi;    /* storage, registrations, rulesets: the APIs that outlive a worker */
     uint64_t   xp_dirty;      /* extensions whose storage.local/sync changed since the last save */
@@ -469,6 +498,14 @@ typedef struct browser_window {
      int       dragging_scroll;  /* the scrollbar thumb is being dragged */
     double    scroll_grab_dy;   /* pointer offset within the thumb at drag start */
     int       pending_g;        /* a 'g' was pressed; a second one scrolls to the top (vim gg) */
+    /* Scroll containers inside the page (spec/inner_scroll.md): their offsets, the page they belong
+     * to, and the one in motion. */
+    isc_table   iscroll;
+    uint64_t    iscroll_page_ms;
+    sms_state   iscroll_anim;
+    dom_node_id iscroll_node;
+    int         iscroll_drag;    /* its thumb is held, iscroll_grab below its top */
+    double      iscroll_grab;
     sms_state sscroll;          /* animated page scroll (spec/smooth_scroll.md) */
     int       smooth_off;       /* the setting, or FREEDOM_SMOOTH_SCROLL=0: wheel and keys jump instantly */
     /* The loaded URL's fragment still has to be scrolled to: the window had no surface
@@ -494,6 +531,14 @@ typedef struct browser_window {
      * ticks per page load (anti battery-drain; the shared per-page JS budget
      * bounds the work itself). js_tick_due_ms 0 = no tick pending. */
 
+    struct text_sel *tsel;    /* the selected text of the page (bui_textsel.c), or NULL */
+    struct sel_menu *sel;     /* the open list of a <select> (bui_select.c), or NULL */
+    struct page_menu *pmenu;  /* the open right-click menu, or one the page may still refuse (bui_pagemenu.c) */
+    uint64_t    press_ms;     /* the last press of the left button on the page, and where: a second one */
+    double      press_x, press_y;                       /* soon and near makes a double click */
+    int         press_twice;
+    dom_node_id pm_node;      /* the element the right button went down on */
+    int         sel_release;  /* the press now down was that list's: so is its release */
     int         menu_open;     /* the options (gear) panel is showing */
     const char *hover_href;    /* link target under the pointer (aliases doc), or NULL */
     double      ls_zone[3];    /* link status strip, left placement (left, top, right) */
@@ -600,6 +645,7 @@ typedef struct browser_window {
     char     sel_mime[64];      /* committed selection's preferred text mime */
     char     incoming_mime[64]; /* preferred text mime while scanning the incoming offer */
     struct wl_data_source *copy_source; /* our active copy offer, or NULL */
+    uint64_t activation_ms;             /* last press or key the user gave to page content */
     char    *copy_text;                 /* text exposed for copy (owned) */
     uint32_t last_serial;               /* latest input-event serial, for set_selection */
 
@@ -745,7 +791,8 @@ typedef struct browser_window {
     int        fip_trunc;
     uint64_t   fip_gen;      /* lc_gen the hits were computed for */
     uint64_t   fip_serial;   /* doc_serial they were computed for */
-    int        fip_painting; /* 1 only while the on-screen painter runs */
+    struct { int down, unit, clicks; size_t a, b; double x, y; uint64_t ms; } fld;   /* a press in a field */
+    int        fip_painting; /* 1 only while the on-screen painter runs: matches and selection show */
     chl_find_part fip_hot;
     /* Site identity panel (spec/site_panel.md), anchored to the badge. */
     int    site_panel_open;
@@ -819,6 +866,12 @@ typedef struct gui_sub_prep {
     char       own[5][512];        /* what cfg points at: the window may change it meanwhile */
     char       from[RQM_REFERER_MAX]; /* cfg.referrer_url: the document that asks */
     const wxs_store *wx;           /* the extensions' network rules (read-only after load) */
+    uint32_t   tab;                /* the tab that asks (0 none), for webRequest */
+    browser_window *w;             /* whose lists judge a redirect, while *alive (NULL: the window's life) */
+    const int *alive;
+    int        trusted;            /* a page on allow.conf and js.conf asks */
+    int        to_get;             /* out: an extension sent it elsewhere after it had become a GET */
+    int        ext;                /* 1 + the extension that asks the network, 0 = a page */
     char       ext_top[2048];      /* an extension page asks (spec/ext_pages.md): served from its package */
     char       ext_url[2048];
 } gui_sub_prep;
@@ -830,7 +883,10 @@ typedef struct gui_net_ctx {
     browser_window *w;
     char           *top;
     int             trusted, top_allowed;
+    uint32_t        uid;           /* the tab whose page it is */
     int             alive;
+    int           (*stop)(void *);   /* an extension background's: polled while it waits */
+    void           *stop_ctx;
 } gui_net_ctx;
 
 /* Outcome of the pre-fetch gates shared by GET (do_load) and POST (do_submit_post).
@@ -881,6 +937,11 @@ typedef struct fetch_job {
     char     *html;              /* response body (owned), or NULL */
     size_t    html_len;
     long      http_code;
+    uint32_t  tab;               /* in: the tab that navigates */
+    browser_window *win;         /* in: only for net_host_refused */
+    const wxs_store *wx;         /* in: the installed extensions (never freed while the window lives) */
+    char     *ext_block;         /* id of the extension whose webRequest cancelled it (owned) */
+    char     *ext_to;            /* where an extension's webRequest sends it instead (owned) */
     char     *location;          /* POST redirect target (owned), or NULL */
     char     *resp_ctype;        /* response Content-Type (owned), or NULL */
     char         *resp_disp;     /* response Content-Disposition (owned, hostile), or NULL */
@@ -891,6 +952,9 @@ typedef struct fetch_job {
     pgl_fonts       *fonts;      /* its web fonts, downloaded */
     pv_view         *preview;    /* the document before its scripts (first paint) */
     char            *preview_title;
+    int              save;       /* bytes the user asked to keep: written to disk, never shown */
+    int              panel;      /* an extension popup's load, with its fonts (gui/bui_popup.c) */
+    gui_net_ctx     *font_ctx;   /* owned: what its fonts are read through */
 } fetch_job;
 
 /* Cap on consecutive JS-driven navigations (location.href=) without a settling page,

@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFiltjr":"||ads.test^","initiatorDom":"allowAllRequests"},"condition":{"urlFilter":"|htxtensionPast/","resourceTypes":["main_frame"]}},{"i":{"requestDomains":[]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|htxtensionPast/","resourceTypes":["main_frame"]}},{"ie":4,"action":{"type":"redirect","redirect":{"extensio]Path":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
-https://x.ads.
-https://x.ads.tests://a.test/p
-

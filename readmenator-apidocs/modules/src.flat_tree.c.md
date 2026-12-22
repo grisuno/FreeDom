@@ -81,7 +81,7 @@ Returns the undo record, NULL when nothing moved (no shadow root, or out of memo
 
 **Returns:** `ft_moves *`
 
-> **Inherited:** Documentation from [`ft_project`](#ft_project) (include/flat_tree.h:40).
+> **Inherited:** Documentation from [`ft_project`](#ft_project) (include/flat_tree.h:48).
 
 *Calls:* [`ft_is_top`](include.flat_tree.h.md#ft_is_top), [`ft_restore`](#ft_restore)
 
@@ -107,7 +107,7 @@ NULL is a no-op.
 |---|---|---|---|
 | `r` | `ft_moves *` |  |  |
 
-> **Inherited:** Documentation from [`ft_restore`](#ft_restore) (include/flat_tree.h:43).
+> **Inherited:** Documentation from [`ft_restore`](#ft_restore) (include/flat_tree.h:51).
 
 *Called by:* [`ft_project`](#ft_project)
 

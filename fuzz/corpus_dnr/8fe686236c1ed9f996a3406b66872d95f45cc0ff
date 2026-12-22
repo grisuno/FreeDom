@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["est"],"domainType":"thirdParty"}},{"id":2,"priori":{"type":"allow"},"condition":{"requestDomains":["x.adsme"]}},{"id":4,"action":{"type":"rejs|"}}]
-https://x.ads.teds.test/lib1.js?q
-https://a.test/p
-

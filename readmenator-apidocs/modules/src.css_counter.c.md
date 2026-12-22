@@ -1,12 +1,12 @@
 # `src/css_counter.c`
 
-> Source: [src/css_counter.c:1](../../src/css_counter.c#L1) | language `c` | coverage 28.6% | [API index](../index.md)
+> Source: [src/css_counter.c:1](../../src/css_counter.c#L1) | language `c` | coverage 36.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`sink`](#sink), [`cnt_inst`](#cnt_inst), [`cnt_state`](#cnt_state)
-- **Functions:** [`cnt_hash`](#cnt_hash), [`cnt_parse_decls`](#cnt_parse_decls), [`cnt_format`](#cnt_format), [`cnt_is_marker`](#cnt_is_marker), [`cnt_parse_content`](#cnt_parse_content), [`cnt_state_new`](#cnt_state_new), [`cnt_state_free`](#cnt_state_free), [`cnt_reset`](#cnt_reset), [`cnt_increment`](#cnt_increment), [`cnt_set`](#cnt_set), [`cnt_leave`](#cnt_leave), [`cnt_resolve`](#cnt_resolve)
-- **Macros:** [`CNT_SEQ_MARK`](#cnt_seq_mark), [`CNT_ITEM_END`](#cnt_item_end), [`CNT_FIELD_SEP`](#cnt_field_sep), [`CNT_VALUE_LIMIT`](#cnt_value_limit), [`CNT_STR_MAX`](#cnt_str_max)
+- **Functions:** [`cnt_hash`](#cnt_hash), [`cnt_parse_decls`](#cnt_parse_decls), [`cnt_format`](#cnt_format), [`cnt_is_marker`](#cnt_is_marker), [`cnt_parse_content`](#cnt_parse_content), [`cnt_state_new`](#cnt_state_new), [`cnt_state_free`](#cnt_state_free), [`cnt_reset`](#cnt_reset), [`cnt_increment`](#cnt_increment), [`cnt_set`](#cnt_set), [`cnt_leave`](#cnt_leave), [`cnt_parse_quotes`](#cnt_parse_quotes), [`cnt_quotes`](#cnt_quotes), [`cnt_resolve`](#cnt_resolve)
+- **Macros:** [`CNT_SEQ_MARK`](#cnt_seq_mark), [`CNT_ITEM_END`](#cnt_item_end), [`CNT_FIELD_SEP`](#cnt_field_sep), [`CNT_VALUE_LIMIT`](#cnt_value_limit), [`CNT_STR_MAX`](#cnt_str_max), [`QS`](#qs), [`Q_D`](#q_d), [`Q_S`](#q_s), [`Q_G`](#q_g), [`Q_A`](#q_a), [`Q_LD`](#q_ld), [`Q_LS`](#q_ls), [`Q_L9`](#q_l9), [`Q_9D`](#q_9d), [`Q_9S`](#q_9s)
 
 ## Type Diagram
 
@@ -34,17 +34,19 @@ flowchart LR
     n_src_css_counter_c__cnt_is_marker(["cnt_is_marker"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_src_css_nest_c__put_357["css_nest.put"]
+    n_src_css_nest_c__put_358["css_nest.put"]
     n_src_css_counter_c__cnt_parse_content(["cnt_parse_content"])
+    n_src_css_counter_c__cnt_quotes(["cnt_quotes"])
     n_src_css_counter_c__cnt_parse_decls --> n_src_css_counter_c__cnt_hash
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_format
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_hash
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_is_marker
     n_src_css_counter_c__cnt_parse_decls -.-> n_src_css_color_c__strncmp
     n_src_css_counter_c__cnt_parse_decls -.-> n_src_wamr_glue_c__memcpy
-    n_src_css_counter_c__cnt_format -.-> n_src_css_nest_c__put_357
+    n_src_css_counter_c__cnt_format -.-> n_src_css_nest_c__put_358
     n_src_css_counter_c__cnt_is_marker -.-> n_src_css_color_c__strncmp
     n_src_css_counter_c__cnt_parse_content -.-> n_src_wamr_glue_c__memcpy
+    n_src_css_counter_c__cnt_quotes -.-> n_src_wamr_glue_c__memcpy
     n_src_css_counter_c__cnt_resolve -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -66,7 +68,7 @@ typedef struct { char *o; size_t n, cap; int bad; } sink;
 
 ### `cnt_inst`
 
-`struct` | [src/css_counter.c:359](../../src/css_counter.c#L359)
+`struct` | [src/css_counter.c:375](../../src/css_counter.c#L375)
 
 ```c
 typedef struct { unsigned name; int value; int depth; } cnt_inst;
@@ -78,7 +80,7 @@ typedef struct { unsigned name; int value; int depth; } cnt_inst;
 
 ### `cnt_state`
 
-`struct` | [src/css_counter.c:361](../../src/css_counter.c#L361)
+`struct` | [src/css_counter.c:377](../../src/css_counter.c#L377)
 
 ```c
 struct cnt_state
@@ -111,7 +113,7 @@ Never 0.
 
 **Returns:** `unsigned`
 
-> **Inherited:** Documentation from [`cnt_hash`](#cnt_hash) (include/css_counter.h:34).
+> **Inherited:** Documentation from [`cnt_hash`](#cnt_hash) (include/css_counter.h:35).
 
 *Called by:* [`cnt_parse_decls`](#cnt_parse_decls), [`cnt_resolve`](#cnt_resolve)
 
@@ -168,7 +170,7 @@ Returns the length written; always NUL-terminated when cap > 0.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`cnt_format`](#cnt_format) (include/css_counter.h:49).
+> **Inherited:** Documentation from [`cnt_format`](#cnt_format) (include/css_counter.h:54).
 
 *Calls:* [`put`](src.css_nest.c.md#put)
 
@@ -204,15 +206,15 @@ int cnt_is_marker(const char *s)
 
 ### `cnt_parse_content`
 
-`function` | [src/css_counter.c:286](../../src/css_counter.c#L286)
+`function` | [src/css_counter.c:299](../../src/css_counter.c#L299)
 
 ```c
 int cnt_parse_content(const char *val, char *out, size_t cap)
 ```
 
-Parses a `content` value that uses counter()/counters().
+Parses a `content` value that uses counter()/counters() or a quote keyword.
 
-Writes a marker into `out` and returns 1; returns 0 when the value has no counter function (not this module's), -1 when it is malformed or does not fit in `cap`.
+Writes a marker into [`out`](src.web_request.c.md#out) and returns 1; returns 0 when the value has neither (not this module's), -1 when it is malformed or does not fit in `cap`.
 
 **Parameters**
 
@@ -224,7 +226,7 @@ Writes a marker into `out` and returns 1; returns 0 when the value has no counte
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`cnt_parse_content`](#cnt_parse_content) (include/css_counter.h:44).
+> **Inherited:** Documentation from [`cnt_parse_content`](#cnt_parse_content) (include/css_counter.h:49).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -234,7 +236,7 @@ Writes a marker into `out` and returns 1; returns 0 when the value has no counte
 
 ### `cnt_state_new`
 
-`function` | [src/css_counter.c:366](../../src/css_counter.c#L366)
+`function` | [src/css_counter.c:384](../../src/css_counter.c#L384)
 
 ```c
 cnt_state *cnt_state_new(void)
@@ -248,7 +250,7 @@ cnt_state *cnt_state_new(void)
 
 ### `cnt_state_free`
 
-`function` | [src/css_counter.c:367](../../src/css_counter.c#L367)
+`function` | [src/css_counter.c:385](../../src/css_counter.c#L385)
 
 ```c
 void cnt_state_free(cnt_state *s)
@@ -266,7 +268,7 @@ void cnt_state_free(cnt_state *s)
 
 ### `cnt_reset`
 
-`function` | [src/css_counter.c:379](../../src/css_counter.c#L379)
+`function` | [src/css_counter.c:397](../../src/css_counter.c#L397)
 
 ```c
 void cnt_reset(cnt_state *s, int depth, const cnt_decl *d, int n)
@@ -283,7 +285,7 @@ An element at tree depth [`depth`](src.tab_child_ev.c.md#depth) runs these in or
 | `d` | `cnt_decl *` |  |  |
 | `n` | `int` |  |  |
 
-> **Inherited:** Documentation from [`cnt_reset`](#cnt_reset) (include/css_counter.h:58).
+> **Inherited:** Documentation from [`cnt_reset`](#cnt_reset) (include/css_counter.h:63).
 
 ---
 
@@ -291,7 +293,7 @@ An element at tree depth [`depth`](src.tab_child_ev.c.md#depth) runs these in or
 
 ### `cnt_increment`
 
-`function` | [src/css_counter.c:392](../../src/css_counter.c#L392)
+`function` | [src/css_counter.c:410](../../src/css_counter.c#L410)
 
 ```c
 void cnt_increment(cnt_state *s, int depth, const cnt_decl *d, int n)
@@ -312,7 +314,7 @@ void cnt_increment(cnt_state *s, int depth, const cnt_decl *d, int n)
 
 ### `cnt_set`
 
-`function` | [src/css_counter.c:407](../../src/css_counter.c#L407)
+`function` | [src/css_counter.c:425](../../src/css_counter.c#L425)
 
 ```c
 void cnt_set(cnt_state *s, int depth, const cnt_decl *d, int n)
@@ -333,7 +335,7 @@ void cnt_set(cnt_state *s, int depth, const cnt_decl *d, int n)
 
 ### `cnt_leave`
 
-`function` | [src/css_counter.c:421](../../src/css_counter.c#L421)
+`function` | [src/css_counter.c:439](../../src/css_counter.c#L439)
 
 ```c
 void cnt_leave(cnt_state *s, int depth)
@@ -348,7 +350,64 @@ The children of an element have all been walked: drop what they created (instanc
 | `s` | `cnt_state *` |  |  |
 | `depth` | `int` |  |  |
 
-> **Inherited:** Documentation from [`cnt_leave`](#cnt_leave) (include/css_counter.h:63).
+> **Inherited:** Documentation from [`cnt_leave`](#cnt_leave) (include/css_counter.h:68).
+
+---
+
+<a id="cnt_parse_quotes"></a>
+
+### `cnt_parse_quotes`
+
+`function` | [src/css_counter.c:444](../../src/css_counter.c#L444)
+
+```c
+int cnt_parse_quotes(const char *val, char *out, size_t cap)
+```
+
+Normalizes a `quotes` value into [`out`](src.web_request.c.md#out): "n" (none), "a" (auto) or 'l' followed by the strings, each closed by a separator.
+
+Returns 0, or -1 when invalid or longer than `cap`.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`cnt_parse_quotes`](#cnt_parse_quotes) (include/css_counter.h:44).
+
+---
+
+<a id="cnt_quotes"></a>
+
+### `cnt_quotes`
+
+`function` | [src/css_counter.c:505](../../src/css_counter.c#L505)
+
+```c
+void cnt_quotes(cnt_state *s, const char *quotes, const char *lang, size_t lang_len)
+```
+
+The quotation marks the next cnt_resolve writes: a normalized `quotes` value (NULL or "" is auto) and, for auto, the language they follow (NULL when unknown).
+
+Both are copied.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `cnt_state *` |  |  |
+| `quotes` | `char *` |  |  |
+| `lang` | `char *` |  |  |
+| `lang_len` | `size_t` |  |  |
+
+> **Inherited:** Documentation from [`cnt_quotes`](#cnt_quotes) (include/css_counter.h:75).
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -356,13 +415,13 @@ The children of an element have all been walked: drop what they created (instanc
 
 ### `cnt_resolve`
 
-`function` | [src/css_counter.c:426](../../src/css_counter.c#L426)
+`function` | [src/css_counter.c:527](../../src/css_counter.c#L527)
 
 ```c
-size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx, char *out, size_t cap)
+size_t cnt_resolve(cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx, char *out, size_t cap)
 ```
 
-Expands a marker against the live state.
+Expands a marker against the live state, moving its quote depth.
 
 A string that is not a marker is copied verbatim. Returns the length written, NUL-terminated, never beyond `cap`.
 
@@ -379,7 +438,7 @@ A string that is not a marker is copied verbatim. Returns the length written, NU
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`cnt_resolve`](#cnt_resolve) (include/css_counter.h:70).
+> **Inherited:** Documentation from [`cnt_resolve`](#cnt_resolve) (include/css_counter.h:79).
 
 *Calls:* [`cnt_format`](#cnt_format), [`cnt_hash`](#cnt_hash), [`cnt_is_marker`](#cnt_is_marker), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -443,6 +502,134 @@ A string that is not a marker is copied verbatim. Returns the length written, NU
 
 ```c
 #define CNT_STR_MAX
+```
+
+---
+
+<a id="qs"></a>
+
+### `QS`
+
+`macro` | [src/css_counter.c:469](../../src/css_counter.c#L469)
+
+```c
+#define QS
+```
+
+---
+
+<a id="q_d"></a>
+
+### `Q_D`
+
+`macro` | [src/css_counter.c:470](../../src/css_counter.c#L470)
+
+```c
+#define Q_D
+```
+
+---
+
+<a id="q_s"></a>
+
+### `Q_S`
+
+`macro` | [src/css_counter.c:471](../../src/css_counter.c#L471)
+
+```c
+#define Q_S
+```
+
+double, high 6-9
+
+---
+
+<a id="q_g"></a>
+
+### `Q_G`
+
+`macro` | [src/css_counter.c:472](../../src/css_counter.c#L472)
+
+```c
+#define Q_G
+```
+
+---
+
+<a id="q_a"></a>
+
+### `Q_A`
+
+`macro` | [src/css_counter.c:473](../../src/css_counter.c#L473)
+
+```c
+#define Q_A
+```
+
+guillemets
+
+---
+
+<a id="q_ld"></a>
+
+### `Q_LD`
+
+`macro` | [src/css_counter.c:474](../../src/css_counter.c#L474)
+
+```c
+#define Q_LD
+```
+
+---
+
+<a id="q_ls"></a>
+
+### `Q_LS`
+
+`macro` | [src/css_counter.c:475](../../src/css_counter.c#L475)
+
+```c
+#define Q_LS
+```
+
+low 9, high 6
+
+---
+
+<a id="q_l9"></a>
+
+### `Q_L9`
+
+`macro` | [src/css_counter.c:476](../../src/css_counter.c#L476)
+
+```c
+#define Q_L9
+```
+
+---
+
+<a id="q_9d"></a>
+
+### `Q_9D`
+
+`macro` | [src/css_counter.c:477](../../src/css_counter.c#L477)
+
+```c
+#define Q_9D
+```
+
+low 9, high 9
+
+---
+
+<a id="q_9s"></a>
+
+### `Q_9S`
+
+`macro` | [src/css_counter.c:478](../../src/css_counter.c#L478)
+
+```c
+#define Q_9S
 ```
 
 ---

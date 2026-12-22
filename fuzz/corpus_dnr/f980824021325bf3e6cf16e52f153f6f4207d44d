@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||a.dstest^","initiatorDomains":["a.test"],"domainTyper":"|https:js|"}}]
-https://x.test/lib1.js?q
-https://a.test/p
-

@@ -70,27 +70,34 @@ static const char JT_IO_SHIM[] =
     "    a=a.map(function(x){ x=Number(x); return (x>=0&&x<=1)?x:0; }); a.sort(function(x,y){ return x-y; }); return a; }"
     "  function IO(cb,o){ if(typeof cb!=='function') throw new TypeError('IntersectionObserver: callback required');"
     "    this._cb=cb; this._m=margins(o); this._t=thresholds(o); this._e=[]; this._q=[];"
-    "    this.root=null; this.rootMargin=(o&&typeof o.rootMargin==='string')?o.rootMargin:'0px 0px 0px 0px';"
+    "    this.root=(o&&o.root)||null; this._r=(o&&o.root&&o.root.nodeType===1)?o.root._h:0; this.rootMargin=(o&&typeof o.rootMargin==='string')?o.rootMargin:'0px 0px 0px 0px';"
     "    this.thresholds=this._t.slice(); }"
     /* A percentage margin is of the root's own axis (IntersectionObserver 3.1). */
     "  function mpx(x,base){ return typeof x==='number'?x:x.pct*base; }"
-    "  function measure(io,en,v){ var r=__dom.rect(en.el._h); if(!r) return null;"
-    "    var L=v[0]-mpx(io._m[3],v[2]), T=v[1]-mpx(io._m[0],v[3]),"
-    "      R=v[0]+v[2]+mpx(io._m[1],v[2]), B=v[1]+v[3]+mpx(io._m[2],v[3]);"
-    "    var il=Math.max(L,r[0]), it=Math.max(T,r[1]), ir=Math.min(R,r[0]+r[2]), ib=Math.min(B,r[1]+r[3]);"
+    /* The root's rect: the viewport or, for an element root, its own box (3.2.7). */
+    "  function rootOf(io,v){ return (io._r&&__dom.rect(io._r))||v; }"
+    /* What the scroll containers between target and root leave of it (3.2.8, "clip"). */
+    "  function clipped(h,root,c){ for(var p=__dom.parent(h),n=0;p&&p!==root&&n<4096;p=__dom.parent(p),n++){"
+    "      var s=__dom.rect(p); if(!s||!s[7]) continue;"
+    "      c[0]=Math.max(c[0],s[0]); c[1]=Math.max(c[1],s[1]); c[2]=Math.min(c[2],s[0]+s[2]); c[3]=Math.min(c[3],s[1]+s[3]); } }"
+    "  function measure(io,en,v,any){ var r=__dom.rect(en.el._h); if(!r) return null; var q=rootOf(io,v);"
+    "    var L=q[0]-mpx(io._m[3],q[2]), T=q[1]-mpx(io._m[0],q[3]),"
+    "      R=q[0]+q[2]+mpx(io._m[1],q[2]), B=q[1]+q[3]+mpx(io._m[2],q[3]);"
+    "    var c=[r[0],r[1],r[0]+r[2],r[1]+r[3]]; if(any) clipped(en.el._h,io._r,c);"
+    "    var il=Math.max(L,c[0]), it=Math.max(T,c[1]), ir=Math.min(R,c[2]), ib=Math.min(B,c[3]);"
     "    var touch=(ir>=il&&ib>=it), area=Math.max(0,ir-il)*Math.max(0,ib-it), full=r[2]*r[3];"
     "    var ratio=full>0?area/full:(touch?1:0), st=0;"
     "    if(touch){ st=1; for(var i=0;i<io._t.length;i++) if(ratio>=io._t[i]&&(io._t[i]>0?area>0:true)) st=i+1; }"
     "    return {st:st,ratio:touch?ratio:0,r:r,il:il,it:it,ir:ir,ib:ib,vx:v[0],vy:v[1]}; }"
     "  function box(x,y,w,h){ return new g.DOMRectReadOnly(x,y,w,h); }"
     "  function now(){ return g.performance?g.performance.now():0; }"
-    "  function entryOf(io,en,m,v){ var r=m.r;"
+    "  function entryOf(io,en,m,v){ var r=m.r, q=rootOf(io,v), qx=q===v?0:q[0]-v[0], qy=q===v?0:q[1]-v[1];"
     "    return g.__idlNew('IntersectionObserverEntry',{target:en.el,time:now(),isIntersecting:m.st>0,intersectionRatio:m.ratio,"
     "      boundingClientRect:box(r[0]-v[0],r[1]-v[1],r[2],r[3]),"
     "      intersectionRect:m.st>0?box(m.il-v[0],m.it-v[1],Math.max(0,m.ir-m.il),Math.max(0,m.ib-m.it)):box(0,0,0,0),"
-    "      rootBounds:box(-mpx(io._m[3],v[2]),-mpx(io._m[0],v[3]),v[2]+mpx(io._m[3],v[2])+mpx(io._m[1],v[2]),v[3]+mpx(io._m[0],v[3])+mpx(io._m[2],v[3]))}); }"
-    "  function evalIO(io,v){ var out=[];"
-    "    for(var i=0;i<io._e.length;i++){ var en=io._e[i], m=measure(io,en,v);"
+    "      rootBounds:box(qx-mpx(io._m[3],q[2]),qy-mpx(io._m[0],q[3]),q[2]+mpx(io._m[3],q[2])+mpx(io._m[1],q[2]),q[3]+mpx(io._m[0],q[3])+mpx(io._m[2],q[3]))}); }"
+    "  function evalIO(io,v,any){ var out=[];"
+    "    for(var i=0;i<io._e.length;i++){ var en=io._e[i], m=measure(io,en,v,any);"
     "      if(m===null) continue; if(m.st!==en.st){ en.st=m.st; out.push(entryOf(io,en,m,v)); } }"
     "    if(out.length){ try{ io._cb.call(io,out,io); }catch(e){ try{ console.error(e); }catch(e2){} } } }"
     /* The frame after observe() reports the first entry even when the layout never moves again. */
@@ -104,13 +111,19 @@ static const char JT_IO_SHIM[] =
     "  IO.prototype.unobserve=function(el){ this._e=this._e.filter(function(e){ return e.el!==el; }); };"
     "  IO.prototype.disconnect=function(){ this._e=[]; var i=live.indexOf(this); if(i>=0) live.splice(i,1); };"
     "  IO.prototype.takeRecords=function(){ return []; };"
-    "  g.IntersectionObserver=IO;"
+    "  g.IntersectionObserver=IO; var tops={};"
+    "  function tellScroll(h){ try{ var e=g.__wrap(h); if(e) e.dispatchEvent(new g.Event('scroll')); }catch(x){ try{ console.error(x); }catch(y){} } }"
     "  g.__ioTick=function(){ var v=__dom.viewport(); if(!v) return;"
     "    if(lastY!==null&&(v[0]!==lastX||v[1]!==lastY)){ try{ if(typeof g.Event==='function')"
     "      g.dispatchEvent(new g.Event('scroll')); }catch(e){} }"
     "    lastX=v[0]; lastY=v[1];"
+    /* CSSOM View 13.2: a container that moved hears 'scroll', which does not bubble. */
+    "    var sc=__dom.scrollers(), was=tops, seen={}; tops={}; if(g.__innerSettled) g.__innerSettled();"
+    "    for(var k=0;k<sc.length;k+=2) tops[sc[k]]=seen[sc[k]]=sc[k+1];"
+    "    for(var m in seen) if((was[m]||0)!==seen[m]) tellScroll(+m);"
+    "    for(var u in was) if(was[u]&&seen[u]===undefined) tellScroll(+u);"
     "    if(v[2]!==vw||v[3]!==vh){ vw=v[2]; vh=v[3]; try{ g.dispatchEvent(new g.Event('resize')); }catch(e){} }"
-    "    var snap=live.slice(); for(var i=0;i<snap.length;i++) evalIO(snap[i],v);"
+    "    var snap=live.slice(); for(var i=0;i<snap.length;i++) evalIO(snap[i],v,sc.length>0);"
     "    var rs=rlive.slice(); for(var j=0;j<rs.length;j++) evalRO(rs[j]); };"
     /* ResizeObserver: border-box size from the laid-out rect; the last reported size starts
      * at 0x0 (a zero-size target never fires, per the spec). */
@@ -411,7 +424,7 @@ size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap) {
             size_t n = 0;
             const char *str = NULL;
             if (JS_ToInt32(jsctx, &kind, kv) == 0 && JS_ToInt32(jsctx, &id, iv) == 0
-                && kind >= JT_WS_OPEN && kind <= JT_WS_FORM_POST)
+                && ((kind >= JT_WS_OPEN && kind <= JT_WS_FORM_POST) || kind == JT_WS_CLIPBOARD))
                 str = JS_ToCStringLen(jsctx, &n, dv);
             if (str != NULL) {
                 size_t plen = 0;

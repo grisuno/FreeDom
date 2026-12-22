@@ -366,7 +366,7 @@ int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)
 
 ### `ct_expand_shadow`
 
-`function` | [src/css_text.c:358](../../src/css_text.c#L358)
+`function` | [src/css_text.c:359](../../src/css_text.c#L359)
 
 ```c
 int ct_expand_shadow(const char *val, css_decl *dst, int cap)

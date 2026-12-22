@@ -29,6 +29,16 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
             size_t len = cnt_resolve(st, marker, NULL, NULL, out, sizeof out);
             if (len >= sizeof out || out[len] != '\0') abort();
         }
+        char q[CNT_QUOTES_MAX];
+        if (cnt_parse_quotes(s, q, sizeof q) == 0) {
+            if (q[0] != 'n' && q[0] != 'a' && q[0] != 'l') abort();
+            cnt_quotes(st, q, s, strlen(s));
+            if (cnt_parse_content("open-quote no-open-quote close-quote close-quote close-quote", marker,
+                                  sizeof marker) != 1) abort();
+            char qo[CNT_QUOTES_MAX * 4];
+            size_t ql = cnt_resolve(st, marker, NULL, NULL, qo, sizeof qo);
+            if (ql >= sizeof qo || qo[ql] != '\0' || strchr(qo, '\x1f') != NULL) abort();
+        }
         cnt_leave(st, 0);
         cnt_state_free(st);
     }

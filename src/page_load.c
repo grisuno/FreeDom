@@ -44,7 +44,11 @@ static void css_sink(void *ctx, const char *url, const char *body, size_t len, c
     if (l->css.n >= PGL_CSS_MAX_SHEETS || len > PGL_CSS_MAX_BYTES - l->css.bytes) return;
     ln_result ln;
     const char *abs = "";
-    if (strncmp(url, "data:", 5) != 0) {
+    char own[URL_MAX_LEN];
+    if (url_is_extension(l->url)) {   /* an extension's page: a sheet of its own package */
+        if (url_resolve_extension(l->url, url, own, sizeof own) != URL_OK) return;
+        abs = own;
+    } else if (strncmp(url, "data:", 5) != 0) {
         if (ln_resolve(l->url, url, &ln) != LN_OK || ln.action != LN_NAVIGATE
             || ln.kind != LN_TARGET_HTTPS) return;
         abs = ln.target;

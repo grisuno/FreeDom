@@ -6,7 +6,8 @@ bui_border -- the four borders of a box (CSS Backgrounds 3 section 5).
 
 ## Contents
 
-- **Functions:** [`border_default_color`](#border_default_color), [`set_rgb`](#set_rgb), [`paint_box_borders`](#paint_box_borders), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash)
+- **Functions:** [`border_default_color`](#border_default_color), [`paint_box_borders`](#paint_box_borders), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash)
+- **Macros:** [`BEVEL_BLACK`](#bevel_black)
 
 ## Call Graph
 
@@ -17,9 +18,9 @@ flowchart LR
     n_gui_bui_border_c__paint_box_borders(["paint_box_borders"])
     n_gui_bui_border_c__border_default_color(["border_default_color"])
     n_gui_bui_border_c__cairo_set_dash(["cairo_set_dash"])
-    n_gui_bui_border_c__cairo_set_dash_135(["cairo_set_dash"])
-    n_gui_bui_border_c__cairo_set_dash_181(["cairo_set_dash"])
-    n_gui_bui_border_c__cairo_set_dash_184(["cairo_set_dash"])
+    n_gui_bui_border_c__cairo_set_dash_142(["cairo_set_dash"])
+    n_gui_bui_border_c__cairo_set_dash_188(["cairo_set_dash"])
+    n_gui_bui_border_c__cairo_set_dash_191(["cairo_set_dash"])
     n_gui_bui_shared_h__box_edge_px["bui_shared.box_edge_px"]
     n_gui_bui_shared_h__box_line_visible["bui_shared.box_line_visible"]
     n_gui_bui_shared_h__box_path["bui_shared.box_path"]
@@ -27,9 +28,9 @@ flowchart LR
     n_gui_bui_shared_h__set_packed_rgba["bui_shared.set_packed_rgba"]
     n_gui_bui_border_c__paint_box_borders --> n_gui_bui_border_c__border_default_color
     n_gui_bui_border_c__paint_box_borders --> n_gui_bui_border_c__cairo_set_dash
-    n_gui_bui_border_c__cairo_set_dash_135 --> n_gui_bui_border_c__cairo_set_dash
-    n_gui_bui_border_c__cairo_set_dash_181 --> n_gui_bui_border_c__cairo_set_dash
-    n_gui_bui_border_c__cairo_set_dash_184 --> n_gui_bui_border_c__cairo_set_dash
+    n_gui_bui_border_c__cairo_set_dash_142 --> n_gui_bui_border_c__cairo_set_dash
+    n_gui_bui_border_c__cairo_set_dash_188 --> n_gui_bui_border_c__cairo_set_dash
+    n_gui_bui_border_c__cairo_set_dash_191 --> n_gui_bui_border_c__cairo_set_dash
     n_gui_bui_border_c__paint_box_borders -.-> n_gui_bui_shared_h__box_edge_px
     n_gui_bui_border_c__paint_box_borders -.-> n_gui_bui_shared_h__box_line_visible
     n_gui_bui_border_c__paint_box_borders -.-> n_gui_bui_shared_h__box_path
@@ -59,31 +60,9 @@ The colour of a border or outline the author gave none and no ancestor gave a [`
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`border_default_color`](#border_default_color) (gui/bui_shared.h:472).
+> **Inherited:** Documentation from [`border_default_color`](#border_default_color) (gui/bui_shared.h:598).
 
 *Called by:* [`paint_box_borders`](#paint_box_borders)
-
----
-
-<a id="set_rgb"></a>
-
-### `set_rgb`
-
-`function` | [gui/bui_border.c:19](../../gui/bui_border.c#L19)
-
-```c
-set_rgb(cr, (ui_rgb)
-```
-
-0xRRGGBB author colour -> theme RGB
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `ui_rgb` |  |  |  |
-
-> **Inherited:** Documentation from [`set_rgb`](#set_rgb) (gui/browser_ui_internal.h:120).
 
 ---
 
@@ -91,7 +70,7 @@ set_rgb(cr, (ui_rgb)
 
 ### `paint_box_borders`
 
-`function` | [gui/bui_border.c:100](../../gui/bui_border.c#L100)
+`function` | [gui/bui_border.c:107](../../gui/bui_border.c#L107)
 
 ```c
 void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double w, double h, double rad, const double radius_c[4], const ui_theme *th)
@@ -119,7 +98,7 @@ void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double
 
 ### `cairo_set_dash`
 
-`function` | [gui/bui_border.c:132](../../gui/bui_border.c#L132)
+`function` | [gui/bui_border.c:139](../../gui/bui_border.c#L139)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -139,7 +118,7 @@ cairo_set_dash(cr, (double[])
 
 ### `cairo_set_dash`
 
-`function` | [gui/bui_border.c:135](../../gui/bui_border.c#L135)
+`function` | [gui/bui_border.c:142](../../gui/bui_border.c#L142)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -159,7 +138,7 @@ cairo_set_dash(cr, (double[])
 
 ### `cairo_set_dash`
 
-`function` | [gui/bui_border.c:181](../../gui/bui_border.c#L181)
+`function` | [gui/bui_border.c:188](../../gui/bui_border.c#L188)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -179,7 +158,7 @@ cairo_set_dash(cr, (double[])
 
 ### `cairo_set_dash`
 
-`function` | [gui/bui_border.c:184](../../gui/bui_border.c#L184)
+`function` | [gui/bui_border.c:191](../../gui/bui_border.c#L191)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -192,5 +171,21 @@ cairo_set_dash(cr, (double[])
 | `double` |  |  |  |
 
 *Calls:* [`cairo_set_dash`](#cairo_set_dash)
+
+---
+
+## Macros
+
+<a id="bevel_black"></a>
+
+### `BEVEL_BLACK`
+
+`macro` | [gui/bui_border.c:16](../../gui/bui_border.c#L16)
+
+```c
+#define BEVEL_BLACK
+```
+
+Channel value up to which a colour is black for a bevel: the theme's own text colour included.
 
 ---

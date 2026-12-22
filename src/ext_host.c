@@ -37,16 +37,37 @@ typedef struct xh_host {
     char            base[300];  /* moz-extension://<id>/ */
     const wxs_store *store;
     pthread_t       th;
+    size_t          nlog;      /* console lines already printed (the page's log only grows) */
     int             started;
     int             alive;     /* under g->mu */
     int             dead;      /* under g->mu: the thread ended */
+    int             loaded;    /* under g->mu: its document ran (or never will) */
     xh_msg          in[XH_MAX_INBOX];
     size_t          nin;       /* under g->mu */
 } xh_host;
 
+/* A network thread waiting for one answer; lives on its stack, linked under g->mu. */
+typedef struct xh_wait {
+    uint64_t        id;
+    uint16_t        ext;
+    int             done;
+    wr_verdict      v;
+    char           *url;
+    size_t          cap;
+    wr_event        ev;
+    const wr_request *r;
+    char           *ops;       /* HO_BLOCK_MAX: its header changes; NULL when the event takes none */
+    struct xh_wait *next;
+} xh_wait;
+
 struct xh_group {
+    xh_net          net;       /* immutable once started */
     pthread_mutex_t mu;
     pthread_cond_t  cv;
+    pthread_cond_t  acv;       /* CLOCK_MONOTONIC: an answer came, a background loaded or died */
+    wr_state       *wr;        /* under mu */
+    xh_wait        *waits;     /* under mu */
+    uint64_t        ask;       /* under mu: last question id */
     int             stop;
     int             verbose;   /* print every console line, not only errors */
     int             efd;
@@ -80,19 +101,44 @@ static void emit_locked(xh_group *g, uint16_t ext, const char *data, size_t len)
     (void)w;
 }
 
+/* A webRequest message of ext's background (under g->mu): a listener, or the answer to the one
+ * question with that id put to THIS extension. 1 when it was one (never routed further). */
+static int web_request_locked(xh_group *g, uint16_t ext, const char *d, size_t len) {
+    uint64_t id = 0;
+    const char *json = NULL;
+    size_t jl = 0;
+    if (wr_message(g->wr, ext, d, len)) return 1;
+    if (!wr_answer_id(d, len, &id, &json, &jl)) return 0;
+    for (xh_wait *w = g->waits; w != NULL; w = w->next)
+        if (w->id == id && w->ext == ext && !w->done) {
+            w->v = wr_answer(json, jl, w->url, w->cap);
+            if (w->v == WR_REDIRECT && w->ev == WR_BEFORE_HEADERS) w->v = WR_PASS;   /* too late for it, as Firefox */
+            if (w->ops != NULL && w->v == WR_PASS
+                && wr_answer_headers(json, jl, w->ev == WR_HEADERS_RECEIVED ? HO_RESPONSE : HO_REQUEST,
+                                     w->r->headers, w->ops, HO_BLOCK_MAX) != 0) w->v = WR_CANCEL;
+            w->done = 1;
+            pthread_cond_broadcast(&g->acv);
+            break;
+        }
+    return 1;
+}
+
 /* The page's extension messages go out; returns its next timer (-1: none), or 0 when the response
  * was full (JX_MAX_QUEUE messages or near JX_MAX_QUEUE_BYTES): the worker holds more, so the host
  * steps again at once instead of leaving them until the next event. */
 static int collect(xh_host *h, tab_page *p) {
     size_t nmsg = 0, bytes = 0;
-    for (size_t i = 0; i < fb_buffer_count(&p->console); ++i) {
+    size_t nc = fb_buffer_count(&p->console);
+    for (size_t i = h->nlog < nc ? h->nlog : (nc < h->nlog ? 0 : nc); i < nc; ++i) {
         const fb_entry *e = fb_buffer_at(&p->console, i);
         if (e->level == FB_ERROR || h->g->verbose) fprintf(stderr, "freedom: extension background %s: %s\n", h->base, e->text);
     }
+    if (nc > 0) h->nlog = nc;
     pthread_mutex_lock(&h->g->mu);
     for (size_t i = 0; i < p->nws; ++i)
         if (p->ws[i].kind == TAB_WS_EXT_MSG && p->ws[i].id == (int)h->ext) {
-            emit_locked(h->g, h->ext, p->ws[i].data, p->ws[i].len);
+            if (!web_request_locked(h->g, h->ext, p->ws[i].data, p->ws[i].len))
+                emit_locked(h->g, h->ext, p->ws[i].data, p->ws[i].len);
             ++nmsg;
             bytes += p->ws[i].len;
         }
@@ -103,26 +149,61 @@ static int collect(xh_host *h, tab_page *p) {
     return next;
 }
 
-/* The background's only window on anything outside it: its OWN package, read-only. A relative or
- * root-relative URL, or moz-extension://<its id>/path, is served from the package; every other
- * URL (any network, another extension) is refused, so the worker still has no network. */
-static int serve_package(void *ctx, const char *method, const char *url, const char *body, size_t body_len,
+/* The package path ref names in the document at doc (both without the origin): dot segments resolved
+ * (RFC 3986 5.2.4, never above the root), query and fragment dropped. 0, or -1. */
+static int package_path(const char *doc, const char *ref, char *out, size_t cap) {
+    size_t n = 0;
+    const char *slash = strrchr(doc, '/');
+    if (ref[0] != '/' && slash != NULL) {
+        n = (size_t)(slash - doc) + 1;
+        if (n >= cap) return -1;
+        memcpy(out, doc, n);
+    }
+    while (*ref == '/') ++ref;
+    size_t end = strcspn(ref, "?#");
+    for (size_t i = 0; i < end;) {
+        size_t l = strcspn(ref + i, "/?#");
+        int more = i + l < end;
+        if (l == 2 && memcmp(ref + i, "..", 2) == 0) {
+            if (n > 0) --n;
+            while (n > 0 && out[n - 1] != '/') --n;
+        } else if (l > 0 && !(l == 1 && ref[i] == '.')) {
+            if (l + (size_t)more >= cap - n) return -1;
+            memcpy(out + n, ref + i, l + (size_t)more);
+            n += l + (size_t)more;
+        }
+        i += l + (size_t)more;
+    }
+    if (n == 0 || n >= cap) return -1;
+    out[n] = '\0';
+    return 0;
+}
+
+static int group_stopping(void *g) {
+    pthread_mutex_lock(&((xh_group *)g)->mu);
+    int s = ((xh_group *)g)->stop;
+    pthread_mutex_unlock(&((xh_group *)g)->mu);
+    return s;
+}
+
+/* The background's only window on anything outside it. A relative or root-relative URL, or
+ * moz-extension://<its id>/path, is its OWN package, read-only; an https URL goes to the caller's
+ * network, which checks the host permissions; anything else (another extension) is refused. The
+ * worker itself never has a socket. */
+static int serve_background(void *ctx, const char *method, const char *url, const char *body, size_t body_len,
                          int *out_status, char **out_body, size_t *out_body_len, char **out_ctype) {
-    (void)body;
-    (void)body_len;
     xh_host *h = (xh_host *)ctx;
+    if (url != NULL && strncmp(url, "https://", 8) == 0 && h->g->net.fetch != NULL)
+        return h->g->net.fetch(h->g->net.ctx, h->url, group_stopping, h->g, method, url, body, body_len,
+                               out_status, out_body, out_body_len, out_ctype);
     if (url == NULL || (method != NULL && strcmp(method, "GET") != 0 && strcmp(method, "HEAD") != 0)) return -1;
     size_t bl = strlen(h->base);
     const char *path = NULL;
     if (strncmp(url, h->base, bl) == 0) path = url + bl;
     else if (strstr(url, "://") == NULL && strncmp(url, "//", 2) != 0 && strchr(url, ':') == NULL) path = url;
     if (path == NULL) return -1;
-    while (path[0] == '.' && path[1] == '/') path += 2;
     char clean[256];
-    size_t k = strcspn(path, "?#");
-    if (k == 0 || k >= sizeof clean) return -1;
-    memcpy(clean, path, k);
-    clean[k] = '\0';
+    if (package_path(path == url ? h->url + bl : "", path, clean, sizeof clean) != 0) return -1;
     size_t n = 0;
     char *b = wxs_read(h->store, h->ext, clean, &n);
     if (b == NULL) return -1;
@@ -146,13 +227,15 @@ static void *host_main(void *arg) {
     if (ok) {
         tab_set_extensions(t, h->bundle, h->blen);
         tab_set_net_allowed(t, 1);
-        tab_set_fetcher(t, serve_package, h);
+        tab_set_fetcher(t, serve_background, h);
         ok = tab_load_full(t, h->doc, h->dlen, h->url, 1, 0, 0, &p) == TAB_OK;
         if (ok) next = collect(h, &p);
     }
     uint64_t due = next >= 0 ? now_ms() + (uint64_t)next : 0, last = now_ms();
     pthread_mutex_lock(&g->mu);
     h->alive = ok;
+    h->loaded = 1;
+    pthread_cond_broadcast(&g->acv);
     while (ok && !g->stop) {
         if (h->nin == 0) {
             if (due == 0) pthread_cond_wait(&g->cv, &g->mu);
@@ -210,6 +293,8 @@ static void *host_main(void *arg) {
     }
     h->alive = 0;
     h->dead = 1;
+    wr_ext_gone(g->wr, h->ext);
+    pthread_cond_broadcast(&g->acv);
     for (size_t i = 0; i < h->nin; ++i) free(h->in[i].data);
     h->nin = 0;
     if (!g->stop) emit_locked(g, h->ext, NULL, 0);   /* gone: its askers are told */
@@ -218,16 +303,34 @@ static void *host_main(void *arg) {
     return NULL;
 }
 
-xh_group *xh_group_start(const wxs_store *s, int verbose) {
+xh_group *xh_group_start(const wxs_store *s, const xh_net *net, int verbose) {
     size_t n = wxs_count(s);
     if (n == 0) return NULL;
     xh_group *g = (xh_group *)calloc(1, sizeof *g);
     if (g == NULL) return NULL;
     g->verbose = verbose;
+    if (net != NULL) g->net = *net;
     g->efd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
     if (g->efd < 0 || pthread_mutex_init(&g->mu, NULL) != 0) { if (g->efd >= 0) close(g->efd); free(g); return NULL; }
     if (pthread_cond_init(&g->cv, NULL) != 0) { pthread_mutex_destroy(&g->mu); close(g->efd); free(g); return NULL; }
+    if (pthread_cond_init(&g->acv, NULL) != 0) {
+        pthread_cond_destroy(&g->cv);
+        pthread_mutex_destroy(&g->mu);
+        close(g->efd);
+        free(g);
+        return NULL;
+    }
+    pthread_condattr_t ca;
+    if (pthread_condattr_init(&ca) != 0) { xh_group_free(g); return NULL; }
+    (void)pthread_condattr_setclock(&ca, CLOCK_MONOTONIC);
+    (void)pthread_cond_destroy(&g->acv);
+    (void)pthread_cond_init(&g->acv, &ca);
+    (void)pthread_condattr_destroy(&ca);
+    if ((g->wr = wr_new()) == NULL) { xh_group_free(g); return NULL; }
     for (size_t i = 0; i < n && i < WX_MAX_EXTS && i <= 0xffff; ++i) {
+        size_t ml = 0;
+        const char *mj = wxs_manifest_json(s, i, &ml);
+        if (mj != NULL) (void)wr_set_ext(g->wr, (uint16_t)i, mj, ml);
         size_t bl = 0;
         uint8_t *b = wxs_bg_bundle(s, i, &bl);
         if (b == NULL) continue;
@@ -238,7 +341,7 @@ xh_group *xh_group_start(const wxs_store *s, int verbose) {
         h->bundle = b;
         h->blen = bl;
         const char *id = wxs_ext_id(s, i);
-        int r = snprintf(h->url, sizeof h->url, "moz-extension://%s/_generated_background_page.html", id ? id : "x");
+        int r = snprintf(h->url, sizeof h->url, "moz-extension://%s/%s", id ? id : "x", wxs_bg_path(s, i));
         int rb = snprintf(h->base, sizeof h->base, "moz-extension://%s/", id ? id : "x");
         if (r < 0 || (size_t)r >= sizeof h->url || rb < 0 || (size_t)rb >= sizeof h->base) { free(b); free(h); continue; }
         h->store = s;
@@ -269,19 +372,118 @@ int xh_group_has(const xh_group *g, uint16_t ext) {
     return a;
 }
 
-int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len) {
-    xh_host *h = host_of(g, ext);
-    if (h == NULL || data == NULL || len == (size_t)-1 || !h->started) return -1;
+static int post_locked(xh_host *h, const char *data, size_t len) {
+    if (!h->started || h->dead || h->g->stop || h->nin >= XH_MAX_INBOX || len == (size_t)-1) return -1;
     char *c = (char *)malloc(len + 1);
     if (c == NULL) return -1;
     memcpy(c, data, len);
     c[len] = '\0';
+    h->in[h->nin++] = (xh_msg){ c, len };
+    pthread_cond_broadcast(&h->g->cv);
+    return 0;
+}
+
+int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len) {
+    xh_host *h = host_of(g, ext);
+    if (h == NULL || data == NULL) return -1;
     pthread_mutex_lock(&g->mu);
-    int ok = h->nin < XH_MAX_INBOX && !h->dead && !g->stop;
-    if (ok) { h->in[h->nin++] = (xh_msg){ c, len }; pthread_cond_broadcast(&g->cv); }
+    int rc = post_locked(h, data, len);
     pthread_mutex_unlock(&g->mu);
-    if (!ok) free(c);
-    return ok ? 0 : -1;
+    return rc;
+}
+
+/* Waits on g->acv until dl (monotonic ms). 0 when the deadline passed. */
+static int wait_answer(xh_group *g, uint64_t dl) {
+    if (now_ms() >= dl) return 0;
+    struct timespec ts = { (time_t)(dl / 1000u), (long)(dl % 1000u) * 1000000L };
+    (void)pthread_cond_timedwait(&g->acv, &g->mu, &ts);
+    return 1;
+}
+
+/* One background's say on r (under g->mu, released while waiting). */
+static wr_verdict ask_locked(xh_host *h, wr_event ev, const wr_request *r, unsigned wait_ms, char *url, size_t cap, char *ops) {
+    xh_group *g = h->g;
+    uint64_t dl = now_ms() + wait_ms;
+    if (ev == WR_BEFORE_REQUEST && wr_may_block(g->wr, h->ext))
+        while (h->started && !h->loaded && !g->stop)
+            if (!wait_answer(g, dl)) return WR_PASS;
+    int block = 0;
+    size_t n = 0;
+    xh_wait w = { ++g->ask, h->ext, 0, WR_PASS, url, cap, ev, r, ops, NULL };
+    char *q = wr_question(g->wr, h->ext, ev, r, w.id, &block, &n);
+    if (q == NULL) return WR_PASS;
+    int rc = post_locked(h, q, n);
+    free(q);
+    if (!block) return WR_PASS;
+    if (rc != 0) return h->dead || g->stop ? WR_PASS : WR_CANCEL;   /* alive but flooded: fail closed */
+    w.next = g->waits;
+    g->waits = &w;
+    int late = 0;
+    while (!w.done && !h->dead && !g->stop && !late) late = !wait_answer(g, dl);
+    for (xh_wait **p = &g->waits; *p != NULL; p = &(*p)->next)
+        if (*p == &w) { *p = w.next; break; }
+    if (w.done) return w.v;
+    if (h->dead || g->stop) return WR_PASS;
+    fprintf(stderr, "freedom: extension background %s did not answer a request: cancelled\n", h->base);
+    return WR_CANCEL;
+}
+
+wr_verdict xh_web_request(xh_group *g, wr_event ev, wr_request *r, unsigned wait_ms, uint16_t *ext, char *url, size_t cap) {
+    if (url != NULL && cap > 0) url[0] = '\0';
+    if (r != NULL && r->ops != NULL && r->ops_cap > 0) r->ops[0] = '\0';   /* an answer of no edits, whatever returns early */
+    if (g == NULL || r == NULL || url == NULL || cap == 0) return WR_PASS;
+    wr_verdict out = WR_PASS;
+    int holds = ev == WR_BEFORE_REQUEST || ev == WR_BEFORE_HEADERS || ev == WR_HEADERS_RECEIVED;
+    int edits = r->ops != NULL && r->ops_cap > 0 && (ev == WR_BEFORE_HEADERS || ev == WR_HEADERS_RECEIVED);
+    char *u = (char *)malloc(cap), *ops = edits ? (char *)malloc(HO_BLOCK_MAX) : NULL;
+    if (edits) r->ops[0] = '\0';
+    if (u == NULL || (edits && ops == NULL)) { free(u); free(ops); return holds ? WR_CANCEL : WR_PASS; }
+    pthread_mutex_lock(&g->mu);
+    for (size_t i = 0; i < g->n && out != WR_CANCEL; ++i) {
+        u[0] = '\0';
+        if (ops != NULL) ops[0] = '\0';
+        wr_verdict v = ask_locked(g->h[i], ev, r, wait_ms, u, cap, ops);
+        if (v == WR_PASS && ops != NULL && ops[0] != '\0') ho_merge(r->ops, r->ops_cap, ops, 0);
+        if (v == WR_PASS || (v == WR_REDIRECT && out == WR_REDIRECT)) continue;
+        out = v;
+        if (ext != NULL) *ext = g->h[i]->ext;
+        if (v == WR_REDIRECT) memcpy(url, u, strlen(u) + 1);
+        else url[0] = '\0';
+    }
+    pthread_mutex_unlock(&g->mu);
+    free(u);
+    free(ops);
+    return out;
+}
+
+void xh_gate_set(xh_gate *t, xh_group *g) {
+    pthread_mutex_lock(&t->mu);
+    xh_group *old = t->g;
+    t->g = NULL;
+    if (old != NULL && t->users > 0) {   /* its askers pass; its hosts end when it is freed */
+        pthread_mutex_lock(&old->mu);
+        old->stop = 1;
+        pthread_cond_broadcast(&old->acv);
+        pthread_cond_broadcast(&old->cv);
+        pthread_mutex_unlock(&old->mu);
+    }
+    while (t->users > 0) pthread_cond_wait(&t->cv, &t->mu);
+    t->g = g;
+    pthread_mutex_unlock(&t->mu);
+}
+
+wr_verdict xh_gate_request(xh_gate *t, wr_event ev, wr_request *r, unsigned wait_ms, uint16_t *ext, char *url, size_t cap) {
+    pthread_mutex_lock(&t->mu);
+    xh_group *g = t->g;
+    if (r->id == 0) r->id = ++t->seq;
+    if (g != NULL) t->users++;
+    pthread_mutex_unlock(&t->mu);
+    if (g == NULL) return WR_PASS;
+    wr_verdict v = xh_web_request(g, ev, r, wait_ms, ext, url, cap);
+    pthread_mutex_lock(&t->mu);
+    if (--t->users == 0) pthread_cond_broadcast(&t->cv);
+    pthread_mutex_unlock(&t->mu);
+    return v;
 }
 
 size_t xh_group_take(xh_group *g, xh_out *out, size_t cap) {
@@ -304,6 +506,7 @@ void xh_group_free(xh_group *g) {
     pthread_mutex_lock(&g->mu);
     g->stop = 1;
     pthread_cond_broadcast(&g->cv);
+    pthread_cond_broadcast(&g->acv);
     pthread_mutex_unlock(&g->mu);
     for (size_t i = 0; i < g->n; ++i) {
         if (g->h[i]->started) pthread_join(g->h[i]->th, NULL);
@@ -313,6 +516,8 @@ void xh_group_free(xh_group *g) {
         free(g->h[i]);
     }
     for (size_t i = 0; i < g->nout; ++i) free(g->out[i].data);
+    wr_free(g->wr);
+    pthread_cond_destroy(&g->acv);
     pthread_cond_destroy(&g->cv);
     pthread_mutex_destroy(&g->mu);
     close(g->efd);

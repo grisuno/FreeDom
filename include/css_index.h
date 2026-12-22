@@ -4,7 +4,8 @@
  * A pre-filter over a sheet's selectors keyed by the subject compound's most
  * selective simple selector (id, else first class, else tag, else universal).
  * cix_candidates returns, in ascending document order and without duplicates,
- * every selector that CAN match an element; csel_matches still decides. Pure,
+ * every selector that CAN match an element (csel_anc_reject already applied); csel_matches
+ * still decides. Pure,
  * no global state, owned by the sheet.
  */
 #ifndef FREEDOM_CSS_INDEX_H
@@ -16,14 +17,17 @@
 #include <stdint.h>
 
 typedef struct cix_entry {
-    uint64_t key;
+    uint64_t key;          /* 0 in the universal list */
+    uint64_t anc_req;      /* the selector's own filters (css_sel), kept here so that rejecting */
+    uint64_t subj_req;     /* a candidate reads no memory of the selector */
+    uint64_t attr_req;
     uint32_t sel;
 } cix_entry;
 
 typedef struct cix_index {
     cix_entry *keyed;      /* sorted by (key, sel) */
     size_t     nkeyed;
-    uint32_t  *universal;  /* ascending */
+    cix_entry *universal;  /* ascending */
     size_t     nuniversal;
     size_t     nsels;      /* number of selectors the index was built for */
     int        valid;      /* 0 = absent/OOM: callers scan linearly */

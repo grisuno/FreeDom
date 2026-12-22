@@ -1,427 +1,495 @@
-# Subsystem: tests (page 9 of 11)
+# Subsystem: tests (page 9 of 12)
 Previous: [KB_tests_p8.md](KB_tests_p8.md)
 
-## tests/test_render_doc.c
-- Doc: first_kind: #include "flex_layout.h" #include "page_view.h" #include "render_doc.h" #include...
+## tests/test_os_sandbox.c
+- Doc: test_policy_denies_io_uring: io_uring is a seccomp-bypass primitive (its IORING_OP_* operations...
 - Layer: testing
 - Language: c
 - Symbols:
-  - `caps_images_on` (function, line 28) `static rdp_caps caps_images_on(void)`
-  - `first_kind` (function, line 35) `static const rd_block *first_kind(const rd_doc *d, rd_kind k)`
-  - `test_build_null_out` (function, line 44) `static void test_build_null_out(void **state)`
-  - `test_build_null_view_is_empty` (function, line 51) `static void test_build_null_view_is_empty(void **state)`
-  - `test_heading_paragraph_link` (function, line 64) `static void test_heading_paragraph_link(void **state)`
-  - `test_emphasis_propagates` (function, line 94) `static void test_emphasis_propagates(void **state)`
-  - `test_image_off_emits_notice_and_blocked` (function, line 125) `static void test_image_off_emits_notice_and_blocked(void **state)`
-  - `test_no_images_no_notice` (function, line 174) `static void test_no_images_no_notice(void **state)`
-  - `test_image_on_allows_normal` (function, line 188) `static void test_image_on_allows_normal(void **state)`
-  - `test_image_on_resolves_relative_src` (function, line 206) `static void test_image_on_resolves_relative_src(void **state)`
-  - `test_image_on_resolves_doc_relative_src` (function, line 222) `static void test_image_on_resolves_doc_relative_src(void **state)`
-  - `test_image_on_blocks_tracker` (function, line 236) `static void test_image_on_blocks_tracker(void **state)`
-  - `test_image_on_blocks_non_https` (function, line 249) `static void test_image_on_blocks_non_https(void **state)`
-  - `test_image_data_url_allowed_remote_top` (function, line 284) `static void test_image_data_url_allowed_remote_top(void **state)`
-  - `test_image_data_url_allowed_no_top` (function, line 302) `static void test_image_data_url_allowed_no_top(void **state)`
-  - `test_image_data_url_disabled_by_default` (function, line 315) `static void test_image_data_url_disabled_by_default(void **state)`
-  - `test_image_data_url_percent_encoded_allowed` (function, line 331) `static void test_image_data_url_percent_encoded_allowed(void **state)`
-  - `test_href_sanitised` (function, line 353) `static void test_href_sanitised(void **state)`
-  - `test_kind_name_total` (function, line 370) `static void test_kind_name_total(void **state)`
-  - `test_image_label_total` (function, line 380) `static void test_image_label_total(void **state)`
-  - `test_free_null_and_double` (function, line 393) `static void test_free_null_and_double(void **state)`
-  - `test_author_color_gated_by_css` (function, line 403) `static void test_author_color_gated_by_css(void **state)`
-  - `test_text_overflow_word_break_gated_by_css` (function, line 433) `static void test_text_overflow_word_break_gated_by_css(void **state)`
-  - `test_text_ext_2026_07_10_batch_gated_by_css` (function, line 468) `static void test_text_ext_2026_07_10_batch_gated_by_css(void **state)`
-  - `test_image_rendering_gated_on_image` (function, line 508) `static void test_image_rendering_gated_on_image(void **state)`
-  - `test_caret_color_gated_on_input` (function, line 537) `static void test_caret_color_gated_on_input(void **state)`
-  - `test_input_passthrough` (function, line 567) `static void test_input_passthrough(void **state)`
-  - `test_input_label_total` (function, line 602) `static void test_input_label_total(void **state)`
-  - `test_container_carried_by_default` (function, line 627) `static void test_container_carried_by_default(void **state)`
-  - `test_cont_item_carried_by_default` (function, line 659) `static void test_cont_item_carried_by_default(void **state)`
-  - `test_float_carried_by_default` (function, line 692) `static void test_float_carried_by_default(void **state)`
-  - `test_flex_item_carried_by_default` (function, line 728) `static void test_flex_item_carried_by_default(void **state)`
-  - `test_flex_wrap_align_row_gap_carried_by_default` (function, line 776) `static void test_flex_wrap_align_row_gap_carried_by_default(void **state)`
-  - `test_heading_level_of_link` (function, line 808) `static void test_heading_level_of_link(void **state)`
-  - `test_block_tag_total` (function, line 824) `static void test_block_tag_total(void **state)`
-  - `test_node_id_carried_by_default` (function, line 860) `static void test_node_id_carried_by_default(void **state)`
-  - `test_node_id_carried_on_input` (function, line 875) `static void test_node_id_carried_on_input(void **state)`
-  - `main` (function, line 906) `int main(void)`
-- Depends on: `include/box_style.h`, `include/css.h`, `include/flex_layout.h`, `include/page_view.h`, `include/render_doc.h`, `include/render_policy.h`
+  - `test_policy_allows_safe` (function, line 43) `static void test_policy_allows_safe(void **state)`
+  - `test_policy_denies_dangerous` (function, line 51) `static void test_policy_denies_dangerous(void **state)`
+  - `test_policy_denies_io_uring` (function, line 64) `static void test_policy_denies_io_uring(void **state)`
+  - `test_policy_size` (function, line 71) `static void test_policy_size(void **state)`
+  - `test_harden_kills_denied_syscall` (function, line 79) `static void test_harden_kills_denied_syscall(void **state)`
+  - `test_harden_decoder_soft_open` (function, line 97) `static void test_harden_decoder_soft_open(void **state)`
+  - `test_harden_allows_permitted_syscall` (function, line 136) `static void test_harden_allows_permitted_syscall(void **state)`
+  - `test_harden_errno_denies_with_eperm` (function, line 152) `static void test_harden_errno_denies_with_eperm(void **state)`
+  - `test_harden_kills_io_uring_setup` (function, line 170) `static void test_harden_kills_io_uring_setup(void **state)`
+  - `test_prot_allowed_wx` (function, line 191) `static void test_prot_allowed_wx(void **state)`
+  - `test_harden_blocks_exec_mmap` (function, line 202) `static void test_harden_blocks_exec_mmap(void **state)`
+  - `test_harden_blocks_exec_mprotect` (function, line 222) `static void test_harden_blocks_exec_mprotect(void **state)`
+  - `test_no_dump_undumpable` (function, line 254) `static void test_no_dump_undumpable(void **state)`
+  - `test_cap_memory_denies_past_cap` (function, line 281) `static void test_cap_memory_denies_past_cap(void **state)`
+  - `test_landlock_abi_present` (function, line 307) `static void test_landlock_abi_present(void **state)`
+  - `test_landlock_deny_all` (function, line 313) `static void test_landlock_deny_all(void **state)`
+  - `test_landlock_allow_read` (function, line 331) `static void test_landlock_allow_read(void **state)`
+  - `net_ns_inode` (function, line 378) `static unsigned long net_ns_inode(void)`
+  - `suite` (function, line 387) `* suite (it is best-effort defense in depth), and on a host that allows them the
+ * isolation mus...`
+  - `test_helper_denylist` (function, line 411) `static void test_helper_denylist(void **state)`
+  - `main` (function, line 447) `int main(void)`
+  - `_GNU_SOURCE` (macro, line 14) `#define _GNU_SOURCE`
+  - `__has_feature` (macro, line 274) `#define __has_feature(x)`
+  - `FREEDOM_TEST_ASAN` (macro, line 277) `#define FREEDOM_TEST_ASAN`
+- Depends on: `include/os_sandbox.h`
 
-## tests/test_render_policy.c
-- Doc: test_image_allow_data_url: A data: URI embeds its bytes inline: no socket opens, so it skips the...
+## tests/test_page_load.c
+- Doc: test_page_load -- page_load, image_loader and the tab's non-waiting calls (spec/page_load.md)
 - Layer: testing
 - Language: c
 - Symbols:
-  - `test_caps_safe_is_all_off` (function, line 18) `static void test_caps_safe_is_all_off(void **state)`
-  - `test_caps_zero_value_is_safe` (function, line 26) `static void test_caps_zero_value_is_safe(void **state)`
-  - `test_tracking_pixel_tiny` (function, line 37) `static void test_tracking_pixel_tiny(void **state)`
-  - `test_tracking_pixel_zero_area` (function, line 45) `static void test_tracking_pixel_zero_area(void **state)`
-  - `test_tracking_pixel_normal` (function, line 52) `static void test_tracking_pixel_normal(void **state)`
-  - `test_tracking_pixel_unknown` (function, line 62) `static void test_tracking_pixel_unknown(void **state)`
-  - `test_image_disabled_by_default` (function, line 72) `static void test_image_disabled_by_default(void **state)`
-  - `caps_images_on` (function, line 90) `static rdp_caps caps_images_on(void)`
-  - `test_image_allow_same_site` (function, line 96) `static void test_image_allow_same_site(void **state)`
-  - `test_image_allow_cross_site_when_enabled` (function, line 108) `static void test_image_allow_cross_site_when_enabled(void **state)`
-  - `test_image_block_tracker` (function, line 119) `static void test_image_block_tracker(void **state)`
-  - `test_image_block_scheme` (function, line 134) `static void test_image_block_scheme(void **state)`
-  - `test_image_block_invalid` (function, line 142) `static void test_image_block_invalid(void **state)`
-  - `test_image_allow_data_url` (function, line 164) `static void test_image_allow_data_url(void **state)`
-  - `test_image_data_url_disabled_by_default` (function, line 183) `static void test_image_data_url_disabled_by_default(void **state)`
-  - `test_image_data_url_malformed_is_invalid` (function, line 191) `static void test_image_data_url_malformed_is_invalid(void **state)`
-  - `test_image_disabled_precedence` (function, line 209) `static void test_image_disabled_precedence(void **state)`
-  - `test_img_reason_total_and_stable` (function, line 219) `static void test_img_reason_total_and_stable(void **state)`
-  - `test_images_warning_present` (function, line 234) `static void test_images_warning_present(void **state)`
-  - `main` (function, line 243) `int main(void)`
-  - `consulted` (function, line 76) `* is not even consulted (a bogus URL still yields BLOCK_DISABLED). */ assert_int_equal( rdp_image_decision(off...`
-- Depends on: `include/render_policy.h`
-
-## tests/test_renderer.c
-- Doc: test_render_binary_does_not_crash_parent: (void)state; rd_result r...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_render_basic` (function, line 27) `static void test_render_basic(void **state)`
-  - `test_render_strips_script` (function, line 39) `static void test_render_strips_script(void **state)`
-  - `test_render_null_args` (function, line 48) `static void test_render_null_args(void **state)`
-  - `test_render_too_large` (function, line 55) `static void test_render_too_large(void **state)`
-  - `test_render_binary_does_not_crash_parent` (function, line 63) `static void test_render_binary_does_not_crash_parent(void **state)`
-  - `test_render_multiple_independent` (function, line 74) `static void test_render_multiple_independent(void **state)`
-  - `test_result_free_null_and_double` (function, line 84) `static void test_result_free_null_and_double(void **state)`
-  - `main` (function, line 93) `int main(void)`
-- Depends on: `include/renderer.h`
-
-## tests/test_req_meta.c
-- Doc: req_meta: what each request says about itself (spec/req_meta.md), against Firefox 153.
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_rows` (function, line 10) `static void test_rows(void **st)`
-  - `test_site` (function, line 25) `static void test_site(void **st)`
-  - `test_referer` (function, line 40) `static void test_referer(void **st)`
-  - `test_origin` (function, line 66) `static void test_origin(void **st)`
-  - `test_take_dest` (function, line 91) `static void test_take_dest(void **st)`
-  - `test_referrer_policy` (function, line 111) `static void test_referrer_policy(void **st)`
-  - `test_referrer_policy_parse` (function, line 139) `static void test_referrer_policy_parse(void **st)`
-  - `main` (function, line 164) `int main(void)`
-- Depends on: `include/req_meta.h`
-
-## tests/test_request_policy.c
-- Doc: test_site_of_psl: } static void test_site_of_multi_suffix(void **state) { (void)state; char...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_host_of_basic` (function, line 19) `static void test_host_of_basic(void **state)`
-  - `test_host_of_invalid` (function, line 30) `static void test_host_of_invalid(void **state)`
-  - `test_host_of_overflow` (function, line 38) `static void test_host_of_overflow(void **state)`
-  - `test_site_of` (function, line 46) `static void test_site_of(void **state)`
-  - `test_site_of_multi_suffix` (function, line 59) `static void test_site_of_multi_suffix(void **state)`
-  - `test_site_of_psl` (function, line 71) `static void test_site_of_psl(void **state)`
-  - `test_same_site` (function, line 92) `static void test_same_site(void **state)`
-  - `test_evaluate_allow_same_site` (function, line 106) `static void test_evaluate_allow_same_site(void **state)`
-  - `test_evaluate_block_third_party` (function, line 113) `static void test_evaluate_block_third_party(void **state)`
-  - `test_evaluate_block_scheme` (function, line 121) `static void test_evaluate_block_scheme(void **state)`
-  - `test_evaluate_block_invalid` (function, line 129) `static void test_evaluate_block_invalid(void **state)`
-  - `test_hdr_keeps_application_headers` (function, line 142) `static void test_hdr_keeps_application_headers(void **state)`
-  - `test_hdr_drops_forbidden_and_identity` (function, line 157) `static void test_hdr_drops_forbidden_and_identity(void **state)`
-  - `test_hdr_rejects_malformed` (function, line 171) `static void test_hdr_rejects_malformed(void **state)`
-  - `test_hdr_first_duplicate_wins` (function, line 184) `static void test_hdr_first_duplicate_wins(void **state)`
-  - `test_hdr_caps_and_args` (function, line 191) `static void test_hdr_caps_and_args(void **state)`
-  - `main` (function, line 212) `int main(void)`
-- Depends on: `include/request_policy.h`
-
-## tests/test_scroll_req.c
-- Doc: test_scroll_req -- spec/scroll_req.md (tanda 104).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `view` (function, line 12) `static srq_view view(double scroll, double max, double h)`
-  - `test_to_and_by_clamped` (function, line 16) `static void test_to_and_by_clamped(void **state)`
-  - `test_element_blocks` (function, line 37) `static void test_element_blocks(void **state)`
-  - `test_element_nearest` (function, line 53) `static void test_element_nearest(void **state)`
-  - `test_padding_and_margin` (function, line 71) `static void test_padding_and_margin(void **state)`
-  - `test_target_rejects` (function, line 100) `static void test_target_rejects(void **state)`
-  - `test_encode_decode_roundtrip` (function, line 125) `static void test_encode_decode_roundtrip(void **state)`
-  - `test_decode_rejects` (function, line 152) `static void test_decode_rejects(void **state)`
-  - `test_smooth` (function, line 176) `static void test_smooth(void **state)`
-  - `main` (function, line 188) `int main(void)`
-- Depends on: `include/scroll_req.h`
-
-## tests/test_secure_fetch.c
-- Doc: drop_srv: A loopback TLS server that takes each request and drops the connection without...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `drop_srv` (struct, line 784)
-  - `test_default_groups_offer_p384` (function, line 47) `static void test_default_groups_offer_p384(void **state)`
-  - `test_config_blend_fields_default_null` (function, line 53) `static void test_config_blend_fields_default_null(void **state)`
-  - `test_user_agent_default_when_unset` (function, line 68) `static void test_user_agent_default_when_unset(void **state)`
-  - `test_user_agent_uses_override` (function, line 74) `static void test_user_agent_uses_override(void **state)`
-  - `test_url_rejects_null` (function, line 95) `static void test_url_rejects_null(void **state)`
-  - `test_url_rejects_plain_http` (function, line 100) `static void test_url_rejects_plain_http(void **state)`
-  - `test_url_rejects_dangerous_schemes` (function, line 105) `static void test_url_rejects_dangerous_schemes(void **state)`
-  - `test_url_accepts_https` (function, line 115) `static void test_url_accepts_https(void **state)`
-  - `test_tls_rejects_12` (function, line 123) `static void test_tls_rejects_12(void **state)`
-  - `test_tls_rejects_older_and_garbage` (function, line 128) `static void test_tls_rejects_older_and_garbage(void **state)`
-  - `test_tls_accepts_13` (function, line 137) `static void test_tls_accepts_13(void **state)`
-  - `test_group_rejects_classical` (function, line 144) `static void test_group_rejects_classical(void **state)`
-  - `test_group_rejects_pure_pq` (function, line 151) `static void test_group_rejects_pure_pq(void **state)`
-  - `test_group_accepts_hybrid` (function, line 158) `static void test_group_accepts_hybrid(void **state)`
-  - `test_chain_strict_rejects_classical` (function, line 167) `static void test_chain_strict_rejects_classical(void **state)`
-  - `test_chain_strict_accepts_pq` (function, line 176) `static void test_chain_strict_accepts_pq(void **state)`
-  - `test_chain_hybrid_allows_classical` (function, line 184) `static void test_chain_hybrid_allows_classical(void **state)`
-  - `test_chain_rejects_sha1_in_any_policy` (function, line 192) `static void test_chain_rejects_sha1_in_any_policy(void **state)`
-  - `test_chain_permissive_allows_weak_certs` (function, line 201) `static void test_chain_permissive_allows_weak_certs(void **state)`
-  - `test_chain_rejects_weak_rsa` (function, line 214) `static void test_chain_rejects_weak_rsa(void **state)`
-  - `test_chain_rejects_null` (function, line 222) `static void test_chain_rejects_null(void **state)`
-  - `test_enforce_all_good_hybrid` (function, line 236) `static void test_enforce_all_good_hybrid(void **state)`
-  - `test_enforce_checks_version_first` (function, line 242) `static void test_enforce_checks_version_first(void **state)`
-  - `test_enforce_checks_group_after_version` (function, line 251) `static void test_enforce_checks_group_after_version(void **state)`
-  - `test_enforce_fails_closed_on_null_chain` (function, line 259) `static void test_enforce_fails_closed_on_null_chain(void **state)`
-  - `test_enforce_strict_requires_pq_chain` (function, line 266) `static void test_enforce_strict_requires_pq_chain(void **state)`
-  - `test_enforce_allow_classical_ke` (function, line 279) `static void test_enforce_allow_classical_ke(void **state)`
-  - `test_enforce_allowlisted_insecure` (function, line 298) `static void test_enforce_allowlisted_insecure(void **state)`
-  - `test_fallback_ladder_is_shared_and_ordered` (function, line 320) `static void test_fallback_ladder_is_shared_and_ordered(void **state)`
-  - `bk_save` (function, line 350) `static void bk_save(void *c, const char *from, const char *to, time_t now)`
-  - `bk_load` (function, line 356) `static int bk_load(void *c, const char *from, time_t now, char *out, size_t cap)`
-  - `test_rcache_backing_persists_and_serves_after_ram_loss` (function, line 363) `static void test_rcache_backing_persists_and_serves_after_ram_loss(void **state)`
-  - `test_rcache_remembers_permanent_redirects` (function, line 381) `static void test_rcache_remembers_permanent_redirects(void **state)`
-  - `test_redirect_code_recognizes_3xx` (function, line 400) `static void test_redirect_code_recognizes_3xx(void **state)`
-  - `test_redirect_code_rejects_others` (function, line 409) `static void test_redirect_code_rejects_others(void **state)`
-  - `test_header_value_reads_named_header` (function, line 420) `static void test_header_value_reads_named_header(void **state)`
-  - `test_header_value_rejects_other_empty_and_oversize` (function, line 431) `static void test_header_value_rejects_other_empty_and_oversize(void **state)`
-  - `test_location_parses_value` (function, line 444) `static void test_location_parses_value(void **state)`
-  - `test_location_is_case_insensitive_and_trims` (function, line 452) `static void test_location_is_case_insensitive_and_trims(void **state)`
-  - `test_location_rejects_non_location_and_empty` (function, line 462) `static void test_location_rejects_non_location_and_empty(void **state)`
-  - `test_location_rejects_overflow` (function, line 474) `static void test_location_rejects_overflow(void **state)`
-  - `test_document_url_after_redirect` (function, line 483) `static void test_document_url_after_redirect(void **state)`
-  - `test_resolve_absolute_https` (function, line 504) `static void test_resolve_absolute_https(void **state)`
-  - `test_resolve_refuses_http_downgrade` (function, line 512) `static void test_resolve_refuses_http_downgrade(void **state)`
-  - `test_resolve_refuses_dangerous_schemes` (function, line 519) `static void test_resolve_refuses_dangerous_schemes(void **state)`
-  - `test_resolve_scheme_relative` (function, line 530) `static void test_resolve_scheme_relative(void **state)`
-  - `test_resolve_absolute_path` (function, line 538) `static void test_resolve_absolute_path(void **state)`
-  - `test_resolve_relative_path` (function, line 550) `static void test_resolve_relative_path(void **state)`
-  - `test_resolve_null_args` (function, line 562) `static void test_resolve_null_args(void **state)`
-  - `test_response_free_on_zeroed` (function, line 573) `static void test_response_free_on_zeroed(void **state)`
-  - `test_response_free_releases_location` (function, line 582) `static void test_response_free_releases_location(void **state)`
-  - `test_get_follow_null_args` (function, line 596) `static void test_get_follow_null_args(void **state)`
-  - `test_get_null_args` (function, line 605) `static void test_get_null_args(void **state)`
-  - `test_post_null_args` (function, line 614) `static void test_post_null_args(void **state)`
-  - `test_cookie_line_matches_pure` (function, line 640) `static void test_cookie_line_matches_pure(void **state)`
-  - `test_cookie_jar_put_and_header` (function, line 676) `static void test_cookie_jar_put_and_header(void **state)`
-  - `test_ws_url_check` (function, line 694) `static void test_ws_url_check(void **state)`
-  - `test_ws_open_rejects_before_any_io` (function, line 706) `static void test_ws_open_rejects_before_any_io(void **state)`
-  - `drop_ctx` (function, line 790) `static SSL_CTX *drop_ctx(void)`
-  - `drop_run` (function, line 810) `static void *drop_run(void *arg)`
-  - `test_post_sent_is_not_retried_by_the_ladder` (function, line 830) `static void test_post_sent_is_not_retried_by_the_ladder(void **state)`
-  - `main` (function, line 869) `int main(void)`
-  - `allowlist` (function, line 335) `* allowlist (spec/browser.md 3c). */ assert_int_equal(sf_fallback_policy(SF_ERR_CANCELLED, SF_POLICY_PQ_HYBRID_KE...`
-- Depends on: `include/secure_fetch.h`
-
-## tests/test_sel_syntax.c
-- Doc: sel_syntax: selector strings Firefox 153 rejects with SyntaxError (spec/sel_syntax.md).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `V` (function, line 10) `static int V(const char *s)`
-  - `test_empty_list_items` (function, line 12) `static void test_empty_list_items(void **st)`
-  - `test_combinators` (function, line 20) `static void test_combinators(void **st)`
-  - `test_simple_selectors` (function, line 28) `static void test_simple_selectors(void **st)`
-  - `test_attributes` (function, line 37) `static void test_attributes(void **st)`
-  - `test_pseudos` (function, line 46) `static void test_pseudos(void **st)`
-  - `test_bounds` (function, line 55) `static void test_bounds(void **st)`
-  - `main` (function, line 66) `int main(void)`
-- Depends on: `include/sel_syntax.h`
-
-## tests/test_settings_page.c
-- Doc: Suite for settings_page (spec/settings_page.md).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `measure` (function, line 12) `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
-  - `base` (function, line 23) `static stp_state base(stp_cat cat)`
-  - `item` (function, line 40) `static const stp_item *item(stp_act a, int arg)`
-  - `has_label` (function, line 46) `static int has_label(const char *t)`
-  - `check_geometry` (function, line 52) `static void check_geometry(double w)`
-  - `test_every_category_lays_out` (function, line 71) `static void test_every_category_lays_out(void **state)`
-  - `test_state_is_shown` (function, line 85) `static void test_state_is_shown(void **state)`
-  - `test_search_engine` (function, line 103) `static void test_search_engine(void **state)`
-  - `test_sites` (function, line 129) `static void test_sites(void **state)`
-  - `test_search_spans_categories` (function, line 152) `static void test_search_spans_categories(void **state)`
-  - `test_scroll_moves_content_not_sidebar` (function, line 170) `static void test_scroll_moves_content_not_sidebar(void **state)`
-  - `test_keyboard_focus` (function, line 181) `static void test_keyboard_focus(void **state)`
-  - `test_wrap` (function, line 196) `static void test_wrap(void **state)`
-  - `test_query_only_chooses_the_category` (function, line 211) `static void test_query_only_chooses_the_category(void **state)`
-  - `test_hostile_sizes` (function, line 222) `static void test_hostile_sizes(void **state)`
-  - `main` (function, line 240) `int main(void)`
-- Depends on: `include/settings_page.h`
-
-## tests/test_sha2.c
-- Doc: test_sha2 -- CMocka suite for the pure SHA-1/256/384/512 (FIPS 180-4 vectors).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `hex` (function, line 14) `static void hex(const uint8_t *d, size_t n, char *out)`
-  - `check` (function, line 18) `static void check(sha_alg a, const char *msg, size_t rep, const char *want)`
-  - `test_abc_vectors` (function, line 31) `static void test_abc_vectors(void **state)`
-  - `test_empty_and_long` (function, line 39) `static void test_empty_and_long(void **state)`
-  - `test_padding_boundaries` (function, line 52) `static void test_padding_boundaries(void **state)`
-  - `test_names_and_errors` (function, line 60) `static void test_names_and_errors(void **state)`
-  - `main` (function, line 74) `int main(void)`
-- Depends on: `include/sha2.h`
-
-## tests/test_sheet_cache.c
-- Doc: Suite for sheet_cache (spec/sheet_cache.md).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `matcher_log` (struct, line 36)
-  - `calls` (type_alias, line 35) `typedef struct matcher_log { int calls;`
-  - `p_color` (function, line 21) `static int p_color(const shc_sheet *s)`
-  - `key_of` (function, line 25) `static shc_key key_of(const char *text, const css_media *m)`
-  - `stats_of` (function, line 30) `static shc_stats stats_of(const shc_cache *c)`
-  - `log_match` (function, line 38) `static int log_match(void *ctx, const struct css_sel *sel)`
-  - `test_same_key_is_a_hit_and_returns_the_same_sheet` (function, line 45) `static void test_same_key_is_a_hit_and_returns_the_same_sheet(void **state)`
-  - `test_one_byte_of_text_changes_the_result` (function, line 66) `static void test_one_byte_of_text_changes_the_result(void **state)`
-  - `test_media_inputs_are_part_of_the_key` (function, line 81) `static void test_media_inputs_are_part_of_the_key(void **state)`
-  - `test_viewport_height_is_part_of_the_key` (function, line 108) `static void test_viewport_height_is_part_of_the_key(void **state)`
-  - `test_root_style_is_part_of_the_key` (function, line 121) `static void test_root_style_is_part_of_the_key(void **state)`
-  - `test_root_scope_is_part_of_the_key` (function, line 136) `static void test_root_scope_is_part_of_the_key(void **state)`
-  - `test_a_hit_replays_the_matcher_and_needs_the_same_answers` (function, line 154) `static void test_a_hit_replays_the_matcher_and_needs_the_same_answers(void **state)`
-  - `test_structural_root_selector_is_replayed_too` (function, line 185) `static void test_structural_root_selector_is_replayed_too(void **state)`
-  - `test_matcher_presence_is_part_of_the_key` (function, line 205) `static void test_matcher_presence_is_part_of_the_key(void **state)`
-  - `test_too_many_matcher_questions_are_never_reused` (function, line 221) `static void test_too_many_matcher_questions_are_never_reused(void **state)`
-  - `test_a_bypassed_parse_does_not_evict_the_retained_entry` (function, line 252) `static void test_a_bypassed_parse_does_not_evict_the_retained_entry(void **state)`
-  - `test_oversized_text_is_parsed_but_not_retained` (function, line 267) `static void test_oversized_text_is_parsed_but_not_retained(void **state)`
-  - `test_a_reference_outlives_replacement_and_the_cache` (function, line 282) `static void test_a_reference_outlives_replacement_and_the_cache(void **state)`
-  - `test_no_cache_parses_without_retaining` (function, line 296) `static void test_no_cache_parses_without_retaining(void **state)`
-  - `test_fails_closed_on_bad_arguments` (function, line 308) `static void test_fails_closed_on_bad_arguments(void **state)`
-  - `main` (function, line 332) `int main(void)`
-- Depends on: `include/freedom_config.h`, `include/sheet_cache.h`
-
-## tests/test_shm_slots.c
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_alternates_and_never_paints_a_held_slot` (function, line 8) `static void test_alternates_and_never_paints_a_held_slot(void **state)`
-  - `test_release_of_unknown_or_idle_slot_is_ignored` (function, line 23) `static void test_release_of_unknown_or_idle_slot_is_ignored(void **state)`
-  - `test_repaint_before_commit_reuses_the_same_free_slot` (function, line 34) `static void test_repaint_before_commit_reuses_the_same_free_slot(void **state)`
-  - `main` (function, line 42) `int main(void)`
-- Depends on: `include/shm_slots.h`
-
-## tests/test_site_panel.c
-- Doc: Suite for site_panel (spec/site_panel.md).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `pq_facts` (function, line 11) `static sp_facts pq_facts(void)`
-  - `row` (function, line 23) `static const sp_row *row(const sp_panel *p, const char *label)`
-  - `test_rejects_null` (function, line 29) `static void test_rejects_null(void **state)`
-  - `test_pq_page` (function, line 37) `static void test_pq_page(void **state)`
-  - `test_trusted_site_offers_nothing` (function, line 59) `static void test_trusted_site_offers_nothing(void **state)`
-  - `test_unlistable_host_offers_nothing` (function, line 73) `static void test_unlistable_host_offers_nothing(void **state)`
-  - `test_unknown_never_claims_pq` (function, line 84) `static void test_unknown_never_claims_pq(void **state)`
-  - `test_classical_weak_unverified` (function, line 96) `static void test_classical_weak_unverified(void **state)`
-  - `test_local_and_internal` (function, line 124) `static void test_local_and_internal(void **state)`
-  - `test_insecure_http` (function, line 146) `static void test_insecure_http(void **state)`
-  - `test_hostile_host_sanitized` (function, line 160) `static void test_hostile_host_sanitized(void **state)`
-  - `test_layout_fits_and_hits` (function, line 185) `static void test_layout_fits_and_hits(void **state)`
-  - `main` (function, line 218) `int main(void)`
-
-## tests/test_smooth_scroll.c
-- Doc: Tests for smooth_scroll (spec/smooth_scroll.md).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_ease_out_curve` (function, line 11) `static void test_ease_out_curve(void **state)`
-  - `test_retarget_accumulates_and_is_continuous` (function, line 27) `static void test_retarget_accumulates_and_is_continuous(void **state)`
-  - `test_upward_monotone_no_overshoot` (function, line 40) `static void test_upward_monotone_no_overshoot(void **state)`
-  - `test_zero_duration_and_same_target_jump` (function, line 54) `static void test_zero_duration_and_same_target_jump(void **state)`
-  - `test_clock_backwards_and_jump` (function, line 67) `static void test_clock_backwards_and_jump(void **state)`
-  - `test_non_finite_inputs_ignored` (function, line 79) `static void test_non_finite_inputs_ignored(void **state)`
-  - `main` (function, line 99) `int main(void)`
-- Depends on: `include/smooth_scroll.h`
-
-## tests/test_style_set.c
-- Doc: test_earlier_duplicate_dropped: #include <stdint.h> #include <stdlib.h> #include <string.h>...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `run` (function, line 11) `static size_t run(const char *const *t, size_t n, unsigned char *keep)`
-  - `test_earlier_duplicate_dropped` (function, line 18) `static void test_earlier_duplicate_dropped(void **state)`
-  - `test_layer_text_kept` (function, line 29) `static void test_layer_text_kept(void **state)`
-  - `test_near_duplicates_and_edges` (function, line 39) `static void test_near_duplicates_and_edges(void **state)`
-  - `test_many_copies` (function, line 55) `static void test_many_copies(void **state)`
-  - `main` (function, line 70) `int main(void)`
-- Depends on: `include/style_set.h`
-
-## tests/test_subreq_batch.c
-- Doc: subreq_batch (spec/subreq_async.md): parallelism, issue order, refusals, reuse.
-- Layer: testing
-- Language: c
-- Symbols:
-  - `slow_run` (function, line 19) `static int slow_run(void *ctx, const sqb_req *rq, sqb_res *out)`
-  - `mk` (function, line 31) `static sqb_req mk(const char *u)`
-  - `test_results_in_issue_order_and_overlap` (function, line 33) `static void test_results_in_issue_order_and_overlap(void **st)`
-  - `test_thread_limit_is_respected` (function, line 51) `static void test_thread_limit_is_respected(void **st)`
-  - `test_refused_and_failed_keep_their_slot` (function, line 61) `static void test_refused_and_failed_keep_their_slot(void **st)`
-  - `test_full_batch_refuses_and_reset_reuses` (function, line 76) `static void test_full_batch_refuses_and_reset_reuses(void **st)`
-  - `test_null_args_fail_closed` (function, line 90) `static void test_null_args_fail_closed(void **st)`
-  - `varied_run` (function, line 101) `static int varied_run(void *ctx, const sqb_req *rq, sqb_res *out)`
-  - `test_wait_ready_delivers_finished_out_of_issue_order` (function, line 113) `static void test_wait_ready_delivers_finished_out_of_issue_order(void **st)`
-  - `count_free` (function, line 147) `static void count_free(void *c)`
-  - `test_abandon_and_free_never_wait` (function, line 151) `static void test_abandon_and_free_never_wait(void **st)`
-  - `main` (function, line 178) `int main(void)`
+  - `seen` (struct, line 137)
+  - `n` (type_alias, line 136) `typedef struct seen { int n;`
+  - `now_s` (function, line 23) `static double now_s(void)`
+  - `no_fetch` (function, line 29) `static int no_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int *st,...`
+  - `next` (function, line 37) `static il_result *next(int fd)`
+  - `test_images_arrive_decoded` (function, line 45) `static void test_images_arrive_decoded(void **state)`
+  - `note_free` (function, line 73) `static void note_free(void *ctx)`
+  - `test_closing_a_loader_never_waits` (function, line 75) `static void test_closing_a_loader_never_waits(void **state)`
+  - `after` (function, line 96) `static int after(void *ctx)`
+  - `test_a_load_is_cancelled_while_its_script_runs` (function, line 98) `static void test_a_load_is_cancelled_while_its_script_runs(void **state)`
+  - `test_a_load_returns_the_page` (function, line 120) `static void test_a_load_returns_the_page(void **state)`
+  - `css_fetch` (function, line 139) `static int css_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int *st...`
+  - `test_kept_sheets_carry_their_url` (function, line 152) `static void test_kept_sheets_carry_their_url(void **state)`
+  - `on_preview` (function, line 181) `static void on_preview(void *ctx, char *title, pv_view *v)`
+  - `load_with_preview` (function, line 192) `static seen load_with_preview(const char *script_src)`
+  - `test_preview_comes_before_the_scripts` (function, line 217) `static void test_preview_comes_before_the_scripts(void **state)`
+  - `test_input_job_and_dispose` (function, line 230) `static void test_input_job_and_dispose(void **state)`
+  - `main` (function, line 269) `int main(int argc, char **argv)`
   - `_GNU_SOURCE` (macro, line 2) `#define _GNU_SOURCE`
-- Depends on: `include/subreq_batch.h`
+  - `PNG1` (macro, line 21) `#define PNG1`
+- Depends on: `include/image_loader.h`, `include/page_load.h`, `include/tab.h`
 
-## tests/test_svg_raster.c
-- Doc: tests/test_svg_raster.c -- CMocka suite for SVG-as-image rasterization (sr_). spec/svg_raster.md...
+## tests/test_page_menu.c
+- Doc: Suite for page_menu (spec/page_menu.md).
 - Layer: testing
 - Language: c
 - Symbols:
-  - `raster` (function, line 14) `static img_status raster(const char *s, img_pixels *px)`
-  - `pixel` (function, line 18) `static uint32_t pixel(const img_pixels *px, uint32_t x, uint32_t y)`
-  - `test_sniff` (function, line 24) `static void test_sniff(void **state)`
-  - `test_rect_fills_red` (function, line 42) `static void test_rect_fills_red(void **state)`
-  - `test_viewbox_sets_size_and_transparent_bg` (function, line 56) `static void test_viewbox_sets_size_and_transparent_bg(void **state)`
-  - `test_large_svg_is_not_oversampled` (function, line 69) `static void test_large_svg_is_not_oversampled(void **state)`
-  - `test_huge_scales_down` (function, line 79) `static void test_huge_scales_down(void **state)`
-  - `test_garbage_fails_closed` (function, line 89) `static void test_garbage_fails_closed(void **state)`
-  - `test_text_is_skipped_not_fatal` (function, line 101) `static void test_text_is_skipped_not_fatal(void **state)`
-  - `main` (function, line 111) `int main(void)`
-- Depends on: `include/svg_raster.h`
+  - `show` (function, line 13) `static const char *show(const pm_ctx *c, const pm_ext *x, size_t nx, double h)`
+  - `test_groups` (function, line 25) `static void test_groups(void **state)`
+  - `test_extensions` (function, line 48) `static void test_extensions(void **state)`
+  - `test_geometry` (function, line 66) `static void test_geometry(void **state)`
+  - `main` (function, line 83) `int main(void)`
+- Depends on: `include/page_menu.h`
 
-## tests/test_svg_render.c
-- Doc: tests/test_svg_render.c — CMocka suite for the pure inline-SVG parser (sv_).
+## tests/test_page_view.c
+- Doc: ids_probe: spec/page_view.md "Los ids de la vista son handles del DOM vivo": with a resolver the...
 - Layer: testing
 - Language: c
 - Symbols:
-  - `parse` (function, line 26) `static sv_status parse(sv_image *im, const char *s)`
-  - `test_null_args` (function, line 30) `static void test_null_args(void **state)`
-  - `test_empty_and_garbage_do_not_parse` (function, line 38) `static void test_empty_and_garbage_do_not_parse(void **state)`
-  - `test_dimensions_and_viewbox` (function, line 50) `static void test_dimensions_and_viewbox(void **state)`
-  - `test_basic_shapes` (function, line 71) `static void test_basic_shapes(void **state)`
-  - `test_paint_attributes` (function, line 96) `static void test_paint_attributes(void **state)`
-  - `test_group_inheritance_and_transform` (function, line 118) `static void test_group_inheritance_and_transform(void **state)`
-  - `test_polygon_points` (function, line 140) `static void test_polygon_points(void **state)`
-  - `test_path_commands` (function, line 159) `static void test_path_commands(void **state)`
-  - `test_path_arc_reaches_endpoint` (function, line 192) `static void test_path_arc_reaches_endpoint(void **state)`
-  - `test_path_arc_compact_flags` (function, line 208) `static void test_path_arc_compact_flags(void **state)`
-  - `test_url_bearing_elements_are_dropped` (function, line 224) `static void test_url_bearing_elements_are_dropped(void **state)`
-  - `test_bounds_are_enforced` (function, line 248) `static void test_bounds_are_enforced(void **state)`
-  - `test_malformed_values_degrade` (function, line 285) `static void test_malformed_values_degrade(void **state)`
-  - `test_text_element` (function, line 304) `static void test_text_element(void **state)`
-  - `test_fit_uniform_and_centered` (function, line 320) `static void test_fit_uniform_and_centered(void **state)`
-  - `test_fit_without_viewbox_is_one_to_one` (function, line 346) `static void test_fit_without_viewbox_is_one_to_one(void **state)`
-  - `test_inline_root_style_belongs_to_the_box` (function, line 359) `static void test_inline_root_style_belongs_to_the_box(void **state)`
-  - `test_internal_style_sheet` (function, line 377) `static void test_internal_style_sheet(void)`
-  - `test_internal_style_sheet_cmocka` (function, line 407) `static void test_internal_style_sheet_cmocka(void **state)`
-  - `parse_ok` (function, line 412) `static sv_image *parse_ok(const char *m)`
-  - `test_gradients` (function, line 420) `static void test_gradients(void **state)`
-  - `test_use` (function, line 446) `static void test_use(void **state)`
-  - `test_use_bomb` (function, line 461) `static void test_use_bomb(void **state)`
-  - `test_clip_mask_image` (function, line 476) `static void test_clip_mask_image(void **state)`
-  - `main` (function, line 497) `int main(void)`
-- Depends on: `include/svg_render.h`
+  - `ids_probe` (struct, line 1965)
+  - `parse` (function, line 36) `static hp_document *parse(const char *html)`
+  - `find_text` (function, line 44) `static const pv_run *find_text(const pv_view *v, const char *text)`
+  - `find_sub` (function, line 53) `static const pv_run *find_sub(const pv_view *v, const char *sub)`
+  - `find_image` (function, line 62) `static const pv_run *find_image(const pv_view *v, const char *src)`
+  - `find_video` (function, line 71) `static const pv_run *find_video(const pv_view *v, const char *src)`
+  - `find_link` (function, line 80) `static const pv_run *find_link(const pv_view *v, const char *href)`
+  - `find_svg` (function, line 88) `static const pv_run *find_svg(const pv_view *v)`
+  - `test_new_is_empty` (function, line 98) `static void test_new_is_empty(void **state)`
+  - `test_append_copies_fields` (function, line 107) `static void test_append_copies_fields(void **state)`
+  - `test_append_image_copies_fields` (function, line 134) `static void test_append_image_copies_fields(void **state)`
+  - `test_append_image_null_args` (function, line 150) `static void test_append_image_null_args(void **state)`
+  - `test_append_transcodes_latin1` (function, line 165) `static void test_append_transcodes_latin1(void **state)`
+  - `test_append_transcodes_word` (function, line 175) `static void test_append_transcodes_word(void **state)`
+  - `test_append_transcodes_cp1252_quotes` (function, line 186) `static void test_append_transcodes_cp1252_quotes(void **state)`
+  - `test_append_undefined_cp1252_is_qmark` (function, line 196) `static void test_append_undefined_cp1252_is_qmark(void **state)`
+  - `test_append_valid_utf8_passthrough` (function, line 206) `static void test_append_valid_utf8_passthrough(void **state)`
+  - `test_append_null_args` (function, line 214) `static void test_append_null_args(void **state)`
+  - `test_free_null_and_double` (function, line 222) `static void test_free_null_and_double(void **state)`
+  - `test_build_null_args` (function, line 231) `static void test_build_null_args(void **state)`
+  - `test_build_plain_text` (function, line 240) `static void test_build_plain_text(void **state)`
+  - `test_build_heading_level` (function, line 253) `static void test_build_heading_level(void **state)`
+  - `test_build_inline_emphasis` (function, line 270) `static void test_build_inline_emphasis(void **state)`
+  - `test_build_unordered_list` (function, line 311) `static void test_build_unordered_list(void **state)`
+  - `test_build_ordered_and_nested_list` (function, line 330) `static void test_build_ordered_and_nested_list(void **state)`
+  - `test_build_table_grid` (function, line 354) `static void test_build_table_grid(void **state)`
+  - `test_build_table_intercell_whitespace_dropped` (function, line 394) `static void test_build_table_intercell_whitespace_dropped(void **state)`
+  - `dropped` (function, line 436) `* either flank is dropped (the inter-cell rule above stays). */
+static void test_build_table_inli...`
+  - `test_build_table_flattens_cell` (function, line 462) `static void test_build_table_flattens_cell(void **state)`
+  - `test_build_bgcolor_attr_fallback` (function, line 649) `static void test_build_bgcolor_attr_fallback(void **state)`
+  - `test_build_nested_table_not_flattened` (function, line 670) `static void test_build_nested_table_not_flattened(void **state)`
+  - `test_build_link_with_href` (function, line 719) `static void test_build_link_with_href(void **state)`
+  - `test_build_block_break_between_paragraphs` (function, line 738) `static void test_build_block_break_between_paragraphs(void **state)`
+  - `test_build_skips_script_and_style` (function, line 750) `static void test_build_skips_script_and_style(void **state)`
+  - `test_build_inline_link_no_break_within_paragraph` (function, line 764) `static void test_build_inline_link_no_break_within_paragraph(void **state)`
+  - `test_build_image_with_dims` (function, line 782) `static void test_build_image_with_dims(void **state)`
+  - `test_build_image_unknown_dims` (function, line 799) `static void test_build_image_unknown_dims(void **state)`
+  - `test_build_image_px_and_tracking_dims` (function, line 814) `static void test_build_image_px_and_tracking_dims(void **state)`
+  - `size` (function, line 839) `* size (~100px) instead of the CSS 40px, blowing up flex rows (slashdot socials). */
+static void ...`
+  - `styled` (function, line 855) `static pv_view *styled(hp_document *doc, const char *css)`
+  - `test_build_svg_own_box` (function, line 864) `static void test_build_svg_own_box(void **state)`
+  - `test_build_replaced_vertical_align` (function, line 889) `static void test_build_replaced_vertical_align(void **state)`
+  - `test_build_valign_stays_off_layout_items` (function, line 907) `static void test_build_valign_stays_off_layout_items(void **state)`
+  - `test_build_inline_text_shifts` (function, line 928) `static void test_build_inline_text_shifts(void **state)`
+  - `test_build_line_height_normal_stops_inheritance` (function, line 954) `static void test_build_line_height_normal_stops_inheritance(void **state)`
+  - `test_build_border_none_has_no_width` (function, line 972) `static void test_build_border_none_has_no_width(void **state)`
+  - `test_build_zero_width_is_a_width` (function, line 989) `static void test_build_zero_width_is_a_width(void **state)`
+  - `test_build_svg_percent_width` (function, line 1009) `static void test_build_svg_percent_width(void **state)`
+  - `test_build_ua_mono_and_italic_tags` (function, line 1028) `static void test_build_ua_mono_and_italic_tags(void **state)`
+  - `test_build_pre_trailing_newline_breaks` (function, line 1060) `static void test_build_pre_trailing_newline_breaks(void **state)`
+  - `test_build_pre_inherited_by_child_blocks` (function, line 1082) `static void test_build_pre_inherited_by_child_blocks(void **state)`
+  - `test_build_space_after_leading_float_img_dropped` (function, line 1110) `static void test_build_space_after_leading_float_img_dropped(void **state)`
+  - `test_build_zero_width_takes_min_width` (function, line 1148) `static void test_build_zero_width_takes_min_width(void **state)`
+  - `test_style_media_gates` (function, line 1174) `static void test_style_media_gates(void **state)`
+  - `test_oof_region_blocks_break` (function, line 1201) `static void test_oof_region_blocks_break(void **state)`
+  - `test_build_holds_floats_flag` (function, line 1215) `static void test_build_holds_floats_flag(void **state)`
+  - `test_build_img_css_auto_beats_attributes` (function, line 1268) `static void test_build_img_css_auto_beats_attributes(void **state)`
+  - `test_build_generic_mono_default_size` (function, line 1314) `static void test_build_generic_mono_default_size(void **state)`
+  - `test_svg_without_viewbox_knows_its_used_size` (function, line 1361) `static void test_svg_without_viewbox_knows_its_used_size(void **state)`
+  - `unset` (function, line 1391) `* unset (-1) so the render step derives it from the viewBox aspect. */
+static void test_build_svg...`
+  - `test_build_svg_fills_border_box_ancestor` (function, line 1411) `static void test_build_svg_fills_border_box_ancestor(void **state)`
+  - `test_build_svg_no_ancestor_width_unset` (function, line 1431) `static void test_build_svg_no_ancestor_width_unset(void **state)`
+  - `test_build_float_widthless_stays_unset` (function, line 1476) `static void test_build_float_widthless_stays_unset(void **state)`
+  - `test_build_image_css_size_overrides_attr` (function, line 1495) `static void test_build_image_css_size_overrides_attr(void **state)`
+  - `test_build_image_auto_size_keeps_attr` (function, line 1512) `static void test_build_image_auto_size_keeps_attr(void **state)`
+  - `test_build_empty_flex_grow_spacer` (function, line 1532) `static void test_build_empty_flex_grow_spacer(void **state)`
+  - `test_build_image_in_skipped_subtree_ignored` (function, line 1550) `static void test_build_image_in_skipped_subtree_ignored(void **state)`
+  - `test_build_noscript_shown_when_js_off` (function, line 1566) `static void test_build_noscript_shown_when_js_off(void **state)`
+  - `test_build_noscript_hidden_when_js_on` (function, line 1579) `static void test_build_noscript_hidden_when_js_on(void **state)`
+  - `test_build_image_without_src_ignored` (function, line 1592) `static void test_build_image_without_src_ignored(void **state)`
+  - `test_build_image_without_src_dims_emit_broken` (function, line 1623) `static void test_build_image_without_src_dims_emit_broken(void **state)`
+  - `test_build_image_srcset_fallback_when_no_src` (function, line 1640) `static void test_build_image_srcset_fallback_when_no_src(void **state)`
+  - `test_build_image_plain_src_wins_over_srcset` (function, line 1656) `static void test_build_image_plain_src_wins_over_srcset(void **state)`
+  - `test_build_image_srcset_single_no_descriptor` (function, line 1671) `static void test_build_image_srcset_single_no_descriptor(void **state)`
+  - `test_build_image_srcset_data_url_not_truncated_at_comma` (function, line 1684) `static void test_build_image_srcset_data_url_not_truncated_at_comma(void **state)`
+  - `test_build_image_no_src_and_no_srcset_ignored` (function, line 1699) `static void test_build_image_no_src_and_no_srcset_ignored(void **state)`
+  - `test_build_empty_document` (function, line 1714) `static void test_build_empty_document(void **state)`
+  - `test_set_color_model` (function, line 1728) `static void test_set_color_model(void **state)`
+  - `test_build_author_color` (function, line 1750) `static void test_build_author_color(void **state)`
+  - `test_gradient_text_runs` (function, line 1804) `static void test_gradient_text_runs(void **state)`
+  - `test_text_fill_color_runs` (function, line 1836) `static void test_text_fill_color_runs(void **state)`
+  - `test_build_combinator_selectors` (function, line 1882) `static void test_build_combinator_selectors(void **state)`
+  - `test_build_flex_container` (function, line 1920) `static void test_build_flex_container(void **state)`
+  - `ids_probe_fn` (function, line 1966) `static dom_node_id ids_probe_fn(void *ctx, const void *native)`
+  - `test_build_live_uses_resolver_ids` (function, line 1975) `static void test_build_live_uses_resolver_ids(void **state)`
+  - `test_build_anon_row_word_space_gap` (function, line 1998) `static void test_build_anon_row_word_space_gap(void **state)`
+  - `test_build_anon_inline_block_row_wraps` (function, line 2036) `static void test_build_anon_inline_block_row_wraps(void **state)`
+  - `test_build_flex_wrap_align_row_gap` (function, line 2067) `static void test_build_flex_wrap_align_row_gap(void **state)`
+  - `test_build_flex_item_values` (function, line 2108) `static void test_build_flex_item_values(void **state)`
+  - `test_build_float_threading` (function, line 2172) `static void test_build_float_threading(void **state)`
+  - `test_build_float_outermost_founder` (function, line 2218) `static void test_build_float_outermost_founder(void **state)`
+  - `test_build_oof_image_carries_block_id` (function, line 2250) `static void test_build_oof_image_carries_block_id(void **state)`
+  - `test_build_hbox_margin_above_container_merges` (function, line 2315) `static void test_build_hbox_margin_above_container_merges(void **state)`
+  - `test_build_hbox_container_width_never_seeds_items` (function, line 2335) `static void test_build_hbox_container_width_never_seeds_items(void **state)`
+  - `test_build_absolute_inside_float_escapes` (function, line 2364) `static void test_build_absolute_inside_float_escapes(void **state)`
+  - `short` (function, line 2401) `* heading came out two thirds short (and its UA margin with it, once it had a box). */
+static voi...`
+  - `test_build_flex_anchor_is_its_own_block` (function, line 2425) `static void test_build_flex_anchor_is_its_own_block(void **state)`
+  - `test_build_flex_whitespace_not_item` (function, line 2441) `static void test_build_flex_whitespace_not_item(void **state)`
+  - `test_build_inline_whitespace_kept` (function, line 2497) `static void test_build_inline_whitespace_kept(void **state)`
+  - `test_build_cont_item_identity` (function, line 2519) `static void test_build_cont_item_identity(void **state)`
+  - `test_build_display_inherit_contents` (function, line 2585) `static void test_build_display_inherit_contents(void **state)`
+  - `test_build_font_family_one_property` (function, line 2613) `static void test_build_font_family_one_property(void **state)`
+  - `test_build_closed_dialog_hidden` (function, line 2636) `static void test_build_closed_dialog_hidden(void **state)`
+  - `line` (function, line 2684) `* contiguous item run and dropped every cell onto its own line (Wikipedia's sister
+ * projects ta...`
+  - `test_build_table_cellless_display_table_is_not_nested` (function, line 2742) `static void test_build_table_cellless_display_table_is_not_nested(void **state)`
+  - `test_build_table_colspan_rowspan` (function, line 2768) `static void test_build_table_colspan_rowspan(void **state)`
+  - `test_build_grid_container` (function, line 2814) `static void test_build_grid_container(void **state)`
+  - `test_build_grid_autofill_marker` (function, line 2834) `static void test_build_grid_autofill_marker(void **state)`
+  - `test_build_fontface_hash` (function, line 2854) `static void test_build_fontface_hash(void **state)`
+  - `test_build_long_class_attribute_keeps_classes` (function, line 2879) `static void test_build_long_class_attribute_keeps_classes(void **state)`
+  - `test_root_insets` (function, line 2906) `static void test_root_insets(void **state)`
+  - `test_build_inline_block_row_alignment` (function, line 2926) `static void test_build_inline_block_row_alignment(void **state)`
+  - `test_build_img_loading_lazy_is_recorded` (function, line 2950) `static void test_build_img_loading_lazy_is_recorded(void **state)`
+  - `test_build_input_bare_chrome` (function, line 2975) `static void test_build_input_bare_chrome(void **state)`
+  - `test_build_float_ignored_in_flex_item` (function, line 2997) `static void test_build_float_ignored_in_flex_item(void **state)`
+  - `test_build_input_keeps_ua_field_background` (function, line 3017) `static void test_build_input_keeps_ua_field_background(void **state)`
+  - `test_build_input_own_box_and_placeholder` (function, line 3042) `static void test_build_input_own_box_and_placeholder(void **state)`
+  - `test_build_inline_block_row_ignores_oof_child` (function, line 3072) `static void test_build_inline_block_row_ignores_oof_child(void **state)`
+  - `test_build_current_color_background_has_initial` (function, line 3095) `static void test_build_current_color_background_has_initial(void **state)`
+  - `test_named_area_of_a_nested_container` (function, line 3117) `static void test_named_area_of_a_nested_container(void **state)`
+  - `test_bare_table_cells_share_a_row` (function, line 3145) `static void test_bare_table_cells_share_a_row(void **state)`
+  - `test_build_block_control_keeps_its_size` (function, line 3169) `static void test_build_block_control_keeps_its_size(void **state)`
+  - `test_build_inline_flex_is_inline_level` (function, line 3196) `static void test_build_inline_flex_is_inline_level(void **state)`
+  - `test_build_container_registry_holds_a_real_page` (function, line 3232) `static void test_build_container_registry_holds_a_real_page(void **state)`
+  - `test_build_lone_float_container_is_row_item` (function, line 3258) `static void test_build_lone_float_container_is_row_item(void **state)`
+  - `test_build_intrinsic_width_flag` (function, line 3286) `static void test_build_intrinsic_width_flag(void **state)`
+  - `test_svg_append_root_attrs` (function, line 3307) `static void test_svg_append_root_attrs(void **state)`
+  - `test_build_svg_descendant_css_paint` (function, line 3328) `static void test_build_svg_descendant_css_paint(void **state)`
+  - `test_build_svg_css_stroke_inherited` (function, line 3360) `static void test_build_svg_css_stroke_inherited(void **state)`
+  - `ancestor` (function, line 3382) `* wrapper to its positioned ancestor (Reddit's Apple sign-in overlay). Read as the width (315 px)...`
+  - `test_build_lone_rich_table_cell_once` (function, line 3414) `static void test_build_lone_rich_table_cell_once(void **state)`
+  - `test_build_text_balance_inherits` (function, line 3433) `static void test_build_text_balance_inherits(void **state)`
+  - `test_build_user_select` (function, line 3447) `static void test_build_user_select(void **state)`
+  - `test_build_font_list_inherits` (function, line 3464) `static void test_build_font_list_inherits(void **state)`
+  - `test_build_root_element_style_inherits` (function, line 3496) `static void test_build_root_element_style_inherits(void **state)`
+  - `test_build_root_font_size_is_overridable` (function, line 3514) `static void test_build_root_font_size_is_overridable(void **state)`
+  - `test_build_abs_child_is_not_a_flex_item` (function, line 3534) `static void test_build_abs_child_is_not_a_flex_item(void **state)`
+  - `test_build_oof_flag_via_cascade` (function, line 3591) `static void test_build_oof_flag_via_cascade(void **state)`
+  - `test_build_oof_flag_badges_idiom` (function, line 3615) `static void test_build_oof_flag_badges_idiom(void **state)`
+  - `test_build_flex_container_from_sheet` (function, line 3635) `static void test_build_flex_container_from_sheet(void **state)`
+  - `test_build_grid_columns_from_sheet` (function, line 3657) `static void test_build_grid_columns_from_sheet(void **state)`
+  - `test_container_defaults` (function, line 3696) `static void test_container_defaults(void **state)`
+  - `test_build_box_leaf_inline` (function, line 3747) `static void test_build_box_leaf_inline(void **state)`
+  - `test_box_defaults_and_setter` (function, line 3782) `static void test_box_defaults_and_setter(void **state)`
+  - `test_build_boxdeco_h_margin_alone_creates_box` (function, line 3813) `static void test_build_boxdeco_h_margin_alone_creates_box(void **state)`
+  - `test_build_boxdeco_h_margin_zero_auto_no_box` (function, line 3833) `static void test_build_boxdeco_h_margin_zero_auto_no_box(void **state)`
+  - `test_build_boxdef_carries_node_id` (function, line 3857) `static void test_build_boxdef_carries_node_id(void **state)`
+  - `test_build_boxdeco_fit_content_height_is_auto` (function, line 3894) `static void test_build_boxdeco_fit_content_height_is_auto(void **state)`
+  - `test_build_boxdeco_min_content_height_is_auto` (function, line 3916) `static void test_build_boxdeco_min_content_height_is_auto(void **state)`
+  - `test_build_boxdeco_border_padding` (function, line 3934) `static void test_build_boxdeco_border_padding(void **state)`
+  - `test_hidden_controls_and_empty_button` (function, line 3967) `static void test_hidden_controls_and_empty_button(void **state)`
+  - `test_empty_oof_button_keeps_blanks_collapsed` (function, line 3996) `static void test_empty_oof_button_keeps_blanks_collapsed(void **state)`
+  - `test_build_empty_box_gets_run_and_box` (function, line 4008) `static void test_build_empty_box_gets_run_and_box(void **state)`
+  - `test_build_zero_padding_is_not_a_box` (function, line 4065) `static void test_build_zero_padding_is_not_a_box(void **state)`
+  - `test_build_flow_table_row_is_one_block` (function, line 4082) `static void test_build_flow_table_row_is_one_block(void **state)`
+  - `test_build_boxdeco_shadow_outline` (function, line 4122) `static void test_build_boxdeco_shadow_outline(void **state)`
+  - `test_build_boxdeco_visibility_overflow_cursor` (function, line 4145) `static void test_build_boxdeco_visibility_overflow_cursor(void **state)`
+  - `test_build_cursor_alone_triggers_box` (function, line 4169) `static void test_build_cursor_alone_triggers_box(void **state)`
+  - `test_build_boxdeco_dims_alone_trigger_box` (function, line 4224) `static void test_build_boxdeco_dims_alone_trigger_box(void **state)`
+  - `test_build_text_overflow_and_word_break` (function, line 4269) `static void test_build_text_overflow_and_word_break(void **state)`
+  - `test_build_boxdeco_defaults_no_box` (function, line 4329) `static void test_build_boxdeco_defaults_no_box(void **state)`
+  - `test_build_boxdeco_sibling_blocks_distinct_ids` (function, line 4343) `static void test_build_boxdeco_sibling_blocks_distinct_ids(void **state)`
+  - `test_build_boxdeco_shared_id_within_block` (function, line 4361) `static void test_build_boxdeco_shared_id_within_block(void **state)`
+  - `test_build_box_tree_textless_wrapper` (function, line 4423) `static void test_build_box_tree_textless_wrapper(void **state)`
+  - `test_build_frame_with_only_oof_content_keeps_box` (function, line 4451) `static void test_build_frame_with_only_oof_content_keeps_box(void **state)`
+  - `test_build_sourceless_video_keeps_its_box` (function, line 4475) `static void test_build_sourceless_video_keeps_its_box(void **state)`
+  - `test_build_pct_height_under_definite_auto_parent` (function, line 4516) `static void test_build_pct_height_under_definite_auto_parent(void **state)`
+  - `test_build_box_tree_empty_no_box` (function, line 4554) `static void test_build_box_tree_empty_no_box(void **state)`
+  - `find_input` (function, line 4566) `static const pv_run *find_input(const pv_view *v, const char *name)`
+  - `test_build_search_form_get` (function, line 4576) `static void test_build_search_form_get(void **state)`
+  - `test_build_form_post_and_hidden` (function, line 4609) `static void test_build_form_post_and_hidden(void **state)`
+  - `test_hidden_input_keeps_block_break` (function, line 4649) `static void test_hidden_input_keeps_block_break(void **state)`
+  - `test_build_textarea_value` (function, line 4673) `static void test_build_textarea_value(void **state)`
+  - `count_inputs` (function, line 4692) `static size_t count_inputs(const pv_view *v, int type)`
+  - `test_button_icon_invents_no_label` (function, line 4699) `static void test_button_icon_invents_no_label(void **state)`
+  - `input_label_of` (function, line 4716) `static const char *input_label_of(const pv_view *v, size_t nth)`
+  - `test_input_button_label_from_value_attribute` (function, line 4728) `static void test_input_button_label_from_value_attribute(void **state)`
+  - `test_tag_emphasis_beats_inherited_weight` (function, line 4750) `static void test_tag_emphasis_beats_inherited_weight(void **state)`
+  - `test_decoration_stops_at_atoms` (function, line 4789) `static void test_decoration_stops_at_atoms(void **state)`
+  - `test_body_overflow_goes_to_viewport` (function, line 4813) `static void test_body_overflow_goes_to_viewport(void **state)`
+  - `test_control_text_style` (function, line 4836) `static void test_control_text_style(void **state)`
+  - `test_button_content_flows` (function, line 4870) `static void test_button_content_flows(void **state)`
+  - `test_button_submit_proxy` (function, line 4884) `static void test_button_submit_proxy(void **state)`
+  - `test_button_ua_face_loses_to_author` (function, line 4909) `static void test_button_ua_face_loses_to_author(void **state)`
+  - `test_phrasing_ua_faces` (function, line 4931) `static void test_phrasing_ua_faces(void **state)`
+  - `count_empty_lines` (function, line 4951) `static int count_empty_lines(const pv_view *v)`
+  - `test_br_opening_line_is_empty_line` (function, line 4963) `static void test_br_opening_line_is_empty_line(void **state)`
+  - `test_br_continuation_flag` (function, line 4994) `static void test_br_continuation_flag(void **state)`
+  - `test_float_inner_blocks_keep_breaks` (function, line 5046) `static void test_float_inner_blocks_keep_breaks(void **state)`
+  - `test_hidden_attribute_is_display_none` (function, line 5063) `static void test_hidden_attribute_is_display_none(void **state)`
+  - `test_grid_line_placement_plain_item` (function, line 5086) `static void test_grid_line_placement_plain_item(void **state)`
+  - `test_grid_line_placement_nested_container_item` (function, line 5111) `static void test_grid_line_placement_nested_container_item(void **state)`
+  - `test_box_min_width_zero_is_declared` (function, line 5199) `static void test_box_min_width_zero_is_declared(void **state)`
+  - `test_flex_item_inline_is_blockified` (function, line 5219) `static void test_flex_item_inline_is_blockified(void **state)`
+  - `box_of_run_with_bg` (function, line 5248) `static const pv_box_def *box_of_run_with_bg(const pv_view *v, int bg)`
+  - `test_link_color_inherit` (function, line 5265) `static void test_link_color_inherit(void **state)`
+  - `test_pct_padding_generates_box` (function, line 5279) `static void test_pct_padding_generates_box(void **state)`
+  - `test_checked_boolean_attribute_is_detected` (function, line 5295) `static void test_checked_boolean_attribute_is_detected(void **state)`
+  - `run_with_text` (function, line 5318) `static const pv_run *run_with_text(const pv_view *v, const char *text)`
+  - `test_counters_mediawiki_counter_set_sections` (function, line 5352) `static void test_counters_mediawiki_counter_set_sections(void **state)`
+  - `margin` (function, line 5378) `* inline box of its own that carries the margin (CSS 2.1 12.1: the pseudo is a box whose
+ * style...`
+  - `test_float_pct_width_resolves_once` (function, line 5421) `static void test_float_pct_width_resolves_once(void **state)`
+  - `test_before_box_on_empty_element` (function, line 5480) `static void test_before_box_on_empty_element(void **state)`
+  - `test_before_box_on_host_with_only_element_children` (function, line 5499) `static void test_before_box_on_host_with_only_element_children(void **state)`
+  - `test_body_background_propagates_to_canvas` (function, line 5518) `static void test_body_background_propagates_to_canvas(void **state)`
+  - `test_mask_reaches_the_box` (function, line 5563) `static void test_mask_reaches_the_box(void **state)`
+  - `test_oof_before_text_not_left_on_host_box` (function, line 5604) `static void test_oof_before_text_not_left_on_host_box(void **state)`
+  - `test_inline_block_before_text_rides_run_only` (function, line 5630) `static void test_inline_block_before_text_rides_run_only(void **state)`
+  - `test_sized_inline_block_gets_box` (function, line 5658) `static void test_sized_inline_block_gets_box(void **state)`
+  - `test_pseudo_text_uses_its_own_font_family` (function, line 5709) `static void test_pseudo_text_uses_its_own_font_family(void **state)`
+  - `test_before_box_before_text` (function, line 5735) `static void test_before_box_before_text(void **state)`
+  - `test_pseudo_display_none_generates_nothing` (function, line 5751) `static void test_pseudo_display_none_generates_nothing(void **state)`
+  - `test_pseudo_of_an_element_only_host` (function, line 5767) `static void test_pseudo_of_an_element_only_host(void **state)`
+  - `test_inline_pseudo_flows_in_its_line` (function, line 5805) `static void test_inline_pseudo_flows_in_its_line(void **state)`
+  - `test_pseudo_content_inherits_color` (function, line 5863) `static void test_pseudo_content_inherits_color(void **state)`
+  - `test_after_content_stays_in_flex_item` (function, line 5883) `static void test_after_content_stays_in_flex_item(void **state)`
+  - `test_after_box_on_empty_element` (function, line 5906) `static void test_after_box_on_empty_element(void **state)`
+  - `test_build_select_shows_selected_option` (function, line 5923) `static void test_build_select_shows_selected_option(void **state)`
+  - `test_build_select_defaults_to_first_option` (function, line 5962) `static void test_build_select_defaults_to_first_option(void **state)`
+  - `test_build_control_without_form` (function, line 5979) `static void test_build_control_without_form(void **state)`
+  - `test_build_two_forms_distinct_groups` (function, line 5992) `static void test_build_two_forms_distinct_groups(void **state)`
+  - `test_color_scheme_dark` (function, line 6012) `static void test_color_scheme_dark(void **state)`
+  - `test_build_pseudo_classes_and_siblings` (function, line 6085) `static void test_build_pseudo_classes_and_siblings(void **state)`
+  - `test_build_of_type_on_sibling` (function, line 6151) `static void test_build_of_type_on_sibling(void **state)`
+  - `test_build_table_cell_author_styles` (function, line 6180) `static void test_build_table_cell_author_styles(void **state)`
+  - `test_build_style_cache_distinct_siblings` (function, line 6240) `static void test_build_style_cache_distinct_siblings(void **state)`
+  - `test_collect_css_drops_identical_earlier_style` (function, line 6266) `static void test_collect_css_drops_identical_earlier_style(void **state)`
+  - `collect_elements` (function, line 6284) `static void collect_elements(lxb_dom_node_t *n, lxb_dom_element_t **out, size_t *cnt, size_t cap)`
+  - `test_style_path_matches_uncached_chain` (function, line 6292) `static void test_style_path_matches_uncached_chain(void **state)`
+  - `test_build_text_align_and_font_size` (function, line 6352) `static void test_build_text_align_and_font_size(void **state)`
+  - `test_build_text_decoration` (function, line 6399) `static void test_build_text_decoration(void **state)`
+  - `test_build_css_bold_and_inline_wins` (function, line 6422) `static void test_build_css_bold_and_inline_wins(void **state)`
+  - `scales` (function, line 6445) `* value the UA rule scales (tanda 19). */
+static void test_build_heading_own_relative_size_replac...`
+  - `test_build_component_custom_props` (function, line 6478) `static void test_build_component_custom_props(void **state)`
+  - `test_build_display_none_hidden` (function, line 6517) `static void test_build_display_none_hidden(void **state)`
+  - `height` (function, line 6543) `* real height (jkanime's donghuas/ovas panes are display:none, yet all their
+ * thumbnails flowed...`
+  - `test_build_styled_external_css` (function, line 6573) `static void test_build_styled_external_css(void **state)`
+  - `test_author_list_padding_replaces_ua_indent` (function, line 6602) `static void test_author_list_padding_replaces_ua_indent(void **state)`
+  - `test_before_rides_float_and_container` (function, line 6629) `static void test_before_rides_float_and_container(void **state)`
+  - `test_inline_level_tag_list_stays_in_line` (function, line 6660) `static void test_inline_level_tag_list_stays_in_line(void **state)`
+  - `test_marker_only_for_list_item_display` (function, line 6688) `static void test_marker_only_for_list_item_display(void **state)`
+  - `test_block_inside_inline_block_in_line` (function, line 6727) `static void test_block_inside_inline_block_in_line(void **state)`
+  - `test_pseudo_before_on_empty` (function, line 6775) `static void test_pseudo_before_on_empty(void **state)`
+  - `test_pseudo_before_on_element_with_children` (function, line 6788) `static void test_pseudo_before_on_element_with_children(void **state)`
+  - `test_pseudo_after_on_element_with_children` (function, line 6803) `static void test_pseudo_after_on_element_with_children(void **state)`
+  - `test_pseudo_both_before_and_after` (function, line 6818) `static void test_pseudo_both_before_and_after(void **state)`
+  - `test_pseudo_before_on_textless_subtree` (function, line 6852) `static void test_pseudo_before_on_textless_subtree(void **state)`
+  - `test_pseudo_before_escape_end_to_end` (function, line 6868) `static void test_pseudo_before_escape_end_to_end(void **state)`
+  - `test_pseudo_after_on_whitespace_only_fires_once` (function, line 6882) `static void test_pseudo_after_on_whitespace_only_fires_once(void **state)`
+  - `test_pseudo_before_fires_with_nested_text` (function, line 6911) `static void test_pseudo_before_fires_with_nested_text(void **state)`
+  - `test_pseudo_no_content_no_run` (function, line 6924) `static void test_pseudo_no_content_no_run(void **state)`
+  - `test_build_reader_skips_boilerplate` (function, line 6938) `static void test_build_reader_skips_boilerplate(void **state)`
+  - `test_set_node_id_model` (function, line 6966) `static void test_set_node_id_model(void **state)`
+  - `test_build_node_id_matches_dom_index` (function, line 6982) `static void test_build_node_id_matches_dom_index(void **state)`
+  - `test_set_text_style_model` (function, line 7021) `static void test_set_text_style_model(void **state)`
+  - `test_build_pointer_events_on_box` (function, line 7052) `static void test_build_pointer_events_on_box(void **state)`
+  - `test_build_content_visibility_hidden_folds` (function, line 7071) `static void test_build_content_visibility_hidden_folds(void **state)`
+  - `test_build_image_rendering_inherited` (function, line 7097) `static void test_build_image_rendering_inherited(void **state)`
+  - `test_build_caret_color_inherited` (function, line 7116) `static void test_build_caret_color_inherited(void **state)`
+  - `test_append_video_copies_fields` (function, line 7140) `static void test_append_video_copies_fields(void **state)`
+  - `test_append_video_no_poster` (function, line 7159) `static void test_append_video_no_poster(void **state)`
+  - `test_append_video_null_args` (function, line 7175) `static void test_append_video_null_args(void **state)`
+  - `test_build_video_with_source` (function, line 7185) `static void test_build_video_with_source(void **state)`
+  - `test_build_video_uses_source_child` (function, line 7205) `static void test_build_video_uses_source_child(void **state)`
+  - `test_build_video_source_type_preference` (function, line 7225) `static void test_build_video_source_type_preference(void **state)`
+  - `test_build_video_fallback_suppressed` (function, line 7243) `static void test_build_video_fallback_suppressed(void **state)`
+  - `test_build_video_without_src_ignored` (function, line 7258) `static void test_build_video_without_src_ignored(void **state)`
+  - `test_build_audio_as_video_kind` (function, line 7269) `static void test_build_audio_as_video_kind(void **state)`
+  - `test_build_iframe_emits_navigable_link` (function, line 7283) `static void test_build_iframe_emits_navigable_link(void **state)`
+  - `test_build_live_iframe_is_a_sized_replaced_run` (function, line 7303) `static void test_build_live_iframe_is_a_sized_replaced_run(void **state)`
+  - `test_build_iframe_without_src_ignored` (function, line 7323) `static void test_build_iframe_without_src_ignored(void **state)`
+  - `test_build_iframe_display_none_hidden` (function, line 7336) `static void test_build_iframe_display_none_hidden(void **state)`
+  - `table` (function, line 7352) `* table (the cache replays the root matcher), and must equal the uncached build. */
+static void t...`
+  - `test_viewport_height_reaches_the_cascade` (function, line 7398) `static void test_viewport_height_reaches_the_cascade(void **state)`
+  - `test_lone_table_cell_stays_in_its_flex_item` (function, line 7432) `static void test_lone_table_cell_stays_in_its_flex_item(void **state)`
+  - `test_table_cell_inside_a_td_is_not_of_the_outer_table` (function, line 7449) `static void test_table_cell_inside_a_td_is_not_of_the_outer_table(void **state)`
+  - `test_row_padding_does_not_apply` (function, line 7466) `static void test_row_padding_does_not_apply(void **state)`
+  - `test_build_quotation_marks` (function, line 7480) `static void test_build_quotation_marks(void **state)`
+  - `opt_is` (function, line 7502) `static int opt_is(const sm_opt *o, const char *value, const char *label, unsigned flags, int index)`
+  - `test_select_options_with_groups` (function, line 7508) `static void test_select_options_with_groups(void **state)`
+  - `main` (function, line 7535) `int main(void)`
+  - `it` (function, line 701) `* the rest of the row share it (so an overflowing table degrades to one row per * line, not one blob). */...`
+  - `break` (function, line 770) `* block break (from entering <p>);`
+  - `float_id` (function, line 2215) `* A run inside a float nested in another float reports the inner element as * float_id (unchanged) plus the outer...`
+  - `ordinal` (function, line 2517) `* cont_item ordinal (they are one flex/grid item and must flow together in one * cell);`
+  - `form` (function, line 4632) `* invisible PV_IN_SUBMIT_BOX proxy carries the form (spec/page_view.md). */ assert_non_null(find_text(v, "Log in"));`
+  - `reverted` (function, line 6529) `* behavior of treating inline display:none as visible when JS is off * was reverted (commit 897f414 regression)...`
+  - `applies` (function, line 6569) `* <style>: an extern rule applies (presentation and display:none alike);`
+  - `CSS_FONT_PCT` (macro, line 33) `#define CSS_FONT_PCT`
+  - `BOX` (macro, line 7413) `#define BOX(t)`
+- Depends on: `include/box_style.h`, `include/css.h`, `include/css_chain.h`, `include/dom.h`, `include/flex_layout.h`, `include/html_parse.h`, `include/page_view.h`, `include/select_menu.h`, `include/sheet_cache.h`, `include/svg_render.h`, `include/webfont.h`, `src/page_view_internal.h`
+
+## tests/test_pdf_export.c
+- Layer: testing
+- Language: c
+- Symbols:
+  - `pagination` (function, line 8) `* deterministic pagination (single/multi page, no row splitting, oversized row,
+ * gap preservati...`
+  - `test_basename_maps_spaces_and_reserved` (function, line 31) `static void test_basename_maps_spaces_and_reserved(void **state)`
+  - `test_basename_rejects_path_separators` (function, line 39) `static void test_basename_rejects_path_separators(void **state)`
+  - `test_basename_neutralizes_traversal` (function, line 49) `static void test_basename_neutralizes_traversal(void **state)`
+  - `test_basename_dotdot_only_falls_back` (function, line 57) `static void test_basename_dotdot_only_falls_back(void **state)`
+  - `test_basename_trims_edges` (function, line 64) `static void test_basename_trims_edges(void **state)`
+  - `test_basename_collapses_underscores` (function, line 72) `static void test_basename_collapses_underscores(void **state)`
+  - `test_basename_control_bytes_mapped` (function, line 79) `static void test_basename_control_bytes_mapped(void **state)`
+  - `test_basename_non_ascii_mapped` (function, line 87) `static void test_basename_non_ascii_mapped(void **state)`
+  - `test_basename_empty_and_null_fall_back` (function, line 96) `static void test_basename_empty_and_null_fall_back(void **state)`
+  - `test_basename_all_separators_fall_back` (function, line 105) `static void test_basename_all_separators_fall_back(void **state)`
+  - `test_basename_length_bound` (function, line 112) `static void test_basename_length_bound(void **state)`
+  - `test_basename_null_out_and_zero_size` (function, line 123) `static void test_basename_null_out_and_zero_size(void **state)`
+  - `test_basename_overflow_fails_closed` (function, line 130) `static void test_basename_overflow_fails_closed(void **state)`
+  - `test_build_path_basic` (function, line 139) `static void test_build_path_basic(void **state)`
+  - `test_build_path_trailing_slash` (function, line 146) `static void test_build_path_trailing_slash(void **state)`
+  - `test_build_path_hostile_title_contained` (function, line 153) `static void test_build_path_hostile_title_contained(void **state)`
+  - `test_build_path_empty_title_fallback` (function, line 162) `static void test_build_path_empty_title_fallback(void **state)`
+  - `test_build_path_overflow_fails_closed` (function, line 169) `static void test_build_path_overflow_fails_closed(void **state)`
+  - `test_build_path_null_args` (function, line 176) `static void test_build_path_null_args(void **state)`
+  - `test_build_path_ext_png` (function, line 186) `static void test_build_path_ext_png(void **state)`
+  - `test_build_path_ext_null_ext` (function, line 194) `static void test_build_path_ext_null_ext(void **state)`
+  - `test_build_path_ext_hostile_title_contained` (function, line 202) `static void test_build_path_ext_hostile_title_contained(void **state)`
+  - `test_build_path_ext_overflow_fails_closed` (function, line 213) `static void test_build_path_ext_overflow_fails_closed(void **state)`
+  - `test_paginate_single_page` (function, line 223) `static void test_paginate_single_page(void **state)`
+  - `test_paginate_breaks_without_splitting` (function, line 238) `static void test_paginate_breaks_without_splitting(void **state)`
+  - `test_paginate_oversized_row_not_split` (function, line 252) `static void test_paginate_oversized_row_not_split(void **state)`
+  - `test_paginate_preserves_gaps` (function, line 264) `static void test_paginate_preserves_gaps(void **state)`
+  - `test_paginate_invalid_args` (function, line 276) `static void test_paginate_invalid_args(void **state)`
+  - `main` (function, line 290) `int main(void)`
+- Depends on: `include/pdf_export.h`
+
+## tests/test_perf_trace.c
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_single_record` (function, line 28) `static void test_single_record(void **state)`
+  - `test_min_max_median` (function, line 42) `static void test_min_max_median(void **state)`
+  - `test_ring_wraparound_fifo` (function, line 55) `static void test_ring_wraparound_fifo(void **state)`
+  - `test_stage_out_of_range_is_noop` (function, line 72) `static void test_stage_out_of_range_is_noop(void **state)`
+  - `test_elapsed_us_normal` (function, line 89) `static void test_elapsed_us_normal(void **state)`
+  - `test_elapsed_us_underflow_guard` (function, line 95) `static void test_elapsed_us_underflow_guard(void **state)`
+  - `test_stage_name` (function, line 101) `static void test_stage_name(void **state)`
+  - `test_format_deterministic_and_only_nonempty_stages` (function, line 115) `static void test_format_deterministic_and_only_nonempty_stages(void **state)`
+  - `test_format_truncates_never_overflows` (function, line 138) `static void test_format_truncates_never_overflows(void **state)`
+  - `test_format_null_or_zero_cap` (function, line 152) `static void test_format_null_or_zero_cap(void **state)`
+  - `test_null_safe` (function, line 163) `static void test_null_safe(void **state)`
+  - `main` (function, line 174) `int main(void)`
+- Depends on: `include/perf_trace.h`
+
+## tests/test_popup_link.c
+- Doc: test_popup_link -- CMocka suite for the pure opener/popup registry (spec/popup_link.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_route_both_ways` (function, line 13) `static void test_route_both_ways(void **state)`
+  - `test_unlinked_routes_fail` (function, line 33) `static void test_unlinked_routes_fail(void **state)`
+  - `test_link_rejects` (function, line 49) `static void test_link_rejects(void **state)`
+  - `test_gone_notifies_both_sides` (function, line 67) `static void test_gone_notifies_both_sides(void **state)`
+  - `test_gone_cap_still_removes` (function, line 91) `static void test_gone_cap_still_removes(void **state)`
+  - `test_target_admits_shared_rule` (function, line 102) `static void test_target_admits_shared_rule(void **state)`
+  - `main` (function, line 121) `int main(void)`
+  - `matter` (function, line 110) `* query do not matter (reCAPTCHA sends "https://www.google.com:443") */...`
+- Depends on: `include/frame_broker.h`, `include/popup_link.h`
+
+## tests/test_pq_seal.c
+- Doc: test_requires_both_secrets_and_detects_tamper: static void test_each_seal_is_fresh(void **state)...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_seal_open_roundtrip` (function, line 12) `static void test_seal_open_roundtrip(void **state)`
+  - `test_each_seal_is_fresh` (function, line 31) `static void test_each_seal_is_fresh(void **state)`
+  - `test_requires_both_secrets_and_detects_tamper` (function, line 44) `static void test_requires_both_secrets_and_detects_tamper(void **state)`
+  - `test_format_errors` (function, line 65) `static void test_format_errors(void **state)`
+  - `test_export_import_keeps_decapsulation` (function, line 77) `static void test_export_import_keeps_decapsulation(void **state)`
+  - `main` (function, line 95) `int main(void)`
+  - `_GNU_SOURCE` (macro, line 1) `#define _GNU_SOURCE`
+- Depends on: `include/pq_seal.h`
+
+## tests/test_prefetch.c
+- Doc: Tests for prefetch (Hito 29): pure lookahead scanner + parallel download pool.
+- Layer: testing
+- Language: c
+- Symbols:
+  - `fake_ctx` (struct, line 147)
+  - `barrier` (type_alias, line 147) `typedef struct fake_ctx { pthread_barrier_t barrier;`
+  - `test_scan_null_args` (function, line 22) `static void test_scan_null_args(void **state)`
+  - `test_scan_basic_stylesheet_and_script` (function, line 32) `static void test_scan_basic_stylesheet_and_script(void **state)`
+  - `test_scan_skips_classic_async_scripts` (function, line 52) `static void test_scan_skips_classic_async_scripts(void **state)`
+  - `test_scan_ref_cap` (function, line 125) `static void test_scan_ref_cap(void **state)`
+  - `fake_fetch` (function, line 156) `static int fake_fetch(void *vctx, const char *method, const char *url,
+                      cons...`
+  - `test_pool_parallel_fetch_and_take` (function, line 174) `static void test_pool_parallel_fetch_and_take(void **state)`
+  - `test_pool_miss_consume_and_failure` (function, line 212) `static void test_pool_miss_consume_and_failure(void **state)`
+  - `test_pool_finish_unconsumed_and_empty` (function, line 255) `static void test_pool_finish_unconsumed_and_empty(void **state)`
+  - `test_pooled_fetch_adapter` (function, line 276) `static void test_pooled_fetch_adapter(void **state)`
+  - `test_scan_imports_static_only` (function, line 319) `static void test_scan_imports_static_only(void **state)`
+  - `graph_fetch` (function, line 341) `static int graph_fetch(void *ctx, const char *method, const char *url,
+                       con...`
+  - `bare_fetch` (function, line 354) `static int bare_fetch(void *ctx, const char *method, const char *url,
+                      const...`
+  - `test_pool_follows_module_graph` (function, line 367) `static void test_pool_follows_module_graph(void **state)`
+  - `test_find_importmap` (function, line 387) `static void test_find_importmap(void **state)`
+  - `test_pool_start_page_import_map` (function, line 399) `static void test_pool_start_page_import_map(void **state)`
+  - `main` (function, line 416) `int main(void)`
+  - `_POSIX_C_SOURCE` (macro, line 5) `#define _POSIX_C_SOURCE`
+- Depends on: `include/prefetch.h`
 
 
 Next: [KB_tests_p10.md](KB_tests_p10.md)

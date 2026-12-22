@@ -113,7 +113,9 @@ static void apply_var_source(css_style *o, int *wi, int *ws, int *wo, int *wem, 
     const char *prop = entry;
     const char *val = entry + strlen(entry) + 1;
     char resolved[CSS_URL_MAX];
-    if (!cvr_resolve(val, resolved, sizeof resolved, sc)) return;
+    /* Invalid at computed-value time: the property is unset, a weaker rule does not come back
+     * (CSS Variables 1 section 3). */
+    if (!cvr_resolve(val, resolved, sizeof resolved, sc)) memcpy(resolved, "unset", sizeof "unset");
     if (!cq_resolve_text(resolved, sizeof resolved, el, sheet)) return;
     css_decl tmp[CSS_DECL_SLOTS_MIN];
     memset(tmp, 0, sizeof tmp);
@@ -122,6 +124,10 @@ static void apply_var_source(css_style *o, int *wi, int *ws, int *wo, int *wem, 
     size_t nu = 0, nt = 0;
     int known = 1;
     int nw = interpret_prop(prop, resolved, tmp, (int)CSS_DECL_SLOTS_MIN, urls, &nu,
+                            CSS_VAR_POOL, texts, &nt, CSS_VAR_POOL, &known);
+    /* What the variables gave is no value of this property (`background-color: none`): unset too. */
+    if (nw <= 0 && known)
+        nw = interpret_prop(prop, "unset", tmp, (int)CSS_DECL_SLOTS_MIN, urls, &nu,
                             CSS_VAR_POOL, texts, &nt, CSS_VAR_POOL, &known);
     for (int i = 0; i < nw; ++i) {
         tmp[i].important = important;
@@ -193,6 +199,10 @@ static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
     /* 1lh is the element's computed line-height (CSS Values 4 6.1.1): its own
      * declaration, else the inherited one, else `normal`. ival took each lh at the
      * initial context's, so the correction is (lines) x (used - initial). */
+    if (wem[P_LINEHEIGHT] != 0 && o->line_scale > 0 && o->line_scale < CSS_LINE_ABS_BASE)
+        o->line_scale = CSS_LINE_ABS_BASE
+                      + css_round_clamp(css_line_height_px(o->line_scale, fs) * 10.0, 1,
+                                        CSS_LINE_ABS_MAX_PX * 10);
     int ls = o->line_scale != 0 ? o->line_scale : (el != NULL ? el->line_scale : 0);
     double lh_px = ls > 0 ? css_line_height_px(ls, fs) : CL_NORMAL_LINE_RATIO * fs;
     const double lh0 = CL_NORMAL_LINE_RATIO * CL_INITIAL_FONT_SIZE;
@@ -201,7 +211,7 @@ static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
 
     for (int slot = 0; slot < P_NSLOTS; ++slot) {
         const int lhm = wem[P_NSLOTS + slot];
-        if (wem[slot] == 0 && lhm == 0) continue;
+        if ((wem[slot] == 0 && lhm == 0) || slot == P_LINEHEIGHT) continue;
         /* CSS_LEN_AUTO/UNSET are sentinels, not lengths: scaling them would turn
          * `width:auto` into a number. The emitter already refuses to record a
          * coefficient for auto; this is the belt to that braces. */
@@ -261,7 +271,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
                               cvr_table *own_out, int want_pseudo) {
     /* Designated initializers: robust against field insertion/reordering (every
      * "unset" sentinel is named, so a new field cannot silently default to 0). */
-    css_style out = {
+    static const css_style initial = {
         .color = -1, .svg_fill = -1, .svg_stroke = -1, .svg_stroke_w = -1, .text_balance = -1, .background = -1, .bg_alpha = CSS_LEN_UNSET, .text_align = CSS_ALIGN_UNSET,
         .font_scale = 0, .font_abs = 0, .line_scale = 0, .text_decoration = -1, .text_decoration_color = -1,
         .text_decoration_style = CSS_TDS_UNSET,
@@ -350,6 +360,8 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
         .transform_tx = CSS_LEN_UNSET, .transform_ty = CSS_LEN_UNSET,
         .transform_sx = CSS_LEN_UNSET, .transform_sy = CSS_LEN_UNSET,
         .transform_rotate = CSS_LEN_UNSET,
+        .indiv_tx = CSS_LEN_UNSET, .indiv_ty = CSS_LEN_UNSET,
+        .indiv_sx = CSS_LEN_UNSET, .indiv_sy = CSS_LEN_UNSET, .indiv_rotate = CSS_LEN_UNSET,
         .transform_skx = CSS_LEN_UNSET, .transform_sky = CSS_LEN_UNSET,
         .transform_ox = CSS_LEN_UNSET, .transform_oy = CSS_LEN_UNSET,
         .anim_duration_ms = 0,
@@ -376,6 +388,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
         .mask_geo = { CSS_BGR_UNSET, CSS_BGS_UNSET, CSS_LEN_UNSET, CSS_LEN_UNSET, 0, 0,
                       CSS_LEN_UNSET, CSS_LEN_UNSET, 0, 0 },
     };
+    css_style out = initial;
     /* wem holds two coefficients per slot: [slot] the winner's em, [P_NSLOTS + slot] its lh. */
     int wi[P_NSLOTS], ws[P_NSLOTS], wo[P_NSLOTS], wem[2 * P_NSLOTS], wv[P_NSLOTS];
     for (int k = 0; k < P_NSLOTS; ++k) {
@@ -403,7 +416,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
             const css_sel *sel = sheet->sels[si];
             int pseudo_kind = -1;
             if (shadow && !sel->pierces) continue;
-            if (csel_anc_reject(sel, el)) continue;   /* an ancestor it needs is absent */
+            if (scan_all && csel_anc_reject(sel, el)) continue;   /* the index already did it */
             if (!csel_matches(sel, el, NULL, 1, &pseudo_kind)) continue;
             if (sel->cq != 0 && !cq_holds(sheet, sel->cq, el->containers)) continue;
             if (want_pseudo != 0) {
@@ -493,7 +506,6 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
             free(t);
         }
     }
-    const css_style initial = out;
     for (int cpass = 0; cpass < 2; ++cpass) {
     if (cpass == 1) {
         int need = 0;
@@ -560,6 +572,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
                        sheet != NULL ? sheet->content_urls : NULL,
                        sheet);
 
+    fold_individual_transforms(&out);
     css_resolve_anim_keyframes(&out, sheet);
     return out;
 }
@@ -650,7 +663,9 @@ int css_sheet_uses_counters(const css_sheet *sheet) {
     if (sheet == NULL) return 0;
     for (size_t i = 0; i < sheet->ndecls; ++i)
         if (sheet->decls[i].prop == P_CNT_RESET || sheet->decls[i].prop == P_CNT_INC ||
-            sheet->decls[i].prop == P_CNT_SET) return 1;
+            sheet->decls[i].prop == P_CNT_SET ||
+            (sheet->decls[i].prop == P_CONTENT && sheet->decls[i].ival >= 0 &&
+             cnt_is_marker(sheet->content_urls[sheet->decls[i].ival]))) return 1;
     return 0;
 }
 
@@ -658,4 +673,13 @@ int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const css_element
     for (size_t i = 0; sheet != NULL && i < sheet->nsels; ++i)
         if (csel_state_hit(sheet->sels[i], bits, el)) return 1;
     return 0;
+}
+
+int css_custom_value(const css_sheet *sheet, const cvr_chain *vars, const char *name, char *out, size_t cap) {
+    if (name == NULL || out == NULL || cap == 0) return 0;
+    out[0] = '\0';
+    const cvr_scope sc = { NULL, sheet != NULL ? &sheet->vars : NULL, vars, sheet != NULL ? &sheet->initial : NULL };
+    const char *v = cvr_lookup(&sc, name, strlen(name));
+    if (v == NULL || !cvr_resolve(v, out, cap, &sc)) { out[0] = '\0'; return 0; }
+    return 1;
 }

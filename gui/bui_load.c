@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "bui_shared.h"
+#include "header_ops.h"
 
 
 /* --- page loading --- */
@@ -510,7 +511,7 @@ int input_is_editable(int input_type) {
 
 /* Releases the live form-control states (the array; fields are inline). */
 static void free_inputs(browser_window *w) {
-    free(w->inputs);
+    field_states_free(w->inputs, w->input_count);
     w->inputs = NULL;
     w->input_count = 0;
     w->focused_input = -1;
@@ -589,7 +590,7 @@ int image_display_size(const browser_window *w, const rd_block *blk,
     const ui_image *im = find_image(w, blk->href);
     if (im == NULL || im->surface == NULL || im->nat_w <= 0 || im->nat_h <= 0) return 0;
     /* A specified % width IS the used width (CSS 2.1 §10.3.2), winning over the
-     * intrinsic bitmap; the aspect ratio carries the height (spec/box_engine.md
+     * intrinsic bitmap; a declared px height stays, else the ratio gives it (spec/box_engine.md
      * tanda 42). A % height needs a definite container height this flat layout
      * does not model, so it stays fail-closed. */
     if (blk->box_w_pct != 0 && box_w > 0.0) {
@@ -597,7 +598,11 @@ int image_display_size(const browser_window *w, const rd_block *blk,
         if (!(pw >= 1.0)) return 0;
         *dw = pw;
         *dh = is_frame_href(blk->href) ? frame_auto_height(w->doc, blk, pw, (double)im->nat_h)
+             : (blk->img_h_css && blk->video_h > 0) ? (double)blk->video_h
                                        : pw * (double)im->nat_h / (double)im->nat_w;
+        const pv_box_def *pd = (blk->own_box_id >= 0 && w->doc != NULL)
+                             ? rd_box_at(w->doc, (size_t)blk->own_box_id) : NULL;
+        if (pd != NULL && pd->box_max_h > 0 && *dh > (double)pd->box_max_h) *dh = (double)pd->box_max_h;
         return 1;
     }
     if (box_w < 1.0) box_w = 1.0;
@@ -711,12 +716,16 @@ void rebuild_inputs(browser_window *w) {
         if (b->kind != RD_INPUT || !input_is_interactive(b->input_type)) continue;
         ui_input_state *st = &w->inputs[k++];
         st->blk = b;
-        tf_init(&st->field);
+        st->goal = -1.0;
+        st->field.multiline = b->input_type == PV_IN_TEXTAREA;
         if (b->value != NULL) tf_set(&st->field, b->value);
         st->checked = (b->checked >= 1);
+        st->choice = -1;
     }
     w->input_count = k;
 }
+
+static const char *select_opts_of(const rd_block *b) { return b->select_opts != NULL ? b->select_opts : ""; }
 
 /* The controls of a document a script rebuilt. A text field is the user's while an event carrying
  * its text is still on the way, or while the page left its value alone; otherwise the page's value
@@ -743,11 +752,18 @@ void refresh_inputs(browser_window *w, const rd_doc *old_doc) {
         int same = strcmp(v0 != NULL ? v0 : "", v1 != NULL ? v1 : "") == 0;
         if (same || iq_has_text(&w->live.inputs, (int)id)
             || strcmp(tf_text(&was[o].field), tf_text(&st->field)) == 0)
-            st->field = was[o].field;               /* caret included */
+            tf_take(&st->field, &was[o].field);     /* caret, selection and history included */
+        st->at = was[o].at;
+        st->sx = was[o].sx;
+        st->sy = was[o].sy;
+        st->goal = was[o].goal;
+        st->seen = was[o].seen;
+        st->seen_gen = st->field.gen;
+        if (strcmp(select_opts_of(was[o].blk), select_opts_of(st->blk)) == 0) st->choice = was[o].choice;
         if (was[o].blk->checked == st->blk->checked) st->checked = was[o].checked;
         if (focus >= 0 && (size_t)focus == o) w->focused_input = (int)i;
     }
-    free(was);
+    field_states_free(was, nwas);
 }
 
 /* The live state for a given doc block, or NULL when it has none. */
@@ -767,6 +783,9 @@ void set_doc(browser_window *w, rd_doc *d) {
 /* Releases the structured render of the previous page (text mode resumes). The
  * hovered link and the live form controls alias the doc, so they are cleared too. */
 void clear_doc(browser_window *w) {
+    select_close(w);
+    pagemenu_close(w);
+    textsel_free(w);
     free_inputs(w);
     free_images(w);
     free_bg_images(w);
@@ -948,6 +967,16 @@ int g_net_closed;                                       /* the window is gone (u
 void net_ctx_lock(browser_window *w)   { (void)w; pthread_mutex_lock(&g_net_mu); }
 void net_ctx_unlock(browser_window *w) { (void)w; pthread_mutex_unlock(&g_net_mu); }
 
+int net_host_refused(browser_window *w, const int *alive, const char *url, int page_trusted) {
+    char host[256];
+    if (rp_host_of(url, host, sizeof host) != 0) return 1;
+    pthread_mutex_lock(&g_net_mu);
+    int no = g_net_closed || (alive != NULL && !*alive)
+          || (page_trusted < 0 ? hb_check(w->hosts, host) : hb_check_subresource(w->hosts, host, page_trusted)) == HB_BLOCK;
+    pthread_mutex_unlock(&g_net_mu);
+    return no;
+}
+
 /* Repoints cfg's strings at copies the request owns. Nonzero when one does not fit (refused). */
 static int gui_sub_own(gui_sub_prep *p) {
     const char **f[5] = { &p->cfg.user_agent, &p->cfg.accept_language, &p->cfg.username,
@@ -988,10 +1017,40 @@ static int ext_page_prepare(browser_window *w, const char *top, const char *url,
     return 0;
 }
 
+/* The initiator of an extension's own requests: a name that is never local nor anyone's site, so
+ * the private network stays closed, and no server learns which extension asks. */
+#define EXT_INITIATOR "https://extension.invalid/"
+
+/* An extension's background or page asks the network (spec/ext_background.md "Red"): only the hosts
+ * its manifest declares, under the user's block list, without the session's cookies. */
+static int ext_net_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p) {
+    char host[256];
+    size_t ext = ext_page_index(w, top);
+    if (ext == (size_t)-1 || !wxs_host_allowed(w->webext, ext, url)
+        || ln_resolve(EXT_INITIATOR, url, &p->ln) != LN_OK || p->ln.action != LN_NAVIGATE
+        || p->ln.kind != LN_TARGET_HTTPS || rp_host_of(p->ln.target, host, sizeof host) != 0
+        || hb_check_subresource(w->hosts, host, 0) == HB_BLOCK) return -1;
+    sf_config cfg = sf_config_default();
+    apply_operator_override(&cfg);
+    cfg.timeout_ms = SF_SUBRESOURCE_TIMEOUT_MS;
+    if (apply_route(w, p->ln.target, &cfg) == NR_ROUTE_BLOCKED) return -1;
+    cfg.no_cookies = 1;
+    cfg.dest = RQM_FETCH;
+    p->relaxed = hb_is_allowlisted(w->hosts, host);
+    p->cfg = cfg;
+    memcpy(p->from, EXT_INITIATOR, sizeof EXT_INITIATOR);
+    p->cfg.referrer_url = p->from;
+    p->wx = w->webext;
+    p->ext = 1 + (int)ext;
+    return gui_sub_own(p);
+}
+
 static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,
                            const char *url, gui_sub_prep *p) {
     if (w == NULL || url == NULL || top == NULL) return -1;
-    if (url_is_extension(top)) return ext_page_prepare(w, top, url, p);
+    if (url_is_extension(top))
+        return strncmp(url, "https://", 8) == 0 ? ext_net_prepare(w, top, url, p)
+                                                : ext_page_prepare(w, top, url, p);
     if (ln_resolve(top, url, &p->ln) != LN_OK
         || p->ln.action != LN_NAVIGATE || p->ln.kind != LN_TARGET_HTTPS) return -1;
     const char *abs = p->ln.target;
@@ -1001,6 +1060,7 @@ static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int 
     /* tracker/host blocklist -- except for a trusted page (allow.conf AND js.conf): its
      * third parties (CDN, captcha, API) load; owner decision 2026-10-26. */
     if (hb_check_subresource(w->hosts, host, trusted) == HB_BLOCK) return -1;
+    p->trusted = trusted;
     aa_note(w, abs, host);
 
     sf_config cfg = sf_config_default();
@@ -1031,8 +1091,66 @@ static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int 
     return gui_sub_own(p);
 }
 
-/* The network half: touches no window state (the cache is module-level and locked). */
-static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len,
+/* Hands a response over to the fetcher's caller; frees it. */
+static int gui_sub_deliver(sf_response *resp, int *out_status, char **out_body, size_t *out_body_len, char **out_ctype) {
+    char *rb = resp->body_len == (size_t)-1 ? NULL : (char *)malloc(resp->body_len + 1);
+    if (rb == NULL) { sf_response_free(resp); return -1; }
+    if (resp->body_len != 0) memcpy(rb, resp->body, resp->body_len);
+    rb[resp->body_len] = '\0';
+    *out_status = (int)resp->http_code;
+    *out_body = rb;
+    *out_body_len = resp->body_len;
+    *out_ctype = (resp->content_type != NULL) ? strdup(resp->content_type) : NULL;
+    tab_report_response_headers(resp->headers);   /* what the page's XHR/fetch may read */
+    tab_report_final_url(resp->final_url);
+    sf_response_free(resp);
+    return 0;
+}
+
+/* No other extension judges it: a background that waits for one could be the one that asks. */
+static int ext_net_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len,
+                           int *out_status, char **out_body, size_t *out_body_len, char **out_ctype) {
+    int dg = 0;
+    sf_response resp;
+    memset(&resp, 0, sizeof resp);
+    p->cfg.extra_headers = tab_inflight_request_headers();
+    ext_hdr_ask hk = { .w = p->w, .alive = p->alive };
+    p->cfg.hop_cb = ext_hop;
+    p->cfg.hop_ctx = &hk;
+    sf_status s = sf_request_navigable(p->ln.target, &p->cfg, method, body, body_len, &resp, &dg, p->relaxed);
+    /* A redirect may end on a host the extension was not given: it does not read that answer. */
+    int ok = s == SF_OK && wxs_host_allowed(p->wx, (size_t)(p->ext - 1), resp.final_url);
+    if (getenv("FREEDOM_TRACE_FETCH") != NULL)
+        fprintf(stderr, "fetch[ext %d] %s %s -> %s (%d)\n", p->ext - 1, method != NULL ? method : "GET",
+                p->ln.target, ok ? "ok" : "FAIL", s == SF_OK ? (int)resp.http_code : (int)s);
+    if (!ok) { sf_response_free(&resp); return -1; }
+    return gui_sub_deliver(&resp, out_status, out_body, out_body_len, out_ctype);
+}
+
+#define SUB_REDIRECT 1   /* gui_sub_perform: an extension sends the request to `to` instead */
+
+/* An extension's webRequest sends a subresource elsewhere: a file of its own package, served here, or an
+ * https address, a new request judged from the start. Anything else stops it. */
+static int ext_sub_redirected(const gui_sub_prep *p, uint16_t by, ext_req *q, const char *to,
+                              int *out_status, char **out_body, size_t *out_body_len, char **out_ctype) {
+    const char *mime = NULL;
+    size_t n = 0;
+    if (strncmp(to, "https://", 8) == 0) return SUB_REDIRECT;
+    char *b = ext_request_file(p->wx, by, to, &n, &mime);
+    char *ct = b != NULL ? strdup(mime) : NULL;
+    ext_request_done(q, ct != NULL ? 200 : 0);
+    if (ct == NULL) { free(b); return -1; }
+    *out_status = 200;
+    *out_body = b;
+    *out_body_len = n;
+    *out_ctype = ct;
+    return 0;
+}
+
+/* The network half: touches no window state (the cache is module-level and locked). id links the
+ * webRequest events of one request across redirects. */
+static int gui_sub_perform(gui_sub_prep *p, const char *top, uint64_t *id, char *to, size_t to_cap,
+                           const char *method, const void *body, size_t body_len,
                            int *out_status, char **out_body, size_t *out_body_len,
                            char **out_ctype) {
     if (p->ext_top[0] != '\0') {
@@ -1051,14 +1169,28 @@ static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body
         return 0;
     }
     const char *abs = p->ln.target;
+    if (p->ext != 0) return ext_net_perform(p, method, body, body_len, out_status, out_body, out_body_len, out_ctype);
     int dg = 0;
     /* The extensions' declarativeNetRequest rules (spec/dnr.md): a blocked request never leaves;
      * a redirect is served from the extension's own file, still without the network. */
-    dnr_result dr = wxs_net_decide(p->wx, abs, p->from[0] ? p->from : NULL, (int)p->cfg.dest, method);
+    dnr_result dr = wxs_net_route(p->wx, abs, p->from[0] ? p->from : NULL, (int)p->cfg.dest, method, to, to_cap);
     if (dr.verdict != DNR_PASS && getenv("FREEDOM_TRACE_FETCH") != NULL)
         fprintf(stderr, "fetch[gui] %s -> %s by extension rule %d\n", abs,
                 dr.verdict == DNR_BLOCK ? "blocked" : "redirected", dr.rule_id);
     if (dr.verdict == DNR_BLOCK) return -1;
+    if (dr.verdict == DNR_REDIRECT_URL) {
+        if (strncmp(to, "https://", 8) == 0) return SUB_REDIRECT;   /* a new request, judged from the start */
+        const char *mime = NULL;
+        size_t n = 0;
+        char *b = ext_request_file(p->wx, (uint16_t)dr.ext, to, &n, &mime);
+        char *ct = b != NULL ? strdup(mime) : NULL;
+        if (ct == NULL) { free(b); return -1; }
+        *out_status = 200;
+        *out_body = b;
+        *out_body_len = n;
+        *out_ctype = ct;
+        return 0;
+    }
     if (dr.verdict == DNR_REDIRECT) {
         size_t n = 0;
         const char *b = wxs_redirect_body(p->wx, dr.ext, dr.path, &n);
@@ -1072,29 +1204,89 @@ static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body
         *out_ctype = strdup(wxs_mime_of(dr.path));
         return 0;
     }
+    ext_req q = { abs, p->from[0] ? p->from : NULL, top, method, (int)p->cfg.dest, p->tab, *id };
+    uint16_t by = 0;
+    wr_verdict wv = ext_request_ask(&q, &by, to, to_cap);
+    *id = q.id;
+    if (wv != WR_PASS && getenv("FREEDOM_TRACE_FETCH") != NULL)
+        fprintf(stderr, "fetch[gui] %s -> %s by webRequest of extension %u %s\n", abs,
+                wv == WR_CANCEL ? "blocked" : "redirected", (unsigned)by, to);
+    if (wv == WR_REDIRECT) return ext_sub_redirected(p, by, &q, to, out_status, out_body, out_body_len, out_ctype);
+    if (wv == WR_CANCEL) { ext_request_done(&q, 0); return -1; }
     p->cfg.extra_headers = tab_inflight_request_headers();   /* the page's own XHR/fetch headers */
+    wxs_hdr_ask hq = { p->wx, p->from[0] ? p->from : NULL, (int)p->cfg.dest };
+    ext_hdr_ask hk = { .q = &q, .a = p->wx != NULL ? &hq : NULL, .w = p->w, .alive = p->alive, .page_trusted = p->trusted,
+                       .to = to, .cap = to_cap };
+    p->cfg.hop_cb = ext_hop;
+    p->cfg.hop_ctx = &hk;
+    if (p->wx != NULL) { p->cfg.hdr_cb = ext_request_headers; p->cfg.hdr_ctx = &hk; }
     sf_response resp; memset(&resp, 0, sizeof resp);
-    int is_post = (method != NULL && (strcmp(method, "POST") == 0 || strcmp(method, "post") == 0));
-    sf_status s = is_post
-        ? fetch_post_navigable(abs, &p->cfg, body, body_len,
-                               "", &resp, &dg, p->relaxed)
+    int get = (method == NULL || strcmp(method, "GET") == 0);
+    sf_status s = !get
+        ? sf_request_navigable(abs, &p->cfg, method, body, body_len, &resp, &dg, p->relaxed)
         : (p->part[0] != '\0' ? cf_get(p->part, abs, &p->cfg, &resp, &dg, p->relaxed)
                               : fetch_follow_navigable(abs, &p->cfg, &resp, &dg, p->relaxed));
     if (getenv("FREEDOM_TRACE_FETCH") != NULL)
         fprintf(stderr, "fetch[gui] %s -> %s\n", abs, s == SF_OK ? "ok" : "FAIL");
+    /* A cached answer that came through a redirect: its lists may have changed since. */
+    if (s == SF_OK && hk.hops == 0 && resp.final_url != NULL && strcmp(resp.final_url, abs) != 0
+        && ext_hop(&hk, abs, resp.final_url, "GET", 0, NULL) != 0) s = SF_ERR_CANCELLED;
+    if (hk.away) {
+        sf_response_free(&resp);
+        p->to_get = hk.to_get;
+        return ext_sub_redirected(p, hk.by, &q, to, out_status, out_body, out_body_len, out_ctype);
+    }
+    if (s == SF_OK && resp.final_url != NULL) q.url = resp.final_url;
+    if (s == SF_OK && p->wx != NULL) wv = ext_response_judge(&hk, &resp, to, to_cap);   /* the cache keeps the server's own */
+    if (s == SF_OK && wv == WR_REDIRECT) {
+        q.url = abs;                 /* final_url goes with the response */
+        sf_response_free(&resp);
+        return ext_sub_redirected(p, hk.by, &q, to, out_status, out_body, out_body_len, out_ctype);
+    }
+    if (s == SF_OK && wv == WR_CANCEL) s = SF_ERR_CANCELLED;
+    ext_request_done(&q, s == SF_OK ? (int)resp.http_code : 0);
     if (s != SF_OK) { sf_response_free(&resp); return -1; }
+    return gui_sub_deliver(&resp, out_status, out_body, out_body_len, out_ctype);
+}
 
-    char *rb = (char *)malloc(resp.body_len + 1);
-    if (rb == NULL) { sf_response_free(&resp); return -1; }
-    if (resp.body_len != 0) memcpy(rb, resp.body, resp.body_len);
-    rb[resp.body_len] = '\0';
-    *out_status = (int)resp.http_code;
-    *out_body = rb; *out_body_len = resp.body_len;
-    *out_ctype = (resp.content_type != NULL) ? strdup(resp.content_type) : NULL;
-    tab_report_response_headers(resp.headers);   /* what the page's XHR/fetch may read */
-    tab_report_final_url(resp.final_url);
-    sf_response_free(&resp);
-    return 0;
+static int gui_image_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p);
+
+/* One subresource, prepared and performed, following the redirects of extensions: each hop goes
+ * through the whole policy again. image: an <img> or background. c: the page a network thread asks
+ * for (the window is read under the lock); NULL: the page on screen, on the window's thread. */
+static int gui_sub_fetch(browser_window *w, gui_net_ctx *c, int image, const char *method, const char *url,
+                         const char *body, size_t body_len, int *out_status, char **out_body,
+                         size_t *out_body_len, char **out_ctype) {
+    char to[SF_MAX_URL];
+    uint64_t id = 0;
+    const char *top = c != NULL ? c->top : w->cur_top;
+    for (int hop = 0; hop <= WR_MAX_REDIRECTS; ++hop) {
+        gui_sub_prep p;
+        memset(&p, 0, sizeof p);
+        int rc = 0;
+        if (c != NULL) {
+            pthread_mutex_lock(&g_net_mu);
+            if (!c->alive || g_net_closed) rc = -1;
+        }
+        if (rc == 0) {
+            browser_window *bw = c != NULL ? c->w : w;
+            p.tab = c != NULL ? c->uid : w->live.uid;
+            p.w = bw;
+            p.alive = c != NULL ? &c->alive : NULL;
+            rc = image ? gui_image_prepare(bw, top, url, &p)
+                       : gui_sub_prepare(bw, top, c != NULL ? c->trusted : page_trusted(w),
+                                         c != NULL ? c->top_allowed : page_host_allowlisted(w), url, &p);
+        }
+        if (c != NULL) pthread_mutex_unlock(&g_net_mu);
+        if (rc != 0) return -1;
+        if (c != NULL && c->stop != NULL) { p.cfg.cancel_cb = c->stop; p.cfg.cancel_ctx = c->stop_ctx; }
+        rc = gui_sub_perform(&p, top, &id, to, sizeof to, method, body, body_len, out_status, out_body, out_body_len, out_ctype);
+        if (rc != SUB_REDIRECT) return rc;
+        if (p.to_get) { method = "GET"; body = NULL; body_len = 0; }
+        url = to;
+        to[sizeof to - 1] = '\0';
+    }
+    return -1;
 }
 
 int gui_subresource_fetch(void *vctx, const char *method, const char *url,
@@ -1104,11 +1296,20 @@ int gui_subresource_fetch(void *vctx, const char *method, const char *url,
     browser_window *w = (browser_window *)vctx;
     *out_status = 0; *out_body = NULL; *out_body_len = 0; *out_ctype = NULL;
     if (w == NULL || w->cur_top == NULL) return -1;
-    gui_sub_prep p;
-    memset(&p, 0, sizeof p);
-    if (gui_sub_prepare(w, w->cur_top, page_trusted(w), page_host_allowlisted(w), url, &p) != 0)
-        return -1;
-    return gui_sub_perform(&p, method, body, body_len, out_status, out_body, out_body_len, out_ctype);
+    return gui_sub_fetch(w, NULL, 0, method, url, body, body_len, out_status, out_body, out_body_len, out_ctype);
+}
+
+/* xh_net.fetch: a background asks, on its own thread. */
+int gui_ext_fetch(void *vw, const char *page, int (*stop)(void *), void *stop_ctx, const char *method,
+                  const char *url, const char *body, size_t body_len, int *out_status, char **out_body,
+                  size_t *out_body_len, char **out_ctype) {
+    char top[2048];
+    size_t n = strlen(page);
+    *out_status = 0; *out_body = NULL; *out_body_len = 0; *out_ctype = NULL;
+    if (n >= sizeof top) return -1;
+    memcpy(top, page, n + 1);
+    gui_net_ctx c = { .w = (browser_window *)vw, .top = top, .alive = 1, .stop = stop, .stop_ctx = stop_ctx };
+    return gui_sub_fetch(NULL, &c, 0, method, url, body, body_len, out_status, out_body, out_body_len, out_ctype);
 }
 
 void gui_net_ctx_free(void *p) {
@@ -1125,6 +1326,7 @@ gui_net_ctx *gui_net_ctx_new(browser_window *w) {
     c->top = strdup(w->cur_top);
     if (c->top == NULL) { free(c); return NULL; }
     c->w = w;
+    c->uid = w->live.uid;
     c->trusted = page_trusted(w);
     c->top_allowed = page_host_allowlisted(w);
     c->alive = 1;
@@ -1146,14 +1348,7 @@ int gui_async_fetch(void *vctx, const char *method, const char *url,
     gui_net_ctx *c = (gui_net_ctx *)vctx;
     *out_status = 0; *out_body = NULL; *out_body_len = 0; *out_ctype = NULL;
     if (c == NULL) return -1;
-    gui_sub_prep p;
-    memset(&p, 0, sizeof p);
-    pthread_mutex_lock(&g_net_mu);
-    int rc = (c->alive && !g_net_closed)
-           ? gui_sub_prepare(c->w, c->top, c->trusted, c->top_allowed, url, &p) : -1;
-    pthread_mutex_unlock(&g_net_mu);
-    if (rc != 0) return -1;
-    return gui_sub_perform(&p, method, body, body_len, out_status, out_body, out_body_len, out_ctype);
+    return gui_sub_fetch(NULL, c, 0, method, url, body, body_len, out_status, out_body, out_body_len, out_ctype);
 }
 
 /* pf_fetch_fn for page images (Hito 29): resolves the raw src against the page
@@ -1163,7 +1358,12 @@ int gui_async_fetch(void *vctx, const char *method, const char *url,
  * which is stable while the image pass runs on the GUI thread. */
 static int gui_image_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p) {
     if (w == NULL || url == NULL || top == NULL) return -1;
-    if (url_is_extension(top)) return ext_page_prepare(w, top, url, p);
+    if (url_is_extension(top)) {
+        int net = strncmp(url, "https://", 8) == 0;
+        int rc = net ? ext_net_prepare(w, top, url, p) : ext_page_prepare(w, top, url, p);
+        if (net) p->cfg.max_body_bytes = UI_IMAGE_MAX_BODY;
+        return rc;
+    }
     if (url_resolve_https(top, url, p->ln.target, sizeof p->ln.target) != URL_OK) return -1;
     const char *abs = p->ln.target;
     p->cfg = sf_config_default();
@@ -1177,16 +1377,17 @@ static int gui_image_prepare(browser_window *w, const char *top, const char *url
     if (apply_route(w, abs, &p->cfg) == NR_ROUTE_BLOCKED) return -1;
     char host[256], phost[256];
     if (!host_from_url(abs, host, sizeof host)) host[0] = '\0';
-    if (host[0] != '\0') aa_note(w, abs, host);
+    p->trusted = rp_host_of(top, phost, sizeof phost) == 0
+              && hb_is_allowlisted(w->hosts, phost) && hb_is_allowlisted(w->js_hosts, phost);
+    if (host[0] == '\0' || hb_check_subresource(w->hosts, host, p->trusted) == HB_BLOCK) return -1;
+    aa_note(w, abs, host);
     /* An image of a page the user put on allow.conf gets the page's own relaxed strength (a CDN
      * the user never named); authenticity is never relaxed. */
-    p->relaxed = (host[0] != '\0' && hb_is_allowlisted(w->hosts, host))
+    p->relaxed = hb_is_allowlisted(w->hosts, host)
               || (rp_host_of(top, phost, sizeof phost) == 0 && hb_is_allowlisted(w->hosts, phost));
     p->cfg.impersonate = ti_should_impersonate(p->relaxed, hb_is_allowlisted(w->js_hosts, host),
                                                w->impersonate_optin);
-    gui_sub_from(p, top, rp_host_of(top, phost, sizeof phost) == 0
-                         && hb_is_allowlisted(w->hosts, phost) && hb_is_allowlisted(w->js_hosts, phost),
-                 w->cur_rpolicy);
+    gui_sub_from(p, top, p->trusted, w->cur_rpolicy);
     p->cfg.dest = RQM_IMAGE;
     p->wx = w->webext;
     if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
@@ -1200,10 +1401,8 @@ int gui_image_fetch(void *vctx, const char *method, const char *url,
     browser_window *w = (browser_window *)vctx;
     (void)method; (void)body; (void)body_len;
     *out_status = 0; *out_body = NULL; *out_len = 0; *out_ctype = NULL;
-    gui_sub_prep p;
-    memset(&p, 0, sizeof p);
-    if (w == NULL || gui_image_prepare(w, w->cur_top, url, &p) != 0) return -1;
-    return gui_sub_perform(&p, "GET", NULL, 0, out_status, out_body, out_len, out_ctype);
+    if (w == NULL || w->cur_top == NULL) return -1;
+    return gui_sub_fetch(w, NULL, 1, "GET", url, NULL, 0, out_status, out_body, out_len, out_ctype);
 }
 
 /* The same fetch for the page's image_loader threads: a gui_net_ctx names the page. A local page's
@@ -1221,13 +1420,7 @@ int gui_image_fetch_bg(void *vctx, const char *method, const char *url,
         if (path != NULL) *out_body = (char *)read_file_bounded(path, UI_IMAGE_MAX_BODY, out_len);
         return (*out_body != NULL) ? 0 : -1;
     }
-    gui_sub_prep p;
-    memset(&p, 0, sizeof p);
-    pthread_mutex_lock(&g_net_mu);
-    int rc = (c->alive && !g_net_closed) ? gui_image_prepare(c->w, c->top, url, &p) : -1;
-    pthread_mutex_unlock(&g_net_mu);
-    if (rc != 0) return -1;
-    return gui_sub_perform(&p, "GET", NULL, 0, out_status, out_body, out_len, out_ctype);
+    return gui_sub_fetch(NULL, c, 1, "GET", url, NULL, 0, out_status, out_body, out_len, out_ctype);
 }
 
 /* Builds cfg for url and applies the pre-fetch gates. Returns nonzero when the fetch
@@ -1260,7 +1453,7 @@ int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
      * main_frame block -- or a redirect, whose extension page Freedom does not serve yet --
      * stops the navigation and says who asked for it. */
     dnr_result dr = wxs_net_decide(w->webext, url, NULL, RQM_DOCUMENT, "GET");
-    if (dr.verdict != DNR_PASS) {
+    if (dr.verdict != DNR_PASS) {   /* one that sends it elsewhere is asked in fetch_thread */
         const char *who = wxs_name(w->webext, (size_t)dr.ext);
         snprintf(pr->err, sizeof pr->err,
             "Blocked '%s' by the extension '%s' (rule %d).\n\n"

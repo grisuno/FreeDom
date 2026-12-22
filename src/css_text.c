@@ -56,7 +56,7 @@ int ct_interp_fontfamily(const char *v) {
         while (e > 0 && (st[e-1] == ' ' || st[e-1] == '\t')) --e;
         size_t a = 0;
         if (e >= 2 && (st[0] == '"' || st[0] == '\'') && st[e-1] == st[0]) { a = 1; --e; }
-        char buf[CSS_TOK_MAX];
+        char buf[CSS_VAL_TOK_MAX];
         size_t k = 0;
         for (size_t i = a; i < e && k + 1 < sizeof buf; ++i) buf[k++] = st[i];
         buf[k] = '\0';
@@ -232,7 +232,7 @@ int ct_interp_aspect_ratio(const char *v, int *num, int *den) {
     while (*p == ' ' || *p == '\t') ++p;
     if (csel_ci_eq(p, "auto")) return 1;  /* auto alone -> unset (natural sizing) */
     /* `<number> [ / <number> ]`, spaces around the slash allowed (CSS Images 3). */
-    char buf[CSS_TOK_MAX];
+    char buf[CSS_VAL_TOK_MAX];
     size_t k = 0;
     while (*p != '\0' && k + 1 < sizeof buf) {
         if (*p == ' ' || *p == '\t') {
@@ -312,7 +312,7 @@ int ct_interp_liststyle(const char *v) {
     while (*p != '\0') {
         while (*p == ' ' || *p == '\t') ++p;
         if (*p == '\0') break;
-        char tok[CSS_TOK_MAX];
+        char tok[CSS_VAL_TOK_MAX];
         size_t k = 0;
         while (*p != '\0' && *p != ' ' && *p != '\t' && k + 1 < sizeof tok) tok[k++] = *p++;
         tok[k] = '\0';
@@ -367,7 +367,7 @@ int ct_expand_shadow(const char *val, css_decl *dst, int cap) {
     }
     int lens[3], nlen = 0, color = 0, have_color = 0;
     const char *p = val;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     while (cb_next_ws_token(&p, tok, sizeof tok)) {
         int px;
         if (cb_interp_len(tok, 0, &px)) { if (nlen < 3) lens[nlen++] = px; }

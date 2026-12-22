@@ -613,6 +613,7 @@ static int tick_frame(fh_host *h, int i, int elapsed_ms) {
             frame_result(h, i, &pg);
         tab_page_free(&pg);
         if (sl->t == NULL) return -1;
+        if (!was_tick) return FH_POLL_MS;     /* a new geometry may change the view: the tick brings it */
         return sl->next_timer_ms;
     }
     /* New geometry first (a background job like a tick; its result carries nothing to apply). */

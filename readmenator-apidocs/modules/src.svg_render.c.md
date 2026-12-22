@@ -1,6 +1,6 @@
 # `src/svg_render.c`
 
-> Source: [src/svg_render.c:1](../../src/svg_render.c#L1) | language `c` | coverage 38.1% | [API index](../index.md)
+> Source: [src/svg_render.c:1](../../src/svg_render.c#L1) | language `c` | coverage 31.8% | [API index](../index.md)
 
 svg_render — inline <svg> markup -> a bounded list of geometric shapes.
 
@@ -8,7 +8,7 @@ svg_render — inline <svg> markup -> a bounded list of geometric shapes.
 
 - **Structs:** [`sv_attr`](#sv_attr), [`sv_span`](#sv_span), [`sv_ctx`](#sv_ctx), [`sv_rule`](#sv_rule), [`sv_sheet`](#sv_sheet), [`sv_id`](#sv_id), [`sv_parser`](#sv_parser), [`sv_tag`](#sv_tag)
 - **Type Aliases:** [`stroke`](#stroke), [`r`](#r)
-- **Functions:** [`id`](#id), [`point`](#point), [`sv_fit`](#sv_fit), [`sv_parse`](#sv_parse), [`sv_parse_ex`](#sv_parse_ex), [`sv_walk`](#sv_walk), [`stack`](#stack), [`sv_walk`](#sv_walk)
+- **Functions:** [`id`](#id), [`point`](#point), [`sv_fit`](#sv_fit), [`sv_parse`](#sv_parse), [`sv_parse_ex`](#sv_parse_ex), [`sv_parse_box`](#sv_parse_box), [`sv_walk`](#sv_walk), [`stack`](#stack), [`sv_walk`](#sv_walk)
 - **Macros:** [`SV_MAX_ATTRS`](#sv_max_attrs), [`SV_MAX_RULES`](#sv_max_rules)
 
 ## Type Diagram
@@ -44,9 +44,9 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_src_svg_render_c__sv_walk_1516(["sv_walk"])
+    n_src_svg_render_c__sv_walk_1575(["sv_walk"])
     n_src_svg_render_c__sv_walk(["sv_walk"])
-    n_src_svg_render_c__sv_walk_1516 --> n_src_svg_render_c__sv_walk
+    n_src_svg_render_c__sv_walk_1575 --> n_src_svg_render_c__sv_walk
 ```
 
 ## Structs
@@ -55,7 +55,7 @@ flowchart LR
 
 ### `sv_attr`
 
-`struct` | [src/svg_render.c:95](../../src/svg_render.c#L95)
+`struct` | [src/svg_render.c:96](../../src/svg_render.c#L96)
 
 ```c
 typedef struct sv_attr
@@ -69,7 +69,7 @@ One attribute of the tag currently being scanned.
 
 ### `sv_span`
 
-`struct` `const` | [src/svg_render.c:158](../../src/svg_render.c#L158)
+`struct` `const` | [src/svg_render.c:176](../../src/svg_render.c#L176)
 
 ```c
 typedef struct sv_span { const char *s; size_t n; } sv_span;
@@ -81,7 +81,7 @@ typedef struct sv_span { const char *s; size_t n; } sv_span;
 
 ### `sv_ctx`
 
-`struct` | [src/svg_render.c:184](../../src/svg_render.c#L184)
+`struct` | [src/svg_render.c:202](../../src/svg_render.c#L202)
 
 ```c
 typedef struct sv_ctx
@@ -97,7 +97,7 @@ Copied by value at each level, so a group can never leak its state to a later si
 
 ### `sv_rule`
 
-`struct` | [src/svg_render.c:358](../../src/svg_render.c#L358)
+`struct` | [src/svg_render.c:376](../../src/svg_render.c#L376)
 
 ```c
 typedef struct sv_rule
@@ -109,7 +109,7 @@ typedef struct sv_rule
 
 ### `sv_sheet`
 
-`struct` | [src/svg_render.c:366](../../src/svg_render.c#L366)
+`struct` | [src/svg_render.c:384](../../src/svg_render.c#L384)
 
 ```c
 typedef struct sv_sheet
@@ -121,7 +121,7 @@ typedef struct sv_sheet
 
 ### `sv_id`
 
-`struct` `const` | [src/svg_render.c:547](../../src/svg_render.c#L547)
+`struct` `const` | [src/svg_render.c:565](../../src/svg_render.c#L565)
 
 ```c
 typedef struct sv_id { const char *s; size_t n, at; } sv_id;
@@ -133,7 +133,7 @@ typedef struct sv_id { const char *s; size_t n, at; } sv_id;
 
 ### `sv_parser`
 
-`struct` | [src/svg_render.c:551](../../src/svg_render.c#L551)
+`struct` | [src/svg_render.c:569](../../src/svg_render.c#L569)
 
 ```c
 typedef struct sv_parser
@@ -149,7 +149,7 @@ A chain of <use> multiplies the elements visited, so visits are counted and not 
 
 ### `sv_tag`
 
-`struct` | [src/svg_render.c:1064](../../src/svg_render.c#L1064)
+`struct` | [src/svg_render.c:1117](../../src/svg_render.c#L1117)
 
 ```c
 typedef struct sv_tag
@@ -165,7 +165,7 @@ One open tag: its name, its attributes and where its content starts.
 
 ### `stroke`
 
-`type_alias` | [src/svg_render.c:184](../../src/svg_render.c#L184)
+`type_alias` | [src/svg_render.c:202](../../src/svg_render.c#L202)
 
 ```c
 typedef struct sv_ctx { int fill, stroke;
@@ -181,7 +181,7 @@ Copied by value at each level, so a group can never leak its state to a later si
 
 ### `r`
 
-`type_alias` | [src/svg_render.c:365](../../src/svg_render.c#L365)
+`type_alias` | [src/svg_render.c:383](../../src/svg_render.c#L383)
 
 ```c
 typedef struct sv_sheet { sv_rule r[SV_MAX_RULES];
@@ -195,7 +195,7 @@ typedef struct sv_sheet { sv_rule r[SV_MAX_RULES];
 
 ### `id`
 
-`function` | [src/svg_render.c:352](../../src/svg_render.c#L352)
+`function` | [src/svg_render.c:370](../../src/svg_render.c#L370)
 
 ```c
 * one optional class and one optional id (comma lists split);
@@ -215,7 +215,7 @@ typedef struct sv_sheet { sv_rule r[SV_MAX_RULES];
 
 ### `point`
 
-`function` | [src/svg_render.c:816](../../src/svg_render.c#L816)
+`function` | [src/svg_render.c:834](../../src/svg_render.c#L834)
 
 ```c
 * current point (SVG 8.3.6). */ int had = (prev == 'C' || prev == 'c' || prev == 'S' || prev == 's');
@@ -235,15 +235,11 @@ typedef struct sv_sheet { sv_rule r[SV_MAX_RULES];
 
 ### `sv_fit`
 
-`function` | [src/svg_render.c:1001](../../src/svg_render.c#L1001)
+`function` | [src/svg_render.c:1019](../../src/svg_render.c#L1019)
 
 ```c
-void sv_fit(const sv_image *img, double dw, double dh, double *scale, double *off_x, double *off_y)
+void sv_fit(const sv_image *img, double dw, double dh, double *scale_x, double *scale_y, double *off_x, double *off_y)
 ```
-
-Maps the image's user space onto the destination rect [dx, dy, dw, dh] the way a `preserveAspectRatio="xMidYMid meet"` SVG does: uniform scale, centred.
-
-Writes the scale and the translation the painter must apply. Never divides by zero (a degenerate viewBox yields scale 1 and no offset).
 
 **Parameters**
 
@@ -252,11 +248,12 @@ Writes the scale and the translation the painter must apply. Never divides by ze
 | `img` | `sv_image *` |  |  |
 | `dw` | `double` |  |  |
 | `dh` | `double` |  |  |
-| `scale` | `double *` |  |  |
+| `scale_x` | `double *` |  |  |
+| `scale_y` | `double *` |  |  |
 | `off_x` | `double *` |  |  |
 | `off_y` | `double *` |  |  |
 
-> **Inherited:** Documentation from [`sv_fit`](#sv_fit) (include/svg_render.h:164).
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_svg_render.c.md#llvmfuzzertestoneinput), [`svp_draw_images`](src.svg_paint.c.md#svp_draw_images)
 
 ---
 
@@ -264,7 +261,7 @@ Writes the scale and the translation the painter must apply. Never divides by ze
 
 ### `sv_parse`
 
-`function` | [src/svg_render.c:1025](../../src/svg_render.c#L1025)
+`function` | [src/svg_render.c:1073](../../src/svg_render.c#L1073)
 
 ```c
 sv_status sv_parse(const char *markup, size_t len, sv_image *out)
@@ -288,7 +285,7 @@ sv_status sv_parse(const char *markup, size_t len, sv_image *out)
 
 ### `sv_parse_ex`
 
-`function` | [src/svg_render.c:1029](../../src/svg_render.c#L1029)
+`function` | [src/svg_render.c:1077](../../src/svg_render.c#L1077)
 
 ```c
 sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fill)
@@ -307,11 +304,38 @@ sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fi
 
 ---
 
+<a id="sv_parse_box"></a>
+
+### `sv_parse_box`
+
+`function` | [src/svg_render.c:1081](../../src/svg_render.c#L1081)
+
+```c
+sv_status sv_parse_box(const char *markup, size_t len, sv_image *out, int root_fill, double box_w, double box_h)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `markup` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `out` | `sv_image *` |  |  |
+| `root_fill` | `int` |  |  |
+| `box_w` | `double` |  |  |
+| `box_h` | `double` |  |  |
+
+**Returns:** `sv_status`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_svg_render.c.md#llvmfuzzertestoneinput)
+
+---
+
 <a id="sv_walk"></a>
 
 ### `sv_walk`
 
-`function` | [src/svg_render.c:1263](../../src/svg_render.c#L1263)
+`function` | [src/svg_render.c:1316](../../src/svg_render.c#L1316)
 
 ```c
 sv_walk(P, at, SV_WALK_ONE, (sv_span)
@@ -331,7 +355,7 @@ sv_walk(P, at, SV_WALK_ONE, (sv_span)
 
 ### `stack`
 
-`function` | [src/svg_render.c:1286](../../src/svg_render.c#L1286)
+`function` | [src/svg_render.c:1339](../../src/svg_render.c#L1339)
 
 ```c
 * be able to drive the C stack (spec 2, SV_MAX_DEPTH);
@@ -351,7 +375,7 @@ sv_walk(P, at, SV_WALK_ONE, (sv_span)
 
 ### `sv_walk`
 
-`function` | [src/svg_render.c:1516](../../src/svg_render.c#L1516)
+`function` | [src/svg_render.c:1575](../../src/svg_render.c#L1575)
 
 ```c
 sv_walk(&P, 0, SV_WALK_ALL, (sv_span)
@@ -375,7 +399,7 @@ sv_walk(&P, 0, SV_WALK_ALL, (sv_span)
 
 ### `SV_MAX_ATTRS`
 
-`macro` | [src/svg_render.c:100](../../src/svg_render.c#L100)
+`macro` | [src/svg_render.c:101](../../src/svg_render.c#L101)
 
 ```c
 #define SV_MAX_ATTRS
@@ -387,7 +411,7 @@ sv_walk(&P, 0, SV_WALK_ALL, (sv_span)
 
 ### `SV_MAX_RULES`
 
-`macro` | [src/svg_render.c:356](../../src/svg_render.c#L356)
+`macro` | [src/svg_render.c:374](../../src/svg_render.c#L374)
 
 ```c
 #define SV_MAX_RULES

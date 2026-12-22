@@ -1,3 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFiltev":"||ads.test^","initiatorDomains":["est"],"domainT":["x.adsme"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/zn.js"}},"condition":{"uvlFilter":"/lib*.js|"}}]
-https://x.adstest/p
-

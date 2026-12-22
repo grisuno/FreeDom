@@ -97,6 +97,10 @@ browser_status browser_forward(browser_state *bs);
 browser_status browser_push_state(browser_state *bs, const char *url);
 browser_status browser_replace_state(browser_state *bs, const char *url);
 
+/* The navigation in flight goes to another address: its entry, pending or not, takes it. For the
+ * window's own redirects, never for a page. */
+browser_status browser_redirect_entry(browser_state *bs, const char *url);
+
 /* Provisional navigation (spec/browser.md 3c). commit: the document (or its error
  * page) landed -- the entry stays and the stashed forward entries are freed. abort:
  * Stop -- the history returns to exactly what it was before the pending navigation

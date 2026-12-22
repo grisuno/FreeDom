@@ -1,3 +1,9 @@
+/*
+ * textfield (tf_) -- pure editable text: a buffer with a caret, a selection and an undo history.
+ *
+ * No I/O, no global state, no painting. The text is the user's data; an operation that does not fit
+ * is refused whole. Full contract: spec/textfield.md.
+ */
 #ifndef FREEDOM_TEXTFIELD_H
 #define FREEDOM_TEXTFIELD_H
 
@@ -7,63 +13,65 @@
 #error "Freedom is pure C (C11). C++ is not supported."
 #endif
 
-/*
- * textfield — a pure, single-line editable text buffer with a cursor.
- *
- * No I/O, no global state, no dynamic allocation: a fixed-capacity buffer the GUI
- * embeds in its own state and drives from the keyboard. The same primitive backs
- * the configurable User-Agent field and the form text inputs, so the edit
- * mechanics live in one tested place. Hostile/user bytes are inserted verbatim
- * (the caller sanitises to valid UTF-8 when painting). Fails closed: an operation
- * that would not fit is rejected whole, never a partial out-of-bounds write.
- *
- * See spec/textfield.md for the full contract.
- */
+#define TF_MAX      ((size_t)4u * 1024u * 1024u)   /* bytes a field may hold, its NUL included */
+#define TF_UNDO_MAX 64u                            /* steps the history keeps */
 
-#define TF_CAP 1024u /* fixed buffer capacity, including the trailing NUL */
+struct tf_history;
 
+/* {0} is an empty field. Owns its text: tf_free releases it, tf_take moves it; never assign one. */
 typedef struct tf_field {
-    char   buf[TF_CAP]; /* content, always NUL-terminated at [len] */
-    size_t len;         /* bytes used, excluding the NUL; len < TF_CAP */
-    size_t cursor;      /* byte insertion position, 0..len */
+    char              *buf;        /* NULL while empty */
+    size_t             len;        /* bytes, excluding the NUL */
+    size_t             cap;
+    size_t             cursor;     /* byte insertion position, 0..len */
+    size_t             anchor;     /* the other end of the selection; == cursor when there is none */
+    unsigned           gen;        /* changes whenever the text does */
+    int                multiline;  /* set by the owner: newlines are text */
+    struct tf_history *hist;
 } tf_field;
 
 typedef enum tf_status {
     TF_OK = 0,
     TF_ERR_NULL_ARG, /* a required pointer was NULL */
-    TF_ERR_FULL      /* the operation does not fit (fails closed, no partial write) */
+    TF_ERR_FULL      /* it does not fit, or no memory (fails closed, the field is unchanged) */
 } tf_status;
 
-/* Resets the field to empty with the cursor at 0. NULL-safe. */
+/* Every function is NULL-safe. tf_init is for a field that owns nothing yet. */
 void tf_init(tf_field *f);
+void tf_free(tf_field *f);
+void tf_take(tf_field *dst, tf_field *src);
 
-/* Replaces the whole content and places the cursor at the end. s == NULL =>
- * TF_ERR_NULL_ARG. strlen(s) >= TF_CAP => TF_ERR_FULL and the field is unchanged. */
+/* Replaces the whole content: caret at the end, no history. */
 tf_status tf_set(tf_field *f, const char *s);
+void      tf_clear(tf_field *f);
 
-/* Empties the field (cursor at 0). NULL-safe. */
-void tf_clear(tf_field *f);
-
-/* Inserts one byte at the cursor, shifting the tail right; the cursor advances by
- * one. Returns TF_ERR_FULL (field unchanged) when the buffer is full, or
- * TF_ERR_NULL_ARG when f is NULL. */
+/* Over the selection, or at the caret: one byte as it is, or pasted text (spec 2). */
 tf_status tf_insert(tf_field *f, char c);
+tf_status tf_insert_text(tf_field *f, const char *s, size_t n);
 
-/* Deletes the character (UTF-8) before the cursor (no-op at the start). NULL-safe. */
+/* Deletes the selection, or the character before / after the caret. */
 void tf_backspace(tf_field *f);
-
-/* Deletes the character at the cursor (no-op at the end). NULL-safe. */
 void tf_delete(tf_field *f);
 
-/* Moves the cursor by delta characters, saturating to [0, len]. NULL-safe. */
+/* The caret. With extend the anchor stays, which selects. tf_move is tf_step without extend. */
 void tf_move(tf_field *f, long delta);
-
-/* Moves the cursor to the start / end. NULL-safe. */
-void tf_home(tf_field *f);
+void tf_step(tf_field *f, long delta, int extend);
+void tf_word(tf_field *f, int dir, int extend);
+void tf_edge(tf_field *f, int dir, int extend);          /* of the line */
+void tf_to(tf_field *f, size_t pos, int extend);         /* moved back to a character's start */
+void tf_home(tf_field *f);                               /* of the text */
 void tf_end(tf_field *f);
+void tf_select_all(tf_field *f);
+void tf_pick_word(tf_field *f, size_t pos);
 
-/* Read accessors. NULL-safe (return ""/0). */
-const char *tf_text(const tf_field *f);
+/* 1 with a selection, and its ends in [*a, *b) (either may be NULL). */
+int tf_selection(const tf_field *f, size_t *a, size_t *b);
+
+/* 1 when there was a step to take. */
+int tf_undo(tf_field *f);
+int tf_redo(tf_field *f);
+
+const char *tf_text(const tf_field *f);                  /* "" when empty */
 size_t      tf_len(const tf_field *f);
 size_t      tf_cursor(const tf_field *f);
 

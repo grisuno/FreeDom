@@ -14,10 +14,11 @@ inyecta en las páginas cuya URL coincide con sus patrones.
 Hitos posteriores: `declarativeNetRequest` (`spec/dnr.md`) y fondo clásico con
 `runtime.sendMessage`/`onMessage`/`tabs.sendMessage` (`spec/ext_background.md`).
 
-**Fuera de alcance (abierto, cada uno su hito):** service worker de módulo,
-`browser_action`/`action` (popup), `webRequest`, `tabs`/`scripting`/`contextMenus` completos,
-`storage` persistente, mundo aislado (hoy el script corre en el mundo de la página dentro de una función:
-ver §6), `web_accessible_resources` (URLs `moz-extension://` no se sirven).
+Popup y páginas propias: `spec/ext_pages.md`. Inyección con resultados: `spec/ext_inject.md`. Menú
+contextual: `spec/ext_menu.md`.
+
+**Fuera de alcance (abierto):** `webRequest` completo (filtros por `frameId`, eventos de cabecera,
+`filterResponseData`), `redirect.transform`/`regexSubstitution` de DNR, `browser.menus.onShown`.
 
 ## 2. Instalación
 
@@ -85,10 +86,9 @@ la del usuario. Un `url()` de imagen pasa por el gate de imágenes de siempre.
 **JS:** corre aunque la página no ejecute JS (Firefox ejecuta los content scripts con
 `javascript.enabled=false`): es código que el usuario eligió, en el contexto no confiable
 de la página (sin red, lectura de lienzo envenenada). Sin JS de página no hay ticks, así
-que un `setTimeout` de la extensión no dispara (abierto). Los archivos de una extensión y fase se
-concatenan en UNA función `(function(browser, chrome){ … })`: comparten ámbito como en el
-mundo aislado, pero **no** definen globales (`window.chrome` no aparece: la página no
-detecta la extensión por un global). El presupuesto de reloj es el de la página. Sin
+que un `setTimeout` de la extensión no dispara (abierto). Los archivos de una extensión se
+evalúan uno a uno, como scripts clásicos, en SU mundo: comparten ámbito global entre sí y entre fases, un
+archivo que lanza no detiene al siguiente. El presupuesto de reloj es el de la página. Sin
 capacidades nuevas: el worker sigue confinado, sin socket, sin disco.
 
 API expuesta (`browser` = `chrome`): `runtime.id`, `runtime.getManifest()`,
@@ -99,10 +99,22 @@ receptor), `runtime.onMessage` (inerte), `i18n.getMessage` (con `$1…$9` y
 (`get/set/remove/clear`, promesa y callback; **en RAM por carga**, abierto: persistencia
 cifrada en el perfil).
 
-**Mundo:** el código corre en el realm de la página (como `"world": "MAIN"` de MV3). Una
-página hostil puede alterar prototipos que la extensión usa. Riesgo para la extensión, no
-para el usuario: la extensión no tiene privilegios que la página no tenga. Abierto: realm
-aislado (infraestructura de §7c.1 de `js_sandbox.md`).
+**Mundo aislado (`WX_WORLD`, `wx_js_world`):** cada extensión tiene por documento un realm propio
+(`js_world_open`, `spec/js_sandbox.md` §7c.2) con sus propios built-ins: una página que altera
+`Array.prototype` o `JSON.parse` no altera los de la extensión, y nada que la extensión defina es visible para la
+página.
+
+- El mundo se abre en `document_start`, antes del primer script de la página, y captura ahí los nombres
+  de plataforma (`document`, `fetch`, `setTimeout`…). El global de la página se le entrega una vez como `__page`, que
+  el preludio toma y borra.
+- `browser` y `chrome` son globales del mundo; en la página no existen.
+- El DOM es el mismo objeto en los dos mundos (el motor tiene un envoltorio por nodo). Consecuencia: una función
+  del mundo entregada a un nodo es alcanzable por la página; `Function.prototype.constructor` del mundo (y los de
+  generadores y asíncronas) es el `Function` de la PÁGINA, así que por ahí no se llega a `browser`.
+  Diferencia con Firefox: no hay *Xray*; una propiedad que la página ponga en un nodo la ve la extensión.
+- `Symbol.hasInstance` de los built-ins comunes acepta objetos del realm de la página.
+- Un oyente de `message` recibe `e.source === window` para los mensajes de la propia ventana.
+- Un rechazo sin manejar del mundo va a la consola, nunca al `unhandledrejection` de la página.
 
 ## 6b. Verificado
 

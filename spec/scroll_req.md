@@ -19,11 +19,13 @@ quedaba bajo una cabecera `position:fixed` porque `scroll-margin`/`scroll-paddin
      sin `top`/`y` numérico finito no hay petición (solo el eje horizontal, que el motor no tiene).
    - `scrollBy(dx, dy)` / `scrollBy({top})` ⇒ `SRQ_BY`, `y` relativo (el padre conoce el scroll real;
      el worker no, y no debe: `scrollY` sigue normalizado salvo para allow∩js).
+   - un elemento sin caja (`display:none`, propio o de un ancestro) no pide nada (CSSOM View §6.1):
+     Stack Overflow lo llama sobre su menú de búsqueda oculto y la portada abría a 636 px;
    - `el.scrollIntoView()` / `(true)` ⇒ `block: start`; `(false)` ⇒ `end`;
      `({block, behavior})` con `start|center|end|nearest` ⇒ `SRQ_ELEMENT` con el handle.
    - `scrollTop = y` sobre `<html>`, `<body>` o `document.scrollingElement` ⇒ `SRQ_TO`;
-     `el.scrollBy()` sobre esos ⇒ `SRQ_BY`. Otros elementos: sin cambio (contenedores internos
-     desplazables quedan fuera de alcance).
+     `el.scrollBy()` sobre esos ⇒ `SRQ_BY`. Otros elementos: pares (nodo, `scrollTop`)
+     tras el registro, `n` par y `nsub` 0 (`spec/inner_scroll.md` §4).
    - `behavior`: `smooth` ⇒ `SRQ_SMOOTH`, `instant` ⇒ `SRQ_INSTANT`, otro ⇒ `SRQ_AUTO`.
 2. **Enviar** (worker, C): al final de la respuesta de carga y de la de mutación (clic, tick,
    evento, ancla, socket) viaja `[SRQ_WIRE_N × int32][n × handle]`. Para `SRQ_ELEMENT` el worker

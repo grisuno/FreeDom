@@ -12,7 +12,7 @@ Dentro:
   si el manifest pide el permiso `declarativeNetRequest` o
   `declarativeNetRequestWithHostAccess`.
 - Reglas: `id`, `priority` (defecto 1), `action.type` ∈ {`block`, `allow`,
-  `allowAllRequests`, `upgradeScheme`, `redirect` (solo `extensionPath`)}.
+  `allowAllRequests`, `upgradeScheme`, `redirect` (`extensionPath`, `url`, `transform`, `regexSubstitution`: `spec/dnr_redirect.md`)}.
 - Condición: `urlFilter`, `isUrlFilterCaseSensitive`, `requestDomains`,
   `excludedRequestDomains`, `initiatorDomains`, `excludedInitiatorDomains`, `domains` y
   `excludedDomains` (alias MV2-era de los de iniciador), `resourceTypes`,
@@ -23,7 +23,8 @@ de Pike, sin backtracking, subconjunto de RE2; lo que RE2 rechaza también se re
 con `urlFilter`; a lo sumo `DNR_MAX_REGEX_RULES` en el motor y 1000 por extensión en reglas
 dinámicas + de sesión, como Chrome. `isRegexSupported` responde con el mismo compilador.
 
-Fuera (la regla se **descarta** al cargar, la extensión sigue): `redirect` a `url`/`transform`/`regexSubstitution`, `modifyHeaders`, `tabIds`,
+Fuera (la regla se **descarta** al cargar, la extensión sigue): `tabIds`, las
+condiciones que Freedom no sabe juzgar (`responseHeaders`, `topDomains`: ignorarlas ampliaría la regla)
 y, hasta la tanda 132, las reglas dinámicas/de sesión y los conjuntos activados en tiempo de
 ejecución (ahora §1b).
 
@@ -53,6 +54,29 @@ siguiente ve el nuevo; nunca se decide con un motor a medio construir.
 | sin reglas dinámicas | `updateDynamicRules({addRules:[{…||dyn.test^…}]})` | `dyn.test` bloqueado en la siguiente petición |
 | una regla dinámica redirige a `/war/dyn.js` del paquete | se pide el recurso | se sirve ese archivo |
 | extensión sin permiso DNR | cualquier `update*` | no cambia ninguna decisión |
+
+## 2b. `modifyHeaders` (tanda 146)
+
+No compite con el veredicto: se evalúa aparte (`dnr_header_ops`) y da un bloque de operaciones
+`header_ops` (`ho_`, puro): `-nombre`, `=nombre: valor`, `+nombre: valor`, una por línea.
+
+- **Prioridad.** Dentro de una extensión manda la regla de mayor prioridad para cada cabecera:
+  quitada, ya no se toca; puesta o ampliada, solo admite `append`. Entre extensiones, la primera
+  cargada; ninguna añade a una cabecera de otra. Una regla `allow`/`allowAllRequests` que casa con
+  prioridad igual o mayor la silencia.
+- **Permiso.** Hace falta acceso de host a la petición **y** a quien la inicia, como en Chrome.
+- **Cada salto se juzga de nuevo** (`sf_config.hdr_cb`): una cabecera puesta para un host no viaja
+  al destino de su redirección.
+- **Nunca se tocan** las cabeceras de encuadre y ruta (`Host`, `Content-Length`,
+  `Transfer-Encoding`, `Connection`, `TE`, `Upgrade`, `Proxy-*`…) ni un valor con bytes de control:
+  esa operación se descarta y las demás de la regla quedan. `append` en la petición solo donde Chrome
+  lo permite.
+- **Petición `Cookie`:** solo `remove`; esa petición ni envía ni guarda cookies.
+- **Respuesta:** cambia lo que la página ve (`XMLHttpRequest`/`fetch` y `Content-Type`); la caché
+  guarda lo que mandó el servidor. `Set-Cookie` y `Location` no se tocan.
+
+Abierto: quitar `Set-Cookie`, poner `Cookie`, `append` a `User-Agent`/`Accept-Encoding`, WebSocket
+y vídeo nativo. Freedom no aplica CSP, así que quitar esa cabecera no cambia nada.
 
 ## 2. Semántica (la de Chrome)
 
@@ -138,7 +162,10 @@ de archivo) sin tocar la red; si el archivo no existe, se bloquea.
   la navegación del usuario la detiene en `prepare_fetch` con una página de error que nombra
   la extensión y la regla (ventana real) y en el fetcher headless (`EXIT_ERROR`).
 
-Abierto: `modifyHeaders`, `redirect.transform`/`url`/`regexSubstitution`.
+**Verificado (tanda 154).** Con las cuatro formas de `redirect`, la lista de parámetros de seguimiento de uBOL
+(`adguard-spyware-url`) carga entera (2182 de 2182; antes 63) y las 257 `transform` de `ublock-filters` también.
+Ventana real, uBOL recién instalado: `httpbin.org/anything?…&fbclid=f&gclid=g&msclkid=h&keep=1` llega al
+servidor sin esos tres parámetros.
 
 **Verificado (tanda 136).** uBOL valida sus ~600 expresiones con `isRegexSupported` y las añade
 como reglas dinámicas: acepta 591 de 597 (las 3 expresiones rechazadas también las rechaza RE2:

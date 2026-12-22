@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><title>Cells without a table</title>
+<style>body{margin:0;font:13px Arial}.i,.m{display:table-cell;padding:12px;background:#dbeafe}.m{vertical-align:middle;background:#fde68a}.o{width:600px;margin-bottom:12px}.b{height:80px;width:40px}</style>
+<div class=o><span class=i><svg id=s width=24 height=24 viewBox="0 0 24 24"><circle cx=12 cy=12 r=10 fill=red /></svg></span><p class=i>A paragraph beside its icon. It is long enough to wrap in the column that is left once the icon has taken the width that it needs for itself, as in a cookie banner.</p></div>
+<div class=o><div class="i"><div class=b></div></div><div class=m>middle</div></div>
+<div class=o style="display:flex"><div><span class=i style="box-sizing:border-box;width:24px;height:24px"><svg width=24 height=24></svg></span><p class=m>The declared width of the icon cell is smaller than its content, which wins over it in any table.</p></div></div>

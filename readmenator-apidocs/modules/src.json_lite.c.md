@@ -1,12 +1,12 @@
 # `src/json_lite.c`
 
-> Source: [src/json_lite.c:1](../../src/json_lite.c#L1) | language `c` | coverage 61.9% | [API index](../index.md)
+> Source: [src/json_lite.c:1](../../src/json_lite.c#L1) | language `c` | coverage 63.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`jsl_node`](#jsl_node), [`jsl_doc`](#jsl_doc), [`parser`](#parser), [`wbuf`](#wbuf)
 - **Type Aliases:** [`type`](#type)
-- **Functions:** [`jsl_parse`](#jsl_parse), [`jsl_root`](#jsl_root), [`jsl_type_of`](#jsl_type_of), [`jsl_str`](#jsl_str), [`jsl_num`](#jsl_num), [`jsl_len`](#jsl_len), [`jsl_at`](#jsl_at), [`jsl_first`](#jsl_first), [`jsl_next`](#jsl_next), [`jsl_key_of`](#jsl_key_of), [`jsl_key_at`](#jsl_key_at), [`jsl_get`](#jsl_get), [`jsl_get_str`](#jsl_get_str), [`jsl_write`](#jsl_write), [`jsl_free`](#jsl_free)
+- **Functions:** [`jsl_parse`](#jsl_parse), [`jsl_root`](#jsl_root), [`jsl_type_of`](#jsl_type_of), [`jsl_str`](#jsl_str), [`jsl_num`](#jsl_num), [`jsl_len`](#jsl_len), [`jsl_at`](#jsl_at), [`jsl_first`](#jsl_first), [`jsl_next`](#jsl_next), [`jsl_key_of`](#jsl_key_of), [`jsl_key_at`](#jsl_key_at), [`jsl_get`](#jsl_get), [`jsl_get_str`](#jsl_get_str), [`jsl_write`](#jsl_write), [`jsl_quote`](#jsl_quote), [`jsl_free`](#jsl_free)
 
 ## Type Diagram
 
@@ -187,7 +187,7 @@ jsl_type jsl_type_of(const jsl_doc *d, int node)
 
 **Returns:** `jsl_type`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`jsl_key_at`](#jsl_key_at), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic), [`wxs_set_net`](src.webext_store.c.md#wxs_set_net)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`drd_parse`](src.dnr_redirect.c.md#drd_parse), [`xc_call`](src.ext_action.c.md#xc_call), [`xc_call_tab`](src.ext_action.c.md#xc_call_tab), [`XA_NO_ACCESS`](src.ext_api.c.md#xa_no_access), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`xi_check`](src.ext_install.c.md#xi_check), [`xu_create`](src.ext_menu.c.md#xu_create), [`xu_restore`](src.ext_menu.c.md#xu_restore), [`xu_update`](src.ext_menu.c.md#xu_update) and 9 more
 
 ---
 
@@ -478,11 +478,39 @@ char *jsl_write(const jsl_doc *d, int node, size_t *len)
 
 ---
 
+<a id="jsl_quote"></a>
+
+### `jsl_quote`
+
+`function` | [src/json_lite.c:479](../../src/json_lite.c#L479)
+
+```c
+char *jsl_quote(const char *s, size_t n, size_t *len)
+```
+
+s[0..n) as one JSON string literal, quotes included, with jsl_write's escaping (malloc'd, NUL-terminated).
+
+NULL on OOM or over JSL_MAX_TEXT.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+> **Inherited:** Documentation from [`jsl_quote`](#jsl_quote) (include/json_lite.h:80).
+
+---
+
 <a id="jsl_free"></a>
 
 ### `jsl_free`
 
-`function` | [src/json_lite.c:479](../../src/json_lite.c#L479)
+`function` | [src/json_lite.c:489](../../src/json_lite.c#L489)
 
 ```c
 void jsl_free(jsl_doc *d)
@@ -496,7 +524,7 @@ Idempotent on NULL.
 |---|---|---|---|
 | `d` | `jsl_doc *` |  |  |
 
-> **Inherited:** Documentation from [`jsl_free`](#jsl_free) (include/json_lite.h:79).
+> **Inherited:** Documentation from [`jsl_free`](#jsl_free) (include/json_lite.h:83).
 
 *Called by:* [`jsl_parse`](#jsl_parse)
 

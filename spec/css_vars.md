@@ -104,3 +104,7 @@ sustituía la palabra literal y el degradado entero se descartaba (tarjetas de H
 Dado `--v: initial` sin `@property`, cuando se resuelve `var(--v, a)`, entonces `a`.
 Dado `@property --v {initial-value: 7}` y `--v: initial`, entonces `var(--v, a)` = `7`.
 Dado un padre con `--v: p` y el elemento con `--v: inherit`, entonces `var(--v)` = `p`.
+
+Dado `--v:;` (valor vacío, Custom Properties 1 §2), entonces `var(--v, a)` = vacío, no `a`. Al sustituir, dos
+piezas que se fundirían en un solo token se separan con un espacio (`keep_apart`; §3: `12` junto a `px`
+es un número y un nombre, nunca `12px`).

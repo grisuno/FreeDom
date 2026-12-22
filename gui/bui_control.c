@@ -65,33 +65,17 @@ void control_pad(const browser_window *w, const rd_block *b, double *px, double 
     *px = *py = 0.0;
 }
 
-/* Walks "value||label||value||label": returns the next label and its length and advances
- * *cursor, or NULL at the end. */
-static const char *next_option(const char **cursor, const char **value, size_t *vlen,
-                               size_t *llen) {
-    const char *opts = *cursor;
-    const char *sep = (opts != NULL && *opts != '\0') ? strstr(opts, "||") : NULL;
-    if (sep == NULL) return NULL;
-    const char *label = sep + 2;
-    *value = opts;
-    *vlen = (size_t)(sep - opts);
-    *llen = strcspn(label, "|");
-    const char *end = label + *llen;
-    for (int bar = 0; bar < 2 && *end == '|'; ++bar) ++end;
-    *cursor = end;
-    return label;
-}
-
 /* A closed <select> is as wide as its widest option plus the arrow. */
 double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w) {
     control_font(cr, th, b);
     double widest = 0.0;
-    const char *cur = b->select_opts, *val, *lbl;
-    size_t vl, ll;
-    while ((lbl = next_option(&cur, &val, &vl, &ll)) != NULL) {
-        double lw = measure_slice(cr, lbl, ll);
+    sm_opt *o = NULL;
+    size_t n = select_rows(b->select_opts, &o);
+    for (size_t i = 0; i < n; ++i) {
+        double lw = measure_slice(cr, o[i].label, o[i].llen);
         if (lw > widest) widest = lw;
     }
+    free(o);
     double bw = widest + (b->own_box_id >= 0 ? UI_SELECT_BOX_ARROW_W : UI_SELECT_PAD_L + UI_SELECT_ARROW_W);
     return (bw > content_w) ? content_w : bw;
 }
@@ -147,6 +131,8 @@ double control_content_width(cairo_t *cr, const browser_window *w, const rd_bloc
                            ? 4.0 + measure_slice(cr, b->text, strlen(b->text)) : 0.0);
         case PV_IN_SELECT:
             return select_box_width(cr, th, b, avail_w);
+        case PV_IN_COLOR:
+            return UI_COLOR_H;
         case PV_IN_TEXT: case PV_IN_PASSWORD: case PV_IN_TEXTAREA: {
             double fw = field_chars_width(cr, th, b) +
                         (input_author_face(w, b) ? 0.0 : 2.0 * UI_INPUT_PAD);
@@ -170,18 +156,19 @@ double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *
 
 /* A checkbox or radio of UI_TICK_SIZE at (x, y), the native theme of Firefox: a white face with a
  * one-pixel border; checked, the accent fills the box under a white mark, or rings the dot. */
-static void paint_tick(cairo_t *cr, const ui_theme *th, int radio, int checked, int focused,
+static void paint_tick(cairo_t *cr, const ui_theme *th, int dark, int radio, int checked, int focused,
                        double x, double y) {
     const double side = UI_TICK_SIZE, mid = side / 2.0, edge = 1.0;
     ui_rgb accent = th->link;
     ui_rgb rim = (checked || focused) ? accent : th->input_border;
+    const ui_rgb face = dark ? (ui_rgb){ 0x2b / 255.0, 0x2a / 255.0, 0x33 / 255.0 } : th->input_bg;
     cairo_new_path(cr);
     if (radio) {
         cairo_arc(cr, x + mid, y + mid, mid, 0, 2 * M_PI);
         set_rgb(cr, rim);
         cairo_fill(cr);
         cairo_arc(cr, x + mid, y + mid, mid - (checked ? 2.0 * edge : edge), 0, 2 * M_PI);
-        set_rgb(cr, th->input_bg);
+        set_rgb(cr, face);
         cairo_fill(cr);
         if (!checked) return;
         cairo_arc(cr, x + mid, y + mid, mid * 0.5, 0, 2 * M_PI);
@@ -194,11 +181,11 @@ static void paint_tick(cairo_t *cr, const ui_theme *th, int radio, int checked, 
     cairo_fill(cr);
     if (!checked) {
         bui_round_rect(cr, x + edge, y + edge, side - 2.0 * edge, side - 2.0 * edge, edge);
-        set_rgb(cr, th->input_bg);
+        set_rgb(cr, face);
         cairo_fill(cr);
         return;
     }
-    set_rgb(cr, th->input_bg);
+    set_rgb(cr, face);
     cairo_set_line_width(cr, 2.0);
     cairo_move_to(cr, x + side * 0.22, y + side * 0.52);
     cairo_line_to(cr, x + side * 0.42, y + side * 0.72);
@@ -225,65 +212,6 @@ static void paint_button_face(cairo_t *cr, const browser_window *w, double x, do
     set_rgb(cr, edge);
     cairo_set_line_width(cr, 1.0);
     cairo_stroke(cr);
-}
-
-/* How many bytes of `t` one line of a textarea holds: up to a newline, or the last space (or
- * whole character) that fits in maxw. At least one character, so the caller always advances. */
-static size_t area_line_len(cairo_t *cr, const char *t, double maxw) {
-    size_t n = strcspn(t, "\n"), fit = 0, brk = 0;
-    if (n == 0 || measure_slice(cr, t, n) <= maxw) return n;
-    while (fit < n) {
-        size_t next = fit + 1;
-        while (next < n && ((unsigned char)t[next] & 0xC0u) == 0x80u) ++next;
-        if (fit > 0 && measure_slice(cr, t, next) > maxw) break;
-        fit = next;
-        if (t[fit - 1] == ' ') brk = fit;
-    }
-    return (brk > 0) ? brk : fit;
-}
-
-/* An author text colour with its alpha (the 7-bit transparency in the top byte, as the
- * text painter reads it): `color: transparent` on a field must paint nothing, never
- * the opaque black of its RGB half -- Brave Search hides its search box's text that way
- * and draws a mirror of it on top. */
-static void set_fg_packed(cairo_t *cr, int fg) {
-    ui_rgb c = rgb_from_packed(fg & 0xffffff);
-    double a = 1.0 - (double)((fg >> 24) & 0x7f) / 127.0;
-    cairo_set_source_rgba(cr, c.r, c.g, c.b, a);
-}
-
-/* The text of a textarea, or its placeholder: wrapped lines from the top, with the caret. */
-static void draw_area_text(cairo_t *cr, const browser_window *w, const rd_block *b, int author_face,
-                           int focused, size_t cursor, const char *val, double x, double y,
-                           double maxw, double bottom) {
-    const ui_theme *th = &w->theme;
-    int use_ph = (val[0] == '\0' && b->text != NULL);
-    const char *t = use_ph ? b->text : val;
-    int themed = w->force_theme;
-    if (use_ph && b->ph_color >= 0 && !themed) set_rgb(cr, rgb_from_packed(b->ph_color));
-    else if (use_ph) set_rgb(cr, th->input_placeholder);
-    else if ((b->fg_rgb > 0 || (author_face && b->fg_rgb == 0)) && !themed) set_fg_packed(cr, b->fg_rgb);
-    else set_rgb(cr, th->input_text);
-    cairo_font_extents_t fe;
-    cairo_font_extents(cr, &fe);
-    size_t off = 0;
-    int caret = focused;
-    for (; y - fe.ascent < bottom; y += fe.height) {
-        size_t n = area_line_len(cr, t + off, maxw);
-        int hard = (t[off + n] == '\n'), last = (t[off + n] == '\0');
-        if (n > 0 && !(use_ph && b->ph_color == PV_PH_HIDDEN)) draw_slice(cr, x, y, t + off, n);
-        if (caret && (last || cursor < off + n || (hard && cursor == off + n))) {
-            size_t c = (use_ph || cursor < off) ? 0 : (cursor - off > n) ? n : cursor - off;
-            cairo_save(cr);
-            set_rgb(cr, (b->caret_color >= 0 && !themed) ? rgb_from_packed(b->caret_color) : th->caret);
-            cairo_rectangle(cr, x + measure_slice(cr, t + off, c), y - fe.ascent, 1.5, fe.height);
-            cairo_fill(cr);
-            cairo_restore(cr);
-            caret = 0;
-        }
-        if (last) break;
-        off += n + (hard ? 1 : 0);
-    }
 }
 
 /* Paints one form control row: a filled button, or a bordered editable text box
@@ -328,7 +256,7 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
         int is_checked = (b->checked >= 1) ? 1 : 0;
         for (size_t ci = 0; ci < w->input_count; ++ci)       /* the live state wins over the markup */
             if (w->inputs[ci].blk == b) { is_checked = w->inputs[ci].checked; break; }
-        paint_tick(cr, th, b->input_type == PV_IN_RADIO, is_checked, focused, bx, by);
+        paint_tick(cr, th, b->ctl_dark && !w->force_theme, b->input_type == PV_IN_RADIO, is_checked, focused, bx, by);
         /* Label after the widget */
         if (b->text != NULL && b->text[0] != '\0') {
             set_rgb(cr, th->input_text);
@@ -338,26 +266,31 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
         return;
     }
 
+    if (b->input_type == PV_IN_COLOR) {
+        /* The value sanitisation of HTML 4.10.5.1.14: anything but #rrggbb is black. */
+        cc_rgb c = { 0, 0, 0 };
+        if (b->value == NULL || b->value[0] != '#' || strlen(b->value) != 7 || cc_parse(b->value, &c) != CC_OK)
+            c = (cc_rgb){ 0, 0, 0 };
+        cairo_rectangle(cr, left + 0.5, ry + 0.5, content_w - 1.0, height - 1.0);
+        cairo_set_source_rgb(cr, c.r / 255.0, c.g / 255.0, c.b / 255.0);
+        cairo_fill_preserve(cr);
+        cairo_set_source_rgb(cr, 0.5, 0.5, 0.5);
+        cairo_set_line_width(cr, 1.0);
+        cairo_stroke(cr);
+        return;
+    }
+
     if (b->input_type == PV_IN_SELECT) {
         double bw = input_author_face(w, b) ? content_w
                                             : select_box_width(cr, th, b, content_w);
         if (!input_author_face(w, b)) paint_button_face(cr, w, left, ry, bw, height);
-        char selbuf[128];
-        const char *shown = selbuf;
-        selbuf[0] = '\0';
-        const char *cur = b->select_opts, *oval, *lbl;
-        const char *needle = (b->value != NULL) ? b->value : "";
-        size_t vl, ll;
-        while ((lbl = next_option(&cur, &oval, &vl, &ll)) != NULL) {
-            if (vl != strlen(needle) || memcmp(oval, needle, vl) != 0) continue;
-            size_t cp = (ll < sizeof selbuf - 1) ? ll : sizeof selbuf - 1;
-            memcpy(selbuf, lbl, cp);
-            selbuf[cp] = '\0';
-            break;
-        }
-        if (selbuf[0] == '\0' && b->value != NULL && b->value[0] != '\0')
-            shown = b->value;
-        if (shown[0] == '\0' && b->text != NULL) shown = b->text;
+        int choice = -1;
+        for (size_t ci = 0; ci < w->input_count; ++ci)
+            if (w->inputs[ci].blk == b) { choice = w->inputs[ci].choice; break; }
+        sm_opt cur;
+        const char *shown = b->text != NULL ? b->text : "";
+        size_t shown_n = strlen(shown);
+        if (sm_current(b->select_opts, choice, &cur)) { shown = cur.label; shown_n = cur.llen; }
         if (w->force_theme) set_rgb(cr, th->button_text);
         else if (b->fg_rgb >= 0) set_fg_packed(cr, b->fg_rgb);
         else set_rgb(cr, (ui_rgb){ 0.0, 0.0, 0.0 });
@@ -370,7 +303,7 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
         double lx = left + (boxed ? ppx : UI_SELECT_PAD_L);
         cairo_rectangle(cr, left, ry, bw - arrow_w, height);
         cairo_clip(cr);
-        draw_slice(cr, lx, ry + ascent + ppy, shown, strlen(shown));
+        draw_slice(cr, lx, ry + ascent + ppy, shown, shown_n);
         cairo_restore(cr);
         /* The arrow: a chevron in the text colour. */
         double ax = left + bw - UI_SELECT_CHEVRON_W - (boxed ? 1.0 : 7.0), ay = ry + height * 0.5;
@@ -573,27 +506,6 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
         return;
     }
 
-    if (b->input_type == PV_IN_LEGEND) {
-        const char *legend = (b->text != NULL && b->text[0] != '\0') ? b->text
-                           : (b->value != NULL ? b->value : "");
-        if (legend[0] == '\0') return;
-        cairo_save(cr);
-        content_font(cr, UI_CONTROL_FONT, 1, 0, CSS_FF_UNSET, 0); /* bold */
-        cairo_font_extents_t fe;
-        cairo_font_extents(cr, &fe);
-        double lx = left + 4.0;
-        double ly = ry + ascent - 1.0;
-        /* White background behind the legend text so it covers the border line */
-        double tw = measure_slice(cr, legend, strlen(legend));
-        set_rgb(cr, th->content_bg);
-        cairo_rectangle(cr, lx - 2.0, ly - fe.ascent, tw + 4.0, fe.height);
-        cairo_fill(cr);
-        set_rgb(cr, th->text);
-        draw_slice(cr, lx, ly, legend, strlen(legend));
-        cairo_restore(cr);
-        return;
-    }
-
     int author_face = input_author_face(w, b);
     double bw = input_field_width(cr, w, b, content_w);
     if (!author_face) {
@@ -606,9 +518,6 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
         cairo_stroke(cr);
     }
 
-    ui_input_state *st = find_input_state(w, b);
-    const char *val = (st != NULL) ? tf_text(&st->field) : (b->value != NULL ? b->value : "");
-
     control_font(cr, th, b);
     cairo_save(cr);
     /* A styled field's text starts at its content edge: the native 2 px inset would clip
@@ -618,68 +527,11 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
     cairo_clip(cr);
     double ppx, ppy;
     control_pad(w, b, &ppx, &ppy);
-    double tx = left + ppx;
-    double ty = ry + ascent + ppy;
-
-    /* A password is shown as a run of '*' (one per value byte). */
-    char maskbuf[TF_CAP];
-    const char *shown = val;
-    if (b->input_type == PV_IN_PASSWORD) {
-        size_t vl = strlen(val);
-        if (vl >= sizeof maskbuf) vl = sizeof maskbuf - 1;
-        memset(maskbuf, '*', vl);
-        maskbuf[vl] = '\0';
-        shown = maskbuf;
-    }
-
-    if (b->input_type == PV_IN_TEXTAREA) {
-        draw_area_text(cr, w, b, author_face, focused, (focused && st != NULL) ? tf_cursor(&st->field) : 0,
-                       shown, tx, ty, bw - 2.0 * ppx, ry + height);
-        cairo_restore(cr);
-        return;
-    }
-
-    /* text-align places the value (or the placeholder) while it fits its field. */
-    int use_ph = (shown[0] == '\0' && b->text != NULL && b->text[0] != '\0');
-    const char *line = use_ph ? b->text : shown;
-    double slack = bw - 2.0 * ppx - measure_slice(cr, line, strlen(line));
-    if (slack > 0.0 && b->text_align == CSS_ALIGN_CENTER)     tx += slack / 2.0;
-    else if (slack > 0.0 && b->text_align == CSS_ALIGN_RIGHT) tx += slack;
-
-    if (use_ph) {
-        /* ::placeholder: hidden (opacity 0 / transparent), the author's color, or
-         * the theme's (rd_block.ph_color, caps.css-gated upstream). */
-        if (b->ph_color != PV_PH_HIDDEN || w->force_theme) {
-            if (b->ph_color >= 0 && !w->force_theme)
-                set_rgb(cr, rgb_from_packed(b->ph_color));
-            else if (author_face && b->fg_rgb >= 0)   /* Firefox: currentcolor at 54 % */
-                set_rgb_alpha(cr, rgb_from_packed(b->fg_rgb), UI_PLACEHOLDER_OPACITY);
-            else
-                set_rgb(cr, th->input_placeholder);
-            draw_slice(cr, tx, ty, b->text, strlen(b->text));
-        }
-    } else {
-        /* Black is the UA's own colour: on a native field it stays the theme's. */
-        if ((b->fg_rgb > 0 || (author_face && b->fg_rgb == 0)) && !w->force_theme) set_fg_packed(cr, b->fg_rgb);
-        else set_rgb(cr, th->input_text);
-        draw_slice(cr, tx, ty, shown, strlen(shown));
-    }
-
-    if (focused && st != NULL) {
-        size_t cur = tf_cursor(&st->field);
-        size_t slen = strlen(shown);
-        if (cur > slen) cur = slen;
-        double cx = tx + measure_slice(cr, shown, cur);
-        cairo_font_extents_t fe;
-        cairo_font_extents(cr, &fe);
-        /* caret-color (2026-07-10): the author tint, already caps.css-gated by
-         * rd_build (-1 = auto/off -> theme caret). */
-        if (b->caret_color >= 0 && !w->force_theme)
-            set_rgb(cr, rgb_from_packed(b->caret_color));
-        else
-            set_rgb(cr, th->caret);
-        cairo_rectangle(cr, cx, ty - fe.ascent, 1.5, fe.height);
-        cairo_fill(cr);
-    }
+    cairo_font_extents_t fe;
+    cairo_font_extents(cr, &fe);
+    double top = ry + ascent + ppy - fe.ascent;
+    double h = b->input_type == PV_IN_TEXTAREA ? ry + height - ppy - top : fe.height;
+    field_paint(cr, w, b, focused, author_face,
+                (field_box){ left + ppx, top, bw - 2.0 * ppx, h > fe.height ? h : fe.height, fe.height, fe.ascent });
     cairo_restore(cr);
 }

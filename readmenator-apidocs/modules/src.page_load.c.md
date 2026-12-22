@@ -49,7 +49,7 @@ flowchart LR
 
 ### `pgl_fonts`
 
-`struct` | [src/page_load.c:96](../../src/page_load.c#L96)
+`struct` | [src/page_load.c:100](../../src/page_load.c#L100)
 
 ```c
 struct pgl_fonts
@@ -85,7 +85,7 @@ void pgl_css_free(pgl_css *c)
 
 ### `pgl_run`
 
-`function` | [src/page_load.c:70](../../src/page_load.c#L70)
+`function` | [src/page_load.c:74](../../src/page_load.c#L74)
 
 ```c
 void pgl_run(pgl_load *l)
@@ -105,7 +105,7 @@ void pgl_run(pgl_load *l)
 
 ### `pgl_fonts_new`
 
-`function` | [src/page_load.c:108](../../src/page_load.c#L108)
+`function` | [src/page_load.c:112](../../src/page_load.c#L112)
 
 ```c
 pgl_fonts *pgl_fonts_new(pgl_css *css, const char *html, size_t html_len, const char *url, tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *))
@@ -133,7 +133,7 @@ pgl_fonts *pgl_fonts_new(pgl_css *css, const char *html, size_t html_len, const 
 
 ### `pgl_fonts_run`
 
-`function` | [src/page_load.c:157](../../src/page_load.c#L157)
+`function` | [src/page_load.c:161](../../src/page_load.c#L161)
 
 ```c
 void pgl_fonts_run(pgl_fonts *f)
@@ -153,7 +153,7 @@ void pgl_fonts_run(pgl_fonts *f)
 
 ### `pgl_fonts_apply`
 
-`function` | [src/page_load.c:162](../../src/page_load.c#L162)
+`function` | [src/page_load.c:166](../../src/page_load.c#L166)
 
 ```c
 int pgl_fonts_apply(pgl_fonts *f)
@@ -179,7 +179,7 @@ any thread: network
 
 ### `pgl_fonts_url`
 
-`function` `const` | [src/page_load.c:167](../../src/page_load.c#L167)
+`function` `const` | [src/page_load.c:171](../../src/page_load.c#L171)
 
 ```c
 const char *pgl_fonts_url(const pgl_fonts *f)
@@ -203,7 +203,7 @@ window thread: never network; faces registered
 
 ### `pgl_fonts_free`
 
-`function` | [src/page_load.c:169](../../src/page_load.c#L169)
+`function` | [src/page_load.c:173](../../src/page_load.c#L173)
 
 ```c
 void pgl_fonts_free(pgl_fonts *f)

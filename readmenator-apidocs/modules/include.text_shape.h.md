@@ -1,14 +1,14 @@
 # `include/text_shape.h`
 
-> Source: [include/text_shape.h:1](../../include/text_shape.h#L1) | language `h` | coverage 72.0% | [API index](../index.md)
+> Source: [include/text_shape.h:1](../../include/text_shape.h#L1) | language `h` | coverage 73.3% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`tsh_font`](#tsh_font), [`tsh_run`](#tsh_run)
 - **Enums:** [`tsh_status`](#tsh_status)
-- **Type Aliases:** [`family`](#family), [`end`](#end)
-- **Functions:** [`content`](#content), [`tsh_family_is_generic`](#tsh_family_is_generic), [`wins`](#wins), [`tsh_pick_family`](#tsh_pick_family), [`tsh_local_handle`](#tsh_local_handle), [`tsh_ready`](#tsh_ready), [`origin`](#origin), [`tsh_measure`](#tsh_measure), [`tsh_webfont_register`](#tsh_webfont_register), [`tsh_face_generation`](#tsh_face_generation), [`tsh_webfont_clear`](#tsh_webfont_clear), [`tsh_face`](#tsh_face), [`own`](#own), [`tsh_shutdown`](#tsh_shutdown)
-- **Macros:** [`TSH_LOCAL_LISTS`](#tsh_local_lists), [`TSH_LOCAL_FAMILIES`](#tsh_local_families), [`TSH_FAMILY_MAX`](#tsh_family_max), [`TSH_MAX_GLYPHS`](#tsh_max_glyphs), [`TSH_MAX_TEXT`](#tsh_max_text)
+- **Type Aliases:** [`family`](#family), [`tsh_webset`](#tsh_webset), [`end`](#end)
+- **Functions:** [`content`](#content), [`tsh_family_is_generic`](#tsh_family_is_generic), [`wins`](#wins), [`tsh_pick_family`](#tsh_pick_family), [`tsh_local_handle`](#tsh_local_handle), [`tsh_ready`](#tsh_ready), [`origin`](#origin), [`tsh_measure`](#tsh_measure), [`tsh_webfont_register`](#tsh_webfont_register), [`tsh_face_generation`](#tsh_face_generation), [`tsh_webfont_clear`](#tsh_webfont_clear), [`tsh_webset_new`](#tsh_webset_new), [`tsh_webset_use`](#tsh_webset_use), [`tsh_webset_free`](#tsh_webset_free), [`tsh_face`](#tsh_face), [`form`](#form), [`tsh_shutdown`](#tsh_shutdown)
+- **Macros:** [`TSH_LOCAL_LISTS`](#tsh_local_lists), [`TSH_LOCAL_FAMILIES`](#tsh_local_families), [`TSH_FAMILY_MAX`](#tsh_family_max), [`TSH_MAX_GLYPHS`](#tsh_max_glyphs), [`TSH_MAX_TEXT`](#tsh_max_text), [`TSH_COVER_EMOJI`](#tsh_cover_emoji)
 
 ## Type Diagram
 
@@ -21,6 +21,8 @@ classDiagram
     <<struct>> tsh_font
     class tsh_status
     <<enum>> tsh_status
+    class tsh_webset
+    <<type_alias>> tsh_webset
     class end
     <<type_alias>> end
     class tsh_run
@@ -49,7 +51,7 @@ The engine matches the generic group only, never an exact author family -- unles
 
 ### `tsh_run`
 
-`struct` | [include/text_shape.h:138](../../include/text_shape.h#L138)
+`struct` | [include/text_shape.h:145](../../include/text_shape.h#L145)
 
 ```c
 typedef struct tsh_run { size_t start, end; int face; } tsh_run;
@@ -93,11 +95,25 @@ The engine matches the generic group only, never an exact author family -- unles
 
 ---
 
+<a id="tsh_webset"></a>
+
+### `tsh_webset`
+
+`type_alias` | [include/text_shape.h:130](../../include/text_shape.h#L130)
+
+```c
+typedef struct tsh_webset tsh_webset;
+```
+
+A table of webfonts of its own, for a document painted beside the page (spec/ext_pages.md 7). register/clear/draw act on the table in use; each table keeps its generation.
+
+---
+
 <a id="end"></a>
 
 ### `end`
 
-`type_alias` | [include/text_shape.h:138](../../include/text_shape.h#L138)
+`type_alias` | [include/text_shape.h:145](../../include/text_shape.h#L145)
 
 ```c
 typedef struct tsh_run { size_t start, end;
@@ -363,11 +379,67 @@ Idempotent, NULL-safe by construction (no args). tsh_shutdown also clears the ta
 
 ---
 
+<a id="tsh_webset_new"></a>
+
+### `tsh_webset_new`
+
+`function` | [include/text_shape.h:131](../../include/text_shape.h#L131)
+
+```c
+tsh_webset *tsh_webset_new(void);
+```
+
+**Returns:** `tsh_webset *`
+
+---
+
+<a id="tsh_webset_use"></a>
+
+### `tsh_webset_use`
+
+`function` | [include/text_shape.h:132](../../include/text_shape.h#L132)
+
+```c
+tsh_webset *tsh_webset_use(tsh_webset *s);
+```
+
+NULL on OOM
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `tsh_webset *` |  |  |
+
+**Returns:** `tsh_webset *`
+
+---
+
+<a id="tsh_webset_free"></a>
+
+### `tsh_webset_free`
+
+`function` | [include/text_shape.h:133](../../include/text_shape.h#L133)
+
+```c
+void tsh_webset_free(tsh_webset *s);
+```
+
+NULL = the default table; returns the previous
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `tsh_webset *` |  |  |
+
+---
+
 <a id="tsh_face"></a>
 
 ### `tsh_face`
 
-`function` | [include/text_shape.h:133](../../include/text_shape.h#L133)
+`function` | [include/text_shape.h:140](../../include/text_shape.h#L140)
 
 ```c
 cairo_font_face_t *tsh_face(const tsh_font *f);
@@ -387,25 +459,23 @@ Borrowed: owned by the cache, valid until tsh_shutdown / tsh_webfont_clear. The 
 
 ---
 
-<a id="own"></a>
+<a id="form"></a>
 
-### `own`
+### `form`
 
-`function` | [include/text_shape.h:142](../../include/text_shape.h#L142)
+`function` | [include/text_shape.h:149](../../include/text_shape.h#L149)
 
 ```c
-* face of their own (controls, combining marks, variation selectors, ZWJ/ZWNJ) * stay in the run before them. Returns the run count, 0 for empty text, -1 when * more than cap runs would be needed or o
+* form (spec/text_shape.md 8b). */ #define TSH_COVER_EMOJI 0x80000000u /* Splits [text,len) into maximal runs of one face. Characters that never pick a * face of their own (controls, combining marks,
 ```
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `marks` | `combining` |  |  |
-| `selectors` | `variation` |  |  |
-| `ZWNJ` | `ZWJ/` |  |  |
+| `b` | `spec/text_shape.md 8` |  |  |
 
-**Returns:** `* face of their`
+**Returns:** `*`
 
 ---
 
@@ -413,7 +483,7 @@ Borrowed: owned by the cache, valid until tsh_shutdown / tsh_webfont_clear. The 
 
 ### `tsh_shutdown`
 
-`function` | [include/text_shape.h:149](../../include/text_shape.h#L149)
+`function` | [include/text_shape.h:160](../../include/text_shape.h#L160)
 
 ```c
 void tsh_shutdown(void);
@@ -494,5 +564,19 @@ distinct local families loaded (x4 styles)
 ```
 
 anti-DoS cap on one shaped slice
+
+---
+
+<a id="tsh_cover_emoji"></a>
+
+### `TSH_COVER_EMOJI`
+
+`macro` | [include/text_shape.h:150](../../include/text_shape.h#L150)
+
+```c
+#define TSH_COVER_EMOJI
+```
+
+Set on the code point given to the cover callback when the character asks for its colour emoji form (spec/text_shape.md 8b).
 
 ---

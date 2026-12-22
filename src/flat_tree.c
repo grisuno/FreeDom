@@ -96,10 +96,10 @@ static int project_host(ft_moves *r, lxb_dom_node_t *host) {
             if (c->type != LXB_DOM_NODE_TYPE_ELEMENT && move_node(r, c, NULL) != 0) return -1;
             continue;
         }
-        if (((uintptr_t)s->user & ~(uintptr_t)1) == 0) {   /* first one in: the fallback goes */
+        if (((uintptr_t)s->user & ~FT_FLAGS) == 0) {   /* first one in: the fallback goes */
             while (s->first_child != NULL)
                 if (move_node(r, s->first_child, NULL) != 0) return -1;
-            s->user = (void *)((uintptr_t)host | ((uintptr_t)s->user & 1u));
+            s->user = (void *)((uintptr_t)host | ((uintptr_t)s->user & FT_FLAGS));
         }
         if (move_node(r, c, s) != 0) return -1;
     }
@@ -130,7 +130,7 @@ void ft_restore(ft_moves *r) {
         else lxb_dom_node_insert_child_wo_events(m->parent, m->node);
     }
     for (size_t i = 0; i < r->ns; ++i)
-        r->slot[i]->user = (void *)((uintptr_t)r->slot[i]->user & 1u);
+        r->slot[i]->user = (void *)((uintptr_t)r->slot[i]->user & FT_FLAGS);
     free(r->m);
     free(r->slot);
     free(r);

@@ -48,6 +48,14 @@ de 1000 ‰·10 ⇒ se ignora el atributo. Valores de atributo de más de `PH_AT
 Dado `<table width="85%" style="width:300px">` entonces gana el CSS (300 px, mitad % en 0).
 Dado `tag == NULL`, `get == NULL` o `cs == NULL` entonces no hace nada.
 
-Fuera de alcance: `height`, `border`, `valign` (y el alineado vertical de celdas, que pide estirar
+**Filas** (`ph_row_box`, tanda 143): `margin` y `padding` no se aplican a una fila ni a un grupo de
+filas (CSS 2.1 §8.3 y §8.4), declare lo que declare el autor. Dado `tr{padding:8px 0}` entonces la
+tabla mide lo mismo que sin la regla.
+
+**`<table border=N>`** (`ph_table_border`, `ph_frame`): la tabla recibe `outset` de N px y cada celda `inset` de 1 px,
+del color de `bordercolor` o, sin él, del texto (`PH_FRAME_COLOR`). Un atributo presente sin número vale 1; 0 no
+pinta nada. Dado `border=5` y `style="border:none"`, entonces gana el CSS.
+
+Fuera de alcance: `height`, `valign` (y el alineado vertical de celdas, que pide estirar
 la caja de la celda al alto de la fila en el pintor: abierto), `hspace`/`vspace`,
 `bgcolor`/`color` (ya los resuelve `page_view` como respaldo de color), `<font size>`.

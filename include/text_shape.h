@@ -125,6 +125,13 @@ unsigned tsh_face_generation(void);
  * NULL-safe by construction (no args). tsh_shutdown also clears the table. */
 void tsh_webfont_clear(void);
 
+/* A table of webfonts of its own, for a document painted beside the page (spec/ext_pages.md 7).
+ * register/clear/draw act on the table in use; each table keeps its generation. */
+typedef struct tsh_webset tsh_webset;
+tsh_webset *tsh_webset_new(void);                /* NULL on OOM */
+tsh_webset *tsh_webset_use(tsh_webset *s);       /* NULL = the default table; returns the previous */
+void        tsh_webset_free(tsh_webset *s);      /* NULL ok; in use: the default table takes over */
+
 /* The cairo face tsh_draw paints f with (webfont, local family or bucket), or
  * NULL when no face resolves. Borrowed: owned by the cache, valid until
  * tsh_shutdown / tsh_webfont_clear. The painter selects it so cairo's font
@@ -137,6 +144,10 @@ cairo_font_face_t *tsh_face(const tsh_font *f);
  * callback (0 = the requested face). */
 typedef struct tsh_run { size_t start, end; int face; } tsh_run;
 typedef int (*tsh_cover_fn)(unsigned cp, void *ctx);
+
+/* Set on the code point given to the cover callback when the character asks for its colour emoji
+ * form (spec/text_shape.md 8b). */
+#define TSH_COVER_EMOJI 0x80000000u
 
 /* Splits [text,len) into maximal runs of one face. Characters that never pick a
  * face of their own (controls, combining marks, variation selectors, ZWJ/ZWNJ)

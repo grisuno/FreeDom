@@ -398,6 +398,7 @@ static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
 
 #include "js_location_internal.h"
 #include "js_dom_ext.h"
+#include "js_collection.h"
 #include "js_doc_all.h"
 #include "js_event_model.h"
 #include "js_event_target.h"
@@ -425,7 +426,7 @@ static JSValue m_u8len(JSContext *ctx, JSValueConst this_val, int argc, JSValueC
     return JS_NewInt64(ctx, (int64_t)n);
 }
 
-/* __dom.rect(h): [x, y, w, h, scrollWidth, scrollHeight] of h in document coordinates from the
+/* __dom.rect(h): [x, y, w, h, scrollWidth, scrollHeight, scrollTop, scrollTopMax] of h in document coordinates from the
  * installed layout geometry, or null (no table, or the layout produced no box for h). */
 static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
@@ -437,9 +438,10 @@ static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueCo
     JSValue a = JS_NewArray(ctx);
     if (JS_IsException(a)) return a;
     int32_t right = r->ex + r->ew - r->x, bottom = r->ey + r->eh - r->y;   /* bounded: JG_COORD_MAX */
-    const int32_t v[6] = { r->x, r->y, r->w, r->h, right > r->w ? right : r->w,
-                           bottom > r->h ? bottom : r->h };
-    for (uint32_t i = 0; i < 6; ++i)
+    if ((r->flags & JG_SCROLL) != 0) bottom = r->h + r->scroll_max;
+    const int32_t v[8] = { r->x, r->y, r->w, r->h, right > r->w ? right : r->w,
+                           bottom > r->h ? bottom : r->h, r->scroll_top, r->scroll_max };
+    for (uint32_t i = 0; i < 8; ++i)
         JS_SetPropertyUint32(ctx, a, i, JS_NewInt32(ctx, v[i]));
     return a;
 }
@@ -467,6 +469,50 @@ static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSVal
     if (prop != NULL) JS_FreeCString(ctx, prop);
     buf[sizeof buf - 1] = '\0';
     return JS_NewString(ctx, buf);
+}
+
+#define JD_POINT_MAX 64
+
+/* __dom.at(x, y): the handles under that viewport point, topmost first, or null. */
+static JSValue m_at(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val;
+    double x = 0, y = 0;
+    if (argc < 2 || JS_ToFloat64(ctx, &x, argv[0]) != 0 || JS_ToFloat64(ctx, &y, argv[1]) != 0) return JS_EXCEPTION;
+    jd_opaque *o = jd_opaque_get(ctx);
+    dom_node_id h[JD_POINT_MAX];
+    int n = (o != NULL && o->point != NULL) ? o->point(o->point_ctx, x, y, h, JD_POINT_MAX) : -1;
+    if (n < 0) return JS_NULL;
+    JSValue a = JS_NewArray(ctx);
+    for (int i = 0; i < n && !JS_IsException(a); ++i)
+        JS_SetPropertyUint32(ctx, a, (uint32_t)i, JS_NewUint32(ctx, h[i]));
+    return a;
+}
+
+/* __dom.sheetOff(h[, off]): whether script disabled that element's sheet; sets it first when given. */
+static JSValue m_sheet_off(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val;
+    dom_node_id h;
+    if (argc < 1 || jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION;
+    if (argc > 1 && !JS_IsUndefined(argv[1])) dom_set_sheet_off(jd_idx(ctx), h, JS_ToBool(ctx, argv[1]) == 1);
+    return JS_NewBool(ctx, dom_sheet_off(jd_idx(ctx), h));
+}
+
+/* __dom.linkSheet(h, op, text): op 0 = the state (JD_LS_*), 1 = the author's text or null, 2 = text
+ * replaces it. Without a provider every sheet is opaque. */
+static JSValue m_link_sheet(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val;
+    dom_node_id h;
+    int32_t op = 0;
+    if (argc < 2 || jd_handle(ctx, argv[0], &h) < 0 || JS_ToInt32(ctx, &op, argv[1]) != 0) return JS_EXCEPTION;
+    jd_opaque *o = jd_opaque_get(ctx);
+    const char *set = NULL, *text = NULL;
+    size_t sl = 0, len = 0;
+    if (op == 2 && (argc < 3 || (set = JS_ToCStringLen(ctx, &sl, argv[2])) == NULL)) return JS_EXCEPTION;
+    int st = (o != NULL && o->link_sheet != NULL) ? o->link_sheet(o->link_sheet_ctx, h, set, sl, &text, &len)
+                                                  : JD_LS_OPAQUE;
+    if (set != NULL) JS_FreeCString(ctx, set);
+    if (op != 1) return JS_NewInt32(ctx, st);
+    return st == JD_LS_TEXT && text != NULL ? JS_NewStringLen(ctx, text, len) : JS_NULL;
 }
 
 /* __dom.focused(h, visible): the element :focus* matches; -1 = none. */
@@ -505,6 +551,21 @@ static JSValue m_viewport(JSContext *ctx, JSValueConst this_val, int argc, JSVal
     const int32_t v[6] = { g->scroll_x, g->scroll_y, g->view_w, g->view_h, g->doc_w, g->doc_h };
     for (uint32_t i = 0; i < 6; ++i)
         JS_SetPropertyUint32(ctx, a, i, JS_NewInt32(ctx, v[i]));
+    return a;
+}
+
+/* __dom.scrollers(): [handle, scrollTop, ...] of the scroll containers inside the page. */
+static JSValue m_scrollers(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val; (void)argc; (void)argv;
+    jd_opaque *o = jd_opaque_get(ctx);
+    const jg_table *g = (o != NULL) ? o->geom : NULL;
+    JSValue a = JS_NewArray(ctx);
+    uint32_t k = 0;
+    for (size_t i = 0; g != NULL && !JS_IsException(a) && i < g->n; ++i) {
+        if ((g->r[i].flags & JG_SCROLL) == 0) continue;
+        JS_SetPropertyUint32(ctx, a, k++, JS_NewInt64(ctx, (int64_t)g->r[i].node));
+        JS_SetPropertyUint32(ctx, a, k++, JS_NewInt32(ctx, g->r[i].scroll_top));
+    }
     return a;
 }
 
@@ -677,10 +738,14 @@ static const jd_method JD_METHODS[] = {
     { "closest",          m_closest,            2 },
     { "rect",             m_rect,               1 },
     { "computed",         m_computed,           2 },
+    { "at",               m_at,                 2 },
+    { "sheetOff",         m_sheet_off,          2 },
+    { "linkSheet",        m_link_sheet,         3 },
     { "mutations",        m_mutations,          0 },
     { "shadowTop",        m_shadow_top,         2 },
     { "focused",          m_focused,            2 },
     { "viewport",         m_viewport,           0 },
+    { "scrollers",        m_scrollers,          0 },
     { "histTarget",       jl_m_hist_target,     2 },
     { "u8len",            m_u8len,              1 },
 };
@@ -943,7 +1008,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "      get nextElementSibling(){ var h=this._h; var s=__dom.nextSibling(h); return s===null?null:wrap(s); },"
     "      get lastChild(){ var h=this._h; var c=__dom.childNode(h,true); return c===null?null:wrap(c); },"
     "      get lastElementChild(){ var h=this._h; var c=__dom.firstChild(h),l=null; while(c!==null){ l=c; c=__dom.nextSibling(c); } return l===null?null:wrap(l); },"
-    "      get children(){ var h=this._h; var r=[]; var c=__dom.firstChild(h); while(c!==null){ r.push(wrap(c)); c=__dom.nextSibling(c); } return r; },"
+    "      get children(){ var h=this._h; return kidsOf(this,function(){ var r=[], c=__dom.firstChild(h); while(c!==null){ r.push(wrap(c)); c=__dom.nextSibling(c); } return r; }); },"
     "      get childNodes(){ var h=this._h; var r=[]; var c=__dom.childNode(h,false); while(c!==null){ r.push(wrap(c)); c=__dom.siblingNode(c,false); } return nodeList(r); },"
     "      get childElementCount(){ var h=this._h; var n=0; var c=__dom.firstChild(h); while(c!==null){ n++; c=__dom.nextSibling(c); } return n; },"
     "      hasChildNodes: function(){ var h=this._h; return __dom.childNode(h,false)!==null; },"
@@ -953,8 +1018,8 @@ static const char JD_DOCUMENT_SHIM[] =
     "        if(o._h===undefined) return false;"
     "        if(h===undefined){ if(this.nodeType!==9||!this.documentElement) return false; h=this.documentElement._h; }"
     "        for(var p=o._h;p!==null&&p!==undefined;){ if(p===h) return true; var q=__dom.parent(p); if(q!==null&&shRoot(p,q)) return false; p=q; } return false; },"
-     "      getElementsByTagName: function(t){ var h=this._h; return wrapList(__dom.querySelectorAll(h, String(t))); },"
-     "      getElementsByClassName: function(c){ var h=this._h; return wrapList(__dom.querySelectorAll(h, '.'+String(c))); },"
+     "      getElementsByTagName: function(t){ var h=this._h; t=String(t); return coll(function(){ return wrapList(__dom.querySelectorAll(h, t)); }); },"
+     "      getElementsByClassName: function(c){ var h=this._h; c=__clsSel(c); return coll(function(){ return c?wrapList(__dom.querySelectorAll(h, c)):[]; }); },"
       "      addEventListener: function(t,fn,o){ var h=this._h; if(h===undefined) return __G.__evSolo.add(this,t,fn,o); __G.__evAdd('n'+h,t,fn,o); },"
       "      removeEventListener: function(t,fn,o){ var h=this._h; if(h===undefined) return __G.__evSolo.remove(this,t,fn,o); __G.__evRemove('n'+h,t,fn,o); },"
       "      dispatchEvent: function(ev){ var h=this._h; return h===undefined?__G.__evSolo.dispatch(this,ev):__G.__evDispatch('n'+h,ev); },"
@@ -967,7 +1032,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "      blur: function(){ if(typeof __G.__elBlur==='function') __G.__elBlur(this); },"
     /* HTML 6.4.4: synthetic click + activation behaviour (js_dom_ext.c, __elClick). */
     "      click: function(){ if(typeof __G.__elClick==='function') __G.__elClick(this); },"
-     "      scrollIntoView: function(a){ var h=this._h; if(typeof __G.__scrollIntoView==='function') __G.__scrollIntoView(h,a); },"
+     "      scrollIntoView: function(a){ var h=this._h; if(this.checkVisibility&&!this.checkVisibility()) return; if(typeof __G.__scrollIntoView==='function') __G.__scrollIntoView(h,a); },"
      "      getBoundingClientRect: function(){ var h=this._h; return gBox(h); },"
      "      getClientRects: function(){ var h=this._h; return __dom.rect(h)?[gBox(h)]:[]; },"
       "      get offsetWidth(){ var h=this._h; return gRect(h)[2]; }, get offsetHeight(){ var h=this._h; return gRect(h)[3]; },"
@@ -978,9 +1043,10 @@ static const char JD_DOCUMENT_SHIM[] =
       "      get scrollWidth(){ var h=this._h; var v=gRoot(h); return v?v[4]:gRect(h)[4]; },"
       "      get scrollHeight(){ var h=this._h; var v=gRoot(h); return v?v[5]:gRect(h)[5]; },"
       "      get scrollLeft(){ var h=this._h; var v=gRoot(h); return v?v[0]:0; },"
-      "      get scrollTop(){ var h=this._h; var v=gRoot(h); return v?v[1]:0; },"
+      "      get scrollTop(){ var h=this._h; var v=gRoot(h); return v?v[1]:__G.__innerTop(h); },"
       "      set scrollLeft(v){}, set scrollTop(v){ var h=this._h;"
-      "        if(typeof __G.__isRootScroller==='function'&&__G.__isRootScroller(h)) __G.scrollTo({top:+v}); },"
+      "        if(typeof __G.__isRootScroller==='function'&&__G.__isRootScroller(h)) __G.scrollTo({top:+v});"
+      "        else __G.__setInnerTop(h,v); },"
     /* Reflected DOMTokenLists (HTML 2.6.2.1), backed by their attribute (identity-safe: only this
      * element). sup is the attribute's supported-token set; null (classList) => supports() throws
      * TypeError, as the spec says for a list without supported tokens. */
@@ -1098,12 +1164,18 @@ static const char JD_DOCUMENT_SHIM[] =
     "  }"
     "  __G.__wrap=wrap;"
     "  function wrapList(hs){ var r=[]; for (var i=0;i<hs.length;i++) r.push(wrap(hs[i])); return r; }"
+    /* getElementsByClassName's argument, a set of tokens in any order (DOM 4.4), as a selector. */
+    "  function __clsSel(c){ return String(c).trim().split(/\\s+/).filter(Boolean).map(function(x){ return '.'+__G.CSS.escape(x); }).join(''); }"
     /* A NodeList, not an Array (DOM 4.2.10.1): own indices, `length` on the prototype. A page tells an
      * Array apart in one line (Array.isArray, toString tag, `instanceof NodeList`). */
     "  var NLN=new WeakMap();"
     "  function nodeList(a){ var C=__G.NodeList, P=C&&C.prototype; if(!P||typeof P!=='object') return a;"
     "    var o=Object.create(P); for(var i=0;i<a.length;i++) o[i]=a[i]; NLN.set(o,a.length); return o; }"
     "  __G.__nodeList=nodeList; __G.__nodeListLen=function(o){ return NLN.get(o); };"
+    /* A live HTMLCollection over what read() returns now (js_collection). */
+    "  function coll(read){ var L=__G.__liveColl; return typeof L==='function'?L(read):read(); }"
+    /* [SameObject] (DOM 4.2.6): el.children is one object for the life of el. */
+    "  var KC=new WeakMap(); function kidsOf(el,read){ var c=KC.get(el); if(c===undefined) KC.set(el,c=coll(read)); return c; }"
     "  __G.__wrapList=wrapList;"
     /* Engine shims that must see every tree (frames to load, elements to upgrade); page queries stop at a shadow boundary. */
     "  __G.__qDeep=function(sel){ return wrapList(__dom.queryAllDeep(-1,String(sel))); };"
@@ -1122,10 +1194,8 @@ static const char JD_DOCUMENT_SHIM[] =
     "  function delL(type,fn,tg){ if(!isLoadType(type)) return; var i=lcIdx(type,fn,tg); if(i>=0) loadCbs.splice(i,1); }"
     "  var d={"
     "    getElementById: function(id){ return wrap(__dom.getElementById(String(id))); },"
-    "    getElementsByTagName: function(t){ t=String(t); return wrapList(t==='*'?__dom.querySelectorAll(-1,t):__dom.getByTag(t)); },"
-    "    getElementsByClassName: function(c){ c=String(c).trim().split(/\\s+/);"
-    "      if(c.length===1&&!/^[A-Za-z_][\\w-]*$/.test(c[0])) return wrapList(__dom.getByClass(c[0]));"
-    "      return wrapList(__dom.querySelectorAll(-1,c.map(function(x){ return '.'+__G.CSS.escape(x); }).join(''))); },"
+    "    getElementsByTagName: function(t){ t=String(t); return coll(function(){ return wrapList(t==='*'?__dom.querySelectorAll(-1,t):__dom.getByTag(t)); }); },"
+    "    getElementsByClassName: function(c){ c=__clsSel(c); return coll(function(){ return c?wrapList(__dom.querySelectorAll(-1,c)):[]; }); },"
     "    createElement: function(t){ return wrap(__dom.createElement(String(t))); },"
     "    createElementCustom: function(t){ var el=wrap(__dom.createElement(String(t)));"
     "      var ce=g.customElements; if(ce && ce._defs && ce._defs[t]){"
@@ -1170,7 +1240,7 @@ static const char JD_DOCUMENT_SHIM[] =
     /* ParentNode on the document: the root element is its only element child. */
     "  Object.defineProperty(d,'firstElementChild',{get:function(){return tagOne('html');},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'lastElementChild',{get:function(){return tagOne('html');},enumerable:true,configurable:true});"
-    "  Object.defineProperty(d,'children',{get:function(){var r=tagOne('html');return r?[r]:[];},enumerable:true,configurable:true});"
+    "  Object.defineProperty(d,'children',{get:function(){return coll(function(){var r=tagOne('html');return r?[r]:[];});},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'childElementCount',{get:function(){return tagOne('html')?1:0;},enumerable:true,configurable:true});"
     /* document.fonts: a benign FontFaceSet stub so feature-detecting scripts that call
      * document.fonts.load(...)/ready do not throw -- the literal cause of google.com's
@@ -1208,7 +1278,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "  __G.__selCk=function(s,w){ s=String(s); if(!__dom.selOk(s)) throw new __G.DOMException(w+\": '\"+s+\"' is not a valid selector\",'SyntaxError'); return s; };"
     "  d.querySelector=function(s){ return wrap(__dom.querySelector(-1, __G.__selCk(s,'Document.querySelector'))); };"
     "  d.querySelectorAll=function(s){ return nodeList(wrapList(__dom.querySelectorAll(-1, __G.__selCk(s,'Document.querySelectorAll')))); };"
-    "  d.getElementsByName=function(n){ return wrapList(__dom.querySelectorAll(-1, '[name=\"'+String(n).replace(/\"/g,'')+'\"]')); };"
+    "  d.getElementsByName=function(n){ return nodeList(wrapList(__dom.querySelectorAll(-1, '[name=\"'+String(n).replace(/\"/g,'')+'\"]'))); };"
     /* createElementNS: the namespace is ignored (SVG/MathML become plain elements),
      * enough to keep scripts that build namespaced nodes from throwing. */
     "  d.createElementNS=function(ns,t){ return wrap(__dom.createElement(String(t))); };"
@@ -1327,10 +1397,10 @@ static const char JD_DOCUMENT_SHIM[] =
     "  d.hasFocus=function(){return true;}; d.currentScript=null;"
     "  d.characterSet='UTF-8'; d.charset='UTF-8'; d.compatMode='CSS1Compat'; d.dir=''; d.designMode='off';"
     "  Object.defineProperty(d,'activeElement',{get:function(){return tagOne('body');},enumerable:true,configurable:true});"
-    "  Object.defineProperty(d,'scripts',{get:function(){return wrapList(__dom.getByTag('script'));},enumerable:true,configurable:true});"
-    "  Object.defineProperty(d,'images',{get:function(){return wrapList(__dom.getByTag('img'));},enumerable:true,configurable:true});"
-    "  Object.defineProperty(d,'forms',{get:function(){return wrapList(__dom.getByTag('form'));},enumerable:true,configurable:true});"
-    "  Object.defineProperty(d,'links',{get:function(){return wrapList(__dom.querySelectorAll(-1,'a[href]'));},enumerable:true,configurable:true});"
+    "  Object.defineProperty(d,'scripts',{get:function(){return coll(function(){return wrapList(__dom.getByTag('script'));});},enumerable:true,configurable:true});"
+    "  Object.defineProperty(d,'images',{get:function(){return coll(function(){return wrapList(__dom.getByTag('img'));});},enumerable:true,configurable:true});"
+    "  Object.defineProperty(d,'forms',{get:function(){return coll(function(){return wrapList(__dom.getByTag('form'));});},enumerable:true,configurable:true});"
+    "  Object.defineProperty(d,'links',{get:function(){return coll(function(){return wrapList(__dom.querySelectorAll(-1,'a[href]'));});},enumerable:true,configurable:true});"
     "  d.dispatchEvent=function(ev){ return __G.__evDispatch('d',ev); };"
     "  d.implementation={ hasFeature:function(){return true;}, createHTMLDocument:function(){return d;} };"
     "  __G.document=d;"
@@ -1944,6 +2014,15 @@ static const char JD_MODERN_SHIM[] =
     "  g.__isRootScroller=function(h){ var d=g.document; if(!d) return false;"
     "    var e=d.documentElement, b=d.body; return (e&&e._h===h)||(b&&b._h===h); };"
     "  g.__takeScroll=function(){ var r=SQ; SQ=null; return r; };"
+    /* Scroll containers inside the page (spec/inner_scroll.md): asked here, applied by the parent. What
+     * was asked reads back at once; the next layout is the truth. Asking for the end means the end the
+     * content has then: `list.append(x); list.scrollTop=list.scrollHeight` measures an older layout. */
+    "  var IQ=new Map(), IP=new Map();"
+    "  g.__innerTop=function(h){ if(IP.has(h)) return IP.get(h); var r=__dom.rect(h); return r?r[6]:0; };"
+    "  g.__setInnerTop=function(h,v){ var r=__dom.rect(h); if(!r) return; v=+v; if(!(v>0)) v=0;"
+    "    IP.set(h,Math.min(v,r[7])); IQ.delete(h); IQ.set(h,(v>0&&v>=r[7])?1e7:v); };"
+    "  g.__innerSettled=function(){ IP.clear(); };"
+    "  g.__takeInner=function(){ var a=[]; IQ.forEach(function(v,h){ a.push(h,v); }); IQ.clear(); return a; };"
     /* NOTE: window.open / postMessage / opener are DELIBERATELY absent (SOP by
      * construction: no popups, no cross-frame messaging). A call fails closed with
      * a ReferenceError; test_eval_no_network_or_cross_origin_api locks this. */
@@ -2158,6 +2237,7 @@ jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque) {
     if (jrg_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jcu_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jad_install(ctx) != 0) return JD_ERR_INTERNAL;
+    if (jcl_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jda_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jcso_install(ctx) != 0) return JD_ERR_INTERNAL;
     /* Custom Elements last: it replaces document.createElement and the HTMLElement stub. */
@@ -2401,6 +2481,26 @@ jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx) {
     if (o == NULL) return JD_ERR_INTERNAL;
     o->computed = fn;
     o->computed_ctx = (fn != NULL) ? fn_ctx : NULL;
+    return JD_OK;
+}
+
+jd_status jd_set_link_sheet(js_context *ctx, jd_link_sheet_fn fn, void *fn_ctx) {
+    if (ctx == NULL) return JD_ERR_NULL_ARG;
+    JSContext *jsctx = (JSContext *)js_context_raw(ctx);
+    jd_opaque *o = jsctx != NULL ? jd_opaque_get(jsctx) : NULL;
+    if (o == NULL) return JD_ERR_INTERNAL;
+    o->link_sheet = fn;
+    o->link_sheet_ctx = fn_ctx;
+    return JD_OK;
+}
+
+jd_status jd_set_point(js_context *ctx, jd_point_fn fn, void *fn_ctx) {
+    if (ctx == NULL) return JD_ERR_NULL_ARG;
+    JSContext *jsctx = (JSContext *)js_context_raw(ctx);
+    jd_opaque *o = jsctx != NULL ? jd_opaque_get(jsctx) : NULL;
+    if (o == NULL) return JD_ERR_INTERNAL;
+    o->point = fn;
+    o->point_ctx = fn_ctx;
     return JD_OK;
 }
 

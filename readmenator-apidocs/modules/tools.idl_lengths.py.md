@@ -68,7 +68,7 @@ def keep(key)
 |---|---|---|---|
 | `key` |  |  |  |
 
-*Called by:* [`main`](#main)
+*Called by:* [`ext_icon_land`](gui.bui_action.c.md#ext_icon_land), [`main`](#main)
 
 ---
 

@@ -2769,6 +2769,50 @@ static void test_real_viewport_height_is_for_trusted_pages(void **state) {
     }
 }
 
+/* CSSOM over a <link>: the page reads and edits a sheet of its own origin; another origin's stays
+ * closed (spec/js_cssrule.md). */
+static void test_link_sheet_rules(void **state) {
+    (void)state;
+    static const char H[] =
+        "<link rel=stylesheet href='https://site.test/center.css'><link rel=stylesheet href='https://cdn.test/center.css'>"
+        "<body><p>styled</p><script>var l=document.querySelectorAll('link'),r=l[0].sheet.cssRules,o=[r.length,r[0].cssText,r[0]===l[0].sheet.cssRules[0]];"
+        "try{l[1].sheet.cssRules;o.push('open')}catch(e){o.push(e.name)}"
+        "l[1].disabled=true;l[1].remove();l[0].sheet.insertRule('p{text-align:right}',1);r[0].selectorText='b';"
+        "o.push(r.length,l[0].sheet===document.styleSheets[0]);document.title=o.join('|')</script></body>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, stub_css_fetch, NULL);
+    tab_set_net_allowed(t, 1);
+    tab_set_css_allowed(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://site.test/", 1, 0, 0, &p), TAB_OK);
+    const pv_run *r = view_find_text(p.view, "styled");
+    assert_non_null(r);
+    assert_int_equal(r->text_align, CSS_ALIGN_RIGHT);
+    tab_page_free(&p);
+    expect_eval(t, "document.title", "1|p { text-align: center; }|true|SecurityError|2|true");
+    tab_close(t);
+}
+
+/* An extension's page is of its package's origin: its own sheets open, another package's do not. */
+static void test_link_sheet_rules_in_extension_page(void **state) {
+    (void)state;
+    static const char H[] =
+        "<link rel=stylesheet href='/center.css'><link rel=stylesheet href='moz-extension://other/center.css'><body><p>x</p>"
+        "<script>document.title=[].map.call(document.querySelectorAll('link'),function(l){"
+        "try{return l.sheet.cssRules.length}catch(e){return e.name}}).join('|')</script></body>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, stub_css_fetch, NULL);
+    tab_set_net_allowed(t, 1);
+    tab_set_css_allowed(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "moz-extension://mine/popup/index.html", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t, "document.title", "1|SecurityError");
+    tab_close(t);
+}
+
 /* A data: stylesheet (Facebook's login page) is decoded in the worker: no request leaves it, and a
  * media type that is not CSS is still refused. */
 static void test_data_url_stylesheet(void **state) {
@@ -3142,6 +3186,178 @@ static int geom_load_and_measure(int net, char *out, size_t outsz) {
     return rc;
 }
 
+/* spec/hit_stack.md: elementsFromPoint over the installed geometry and the page's cascade. */
+static void test_elements_from_point(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><body><p id=a>alpha</p><p id=b style='position:relative;z-index:2'>beta</p><p id=c>gamma</p>"
+        "<p id=d style='pointer-events:none'>delta</p><script>"
+        "function ids(x,y){return document.elementsFromPoint(x,y).map(function(e){return e.id||e.tagName}).join('>')}"
+        "window.__m=function(){return [ids(20,20),document.elementFromPoint(20,20).id,ids(20,90),ids(500,500),"
+        "document.elementFromPoint(-1,5),document.elementFromPoint(20,700),document.elementsFromPoint(9e9,1).length].join('|')}</script>";
+    for (int net = 0; net < 2; ++net) {
+        tab *t = NULL;
+        assert_int_equal(tab_open(&t), TAB_OK);
+        tab_set_net_allowed(t, net);
+        tab_set_viewport(t, 1000, 700);
+        tab_page p;
+        assert_int_equal(tab_load_ex(t, H, sizeof H - 1, 1, &p), TAB_OK);
+        if (net) expect_eval(t, "ids(20,20)", "BODY>HTML");       /* before any layout */
+        jg_table g;
+        jg_init(&g);
+        g.scroll_y = 100; g.view_w = 1000; g.view_h = 700; g.doc_w = 1000; g.doc_h = 2000;
+        static const char *const w[] = { "alpha", "beta", "gamma", "delta" };
+        for (int i = 0; i < 4; ++i)
+            assert_int_equal(jg_add_box(&g, view_find_text(p.view, w[i])->node_id, 10, i < 3 ? 110 : 180, 400, 40, 0), 0);
+        assert_int_equal(jg_finish(&g), 0);
+        tab_page_free(&p);
+        (void)tab_set_geometry(t, &g);
+        jg_free(&g);
+        if (net) expect_eval(t, "__m()", "b>c>a>BODY>HTML|b|BODY>HTML|HTML|||0");
+        else expect_eval(t, "String(document.elementFromPoint(20,20))", "null");
+        tab_close(t);
+    }
+}
+
+/* A data: image longer than any style buffer reaches the parent beside the view, from a sheet and from
+ * a style="" (spec/data_refs.md); one image named twice travels once. */
+static void test_long_data_image_crosses_codec(void **state) {
+    (void)state;
+    char pad[3001], h[8192];
+    memset(pad, 'x', sizeof pad - 1);
+    pad[sizeof pad - 1] = '\0';
+    int n = snprintf(h, sizeof h, "<html><head><style>:root{--i:url(\"data:image/svg+xml,%s\")}.a{background:var(--i)}"
+                     ".b{background-image:var(--i)}</style></head><body><div class=a>a</div><div class=b>b</div>"
+                     "<div style='background:url(data:image/png,%s)'>c</div></body></html>", pad, pad);
+    assert_true(n > 6000 && (size_t)n < sizeof h);
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_page p;
+    assert_int_equal(tab_load(t, h, (size_t)n, &p), TAB_OK);
+    assert_int_equal(p.view->data.n, 2);
+    int seen = 0;
+    for (size_t i = 0; i < pv_box_count(p.view); ++i) {
+        const char *u = pv_box_at(p.view, i)->bg_image_url;
+        if (u[0] == '\0') continue;
+        const char *d = dr_find(&p.view->data, u);
+        assert_non_null(d);
+        assert_int_equal(strlen(d), (seen < 2 ? 19u : 15u) + 3000u);
+        ++seen;
+    }
+    assert_int_equal(seen, 3);
+    tab_page_free(&p);
+    tab_close(t);
+}
+
+static void test_control_lock_crosses_codec(void **state) {
+    (void)state;
+    static const char H[] = "<html><body><input value=a><input value=b readonly><input value=c disabled></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_page p;
+    assert_int_equal(tab_load(t, H, sizeof H - 1, &p), TAB_OK);
+    int k = 0;
+    for (size_t i = 0; i < pv_count(p.view); ++i)
+        if (pv_at(p.view, i)->kind == PV_INPUT) assert_int_equal(pv_at(p.view, i)->ctl_lock, k++);
+    assert_int_equal(k, 3);
+    tab_page_free(&p);
+    tab_close(t);
+}
+
+/* What the page asked to put on the clipboard, or NULL (spec/js_clipboard.md). */
+static const char *clip_op(const tab_page *p) {
+    const char *t = NULL;
+    for (size_t i = 0; i < p->nws; ++i)
+        if (p->ws[i].kind == TAB_WS_CLIPBOARD) { assert_null(t); t = p->ws[i].data; }
+    return t;
+}
+
+static void test_page_copies_on_a_gesture(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><body><button id=b>go</button><p id=p>some words</p><textarea id=t>field text</textarea><script>"
+        "var out='',mode='';function $(i){return document.getElementById(i)}"
+        "function say(p){p.then(function(){out+='ok ';},function(e){out+=e.name+' ';})}"
+        "function run(){ if(mode==='w') say(navigator.clipboard.writeText('h\u00e9llo'));"
+        " if(mode==='i') say(navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob(['item'],{type:'text/plain'})})]));"
+        " if(mode==='c'||mode==='x') out+=document.execCommand(mode==='c'?'copy':'cut')+' '; }"
+        "$('b').addEventListener('click',run);</script></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_ex(t, H, sizeof H - 1, 1, &p), TAB_OK);
+    dom_node_id b = DOM_NODE_NONE;
+    for (size_t i = 0; i < pv_count(p.view); ++i)
+        if (pv_at(p.view, i)->text != NULL && strstr(pv_at(p.view, i)->text, "go") != NULL) b = pv_at(p.view, i)->node_id;
+    assert_true(b != DOM_NODE_NONE);
+    tab_page_free(&p);
+    /* No gesture yet. */
+    expect_eval(t, "mode='w';run();mode='c';run();out", "false ");
+    assert_int_equal(tab_tick(t, 0, &p), TAB_OK);
+    assert_null(clip_op(&p));
+    tab_page_free(&p);
+    expect_eval(t, "out", "false NotAllowedError ");
+    static const struct { const char *set, *want, *out; } k[] = {
+        { "mode='w'", "h\xc3\xa9llo", "ok " },
+        { "mode='c'", NULL, "false " },
+        { "$('t').focus();$('t').setSelectionRange(0,5);1", "field", "true " },
+        { "$('t').blur();getSelection().selectAllChildren($('p'));1", "some words", "true " },
+        { "document.addEventListener('copy',function(e){e.clipboardData.setData('text/plain','mine');e.preventDefault()},{once:true});1",
+          "mine", "true " },
+        { "mode='x';$('t').focus();$('t').setSelectionRange(0,6);1", "field ", "true " },
+        { "mode='i'", "item", "ok " },
+    };
+    for (size_t i = 0; i < sizeof k / sizeof k[0]; ++i) {
+        tab_eval_result e;
+        assert_int_equal(tab_eval(t, k[i].set, strlen(k[i].set), &e), TAB_OK);
+        tab_eval_result_free(&e);
+        assert_int_equal(tab_eval(t, "out='';1", 8, &e), TAB_OK);
+        tab_eval_result_free(&e);
+        tab_page c, n;
+        assert_int_equal(tab_click(t, b, &c), TAB_OK);
+        assert_int_equal(tab_tick(t, 16, &n), TAB_OK);   /* a Blob is read a task later */
+        const char *got = clip_op(&c) != NULL ? clip_op(&c) : clip_op(&n);
+        if (k[i].want == NULL) assert_null(got);
+        else { assert_non_null(got); assert_string_equal(got, k[i].want); }
+        tab_page_free(&c);
+        tab_page_free(&n);
+        expect_eval(t, "out", k[i].out);
+    }
+    expect_eval(t, "$('t').value", "text");
+    tab_close(t);
+}
+
+/* A frame is loaded before anyone knows its box: vh and @media follow the box once it is laid out
+ * (spec/frame_broker.md 9). A window's own page keeps the viewport it was loaded with. */
+static void test_frame_viewport_is_its_box(void **state) {
+    (void)state;
+    static const char H[] = "<html><head><style>#a{margin:0;height:25vh;color:#111}@media (max-width:600px){#a{color:#0000ff}}"
+                            "</style></head><body><p id=a>alpha</p></body></html>";
+    static const char Q[] = "(function(){var s=getComputedStyle(document.getElementById('a'));return s.height+' '+s.color})()";
+    for (int frame = 0; frame < 2; ++frame) {
+        tab *t = NULL;
+        assert_int_equal(tab_open(&t), TAB_OK);
+        tab_set_net_allowed(t, 1);
+        if (frame) tab_set_frame_id(t, 1);
+        tab_page p;
+        assert_int_equal(tab_load_ex(t, H, sizeof H - 1, 1, &p), TAB_OK);
+        assert_int_equal(view_find_text(p.view, "alpha")->fg_rgb, 0x111111);
+        tab_page_free(&p);
+        jg_table g;
+        jg_init(&g);
+        g.view_w = 500; g.view_h = 200; g.doc_w = 500; g.doc_h = 200;
+        assert_int_equal(jg_finish(&g), 0);
+        assert_int_equal(tab_set_geometry(t, &g), TAB_OK);
+        jg_free(&g);
+        assert_int_equal(tab_tick(t, 16, &p), TAB_OK);
+        assert_int_equal(p.view != NULL && view_find_text(p.view, "alpha")->fg_rgb == 0x0000ff, frame);
+        tab_page_free(&p);
+        expect_eval(t, Q, frame ? "50px rgb(0, 0, 255)" : "270px rgb(17, 17, 17)");
+        tab_close(t);
+    }
+}
+
 /* spec/page_view.md "Los ids de la vista son handles del DOM vivo": a script inserts an
  * element BEFORE two buttons. The id the view gives each button must still be the node
  * the page's JS holds: a click on "second" reaches second (it used to reach its
@@ -3249,6 +3465,11 @@ static void test_computed_style_reads_the_cascade_for_trusted_host(void **state)
     cs_eval(t, "var c3=getComputedStyle(document.getElementById('a'));"
                "(c3.length>=40)+'|'+(typeof c3.item(0))+'|'+(c3.getPropertyValue('nope')==='')", v, sizeof v);
     assert_string_equal(v, "true|string|true");
+    /* custom properties: declared, inherited, substituted, absent (CSS Variables 1 2.2) */
+    cs_eval(t, "var s0=document.createElement('style'); s0.textContent=':root{--r:4px}#b{--x: red ;--y:calc(var(--r) * 2)}';"
+               "document.head.appendChild(s0); var c4=getComputedStyle(document.getElementById('a'));"
+               "['--r','--x','--y','--z'].map(function(k){return c4.getPropertyValue(k)}).join('|')", v, sizeof v);
+    assert_string_equal(v, "4px|red|calc(4px * 2)|");
     tab_close(t);
 }
 
@@ -5398,7 +5619,7 @@ static void test_load_view_codec_full_roundtrip(void **state) {
     static const char H[] =
         "<html><head><title>C</title></head><body>"
         "<p style=\"color:#112233;background-color:#445566;font-size:150%;"
-        "line-height:180%;text-indent:13px;tab-size:4;opacity:0.5;"
+        "line-height:1.8;text-indent:13px;tab-size:4;opacity:0.5;"
         "margin-left:11px;max-width:222px\">alpha</p>"
         /* A run whose background rides the RUN (no box-registering property, so
          * page_view leaves the colour on the run itself). The <p> above declares
@@ -5795,14 +6016,14 @@ static void test_scroll_requests_travel(void **state) {
     (void)state;
     static const char H[] =
         "<html><body><button id=a>a</button><button id=b>b</button><button id=c>c</button>"
-        "<button id=d>d</button><button id=e>e</button><h2 id=t>T</h2><script>"
+        "<button id=d>d</button><button id=e>e</button><h2 id=t>T</h2><div style='display:none'><i id=x>x</i></div><script>"
         "scrollTo(0,40);"
         "var q=function(i){return document.getElementById(i);};"
         "q('a').onclick=function(){ window.scrollTo(0,2000); };"
         "q('b').onclick=function(){ scrollBy({top:-500,behavior:'smooth'}); };"
         "q('c').onclick=function(){ q('t').scrollIntoView({block:'center'}); };"
         "q('d').onclick=function(){ document.documentElement.scrollTop=300; };"
-        "q('e').onclick=function(){ scrollTo(0,NaN); scrollTo({left:5}); };"
+        "q('e').onclick=function(){ scrollTo(0,NaN); scrollTo({left:5}); q('x').scrollIntoView(); };"
         "</script></body></html>";
     tab *t = NULL;
     assert_int_equal(tab_open(&t), TAB_OK);
@@ -5842,7 +6063,7 @@ static void test_scroll_requests_travel(void **state) {
     assert_true(c.scroll.y == 300.0);
     tab_page_free(&c);
     assert_int_equal(tab_click(t, id[4], &c), TAB_OK);
-    assert_int_equal(c.scroll.kind, SRQ_NONE);           /* no vertical coordinate */
+    assert_int_equal(c.scroll.kind, SRQ_NONE);           /* no vertical coordinate; no box */
     tab_page_free(&c);
     /* a request does not repeat: the next operation carries none */
     assert_int_equal(tab_click(t, id[4], &c), TAB_OK);
@@ -6027,6 +6248,9 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_open_null),
         cmocka_unit_test(test_load_basic),
         cmocka_unit_test(test_load_returns_view_with_link),
+        cmocka_unit_test(test_link_sheet_rules),
+        cmocka_unit_test(test_link_sheet_rules_in_extension_page),
+        cmocka_unit_test(test_elements_from_point),
         cmocka_unit_test(test_load_returns_image_run),
         cmocka_unit_test(test_load_srcless_image_stays_image),
         cmocka_unit_test(test_load_carries_author_color),
@@ -6129,6 +6353,10 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_external_css_survives_click_rederive),
         cmocka_unit_test(test_click_bubbles_to_delegated_document_listener),
         cmocka_unit_test(test_boxdef_node_id_crosses_codec),
+        cmocka_unit_test(test_page_copies_on_a_gesture),
+        cmocka_unit_test(test_long_data_image_crosses_codec),
+        cmocka_unit_test(test_control_lock_crosses_codec),
+        cmocka_unit_test(test_frame_viewport_is_its_box),
         cmocka_unit_test(test_geometry_reaches_trusted_page),
         cmocka_unit_test(test_view_ids_survive_script_insertion),
         cmocka_unit_test(test_geometry_never_reaches_untrusted_page),

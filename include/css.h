@@ -282,14 +282,17 @@ typedef enum css_text_overflow {
  * (no mid-word break). The two breaking modes carry the distinct CSS semantics:
  *   BREAK      -- `word-break: break-all`: break greedily between any two clusters to
  *                 fill each line, even when the whole word would fit on the next line.
- *   BREAK_WORD -- `overflow-wrap: break-word`/`anywhere` and the deprecated aliases
- *                 `word-wrap: break-word`/`word-break: break-word`: break a word ONLY
+ *   BREAK_WORD -- `overflow-wrap: break-word` and its alias `word-wrap`: break a word ONLY
  *                 as a last resort, i.e. when it cannot fit on a line by itself. A word
  *                 that would fit on the next line wraps whole (never mid-cluster).
- * Collapsing these two into one value made every `word-wrap:break-word` page (a near
+ *   ANYWHERE   -- `overflow-wrap: anywhere`, `word-break: break-word`: the same, and the
+ *                 min-content width counts those breaks (a table column may shrink to a letter).
+ * Collapsing the first two into one value made every `word-wrap:break-word` page (a near
  * universal defensive rule) chop its last word on every line -- see spec/css.md. */
 typedef enum css_word_break {
-    CSS_WB_UNSET = 0, CSS_WB_NORMAL, CSS_WB_BREAK, CSS_WB_BREAK_WORD
+    CSS_WB_UNSET = 0, CSS_WB_NORMAL, CSS_WB_BREAK, CSS_WB_BREAK_WORD,
+    CSS_WB_ANYWHERE,  /* breaks like BREAK_WORD and also shrinks the min-content size (Text 3 5.5) */
+    CSS_WB_KEEP_ALL   /* no break between CJK letters (Text 3 5.2) */
 } css_word_break;
 
 /* text-decoration-style (Hito 23b-6 extension). 0 unset; the line drawing style
@@ -401,8 +404,11 @@ typedef enum css_image_rendering {
 } css_image_rendering;
 /* color-scheme. 0 unset. */
 typedef enum css_color_scheme {
-    CSS_CSH_UNSET = 0, CSS_CSH_NORMAL, CSS_CSH_LIGHT, CSS_CSH_DARK
+    CSS_CSH_UNSET = 0, CSS_CSH_NORMAL, CSS_CSH_LIGHT, CSS_CSH_DARK,
+    CSS_CSH_BOTH      /* "light dark": the user's preference decides */
 } css_color_scheme;
+/* The scheme a `color-scheme` value (or <meta name=color-scheme>) names, -1 when none. Pure. */
+int interp_color_scheme(const char *v);
 /* print-color-adjust. 0 unset. */
 typedef enum css_print_color_adjust {
     CSS_PCA_UNSET = 0, CSS_PCA_ECONOMY, CSS_PCA_EXACT
@@ -513,6 +519,10 @@ typedef enum css_backface {
 #define CSS_TMIN_MIN_CONTENT  (CSS_LEN_MAX + 1)
 #define CSS_TMIN_MAX_CONTENT  (CSS_LEN_MAX + 2)
 #define CSS_TMIN_AUTO         (CSS_LEN_MAX + 3)
+/* The px half of a `calc(P% + Npx)` track rides its minimum slot as CSS_TMIN_CALC + N, |N| at most
+ * CSS_LEN_MAX; the track itself is the CSS_TRACK_PCT one. */
+#define CSS_TMIN_CALC         (3 * CSS_LEN_MAX)
+#define CSS_TMIN_MAX          (CSS_TMIN_CALC + CSS_LEN_MAX)
 #define CSS_LEN_UNSET     (-2147483647 - 1) /* INT_MIN: property not set */
 #define CSS_LEN_AUTO      (-2147483647)     /* INT_MIN+1: the 'auto' keyword */
 #define CSS_LEN_END       (-2147483646)     /* INT_MIN+2: 100% offset (right/bottom edge) */
@@ -566,7 +576,9 @@ typedef enum css_backface {
 
 /* 100 % of a font-size in font_scale units. A whole percent made 14px 14.08px, a line 1px too tall. */
 #define CSS_FONT_ONE 10000
-#define CSS_FONT_SCALE_MIN (CSS_FONT_ONE / 10)
+/* What `font-size:0` is laid out at, 0.1px of the root's 16: no size of its own (0 is "unset"), and
+ * neither the text nor the space between inline-blocks may show. */
+#define CSS_FONT_SCALE_MIN (CSS_FONT_ONE / 160)
 #define CSS_FONT_SCALE_MAX (CSS_FONT_ONE * 10)
 
 /* Anti-DoS cap on `column-count`. Real stylesheets ask for two to four; a page
@@ -868,6 +880,7 @@ typedef struct css_style {
     int         grid_rows;
     int         row_gap;
     int         grid_auto_flow;  /* css_grid_flow */
+    int         grid_auto_col, grid_auto_col_min; /* implicit columns, encoded as grid_col_w/_min */
     /* grid-{column,row}-{start,end}: one placement SIDE each, encoded as in
      * flex_layout.h (FX_GL_AUTO = 0 = unset/auto, FX_GL_SPAN_BASE + n = span n,
      * else a line number). Resolved against the container's tracks in page_view.
@@ -876,6 +889,8 @@ typedef struct css_style {
     /* Float layout (spec/float.md). NOT inherited (read from the element's own resolved
      * style, like the box model). Layout structure, applied regardless of caps.css. */
     int         float_side;      /* css_float, 0 (unset) */
+    int         legend;          /* 1: the rendered legend of its fieldset (the style cache sets it, never a rule) */
+    int         vcenter;         /* 1: an inline-flex of plain text laid out as an inline-block (likewise) */
     int         clear;           /* css_clear, 0 (unset) */
     /* visibility / overflow / cursor. NOT inherited (read from the element's own
      * resolved style, like position/border). All gated behind caps.css downstream
@@ -950,6 +965,7 @@ typedef struct css_style {
      * values are applied by page_view in document order, never by the cascade. */
     cnt_decl    cnt_reset[CNT_MAX_DECL], cnt_inc[CNT_MAX_DECL], cnt_set[CNT_MAX_DECL];
     int         cnt_reset_n, cnt_inc_n, cnt_set_n;
+    char        quotes[CNT_QUOTES_MAX];   /* cnt_parse_quotes form, "" (unset): the parent's */
     int         list_style_pos;   /* css_list_pos, 0 (unset) */
     int         font_kerning;     /* css_font_kerning, 0 (unset) */
     int         text_rendering;   /* css_text_rendering, 0 (unset) */
@@ -971,11 +987,8 @@ typedef struct css_style {
      * function was not declared (identity: 0 offset / 100% scale / 0deg).
      * Percentage translate arguments are not supported (the whole declaration
      * fails closed to unset -- see expand_transform in css.c and
-     * spec/compositor.md). Exactly one transform FUNCTION may be declared per
-     * `transform` value (no chaining); the fields are independent cascade slots
-     * so two different rules matching the same element (e.g. one setting
-     * translate, a more specific one setting rotate) can still combine -- see
-     * expand_transform's comment. A box with any field set (even to an identity
+     * spec/compositor.md). `transform` is one property: a declaration sets every field, so it
+     * replaces the whole transform of a weaker rule. A box with any field set (even to an identity
      * value, e.g. translate(0,0) or scale(1)) still establishes a CSS stacking
      * context per spec, independent of the actual value.
      * M1.2c (2026-07-19): transform_skx/sky are skew()/skewX()/skewY() in whole
@@ -990,6 +1003,10 @@ typedef struct css_style {
     int         transform_rotate;
     int         transform_skx, transform_sky;
     int         transform_ox, transform_oy;
+    /* The individual `translate`, `scale`, `rotate` (Transforms 2 section 3) while the cascade runs;
+     * the transform_* fields above already hold their product with `transform` when it returns. */
+    int         indiv_tx, indiv_ty, indiv_tx_pm, indiv_ty_pm;
+    int         indiv_sx, indiv_sy, indiv_rotate;
     /* animation-duration (Phase R1): parsed time in ms, 0 = unset/no-animation.
      * Other animation-* properties and @keyframes follow in Phase R1b. */
     int         anim_duration_ms;
@@ -1306,6 +1323,7 @@ typedef struct css_element {
      * exactly as before. */
     unsigned long long anc_bloom;
     unsigned long long own_bloom;   /* the element's OWN tag/id/class bits (same hashing) */
+    unsigned long long own_attrs;   /* csel_element_attr_bits: its attribute names, 0 = unknown */
     int anc_bloom_valid;
     /* The element's ancestor query containers, nearest first (css_mq.h): an engine
      * input like font_size, supplied top-down. NULL = unknown, and every @container
@@ -1321,6 +1339,9 @@ typedef struct css_element {
  * allocates nothing, reentrant. css_resolve is this with a parentless element. */
 css_style css_resolve_el(const css_sheet *sheet, const css_element *el,
                          const char *inline_style, size_t inline_len);
+
+/* The computed value of custom property `name` where `vars` is in scope: 1 and the text, or 0. */
+int css_custom_value(const css_sheet *sheet, const struct cvr_chain *vars, const char *name, char *out, size_t cap);
 
 struct cvr_table;
 /* As css_resolve_el, and when own_out is non-NULL (a zeroed cvr_table the caller

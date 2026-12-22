@@ -19,7 +19,7 @@
 typedef struct dd_cursor
 ```
 
-Bounded write cursor: [`pos`](fuzz.fuzz_browser.c.md#pos) bytes are committed to `out` (always leaving room for the terminating NUL); `need` counts every byte that WOULD be written so the caller gets snprintf semantics even when truncated.
+Bounded write cursor: [`pos`](fuzz.fuzz_browser.c.md#pos) bytes are committed to [`out`](src.web_request.c.md#out) (always leaving room for the terminating NUL); `need` counts every byte that WOULD be written so the caller gets snprintf semantics even when truncated.
 
 ---
 
@@ -29,7 +29,7 @@ Bounded write cursor: [`pos`](fuzz.fuzz_browser.c.md#pos) bytes are committed to
 
 ### `dd_format`
 
-`function` | [src/dom_debug.c:400](../../src/dom_debug.c#L400)
+`function` | [src/dom_debug.c:401](../../src/dom_debug.c#L401)
 
 ```c
 size_t dd_format(const rd_doc *doc, char *out, size_t cap)
@@ -57,7 +57,7 @@ Returns the number of bytes that WOULD be written excluding the NUL (snprintf se
 
 ### `dd_format_css`
 
-`function` | [src/dom_debug.c:432](../../src/dom_debug.c#L432)
+`function` | [src/dom_debug.c:433](../../src/dom_debug.c#L433)
 
 ```c
 size_t dd_format_css(const rd_doc *doc, char *out, size_t cap)

@@ -33,7 +33,6 @@ flowchart LR
     n_src_tab_internal_h__child_links_sync["tab_internal.child_links_sync"]
     n_src_tab_internal_h__tab_read_full["tab_internal.tab_read_full"]
     n_src_tab_child_c__child_start_parser_async(["child_start_parser_async"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_js_sandbox_c__js_eval["js_sandbox.js_eval"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_tab_child_c__run_js(["run_js"])
@@ -41,6 +40,7 @@ flowchart LR
     n_src_html_parse_c__hp_config_default["html_parse.hp_config_default"]
     n_src_html_parse_c__hp_parse["html_parse.hp_parse"]
     n_src_js_dom_c__jd_install["js_dom.jd_install"]
+    n_src_js_native_c__jn_seal["js_native.jn_seal"]
     n_src_tab_child_c__child_computed_style --> n_src_tab_child_c__child_sheets
     n_src_tab_child_c__prof_lap --> n_src_tab_child_c__prof_now_ms
     n_src_tab_child_c__prof_lap --> n_src_tab_child_c__prof_on
@@ -58,13 +58,13 @@ flowchart LR
     n_src_tab_child_c__child_net_drain -.-> n_src_tab_internal_h__child_links_sync
     n_src_tab_child_c__child_net_drain -.-> n_src_tab_internal_h__tab_read_full
     n_src_tab_child_c__child_net_drain -.-> n_src_tab_internal_h__tab_write_full
-    n_src_tab_child_c__child_start_parser_async -.-> n_gui_bui_tabs_c__strcmp
     n_src_tab_child_c__child_start_parser_async -.-> n_src_js_sandbox_c__js_eval
     n_src_tab_child_c__child_start_parser_async -.-> n_src_wamr_glue_c__memcpy
     n_src_tab_child_c__run_js -.-> n_src_dom_c__dom_build
     n_src_tab_child_c__run_js -.-> n_src_html_parse_c__hp_config_default
     n_src_tab_child_c__run_js -.-> n_src_html_parse_c__hp_parse
     n_src_tab_child_c__run_js -.-> n_src_js_dom_c__jd_install
+    n_src_tab_child_c__run_js -.-> n_src_js_native_c__jn_seal
 ```
 
 ## Functions
@@ -130,7 +130,7 @@ A view was just derived with the current dynamic state, taking ms.
 | `cs` | `child_state *` |  |  |
 | `ms` | `double` |  |  |
 
-> **Inherited:** Documentation from [`child_state_drawn`](#child_state_drawn) (src/tab_internal.h:408).
+> **Inherited:** Documentation from [`child_state_drawn`](#child_state_drawn) (src/tab_internal.h:410).
 
 ---
 
@@ -154,7 +154,7 @@ The dynamic state moved since, in a way the page's rules can show.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`child_state_stale`](#child_state_stale) (src/tab_internal.h:410).
+> **Inherited:** Documentation from [`child_state_stale`](#child_state_stale) (src/tab_internal.h:412).
 
 ---
 
@@ -179,7 +179,7 @@ A mouse operation's effect on :hover/:active. last: the pointer left the page (n
 | `node` | `dom_node_id` |  |  |
 | `last` | `int` |  |  |
 
-> **Inherited:** Documentation from [`child_pointer_state`](#child_pointer_state) (src/tab_internal.h:412).
+> **Inherited:** Documentation from [`child_pointer_state`](#child_pointer_state) (src/tab_internal.h:414).
 
 *Calls:* [`dom_native_node`](src.dom.c.md#dom_native_node)
 
@@ -242,7 +242,7 @@ The retained sheet is a snapshot, so it is rebuilt when its inputs changed (a sc
 
 ### `child_fetch`
 
-`function` | [src/tab_child.c:325](../../src/tab_child.c#L325)
+`function` | [src/tab_child.c:329](../../src/tab_child.c#L329)
 
 ```c
 int child_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, const char *req_headers, int *out_status, char **out_body, size_t *out_body_len, char **out_ctype, char **out_headers)
@@ -272,7 +272,7 @@ int child_fetch(void *vctx, const char *method, const char *url, const char *bod
 
 ### `fd_write_io`
 
-`function` | [src/tab_child.c:341](../../src/tab_child.c#L341)
+`function` | [src/tab_child.c:345](../../src/tab_child.c#L345)
 
 ```c
 int fd_write_io(void *c, void *buf, size_t n)
@@ -296,7 +296,7 @@ int fd_write_io(void *c, void *buf, size_t n)
 
 ### `child_media_frames`
 
-`function` | [src/tab_child.c:346](../../src/tab_child.c#L346)
+`function` | [src/tab_child.c:350](../../src/tab_child.c#L350)
 
 ```c
 int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out)
@@ -325,7 +325,7 @@ Same window and quota as a subrequest.
 
 ### `child_mse`
 
-`function` | [src/tab_child.c:360](../../src/tab_child.c#L360)
+`function` | [src/tab_child.c:364](../../src/tab_child.c#L364)
 
 ```c
 int child_mse(void *vctx, const mw_req *q, mw_rep *rep)
@@ -351,7 +351,7 @@ jme_request_fn: one MediaSource request to the trusted parent (spec/mse.md).
 
 ### `child_net_drain`
 
-`function` | [src/tab_child.c:410](../../src/tab_child.c#L410)
+`function` | [src/tab_child.c:414](../../src/tab_child.c#L414)
 
 ```c
 void child_net_drain(child_state *cs, int settle_ms)
@@ -376,7 +376,7 @@ What is still in flight stays pending for a later tick.
 
 ### `child_start_parser_async`
 
-`function` | [src/tab_child.c:456](../../src/tab_child.c#L456)
+`function` | [src/tab_child.c:460](../../src/tab_child.c#L460)
 
 ```c
 int child_start_parser_async(child_state *cs, const char *src)
@@ -395,7 +395,7 @@ The src travels as a JS string literal: every byte outside [A-Za-z0-9] is escape
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`js_eval`](src.js_sandbox.c.md#js_eval), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`js_eval`](src.js_sandbox.c.md#js_eval), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -403,7 +403,7 @@ The src travels as a JS string literal: every byte outside [A-Za-z0-9] is escape
 
 ### `prof_now_ms`
 
-`function` | [src/tab_child.c:491](../../src/tab_child.c#L491)
+`function` | [src/tab_child.c:495](../../src/tab_child.c#L495)
 
 ```c
 double prof_now_ms(void)
@@ -421,7 +421,7 @@ FREEDOM_JS_PROFILE=1: wall time of each worker load phase, on the worker's stder
 
 ### `prof_on`
 
-`function` | [src/tab_child.c:496](../../src/tab_child.c#L496)
+`function` | [src/tab_child.c:500](../../src/tab_child.c#L500)
 
 ```c
 int prof_on(void)
@@ -437,7 +437,7 @@ int prof_on(void)
 
 ### `prof_lap`
 
-`function` | [src/tab_child.c:501](../../src/tab_child.c#L501)
+`function` | [src/tab_child.c:505](../../src/tab_child.c#L505)
 
 ```c
 void prof_lap(const char *what, double *t0)
@@ -460,7 +460,7 @@ void prof_lap(const char *what, double *t0)
 
 ### `run_js`
 
-`function` | [src/tab_child.c:512](../../src/tab_child.c#L512)
+`function` | [src/tab_child.c:516](../../src/tab_child.c#L516)
 
 ```c
 * regardless of run_js (a no-JS load simply never records a request). */ /* Installs the page-ind...
@@ -482,7 +482,7 @@ void prof_lap(const char *what, double *t0)
 
 ### `child_load`
 
-`function` | [src/tab_child.c:539](../../src/tab_child.c#L539)
+`function` | [src/tab_child.c:543](../../src/tab_child.c#L543)
 
 ```c
 int child_load(child_state *cs, const char *html, size_t len, int run_js, int net_allowed, const char *page_url)
@@ -509,7 +509,7 @@ int child_load(child_state *cs, const char *html, size_t len, int run_js, int ne
 
 ### `buffer`
 
-`function` | [src/tab_child.c:608](../../src/tab_child.c#L608)
+`function` | [src/tab_child.c:612](../../src/tab_child.c#L612)
 
 ```c
 * the buffer (stable child_state member) is wired into the new context's runtime * opaque. Installed regardless of run_js so the REPL works on any page. */ fb_buffer_reset(&cs->log);
@@ -529,7 +529,7 @@ int child_load(child_state *cs, const char *html, size_t len, int run_js, int ne
 
 ### `write_view`
 
-`function` | [src/tab_child.c:666](../../src/tab_child.c#L666)
+`function` | [src/tab_child.c:670](../../src/tab_child.c#L670)
 
 ```c
 int write_view(int wfd, const pv_view *v)
@@ -552,7 +552,7 @@ int write_view(int wfd, const pv_view *v)
 
 ### `FB_MAX_FILE_BYTES`
 
-`function` | [src/tab_child.c:1138](../../src/tab_child.c#L1138)
+`function` | [src/tab_child.c:1155](../../src/tab_child.c#L1155)
 
 ```c
 * FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify * the stream. ...
@@ -580,7 +580,7 @@ It is not counted against FB_MAX_TOTAL_BYTES: entries are capped, so total file 
 
 ### `budget_remaining_ms`
 
-`function` | [src/tab_child.c:1168](../../src/tab_child.c#L1168)
+`function` | [src/tab_child.c:1185](../../src/tab_child.c#L1185)
 
 ```c
 uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)
@@ -605,7 +605,7 @@ Used to share one page-wide JS budget across the inline scripts run individually
 
 ### `ctype_is_javascript`
 
-`function` | [src/tab_child.c:1182](../../src/tab_child.c#L1182)
+`function` | [src/tab_child.c:1199](../../src/tab_child.c#L1199)
 
 ```c
 int ctype_is_javascript(const char *ctype)
@@ -627,7 +627,7 @@ Content-Type gate for an external script's response (anti type-confusion, fail c
 
 ### `ctype_is_css`
 
-`function` | [src/tab_child.c:1191](../../src/tab_child.c#L1191)
+`function` | [src/tab_child.c:1208](../../src/tab_child.c#L1208)
 
 ```c
 int ctype_is_css(const char *ctype)
@@ -649,7 +649,7 @@ Content-Type gate for an external stylesheet (Hito 27), same shape as the script
 
 ### `log_external_skip`
 
-`function` | [src/tab_child.c:1199](../../src/tab_child.c#L1199)
+`function` | [src/tab_child.c:1216](../../src/tab_child.c#L1216)
 
 ```c
 void log_external_skip(fb_buffer *log, const char *kind, const char *why, const char *src)
@@ -676,7 +676,7 @@ The raw hostile src is bounded by the message buffer; freebug caps the entry.
 
 ### `run`
 
-`function` | [src/tab_child.c:1212](../../src/tab_child.c#L1212)
+`function` | [src/tab_child.c:1229](../../src/tab_child.c#L1229)
 
 ```c
 * already contains a PV_VIDEO run (avoids duplicates on repeated injection). * Call after every ...

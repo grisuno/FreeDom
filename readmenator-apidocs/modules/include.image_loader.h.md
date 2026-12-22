@@ -108,10 +108,10 @@ NULL on OOM (fetch_ctx is then released).
 `function` | [include/image_loader.h:33](../../include/image_loader.h#L33)
 
 ```c
-int il_request(il_loader *l, const char *href);
+int il_request(il_loader *l, const char *href, const char *data);
 ```
 
-Queues href.
+Queues href; its bytes come from data, a data: URL, when given (spec/data_refs.md).
 
 0 on success, -1 refused (cap, OOM, no thread). Never blocks on network or decode.
 
@@ -121,6 +121,7 @@ Queues href.
 |---|---|---|---|
 | `l` | `il_loader *` |  |  |
 | `href` | `char *` |  |  |
+| `data` | `char *` |  |  |
 
 **Returns:** `int`
 

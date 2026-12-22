@@ -308,3 +308,14 @@ ese realm (`instanceof win.Array`), y sus miembros de ventana (`document`, `loca
 le llega por accessors (nada que la página no vea ya); `SharedArrayBuffer` no existe. El realm
 hereda la forma de error Gecko del creador (`JS_GeckoErrorsOn`). Pasado el tope, la ventana
 vuelve al proxy de un solo realm.
+
+### 7c.2 Mundos del host (`js_world_open` / `js_world_eval`, 2026-12-22)
+
+Un mundo es un realm con **clave** que abre el host (nunca un script): `js_world_open(ctx, key)` ⇒ 1 si es
+nuevo, 0 si ya existía, −1 si no hay sitio (`JS_WORLD_MAX` 64) o memoria. Al nacer recibe en su global `__page`, el
+global del contexto principal, y ve los constructores y prototipos de la página **como estaban al abrirse el
+primer mundo** (*Xray*, `JS_XrayCapture`): lo que la página redefina después en `Document.prototype` no se ve
+desde el mundo, y lo que el mundo redefina no se ve desde la página (los mundos entre sí sí lo comparten). El
+global de la página y las propiedades propias de un nodo no están cubiertos. `js_world_eval` evalúa un script clásico en él con el mismo presupuesto de reloj, tope de memoria e
+interrupción que el resto. Se liberan con el contexto, antes que el principal. Los rechazos de promesa se
+informan al contexto donde nacieron.

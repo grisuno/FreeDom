@@ -131,7 +131,7 @@ Returns 1 for a tracking pixel (zero-area, or both dims <= RDP_TRACKER_MAX_DIM),
 
 **Returns:** `* announced`
 
-*Called by:* [`form`](include.render_doc.h.md#form)
+*Called by:* [`RD_UA_CONTROL_INK`](include.render_doc.h.md#rd_ua_control_ink)
 
 ---
 

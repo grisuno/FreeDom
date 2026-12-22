@@ -6,59 +6,6 @@
 #include "css_internal.h"
 
 
-/* CSS Transforms 2: the individual `translate`, `scale` and `rotate` properties.
- * Each is the single-function `transform` it names and writes ONLY that function's
- * slots, so the three compose with one another (`translate:10px; rotate:5deg`) the
- * way they do in a browser, and `none` resets just its own slots. Limitation: when
- * one of them AND `transform` write the same slot, the later declaration wins
- * instead of the two multiplying (no page measured needs both on one element).
- * A third (z) component or a 3D rotation axis fails closed, as in the list path. */
-static int expand_individual_transform(const char *prop, const char *val,
-                                       css_decl *dst, int cap) {
-    char t1[CSS_TOK_MAX], t2[CSS_TOK_MAX], t3[CSS_TOK_MAX], fn[3 * CSS_TOK_MAX + 16];
-    const char *q = val;
-    int n = 0;
-    if (next_ws_token(&q, t1, sizeof t1)) ++n;
-    if (n == 1 && next_ws_token(&q, t2, sizeof t2)) ++n;
-    if (n == 2 && next_ws_token(&q, t3, sizeof t3)) ++n;
-    if (n == 0 || next_ws_token(&q, fn, sizeof fn)) return 0;
-    int is_tr = strcmp(prop, "translate") == 0;
-    int is_sc = strcmp(prop, "scale") == 0;
-    if (n == 1 && csel_ci_eq(t1, "none")) {
-        if (is_tr) {
-            if (cap < 2) return 0;
-            dst[0].prop = P_TRANSFORM_TX; dst[0].ival = 0;
-            dst[1].prop = P_TRANSFORM_TY; dst[1].ival = 0;
-            return 2;
-        }
-        if (is_sc) {
-            if (cap < 2) return 0;
-            dst[0].prop = P_TRANSFORM_SX; dst[0].ival = 100;
-            dst[1].prop = P_TRANSFORM_SY; dst[1].ival = 100;
-            return 2;
-        }
-        dst[0].prop = P_TRANSFORM_ROTATE; dst[0].ival = 0;
-        return 1;
-    }
-    int w;
-    if (!is_tr && !is_sc) {
-        /* rotate: <angle> | z <angle>. x / y / <vector> would need 3D. */
-        if (n == 1) w = snprintf(fn, sizeof fn, "rotate(%s)", t1);
-        else if (n == 2 && csel_ci_eq(t1, "z")) w = snprintf(fn, sizeof fn, "rotate(%s)", t2);
-        else return 0;
-    } else {
-        const char *name = is_tr ? "translate" : "scale";
-        if (n == 3) {
-            if (!is_tr || !(csel_ci_eq(t3, "0") || csel_ci_eq(t3, "0px"))) return 0;
-            n = 2;
-        }
-        w = (n == 1) ? snprintf(fn, sizeof fn, "%s(%s)", name, t1)
-                     : snprintf(fn, sizeof fn, "%s(%s, %s)", name, t1, t2);
-    }
-    if (w < 0 || (size_t)w >= sizeof fn) return 0;
-    return expand_transform(fn, dst, cap);
-}
-
 /* Properties that are valid CSS but change nothing in a static, non-interactive
  * render: scrolling affordances, compositor hints, text-size inflation and
  * accessibility/speech hints. Names are given WITHOUT a vendor prefix (the dispatch
@@ -107,7 +54,7 @@ static int expand_scroll_box(const char *prop, const char *val, css_decl *dst, i
     if (strcmp(side, "-bottom") == 0 || strcmp(side, "-block-end") == 0)
         return emit_scroll_side(dst, cap, sb, val, padding);
     if (strcmp(side, "") != 0 && strcmp(side, "-block") != 0) return 0;
-    char tok[4][CSS_TOK_MAX];
+    char tok[4][CSS_VAL_TOK_MAX];
     int nt = 0;
     const char *p = val;
     while (nt < 4 && next_ws_token(&p, tok[nt], sizeof tok[nt])) ++nt;
@@ -232,7 +179,7 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
             if (snprintf(pb, sizeof pb, "%s%s", LB[k].b, rest) >= (int)sizeof pb) return 0;
             /* The two-sided shorthand: a longhand takes `start [end]`, the
              * border shorthand one value for both sides. */
-            char v1[CSS_TOK_MAX], v2[CSS_TOK_MAX];
+            char v1[CSS_VAL_TOK_MAX], v2[CSS_VAL_TOK_MAX];
             const char *va = val, *vb = val;
             if (rest[0] != '\0') {
                 const char *q = val;
@@ -489,6 +436,7 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         if (lh == -1 || cap < 1) return 0;
         dst[0].prop = P_LINEHEIGHT;
         dst[0].ival = lh;
+        dst[0].emil = cb_lineheight_is_length(val, lh);
         return 1;
     }
     else if (strcmp(prop, "font-weight") == 0)       { prop_id = P_WEIGHT;   ival = interp_weight(val); }
@@ -649,12 +597,12 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
     /* One background layer is painted: the first, the one background-image keeps
      * too, so a multi-layer list's per-layer properties take their first item. */
     else if (strcmp(prop, "background-repeat") == 0) {
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         prop_id = P_BG_REPEAT; ival = interp_bg_repeat2(first);
     }
     else if (strcmp(prop, "background-size") == 0) {
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         return expand_bg_size(first, dst, cap);
     }
@@ -729,7 +677,7 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
     else if (strcmp(prop, "animation") == 0)
         return expand_animation(val, dst, cap);
     else if (strcmp(prop, "animation-duration") == 0) {
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         int ms = interp_time_ms(first);
         if (ms < 0) return 0;
@@ -739,14 +687,14 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         /* store name in ival as first-char encoding for cascade; the full
          * name string is recovered later from sheet->keyframes[] by matching
          * first character + length (see resolve_anim_keyframes). */
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         if (first[0] == '\0') return 0;
         int enc = (int)(first[0]) | ((int)(strlen(first) > 63 ? 63 : strlen(first)) << 8);
         dst[0].prop = P_ANIM_NAME; dst[0].ival = enc; return 1;
     }
     else if (strcmp(prop, "animation-iteration-count") == 0) {
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         if (csel_ci_eq(first, "infinite")) { dst[0].prop = P_ANIM_ITERS; dst[0].ival = -1; return 1; }
         double d; const char *e;
@@ -754,7 +702,7 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         dst[0].prop = P_ANIM_ITERS; dst[0].ival = anim_iters(d); return 1;
     }
     else if (strcmp(prop, "animation-direction") == 0) {
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         int iv = -1;
         if (csel_ci_eq(first, "normal")) iv = 0;
@@ -765,7 +713,7 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         dst[0].prop = P_ANIM_DIR; dst[0].ival = iv; return 1;
     }
     else if (strcmp(prop, "animation-fill-mode") == 0) {
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         int iv = -1;
         if (csel_ci_eq(first, "none")) iv = 0;
@@ -776,21 +724,21 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         dst[0].prop = P_ANIM_FILL; dst[0].ival = iv; return 1;
     }
     else if (strcmp(prop, "animation-timing-function") == 0) {
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         int iv = anim_easing_iv(first);
         if (iv < 0) return 0;
         dst[0].prop = P_ANIM_TIMING; dst[0].ival = iv; return 1;
     }
     else if (strcmp(prop, "animation-delay") == 0) {
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         int ms = interp_time_ms(first);
         if (ms < 0) return 0;
         dst[0].prop = P_ANIM_DELAY; dst[0].ival = ms; return 1;
     }
     else if (strcmp(prop, "transition-duration") == 0) {
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         int ms = interp_time_ms(first);
         if (ms < 0) return 0;
@@ -802,14 +750,14 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         dst[0].prop = P_TRANSITION_PROPERTY; dst[0].ival = v; return 1;
     }
     else if (strcmp(prop, "transition-timing-function") == 0) {
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         int iv = anim_easing_iv(first);
         if (iv < 0) return 0;
         dst[0].prop = P_TRANSITION_TIMING; dst[0].ival = iv; return 1;
     }
     else if (strcmp(prop, "transition-delay") == 0) {
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         int ms = interp_time_ms(first);
         if (ms < 0) return 0;
@@ -822,7 +770,7 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
              strcmp(prop, "-webkit-backdrop-filter") == 0)
         return expand_backdrop_filter(val, dst, cap);
     else if (strcmp(prop, "background-position") == 0) {
-        char first[CSS_TOK_MAX];
+        char first[CSS_VAL_TOK_MAX];
         first_comma_item(val, first, sizeof first);
         return expand_bg_position(first, dst, cap);
     }
@@ -838,6 +786,16 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
     else if (strcmp(prop, "counter-reset") == 0 || strcmp(prop, "counter-increment") == 0 ||
              strcmp(prop, "counter-set") == 0)
         return expand_counter_decls(prop, val, dst, cap, contenttab, ncontent, contentcap);
+    else if (strcmp(prop, "quotes") == 0) {
+        char q[CNT_QUOTES_MAX];
+        if (cap < 1 || *ncontent >= contentcap || cnt_parse_quotes(val, q, sizeof q) != 0) return 0;
+        memset(&dst[0], 0, sizeof dst[0]);
+        memset(contenttab[*ncontent], 0, CSS_URL_MAX);
+        memcpy(contenttab[*ncontent], q, sizeof q);
+        dst[0].prop = P_QUOTES;
+        dst[0].ival = (int)(*ncontent)++;
+        return 1;
+    }
     else if (strcmp(prop, "content") == 0)                return expand_content(val, dst, cap, contenttab, ncontent, contentcap);
     else if (strcmp(prop, "grid-template-areas") == 0)
         return expand_grid_areas(val, dst, cap, contenttab, ncontent, contentcap);
@@ -851,15 +809,12 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
     else if (strcmp(prop, "translate") == 0 || strcmp(prop, "scale") == 0 ||
              strcmp(prop, "rotate") == 0)
         return expand_individual_transform(prop, val, dst, cap);
-    else if (strcmp(prop, "grid-auto-columns") == 0 || strcmp(prop, "grid-auto-rows") == 0) {
-        /* Implicit tracks are shared equally by the layout, which is exactly auto and
-         * 1fr (a stretched auto track grows by an equal share). A fixed size would
-         * be a lie, so it stays a visible drop. */
-        int rows = (prop[10] == 'r');   /* grid-auto-rows: 1fr would equalise heights */
-        if (!(csel_ci_eq(val, "auto") ||
-              (!rows && (csel_ci_eq(val, "1fr") || csel_ci_eq(val, "minmax(0,1fr)") ||
-                         csel_ci_eq(val, "minmax(0, 1fr)")))))
-            return 0;
+    else if (strcmp(prop, "grid-auto-columns") == 0)
+        return cb_expand_grid_auto_cols(val, dst, cap);
+    else if (strcmp(prop, "grid-auto-rows") == 0) {
+        /* Implicit rows are always auto: any other size would be a lie, so it stays a
+         * visible drop. */
+        if (!csel_ci_eq(val, "auto")) return 0;
         memset(&dst[0], 0, sizeof dst[0]);
         dst[0].prop = P_INERT;
         return 1;
@@ -985,12 +940,14 @@ static int wide_claim(const char *prop, css_decl *dst, int cap,
     return 0;
 }
 
-/* A CSS-wide keyword on the font properties has a value of its own: `inherit` is the parent's size,
+/* `background-color: initial|unset` is transparent and `border: initial|unset` is no border, not the face
+ * a control has when nobody declares one. A CSS-wide keyword on the font properties has a value of its own: `inherit` is the parent's size,
  * not the user-agent one a heading falls back to when nobody declares it, and `initial` is the
  * property's initial value. `revert` is the user-agent rule, which is what a bare claim gives. */
-static void settle_wide_font(const char *val, css_decl *d, int n) {
+static void settle_wide(const char *val, css_decl *d, int n) {
     const int initial = csel_ci_eq(val, "initial");
     if (!initial && !csel_ci_eq(val, "inherit") && !csel_ci_eq(val, "unset")) return;
+    const int cleared = !csel_ci_eq(val, "inherit");
     for (int k = 0; k < n; ++k) {
         if (d[k].wide != 1) continue;
         switch (d[k].prop) {
@@ -999,6 +956,10 @@ static void settle_wide_font(const char *val, css_decl *d, int n) {
             case P_LINEHEIGHT: if (initial) { d[k].ival = CSS_LINE_NORMAL; d[k].wide = 2; } break;
             case P_WEIGHT:
             case P_STYLE:      if (initial) { d[k].ival = 0; d[k].wide = 2; } break;
+            case P_BS_TOP: case P_BS_RIGHT: case P_BS_BOTTOM: case P_BS_LEFT:
+                if (cleared) { d[k].ival = CSS_BST_NONE; d[k].wide = 2; }
+                break;
+            case P_BG:         if (cleared) { d[k].ival = CC_COLOR_TRANSPARENT; d[k].wide = 2; } break;
             default: break;
         }
     }
@@ -1018,8 +979,14 @@ static int interpret_prop_value(const char *prop, const char *val, css_decl *dst
     /* An unknown property NAME has no grammar to retry against. */
     if (known != NULL && *known == 0) return 0;
 
-    char bare[CSS_TOK_MAX];
+    char bare[CSS_VAL_TOK_MAX];
     if (devendor_value(val, bare, sizeof bare)) {
+        int inner_known = 1;
+        nw = interpret_prop_dispatch(prop, bare, dst, cap, urltab, nurl, urlcap,
+                                     contenttab, ncontent, contentcap, &inner_known);
+        if (nw > 0) return nw;
+    }
+    if (strchr(val, '(') != NULL && css_fold_numbers(val, bare, sizeof bare)) {
         int inner_known = 1;
         nw = interpret_prop_dispatch(prop, bare, dst, cap, urltab, nurl, urlcap,
                                      contenttab, ncontent, contentcap, &inner_known);
@@ -1108,7 +1075,7 @@ int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap,
                            int *known) {
     int n = interpret_prop_value(prop, val, dst, cap, urltab, nurl, urlcap,
                                  contenttab, ncontent, contentcap, known);
-    if (n > 0) settle_wide_font(val, dst, n);
+    if (n > 0) settle_wide(val, dst, n);
     if ((val[0] == 'i' || val[0] == 'I') && csel_ci_eq(val, "inherit"))
         for (int k = 0; k < n; ++k) dst[k].inherit = dst[k].wide != 0;
     return n;

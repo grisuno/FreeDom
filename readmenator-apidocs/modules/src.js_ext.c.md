@@ -64,7 +64,7 @@ Free it before the context.
 
 **Returns:** `jx_port *`
 
-> **Inherited:** Documentation from [`jx_port_new`](#jx_port_new) (include/js_ext.h:35).
+> **Inherited:** Documentation from [`jx_port_new`](#jx_port_new) (include/js_ext.h:36).
 
 *Calls:* [`jx_port_free`](#jx_port_free), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
@@ -110,7 +110,7 @@ The last id ch() handed out, and seeding it: a worker carries it from one docume
 
 **Returns:** `int32_t`
 
-> **Inherited:** Documentation from [`jx_port_seq`](#jx_port_seq) (include/js_ext.h:39).
+> **Inherited:** Documentation from [`jx_port_seq`](#jx_port_seq) (include/js_ext.h:40).
 
 ---
 
@@ -155,8 +155,6 @@ int jx_port_offer(jx_port *p, uint16_t ext, char *name)
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`child_ext_run`](src.tab_child_js.c.md#child_ext_run)
-
 ---
 
 <a id="jx_port_push"></a>
@@ -184,7 +182,7 @@ Queues a message for ext from C (a "nobody listens" answer).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jx_port_push`](#jx_port_push) (include/js_ext.h:53).
+> **Inherited:** Documentation from [`jx_port_push`](#jx_port_push) (include/js_ext.h:54).
 
 ---
 
@@ -210,7 +208,7 @@ Moves out up to cap queued messages and at most JX_MAX_QUEUE_BYTES of them (rele
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`jx_port_take`](#jx_port_take) (include/js_ext.h:57).
+> **Inherited:** Documentation from [`jx_port_take`](#jx_port_take) (include/js_ext.h:58).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -260,7 +258,7 @@ Returns how many took it (0: nobody listens).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jx_port_deliver`](#jx_port_deliver) (include/js_ext.h:62).
+> **Inherited:** Documentation from [`jx_port_deliver`](#jx_port_deliver) (include/js_ext.h:63).
 
 ---
 

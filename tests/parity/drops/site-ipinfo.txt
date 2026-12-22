@@ -1,22 +1,26 @@
 IP Data Intelligence for Developers & Enterprises | IPinfo
-CSS drops: 49 declaration(s) dropped, 19 distinct
+CSS drops: 71 declaration(s) dropped, 23 distinct
   count  cause         property                     first value
-      6  bad-value     transform                    var(--explainer-from)
+     12  bad-value     filter                               
       6  unknown-prop  font-feature-settings        normal
       6  unknown-prop  font-variation-settings      normal
+      6  bad-value     -webkit-backdrop-filter              
+      6  bad-value     backdrop-filter                      
       4  unknown-prop  perspective                  1400px
       3  unknown-prop  all                          unset
-      2  bad-value     mask-image                   radial-gradient(120% 80% at 50% 100%,black,transparent 70%)
-      2  unknown-prop  stroke-dashoffset            600
       2  bad-value     outline                      1px auto -webkit-focus-ring-color
       2  bad-value     margin                       bs
       2  bad-value     width                        max(100%,2.75rem)
       2  bad-value     height                       max(100%,2.75rem)
+      2  unknown-prop  font-variant-numeric             
       2  bad-value     color                        ##1B1F23
       2  bad-value     outline-color                transparent
+      2  unknown-prop  stroke-dashoffset            600
+      2  bad-value     transform                    var(--explainer-from)
       2  bad-value     -webkit-mask-image           radial-gradient(120% 80% at 50% 100%,black,transparent 70%)
+      2  bad-value     mask-image                   radial-gradient(120% 80% at 50% 100%,black,transparent 70%)
       2  unknown-prop  transform-style              preserve-3d
-      1  bad-value     overflow-y                   overlay
       1  unknown-prop  stroke-dasharray             600
-      1  unknown-prop  animation-play-state         paused
       1  bad-value     overscroll-behavior          auto contain
+      1  unknown-prop  animation-play-state         paused
+      1  bad-value     overflow-y                   overlay

@@ -8,8 +8,6 @@
 
 #include "css_select.h"
 
-/* For :has() pseudo-class: descendant DOM traversal via el->dom_node. */
-#include <lexbor/html/html.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -291,8 +289,9 @@ static int parse_nth_arg(const char *s, size_t a, size_t b, int *A, int *B) {
 }
 
 /* Forward declaration for parse_pseudo sub-selector parsing. */
-static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub);
-static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict, int chain);
+typedef struct sub_fn { size_t a, b; int slot; } sub_fn;   /* a nested pseudo's argument list, unread */
+static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub, sub_fn *fn);
+static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict, int rel);
 
 /* Parses one pseudo-class starting at s[*ip] == ':' (within s[.,b)) into *pm.
  * Advances *ip past it (including a (arg) for the nth-child family). Returns 1
@@ -302,6 +301,31 @@ static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int str
  * which have no first-line model here) drop the whole selector. Single-colon
  * :before/:after are the CSS 2.1 §5.12.3 legacy spelling of the pseudo-elements
  * and match exactly like the double-colon form. */
+static int is_sel_space(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f';
+}
+
+/* 1 when the :not( at s[open] holds just one :has(...): *in is at that ':', *end at the closing
+ * parenthesis of the :not(). */
+static int only_has_arg(const char *s, size_t open, size_t b, size_t *in, size_t *end) {
+    size_t i = open + 1;
+    while (i < b && is_sel_space(s[i])) ++i;
+    if (b - i < 5 || !csel_span_eq(s + i, ":has(", 5, 1)) return 0;
+    *in = i;
+    int depth = 0;
+    for (i += 4; i < b;) {
+        size_t esc = csel_escape_len(s, i, b);
+        if (esc > 0) { i += esc; continue; }
+        if (s[i] == '(' || s[i] == '[') ++depth;
+        else if ((s[i] == ')' || s[i] == ']') && --depth == 0) break;
+        ++i;
+    }
+    if (i >= b) return 0;
+    for (++i; i < b && is_sel_space(s[i]); ++i) { }
+    *end = i;
+    return i < b && s[i] == ')';
+}
+
 static int parse_pseudo(const char *s, size_t *ip, size_t b, css_pseudo_match *pm,
                         css_sel *sel) {
     size_t i = *ip + 1;  /* past ':' */
@@ -387,9 +411,18 @@ static int parse_pseudo(const char *s, size_t *ip, size_t b, css_pseudo_match *p
          * parsed as a simple compound (tag, .class, #id only, no combinators). At
          * most CSS_MAX_SUB_SELS total per selector, no nesting. */
         if (i >= b || s[i] != '(') return 0;
-        /* :not() is not forgiving (Selectors 4 4.3): dropping an argument it
+        if (pm->kind == PSEUDO_NOT) {
+            size_t in = 0, end = 0;
+            if (only_has_arg(s, i, b, &in, &end)) {   /* :not(:has(...)): one pseudo, negated */
+                if (!parse_pseudo(s, &in, end, pm, sel)) return 0;
+                pm->negated = 1;
+                *ip = end + 1;
+                return 1;
+            }
+        }
+        /* :not() and :has() are not forgiving (Selectors 4 4.3): dropping an argument it
          * cannot read would exclude LESS than the author asked for. */
-        int strict = (pm->kind == PSEUDO_NOT), chain = (pm->kind != PSEUDO_HAS);
+        int strict = (pm->kind == PSEUDO_NOT || pm->kind == PSEUDO_HAS), rel = (pm->kind == PSEUDO_HAS);
         size_t as = ++i;
         int depth = 0;
         size_t seg_start = as;
@@ -403,14 +436,14 @@ static int parse_pseudo(const char *s, size_t *ip, size_t b, css_pseudo_match *p
             else if (s[i] == '[') ++depth;
             else if (s[i] == ']' || s[i] == ')') { if (depth > 0) --depth; }
             else if (s[i] == ',' && depth == 0) {
-                if (!take_sub_arg(s, seg_start, i, sel, strict, chain)) return 0;
+                if (!take_sub_arg(s, seg_start, i, sel, strict, rel)) return 0;
                 seg_start = i + 1;
             }
             ++i;
         }
         if (i >= b) return 0;   /* unterminated */
         /* Parse the last segment (after the last comma, or the only one). */
-        if (!take_sub_arg(s, seg_start, i, sel, strict, chain)) return 0;
+        if (!take_sub_arg(s, seg_start, i, sel, strict, rel)) return 0;
         pm->sub_count = sel->nsubs - pm->sub_first;
         ++i;   /* past ')' */
     } else if (wants_arg == 3) {
@@ -460,7 +493,27 @@ static int simple_pseudo_kind(const char *nm) {
  * tag name, .class, #id, or [attr] (no pseudo-classes, no combinators).
  * The caller MUST trim leading/trailing space. Returns 1 if any component was
  * parsed; 0 means the span is empty or junk (fail closed for that alternative). */
-static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub) {
+int csel_sub_class(const css_sub_sel *sub, int k, char *out) {
+    const char *p = sub->cls;
+    for (; k > 0 && p != NULL; --k) { p = strchr(p, ' '); if (p != NULL) ++p; }
+    if (p == NULL || *p == '\0') return 0;
+    size_t n = strcspn(p, " ");
+    memcpy(out, p, n);
+    out[n] = '\0';
+    return 1;
+}
+
+/* Adds one class to the sub-selector's list. 0 when it does not fit. */
+static int sub_add_class(css_sub_sel *sub, const char *name) {
+    size_t have = strlen(sub->cls), n = strlen(name);
+    if (strchr(name, ' ') != NULL || have + n + 2 > sizeof sub->cls) return 0;
+    if (have > 0) sub->cls[have++] = ' ';
+    memcpy(sub->cls + have, name, n + 1);
+    ++sub->has_cls;
+    return 1;
+}
+
+static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub, sub_fn *fn) {
     if (a >= b) return 0;
     memset(sub, 0, sizeof *sub);
     size_t i = a;
@@ -474,9 +527,8 @@ static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *su
     while (i < b) {
         if (s[i] == '.') {
             ++i;
-            /* One class slot: a second class would silently overwrite the first. */
-            if (sub->has_cls || !csel_read_ident(s, &i, b, sub->cls, 0)) return 0;
-            sub->has_cls = 1;
+            char name[CSS_TOK_MAX];
+            if (!csel_read_ident(s, &i, b, name, 0) || !sub_add_class(sub, name)) return 0;
         } else if (s[i] == '#') {
             ++i;
             if (sub->has_id || !csel_read_ident(s, &i, b, sub->id, 0)) return 0;
@@ -496,6 +548,26 @@ static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *su
                 ++i;
             }
             nm[nk] = '\0';
+            if (i < b && s[i] == '(') {   /* functional: its span is read by the caller */
+                int fk = strcmp(nm, "not") == 0 ? PSEUDO_NOT : strcmp(nm, "is") == 0 ? PSEUDO_IS
+                       : strcmp(nm, "where") == 0 ? PSEUDO_WHERE : 0;
+                if (fk == 0 || sub->fn_kind != 0) return 0;
+                size_t e = i + 1;
+                for (int depth = 0; e < b;) {
+                    size_t esc = csel_escape_len(s, e, b);
+                    if (esc > 0) { e += esc; continue; }
+                    if (s[e] == ')' && depth == 0) break;
+                    if (s[e] == '(' || s[e] == '[') ++depth;
+                    else if ((s[e] == ')' || s[e] == ']') && depth > 0) --depth;
+                    ++e;
+                }
+                if (e >= b) return 0;
+                sub->fn_kind = fk;
+                fn->a = i + 1;
+                fn->b = e;
+                i = e + 1;
+                continue;
+            }
             int kind = simple_pseudo_kind(nm);
             if (kind < 0 || sub->npseudos >= CSS_SUB_MAX_PSEUDOS) return 0;
             sub->pseudos[sub->npseudos++] = kind;
@@ -504,11 +576,34 @@ static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *su
         }
     }
     return sub->has_tag || sub->has_cls || sub->has_id || sub->nattrs > 0
-        || sub->npseudos > 0;
+        || sub->npseudos > 0 || sub->fn_kind != 0;
 }
 
-static int is_sel_space(char c) {
-    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f';
+/* Reads the argument list of the functional pseudo-class of slot fn->slot into the free slots.
+ * Returns 0 when the argument holding it cannot be represented. */
+static int take_nested_list(const char *s, const sub_fn *fn, css_sel *sel) {
+    int first = sel->nsubs, strict = sel->subs[fn->slot].fn_kind == PSEUDO_NOT, depth = 0;
+    size_t seg = fn->a;
+    for (size_t i = fn->a; i <= fn->b;) {
+        size_t esc = i < fn->b ? csel_escape_len(s, i, fn->b) : 0;
+        if (esc > 0) { i += esc; continue; }
+        if (i == fn->b || (s[i] == ',' && depth == 0)) {
+            if (!take_sub_arg(s, seg, i, sel, strict, 0)) return 0;
+            seg = i + 1;
+        } else if (s[i] == '(' || s[i] == '[') {
+            ++depth;
+        } else if ((s[i] == ')' || s[i] == ']') && depth > 0) {
+            --depth;
+        }
+        ++i;
+    }
+    for (int k = first; k < sel->nsubs; ++k) {
+        if (sel->subs[k].fn_kind != 0) return 0;   /* one level */
+        sel->subs[k].nested = 1;
+    }
+    sel->subs[fn->slot].fn_first = first;
+    sel->subs[fn->slot].fn_count = sel->nsubs - first;
+    return 1;
 }
 
 /* The start of the LAST compound of s[a,b) (trimmed). *comb is the combinator on its left and
@@ -540,29 +635,43 @@ static size_t last_arg_compound(const char *s, size_t a, size_t b, int *comb, si
 }
 
 /* Stores one functional-pseudo argument s[a,b) (untrimmed) into sel->subs[], a complex one
- * (chain != 0) as its compounds from right to left.
+ * (several compounds) from right to left. rel: a :has() argument, which may start with a
+ * combinator and join its compounds with any of the four.
  * Returns 0 only when strict (the :not() list) and the argument is unreadable or
  * the storage is full -- the caller then drops the whole selector. A forgiving
- * list (:is/:where/:has) just skips such an argument. */
-static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict, int chain) {
+ * list (:is/:where) just skips such an argument. */
+static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict, int rel) {
+    int anchor = COMB_DESCENDANT;
     while (a < b && is_sel_space(s[a])) ++a;
+    if (rel && a < b && (s[a] == '>' || s[a] == '+' || s[a] == '~')) {
+        anchor = (s[a] == '>') ? COMB_CHILD : (s[a] == '+') ? COMB_ADJACENT : COMB_GENERAL;
+        ++a;
+        while (a < b && is_sel_space(s[a])) ++a;
+    }
     while (b > a && is_sel_space(s[b - 1])) --b;
-    int first = sel->nsubs, comb = -1;
+    int first = sel->nsubs, comb = -1, nfn = 0;
+    sub_fn fns[CSS_MAX_SUB_SELS];
     do {
         size_t left_end = a;
         size_t st = last_arg_compound(s, a, b, &comb, &left_end);
         if (sel->nsubs >= CSS_MAX_SUB_SELS ||
-            (comb >= 0 && (!chain || (comb != COMB_DESCENDANT && comb != COMB_CHILD))))
+            (comb >= 0 && !rel && comb != COMB_DESCENDANT && comb != COMB_CHILD))
             break;
         css_sub_sel *sub = &sel->subs[sel->nsubs];
         int lone_star = (b - st == 1 && s[st] == '*' && (comb >= 0 || sel->nsubs > first));
         if (lone_star) memset(sub, 0, sizeof *sub);
-        else if (!parse_sub_compound(s, st, b, sub)) break;
+        else if (!parse_sub_compound(s, st, b, sub, &fns[nfn])) break;
+        if (sub->fn_kind != 0) fns[nfn++].slot = sel->nsubs;
         sub->is_left = (sel->nsubs > first);
         sub->has_left = (comb >= 0);
-        sub->left_comb = comb;
+        sub->left_comb = (comb >= 0) ? comb : anchor;   /* of the leftmost: to :has()'s element */
         ++sel->nsubs;
-        if (comb < 0) return 1;
+        if (comb < 0) {   /* the argument is whole; the lists its compounds carry go after it */
+            int k = 0;
+            while (k < nfn && take_nested_list(s, &fns[k], sel)) ++k;
+            if (k == nfn) return 1;
+            break;
+        }
         b = left_end;
     } while (b > a);
     sel->nsubs = first;   /* never half of an argument */
@@ -634,6 +743,15 @@ static unsigned long long feat_bits(unsigned kind, const char *tok, size_t len) 
 
 enum { FEAT_TAG = 1, FEAT_ID = 2, FEAT_CLASS = 3 };
 
+/* One attribute name, as csel_ci_eq compares names. Bit 63 stays free for CSEL_ATTRS_KNOWN. */
+static unsigned long long attr_bits(const char *name) {
+    unsigned long long h = 1469598103934665603ull;
+    for (; *name != '\0'; ++name) { h ^= (unsigned char)csel_lower_ch(*name); h *= 1099511628211ull; }
+    return 1ull << ((h ^ (h >> 32)) % 63u);
+}
+
+typedef struct { unsigned long long feat, attr; } csel_req;
+
 unsigned long long csel_element_feature_bits(const css_element *e) {
     unsigned long long b = 0;
     if (e == NULL) return 0;
@@ -645,21 +763,91 @@ unsigned long long csel_element_feature_bits(const css_element *e) {
     return b;
 }
 
-/* What the ancestors of the subject must contain: walk left from the subject while the combinator
- * is descendant or child; each compound reached is an ancestor. A `+` or `~` stops the walk (the
- * compound to its left is a sibling, and nothing further is claimed). Attributes and pseudo-classes
- * add no requirement. */
-static unsigned long long compute_anc_req(const css_sel *sel) {
-    unsigned long long req = 0;
-    for (int j = sel->nparts - 1; j >= 1; --j) {
-        if (sel->comb[j] != COMB_DESCENDANT && sel->comb[j] != COMB_CHILD) break;
-        const css_compound *c = &sel->parts[j - 1];
-        if (c->has_tag && c->tag[0] != '\0') req |= feat_bits(FEAT_TAG, c->tag, strlen(c->tag));
-        if (c->has_id && c->id[0] != '\0') req |= feat_bits(FEAT_ID, c->id, strlen(c->id));
-        for (int k = 0; k < c->ncls; ++k)
-            if (c->cls[k][0] != '\0') req |= feat_bits(FEAT_CLASS, c->cls[k], strlen(c->cls[k]));
+unsigned long long csel_element_attr_bits(const css_element *e) {
+    unsigned long long b = CSEL_ATTRS_KNOWN;
+    for (size_t i = 0; e != NULL && e->attrs != NULL && i < e->nattrs; ++i)
+        if (e->attrs[i].name != NULL) b |= attr_bits(e->attrs[i].name);
+    return b;
+}
+
+/* The bits one argument of :is()/:where() requires of the element it is tested against. */
+static csel_req sub_req(const css_sub_sel *u) {
+    csel_req r = { 0, 0 };
+    char cls[CSS_TOK_MAX];
+    if (u->has_tag && u->tag[0] != '\0') r.feat |= feat_bits(FEAT_TAG, u->tag, strlen(u->tag));
+    if (u->has_id && u->id[0] != '\0') r.feat |= feat_bits(FEAT_ID, u->id, strlen(u->id));
+    for (int k = 0; k < u->has_cls && csel_sub_class(u, k, cls); ++k)
+        r.feat |= feat_bits(FEAT_CLASS, cls, strlen(cls));
+    for (int k = 0; k < u->nattrs; ++k) r.attr |= attr_bits(u->attrs[k].name);
+    for (int k = 0; k < u->npseudos; ++k)
+        if (u->pseudos[k] == PSEUDO_ROOT) r.feat |= feat_bits(FEAT_TAG, "html", 4);
+    return r;
+}
+
+/* What a compound requires of whatever element it is tested against: its tag, id, classes and
+ * attribute names; :root is `html` (pseudo_matches); of :is()/:where(), what every argument
+ * requires. Other pseudo-classes add nothing. */
+static csel_req compound_req(const css_sel *sel, const css_compound *c) {
+    csel_req r = { 0, 0 };
+    if (c->has_tag && c->tag[0] != '\0') r.feat |= feat_bits(FEAT_TAG, c->tag, strlen(c->tag));
+    if (c->has_id && c->id[0] != '\0') r.feat |= feat_bits(FEAT_ID, c->id, strlen(c->id));
+    for (int k = 0; k < c->ncls; ++k)
+        if (c->cls[k][0] != '\0') r.feat |= feat_bits(FEAT_CLASS, c->cls[k], strlen(c->cls[k]));
+    for (int k = 0; k < c->nattrs; ++k) r.attr |= attr_bits(c->attrs[k].name);
+    for (int k = 0; k < c->npseudo; ++k) {
+        const css_pseudo_match *pm = &c->pseudos[k];
+        if (pm->kind == PSEUDO_ROOT) r.feat |= feat_bits(FEAT_TAG, "html", 4);
+        if ((pm->kind != PSEUDO_IS && pm->kind != PSEUDO_WHERE) || pm->sub_first < 0) continue;
+        csel_req all = { ~0ull, ~0ull };
+        int nargs = 0;
+        for (int x = pm->sub_first; x < pm->sub_first + pm->sub_count && x < sel->nsubs; ++x) {
+            if (!CSEL_SUB_IS_ARG(&sel->subs[x])) continue;
+            csel_req a = sub_req(&sel->subs[x]);
+            all.feat &= a.feat;
+            all.attr &= a.attr;
+            ++nargs;
+        }
+        if (nargs == 0) continue;
+        r.feat |= all.feat;
+        r.attr |= all.attr;
     }
-    return req;
+    return r;
+}
+
+/* The filters of a parsed selector. The ancestors of the subject: walk left from it while the
+ * combinator is descendant or child; each compound reached is an ancestor. A `+` or `~` stops the
+ * walk (the compound to its left is a sibling, and nothing further is claimed). */
+static void compute_reqs(css_sel *sel) {
+    sel->anc_req = 0;
+    int above = 1;
+    for (int j = sel->nparts - 1; j >= 0; --j) {
+        csel_req r = compound_req(sel, &sel->parts[j]);
+        sel->part_req[j] = r.feat;
+        if (j == sel->nparts - 1) {
+            sel->subj_req = r.feat;
+            sel->attr_req = r.attr;
+        } else if (above) {
+            sel->anc_req |= r.feat;
+        }
+        above = above && (sel->comb[j] == COMB_DESCENDANT || sel->comb[j] == COMB_CHILD);
+    }
+}
+
+static int sub_slot_spec(const css_sub_sel *u) {
+    return (u->has_id ? 100 : 0) + u->has_cls * 10 + u->nattrs * 10 + u->npseudos * 10
+         + (u->has_tag ? 1 : 0);
+}
+
+/* What the slot's own functional pseudo-class adds: its most specific argument, :where() nothing. */
+static int nested_spec(const css_sel *sel, const css_sub_sel *u) {
+    int best = 0, arg = 0;
+    if (u->fn_kind == PSEUDO_WHERE) return 0;
+    for (int k = u->fn_first; k < u->fn_first + u->fn_count; ++k) {
+        if (!sel->subs[k].is_left) arg = 0;
+        arg += sub_slot_spec(&sel->subs[k]);
+        if (arg > best) best = arg;
+    }
+    return best;
 }
 
 static int csel_parse_core(const char *s, size_t a, size_t b, css_sel *sel) {
@@ -725,7 +913,7 @@ static int csel_parse_core(const char *s, size_t a, size_t b, css_sel *sel) {
             int pk = sel->parts[k].pseudos[p].kind;
             if (pk == PSEUDO_WHERE) {
                 /* :where() contributes 0 specificity. */
-            } else if (pk == PSEUDO_NOT || pk == PSEUDO_IS) {
+            } else if (pk == PSEUDO_NOT || pk == PSEUDO_IS || pk == PSEUDO_HAS) {
                 /* :not()/:is() contribute the max specificity of their sub-selectors.
                  * Each sub is a compound with tag=1, class=10, id=100, [attr]=10. */
                 int max_sub = 0;
@@ -734,12 +922,9 @@ static int csel_parse_core(const char *s, size_t a, size_t b, css_sel *sel) {
                 int arg = 0;   /* a complex argument adds up its compounds */
                 for (int si = 0; si < cnt; ++si) {
                     int idx = first + si;
-                    if (idx >= 0 && idx < sel->nsubs) {
+                    if (idx >= 0 && idx < sel->nsubs && !sel->subs[idx].nested) {
                         if (!sel->subs[idx].is_left) arg = 0;
-                        arg += (sel->subs[idx].has_id ? 100 : 0) +
-                               (sel->subs[idx].has_cls ? 10 : 0) +
-                               (sel->subs[idx].nattrs * 10) +
-                               (sel->subs[idx].has_tag ? 1 : 0);
+                        arg += sub_slot_spec(&sel->subs[idx]) + nested_spec(sel, &sel->subs[idx]);
                         if (arg > max_sub) max_sub = arg;
                     }
                 }
@@ -755,27 +940,6 @@ static int csel_parse_core(const char *s, size_t a, size_t b, css_sel *sel) {
     }
     sel->spec = spec;
     return 1;
-}
-
-/* What the subject element must itself carry. */
-static unsigned long long compound_req(const css_compound *c) {
-    unsigned long long req = 0;
-    if (c->has_tag && c->tag[0] != '\0') req |= feat_bits(FEAT_TAG, c->tag, strlen(c->tag));
-    if (c->has_id && c->id[0] != '\0') req |= feat_bits(FEAT_ID, c->id, strlen(c->id));
-    for (int k = 0; k < c->ncls; ++k)
-        if (c->cls[k][0] != '\0') req |= feat_bits(FEAT_CLASS, c->cls[k], strlen(c->cls[k]));
-    return req;
-}
-
-static unsigned long long compute_subj_req(const css_sel *sel) {
-    if (sel->nparts < 1) return 0;
-    const css_compound *c = &sel->parts[sel->nparts - 1];
-    unsigned long long req = 0;
-    if (c->has_tag && c->tag[0] != '\0') req |= feat_bits(FEAT_TAG, c->tag, strlen(c->tag));
-    if (c->has_id && c->id[0] != '\0') req |= feat_bits(FEAT_ID, c->id, strlen(c->id));
-    for (int k = 0; k < c->ncls; ++k)
-        if (c->cls[k][0] != '\0') req |= feat_bits(FEAT_CLASS, c->cls[k], strlen(c->cls[k]));
-    return req;
 }
 
 size_t csel_compact_size(int nparts) {
@@ -796,9 +960,7 @@ css_sel *csel_compact_dup(const css_sel *sel) {
 int csel_parse(const char *s, size_t a, size_t b, css_sel *sel) {
     if (sel == NULL) return 0;
     if (!csel_parse_core(s, a, b, sel)) return 0;
-    sel->anc_req = compute_anc_req(sel);
-    sel->subj_req = compute_subj_req(sel);
-    for (int i = 0; i < sel->nparts; ++i) sel->part_req[i] = compound_req(&sel->parts[i]);
+    compute_reqs(sel);
     return 1;
 }
 
@@ -838,7 +1000,10 @@ static int has_word(const char *v, const char *w, int ci) {
 
 /* True if attribute selector `am` matches element `el`. */
 static int attr_matches(const css_attr_match *am, const css_element *el) {
-    const char *v = el_attr_value(el, am->name);
+    return csel_attr_value_ok(am, el_attr_value(el, am->name));
+}
+
+int csel_attr_value_ok(const css_attr_match *am, const char *v) {
     if (v == NULL) return 0;                 /* attribute absent */
     if (am->op == ATTR_PRESENT) return 1;
     size_t vl = strlen(v), nl = strlen(am->value);
@@ -884,14 +1049,11 @@ static int sub_sel_matches(const css_sub_sel *sub, const css_element *el) {
         return 0;
     if (sub->has_id && (el->id == NULL || !csel_ident_eq(sub->id, el->id, strlen(el->id))))
         return 0;
-    if (sub->has_cls) {
+    char cls[CSS_TOK_MAX];
+    for (int k = 0; k < sub->has_cls && csel_sub_class(sub, k, cls); ++k) {
         int found = 0;
-        for (size_t j = 0; j < el->nclasses; ++j) {
-            if (el->classes[j] != NULL &&
-                csel_ident_eq(sub->cls, el->classes[j], strlen(el->classes[j]))) {
-                found = 1; break;
-            }
-        }
+        for (size_t j = 0; j < el->nclasses && !found; ++j)
+            found = el->classes[j] != NULL && csel_ident_eq(cls, el->classes[j], strlen(el->classes[j]));
         if (!found) return 0;
     }
     for (int i = 0; i < sub->nattrs; ++i)
@@ -911,6 +1073,12 @@ static int sub_sel_matches(const css_sub_sel *sub, const css_element *el) {
 static int sub_arg_matches(const css_sel *sel, int idx, const css_element *el) {
     const css_sub_sel *sub = &sel->subs[idx];
     if (!sub_sel_matches(sub, el)) return 0;
+    if (sub->fn_kind != 0) {
+        int any = 0;
+        for (int k = sub->fn_first; k < sub->fn_first + sub->fn_count && !any; ++k)
+            any = !sel->subs[k].is_left && sub_arg_matches(sel, k, el);
+        if (any != (sub->fn_kind != PSEUDO_NOT)) return 0;
+    }
     if (!sub->has_left) return 1;
     if (idx + 1 >= sel->nsubs) return 0;
     for (const css_element *anc = el->parent; anc != NULL; anc = anc->parent) {
@@ -958,7 +1126,7 @@ static int pseudo_matches(const css_pseudo_match *pm, const css_element *el,
             if (sel == NULL || pm->sub_first < 0) return 0;
             for (int si = 0; si < pm->sub_count; ++si) {
                 int idx = pm->sub_first + si;
-                if (idx < sel->nsubs && !sel->subs[idx].is_left && sub_arg_matches(sel, idx, el))
+                if (idx < sel->nsubs && CSEL_SUB_IS_ARG(&sel->subs[idx]) && sub_arg_matches(sel, idx, el))
                     return 0;  /* a sub-selector matches → :not() fails */
             }
             return 1;  /* no sub-selector matched */
@@ -967,7 +1135,7 @@ static int pseudo_matches(const css_pseudo_match *pm, const css_element *el,
             if (sel == NULL || pm->sub_first < 0) return 0;
             for (int si = 0; si < pm->sub_count; ++si) {
                 int idx = pm->sub_first + si;
-                if (idx < sel->nsubs && !sel->subs[idx].is_left && sub_arg_matches(sel, idx, el))
+                if (idx < sel->nsubs && CSEL_SUB_IS_ARG(&sel->subs[idx]) && sub_arg_matches(sel, idx, el))
                     return 1;  /* any sub-selector matches → succeed */
             }
             return 0;  /* none matched */
@@ -989,153 +1157,20 @@ static int pseudo_matches(const css_pseudo_match *pm, const css_element *el,
                                            (target_id != NULL && el->id != NULL &&
                                             strcmp(el->id, target_id) == 0);
         case PSEUDO_LANG: {
-            /* Match if element's lang attribute starts with pm->lang (e.g. "en"
-             * matches "en", "en-US"). Fail closed on missing attr. */
-            const char *lv = el_attr_value(el, "lang");
+            /* The element's language is its nearest `lang` (HTML 3.2.6.2), "en" matching "en" and
+             * "en-US" (Selectors 4 8.3); lang="" says it is unknown and matches nothing. */
+            const char *lv = NULL;
+            for (const css_element *e = el; e != NULL && lv == NULL; e = e->parent)
+                lv = el_attr_value(e, "lang");
             if (lv == NULL) return 0;
             size_t pl = strlen(pm->lang);
             if (strlen(lv) < pl) return 0;
             if (!csel_span_eq(lv, pm->lang, pl, 1)) return 0;
             return (lv[pl] == '\0' || lv[pl] == '-');
         }
-        case PSEUDO_HAS: {
-            /* :has(selector): walk DOM descendants and return 1 if any match
-             * any sub-selector. Uses el->dom_node to traverse the real DOM tree.
-             * v1: tag/id/class/attr matching, no combinators in the argument. */
-            if (el->dom_node == NULL || sel == NULL || pm->sub_first < 0)
-                return 0;
-            /* Recursive depth cap to prevent unbounded traversal on deep DOM. */
-            #define HAS_MAX_DEPTH 32
-            /* Stack-based DFS: pairs of (node, depth). */
-            const lxb_dom_node_t *stack[128];
-            int depth[128];
-            int sp = 0;
-            const lxb_dom_node_t *root = (const lxb_dom_node_t *)el->dom_node;
-            for (const lxb_dom_node_t *ch = root->first_child;
-                 ch != NULL && sp < 128; ch = ch->next) {
-                stack[sp] = ch; depth[sp] = 1; ++sp;
-            }
-            while (sp > 0) {
-                --sp;
-                const lxb_dom_node_t *cur = stack[sp];
-                int cd = depth[sp];
-                if (cur->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
-                lxb_dom_element_t *cel = (lxb_dom_element_t *)cur;
-                /* Check all sub-selectors against this descendant element. */
-                for (int si = 0; si < pm->sub_count; ++si) {
-                    int idx = pm->sub_first + si;
-                    if (idx >= sel->nsubs) break;
-                    const css_sub_sel *sub = &sel->subs[idx];
-                    int match = 1;
-                    /* Check tag */
-                    if (sub->has_tag) {
-                        size_t nl = 0;
-                        const lxb_char_t *nm = lxb_dom_element_local_name(cel, &nl);
-                        if (nm == NULL || strlen(sub->tag) != nl ||
-                            !csel_span_eq((const char *)nm, sub->tag, nl, 1))
-                            match = 0;
-                    }
-                    if (!match) continue;
-                    /* Check id */
-                    if (sub->has_id) {
-                        size_t il = 0;
-                        const lxb_char_t *idv = lxb_dom_element_get_attribute(
-                            cel, (const lxb_char_t *)"id", 2, &il);
-                        if (idv == NULL || !csel_ident_eq(sub->id, (const char *)idv, il))
-                            match = 0;
-                    }
-                    if (!match) continue;
-                    /* Check class */
-                    if (sub->has_cls) {
-                        size_t cl = 0;
-                        const lxb_char_t *cv = lxb_dom_element_get_attribute(
-                            cel, (const lxb_char_t *)"class", 5, &cl);
-                        int found = 0;
-                        if (cv != NULL) {
-                            size_t tok_start = 0, tok_end = 0;
-                            while (tok_end <= cl) {
-                                if (tok_end == cl || cv[tok_end] == ' ') {
-                                    size_t tkl = tok_end - tok_start;
-                                    if (tkl > 0 &&
-                                        csel_ident_eq(sub->cls, (const char *)cv + tok_start, tkl))
-                                        { found = 1; break; }
-                                    tok_start = tok_end + 1;
-                                }
-                                ++tok_end;
-                            }
-                        }
-                        if (!found) match = 0;
-                    }
-                    if (!match) continue;
-                    /* Check attribute selectors */
-                    for (int ai = 0; ai < sub->nattrs; ++ai) {
-                        size_t avl = 0;
-                        const lxb_char_t *av = lxb_dom_element_get_attribute(
-                            cel, (const lxb_char_t *)sub->attrs[ai].name,
-                            strlen(sub->attrs[ai].name), &avl);
-                        if (!av) { match = 0; break; }
-                        if (sub->attrs[ai].op != ATTR_PRESENT) {
-                            const char *val = sub->attrs[ai].value;
-                            size_t vl = strlen(val);
-                            switch (sub->attrs[ai].op) {
-                                case ATTR_EQ:
-                                    if (avl != vl || memcmp(av, val, vl) != 0)
-                                        match = 0;
-                                    break;
-                                case ATTR_TILDE: {
-                                    int f = 0;
-                                    size_t tk_s = 0, tk_e = 0;
-                                    while (tk_e <= avl) {
-                                        if (tk_e == avl || av[tk_e] == ' ') {
-                                            size_t tkl = tk_e - tk_s;
-                                            if (tkl == vl && memcmp(av+tk_s,val,vl)==0)
-                                                { f=1; break; }
-                                            tk_s = tk_e+1;
-                                        }
-                                        ++tk_e;
-                                    }
-                                    if (!f) match = 0;
-                                    break;
-                                }
-                                case ATTR_PIPE: {
-                                    if (avl < vl || memcmp(av, val, vl) != 0)
-                                        { match=0; break; }
-                                    if (avl > vl && av[vl] != '-') match=0;
-                                    break;
-                                }
-                                case ATTR_CARET:
-                                    if (avl < vl || memcmp(av, val, vl) != 0)
-                                        match = 0;
-                                    break;
-                                case ATTR_DOLLAR: {
-                                    if (avl < vl || memcmp(av+avl-vl, val, vl) != 0)
-                                        match = 0;
-                                    break;
-                                }
-                                case ATTR_STAR: {
-                                    int f = 0;
-                                    for (size_t o = 0; o+vl <= avl; ++o)
-                                        if (memcmp(av+o, val, vl)==0) { f=1; break; }
-                                    if (!f) match = 0;
-                                    break;
-                                }
-                                default: match = 0;
-                            }
-                        }
-                        if (!match) break;
-                    }
-                    if (match) return 1;  /* found a matching descendant */
-                }
-                /* Push children for deeper traversal (capped). */
-                if (cd < HAS_MAX_DEPTH) {
-                    for (const lxb_dom_node_t *ch = cur->first_child;
-                         ch != NULL && sp < 128; ch = ch->next) {
-                        stack[sp] = ch; depth[sp] = cd + 1; ++sp;
-                    }
-                }
-            }
-            return 0;  /* no matching descendant found */
-        }
+        case PSEUDO_HAS:
+            return (sel != NULL && pm->sub_first >= 0 && el->dom_node != NULL)
+                   ? csel_has_matches(sel, pm, el->dom_node) != pm->negated : 0;
         case PSEUDO_BEFORE:
         case PSEUDO_AFTER:
         case PSEUDO_PLACEHOLDER:  return allow_pseudo_el;  /* R8: match only in CSS cascade */
@@ -1418,6 +1453,7 @@ typedef struct is_site {
     size_t ps, pe;      /* the pseudo-class `:is(...)` inside it, pe past ')' */
     size_t as, ae;      /* its argument list */
     int    where;
+    int    split;                    /* more arguments than slots: deal the simple ones out */
 } is_site;
 
 static int arg_is_complex(const char *s, size_t x, size_t y) {
@@ -1456,7 +1492,7 @@ static int find_is_site(const char *s, size_t a, size_t b, is_site *st) {
                 if (cp == (size_t)-1) return 0;
                 /* Any complex argument? */
                 size_t x = n1 + 1, k = x;
-                int complex = 0, par = 0, br2 = 0;
+                int complex = 0, par = 0, br2 = 0, nargs = 0;
                 while (k <= cp) {
                     size_t e2 = (k < cp) ? csel_escape_len(s, k, cp) : 0;
                     if (e2 > 0) { k += e2; continue; }
@@ -1467,11 +1503,13 @@ static int find_is_site(const char *s, size_t a, size_t b, is_site *st) {
                     else if (!br2 && d == ')') { if (par > 0) --par; }
                     else if (!br2 && par == 0 && d == ',') {
                         if (arg_is_complex(s, x, k)) complex = 1;
+                        ++nargs;
                         x = k + 1;
                     }
                     ++k;
                 }
-                if (complex) {
+                if (complex || nargs > CSS_MAX_SUB_SELS) {
+                    st->split = nargs > CSS_MAX_SUB_SELS;
                     st->cs = a; st->ce = ce; st->ps = i; st->pe = cp + 1;
                     st->as = n1 + 1; st->ae = cp; st->where = wh;
                     return 1;
@@ -1635,6 +1673,15 @@ static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, 
             size_t x0 = x, y0 = k;
             trim_span(s, &x0, &y0);
             if (y0 > x0 && !arg_is_complex(s, x0, y0)) {
+                enum { GROUP = CSS_MAX_SUB_SELS - 2 };      /* leaves slots to the rest of the selector */
+                if (st.split && nsimple == GROUP) {
+                    sb_put(&ws, s + st.ae, b - st.ae);
+                    if (ws.bad) return 0;
+                    got = push_alt(buf, ws.n, spec, out, cap, got, depth, &bad);
+                    ws = (sel_buf){ buf, 0, sizeof buf, 0 };
+                    sb_put(&ws, s + a, st.as - a);
+                    nsimple = 0;
+                }
                 if (nsimple++ > 0) sb_put(&ws, ",", 1);
                 sb_put(&ws, s + x0, y0 - x0);
             }

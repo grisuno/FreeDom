@@ -1,14 +1,14 @@
 # `include/svg_render.h`
 
-> Source: [include/svg_render.h:1](../../include/svg_render.h#L1) | language `h` | coverage 45.2% | [API index](../index.md)
+> Source: [include/svg_render.h:1](../../include/svg_render.h#L1) | language `h` | coverage 36.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`sv_seg`](#sv_seg), [`sv_shape`](#sv_shape), [`sv_stop`](#sv_stop), [`sv_grad`](#sv_grad), [`sv_clip`](#sv_clip), [`sv_image`](#sv_image)
 - **Enums:** [`sv_status`](#sv_status), [`sv_shape_kind`](#sv_shape_kind), [`sv_verb`](#sv_verb)
 - **Type Aliases:** [`verb`](#verb), [`kind`](#kind), [`opacity`](#opacity), [`count`](#count), [`height`](#height)
-- **Functions:** [`sv_fit`](#sv_fit)
-- **Macros:** [`SV_MAX_SHAPES`](#sv_max_shapes), [`SV_MAX_POINTS`](#sv_max_points), [`SV_MAX_SEGS`](#sv_max_segs), [`SV_MAX_DEPTH`](#sv_max_depth), [`SV_TEXT_MAX`](#sv_text_max), [`SV_MAX_IDS`](#sv_max_ids), [`SV_MAX_GRADS`](#sv_max_grads), [`SV_MAX_STOPS`](#sv_max_stops), [`SV_MAX_CLIPS`](#sv_max_clips), [`SV_MAX_HREF`](#sv_max_href), [`SV_MAX_USE`](#sv_max_use), [`SV_MAX_VISITS`](#sv_max_visits), [`SV_MAX_INPUT`](#sv_max_input), [`SV_DEFAULT_W`](#sv_default_w)
+- **Functions:** [`against`](#against), [`asks`](#asks)
+- **Macros:** [`SV_MAX_SHAPES`](#sv_max_shapes), [`SV_MAX_POINTS`](#sv_max_points), [`SV_MAX_SEGS`](#sv_max_segs), [`SV_MAX_DEPTH`](#sv_max_depth), [`SV_TEXT_MAX`](#sv_text_max), [`SV_MAX_IDS`](#sv_max_ids), [`SV_MAX_GRADS`](#sv_max_grads), [`SV_MAX_STOPS`](#sv_max_stops), [`SV_MAX_CLIPS`](#sv_max_clips), [`SV_MAX_HREF`](#sv_max_href), [`SV_MAX_USE`](#sv_max_use), [`SV_MAX_VISITS`](#sv_max_visits), [`SV_MAX_INPUT`](#sv_max_input), [`SV_MAX_BOX`](#sv_max_box), [`SV_DEFAULT_W`](#sv_default_w)
 
 ## Type Diagram
 
@@ -53,7 +53,7 @@ classDiagram
 
 ### `sv_seg`
 
-`struct` | [include/svg_render.h:74](../../include/svg_render.h#L74)
+`struct` | [include/svg_render.h:75](../../include/svg_render.h#L75)
 
 ```c
 typedef struct sv_seg
@@ -65,7 +65,7 @@ typedef struct sv_seg
 
 ### `sv_shape`
 
-`struct` | [include/svg_render.h:84](../../include/svg_render.h#L84)
+`struct` | [include/svg_render.h:85](../../include/svg_render.h#L85)
 
 ```c
 typedef struct sv_shape
@@ -81,7 +81,7 @@ Colours are packed 0xRRGGBB, -1 = none, CC_COLOR_CURRENT (-2) = currentColor (th
 
 ### `sv_stop`
 
-`struct` | [include/svg_render.h:114](../../include/svg_render.h#L114)
+`struct` | [include/svg_render.h:115](../../include/svg_render.h#L115)
 
 ```c
 typedef struct sv_stop { double offset, opacity; int color; } sv_stop;
@@ -93,7 +93,7 @@ typedef struct sv_stop { double offset, opacity; int color; } sv_stop;
 
 ### `sv_grad`
 
-`struct` | [include/svg_render.h:118](../../include/svg_render.h#L118)
+`struct` | [include/svg_render.h:119](../../include/svg_render.h#L119)
 
 ```c
 typedef struct sv_grad
@@ -113,7 +113,7 @@ Radial: c = cx cy r fx fy. In the shape's user space, or in fractions of its bou
 
 #### `sv_grad.user_space`
 
-`type_alias` | [include/svg_render.h:118](../../include/svg_render.h#L118)
+`type_alias` | [include/svg_render.h:119](../../include/svg_render.h#L119)
 
 ```c
 typedef struct sv_grad { int radial, user_space;
@@ -129,7 +129,7 @@ Radial: c = cx cy r fx fy. In the shape's user space, or in fractions of its bou
 
 ### `sv_clip`
 
-`struct` | [include/svg_render.h:128](../../include/svg_render.h#L128)
+`struct` | [include/svg_render.h:129](../../include/svg_render.h#L129)
 
 ```c
 typedef struct sv_clip { size_t first, count; int parent; } sv_clip;
@@ -143,15 +143,11 @@ The union of shapes[first, first+count), intersected with the parent clip (-1 no
 
 ### `sv_image`
 
-`struct` | [include/svg_render.h:133](../../include/svg_render.h#L133)
+`struct` | [include/svg_render.h:136](../../include/svg_render.h#L136)
 
 ```c
 typedef struct sv_image
 ```
-
-A parsed SVG.
-
-LARGE (fixed pools): allocate on the HEAP, never on the stack. width/height are the intrinsic pixel dimensions; the viewBox (when present) is the user-space rect those dimensions map to.
 
 ---
 
@@ -173,7 +169,7 @@ typedef enum sv_status
 
 ### `sv_shape_kind`
 
-`enum` | [include/svg_render.h:52](../../include/svg_render.h#L52)
+`enum` | [include/svg_render.h:53](../../include/svg_render.h#L53)
 
 ```c
 typedef enum sv_shape_kind
@@ -185,7 +181,7 @@ typedef enum sv_shape_kind
 
 ### `sv_verb`
 
-`enum` | [include/svg_render.h:67](../../include/svg_render.h#L67)
+`enum` | [include/svg_render.h:68](../../include/svg_render.h#L68)
 
 ```c
 typedef enum sv_verb
@@ -203,7 +199,7 @@ CUBIC carries two control points plus the end point; MOVE/LINE carry one point; 
 
 ### `verb`
 
-`type_alias` | [include/svg_render.h:73](../../include/svg_render.h#L73)
+`type_alias` | [include/svg_render.h:74](../../include/svg_render.h#L74)
 
 ```c
 typedef struct sv_seg { int verb;
@@ -215,7 +211,7 @@ typedef struct sv_seg { int verb;
 
 ### `kind`
 
-`type_alias` | [include/svg_render.h:84](../../include/svg_render.h#L84)
+`type_alias` | [include/svg_render.h:85](../../include/svg_render.h#L85)
 
 ```c
 typedef struct sv_shape { int kind;
@@ -231,7 +227,7 @@ Colours are packed 0xRRGGBB, -1 = none, CC_COLOR_CURRENT (-2) = currentColor (th
 
 ### `opacity`
 
-`type_alias` | [include/svg_render.h:113](../../include/svg_render.h#L113)
+`type_alias` | [include/svg_render.h:114](../../include/svg_render.h#L114)
 
 ```c
 typedef struct sv_stop { double offset, opacity;
@@ -243,7 +239,7 @@ typedef struct sv_stop { double offset, opacity;
 
 ### `count`
 
-`type_alias` | [include/svg_render.h:128](../../include/svg_render.h#L128)
+`type_alias` | [include/svg_render.h:129](../../include/svg_render.h#L129)
 
 ```c
 typedef struct sv_clip { size_t first, count;
@@ -257,46 +253,53 @@ The union of shapes[first, first+count), intersected with the parent clip (-1 no
 
 ### `height`
 
-`type_alias` | [include/svg_render.h:133](../../include/svg_render.h#L133)
+`type_alias` | [include/svg_render.h:135](../../include/svg_render.h#L135)
 
 ```c
 typedef struct sv_image { double width, height;
 ```
 
-A parsed SVG.
-
-LARGE (fixed pools): allocate on the HEAP, never on the stack. width/height are the intrinsic pixel dimensions; the viewBox (when present) is the user-space rect those dimensions map to.
-
 ---
 
 ## Functions
 
-<a id="sv_fit"></a>
+<a id="against"></a>
 
-### `sv_fit`
+### `against`
 
-`function` | [include/svg_render.h:164](../../include/svg_render.h#L164)
+`function` | [include/svg_render.h:167](../../include/svg_render.h#L167)
 
 ```c
-void sv_fit(const sv_image *img, double dw, double dh, double *scale, double *off_x, double *off_y);
+* that box IS the viewport a percentage or a <symbol> measures against (SVG 2 8.9), and only the * layout knows it. A size that is not positive and finite leaves sv_parse_ex's answer. */ sv_status sv_
 ```
-
-Maps the image's user space onto the destination rect [dx, dy, dw, dh] the way a `preserveAspectRatio="xMidYMid meet"` SVG does: uniform scale, centred.
-
-Writes the scale and the translation the painter must apply. Never divides by zero (a degenerate viewBox yields scale 1 and no offset).
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `img` | `sv_image *` |  |  |
-| `dw` | `double` |  |  |
-| `dh` | `double` |  |  |
-| `scale` | `double *` |  |  |
-| `off_x` | `double *` |  |  |
-| `off_y` | `double *` |  |  |
+| `SVG` |  |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_svg_render.c.md#llvmfuzzertestoneinput)
+**Returns:** `* that box IS the viewport a percentage or a <symbol> measures`
+
+---
+
+<a id="asks"></a>
+
+### `asks`
+
+`function` | [include/svg_render.h:173](../../include/svg_render.h#L173)
+
+```c
+* preserveAspectRatio asks (SVG 2 8.6): meet = all of the viewBox shows, slice = it covers the box, * none = each axis on its own. Writes the scales and the translation the painter must apply. Never *
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `SVG` |  |  |  |
+
+**Returns:** `meet`
 
 ---
 
@@ -464,16 +467,30 @@ elements visited, <use> expansions included
 
 ---
 
+<a id="sv_max_box"></a>
+
+### `SV_MAX_BOX`
+
+`macro` | [include/svg_render.h:49](../../include/svg_render.h#L49)
+
+```c
+#define SV_MAX_BOX
+```
+
+CSS default replaced-element size, used when the markup declares neither width/height nor a viewBox (CSS 2.1 §10.3.2).
+
+---
+
 <a id="sv_default_w"></a>
 
 ### `SV_DEFAULT_W`
 
-`macro` | [include/svg_render.h:49](../../include/svg_render.h#L49)
+`macro` | [include/svg_render.h:50](../../include/svg_render.h#L50)
 
 ```c
 #define SV_DEFAULT_W
 ```
 
-CSS default replaced-element size, used when the markup declares neither width/height nor a viewBox (CSS 2.1 §10.3.2).
+a used box past this is not one
 
 ---

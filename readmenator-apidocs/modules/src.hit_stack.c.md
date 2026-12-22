@@ -1,0 +1,117 @@
+# `src/hit_stack.c`
+
+> Source: [src/hit_stack.c:1](../../src/hit_stack.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
+
+## Contents
+
+- **Structs:** [`hs_key`](#hs_key), [`hs_chain`](#hs_chain)
+- **Type Aliases:** [`k`](#k)
+- **Functions:** [`hs_pick`](#hs_pick)
+
+## Type Diagram
+
+```mermaid
+classDiagram
+    direction LR
+    class hs_key
+    <<struct>> hs_key
+    class hs_key_rank
+    <<type_alias>> hs_key_rank
+    class k
+    <<type_alias>> k
+    class hs_chain
+    <<struct>> hs_chain
+```
+
+## Structs
+
+<a id="hs_key"></a>
+
+### `hs_key`
+
+`struct` | [src/hit_stack.c:9](../../src/hit_stack.c#L9)
+
+```c
+typedef struct hs_key { int rank; int z; size_t order; } hs_key;
+```
+
+One step of an element's paint position inside its enclosing stacking context.
+
+**Members**
+
+| Member | Kind | Summary |
+|---|---|---|
+| [`rank`](#hs_key-rank) | type_alias | One step of an element's paint position inside its enclosing stacking context. |
+
+<a id="hs_key-rank"></a>
+
+#### `hs_key.rank`
+
+`type_alias` | [src/hit_stack.c:9](../../src/hit_stack.c#L9)
+
+```c
+typedef struct hs_key { int rank;
+```
+
+One step of an element's paint position inside its enclosing stacking context.
+
+---
+
+<a id="hs_chain"></a>
+
+### `hs_chain`
+
+`struct` | [src/hit_stack.c:12](../../src/hit_stack.c#L12)
+
+```c
+typedef struct hs_chain { hs_key k[HS_MAX_CHAIN + 1]; size_t n; } hs_chain;
+```
+
+---
+
+## Type Aliases
+
+<a id="k"></a>
+
+### `k`
+
+`type_alias` | [src/hit_stack.c:11](../../src/hit_stack.c#L11)
+
+```c
+typedef struct hs_chain { hs_key k[HS_MAX_CHAIN + 1];
+```
+
+---
+
+## Functions
+
+<a id="hs_pick"></a>
+
+### `hs_pick`
+
+`function` | [src/hit_stack.c:75](../../src/hit_stack.c#L75)
+
+```c
+size_t hs_pick(const hs_elem *e, size_t n, double px, double py, dom_node_id *out, size_t cap)
+```
+
+e[0,n) in tree order (a parent before its children, siblings in order).
+
+Writes the nodes whose box holds (px, py), half-open, topmost first; returns how many (<= cap).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `e` | `hs_elem *` |  |  |
+| `n` | `size_t` |  |  |
+| `px` | `double` |  |  |
+| `py` | `double` |  |  |
+| `out` | `dom_node_id *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+> **Inherited:** Documentation from [`hs_pick`](#hs_pick) (include/hit_stack.h:37).
+
+---

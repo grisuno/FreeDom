@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"city":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"actrity":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.a-s.test"]}},{"id":3,"actionè:ion":{"urlFilter":"/lib*.js|"}}]
-https://x.ads.test/lib1.js?q
-https://a.test/p
-

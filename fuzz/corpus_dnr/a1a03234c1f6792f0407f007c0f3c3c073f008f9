@@ -1,4 +1,0 @@
-[{"id":1,"action":{"tains":["a.test"],"domainType":"thirdParty"}},{"id":1,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"idon":{"type":"allowAllRequests|"}}]
-https://x.ads.test/lib1.js?q
-https://a.test/p
-

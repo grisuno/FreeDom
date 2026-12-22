@@ -37,7 +37,7 @@ rdp_caps rdp_caps_safe(void)
 
 **Returns:** `rdp_caps`
 
-*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`ext_view_surface`](gui.bui_export.c.md#ext_view_surface), [`frame_node_at`](gui.bui_hit.c.md#frame_node_at)
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`frame_node_at`](gui.bui_hit.c.md#frame_node_at), [`pane_set`](gui.bui_pane.c.md#pane_set)
 
 ---
 
@@ -93,6 +93,8 @@ rdp_img_decision rdp_image_decision(rdp_caps caps, const char *top_level_url, co
 **Returns:** `rdp_img_decision`
 
 *Calls:* [`du_is_data_url`](include.data_url.h.md#du_is_data_url), [`du_shape_ok`](src.data_url.c.md#du_shape_ok), [`rdp_is_tracking_pixel`](#rdp_is_tracking_pixel), [`rp_evaluate`](src.request_policy.c.md#rp_evaluate)
+
+*Called by:* [`too`](src.render_doc.c.md#too)
 
 ---
 

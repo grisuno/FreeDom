@@ -17,6 +17,8 @@
 #include <cmocka.h>
 
 #include "download.h"
+#include <stdio.h>
+#include <stdlib.h>
 
 /* --- dl_should_download --- */
 
@@ -45,6 +47,85 @@ static void test_should_binary_types(void **state) {
     assert_int_equal(dl_should_download("application/octet-stream", NULL), 1);
     assert_int_equal(dl_should_download("image/png", NULL), 1);
     assert_int_equal(dl_should_download("APPLICATION/PDF ; q=1", NULL), 1); /* ci + params */
+}
+
+/* Given a document that is text, when it is opened, then it is shown and none of it is markup. */
+static void test_text_documents(void **state) {
+    (void)state;
+    static const char *const TEXT[] = { "text/plain", "application/json; charset=utf-8", "application/ld+json",
+        "application/xml", "application/rss+xml", "text/css", "Application/JavaScript" };
+    for (size_t i = 0; i < sizeof TEXT / sizeof TEXT[0]; ++i) {
+        assert_int_equal(dl_is_text(TEXT[i]), 1);
+        assert_int_equal(dl_should_download(TEXT[i], NULL), 0);
+        assert_int_equal(dl_should_download(TEXT[i], "attachment"), 1);
+    }
+    static const char *const NOT[] = { NULL, "", "text/html", "application/xhtml+xml", "application/pdf",
+        "image/svg+xml", "application/octet-stream", "+json" };
+    for (size_t i = 0; i < sizeof NOT / sizeof NOT[0]; ++i) assert_int_equal(dl_is_text(NOT[i]), 0);
+    assert_int_equal(dl_is_text_path("/a/b.JSON"), 1);
+    assert_int_equal(dl_is_text_path("/a/b.html"), 0);
+    assert_int_equal(dl_is_text_path("/a.txt/b"), 0);
+    assert_int_equal(dl_is_text_path(NULL), 0);
+    size_t n = 0;
+    char *p = dl_text_page("a</pre><script>x&y\0z", 21, "</title><b>", &n);
+    assert_non_null(p);
+    assert_int_equal(strlen(p), n);
+    assert_non_null(strstr(p, "\na&lt;/pre&gt;&lt;script&gt;x&amp;yz</pre></body></html>"));
+    assert_non_null(strstr(p, "<title>&lt;/title&gt;&lt;b&gt;</title>"));
+    free(p);
+}
+
+/* Given the bytes of an image, when it is opened, then the page holds them and nothing else; a page
+ * with anything more is not taken for one. */
+static void test_image_documents(void **state) {
+    (void)state;
+    size_t n = 0;
+    char *p = dl_image_page("\xff\x00z!", 4, "image/JPEG; q=1", NULL, &n);
+    assert_non_null(p);
+    assert_int_equal(strlen(p), n);
+    assert_non_null(strstr(p, "src=\"data:image/jpeg;base64,/wB6IQ==\"></body></html>"));
+    assert_int_equal(dl_is_image_page(p, n), 1);
+    assert_int_equal(dl_is_image_page(p, n - 1), 0);
+    char bad[512];
+    snprintf(bad, sizeof bad, "%.*s\"><img src=\"https://t.test/x\"></body></html>", (int)(n - 16), p);
+    assert_int_equal(dl_is_image_page(bad, strlen(bad)), 0);
+    free(p);
+    p = dl_image_page("x", 1, NULL, "/a/b.PNG", &n);
+    assert_non_null(p);
+    assert_non_null(strstr(p, "data:image/png;base64,eA=="));
+    free(p);
+    assert_null(dl_image_page("x", 1, "image/avif", NULL, &n));
+    assert_null(dl_image_page("x", 1, "text/html", "/a.png", &n));
+    assert_null(dl_image_page("x", 1, NULL, "/a", &n));
+    assert_null(dl_image_page("x", 0, "image/png", NULL, &n));
+    assert_int_equal(dl_is_image_page(NULL, 0), 0);
+}
+
+/* What is saved from a shown file is the file. */
+static void test_original_round_trips(void **state) {
+    (void)state;
+    char type[64];
+    size_t n = 0, m = 0;
+    char in[257];
+    for (size_t i = 0; i < sizeof in; ++i) in[i] = (char)(i * 7);
+    for (size_t len = 254; len <= 257; ++len) {
+        char *p = dl_image_page(in, len, "image/svg+xml", NULL, &n);
+        char *o = dl_original(p, n, type, sizeof type, &m);
+        assert_int_equal(m, len);
+        assert_memory_equal(o, in, len);
+        assert_string_equal(type, "image/svg+xml");
+        free(o);
+        free(p);
+    }
+    static const char T[] = "\n a <b> &amp; & \"x\"\n";
+    char *p = dl_text_page(T, sizeof T - 1, "t<", &n);
+    char *o = dl_original(p, n, type, sizeof type, &m);
+    assert_int_equal(m, sizeof T - 1);
+    assert_memory_equal(o, T, m);
+    assert_string_equal(type, "text/plain");
+    free(o);
+    free(p);
+    assert_null(dl_original("<html>x</html>", 14, type, sizeof type, &m));
 }
 
 /* --- dl_ext_for_type --- */
@@ -220,6 +301,9 @@ int main(void) {
         cmocka_unit_test(test_build_path_basic),
         cmocka_unit_test(test_build_path_trailing_slash),
         cmocka_unit_test(test_build_path_rejects_separator_in_name),
+        cmocka_unit_test(test_text_documents),
+        cmocka_unit_test(test_image_documents),
+        cmocka_unit_test(test_original_round_trips),
         cmocka_unit_test(test_build_path_overflow),
         cmocka_unit_test(test_build_path_null_args),
         cmocka_unit_test(test_check_size),

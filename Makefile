@@ -145,18 +145,18 @@ PSL_OBJ    = $(BUILD_DIR)/psl_data.o
 TEST_BINS := $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUILD_DIR)/test_html_parse \
              $(BUILD_DIR)/test_js_sandbox $(BUILD_DIR)/test_dom \
              $(BUILD_DIR)/test_js_dom $(BUILD_DIR)/test_os_sandbox \
-             $(BUILD_DIR)/test_ui $(BUILD_DIR)/test_request_policy \
+             $(BUILD_DIR)/test_ui $(BUILD_DIR)/test_request_policy $(BUILD_DIR)/test_request_flow \
              $(BUILD_DIR)/test_anti_fp $(BUILD_DIR)/test_renderer \
              $(BUILD_DIR)/test_js_env $(BUILD_DIR)/test_js_native $(BUILD_DIR)/test_js_intl $(BUILD_DIR)/test_local_store \
              $(BUILD_DIR)/test_disk_store $(BUILD_DIR)/test_pq_seal $(BUILD_DIR)/test_http_cache $(BUILD_DIR)/test_cached_fetch $(BUILD_DIR)/test_wl_guard $(BUILD_DIR)/test_shm_slots $(BUILD_DIR)/test_tab \
-             $(BUILD_DIR)/test_browser $(BUILD_DIR)/test_freedom \
+             $(BUILD_DIR)/test_browser $(BUILD_DIR)/test_freedom $(BUILD_DIR)/test_flow_details \
              $(BUILD_DIR)/test_page_view $(BUILD_DIR)/test_render_policy \
              $(BUILD_DIR)/test_render_doc $(BUILD_DIR)/test_url \
              $(BUILD_DIR)/test_link_nav $(BUILD_DIR)/test_css_color \
              $(BUILD_DIR)/test_textfield $(BUILD_DIR)/test_form \
              $(BUILD_DIR)/test_image_decode $(BUILD_DIR)/test_box_style \
              $(BUILD_DIR)/test_flex_layout $(BUILD_DIR)/test_box_tree \
-             $(BUILD_DIR)/test_hostblock $(BUILD_DIR)/test_frame_broker $(BUILD_DIR)/test_js_wasm $(BUILD_DIR)/test_popup_link $(BUILD_DIR)/test_box_hit $(BUILD_DIR)/test_canvas2d $(BUILD_DIR)/test_img_memo $(BUILD_DIR)/test_input_queue $(BUILD_DIR)/test_page_load $(BUILD_DIR)/test_media_probe $(BUILD_DIR)/test_media_frames $(BUILD_DIR)/test_msg_port $(BUILD_DIR)/test_gl_wire $(BUILD_DIR)/test_gpu_proc $(BUILD_DIR)/test_sha2 $(BUILD_DIR)/test_frame_host $(BUILD_DIR)/test_host_conf $(BUILD_DIR)/test_net_realm \
+             $(BUILD_DIR)/test_hostblock $(BUILD_DIR)/test_frame_broker $(BUILD_DIR)/test_js_wasm $(BUILD_DIR)/test_popup_link $(BUILD_DIR)/test_box_hit $(BUILD_DIR)/test_hit_stack $(BUILD_DIR)/test_canvas2d $(BUILD_DIR)/test_img_memo $(BUILD_DIR)/test_input_queue $(BUILD_DIR)/test_page_load $(BUILD_DIR)/test_media_probe $(BUILD_DIR)/test_media_frames $(BUILD_DIR)/test_msg_port $(BUILD_DIR)/test_gl_wire $(BUILD_DIR)/test_gpu_proc $(BUILD_DIR)/test_sha2 $(BUILD_DIR)/test_frame_host $(BUILD_DIR)/test_host_conf $(BUILD_DIR)/test_net_realm \
              $(BUILD_DIR)/test_pdf_export $(BUILD_DIR)/test_js_policy \
              $(BUILD_DIR)/test_zoom $(BUILD_DIR)/test_identity $(BUILD_DIR)/test_download $(BUILD_DIR)/test_wl_display \
              $(BUILD_DIR)/test_webcaps $(BUILD_DIR)/test_compositor \
@@ -170,42 +170,42 @@ TEST_BINS := $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUI
               $(BUILD_DIR)/test_interp $(BUILD_DIR)/test_frame_clock \
               $(BUILD_DIR)/test_media_decoder $(BUILD_DIR)/test_media_convert $(BUILD_DIR)/test_js_event_target $(BUILD_DIR)/test_link_sheets $(BUILD_DIR)/test_mse $(BUILD_DIR)/test_xfer_loop $(BUILD_DIR)/test_js_reflect $(BUILD_DIR)/test_url_whatwg $(BUILD_DIR)/test_svg_render $(BUILD_DIR)/test_svg_raster \
              $(BUILD_DIR)/test_perf_trace $(BUILD_DIR)/test_css_length \
-               $(BUILD_DIR)/test_block_flow $(BUILD_DIR)/test_table_layout $(BUILD_DIR)/test_pres_hints $(BUILD_DIR)/test_css_import $(BUILD_DIR)/test_css_values $(BUILD_DIR)/test_css_gradient $(BUILD_DIR)/test_css_mask $(BUILD_DIR)/test_css_box $(BUILD_DIR)/test_css_text \
+               $(BUILD_DIR)/test_block_flow $(BUILD_DIR)/test_table_layout $(BUILD_DIR)/test_grid_tracks $(BUILD_DIR)/test_pres_hints $(BUILD_DIR)/test_css_import $(BUILD_DIR)/test_data_refs $(BUILD_DIR)/test_css_values $(BUILD_DIR)/test_css_gradient $(BUILD_DIR)/test_css_mask $(BUILD_DIR)/test_css_box $(BUILD_DIR)/test_css_text \
                $(BUILD_DIR)/test_css_vars $(BUILD_DIR)/test_css_atrule $(BUILD_DIR)/test_css_mq \
                $(BUILD_DIR)/test_js_geom $(BUILD_DIR)/test_ws_hub \
                $(BUILD_DIR)/test_web_storage $(BUILD_DIR)/test_import_map \
-               $(BUILD_DIR)/test_json_lite $(BUILD_DIR)/test_webext $(BUILD_DIR)/test_zip_read $(BUILD_DIR)/test_ext_install $(BUILD_DIR)/test_dnr $(BUILD_DIR)/test_dnr_regex $(BUILD_DIR)/test_ext_msg $(BUILD_DIR)/test_js_adopt $(BUILD_DIR)/test_ext_api $(BUILD_DIR)/test_ext_persist \
+               $(BUILD_DIR)/test_json_lite $(BUILD_DIR)/test_webext $(BUILD_DIR)/test_zip_read $(BUILD_DIR)/test_ext_install $(BUILD_DIR)/test_dnr $(BUILD_DIR)/test_dnr_regex $(BUILD_DIR)/test_ext_msg $(BUILD_DIR)/test_ext_inject $(BUILD_DIR)/test_web_request $(BUILD_DIR)/test_ext_host $(BUILD_DIR)/test_js_adopt $(BUILD_DIR)/test_ext_api $(BUILD_DIR)/test_ext_menu $(BUILD_DIR)/test_ext_action $(BUILD_DIR)/test_ext_persist \
                $(BUILD_DIR)/test_webfont $(BUILD_DIR)/test_webfont_load \
                $(BUILD_DIR)/test_css_index $(BUILD_DIR)/test_box_blur \
-               $(BUILD_DIR)/test_text_case $(BUILD_DIR)/test_css_computed \
+               $(BUILD_DIR)/test_text_case $(BUILD_DIR)/test_line_break $(BUILD_DIR)/test_border_collapse $(BUILD_DIR)/test_css_computed \
                $(BUILD_DIR)/test_css_counter $(BUILD_DIR)/test_css_nest $(BUILD_DIR)/test_sheet_cache \
-               $(BUILD_DIR)/test_net_guard $(BUILD_DIR)/test_req_meta $(BUILD_DIR)/test_wire_identity $(BUILD_DIR)/test_webcrypto $(BUILD_DIR)/test_sel_syntax $(BUILD_DIR)/test_chrome_layout $(BUILD_DIR)/test_site_panel $(BUILD_DIR)/test_link_preview $(BUILD_DIR)/test_doc_title $(BUILD_DIR)/test_smooth_scroll $(BUILD_DIR)/test_group_index $(BUILD_DIR)/test_nav_token \
+               $(BUILD_DIR)/test_net_guard $(BUILD_DIR)/test_req_meta $(BUILD_DIR)/test_wire_identity $(BUILD_DIR)/test_webcrypto $(BUILD_DIR)/test_sel_syntax $(BUILD_DIR)/test_chrome_layout $(BUILD_DIR)/test_site_panel $(BUILD_DIR)/test_link_preview $(BUILD_DIR)/test_doc_title $(BUILD_DIR)/test_smooth_scroll $(BUILD_DIR)/test_inner_scroll $(BUILD_DIR)/test_group_index $(BUILD_DIR)/test_nav_token \
                $(BUILD_DIR)/test_mask_cache $(BUILD_DIR)/test_exact_key \
-               $(BUILD_DIR)/test_find_text $(BUILD_DIR)/test_style_set $(BUILD_DIR)/test_anchor $(BUILD_DIR)/test_scroll_req $(BUILD_DIR)/test_video_pick $(BUILD_DIR)/test_video_controls \
-               $(BUILD_DIR)/test_about_page $(BUILD_DIR)/test_app_menu $(BUILD_DIR)/test_settings_page
+               $(BUILD_DIR)/test_find_text $(BUILD_DIR)/test_text_select $(BUILD_DIR)/test_style_set $(BUILD_DIR)/test_anchor $(BUILD_DIR)/test_scroll_req $(BUILD_DIR)/test_video_pick $(BUILD_DIR)/test_video_controls \
+               $(BUILD_DIR)/test_about_page $(BUILD_DIR)/test_app_menu $(BUILD_DIR)/test_select_menu $(BUILD_DIR)/test_page_menu $(BUILD_DIR)/test_settings_page
 
-.PHONY: fuzz-xi css-props fuzz-sx fuzz-wcr idl-parents idl-lengths fuzz-wid fuzz-f4 fuzz-mw fuzz-rqm fuzz-uw fuzz-mcv gstall fuzz-sts fuzz-iq fuzz-bh fuzz-wasm fuzz-mp fuzz-pl fuzz-stp fuzz-am css-sweep fuzz-gmm fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-jsl fuzz-wx fuzz-zr fuzz-xm fuzz-drx fuzz-xa fuzz-dnr fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
+.PHONY: emoji-table fuzz-dr fuzz-tf line-breaks fuzz-bcl fuzz-lbk fuzz-hs fuzz-xi css-props fuzz-sx fuzz-wcr idl-parents idl-lengths fuzz-wid fuzz-f4 fuzz-mw fuzz-rqm fuzz-uw fuzz-mcv gstall fuzz-sts fuzz-iq fuzz-isc fuzz-bh fuzz-wasm fuzz-mp fuzz-pl fuzz-stp fuzz-am fuzz-sm css-sweep fuzz-gmm fuzz-gtk fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-txs fuzz-xu fuzz-xc fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-jsl fuzz-wx fuzz-zr fuzz-xm fuzz-xj fuzz-wr fuzz-drx fuzz-xa fuzz-dnr fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
         deps run deb docker view clean \
         parity parity-update layout-diff layout-update geom bench wpt wpt-update drops drops-update
 
 all: $(BUILD_DIR)/freedom
 
 # tab is split by contract into units sharing src/tab_internal.h.
-TAB_UNITS = js_named tab tab_child tab_child_css tab_child_js tab_child_ev tab_parent
+TAB_UNITS = js_clipboard js_named tab tab_child hit_stack tab_child_point tab_child_css tab_child_js tab_child_ev tab_parent
 # WebExtensions (spec/webext.md): the worker decodes the bundle, both trusted sides load the store.
-WX_OBJ = $(BUILD_DIR)/ext_install.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/webext_store.o $(BUILD_DIR)/zip_read.o $(BUILD_DIR)/dnr.o $(BUILD_DIR)/dnr_regex.o $(BUILD_DIR)/js_ext.o $(BUILD_DIR)/ext_msg.o $(BUILD_DIR)/ext_host.o $(BUILD_DIR)/ext_api.o
+WX_OBJ = $(BUILD_DIR)/ext_install.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/webext_store.o $(BUILD_DIR)/zip_read.o $(BUILD_DIR)/dnr.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/dnr_regex.o $(BUILD_DIR)/dnr_redirect.o $(BUILD_DIR)/js_ext.o $(BUILD_DIR)/ext_msg.o $(BUILD_DIR)/ext_inject.o $(BUILD_DIR)/ext_host.o $(BUILD_DIR)/ext_api.o $(BUILD_DIR)/ext_action.o $(BUILD_DIR)/ext_menu.o $(BUILD_DIR)/web_request.o
 TAB_OBJ = $(patsubst %,$(BUILD_DIR)/%.o,$(TAB_UNITS)) $(WX_OBJ)
 TAB_SRC = $(patsubst %,$(SRC_DIR)/%.c,$(TAB_UNITS))
 
 # css is split by contract into units sharing src/css_internal.h.
-CSS_UNITS = css css_expand css_expand_fx css_dispatch css_rebase css_cascade
+CSS_UNITS = css css_expand css_expand_fx css_number css_transform css_dispatch css_rebase css_cascade
 CSS_OBJ = $(patsubst %,$(BUILD_DIR)/%.o,$(CSS_UNITS))
 CSS_SRC = $(patsubst %,$(SRC_DIR)/%.c,$(CSS_UNITS))
 
 # page_view is split by contract into units sharing src/page_view_internal.h; style_set is the
 # pure module only page_view calls (spec/style_set.md), so it rides with the units, and so does
 # css_import, whose media gate and brace repair wrap a <style media>.
-PV_UNITS = page_view pv_container pv_style pv_inline pv_media pv_live pv_svg_markup style_set css_import flat_tree
+PV_UNITS = page_view data_refs select_menu pv_container pv_style pv_inline pv_media pv_generated pv_live pv_svg_markup pv_collapse pv_cols pv_counters pv_clear border_collapse style_set css_import flat_tree
 PV_OBJ = $(patsubst %,$(BUILD_DIR)/%.o,$(PV_UNITS))
 PV_SRC = $(patsubst %,$(SRC_DIR)/%.c,$(PV_UNITS))
 
@@ -239,7 +239,7 @@ $(BUILD_DIR)/text_shape.o: $(SRC_DIR)/text_shape.c include/text_shape.h | $(BUIL
 # worker for SVG served as an image (in-memory surface, no text, no files).
 CAIRO_CFLAGS := $(shell pkg-config --cflags cairo 2>/dev/null)
 CAIRO_LIBS   := $(shell pkg-config --libs cairo 2>/dev/null || echo -lcairo)
-SVG_IMG_OBJ  := $(BUILD_DIR)/svg_raster.o $(BUILD_DIR)/svg_paint.o $(BUILD_DIR)/svg_render.o
+SVG_IMG_OBJ  := $(BUILD_DIR)/svg_raster.o $(BUILD_DIR)/svg_paint.o $(BUILD_DIR)/svg_render.o $(BUILD_DIR)/css_length.o
 $(BUILD_DIR)/svg_paint.o: $(SRC_DIR)/svg_paint.c include/svg_paint.h include/svg_render.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CAIRO_CFLAGS) -c $< -o $@
 $(BUILD_DIR)/svg_raster.o: $(SRC_DIR)/svg_raster.c include/svg_raster.h include/svg_paint.h | $(BUILD_DIR)
@@ -281,6 +281,8 @@ $(BUILD_DIR)/js_event_target.o: $(SRC_DIR)/js_event_target.c include/js_event_ta
 	$(CC) $(CFLAGS) -isystem $(QJS_DIR) -c $< -o $@
 $(BUILD_DIR)/js_event_model.o: $(SRC_DIR)/js_event_model.c include/js_event_model.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -isystem $(QJS_DIR) -c $< -o $@
+$(BUILD_DIR)/js_collection.o: $(SRC_DIR)/js_collection.c include/js_collection.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -isystem $(QJS_DIR) -c $< -o $@
 $(BUILD_DIR)/js_doc_all.o: $(SRC_DIR)/js_doc_all.c include/js_doc_all.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -isystem $(QJS_DIR) -c $< -o $@
 $(BUILD_DIR)/js_url.o: $(SRC_DIR)/js_url.c include/js_url.h include/url_whatwg.h | $(BUILD_DIR)
@@ -298,12 +300,15 @@ $(BUILD_DIR)/js_dom_ext.o: $(SRC_DIR)/js_dom_ext.c | $(BUILD_DIR)
 
 $(BUILD_DIR)/js_named.o: $(SRC_DIR)/js_named.c include/js_named.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -isystem $(QJS_DIR) -c $< -o $@
+$(BUILD_DIR)/js_clipboard.o: $(SRC_DIR)/js_clipboard.c include/js_clipboard.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -isystem $(QJS_DIR) -c $< -o $@
 $(BUILD_DIR)/js_range.o: $(SRC_DIR)/js_range.c include/js_range.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -isystem $(QJS_DIR) -c $< -o $@
 
 $(BUILD_DIR)/js_intl.o: $(SRC_DIR)/js_intl.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -isystem $(QJS_DIR) -c $< -o $@
 
+$(BUILD_DIR)/text_shape.o: $(SRC_DIR)/emoji_pres.inc
 $(BUILD_DIR)/js_native.o: $(SRC_DIR)/js_native.c $(SRC_DIR)/js_idl_len.inc $(SRC_DIR)/js_idl_parent.inc | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -isystem $(QJS_DIR) -c $< -o $@
 
@@ -388,7 +393,10 @@ install: all
 test: $(TEST_BINS)
 	@set -e; for t in $(TEST_BINS); do echo "== run $$t =="; $$t; done
 
-$(BUILD_DIR)/test_secure_fetch: $(TEST_DIR)/test_secure_fetch.c $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_secure_fetch: $(TEST_DIR)/test_secure_fetch.c $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(SF_LIBS) $(CMOCKA_LIBS)
+
+$(BUILD_DIR)/test_request_flow: $(TEST_DIR)/test_request_flow.c $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(SF_LIBS) $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_html_parse: $(TEST_DIR)/test_html_parse.c $(BUILD_DIR)/html_parse.o | $(BUILD_DIR)
@@ -397,13 +405,13 @@ $(BUILD_DIR)/test_html_parse: $(TEST_DIR)/test_html_parse.c $(BUILD_DIR)/html_pa
 $(BUILD_DIR)/test_js_sandbox: $(TEST_DIR)/test_js_sandbox.c $(BUILD_DIR)/js_sandbox.o $(QJS_OBJ) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_dom: $(TEST_DIR)/test_dom.c $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_dom: $(TEST_DIR)/test_dom.c $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(HP_LIBS) $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_page_view: $(TEST_DIR)/test_page_view.c $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/dom.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_page_view: $(TEST_DIR)/test_page_view.c $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/svg_render.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/dom.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(HP_LIBS) $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_js_dom: $(TEST_DIR)/test_js_dom.c $(BUILD_DIR)/fb_panes.o $(BUILD_DIR)/fb_cmdline.o $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/css_computed.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_sandbox.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/url.o $(BUILD_DIR)/freebug.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(QJS_OBJ) | $(BUILD_DIR)
+$(BUILD_DIR)/test_js_dom: $(TEST_DIR)/test_js_dom.c $(BUILD_DIR)/fb_panes.o $(BUILD_DIR)/fb_cmdline.o $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/css_computed.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_collection.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_sandbox.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/url.o $(BUILD_DIR)/freebug.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(QJS_OBJ) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) -isystem $(QJS_DIR) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(HP_LIBS) $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_os_sandbox: $(TEST_DIR)/test_os_sandbox.c $(BUILD_DIR)/os_sandbox.o | $(BUILD_DIR)
@@ -427,7 +435,7 @@ $(BUILD_DIR)/test_render_policy: $(TEST_DIR)/test_render_policy.c $(BUILD_DIR)/r
 # so it links page_view/html_parse (lexbor) plus the render/request policy chain.
 $(BUILD_DIR)/test_render_doc: $(TEST_DIR)/test_render_doc.c $(BUILD_DIR)/render_doc.o \
                               $(BUILD_DIR)/render_policy.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/data_url.o \
-                              $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o \
+                              $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o \
                               $(BUILD_DIR)/css_color.o \
                               $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o \
                               $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/url.o $(PSL_OBJ) | $(BUILD_DIR)
@@ -438,7 +446,7 @@ $(BUILD_DIR)/test_render_doc: $(TEST_DIR)/test_render_doc.c $(BUILD_DIR)/render_
 $(BUILD_DIR)/test_dom_debug: $(TEST_DIR)/test_dom_debug.c $(BUILD_DIR)/dom_debug.o \
                              $(BUILD_DIR)/render_doc.o \
                              $(BUILD_DIR)/render_policy.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/data_url.o \
-                             $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o \
+                             $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o \
                              $(BUILD_DIR)/css_color.o \
                              $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o \
                              $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/url.o $(PSL_OBJ) | $(BUILD_DIR)
@@ -467,7 +475,7 @@ $(BUILD_DIR)/test_compositor: $(TEST_DIR)/test_compositor.c $(BUILD_DIR)/composi
 $(BUILD_DIR)/test_svg_raster: $(TEST_DIR)/test_svg_raster.c $(SVG_IMG_OBJ) $(BUILD_DIR)/image_decode.o $(BUILD_DIR)/data_url.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $(CAIRO_CFLAGS) $^ -o $@ $(LDFLAGS) $(IMG_LIBS) $(CAIRO_LIBS) -lm $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_svg_render: $(TEST_DIR)/test_svg_render.c $(BUILD_DIR)/svg_render.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_svg_render: $(TEST_DIR)/test_svg_render.c $(BUILD_DIR)/svg_render.o $(BUILD_DIR)/css_color.o $(BUILD_DIR)/css_length.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
 
 # Pure TLS-impersonation surface (Hito TLS): the triple opt-in gate + the
@@ -536,6 +544,17 @@ $(BUILD_DIR)/test_css_length: $(TEST_DIR)/test_css_length.c $(BUILD_DIR)/css_len
 $(BUILD_DIR)/test_box_blur: $(TEST_DIR)/test_box_blur.c $(BUILD_DIR)/box_blur.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
 
+# Soft wrap opportunities (spec/line_break.md). Pure; tests/data/line_breaks.txt is Firefox's answer.
+$(BUILD_DIR)/test_line_break: $(TEST_DIR)/test_line_break.c $(BUILD_DIR)/line_break.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+
+# Collapsing border model (spec/border_collapse.md). Pure.
+$(BUILD_DIR)/test_border_collapse: $(TEST_DIR)/test_border_collapse.c $(BUILD_DIR)/border_collapse.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+
+line-breaks:
+	python3 tools/ffbreaks.py > $(TEST_DIR)/data/line_breaks.txt
+
 # Case mapping + synthesized small caps (spec/text_case.md). Pure, no deps.
 $(BUILD_DIR)/test_text_case: $(TEST_DIR)/test_text_case.c $(BUILD_DIR)/text_case.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
@@ -554,8 +573,15 @@ $(BUILD_DIR)/test_block_flow: $(TEST_DIR)/test_block_flow.c $(BUILD_DIR)/block_f
 $(BUILD_DIR)/test_table_layout: $(TEST_DIR)/test_table_layout.c $(BUILD_DIR)/table_layout.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
 
+$(BUILD_DIR)/test_grid_tracks: $(TEST_DIR)/test_grid_tracks.c $(BUILD_DIR)/grid_tracks.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
+
 $(BUILD_DIR)/test_pres_hints: $(TEST_DIR)/test_pres_hints.c $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
+
+# Long url(data:image/...) values held beside the sheet text (spec/data_refs.md). Pure, no deps.
+$(BUILD_DIR)/test_data_refs: $(TEST_DIR)/test_data_refs.c $(BUILD_DIR)/data_refs.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) -lcmocka
 
 # @import prelude reader (spec/css_import.md). Pure, no deps.
 $(BUILD_DIR)/test_css_import: $(TEST_DIR)/test_css_import.c $(BUILD_DIR)/css_import.o | $(BUILD_DIR)
@@ -573,17 +599,32 @@ $(BUILD_DIR)/test_json_lite: $(TEST_DIR)/test_json_lite.c $(BUILD_DIR)/json_lite
 $(BUILD_DIR)/test_dnr_regex: $(TEST_DIR)/test_dnr_regex.c $(BUILD_DIR)/dnr_regex.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_dnr: $(TEST_DIR)/test_dnr.c $(BUILD_DIR)/dnr.o $(BUILD_DIR)/dnr_regex.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(PSL_OBJ) | $(BUILD_DIR)
+$(BUILD_DIR)/test_dnr: $(TEST_DIR)/test_dnr.c $(BUILD_DIR)/dnr.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/dnr_regex.o $(BUILD_DIR)/dnr_redirect.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(PSL_OBJ) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lm $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_ext_api: $(TEST_DIR)/test_ext_api.c $(BUILD_DIR)/ext_api.o $(BUILD_DIR)/dnr_regex.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
+# The toolbar button of an extension (spec/ext_action.md). Pure.
+XC_OBJ = $(BUILD_DIR)/ext_action.o $(BUILD_DIR)/data_url.o $(BUILD_DIR)/css_color.o
+$(BUILD_DIR)/test_ext_action: $(TEST_DIR)/test_ext_action.c $(XC_OBJ) $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/css_atrule.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
+
+# The context menu items of an extension (spec/ext_menu.md). Pure.
+$(BUILD_DIR)/test_ext_menu: $(TEST_DIR)/test_ext_menu.c $(BUILD_DIR)/ext_menu.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/css_atrule.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
+
+$(BUILD_DIR)/test_ext_api: $(TEST_DIR)/test_ext_api.c $(BUILD_DIR)/ext_api.o $(XC_OBJ) $(BUILD_DIR)/ext_menu.o $(BUILD_DIR)/dnr_regex.o $(BUILD_DIR)/dnr_redirect.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lm $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_ext_persist: $(TEST_DIR)/test_ext_persist.c $(BUILD_DIR)/ext_persist.o $(BUILD_DIR)/disk_store.o $(BUILD_DIR)/local_store.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(LS_LIBS) $(CMOCKA_LIBS)
 
+$(BUILD_DIR)/test_web_request: $(TEST_DIR)/test_web_request.c $(BUILD_DIR)/web_request.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(PSL_OBJ) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lm $(CMOCKA_LIBS)
+
 $(BUILD_DIR)/test_ext_msg: $(TEST_DIR)/test_ext_msg.c $(BUILD_DIR)/ext_msg.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+
+$(BUILD_DIR)/test_ext_inject: $(TEST_DIR)/test_ext_inject.c $(BUILD_DIR)/ext_inject.o $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lm $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_zip_read: $(TEST_DIR)/test_zip_read.c $(BUILD_DIR)/zip_read.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(ZLIB_LIBS) -lm $(CMOCKA_LIBS)
@@ -607,12 +648,12 @@ $(BUILD_DIR)/webfont_load.o: $(SRC_DIR)/webfont_load.c include/webfont_load.h | 
 $(BUILD_DIR)/test_webfont_load: $(TEST_DIR)/test_webfont_load.c $(BUILD_DIR)/webfont_load.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/webfont.o $(BUILD_DIR)/url.o $(BUILD_DIR)/data_url.o $(BUILD_DIR)/text_shape.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(TSH_CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(TSH_LIBS) $(CMOCKA_LIBS) -lm
 
-$(BUILD_DIR)/test_ws_hub: $(TEST_DIR)/test_ws_hub.c $(BUILD_DIR)/ws_hub.o $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_ws_hub: $(TEST_DIR)/test_ws_hub.c $(BUILD_DIR)/ws_hub.o $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(SF_LIBS) $(CMOCKA_LIBS)
 
 # Pure author-CSS parser + simple cascade. Reuses css_color for color tokens.
 # No I/O deps; hostile content (never phones home: url()/@-rules dropped).
-$(BUILD_DIR)/test_css: $(TEST_DIR)/test_css.c $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_css: $(TEST_DIR)/test_css.c $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) $(LEXBOR_LIBS) -lm
 
 # The connection says what the User-Agent says (spec/wire_identity.md). Pure.
@@ -669,11 +710,11 @@ $(BUILD_DIR)/test_mask_cache: $(TEST_DIR)/test_mask_cache.c $(BUILD_DIR)/mask_ca
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
 
 # Which video a click plays (spec/video_pick.md). Pure.
-$(BUILD_DIR)/test_video_pick: $(TEST_DIR)/test_video_pick.c $(BUILD_DIR)/video_pick.o $(BUILD_DIR)/video_scan.o $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/dom.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_video_pick: $(TEST_DIR)/test_video_pick.c $(BUILD_DIR)/video_pick.o $(BUILD_DIR)/video_scan.o $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/dom.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(HP_LIBS) $(CMOCKA_LIBS)
 
 # Indicated part of a document: #fragment -> element -> offset (spec/anchor.md). Pure.
-$(BUILD_DIR)/test_anchor: $(TEST_DIR)/test_anchor.c $(BUILD_DIR)/anchor.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_anchor: $(TEST_DIR)/test_anchor.c $(BUILD_DIR)/anchor.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(HP_LIBS) $(CMOCKA_LIBS) -lm
 
 # Which <style> texts reach the cascade (spec/style_set.md). Pure, no deps.
@@ -684,11 +725,21 @@ $(BUILD_DIR)/test_style_set: $(TEST_DIR)/test_style_set.c $(BUILD_DIR)/style_set
 $(BUILD_DIR)/test_find_text: $(TEST_DIR)/test_find_text.c $(BUILD_DIR)/find_text.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
 
+# Selecting and copying the text of a page (spec/text_select.md). Pure, no deps.
+$(BUILD_DIR)/test_text_select: $(TEST_DIR)/test_text_select.c $(BUILD_DIR)/text_select.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+
 # Internal browser pages by name (spec/about_page.md). Pure, no deps.
 $(BUILD_DIR)/test_about_page: $(TEST_DIR)/test_about_page.c $(BUILD_DIR)/about_page.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
 
 # Application (hamburger) menu model + geometry (spec/app_menu.md). Pure.
+$(BUILD_DIR)/test_page_menu: $(TEST_DIR)/test_page_menu.c $(BUILD_DIR)/page_menu.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
+
+$(BUILD_DIR)/test_select_menu: $(TEST_DIR)/test_select_menu.c $(BUILD_DIR)/select_menu.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
+
 $(BUILD_DIR)/test_app_menu: $(TEST_DIR)/test_app_menu.c $(BUILD_DIR)/app_menu.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
 
@@ -719,6 +770,10 @@ $(BUILD_DIR)/test_scroll_req: $(TEST_DIR)/test_scroll_req.c $(BUILD_DIR)/scroll_
 $(BUILD_DIR)/test_smooth_scroll: $(TEST_DIR)/test_smooth_scroll.c $(BUILD_DIR)/smooth_scroll.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
 
+# Offsets of the scroll containers inside a page (spec/inner_scroll.md). Pure, no deps.
+$(BUILD_DIR)/test_inner_scroll: $(TEST_DIR)/test_inner_scroll.c $(BUILD_DIR)/inner_scroll.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
+
 # Stable per-key grouping for the deferred paint passes (spec/group_index.md). Pure.
 $(BUILD_DIR)/test_group_index: $(TEST_DIR)/test_group_index.c $(BUILD_DIR)/group_index.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
@@ -732,15 +787,15 @@ $(BUILD_DIR)/test_site_panel: $(TEST_DIR)/test_site_panel.c $(BUILD_DIR)/site_pa
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
 
 # Parsed-stylesheet cache (spec/sheet_cache.md).
-$(BUILD_DIR)/test_sheet_cache: $(TEST_DIR)/test_sheet_cache.c $(BUILD_DIR)/sheet_cache.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_sheet_cache: $(TEST_DIR)/test_sheet_cache.c $(BUILD_DIR)/sheet_cache.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) $(LEXBOR_LIBS) -lm
 
 # Parser drop log: what the CSS parser discards, by property AND by cause.
-$(BUILD_DIR)/test_css_drops: $(TEST_DIR)/test_css_drops.c $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_css_drops: $(TEST_DIR)/test_css_drops.c $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) $(LEXBOR_LIBS) -lm
 
 # CSS value interpreters extracted from css.c. Pure, no I/O.
-$(BUILD_DIR)/test_css_values: $(TEST_DIR)/test_css_values.c $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_css_values: $(TEST_DIR)/test_css_values.c $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) $(LEXBOR_LIBS) -lm
 
 # getComputedStyle serialization (spec/js_computed_style.md). Pure, no I/O.
@@ -752,27 +807,27 @@ $(BUILD_DIR)/test_css_mq: $(TEST_DIR)/test_css_mq.c $(BUILD_DIR)/css_mq.o $(BUIL
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
 
 # @supports evaluation + @layer ranks (spec/css_atrule.md). Pure, no I/O.
-$(BUILD_DIR)/test_css_atrule: $(TEST_DIR)/test_css_atrule.c $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_css_atrule: $(TEST_DIR)/test_css_atrule.c $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) $(LEXBOR_LIBS) -lm
 
 # Cascade rule index (spec/css_index.md). Pure, no I/O.
-$(BUILD_DIR)/test_css_index: $(TEST_DIR)/test_css_index.c $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_css_index: $(TEST_DIR)/test_css_index.c $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) $(LEXBOR_LIBS) -lm
 
 # Custom-property table + var() substitution extracted from css.c. Pure, no I/O.
-$(BUILD_DIR)/test_css_vars: $(TEST_DIR)/test_css_vars.c $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_css_vars: $(TEST_DIR)/test_css_vars.c $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) $(LEXBOR_LIBS) -lm
 
 # CSS gradient/background-image expansion extracted from css.c. Pure, no I/O.
-$(BUILD_DIR)/test_css_gradient: $(TEST_DIR)/test_css_gradient.c $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_css_gradient: $(TEST_DIR)/test_css_gradient.c $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) $(LEXBOR_LIBS) -lm
 
 # CSS length/box/grid values extracted from css.c. Pure, no I/O.
-$(BUILD_DIR)/test_css_box: $(TEST_DIR)/test_css_box.c $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_css_box: $(TEST_DIR)/test_css_box.c $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) $(LEXBOR_LIBS) -lm
 
 # CSS text-presentation values extracted from css.c. Pure, no I/O.
-$(BUILD_DIR)/test_css_text: $(TEST_DIR)/test_css_text.c $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_css_text: $(TEST_DIR)/test_css_text.c $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) $(LEXBOR_LIBS) -lm
 
 # Pure user-agent box model (per-tag margins/padding + display). No I/O deps.
@@ -821,7 +876,7 @@ $(BUILD_DIR)/test_img_memo: $(TEST_DIR)/test_img_memo.c $(BUILD_DIR)/img_memo.o 
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
 
 # 2D canvas engine over Cairo (spec/canvas2d.md). No I/O; colors through the cascade's parser.
-C2D_DEPS := $(BUILD_DIR)/canvas2d.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o
+C2D_DEPS := $(BUILD_DIR)/canvas2d.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o
 $(BUILD_DIR)/canvas2d.o: $(SRC_DIR)/canvas2d.c include/canvas2d.h include/freedom_config.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CAIRO_CFLAGS) -c $< -o $@
 $(BUILD_DIR)/test_canvas2d: $(TEST_DIR)/test_canvas2d.c $(C2D_DEPS) | $(BUILD_DIR)
@@ -829,6 +884,10 @@ $(BUILD_DIR)/test_canvas2d: $(TEST_DIR)/test_canvas2d.c $(C2D_DEPS) | $(BUILD_DI
 
 # Element under the pointer when no text is (spec/box_hit.md). Pure.
 $(BUILD_DIR)/test_box_hit: $(TEST_DIR)/test_box_hit.c $(BUILD_DIR)/box_hit.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lm $(CMOCKA_LIBS)
+
+# Elements under a point, topmost first (spec/hit_stack.md). Pure.
+$(BUILD_DIR)/test_hit_stack: $(TEST_DIR)/test_hit_stack.c $(BUILD_DIR)/hit_stack.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lm $(CMOCKA_LIBS)
 
 # Pure opener/popup registry (spec/popup_link.md). Shares the targetOrigin rule with frame_broker.
@@ -850,7 +909,7 @@ $(BUILD_DIR)/test_host_conf: $(TEST_DIR)/test_host_conf.c $(BUILD_DIR)/host_conf
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
 
 # CSS mask parsing (alpha gradients). Pure.
-$(BUILD_DIR)/test_css_mask: $(TEST_DIR)/test_css_mask.c $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_css_mask: $(TEST_DIR)/test_css_mask.c $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) $(LEXBOR_LIBS) -lm
 
 # Pure realm classifier + router (Tor/I2P/clearnet). No I/O deps.
@@ -914,13 +973,13 @@ $(BUILD_DIR)/test_download: $(TEST_DIR)/test_download.c $(BUILD_DIR)/download.o 
 $(BUILD_DIR)/test_renderer: $(TEST_DIR)/test_renderer.c $(BUILD_DIR)/renderer.o $(BUILD_DIR)/os_sandbox.o $(BUILD_DIR)/html_parse.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(HP_LIBS) $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_js_env: $(TEST_DIR)/test_js_env.c $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/css_computed.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_sandbox.o $(BUILD_DIR)/anti_fp.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/url.o $(BUILD_DIR)/freebug.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(QJS_OBJ) | $(BUILD_DIR)
+$(BUILD_DIR)/test_js_env: $(TEST_DIR)/test_js_env.c $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/css_computed.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_collection.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_sandbox.o $(BUILD_DIR)/anti_fp.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/url.o $(BUILD_DIR)/freebug.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(QJS_OBJ) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) -isystem $(QJS_DIR) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(HP_LIBS) $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_js_intl: $(TEST_DIR)/test_js_intl.c $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_sandbox.o $(QJS_OBJ) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) -isystem $(QJS_DIR) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_js_native: $(TEST_DIR)/test_js_native.c $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/css_computed.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_sandbox.o $(BUILD_DIR)/anti_fp.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/url.o $(BUILD_DIR)/freebug.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(QJS_OBJ) | $(BUILD_DIR)
+$(BUILD_DIR)/test_js_native: $(TEST_DIR)/test_js_native.c $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/css_computed.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_collection.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_sandbox.o $(BUILD_DIR)/anti_fp.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/url.o $(BUILD_DIR)/freebug.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(QJS_OBJ) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) -isystem $(QJS_DIR) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(HP_LIBS) $(CMOCKA_LIBS)
 $(BUILD_DIR)/test_xfer_loop: $(TEST_DIR)/test_xfer_loop.c $(BUILD_DIR)/xfer_loop.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -l:libcurl.so.4 -lpthread $(CMOCKA_LIBS)
@@ -931,10 +990,10 @@ $(BUILD_DIR)/test_mse: $(TEST_DIR)/test_mse.c $(BUILD_DIR)/fmp4.o $(BUILD_DIR)/m
 $(BUILD_DIR)/test_link_sheets: $(TEST_DIR)/test_link_sheets.c $(BUILD_DIR)/link_sheets.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_js_event_target: $(TEST_DIR)/test_js_event_target.c $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/css_computed.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_sandbox.o $(BUILD_DIR)/anti_fp.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/url.o $(BUILD_DIR)/freebug.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(QJS_OBJ) | $(BUILD_DIR)
+$(BUILD_DIR)/test_js_event_target: $(TEST_DIR)/test_js_event_target.c $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/css_computed.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_collection.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_sandbox.o $(BUILD_DIR)/anti_fp.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/url.o $(BUILD_DIR)/freebug.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(QJS_OBJ) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) -isystem $(QJS_DIR) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(HP_LIBS) $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_js_reflect: $(TEST_DIR)/test_js_reflect.c $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/css_computed.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_sandbox.o $(BUILD_DIR)/anti_fp.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/url.o $(BUILD_DIR)/freebug.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(QJS_OBJ) | $(BUILD_DIR)
+$(BUILD_DIR)/test_js_reflect: $(TEST_DIR)/test_js_reflect.c $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/css_computed.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_collection.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_sandbox.o $(BUILD_DIR)/anti_fp.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/url.o $(BUILD_DIR)/freebug.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(QJS_OBJ) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) -isystem $(QJS_DIR) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(HP_LIBS) $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_local_store: $(TEST_DIR)/test_local_store.c $(BUILD_DIR)/local_store.o | $(BUILD_DIR)
@@ -946,7 +1005,7 @@ $(BUILD_DIR)/test_http_cache: $(TEST_DIR)/test_http_cache.c $(BUILD_DIR)/http_ca
 
 $(BUILD_DIR)/test_cached_fetch: $(TEST_DIR)/test_cached_fetch.c $(BUILD_DIR)/cached_fetch.o $(BUILD_DIR)/http_cache.o \
                                 $(BUILD_DIR)/pq_seal.o $(BUILD_DIR)/disk_store.o $(BUILD_DIR)/local_store.o \
-                                $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
+                                $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(SF_LIBS) $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_wl_guard: $(TEST_DIR)/test_wl_guard.c $(BUILD_DIR)/wl_guard.o | $(BUILD_DIR)
@@ -965,9 +1024,9 @@ $(BUILD_DIR)/test_disk_store: $(TEST_DIR)/test_disk_store.c $(BUILD_DIR)/disk_st
 TAB_OBJS = $(TAB_OBJ) $(BUILD_DIR)/input_queue.o $(WASM_LINK) $(BUILD_DIR)/anchor.o $(BUILD_DIR)/scroll_req.o $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/identity.o $(BUILD_DIR)/css_computed.o \
                        $(BUILD_DIR)/os_sandbox.o $(BUILD_DIR)/html_parse.o \
                        $(BUILD_DIR)/dom.o $(BUILD_DIR)/js_sandbox.o \
-                       $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o \
+                       $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_collection.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o \
                        $(BUILD_DIR)/anti_fp.o $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o \
-                       $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o \
+                       $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o \
                        $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o \
                        $(BUILD_DIR)/image_decode.o $(BUILD_DIR)/data_url.o $(SVG_IMG_OBJ) \
                        $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(PSL_OBJ) \
@@ -986,6 +1045,9 @@ $(BUILD_DIR)/test_js_adopt: $(TEST_DIR)/test_js_adopt.c $(TAB_OBJS) | $(BUILD_DI
 $(BUILD_DIR)/test_webext: $(TEST_DIR)/test_webext.c $(TAB_OBJS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(HP_LIBS) $(IMG_LIBS) $(CAIRO_LIBS) $(CMOCKA_LIBS)
 
+$(BUILD_DIR)/test_ext_host: $(TEST_DIR)/test_ext_host.c $(TAB_OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(HP_LIBS) $(IMG_LIBS) $(CAIRO_LIBS) $(CMOCKA_LIBS)
+
 # Page loads, images and input off the window's thread (spec/page_load.md).
 $(BUILD_DIR)/test_page_load: $(TEST_DIR)/test_page_load.c $(BUILD_DIR)/page_load.o $(BUILD_DIR)/image_loader.o \
                        $(BUILD_DIR)/prefetch.o $(BUILD_DIR)/webfont.o $(BUILD_DIR)/webfont_load.o $(BUILD_DIR)/text_shape.o \
@@ -996,9 +1058,9 @@ $(BUILD_DIR)/test_page_load: $(TEST_DIR)/test_page_load.c $(BUILD_DIR)/page_load
 $(BUILD_DIR)/test_js_wasm: $(TEST_DIR)/test_js_wasm.c $(TAB_OBJ) $(BUILD_DIR)/input_queue.o $(WASM_LINK) $(BUILD_DIR)/anchor.o $(BUILD_DIR)/scroll_req.o $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/identity.o $(BUILD_DIR)/css_computed.o \
                        $(BUILD_DIR)/os_sandbox.o $(BUILD_DIR)/html_parse.o \
                        $(BUILD_DIR)/dom.o $(BUILD_DIR)/js_sandbox.o \
-                       $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o \
+                       $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_collection.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o \
                        $(BUILD_DIR)/anti_fp.o $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o \
-                       $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o \
+                       $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o \
                        $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o \
                        $(BUILD_DIR)/image_decode.o $(BUILD_DIR)/data_url.o $(SVG_IMG_OBJ) \
                        $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(PSL_OBJ) \
@@ -1011,9 +1073,9 @@ $(BUILD_DIR)/test_js_wasm: $(TEST_DIR)/test_js_wasm.c $(TAB_OBJ) $(BUILD_DIR)/in
 $(BUILD_DIR)/test_frame_host: $(TEST_DIR)/test_frame_host.c $(WASM_LINK) $(BUILD_DIR)/frame_host.o $(BUILD_DIR)/frame_broker.o $(BUILD_DIR)/msg_port.o $(TAB_OBJ) $(BUILD_DIR)/input_queue.o $(BUILD_DIR)/anchor.o $(BUILD_DIR)/scroll_req.o $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/identity.o $(BUILD_DIR)/css_computed.o \
                        $(BUILD_DIR)/os_sandbox.o $(BUILD_DIR)/html_parse.o \
                        $(BUILD_DIR)/dom.o $(BUILD_DIR)/js_sandbox.o \
-                       $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o \
+                       $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_collection.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o \
                        $(BUILD_DIR)/anti_fp.o $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o \
-                       $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o \
+                       $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o \
                        $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o \
                        $(BUILD_DIR)/image_decode.o $(BUILD_DIR)/data_url.o $(SVG_IMG_OBJ) \
                        $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(PSL_OBJ) \
@@ -1044,7 +1106,9 @@ FREEDOM_GUI_OBJ = $(GUI_DIR)/browser_ui.c \
                   $(GUI_DIR)/bui_grow.c \
                   $(GUI_DIR)/bui_defer.c \
                   $(GUI_DIR)/bui_control.c \
+                  $(GUI_DIR)/bui_field.c \
                   $(GUI_DIR)/bui_clamp.c \
+                  $(GUI_DIR)/bui_caption.c \
                   $(GUI_DIR)/bui_minsize.c \
                   $(GUI_DIR)/bui_border.c \
                   $(GUI_DIR)/bui_media.c \
@@ -1053,6 +1117,9 @@ FREEDOM_GUI_OBJ = $(GUI_DIR)/browser_ui.c \
                   $(GUI_DIR)/bui_valign.c \
                   $(GUI_DIR)/bui_paint.c \
                   $(GUI_DIR)/bui_stack.c \
+                  $(GUI_DIR)/bui_xform.c \
+                  $(GUI_DIR)/bui_iscroll.c \
+                  $(GUI_DIR)/bui_sticky.c \
                   $(GUI_DIR)/bui_frame.c \
                   $(GUI_DIR)/bui_export.c \
                   $(GUI_DIR)/bui_hit.c \
@@ -1061,7 +1128,9 @@ FREEDOM_GUI_OBJ = $(GUI_DIR)/browser_ui.c \
                   $(GUI_DIR)/bui_freebug.c \
                   $(GUI_DIR)/bui_keys.c \
                   $(GUI_DIR)/bui_ext.c \
-                  $(GUI_DIR)/bui_popup.c \
+                  $(GUI_DIR)/bui_popup.c $(GUI_DIR)/bui_action.c $(GUI_DIR)/bui_select.c $(GUI_DIR)/bui_pagemenu.c $(GUI_DIR)/bui_textsel.c \
+                  $(GUI_DIR)/bui_pane.c \
+                  $(GUI_DIR)/bui_webreq.c \
                   $(GUI_DIR)/bui_settings.c \
                   $(BUILD_DIR)/xdg-shell-protocol.c \
                   $(BUILD_DIR)/xdg-decoration-protocol.c
@@ -1069,20 +1138,20 @@ FREEDOM_GUI_OBJ = $(GUI_DIR)/browser_ui.c \
 $(BUILD_DIR)/freedom: $(SRC_DIR)/freedom.c $(TAB_OBJ) $(BUILD_DIR)/input_queue.o $(WASM_LINK) $(BUILD_DIR)/anchor.o $(BUILD_DIR)/scroll_req.o $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/identity.o $(BUILD_DIR)/css_computed.o \
                       $(BUILD_DIR)/os_sandbox.o $(BUILD_DIR)/html_parse.o \
                       $(BUILD_DIR)/dom.o $(BUILD_DIR)/js_sandbox.o \
-                      $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o \
+                      $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_collection.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/sha2.o \
                       $(BUILD_DIR)/anti_fp.o $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(QJS_OBJ) \
-                      $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/chrome_layout.o $(BUILD_DIR)/about_page.o $(BUILD_DIR)/app_menu.o $(BUILD_DIR)/settings_page.o $(BUILD_DIR)/site_panel.o $(BUILD_DIR)/link_preview.o $(BUILD_DIR)/doc_title.o $(BUILD_DIR)/smooth_scroll.o $(BUILD_DIR)/group_index.o $(BUILD_DIR)/nav_token.o $(BUILD_DIR)/find_text.o $(BUILD_DIR)/video_pick.o $(BUILD_DIR)/video_controls.o $(BUILD_DIR)/ws_hub.o $(BUILD_DIR)/frame_host.o $(BUILD_DIR)/frame_broker.o $(BUILD_DIR)/popup_link.o $(BUILD_DIR)/box_hit.o $(BUILD_DIR)/img_memo.o $(BUILD_DIR)/page_load.o $(BUILD_DIR)/image_loader.o $(BUILD_DIR)/media_frames_run.o $(BUILD_DIR)/msg_port.o $(BUILD_DIR)/url.o \
+                      $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/page_menu.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/chrome_layout.o $(BUILD_DIR)/text_select.o $(BUILD_DIR)/about_page.o $(BUILD_DIR)/app_menu.o $(BUILD_DIR)/settings_page.o $(BUILD_DIR)/site_panel.o $(BUILD_DIR)/link_preview.o $(BUILD_DIR)/doc_title.o $(BUILD_DIR)/smooth_scroll.o $(BUILD_DIR)/inner_scroll.o $(BUILD_DIR)/group_index.o $(BUILD_DIR)/nav_token.o $(BUILD_DIR)/find_text.o $(BUILD_DIR)/video_pick.o $(BUILD_DIR)/video_controls.o $(BUILD_DIR)/ws_hub.o $(BUILD_DIR)/frame_host.o $(BUILD_DIR)/frame_broker.o $(BUILD_DIR)/popup_link.o $(BUILD_DIR)/box_hit.o $(BUILD_DIR)/img_memo.o $(BUILD_DIR)/page_load.o $(BUILD_DIR)/image_loader.o $(BUILD_DIR)/media_frames_run.o $(BUILD_DIR)/msg_port.o $(BUILD_DIR)/url.o \
                       $(BUILD_DIR)/link_nav.o $(BUILD_DIR)/css_color.o \
-                      $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o \
+                      $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o \
                       $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o \
                       $(BUILD_DIR)/render_doc.o $(BUILD_DIR)/render_policy.o \
-                      $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o $(BUILD_DIR)/table_layout.o $(BUILD_DIR)/box_tree.o \
+                      $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o $(BUILD_DIR)/table_layout.o $(BUILD_DIR)/grid_tracks.o $(BUILD_DIR)/box_tree.o \
                       $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/hostblock.o $(BUILD_DIR)/host_conf.o \
                       $(BUILD_DIR)/hostedit.o \
                       $(BUILD_DIR)/net_realm.o \
                       $(BUILD_DIR)/textfield.o $(BUILD_DIR)/form.o \
                       $(BUILD_DIR)/js_policy.o $(BUILD_DIR)/webcaps.o \
-                       $(BUILD_DIR)/compositor.o $(BUILD_DIR)/box_blur.o $(BUILD_DIR)/mask_cache.o $(BUILD_DIR)/exact_key.o $(BUILD_DIR)/text_case.o \
+                       $(BUILD_DIR)/compositor.o $(BUILD_DIR)/box_blur.o $(BUILD_DIR)/mask_cache.o $(BUILD_DIR)/exact_key.o $(BUILD_DIR)/text_case.o $(BUILD_DIR)/line_break.o \
                        $(BUILD_DIR)/interp.o $(BUILD_DIR)/frame_clock.o \
                        $(BUILD_DIR)/image_decode.o $(BUILD_DIR)/data_url.o $(BUILD_DIR)/pdf_export.o \
                       $(BUILD_DIR)/zoom.o $(BUILD_DIR)/download.o $(BUILD_DIR)/wl_display.o \
@@ -1111,6 +1180,9 @@ $(BUILD_DIR)/test_browser: $(TEST_DIR)/test_browser.c $(BUILD_DIR)/browser.o $(B
 # image_decode.o is linked in (not just the freedom binary dependency) so the
 # --download-png pixel-order regression tests can decode the exported PNG and
 # assert on actual pixel colours, not just "a PNG file was written".
+$(BUILD_DIR)/test_flow_details: $(TEST_DIR)/test_flow_details.c $(BUILD_DIR)/freedom | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $< -o $@ $(LDFLAGS) -lcmocka
+
 $(BUILD_DIR)/test_freedom: $(TEST_DIR)/test_freedom.c $(BUILD_DIR)/freedom $(BUILD_DIR)/image_decode.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(IMG_CFLAGS) $(CMOCKA_CFLAGS) $< $(BUILD_DIR)/image_decode.o -o $@ $(LDFLAGS) $(IMG_LIBS) $(CMOCKA_LIBS)
 
@@ -1120,7 +1192,7 @@ $(BUILD_DIR)/test_freedom: $(TEST_DIR)/test_freedom.c $(BUILD_DIR)/freedom $(BUI
 itest: $(BUILD_DIR)/itest_secure_fetch
 	@echo "== run $< (network-dependent) =="; $<
 
-$(BUILD_DIR)/itest_secure_fetch: $(TEST_DIR)/itest_secure_fetch.c $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
+$(BUILD_DIR)/itest_secure_fetch: $(TEST_DIR)/itest_secure_fetch.c $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(SF_LIBS)
 
 # Same suites under AddressSanitizer + UBSan (FORTIFY/PIE relaxed for the sanitizers).
@@ -1226,6 +1298,10 @@ idl-parents:
 	@test -n "$(FF)" || { echo "usage: make idl-parents FF=firefox-chains.txt"; exit 2; }
 	python3 -I tools/idl_parents.py $(FF) src/js_idl_parent.inc
 
+# make emoji-table: regenerates src/emoji_pres.inc (spec/text_shape.md 8b) from node's Unicode data
+emoji-table:
+	node tools/emoji_table.js > $(SRC_DIR)/emoji_pres.inc
+
 # make idl-lengths FF=ff.txt FR=fr.txt: regenerates src/js_idl_len.inc (spec/js_native.md "Tanda 127")
 # from two dumps of tools/idl_dump.js -- one from Firefox, one from Freedom's real window.
 idl-lengths:
@@ -1278,6 +1354,21 @@ fuzz-rqh: $(PSL_OBJ) | $(BUILD_DIR)
 
 # Coverage-guided fuzzing of js_geom: decode/aggregate/encode of the layout
 # geometry table with hostile words and a possibly cyclic parent function.
+fuzz-bcl: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_border_collapse.c $(SRC_DIR)/border_collapse.c -o $(BUILD_DIR)/fuzz_border_collapse
+	./$(BUILD_DIR)/fuzz_border_collapse -max_total_time=60 -rss_limit_mb=2048
+
+fuzz-lbk: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_line_break.c $(SRC_DIR)/line_break.c -o $(BUILD_DIR)/fuzz_line_break
+	./$(BUILD_DIR)/fuzz_line_break -max_total_time=60 -rss_limit_mb=2048
+
+fuzz-gtk: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_grid_tracks.c $(SRC_DIR)/grid_tracks.c -o $(BUILD_DIR)/fuzz_grid_tracks -lm
+	./$(BUILD_DIR)/fuzz_grid_tracks -max_total_time=60 -rss_limit_mb=2048
+
 fuzz-gmm: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
 	  $(FUZZ_DIR)/fuzz_grid_minmax.c $(SRC_DIR)/flex_layout.c -o $(BUILD_DIR)/fuzz_grid_minmax -lm
@@ -1307,11 +1398,11 @@ fuzz-geom: | $(BUILD_DIR)
 fuzz-jsdom: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude $(LEXBOR_CFLAGS) -isystem $(QJS_DIR) -D_GNU_SOURCE \
 	  -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
-	  $(FUZZ_DIR)/fuzz_js_dom.c $(SRC_DIR)/js_dom.c $(SRC_DIR)/sel_syntax.c $(SRC_DIR)/js_cssom.c $(SRC_DIR)/js_webauthn.c $(SRC_DIR)/css_computed.c $(SRC_DIR)/js_dom_ext.c $(SRC_DIR)/js_adopt.c $(SRC_DIR)/js_cssrule.c $(SRC_DIR)/js_reflect.c $(SRC_DIR)/js_url.c $(SRC_DIR)/js_inner_text.c $(SRC_DIR)/js_range.c $(SRC_DIR)/js_doc_all.c $(SRC_DIR)/js_event_model.c $(SRC_DIR)/js_event_target.c $(SRC_DIR)/js_idl.c $(SRC_DIR)/url_whatwg.c $(SRC_DIR)/js_custom_elements.c $(SRC_DIR)/js_native.c $(SRC_DIR)/js_intl.c $(SRC_DIR)/js_fetch.c $(SRC_DIR)/js_events.c $(SRC_DIR)/js_embed.c $(SRC_DIR)/video_scan.c $(SRC_DIR)/js_location.c $(SRC_DIR)/js_trusted.c $(SRC_DIR)/js_geom.c $(SRC_DIR)/web_storage.c $(SRC_DIR)/import_map.c $(SRC_DIR)/js_sandbox.c $(SRC_DIR)/dom.c \
+	  $(FUZZ_DIR)/fuzz_js_dom.c $(SRC_DIR)/js_dom.c $(SRC_DIR)/sel_syntax.c $(SRC_DIR)/js_cssom.c $(SRC_DIR)/js_webauthn.c $(SRC_DIR)/css_computed.c $(SRC_DIR)/js_dom_ext.c $(SRC_DIR)/js_adopt.c $(SRC_DIR)/js_cssrule.c $(SRC_DIR)/js_reflect.c $(SRC_DIR)/js_url.c $(SRC_DIR)/js_inner_text.c $(SRC_DIR)/js_range.c $(SRC_DIR)/js_collection.c $(SRC_DIR)/js_doc_all.c $(SRC_DIR)/js_event_model.c $(SRC_DIR)/js_event_target.c $(SRC_DIR)/js_idl.c $(SRC_DIR)/url_whatwg.c $(SRC_DIR)/js_custom_elements.c $(SRC_DIR)/js_native.c $(SRC_DIR)/js_intl.c $(SRC_DIR)/js_fetch.c $(SRC_DIR)/js_events.c $(SRC_DIR)/js_embed.c $(SRC_DIR)/video_scan.c $(SRC_DIR)/js_location.c $(SRC_DIR)/js_trusted.c $(SRC_DIR)/js_geom.c $(SRC_DIR)/web_storage.c $(SRC_DIR)/import_map.c $(SRC_DIR)/js_sandbox.c $(SRC_DIR)/dom.c \
 	  $(SRC_DIR)/html_parse.c $(SRC_DIR)/url.c $(SRC_DIR)/freebug.c $(SRC_DIR)/css_chain.c \
 	  $(CSS_SRC) $(SRC_DIR)/css_text.c $(SRC_DIR)/css_box.c $(SRC_DIR)/css_gradient.c $(SRC_DIR)/css_mask.c \
 	  $(SRC_DIR)/css_values.c $(SRC_DIR)/css_vars.c $(SRC_DIR)/css_atrule.c $(SRC_DIR)/css_mq.c $(SRC_DIR)/flex_layout.c \
-	  $(SRC_DIR)/css_length.c $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c $(SRC_DIR)/css_select.c $(SRC_DIR)/css_index.c $(SRC_DIR)/css_color.c $(QJS_SRC) \
+	  $(SRC_DIR)/css_length.c $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c $(SRC_DIR)/css_select.c $(SRC_DIR)/css_has.c $(SRC_DIR)/css_index.c $(SRC_DIR)/css_color.c $(QJS_SRC) \
 	  -o $(BUILD_DIR)/fuzz_js_dom $(HP_LIBS) $(JS_LIBS)
 	./$(BUILD_DIR)/fuzz_js_dom -max_total_time=60 -rss_limit_mb=2048 -timeout=10
 
@@ -1321,7 +1412,7 @@ fuzz-img: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude $(IMG_CFLAGS) $(CAIRO_CFLAGS) \
 	  -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
 	  $(FUZZ_DIR)/fuzz_image_decode.c $(SRC_DIR)/image_decode.c \
-	  $(SRC_DIR)/svg_raster.c $(SRC_DIR)/svg_paint.c $(SRC_DIR)/svg_render.c $(SRC_DIR)/css_color.c \
+	  $(SRC_DIR)/svg_raster.c $(SRC_DIR)/data_url.c $(SRC_DIR)/svg_paint.c $(SRC_DIR)/svg_render.c $(SRC_DIR)/css_color.c $(SRC_DIR)/css_length.c \
 	  -o $(BUILD_DIR)/fuzz_image_decode $(IMG_LIBS) $(CAIRO_LIBS) -lm
 	./$(BUILD_DIR)/fuzz_image_decode -max_total_time=30 -rss_limit_mb=2048
 
@@ -1331,7 +1422,7 @@ fuzz-img: | $(BUILD_DIR)
 fuzz-pv: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude $(LEXBOR_CFLAGS) \
 	  -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
-  $(FUZZ_DIR)/fuzz_page_view.c $(PV_SRC) $(SRC_DIR)/pv_canvas.c $(SRC_DIR)/pv_links.c $(SRC_DIR)/pres_hints.c $(SRC_DIR)/sheet_cache.c $(SRC_DIR)/css_chain.c $(CSS_SRC) $(SRC_DIR)/css_text.c $(SRC_DIR)/css_box.c $(SRC_DIR)/css_gradient.c $(SRC_DIR)/css_mask.c $(SRC_DIR)/css_values.c $(SRC_DIR)/css_vars.c $(SRC_DIR)/css_atrule.c $(SRC_DIR)/css_mq.c $(SRC_DIR)/flex_layout.c $(SRC_DIR)/css_length.c $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c $(SRC_DIR)/css_select.c $(SRC_DIR)/css_index.c \
+  $(FUZZ_DIR)/fuzz_page_view.c $(PV_SRC) $(SRC_DIR)/pv_canvas.c $(SRC_DIR)/pv_links.c $(SRC_DIR)/pres_hints.c $(SRC_DIR)/sheet_cache.c $(SRC_DIR)/css_chain.c $(CSS_SRC) $(SRC_DIR)/css_text.c $(SRC_DIR)/css_box.c $(SRC_DIR)/css_gradient.c $(SRC_DIR)/css_mask.c $(SRC_DIR)/css_values.c $(SRC_DIR)/css_vars.c $(SRC_DIR)/css_atrule.c $(SRC_DIR)/css_mq.c $(SRC_DIR)/flex_layout.c $(SRC_DIR)/css_length.c $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c $(SRC_DIR)/css_select.c $(SRC_DIR)/css_has.c $(SRC_DIR)/css_index.c \
   $(SRC_DIR)/css_color.c \
   $(SRC_DIR)/box_style.c $(SRC_DIR)/html_parse.c \
   -o $(BUILD_DIR)/fuzz_page_view $(HP_LIBS)
@@ -1341,7 +1432,7 @@ fuzz-dom: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude $(LEXBOR_CFLAGS) \
 	  -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
   $(FUZZ_DIR)/fuzz_dom.c $(SRC_DIR)/dom.c $(SRC_DIR)/css_chain.c $(CSS_SRC) $(SRC_DIR)/css_text.c $(SRC_DIR)/css_box.c $(SRC_DIR)/css_gradient.c $(SRC_DIR)/css_mask.c $(SRC_DIR)/css_values.c $(SRC_DIR)/css_vars.c $(SRC_DIR)/css_atrule.c $(SRC_DIR)/css_mq.c $(SRC_DIR)/flex_layout.c $(SRC_DIR)/css_length.c $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c \
-  $(SRC_DIR)/css_select.c $(SRC_DIR)/css_index.c $(SRC_DIR)/css_color.c $(SRC_DIR)/html_parse.c \
+  $(SRC_DIR)/css_select.c $(SRC_DIR)/css_has.c $(SRC_DIR)/css_index.c $(SRC_DIR)/css_color.c $(SRC_DIR)/html_parse.c \
   -o $(BUILD_DIR)/fuzz_dom $(HP_LIBS)
 	./$(BUILD_DIR)/fuzz_dom -max_total_time=30 -rss_limit_mb=2048
 
@@ -1372,7 +1463,7 @@ fuzz-dl: | $(BUILD_DIR)
 fuzz-css: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude $(LEXBOR_CFLAGS) \
 	  -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
-  $(FUZZ_DIR)/fuzz_css.c $(CSS_SRC) $(SRC_DIR)/css_text.c $(SRC_DIR)/css_box.c $(SRC_DIR)/css_gradient.c $(SRC_DIR)/css_mask.c $(SRC_DIR)/css_values.c $(SRC_DIR)/css_vars.c $(SRC_DIR)/css_atrule.c $(SRC_DIR)/css_mq.c $(SRC_DIR)/flex_layout.c $(SRC_DIR)/css_length.c $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c $(SRC_DIR)/css_select.c $(SRC_DIR)/css_index.c $(SRC_DIR)/css_color.c \
+  $(FUZZ_DIR)/fuzz_css.c $(CSS_SRC) $(SRC_DIR)/css_text.c $(SRC_DIR)/css_box.c $(SRC_DIR)/css_gradient.c $(SRC_DIR)/css_mask.c $(SRC_DIR)/css_values.c $(SRC_DIR)/css_vars.c $(SRC_DIR)/css_atrule.c $(SRC_DIR)/css_mq.c $(SRC_DIR)/flex_layout.c $(SRC_DIR)/css_length.c $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c $(SRC_DIR)/css_select.c $(SRC_DIR)/css_has.c $(SRC_DIR)/css_index.c $(SRC_DIR)/css_color.c \
   -o $(BUILD_DIR)/fuzz_css $(HP_LIBS)
 	./$(BUILD_DIR)/fuzz_css -max_total_time=30 -rss_limit_mb=2048 $(FUZZ_DIR)/seeds/css
 
@@ -1384,7 +1475,7 @@ fuzz-dd: $(PSL_OBJ) | $(BUILD_DIR)
 	  -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
 	  $(FUZZ_DIR)/fuzz_dom_debug.c $(SRC_DIR)/dom_debug.c $(SRC_DIR)/render_doc.c \
   $(SRC_DIR)/render_policy.c $(SRC_DIR)/request_policy.c $(SRC_DIR)/req_meta.c $(SRC_DIR)/data_url.c $(PV_SRC) $(SRC_DIR)/pv_canvas.c $(SRC_DIR)/pv_links.c $(SRC_DIR)/pres_hints.c $(SRC_DIR)/sheet_cache.c $(SRC_DIR)/css_chain.c \
-  $(CSS_SRC) $(SRC_DIR)/css_text.c $(SRC_DIR)/css_box.c $(SRC_DIR)/css_gradient.c $(SRC_DIR)/css_mask.c $(SRC_DIR)/css_values.c $(SRC_DIR)/css_vars.c $(SRC_DIR)/css_atrule.c $(SRC_DIR)/css_mq.c $(SRC_DIR)/flex_layout.c $(SRC_DIR)/css_length.c $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c $(SRC_DIR)/css_select.c $(SRC_DIR)/css_index.c $(SRC_DIR)/css_color.c $(SRC_DIR)/box_style.c \
+  $(CSS_SRC) $(SRC_DIR)/css_text.c $(SRC_DIR)/css_box.c $(SRC_DIR)/css_gradient.c $(SRC_DIR)/css_mask.c $(SRC_DIR)/css_values.c $(SRC_DIR)/css_vars.c $(SRC_DIR)/css_atrule.c $(SRC_DIR)/css_mq.c $(SRC_DIR)/flex_layout.c $(SRC_DIR)/css_length.c $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c $(SRC_DIR)/css_select.c $(SRC_DIR)/css_has.c $(SRC_DIR)/css_index.c $(SRC_DIR)/css_color.c $(SRC_DIR)/box_style.c \
   $(SRC_DIR)/html_parse.c $(SRC_DIR)/url.c $(PSL_OBJ) \
 	  -o $(BUILD_DIR)/fuzz_dom_debug $(HP_LIBS)
 	./$(BUILD_DIR)/fuzz_dom_debug -max_total_time=30 -rss_limit_mb=2048 $(FUZZ_DIR)/in
@@ -1411,7 +1502,7 @@ fuzz-url: | $(BUILD_DIR)
 fuzz-svg: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude \
 	  -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
-	  $(FUZZ_DIR)/fuzz_svg_render.c $(SRC_DIR)/svg_render.c $(SRC_DIR)/css_color.c \
+	  $(FUZZ_DIR)/fuzz_svg_render.c $(SRC_DIR)/svg_render.c $(SRC_DIR)/css_color.c $(SRC_DIR)/css_length.c \
 	  -o $(BUILD_DIR)/fuzz_svg_render -lm
 	./$(BUILD_DIR)/fuzz_svg_render -max_total_time=30 -rss_limit_mb=2048
 
@@ -1527,6 +1618,12 @@ fuzz-tl: | $(BUILD_DIR)
 	  -o $(BUILD_DIR)/fuzz_table_layout
 	./$(BUILD_DIR)/fuzz_table_layout -max_total_time=30 -rss_limit_mb=2048
 
+# Long data: URLs lifted out of a sheet (spec/data_refs.md): the oracle is a second pass.
+fuzz-dr: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_data_refs.c $(SRC_DIR)/data_refs.c -o $(BUILD_DIR)/fuzz_data_refs
+	./$(BUILD_DIR)/fuzz_data_refs -max_total_time=30 -rss_limit_mb=2048
+
 # @import prelude reader (spec/css_import.md): hostile sheet text; the oracle checks that
 # no condition can smuggle a brace into the wrapper that gates an imported sheet.
 fuzz-ci: | $(BUILD_DIR)
@@ -1549,9 +1646,22 @@ fuzz-wx: | $(BUILD_DIR)
 
 fuzz-dnr: $(BUILD_DIR)/psl_data.c | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
-	  $(FUZZ_DIR)/fuzz_dnr.c $(SRC_DIR)/dnr.c $(SRC_DIR)/dnr_regex.c $(SRC_DIR)/json_lite.c $(SRC_DIR)/request_policy.c $(SRC_DIR)/req_meta.c $(BUILD_DIR)/psl_data.c \
+	  $(FUZZ_DIR)/fuzz_dnr.c $(SRC_DIR)/dnr.c $(SRC_DIR)/header_ops.c $(SRC_DIR)/dnr_regex.c $(SRC_DIR)/dnr_redirect.c $(SRC_DIR)/json_lite.c $(SRC_DIR)/request_policy.c $(SRC_DIR)/req_meta.c $(BUILD_DIR)/psl_data.c \
 	  -o $(BUILD_DIR)/fuzz_dnr -lm
 	./$(BUILD_DIR)/fuzz_dnr -max_total_time=30 -rss_limit_mb=2048 $(FUZZ_DIR)/corpus_dnr
+
+fuzz-wr: $(BUILD_DIR)/psl_data.c | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_web_request.c $(SRC_DIR)/web_request.c $(SRC_DIR)/header_ops.c $(SRC_DIR)/webext.c $(SRC_DIR)/json_lite.c \
+	  $(SRC_DIR)/request_policy.c $(SRC_DIR)/req_meta.c $(BUILD_DIR)/psl_data.c $(SRC_DIR)/url.c -o $(BUILD_DIR)/fuzz_web_request -lm
+	mkdir -p $(FUZZ_DIR)/corpus_wr
+	./$(BUILD_DIR)/fuzz_web_request -max_total_time=30 $(FUZZ_DIR)/corpus_wr
+
+fuzz-xj: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_ext_inject.c $(SRC_DIR)/ext_inject.c $(SRC_DIR)/json_lite.c -o $(BUILD_DIR)/fuzz_ext_inject -lm
+	mkdir -p $(FUZZ_DIR)/corpus_xj
+	./$(BUILD_DIR)/fuzz_ext_inject -max_total_time=30 $(FUZZ_DIR)/corpus_xj
 
 fuzz-xm: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
@@ -1567,10 +1677,29 @@ fuzz-drx: | $(BUILD_DIR)
 
 fuzz-xa: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
-	  $(FUZZ_DIR)/fuzz_ext_api.c $(SRC_DIR)/ext_api.c $(SRC_DIR)/dnr_regex.c $(SRC_DIR)/webext.c $(SRC_DIR)/json_lite.c $(SRC_DIR)/css_atrule.c \
+	  $(FUZZ_DIR)/fuzz_ext_api.c $(SRC_DIR)/ext_api.c $(SRC_DIR)/ext_action.c $(SRC_DIR)/data_url.c $(SRC_DIR)/css_color.c $(SRC_DIR)/ext_menu.c $(SRC_DIR)/dnr_regex.c $(SRC_DIR)/webext.c $(SRC_DIR)/json_lite.c $(SRC_DIR)/css_atrule.c \
 	  -o $(BUILD_DIR)/fuzz_ext_api -lm
 	mkdir -p $(FUZZ_DIR)/corpus_xa
 	./$(BUILD_DIR)/fuzz_ext_api -max_total_time=30 -rss_limit_mb=2048 $(FUZZ_DIR)/corpus_xa
+
+fuzz-tf: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_textfield.c $(SRC_DIR)/textfield.c -o $(BUILD_DIR)/fuzz_textfield
+	./$(BUILD_DIR)/fuzz_textfield -max_total_time=30 -rss_limit_mb=2048
+
+# Context menu items (spec/ext_menu.md): hostile calls; the tree, the image and the rows hold.
+fuzz-xu: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_ext_menu.c $(SRC_DIR)/ext_menu.c $(SRC_DIR)/webext.c $(SRC_DIR)/json_lite.c $(SRC_DIR)/css_atrule.c \
+	  -o $(BUILD_DIR)/fuzz_ext_menu -lm
+	./$(BUILD_DIR)/fuzz_ext_menu -max_total_time=30 -rss_limit_mb=2048
+
+# The toolbar button (spec/ext_action.md): hostile manifests and calls.
+fuzz-xc: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_ext_action.c $(SRC_DIR)/ext_action.c $(SRC_DIR)/data_url.c $(SRC_DIR)/css_color.c $(SRC_DIR)/webext.c $(SRC_DIR)/json_lite.c $(SRC_DIR)/css_atrule.c \
+	  -o $(BUILD_DIR)/fuzz_ext_action -lm
+	./$(BUILD_DIR)/fuzz_ext_action -max_total_time=30 -rss_limit_mb=2048 $(FUZZ_DIR)/corpus_xc
 
 fuzz-xi: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
@@ -1633,6 +1762,14 @@ fuzz-sts: | $(BUILD_DIR)
 	  -o $(BUILD_DIR)/fuzz_style_set
 	./$(BUILD_DIR)/fuzz_style_set -max_total_time=30 -rss_limit_mb=2048
 
+# Text selection (spec/text_select.md): hostile runs, ends and pieces; what is copied is checked
+# against a second, byte-by-byte writer and a rebase must read the same text.
+fuzz-txs: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_text_select.c $(SRC_DIR)/text_select.c \
+	  -o $(BUILD_DIR)/fuzz_text_select
+	./$(BUILD_DIR)/fuzz_text_select -max_total_time=30 -rss_limit_mb=2048
+
 # Find in page (spec/find_text.md): hostile UTF-8 pieces x hostile query; the
 # matches must stay inside their pieces and spans must tile them.
 fuzz-ft: | $(BUILD_DIR)
@@ -1655,6 +1792,12 @@ fuzz-gi: | $(BUILD_DIR)
 	  $(FUZZ_DIR)/fuzz_group_index.c $(SRC_DIR)/group_index.c -o $(BUILD_DIR)/fuzz_group_index
 	./$(BUILD_DIR)/fuzz_group_index -max_total_time=30 -rss_limit_mb=2048
 
+# Inner scroll containers (spec/inner_scroll.md): offsets in range, table against a shadow list.
+fuzz-isc: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_inner_scroll.c $(SRC_DIR)/inner_scroll.c -o $(BUILD_DIR)/fuzz_inner_scroll -lm
+	./$(BUILD_DIR)/fuzz_inner_scroll -max_total_time=30 -rss_limit_mb=2048
+
 # Smooth scroll (spec/smooth_scroll.md): position always finite, between from and to,
 # monotone within an animation, continuous across retargets, exact at the end.
 fuzz-ss: | $(BUILD_DIR)
@@ -1676,7 +1819,7 @@ fuzz-srq: | $(BUILD_DIR)
 fuzz-anc: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude $(LEXBOR_CFLAGS) -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
 	  $(FUZZ_DIR)/fuzz_anchor.c $(SRC_DIR)/anchor.c $(SRC_DIR)/js_geom.c $(SRC_DIR)/url.c $(SRC_DIR)/dom.c $(SRC_DIR)/css_chain.c $(CSS_SRC) $(SRC_DIR)/css_text.c $(SRC_DIR)/css_box.c $(SRC_DIR)/css_gradient.c $(SRC_DIR)/css_mask.c $(SRC_DIR)/css_values.c $(SRC_DIR)/css_vars.c $(SRC_DIR)/css_atrule.c $(SRC_DIR)/css_mq.c $(SRC_DIR)/flex_layout.c $(SRC_DIR)/css_length.c $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c \
-	  $(SRC_DIR)/css_select.c $(SRC_DIR)/css_index.c $(SRC_DIR)/css_color.c $(SRC_DIR)/html_parse.c \
+	  $(SRC_DIR)/css_select.c $(SRC_DIR)/css_has.c $(SRC_DIR)/css_index.c $(SRC_DIR)/css_color.c $(SRC_DIR)/html_parse.c \
 	  -o $(BUILD_DIR)/fuzz_anchor $(HP_LIBS)
 	mkdir -p $(BUILD_DIR)/corpus_anc
 	./$(BUILD_DIR)/fuzz_anchor -max_total_time=$(or $(FUZZ_SECS),60) -rss_limit_mb=2048 $(BUILD_DIR)/corpus_anc
@@ -1693,11 +1836,17 @@ fuzz-bh: | $(BUILD_DIR)
 	  $(FUZZ_DIR)/fuzz_box_hit.c $(SRC_DIR)/box_hit.c -o $(BUILD_DIR)/fuzz_box_hit
 	./$(BUILD_DIR)/fuzz_box_hit -max_total_time=60 -rss_limit_mb=2048
 
+# elementsFromPoint (spec/hit_stack.md): every containing target, no duplicate, child over parent.
+fuzz-hs: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_hit_stack.c $(SRC_DIR)/hit_stack.c -o $(BUILD_DIR)/fuzz_hit_stack
+	./$(BUILD_DIR)/fuzz_hit_stack -max_total_time=60 -rss_limit_mb=2048
+
 # Canvas 2D (spec/canvas2d.md): hostile op sequences; put/get readback oracle.
 fuzz-c2d: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude $(CAIRO_CFLAGS) -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
 	  $(FUZZ_DIR)/fuzz_canvas2d.c $(SRC_DIR)/canvas2d.c $(SRC_DIR)/css_values.c $(SRC_DIR)/css_length.c \
-	  $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c $(SRC_DIR)/css_select.c $(SRC_DIR)/css_index.c $(SRC_DIR)/css_color.c \
+	  $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c $(SRC_DIR)/css_select.c $(SRC_DIR)/css_has.c $(SRC_DIR)/css_index.c $(SRC_DIR)/css_color.c \
 	  -o $(BUILD_DIR)/fuzz_canvas2d $(CAIRO_LIBS) $(HP_LIBS)
 	./$(BUILD_DIR)/fuzz_canvas2d -max_total_time=120 -rss_limit_mb=2048 -timeout=5
 
@@ -1763,6 +1912,12 @@ fuzz-stp: | $(BUILD_DIR)
 	./$(BUILD_DIR)/fuzz_settings_page -max_total_time=30 -rss_limit_mb=2048
 
 # Application menu geometry (spec/app_menu.md): hostile window sizes and pointers.
+fuzz-sm: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_select_menu.c $(SRC_DIR)/select_menu.c \
+	  -o $(BUILD_DIR)/fuzz_select_menu -lm
+	./$(BUILD_DIR)/fuzz_select_menu -max_total_time=30 -rss_limit_mb=2048
+
 fuzz-am: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
 	  $(FUZZ_DIR)/fuzz_app_menu.c $(SRC_DIR)/app_menu.c \
@@ -2356,8 +2511,8 @@ drops-update: $(BUILD_DIR)/freedom
 drift:
 	@grep -q "TAB_WIRE_HEAD_N 6" $(TAB_SRC) src/tab_internal.h || (echo "drift: HEAD const missing"; exit 1)
 	@grep -q "TAB_WIRE_A_N 40" $(TAB_SRC) src/tab_internal.h || (echo "drift: A const missing"; exit 1)
-	@grep -q "TAB_WIRE_B_N 74" $(TAB_SRC) src/tab_internal.h || (echo "drift: B const missing"; exit 1)
-	@grep -q "TAB_WIRE_BOX_F_N 282" $(TAB_SRC) src/tab_internal.h || (echo "drift: BOX const missing"; exit 1)
+	@grep -q "TAB_WIRE_B_N 76" $(TAB_SRC) src/tab_internal.h || (echo "drift: B const missing"; exit 1)
+	@grep -q "TAB_WIRE_BOX_F_N 286" $(TAB_SRC) src/tab_internal.h || (echo "drift: BOX const missing"; exit 1)
 	@grep -q "int32_t head\[TAB_WIRE_HEAD_N\]\|int32_t head\[6\]" $(TAB_SRC) src/tab_internal.h || (echo "drift: head array drift"; exit 1)
 	@grep -q "int32_t a\[TAB_WIRE_A_N\]\|int32_t a\[40\]" $(TAB_SRC) src/tab_internal.h || (echo "drift: A array drift"; exit 1)
 	@grep -q "int32_t b\[TAB_WIRE_B_N\]\|int32_t b\[70\]" $(TAB_SRC) src/tab_internal.h || (echo "drift: B array drift"; exit 1)

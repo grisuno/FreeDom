@@ -15,7 +15,7 @@
  * \u0000, so callers that need C strings check the returned length. See spec/webext.md.
  */
 
-#define JSL_MAX_TEXT  ((size_t)(8u * 1024u * 1024u))
+#define JSL_MAX_TEXT  ((size_t)(16u * 1024u * 1024u))
 #define JSL_MAX_NODES 65536u
 #define JSL_MAX_NODES_LARGE 1048576u   /* with JSL_LARGE: rule files (spec/dnr.md) */
 #define JSL_MAX_DEPTH 64u
@@ -74,6 +74,10 @@ const char *jsl_get_str(const jsl_doc *d, int node, const char *key);
  * escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<'
  * escaped as <). NULL on OOM or over JSL_MAX_TEXT. */
 char *jsl_write(const jsl_doc *d, int node, size_t *len);
+
+/* s[0..n) as one JSON string literal, quotes included, with jsl_write's escaping (malloc'd,
+ * NUL-terminated). NULL on OOM or over JSL_MAX_TEXT. */
+char *jsl_quote(const char *s, size_t n, size_t *len);
 
 /* Idempotent on NULL. */
 void jsl_free(jsl_doc *d);

@@ -21,6 +21,15 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 23) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/app_menu.h`
 
+## fuzz/fuzz_border_collapse.c
+- Doc: any grid: no crash, refusal leaves the cells alone, and between two plain neighbours the two...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `NEXT` (macro, line 19) `#define NEXT`
+  - `SIDE` (macro, line 20) `#define SIDE`
+- Depends on: `include/border_collapse.h`, `include/css.h`
+
 ## fuzz/fuzz_box_blur.c
 - Doc: libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
 - Layer: utility
@@ -121,6 +130,14 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 #include <st...`
 - Depends on: `include/css_nest.h`
 
+## fuzz/fuzz_data_refs.c
+- Doc: data_refs over hostile sheet text.
+- Layer: data_access
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/data_refs.h`
+
 ## fuzz/fuzz_data_url.c
 - Layer: data_access
 - Language: c
@@ -130,15 +147,15 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Depends on: `include/data_url.h`
 
 ## fuzz/fuzz_dnr.c
-- Doc: ref_glob: #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include <string.h>...
+- Doc: ref_glob: #include <stdint.h> #include <stdlib.h> #include <string.h> #include "dnr.h" #include...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `lo` (function, line 17) `static unsigned char lo(unsigned char c)`
-  - `ref_glob` (function, line 20) `static int ref_glob(const char *b, size_t m, const char *u, size_t s0, size_t n, int lead, int tr...`
-  - `ref_match` (function, line 38) `static int ref_match(const char *f, const char *u)`
-  - `LLVMFuzzerTestOneInput` (function, line 62) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/dnr.h`
+  - `lo` (function, line 18) `static unsigned char lo(unsigned char c)`
+  - `ref_glob` (function, line 21) `static int ref_glob(const char *b, size_t m, const char *u, size_t s0, size_t n, int lead, int tr...`
+  - `ref_match` (function, line 39) `static int ref_match(const char *f, const char *u)`
+  - `LLVMFuzzerTestOneInput` (function, line 63) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/dnr.h`, `include/header_ops.h`
 
 ## fuzz/fuzz_dnr_regex.c
 - Layer: utility
@@ -185,14 +202,60 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 22) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/exact_key.h`
 
+## fuzz/fuzz_ext_action.c
+- Doc: h: define FUZZ_TABS 4u
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `snap` (struct, line 15)
+  - `h` (type_alias, line 14) `typedef struct snap { uint64_t h[FUZZ_TABS + 1];`
+  - `mix` (function, line 17) `static uint64_t mix(uint64_t h, const void *p, size_t n)`
+  - `hash_of` (function, line 23) `static uint64_t hash_of(const xc_view *v)`
+  - `text_ok` (function, line 35) `static void text_ok(const char *s, size_t max)`
+  - `look` (function, line 41) `static snap look(const xc_action *a)`
+  - `LLVMFuzzerTestOneInput` (function, line 62) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `FUZZ_TABS` (macro, line 13) `#define FUZZ_TABS`
+- Depends on: `include/ext_action.h`, `include/webext.h`
+
 ## fuzz/fuzz_ext_api.c
 - Layer: presentation
 - Language: c
 - Symbols:
-  - `kv` (struct, line 24)
-  - `run` (function, line 28) `static char *run(xa_state *s, const char *c)`
-  - `LLVMFuzzerTestOneInput` (function, line 45) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+  - `kv` (struct, line 25)
+  - `run` (function, line 29) `static char *run(xa_state *s, const char *c)`
+  - `LLVMFuzzerTestOneInput` (function, line 46) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - Depends on: `include/css.h`, `include/ext_api.h`, `include/json_lite.h`
+
+## fuzz/fuzz_ext_inject.c
+- Doc: ext_inject: random opens, answers and departures against a shadow count; every finished answer...
+- Layer: infrastructure
+- Language: c
+- Symbols:
+  - `check` (function, line 11) `static void check(xj_done *d)`
+  - `LLVMFuzzerTestOneInput` (function, line 26) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/ext_inject.h`, `include/json_lite.h`
+
+## fuzz/fuzz_ext_install.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `stem_char` (function, line 15) `static int stem_char(unsigned char c)`
+  - `all_zero` (function, line 20) `static int all_zero(const void *p, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 27) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `_POSIX_C_SOURCE` (macro, line 8) `#define _POSIX_C_SOURCE`
+- Depends on: `include/ext_install.h`
+
+## fuzz/fuzz_ext_menu.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `same` (function, line 23) `static int same(char *a, char *b)`
+  - `call` (function, line 30) `static void call(xu_menu *m, const char *line, size_t n)`
+  - `clicks` (function, line 45) `static void clicks(xu_menu *m)`
+  - `LLVMFuzzerTestOneInput` (function, line 71) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `FUZZ_MAX_CALLS` (macro, line 12) `#define FUZZ_MAX_CALLS`
+  - `FUZZ_ROWS` (macro, line 13) `#define FUZZ_ROWS`
+- Depends on: `include/ext_menu.h`
 
 ## fuzz/fuzz_ext_msg.c
 - Doc: pshadow: #include "ext_msg.h" typedef struct { uint64_t id, local; uint32_t from, to; uint16_t...
@@ -277,6 +340,19 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `NMAX` (macro, line 12) `#define NMAX`
 - Depends on: `include/flex_layout.h`
 
+## fuzz/fuzz_grid_tracks.c
+- Doc: libFuzzer harness for gtk_columns (spec/grid_tracks.md).
+- Layer: utility
+- Language: c
+- Symbols:
+  - `rd` (struct, line 12)
+  - `u16` (function, line 14) `static unsigned u16(rd *r)`
+  - `track_code` (function, line 22) `static int track_code(rd *r)`
+  - `min_code` (function, line 35) `static int min_code(rd *r)`
+  - `LLVMFuzzerTestOneInput` (function, line 47) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `NMAX` (macro, line 10) `#define NMAX`
+- Depends on: `include/css.h`, `include/grid_tracks.h`
+
 ## fuzz/fuzz_group_index.c
 - Doc: libFuzzer harness for group_index (spec/group_index.md): random keys (including out-of-range...
 - Layer: utility
@@ -284,6 +360,14 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 9) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/group_index.h`
+
+## fuzz/fuzz_hit_stack.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t size)`
+  - `MAXE` (macro, line 12) `#define MAXE`
+- Depends on: `include/hit_stack.h`
 
 ## fuzz/fuzz_hls.c
 - Doc: libFuzzer harness for hls (spec/hls.md): hostile playlist text, hostile
@@ -331,6 +415,15 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 24) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/import_map.h`
 
+## fuzz/fuzz_inner_scroll.c
+- Doc: libFuzzer harness for inner_scroll (spec/inner_scroll.md): arbitrary doubles, contract checked...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `take` (function, line 10) `static double take(const uint8_t **d, size_t *n)`
+  - `LLVMFuzzerTestOneInput` (function, line 17) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/inner_scroll.h`
+
 ## fuzz/fuzz_input_queue.c
 - Layer: infrastructure
 - Language: c
@@ -376,6 +469,12 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 28) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/json_lite.h`
 
+## fuzz/fuzz_line_break.c
+- Doc: the scanner ends, only moves forward, cuts on code point starts, and the two derived calls agree...
+- Layer: utility
+- Language: c
+- Depends on: `include/line_break.h`
+
 ## fuzz/fuzz_link_preview.c
 - Doc: Fuzzer for link_preview (spec/link_preview.md): input = base NUL href.
 - Layer: utility
@@ -393,107 +492,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 21) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
   - `KEYS` (macro, line 13) `#define KEYS`
 - Depends on: `include/mask_cache.h`
-
-## fuzz/fuzz_media_convert.c
-- Doc: fuzz_media_convert -- one converter across frames of hostile geometry and pixel format
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 16) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
-  - `FMZ_CANARY` (macro, line 10) `#define FMZ_CANARY`
-  - `FMZ_MAX` (macro, line 11) `#define FMZ_MAX`
-- Depends on: `include/media_convert.h`
-
-## fuzz/fuzz_media_frames.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `src` (struct, line 12)
-  - `sink` (struct, line 20)
-  - `rd` (function, line 13) `static int rd(void *c, void *buf, size_t n)`
-  - `wr` (function, line 21) `static int wr(void *c, void *buf, size_t n)`
-  - `LLVMFuzzerTestOneInput` (function, line 34) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/media_frames.h`
-
-## fuzz/fuzz_media_probe.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 28) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/media_probe.h`
-
-## fuzz/fuzz_mse_wire.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `io` (struct, line 14)
-  - `rd` (function, line 16) `static int rd(void *c, void *b, size_t n)`
-  - `wr` (function, line 23) `static int wr(void *c, void *b, size_t n)`
-  - `LLVMFuzzerTestOneInput` (function, line 31) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/mse_wire.h`
-
-## fuzz/fuzz_msg_port.c
-- Doc: fuzz_msg_port -- random transfer/route/close/gone against a naive model, plus mp_parse.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `mch` (struct, line 9)
-  - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
-- Depends on: `include/msg_port.h`
-
-## fuzz/fuzz_nav_token.c
-- Doc: libFuzzer harness for nav_token (spec/nav_token.md): a byte program of new / ref
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 13) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-  - `POOL` (macro, line 11) `#define POOL`
-- Depends on: `include/nav_token.h`
-
-## fuzz/fuzz_net_guard.c
-- Doc: libFuzzer harness for net_guard (spec/net_guard.md): hostile host and address text.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 15) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-  - `private` (function, line 3) `* for text the binary classifier would call private (the two cannot disagree);`
-- Depends on: `include/net_guard.h`
-
-## fuzz/fuzz_page_view.c
-- Layer: presentation
-- Language: c
-- Depends on: `include/freedom_config.h`, `include/html_parse.h`, `include/page_view.h`, `include/sheet_cache.h`
-
-## fuzz/fuzz_pdf_export.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 30) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/pdf_export.h`
-
-## fuzz/fuzz_popup_link.c
-- Doc: fuzz_popup_link -- random link/route/gone sequences against a naive model (spec/popup_link.md).
-- Layer: utility
-- Language: c
-- Symbols:
-  - `mlink` (struct, line 10)
-  - `LLVMFuzzerTestOneInput` (function, line 12) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
-- Depends on: `include/frame_broker.h`, `include/popup_link.h`
-
-## fuzz/fuzz_prefetch.c
-- Doc: libFuzzer harness for the prefetch lookahead scanner (Hito 29).
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/prefetch.h`
-
-## fuzz/fuzz_prefs.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 21) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/prefs.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

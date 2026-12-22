@@ -60,7 +60,7 @@ typedef struct srq_req
 
 ### `srq_view`
 
-`struct` | [include/scroll_req.h:47](../../include/scroll_req.h#L47)
+`struct` | [include/scroll_req.h:48](../../include/scroll_req.h#L48)
 
 ```c
 typedef struct srq_view
@@ -124,7 +124,7 @@ typedef struct srq_req { int kind;
 
 ### `scroll`
 
-`type_alias` | [include/scroll_req.h:46](../../include/scroll_req.h#L46)
+`type_alias` | [include/scroll_req.h:47](../../include/scroll_req.h#L47)
 
 ```c
 typedef struct srq_view { double scroll;
@@ -138,7 +138,7 @@ typedef struct srq_view { double scroll;
 
 ### `srq_encode`
 
-`function` | [include/scroll_req.h:58](../../include/scroll_req.h#L58)
+`function` | [include/scroll_req.h:59](../../include/scroll_req.h#L59)
 
 ```c
 void srq_encode(const srq_req *r, int32_t out[SRQ_WIRE_N]);
@@ -163,13 +163,13 @@ Doubles are rounded and clamped to [-SRQ_MAX_COORD, SRQ_MAX_COORD] (NaN => 0); a
 
 ### `srq_decode`
 
-`function` | [include/scroll_req.h:64](../../include/scroll_req.h#L64)
+`function` | [include/scroll_req.h:65](../../include/scroll_req.h#L65)
 
 ```c
 int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out);
 ```
 
-Reads a record written by srq_encode, validating EVERY field: enums in range, |coords| <= SRQ_MAX_COORD, n <= max_handles, nsub <= n, handles only (and always) for SRQ_ELEMENT.
+Reads a record written by srq_encode, validating EVERY field: enums in range, |coords| <= SRQ_MAX_COORD, n <= max_handles, nsub <= n, handles always for SRQ_ELEMENT and whole pairs for the rest.
 
 Returns 0 on success, -1 otherwise (*out is then SRQ_NONE when out is not NULL). A record of kind SRQ_NONE with every other field 0 is valid.
 
@@ -191,7 +191,7 @@ Returns 0 on success, -1 otherwise (*out is then SRQ_NONE when out is not NULL).
 
 ### `srq_target`
 
-`function` | [include/scroll_req.h:71](../../include/scroll_req.h#L71)
+`function` | [include/scroll_req.h:72](../../include/scroll_req.h#L72)
 
 ```c
 int srq_target(const srq_req *r, const srq_view *v, double el_top, double el_bottom, double *out);
@@ -221,7 +221,7 @@ The optimal viewing region is the viewport minus the root's scroll-padding (igno
 
 ### `srq_smooth`
 
-`function` | [include/scroll_req.h:76](../../include/scroll_req.h#L76)
+`function` | [include/scroll_req.h:77](../../include/scroll_req.h#L77)
 
 ```c
 int srq_smooth(const srq_req *r, int root_smooth);

@@ -363,7 +363,6 @@ int interp_isolation(const char *v);
 int interp_contain(const char *v);
 int interp_content_visibility(const char *v);
 int interp_image_rendering(const char *v);
-int interp_color_scheme(const char *v);
 int interp_accent_color(const char *v);
 int interp_print_color_adjust(const char *v);
 int interp_forced_color_adjust(const char *v);
@@ -437,7 +436,14 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
                                  const char *root_scope);
 int selector_is_root_scoped(const char *s, size_t a, size_t b,
                                    const char *root_scope);
+/* css_transform.c: `transform` and the individual transform properties. */
 int expand_transform(const char *val, css_decl *dst, int cap);
+int expand_individual_transform(const char *prop, const char *val, css_decl *dst, int cap);
+void fold_individual_transforms(css_style *o);
+/* The slots the functions of a `transform` value name, and only those. */
+int expand_transform_functions(const char *val, css_decl *dst, int cap);
+void tr_mul(double out[6], const double l[6], const double r[6]);
+int tr_decompose(const double m[6], int *tx, int *ty, int *rot, int *sx, int *sy, int *skx);
 int expand_transform_origin(const char *val, css_decl *dst, int cap);
 int expand_gap(const char *val, css_decl *dst, int cap);
 int expand_place(const char *prop, const char *val, css_decl *dst, int cap);
@@ -450,6 +456,9 @@ int expand_fontfamily(const char *val, css_decl *dst, int cap,
 int expand_font(const char *val, css_decl *dst, int cap,
                        char (*contenttab)[CSS_URL_MAX], size_t *ncontent,
                        size_t contentcap);
+/* Rewrites each math function of plain numbers in val as its value. 1 when it changed something. */
+int css_fold_numbers(const char *val, char *out, size_t cap);
+
 int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap,
                            char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap,
                            char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap,

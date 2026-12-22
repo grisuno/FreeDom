@@ -1,12 +1,12 @@
 # `include/link_sheets.h`
 
-> Source: [include/link_sheets.h:1](../../include/link_sheets.h#L1) | language `h` | coverage 46.7% | [API index](../index.md)
+> Source: [include/link_sheets.h:1](../../include/link_sheets.h#L1) | language `h` | coverage 52.9% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`lks_item`](#lks_item), [`lks_entry`](#lks_entry)
 - **Type Aliases:** [`id`](#id), [`lks_set`](#lks_set)
-- **Functions:** [`lks_new`](#lks_new), [`lks_free`](#lks_free), [`lks_sync`](#lks_sync), [`lks_count`](#lks_count), [`lks_at`](#lks_at), [`lks_take_new`](#lks_take_new), [`lks_deliver`](#lks_deliver), [`lks_applies`](#lks_applies)
+- **Functions:** [`lks_new`](#lks_new), [`lks_free`](#lks_free), [`lks_sync`](#lks_sync), [`lks_count`](#lks_count), [`lks_at`](#lks_at), [`lks_take_new`](#lks_take_new), [`lks_deliver`](#lks_deliver), [`lks_keep_source`](#lks_keep_source), [`lks_replace`](#lks_replace), [`lks_applies`](#lks_applies)
 - **Macros:** [`LKS_MAX`](#lks_max)
 
 ## Type Diagram
@@ -94,7 +94,7 @@ typedef struct lks_entry { uint32_t id;
 
 ### `lks_set`
 
-`type_alias` | [include/link_sheets.h:44](../../include/link_sheets.h#L44)
+`type_alias` | [include/link_sheets.h:46](../../include/link_sheets.h#L46)
 
 ```c
 typedef struct lks_set lks_set;
@@ -108,7 +108,7 @@ typedef struct lks_set lks_set;
 
 ### `lks_new`
 
-`function` | [include/link_sheets.h:47](../../include/link_sheets.h#L47)
+`function` | [include/link_sheets.h:49](../../include/link_sheets.h#L49)
 
 ```c
 lks_set *lks_new(void);
@@ -124,7 +124,7 @@ lks_set *lks_new(void);
 
 ### `lks_free`
 
-`function` | [include/link_sheets.h:48](../../include/link_sheets.h#L48)
+`function` | [include/link_sheets.h:50](../../include/link_sheets.h#L50)
 
 ```c
 void lks_free(lks_set *s);
@@ -144,7 +144,7 @@ void lks_free(lks_set *s);
 
 ### `lks_sync`
 
-`function` | [include/link_sheets.h:53](../../include/link_sheets.h#L53)
+`function` | [include/link_sheets.h:55](../../include/link_sheets.h#L55)
 
 ```c
 int lks_sync(lks_set *s, const lks_item *items, size_t n);
@@ -170,7 +170,7 @@ Returns 1 when the composed text may have changed, 0 when it cannot have, -1 on 
 
 ### `lks_count`
 
-`function` | [include/link_sheets.h:56](../../include/link_sheets.h#L56)
+`function` | [include/link_sheets.h:58](../../include/link_sheets.h#L58)
 
 ```c
 size_t lks_count(const lks_set *s);
@@ -194,7 +194,7 @@ The pointer is valid until the next lks_sync.
 
 ### `lks_at`
 
-`function` `const` | [include/link_sheets.h:57](../../include/link_sheets.h#L57)
+`function` `const` | [include/link_sheets.h:59](../../include/link_sheets.h#L59)
 
 ```c
 const lks_entry *lks_at(const lks_set *s, size_t i);
@@ -215,7 +215,7 @@ const lks_entry *lks_at(const lks_set *s, size_t i);
 
 ### `lks_take_new`
 
-`function` `const` | [include/link_sheets.h:60](../../include/link_sheets.h#L60)
+`function` `const` | [include/link_sheets.h:62](../../include/link_sheets.h#L62)
 
 ```c
 const lks_entry *lks_take_new(lks_set *s);
@@ -239,7 +239,7 @@ Moves the first LKS_NEW entry to LKS_PENDING and returns it, or NULL.
 
 ### `lks_deliver`
 
-`function` | [include/link_sheets.h:64](../../include/link_sheets.h#L64)
+`function` | [include/link_sheets.h:66](../../include/link_sheets.h#L66)
 
 ```c
 int lks_deliver(lks_set *s, uint32_t id, const char *text, size_t len);
@@ -264,11 +264,67 @@ Returns 0, or -1 when no such entry waits for one (a stale reply) or on OOM.
 
 ---
 
+<a id="lks_keep_source"></a>
+
+### `lks_keep_source`
+
+`function` | [include/link_sheets.h:69](../../include/link_sheets.h#L69)
+
+```c
+int lks_keep_source(lks_set *s, uint32_t id, const char *src, size_t len);
+```
+
+Keeps src[0,len) as the author's text of READY sheet id (NULL = forget it).
+
+0, or -1.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `lks_set *` |  |  |
+| `id` | `uint32_t` |  |  |
+| `src` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`TAB_EXT_PATH_CAP`](src.tab_child_css.c.md#tab_ext_path_cap)
+
+---
+
+<a id="lks_replace"></a>
+
+### `lks_replace`
+
+`function` | [include/link_sheets.h:72](../../include/link_sheets.h#L72)
+
+```c
+int lks_replace(lks_set *s, uint32_t id, const char *text, size_t len);
+```
+
+Script edited READY sheet id: text[0,len) is what it contributes from now on.
+
+0, or -1.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `lks_set *` |  |  |
+| `id` | `uint32_t` |  |  |
+| `text` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="lks_applies"></a>
 
 ### `lks_applies`
 
-`function` | [include/link_sheets.h:67](../../include/link_sheets.h#L67)
+`function` | [include/link_sheets.h:75](../../include/link_sheets.h#L75)
 
 ```c
 int lks_applies(const lks_entry *e);

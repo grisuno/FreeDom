@@ -47,7 +47,13 @@ Blink no hacen eso: agrupan las reglas por la clave más selectiva del compuesto
   parsear) es candidato del elemento con ese token.
 - Dado `P{}` (etiqueta en mayúsculas en la hoja) y `<p>`, es candidato.
 
-## Fuera de alcance
+- Dado `.x .y` y un elemento `.y` sin ancestro `.x` cuya cadena trae filtros
+  (`anc_bloom_valid`), no es candidato; sin filtros sí lo es.
 
-Filtro de Bloom de ancestros (descarta `.x .y` cuando ningún ancestro es `.x`): el
-siguiente paso si la cascada vuelve a dominar.
+## Filtros dentro de la entrada
+
+Cada entrada lleva `anc_req`, `subj_req` y `attr_req` del selector (los bits que `csel_anc_reject`
+exige: etiqueta, id y clases de los ancestros y del sujeto, y los nombres de sus atributos; `:root` es
+`html`; de `:is()`/`:where()`, lo que exigen TODOS sus argumentos) y
+`cix_candidates` descarta con ellos. Leerlos del selector costaba un fallo de caché por candidato
+(cada uno es su propia asignación de varios KB): en GitHub era el 10 % de construir la vista.

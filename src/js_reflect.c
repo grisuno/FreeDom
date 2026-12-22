@@ -26,7 +26,15 @@ static const char JRF_SHIM[] =
     "  ['Html','Unknown','Menu','OptGroup','TableCaption','Track','Marquee'].forEach(function(n){ iface('HTML'+n+'Element',HEP); });\n"
     "  ['HTMLOptionsCollection','HTMLFormControlsCollection'].forEach(function(n){ iface(n,g.HTMLCollection&&g.HTMLCollection.prototype); });\n"
     "  ['HTMLAllCollection','AbstractRange','DOMRectList','DOMStringList','CSSRuleList','MediaList','FileList','ElementInternals',\n"
-    "   'CustomStateSet','IdleDeadline','ValidityState','DataTransfer','TimeRanges'].forEach(function(n){ iface(n); });\n"
+    "   'CustomStateSet','IdleDeadline','ValidityState','DataTransferItem','DataTransferItemList','TimeRanges','CaretPosition',\n"
+    "   'FileSystem','FileSystemEntry','FileSystemDirectoryReader','GeolocationCoordinates','GeolocationPosition','GeolocationPositionError',\n"
+    "   'MimeType','MimeTypeArray','Plugin','PluginArray','TextMetrics','TextTrackCueList','UserActivation','VideoPlaybackQuality',\n"
+    "   'CSSStartingStyleRule','CSSNestedDeclarations','CSSScopeRule','SVGAngle','SVGAnimatedAngle','SVGAnimatedBoolean','SVGAnimatedEnumeration',\n"
+    "   'SVGAnimatedInteger','SVGAnimatedLength','SVGAnimatedLengthList','SVGAnimatedNumber','SVGAnimatedNumberList','SVGAnimatedPreserveAspectRatio',\n"
+    "   'SVGAnimatedRect','SVGAnimatedString','SVGAnimatedTransformList','SVGLength','SVGLengthList','SVGMatrix','SVGNumber','SVGNumberList','SVGPoint',\n"
+    "   'SVGPointList','SVGPreserveAspectRatio','SVGRect','SVGStringList','SVGTransform','SVGTransformList'].forEach(function(n){ iface(n); });\n"
+    "  iface('FileSystemDirectoryEntry',g.FileSystemEntry.prototype); iface('FileSystemFileEntry',g.FileSystemEntry.prototype);\n"
+    "  iface('RadioNodeList',g.NodeList&&g.NodeList.prototype);\n"
     "  iface('MathMLElement',EP);\n"
     "  function P(n){ var c=g['HTML'+n+'Element']; return (typeof c==='function'&&c.prototype!==HEP)?c.prototype:null; }\n"
     /* DOMRect (Geometry 1): the interface existed as an empty constructor. */
@@ -388,6 +396,43 @@ static const char JRF_NAV_SHIM[] =
     "  fn(t,'requestMediaKeySystemAccess',no('NotSupportedError','EME is not supported'));\n"
     "})()\n";
 
+/* DataTransfer (HTML 6.11.3): what a copy, a paste and a drag carry. The store is the page's own;
+ * nothing of the system is in it unless the host put it there. */
+static const char JRF_TRANSFER_SHIM[] =
+    "(function(){ var g=__G, S=new WeakMap(), I=new WeakMap(), TE=TypeError;\n"
+    "  if(typeof g.DataTransferItem!=='function') return; var LP=g.DataTransferItemList.prototype, TP=g.DataTransferItem.prototype;\n"
+    "  function st(m,o){ var s=m.get(o); if(!s) throw new TE('Illegal invocation'); return s; }\n"
+    "  function fmt(f){ f=String(f).toLowerCase(); return f==='text'?'text/plain':f==='url'?'text/uri-list':f; }\n"
+    "  function put(o,k,f){ Object.defineProperty(o,k,{value:f,writable:true,enumerable:true,configurable:true}); }\n"
+    "  function get(o,k,f,w){ Object.defineProperty(o,k,{get:f,set:w,enumerable:true,configurable:true}); }\n"
+    "  function sync(s){ for(var i=0;i<s.v.length||i in s.items;i++) if(i<s.v.length) Object.defineProperty(s.items,i,{value:s.v[i].o,enumerable:true,configurable:true}); else delete s.items[i]; }\n"
+    "  function add(s,kind,type,v){ var o=Object.create(TP), r={o:o,kind:kind,type:type,v:v}; I.set(o,r); s.v.push(r); sync(s); return o; }\n"
+    "  function drop(s,f){ s.v=s.v.filter(function(r){ return !f(r); }); sync(s); }\n"
+    "  var DT=function DataTransfer(){ if(!new.target) throw new TE(\"Constructor DataTransfer requires 'new'\");\n"
+    "    var s={v:[],items:Object.create(LP),de:'none',ea:'none'}; S.set(this,s); S.set(s.items,s); }, P=DT.prototype;\n"
+    "  put(P,'getData',({ getData(format){ var s=st(S,this), f=fmt(format); for(var i=0;i<s.v.length;i++) if(s.v[i].kind==='string'&&s.v[i].type===f) return s.v[i].v; return ''; } }).getData);\n"
+    "  put(P,'setData',({ setData(format,data){ var s=st(S,this), f=fmt(format); drop(s,function(r){ return r.kind==='string'&&r.type===f; }); add(s,'string',f,String(data)); } }).setData);\n"
+    "  put(P,'clearData',({ clearData(){ var s=st(S,this), f=arguments.length?fmt(arguments[0]):null; drop(s,function(r){ return r.kind==='string'&&(f===null||r.type===f); }); } }).clearData);\n"
+    "  put(P,'setDragImage',({ setDragImage(image,x,y){ st(S,this); } }).setDragImage);\n"
+    "  get(P,'types',function(){ var t=[], file=false; st(S,this).v.forEach(function(r){ if(r.kind==='string') t.push(r.type); else file=true; }); if(file) t.push('Files'); return Object.freeze(t); });\n"
+    "  get(P,'items',function(){ return st(S,this).items; });\n"
+    "  get(P,'files',function(){ var a=Object.create(g.FileList.prototype), n=0; st(S,this).v.forEach(function(r){ if(r.kind==='file') a[n++]=r.v; });\n"
+    "    Object.defineProperty(a,'length',{value:n}); Object.defineProperty(a,'item',{value:function(i){ return a[i>>>0]||null; }}); return a; });\n"
+    "  get(P,'dropEffect',function(){ return st(S,this).de; },function(v){ var s=st(S,this); if(/^(none|copy|link|move)$/.test(v)) s.de=String(v); });\n"
+    "  get(P,'effectAllowed',function(){ return st(S,this).ea; },function(v){ var s=st(S,this); if(/^(none|copy|copyLink|copyMove|link|linkMove|move|all|uninitialized)$/.test(v)) s.ea=String(v); });\n"
+    "  get(LP,'length',function(){ return st(S,this).v.length; });\n"
+    "  put(LP,'add',({ add(data){ var s=st(S,this); if(data instanceof g.File) return add(s,'file',data.type,data); var f=fmt(arguments[1]);\n"
+    "    if(s.v.some(function(r){ return r.kind==='string'&&r.type===f; })) throw new g.DOMException('An item of this type is already there','NotSupportedError'); return add(s,'string',f,String(data)); } }).add);\n"
+    "  put(LP,'remove',({ remove(index){ var s=st(S,this); s.v.splice(index>>>0,1); sync(s); } }).remove);\n"
+    "  put(LP,'clear',({ clear(){ drop(st(S,this),function(){ return true; }); } }).clear);\n"
+    "  Object.defineProperty(LP,Symbol.iterator,{value:Array.prototype.values,writable:true,configurable:true});\n"
+    "  get(TP,'kind',function(){ return st(I,this).kind; }); get(TP,'type',function(){ return st(I,this).type; });\n"
+    "  put(TP,'getAsFile',({ getAsFile(){ var r=st(I,this); return r.kind==='file'?r.v:null; } }).getAsFile);\n"
+    "  put(TP,'getAsString',({ getAsString(callback){ var r=st(I,this); if(typeof callback==='function'&&r.kind==='string') g.__later(function(){ callback(r.v); },0); } }).getAsString);\n"
+    "  put(TP,'webkitGetAsEntry',({ webkitGetAsEntry(){ st(I,this); return null; } }).webkitGetAsEntry);\n"
+    "  Object.defineProperty(g,'DataTransfer',{value:DT,writable:true,configurable:true});\n"
+    "})()\n";
+
 static int run(js_context *jc, const char *src, size_t len, const char *name) {
     JSContext *ctx = jc != NULL ? (JSContext *)js_context_raw(jc) : NULL;
     if (ctx == NULL) return -1;
@@ -399,7 +444,8 @@ static int run(js_context *jc, const char *src, size_t len, const char *name) {
 }
 
 int jrf_install(js_context *ctx) {
-    return run(ctx, JRF_SHIM, sizeof JRF_SHIM - 1, "<reflect-shim>");
+    if (run(ctx, JRF_SHIM, sizeof JRF_SHIM - 1, "<reflect-shim>") != 0) return -1;
+    return run(ctx, JRF_TRANSFER_SHIM, sizeof JRF_TRANSFER_SHIM - 1, "<transfer-shim>");
 }
 
 int jrf_install_navigator(js_context *ctx) {

@@ -91,7 +91,7 @@ Says that `node` belongs to the hyperlink of that index.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_links_add`](#pv_links_add) (include/page_view.h:1447).
+> **Inherited:** Documentation from [`pv_links_add`](#pv_links_add) (include/page_view.h:1485).
 
 *Called by:* [`pv_links_copy`](#pv_links_copy)
 
@@ -118,7 +118,7 @@ The href `node` navigates to, or NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`pv_links_find`](#pv_links_find) (include/page_view.h:1449).
+> **Inherited:** Documentation from [`pv_links_find`](#pv_links_find) (include/page_view.h:1487).
 
 ---
 

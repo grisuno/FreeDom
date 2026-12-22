@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Grid item sizes</title><style>
+body{margin:20px;font:16px sans-serif}
+.g{display:grid;grid-template-columns:200px 200px;gap:10px;background:#eee;margin-bottom:10px}
+.g>*{background:#8ac}
+</style></head><body>
+<div class="g"><div style="width:50px">50px</div><div style="width:50%">50%</div></div>
+<div class="g"><div style="max-width:60px">max 60</div><div style="max-width:50%;padding:5px">max 50%</div></div>
+<div class="g"><div style="width:60px;margin:0 auto">centre</div><div style="width:250px">overflows</div></div>
+<div class="g"><div style="width:60px;margin-left:auto">end</div><div style="width:calc(100% - 30px);padding:4px;margin:3px">calc</div></div>
+<div class="g"><div style="min-width:60px;justify-self:start">min</div><div style="margin:0 auto">auto margins</div></div>
+</body></html>

@@ -54,24 +54,22 @@ static void build(const css_sel *arr, css_sel *const *ptrs, size_t n, cix_index 
         return;
     }
     cix_entry *keyed = calloc(n, sizeof *keyed);
-    uint32_t *uni = calloc(n, sizeof *uni);
+    cix_entry *uni = calloc(n, sizeof *uni);
     if (keyed == NULL || uni == NULL) { free(keyed); free(uni); return; }
     size_t nk = 0, nu = 0;
     for (size_t i = 0; i < n; ++i) {
         const css_sel *s = ptrs != NULL ? ptrs[i] : &arr[i];
-        if (s->nparts <= 0 || s->nparts > CSS_MAX_COMPOUNDS) { uni[nu++] = (uint32_t)i; continue; }
+        cix_entry e = { 0, s->anc_req, s->subj_req, s->attr_req, (uint32_t)i };
+        if (s->nparts <= 0 || s->nparts > CSS_MAX_COMPOUNDS) { uni[nu++] = e; continue; }
         const css_compound *c = &s->parts[s->nparts - 1];
-        uint64_t k;
         if (c->has_id)
-            k = key_of(KEY_ID, c->id, strlen(c->id), 0);
+            e.key = key_of(KEY_ID, c->id, strlen(c->id), 0);
         else if (c->ncls > 0)
-            k = key_of(KEY_CLASS, c->cls[0], strlen(c->cls[0]), 0);
+            e.key = key_of(KEY_CLASS, c->cls[0], strlen(c->cls[0]), 0);
         else if (c->has_tag)
-            k = key_of(KEY_TAG, c->tag, strlen(c->tag), 1);
-        else { uni[nu++] = (uint32_t)i; continue; }
-        keyed[nk].key = k;
-        keyed[nk].sel = (uint32_t)i;
-        ++nk;
+            e.key = key_of(KEY_TAG, c->tag, strlen(c->tag), 1);
+        else { uni[nu++] = e; continue; }
+        keyed[nk++] = e;
     }
     qsort(keyed, nk, sizeof *keyed, entry_cmp);
     idx->keyed = keyed;
@@ -93,21 +91,29 @@ static size_t lower_bound(const cix_index *idx, uint64_t k) {
     return lo;
 }
 
-/* One sorted run of selector ordinals: the universal list, or the bucket of one key (entries
- * with equal keys are stored in ascending selector order, see entry_cmp). */
+/* One sorted run of entries: the universal list, or the bucket of one key (entries with equal
+ * keys are stored in ascending selector order, see entry_cmp). */
 typedef struct {
-    const uint32_t  *u;
     const cix_entry *e;
     size_t           i, n;
 } cix_run;
 
-static uint32_t run_head(const cix_run *r) { return r->u != NULL ? r->u[r->i] : r->e[r->i].sel; }
+/* csel_anc_reject, read from the entry. */
+static int rejected(const cix_entry *e, const css_element *el) {
+    uint64_t attrs = el->own_attrs != 0 ? el->own_attrs : ~(uint64_t)0;
+    return el->anc_bloom_valid && ((e->anc_req & ~el->anc_bloom) | (e->subj_req & ~el->own_bloom) |
+                                   (e->attr_req & ~attrs)) != 0;
+}
+
+static void skip_rejected(cix_run *r, const css_element *el) {
+    while (r->i < r->n && rejected(&r->e[r->i], el)) ++r->i;
+}
 
 static void add_bucket(const cix_index *idx, uint64_t k, cix_run *runs, size_t *nr) {
     size_t lo = lower_bound(idx, k), hi = lo;
     while (hi < idx->nkeyed && idx->keyed[hi].key == k) ++hi;
     if (hi == lo) return;
-    runs[*nr] = (cix_run){ NULL, idx->keyed + lo, 0, hi - lo };
+    runs[*nr] = (cix_run){ idx->keyed + lo, 0, hi - lo };
     ++*nr;
 }
 
@@ -134,13 +140,14 @@ size_t cix_candidates(const cix_index *idx, const css_element *el,
     cix_run *runs = calloc(el->nclasses + 3, sizeof *runs);
     if (runs == NULL) return (size_t)-1;
     size_t nr = 0;
-    if (idx->nuniversal > 0) runs[nr++] = (cix_run){ idx->universal, NULL, 0, idx->nuniversal };
+    if (idx->nuniversal > 0) runs[nr++] = (cix_run){ idx->universal, 0, idx->nuniversal };
     if (el->id != NULL) add_bucket(idx, key_of_token(KEY_ID, el->id), runs, &nr);
     if (el->tag != NULL) add_bucket(idx, key_of(KEY_TAG, el->tag, strlen(el->tag), 1), runs, &nr);
     for (size_t j = 0; j < el->nclasses; ++j) {
         if (el->classes == NULL || el->classes[j] == NULL) continue;
         add_bucket(idx, key_of_token(KEY_CLASS, el->classes[j]), runs, &nr);
     }
+    for (size_t r = 0; r < nr; ++r) skip_rejected(&runs[r], el);
     size_t n = 0;
     int have_last = 0;
     uint32_t last = 0;
@@ -149,11 +156,12 @@ size_t cix_candidates(const cix_index *idx, const css_element *el,
         uint32_t bv = 0;
         for (size_t r = 0; r < nr; ++r) {
             if (runs[r].i >= runs[r].n) continue;
-            uint32_t v = run_head(&runs[r]);
+            uint32_t v = runs[r].e[runs[r].i].sel;
             if (best == nr || v < bv) { best = r; bv = v; }
         }
         if (best == nr) break;
         ++runs[best].i;
+        skip_rejected(&runs[best], el);
         if (have_last && bv == last) continue;
         if (!push(buf, cap, &n, bv)) { free(runs); return (size_t)-1; }
         last = bv;

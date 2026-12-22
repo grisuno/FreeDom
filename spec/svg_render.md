@@ -173,6 +173,24 @@ is one of the containing block:
 Measured on reddit: the overlay `<svg>` was laid out 315×315, invisible, over the login field, and took
 every click meant for it. Open: `svg_render` reads `width="100%"` on a `<rect>` as 100 user units.
 
+## 4e. `preserveAspectRatio` (tanda 143, 2026-12-22)
+
+The root's `preserveAspectRatio` (SVG 2 §8.11) says how the viewBox maps to the box: `none` scales each
+axis on its own, `meet` (default) fits it whole, `slice` covers the box and is clipped to it;
+`xMin|xMid|xMax` and `YMin|YMid|YMax` place it in the free or cut axis. An invalid value is the
+default, `xMidYMid meet`. `sv_fit` returns the two scales and the offset.
+
+Given `viewBox="0 0 10 10"` in 200×100: `meet` scales by 10 with x offset 50, `slice` by 20 with y
+offset −50, `none` by 20 and 10.
+
+## 4f. Viewport sin `viewBox` (tanda 149)
+
+`sv_parse_box(markup, len, out, root_fill, box_w, box_h)`: sin `viewBox`, el viewport contra el que miden
+un porcentaje o un `<symbol width="100%">` es la caja donde se pinta (SVG 2 §8.9), que solo conoce el
+layout. **Dado** `<svg><use href="#logo"></svg>` con un símbolo de 400×400 **cuando** se pinta en 128×128
+**entonces** la escala es 0,32 y no hay desplazamiento (con el 300×150 por defecto salía corrido y
+cortado). Un tamaño no finito, ≤ 0 o > `SV_MAX_BOX` deja el resultado de `sv_parse_ex`.
+
 ## 5. Errores
 
 | Código | Cuándo |

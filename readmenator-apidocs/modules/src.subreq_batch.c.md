@@ -31,9 +31,12 @@ flowchart LR
     n_src_subreq_batch_c__sqb_wait_all(["sqb_wait_all"])
     n_src_subreq_batch_c__sqb_free(["sqb_free"])
     n_src_subreq_batch_c__sqb_abandon(["sqb_abandon"])
+    n_src_subreq_batch_c___GNU_SOURCE(["_GNU_SOURCE"])
+    n_src_dnr_regex_c__job["dnr_regex.job"]
     n_src_subreq_batch_c__sqb_new --> n_src_subreq_batch_c__sqb_new_owned
     n_src_subreq_batch_c__sqb_reset --> n_src_subreq_batch_c__sqb_wait_all
     n_src_subreq_batch_c__sqb_free --> n_src_subreq_batch_c__sqb_abandon
+    n_src_subreq_batch_c___GNU_SOURCE -.-> n_src_dnr_regex_c__job
 ```
 
 ## Structs
@@ -356,5 +359,7 @@ Never waits.
 ```
 
 subreq_batch -- see include/subreq_batch.h and spec/subreq_async.md.
+
+*Calls:* [`job`](src.dnr_regex.c.md#job)
 
 ---

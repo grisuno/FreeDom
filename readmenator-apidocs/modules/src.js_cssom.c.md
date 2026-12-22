@@ -1,10 +1,10 @@
 # `src/js_cssom.c`
 
-> Source: [src/js_cssom.c:1](../../src/js_cssom.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
+> Source: [src/js_cssom.c:1](../../src/js_cssom.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`jcso_install`](#jcso_install)
+- **Functions:** [`out`](#out), [`jcso_install`](#jcso_install)
 
 ## Call Graph
 
@@ -21,11 +21,25 @@ flowchart LR
 
 ## Functions
 
+<a id="out"></a>
+
+### `out`
+
+`function` | [src/js_cssom.c:126](../../src/js_cssom.c#L126)
+
+```c
+* was taken out (gone);
+```
+
+**Returns:** `* was taken`
+
+---
+
 <a id="jcso_install"></a>
 
 ### `jcso_install`
 
-`function` | [src/js_cssom.c:195](../../src/js_cssom.c#L195)
+`function` | [src/js_cssom.c:283](../../src/js_cssom.c#L283)
 
 ```c
 int jcso_install(js_context *jc)

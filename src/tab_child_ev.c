@@ -350,6 +350,17 @@ static dom_node_id geom_parent(void *ctx, dom_node_id n) {
     return dom_parent((const dom_index *)ctx, n);
 }
 
+/* A frame's viewport is the box its page gives it, which is known only once laid out: vh and @media
+ * follow it, and the next tick derives the view again. */
+static void child_frame_viewport(child_state *cs) {
+    int vp = PV_VIEWPORT(cs->geom.view_w, cs->geom.view_h);
+    if (cs->frame_id == 0 || cs->geom.view_w <= 0 || cs->geom.view_h <= 0 || vp == cs->last_viewport_w) return;
+    cs->last_viewport_w = vp;
+    cs->view_gen_ok = 0;
+    pv_computed_free(cs->computed);
+    cs->computed = NULL;
+}
+
 /* OP_GEOM (spec/js_geom.md): installs the parent's laid-out geometry into the page's
  * JS, aggregated into ancestors over this worker's own DOM. Accepted only when the
  * current page was loaded with net granted -- the same trust bit the parent gates
@@ -369,6 +380,7 @@ static void child_handle_geom(int wfd, child_state *cs, const int32_t *words, si
             /* Observers and 'scroll' listeners see the new layout/scroll right away. */
             if (accepted) (void)jt_geometry_changed(cs->js);
             child_cq_geometry_changed(cs);
+            child_frame_viewport(cs);
         } else {
             jg_free(&tmp);
         }
@@ -627,7 +639,7 @@ void tab_worker_run(int rfd, int wfd) {
             if (tab_read_full(rfd, &wid, sizeof wid) != 0 || tab_read_full(rfd, &wkind, sizeof wkind) != 0
              || tab_read_full(rfd, &wcode, sizeof wcode) != 0
              || tab_read_full(rfd, &wlen, sizeof wlen) != 0) break;
-            if (wlen > TAB_MAX_WS_MSG) break;
+            if (wlen > (wkind == TAB_WSE_EXT_MSG ? JX_MAX_DELIVER : TAB_MAX_WS_MSG)) break;
             char *wdata = (char *)malloc(wlen + 1);
             if (wdata == NULL) break;
             if (wlen != 0 && tab_read_full(rfd, wdata, wlen) != 0) { free(wdata); break; }
@@ -635,9 +647,8 @@ void tab_worker_run(int rfd, int wfd) {
             if (wkind == TAB_WSE_EXT_MSG) {
                 /* An extension's message (spec/ext_background.md), for any page: to the code of
                  * that extension only, through its channel. Nobody listening answers at once. */
-                if (wid >= 0 && wid < 64 && ((cs.ext_given >> wid) & 1u)
-                    && child_user_css(&cs, wdata, wlen)) {
-                    /* the parent's user-origin CSS for an extension this load was given */
+                if (wid >= 0 && wid < 64 && wlen > 2 && wdata[0] == 'i' && wdata[1] == '\t') {
+                    child_ext_inject(&cs, (uint16_t)wid, wdata, wlen);
                 } else if (cs.xport != NULL && wid >= 0 && wid <= 0xffff
                     && jx_port_deliver(cs.xport, (uint16_t)wid, wdata, wlen) == 0
                     && wlen > 2 && (wdata[0] == 'm' || wdata[0] == 't')) {

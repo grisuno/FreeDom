@@ -383,6 +383,7 @@ static void dd_block_line(dd_cursor *c, size_t i, const rd_block *b) {
     if (b->text_overflow) dd_printf(c, " text-overflow=%s", dd_text_overflow_name(b->text_overflow));
     if (b->word_break == CSS_WB_BREAK)      dd_puts(c, " word-break=break");
     else if (b->word_break == CSS_WB_BREAK_WORD) dd_puts(c, " word-break=break-word");
+    else if (b->word_break == CSS_WB_ANYWHERE) dd_puts(c, " word-break=anywhere");
 
     if (b->kind == RD_INPUT) dd_printf(c, " in=%d ck=%d", (int)b->input_type, (int)b->checked);
     if (b->kind == RD_IMAGE) {
@@ -534,6 +535,7 @@ size_t dd_format_css(const rd_doc *doc, char *out, size_t cap) {
             if (blk->text_overflow)  dd_printf(&c, " text-overflow=%s", dd_text_overflow_name(blk->text_overflow));
             if (blk->word_break == CSS_WB_BREAK)      dd_puts(&c, " word-break=break");
             else if (blk->word_break == CSS_WB_BREAK_WORD) dd_puts(&c, " word-break=break-word");
+            else if (blk->word_break == CSS_WB_ANYWHERE) dd_puts(&c, " word-break=anywhere");
             if (blk->text_decoration_color >= 0)
                 dd_printf(&c, " text-decoration-color=#%06x", (unsigned)blk->text_decoration_color);
             if (blk->text_decoration_style)

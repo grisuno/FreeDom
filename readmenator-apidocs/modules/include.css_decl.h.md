@@ -26,7 +26,7 @@ classDiagram
 
 ### `css_decl`
 
-`struct` | [include/css_decl.h:249](../../include/css_decl.h#L249)
+`struct` | [include/css_decl.h:255](../../include/css_decl.h#L255)
 
 ```c
 typedef struct css_decl
@@ -40,7 +40,7 @@ typedef struct css_decl
 
 ### `prop`
 
-`type_alias` | [include/css_decl.h:248](../../include/css_decl.h#L248)
+`type_alias` | [include/css_decl.h:254](../../include/css_decl.h#L254)
 
 ```c
 typedef struct css_decl { int prop;
@@ -88,7 +88,7 @@ typedef struct css_decl { int prop;
 
 ### `part`
 
-`function` | [include/css_decl.h:220](../../include/css_decl.h#L220)
+`function` | [include/css_decl.h:224](../../include/css_decl.h#L224)
 
 ```c
 * each P_CLIP_* edge adds to its px part (the other half of a <length-percentage>). */ P_CLIP_TOP_PM, P_CLIP_RIGHT_PM, P_CLIP_BOTTOM_PM, P_CLIP_LEFT_PM, /* A valid property with no effect on a static,

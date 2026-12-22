@@ -195,6 +195,15 @@ int cb_interp_lineheight(const char *v) {
     return css_round_clamp(pct, CSS_LINE_MIN, CSS_LINE_MAX);
 }
 
+int cb_lineheight_is_length(const char *v, int line) {
+    double num;
+    const char *end;
+    if (line <= 0 || line >= CSS_LINE_ABS_BASE) return 0;
+    if (!cb_parse_num(v, &num, &end)) return 1;      /* a math function: em or % */
+    while (*end == ' ' || *end == '\t') ++end;
+    return *end != '\0';
+}
+
 int cb_interp_weight(const char *v) {
     if (csel_ci_eq(v, "bold") || csel_ci_eq(v, "bolder")) return CSS_WEIGHT_BOLD;
     if (csel_ci_eq(v, "normal") || csel_ci_eq(v, "lighter")) return CSS_WEIGHT_NORMAL;
@@ -221,7 +230,7 @@ int cb_interp_textdeco(const char *v) {
     while (*p != '\0') {
         while (*p == ' ' || *p == '\t') ++p;
         if (*p == '\0') break;
-        char tok[CSS_TOK_MAX];
+        char tok[CSS_VAL_TOK_MAX];
         size_t k = 0;
         while (*p != '\0' && *p != ' ' && *p != '\t' && k + 1 < sizeof tok) tok[k++] = *p++;
         tok[k] = '\0';
@@ -372,7 +381,12 @@ static int count_tracks(const char *s, size_t n) {
  * (a percentage counts as auto), else min px + 1 (so minmax(0,..) is 1). */
 static int track_minmax_min(const char *tok) {
     size_t len = strlen(tok);
-    if (!(len > 7 && cb_starts_with_ci(tok, "minmax(") && tok[len - 1] == ')')) return 0;
+    if (!(len > 7 && cb_starts_with_ci(tok, "minmax(") && tok[len - 1] == ')')) {
+        double off, em, pct;
+        if (math_eval_whole(tok, &off, &em, &pct) == 1 && pct > 0.0 && off != 0.0)
+            return CSS_TMIN_CALC + css_round_clamp(off, -CSS_LEN_MAX, CSS_LEN_MAX);
+        return 0;
+    }
     size_t comma = 0;
     int depth = 0;
     for (size_t k = 7; k + 1 < len; ++k) {
@@ -384,7 +398,7 @@ static int track_minmax_min(const char *tok) {
     size_t a = 7, b = comma;
     while (a < b && (tok[a] == ' ' || tok[a] == '\t')) ++a;
     while (b > a && (tok[b - 1] == ' ' || tok[b - 1] == '\t')) --b;
-    char mn[CSS_TOK_MAX];
+    char mn[CSS_VAL_TOK_MAX];
     if (a >= b || b - a >= sizeof mn) return 0;
     memcpy(mn, tok + a, b - a);
     mn[b - a] = '\0';
@@ -403,7 +417,7 @@ static int col_size_of(const char *tok) {
     if (len > 7 && cb_starts_with_ci(tok, "minmax(") && tok[len - 1] == ')') {
         const char *comma = strrchr(tok, ',');
         if (comma == NULL || strchr(comma, '(') != NULL) return track_size_of(tok);
-        char mx[CSS_TOK_MAX];
+        char mx[CSS_VAL_TOK_MAX];
         size_t n = (size_t)(tok + len - 1 - (comma + 1));
         if (n >= sizeof mx) return 0;
         memcpy(mx, comma + 1, n);
@@ -419,6 +433,9 @@ static int col_size_of(const char *tok) {
     const char *end;
     if (cb_parse_num(tok, &num, &end) && strcmp(end, "%") == 0 && num >= 0.0)
         return CSS_TRACK_PCT + css_round_clamp(num * 10.0, 0, CSS_TRACK_PCT_MAX);
+    double px, em, pct;
+    if (math_eval_whole(tok, &px, &em, &pct) == 1 && pct > 0.0)
+        return CSS_TRACK_PCT + css_round_clamp(pct * 10.0, 0, CSS_TRACK_PCT_MAX);
     return track_size_of(tok);
 }
 
@@ -437,7 +454,7 @@ static int track_size_of(const char *tok) {
             else if (tok[k] == ',' && depth == 0) { comma = k; break; }
         }
         if (comma == 0) return 0;
-        char mx[CSS_TOK_MAX];
+        char mx[CSS_VAL_TOK_MAX];
         size_t a = comma + 1, b = len - 1;
         while (a < b && (tok[a] == ' ' || tok[a] == '\t')) ++a;
         while (b > a && (tok[b - 1] == ' ' || tok[b - 1] == '\t')) --b;
@@ -470,7 +487,7 @@ static int count_one_repeat(const char *s, size_t tokstart, size_t toklen,
     size_t ca = inner_a, cb = comma;
     while (ca < cb && (s[ca] == ' ' || s[ca] == '\t')) ++ca;
     while (cb > ca && (s[cb - 1] == ' ' || s[cb - 1] == '\t')) --cb;
-    char cbuf[CSS_TOK_MAX];
+    char cbuf[CSS_VAL_TOK_MAX];
     size_t clen = cb - ca;
     if (clen == 0 || clen >= sizeof cbuf) return -1;
     memcpy(cbuf, s + ca, clen);
@@ -536,7 +553,7 @@ static int walk_tracks(const char *s, size_t n, int *sizes, int *mins, int szcap
             total += rc;
         } else {
             if (sizes != NULL && *pos < szcap) {
-                char tok[CSS_TOK_MAX];
+                char tok[CSS_VAL_TOK_MAX];
                 if (toklen < sizeof tok) {
                     memcpy(tok, s + start, toklen);
                     tok[toklen] = '\0';
@@ -553,6 +570,18 @@ static int walk_tracks(const char *s, size_t n, int *sizes, int *mins, int szcap
         if (total > (int)CSS_GRID_COLS_MAX) total = (int)CSS_GRID_COLS_MAX;
     }
     return total;
+}
+
+/* grid-auto-columns: one track, the size of every implicit column. A list of several is not
+ * representable and stays a visible drop. */
+int cb_expand_grid_auto_cols(const char *v, css_decl *dst, int cap) {
+    int size = 0, min = 0, pos = 0;
+    if (cap < 2 || walk_tracks(v, strlen(v), &size, &min, 1, &pos) != 1) return 0;
+    if (size == 0 && min == 0 && !csel_ci_eq(v, "auto")) return 0;
+    memset(dst, 0, 2 * sizeof dst[0]);
+    dst[0].prop = P_GRID_AUTO_COL;     dst[0].ival = size;
+    dst[1].prop = P_GRID_AUTO_COL_MIN; dst[1].ival = min;
+    return 2;
 }
 
 /* grid-template-columns / -rows: track count via count_tracks (repeat()/minmax()
@@ -586,8 +615,8 @@ static int track_min_of(const char *tok) {
         size_t a = 7, b = comma;
         while (a < b && (tok[a] == ' ' || tok[a] == '\t')) ++a;
         while (b > a && (tok[b - 1] == ' ' || tok[b - 1] == '\t')) --b;
-        if (a >= b || b - a >= CSS_TOK_MAX) return 0;
-        char mn[CSS_TOK_MAX];
+        if (a >= b || b - a >= CSS_VAL_TOK_MAX) return 0;
+        char mn[CSS_VAL_TOK_MAX];
         memcpy(mn, tok + a, b - a);
         mn[b - a] = '\0';
         /* NOTE: mn dies at scope end; resolve before leaving. */
@@ -667,8 +696,8 @@ static int expand_auto_fill(const char *val, css_decl *dst, int cap) {
             else if ((val[k] == ' ' || val[k] == '\t') && d3 == 0) return 0;
         }
     }
-    if (pa >= pb || pb - pa >= CSS_TOK_MAX) return 0;
-    char pat[CSS_TOK_MAX];
+    if (pa >= pb || pb - pa >= CSS_VAL_TOK_MAX) return 0;
+    char pat[CSS_VAL_TOK_MAX];
     memcpy(pat, val + pa, pb - pa);
     pat[pb - pa] = '\0';
     int minw = track_min_of(pat);
@@ -776,7 +805,7 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap) {
  * plain numbers or px/em/rem/vw/vh/vmin/vmax lengths -- the same units interp_len
  * itself accepts (no %: this engine has no containing block to resolve it
  * against, so calc() cannot reach further than interp_len already can). Bounded:
- * the whole expression already lives inside one CSS_TOK_MAX (64-byte) token,
+ * the whole expression already lives inside one CSS_VAL_TOK_MAX token,
  * and CSS_CALC_MAX_DEPTH additionally caps parenthesis nesting -- never unbounded
  * recursion. Dimensionally checked like real calc(): +/- require both sides to be
  * the same "shape" (both lengths, or both bare numbers); * requires at least one
@@ -785,7 +814,7 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap) {
 #define CSS_CALC_MAX_DEPTH 8
 
 /* Max arguments of one min()/max() call (clamp() takes exactly three). More fail
- * the declaration (anti-DoS; the whole value already fits one CSS_TOK_MAX token). */
+ * the declaration (anti-DoS; the whole value already fits one CSS_VAL_TOK_MAX token). */
 #define CSS_MATHFN_MAX_ARGS 8
 
 /* A calc() term: its value at the parse context PLUS its derivative with
@@ -1242,13 +1271,13 @@ int cb_clip_inset(const char *val, int px[4], int pm[4]) {
     for (const char *q = p; q + 5 <= close; ++q)
         if (strncmp(q, "round", 5) == 0 && (q == p || q[-1] == ' ')) { round_kw = q; break; }
     size_t len = (size_t)((round_kw != NULL ? round_kw : close) - p);
-    char body[CSS_TOK_MAX * 4];
+    char body[CSS_VAL_TOK_MAX * 4];
     if (len >= sizeof body) return 0;
     memcpy(body, p, len);
     body[len] = '\0';
     int ipx[4], ipm[4], n = 0;
     const char *cur = body;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     while (cb_next_ws_token(&cur, tok, sizeof tok)) {
         if (n == 4) return 0;
         if (!cb_interp_lp(tok, 0, 1, &ipx[n], &ipm[n])) return 0;
@@ -1396,7 +1425,7 @@ int cb_emit_len(css_decl *dst, int cap, int slot, const char *val,
              * other length rather than a second parser. */
             size_t vn = strlen(val);
             if (vn > 13u && val[vn - 1] == ')') {
-                char inner[CSS_TOK_MAX];
+                char inner[CSS_VAL_TOK_MAX];
                 if (cb_copy_trim(val, 12, vn - 1, inner, sizeof inner) != (size_t)-1 &&
                     inner[0] != '\0')
                     return cb_emit_len(dst, cap, slot, inner, AUTO_REJECT, allow_neg);
@@ -1474,7 +1503,7 @@ int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg,
                        css_decl *dst, int cap) {
     int px[4], pm[4], em[4], lh[4], nv = 0;
     const char *p = val;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     int accepts_pct = pct_slot_of(slot_top) >= 0;
     while (nv < 4 && cb_next_ws_token(&p, tok, sizeof tok)) {
         int o, q;
@@ -1487,7 +1516,7 @@ int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg,
     }
     if (nv == 0) return 0;
     {
-        char extra[CSS_TOK_MAX];
+        char extra[CSS_VAL_TOK_MAX];
         if (cb_next_ws_token(&p, extra, sizeof extra)) return 0;
     }
     /* CSS shorthand order: all / "v h" / "t h b" / "t r b l". */
@@ -1521,10 +1550,10 @@ int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg,
  * Fail closed on zero, more than two, or any uninterpretable token. */
 int cb_expand_box2(const char *val, int slot_start, int slot_end,
                        int allow_auto, int allow_neg, css_decl *dst, int cap) {
-    char toks[2][CSS_TOK_MAX];
+    char toks[2][CSS_VAL_TOK_MAX];
     int nv = 0;
     const char *p = val;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     while (nv < 2 && cb_next_ws_token(&p, tok, sizeof tok)) {
         memcpy(toks[nv], tok, sizeof tok);
         ++nv;

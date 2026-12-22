@@ -31,7 +31,7 @@ int is_block_tag(lxb_tag_id_t t) {
         case LXB_TAG_FOOTER: case LXB_TAG_NAV: case LXB_TAG_MAIN:
         case LXB_TAG_ASIDE: case LXB_TAG_BLOCKQUOTE: case LXB_TAG_PRE:
         case LXB_TAG_TABLE: case LXB_TAG_TR: case LXB_TAG_FIGURE:
-        case LXB_TAG_FORM: case LXB_TAG_FIELDSET:         case LXB_TAG_DL:
+        case LXB_TAG_FORM: case LXB_TAG_FIELDSET: case LXB_TAG_LEGEND:         case LXB_TAG_DL:
         case LXB_TAG_DT: case LXB_TAG_DD:
         case LXB_TAG_MENU: case LXB_TAG_HR:
         case LXB_TAG_DETAILS: case LXB_TAG_SUMMARY:
@@ -195,7 +195,7 @@ static int is_skipped_tag(lxb_tag_id_t t) {
      * is NOT here: its content is laid out like any box's (HTML Rendering 15.5.3).
      * NOSCRIPT is handled separately (in_skipped_subtree): its fallback content is
      * shown when JS is disabled and hidden when JS runs.
-     * PROGRESS/METER/LEGEND content is captured as attributes/text and emitted
+     * PROGRESS/METER content is captured as attributes/text and emitted
      * as PV_INPUT runs with their respective types.
      * VIDEO/AUDIO children are fallback content for browsers WITHOUT media
      * support; this browser renders the media element itself (PV_VIDEO run),
@@ -206,7 +206,7 @@ static int is_skipped_tag(lxb_tag_id_t t) {
     return t == LXB_TAG_SCRIPT || t == LXB_TAG_STYLE || t == LXB_TAG_HEAD
         || t == LXB_TAG_TITLE
         || t == LXB_TAG_TEXTAREA || t == LXB_TAG_SELECT
-        || t == LXB_TAG_PROGRESS || t == LXB_TAG_METER || t == LXB_TAG_LEGEND
+        || t == LXB_TAG_PROGRESS || t == LXB_TAG_METER
         || t == LXB_TAG_VIDEO || t == LXB_TAG_AUDIO || t == LXB_TAG_SVG;
 }
 
@@ -315,7 +315,7 @@ void pv_text_ext_reset(pv_text_ext *e) {
     e->raise_px = 0.0; e->raise_line = 0; e->raise_done = 0;
     e->rel_dx = 0; e->rel_dy = 0; e->rel_done = 0;
     e->opacity = -1; e->valign = 0; e->text_indent = PV_LEN_UNSET;
-    e->white_space = 0; e->list_style = 0; e->text_balance = -1;
+    e->white_space = 0; e->list_style = 0; e->text_balance = -1; e->user_select = CSS_US_UNSET;
     e->text_overflow = 0; e->word_break = 0;
     e->visibility = 0;
     e->text_decoration_color = -1;
@@ -365,6 +365,7 @@ void pv_text_ext_merge(pv_text_ext *e, const css_style *cs) {
         e->text_indent = cs->text_indent;
     if (e->white_space == 0 && cs->white_space != CSS_WS_UNSET) e->white_space = cs->white_space;
     if (e->text_balance < 0 && cs->text_balance >= 0) e->text_balance = cs->text_balance;
+    if (e->user_select == CSS_US_UNSET && cs->user_select != CSS_US_AUTO) e->user_select = cs->user_select;
     if (e->list_style == 0 && cs->list_style != CSS_LS_UNSET) e->list_style = cs->list_style;
     if (e->text_overflow == 0 && cs->text_overflow != CSS_TO_UNSET)
         e->text_overflow = cs->text_overflow;
@@ -530,6 +531,7 @@ void ua_field_background(pv_box_def *d, int frame_cleared, int ua_color) {
 }
 
 int css_has_boxdeco(const css_style *cs) {
+    if (cs->legend != 0) return 1;
     /* A ZERO-valued edge is not decoration: `padding: 0` / `border: 0` (the
      * universal reset half the web ships) paints nothing and insets nothing, and
      * registering a box for it makes the painter flush lines at every element
@@ -592,7 +594,7 @@ int css_has_boxdeco(const css_style *cs) {
            cs->pct[CSS_PCT_MARGIN_LEFT] != 0 || cs->pct[CSS_PCT_MARGIN_RIGHT] != 0 ||
            /* Author vertical dimensions or aspect-ratio alone make the box worth
             * tracking (the painter needs them at open_box). */
-           cs->height > 0 || cs->min_height > 0 || cs->max_height > 0 ||
+           cs->height > 0 || cs->min_height > 0 || cs->max_height >= 0 ||
            (cs->aspect_num > 0 && cs->aspect_den > 0) ||
            /* min-width alone too: a div with only `min-width:Npx` is a paintable
             * floor; the painter needs the box entry to honour it. */
@@ -875,14 +877,22 @@ static int box_reg_grow(pv_box_reg *r) {
     return 0;
 }
 
+/* The id registered under key, or -1. An index that lost an entry to OOM is not trusted. */
+static int box_reg_find(const pv_box_reg *r, const lxb_dom_node_t *key) {
+    int id = -1;
+    if (r->index.n == r->count) return pv_ptrmap_get(&r->index, key, &id) ? id : -1;
+    for (size_t i = 0; i < r->count; ++i)
+        if (r->node[i] == key) return (int)i;
+    return -1;
+}
+
 int box_reg_has(const pv_box_reg *r, const lxb_dom_node_t *node) {
-    for (size_t i = r->count; i-- > 0; )
-        if (r->node[i] == node) return 1;
-    return 0;
+    return box_reg_find(r, node) >= 0;
 }
 
 void box_reg_free(pv_box_reg *r) {
     free(r->node); free(r->def);
+    pv_ptrmap_free(&r->index);
     r->node = NULL; r->def = NULL;
     r->count = r->cap = 0;
 }
@@ -894,7 +904,7 @@ static int border_side_off(int style) {
 /* Fills *d (decoration + hbox + bg; parent_id defaults to -1) from a resolved style.
  * Padding unset -> 0 (geometry default); the rest keep the css module's sentinels
  * (PV_LEN_UNSET width/radius/outline width, -1 colors, 0 the rest). */
-static void boxdef_from_style(pv_box_def *d, const css_style *cs) {
+void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     d->parent_id = -1;
     d->node_id = DOM_NODE_NONE;
     pv_box_info hb = { .mt = PV_LEN_UNSET, .mb = PV_LEN_UNSET, .ua = BX_UA_NONE };
@@ -924,6 +934,8 @@ static void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     d->bg_clip = (cs->bg_clip == CSS_BGC_PADDING_BOX || cs->bg_clip == CSS_BGC_CONTENT_BOX) ? cs->bg_clip : 0;
     d->oof_inline = 0;
     d->vcenter = 0;
+    d->valign = (cs->valign_shift == CSS_LEN_UNSET) ? (int)cs->valign
+              : PV_VALIGN_LEN(css_round_clamp((double)cs->valign_shift, -PV_VALIGN_LEN_MAX, PV_VALIGN_LEN_MAX));
     d->holds_floats = 0;
     d->clear = (cs->clear == CSS_CLEAR_NONE) ? CSS_CLEAR_UNSET : cs->clear;
     d->box_sizing = cs->box_sizing;
@@ -1015,7 +1027,10 @@ static void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     d->box_h = (!h_intrinsic && cs->height > 0) ? cs->height : 0;
     d->box_h_set = (!h_intrinsic && cs->height != CSS_LEN_UNSET) ? 1 : 0;
     d->box_min_h = (cs->min_height > 0) ? cs->min_height : 0;
+    d->box_min_h_set = (cs->min_height >= 0 && !CSS_LEN_IS_INTRINSIC(cs->min_height)) ? 1 : 0;
     d->box_max_h = (cs->max_height > 0) ? cs->max_height : 0;
+    d->legend = cs->legend;
+    d->box_max_h_zero = cs->max_height == 0 && cs->pct[CSS_PCT_MAX_HEIGHT] == 0;
     d->box_min_w = (cs->min_width > 0) ? cs->min_width : 0;
     d->box_min_w_set = ((cs->min_width >= 0 && !CSS_LEN_IS_INTRINSIC(cs->min_width)) ||
                         cs->pct[CSS_PCT_MIN_WIDTH] > 0) ? 1 : 0;
@@ -1157,11 +1172,12 @@ static void boxdef_from_style(pv_box_def *d, const css_style *cs) {
  * the theme's body size instead. */
 int box_reg_id(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
                       double font_px) {
-    for (size_t i = 0; i < r->count; ++i)
-        if (r->node[i] == node) return (int)i;
+    int seen = box_reg_find(r, node);
+    if (seen >= 0) return seen;
     if (r->count == r->cap && box_reg_grow(r) != 0) return -1;
     size_t id = r->count++;
     r->node[id] = node;
+    pv_ptrmap_put(&r->index, node, (int)id);
     boxdef_from_style(&r->def[id], cs);
     /* The user-agent identity of the element behind the box, so the painter can ask
      * bx_block_ua_box for the margin the UA sheet gives it when the author declares
@@ -1191,15 +1207,13 @@ static void pseudo_text_to_run(pv_box_reg *r, const lxb_dom_node_t *el, int whic
     r->def[id].content_str[0] = '\0';
     r->def[id].content_before_str[0] = '\0';
     r->def[id].content_after_str[0] = '\0';
-    for (size_t i = 0; i < r->count; ++i) {
-        if (r->node[i] != el) continue;
-        if (which == CSS_PSEUDO_AFTER) {
-            r->def[i].content_after_str[0] = '\0';
-        } else {
-            r->def[i].content_str[0] = '\0';
-            r->def[i].content_before_str[0] = '\0';
-        }
-        break;
+    int own = box_reg_find(r, el);
+    if (own < 0) return;
+    if (which == CSS_PSEUDO_AFTER) {
+        r->def[own].content_after_str[0] = '\0';
+    } else {
+        r->def[own].content_str[0] = '\0';
+        r->def[own].content_before_str[0] = '\0';
     }
 }
 
@@ -1208,11 +1222,12 @@ int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
     uintptr_t k = (uintptr_t)el;
     if (el == NULL || (k & 3u) != 0) return -1;
     const lxb_dom_node_t *key = (const lxb_dom_node_t *)(k | (uintptr_t)which);
-    for (size_t i = 0; i < r->count; ++i)
-        if (r->node[i] == key) return (int)i;
+    int seen = box_reg_find(r, key);
+    if (seen >= 0) return seen;
     if (r->count == r->cap && box_reg_grow(r) != 0) return -1;
     size_t id = r->count++;
     r->node[id] = key;
+    pv_ptrmap_put(&r->index, key, (int)id);
     boxdef_from_style(&r->def[id], ps);
     r->def[id].parent_id = parent;
     r->def[id].ua_tag = (int)BX_UA_NONE;
@@ -1268,4 +1283,17 @@ void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, co
         }
     }
     pv_ptrmap_free(&boxed);
+}
+
+char *pv_lift_style(void *refs, const char *style, size_t len, size_t *outlen) {
+    return dr_lift((dr_table *)refs, style, len, outlen);
+}
+
+void pv_keep_data(pv_view *v, const dr_table *refs, const pv_box_def *d) {
+    if (refs->n == 0) return;
+    const char *u[3] = { d->bg_image_url, d->bg_image_url2, d->mask_url };
+    for (int i = 0; i < 3; ++i) {
+        const char *data = dr_find(refs, u[i]);
+        if (data != NULL && dr_find(&v->data, u[i]) == NULL) (void)dr_add(&v->data, data, strlen(data));
+    }
 }

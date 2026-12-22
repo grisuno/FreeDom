@@ -107,7 +107,7 @@ Used to tell "unsupported unit" apart from "not a length".
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`cl_is_length_unit`](#cl_is_length_unit) (include/css_length.h:253).
+> **Inherited:** Documentation from [`cl_is_length_unit`](#cl_is_length_unit) (include/css_length.h:258).
 
 *Calls:* [`cl_ctx_initial`](#cl_ctx_initial), [`cl_unit_scale`](#cl_unit_scale)
 
@@ -194,7 +194,7 @@ decimal separator is ',' cannot truncate "1.5px" to 1px.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`cl_number`](#cl_number) (include/css_length.h:237).
+> **Inherited:** Documentation from [`cl_number`](#cl_number) (include/css_length.h:242).
 
 ---
 
@@ -202,7 +202,7 @@ decimal separator is ',' cannot truncate "1.5px" to 1px.
 
 ### `cl_resolve`
 
-`function` | [src/css_length.c:377](../../src/css_length.c#L377)
+`function` | [src/css_length.c:383](../../src/css_length.c#L383)
 
 ```c
 cl_status cl_resolve(const char *value, const cl_ctx *ctx, double *out_px)
@@ -226,7 +226,7 @@ cl_status cl_resolve(const char *value, const cl_ctx *ctx, double *out_px)
 
 ### `cl_resolve_lp`
 
-`function` | [src/css_length.c:391](../../src/css_length.c#L391)
+`function` | [src/css_length.c:397](../../src/css_length.c#L397)
 
 ```c
 cl_status cl_resolve_lp(const char *value, const cl_ctx *ctx, cl_lp *out)
@@ -250,7 +250,7 @@ cl_status cl_resolve_lp(const char *value, const cl_ctx *ctx, cl_lp *out)
 
 ### `cl_lp_used`
 
-`function` | [src/css_length.c:395](../../src/css_length.c#L395)
+`function` | [src/css_length.c:401](../../src/css_length.c#L401)
 
 ```c
 double cl_lp_used(cl_lp lp, double basis)
@@ -271,7 +271,7 @@ double cl_lp_used(cl_lp lp, double basis)
 
 ### `cl_cq_rewrite`
 
-`function` | [src/css_length.c:509](../../src/css_length.c#L509)
+`function` | [src/css_length.c:515](../../src/css_length.c#L515)
 
 ```c
 size_t cl_cq_rewrite(const char *s, double w, double h, double fw, double fh, char *out, size_t cap)
@@ -295,7 +295,7 @@ Rewrites every <number>cqw/cqh/cqi/cqb/cqmin/cqmax dimension of s into px agains
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`cl_cq_rewrite`](#cl_cq_rewrite) (include/css_length.h:275).
+> **Inherited:** Documentation from [`cl_cq_rewrite`](#cl_cq_rewrite) (include/css_length.h:280).
 
 ---
 
@@ -303,7 +303,7 @@ Rewrites every <number>cqw/cqh/cqi/cqb/cqmin/cqmax dimension of s into px agains
 
 ### `cl_has_cq_units`
 
-`function` | [src/css_length.c:518](../../src/css_length.c#L518)
+`function` | [src/css_length.c:524](../../src/css_length.c#L524)
 
 ```c
 int cl_has_cq_units(const char *s)
@@ -319,7 +319,7 @@ int cl_has_cq_units(const char *s)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`cl_has_cq_units`](#cl_has_cq_units) (include/css_length.h:279).
+> **Inherited:** Documentation from [`cl_has_cq_units`](#cl_has_cq_units) (include/css_length.h:284).
 
 ---
 
@@ -345,7 +345,7 @@ Every other absolute unit is a fraction of an inch, so all of them derive from t
 
 ### `CQ_PUT`
 
-`macro` | [src/css_length.c:455](../../src/css_length.c#L455)
+`macro` | [src/css_length.c:461](../../src/css_length.c#L461)
 
 ```c
 #define CQ_PUT(c)

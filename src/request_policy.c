@@ -243,3 +243,36 @@ int rp_sanitize_request_headers(const char *raw, char *out, size_t cap) {
     return kept;
 }
 
+
+void rp_headers_drop(char *lines, const char *name) {
+    if (lines == NULL || name == NULL) return;
+    char *w = lines;
+    for (const char *p = lines; *p != '\0';) {
+        size_t l = strcspn(p, "\n");
+        size_t whole = l + (p[l] == '\n');
+        const char *colon = memchr(p, ':', l);
+        if (colon == NULL || !hdr_name_ieq(p, (size_t)(colon - p), name)) {
+            memmove(w, p, whole);
+            w += whole;
+        }
+        p += whole;
+    }
+    *w = '\0';
+}
+
+int rp_method_ok(const char *m) {
+    static const char *const never[] = { "connect", "trace", "track" };
+    size_t n = m != NULL ? strlen(m) : 0;
+    if (n == 0 || n > RP_METHOD_MAX) return 0;
+    for (size_t i = 0; i < n; ++i)
+        if (!hdr_token_char((unsigned char)m[i])) return 0;
+    for (size_t i = 0; i < sizeof never / sizeof never[0]; ++i)
+        if (hdr_name_ieq(m, n, never[i])) return 0;
+    return 1;
+}
+
+int rp_redirect_to_get(long code, const char *method) {
+    if (method == NULL || strcmp(method, "GET") == 0 || strcmp(method, "HEAD") == 0) return 0;
+    if (code == 303) return 1;
+    return (code == 301 || code == 302) && strcmp(method, "POST") == 0;
+}

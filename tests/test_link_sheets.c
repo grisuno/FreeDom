@@ -100,11 +100,34 @@ static void test_kinds_failures_bounds(void **state) {
     lks_free(NULL);
 }
 
+static void test_source_and_replace(void **state) {
+    (void)state;
+    lks_set *s = lks_new();
+    lks_item p = { 3, LKS_SHEET, "https://h/a.css", NULL, 0 };
+    assert_int_equal(lks_sync(s, &p, 1), 0);
+    uint32_t id = lks_take_new(s)->id;
+    assert_int_equal(lks_keep_source(s, id, "a", 1), -1);     /* not loaded yet */
+    assert_int_equal(lks_replace(s, id, "a", 1), -1);
+    assert_int_equal(lks_deliver(s, id, "expanded", 8), 0);
+    assert_int_equal(lks_keep_source(s, id, "own", 3), 0);
+    assert_string_equal(lks_at(s, 0)->src, "own");
+    assert_string_equal(lks_at(s, 0)->text, "expanded");
+    assert_int_equal(lks_replace(s, id, "", 0), 0);
+    assert_false(lks_applies(lks_at(s, 0)));
+    assert_int_equal(lks_sync(s, &p, 1), 0);                  /* the same link keeps its source */
+    assert_string_equal(lks_at(s, 0)->src, "own");
+    assert_int_equal(lks_keep_source(s, id, NULL, 0), 0);
+    assert_null(lks_at(s, 0)->src);
+    assert_int_equal(lks_replace(s, id + 9, "x", 1), -1);
+    lks_free(s);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_classify),
         cmocka_unit_test(test_tree_order_and_stale_reply),
         cmocka_unit_test(test_kinds_failures_bounds),
+        cmocka_unit_test(test_source_and_replace),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

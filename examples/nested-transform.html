@@ -1,0 +1,23 @@
+<!DOCTYPE html><meta charset=utf-8><style>
+body{font:16px sans-serif;margin:10px;width:800px}
+.r{border:1px solid #888;margin:6px;padding:4px}
+.ib{display:inline-block}.rot{transform:rotate(180deg)}.fy{transform:scaleY(-1)}.fx{transform:scaleX(-1)}
+.rtl{direction:rtl;text-align:left}.tr{transform-style:preserve-3d;transform:rotateX(180deg)}
+.wm{writing-mode:vertical-rl;transform:rotate(180deg)}
+</style>
+<div class=r>1 plain <span class="ib rot">rot ib</span> after text</div>
+<div class=r>2 plain <span class="rot">rot inline (no effect)</span> after text</div>
+<div class="r"><div class=rot><div class=rot>3 double rot = upright</div></div></div>
+<div class="r"><div class=fy><span class="ib fy">4 double flip ib = upright</span></div></div>
+<div class="r"><div class=fy><div class=fy>5 double flip block = upright</div></div></div>
+<div class="r" style="display:flex"><div class=rot style="display:flex"><span class=rot>6 flex item double = upright</span></div></div>
+<div class="r rtl">7 rtl https://example.com › path</div>
+<div class="r"><div style="transform:rotate(180deg)"><svg width=20 height=20><path d="M2 5 L10 15 L18 5"/></svg></div>8 text after svg</div>
+<div class="r"><div class=rot style="position:relative"><div style="position:absolute;left:0;top:0" class=rot>9 abs double upright</div>&nbsp;</div></div>
+<div class="r"><bdo dir=rtl>10 bdo</bdo> <span style="unicode-bidi:bidi-override;direction:rtl">override</span> <span style="unicode-bidi:isolate-override;direction:ltr">normal</span></div>
+<div class="r"><div class=tr>11 rotateX180</div></div>
+<div class="r" style="display:flex;flex-direction:column-reverse"><div>12 second</div><div>first</div></div>
+<div class="r"><span class=wm>13 vertical</span></div>
+<div class="r"><div style="rotate:180deg"><div style="rotate:180deg">14 rotate prop upright</div></div></div>
+<div class="r"><div style="scale:1 -1"><div style="scale:1 -1">15 scale prop upright</div></div></div>
+<div class="r"><div style="transform:rotate(180deg)"><div style="transform:matrix(-1,0,0,-1,0,0)">16 matrix upright</div></div></div>

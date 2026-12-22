@@ -21,8 +21,6 @@ flowchart LR
     n_src_prefetch_c__pf_pooled_fetch(["pf_pooled_fetch"])
     n_src_prefetch_c__pf_pool_take(["pf_pool_take"])
     n_src_css_internal_h__emit["css_internal.emit"]
-    n_src_prefetch_c__pf_pool_add(["pf_pool_add"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_import_map_h__im_free["import_map.im_free"]
     n_src_import_map_c__im_parse["import_map.im_parse"]
     n_src_prefetch_c__pf_pool_finish(["pf_pool_finish"])
@@ -31,12 +29,9 @@ flowchart LR
     n_src_prefetch_c__pf_pool_start_page --> n_src_prefetch_c__pf_scan
     n_src_prefetch_c__pf_pooled_fetch --> n_src_prefetch_c__pf_pool_take
     n_src_prefetch_c__pf_scan -.-> n_src_css_internal_h__emit
-    n_src_prefetch_c__pf_pool_add -.-> n_gui_bui_tabs_c__strcmp
-    n_src_prefetch_c__pf_pool_take -.-> n_gui_bui_tabs_c__strcmp
     n_src_prefetch_c__pf_pool_start_page -.-> n_include_import_map_h__im_free
     n_src_prefetch_c__pf_pool_start_page -.-> n_src_import_map_c__im_parse
     n_src_prefetch_c__pf_pool_finish -.-> n_include_import_map_h__im_free
-    n_src_prefetch_c__pf_pooled_fetch -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Structs
@@ -157,8 +152,6 @@ Returns 1 when added, 0 when already known, full, or the pool is not running.
 
 > **Inherited:** Documentation from [`pf_pool_add`](#pf_pool_add) (include/prefetch.h:129).
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
-
 ---
 
 <a id="pf_pool_start"></a>
@@ -216,8 +209,6 @@ On a hit (url matches an unconsumed job) WAITS for that job and MOVES the result
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`pf_pool_take`](#pf_pool_take) (include/prefetch.h:147).
-
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 *Called by:* [`pf_pooled_fetch`](#pf_pooled_fetch)
 
@@ -335,7 +326,7 @@ int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char 
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`pf_pool_take`](#pf_pool_take)
+*Calls:* [`pf_pool_take`](#pf_pool_take)
 
 ---
 

@@ -38,7 +38,7 @@ One collected stylesheet: text plus the URL it was fetched from (the resolution 
 
 **Returns:** `*`
 
-*Called by:* [`elsewhere`](src.freedom.c.md#elsewhere), [`parent`](src.freedom.c.md#parent), [`pgl_css_free`](src.page_load.c.md#pgl_css_free), [`pgl_fonts_free`](src.page_load.c.md#pgl_fonts_free), [`WF_DATA_URL_MAX`](src.webfont_load.c.md#wf_data_url_max)
+*Called by:* [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max), [`elsewhere`](src.freedom.c.md#elsewhere), [`gets`](src.freedom.c.md#gets), [`parent`](src.freedom.c.md#parent), [`pgl_css_free`](src.page_load.c.md#pgl_css_free), [`pgl_fonts_free`](src.page_load.c.md#pgl_fonts_free), [`WF_DATA_URL_MAX`](src.webfont_load.c.md#wf_data_url_max)
 
 ---
 

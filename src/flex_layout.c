@@ -142,8 +142,11 @@ fx_status fx_grid_columns(double avail, size_t ncols, double gap,
 
 int fx_grid_column_count(int flow, int cols, int rows, size_t items) {
     long n = (cols > 0) ? cols : 1;
-    if (flow == 2 && rows <= 0 && items > (size_t)n)
-        n = (items > FX_GRID_COLS_MAX) ? (long)FX_GRID_COLS_MAX : (long)items;
+    if (flow == 2) {
+        size_t per = (rows > 1) ? (size_t)rows : 1;
+        size_t need = items / per + (items % per != 0);
+        if (need > (size_t)n) n = (need > FX_GRID_COLS_MAX) ? (long)FX_GRID_COLS_MAX : (long)need;
+    }
     if (n > (long)FX_GRID_COLS_MAX) n = (long)FX_GRID_COLS_MAX;
     return (int)n;
 }
@@ -365,7 +368,7 @@ fx_status fx_grid_place_span(size_t nitems, size_t ncols, const int *span,
          * Start from current `r,c` (the cursor was advanced past the
          * previous item). If this is a fresh function call r=c=0. */
         int placed = 0;
-        while (!placed && r <= nitems) {
+        while (!placed && r < FX_MAX_ITEMS) {
             /* Ensure occ has an entry for this row. */
             while (nocc <= r) { occ[nocc] = 0; ++nocc; }
             /* Search forward from current column. If c was advanced past

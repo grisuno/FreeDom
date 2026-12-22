@@ -1,10 +1,10 @@
 # `src/css_expand_fx.c`
 
-> Source: [src/css_expand_fx.c:1](../../src/css_expand_fx.c#L1) | language `c` | coverage 42.4% | [API index](../index.md)
+> Source: [src/css_expand_fx.c:1](../../src/css_expand_fx.c#L1) | language `c` | coverage 45.7% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`declaration`](#declaration), [`interp_flex_factor`](#interp_flex_factor), [`interp_flex_basis`](#interp_flex_basis), [`column`](#column), [`expand_flex`](#expand_flex), [`interp_align_kw`](#interp_align_kw), [`interp_flex_direction`](#interp_flex_direction), [`interp_box_orient`](#interp_box_orient), [`interp_flex_line_pack`](#interp_flex_line_pack), [`interp_flex_wrap`](#interp_flex_wrap), [`interp_grid_flow`](#interp_grid_flow), [`copy_trim`](#copy_trim), [`strip_important`](#strip_important), [`var`](#var), [`has_double_dash`](#has_double_dash), [`selector_matches_root`](#selector_matches_root), [`matrix`](#matrix), [`LIST`](#list), [`translate3d`](#translate3d), [`translateX`](#translatex), [`parse_angle_deg`](#parse_angle_deg), [`expand_transform_list`](#expand_transform_list), [`translateZ`](#translatez), [`function`](#function), [`expand_transform_origin`](#expand_transform_origin), [`expand_gap`](#expand_gap), [`shorthand`](#shorthand), [`property`](#property), [`expand_clip_path`](#expand_clip_path), [`font_list_alias`](#font_list_alias), [`writing`](#writing), [`shorthand`](#shorthand)
+- **Functions:** [`declaration`](#declaration), [`interp_flex_factor`](#interp_flex_factor), [`interp_flex_basis`](#interp_flex_basis), [`column`](#column), [`expand_flex`](#expand_flex), [`interp_align_kw`](#interp_align_kw), [`interp_flex_direction`](#interp_flex_direction), [`interp_box_orient`](#interp_box_orient), [`interp_flex_line_pack`](#interp_flex_line_pack), [`interp_flex_wrap`](#interp_flex_wrap), [`interp_grid_flow`](#interp_grid_flow), [`copy_trim`](#copy_trim), [`strip_important`](#strip_important), [`var`](#var), [`has_double_dash`](#has_double_dash), [`selector_matches_root`](#selector_matches_root), [`tr_mul`](#tr_mul), [`matrix`](#matrix), [`tr_decompose`](#tr_decompose), [`LIST`](#list), [`translate3d`](#translate3d), [`translateX`](#translatex), [`parse_angle_deg`](#parse_angle_deg), [`expand_transform_list`](#expand_transform_list), [`translateZ`](#translatez), [`function`](#function), [`expand_transform_origin`](#expand_transform_origin), [`expand_gap`](#expand_gap), [`shorthand`](#shorthand), [`property`](#property), [`expand_clip_path`](#expand_clip_path), [`font_list_alias`](#font_list_alias), [`writing`](#writing), [`shorthand`](#shorthand)
 
 ## Call Graph
 
@@ -19,6 +19,7 @@ flowchart LR
     n_src_css_expand_fx_c__expand_transform_list(["expand_transform_list"])
     n_src_css_expand_fx_c__matrix(["matrix"])
     n_src_css_expand_fx_c__parse_angle_deg(["parse_angle_deg"])
+    n_src_css_expand_fx_c__tr_decompose(["tr_decompose"])
     n_src_css_expand_fx_c__translate3d(["translate3d"])
     n_src_css_expand_fx_c__shorthand(["shorthand"])
     n_src_css_expand_fx_c__interp_align_kw(["interp_align_kw"])
@@ -35,12 +36,12 @@ flowchart LR
     n_src_css_expand_fx_c__interp_box_orient(["interp_box_orient"])
     n_src_css_expand_fx_c__interp_flex_line_pack(["interp_flex_line_pack"])
     n_src_css_expand_fx_c__interp_flex_wrap(["interp_flex_wrap"])
-    n_src_css_expand_fx_c__interp_grid_flow(["interp_grid_flow"])
     n_src_css_expand_fx_c__expand_flex --> n_src_css_expand_fx_c__interp_flex_basis
     n_src_css_expand_fx_c__function --> n_src_css_expand_fx_c__copy_trim
     n_src_css_expand_fx_c__function --> n_src_css_expand_fx_c__expand_transform_list
     n_src_css_expand_fx_c__function --> n_src_css_expand_fx_c__matrix
     n_src_css_expand_fx_c__function --> n_src_css_expand_fx_c__parse_angle_deg
+    n_src_css_expand_fx_c__function --> n_src_css_expand_fx_c__tr_decompose
     n_src_css_expand_fx_c__function --> n_src_css_expand_fx_c__translate3d
     n_src_css_expand_fx_c__shorthand --> n_src_css_expand_fx_c__interp_align_kw
     n_src_css_expand_fx_c__declaration -.-> n_include_css_select_h__csel_ci_eq
@@ -59,7 +60,6 @@ flowchart LR
     n_src_css_expand_fx_c__interp_box_orient -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_expand_fx_c__interp_flex_line_pack -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_expand_fx_c__interp_flex_wrap -.-> n_include_css_select_h__csel_ci_eq
-    n_src_css_expand_fx_c__interp_grid_flow -.-> n_include_css_select_h__csel_ci_eq
 ```
 
 ## Functions
@@ -463,6 +463,32 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
 
 ---
 
+<a id="tr_mul"></a>
+
+### `tr_mul`
+
+`function` | [src/css_expand_fx.c:530](../../src/css_expand_fx.c#L530)
+
+```c
+void tr_mul(double out[6], const double l[6], const double r[6])
+```
+
+Right-multiply 2D affine matrices: out = l * r (r applies first).
+
+Contract: matrices are {a,b,c,d,e,f} with x' = a*x + c*y + e and
+y' = b*x + d*y + f, the layout expand_transform's matrix() branch
+decomposes. Pure arithmetic, no allocation, no I/O.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `out` | `double [6]` |  |  |
+| `l` | `double [6]` |  |  |
+| `r` | `double [6]` |  |  |
+
+---
+
 <a id="matrix"></a>
 
 ### `matrix`
@@ -474,6 +500,43 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
 ```
 
 **Returns:** `* * Contract: the`
+
+*Called by:* [`function`](#function)
+
+---
+
+<a id="tr_decompose"></a>
+
+### `tr_decompose`
+
+`function` | [src/css_expand_fx.c:550](../../src/css_expand_fx.c#L550)
+
+```c
+int tr_decompose(const double m[6], int *tx, int *ty, int *rot, int *sx, int *sy, int *skx)
+```
+
+QR-decompose an affine matrix into whole px/percent/degree slots.
+
+Contract: the matrix() branch's math, shared so the single-function and
+list paths cannot disagree. Skew lands on skx only (the decomposition
+convention: a shear pair has a family of factorizations and this one pins
+sky to zero); skewY inside a multi-function list is therefore approximated
+and documented as such in expand_transform_list. Returns 0 when singular
+(zero first column or zero determinant): the caller falls back or fails.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `m` | `double [6]` |  |  |
+| `tx` | `int *` |  |  |
+| `ty` | `int *` |  |  |
+| `rot` | `int *` |  |  |
+| `sx` | `int *` |  |  |
+| `sy` | `int *` |  |  |
+| `skx` | `int *` |  |  |
+
+**Returns:** `int`
 
 *Called by:* [`function`](#function)
 
@@ -519,7 +582,7 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
 
 ### `translateX`
 
-`function` | [src/css_expand_fx.c:950](../../src/css_expand_fx.c#L950)
+`function` | [src/css_expand_fx.c:959](../../src/css_expand_fx.c#L959)
 
 ```c
 * translateX()/translateY() offsets in px via interp_len (allow_auto=0 -- %, * viewport units and bare non-calc numbers all fail closed, same as any other * box-model length here);
@@ -533,7 +596,7 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
 
 ### `parse_angle_deg`
 
-`function` | [src/css_expand_fx.c:954](../../src/css_expand_fx.c#L954)
+`function` | [src/css_expand_fx.c:963](../../src/css_expand_fx.c#L963)
 
 ```c
 * parse_angle_deg (any of deg/grad/rad/turn, fractional allowed, rounded to * whole degrees);
@@ -557,7 +620,7 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
 
 ### `expand_transform_list`
 
-`function` | [src/css_expand_fx.c:957](../../src/css_expand_fx.c#L957)
+`function` | [src/css_expand_fx.c:966](../../src/css_expand_fx.c#L966)
 
 ```c
 * LISTS compose in order through expand_transform_list (CSS Transforms 1 3);
@@ -579,7 +642,7 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
 
 ### `translateZ`
 
-`function` | [src/css_expand_fx.c:959](../../src/css_expand_fx.c#L959)
+`function` | [src/css_expand_fx.c:968](../../src/css_expand_fx.c#L968)
 
 ```c
 * translateZ(), rotateX(0) and rotateY(0) emit the identity (with the stacking * context Firefox builds);
@@ -593,7 +656,7 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
 
 ### `function`
 
-`function` | [src/css_expand_fx.c:961](../../src/css_expand_fx.c#L961)
+`function` | [src/css_expand_fx.c:970](../../src/css_expand_fx.c#L970)
 
 ```c
 * transform function (perspective/rotate3d/...), or unparseable syntax, * rejects the WHOLE decl...
@@ -607,9 +670,9 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
 
 **Returns:** `* transform`
 
-*Calls:* [`css_style.translate`](include.css.h.md#css_style-translate), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_span_eq`](include.css_select.h.md#csel_span_eq), [`copy_trim`](#copy_trim), [`expand_transform_list`](#expand_transform_list), [`matrix`](#matrix), [`parse_angle_deg`](#parse_angle_deg), [`translate3d`](#translate3d), [`expand_transform`](src.css_internal.h.md#expand_transform), [`interp_lp`](src.css_internal.h.md#interp_lp)
+*Calls:* [`css_style.translate`](include.css.h.md#css_style-translate), [`csel_span_eq`](include.css_select.h.md#csel_span_eq), [`copy_trim`](#copy_trim), [`expand_transform_list`](#expand_transform_list), [`matrix`](#matrix), [`parse_angle_deg`](#parse_angle_deg), [`tr_decompose`](#tr_decompose), [`translate3d`](#translate3d), [`expand_transform_functions`](src.css_internal.h.md#expand_transform_functions), [`interp_lp`](src.css_internal.h.md#interp_lp)
 
-*Called by:* [`fbc_names_expr`](src.fb_cmdline.c.md#fbc_names_expr), [`fbp_expr`](src.fb_panes.c.md#fbp_expr), [`jd_fire_event`](src.js_events.c.md#jd_fire_event), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_windows`](src.js_trusted.c.md#jt_enable_windows), [`SLIT`](src.webext.c.md#slit), [`wx_js_program_ch`](src.webext.c.md#wx_js_program_ch)
+*Called by:* [`fbc_names_expr`](src.fb_cmdline.c.md#fbc_names_expr), [`fbp_expr`](src.fb_panes.c.md#fbp_expr), [`jd_fire_event`](src.js_events.c.md#jd_fire_event), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_windows`](src.js_trusted.c.md#jt_enable_windows), [`SLIT`](src.webext.c.md#slit), [`SLIT`](src.webext.c.md#slit), [`SLIT`](src.webext.c.md#slit), [`wx_js_program_ch`](src.webext.c.md#wx_js_program_ch), [`wx_js_world`](src.webext.c.md#wx_js_world), [`wxs_page_bundle`](src.webext_store.c.md#wxs_page_bundle)
 
 ---
 
@@ -617,7 +680,7 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
 
 ### `expand_transform_origin`
 
-`function` | [src/css_expand_fx.c:1188](../../src/css_expand_fx.c#L1188)
+`function` | [src/css_expand_fx.c:1180](../../src/css_expand_fx.c#L1180)
 
 ```c
 int expand_transform_origin(const char *val, css_decl *dst, int cap)
@@ -645,7 +708,7 @@ One value names the x axis (y = 50% center) unless it is a y-only keyword. Two k
 
 ### `expand_gap`
 
-`function` | [src/css_expand_fx.c:1220](../../src/css_expand_fx.c#L1220)
+`function` | [src/css_expand_fx.c:1212](../../src/css_expand_fx.c#L1212)
 
 ```c
 int expand_gap(const char *val, css_decl *dst, int cap)
@@ -671,7 +734,7 @@ gap / grid-gap (2026-07-10): one value keeps the pre-existing semantics (both ax
 
 ### `shorthand`
 
-`function` | [src/css_expand_fx.c:1244](../../src/css_expand_fx.c#L1244)
+`function` | [src/css_expand_fx.c:1236](../../src/css_expand_fx.c#L1236)
 
 ```c
 * An uninterpretable token drops the whole shorthand (fail closed). */ int expand_place(const cha...
@@ -685,7 +748,7 @@ gap / grid-gap (2026-07-10): one value keeps the pre-existing semantics (both ax
 
 **Returns:** `* An uninterpretable token drops the whole`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`interp_align_kw`](#interp_align_kw), [`expand_place`](src.css_internal.h.md#expand_place), [`interp_justify`](src.css_internal.h.md#interp_justify), [`next_ws_token`](src.css_internal.h.md#next_ws_token)
+*Calls:* [`interp_align_kw`](#interp_align_kw), [`expand_place`](src.css_internal.h.md#expand_place), [`interp_justify`](src.css_internal.h.md#interp_justify), [`next_ws_token`](src.css_internal.h.md#next_ws_token)
 
 ---
 
@@ -693,7 +756,7 @@ gap / grid-gap (2026-07-10): one value keeps the pre-existing semantics (both ax
 
 ### `property`
 
-`function` | [src/css_expand_fx.c:1279](../../src/css_expand_fx.c#L1279)
+`function` | [src/css_expand_fx.c:1271](../../src/css_expand_fx.c#L1271)
 
 ```c
 * error drops the whole property (fail closed). */ int expand_clip(const char *val, css_decl *dst...
@@ -715,7 +778,7 @@ gap / grid-gap (2026-07-10): one value keeps the pre-existing semantics (both ax
 
 ### `expand_clip_path`
 
-`function` | [src/css_expand_fx.c:1323](../../src/css_expand_fx.c#L1323)
+`function` | [src/css_expand_fx.c:1315](../../src/css_expand_fx.c#L1315)
 
 ```c
 int expand_clip_path(const char *val, css_decl *dst, int cap)
@@ -743,7 +806,7 @@ Every basic shape or url() makes the element a STACKING CONTEXT, carried by the 
 
 ### `font_list_alias`
 
-`function` | [src/css_expand_fx.c:1370](../../src/css_expand_fx.c#L1370)
+`function` | [src/css_expand_fx.c:1362](../../src/css_expand_fx.c#L1362)
 
 ```c
 void font_list_alias(const css_sheet *sheet, const char *ls, char *out, size_t cap)
@@ -770,7 +833,7 @@ Truncation keeps whole names only.
 
 ### `writing`
 
-`function` | [src/css_expand_fx.c:1448](../../src/css_expand_fx.c#L1448)
+`function` | [src/css_expand_fx.c:1440](../../src/css_expand_fx.c#L1440)
 
 ```c
 * Wide keywords claim BOTH slots without writing (inheritance then flows, as * the tail does for single-slot properties). */ int expand_fontfamily(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
@@ -793,7 +856,7 @@ Truncation keeps whole names only.
 
 ### `shorthand`
 
-`function` | [src/css_expand_fx.c:1491](../../src/css_expand_fx.c#L1491)
+`function` | [src/css_expand_fx.c:1483](../../src/css_expand_fx.c#L1483)
 
 ```c
 * generic bucket keeps the rest of the shorthand (same net effect as the * font-family longhand dropping an unknown name). */ int expand_font(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)

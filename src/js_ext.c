@@ -202,7 +202,7 @@ void jx_msgs_free(jx_msg *m, size_t n) {
 }
 
 int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len) {
-    if (p == NULL || data == NULL || len > JX_MAX_MSG) return 0;
+    if (p == NULL || data == NULL || len > JX_MAX_DELIVER) return 0;
     uint32_t n = arr_len(p->js, p->listeners);
     int took = 0;
     js_task_begin(p->ctx);

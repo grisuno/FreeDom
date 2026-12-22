@@ -73,10 +73,11 @@ telemetry, mandatory API keys or hidden solver workers.
   engine, so a hostile URL cannot make the parent hang. A background can also open a port to a tab
   (`tabs.connect`). An extension's own pages (its popup and options page) open in a tab from the
   address bar, e.g. `moz-extension://<id>/popup.html`, served only from its package; the toolbar
-  button that opens the popup as a panel is not there yet. See `spec/webext.md` and `spec/ext_background.md`.
+  button shows the extension's own icon, badge and title (uBlock Origin's blocked count, per tab)
+  and opens its popup as a panel. See `spec/webext.md` and `spec/ext_background.md`.
 - **Agent-safe and agent-friendly.** Deterministic headless mode with `--download-png`,
   `--dump-dom`, `--dump-layout` and `--dump-console`, plus an MCP server.
-- **Tested and fuzzed.** 144 CMocka suites, ASan/UBSan, 75+ libFuzzer targets, and
+- **Tested and fuzzed.** 165 CMocka suites, ASan/UBSan, 96 libFuzzer targets, and
   measured parity against Firefox (`make parity`, `make wpt`).
 
 ## Quick start

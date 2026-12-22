@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "dnr_regex.h"
+#include "header_ops.h"
 #include "json_lite.h"
 #include "request_policy.h"
 
@@ -14,7 +15,7 @@
 #define DNR_RULES_FILE ((size_t)(16u * 1024u * 1024u))
 
 /* Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect. */
-typedef enum { ACT_REDIRECT = 1, ACT_UPGRADE = 2, ACT_BLOCK = 3, ACT_ALLOW = 4, ACT_ALLOW_ALL = 5 } act;
+typedef enum { ACT_MODIFY = 0, ACT_REDIRECT = 1, ACT_UPGRADE = 2, ACT_BLOCK = 3, ACT_ALLOW = 4, ACT_ALLOW_ALL = 5 } act;
 
 static int act_rank(int a) { return a == ACT_ALLOW_ALL ? ACT_ALLOW : a; }
 
@@ -30,7 +31,9 @@ typedef struct rule {
     uint32_t types;                /* bit per dnr_type the rule applies to */
     uint32_t methods, xmethods;    /* 0 = no condition */
     size_t   filter;               /* arena offset of the filter body, SIZE_MAX = none */
-    size_t   path;                 /* arena offset of the redirect path, SIZE_MAX = none */
+    size_t   path;                 /* arena offset of the redirect plan (dnr_redirect), SIZE_MAX = none */
+    drd_kind rkind;
+    size_t   hdr[2];               /* arena offsets of its ho_ blocks by ho_side, SIZE_MAX = none */
     uint32_t re;                   /* index in e->rx of its regexFilter, UINT32_MAX = none */
     dlist    req, xreq, init, xinit;
 } rule;
@@ -52,6 +55,7 @@ struct dnr_engine {
     drx   **rx;                    /* compiled regexFilters (spec/dnr_regex.md) */
     size_t  nrx, rxcap;
     int     built;
+    size_t  n_modify;              /* modifyHeaders rules kept */
     int     n_ext;
 };
 
@@ -221,11 +225,35 @@ static int int_field(const jsl_doc *d, int obj, const char *key, int dflt, int *
     return 0;
 }
 
+/* The operations of one side of a modifyHeaders action. One Freedom refuses (ho_allowed) is left
+ * out and the rest stay. 0, or -1 when the list is malformed (Chrome refuses the rule). */
+static int parse_header_ops(dnr_engine *e, const jsl_doc *d, int action, const char *key, ho_side side, rule *r) {
+    int node = jsl_get(d, action, key);
+    if (node < 0) return 0;
+    if (jsl_type_of(d, node) != JSL_ARRAY || jsl_len(d, node) == 0) return -1;
+    char *b = (char *)calloc(HO_BLOCK_MAX, 1);
+    if (b == NULL) return -1;
+    int rc = 0;
+    for (int c = jsl_first(d, node); c >= 0 && rc == 0; c = jsl_next(d, c)) {
+        size_t nl = 0, vl = 0;
+        const char *op = jsl_get_str(d, c, "operation"), *name = jsl_str(d, jsl_get(d, c, "header"), &nl);
+        const char *v = jsl_str(d, jsl_get(d, c, "value"), &vl);
+        char o = op == NULL ? 0 : strcmp(op, "remove") == 0 ? '-' : strcmp(op, "set") == 0 ? '='
+               : strcmp(op, "append") == 0 ? '+' : 0;
+        if (o == 0 || name == NULL || nl == 0 || (o == '-') != (jsl_get(d, c, "value") < 0)) rc = -1;
+        else if (jsl_get(d, c, "regexFilter") < 0) (void)ho_add(b, HO_BLOCK_MAX, side, o, name, nl, v, vl);
+    }
+    if (rc == 0 && b[0] != '\0' && (r->hdr[side] = arena_put(e, b, strlen(b), 0)) == SIZE_MAX) rc = -1;
+    free(b);
+    return rc;
+}
+
 /* Parses one rule into r (its strings/domains appended to e). 0 kept, -1 dropped. */
 static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r) {
     memset(r, 0, sizeof *r);
     r->ext = ext;
     r->filter = r->path = SIZE_MAX;
+    r->hdr[0] = r->hdr[1] = SIZE_MAX;
     r->re = UINT32_MAX;
     if (jsl_type_of(d, obj) != JSL_OBJECT) return -1;
     if (int_field(d, obj, "id", 0, &r->id) != 0 || r->id == 0) return -1;
@@ -239,17 +267,18 @@ static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r
     else if (strcmp(at, "allowAllRequests") == 0) r->action = ACT_ALLOW_ALL;
     else if (strcmp(at, "upgradeScheme") == 0) r->action = ACT_UPGRADE;
     else if (strcmp(at, "redirect") == 0) {
-        int rd = jsl_get(d, a, "redirect");
-        size_t pl = 0;
-        const char *p = jsl_str(d, jsl_get(d, rd, "extensionPath"), &pl);
-        if (p == NULL || pl < 2 || p[0] != '/' || pl - 1 > DNR_MAX_EXT_PATH || !ascii_printable(p, pl)
-            || strstr(p, "..") != NULL || memchr(p, '\\', pl) != NULL)
-            return -1;                                   /* url / transform / regexSubstitution: out of scope */
-        r->action = ACT_REDIRECT;
-        if ((r->path = arena_put(e, p + 1, pl - 1, 0)) == SIZE_MAX) return -1;
+        r->action = ACT_REDIRECT;                        /* its plan needs the regexFilter: parsed last */
+    } else if (strcmp(at, "modifyHeaders") == 0) {
+        r->action = ACT_MODIFY;
+        if (parse_header_ops(e, d, a, "requestHeaders", HO_REQUEST, r) != 0
+            || parse_header_ops(e, d, a, "responseHeaders", HO_RESPONSE, r) != 0
+            || (r->hdr[0] == SIZE_MAX && r->hdr[1] == SIZE_MAX)) return -1;
     } else {
-        return -1;                                       /* modifyHeaders and unknown types */
+        return -1;
     }
+    /* A condition Freedom cannot judge would make the rule apply to more than it says. */
+    if (jsl_get(d, c, "responseHeaders") >= 0 || jsl_get(d, c, "excludedResponseHeaders") >= 0
+        || jsl_get(d, c, "topDomains") >= 0 || jsl_get(d, c, "excludedTopDomains") >= 0) return -1;
     if (jsl_get(d, c, "tabIds") >= 0 || jsl_get(d, c, "excludedTabIds") >= 0) return -1;
     int rxnode = jsl_get(d, c, "regexFilter");
     if (rxnode >= 0 && jsl_get(d, c, "urlFilter") >= 0) return -1;   /* one or the other, as Chrome */
@@ -292,14 +321,23 @@ static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r
     if (!p1 && parse_domains(e, d, c, "domains", &r->init, NULL) != 0) return -1;
     if (parse_domains(e, d, c, "excludedInitiatorDomains", &r->xinit, &p2) != 0) return -1;
     if (!p2 && parse_domains(e, d, c, "excludedDomains", &r->xinit, NULL) != 0) return -1;
-    if (rxnode >= 0) {   /* last: nothing after it can drop the rule and leak the program */
+    drx *re = NULL;
+    if (rxnode >= 0) {
         size_t xl = 0;
         const char *x = jsl_str(d, rxnode, &xl);
-        drx *re = NULL;
+        int groups = r->action == ACT_REDIRECT;
         if (x == NULL || xl == 0 || xl > DNR_MAX_FILTER || !ascii_printable(x, xl) || e->nrx >= DNR_MAX_REGEX_RULES
             || grow((void **)&e->rx, &e->rxcap, e->nrx + 1, sizeof *e->rx, DNR_MAX_REGEX_RULES) != 0
-            || drx_compile(x, xl, r->case_sens, &re) != DRX_OK)
+            || (groups ? drx_compile_groups : drx_compile)(x, xl, r->case_sens, &re) != DRX_OK)
             return -1;
+    }
+    if (r->action == ACT_REDIRECT) {
+        char plan[DRD_MAX_PLAN];
+        int bad = drd_parse(d, jsl_get(d, a, "redirect"), re, &r->rkind, plan, sizeof plan) != 0
+               || (r->rkind == DRD_PATH && strlen(plan) > DNR_MAX_EXT_PATH);
+        if (bad || (r->path = arena_put(e, plan, strlen(plan), 0)) == SIZE_MAX) { drx_free(re); return -1; }
+    }
+    if (re != NULL) {   /* last: nothing after it can drop the rule and leak the program */
         r->re = (uint32_t)e->nrx;
         e->rx[e->nrx++] = re;
     }
@@ -386,9 +424,10 @@ int dnr_finish(dnr_engine *e) {
     hindex_free(&e->by_req);
     hindex_free(&e->by_tok);
     hindex_free(&e->by_init);
-    e->ngeneric = 0;
+    e->ngeneric = e->n_modify = 0;
     for (size_t i = 0; i < e->n; ++i) {
         const rule *r = &e->r[i];
+        e->n_modify += r->action == ACT_MODIFY;
         int rc = 0;
         size_t ts = 0, tl = 0;
         if (r->req.n > 0) {
@@ -495,6 +534,10 @@ int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url
     return r;
 }
 
+#define DNR_MAX_HEADER_RULES 256u   /* modifyHeaders rules that can touch one request */
+
+typedef struct modhits { size_t n; const rule *r[DNR_MAX_HEADER_RULES]; } modhits;
+
 typedef struct ctx {
     const char *url;
     char        host[DNR_HOST_MAX], ihost[DNR_HOST_MAX];
@@ -502,6 +545,7 @@ typedef struct ctx {
     int         first_party;
     dnr_type    type;
     unsigned    method;
+    modhits    *mod;       /* set: collect the modifyHeaders rules, and judge only allow rules */
 } ctx;
 
 static int list_has(const dnr_engine *e, const dlist *l, const char *host) {
@@ -554,6 +598,13 @@ static void consider(best *b, const rule *r) {
 static void eval_rule(const dnr_engine *e, uint32_t i, const ctx *c, best *per_ext, int only_allow_all) {
     const rule *r = &e->r[i];
     if (only_allow_all && r->action != ACT_ALLOW_ALL) return;
+    if (r->action == ACT_MODIFY) {
+        if (c->mod == NULL || c->mod->n >= DNR_MAX_HEADER_RULES || !rule_matches(e, r, c)) return;
+        for (size_t k = 0; k < c->mod->n; ++k) if (c->mod->r[k] == r) return;   /* a token seen twice */
+        c->mod->r[c->mod->n++] = r;
+        return;
+    }
+    if (c->mod != NULL && act_rank(r->action) != ACT_ALLOW) return;
     if (rule_matches(e, r, c)) consider(&per_ext[r->ext], r);
 }
 
@@ -623,6 +674,7 @@ static dnr_result decide(const dnr_engine *e, const dnr_request *req, int slow) 
     memset(&res, 0, sizeof res);
     res.verdict = DNR_PASS;
     res.ext = -1;
+    if (req != NULL && req->to != NULL && req->to_cap > 0) req->to[0] = '\0';
     if (e == NULL || req == NULL || req->url == NULL || e->n == 0 || (!slow && !e->built)) return res;
     if ((unsigned)req->type >= DNR_T_COUNT) return res;
     ctx c;
@@ -641,17 +693,26 @@ static dnr_result decide(const dnr_engine *e, const dnr_request *req, int slow) 
         if (doc[x].set && doc[x].prio >= pe[x].prio) continue;          /* allowAllRequests on the document */
         int a = pe[x].r->action;
         if (a == ACT_BLOCK && block_ext < 0) block_ext = x;
-        if (a == ACT_REDIRECT && redir_ext < 0) redir_ext = x;
+        if (a != ACT_REDIRECT || redir_ext >= 0) continue;
+        const rule *r = pe[x].r;
+        if (r->rkind != DRD_PATH) {
+            if (req->may_send != NULL && !req->may_send(req->may_ctx, x)) continue;
+            if (!drd_apply(r->rkind, e->arena + r->path, r->re != UINT32_MAX ? e->rx[r->re] : NULL, req->url,
+                           req->to, req->to_cap)) continue;
+        }
+        redir_ext = x;
     }
+    if (block_ext >= 0 && req->to != NULL && req->to_cap > 0) req->to[0] = '\0';
     if (block_ext >= 0) {
         res.verdict = DNR_BLOCK;
         res.ext = block_ext;
         res.rule_id = pe[block_ext].r->id;
     } else if (redir_ext >= 0) {
         const rule *r = pe[redir_ext].r;
-        res.verdict = DNR_REDIRECT;
+        res.verdict = r->rkind == DRD_PATH ? DNR_REDIRECT : DNR_REDIRECT_URL;
         res.ext = redir_ext;
         res.rule_id = r->id;
+        if (r->rkind != DRD_PATH) return res;
         size_t l = strlen(e->arena + r->path);
         if (l > DNR_MAX_EXT_PATH) l = DNR_MAX_EXT_PATH;
         memcpy(res.path, e->arena + r->path, l);
@@ -669,11 +730,67 @@ size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t
     if (e == NULL || out == NULL) return 0;
     for (size_t i = 0; i < e->n && k < cap; ++i) {
         const rule *r = &e->r[i];
-        if (r->ext != ext || r->action != ACT_REDIRECT) continue;
+        if (r->ext != ext || r->action != ACT_REDIRECT || r->rkind != DRD_PATH) continue;
         const char *p = e->arena + r->path;
         int seen = 0;
         for (size_t j = 0; j < k && !seen; ++j) seen = (strcmp(out[j], p) == 0);
         if (!seen) out[k++] = p;
     }
     return k;
+}
+
+static int mod_cmp(const void *a, const void *b) {
+    const rule *x = *(const rule *const *)a, *y = *(const rule *const *)b;
+    if (x->ext != y->ext) return x->ext < y->ext ? -1 : 1;
+    if (x->priority != y->priority) return x->priority > y->priority ? -1 : 1;
+    return (x > y) - (x < y);
+}
+
+static size_t header_ops(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx,
+                         char *out, size_t cap, int slow) {
+    if (out == NULL || cap == 0) return 0;
+    out[0] = '\0';
+    if (e == NULL || req == NULL || req->url == NULL || e->n == 0 || (!slow && (!e->built || e->n_modify == 0))
+        || (unsigned)req->type >= DNR_T_COUNT) return 0;
+    ctx c;
+    if (ctx_init(&c, req->url, req->initiator, req->type, req->method) != 0) return 0;
+    modhits m;
+    m.n = 0;
+    c.mod = &m;
+    best pe[DNR_MAX_EXTS], doc[DNR_MAX_EXTS];
+    memset(pe, 0, sizeof pe);
+    memset(doc, 0, sizeof doc);
+    collect(e, &c, pe, 0, slow);
+    if (m.n == 0) return 0;
+    if (req->initiator != NULL && req->type != DNR_T_MAIN_FRAME) {
+        ctx dc;
+        if (ctx_init(&dc, req->initiator, NULL, DNR_T_MAIN_FRAME, "GET") == 0) collect(e, &dc, doc, 1, slow);
+    }
+    if (m.n > 1) qsort(m.r, m.n, sizeof *m.r, mod_cmp);
+    char *one = (char *)malloc(HO_BLOCK_MAX);      /* what the current extension does, by itself */
+    if (one == NULL) return 0;
+    for (size_t i = 0; i < m.n;) {
+        int x = m.r[i]->ext, may = ok == NULL || ok(ok_ctx, x);
+        one[0] = '\0';
+        for (; i < m.n && m.r[i]->ext == x; ++i) {
+            const rule *r = m.r[i];
+            if (!may || r->hdr[response] == SIZE_MAX || (pe[x].set && pe[x].prio >= r->priority)
+                || (doc[x].set && doc[x].prio >= r->priority)) continue;
+            ho_merge(one, HO_BLOCK_MAX, e->arena + r->hdr[response], 1);
+        }
+        /* Another extension's headers are its own: nothing is appended to them. */
+        ho_merge(out, cap, one, 0);
+    }
+    free(one);
+    return strlen(out);
+}
+
+size_t dnr_header_ops(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx,
+                      char *out, size_t cap) {
+    return header_ops(e, req, response != 0, ok, ok_ctx, out, cap, 0);
+}
+
+size_t dnr_header_ops_slow(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx,
+                           char *out, size_t cap) {
+    return header_ops(e, req, response != 0, ok, ok_ctx, out, cap, 1);
 }

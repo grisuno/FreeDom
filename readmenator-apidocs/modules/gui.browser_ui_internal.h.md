@@ -63,7 +63,7 @@ typedef struct ui_theme
 
 ### `bui_chrome_view`
 
-`struct` | [gui/browser_ui_internal.h:132](../../gui/browser_ui_internal.h#L132)
+`struct` | [gui/browser_ui_internal.h:133](../../gui/browser_ui_internal.h#L133)
 
 ```c
 typedef struct bui_chrome_view
@@ -79,7 +79,7 @@ Borrowed.
 
 ### `bui_find_view`
 
-`struct` | [gui/browser_ui_internal.h:153](../../gui/browser_ui_internal.h#L153)
+`struct` | [gui/browser_ui_internal.h:160](../../gui/browser_ui_internal.h#L160)
 
 ```c
 typedef struct bui_find_view
@@ -93,7 +93,7 @@ The find bar (spec/find_text.md).
 
 ### `bui_menu_view`
 
-`struct` | [gui/browser_ui_internal.h:204](../../gui/browser_ui_internal.h#L204)
+`struct` | [gui/browser_ui_internal.h:211](../../gui/browser_ui_internal.h#L211)
 
 ```c
 typedef struct bui_menu_view
@@ -107,7 +107,7 @@ typedef struct bui_menu_view
 
 ### `ui_theme_mode`
 
-`enum` | [gui/browser_ui_internal.h:107](../../gui/browser_ui_internal.h#L107)
+`enum` | [gui/browser_ui_internal.h:108](../../gui/browser_ui_internal.h#L108)
 
 ```c
 typedef enum ui_theme_mode
@@ -156,7 +156,7 @@ typedef struct ui_theme { double body_font;
 
 ### `set_rgb`
 
-`function` | [gui/browser_ui_internal.h:120](../../gui/browser_ui_internal.h#L120)
+`function` | [gui/browser_ui_internal.h:121](../../gui/browser_ui_internal.h#L121)
 
 ```c
 void set_rgb(cairo_t *cr, ui_rgb c);
@@ -179,7 +179,7 @@ void set_rgb(cairo_t *cr, ui_rgb c);
 
 ### `bui_paint_findbar`
 
-`function` | [gui/browser_ui_internal.h:166](../../gui/browser_ui_internal.h#L166)
+`function` | [gui/browser_ui_internal.h:173](../../gui/browser_ui_internal.h#L173)
 
 ```c
 void bui_paint_findbar(cairo_t *cr, const bui_find_view *v);
@@ -198,7 +198,7 @@ void bui_paint_findbar(cairo_t *cr, const bui_find_view *v);
 
 ### `bui_chrome_font`
 
-`function` | [gui/browser_ui_internal.h:168](../../gui/browser_ui_internal.h#L168)
+`function` | [gui/browser_ui_internal.h:175](../../gui/browser_ui_internal.h#L175)
 
 ```c
 void bui_chrome_font(cairo_t *cr, double size);
@@ -219,7 +219,7 @@ void bui_chrome_font(cairo_t *cr, double size);
 
 ### `bui_paint_chrome`
 
-`function` | [gui/browser_ui_internal.h:170](../../gui/browser_ui_internal.h#L170)
+`function` | [gui/browser_ui_internal.h:177](../../gui/browser_ui_internal.h#L177)
 
 ```c
 void bui_paint_chrome(cairo_t *cr, const bui_chrome_view *v);
@@ -240,7 +240,7 @@ Paints both chrome rows.
 
 ### `bui_url_text_x`
 
-`function` | [gui/browser_ui_internal.h:173](../../gui/browser_ui_internal.h#L173)
+`function` | [gui/browser_ui_internal.h:180](../../gui/browser_ui_internal.h#L180)
 
 ```c
 double bui_url_text_x(const bui_chrome_view *v, cairo_t *cr, double *shift);
@@ -264,7 +264,7 @@ X where URL text starts and the horizontal shift keeping the caret visible: the 
 
 ### `bui_url_index_at`
 
-`function` | [gui/browser_ui_internal.h:175](../../gui/browser_ui_internal.h#L175)
+`function` | [gui/browser_ui_internal.h:182](../../gui/browser_ui_internal.h#L182)
 
 ```c
 size_t bui_url_index_at(cairo_t *cr, const bui_chrome_view *v, double x);
@@ -288,7 +288,7 @@ Byte index of the URL caret for a click at surface x (UTF-8 boundary).
 
 ### `bui_round_rect`
 
-`function` | [gui/browser_ui_internal.h:177](../../gui/browser_ui_internal.h#L177)
+`function` | [gui/browser_ui_internal.h:184](../../gui/browser_ui_internal.h#L184)
 
 ```c
 void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r);
@@ -315,7 +315,7 @@ Rounded rectangle path.
 
 ### `bui_paint_video_bar`
 
-`function` | [gui/browser_ui_internal.h:182](../../gui/browser_ui_internal.h#L182)
+`function` | [gui/browser_ui_internal.h:189](../../gui/browser_ui_internal.h#L189)
 
 ```c
 void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total);
@@ -339,7 +339,7 @@ The browser's player bar over a playing video (spec/video_controls.md), drawn in
 
 ### `bui_paint_site_panel`
 
-`function` | [gui/browser_ui_internal.h:186](../../gui/browser_ui_internal.h#L186)
+`function` | [gui/browser_ui_internal.h:193](../../gui/browser_ui_internal.h#L193)
 
 ```c
 void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, const sp_geom *g, int hot_action);
@@ -363,13 +363,13 @@ The site identity panel (spec/site_panel.md); hot_action = action under the poin
 
 ### `bui_paint_link_status`
 
-`function` | [gui/browser_ui_internal.h:193](../../gui/browser_ui_internal.h#L193)
+`function` | [gui/browser_ui_internal.h:200](../../gui/browser_ui_internal.h#L200)
 
 ```c
 double bui_paint_link_status(cairo_t *cr, const ui_theme *th, const lp_preview *p, double left, double right, double bottom, double ptr_x, double ptr_y, double zone[3]);
 ```
 
-The status strip for the link under the pointer (spec/link_preview.md): bottom-left of the content area [left, right) ending at [`bottom`](include.flex_layout.h.md#bottom), flipped right when the pointer is over it.
+The status strip for the link under the pointer (spec/link_preview.md): bottom-left of the content area [left, right) ending at `bottom`, flipped right when the pointer is over it.
 
 The host is emphasised; a blocked link is in the "bad" tone. Returns the strip height.
 
@@ -395,7 +395,7 @@ The host is emphasised; a blocked link is in the "bad" tone. Returns the strip h
 
 ### `bui_link_status_flips`
 
-`function` | [gui/browser_ui_internal.h:198](../../gui/browser_ui_internal.h#L198)
+`function` | [gui/browser_ui_internal.h:205](../../gui/browser_ui_internal.h#L205)
 
 ```c
 int bui_link_status_flips(const double zone[3], double ptr_x, double ptr_y);
@@ -419,7 +419,7 @@ Whether the pointer sits over the strip's left placement `zone` (left, top, righ
 
 ### `bui_paint_menu`
 
-`function` | [gui/browser_ui_internal.h:213](../../gui/browser_ui_internal.h#L213)
+`function` | [gui/browser_ui_internal.h:220](../../gui/browser_ui_internal.h#L220)
 
 ```c
 void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v);
@@ -439,7 +439,7 @@ void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v);
 
 ### `area`
 
-`function` | [gui/browser_ui_internal.h:218](../../gui/browser_ui_internal.h#L218)
+`function` | [gui/browser_ui_internal.h:225](../../gui/browser_ui_internal.h#L225)
 
 ```c
 * tiled over the mask area (ax, ay, aw, ah) by the layer geometry `geo` (css.h CSS_MG_*, * resolved by bx_background_layer). 1 = painted, 0 = nothing usable. */ int bui_paint_mask_image(cairo_t *c, ca
@@ -497,7 +497,7 @@ left/right/top breathing room around page content
 
 ### `BUI_CHROME_FONT`
 
-`macro` | [gui/browser_ui_internal.h:127](../../gui/browser_ui_internal.h#L127)
+`macro` | [gui/browser_ui_internal.h:128](../../gui/browser_ui_internal.h#L128)
 
 ```c
 #define BUI_CHROME_FONT
@@ -509,7 +509,7 @@ left/right/top breathing room around page content
 
 ### `BUI_CHROME_FONT_SIZE`
 
-`macro` | [gui/browser_ui_internal.h:128](../../gui/browser_ui_internal.h#L128)
+`macro` | [gui/browser_ui_internal.h:129](../../gui/browser_ui_internal.h#L129)
 
 ```c
 #define BUI_CHROME_FONT_SIZE
@@ -521,7 +521,7 @@ left/right/top breathing room around page content
 
 ### `BUI_URL_FONT_SIZE`
 
-`macro` | [gui/browser_ui_internal.h:129](../../gui/browser_ui_internal.h#L129)
+`macro` | [gui/browser_ui_internal.h:130](../../gui/browser_ui_internal.h#L130)
 
 ```c
 #define BUI_URL_FONT_SIZE

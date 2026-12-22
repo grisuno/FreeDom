@@ -1,2 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFthA":["a.tMMMMMMMest"],"domainType":"firstParty"}},{"id":3,"priority":4,"action":{"type":"allow"},"condition":{"reqstDrlFilter":"/lib*.js|"}}]
-https://x.ad

@@ -2,119 +2,119 @@
 
 Nouns map atomically to file sets (EXTRACTED); verbs aggregate structural edges (INFERRED).
 
-- `one` | files=353 | mentions=1195 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_hit.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_canvas2d.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css.c`, `fuzz/fuzz_css_counter.c`
-- `null` | files=336 | mentions=2147 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_ext_msg.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`
-- `spec` | files=298 | mentions=644 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css_counter.c`, `fuzz/fuzz_css_nest.c`, `fuzz/fuzz_doc_title.c`, `fuzz/fuzz_exact_key.c`, `fuzz/fuzz_find_text.c`
-- `int` | files=282 | mentions=2416 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_chrome.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`
-- `size` | files=279 | mentions=1518 | `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c`, `gui/bui_chrome.c`, `gui/bui_control.c`, `gui/bui_docflow.c`, `gui/bui_events.c`
-- `max` | files=274 | mentions=1368 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_media_convert.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_container.c`, `gui/bui_control.c`
-- `not` | files=270 | mentions=1010 | `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_docflow.c`, `gui/bui_export.c`, `gui/bui_ext.c`
-- `when` | files=270 | mentions=940 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_events.c`, `gui/bui_export.c`
-- `const` | files=268 | mentions=1596 | `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_chrome.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`
-- `out` | files=265 | mentions=1152 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_group_index.c`, `fuzz/fuzz_image_decode.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_clamp.c`, `gui/bui_container.c`
-- `include` | files=254 | mentions=547 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_fb_cmdline.c`, `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_webext.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_border.c`, `gui/bui_control.c`, `gui/bui_export.c`
-- `its` | files=252 | mentions=1250 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`
-- `free` | files=238 | mentions=938 | `app.py`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_image_decode.c`, `gui/bui_boxes.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_frame.c`, `gui/bui_freebug.c`
-- `freedom` | files=235 | mentions=346 | `app.py`, `gui/browser_ui_internal.h`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_frame.c`, `gui/bui_keys.c`, `gui/bui_layout.h`, `gui/bui_load.c`, `gui/bui_paint.c`
-- `char` | files=227 | mentions=1122 | `fuzz/fuzz_dnr.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_freebug.c`, `gui/bui_hit.c`, `gui/bui_keys.c`
-- `static` | files=218 | mentions=678 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_chrome.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`
-- `void` | files=213 | mentions=1201 | `fuzz/fuzz_ext_msg.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_border.c`, `gui/bui_chrome.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`
-- `every` | files=210 | mentions=543 | `fuzz/fuzz_image_decode.c`, `fuzz/fuzz_js_sandbox.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_defer.c`
-- `never` | files=208 | mentions=535 | `fuzz.sh`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_webext.c`, `gui/browser_ui.c`, `gui/bui_boxes.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_docflow.c`, `gui/bui_events.c`, `gui/bui_export.c`
-- `returns` | files=207 | mentions=476 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_boxes.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`, `gui/bui_frame.c`
-- `text` | files=206 | mentions=1169 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_find_text.c`, `fuzz/fuzz_hls.c`, `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_net_guard.c`, `fuzz/fuzz_site_panel.c`, `fuzz/fuzz_text_case.c`, `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_webext.c`, `gui/browser_ui.c`
-- `only` | files=205 | mentions=574 | `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_docflow.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`
-- `page` | files=201 | mentions=1046 | `fuzz.sh`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_page_view.c`, `fuzz/fuzz_settings_page.c`, `fuzz/fuzz_webcrypto.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`
-- `return` | files=197 | mentions=1590 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_chrome.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`
-- `css` | files=193 | mentions=2620 | `fuzz/fuzz_css.c`, `fuzz/fuzz_css_counter.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_css_nest.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_boxes.c`, `gui/bui_clamp.c`, `gui/bui_control.c`
-- `len` | files=181 | mentions=847 | `gui/browser_ui_internal.h`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_fetch.c`, `gui/bui_frame.c`, `gui/bui_freebug.c`, `gui/bui_hit.c`, `gui/bui_keys.c`, `gui/bui_load.c`, `gui/bui_nav.c`
-- `url` | files=175 | mentions=1054 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_data_url.c`, `fuzz/fuzz_site_panel.c`, `fuzz/fuzz_url.c`, `fuzz/fuzz_url_whatwg.c`, `fuzz/fuzz_webext.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`
-- `name` | files=175 | mentions=605 | `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_export.c`, `gui/bui_keys.c`, `gui/bui_load.c`, `gui/bui_popup.c`, `gui/bui_settings.c`, `gui/bui_shared.h`, `gui/ui_render.c`, `include/about_page.h`
-- `set` | files=165 | mentions=804 | `fuzz/fuzz_style_set.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_border.c`, `gui/bui_chrome.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`
-- `source` | files=162 | mentions=283 | `docker_run.sh`, `fuzz.sh`, `fuzz/fuzz_browser.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_container.c`, `gui/bui_control.c`
-- `first` | files=161 | mentions=402 | `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_clamp.c`, `gui/bui_control.c`, `gui/bui_docflow.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`, `gui/bui_frame.c`
-- `bytes` | files=160 | mentions=450 | `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_wasm.c`, `fuzz/fuzz_webext.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_keys.c`, `gui/bui_load.c`, `gui/bui_media.c`
-- `count` | files=153 | mentions=379 | `fuzz/fuzz_style_set.c`, `gui/bui_bfc.c`, `gui/bui_chrome.c`, `gui/bui_docflow.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_freebug.c`, `gui/bui_hit.c`, `gui/bui_items.c`, `gui/bui_load.c`
-- `input` | files=151 | mentions=372 | `app.py`, `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_hit.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_canvas2d.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css.c`
-- `own` | files=150 | mentions=497 | `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`
-- `empty` | files=147 | mentions=351 | `gui/browser_ui_internal.h`, `gui/bui_freebug.c`, `gui/bui_items.c`, `gui/bui_layout.h`, `gui/bui_load.c`, `gui/bui_settings.c`, `gui/bui_shared.h`, `gui/bui_stack.c`, `gui/bui_text.c`, `include/anchor.h`
-- `per` | files=147 | mentions=311 | `fuzz/fuzz_group_index.c`, `gui/browser_ui.c`, `gui/bui_boxes.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_frame.c`, `gui/bui_freebug.c`, `gui/bui_hit.c`, `gui/bui_items.c`
-- `cap` | files=145 | mentions=407 | `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_wasm.c`, `gui/bui_hit.c`, `gui/bui_items.c`, `gui/bui_load.c`, `gui/bui_nav.c`, `gui/bui_settings.c`, `gui/bui_shared.h`, `gui/bui_window.h`, `include/anchor.h`
-- `none` | files=143 | mentions=559 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_container.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_freebug.c`, `gui/bui_hit.c`, `gui/bui_items.c`, `gui/bui_keys.c`, `gui/bui_layout.h`
-- `same` | files=140 | mentions=366 | `fuzz/fuzz_wasm.c`, `fuzz/fuzz_webext.c`, `gui/bui_bfc.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`, `gui/bui_frame.c`
-- `value` | files=139 | mentions=505 | `fuzz/fuzz_req_meta.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_control.c`, `gui/bui_freebug.c`, `gui/bui_items.c`, `gui/bui_keys.c`, `gui/bui_load.c`, `gui/bui_media.c`, `gui/bui_paint.c`
-- `state` | files=137 | mentions=643 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_boxes.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_frame.c`, `gui/bui_items.c`, `gui/bui_keys.c`
-- `define` | files=132 | mentions=508 | `fuzz/fuzz_browser.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/bui_control.c`, `gui/bui_freebug.c`, `gui/bui_keys.c`, `gui/bui_layout.h`, `gui/bui_settings.c`, `gui/bui_tabs.c`
-- `line` | files=131 | mentions=665 | `fuzz/fuzz_box_blur.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_clamp.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_events.c`, `gui/bui_export.c`
-- `any` | files=130 | mentions=236 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/bui_boxes.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`, `gui/bui_frame.c`, `gui/bui_items.c`, `gui/bui_keys.c`, `gui/bui_load.c`
-- `content` | files=129 | mentions=680 | `fuzz/fuzz_css_counter.c`, `gui/browser_ui_internal.h`, `gui/bui_boxes.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`
-- `what` | files=128 | mentions=248 | `fuzz/fuzz_req_meta.c`, `fuzz/fuzz_webcrypto.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_boxes.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_fetch.c`
-- `non` | files=126 | mentions=274 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_events.c`, `gui/bui_hit.c`, `gui/bui_items.c`, `gui/bui_keys.c`, `gui/bui_layout.h`, `gui/bui_load.c`
-- `over` | files=126 | mentions=226 | `fuzz.sh`, `fuzz/fuzz_req_meta.c`, `fuzz/fuzz_sel_syntax.c`, `fuzz/fuzz_style_set.c`, `fuzz/fuzz_webcrypto.c`, `fuzz/fuzz_webext.c`, `fuzz/fuzz_wire_identity.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c`
-- `caller` | files=125 | mentions=255 | `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_docflow.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`, `gui/bui_frame.c`
+- `one` | files=412 | mentions=1415 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_hit.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_canvas2d.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css.c`, `fuzz/fuzz_css_counter.c`
+- `null` | files=385 | mentions=2620 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_ext_msg.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`
+- `spec` | files=346 | mentions=785 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_border_collapse.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css_counter.c`, `fuzz/fuzz_css_nest.c`, `fuzz/fuzz_doc_title.c`, `fuzz/fuzz_exact_key.c`
+- `int` | files=336 | mentions=3363 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`
+- `size` | files=327 | mentions=2017 | `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_container.c`
+- `const` | files=322 | mentions=2372 | `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`
+- `max` | files=319 | mentions=1606 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_ext_menu.c`, `fuzz/fuzz_grid_tracks.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_media_convert.c`, `fuzz/fuzz_textfield.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`
+- `not` | files=311 | mentions=1171 | `fuzz/fuzz_grid_tracks.c`, `gui/browser_ui.c`, `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`
+- `when` | files=308 | mentions=1185 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_events.c`, `gui/bui_export.c`
+- `its` | files=306 | mentions=1630 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_textfield.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_caption.c`, `gui/bui_chrome.c`, `gui/bui_clamp.c`, `gui/bui_container.c`
+- `out` | files=304 | mentions=1327 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_group_index.c`, `fuzz/fuzz_image_decode.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_clamp.c`, `gui/bui_container.c`
+- `include` | files=292 | mentions=668 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_fb_cmdline.c`, `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_text_select.c`, `fuzz/fuzz_webext.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_control.c`
+- `char` | files=268 | mentions=1603 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_install.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`
+- `free` | files=263 | mentions=1134 | `app.py`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_image_decode.c`, `gui/bui_action.c`, `gui/bui_boxes.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_field.c`
+- `static` | files=256 | mentions=839 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui.c`, `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_chrome.c`, `gui/bui_container.c`, `gui/bui_control.c`
+- `freedom` | files=255 | mentions=377 | `app.py`, `gui/browser_ui_internal.h`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_frame.c`, `gui/bui_keys.c`, `gui/bui_layout.h`, `gui/bui_load.c`, `gui/bui_paint.c`
+- `void` | files=252 | mentions=1659 | `fuzz/fuzz_ext_msg.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_border.c`, `gui/bui_chrome.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`
+- `return` | files=242 | mentions=2041 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui.c`, `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`
+- `text` | files=240 | mentions=1525 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_data_refs.c`, `fuzz/fuzz_ext_action.c`, `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_find_text.c`, `fuzz/fuzz_hls.c`, `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_net_guard.c`, `fuzz/fuzz_site_panel.c`, `fuzz/fuzz_text_case.c`
+- `every` | files=240 | mentions=611 | `fuzz/fuzz_data_refs.c`, `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_grid_tracks.c`, `fuzz/fuzz_image_decode.c`, `fuzz/fuzz_inner_scroll.c`, `fuzz/fuzz_js_sandbox.c`, `fuzz/fuzz_text_select.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`
+- `never` | files=231 | mentions=584 | `fuzz.sh`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_inner_scroll.c`, `fuzz/fuzz_webext.c`, `gui/browser_ui.c`, `gui/bui_action.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_control.c`, `gui/bui_defer.c`
+- `page` | files=230 | mentions=1403 | `fuzz.sh`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_page_view.c`, `fuzz/fuzz_settings_page.c`, `fuzz/fuzz_webcrypto.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`
+- `only` | files=225 | mentions=636 | `fuzz/fuzz_line_break.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_docflow.c`, `gui/bui_export.c`, `gui/bui_fetch.c`
+- `returns` | files=213 | mentions=526 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_boxes.c`, `gui/bui_container.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`, `gui/bui_frame.c`, `gui/bui_freebug.c`
+- `css` | files=211 | mentions=2877 | `fuzz/fuzz_css.c`, `fuzz/fuzz_css_counter.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_css_nest.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_border.c`, `gui/bui_boxes.c`, `gui/bui_caption.c`, `gui/bui_clamp.c`
+- `len` | files=200 | mentions=1042 | `gui/browser_ui_internal.h`, `gui/bui_events.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_field.c`, `gui/bui_flow.c`, `gui/bui_frame.c`, `gui/bui_freebug.c`, `gui/bui_hit.c`, `gui/bui_items.c`
+- `url` | files=194 | mentions=1240 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_data_url.c`, `fuzz/fuzz_site_panel.c`, `fuzz/fuzz_url.c`, `fuzz/fuzz_url_whatwg.c`, `fuzz/fuzz_webext.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`
+- `name` | files=191 | mentions=709 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c`, `gui/bui_chrome.c`, `gui/bui_export.c`, `gui/bui_field.c`, `gui/bui_keys.c`, `gui/bui_load.c`, `gui/bui_popup.c`, `gui/bui_settings.c`
+- `set` | files=190 | mentions=953 | `fuzz/fuzz_style_set.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_border.c`, `gui/bui_chrome.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`
+- `first` | files=186 | mentions=480 | `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_docflow.c`, `gui/bui_events.c`, `gui/bui_export.c`
+- `bytes` | files=183 | mentions=518 | `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_text_select.c`, `fuzz/fuzz_wasm.c`, `fuzz/fuzz_webext.c`, `gui/bui_action.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_field.c`
+- `source` | files=178 | mentions=315 | `docker_run.sh`, `fuzz.sh`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_ext_install.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`
+- `cap` | files=177 | mentions=514 | `fuzz/fuzz_text_select.c`, `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_wasm.c`, `gui/bui_boxes.c`, `gui/bui_defer.c`, `gui/bui_export.c`, `gui/bui_hit.c`, `gui/bui_items.c`, `gui/bui_load.c`, `gui/bui_nav.c`
+- `none` | files=176 | mentions=686 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_container.c`, `gui/bui_defer.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_freebug.c`, `gui/bui_hit.c`, `gui/bui_iscroll.c`, `gui/bui_items.c`
+- `own` | files=175 | mentions=604 | `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_clamp.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_events.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`
+- `what` | files=173 | mentions=422 | `fuzz/fuzz_req_meta.c`, `fuzz/fuzz_text_select.c`, `fuzz/fuzz_textfield.c`, `fuzz/fuzz_webcrypto.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_defer.c`
+- `input` | files=172 | mentions=454 | `app.py`, `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_hit.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_canvas2d.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css.c`
+- `count` | files=161 | mentions=406 | `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_style_set.c`, `gui/bui_bfc.c`, `gui/bui_chrome.c`, `gui/bui_docflow.c`, `gui/bui_export.c`, `gui/bui_field.c`, `gui/bui_freebug.c`, `gui/bui_hit.c`, `gui/bui_iscroll.c`
+- `define` | files=159 | mentions=629 | `fuzz/fuzz_browser.c`, `fuzz/fuzz_ext_action.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_chrome.c`, `gui/bui_control.c`, `gui/bui_freebug.c`, `gui/bui_iscroll.c`
+- `same` | files=158 | mentions=411 | `fuzz/fuzz_data_refs.c`, `fuzz/fuzz_ext_menu.c`, `fuzz/fuzz_wasm.c`, `fuzz/fuzz_webext.c`, `gui/bui_bfc.c`, `gui/bui_container.c`, `gui/bui_control.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_fetch.c`
+- `empty` | files=158 | mentions=382 | `gui/browser_ui_internal.h`, `gui/bui_control.c`, `gui/bui_field.c`, `gui/bui_freebug.c`, `gui/bui_items.c`, `gui/bui_layout.h`, `gui/bui_load.c`, `gui/bui_oof.c`, `gui/bui_settings.c`, `gui/bui_shared.h`
+- `value` | files=157 | mentions=607 | `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_req_meta.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_control.c`, `gui/bui_freebug.c`, `gui/bui_items.c`, `gui/bui_keys.c`, `gui/bui_load.c`, `gui/bui_media.c`
+- `per` | files=153 | mentions=322 | `fuzz/fuzz_group_index.c`, `gui/browser_ui.c`, `gui/bui_boxes.c`, `gui/bui_container.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_frame.c`, `gui/bui_freebug.c`, `gui/bui_hit.c`
+- `nothing` | files=152 | mentions=303 | `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_container.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_field.c`, `gui/bui_flow.c`, `gui/bui_frame.c`, `gui/bui_items.c`
+- `line` | files=151 | mentions=797 | `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_line_break.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_clamp.c`, `gui/bui_control.c`, `gui/bui_defer.c`, `gui/bui_events.c`
+- `state` | files=149 | mentions=756 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_boxes.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_fetch.c`, `gui/bui_field.c`, `gui/bui_flow.c`, `gui/bui_frame.c`, `gui/bui_items.c`
+- `else` | files=147 | mentions=324 | `fuzz/fuzz_js_sandbox.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_container.c`, `gui/bui_defer.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_field.c`
+- `any` | files=147 | mentions=284 | `fuzz/fuzz_border_collapse.c`, `fuzz/fuzz_box_tree.c`, `gui/bui_boxes.c`, `gui/bui_container.c`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_flow.c`, `gui/bui_frame.c`
+- `string` | files=146 | mentions=372 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_fb_cmdline.c`, `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_select_menu.c`, `fuzz/fuzz_text_select.c`, `fuzz/fuzz_webext.c`, `gui/bui_action.c`, `gui/bui_control.c`, `gui/bui_fetch.c`, `gui/bui_freebug.c`
+- `does` | files=146 | mentions=296 | `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_defer.c`, `gui/bui_export.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_field.c`, `gui/bui_flow.c`, `gui/bui_frame.c`
 
 ## Verb Edges
 
-- `null` --depends_on--> `freedom` (strength 1.00)
 - `one` --depends_on--> `freedom` (strength 1.00)
+- `null` --depends_on--> `freedom` (strength 0.99)
 - `one` --depends_on--> `include` (strength 0.93)
-- `null` --depends_on--> `include` (strength 0.92)
-- `spec` --depends_on--> `freedom` (strength 0.90)
-- `not` --depends_on--> `freedom` (strength 0.87)
+- `null` --depends_on--> `include` (strength 0.91)
+- `spec` --depends_on--> `freedom` (strength 0.88)
+- `not` --depends_on--> `freedom` (strength 0.85)
 - `size` --depends_on--> `freedom` (strength 0.85)
-- `spec` --depends_on--> `include` (strength 0.84)
-- `max` --depends_on--> `freedom` (strength 0.83)
-- `its` --depends_on--> `freedom` (strength 0.81)
-- `one` --depends_on--> `max` (strength 0.81)
-- `when` --depends_on--> `freedom` (strength 0.81)
-- `int` --depends_on--> `freedom` (strength 0.80)
-- `not` --depends_on--> `include` (strength 0.80)
-- `size` --depends_on--> `include` (strength 0.79)
-- `css` --depends_on--> `freedom` (strength 0.78)
-- `max` --depends_on--> `include` (strength 0.78)
-- `null` --depends_on--> `max` (strength 0.78)
-- `text` --depends_on--> `freedom` (strength 0.77)
-- `one` --depends_on--> `null` (strength 0.76)
-- `one` --depends_on--> `when` (strength 0.76)
-- `page` --depends_on--> `freedom` (strength 0.76)
-- `const` --depends_on--> `freedom` (strength 0.75)
-- `free` --depends_on--> `freedom` (strength 0.75)
+- `one` --depends_on--> `max` (strength 0.83)
+- `spec` --depends_on--> `include` (strength 0.83)
+- `its` --depends_on--> `freedom` (strength 0.82)
+- `when` --depends_on--> `freedom` (strength 0.82)
+- `int` --depends_on--> `freedom` (strength 0.81)
+- `max` --depends_on--> `freedom` (strength 0.81)
+- `null` --depends_on--> `max` (strength 0.80)
+- `not` --depends_on--> `include` (strength 0.78)
+- `one` --depends_on--> `null` (strength 0.78)
+- `size` --depends_on--> `include` (strength 0.78)
+- `const` --depends_on--> `freedom` (strength 0.77)
+- `one` --depends_on--> `when` (strength 0.77)
+- `max` --depends_on--> `include` (strength 0.76)
+- `its` --depends_on--> `include` (strength 0.75)
 - `int` --depends_on--> `include` (strength 0.74)
-- `its` --depends_on--> `include` (strength 0.74)
-- `never` --depends_on--> `freedom` (strength 0.74)
-- `null` --depends_on--> `when` (strength 0.73)
-- `when` --depends_on--> `include` (strength 0.73)
-- `css` --depends_on--> `include` (strength 0.72)
+- `null` --depends_on--> `when` (strength 0.74)
+- `page` --depends_on--> `freedom` (strength 0.74)
+- `text` --depends_on--> `freedom` (strength 0.74)
+- `when` --depends_on--> `include` (strength 0.74)
+- `css` --depends_on--> `freedom` (strength 0.72)
+- `free` --depends_on--> `freedom` (strength 0.72)
 - `spec` --depends_on--> `max` (strength 0.72)
-- `free` --depends_on--> `include` (strength 0.71)
-- `text` --depends_on--> `include` (strength 0.71)
+- `char` --depends_on--> `freedom` (strength 0.71)
+- `const` --depends_on--> `include` (strength 0.70)
+- `never` --depends_on--> `freedom` (strength 0.70)
 - `set` --depends_on--> `freedom` (strength 0.70)
-- `null` --depends_on--> `one` (strength 0.69)
-- `page` --depends_on--> `include` (strength 0.69)
-- `url` --depends_on--> `freedom` (strength 0.69)
-- `const` --depends_on--> `include` (strength 0.68)
-- `never` --depends_on--> `include` (strength 0.68)
-- `size` --depends_on--> `max` (strength 0.68)
-- `spec` --depends_on--> `null` (strength 0.68)
-- `char` --depends_on--> `freedom` (strength 0.67)
+- `url` --depends_on--> `freedom` (strength 0.70)
+- `size` --depends_on--> `max` (strength 0.69)
+- `text` --depends_on--> `include` (strength 0.69)
+- `its` --depends_on--> `max` (strength 0.68)
+- `null` --depends_on--> `one` (strength 0.68)
+- `out` --depends_on--> `freedom` (strength 0.68)
+- `static` --depends_on--> `freedom` (strength 0.68)
+- `free` --depends_on--> `include` (strength 0.67)
+- `int` --depends_on--> `max` (strength 0.67)
 - `not` --depends_on--> `max` (strength 0.67)
+- `null` --depends_on--> `out` (strength 0.67)
+- `one` --depends_on--> `not` (strength 0.67)
+- `one` --depends_on--> `out` (strength 0.67)
+- `page` --depends_on--> `include` (strength 0.67)
+- `return` --depends_on--> `freedom` (strength 0.67)
+- `spec` --depends_on--> `null` (strength 0.67)
 - `spec` --depends_on--> `when` (strength 0.67)
-- `static` --depends_on--> `freedom` (strength 0.67)
-- `its` --depends_on--> `max` (strength 0.65)
-- `one` --depends_on--> `returns` (strength 0.65)
-- `set` --depends_on--> `include` (strength 0.65)
-- `url` --depends_on--> `include` (strength 0.65)
-- `void` --depends_on--> `freedom` (strength 0.65)
 
 ## Dialectic
 
-- Thesis: `any` centralizes 130 files; Antithesis: `caller` pulls 125 files with 59 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 130 files; Antithesis: `every` pulls 210 files with 82 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 130 files; Antithesis: `first` pulls 161 files with 70 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 130 files; Antithesis: `its` pulls 252 files with 96 shared (Jaccard 0.34); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 130 files; Antithesis: `never` pulls 208 files with 84 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 130 files; Antithesis: `not` pulls 270 files with 94 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 130 files; Antithesis: `only` pulls 205 files with 87 shared (Jaccard 0.35); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 130 files; Antithesis: `own` pulls 150 files with 65 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 130 files; Antithesis: `per` pulls 147 files with 74 shared (Jaccard 0.36); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 130 files; Antithesis: `same` pulls 140 files with 68 shared (Jaccard 0.34); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 147 files; Antithesis: `every` pulls 240 files with 90 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 147 files; Antithesis: `first` pulls 186 files with 80 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 147 files; Antithesis: `its` pulls 306 files with 108 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 147 files; Antithesis: `never` pulls 231 files with 90 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 147 files; Antithesis: `not` pulls 311 files with 110 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 147 files; Antithesis: `only` pulls 225 files with 96 shared (Jaccard 0.35); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 147 files; Antithesis: `per` pulls 153 files with 77 shared (Jaccard 0.35); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 147 files; Antithesis: `same` pulls 158 files with 77 shared (Jaccard 0.34); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 147 files; Antithesis: `what` pulls 173 files with 74 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 147 files; Antithesis: `when` pulls 308 files with 106 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?

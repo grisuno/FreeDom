@@ -70,3 +70,15 @@ hardened build. quickjs-ng requires `_GNU_SOURCE` for `alloca`, `localtime_r`, `
   host object so `getOwnPropertyNames` skips its registered (or `_`-prefixed) non-enumerable
   host keys. Inert unless `JS_SetGeckoErrors` is called on the context. Contract in
   `spec/js_native.md`; covered by `tests/test_js_native.c` and `fuzz-js` (gecko pass).
+- **2026-12-22 — Xray vision (`JS_XrayCapture`, `JS_XrayLookAt`).** An extension's isolated world
+  shares the page's DOM objects, so a page (or the extension's own page-side script) that redefined
+  `Document.prototype.styleSheets` or `querySelector` changed what the extension saw. The property
+  paths (get, set, define, delete, has, own keys, and the three inline field loops) replace an object
+  of the captured set by its pristine copy when the running realm has `xray_from`; every other realm
+  pays one NULL test. Contract in `spec/js_sandbox.md` 7c.2; covered by `tests/test_webext.c`.
+- **2026-12-22 — RegExp legacy statics (`RegExp.$1`..`$9`, `input`, `lastMatch`, `lastParen`,
+  `leftContext`, `rightContext` and their `$` aliases).** QuickJS-ng has none; every browser does and
+  old code relies on them (jQuery plugins on Wikipedia threw on `RegExp.$1.length`). The realm keeps
+  the subject and the spans of its last match; a `replace` callback sees its own match. A match made
+  by host code (`host_code`) is not recorded. Names, attributes and values measured in Firefox;
+  covered by `tests/test_js_native.c`.

@@ -530,7 +530,7 @@ void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
                                  const ui_bg_image *bgimg, const ui_bg_image *bgimg2,
                                  const ui_theme *th) {
     if (bx->hidden) return;  /* visibility:hidden: geometry stood, decoration does not paint */
-    double x = ox + bx->x, y = oy + bx->top, w = bx->w, h = bx->h;
+    double x = ox + bx->x, y = oy + bx->top + bx->legend_dy, w = bx->w, h = bx->h - bx->legend_dy;
     if (w <= 0.0 || h <= 0.0) return;
     snap_to_device(cr, &x, &y, &w, &h);
     /* Resolve each corner's percentage half now: a percentage radius measures
@@ -982,8 +982,15 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
         if (gf->grad_n >= 2 && gf->x + gf->width > grad_row_w)
             grad_row_w = gf->x + gf->width;
     }
+    int turned = 0;   /* the context holds the transform of the inline box around this fragment */
     for (size_t k = r->first; k < r->first + r->count && k < L->nfrag; ++k) {
         const rc_frag *f = &L->frags[k];
+        cairo_matrix_t fm;
+        if (turned) cairo_restore(cr);
+        turned = 0;
+        int moved = frag_matrix(w, L, r, f, left, ry - r->top, &fm);
+        if (moved == FLOW_NOT_RENDERED) continue;
+        if (moved == FLOW_MOVED) { cairo_save(cr); cairo_transform(cr, &fm); turned = 1; }
         /* visibility:hidden (CSS 2.1 11.2): the fragment kept its width so the line
          * still breaks where it did, but nothing about it paints -- not the glyphs,
          * not its inline background, not its decoration. */
@@ -1021,12 +1028,13 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
                             bfe.ascent + bfe.descent);
             cairo_fill(cr);
         }
-        if (w->fip_painting && w->fip_nhit > 0) {
+        if (w->fip_painting) {
             const rc_frag *gf = (k + 1 < r->first + r->count && k + 1 < L->nfrag)
                               ? &L->frags[k + 1] : NULL;
             double gap = (gf != NULL && gf->x > f->x + f->width && gf->x - (f->x + f->width) < f->font_size)
                        ? gf->x - (f->x + f->width) : 0.0;
-            fip_paint_frag(cr, w, f, fx, ry, r->height, gap);
+            textsel_paint_frag(cr, w, f, fx, ry, r->height, gap);
+            if (w->fip_nhit > 0) fip_paint_frag(cr, w, f, fx, ry, r->height, gap);
         }
         /* vertical-align sub/super shifts this fragment's baseline (and the
          * decorations below); default valign_dy 0 keeps it on the line. */
@@ -1103,6 +1111,7 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
             }
         }
     }
+    if (turned) cairo_restore(cr);
 }
 
 /* Returns nonzero if a box clips content on either axis (single predicate with

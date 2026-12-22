@@ -48,14 +48,19 @@ static void test_images_arrive_decoded(void **state) {
     assert_int_equal(pipe(p), 0);
     il_loader *l = il_new(no_fetch, NULL, NULL, p[1]);
     assert_non_null(l);
-    assert_int_equal(il_request(l, PNG1), 0);
+    assert_int_equal(il_request(l, PNG1, NULL), 0);
     il_result *r = next(p[0]);
     assert_true(r->uid == il_uid(l));
     assert_string_equal(r->href, PNG1);
     assert_non_null(r->pixels.data);
     assert_int_equal(r->pixels.width, 1);
     il_result_free(r);
-    assert_int_equal(il_request(l, "https://x.test/a.png"), 0);   /* refused by the gate */
+    assert_int_equal(il_request(l, "freedom-data:k", PNG1), 0);   /* named by a reference */
+    r = next(p[0]);
+    assert_string_equal(r->href, "freedom-data:k");
+    assert_non_null(r->pixels.data);
+    il_result_free(r);
+    assert_int_equal(il_request(l, "https://x.test/a.png", NULL), 0);   /* refused by the gate */
     r = next(p[0]);
     assert_null(r->pixels.data);
     il_result_free(r);
@@ -72,7 +77,7 @@ static void test_closing_a_loader_never_waits(void **state) {
     int p[2], slow = 400000;
     assert_int_equal(pipe(p), 0);
     il_loader *l = il_new(no_fetch, &slow, note_free, p[1]);
-    for (int i = 0; i < 40; ++i) assert_int_equal(il_request(l, "https://x.test/a.png"), 0);
+    for (int i = 0; i < 40; ++i) assert_int_equal(il_request(l, "https://x.test/a.png", NULL), 0);
     double t0 = now_s();
     il_close(l);
     assert_true(now_s() - t0 < 0.2);
@@ -130,6 +135,48 @@ static void test_a_load_returns_the_page(void **state) {
 }
 
 typedef struct seen { int n; char text[64]; char title[16]; } seen;
+
+static int css_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int *st,
+                     char **body, size_t *len, char **ct) {
+    (void)ctx; (void)m; (void)b; (void)bl;
+    if (strstr(url, ".css") == NULL) return -1;
+    *st = 200;
+    *body = strdup("@font-face{font-family:i;src:url(fonts/i.woff2)}");
+    *len = strlen(*body);
+    *ct = strdup("text/css");
+    return 0;
+}
+
+/* The sheets kept for the @font-face pass carry the URL their fonts resolve against: https, or the
+ * package of an extension's page (Bitwarden's popup had no icon). */
+static void test_kept_sheets_carry_their_url(void **state) {
+    (void)state;
+    static const char H[] = "<link rel=stylesheet href='../popup/main.css'><p>x</p>";
+    static const char *const at[][2] = {
+        { "https://h.example/popup/index.html", "https://h.example/popup/main.css" },
+        { "moz-extension://e@x/popup/index.html", "moz-extension://e@x/popup/main.css" },
+    };
+    for (int i = 0; i < 2; ++i) {
+        pgl_load l;
+        memset(&l, 0, sizeof l);
+        assert_int_equal(tab_open(&l.t), TAB_OK);
+        tab_set_net_allowed(l.t, 1);
+        tab_set_css_allowed(l.t, 1);
+        l.html = H;
+        l.html_len = sizeof H - 1;
+        l.url = at[i][0];
+        l.keep_css = 1;
+        l.css_grant = 1;
+        l.fetch = css_fetch;
+        pgl_run(&l);
+        assert_int_equal(l.status, TAB_OK);
+        assert_int_equal(l.css.n, 1);
+        assert_string_equal(l.css.url[0], at[i][1]);
+        pgl_css_free(&l.css);
+        tab_page_free(&l.page);
+        tab_close(l.t);
+    }
+}
 
 static void on_preview(void *ctx, char *title, pv_view *v) {
     seen *s = (seen *)ctx;
@@ -227,6 +274,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_closing_a_loader_never_waits),
         cmocka_unit_test(test_a_load_is_cancelled_while_its_script_runs),
         cmocka_unit_test(test_a_load_returns_the_page),
+        cmocka_unit_test(test_kept_sheets_carry_their_url),
         cmocka_unit_test(test_preview_comes_before_the_scripts),
         cmocka_unit_test(test_input_job_and_dispose),
     };

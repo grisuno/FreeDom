@@ -93,7 +93,12 @@ void save_current_page(browser_window *w) {
         return;
     }
     const char *url = (w->cur_top != NULL) ? w->cur_top : browser_current_url(&w->bs);
-    save_download(w, url, w->cur_html, w->cur_html_len, "text/html", NULL);
+    char type[64];
+    size_t n = 0;
+    char *file = dl_original(w->cur_html, w->cur_html_len, type, sizeof type, &n);   /* a shown image or text */
+    if (file != NULL) save_download(w, url, file, n, type, NULL);
+    else save_download(w, url, w->cur_html, w->cur_html_len, "text/html", NULL);
+    free(file);
 }
 
 /* The document of j becomes the window's: its entry, source, origin and connection. */
@@ -171,6 +176,41 @@ static void show_loaded(browser_window *w, fetch_job *j, gui_load *g) {
     redraw(w);
 }
 
+/* An extension's webRequest cancelled the document or sends the tab elsewhere: to an https address,
+ * judged as any navigation the user did not make, or to a page of its own package. */
+static void ext_navigation_stopped(browser_window *w, fetch_job *j) {
+    char id[160], path[300];
+    size_t ext = (size_t)-1;
+    if (j->ext_to != NULL && w->ext_hops < WR_MAX_REDIRECTS) {
+        int own = wx_ext_url(j->ext_to, id, sizeof id, path, sizeof path) == 0;
+        /* The page must never sit under the address it was sent away from. */
+        if ((own || strncmp(j->ext_to, "https://", 8) == 0)
+            && browser_redirect_entry(&w->bs, j->ext_to) == BROWSER_OK) {
+            int hops = w->ext_hops + 1;
+            w->nav_redirect_from = j->url;
+            do_load_as(w, j->ext_to, NAV_SCRIPT);
+            w->nav_redirect_from = NULL;
+            w->ext_hops = hops;
+            redraw(w);
+            return;
+        }
+    }
+    if (j->ext_block != NULL) ext = wxs_ext_index(w->webext, j->ext_block);
+    const char *who = ext != (size_t)-1 ? wxs_name(w->webext, ext) : NULL;
+    char msg[SF_MAX_URL + 256];
+    int r = snprintf(msg, sizeof msg,
+        "Blocked '%s' by the extension '%s'.\n\n"
+        "An extension you installed stopped this page.\n"
+        "To load it anyway, remove or disable that extension and reload.", j->url, who != NULL ? who : "?");
+    if (r < 0 || (size_t)r >= sizeof msg) snprintf(msg, sizeof msg, "Blocked by an extension you installed.");
+    browser_commit_pending(&w->bs);
+    clear_doc(w);
+    w->scroll = 0.0; w->focused_input = -1;
+    set_cache(w, NULL, 0, NULL);
+    browser_set_page(&w->bs, NULL, msg, 1);
+    redraw(w);
+}
+
 void deliver_fetch_result(browser_window *w, fetch_job *j) {
     if (j->nav == NULL || j->nav != w->nav || nt_cancelled(j->nav))
         return;                       /* superseded or abandoned navigation */
@@ -202,6 +242,11 @@ void deliver_fetch_result(browser_window *w, fetch_job *j) {
         } else {
             show_loaded(w, j, g);
         }
+        return;
+    }
+
+    if (j->ext_to != NULL || j->ext_block != NULL) {
+        ext_navigation_stopped(w, j);
         return;
     }
 
@@ -266,12 +311,28 @@ void deliver_fetch_result(browser_window *w, fetch_job *j) {
     if (!load_launch(w, j)) show_loaded(w, j, NULL);
 }
 
+/* A finished "Save ... As". 1 when j was one. */
+static int save_deliver(browser_window *w, const fetch_job *j) {
+    if (!j->save) return 0;
+    if (j->status == SF_OK && j->http_code < 400) {
+        save_download(w, j->url, j->html, j->html_len, j->resp_ctype, j->resp_disp);
+    } else {
+        char msg[160];
+        if (j->status == SF_OK) snprintf(msg, sizeof msg, "Not saved: the server answered %ld.", j->http_code);
+        else snprintf(msg, sizeof msg, "Not saved: %s", j->ext_block != NULL ? "an extension blocked it." : "the transfer failed.");
+        browser_set_status(&w->bs, msg, now_ms());
+        redraw(w);
+    }
+    return 1;
+}
+
 /* Drains every completed fetch the worker threads have posted (the read end is
  * non-blocking; pointer-sized writes are atomic). Called when the loop sees the
  * fetch pipe readable. */
 void drain_fetch_results(browser_window *w) {
     fetch_job *j;
     while (read(w->fetch_pipe[0], &j, sizeof j) == (ssize_t)sizeof j) {
+        if (ext_panel_deliver(w, j) || save_deliver(w, j)) { fetch_job_free(j); continue; }
         /* Route by token identity, not tab position (tabs are reordered by drag). */
         nt_token *parked[UI_MAX_TABS];
         for (int i = 0; i < w->tab_count && i < UI_MAX_TABS; ++i)
@@ -357,6 +418,7 @@ void submit_form_now(browser_window *w, const rd_block *rep) {
     }
 
     fm_field fields[UI_FORM_FIELDS_MAX];
+    char *picked[UI_FORM_FIELDS_MAX] = { NULL };   /* the selects' values */
     size_t nf = 0;
     for (size_t i = 0; i < rd_count(w->doc) && nf < UI_FORM_FIELDS_MAX; ++i) {
         const rd_block *b = rd_at(w->doc, i);
@@ -373,6 +435,12 @@ void submit_form_now(browser_window *w, const rd_block *rep) {
             ui_input_state *st = find_input_state(w, b);
             if (st == NULL || !st->checked) continue;
             value = (b->value != NULL && b->value[0] != '\0') ? b->value : "on";
+        } else if (b->input_type == PV_IN_SELECT) {
+            ui_input_state *st = find_input_state(w, b);
+            sm_opt cur;
+            if (!sm_current(b->select_opts, st != NULL ? st->choice : -1, &cur) || (cur.flags & SM_DISABLED)) continue;
+            if ((picked[nf] = strndup(cur.value, cur.vlen)) == NULL) continue;
+            value = picked[nf];
         } else {
             continue; /* submit/button controls are not value fields (v1) */
         }
@@ -384,7 +452,9 @@ void submit_form_now(browser_window *w, const rd_block *rep) {
     const char *base = browser_current_url(&w->bs);
     if (base == NULL) base = ""; /* "" => fm_build blocks (no https base, fail closed) */
     fm_plan plan;
-    if (fm_build(base, rep->href, (fm_method)rep->form_method, fields, nf, &plan) != FM_OK) {
+    int built = fm_build(base, rep->href, (fm_method)rep->form_method, fields, nf, &plan) == FM_OK;
+    for (size_t i = 0; i < nf; ++i) free(picked[i]);
+    if (!built) {
         browser_set_status(&w->bs, "Could not build the form submission.", now_ms());
         return;
     }
@@ -492,11 +562,10 @@ static void draw_menu(cairo_t *cr, browser_window *w) {
 /* Persistent bottom strip showing where a click on the link under the pointer goes:
  * the destination ln_resolve decides (absolute, escaped, host emphasised), or why the
  * click is blocked -- never the author's raw href (spec/link_preview.md). Returns the
- * strip height (0 when nothing is hovered) so the toast can stack above it. */
+ * strip height (0 when nothing is hovered; an extension's button shows its title) so the toast can stack above it. */
 static double draw_hover_url(cairo_t *cr, browser_window *w) {
-    if (w->hover_href == NULL) return 0.0;
     lp_preview p;
-    if (lp_describe(browser_current_url(&w->bs), w->hover_href, &p) != LP_OK) return 0.0;
+    if (w->hover_href == NULL ? !ext_action_tip(w, &p) : lp_describe(browser_current_url(&w->bs), w->hover_href, &p) != LP_OK) return 0.0;
     double bottom = (double)w->height - (w->fip_open ? CHL_FIND_H : 0.0);
     double hh = bui_paint_link_status(cr, &w->theme, &p, 0.0, (double)w->width - UI_SCROLLBAR_W,
                                       bottom, w->ptr_x, w->ptr_y, w->ls_zone);
@@ -602,7 +671,7 @@ void chrome_view_fill(browser_window *w, const chl_layout *l, const char **title
     }
     v->identity = page_identity(w);
     v->star = bookmark_star_state(w);
-    for (int i = 0; i < l->n_actions && i < (int)CHL_MAX_ACTIONS; ++i) v->action_names[i] = ext_action_name(w, i);
+    for (int i = 0; i < l->n_actions && i < (int)CHL_MAX_ACTIONS; ++i) ext_action_fill(w, i, v);
     v->action_open = ext_panel_action(w);
 }
 
@@ -709,7 +778,8 @@ static void paint(browser_window *w) {
     if (settings_shown(w)) {
         settings_paint(cr, w, content_top, content_h);
     } else if (w->doc != NULL) {
-        w->fip_painting = w->fip_open;
+        textsel_sync(w);
+        w->fip_painting = 1;
         paint_structured(cr, w, content_top, content_h);
         w->fip_painting = 0;
     } else {
@@ -763,12 +833,15 @@ static void paint(browser_window *w) {
     cairo_restore(cr);  /* end content-viewport clip */
 
     /* Scrollbar over the content's right gutter, then overlays on top. */
+    iscroll_paint_thumb(cr, w);
     draw_scrollbar(cr, w);
     draw_findbar(cr, w);
     draw_menu(cr, w);
     draw_site_panel(cr, w);
     ext_panel_paint(cr, w);
+    select_paint(cr, w);
     draw_omnibox(cr, w);
+    pagemenu_paint(cr, w);
     double hover_h = draw_hover_url(cr, w);
     draw_toast(cr, w, hover_h);
 

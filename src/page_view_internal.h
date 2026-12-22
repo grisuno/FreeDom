@@ -270,6 +270,10 @@ typedef struct pv_after_pending {
     pv_text_ext ext;
 } pv_after_pending;
 
+/* The line state of the flow while an out-of-flow region is walked: the region takes no part in
+ * the line it sits in nor in the break that line owes (CSS 2.1 9.7), so both come back after it. */
+typedef struct oof_line { int in, pending; const lxb_dom_node_t *block; } oof_line;
+
 /* Box engine (Hito 23b-8 Step D): document-order registry of box-carrying block
  * nodes plus each box's resolved definition (decoration + parent link). A box's
  * block_id is its index here, so the painter can reconstruct the box tree. */
@@ -277,6 +281,7 @@ typedef struct pv_box_reg {
     const lxb_dom_node_t **node;
     pv_box_def            *def;
     size_t                 count, cap;
+    pv_ptrmap              index;   /* key -> id; a scan of node[] made registering boxes quadratic */
 } pv_box_reg;
 
 
@@ -353,11 +358,16 @@ typedef struct pv_style_cache {
     /* flex_column_flows_as_block verdict per container: the test walks every child, and every
      * child of a column asks it again (quadratic in a wide column). */
     pv_ptrmap              flowcol;
+    /* in_hidden_subtree verdict per element, against hidden_base: each run and control asks it. */
+    pv_ptrmap              hidden;
+    const lxb_dom_node_t  *hidden_base;
     cch_path   *path;     /* root->element selector path reused between resolutions */
     /* Query containers (spec/css_mq.md). cq_on: the sheet has @container rules, so
      * the scope chain is built; cq_src/cq_nodes: where real widths come from (NULL =
      * none known). cqn owns the chain nodes. */
     int                    cq_on;
+    int                    prefers_dark;   /* the user's preference, for `color-scheme: light dark` */
+    int                    page_scheme;    /* <meta name=color-scheme>: css_color_scheme of an undeclared root */
     pv_cq_src             *cq_src;
     const struct pv_node_map *cq_nodes;
     cmq_container        **cqn;
@@ -483,8 +493,10 @@ typedef struct {
 /* --- getComputedStyle bridge (spec/js_computed_style.md) --- */
 
 struct pv_computed {
+    dr_table         refs;       /* the long data: images its text named (spec/data_refs.md) */
     shc_sheet       *sheet_ref;
     const css_sheet *sheet;
+    int prefers_dark, page_scheme;   /* pv_scheme_init */
 };
 
 /* --- functions and data one unit provides to another --- */
@@ -496,6 +508,8 @@ void pv_ptrmap_put(pv_ptrmap *m, const void *k, int v);
 void pv_ptrmap_free(pv_ptrmap *m);
 void pv_node_map_free(pv_node_map *m);
 dom_node_id pv_node_map_id(const pv_node_map *m, const lxb_dom_node_t *node);
+/* Keeps `clear` on the first run of its block only. -1 on allocation failure. */
+int pv_clear_pass(pv_view *v, const pv_node_map *map);
 int pv_node_map_build(pv_node_map *m, const lxb_dom_node_t *root,
                              const pv_node_ids *ids);
 pv_view *pv_new(void);
@@ -588,6 +602,7 @@ int css_has_hbox(const css_style *cs);
 int pv_mauto_of(const css_style *cs);
 void css_hbox_resolve(const css_style *cs, pv_box_info *out);
 int pv_control_frame_cleared(const css_style *cs);
+void boxdef_from_style(pv_box_def *d, const css_style *cs);
 void ua_field_background(pv_box_def *d, int frame_cleared, int ua_color);
 int css_has_boxdeco(const css_style *cs);
 int cont_reg_init(pv_container_reg *reg, size_t cap);
@@ -623,6 +638,35 @@ void pseudo_text_style(const css_style *ps, int ctx_color, int ctx_bold,
                               int ctx_italic, int *color, int *bold, int *italic);
 int pseudo_is_block(const css_style *ps);
 const void *pseudo_key(const lxb_dom_node_t *el, int which);
+int clears_floats(const css_style *cs);
+/* The next run is in (oof) or out of such a region. Returns 1 when it opens one. */
+int oof_line_step(oof_line *o, int oof, int *pending_break, const lxb_dom_node_t **prev_block);
+
+/* src/pv_generated.c: everything is the walk's own (borrowed) but host[0..n), the entered elements
+ * whose ::after is due; the walk frees host. */
+typedef struct pv_gen {
+    pv_view *v;
+    const lxb_dom_node_t *base;
+    const css_sheet *sheet;
+    pv_style_cache *cache;
+    pv_container_reg *reg, *float_reg;
+    pv_box_reg *box_reg;
+    pv_item_track *items;
+    struct pv_flow_reg *flowreg;
+    const pv_node_map *ids;
+    pv_ptrmap *memo;             /* pseudo_key -> generated box, -2 = settled */
+    pv_ptrmap *after_emitted;    /* element -> its ::after is out or armed */
+    oof_line *oofl;
+    int *pending_break;
+    const lxb_dom_node_t **prev_block;
+    lxb_dom_node_t **host;
+    size_t n, cap;
+} pv_gen;
+/* The walk enters host (not hidden, not skipped): its ::before goes out now unless a text node leads. */
+pv_status pv_gen_enter(pv_gen *g, lxb_dom_node_t *host);
+/* The walk moves on to next (NULL = the end): every entered element that does not hold it, and lies in
+ * within (NULL = anywhere), emits the ::after nobody else did. */
+pv_status pv_gen_leave(pv_gen *g, const lxb_dom_node_t *next, const lxb_dom_node_t *within);
 int pv_style_cache_init(pv_style_cache *c);
 void pv_style_cache_free(pv_style_cache *c);
 void pv_style_cache_reserve(pv_style_cache *c, size_t n);
@@ -630,6 +674,18 @@ void pv_style_cache_reserve(pv_style_cache *c, size_t n);
 #define PV_UA_BUTTON_FACE   0xe9e9ed
 #define PV_UA_BUTTON_EDGE   0x8f8f9d
 #define PV_UA_BUTTON_RADIUS 4
+/* The system colours of a dark `color-scheme` (Color Adjust 1 2.4): Firefox's. */
+#define PV_DARK_CANVAS      0x1c1b22
+#define PV_DARK_TEXT        0xfbfbfe
+#define PV_DARK_LINK        0x00ddff
+#define PV_DARK_FACE        0x2b2a33
+/* What PV_UA_CSS writes for ButtonText/FieldText and LinkText: colours no author would, turned into
+ * the used scheme's in cached_element_style_ref. */
+#define PV_UA_TEXT_MARK     0x000001
+#define PV_UA_LINK_MARK     0x0000ef
+void pv_scheme_init(pv_style_cache *cache, lxb_dom_node_t *root, int prefers_dark);
+#define PV_UA_COLOR_W 64        /* <input type=color>, border box */
+#define PV_UA_COLOR_H 32
 #define PV_UA_FIELD_RADIUS  2
 double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node);
 lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el);
@@ -645,6 +701,7 @@ void svg_css_paint_attrs(lxb_dom_element_t *el, const css_sheet *sheet,
 int inherited_text_color(const lxb_dom_node_t *node, const css_sheet *sheet,
                                 pv_style_cache *cache);
 int is_inline_container_style(const css_style *cs);
+int pv_generates_items(const css_style *cs);   /* flex or grid container: its generated boxes are items */
 int parent_is_author_container(const lxb_dom_node_t *node, const css_sheet *sheet,
                                       pv_style_cache *cache);
 int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
@@ -672,6 +729,7 @@ int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs,
                                const css_sheet *sheet, pv_style_cache *cache);
 int col_free_share(const lxb_dom_node_t *el, const css_style *cs,
                           const css_sheet *sheet, pv_style_cache *cache, int *grow);
+int is_layout_item(const lxb_dom_node_t *el, const css_sheet *sheet, pv_style_cache *cache);
 int is_layout_container(const lxb_dom_node_t *el, const css_style *cs,
                                const css_sheet *sheet, pv_style_cache *cache);
 int css_inline_boxdeco(const css_style *cs);
@@ -724,7 +782,7 @@ pv_root_els find_root_els(lxb_dom_node_t *root);
 char *root_style_dup(const pv_root_els *roots);
 int root_els_match(void *ctx, const css_sel *sel);
 char *collect_root_scope(lxb_dom_node_t *root);
-shc_sheet *acquire_page_sheet(lxb_dom_node_t *root, const char *extern_css,
+shc_sheet *acquire_page_sheet(dr_table *refs, lxb_dom_node_t *root, const char *extern_css,
                                      size_t extern_len, int prefers_dark, int viewport_w,
                                      shc_cache *cache);
 void forms_free(form_table *ft);
@@ -734,6 +792,7 @@ int form_for(const form_table *ft, const lxb_dom_node_t *n,
                     const lxb_dom_node_t *base);
 char *collect_text(const lxb_dom_node_t *el);
 pv_input_type classify_input(const char *type);
+int control_lock(lxb_dom_element_t *el);
 int control_chars(lxb_dom_element_t *el, const char *name);
 int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag,
                             const lxb_dom_node_t *node, pv_input_type *out_type,
@@ -752,6 +811,7 @@ int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len
                           long max);
 int table_cell_pos(pv_flow_reg *fr, const lxb_dom_node_t *table,
                           const lxb_dom_node_t *cell, int *row, int *col);
+int cell_content_align(const lxb_dom_node_t *cell, const css_sheet *sheet, pv_style_cache *cache);
 int cell_is_walked(const lxb_dom_node_t *cell, pv_flow_reg *fr);
 int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base,
                              pv_flow_reg *fr);
@@ -769,9 +829,26 @@ void annotate_replaced_run(pv_view *v, pv_container_reg *reg,
                                   int align, int fscale, int fs_abs, int lscale,
                                   int deco, int bdeco);
 void pv_root_insets(const css_style *body, int out[4]);
-char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
+/* The custom properties in scope on a cached element. */
+const cvr_chain *pv_cached_vars(const pv_style_cache *c, const lxb_dom_node_t *n);
+/* cch_style_fn over a dr_table: the long data: images of a style="" (spec/data_refs.md). */
+char *pv_lift_style(void *refs, const char *style, size_t len, size_t *outlen);
+/* The view takes from refs what the images of box d name. */
+void  pv_keep_data(pv_view *v, const dr_table *refs, const pv_box_def *d);
+char *collect_page_css(dr_table *refs, lxb_dom_node_t *root, const char *extern_css,
                               size_t extern_len, size_t *outlen);
 void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache);
+
+/* `border-width: medium`, what a border with a style and no width is. */
+#define PV_BORDER_MEDIUM 3
+
+/* The memoized style of node, writable, or NULL when it is not in the cache. */
+css_style *pv_cached_style(pv_style_cache *cache, const lxb_dom_node_t *node);
+
+/* Hands the widths of table's <col>s to the cells of its first row (pv_cols.c). */
+void pv_col_widths(lxb_dom_element_t *table, const css_sheet *sheet, pv_style_cache *cache);
+/* Resolves the borders of every border-collapse table into its cells' styles (pv_collapse.c). */
+void pv_collapse_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache);
 int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,
                           const css_sheet *sheet, pv_style_cache *cache);
 int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,

@@ -17,7 +17,15 @@
 #define FT_MAX_MOVES ((size_t)1 << 17)
 
 /* lxb_dom_node_t.user of an ELEMENT or text: bit 0 = the node is a direct child of its parent's
- * shadow root; the rest = for a <slot> holding projected nodes, its host. */
+ * shadow root; bit 1 = a <style>/<link> whose sheet script disabled (CSSOM 6.2 `disabled`); the
+ * rest = for a <slot> holding projected nodes, its host. */
+#define FT_FLAGS ((uintptr_t)3)
+static inline void ft_set_sheet_off(lxb_dom_node_t *n, int off) {
+    n->user = (void *)(((uintptr_t)n->user & ~(uintptr_t)2) | (off ? 2u : 0u));
+}
+
+static inline int ft_sheet_off(const lxb_dom_node_t *n) { return ((uintptr_t)n->user & 2u) != 0; }
+
 static inline void ft_mark_top(lxb_dom_node_t *n, int on) {
     uintptr_t u = (uintptr_t)n->user & ~(uintptr_t)1;
     n->user = (void *)(u | (on ? 1u : 0u));
@@ -29,7 +37,7 @@ static inline int ft_is_top(const lxb_dom_node_t *n) { return ((uintptr_t)n->use
 static inline lxb_dom_node_t *ft_logical_parent(const lxb_dom_node_t *n) {
     lxb_dom_node_t *p = n->parent;
     if (p == NULL || p->type != LXB_DOM_NODE_TYPE_ELEMENT) return p;
-    lxb_dom_node_t *host = (lxb_dom_node_t *)((uintptr_t)p->user & ~(uintptr_t)1);
+    lxb_dom_node_t *host = (lxb_dom_node_t *)((uintptr_t)p->user & ~FT_FLAGS);
     return (host != NULL) ? host : p;
 }
 

@@ -1,10 +1,10 @@
 # `src/css_cascade.c`
 
-> Source: [src/css_cascade.c:1](../../src/css_cascade.c#L1) | language `c` | coverage 38.5% | [API index](../index.md)
+> Source: [src/css_cascade.c:1](../../src/css_cascade.c#L1) | language `c` | coverage 42.9% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes), [`css_resolve_el`](#css_resolve_el), [`css_resolve_el_ex`](#css_resolve_el_ex), [`css_resolve_pseudo`](#css_resolve_pseudo), [`css_resolve`](#css_resolve), [`NULL`](#null), [`css_font_face_count`](#css_font_face_count), [`css_font_face_at`](#css_font_face_at), [`css_parse_inline`](#css_parse_inline), [`css_sheet_uses_containers`](#css_sheet_uses_containers), [`css_sheet_uses_counters`](#css_sheet_uses_counters), [`css_sheet_state_hit`](#css_sheet_state_hit)
+- **Functions:** [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes), [`css_resolve_el`](#css_resolve_el), [`css_resolve_el_ex`](#css_resolve_el_ex), [`css_resolve_pseudo`](#css_resolve_pseudo), [`css_resolve`](#css_resolve), [`NULL`](#null), [`css_font_face_count`](#css_font_face_count), [`css_font_face_at`](#css_font_face_at), [`css_parse_inline`](#css_parse_inline), [`css_sheet_uses_containers`](#css_sheet_uses_containers), [`css_sheet_uses_counters`](#css_sheet_uses_counters), [`css_sheet_state_hit`](#css_sheet_state_hit), [`css_custom_value`](#css_custom_value)
 
 ## Call Graph
 
@@ -19,11 +19,14 @@ flowchart LR
     n_src_css_cascade_c__css_resolve_anim_keyframes(["css_resolve_anim_keyframes"])
     n_src_css_cascade_c__css_parse_inline(["css_parse_inline"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_css_cascade_c__css_custom_value(["css_custom_value"])
+    n_src_css_vars_c__cvr_resolve["css_vars.cvr_resolve"]
     n_src_css_cascade_c__css_resolve_el --> n_src_css_cascade_c__css_resolve_el_ex
     n_src_css_cascade_c__css_resolve --> n_src_css_cascade_c__css_resolve_el
     n_src_css_cascade_c__NULL --> n_src_css_cascade_c__css_resolve_anim_keyframes
     n_src_css_cascade_c__css_parse_inline --> n_src_css_cascade_c__css_resolve
     n_src_css_cascade_c__NULL -.-> n_src_wamr_glue_c__memcpy
+    n_src_css_cascade_c__css_custom_value -.-> n_src_css_vars_c__cvr_resolve
 ```
 
 ## Functions
@@ -49,7 +52,7 @@ If found, copies the stops into s->anim_kf_* fields and updates s->anim_name wit
 | `s` | `css_style *` |  |  |
 | `sheet` | `css_sheet *` |  |  |
 
-> **Inherited:** Documentation from [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes) (include/css.h:1366).
+> **Inherited:** Documentation from [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes) (include/css.h:1406).
 
 *Called by:* [`NULL`](#null)
 
@@ -59,7 +62,7 @@ If found, copies the stops into s->anim_kf_* fields and updates s->anim_name wit
 
 ### `css_resolve_el`
 
-`function` | [src/css_cascade.c:216](../../src/css_cascade.c#L216)
+`function` | [src/css_cascade.c:237](../../src/css_cascade.c#L237)
 
 ```c
 css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t inline_len)
@@ -86,7 +89,7 @@ css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const ch
 
 ### `css_resolve_el_ex`
 
-`function` | [src/css_cascade.c:221](../../src/css_cascade.c#L221)
+`function` | [src/css_cascade.c:242](../../src/css_cascade.c#L242)
 
 ```c
 css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t inline_len, cvr_table *own_out)
@@ -104,7 +107,7 @@ css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el, const
 
 **Returns:** `css_style`
 
-*Called by:* [`css_resolve_el`](#css_resolve_el), [`cch_element_style_path`](src.css_chain.c.md#cch_element_style_path), [`cch_element_style_vars`](src.css_chain.c.md#cch_element_style_vars)
+*Called by:* [`css_resolve_el`](#css_resolve_el), [`cch_element_style_path`](src.css_chain.c.md#cch_element_style_path)
 
 ---
 
@@ -112,7 +115,7 @@ css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el, const
 
 ### `css_resolve_pseudo`
 
-`function` | [src/css_cascade.c:237](../../src/css_cascade.c#L237)
+`function` | [src/css_cascade.c:258](../../src/css_cascade.c#L258)
 
 ```c
 css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)
@@ -136,7 +139,7 @@ css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int 
 
 ### `css_resolve`
 
-`function` | [src/css_cascade.c:547](../../src/css_cascade.c#L547)
+`function` | [src/css_cascade.c:580](../../src/css_cascade.c#L580)
 
 ```c
 css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, const char *const *classes, size_t nclasses, const char *inline_style, size_t inline_len)
@@ -166,7 +169,7 @@ css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, c
 
 ### `NULL`
 
-`function` | [src/css_cascade.c:571](../../src/css_cascade.c#L571)
+`function` | [src/css_cascade.c:604](../../src/css_cascade.c#L604)
 
 ```c
 * Sheet can be NULL (inline style, no @keyframes). */ void css_resolve_anim_keyframes(css_style *...
@@ -189,7 +192,7 @@ css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, c
 
 ### `css_font_face_count`
 
-`function` | [src/css_cascade.c:603](../../src/css_cascade.c#L603)
+`function` | [src/css_cascade.c:636](../../src/css_cascade.c#L636)
 
 ```c
 size_t css_font_face_count(const css_sheet *sheet)
@@ -207,7 +210,7 @@ Returns 0 on success, -1 if i is out of range.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1357).
+> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1397).
 
 ---
 
@@ -215,7 +218,7 @@ Returns 0 on success, -1 if i is out of range.
 
 ### `css_font_face_at`
 
-`function` | [src/css_cascade.c:607](../../src/css_cascade.c#L607)
+`function` | [src/css_cascade.c:640](../../src/css_cascade.c#L640)
 
 ```c
 int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap)
@@ -240,7 +243,7 @@ int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_
 
 ### `css_parse_inline`
 
-`function` | [src/css_cascade.c:617](../../src/css_cascade.c#L617)
+`function` | [src/css_cascade.c:650](../../src/css_cascade.c#L650)
 
 ```c
 css_style css_parse_inline(const char *style, size_t len)
@@ -257,7 +260,7 @@ css_style css_parse_inline(const char *style, size_t len)
 
 *Calls:* [`css_resolve`](#css_resolve)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css.c.md#llvmfuzzertestoneinput), [`pv_ua_control_def`](src.pv_style.c.md#pv_ua_control_def)
 
 ---
 
@@ -265,7 +268,7 @@ css_style css_parse_inline(const char *style, size_t len)
 
 ### `css_sheet_uses_containers`
 
-`function` | [src/css_cascade.c:621](../../src/css_cascade.c#L621)
+`function` | [src/css_cascade.c:654](../../src/css_cascade.c#L654)
 
 ```c
 int css_sheet_uses_containers(const css_sheet *sheet)
@@ -281,7 +284,7 @@ int css_sheet_uses_containers(const css_sheet *sheet)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_sheet_uses_containers`](#css_sheet_uses_containers) (include/css.h:1130).
+> **Inherited:** Documentation from [`css_sheet_uses_containers`](#css_sheet_uses_containers) (include/css.h:1163).
 
 ---
 
@@ -289,7 +292,7 @@ int css_sheet_uses_containers(const css_sheet *sheet)
 
 ### `css_sheet_uses_counters`
 
-`function` | [src/css_cascade.c:629](../../src/css_cascade.c#L629)
+`function` | [src/css_cascade.c:662](../../src/css_cascade.c#L662)
 
 ```c
 int css_sheet_uses_counters(const css_sheet *sheet)
@@ -305,7 +308,7 @@ int css_sheet_uses_counters(const css_sheet *sheet)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_sheet_uses_counters`](#css_sheet_uses_counters) (include/css.h:1123).
+> **Inherited:** Documentation from [`css_sheet_uses_counters`](#css_sheet_uses_counters) (include/css.h:1156).
 
 ---
 
@@ -313,7 +316,7 @@ int css_sheet_uses_counters(const css_sheet *sheet)
 
 ### `css_sheet_state_hit`
 
-`function` | [src/css_cascade.c:637](../../src/css_cascade.c#L637)
+`function` | [src/css_cascade.c:672](../../src/css_cascade.c#L672)
 
 ```c
 int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const css_element *el)
@@ -333,6 +336,36 @@ Conservative: attributes and structure are not looked at. NULL sheet: 0.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_sheet_state_hit`](#css_sheet_state_hit) (include/css.h:1371).
+> **Inherited:** Documentation from [`css_sheet_state_hit`](#css_sheet_state_hit) (include/css.h:1411).
+
+---
+
+<a id="css_custom_value"></a>
+
+### `css_custom_value`
+
+`function` | [src/css_cascade.c:678](../../src/css_cascade.c#L678)
+
+```c
+int css_custom_value(const css_sheet *sheet, const cvr_chain *vars, const char *name, char *out, size_t cap)
+```
+
+The computed value of custom property `name` where `vars` is in scope: 1 and the text, or 0.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sheet` | `css_sheet *` |  |  |
+| `vars` | `cvr_chain *` |  |  |
+| `name` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`css_custom_value`](#css_custom_value) (include/css.h:1344).
+
+*Calls:* [`cvr_resolve`](src.css_vars.c.md#cvr_resolve)
 
 ---

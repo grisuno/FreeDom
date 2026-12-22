@@ -54,7 +54,7 @@ Medido en reddit: el modal de login es `position:fixed; top:50%; transform:trans
 pintor lo dibujaba subido 240 px y el hit-test usaba el rect sin transformar, así que un clic en el
 campo de usuario caía en el botón «Continue with Phone Number».
 
-- **Una sola matriz:** `positioned_matrix` (`gui/bui_stack.c`) compone las transformaciones que
+- **Una sola matriz:** `positioned_matrix` (`gui/bui_xform.c`) compone las transformaciones que
   `paint_positioned_one` aplica a una caja posicionada (las de sus ancestros, luego la suya si forma
   grupo). El pintor, el hit-test y la geometría la leen.
 - **Hit-test:** el punto se lleva al espacio sin transformar de la caja (`positioned_unproject`,

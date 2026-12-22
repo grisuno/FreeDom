@@ -1,3 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"regexFilter":["main_frame"]}},{"id":7,"action":{"type":"redirect","dricFilter":"/li.js|"}}]
-https://.t/a.test/p
-

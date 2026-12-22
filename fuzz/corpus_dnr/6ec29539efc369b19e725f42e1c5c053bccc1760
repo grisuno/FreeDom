@@ -1,5 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["!.tast"],"domainType":"thirdParty"}},{"id":2,"x.tiopriority":2,"actd":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["!.tast"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"rekuestDomains":["x.ad;s.tess"]}},{"id":4,"actioondition":{"urlFilter":"/lib*.js|"}}]
-https://x.ads.test/lib0.js?q
-@ttps://a.ion":{"type":"axllÕ‹oÊltÊÊËªÊy–¹ow"},"condition":"||ads.test^","initiatorDomains":["!.tast"],"domnaTiype":"thirdÿÿÿÿÿÿÿÿÿÿParty"}},{"id":2omains":["x.ad;s.test"]}},{"id"type":"allowAllRequests"},"condition":{"urlFilter":"|https://a.test/","resourceTypestDomains":["x.ads.test"]}:{"type":"allowAllRequests"},"condition":{"urlFilter":"|https://a.test/","resource¶†pes":["main_frame"]}},{"id":4,"action":{"type":"re.test/lib1.js?q
-@ttps://a.ssl./p
-

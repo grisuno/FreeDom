@@ -9,25 +9,56 @@
 #include "flat_tree.h"
 
 
-/* The line state of the flow while an out-of-flow region is walked: the region takes no part in
- * the line it sits in nor in the break that line owes (CSS 2.1 9.7), so both come back after it. */
-typedef struct oof_line { int in, pending; const lxb_dom_node_t *block; } oof_line;
-
-/* The next run is in (oof) or out of such a region. Returns 1 when it opens one. */
-static int oof_line_step(oof_line *o, int oof, int *pending_break, const lxb_dom_node_t **prev_block) {
-    int opens = (oof && !o->in);
-    if (opens) { o->pending = *pending_break; o->block = *prev_block; }
-    else if (!oof && o->in) { *pending_break = o->pending; *prev_block = o->block; }
-    o->in = oof;
-    return opens;
-}
-
 static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                             int prefers_dark, const char *extern_css, size_t extern_len,
                             int viewport_w, shc_cache *sheets, pv_cq_src *cq,
                             const pv_node_ids *ids, pv_view **out);
 
+/* The first box of the chain from `box` that is the table's own or further out, -1 when none: what
+ * bounds the item boxes of a cell. */
+static int box_outside_table(const pv_box_reg *br, int box, const lxb_dom_node_t *table) {
+    for (size_t steps = 0; box >= 0 && (size_t)box < br->count && steps <= br->count; ++steps) {
+        const lxb_dom_node_t *p = br->node[box]->parent;
+        while (p != NULL && p != table) p = p->parent;
+        if (p == NULL) return box;
+        box = br->def[box].parent_id;
+    }
+    return -1;
+}
+
 /* The view is the flat tree's (spec/flat_tree.md): composed for the walk, taken apart after it. */
+/* The nearest thing before text node n in its line is a <wbr>. */
+static int after_wbr(const lxb_dom_node_t *n) {
+    for (unsigned up = 0; n != NULL && up < BT_MAX_DEPTH; ++up, n = n->parent) {
+        const lxb_dom_node_t *p = n->prev;
+        while (p != NULL && p->type == LXB_DOM_NODE_TYPE_COMMENT) p = p->prev;
+        if (p != NULL) return p->type == LXB_DOM_NODE_TYPE_ELEMENT && p->local_name == LXB_TAG_WBR;
+        if (n->parent == NULL || n->parent->type != LXB_DOM_NODE_TYPE_ELEMENT ||
+            is_block_like(node_tag(n->parent), CSS_DISP_UNSET)) return 0;
+    }
+    return 0;
+}
+
+static char *prefix_zwsp(const char *s) {
+    size_t n = strlen(s);
+    if (n > SIZE_MAX - 4) return NULL;
+    char *o = (char *)malloc(n + 4);
+    if (o == NULL) return NULL;
+    memcpy(o, "\xE2\x80\x8B", 3);
+    memcpy(o + 3, s, n + 1);
+    return o;
+}
+
+/* pv_run.img_strut of the replaced element n. */
+static int line_strut(const lxb_dom_node_t *n, const css_style *cs, const pv_container_reg *reg,
+                      const pv_cont_info *cont) {
+    if (cs->display != CSS_DISP_UNSET && cs->display != CSS_DISP_INLINE && cs->display != CSS_DISP_INLINE_BLOCK) return 0;
+    if (is_out_of_flow(cs)) return 0;
+    if (cont->id >= 0 && (size_t)cont->id < reg->count && n->parent == reg->node[cont->id]) return 0;
+    const lxb_dom_document_t *od = n->owner_document;
+    return od != NULL && od->compat_mode != LXB_DOM_DOCUMENT_CMODE_QUIRKS;
+}
+
 pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                         int prefers_dark, const char *extern_css, size_t extern_len,
                         int viewport_w, shc_cache *sheets, pv_cq_src *cq,
@@ -66,7 +97,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     /* Parse the document's <style> blocks once into a bounded sheet (pure: it never
      * fetches and drops url()/@-rules). A NULL sheet is treated as empty by the css
      * module, so OOM here degrades to "no author CSS", not a failure. */
-    shc_sheet *sheet_ref = acquire_page_sheet(root, extern_css, extern_len, prefers_dark,
+    dr_table refs = { 0 };
+    shc_sheet *sheet_ref = acquire_page_sheet(&refs, root, extern_css, extern_len, prefers_dark,
                                               viewport_w, sheets);
     const css_sheet *sheet = shc_css(sheet_ref);
 
@@ -89,8 +121,9 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     items.node = calloc(PV_MAX_CONTAINERS, sizeof *items.node);
     items.ord = calloc(PV_MAX_CONTAINERS, sizeof *items.ord);
     reg.nodes = &node_map;
-    pv_box_reg box_reg = { NULL, NULL, 0, 0 };  /* box-carrying blocks + their defs (heap, grows) */
+    pv_box_reg box_reg = { 0 };  /* box-carrying blocks + their defs (heap, grows) */
     int last_was_gap = 0;  /* dedupe for inter-cell separator runs of flowed tables */
+    int lone_cell_cont = -1;   /* table whose only cell so far set its box bound (box_outside_table) */
     pv_after_pending after_p;        /* the ::after armed for the element being walked */
     pv_style_cache cache;  /* memoized cch_element_style() per element (see above) */
     pv_ptrmap pseudo_memo = { NULL, NULL, 0, 0 };  /* generated-box verdicts */
@@ -100,16 +133,21 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     memset(&after_p, 0, sizeof after_p);
     after_p.box = -1;
     (void)pv_style_cache_init(&cache);  /* on OOM: cap stays 0, every lookup degrades to uncached */
+    cch_path_on_style(cache.path, pv_lift_style, &refs);
     pv_style_cache_reserve(&cache, node_map.count);
     cache.cq_on = css_sheet_uses_containers(sheet);
     cache.cq_src = cq;
+    pv_scheme_init(&cache, root, prefers_dark);
     cache.cq_nodes = &node_map;
     /* Per-table flow-vs-grid decisions, plus the style context the table role
      * resolution needs (a role is a computed `display`, spec/css.md). Declared
      * after `cache` because it borrows it. */
     pv_ptrmap cell_pos = { NULL, NULL, 0, 0 };
     pv_flow_reg flowreg = { sheet, &cache, NULL, 0, &cell_pos };
+    pv_gen gen = { v, base, sheet, &cache, &reg, &float_reg, &box_reg, &items, &flowreg, &node_map,
+                   &pseudo_memo, &after_emitted, &oofl, &pending_break, &prev_block, NULL, 0, 0 };
     pv_counters_pass(root, sheet, &cache);
+    pv_collapse_pass(root, sheet, &cache);
     if (reg_oom || items.node == NULL || items.ord == NULL) { rc = PV_ERR_OOM; goto cleanup; }
 
     /* CSS 2.1 §14.2: the root <html> element's background-color propagates to the
@@ -118,6 +156,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
      * presentation layer can paint the full page background. Also extract <html>'s
      * layout properties (max-width, margin) for page-level centering. */
     v->canvas_bg = -1;
+    int dark_root = 0;
     v->html_max_width = -1;
     v->html_margin_top = -1;
     v->html_center = 0;
@@ -138,6 +177,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                                                   sheet, &cache);
         if (html_cs->background >= 0)
             v->canvas_bg = html_cs->background;
+        dark_root = html_cs->color_scheme == CSS_CSH_DARK;
         if (html_cs->max_width > 0)
             v->html_max_width = html_cs->max_width;
         if (html_cs->margin_top != CSS_LEN_UNSET)
@@ -153,8 +193,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                                                   sheet, &cache);
         if (v->canvas_bg < 0 && body_cs->background >= 0)
             v->canvas_bg = body_cs->background;
-        if (v->html_margin_top < 0 && body_cs->margin_top != CSS_LEN_UNSET)
-            v->html_margin_top = body_cs->margin_top;
+        if (v->canvas_bg < 0 && dark_root) v->canvas_bg = PV_DARK_CANVAS;
         /* The UA `body{margin:8px}` (HTML Rendering 15.3.1), per side. A side the
          * author declared is the author's -- a non-zero one generates the body's
          * box, which applies it like any margin, and `margin:0` means 0. A side
@@ -166,6 +205,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
 
     for (lxb_dom_node_t *n = base; n != NULL; n = node_next(n, base)) {
         if (after_p.el != NULL) {
+            rc = pv_gen_leave(&gen, n, after_p.el);
+            if (rc != PV_OK) goto cleanup;
             int inside = 0;
             for (const lxb_dom_node_t *p = n; p != NULL; p = p->parent) {
                 if (p == after_p.el) { inside = 1; break; }
@@ -177,6 +218,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 if (st != PV_OK) { rc = st; goto cleanup; }
             }
         }
+        rc = pv_gen_leave(&gen, n, after_p.el);
+        if (rc != PV_OK) goto cleanup;
         /* A <br> takes the text path: whether it only ends the current line or
          * also leaves an empty line of its own depends on its block and on what
          * came before it, which that path resolves (see `br_line` below). */
@@ -272,6 +315,9 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                                 &reg, &cu_cont, &cu_box, &cext,
                                 &box_reg, &float_reg, &cu_bdeco, &cache, &flowreg);
 
+                if (cbg >= 0 && cu_bdeco >= 0 && (size_t)cu_bdeco < box_reg.count &&
+                    box_reg.node[cu_bdeco] == n && box_reg.def[cu_bdeco].bg_rgb >= 0) cbg = -1;   /* its box paints it */
+
                 /* An empty cell still occupies its column. */
                 pv_status st = pv_append(v, PV_TEXT, 0, brk,
                                          (cell[0] != '\0') ? cell : " ", NULL);
@@ -295,18 +341,28 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                  * an undescribed entry made every table lay out as a single flex row
                  * (all cells on one line) instead of a grid of `cols` columns. */
                 if (cid >= 0 && (size_t)cid < reg.count) {
+                    /* The only cell so far: the box "all cells share" would be the cell's own, and a
+                     * width declared on it would be lost. A second cell makes that answer right again. */
+                    if (!reg.def[cid].is_table && reg.def[cid].box_id < 0) {
+                        reg.def[cid].box_id = box_outside_table(&box_reg, cu_bdeco, table);
+                        lone_cell_cont = cid;
+                    } else if (cid == lone_cell_cont) {
+                        reg.def[cid].box_id = -1;
+                        lone_cell_cont = -1;
+                    }
                     reg.def[cid].display = BX_DISPLAY_GRID;
                     reg.def[cid].cols = cols;
                     reg.def[cid].justify = FX_JUSTIFY_START;
-                    reg.def[cid].gap = (table != NULL)
-                        ? pv_table_spacing(cached_element_style_ref(
-                              lxb_dom_interface_element((lxb_dom_node_t *)table), sheet, &cache))
-                        : 0;
+                    const css_style *tcs = (table != NULL)
+                        ? cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)table), sheet, &cache)
+                        : NULL;
+                    reg.def[cid].gap = (tcs != NULL) ? pv_table_spacing(tcs) : 0;
                     reg.def[cid].row_gap = reg.def[cid].gap;
                     /* Marks the grid as a TABLE so the layout engine sizes its
                      * columns to their content instead of splitting the width
                      * evenly (spec/page_view.md "Tablas: ancho automatico"). */
-                    reg.def[cid].is_table = 1;
+                    reg.def[cid].is_table = (tcs != NULL && tcs->table_layout == CSS_TL_FIXED)
+                                              ? PV_TABLE_FIXED : PV_TABLE_AUTO;
                     /* The table's box is NOT cu_cont.box_id: that annotation describes
                      * the nearest AUTHOR flex/grid container around the cell, so a table
                      * deeper inside a flex item than the item's root inherited the flex
@@ -340,6 +396,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                             pv_set_row_span(v, (int)sv);
                     }
                 }
+                pv_set_flex(v, -1, -1, CSS_LEN_UNSET, CSS_LEN_UNSET, 0,
+                            cell_content_align(n, sheet, &cache));
                 /* Every collected cell is its own grid item (the cell node is the
                  * item identity), so item-grouping downstream never merges cells. */
                 pv_set_cont_item(v, item_ordinal(&items, cid, n));
@@ -506,6 +564,9 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     else if (itype == PV_IN_TEXT || itype == PV_IN_PASSWORD)
                         pv_set_input_extent(v, control_chars(el, "size"), 0);
                 }
+                v->runs[v->count - 1].ctl_lock = control_lock(el);
+                v->runs[v->count - 1].ctl_dark =
+                    cached_element_style_ref(el, sheet, &cache)->color_scheme == CSS_CSH_DARK;
                 if (itype != PV_IN_SUBMIT_BOX && itype != PV_IN_CHECKBOX && itype != PV_IN_RADIO) {
                     pv_run *cr = &v->runs[v->count - 1];
                     cr->ctl_bare = pv_control_frame_cleared(cached_element_style_ref(el, sheet, &cache));
@@ -513,7 +574,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     int button = (itype == PV_IN_SUBMIT || itype == PV_IN_BUTTON || itype == PV_IN_SELECT);
                     if ((field || button) && bdeco >= 0 && cr->own_box_id == bdeco)
                         ua_field_background(&box_reg.def[bdeco], cr->ctl_bare,
-                                            field ? PV_UA_FIELD_BG : PV_UA_BUTTON_FACE);
+                                            cr->ctl_dark ? PV_DARK_FACE : field ? PV_UA_FIELD_BG : PV_UA_BUTTON_FACE);
                 }
                 pv_set_node_id(v, pv_node_map_id(&node_map, n));
             control_done:
@@ -599,50 +660,6 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 continue;
             }
 
-            /* <legend> inside a <fieldset> */
-            if (t == LXB_TAG_LEGEND
-                && !in_skipped_subtree(n, base, js_enabled)
-                && !in_hidden_subtree(n, base, sheet, &cache, js_enabled)
-                && !(reader && in_boilerplate_subtree(n, base))) {
-                char *legend_text = collect_text(n);
-                if (legend_text == NULL) { rc = PV_ERR_OOM; goto cleanup; }
-                char *collapsed = collapse_ws(legend_text, strlen(legend_text));
-                free(legend_text);
-                if (collapsed == NULL) { rc = PV_ERR_OOM; goto cleanup; }
-
-                const char *unused_href = NULL;
-                size_t unused_hl = 0;
-                const lxb_dom_node_t *block = NULL;
-                int heading = 0, unused_fg = -1, unused_bg = -1;
-                int unused_bold = 0, unused_italic = 0, unused_align = 0, unused_fs = 0;
-                int unused_fs_abs = 0, unused_lh = 0, unused_deco = 0;
-                const lxb_dom_node_t *unused_li = NULL;
-                int unused_depth = 0, unused_ordered = 0;
-                pv_cont_info unused_cont;
-                pv_box_info unused_box;
-                pv_text_ext ctl_ext;
-                int unused_bdeco;
-                resolve_context(n, base, sheet, &unused_href, &unused_hl, &block, &heading,
-                                &unused_fg, &unused_bg, &unused_bold, &unused_italic,
-                                &unused_align, &unused_fs, &unused_fs_abs, &unused_lh,
-                                &unused_deco,
-                                &unused_li, &unused_depth, &unused_ordered,
-                                &reg, &unused_cont, &unused_box, &ctl_ext,
-                                &box_reg, &float_reg, &unused_bdeco, &cache, &flowreg);
-                (void)oof_line_step(&oofl, subtree_is_oof(n, sheet, &cache), &pending_break, &prev_block);
-                int brk = pending_break || (block != prev_block);
-                pending_break = 0;
-                prev_block = block;
-
-                pv_status st = pv_append_input(v, heading, brk, PV_IN_LEGEND,
-                    collapsed, NULL, collapsed, NULL, -1, 0);
-                free(collapsed);
-                if (st != PV_OK) { rc = st; goto cleanup; }
-                pv_set_text_ext(v, &ctl_ext);
-                pv_set_node_id(v, pv_node_map_id(&node_map, n));
-                continue;
-            }
-
             /* Inline <svg>: emitted WHOLE as one run carrying its serialised
              * markup. Unlike <img> it is not gated by caps.images -- the grammar
              * svg_render accepts has no url form at all, so an inline SVG
@@ -680,8 +697,17 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     }
                 }
                 {
-                    char pa[96];
+                    char pa[160];
                     svg_css_paint_attrs(el, sheet, &cache, pa, sizeof pa);
+                    /* Without a viewBox the used size is the viewport its percentages and its <use>
+                     * of a symbol fill (SVG 2 8.2): the drawing has no other way to know it. */
+                    if (!lxb_dom_element_has_attribute(el, (const lxb_char_t *)"viewbox", 7)
+                        && !lxb_dom_element_has_attribute(el, (const lxb_char_t *)"viewBox", 7)) {
+                        size_t pn = strlen(pa);
+                        if (iw > 0) (void)snprintf(pa + pn, sizeof pa - pn, " width=\"%d\"", iw);
+                        pn = strlen(pa);
+                        if (ih > 0) (void)snprintf(pa + pn, sizeof pa - pn, " height=\"%d\"", ih);
+                    }
                     if (pa[0] != '\0') {
                         size_t nl = 0;
                         char *nm = pv_svg_append_root_attrs(markup, mlen, pa, &nl);
@@ -761,6 +787,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                                       unused_fs, unused_fs_abs, unused_lh, unused_deco, svg_own_box);
                 pv_set_block_id(v, bdeco);
                 pv_set_replaced_valign(v, cached_element_style_ref(el, sheet, &cache));
+                v->runs[v->count - 1].img_strut =
+                    line_strut(n, cached_element_style_ref(el, sheet, &cache), &reg, &svg_cont);
                 pv_set_node_id(v, pv_node_map_id(&node_map, n));
                 pv_set_oof(v, svg_oof);
                 continue;
@@ -894,7 +922,12 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 free(src_dup);
                 free(alt_dup);
                 if (st != PV_OK) { rc = st; goto cleanup; }
-                v->runs[v->count - 1].img_h_css = css_replaced_h_fixed(el, sheet, &cache);
+                {   /* a height attribute is a declared height too, once the width is a percentage */
+                    const css_style *rs = cached_element_style_ref(el, sheet, &cache);
+                    v->runs[v->count - 1].img_h_css = css_replaced_h_fixed(el, sheet, &cache) ||
+                        (rs->pct[CSS_PCT_WIDTH] != 0 && rs->height == CSS_LEN_UNSET && !rs->height_auto &&
+                         rs->pct[CSS_PCT_HEIGHT] == 0 && v->runs[v->count - 1].img_h > 0);
+                }
                 {
                     size_t ll = 0;
                     const lxb_char_t *lv = lxb_dom_element_get_attribute(
@@ -959,6 +992,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     if (ics->pct[CSS_PCT_WIDTH] != 0)
                         pv_set_box_pct(v, ics->pct[CSS_PCT_WIDTH], 0, 0, 0, 0);
                     pv_set_replaced_valign(v, ics);
+                    v->runs[v->count - 1].img_strut = line_strut(n, ics, &reg, &img_cont);
                 }
                 annotate_replaced_run(v, &reg, &items, &img_cont, &img_ext,
                                       unused_align, unused_fs, unused_fs_abs,
@@ -1222,7 +1256,10 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 /* Visible generated text alone makes the element a line of content. */
                 int after_text = ecs->content_after_str[0] != '\0' && !after_hidden
                                  && aps.visibility != CSS_VIS_HIDDEN;
-                if ((is_block_like_style(node_tag(n), ecs) && css_has_boxdeco(ecs))
+                /* A flex/grid item is blockified, whatever its display (CSS Display 3 2.7): an empty
+                 * decorated <b> or <span> there is a box; on a line it is none. */
+                if ((css_has_boxdeco(ecs) && (is_block_like_style(node_tag(n), ecs) ||
+                                              is_layout_item(n, sheet, &cache)))
                     || flex_spacer
                     || (ecs->content_before_str[0] != '\0' && !before_hidden)
                     || after_text || bbox_want || abox_want) {
@@ -1367,6 +1404,11 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                         pv_set_block_id(v, after_box >= 0 ? after_box : ebdeco);
                     }
                 }
+            } else if (!in_skipped_subtree(n, base, js_enabled) && !in_collected_cell(n, base, &flowreg)
+                       && !in_hidden_subtree(n, base, sheet, &cache, js_enabled)
+                       && !(reader && in_boilerplate_subtree(n, base))) {
+                rc = pv_gen_enter(&gen, n);
+                if (rc != PV_OK) goto cleanup;
             }
             continue;
         }
@@ -1446,6 +1488,13 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                            ext.white_space == CSS_WS_PRE_LINE);
         char *collapsed = is_pre_like ? dup_n(raw, raw_len) : collapse_ws(raw, raw_len);
         if (collapsed == NULL) { rc = PV_ERR_OOM; goto cleanup; }
+        if (after_wbr(n) && collapsed[0] != '\0') {
+            /* <wbr> is a ZERO WIDTH SPACE (HTML Rendering 15.3.3); it travels with the text it precedes. */
+            char *z = prefix_zwsp(collapsed);
+            free(collapsed);
+            if (z == NULL) { rc = PV_ERR_OOM; goto cleanup; }
+            collapsed = z;
+        }
         if (collapsed[0] == '\0' && !br_line) { free(collapsed); continue; }
         mono_generic_size(&ext, &font_scale);
 
@@ -1504,7 +1553,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                         pv_ptrmap_put(&pseudo_memo, pk, verdict);
                     }
                     if (which == CSS_PSEUDO_AFTER) {
-                        pafter_hidden = (verdict == -2);
+                        pafter_hidden = (verdict == -2) || pv_generates_items(pcs);   /* pv_gen_leave emits an item */
                         pafter_box = verdict;
                         if (fresh_pseudo) pafter_blk = pseudo_is_block(&pps);
                         continue;
@@ -1561,6 +1610,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     }
                 }
                 if (fresh) {
+                    /* Once: the element's later text nodes, after an inline child, find it done. */
+                    pv_ptrmap_put(&pseudo_memo, pseudo_key(n->parent, CSS_PSEUDO_BEFORE), -2);
                     char *content_dup = dup_n(pcs->content_str, strlen(pcs->content_str));
                     if (content_dup == NULL) { free(collapsed); rc = PV_ERR_OOM; goto cleanup; }
                     /* ::before content is the FIRST INLINE CONTENT of its element
@@ -1620,6 +1671,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     after_p.text = dup_n(pcs->content_after_str,
                                          strlen(pcs->content_after_str));
                     if (after_p.text == NULL) { free(collapsed); rc = PV_ERR_OOM; goto cleanup; }
+                    pv_ptrmap_put(&after_emitted, n->parent, 1);
                     after_p.el = n->parent;
                     after_p.heading = heading;
                     after_p.box = pafter_box;
@@ -1807,6 +1859,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
             }
         }
         char *marked = NULL;
+        int marker_len = 0;
         if (li != NULL && li != prev_li && has_content && ext.list_style != CSS_LS_NONE
             && li_is_list_item(li, sheet, &cache)) {
             char mk[32];
@@ -1815,6 +1868,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
             if (ml == (size_t)-1 || cl == (size_t)-1) { free(collapsed); rc = PV_ERR_OOM; goto cleanup; }
             marked = (char *)malloc(ml + cl + 1);
             if (marked == NULL) { free(collapsed); rc = PV_ERR_OOM; goto cleanup; }
+            if (ext.list_style_pos != CSS_LP_INSIDE) marker_len = (int)ml;
             memcpy(marked, mk, ml);
             memcpy(marked + ml, collapsed, cl + 1);
         }
@@ -1841,6 +1895,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
          * side by side by the band layout, not by erasing breaks. */
         pv_set_emphasis(v, bold, italic);
         pv_set_indent(v, list_depth);
+        v->runs[v->count - 1].marker_len = marker_len;
+        if (marker_len > 0) v->runs[v->count - 1].marker_rgb = pv_inherited_color(li, sheet, &cache);
         pv_set_color(v, fg);
         pv_set_bgcolor(v, bg);
         if (bg >= 0) v->runs[v->count - 1].bg_inline =
@@ -1883,6 +1939,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
         box_reg.def[bi].node_id = pv_node_map_id(&node_map, box_reg.node[bi]);
         pv_status st = pv_add_box_def(v, &box_reg.def[bi]);
         if (st != PV_OK) { rc = st; goto cleanup; }
+        pv_keep_data(v, &refs, &box_reg.def[bi]);
     }
 
     pv_link_table(v, base, &box_reg, &node_map);
@@ -1913,20 +1970,26 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     }
 
     if (after_p.el != NULL && after_p.text != NULL) {
+        rc = pv_gen_leave(&gen, NULL, after_p.el);
+        if (rc != PV_OK) goto cleanup;
         pv_status st = after_pending_emit(v, &reg, &items, &after_p,
                                           pv_node_map_id(&node_map, after_p.el), NULL);
         if (st != PV_OK) { rc = st; goto cleanup; }
     }
+    rc = pv_gen_leave(&gen, NULL, NULL);
+    if (rc != PV_OK) goto cleanup;
 
     if (forms.count > 0 && append_hidden_controls(v, base, sheet, &cache, &forms, &node_map, js_enabled) != 0) {
         rc = PV_ERR_OOM;
         goto cleanup;
     }
 
+    if (pv_clear_pass(v, &node_map) != 0) { rc = PV_ERR_OOM; goto cleanup; }
     pv_settle_weights(v);
     *out = v;
     forms_free(&forms);
     shc_release(sheet_ref);
+    dr_clear(&refs);
     pv_node_map_free(&node_map);
     pv_style_cache_free(&cache);
     pv_ptrmap_free(&pseudo_memo);
@@ -1936,12 +1999,14 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     cont_reg_free(&reg);
     cont_reg_free(&float_reg);
     free(items.node); free(items.ord); free(items.spaced);
+    free(gen.host);
     return PV_OK;
 
 cleanup:
     free(after_p.text);
     forms_free(&forms);
     shc_release(sheet_ref);
+    dr_clear(&refs);
     pv_node_map_free(&node_map);
     pv_style_cache_free(&cache);
     pv_ptrmap_free(&pseudo_memo);
@@ -1951,6 +2016,7 @@ cleanup:
     cont_reg_free(&reg);
     cont_reg_free(&float_reg);
     free(items.node); free(items.ord); free(items.spaced);
+    free(gen.host);
     pv_free(v);
     return rc;
 }

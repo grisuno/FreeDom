@@ -67,7 +67,7 @@ static int grow(cvr_table *t) {
 int cvr_set(cvr_table *t, const char *name, size_t nlen, const char *value, size_t vlen) {
     if (t == NULL || name == NULL || value == NULL) return 0;
     if (nlen < 3 || name[0] != '-' || name[1] != '-') return 0;
-    if (nlen >= CVR_NAME_MAX || vlen == 0 || vlen >= CVR_VALUE_MAX) return 0;
+    if (nlen >= CVR_NAME_MAX || vlen >= CVR_VALUE_MAX) return 0;
     if (memchr(name, '\0', nlen) != NULL) return 0;
     if (t->nslot != 0) {
         size_t i = find_slot(t, name, nlen);
@@ -211,9 +211,20 @@ static const char *env_value(const char *name, size_t n) {
     return NULL;
 }
 
+/* Where a substitution meets other text the tokens stay apart (CSS Variables 1 section 3): 12 next to px
+ * is a number and a name, never 12px. at: where the later part starts in out. */
+static int keep_apart(char *out, size_t outcap, size_t *o, size_t at) {
+    if (at == 0 || at >= *o || !csel_ident_ch(out[at - 1]) || !csel_ident_ch(out[at])) return 1;
+    if (*o + 1 >= outcap) return 0;
+    memmove(out + at + 1, out + at, *o - at);
+    out[at] = ' ';
+    ++*o;
+    return 1;
+}
+
 static int resolve_rec(const char *val, size_t vlen, char *out, size_t outcap,
                        size_t *o, const cvr_scope *sc, int depth, int *budget) {
-    size_t i = 0;
+    size_t i = 0, after = (size_t)-1;      /* after: the end of a var() just substituted */
     while (i < vlen) {
         if (i + 4 <= vlen && csel_lower_ch(val[i]) == 'e' && csel_lower_ch(val[i + 1]) == 'n' &&
             csel_lower_ch(val[i + 2]) == 'v' && val[i + 3] == '(' &&
@@ -291,11 +302,14 @@ static int resolve_rec(const char *val, size_t vlen, char *out, size_t outcap,
                 if (!resolve_rec(val + fa, fb - fa, out, outcap, o, sc, depth + 1, budget))
                     return 0;
             }
+            if (!keep_apart(out, outcap, o, mark)) return 0;
+            after = *o;
             i = argend + 1;
             continue;
         }
         if (*o + 1 >= outcap) return 0;              /* overflow: fail closed */
         out[(*o)++] = val[i++];
+        if (after == *o - 1 && !keep_apart(out, outcap, o, after)) return 0;
     }
     return 1;
 }

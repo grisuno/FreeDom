@@ -50,3 +50,8 @@ disco, ni geometría nueva. Toda definición está guardada (`in`): un shim ante
 `popover` (sin soporte de `:popover-open` en la cascada: exponerlo desactivaría el polyfill del sitio),
 `adoptedStyleSheets` (Lit usa su camino con `<style>`, que funciona), `serviceWorker` (ausente, como en
 un Firefox con ellos desactivados), `AudioContext`, XPath, `setHTML`.
+
+## `DataTransfer`
+
+Objeto real (`setData`/`getData`/`clearData`/`types`/`items`/`files`), con tipos normalizados (`text` →
+`text/plain`, `url` → `text/uri-list`). Es el `clipboardData` de los eventos (`spec/js_clipboard.md`).

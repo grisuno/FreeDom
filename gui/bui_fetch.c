@@ -13,7 +13,7 @@ static img_fail_reason fetch_decode_image_now(browser_window *w, tab *t, tab_fet
                                               cairo_surface_t **out_surface,
                                               int *out_w, int *out_h);
 static void frame_image_ask(browser_window *w, const char *href);
-static void gui_load_free(gui_load *g);
+void gui_load_free(gui_load *g);
 
 
 void fetch_job_free(fetch_job *j) {
@@ -28,6 +28,8 @@ void fetch_job_free(fetch_job *j) {
     free(j->content_type);
     free(j->redirect_from);
     free(j->html);
+    free(j->ext_block);
+    free(j->ext_to);
     free(j->location);
     free(j->nav_from);
     free(j->accept_language);
@@ -35,6 +37,7 @@ void fetch_job_free(fetch_job *j) {
     free(j->resp_disp);
     gui_load_free(j->load);
     pgl_fonts_free(j->fonts);
+    gui_net_ctx_free(j->font_ctx);
     pv_free(j->preview);
     free(j->preview_title);
     free(j);
@@ -75,11 +78,48 @@ static void *fetch_thread(void *arg) {
 
     sf_response resp;
     memset(&resp, 0, sizeof resp);
+    /* The document itself is asked about like any other request (spec/web_request.md). */
+    char to[SF_MAX_URL];
+    uint16_t by = 0;
+    /* A declarativeNetRequest rule that sends the document elsewhere. A form's POST stays: followed as a
+     * GET it would lose its body (spec/dnr_redirect.md). */
+    if (!j->is_post && wxs_net_route(j->wx, j->url, NULL, RQM_DOCUMENT, "GET", to, sizeof to).verdict == DNR_REDIRECT_URL
+        && (j->ext_to = strdup(to)) != NULL) {
+        j->status = SF_ERR_NETWORK;
+        ssize_t rw = write(j->write_fd, &j, sizeof j);
+        if (rw != (ssize_t)sizeof j) fetch_job_free(j);
+        return NULL;
+    }
+    ext_req q = { j->url, NULL, NULL, j->is_post ? "POST" : "GET", RQM_DOCUMENT, j->tab, 0 };
+    wr_verdict wv = ext_request_ask(&q, &by, to, sizeof to);
+    if (wv != WR_PASS) {
+        const char *id = wxs_ext_id(j->wx, by);
+        if (wv == WR_REDIRECT) j->ext_to = strdup(to);
+        if (j->ext_to == NULL) j->ext_block = strdup(id != NULL ? id : "?");
+        j->status = SF_ERR_NETWORK;
+        ssize_t bw = write(j->write_fd, &j, sizeof j);
+        if (bw != (ssize_t)sizeof j) fetch_job_free(j);
+        return NULL;
+    }
+    wxs_hdr_ask hq = { j->wx, NULL, RQM_DOCUMENT };
+    ext_hdr_ask hk = { .q = &q, .a = j->wx != NULL ? &hq : NULL, .w = j->win, .page_trusted = -1, .to = to, .cap = sizeof to };
+    cfg.hop_cb = ext_hop;
+    cfg.hop_ctx = &hk;
+    if (j->wx != NULL) { cfg.hdr_cb = ext_request_headers; cfg.hdr_ctx = &hk; }
     sf_status s = j->is_post
         ? fetch_post_navigable(j->url, &cfg, j->body, j->body_len, j->content_type,
                                &resp, &j->downgraded, j->allowlisted)
         : fetch_follow_navigable(j->url, &cfg, &resp, &j->downgraded, j->allowlisted);
 
+    if (hk.away) j->ext_to = strdup(to);
+    if (s == SF_OK && resp.final_url != NULL) q.url = resp.final_url;
+    if (s == SF_OK && j->wx != NULL && ext_response_judge(&hk, &resp, to, sizeof to) == WR_REDIRECT) j->ext_to = strdup(to);
+    if (hk.cancelled || j->ext_to != NULL) {
+        const char *id = wxs_ext_id(j->wx, hk.by);
+        if (j->ext_to == NULL) j->ext_block = strdup(id != NULL ? id : "?");
+        s = SF_ERR_NETWORK;
+    }
+    ext_request_done(&q, s == SF_OK ? (int)resp.http_code : 0);
     /* The document belongs to where it came from: its origin, trust, cookies and location are the
      * final URL's. One whose origin is unknown is refused, never lent the requested one's. */
     if (s == SF_OK && !j->is_post) {
@@ -98,6 +138,30 @@ static void *fetch_thread(void *arg) {
         /* Move the headers that drive the render-vs-download decision (no extra copy). */
         j->resp_ctype = resp.content_type; resp.content_type = NULL;
         j->resp_disp  = resp.content_disposition; resp.content_disposition = NULL;
+        /* An image is shown, from the bytes that just came. */
+        size_t in = 0;
+        char *ip = j->save || dl_should_download("text/html", j->resp_disp) || j->resp_ctype == NULL ? NULL
+                 : dl_image_page(j->html, j->html_len, j->resp_ctype, NULL, &in);
+        char *ht = ip != NULL ? strdup("text/html") : NULL;
+        if (ht != NULL) {
+            free(j->html);
+            j->html = ip;
+            j->html_len = in;
+            free(j->resp_ctype);
+            j->resp_ctype = ht;
+        } else {
+            free(ip);
+        }
+        /* Text is shown, never parsed as markup; a file to save or install keeps its bytes. */
+        if (!j->save && dl_is_text(j->resp_ctype) && !dl_should_download(j->resp_ctype, j->resp_disp)
+            && !xi_offer(j->url, j->resp_ctype)) {
+            size_t n = 0;
+            char *page = dl_text_page(j->html, j->html_len, j->url, &n);
+            free(j->html);
+            j->html = page;
+            j->html_len = n;
+            if (page == NULL) j->status = SF_ERR_OOM;
+        }
         int r1 = snprintf(j->tls, sizeof j->tls, "%s", resp.tls_version ? resp.tls_version : "");
         int r2 = snprintf(j->group, sizeof j->group, "%s",
                           resp.negotiated_group ? resp.negotiated_group : "");
@@ -121,19 +185,25 @@ void nav_supersede(browser_window *w) {
 /* Spawns a detached worker to fetch url under cfg (already gated by prepare_fetch).
  * The caller has bumped w->net_gen for this navigation; the job snapshots it. Returns
  * nonzero on success. On failure nothing is launched and the caller shows an error. */
-int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,
+static int launch(browser_window *w, const char *url, const sf_config *cfg,
                         int allowlisted, int is_post, const void *body, size_t body_len,
-                        const char *content_type) {
+                        const char *content_type, int save) {
     if (w->fetch_pipe[1] < 0) return 0;
     fetch_job *j = (fetch_job *)calloc(1, sizeof *j);
     if (j == NULL) return 0;
 
     j->write_fd = w->fetch_pipe[1];
     /* A launch supersedes this tab's previous navigation and opens its own. */
-    nav_supersede(w);
-    w->nav = nt_new();
-    j->nav = nt_ref(w->nav);
+    if (!save) {
+        nav_supersede(w);
+        w->nav = nt_new();
+    }
+    j->nav = save ? nt_new() : nt_ref(w->nav);
+    j->save = save;
     if (j->nav == NULL) { fetch_job_free(j); return 0; }
+    j->tab = w->live.uid;
+    j->wx = w->webext;
+    j->win = w;
     j->is_post = is_post;
     j->proxy_type = cfg->proxy_type;
     j->allow_overlay_http = cfg->allow_overlay_http;
@@ -181,6 +251,23 @@ int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,
     pthread_detach(th);
     return 1;
 }
+
+int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,
+                        int allowlisted, int is_post, const void *body, size_t body_len,
+                        const char *content_type) {
+    return launch(w, url, cfg, allowlisted, is_post, body, body_len, content_type, 0);
+}
+
+void save_url_as(browser_window *w, const char *url) {
+    sf_config cfg;
+    fetch_prep pr;
+    nav_cause was = w->nav_why;
+    w->nav_why = NAV_LINK;          /* this page is where it was asked from: net_guard, Referer */
+    int ok = prepare_fetch(w, url, &cfg, &pr) && launch(w, url, &cfg, pr.allowlisted, 0, NULL, 0, NULL, 1);
+    w->nav_why = was;
+    browser_set_status(&w->bs, ok ? "Downloading..." : pr.err[0] != '\0' ? pr.err : "Could not start the download.", now_ms());
+    redraw(w);
+}
 void memo_surface_free(void *v) { cairo_surface_destroy((cairo_surface_t *)v); }
 static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_fn img_fetch,
                                           void *fetch_ctx, const char *href,
@@ -192,7 +279,7 @@ static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_f
     *out_h = 0;
     char key[URL_MAX_LEN + 1];
     if (w->painter != NULL && !du_is_data_url(href)) {      /* frames of one page share the memo */
-        if (url_resolve_https(w->cur_top, href, key, sizeof key) != URL_OK) return IMG_FAIL_FETCH;
+        if (url_resolve_page(w->cur_top, href, key, sizeof key) != URL_OK) return IMG_FAIL_FETCH;
         href = key;
     }
     if (w->img_memo != NULL) {   /* decoded on an earlier repaint of this page (spec/img_memo.md) */
@@ -316,7 +403,7 @@ static void frame_image_ask(browser_window *w, const char *href) {
     if (l->frame_wantn >= sizeof l->frame_want / sizeof l->frame_want[0]) return;
     char *own = strdup(href);
     if (own == NULL) return;
-    if (il_request(page_images(w), href) != 0) { free(own); return; }
+    if (il_request(page_images(w), href, NULL) != 0) { free(own); return; }
     l->frame_want[l->frame_wantn++] = own;
     l->imgs_pending++;
 }
@@ -328,7 +415,8 @@ void image_ask(browser_window *w, const char *href, int *state) {
         if (w->images[i].deferred == IMG_ASKED && strcmp(w->images[i].href, href) == 0) { *state = IMG_ASKED; return; }
     for (size_t i = 0; i < w->bg_image_count; ++i)
         if (w->bg_images[i].deferred == IMG_ASKED && strcmp(w->bg_images[i].url, href) == 0) { *state = IMG_ASKED; return; }
-    if (il_request(page_images(w), href) == 0) {
+    const char *src = rd_image_url(w->doc, href);
+    if (src != NULL && il_request(page_images(w), href, src != href ? src : NULL) == 0) {
         *state = IMG_ASKED;
         w->live.imgs_pending++;
     } else {
@@ -456,7 +544,8 @@ void load_bg_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fet
             const char *u = layer == 0 ? bx->bg_image_url
                           : layer == 1 ? bx->bg_image_url2 : bx->mask_url;
             if (u[0] == '\0' || k >= nwith) continue;
-            if (w->cur_top == NULL && !du_is_data_url(u)) continue;
+            const char *src = rd_image_url(w->doc, u);
+            if (src == NULL || (w->cur_top == NULL && !du_is_data_url(src))) continue;
             ui_bg_image *slot = &w->bg_images[k++];
             slot->url = strdup(u);
             slot->box = (int)i;
@@ -478,7 +567,7 @@ void load_bg_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fet
                 slot->nat_h = same->nat_h;
                 continue;
             }
-            fetch_decode_image(w, t, img_fetch, fetch_ctx, u, NULL, 0,
+            fetch_decode_image(w, t, img_fetch, fetch_ctx, src, NULL, 0,
                                &slot->surface, &slot->nat_w, &slot->nat_h);
         }
     }
@@ -524,7 +613,7 @@ wc_caps page_wc(const browser_window *w) {
         .host_in_allow = page_host_allowlisted(w),
         .reader        = w->reader,
         .user_css      = w->caps.css,
-        .user_images   = w->caps.images,
+        .user_images   = w->caps.images || dl_is_image_page(w->cur_html, w->cur_html_len),
         .ext_styles    = w->cur_top != NULL && wxs_styles(w->webext, w->cur_top, 0),
         .ext_page      = ext_page_index(w, w->cur_top) != (size_t)-1,
     });
@@ -536,10 +625,10 @@ size_t ext_page_index(const browser_window *w, const char *url) {
     return wxs_ext_index(w->webext, id);
 }
 
-void gui_seed_extensions(browser_window *w, tab *t, const char *url) {
+void gui_seed_extensions(browser_window *w, tab *t, const char *url, int popup) {
     size_t n = 0;
     size_t pe = ext_page_index(w, url);
-    uint8_t *b = pe != (size_t)-1 ? wxs_page_bundle(w->webext, pe, &n)   /* its own page: the API */
+    uint8_t *b = pe != (size_t)-1 ? wxs_page_bundle(w->webext, pe, popup, &n)   /* its own page: the API */
                : (url != NULL) ? wxs_bundle_for(w->webext, url, 0, &n) : NULL;
     tab_set_extensions(t, b, n);
     free(b);
@@ -694,7 +783,7 @@ void schedule_js_tick(browser_window *w, int next_ms) {
 }
 
 /* Lets go of a load that was not applied; never waits for its worker. */
-static void gui_load_free(gui_load *g) {
+void gui_load_free(gui_load *g) {
     if (g == NULL) return;
     tab_page_free(&g->l.page);
     pgl_css_free(&g->l.css);
@@ -708,15 +797,18 @@ static void gui_load_free(gui_load *g) {
 
 /* Spawns and configures the worker for `html` as the document of `top`. html stays the caller's
  * until the load ran. NULL when no worker could be had. */
-static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top) {
+static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const char *top) {
     gui_load *g = (gui_load *)calloc(1, sizeof *g);
     if (g == NULL) return NULL;
     if (top != NULL && (g->url = strdup(top)) == NULL) { free(g); return NULL; }
     if (tab_open(&g->l.t) != TAB_OK) { free(g->url); free(g); return NULL; }
     tab *t = g->l.t;
     /* Every policy question is asked for THIS document, which is not yet the page on screen. */
-    char *shown = w->cur_top;
+    char *shown = w->cur_top, *shown_html = w->cur_html;
+    size_t shown_len = w->cur_html_len;
     w->cur_top = g->url;
+    w->cur_html = html;
+    w->cur_html_len = len;
     /* Every subresource, immediate or deferred, runs on a context of its own: a reply may land
      * after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */
     g->nctx = gui_net_ctx_new(w);
@@ -731,7 +823,7 @@ static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, c
     tab_set_net_allowed(t, g->wc.net);
     tab_set_identity(t, w->prefs.identity);
     tab_set_css_allowed(t, g->wc.css);
-    gui_seed_extensions(w, t, w->cur_top);
+    gui_seed_extensions(w, t, w->cur_top, 0);
     seed_session_cookies(t, g->wc.cookies, w->cur_top);
     seed_local_storage(w, t, g->wc.cookies);
     tab_set_media_decoder(t, mf_decode_media);   /* drawImage(video) (spec/media_frames.md) */
@@ -739,8 +831,10 @@ static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, c
     tab_set_live_frames(t, 1);                   /* frame_host runs them */
     (void)tab_set_webgl(t, 1, "/proc/self/exe");  /* served only on allow∩js loads (spec/webgl.md) */
     tab_set_viewport(t, gui_viewport_w(w), gui_viewport_h(w));
-    g->l.keep_css = page_trusted(w);             /* for the @font-face pass */
+    g->l.keep_css = page_trusted(w) || url_is_extension(w->cur_top);             /* for the @font-face pass */
     w->cur_top = shown;
+    w->cur_html = shown_html;
+    w->cur_html_len = shown_len;
 
     g->l.html = html;
     g->l.html_len = len;
@@ -760,6 +854,11 @@ static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, c
 static void *stage_thread(void *arg) {
     fetch_job *j = (fetch_job *)arg;
     if (j->load != NULL) pgl_run(&j->load->l);
+    if (j->panel) {              /* its package is local: the first paint already has its fonts */
+        j->fonts = pgl_fonts_new(&j->load->l.css, j->html, j->html_len, j->url, gui_async_fetch, j->font_ctx,
+                                 gui_net_ctx_free);
+        j->font_ctx = NULL;
+    }
     if (j->fonts != NULL) pgl_fonts_run(j->fonts);
     if (write(j->write_fd, &j, sizeof j) != (ssize_t)sizeof j) fetch_job_free(j);   /* shutdown */
     return NULL;
@@ -771,6 +870,31 @@ static int stage_launch(browser_window *w, fetch_job *j) {
     if (j->write_fd < 0 || j->nav == NULL || pthread_create(&th, NULL, stage_thread, j) != 0) return 0;
     pthread_detach(th);
     return 1;
+}
+
+int panel_launch(browser_window *w, nt_token *nav, const char *url, char *html, size_t len, int vw, int vh) {
+    fetch_job *j = (fetch_job *)calloc(1, sizeof *j);
+    if (j == NULL) { free(html); return -1; }
+    j->panel = 1;
+    j->nav = nt_ref(nav);
+    j->html = html;
+    j->html_len = len;
+    j->url = strdup(url);
+    if (j->url != NULL) j->load = gui_load_new(w, j->html, len, j->url);
+    if (j->load != NULL && j->load->nctx != NULL) {
+        tab *t = j->load->l.t;
+        j->load->nctx->uid = 0;              /* a window, never a tab */
+        tab_set_has_opener(t, 0);
+        gui_seed_extensions(w, t, url, 1);
+        tab_set_viewport(t, vw, vh);
+        char *shown = w->cur_top;
+        w->cur_top = j->url;
+        j->font_ctx = gui_net_ctx_new(w);
+        w->cur_top = shown;
+        if (j->font_ctx != NULL && stage_launch(w, j)) return 0;
+    }
+    fetch_job_free(j);
+    return -1;
 }
 
 /* The page whose faces the text shaper holds: the registry is one per process, the pages are many. */
@@ -795,7 +919,7 @@ void fonts_sync(browser_window *w) {
 /* Downloads the page's web fonts behind the first paint (font-display: swap, spec/page_load.md).
  * A page with no navigation (a local file) has data: faces only, and runs here. */
 static void start_fonts(browser_window *w, gui_load *g) {
-    if (!page_trusted(w) || w->live.fonts != NULL) {   /* a re-render keeps the ones it has */
+    if ((!page_trusted(w) && !url_is_extension(w->cur_top)) || w->live.fonts != NULL) {   /* a re-render keeps the ones it has */
         pgl_css_free(&g->l.css);
         return;
     }
@@ -825,6 +949,7 @@ void page_leave(browser_window *w) {
     if (fu != NULL && w->cur_top != NULL && strcmp(fu, w->cur_top) == 0) w->live.fonts = NULL;
     else fonts = NULL;
     close_page_worker(w);
+    ++w->live.doc_gen;
     w->live.fonts = fonts;
 }
 
@@ -870,7 +995,7 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
         w->load_scroll = page.scroll;
         w->load_scroll_h = page.scroll_handles;
         page.scroll_handles = NULL;
-        page.scroll.kind = SRQ_NONE;
+        page.scroll = (srq_req){ .kind = SRQ_NONE };
     }
     const dom_node_id load_focus = page.focus_node;
     const char *load_frag = allow_js_nav ? js_same_doc_fragment(w, &page) : NULL;

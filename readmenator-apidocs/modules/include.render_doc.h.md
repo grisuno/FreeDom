@@ -1,13 +1,14 @@
 # `include/render_doc.h`
 
-> Source: [include/render_doc.h:1](../../include/render_doc.h#L1) | language `h` | coverage 48.3% | [API index](../index.md)
+> Source: [include/render_doc.h:1](../../include/render_doc.h#L1) | language `h` | coverage 43.8% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`rd_block`](#rd_block), [`rd_doc`](#rd_doc)
 - **Enums:** [`img_fail_reason`](#img_fail_reason), [`rd_kind`](#rd_kind), [`rd_status`](#rd_status)
 - **Type Aliases:** [`kind`](#kind)
-- **Functions:** [`list`](#list), [`RD_IMAGE`](#rd_image), [`form`](#form), [`rdp_images_warning`](#rdp_images_warning), [`rd_free`](#rd_free), [`rd_count`](#rd_count), [`rd_at`](#rd_at), [`rd_link_of`](#rd_link_of), [`rd_canvas_find`](#rd_canvas_find), [`rd_box_count`](#rd_box_count), [`rd_box_at`](#rd_box_at), [`rd_cont_count`](#rd_cont_count), [`rd_cont_at`](#rd_cont_at), [`rd_kind_name`](#rd_kind_name), [`rd_block_tag`](#rd_block_tag), [`rd_block_heading_level`](#rd_block_heading_level), [`decision`](#decision), [`IMG_FAIL_OK`](#img_fail_ok), [`rd_input_label`](#rd_input_label), [`rd_input_invisible`](#rd_input_invisible)
+- **Functions:** [`list`](#list), [`RD_IMAGE`](#rd_image), [`form`](#form), [`rdp_images_warning`](#rdp_images_warning), [`rd_free`](#rd_free), [`rd_count`](#rd_count), [`rd_at`](#rd_at), [`rd_link_of`](#rd_link_of), [`rd_image_url`](#rd_image_url), [`rd_canvas_find`](#rd_canvas_find), [`rd_box_count`](#rd_box_count), [`rd_box_at`](#rd_box_at), [`rd_cont_count`](#rd_cont_count), [`rd_cont_at`](#rd_cont_at), [`rd_kind_name`](#rd_kind_name), [`rd_block_tag`](#rd_block_tag), [`rd_block_heading_level`](#rd_block_heading_level), [`decision`](#decision), [`IMG_FAIL_OK`](#img_fail_ok), [`rd_input_label`](#rd_input_label), [`rd_input_invisible`](#rd_input_invisible)
+- **Macros:** [`RD_UA_CONTROL_FONT`](#rd_ua_control_font), [`RD_UA_CONTROL_INK`](#rd_ua_control_ink)
 
 ## Type Diagram
 
@@ -36,15 +37,15 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_include_render_doc_h__form(["form"])
+    n_include_render_doc_h__RD_UA_CONTROL_INK(["RD_UA_CONTROL_INK"])
     n_include_page_view_h__pv_box_def_CSS_LEN_UNSET["page_view.pv_box_def.CSS_LEN_UNSET"]
     n_include_page_view_h__pv_run_bx_display["page_view.pv_run.bx_display"]
     n_include_render_policy_h__size["render_policy.size"]
     n_src_tab_child_ev_c__depth["tab_child_ev.depth"]
-    n_include_render_doc_h__form -.-> n_include_page_view_h__pv_box_def_CSS_LEN_UNSET
-    n_include_render_doc_h__form -.-> n_include_page_view_h__pv_run_bx_display
-    n_include_render_doc_h__form -.-> n_include_render_policy_h__size
-    n_include_render_doc_h__form -.-> n_src_tab_child_ev_c__depth
+    n_include_render_doc_h__RD_UA_CONTROL_INK -.-> n_include_page_view_h__pv_box_def_CSS_LEN_UNSET
+    n_include_render_doc_h__RD_UA_CONTROL_INK -.-> n_include_page_view_h__pv_run_bx_display
+    n_include_render_doc_h__RD_UA_CONTROL_INK -.-> n_include_render_policy_h__size
+    n_include_render_doc_h__RD_UA_CONTROL_INK -.-> n_src_tab_child_ev_c__depth
 ```
 
 ## Structs
@@ -53,15 +54,11 @@ flowchart LR
 
 ### `rd_block`
 
-`struct` | [include/render_doc.h:64](../../include/render_doc.h#L64)
+`struct` | [include/render_doc.h:68](../../include/render_doc.h#L68)
 
 ```c
 typedef struct rd_block
 ```
-
-One paint-ready block in document order. text is owned, NUL-terminated and valid UTF-8. href is owned and NUL-terminated for RD_LINK (link target), RD_IMAGE (image src) and RD_INPUT (the owning form's action); NULL otherwise. img_decision is meaningful only for RD_IMAGE.
-
-The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_type; name/value are owned (NULL when absent) and carry the submitted bytes verbatim; form_id groups controls of one form (-1 = none); form_method is a pv_form_method.
 
 **Members**
 
@@ -74,7 +71,7 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 #### `rd_block.default`
 
-`method` | [include/render_doc.h:156](../../include/render_doc.h#L156)
+`method` | [include/render_doc.h:164](../../include/render_doc.h#L164)
 
 ```c
 * default (layout is structure, not author styling, and leaks nothing to the * network) so the presentation layer can lay it out with box_tree/flex_layout. * cont_id groups blocks of one container (-1
@@ -94,7 +91,7 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 #### `rd_block.to`
 
-`method` | [include/render_doc.h:256](../../include/render_doc.h#L256)
+`method` | [include/render_doc.h:265](../../include/render_doc.h#L265)
 
 ```c
 * belongs to (-1 = none);
@@ -114,7 +111,7 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 ### `rd_doc`
 
-`struct` | [include/render_doc.h:270](../../include/render_doc.h#L270)
+`struct` | [include/render_doc.h:279](../../include/render_doc.h#L279)
 
 ```c
 typedef struct rd_doc
@@ -156,7 +153,7 @@ typedef enum rd_kind
 
 ### `rd_status`
 
-`enum` | [include/render_doc.h:310](../../include/render_doc.h#L310)
+`enum` | [include/render_doc.h:319](../../include/render_doc.h#L319)
 
 ```c
 typedef enum rd_status
@@ -170,7 +167,7 @@ typedef enum rd_status
 
 ### `kind`
 
-`type_alias` | [include/render_doc.h:64](../../include/render_doc.h#L64)
+`type_alias` | [include/render_doc.h:67](../../include/render_doc.h#L67)
 
 ```c
 typedef struct rd_block { rd_kind kind;
@@ -178,7 +175,7 @@ typedef struct rd_block { rd_kind kind;
 
 One paint-ready block in document order. text is owned, NUL-terminated and valid UTF-8. href is owned and NUL-terminated for RD_LINK (link target), RD_IMAGE (image src) and RD_INPUT (the owning form's action); NULL otherwise. img_decision is meaningful only for RD_IMAGE.
 
-The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_type; name/value are owned (NULL when absent) and carry the submitted bytes verbatim; form_id groups controls of one form (-1 = none); form_method is a pv_form_method.
+The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_type; name/value are owned (NULL when absent) and carry the submitted bytes verbatim; form_id groups controls of one * form (-1 = none); form_method is a pv_form_method. /* A control's own font without author CSS: 13.3333px, in CSS_FONT_ONE units of 16px. define RD_UA_CONTROL_FONT 8333 define RD_UA_CONTROL_INK  0x000001
 
 ---
 
@@ -236,15 +233,13 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 **Returns:** `*`
 
-*Calls:* [`pv_box_def.CSS_LEN_UNSET`](include.page_view.h.md#pv_box_def-css_len_unset), [`pv_run.bx_display`](include.page_view.h.md#pv_run-bx_display), [`size`](include.render_policy.h.md#size), [`depth`](src.tab_child_ev.c.md#depth)
-
 ---
 
 <a id="rdp_images_warning"></a>
 
 ### `rdp_images_warning`
 
-`function` | [include/render_doc.h:319](../../include/render_doc.h#L319)
+`function` | [include/render_doc.h:328](../../include/render_doc.h#L328)
 
 ```c
 * rdp_images_warning() is prepended so the user is always told. Each image * becomes an RD_IMAGE block whose img_decision is computed with * rdp_image_decision(caps, top_level_url, src, img_w, img_h)
@@ -266,7 +261,7 @@ Never NULL or empty.
 
 ### `rd_free`
 
-`function` | [include/render_doc.h:329](../../include/render_doc.h#L329)
+`function` | [include/render_doc.h:338](../../include/render_doc.h#L338)
 
 ```c
 void rd_free(rd_doc *d);
@@ -286,7 +281,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `rd_count`
 
-`function` | [include/render_doc.h:332](../../include/render_doc.h#L332)
+`function` | [include/render_doc.h:341](../../include/render_doc.h#L341)
 
 ```c
 size_t rd_count(const rd_doc *d);
@@ -310,7 +305,7 @@ NULL-safe.
 
 ### `rd_at`
 
-`function` `const` | [include/render_doc.h:333](../../include/render_doc.h#L333)
+`function` `const` | [include/render_doc.h:342](../../include/render_doc.h#L342)
 
 ```c
 const rd_block *rd_at(const rd_doc *d, size_t i);
@@ -331,7 +326,7 @@ const rd_block *rd_at(const rd_doc *d, size_t i);
 
 ### `rd_link_of`
 
-`function` `const` | [include/render_doc.h:338](../../include/render_doc.h#L338)
+`function` `const` | [include/render_doc.h:347](../../include/render_doc.h#L347)
 
 ```c
 const char *rd_link_of(const rd_doc *d, dom_node_id node);
@@ -350,17 +345,38 @@ The href of the hyperlink the picture or box of `node` is in, as written, or NUL
 
 ---
 
+<a id="rd_image_url"></a>
+
+### `rd_image_url`
+
+`function` `const` | [include/render_doc.h:351](../../include/render_doc.h#L351)
+
+```c
+const char *rd_image_url(const rd_doc *d, const char *url);
+```
+
+What a box image field asks for: itself, or the long data: URL it is a reference to (NULL when the document has none by that name; spec/data_refs.md).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `d` | `rd_doc *` |  |  |
+| `url` | `char *` |  |  |
+
+**Returns:** `char *`
+
+---
+
 <a id="rd_canvas_find"></a>
 
 ### `rd_canvas_find`
 
-`function` `const` | [include/render_doc.h:340](../../include/render_doc.h#L340)
+`function` `const` | [include/render_doc.h:352](../../include/render_doc.h#L352)
 
 ```c
 const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href);
 ```
-
-The pixels of the canvas a freedom-canvas: block names, or NULL.
 
 **Parameters**
 
@@ -377,7 +393,7 @@ The pixels of the canvas a freedom-canvas: block names, or NULL.
 
 ### `rd_box_count`
 
-`function` | [include/render_doc.h:341](../../include/render_doc.h#L341)
+`function` | [include/render_doc.h:353](../../include/render_doc.h#L353)
 
 ```c
 size_t rd_box_count(const rd_doc *d);
@@ -397,7 +413,7 @@ size_t rd_box_count(const rd_doc *d);
 
 ### `rd_box_at`
 
-`function` `const` | [include/render_doc.h:342](../../include/render_doc.h#L342)
+`function` `const` | [include/render_doc.h:354](../../include/render_doc.h#L354)
 
 ```c
 const pv_box_def *rd_box_at(const rd_doc *d, size_t i);
@@ -418,7 +434,7 @@ const pv_box_def *rd_box_at(const rd_doc *d, size_t i);
 
 ### `rd_cont_count`
 
-`function` | [include/render_doc.h:346](../../include/render_doc.h#L346)
+`function` | [include/render_doc.h:358](../../include/render_doc.h#L358)
 
 ```c
 size_t rd_cont_count(const rd_doc *d);
@@ -440,7 +456,7 @@ Container table accessors. rd_cont_count is the number of containers; rd_cont_at
 
 ### `rd_cont_at`
 
-`function` `const` | [include/render_doc.h:347](../../include/render_doc.h#L347)
+`function` `const` | [include/render_doc.h:359](../../include/render_doc.h#L359)
 
 ```c
 const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i);
@@ -461,7 +477,7 @@ const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i);
 
 ### `rd_kind_name`
 
-`function` `const` | [include/render_doc.h:351](../../include/render_doc.h#L351)
+`function` `const` | [include/render_doc.h:363](../../include/render_doc.h#L363)
 
 ```c
 const char *rd_kind_name(rd_kind k);
@@ -485,7 +501,7 @@ Never NULL; an unknown enum value yields "block".
 
 ### `rd_block_tag`
 
-`function` `const` | [include/render_doc.h:359](../../include/render_doc.h#L359)
+`function` `const` | [include/render_doc.h:371](../../include/render_doc.h#L371)
 
 ```c
 const char *rd_block_tag(const rd_block *b);
@@ -509,7 +525,7 @@ RD_HEADING -> "h1".."h6" (heading_level clamped to 1..6), RD_PARAGRAPH -> "p", R
 
 ### `rd_block_heading_level`
 
-`function` | [include/render_doc.h:366](../../include/render_doc.h#L366)
+`function` | [include/render_doc.h:378](../../include/render_doc.h#L378)
 
 ```c
 int rd_block_heading_level(const rd_block *b);
@@ -533,7 +549,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 ### `decision`
 
-`function` | [include/render_doc.h:369](../../include/render_doc.h#L369)
+`function` | [include/render_doc.h:381](../../include/render_doc.h#L381)
 
 ```c
 * decision (e.g. "image (allowed)" / "image blocked: tracking pixel"). Never * NULL. */ const char *rd_image_label(rdp_img_decision d);
@@ -553,7 +569,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 ### `IMG_FAIL_OK`
 
-`function` | [include/render_doc.h:375](../../include/render_doc.h#L375)
+`function` | [include/render_doc.h:387](../../include/render_doc.h#L387)
 
 ```c
 * IMG_FAIL_OK (not a failure) or the reason is unknown. */ const char *rd_image_fail_label(img_fail_reason reason);
@@ -573,7 +589,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 ### `rd_input_label`
 
-`function` `const` | [include/render_doc.h:380](../../include/render_doc.h#L380)
+`function` `const` | [include/render_doc.h:392](../../include/render_doc.h#L392)
 
 ```c
 const char *rd_input_label(int input_type);
@@ -597,7 +613,7 @@ Stable, short English name of a form control type (a pv_input_type value), e.g.
 
 ### `rd_input_invisible`
 
-`function` | [include/render_doc.h:385](../../include/render_doc.h#L385)
+`function` | [include/render_doc.h:397](../../include/render_doc.h#L397)
 
 ```c
 int rd_input_invisible(int input_type);
@@ -614,5 +630,35 @@ Its data still takes part in form submission.
 | `input_type` | `int` |  |  |
 
 **Returns:** `int`
+
+---
+
+## Macros
+
+<a id="rd_ua_control_font"></a>
+
+### `RD_UA_CONTROL_FONT`
+
+`macro` | [include/render_doc.h:65](../../include/render_doc.h#L65)
+
+```c
+#define RD_UA_CONTROL_FONT
+```
+
+A control's own font without author CSS: 13.3333px, in CSS_FONT_ONE units of 16px.
+
+---
+
+<a id="rd_ua_control_ink"></a>
+
+### `RD_UA_CONTROL_INK`
+
+`macro` | [include/render_doc.h:66](../../include/render_doc.h#L66)
+
+```c
+#define RD_UA_CONTROL_INK
+```
+
+*Calls:* [`pv_box_def.CSS_LEN_UNSET`](include.page_view.h.md#pv_box_def-css_len_unset), [`pv_run.bx_display`](include.page_view.h.md#pv_run-bx_display), [`size`](include.render_policy.h.md#size), [`depth`](src.tab_child_ev.c.md#depth)
 
 ---

@@ -1152,6 +1152,12 @@ JS_EXTERN bool JS_SetHideSource(JSRuntime *rt, bool hide);
 JS_EXTERN int JS_SetGeckoErrors(JSContext *ctx);
 /* Freedom: 1 if JS_SetGeckoErrors ran on ctx (a new realm copies its creator's error shape). */
 JS_EXTERN int JS_GeckoErrorsOn(JSContext *ctx);
+/* Freedom (Xray vision): JS_XrayCapture copies the own properties of every constructor on ctx's
+ * global and of its prototype chain. After JS_XrayLookAt(world, ctx), code of realm world that reads,
+ * lists or writes a property of one of those objects reaches the copy: what page script redefined is
+ * not seen, what world defines the page does not see. Values keep their identity. 0, or -1. */
+JS_EXTERN int JS_XrayCapture(JSContext *ctx);
+JS_EXTERN int JS_XrayLookAt(JSContext *world, JSContext *ctx);
 JS_EXTERN int JS_GeckoHideOwn(JSContext *ctx, JSValueConst obj, const char *prefix);
 /* if can_block is true, Atomics.wait() can be used */
 JS_EXTERN void JS_SetCanBlock(JSRuntime *rt, bool can_block);

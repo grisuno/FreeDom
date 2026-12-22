@@ -467,21 +467,65 @@ static void round_button(cairo_t *cr, const bui_chrome_view *v, chl_rect r, chl_
     set_rgba(cr, v->th->chrome_text, enabled ? 1.0 : BUI_DISABLED);
 }
 
-/* An extension's action button: a round badge with the first letter of its name; pressed while
- * its popup is open (spec/ext_pages.md 7). */
-static void paint_action(cairo_t *cr, const bui_chrome_view *v, int i) {
-    chl_rect r = v->l->actions[i];
-    int hot = v->hot_part == CHL_PART_ACTION && v->hot_tab == i;
-    if (hot || v->action_open == i) {
-        set_rgb(cr, v->th->btn_hover_bg);
-        cairo_new_sub_path(cr);
-        cairo_arc(cr, rcx(r), rcy(r), r.w / 2.0, 0.0, BUI_TWO_PI);
-        cairo_fill(cr);
+#define BUI_ACT_ICON   16.0   /* an extension's icon, as Firefox's toolbar */
+#define BUI_ACT_BADGE  13.0   /* height of its badge */
+#define BUI_ACT_BFONT  9.5
+#define BUI_ACT_BCHARS 4      /* characters a badge shows */
+
+static void set_argb(cairo_t *cr, unsigned c) {
+    cairo_set_source_rgba(cr, ((c >> 16) & 255u) / 255.0, ((c >> 8) & 255u) / 255.0, (c & 255u) / 255.0, (c >> 24) / 255.0);
+}
+
+/* The badge, inside its button: at the bottom right, never wider than the button. */
+static void paint_badge(cairo_t *cr, chl_rect r, const char *text, unsigned bg, unsigned fg) {
+    char t[BUI_ACT_BCHARS * 4 + 1];
+    size_t n = 0, chars = 0;
+    for (const char *p = text; *p != '\0' && n < sizeof t - 1; ++p) {
+        if (((unsigned char)*p & 0xc0u) != 0x80u && ++chars > BUI_ACT_BCHARS) break;
+        t[n++] = *p;
     }
-    const char *nm = v->action_names[i];
+    t[n] = '\0';
+    cairo_save(cr);
+    cairo_rectangle(cr, r.x, r.y, r.w, r.h);
+    cairo_clip(cr);
+    cairo_select_font_face(cr, "sans-serif", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+    cairo_set_font_size(cr, BUI_ACT_BFONT);
+    cairo_text_extents_t te;
+    cairo_text_extents(cr, t, &te);
+    double bw = te.x_advance + 6.0;
+    if (bw < BUI_ACT_BADGE) bw = BUI_ACT_BADGE;
+    if (bw > r.w) bw = r.w;
+    double x = r.x + r.w - bw, y = r.y + r.h - BUI_ACT_BADGE;
+    set_argb(cr, bg);
+    bui_round_rect(cr, x, y, bw, BUI_ACT_BADGE, 3.0);
+    cairo_fill(cr);
+    cairo_font_extents_t fe;
+    cairo_font_extents(cr, &fe);
+    set_argb(cr, fg);
+    cairo_move_to(cr, x + (bw - te.x_advance) / 2.0, y + (BUI_ACT_BADGE + fe.ascent - fe.descent) / 2.0);
+    cairo_show_text(cr, t);
+    cairo_restore(cr);
+}
+
+/* s scaled into the button, its proportions kept. */
+static void paint_icon(cairo_t *cr, chl_rect r, cairo_surface_t *s, double alpha) {
+    double w = cairo_image_surface_get_width(s), h = cairo_image_surface_get_height(s);
+    if (w < 1.0 || h < 1.0) return;
+    double k = BUI_ACT_ICON / (w > h ? w : h);
+    cairo_save(cr);
+    cairo_translate(cr, rcx(r) - w * k / 2.0, rcy(r) - h * k / 2.0);
+    cairo_scale(cr, k, k);
+    cairo_set_source_surface(cr, s, 0.0, 0.0);
+    cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_GOOD);
+    cairo_paint_with_alpha(cr, alpha);
+    cairo_restore(cr);
+}
+
+/* The first letter of an extension's name in a ring: it has no icon, or it did not decode. */
+static void paint_letter(cairo_t *cr, const bui_chrome_view *v, chl_rect r, const char *nm, double alpha) {
     char letter[2] = { (nm != NULL && nm[0] > ' ' && (unsigned char)nm[0] < 0x7f) ? nm[0] : '?', '\0' };
     if (letter[0] >= 'a' && letter[0] <= 'z') letter[0] = (char)(letter[0] - 'a' + 'A');
-    set_rgb(cr, v->th->chrome_text);
+    set_rgba(cr, v->th->chrome_text, alpha);
     cairo_set_line_width(cr, 1.5);
     cairo_new_sub_path(cr);
     cairo_arc(cr, rcx(r), rcy(r), 9.0, 0.0, BUI_TWO_PI);
@@ -492,6 +536,23 @@ static void paint_action(cairo_t *cr, const bui_chrome_view *v, int i) {
     cairo_text_extents(cr, letter, &te);
     cairo_move_to(cr, rcx(r) - te.x_bearing - te.width / 2.0, rcy(r) - te.y_bearing - te.height / 2.0);
     cairo_show_text(cr, letter);
+}
+
+/* An extension's action button (spec/ext_action.md 4); pressed while its popup is open. */
+static void paint_action(cairo_t *cr, const bui_chrome_view *v, int i) {
+    chl_rect r = v->l->actions[i];
+    int hot = v->hot_part == CHL_PART_ACTION && v->hot_tab == i && !v->actions[i].off;
+    if (hot || v->action_open == i) {
+        set_rgb(cr, v->th->btn_hover_bg);
+        cairo_new_sub_path(cr);
+        cairo_arc(cr, rcx(r), rcy(r), r.w / 2.0, 0.0, BUI_TWO_PI);
+        cairo_fill(cr);
+    }
+    double alpha = v->actions[i].off ? BUI_DISABLED : 1.0;
+    if (v->actions[i].icon != NULL) paint_icon(cr, r, v->actions[i].icon, alpha);
+    else paint_letter(cr, v, r, v->actions[i].name, alpha);
+    const char *b = v->actions[i].badge;
+    if (b != NULL && *b != '\0') paint_badge(cr, r, b, v->actions[i].badge_bg, v->actions[i].badge_fg);
 }
 
 static void paint_toolbar(cairo_t *cr, const bui_chrome_view *v) {

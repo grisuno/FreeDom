@@ -412,7 +412,7 @@ Bounded: past the cap the action is dropped (a page cannot grow the queue withou
 
 ### `win_background_ticks`
 
-`function` | [gui/bui_nav.c:629](../../gui/bui_nav.c#L629)
+`function` | [gui/bui_nav.c:639](../../gui/bui_nav.c#L639)
 
 ```c
 int win_background_ticks(browser_window *w, uint64_t now)
@@ -439,7 +439,7 @@ Every other parked tab stays frozen. Returns the ms until the next such tick, or
 
 ### `more`
 
-`function` | [gui/bui_nav.c:647](../../gui/bui_nav.c#L647)
+`function` | [gui/bui_nav.c:657](../../gui/bui_nav.c#L657)
 
 ```c
 * more (a reply, a close);
@@ -460,7 +460,7 @@ Every other parked tab stays frozen. Returns the ms until the next such tick, or
 
 ### `win_drain`
 
-`function` | [gui/bui_nav.c:648](../../gui/bui_nav.c#L648)
+`function` | [gui/bui_nav.c:658](../../gui/bui_nav.c#L658)
 
 ```c
 void win_drain(browser_window *w)
@@ -476,7 +476,7 @@ An action may queue more (a reply, a close); the loop is bounded by the queue ca
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-*Calls:* [`tab_index_of_uid`](#tab_index_of_uid), [`ext_panel_close`](gui.bui_shared.h.md#ext_panel_close), [`ext_panel_event`](gui.bui_shared.h.md#ext_panel_event), [`ext_panel_owns`](gui.bui_shared.h.md#ext_panel_owns), [`ext_window_gone`](gui.bui_shared.h.md#ext_window_gone), [`redraw`](gui.bui_shared.h.md#redraw), [`tab_new`](gui.bui_shared.h.md#tab_new), [`tab_switch`](gui.bui_shared.h.md#tab_switch), [`uitab_close`](gui.bui_shared.h.md#uitab_close)
+*Calls:* [`tab_index_of_uid`](#tab_index_of_uid), [`ext_inject_drop`](gui.bui_shared.h.md#ext_inject_drop), [`ext_panel_close`](gui.bui_shared.h.md#ext_panel_close), [`ext_panel_event`](gui.bui_shared.h.md#ext_panel_event), [`ext_panel_owns`](gui.bui_shared.h.md#ext_panel_owns), [`ext_window_gone`](gui.bui_shared.h.md#ext_window_gone), [`redraw`](gui.bui_shared.h.md#redraw), [`tab_new`](gui.bui_shared.h.md#tab_new), [`tab_switch`](gui.bui_shared.h.md#tab_switch), [`uitab_close`](gui.bui_shared.h.md#uitab_close)
 
 ---
 
@@ -484,7 +484,7 @@ An action may queue more (a reply, a close); the loop is bounded by the queue ca
 
 ### `focus_follow_page`
 
-`function` | [gui/bui_nav.c:683](../../gui/bui_nav.c#L683)
+`function` | [gui/bui_nav.c:697](../../gui/bui_nav.c#L697)
 
 ```c
 void focus_follow_page(browser_window *w, dom_node_id node)
@@ -511,7 +511,7 @@ Only a CHANGE counts, and never over input still on its way to the page: the use
 
 ### `apply_click_result`
 
-`function` | [gui/bui_nav.c:699](../../gui/bui_nav.c#L699)
+`function` | [gui/bui_nav.c:713](../../gui/bui_nav.c#L713)
 
 ```c
 int apply_click_result(browser_window *w, tab_page *page)
@@ -526,7 +526,7 @@ int apply_click_result(browser_window *w, tab_page *page)
 
 **Returns:** `int`
 
-*Calls:* [`apply_history_ops`](#apply_history_ops), [`do_load_as`](#do_load_as), [`focus_follow_page`](#focus_follow_page), [`gui_navigate`](#gui_navigate), [`history_step`](#history_step), [`win_enqueue`](#win_enqueue), [`ws_apply_ops`](#ws_apply_ops), [`collect_local_storage`](gui.bui_shared.h.md#collect_local_storage), [`js_same_doc_fragment`](gui.bui_shared.h.md#js_same_doc_fragment), [`navigate_fragment_ex`](gui.bui_shared.h.md#navigate_fragment_ex), [`now_ms`](gui.bui_shared.h.md#now_ms), [`redraw`](gui.bui_shared.h.md#redraw) and 7 more
+*Calls:* [`apply_history_ops`](#apply_history_ops), [`do_load_as`](#do_load_as), [`focus_follow_page`](#focus_follow_page), [`gui_navigate`](#gui_navigate), [`history_step`](#history_step), [`win_enqueue`](#win_enqueue), [`ws_apply_ops`](#ws_apply_ops), [`collect_local_storage`](gui.bui_shared.h.md#collect_local_storage), [`js_same_doc_fragment`](gui.bui_shared.h.md#js_same_doc_fragment), [`navigate_fragment_ex`](gui.bui_shared.h.md#navigate_fragment_ex), [`now_ms`](gui.bui_shared.h.md#now_ms), [`redraw`](gui.bui_shared.h.md#redraw) and 8 more
 
 *Called by:* [`gui_ws_emit`](#gui_ws_emit), [`history_step`](#history_step), [`on_tab_async`](#on_tab_async)
 
@@ -536,7 +536,7 @@ int apply_click_result(browser_window *w, tab_page *page)
 
 ### `input_pump`
 
-`function` | [gui/bui_nav.c:796](../../gui/bui_nav.c#L796)
+`function` | [gui/bui_nav.c:810](../../gui/bui_nav.c#L810)
 
 ```c
 void input_pump(browser_window *w)
@@ -560,7 +560,7 @@ Starts the next queued event on the page's worker, unless it is busy.
 
 ### `input_post`
 
-`function` | [gui/bui_nav.c:806](../../gui/bui_nav.c#L806)
+`function` | [gui/bui_nav.c:820](../../gui/bui_nav.c#L820)
 
 ```c
 void input_post(browser_window *w, iq_item *it)
@@ -575,7 +575,7 @@ Queues one event for the page; its default action waits for the page's verdict.
 | `w` | `browser_window *` |  |  |
 | `it` | `iq_item *` |  |  |
 
-*Calls:* [`input_pump`](#input_pump)
+*Calls:* [`input_pump`](#input_pump), [`now_ms`](gui.bui_shared.h.md#now_ms)
 
 ---
 
@@ -583,7 +583,7 @@ Queues one event for the page; its default action waits for the page's verdict.
 
 ### `key_wait_step`
 
-`function` | [gui/bui_nav.c:851](../../gui/bui_nav.c#L851)
+`function` | [gui/bui_nav.c:873](../../gui/bui_nav.c#L873)
 
 ```c
 int key_wait_step(browser_window *w, uint64_t now)
@@ -610,7 +610,7 @@ Returns the ms until that happens, or -1.
 
 ### `on_tab_async`
 
-`function` | [gui/bui_nav.c:867](../../gui/bui_nav.c#L867)
+`function` | [gui/bui_nav.c:889](../../gui/bui_nav.c#L889)
 
 ```c
 void on_tab_async(browser_window *w)
@@ -636,7 +636,7 @@ The refreshed view is applied exactly like a synchronous one; a geometry job has
 
 ### `settle_page`
 
-`function` | [gui/bui_nav.c:907](../../gui/bui_nav.c#L907)
+`function` | [gui/bui_nav.c:929](../../gui/bui_nav.c#L929)
 
 ```c
 void settle_page(browser_window *w)
@@ -660,7 +660,7 @@ Collects a finished (or running) job before a call that would discard it.
 
 ### `vcl_layout`
 
-`function` | [gui/bui_nav.c:925](../../gui/bui_nav.c#L925)
+`function` | [gui/bui_nav.c:947](../../gui/bui_nav.c#L947)
 
 ```c
 && vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);
@@ -690,7 +690,7 @@ Returns 1 and fills *g, or 0 (and zeroes *g) when the rect is too small or not f
 
 ### `input_at_point`
 
-`function` `const` | [gui/bui_nav.c:1003](../../gui/bui_nav.c#L1003)
+`function` `const` | [gui/bui_nav.c:1025](../../gui/bui_nav.c#L1025)
 
 ```c
 const rd_block *input_at_point(browser_window *w, double px, double py)
@@ -706,7 +706,7 @@ const rd_block *input_at_point(browser_window *w, double px, double py)
 
 **Returns:** `rd_block *`
 
-*Calls:* [`node_at_point`](gui.bui_hit.c.md#node_at_point), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_margin_x`](gui.bui_shared.h.md#content_margin_x), [`content_width`](gui.bui_shared.h.md#content_width), [`hit_layout`](gui.bui_shared.h.md#hit_layout), [`hit_layout_done`](gui.bui_shared.h.md#hit_layout_done), [`hit_scroll`](gui.bui_shared.h.md#hit_scroll), [`input_in_layout`](gui.bui_shared.h.md#input_in_layout), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
+*Calls:* [`node_at_point`](gui.bui_hit.c.md#node_at_point), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_left`](gui.bui_shared.h.md#content_left), [`content_width`](gui.bui_shared.h.md#content_width), [`hit_layout`](gui.bui_shared.h.md#hit_layout), [`hit_layout_done`](gui.bui_shared.h.md#hit_layout_done), [`hit_scroll`](gui.bui_shared.h.md#hit_scroll), [`input_in_layout`](gui.bui_shared.h.md#input_in_layout), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
 
 ---
 
@@ -714,7 +714,7 @@ const rd_block *input_at_point(browser_window *w, double px, double py)
 
 ### `GET`
 
-`function` | [gui/bui_nav.c:1032](../../gui/bui_nav.c#L1032)
+`function` | [gui/bui_nav.c:1054](../../gui/bui_nav.c#L1054)
 
 ```c
 * the network under weaker rules than a GET (Zero Trust). */ void do_submit_post(browser_window *...

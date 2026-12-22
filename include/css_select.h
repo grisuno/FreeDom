@@ -23,8 +23,12 @@
  * See spec/css_select.md.
  */
 
-/* Bounds shared with the cascade side (css.c token buffers reuse CSS_TOK_MAX). */
+/* Bytes of one name of a selector (tag, class, id, attribute), NUL included. */
 #define CSS_TOK_MAX             64u
+/* Bytes of one component of a declaration's value, NUL included. Not the selector's bound: a fluid
+ * spacing scale resolves its variables to `calc(calc(clamp(...) + 1.5em + clamp(...)) + ...)`, one
+ * component of a `padding`, and at 64 the whole declaration was lost. */
+#define CSS_VAL_TOK_MAX         256u
 #define CSS_MAX_CLASSES_PER_SEL 6
 
 /* Combinator joining a compound to the one on its left. */
@@ -84,8 +88,8 @@ enum { PSEUDO_LINK = 0, PSEUDO_NEVER, PSEUDO_HOVER, PSEUDO_ROOT,
         PSEUDO_SCOPE, PSEUDO_DEFINED };
 
 /* Sub-selector for :not()/:is()/:where(): simple compounds with only
- * tag/.class/#id/[attr]/simple pseudo-classes, joined by descendant/child combinators. Bounded: CSS_MAX_SUB_SELS per selector, one level deep. */
-#define CSS_MAX_SUB_SELS 4
+ * tag/.class/#id/[attr]/simple pseudo-classes, joined by descendant/child combinators. Bounded: CSS_MAX_SUB_SELS per selector, a functional pseudo-class inside an argument is one level deep. */
+#define CSS_MAX_SUB_SELS 6
 #define CSS_SUB_MAX_ATTRS 1
 #define CSS_SUB_MAX_PSEUDOS 2
 
@@ -102,8 +106,8 @@ typedef struct css_sub_sel {
     int  has_tag;
     char id[CSS_TOK_MAX];
     int  has_id;
-    char cls[CSS_TOK_MAX];
-    int  has_cls;
+    char cls[CSS_TOK_MAX];  /* its classes, one space between two; more than fit fail the selector */
+    int  has_cls;           /* how many */
     css_attr_match attrs[CSS_SUB_MAX_ATTRS];
     int  nattrs;
     /* Simple (argument-less, non-element) pseudo-classes: PSEUDO_* kinds. */
@@ -111,9 +115,20 @@ typedef struct css_sub_sel {
     int  npseudos;
     /* A complex argument (`:not(.a *)`, `:is(.a > .b)`) takes consecutive slots, subject first:
      * `has_left` = the next slot is what must match further up, through `left_comb`
-     * (COMB_DESCENDANT / COMB_CHILD); `is_left` marks that slot, no argument by itself. */
+     * (COMB_DESCENDANT / COMB_CHILD; any in :has()); `is_left` marks that slot, no argument by
+     * itself. In :has() the slot without `has_left` keeps in left_comb how it hangs from the element. */
     int  has_left, left_comb, is_left;
+    /* One functional pseudo-class of its own (`:where(:not([hidden="x"]))`): fn_kind is PSEUDO_NOT,
+     * PSEUDO_IS, PSEUDO_WHERE or 0; its arguments are the slots [fn_first, fn_first + fn_count),
+     * marked `nested`. One level: a nested slot never has one. */
+    int  fn_kind, fn_first, fn_count, nested;
 } css_sub_sel;
+
+/* The k-th class of a sub-selector, copied to out (CSS_TOK_MAX bytes). 0 past the last. */
+int csel_sub_class(const css_sub_sel *sub, int k, char *out);
+
+/* The slot opens an argument of the outer pseudo-class (not a left compound, not a nested one). */
+#define CSEL_SUB_IS_ARG(sub) (!(sub)->is_left && !(sub)->nested)
 
 /* One pseudo-class inside a compound. a/b are the An+B coefficients of the
  * nth-child family (unused otherwise). sub_first/sub_count index into the
@@ -123,6 +138,7 @@ typedef struct css_pseudo_match {
     int a, b;
     int sub_first; /* first sub-selector in parent sel->subs[], -1 = none */
     int sub_count; /* number of consecutive sub-selectors */
+    int negated;   /* PSEUDO_HAS written as :not(:has(...)) */
     char lang[CSS_TOK_MAX]; /* :lang() value (lowercased) */
 } css_pseudo_match;
 
@@ -163,6 +179,7 @@ typedef struct css_sel {
     /* Feature bits the SUBJECT element itself must have (its compound's tag, id and every class):
      * the index keys a selector by only one of them, this checks the rest without evaluating. */
     unsigned long long subj_req;
+    unsigned long long attr_req;    /* the attribute names the subject must have (csel_element_attr_bits) */
     /* Feature bits compound i alone requires of whatever element it is tested against. Lets the
      * ancestor walk of a descendant combinator skip, without comparing a single string, every
      * ancestor whose own feature bits lack one (see complex_matches). */
@@ -188,7 +205,8 @@ int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);
 
 /* :is()/:where() with a COMPLEX argument (spec/css_select.md "Argumentos complejos").
  * When the FIRST compound of the complex selector s[a,b) holds `:is(...)` or `:where(...)`
- * one of whose arguments has a combinator, the selector is rewritten as a list of plain
+ * one of whose arguments has a combinator, or with more arguments than a selector has slots
+ * (CSS_MAX_SUB_SELS: they are dealt out in groups), the selector is rewritten as a list of plain
  * selectors that together match exactly the same elements:
  *   X:is(S1, P c Q) R  ->  X:is(S1) R ,  P c (X+Q) R
  * (X+Q = one compound with both sets of conditions). Each alternative carries the
@@ -233,9 +251,14 @@ int csel_matches(const css_sel *sel, const css_element *el, const char *target_i
  * a class or tag of its own compound), so it cannot match and need not be evaluated; 0 when it might. Conservative by construction: no bloom (anc_bloom_valid == 0) or no
  * requirement answers 0, and only compounds reachable through descendant/child combinators count. */
 unsigned long long csel_element_feature_bits(const css_element *e);
+/* The element's attribute names, one bit each, plus CSEL_ATTRS_KNOWN: css_element.own_attrs. A view
+ * that leaves it 0 does not know them, and no selector is refused for an attribute. */
+#define CSEL_ATTRS_KNOWN (1ull << 63)
+unsigned long long csel_element_attr_bits(const css_element *e);
 static inline int csel_anc_reject(const css_sel *sel, const css_element *el) {
     return el->anc_bloom_valid && ((sel->anc_req & ~el->anc_bloom) != 0ull ||
-                                   (sel->subj_req & ~el->own_bloom) != 0ull);
+                                   (sel->subj_req & ~el->own_bloom) != 0ull ||
+                                   (el->own_attrs != 0ull && (sel->attr_req & ~el->own_attrs) != 0ull));
 }
 
 /* True when matching *sel can read sibling/child STRUCTURE (nth positions, of-type counts,
@@ -270,6 +293,16 @@ int    csel_ident_eq(const char *stored, const char *tok, size_t tlen);
 /* Reads an identifier at s[*ip] (escapes decoded, non-ASCII kept, lowercased when
  * lower != 0) into dst (CSS_TOK_MAX). Returns 0, *ip untouched, when none. */
 int    csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);
+
+/* Attribute selector am against an attribute's value (NULL = the element has none). */
+int    csel_attr_value_ok(const css_attr_match *am, const char *v);
+
+/* --- css_has.c: selectors evaluated on the DOM itself (spec/css_select.md ":has()") --- */
+
+/* 1 when some element stands to dom_node (a lxb_dom_node_t *) as the :has() list pm asks. */
+int      csel_has_matches(const css_sel *sel, const css_pseudo_match *pm, const void *dom_node);
+/* The CSEL_STATE_* bits the document's dynamic state (css_chain.h cch_state) gives an element. */
+unsigned csel_node_state(const void *dom_node);
 
 /* Index of the ';' ending the declaration that starts at s[i] (or of a '}' when
  * stop_brace), or b: separators inside quotes, inside (...) such as

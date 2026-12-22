@@ -476,6 +476,16 @@ char *jsl_write(const jsl_doc *d, int node, size_t *len) {
     }
 }
 
+char *jsl_quote(const char *s, size_t n, size_t *len) {
+    if (len) *len = 0;
+    if (s == NULL) return NULL;
+    wbuf w = { 0 };
+    wstr(&w, s, n);
+    if (w.bad) { free(w.p); return NULL; }
+    if (len) *len = w.n;
+    return w.p;
+}
+
 void jsl_free(jsl_doc *d) {
     if (d == NULL) return;
     free(d->nodes);

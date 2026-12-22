@@ -38,6 +38,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
             (void)jg_add(&t, (dom_node_id)((uint32_t)words[i] % 64u),
                          (double)words[i + 1], (double)words[i + 2],
                          (double)words[i + 3], (double)words[i + 4]);
+        jg_scroller(&t, size % 7u, n > 1 ? (double)words[0] : 0.0, n > 1 ? (double)words[1] : 0.0);
         (void)jg_finish(&t);
     }
     fz_parent pc = { data, size };
@@ -51,6 +52,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         jg_table u;
         jg_init(&u);
         if (jg_decode(enc, wl, &u) != 0) __builtin_trap();   /* encode output must decode */
+        if (jg_hash(&u) != jg_hash(&t)) __builtin_trap();    /* and say the same */
         jg_free(&u);
     }
     free(enc);

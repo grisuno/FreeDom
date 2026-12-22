@@ -186,16 +186,20 @@
 #define FC_LINK_HREF_MAX         8192u                            /* bytes of one href in it */
 #define FC_CANVAS_VIEW_BYTES     ((size_t)64u * 1024u * 1024u)    /* canvas pixels carried by one view */
 #define FC_FRAME_IMG_MEMO_ENTRIES 256u                            /* decoded frame images kept per page */
+#define FC_CLIPBOARD_MAX         ((size_t)4u * 1024u * 1024u)   /* text a page may copy (spec/js_clipboard.md) */
 #define FC_FRAME_IMG_MEMO_BYTES  ((size_t)128u * 1024u * 1024u)
 #define FC_JS_IMAGE_BYTES        ((size_t)256u * 1024u * 1024u)   /* decoded script images per worker */
 
 /* Extension storage.local/sync: at most one sealed save per this many ms (spec/ext_background.md 4b). */
 #define FC_EXT_STORAGE_SAVE_MS 1000u
+/* How long a request waits for an extension that may block it (spec/web_request.md): a live
+ * background that does not answer cancels it; one still starting up lets it go. */
+#define FC_WEBREQUEST_TIMEOUT_MS 30000u
+#define FC_WEBREQUEST_WINDOW_MS  1000u    /* the same on the window's own thread, which must not stall */
 /* An extension's action popup panel (spec/ext_pages.md 7): fixed width, height = its content. */
 #define FC_EXT_POPUP_W     380.0
 #define FC_EXT_POPUP_MIN_H 60.0
 #define FC_EXT_POPUP_MAX_H 600.0
 #define FC_EXT_POPUP_MIN_W 120.0
-#define FC_EXT_POPUP_PAD   8.0
 
 #endif /* FREEDOM_CONFIG_H */

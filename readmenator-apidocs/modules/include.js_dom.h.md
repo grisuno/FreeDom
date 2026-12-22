@@ -115,7 +115,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `opaque`
 
-`function` | [include/js_dom.h:73](../../include/js_dom.h#L73)
+`function` | [include/js_dom.h:79](../../include/js_dom.h#L79)
 
 ```c
 * the engine runtime opaque (unreachable from script);
@@ -135,7 +135,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `global`
 
-`function` | [include/js_dom.h:80](../../include/js_dom.h#L80)
+`function` | [include/js_dom.h:86](../../include/js_dom.h#L86)
 
 ```c
 * globals: page scripts never see them and an existing page global (jQuery's `$`) is * never replaced. Read-only helpers over the sealed document facade -- no new capability. * spec/freebug_repl.md. *
@@ -155,7 +155,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `jd_install_repl_api`
 
-`function` | [include/js_dom.h:89](../../include/js_dom.h#L89)
+`function` | [include/js_dom.h:95](../../include/js_dom.h#L95)
 
 ```c
 * jd_install_repl_api (the shim reads and deletes the carrier global, so a page script never * sees it). css == NULL clears. ctx == NULL => JD_ERR_NULL_ARG. */ jd_status jd_set_repl_css(js_context *ct
@@ -176,7 +176,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `place`
 
-`function` | [include/js_dom.h:94](../../include/js_dom.h#L94)
+`function` | [include/js_dom.h:100](../../include/js_dom.h#L100)
 
 ```c
 * configured place (spec/identity.md), no sensor, no network. Call it ONLY for a trusted host * with geolocation set to fixed. Out-of-range or non-finite values are refused with * JD_ERR_INTERNAL and
@@ -196,7 +196,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `getComputedStyle`
 
-`function` | [include/js_dom.h:115](../../include/js_dom.h#L115)
+`function` | [include/js_dom.h:121](../../include/js_dom.h#L121)
 
 ```c
 * getComputedStyle (spec/js_computed_style.md). fn writes the computed value of the * kebab-case `prop` of element h into out (cap bytes) and returns its length, 0 for * an unknown property (out "");
@@ -218,7 +218,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `jd_click_state_free`
 
-`function` | [include/js_dom.h:125](../../include/js_dom.h#L125)
+`function` | [include/js_dom.h:144](../../include/js_dom.h#L144)
 
 ```c
 * jd_click_state_free(). Bound to one context via jd_install_events(). */ jd_click_state *jd_click_state_new(void);
@@ -232,7 +232,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `run`
 
-`function` | [include/js_dom.h:134](../../include/js_dom.h#L134)
+`function` | [include/js_dom.h:153](../../include/js_dom.h#L153)
 
 ```c
 * run (no handler registered, or handlers ran without calling preventDefault()), * and 0 if a handler called preventDefault(). ctx == NULL => 1 (fail-open for the * default action, since no script can
@@ -253,7 +253,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `is`
 
-`function` | [include/js_dom.h:139](../../include/js_dom.h#L139)
+`function` | [include/js_dom.h:158](../../include/js_dom.h#L158)
 
 ```c
 * point is (client_x, client_y). The caller zeroes it for an untrusted page (spec/js_geom.md). */ int jd_fire_click_at(js_context *ctx, dom_node_id node_id, int client_x, int client_y);
@@ -267,7 +267,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `preventDefault`
 
-`function` | [include/js_dom.h:144](../../include/js_dom.h#L144)
+`function` | [include/js_dom.h:163](../../include/js_dom.h#L163)
 
 ```c
 * preventDefault() was called, 1 if the default (form submission) should proceed. * ctx == NULL or no form found => 1 (fail-open: submission proceeds). */ int jd_fire_submit(js_context *ctx, dom_node_
@@ -281,7 +281,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `jd_fire_submit_from`
 
-`function` | [include/js_dom.h:151](../../include/js_dom.h#L151)
+`function` | [include/js_dom.h:170](../../include/js_dom.h#L170)
 
 ```c
 int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from);
@@ -307,7 +307,7 @@ On a trusted page an uncancelled one is sent by the page itself (spec/form.md) a
 
 ### `jd_fire_mouse_event`
 
-`function` | [include/js_dom.h:174](../../include/js_dom.h#L174)
+`function` | [include/js_dom.h:193](../../include/js_dom.h#L193)
 
 ```c
 int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y, int button);
@@ -334,7 +334,7 @@ int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_
 
 ### `host`
 
-`function` | [include/js_dom.h:181](../../include/js_dom.h#L181)
+`function` | [include/js_dom.h:200](../../include/js_dom.h#L200)
 
 ```c
 * for a trusted host (allow.conf AND js.conf);
@@ -356,7 +356,7 @@ int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_
 
 ### `jd_get_cookies`
 
-`function` | [include/js_dom.h:192](../../include/js_dom.h#L192)
+`function` | [include/js_dom.h:211](../../include/js_dom.h#L211)
 
 ```c
 int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz);
@@ -382,7 +382,7 @@ Returns 0 when the jar is disabled/empty or on any error. Never throws into the 
 
 ### `out_status`
 
-`function` | [include/js_dom.h:200](../../include/js_dom.h#L200)
+`function` | [include/js_dom.h:219](../../include/js_dom.h#L219)
 
 ```c
 * On success returns 0 and sets *out_status (HTTP status, 0 if unknown), *out_body / * *out_body_len (response bytes, malloc'd -- the bridge frees with free()), and * *out_ctype (Content-Type, malloc'
@@ -403,7 +403,7 @@ Returns 0 when the jar is disabled/empty or on any error. Never throws into the 
 
 ### `jd_process_iframes`
 
-`function` | [include/js_dom.h:242](../../include/js_dom.h#L242)
+`function` | [include/js_dom.h:261](../../include/js_dom.h#L261)
 
 ```c
 * BEFORE jd_process_iframes() (so iframes are in the DOM for it to process). * ctx == NULL => JD_ERR_NULL_ARG. */ jd_status jd_inject_video_shim(js_context *ctx);
@@ -417,7 +417,7 @@ Returns 0 when the jar is disabled/empty or on any error. Never throws into the 
 
 ### `URLs`
 
-`function` | [include/js_dom.h:249](../../include/js_dom.h#L249)
+`function` | [include/js_dom.h:268](../../include/js_dom.h#L268)
 
 ```c
 * video URLs (.m3u8 then .mp4 patterns), and creates <video> elements in the document for * any found. Does NOT re-process iframes already processed (tracks them by node_id in * jd_opaque.iframe_track
@@ -437,7 +437,7 @@ Returns 0 when the jar is disabled/empty or on any error. Never throws into the 
 
 ### `jd_video_from_scripts`
 
-`function` | [include/js_dom.h:263](../../include/js_dom.h#L263)
+`function` | [include/js_dom.h:282](../../include/js_dom.h#L282)
 
 ```c
 size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts, const size_t *script_lens, size_t nscripts, const char *page_url);
@@ -465,7 +465,7 @@ Runs before the pre-script preserve_view snapshot so video elements survive jQue
 
 ### `jd_flush_custom_elements`
 
-`function` | [include/js_dom.h:274](../../include/js_dom.h#L274)
+`function` | [include/js_dom.h:293](../../include/js_dom.h#L293)
 
 ```c
 void jd_flush_custom_elements(js_context *ctx);
@@ -505,7 +505,7 @@ Lives in jd_opaque (caller's stack), not in a static — eliminates cross-page s
 
 ### `JD_REPL_CSS_MAX`
 
-`macro` | [include/js_dom.h:86](../../include/js_dom.h#L86)
+`macro` | [include/js_dom.h:92](../../include/js_dom.h#L92)
 
 ```c
 #define JD_REPL_CSS_MAX

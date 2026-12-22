@@ -158,7 +158,7 @@ static int strip_interp(char *seg) {
                                         "xyz-d50", "xyz-d65" };
     static const char *const polar[] = { "hsl", "hwb", "lch", "oklch" };
     static const char *const hue[] = { "shorter", "longer", "increasing", "decreasing" };
-    char tok[8][CSS_TOK_MAX];
+    char tok[8][CSS_VAL_TOK_MAX];
     size_t at[8], end[8];
     int nt = 0;
     for (size_t i = 0; seg[i] != '\0';) {
@@ -168,7 +168,7 @@ static int strip_interp(char *seg) {
         size_t k = 0;
         at[nt] = i;
         while (seg[i] != '\0' && seg[i] != ' ' && seg[i] != '\t') {
-            if (k + 1 < CSS_TOK_MAX) tok[nt][k++] = csel_lower_ch(seg[i]);
+            if (k + 1 < CSS_VAL_TOK_MAX) tok[nt][k++] = csel_lower_ch(seg[i]);
             ++i;
         }
         tok[nt][k] = '\0';
@@ -261,7 +261,7 @@ static int parse_gradient_args(const char *s, size_t n, int kind, int *angle,
         while (a < b && (s[a] == ' ' || s[a] == '\t' || s[a] == '\n' || s[a] == '\r')) ++a;
         while (b > a && (s[b-1] == ' ' || s[b-1] == '\t' || s[b-1] == '\n' || s[b-1] == '\r')) --b;
         if (a == b) return 0;   /* empty segment */
-        char seg[CSS_TOK_MAX];
+        char seg[CSS_VAL_TOK_MAX];
         size_t len = b - a;
         if (len >= sizeof seg) return 0;
         memcpy(seg, s + a, len);
@@ -299,7 +299,7 @@ static int parse_gradient_args(const char *s, size_t n, int kind, int *angle,
             } else {
                 while (seg[ce] != '\0' && seg[ce] != ' ' && seg[ce] != '\t') ++ce;
             }
-            char color[CSS_TOK_MAX];
+            char color[CSS_VAL_TOK_MAX];
             memcpy(color, seg, ce);
             color[ce] = '\0';
             int cv = cv_parse_color_t7(color);
@@ -640,7 +640,7 @@ int cg_expand_background(const char *val, css_decl *dst, int cap,
      * to understand: CSS Backgrounds 3 section 3.10 resets every longhand it omits.
      * Dropping them left whatever a lower-specificity rule (or the UA) painted. */
     if (f != 1 && uf != 1 && !cv_color_ok(color)) {
-        char kw[CSS_TOK_MAX];
+        char kw[CSS_VAL_TOK_MAX];
         const char *b = rest;
         while (*b == ' ' || *b == '\t') ++b;
         size_t tl = strlen(b);
@@ -719,7 +719,7 @@ static int rad_pos_kw(const char *t, int *axis) {   /* axis: 0 x, 1 y, 2 either 
     return -1;
 }
 
-static int rad_parse_position(char (*tok)[CSS_TOK_MAX], int n, int *cx, int *cy) {
+static int rad_parse_position(char (*tok)[CSS_VAL_TOK_MAX], int n, int *cx, int *cy) {
     if (n < 1 || n > 2) return 0;   /* the 3/4-value edge-offset forms fail closed */
     int ax[2] = { 2, 2 }, val[2] = { 500, 500 }, kw[2] = { 0, 0 };
     for (int i = 0; i < n; ++i) {
@@ -752,14 +752,14 @@ int cg_parse_radial_prelude(const char *seg, cg_radial *out) {
     if (seg == NULL || out == NULL) return 0;
     out->shape = CG_RAD_ELLIPSE; out->size = CG_RS_FARTHEST_CORNER;
     out->rx = CG_LEN_UNSET; out->ry = CG_LEN_UNSET; out->cx = 500; out->cy = 500;
-    char tok[CG_RAD_TOKENS][CSS_TOK_MAX];
+    char tok[CG_RAD_TOKENS][CSS_VAL_TOK_MAX];
     int n = 0;
     for (const char *p = seg; *p != '\0';) {
         while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') ++p;
         if (*p == '\0') break;
         size_t k = 0;
         while (p[k] != '\0' && p[k] != ' ' && p[k] != '\t' && p[k] != '\n' && p[k] != '\r') ++k;
-        if (n >= CG_RAD_TOKENS || k >= CSS_TOK_MAX) return 0;
+        if (n >= CG_RAD_TOKENS || k >= CSS_VAL_TOK_MAX) return 0;
         memcpy(tok[n], p, k);
         tok[n][k] = '\0';
         ++n;

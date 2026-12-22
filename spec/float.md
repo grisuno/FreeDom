@@ -480,6 +480,16 @@ Unset anchor (probe: everything floats) degrades EXACTLY to current behavior
 one scalar plus a per-shared-box direct-mapped table (16 slots, first-wins —
 container tops do not move) for nested containers; miss ⇒ old path.
 
+**Floor of the anchor (`defer_anchor_floor`, 2026-12-22).** The last text is not the whole story: a closed bar of
+declared height holding only floats (slashdot's topics bar) has a bottom and no text, and the rail was
+painted over it. A float is never above the top of its containing block (CSS 2.1 §9.5.1 rule 4) nor above an earlier
+block box (rule 5), so before the first waiting column joins, the anchor is raised to the top of the
+band's shared box and to the bottom of every closed in-flow, non-floated box of declared height whose parent is open.
+
+**End of a band.** When a float of another wrapper ends the band, the band ends after its last own float:
+the out-of-flow blocks and white space before the new float belong to what follows. Counted in, their boxes erased the
+band's common box, and the bar's background was opened once per column.
+
 ### 7d.4 Given-When-Then (red; implement to green)
 
 - **Given** `slashdot.html`, **when** rendered, **then** the rail paints
@@ -706,3 +716,41 @@ Paridad 88.90 → 86.88 (telegram −0.97, slashdot −0.57, ntp −0.49; ningun
 - **Dado** un flotante anidado en una columna con margen negativo, **entonces** se coloca en su columna
   (`float_in_pulled_column`; barra lateral de Slashdot).
 - Sondas: `float-holds`, `slashdot`. Test: `test_build_holds_floats_flag`.
+
+## Un flotante no mueve el flujo (tanda 142, 2026-12-22)
+
+CSS 2.1 §9.5: un flotante está fuera del flujo, así que el bloque que lo sigue empieza donde habría
+empezado sin él y sus líneas se acortan.
+
+- Dado un flotante solo (sin otro flotante al lado con el que formar banda), cuando se cierra su
+  banda, entonces la posición del flujo y el margen inferior pendiente son los de antes; sus propios
+  márgenes no colapsan con los del flujo y el inferior forma parte de la exclusión.
+- Dado un flotante con `clear` bajo otro que sigue vivo, entonces el nuevo se coloca debajo y las
+  dos exclusiones conviven: el texto que sigue al primero sigue empezando a su altura.
+- Dado un bloque con `clear` detrás, entonces baja hasta el fondo de todas las exclusiones.
+
+`band_is_one_float` y `float_goes_under` (`gui/bui_oof.c`); `test_float_leaves_the_flow_where_it_was`.
+
+## Tanda 145c — contextos al lado de un flotante (2026-12-22)
+
+Una exclusión por flotante, no una por banda: `layout_float_band` registra cada uno con su propio alto,
+hasta `RC_FLOAT_MAX`. El ancho declarado de un flotante es el de su caja de CONTENIDO salvo
+`box-sizing: border-box`.
+
+- Dado un flotante vivo y una tabla, un contenedor flex/grid o una caja con `overflow` distinto de
+  `visible`, entonces la caja se coloca a su lado con el ancho que queda (CSS 2.1 §9.5); si su ancho
+  declarado, o el min-content de sus columnas, no cabe, baja hasta el primer sitio donde cabe
+  (`rc_float_next`). Sin caja propia lo hace `float_room`.
+- Dada una de esas cajas ya abierta, entonces los flotantes de fuera no existen para su contenido
+  (`rc_state.float_base`): ni acortan sus líneas ni los limpia un `clear` de dentro (`opens_bfc` cubre el
+  bloque que la abre).
+- Dado un bloque con `clear`, entonces las cajas que no lo contienen se cierran ANTES del salto: el espacio
+  no es alto de ellas. `clear` se aplica una vez, en el primer run de su bloque (`pv_clear_pass`).
+- Dada una línea que se abre junto a flotantes, entonces se prueba con su alto real (`rc_state.probe_h`).
+- Dado un elemento en línea flotado (`<button>`, `<a>`), entonces es un bloque (§9.7): los márgenes
+  verticales de su texto son los suyos, nunca los del párrafo en que flota.
+- Dada una tabla flotada, entonces mide sus columnas con bordes y relleno de celda aunque su rejilla no
+  tenga caja propia (`cont_element_box`).
+
+Abierto: el margen superior de un padre cuyo primer hijo es un flotante queda 6–10 px corrido.
+Tests: `tests/test_flow_details.c` (rojo comprobado con el binario anterior).

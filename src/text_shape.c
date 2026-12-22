@@ -26,6 +26,7 @@
 #include <ft2build.h>
 #include FT_MULTIPLE_MASTERS_H
 #include FT_FREETYPE_H
+#include FT_TRUETYPE_TABLES_H
 #include <harfbuzz/hb.h>
 #include <fontconfig/fontconfig.h>
 
@@ -35,6 +36,9 @@
 /* One resolved face per (family, bold, italic). family is a CSS_FF_* bucket
  * (0..CSS_FF_FANTASY); idx = family*4 + bold*2 + italic. */
 #define TSH_CACHE_SLOTS ((CSS_FF_FANTASY + 1) * 4)
+
+/* From this weight class up a face is bold (CSS Fonts 4 5.2). */
+#define TSH_WGHT_SEMIBOLD 600
 
 typedef struct tsh_entry {
     int                loaded;  /* 0 untried, 1 ok, -1 failed (don't retry) */
@@ -50,7 +54,14 @@ typedef struct tsh_entry {
      * (clamped to [opsz_min, opsz_max]); opsz_cur is the value HarfBuzz holds, 0 = none. */
     int                has_wght, has_opsz;
     int                wght, opsz_min, opsz_max, opsz_cur;
+    /* What the face itself is, and its faux bold variant, made on demand. */
+    int                is_bold, is_italic, no_synth;
+    cairo_font_face_t *fauxbold;
+    /* Which Latin-1 characters it has, asked once each: every measured letter needs the answer. */
+    uint32_t           cov_known[8], cov_has[8];
 } tsh_entry;
+
+enum { SYN_BOLD = 1, SYN_OBLIQUE = 2 };
 
 /* The optical size a face is set at for a font size of px (CSS Fonts 4 section 8.1,
  * font-optical-sizing:auto): the size in CSS px, whole, inside the axis range. */
@@ -185,6 +196,73 @@ static cairo_font_face_t *cairo_owning(FT_Face ft, unsigned char *bytes) {
     return NULL;
 }
 
+/* Reads what the loaded face is: a weight class from semi-bold up is bold (CSS Fonts 4 5.2). */
+/* The wght of the named instance fontconfig chose in a variable system font, or 0: its OS/2 table
+ * still states the weight of the default instance. */
+static int instance_weight(FT_Face ft) {
+    if ((ft->face_index >> 16) == 0) return 0;
+    FT_MM_Var *mm = NULL;
+    if (FT_Get_MM_Var(ft, &mm) != 0 || mm == NULL) return 0;
+    int weight = 0;
+    FT_Fixed *at = (FT_Fixed *)calloc(mm->num_axis ? mm->num_axis : 1, sizeof *at);
+    if (at != NULL && FT_Get_Var_Design_Coordinates(ft, mm->num_axis, at) == 0)
+        for (FT_UInt k = 0; k < mm->num_axis; ++k)
+            if (mm->axis[k].tag == FT_MAKE_TAG('w', 'g', 'h', 't')) weight = (int)(at[k] >> 16);
+    free(at);
+    FT_Done_MM_Var(ft->glyph->library, mm);
+    return weight;
+}
+
+static void entry_describe(tsh_entry *e) {
+    const TT_OS2 *os2 = (const TT_OS2 *)FT_Get_Sfnt_Table(e->ftface, FT_SFNT_OS2);
+    int inst = instance_weight(e->ftface);
+    int weight = e->has_wght ? e->wght : (inst > 0) ? inst : (os2 != NULL && os2->version != 0xFFFF) ? (int)os2->usWeightClass : 0;
+    e->is_bold = weight >= TSH_WGHT_SEMIBOLD || (weight == 0 && (e->ftface->style_flags & FT_STYLE_FLAG_BOLD) != 0);
+    e->is_italic = (e->ftface->style_flags & FT_STYLE_FLAG_ITALIC) != 0;
+    e->no_synth = FT_HAS_COLOR(e->ftface);
+}
+
+/* The faux styles a run asking for bold/italic needs from this face (CSS Fonts 4 5.2, font-synthesis:auto). */
+static int entry_synth(const tsh_entry *e, int bold, int italic) {
+    if (e->no_synth) return 0;
+    return (bold && !e->is_bold ? SYN_BOLD : 0) | (italic && !e->is_italic ? SYN_OBLIQUE : 0);
+}
+
+/* The space Gecko adds to each glyph it emboldens, measured: a 48th of the font size. */
+static double synth_bold_advance(double px) { return px / 48.0; }
+
+static void synth_base_free(void *p) { cairo_font_face_destroy((cairo_font_face_t *)p); }
+
+/* The Cairo face that paints e, emboldened when faux. The variant keeps its base face alive: Cairo
+ * retains scaled fonts of faces already dropped. */
+static cairo_font_face_t *entry_face(tsh_entry *e, int faux) {
+    static const cairo_user_data_key_t key;
+    if (!faux) return e->cface;
+    if (e->fauxbold != NULL) return e->fauxbold;
+    /* Cairo shares faces by (FT face, load flags): without a flag of its own this would be e->cface. */
+    cairo_font_face_t *cf = cairo_ft_font_face_create_for_ft_face(e->ftface, FT_LOAD_NO_BITMAP);
+    if (cairo_font_face_status(cf) != CAIRO_STATUS_SUCCESS || cf == e->cface ||
+        cairo_font_face_set_user_data(cf, &key, cairo_font_face_reference(e->cface), synth_base_free)
+            != CAIRO_STATUS_SUCCESS) {
+        cairo_font_face_destroy(cf);
+        return e->cface;
+    }
+    cairo_ft_font_face_set_synthesize(cf, CAIRO_FT_SYNTHESIZE_BOLD);
+    e->fauxbold = cf;
+    return cf;
+}
+
+/* Slant of a faux oblique: tan 14 degrees (CSS Fonts 4 2.4). Through the font matrix, not Cairo's own
+ * synthesis, whose extents forget the slant and cut the last glyph. */
+#define TSH_OBLIQUE_SKEW 0.2493
+
+static void set_run_font(cairo_t *cr, tsh_entry *e, int how, double px) {
+    cairo_matrix_t m;
+    cairo_set_font_face(cr, entry_face(e, (how & SYN_BOLD) != 0));
+    cairo_matrix_init(&m, px, 0.0, (how & SYN_OBLIQUE) ? -TSH_OBLIQUE_SKEW * px : 0.0, px, 0.0, 0.0);
+    cairo_set_font_matrix(cr, &m);
+}
+
 /* Loads the face fontconfig matches for family name fam (a generic keyword or
  * an exact local family). FcPatternAddString, not FcNameParse: a family name may
  * hold characters ('-', ':') that the pattern syntax treats specially. */
@@ -246,6 +324,7 @@ static int load_entry_file(tsh_entry *e, const char *path, int index) {
 
     e->bytes = bytes; e->nbytes = nbytes; e->ftface = ft; e->cface = cf;
     e->blob = blob; e->hbface = hf; e->hbfont = hfont;
+    entry_describe(e);
     return 1;
 }
 
@@ -280,7 +359,21 @@ typedef struct tsh_web {
     tsh_entry e;
 } tsh_web;
 
-static tsh_web g_web[TSH_WEB_SLOTS];
+struct tsh_webset {
+    tsh_web  slot[TSH_WEB_SLOTS];
+    unsigned gen;
+};
+static tsh_webset  g_web_default = { .gen = 1 };
+static tsh_webset *g_webs = &g_web_default;
+
+/* Every generation comes from one counter, so no two states of any table share a number. */
+static unsigned g_gen_last = 1, g_gen_local = 1;
+
+static unsigned next_gen(void) {
+    if (++g_gen_last == 0) g_gen_last = 1;
+    return g_gen_last;
+}
+
 
 static void web_entry_free(tsh_web *w) {
     if (w->e.hbfont != NULL) hb_font_destroy(w->e.hbfont);
@@ -399,15 +492,16 @@ static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbyte
     e->hbface = hf;
     e->hbfont = hfont;
     e->loaded = 1;
+    entry_describe(e);
     return 1;
 }
 
 static double key_weight(int bold) { return bold ? TSH_WGHT_BOLD : TSH_WGHT_REGULAR; }
 
-/* Bumped whenever a face may be freed or replaced: memoized measures hold entry pointers. */
-static unsigned g_measure_gen = 1;
-
-unsigned tsh_face_generation(void) { return (g_measure_gen != 0u) ? g_measure_gen : 1u; }
+/* Moves whenever a face may be freed or replaced: memoized measures hold entry pointers. */
+unsigned tsh_face_generation(void) {
+    return (g_webs->gen > g_gen_local) ? g_webs->gen : g_gen_local;
+}
 
 int tsh_webfont_register(const char *name,
                          const unsigned char *bytes, size_t nbytes,
@@ -416,22 +510,22 @@ int tsh_webfont_register(const char *name,
     if (bytes == NULL || nbytes == 0 || nbytes > WF_MAX_FACE_BYTES) return -1;
     if (!web_magic_ok(bytes, nbytes)) return -1;
     if (!backend_init()) return -1;
-    ++g_measure_gen;
+    g_webs->gen = next_gen();
     unsigned h = wf_name_hash(name, strlen(name));
     if (h == 0) return -1;
     int bb = bold ? 1 : 0;
     int it = italic ? 1 : 0;
     tsh_web *slot = NULL;
     for (int i = 0; i < TSH_WEB_SLOTS; ++i) {
-        if (g_web[i].used && g_web[i].hash == h
-            && g_web[i].bold == bb && g_web[i].italic == it) {
-            slot = &g_web[i];
+        if (g_webs->slot[i].used && g_webs->slot[i].hash == h
+            && g_webs->slot[i].bold == bb && g_webs->slot[i].italic == it) {
+            slot = &g_webs->slot[i];
             break;
         }
-        if (slot == NULL && !g_web[i].used) slot = &g_web[i];
+        if (slot == NULL && !g_webs->slot[i].used) slot = &g_webs->slot[i];
     }
     for (int i = 0; slot == NULL && i < TSH_WEB_SLOTS; ++i)
-        if (g_web[i].derived) slot = &g_web[i];
+        if (g_webs->slot[i].derived) slot = &g_webs->slot[i];
     if (slot == NULL) return -1;   /* table full: fail closed */
     if (slot->used) web_entry_free(slot);
     memset(slot, 0, sizeof *slot);
@@ -449,9 +543,9 @@ int tsh_webfont_register(const char *name,
     if (variable) {
         tsh_web *other = NULL;
         for (int i = 0; i < TSH_WEB_SLOTS; ++i) {
-            if (g_web[i].used && g_web[i].hash == h && g_web[i].bold == !bb &&
-                g_web[i].italic == it) { other = NULL; break; }
-            if (other == NULL && !g_web[i].used) other = &g_web[i];
+            if (g_webs->slot[i].used && g_webs->slot[i].hash == h && g_webs->slot[i].bold == !bb &&
+                g_webs->slot[i].italic == it) { other = NULL; break; }
+            if (other == NULL && !g_webs->slot[i].used) other = &g_webs->slot[i];
         }
         if (other != NULL) {
             memset(other, 0, sizeof *other);
@@ -469,19 +563,39 @@ int tsh_webfont_register(const char *name,
 }
 
 void tsh_webfont_clear(void) {
-    ++g_measure_gen;
+    g_webs->gen = next_gen();
     for (int i = 0; i < TSH_WEB_SLOTS; ++i)
-        if (g_web[i].used) web_entry_free(&g_web[i]);
+        if (g_webs->slot[i].used) web_entry_free(&g_webs->slot[i]);
+}
+
+tsh_webset *tsh_webset_new(void) {
+    tsh_webset *s = (tsh_webset *)calloc(1, sizeof *s);
+    if (s != NULL) s->gen = next_gen();
+    return s;
+}
+
+tsh_webset *tsh_webset_use(tsh_webset *s) {
+    tsh_webset *was = g_webs;
+    g_webs = (s != NULL) ? s : &g_web_default;
+    return was;
+}
+
+void tsh_webset_free(tsh_webset *s) {
+    if (s == NULL || s == &g_web_default) return;
+    tsh_webset *was = tsh_webset_use(s);
+    tsh_webfont_clear();
+    g_webs = (was == s) ? &g_web_default : was;
+    free(s);
 }
 
 static tsh_entry *web_slot(unsigned h, int bold, int italic) {
     if (h == 0) return NULL;
     for (int i = 0; i < TSH_WEB_SLOTS; ++i) {
-        if (g_web[i].used && g_web[i].hash == h
-            && g_web[i].bold == (bold ? 1 : 0)
-            && g_web[i].italic == (italic ? 1 : 0)
-            && g_web[i].e.loaded == 1)
-            return &g_web[i].e;
+        if (g_webs->slot[i].used && g_webs->slot[i].hash == h
+            && g_webs->slot[i].bold == (bold ? 1 : 0)
+            && g_webs->slot[i].italic == (italic ? 1 : 0)
+            && g_webs->slot[i].e.loaded == 1)
+            return &g_webs->slot[i].e;
     }
     return NULL;
 }
@@ -492,14 +606,17 @@ static tsh_entry *web_weighted(unsigned face, int bold, int italic) {
     unsigned family = 0;
     int weight = 0, room = -1;
     for (int i = 0; i < TSH_WEB_SLOTS; ++i) {
-        if (!g_web[i].used) { room = i; continue; }
-        for (int w = 100; family == 0 && !g_web[i].derived && w <= 900; w += 100)
-            if (wf_weight_face(g_web[i].hash, w) == face) { family = g_web[i].hash; weight = w; }
+        if (!g_webs->slot[i].used) { room = i; continue; }
+        for (int w = 100; family == 0 && !g_webs->slot[i].derived && w <= 900; w += 100)
+            if (wf_weight_face(g_webs->slot[i].hash, w) == face) { family = g_webs->slot[i].hash; weight = w; }
     }
     if (family == 0) return NULL;
     tsh_entry *base = web_slot(family, bold, italic);
+    if (base == NULL) base = web_slot(family, !bold, italic);
+    if (base == NULL) base = web_slot(family, bold, !italic);
+    if (base == NULL) base = web_slot(family, !bold, !italic);
     if (base == NULL || !base->has_wght || room < 0) return base;
-    tsh_web *made = &g_web[room];
+    tsh_web *made = &g_webs->slot[room];
     memset(made, 0, sizeof *made);
     if (!web_make_entry(&made->e, base->bytes, (size_t)base->nbytes, weight, NULL)) {
         memset(made, 0, sizeof *made);
@@ -512,9 +629,15 @@ static tsh_entry *web_weighted(unsigned face, int bold, int italic) {
     return &made->e;
 }
 
+/* A family that lacks the style asked for answers with the nearest face it has (CSS Fonts 4 5.2): the
+ * slope first, then the weight. Never another family. */
 static tsh_entry *web_find(unsigned h, int bold, int italic) {
     tsh_entry *e = web_slot(h, bold, italic);
-    return (e != NULL || h == 0) ? e : web_weighted(h, bold, italic);
+    if (e != NULL || h == 0) return e;
+    if ((e = web_weighted(h, bold, italic)) != NULL) return e;
+    if ((e = web_slot(h, !bold, italic)) != NULL) return e;
+    if ((e = web_slot(h, bold, !italic)) != NULL) return e;
+    return web_slot(h, !bold, !italic);
 }
 
 static void entry_free(tsh_entry *e) {
@@ -522,6 +645,7 @@ static void entry_free(tsh_entry *e) {
     if (e->hbfont != NULL) hb_font_destroy(e->hbfont);
     if (e->hbface != NULL) hb_face_destroy(e->hbface);
     if (e->blob != NULL) hb_blob_destroy(e->blob);
+    if (e->fauxbold != NULL) cairo_font_face_destroy(e->fauxbold);
     if (e->cface != NULL) cairo_font_face_destroy(e->cface);       /* owns the FT face and its bytes */
     memset(e, 0, sizeof *e);
 }
@@ -672,7 +796,7 @@ static tsh_llist g_llist[TSH_LOCAL_LISTS];
 static size_t    g_nllist;
 
 static void local_clear(void) {
-    ++g_measure_gen;
+    g_gen_local = next_gen();
     for (size_t i = 0; i < g_nlfam; ++i)
         for (int k = 0; k < 4; ++k) entry_free(&g_lfam[i].e[k]);
     for (size_t i = 0; i < g_nllist; ++i) free(g_llist[i].list);
@@ -828,15 +952,42 @@ static int rides_previous(unsigned cp) {
            (cp >= 0xe0100 && cp <= 0xe01ef);
 }
 
+/* UTS #51 Emoji_Presentation: painted in colour unless U+FE0E follows. */
+static int emoji_by_default(unsigned cp) {
+    static const unsigned range[][2] = {
+#include "emoji_pres.inc"
+    };
+    size_t lo = 0, hi = sizeof range / sizeof range[0];
+    if (cp < range[0][0]) return 0;
+    while (lo < hi) {
+        size_t mid = lo + (hi - lo) / 2;
+        if (cp > range[mid][1]) lo = mid + 1;
+        else if (cp < range[mid][0]) hi = mid;
+        else return 1;
+    }
+    return 0;
+}
+
 int tsh_segment(const char *text, size_t len, tsh_cover_fn cover, void *ctx,
                 tsh_run *runs, size_t cap) {
     if (text == NULL || cover == NULL || runs == NULL) return -1;
     size_t n = 0, i = 0;
+    int emoji = 0, joined = 0;   /* the last character asked for emoji; a ZWJ came right before */
     while (i < len) {
         size_t cl;
         unsigned cp = utf8_next(text + i, len - i, &cl);
-        int face = (n > 0 && rides_previous(cp)) ? runs[n - 1].face
-                 : (rides_previous(cp) ? 0 : cover(cp, ctx));
+        int face;
+        if (rides_previous(cp)) {
+            face = n > 0 ? runs[n - 1].face : 0;
+        } else if (emoji && joined) {
+            face = runs[n - 1].face;
+        } else {
+            size_t nl;
+            unsigned next = i + cl < len ? utf8_next(text + i + cl, len - i - cl, &nl) : 0;
+            emoji = next == 0xfe0f || (next != 0xfe0e && emoji_by_default(cp));
+            face = cover(emoji ? cp | TSH_COVER_EMOJI : cp, ctx);
+        }
+        joined = cp == 0x200d;
         if (n > 0 && runs[n - 1].face == face) {
             runs[n - 1].end = i + cl;
         } else {
@@ -866,6 +1017,7 @@ typedef struct tsh_fb {
 
 static tsh_fb g_fb[TSH_FB_SLOTS];
 static size_t g_nfb;
+static short  g_emoji;   /* slot + 1 of the colour emoji face; -1 none, 0 not asked yet */
 static short  g_fb_block[2][TSH_FB_BLOCKS];
 
 /* Per-code-point verdicts of fb_entry. The block cache above only remembers which face a
@@ -882,12 +1034,13 @@ typedef struct {
 static tsh_fb_cp g_fb_cp[TSH_FB_CP_SLOTS];
 
 static void fb_clear(void) {
-    ++g_measure_gen;
+    g_gen_local = next_gen();
     for (size_t i = 0; i < g_nfb; ++i) entry_free(&g_fb[i].e);
     memset(g_fb, 0, sizeof g_fb);
     memset(g_fb_block, 0, sizeof g_fb_block);
     memset(g_fb_cp, 0, sizeof g_fb_cp);
     g_nfb = 0;
+    g_emoji = 0;
 }
 
 /* The fallback entry covering cp (bold or regular), or NULL. Looks up
@@ -895,30 +1048,31 @@ static void fb_clear(void) {
  * match serves a whole language. */
 static tsh_entry *fb_entry_uncached(unsigned cp, int bold);
 
-/* Best fontconfig match for `pat` among the installed fonts that contain every code point of
- * `cs`. FcFontMatch scores ALL installed fonts (thousands, against a sans-serif alias list of
- * hundreds of names): ~2 ms per lookup, and a page naming languages in thirty scripts paid it
- * thirty times. Listing the covering fonts first is a charset subset test per font, and the
- * match then scores only those, with the same properties. Falls back to the plain match when the
- * list cannot be built. Caller destroys the result. */
-static FcPattern *fb_match_covering(FcPattern *pat, FcCharSet *cs) {
+/* FcFontMatch(pat) among the installed fonts that have cp. FcFontMatch scores ALL installed fonts
+ * (thousands, against a sans-serif alias list of hundreds of names): ~2 ms per lookup, and a page
+ * naming languages in thirty scripts paid it thirty times. Asking each font's charset for one code
+ * point is cheap, and the match then scores only those, in the same order: same answer. Falls back
+ * to the plain match when the list cannot be built. Caller destroys the result. */
+static FcPattern *fb_match_covering(FcPattern *pat, unsigned cp) {
+    static const FcSetName names[] = { FcSetSystem, FcSetApplication };
     FcResult res;
-    FcPattern *lp = FcPatternCreate();
-    FcObjectSet *os = FcObjectSetBuild(FC_FILE, FC_INDEX, FC_FAMILY, FC_FAMILYLANG, FC_STYLE,
-                                       FC_WEIGHT, FC_SLANT, FC_WIDTH, FC_CHARSET, FC_LANG,
-                                       FC_SCALABLE, FC_COLOR, FC_FONTFORMAT, FC_SPACING,
-                                       FC_OUTLINE, FC_FOUNDRY, (char *)NULL);
-    FcFontSet *fs = NULL;
-    if (lp != NULL && os != NULL && FcPatternAddCharSet(lp, FC_CHARSET, cs))
-        fs = FcFontList(NULL, lp, os);
-    if (lp != NULL) FcPatternDestroy(lp);
-    if (os != NULL) FcObjectSetDestroy(os);
+    FcFontSet *fs = FcFontSetCreate();
     if (fs == NULL) return FcFontMatch(NULL, pat, &res);
-    FcPattern *match = NULL;
-    if (fs->nfont > 0) {
-        FcFontSet *sets[1] = { fs };
-        match = FcFontSetMatch(NULL, sets, 1, pat, &res);
+    for (size_t k = 0; k < sizeof names / sizeof names[0]; ++k) {
+        const FcFontSet *all = FcConfigGetFonts(NULL, names[k]);   /* borrowed */
+        for (int i = 0; all != NULL && i < all->nfont; ++i) {
+            FcCharSet *cs = NULL;
+            if (FcPatternGetCharSet(all->fonts[i], FC_CHARSET, 0, &cs) != FcResultMatch || !FcCharSetHasChar(cs, cp)) continue;
+            FcPatternReference(all->fonts[i]);
+            if (!FcFontSetAdd(fs, all->fonts[i])) {
+                FcPatternDestroy(all->fonts[i]);
+                FcFontSetDestroy(fs);
+                return FcFontMatch(NULL, pat, &res);
+            }
+        }
     }
+    FcFontSet *sets[1] = { fs };
+    FcPattern *match = fs->nfont > 0 ? FcFontSetMatch(NULL, sets, 1, pat, &res) : NULL;
     FcFontSetDestroy(fs);
     return match;
 }
@@ -940,6 +1094,40 @@ static tsh_entry *fb_entry(unsigned cp, int bold) {
     return e;
 }
 
+/* The family that covers the East Asian scripts in every weight, asked for first; fontconfig's
+ * substitution answers when it is not installed. */
+static const char *cjk_family(unsigned cp) {
+    if ((cp >= 0x1100 && cp <= 0x11FF) || (cp >= 0x3130 && cp <= 0x318F) || (cp >= 0xAC00 && cp <= 0xD7FF))
+        return "Noto Sans CJK KR";
+    if ((cp >= 0x2E80 && cp <= 0x9FFF) || (cp >= 0xF900 && cp <= 0xFAFF) ||
+        (cp >= 0xFF00 && cp <= 0xFFEF) || (cp >= 0x20000 && cp <= 0x3FFFF))
+        return "Noto Sans CJK JP";
+    return NULL;
+}
+
+/* The slot + 1 of the face a match names, loading it the first time; 0 = it cannot be had. */
+static size_t fb_load(FcPattern *match, int bold) {
+    FcChar8 *file = NULL;
+    int index = 0;
+    if (FcPatternGetString(match, FC_FILE, 0, &file) != FcResultMatch || file == NULL) return 0;
+    size_t len = strlen((const char *)file);
+    if (len >= sizeof g_fb[0].file) return 0;
+    FcPatternGetInteger(match, FC_INDEX, 0, &index);
+    for (size_t i = 0; i < g_nfb; ++i)
+        if (g_fb[i].index == index && g_fb[i].bold == bold &&
+            strcmp(g_fb[i].file, (const char *)file) == 0)
+            return i + 1;
+    if (g_nfb >= TSH_FB_SLOTS) return 0;
+    tsh_fb *fb = &g_fb[g_nfb];
+    memset(fb, 0, sizeof *fb);
+    memcpy(fb->file, file, len + 1);
+    fb->index = index;
+    fb->bold = bold;
+    if (!load_entry_file(&fb->e, fb->file, index)) return 0;
+    fb->e.loaded = 1;
+    return ++g_nfb;
+}
+
 static tsh_entry *fb_entry_uncached(unsigned cp, int bold) {
     if (cp >= 0x110000u || !backend_init()) return NULL;
     short *slot = &g_fb_block[bold ? 1 : 0][cp >> 8];
@@ -958,47 +1146,47 @@ static tsh_entry *fb_entry_uncached(unsigned cp, int bold) {
         return NULL;
     }
     FcCharSetAddChar(cs, cp);
+    const char *cjk = cjk_family(cp);
+    if (cjk != NULL) FcPatternAddString(pat, FC_FAMILY, (const FcChar8 *)cjk);
     FcPatternAddString(pat, FC_FAMILY, (const FcChar8 *)"sans-serif");
     FcPatternAddCharSet(pat, FC_CHARSET, cs);
     FcPatternAddInteger(pat, FC_WEIGHT, bold ? FC_WEIGHT_BOLD : FC_WEIGHT_NORMAL);
     FcConfigSubstitute(NULL, pat, FcMatchPattern);
     FcDefaultSubstitute(pat);
-    FcPattern *match = fb_match_covering(pat, cs);
+    FcPattern *match = fb_match_covering(pat, cp);
     FcPatternDestroy(pat);
     FcCharSetDestroy(cs);
-    tsh_entry *found = NULL;
-    FcChar8 *file = NULL;
     FcCharSet *mcs = NULL;
-    int index = 0;
-    if (match != NULL &&
-        FcPatternGetString(match, FC_FILE, 0, &file) == FcResultMatch && file != NULL &&
-        FcPatternGetCharSet(match, FC_CHARSET, 0, &mcs) == FcResultMatch &&
-        mcs != NULL && FcCharSetHasChar(mcs, cp) &&
-        strlen((const char *)file) < sizeof g_fb[0].file) {
-        FcPatternGetInteger(match, FC_INDEX, 0, &index);
-        for (size_t i = 0; i < g_nfb; ++i)
-            if (g_fb[i].index == index && g_fb[i].bold == bold &&
-                strcmp(g_fb[i].file, (const char *)file) == 0) {
-                found = &g_fb[i].e;
-                *slot = (short)(i + 1);
-                break;
-            }
-        if (found == NULL && g_nfb < TSH_FB_SLOTS) {
-            tsh_fb *fb = &g_fb[g_nfb];
-            memset(fb, 0, sizeof *fb);
-            memcpy(fb->file, file, strlen((const char *)file) + 1);
-            fb->index = index;
-            fb->bold = bold;
-            if (load_entry_file(&fb->e, (const char *)file, index)) {
-                fb->e.loaded = 1;
-                found = &fb->e;
-                *slot = (short)(++g_nfb);
-            }
-        }
+    size_t at = 0;
+    if (match != NULL && FcPatternGetCharSet(match, FC_CHARSET, 0, &mcs) == FcResultMatch &&
+        mcs != NULL && FcCharSetHasChar(mcs, cp))
+        at = fb_load(match, bold);
+    if (match != NULL) FcPatternDestroy(match);
+    if (at > 0) *slot = (short)at;
+    else if (*slot <= 0) *slot = -1;
+    return at > 0 ? &g_fb[at - 1].e : NULL;
+}
+
+/* The installed colour emoji font, or NULL. Asked for once. */
+static tsh_entry *emoji_entry(void) {
+    if (g_emoji != 0) return g_emoji > 0 ? &g_fb[g_emoji - 1].e : NULL;
+    g_emoji = -1;
+    FcPattern *pat = backend_init() ? FcPatternCreate() : NULL;
+    if (pat == NULL) return NULL;
+    FcPatternAddString(pat, FC_FAMILY, (const FcChar8 *)"emoji");
+    FcPatternAddBool(pat, FC_COLOR, FcTrue);
+    FcConfigSubstitute(NULL, pat, FcMatchPattern);
+    FcDefaultSubstitute(pat);
+    FcResult res;
+    FcBool colour = FcFalse;
+    FcPattern *match = FcFontMatch(NULL, pat, &res);
+    FcPatternDestroy(pat);
+    if (match != NULL && FcPatternGetBool(match, FC_COLOR, 0, &colour) == FcResultMatch && colour) {
+        size_t at = fb_load(match, 0);
+        if (at > 0) g_emoji = (short)at;
     }
     if (match != NULL) FcPatternDestroy(match);
-    if (found == NULL && *slot <= 0) *slot = -1;
-    return found;
+    return g_emoji > 0 ? &g_fb[g_emoji - 1].e : NULL;
 }
 
 typedef struct tsh_cover_ctx {
@@ -1008,14 +1196,32 @@ typedef struct tsh_cover_ctx {
     int        nfaces;
 } tsh_cover_ctx;
 
+static int entry_has(tsh_entry *e, unsigned cp) {
+    hb_codepoint_t g;
+    if (cp >= 256u) return hb_font_get_nominal_glyph(e->hbfont, cp, &g) != 0;
+    uint32_t bit = (uint32_t)1 << (cp & 31u);
+    if ((e->cov_known[cp >> 5] & bit) == 0) {
+        e->cov_known[cp >> 5] |= bit;
+        if (hb_font_get_nominal_glyph(e->hbfont, cp, &g)) e->cov_has[cp >> 5] |= bit;
+    }
+    return (e->cov_has[cp >> 5] & bit) != 0;
+}
+
 /* cover callback: 0 when the requested face has the glyph (or nothing else
  * does), else the id of the fallback face that has it. */
 static int cover_cp(unsigned cp, void *vctx) {
     tsh_cover_ctx *c = (tsh_cover_ctx *)vctx;
-    hb_codepoint_t g;
-    if (cp == ' ' || hb_font_get_nominal_glyph(c->primary->hbfont, cp, &g)) return 0;
-    if (is_private_use(cp)) return 0;
-    tsh_entry *e = fb_entry(cp, c->bold);
+    tsh_entry *e = NULL;
+    if ((cp & TSH_COVER_EMOJI) != 0) {
+        cp &= ~TSH_COVER_EMOJI;
+        if (!FT_HAS_COLOR(c->primary->ftface) || !entry_has(c->primary, cp)) e = emoji_entry();
+        if (e != NULL && !entry_has(e, cp)) e = NULL;
+    }
+    if (e == NULL) {
+        if (cp == ' ' || entry_has(c->primary, cp)) return 0;
+        if (is_private_use(cp)) return 0;
+        e = fb_entry(cp, c->bold);
+    }
     if (e == NULL || e == c->primary) return 0;
     for (int k = 1; k < c->nfaces; ++k) if (c->faces[k] == e) return k;
     if (c->nfaces >= (int)(sizeof c->faces / sizeof c->faces[0])) return 0;
@@ -1081,12 +1287,19 @@ static tsh_status shape_runs(cairo_t *cr, const tsh_font *f, double px, double x
     if (nr <= 0) { nr = 1; runs[0].start = 0; runs[0].end = len; runs[0].face = 0; }
     double pen = 0.0;
     for (int r = 0; r < nr; ++r) {
+        int how = 0;
         tsh_entry *re = (runs[r].face > 0 && runs[r].face < cc.nfaces) ? cc.faces[runs[r].face] : e;
         size_t n = 0;
         double adv = 0.0;
         tsh_status st = shape_entry(re, px, text + runs[r].start,
                                     runs[r].end - runs[r].start, &n, &adv);
         if (st != TSH_OK) return st;
+        how = entry_synth(re, f->bold, f->italic);
+        if ((how & SYN_BOLD) != 0) {
+            double more = synth_bold_advance(px);
+            for (size_t i = 0; i < n; ++i) g_scratch[i].x += more * (double)i;
+            adv += more * (double)n;
+        }
         if (cr != NULL && n > 0) {
             /* The painted outlines take the same optical-size instance the advances
              * were shaped at: cairo applies it per scaled font from the font options.
@@ -1107,8 +1320,7 @@ static tsh_status shape_runs(cairo_t *cr, const tsh_font *f, double px, double x
                 }
                 if (fo != NULL) cairo_font_options_destroy(fo);
             }
-            cairo_set_font_face(cr, re->cface);
-            cairo_set_font_size(cr, px);
+            set_run_font(cr, re, how, px);
             size_t shown = 0;
             for (size_t i = 0; i < n; ++i) {
                 if (g_scratch[i].index == TSH_BLANK_GLYPH) continue;
@@ -1122,7 +1334,7 @@ static tsh_status shape_runs(cairo_t *cr, const tsh_font *f, double px, double x
         }
         pen += adv;
     }
-    if (cr != NULL) cairo_set_font_face(cr, e->cface);
+    if (cr != NULL) set_run_font(cr, e, 0, px);
     *out_adv = pen;
     return TSH_OK;
 }
@@ -1130,12 +1342,12 @@ static tsh_status shape_runs(cairo_t *cr, const tsh_font *f, double px, double x
 /* Memoized measures. A page measures the same words over and over (every line break decision,
  * every flex basis probe), and each miss is a HarfBuzz shape plus fontconfig coverage lookups.
  * Direct-mapped; the key is the RESOLVED face, so two descriptors that land on one face share. */
-#define TSH_MEASURE_SLOTS 4096u
+#define TSH_MEASURE_SLOTS 8192u   /* pairs: a text goes to either of two, the older one gives way */
 #define TSH_MEASURE_TEXT_MAX 48u
 typedef struct {
     const tsh_entry *e;
     unsigned         gen;
-    int              scale, bold;
+    int              scale, bold, victim;   /* victim: of a pair, the one that goes next (kept in its first) */
     size_t           len;
     double           adv;
     char             text[TSH_MEASURE_TEXT_MAX];
@@ -1154,15 +1366,20 @@ double tsh_measure(const tsh_font *f, double px, const char *text, size_t len) {
             h = (h ^ (unsigned)scale) * 1099511628211ull;
             h = (h ^ (unsigned)(f->bold ? 1 : 0)) * 1099511628211ull;
             for (size_t i = 0; i < len; ++i) h = (h ^ (unsigned char)text[i]) * 1099511628211ull;
-            slot = &g_measure[(h ^ (h >> 29)) % TSH_MEASURE_SLOTS];
-            if (slot->e == e && slot->gen == g_measure_gen && slot->scale == scale &&
-                slot->bold == (f->bold ? 1 : 0) && slot->len == len &&
-                memcmp(slot->text, text, len) == 0)
-                return slot->adv;
+            tsh_measure_slot *pair = &g_measure[(h ^ (h >> 29)) % (TSH_MEASURE_SLOTS / 2u) * 2u];
+            int bold = f->bold ? 1 : 0;
+            slot = &pair[pair[0].victim];
+            for (int k = 0; k < 2; ++k)
+                if (pair[k].e == e && pair[k].gen == tsh_face_generation() && pair[k].scale == scale &&
+                    pair[k].bold == bold && pair[k].len == len && memcmp(pair[k].text, text, len) == 0) {
+                    pair[0].victim = !k;
+                    return pair[k].adv;
+                }
+            pair[0].victim = slot == pair;
             slot->e = NULL;   /* a failed shape below must not leave a half-written key */
-            slot->gen = g_measure_gen;
+            slot->gen = tsh_face_generation();
             slot->scale = scale;
-            slot->bold = f->bold ? 1 : 0;
+            slot->bold = bold;
             slot->len = len;
             memcpy(slot->text, text, len);
             slot->adv = 0.0;

@@ -1,10 +1,10 @@
 # `include/css_box.h`
 
-> Source: [include/css_box.h:1](../../include/css_box.h#L1) | language `h` | coverage 3.4% | [API index](../index.md)
+> Source: [include/css_box.h:1](../../include/css_box.h#L1) | language `h` | coverage 9.4% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`cb_length_px`](#cb_length_px), [`cb_interp_len_px`](#cb_interp_len_px), [`block`](#block), [`cb_interp_len`](#cb_interp_len), [`cb_emit_len`](#cb_emit_len), [`cb_expand_box4`](#cb_expand_box4), [`cb_expand_box2`](#cb_expand_box2), [`cb_interp_lp`](#cb_interp_lp), [`cb_value_em_milli`](#cb_value_em_milli), [`rectangle`](#rectangle), [`cb_lp_can_be_nonneg`](#cb_lp_can_be_nonneg), [`cb_next_ws_token`](#cb_next_ws_token), [`cb_interp_align`](#cb_interp_align), [`cb_interp_fontsize_ex`](#cb_interp_fontsize_ex), [`cb_interp_lineheight`](#cb_interp_lineheight), [`cb_interp_weight`](#cb_interp_weight), [`cb_interp_style`](#cb_interp_style), [`cb_interp_textdeco`](#cb_interp_textdeco), [`cb_interp_display`](#cb_interp_display), [`cb_interp_gap`](#cb_interp_gap), [`cb_interp_justify`](#cb_interp_justify), [`cb_interp_gridcols`](#cb_interp_gridcols), [`cb_expand_grid_template_cols`](#cb_expand_grid_template_cols), [`strings`](#strings)
+- **Functions:** [`cb_length_px`](#cb_length_px), [`cb_interp_len_px`](#cb_interp_len_px), [`block`](#block), [`cb_interp_len`](#cb_interp_len), [`cb_emit_len`](#cb_emit_len), [`cb_expand_box4`](#cb_expand_box4), [`cb_expand_box2`](#cb_expand_box2), [`cb_interp_lp`](#cb_interp_lp), [`cb_value_em_milli`](#cb_value_em_milli), [`cb_value_lh_milli`](#cb_value_lh_milli), [`rectangle`](#rectangle), [`cb_lp_can_be_nonneg`](#cb_lp_can_be_nonneg), [`cb_next_ws_token`](#cb_next_ws_token), [`cb_interp_align`](#cb_interp_align), [`cb_interp_fontsize_ex`](#cb_interp_fontsize_ex), [`cb_interp_lineheight`](#cb_interp_lineheight), [`cb_lineheight_is_length`](#cb_lineheight_is_length), [`cb_interp_weight`](#cb_interp_weight), [`cb_interp_style`](#cb_interp_style), [`cb_interp_textdeco`](#cb_interp_textdeco), [`cb_interp_display`](#cb_interp_display), [`cb_interp_gap`](#cb_interp_gap), [`cb_interp_justify`](#cb_interp_justify), [`cb_interp_gridcols`](#cb_interp_gridcols), [`cb_expand_grid_template_cols`](#cb_expand_grid_template_cols), [`cb_expand_grid_auto_cols`](#cb_expand_grid_auto_cols), [`strings`](#strings)
 - **Macros:** [`CB_AUTO_REJECT`](#cb_auto_reject), [`CB_AUTO_VALUE`](#cb_auto_value), [`CB_AUTO_RESET`](#cb_auto_reset), [`CB_AUTO_RESET_NONE`](#cb_auto_reset_none)
 
 ## Functions
@@ -225,11 +225,35 @@ int cb_value_em_milli(const char *v);
 
 ---
 
+<a id="cb_value_lh_milli"></a>
+
+### `cb_value_lh_milli`
+
+`function` | [include/css_box.h:34](../../include/css_box.h#L34)
+
+```c
+int cb_value_lh_milli(const char *v);
+```
+
+The value's `lh` count in thousandths (bare token only), 0 if none.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`AUTO_RESET_NONE`](src.css_box.c.md#auto_reset_none)
+
+---
+
 <a id="rectangle"></a>
 
 ### `rectangle`
 
-`function` | [include/css_box.h:34](../../include/css_box.h#L34)
+`function` | [include/css_box.h:36](../../include/css_box.h#L36)
 
 ```c
 * rectangle (top, right, bottom, left): px[i] + pm[i]/1000 of the border box (height for * top/bottom, width for left/right). A right/bottom inset r is the edge at 100% - r. The * `round` radii are ig
@@ -243,7 +267,7 @@ int cb_value_em_milli(const char *v);
 
 ### `cb_lp_can_be_nonneg`
 
-`function` | [include/css_box.h:38](../../include/css_box.h#L38)
+`function` | [include/css_box.h:40](../../include/css_box.h#L40)
 
 ```c
 int cb_lp_can_be_nonneg(int px_val, int pct_pm);
@@ -266,7 +290,7 @@ int cb_lp_can_be_nonneg(int px_val, int pct_pm);
 
 ### `cb_next_ws_token`
 
-`function` | [include/css_box.h:39](../../include/css_box.h#L39)
+`function` | [include/css_box.h:41](../../include/css_box.h#L41)
 
 ```c
 int cb_next_ws_token(const char **p, char *tok, size_t cap);
@@ -290,7 +314,7 @@ int cb_next_ws_token(const char **p, char *tok, size_t cap);
 
 ### `cb_interp_align`
 
-`function` | [include/css_box.h:40](../../include/css_box.h#L40)
+`function` | [include/css_box.h:42](../../include/css_box.h#L42)
 
 ```c
 int cb_interp_align(const char *v);
@@ -310,7 +334,7 @@ int cb_interp_align(const char *v);
 
 ### `cb_interp_fontsize_ex`
 
-`function` | [include/css_box.h:41](../../include/css_box.h#L41)
+`function` | [include/css_box.h:43](../../include/css_box.h#L43)
 
 ```c
 int cb_interp_fontsize_ex(const char *v, int *abs_out);
@@ -331,7 +355,7 @@ int cb_interp_fontsize_ex(const char *v, int *abs_out);
 
 ### `cb_interp_lineheight`
 
-`function` | [include/css_box.h:42](../../include/css_box.h#L42)
+`function` | [include/css_box.h:44](../../include/css_box.h#L44)
 
 ```c
 int cb_interp_lineheight(const char *v);
@@ -347,11 +371,34 @@ int cb_interp_lineheight(const char *v);
 
 ---
 
+<a id="cb_lineheight_is_length"></a>
+
+### `cb_lineheight_is_length`
+
+`function` | [include/css_box.h:47](../../include/css_box.h#L47)
+
+```c
+int cb_lineheight_is_length(const char *v, int line);
+```
+
+1 when `line` (cb_interp_lineheight of v) came from an em or %: its computed value is a length of the declaring element, inherited as such, unlike a number (CSS 2.1 10.8.1).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+| `line` | `int` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="cb_interp_weight"></a>
 
 ### `cb_interp_weight`
 
-`function` | [include/css_box.h:43](../../include/css_box.h#L43)
+`function` | [include/css_box.h:48](../../include/css_box.h#L48)
 
 ```c
 int cb_interp_weight(const char *v);
@@ -371,7 +418,7 @@ int cb_interp_weight(const char *v);
 
 ### `cb_interp_style`
 
-`function` | [include/css_box.h:44](../../include/css_box.h#L44)
+`function` | [include/css_box.h:49](../../include/css_box.h#L49)
 
 ```c
 int cb_interp_style(const char *v);
@@ -391,7 +438,7 @@ int cb_interp_style(const char *v);
 
 ### `cb_interp_textdeco`
 
-`function` | [include/css_box.h:45](../../include/css_box.h#L45)
+`function` | [include/css_box.h:50](../../include/css_box.h#L50)
 
 ```c
 int cb_interp_textdeco(const char *v);
@@ -411,7 +458,7 @@ int cb_interp_textdeco(const char *v);
 
 ### `cb_interp_display`
 
-`function` | [include/css_box.h:46](../../include/css_box.h#L46)
+`function` | [include/css_box.h:51](../../include/css_box.h#L51)
 
 ```c
 int cb_interp_display(const char *v);
@@ -431,7 +478,7 @@ int cb_interp_display(const char *v);
 
 ### `cb_interp_gap`
 
-`function` | [include/css_box.h:47](../../include/css_box.h#L47)
+`function` | [include/css_box.h:52](../../include/css_box.h#L52)
 
 ```c
 int cb_interp_gap(const char *v);
@@ -451,7 +498,7 @@ int cb_interp_gap(const char *v);
 
 ### `cb_interp_justify`
 
-`function` | [include/css_box.h:48](../../include/css_box.h#L48)
+`function` | [include/css_box.h:53](../../include/css_box.h#L53)
 
 ```c
 int cb_interp_justify(const char *v);
@@ -471,7 +518,7 @@ int cb_interp_justify(const char *v);
 
 ### `cb_interp_gridcols`
 
-`function` | [include/css_box.h:49](../../include/css_box.h#L49)
+`function` | [include/css_box.h:54](../../include/css_box.h#L54)
 
 ```c
 int cb_interp_gridcols(const char *v);
@@ -491,7 +538,7 @@ int cb_interp_gridcols(const char *v);
 
 ### `cb_expand_grid_template_cols`
 
-`function` | [include/css_box.h:50](../../include/css_box.h#L50)
+`function` | [include/css_box.h:55](../../include/css_box.h#L55)
 
 ```c
 int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap);
@@ -509,11 +556,33 @@ int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap);
 
 ---
 
+<a id="cb_expand_grid_auto_cols"></a>
+
+### `cb_expand_grid_auto_cols`
+
+`function` | [include/css_box.h:56](../../include/css_box.h#L56)
+
+```c
+int cb_expand_grid_auto_cols(const char *v, css_decl *dst, int cap);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="strings"></a>
 
 ### `strings`
 
-`function` | [include/css_box.h:52](../../include/css_box.h#L52)
+`function` | [include/css_box.h:58](../../include/css_box.h#L58)
 
 ```c
 * Quoted area strings (the grid-template shorthand's row half) are skipped. */ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap);

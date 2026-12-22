@@ -137,6 +137,81 @@ static void test_matching_implies_candidate(void **state) {
     free(s);
 }
 
+static css_element with_bloom(css_element e, const css_element *const *ancestors, size_t n) {
+    uint64_t acc = 0;
+    for (size_t i = 0; i < n; ++i) acc |= csel_element_feature_bits(ancestors[i]);
+    e.anc_bloom = acc;
+    e.own_bloom = csel_element_feature_bits(&e);
+    e.anc_bloom_valid = 1;
+    return e;
+}
+
+/* The entry's own filters: a candidate that csel_anc_reject refuses is not one, and nothing else goes. */
+static void test_candidates_are_filtered(void **state) {
+    (void)state;
+    const char *src[] = { ".x .y", ".y", ".y.x", "[href]", ".x [href]", ":root .y", ".x + .y" };
+    size_t ns = sizeof src / sizeof *src;
+    css_sel *s = parse_all(src, ns);
+    cix_index idx;
+    cix_build(s, ns, &idx);
+    const char *cy[] = { "y" };
+    css_element el = elem("p", NULL, cy, 1);
+    uint32_t *buf = NULL;
+    size_t cap = 0;
+    assert_int_equal(cix_candidates(&idx, &el, &buf, &cap), ns);     /* no filters known: all */
+    el.anc_bloom_valid = 1;
+    el.own_bloom = csel_element_feature_bits(&el);
+    size_t n = cix_candidates(&idx, &el, &buf, &cap);
+    for (size_t i = 0; i < ns; ++i)
+        assert_int_equal(has(buf, n, (uint32_t)i), !csel_anc_reject(&s[i], &el));
+    assert_false(has(buf, n, 0));
+    assert_true(has(buf, n, 1));
+    assert_false(has(buf, n, 2));
+    assert_true(has(buf, n, 3));
+    free(buf);
+    cix_free(&idx);
+    free(s);
+}
+
+/* Attribute names, :root and :is() filter too, and never a selector that matches. */
+static void test_attribute_root_and_is_filters(void **state) {
+    (void)state;
+    const char *src[] = {
+        "[data-x]", "[DATA-X=v]", ":root", ":is(.p, .q)", ":is(.y)", ":where(.y[data-x])", ":is(.y, [data-z])",
+        ":not(.q)", ":is(:root) .y", ":root .y", ":is(.p.y, .q.y)", ":where(div .y)", ":is(:not(.p))", "p[data-x]:is(p, a)",
+    };
+    size_t ns = sizeof src / sizeof *src;
+    css_sel *s = parse_all(src, ns);
+    const char *cy[] = { "y" };
+    css_attr at[] = { { .name = "data-x", .value = "v" } };
+    css_element html = elem("html", NULL, NULL, 0), div = elem("div", NULL, NULL, 0), p = elem("p", NULL, cy, 1);
+    div.parent = &html;
+    p.parent = &div;
+    const css_element *anc[] = { &div, &html };
+    css_element bare = with_bloom(p, anc, 2), with = p, root = with_bloom(html, NULL, 0);
+    with.attrs = at;
+    with.nattrs = 1;
+    with = with_bloom(with, anc, 2);
+    assert_false(csel_anc_reject(&s[0], &bare));      /* its attributes are not known */
+    css_element *els[] = { &bare, &with, &root };
+    for (size_t k = 0; k < 3; ++k) {
+        els[k]->own_attrs = csel_element_attr_bits(els[k]);
+        for (size_t i = 0; i < ns; ++i)
+            if (csel_matches(&s[i], els[k], NULL, 1, NULL)) assert_false(csel_anc_reject(&s[i], els[k]));
+    }
+    assert_true(csel_anc_reject(&s[0], &bare));
+    assert_true(csel_anc_reject(&s[1], &bare));
+    assert_false(csel_anc_reject(&s[0], &with));
+    assert_false(csel_anc_reject(&s[1], &with));
+    assert_true(csel_anc_reject(&s[2], &with));
+    assert_false(csel_anc_reject(&s[2], &root));
+    assert_false(csel_anc_reject(&s[3], &with));      /* .p or .q: nothing in common */
+    assert_true(csel_anc_reject(&s[5], &bare));
+    assert_true(csel_anc_reject(&s[4], &root));
+    assert_true(csel_anc_reject(&s[10], &root));      /* both arguments need .y */
+    free(s);
+}
+
 static void test_invalid_index_reports_fallback(void **state) {
     (void)state;
     cix_index idx;
@@ -155,14 +230,6 @@ static void test_invalid_index_reports_fallback(void **state) {
  * evaluated when the element's ancestors lack a required tag/id/class. The filter only ever says
  * "cannot match": it must never reject a selector that does match. */
 
-static css_element with_bloom(css_element e, const css_element *const *ancestors, size_t n) {
-    uint64_t acc = 0;
-    for (size_t i = 0; i < n; ++i) acc |= csel_element_feature_bits(ancestors[i]);
-    e.anc_bloom = acc;
-    e.own_bloom = csel_element_feature_bits(&e);
-    e.anc_bloom_valid = 1;
-    return e;
-}
 
 static void test_anc_filter_rejects_when_a_required_ancestor_is_absent(void **state) {
     (void)state;
@@ -255,6 +322,8 @@ int main(void) {
         cmocka_unit_test(test_id_key),
         cmocka_unit_test(test_long_class_folds),
         cmocka_unit_test(test_matching_implies_candidate),
+        cmocka_unit_test(test_candidates_are_filtered),
+        cmocka_unit_test(test_attribute_root_and_is_filters),
         cmocka_unit_test(test_invalid_index_reports_fallback),
         cmocka_unit_test(test_anc_filter_rejects_when_a_required_ancestor_is_absent),
         cmocka_unit_test(test_anc_filter_is_off_without_a_bloom_and_ignores_sibling_combinators),

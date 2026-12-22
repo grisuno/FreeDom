@@ -34,7 +34,7 @@
 
 ### `one`
 
-`function` | [src/js_dom_ext.c:259](../../src/js_dom_ext.c#L259)
+`function` | [src/js_dom_ext.c:275](../../src/js_dom_ext.c#L275)
 
 ```c
 * cascade parses one (spec/js_dom.md 7k.1). A root with no <style> yet keeps its own id. */ " var CANON=Object.create(null);
@@ -54,7 +54,7 @@
 
 ### `id`
 
-`function` | [src/js_dom_ext.c:280](../../src/js_dom_ext.c#L280)
+`function` | [src/js_dom_ext.c:296](../../src/js_dom_ext.c#L296)
 
 ```c
 * reddit and left hosts on a stale scope id (spec/js_dom.md 7k.1). */ " g.__shRoots=function()
@@ -74,7 +74,7 @@
 
 ### `registration`
 
-`function` | [src/js_dom_ext.c:596](../../src/js_dom_ext.c#L596)
+`function` | [src/js_dom_ext.c:616](../../src/js_dom_ext.c#L616)
 
 ```c
 * registration (options, attributeFilter, subtree) and delivered in one microtask. An * observer...
@@ -88,7 +88,7 @@
 
 ### `cancels`
 
-`function` | [src/js_dom_ext.c:1132](../../src/js_dom_ext.c#L1132)
+`function` | [src/js_dom_ext.c:1152](../../src/js_dom_ext.c#L1152)
 
 ```c
 * toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);
@@ -108,7 +108,7 @@
 
 ### `order`
 
-`function` | [src/js_dom_ext.c:1474](../../src/js_dom_ext.c#L1474)
+`function` | [src/js_dom_ext.c:1515](../../src/js_dom_ext.c#L1515)
 
 ```c
 * run in insertion order (HTML's "list of scripts that will execute in order as soon as * possible"). Modules go through import(). A throw is reported like any uncaught * error and never propagates into the inserting script. Bounds: 4096 started scripts. */ static const char JDX_DYNSCRIPT_SHIM[] = "(function()
@@ -128,7 +128,7 @@
 
 ### `__async`
 
-`function` | [src/js_dom_ext.c:1516](../../src/js_dom_ext.c#L1516)
+`function` | [src/js_dom_ext.c:1557](../../src/js_dom_ext.c#L1557)
 
 ```c
 * The written value lives in __async (js_reflect);
@@ -142,7 +142,7 @@
 
 ### `focus`
 
-`function` | [src/js_dom_ext.c:1542](../../src/js_dom_ext.c#L1542)
+`function` | [src/js_dom_ext.c:1583](../../src/js_dom_ext.c#L1583)
 
 ```c
 * focus() did nothing and activeElement was always <body>. */ static const char JDX_FOCUS_SHIM[] ...
@@ -156,7 +156,7 @@
 
 ### `jdx_install`
 
-`function` | [src/js_dom_ext.c:1604](../../src/js_dom_ext.c#L1604)
+`function` | [src/js_dom_ext.c:1703](../../src/js_dom_ext.c#L1703)
 
 ```c
 int jdx_install(JSContext *ctx)
@@ -176,7 +176,7 @@ int jdx_install(JSContext *ctx)
 
 ### `jd_install_repl_api`
 
-`function` | [src/js_dom_ext.c:1614](../../src/js_dom_ext.c#L1614)
+`function` | [src/js_dom_ext.c:1713](../../src/js_dom_ext.c#L1713)
 
 ```c
 jd_status jd_install_repl_api(js_context *ctx)
@@ -196,7 +196,7 @@ jd_status jd_install_repl_api(js_context *ctx)
 
 ### `jd_set_repl_css`
 
-`function` | [src/js_dom_ext.c:1622](../../src/js_dom_ext.c#L1622)
+`function` | [src/js_dom_ext.c:1721](../../src/js_dom_ext.c#L1721)
 
 ```c
 jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)
@@ -218,7 +218,7 @@ jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)
 
 ### `jd_install_geolocation`
 
-`function` | [src/js_dom_ext.c:1635](../../src/js_dom_ext.c#L1635)
+`function` | [src/js_dom_ext.c:1734](../../src/js_dom_ext.c#L1734)
 
 ```c
 jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)
@@ -243,7 +243,7 @@ jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double
 
 ### `jd_install_indexeddb`
 
-`function` | [src/js_dom_ext.c:1654](../../src/js_dom_ext.c#L1654)
+`function` | [src/js_dom_ext.c:1753](../../src/js_dom_ext.c#L1753)
 
 ```c
 jd_status jd_install_indexeddb(js_context *ctx)

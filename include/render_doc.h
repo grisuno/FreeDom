@@ -61,6 +61,10 @@ typedef enum rd_kind {
  * only for RD_INPUT: input_type is a pv_input_type; name/value are owned (NULL when
  * absent) and carry the submitted bytes verbatim; form_id groups controls of one
  * form (-1 = none); form_method is a pv_form_method. */
+/* A control's own font without author CSS: 13.3333px, in CSS_FONT_ONE units of 16px. */
+#define RD_UA_CONTROL_FONT 8333
+#define RD_UA_CONTROL_INK  0x000001
+
 typedef struct rd_block {
     rd_kind          kind;
     int              heading_level;  /* 1..6 for RD_HEADING, else 0 */
@@ -119,6 +123,7 @@ typedef struct rd_block {
     int              text_indent;
     int              white_space;
     int              text_balance;  /* text-wrap-style: balance; caps.css only */
+    int              unselectable;  /* user-select: none; caps.css only */
     /* 2026-07-10 text-extension batch (set only with caps.css, else their
      * no-effect defaults set by rd_push): tab_size (0 -> 8 in <pre>), direction
      * (css_direction), font_variant (css_font_variant), list_style_pos (css_list_pos). */
@@ -126,6 +131,7 @@ typedef struct rd_block {
     int              direction;
     int              font_variant;
     int              list_style_pos;
+    int              marker_len, marker_rgb;   /* pv_run.marker_len (structure: set with or without author CSS) */
     int              text_overflow;  /* author text-overflow (css_text_overflow); set only with caps.css, else 0 */
     int              word_break;     /* author word-break (css_word_break); set only with caps.css, else 0 */
     /* Inherited visibility (css_visibility) of the run, resolved by page_view from
@@ -144,6 +150,8 @@ typedef struct rd_block {
     int              ctl_cols, ctl_rows; /* pv_run.ctl_cols */
     int              ph_color;        /* pv_run.ph_color with caps.css, else PV_PH_THEME */
     int              ctl_bare;        /* pv_run.ctl_bare with caps.css, else 0 */
+    int              ctl_lock;        /* pv_run.ctl_lock (markup, not style) */
+    int              ctl_dark;        /* pv_run.ctl_dark with caps.css, else 0 */
     int              bg_inline;       /* pv_run.bg_inline with caps.css, else 0 */
     int              object_fit;      /* css_object_fit; set only with caps.css, else 0 */
     int              object_pos;      /* CSS_OBJPOS_PACK; set only with caps.css, else 0 */
@@ -229,6 +237,7 @@ typedef struct rd_block {
     int              box_w_pct;
     int              img_h_css;   /* pv_run.img_h_css: video_h is a CSS px height */
     int              img_inline;  /* pv_run.img_inline */
+    int              img_strut;   /* pv_run.img_strut */
     int              img_lazy;    /* pv_run.img_lazy: loading="lazy" */
     int              box_mw, box_mw_pct;  /* max-width cap (its own value) */
     int              box_l_pct, box_r_pct, box_mt_pct, box_mb_pct;
@@ -264,7 +273,7 @@ typedef struct rd_block {
     int              form_id;        /* RD_INPUT: owning-form group id, or -1 */
     int              form_method;    /* RD_INPUT: pv_form_method */
     int              checked;        /* RD_INPUT: -1=n/a, 0=unchecked, 1=checked */
-    char            *select_opts;    /* RD_INPUT: pipe-sep options for select, or NULL */
+    char            *select_opts;    /* RD_INPUT: the options of a select (select_menu), or NULL */
 } rd_block;
 
 typedef struct rd_doc {
@@ -337,6 +346,9 @@ const rd_block *rd_at(const rd_doc *d, size_t i);
 /* The href of the hyperlink the picture or box of `node` is in, as written, or NULL. */
 const char       *rd_link_of(const rd_doc *d, dom_node_id node);
 /* The pixels of the canvas a freedom-canvas: block names, or NULL. */
+/* What a box image field asks for: itself, or the long data: URL it is a reference to (NULL when the
+ * document has none by that name; spec/data_refs.md). */
+const char       *rd_image_url(const rd_doc *d, const char *url);
 const pv_canvas  *rd_canvas_find(const rd_doc *d, const char *href);
 size_t            rd_box_count(const rd_doc *d);
 const pv_box_def *rd_box_at(const rd_doc *d, size_t i);

@@ -13,87 +13,48 @@ mecánica de edición (insertar, borrar, mover el cursor) a una primitiva pura, 
 sin Cairo ni Wayland, que la GUI reutiliza para cada caja. El orquestador (`browser_ui.c`) solo
 cablea el teclado a estas funciones y pinta el contenido.
 
-Es lógica directamente auditable: el contenido es dato del usuario, el buffer es de capacidad fija y
-toda operación respeta sus límites (falla cerrado: nunca escribe fuera del buffer ni parte un punto
-de inserción válido).
+## 1. Tipo
 
-## 1. Tipos
+`tf_field` es dueño de su texto: `{0}` (o `tf_init`) es un campo vacío válido y `tf_free` lo libera
+(idempotente). El buffer crece hasta `TF_MAX` (4 MiB); lo que no cabe se rechaza entero. No se copia por
+asignación: `tf_take(dst, src)` mueve el contenido, la selección y el historial. `gen` cambia con cada
+cambio del texto (clave de cualquier caché de líneas). `multiline` = `<textarea>`.
 
-```c
-#define TF_CAP 1024u   /* capacidad fija del buffer, incluido el NUL final */
+La selección va de `anchor` a `cursor`; iguales = no hay selección. Un `anchor` nunca queda fuera de `[0, len]`.
 
-typedef struct tf_field {
-    char   buf[TF_CAP]; /* contenido, siempre NUL-terminado en [len] */
-    size_t len;         /* bytes usados, excluido el NUL; len < TF_CAP */
-    size_t cursor;      /* posición de inserción en bytes, 0..len */
-} tf_field;
+## 2. Reglas
 
-typedef enum tf_status {
-    TF_OK = 0,
-    TF_ERR_NULL_ARG, /* puntero requerido era NULL */
-    TF_ERR_FULL      /* la operación no cabe en el buffer (falla cerrado, no trunca a medias) */
-} tf_status;
-```
+| Dado | Cuando | Entonces |
+| :-- | :-- | :-- |
+| una selección | `tf_insert` / `tf_insert_text` / `tf_backspace` / `tf_delete` | la sustituye / la borra |
+| una selección | `tf_move(±1)` | el cursor va al extremo de ese lado, sin selección (Firefox) |
+| `extend` | `tf_step`, `tf_word`, `tf_edge`, `tf_to` | el ancla no se mueve |
+| el cursor | `tf_step(±n)` | avanza caracteres UTF-8 enteros, saturando |
+| el cursor | `tf_word(-1)` / `tf_word(1)` | principio de la palabra anterior / de la siguiente (Firefox en Linux: fin de la palabra) |
+| un campo multilínea | `tf_edge(±1)` | principio / fin de SU línea (`\n`); en uno de una línea, del texto |
+| una posición | `tf_pick_word` | selecciona la palabra (o el tramo de espacios o signos) que la contiene |
+| texto pegado con saltos | `tf_insert_text`, una línea | saltos del principio y del final fuera, los de dentro son un espacio (Firefox) |
+| texto pegado con saltos | `tf_insert_text`, multilínea | se conservan; `\r\n` y `\r` son `\n` |
+| bytes de control | `tf_insert_text` | se descartan, salvo tabulador |
+| ediciones | `tf_undo` / `tf_redo` | un paso por tramo tecleado seguido, uno por borrado seguido, uno por pegado; un cambio nuevo borra lo rehacible |
+| `tf_set` | | texto nuevo, cursor al final, historial vacío |
 
-El struct es de tamaño fijo: el llamante lo declara en pila o lo embebe en su propio estado. No hay
-asignación dinámica y no hay liberador (zero-init con `tf_init` o `{0}` es válido).
-
-## 2. API (pura, reentrante)
-
-```c
-void        tf_init(tf_field *f);                 /* deja el campo vacío, cursor en 0 */
-tf_status   tf_set(tf_field *f, const char *s);   /* reemplaza el contenido; cursor al final */
-void        tf_clear(tf_field *f);                /* vacía; equivalente a tf_init salvo NULL-safe */
-
-tf_status   tf_insert(tf_field *f, char c);       /* inserta un byte en el cursor; cursor avanza 1 */
-void        tf_backspace(tf_field *f);            /* borra el byte previo al cursor */
-void        tf_delete(tf_field *f);               /* borra el byte en el cursor */
-void        tf_move(tf_field *f, long delta);     /* mueve el cursor (acotado a 0..len) */
-void        tf_home(tf_field *f);                 /* cursor a 0 */
-void        tf_end(tf_field *f);                  /* cursor a len */
-
-const char *tf_text(const tf_field *f);           /* contenido NUL-terminado; "" si f es NULL */
-size_t      tf_len(const tf_field *f);            /* bytes usados; 0 si f es NULL */
-size_t      tf_cursor(const tf_field *f);         /* posición del cursor; 0 si f es NULL */
-```
-
-### Reglas
-
-- `f == NULL`: las funciones que devuelven `tf_status` retornan `TF_ERR_NULL_ARG`; las `void` son
-  no-ops; los lectores devuelven el valor neutro (`""`/`0`).
-- `tf_set`: `s == NULL` → `TF_ERR_NULL_ARG`. Si `strlen(s) >= TF_CAP` → `TF_ERR_FULL` y el campo
-  **no se modifica** (no se trunca el contenido a la mitad de una operación). En éxito, `len` y el
-  cursor quedan al final del nuevo contenido.
-- `tf_insert`: inserta el byte en `cursor`, desplazando la cola a la derecha. Si `len + 1 >= TF_CAP`
-  (no cabe junto al NUL) → `TF_ERR_FULL` y el campo no cambia. El byte se inserta tal cual (la GUI
-  envía los bytes UTF-8 uno a uno, igual que la barra de URL); el módulo no interpreta ni valida
-  UTF-8 (eso es responsabilidad del que pinta, que sanea a UTF-8 válido).
-- `tf_backspace` / `tf_delete`: borran el **carácter** UTF-8 anterior / siguiente al cursor (no un byte:
-  media «ñ» no es texto); no-op en el extremo. El paso es `u8_prev`/`u8_next` (`utf8_step.h`), el mismo
-  de la omnibox; un byte suelto mal formado cuenta como un carácter.
-- `tf_move`: mueve el cursor `delta` **caracteres** con saturación a `[0, len]`.
-- El invariante `cursor <= len < TF_CAP` y `buf[len] == '\0'` se mantiene tras toda operación.
+El historial guarda como mucho `TF_UNDO_MAX` pasos y `TF_MAX` bytes; al pasarse se pierde el más viejo.
+`f == NULL`: no-op, `TF_ERR_NULL_ARG` o el valor neutro. `tf_backspace`/`tf_delete`/`tf_step` usan
+`u8_prev`/`u8_next`; un byte suelto mal formado cuenta como un carácter.
 
 ## 3. Garantías
 
-- **Pureza / Zero Trust:** sin I/O, sin estado global, reentrante; el contenido es dato del usuario.
-- **Falla cerrado:** una operación que no cabe se rechaza entera (`TF_ERR_FULL`); nunca un escritura
-  fuera de límites ni un buffer a medio modificar.
-- **Sin asignación dinámica:** buffer de capacidad fija; sin dueño que liberar.
-- **Determinista:** misma secuencia de operaciones → mismo estado (testeable, agent-friendly).
-- Objetivo de auditoría: `-fsanitize=address,undefined` limpio.
+Sin I/O ni estado global. Falla cerrado: sin memoria o sin sitio, `TF_ERR_FULL` y el campo queda como
+estaba. Invariantes tras toda operación: `cursor, anchor <= len < TF_MAX` y texto terminado en NUL
+(`fuzz-tf`, con un modelo de referencia).
 
-## 4. Tabla de estados
+## 4. En la ventana (`gui/bui_field.c`)
 
-| `tf_status` | Condición |
-| :-- | :-- |
-| `TF_OK` | La operación se aplicó. |
-| `TF_ERR_NULL_ARG` | Un puntero requerido era `NULL`. |
-| `TF_ERR_FULL` | El contenido no cabe en `TF_CAP`; el campo queda intacto. |
-
-## 5. Fuera de alcance
-
-- Selección de texto, portapapeles, deshacer/rehacer, multilínea.
-- Conocimiento de límites de carácter UTF-8 (mover/borrar por glifo): se opera por bytes; quien
-  pinta sanea a UTF-8 válido. La navegación por palabras y el saneo visual viven en la GUI.
-- El pintado del campo y del cursor, y el enrutado del teclado: los hace `browser_ui.c`.
+Un clic pone el cursor donde se pulsa, arrastrar selecciona, doble clic toma la palabra y triple la línea
+(todo el campo si es de una); `Mayús` extiende. `Ctrl+A/C/X/V/Z`, `Ctrl+Mayús+Z`, `Ctrl+←/→`,
+`Ctrl+Retroceso/Supr`, `Inicio/Fin`, `Ctrl+Inicio/Fin`; en un `<textarea>` `Intro` es un salto de línea y
+`↑/↓/RePág/AvPág` se mueven por líneas VISUALES. El texto se desplaza para que el cursor se vea y la rueda
+desplaza un `<textarea>` que desborda. Un campo `readonly` se selecciona y copia pero no se edita; uno
+`disabled` no toma el foco. La página conoce cada edición y cada selección (`spec/js_dom.md` 7d).
+Una contraseña nunca se copia ni se corta.

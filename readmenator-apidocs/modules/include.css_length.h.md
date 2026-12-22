@@ -1,12 +1,12 @@
 # `include/css_length.h`
 
-> Source: [include/css_length.h:1](../../include/css_length.h#L1) | language `h` | coverage 63.6% | [API index](../index.md)
+> Source: [include/css_length.h:1](../../include/css_length.h#L1) | language `h` | coverage 60.9% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`cl_ctx`](#cl_ctx), [`cl_lp`](#cl_lp)
 - **Enums:** [`cl_status`](#cl_status)
-- **Functions:** [`prelude`](#prelude), [`cl_unit_is_font_relative`](#cl_unit_is_font_relative), [`cl_unit_font_ratio`](#cl_unit_font_ratio), [`here`](#here), [`length`](#length), [`cl_number`](#cl_number), [`cl_is_length_unit`](#cl_is_length_unit), [`cl_cq_rewrite`](#cl_cq_rewrite), [`cl_has_cq_units`](#cl_has_cq_units)
+- **Functions:** [`font`](#font), [`prelude`](#prelude), [`cl_unit_is_font_relative`](#cl_unit_is_font_relative), [`cl_unit_font_ratio`](#cl_unit_font_ratio), [`here`](#here), [`length`](#length), [`cl_number`](#cl_number), [`cl_is_length_unit`](#cl_is_length_unit), [`cl_cq_rewrite`](#cl_cq_rewrite), [`cl_has_cq_units`](#cl_has_cq_units)
 - **Macros:** [`CL_MAX_TOKEN`](#cl_max_token), [`CL_INITIAL_FONT_SIZE`](#cl_initial_font_size), [`CL_NORMAL_LINE_RATIO`](#cl_normal_line_ratio), [`CL_FALLBACK_EX_RATIO`](#cl_fallback_ex_ratio), [`CL_FALLBACK_CH_RATIO`](#cl_fallback_ch_ratio), [`CL_FALLBACK_CAP_RATIO`](#cl_fallback_cap_ratio), [`CL_FALLBACK_IC_RATIO`](#cl_fallback_ic_ratio)
 
 ## Type Diagram
@@ -32,7 +32,7 @@ classDiagram
 
 ### `cl_ctx`
 
-`struct` | [include/css_length.h:91](../../include/css_length.h#L91)
+`struct` | [include/css_length.h:93](../../include/css_length.h#L93)
 
 ```c
 typedef struct cl_ctx
@@ -62,7 +62,7 @@ changing at all.
 
 #### `cl_ctx.font_size`
 
-`type_alias` | [include/css_length.h:91](../../include/css_length.h#L91)
+`type_alias` | [include/css_length.h:93](../../include/css_length.h#L93)
 
 ```c
 typedef struct cl_ctx { double font_size;
@@ -88,7 +88,7 @@ changing at all.
 
 ### `cl_lp`
 
-`struct` | [include/css_length.h:139](../../include/css_length.h#L139)
+`struct` | [include/css_length.h:141](../../include/css_length.h#L141)
 
 ```c
 typedef struct cl_lp
@@ -114,7 +114,7 @@ IPC codec's convention, not this type's.
 
 #### `cl_lp.px`
 
-`type_alias` | [include/css_length.h:139](../../include/css_length.h#L139)
+`type_alias` | [include/css_length.h:141](../../include/css_length.h#L141)
 
 ```c
 typedef struct cl_lp { double px;
@@ -138,7 +138,7 @@ IPC codec's convention, not this type's.
 
 ### `cl_status`
 
-`enum` | [include/css_length.h:68](../../include/css_length.h#L68)
+`enum` | [include/css_length.h:70](../../include/css_length.h#L70)
 
 ```c
 typedef enum cl_status
@@ -148,11 +148,31 @@ typedef enum cl_status
 
 ## Functions
 
+<a id="font"></a>
+
+### `font`
+
+`function` | [include/css_length.h:43](../../include/css_length.h#L43)
+
+```c
+* painter measures it per font (gui/bui_text.c);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `c` | `gui/bui_text.` |  |  |
+
+**Returns:** `* painter measures it per`
+
+---
+
 <a id="prelude"></a>
 
 ### `prelude`
 
-`function` | [include/css_length.h:106](../../include/css_length.h#L106)
+`function` | [include/css_length.h:108](../../include/css_length.h#L108)
 
 ```c
 * correct context for a media query prelude (whose `em` is defined to use the * initial font size, never the author's root) and the conservative default * everywhere else. */ cl_ctx cl_ctx_initial(voi
@@ -173,7 +193,7 @@ typedef enum cl_status
 
 ### `cl_unit_is_font_relative`
 
-`function` | [include/css_length.h:164](../../include/css_length.h#L164)
+`function` | [include/css_length.h:169](../../include/css_length.h#L169)
 
 ```c
 * cl_unit_is_font_relative() draws. */ /* * Re-fits a resolved length to a different font-size: * * used = px + em * (font_size - from_font_size) * * This is the whole rule and the only place the deri
@@ -187,7 +207,7 @@ typedef enum cl_status
 
 ### `cl_unit_font_ratio`
 
-`function` | [include/css_length.h:189](../../include/css_length.h#L189)
+`function` | [include/css_length.h:194](../../include/css_length.h#L194)
 
 ```c
 double cl_unit_font_ratio(const char *unit, size_t unit_len);
@@ -217,7 +237,7 @@ the derivative of each term to sum them.
 
 ### `here`
 
-`function` | [include/css_length.h:193](../../include/css_length.h#L193)
+`function` | [include/css_length.h:198](../../include/css_length.h#L198)
 
 ```c
 * Every input cl_resolve accepts resolves identically here (with has_pct 0);
@@ -237,7 +257,7 @@ the derivative of each term to sum them.
 
 ### `length`
 
-`function` | [include/css_length.h:213](../../include/css_length.h#L213)
+`function` | [include/css_length.h:218](../../include/css_length.h#L218)
 
 ```c
 * * A basis that is not a usable length (negative, zero, non-finite) contributes * nothing, but the absolute component still survives: dropping it would throw * away a length the author did state. */
@@ -257,7 +277,7 @@ the derivative of each term to sum them.
 
 ### `cl_number`
 
-`function` | [include/css_length.h:237](../../include/css_length.h#L237)
+`function` | [include/css_length.h:242](../../include/css_length.h#L242)
 
 ```c
 int cl_number(const char *s, double *out, const char **endp);
@@ -298,7 +318,7 @@ decimal separator is ',' cannot truncate "1.5px" to 1px.
 
 ### `cl_is_length_unit`
 
-`function` | [include/css_length.h:253](../../include/css_length.h#L253)
+`function` | [include/css_length.h:258](../../include/css_length.h#L258)
 
 ```c
 int cl_is_length_unit(const char *unit, size_t unit_len);
@@ -323,7 +343,7 @@ Used to tell "unsupported unit" apart from "not a length".
 
 ### `cl_cq_rewrite`
 
-`function` | [include/css_length.h:275](../../include/css_length.h#L275)
+`function` | [include/css_length.h:280](../../include/css_length.h#L280)
 
 ```c
 size_t cl_cq_rewrite(const char *s, double w, double h, double fw, double fh, char *out, size_t cap);
@@ -353,7 +373,7 @@ Rewrites every <number>cqw/cqh/cqi/cqb/cqmin/cqmax dimension of s into px agains
 
 ### `cl_has_cq_units`
 
-`function` | [include/css_length.h:279](../../include/css_length.h#L279)
+`function` | [include/css_length.h:284](../../include/css_length.h#L284)
 
 ```c
 int cl_has_cq_units(const char *s);
@@ -409,15 +429,15 @@ Not a Freedom convention: it is what every UA uses as the initial computed font-
 
 ### `CL_NORMAL_LINE_RATIO`
 
-`macro` | [include/css_length.h:45](../../include/css_length.h#L45)
+`macro` | [include/css_length.h:47](../../include/css_length.h#L47)
 
 ```c
 #define CL_NORMAL_LINE_RATIO
 ```
 
-Ratio used for `line_height` in cl_ctx_initial: `line-height: normal` is the font's natural line box.
+Ratio used for `line_height` in cl_ctx_initial and for `lh` under `line-height: normal`: the font's natural line box (ascent + descent).
 
-The engine measures that box for real during layout (see gui/bui_theme.c line_spacing) and passes it in; this is only the value used when no font has been measured yet.
+The painter measures it per font (gui/bui_text.c); the worker, which never opens a font, uses the default sans face's -- Noto Sans, hhea 1069 + 293 per 1000 em, which is also what Firefox lays `normal` out with on this platform. A smaller value made every `max-height: Nlh` clamp cut its last line in half.
 
 ---
 
@@ -425,7 +445,7 @@ The engine measures that box for real during layout (see gui/bui_theme.c line_sp
 
 ### `CL_FALLBACK_EX_RATIO`
 
-`macro` | [include/css_length.h:57](../../include/css_length.h#L57)
+`macro` | [include/css_length.h:59](../../include/css_length.h#L59)
 
 ```c
 #define CL_FALLBACK_EX_RATIO
@@ -441,7 +461,7 @@ CSS Values 4: 6.1.1 ex  -- "a value of 0.5em should be used" when x-height is un
 
 ### `CL_FALLBACK_CH_RATIO`
 
-`macro` | [include/css_length.h:64](../../include/css_length.h#L64)
+`macro` | [include/css_length.h:66](../../include/css_length.h#L66)
 
 ```c
 #define CL_FALLBACK_CH_RATIO
@@ -457,7 +477,7 @@ The spec's 0.5em is the advance of `0` in Times; nearly every page that uses [`c
 
 ### `CL_FALLBACK_CAP_RATIO`
 
-`macro` | [include/css_length.h:65](../../include/css_length.h#L65)
+`macro` | [include/css_length.h:67](../../include/css_length.h#L67)
 
 ```c
 #define CL_FALLBACK_CAP_RATIO
@@ -469,7 +489,7 @@ The spec's 0.5em is the advance of `0` in Times; nearly every page that uses [`c
 
 ### `CL_FALLBACK_IC_RATIO`
 
-`macro` | [include/css_length.h:66](../../include/css_length.h#L66)
+`macro` | [include/css_length.h:68](../../include/css_length.h#L68)
 
 ```c
 #define CL_FALLBACK_IC_RATIO

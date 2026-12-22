@@ -49,6 +49,8 @@ NULL when it is not a well-formed ZIP within the bounds, or on OOM.
 
 **Returns:** `zr_archive *`
 
+*Called by:* [`xi_check`](src.ext_install.c.md#xi_check)
+
 ---
 
 <a id="zr_crx_payload"></a>
@@ -74,6 +76,8 @@ Data that does not start with "Cr24" is returned as is.
 | `zip_len` | `size_t *` |  |  |
 
 **Returns:** `uint8_t *`
+
+*Called by:* [`xi_check`](src.ext_install.c.md#xi_check)
 
 ---
 
@@ -141,6 +145,8 @@ Index of the entry named exactly name, or -1.
 
 **Returns:** `long`
 
+*Called by:* [`xi_check`](src.ext_install.c.md#xi_check)
+
 ---
 
 <a id="out"></a>
@@ -181,6 +187,8 @@ Idempotent on NULL.
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `a` | `zr_archive *` |  |  |
+
+*Called by:* [`xi_check`](src.ext_install.c.md#xi_check)
 
 ---
 

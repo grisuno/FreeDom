@@ -42,5 +42,6 @@ al acercarse al viewport.
   Se reevalua en cada `jt_geometry_changed`. Host no confiable: sintetico, sin geometria.
 
 ## Fuera de alcance (siguientes hitos)
-`loading="lazy"` nativo en `<img>` (diferir la descarga hasta acercarse), `root` explicito,
+`loading="lazy"` nativo en `<img>` (diferir la descarga hasta acercarse), `root: document`
+(un `root` elemento y el recorte de los contenedores intermedios: `spec/inner_scroll.md` §4),
 `MutationObserver`/`ResizeObserver` reales.

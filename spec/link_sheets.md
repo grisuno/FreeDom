@@ -23,6 +23,10 @@ estilo.
 - Una respuesta de un `<link>` que ya no está (o cambió de `href`) se descarta: los ids no se reusan.
 - Las hojas del HTML inicial se cargan antes de los scripts y no disparan evento (ya pasó).
 
+- Una hoja del mismo origen que la página conserva además el texto del autor (`src`): es lo que lee
+  `sheet.cssRules` (`spec/js_cssrule.md`). Editarla sustituye fuente y texto aplicado; el `<link>` no
+  se vuelve a pedir. El origen lo compara el C del worker, nunca el shim.
+
 ## Seguridad
 - Solo páginas allow∩js con ventana de red: el padre re-aplica toda la política a cada petición. En
   las demás, un `<link>` de script sigue sin efecto.

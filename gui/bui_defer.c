@@ -269,8 +269,7 @@ double float_group_pref_w(cairo_t *cr, const browser_window *w, const ui_theme *
          * founder's content box, and that holds those boxes whole. */
         double seg = (rootc >= 0)
                    ? nested_cont_basis(cr, w, th, doc, k, e, rootc, ctx_w, 0, 0)
-                   : measure_item_content_w(cr, w, th, doc, k, e)
-                     + ((fbx0 >= 0) ? item_inner_inset(doc, k, e, fbx0) : 0.0);
+                   : measure_inner_w(cr, w, th, doc, k, e, FLEX_MEASURE_W, fbx0);
         if (seg > pref) pref = seg;
         k = e;
     }
@@ -287,6 +286,23 @@ double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w) {
     return box_pad_px(fd->pad_l, fd->pad_l_pct, ctx_w)
          + box_pad_px(fd->pad_r, fd->pad_r_pct, ctx_w)
          + box_edge_px(fd->bord_lw) + box_edge_px(fd->bord_rw);
+}
+
+/* The border-box width a floated element declares, 0 when it declares none: a content-box width leaves
+ * its own padding and borders out (CSS UI 4 10.1). px/pct are the halves its runs carry. */
+double float_declared_w(const rd_doc *doc, int fbox, int px, int pct, double ctx_w) {
+    double w = bx_width_cap(px, pct, ctx_w);
+    if (w <= 0.0) return 0.0;
+    const pv_box_def *d = fbox >= 0 ? rd_box_at(doc, (size_t)fbox) : NULL;
+    double edges = float_founder_edges(doc, fbox, ctx_w);
+    if (d == NULL || d->box_sizing != CSS_BOXS_BORDER) return w + edges;
+    return w > edges ? w : edges;
+}
+
+/* What a float's own percentages are a share of: its content width, 0 when it declares no width. */
+double float_content_w(const rd_doc *doc, int fbox, int px, int pct, double ctx_w) {
+    double w = float_declared_w(doc, fbox, px, pct, ctx_w);
+    return w > 0.0 ? w - float_founder_edges(doc, fbox, ctx_w) : 0.0;
 }
 
 /* Whether runs [k, e) hold anything that takes room on a line (a clearfix `::before` of
@@ -331,7 +347,7 @@ static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_
                 }
             } else {
                 double gw = (bk->float_w > 0)
-                          ? (double)bk->float_w
+                          ? float_declared_w(doc, bk->float_box, bk->float_w, 0, ctx_w)
                           : float_group_pref_w(cr, w, th, doc, k, e, ctx_w)
                             + float_founder_edges(doc, bk->float_box, ctx_w);
                 if (getenv("FREEDOM_DEFER_DEBUG") != NULL)
@@ -377,6 +393,34 @@ int run_width_in_float(const rd_doc *doc, const rd_block *b) {
 }
 
 
+static int box_floats(const rd_doc *doc, int bid) {
+    for (size_t k = 0; k < rd_count(doc); ++k) {
+        const rd_block *b = rd_at(doc, k);
+        if (b->float_box == bid || b->float_obox == bid) return 1;
+    }
+    return 0;
+}
+
+/* The pull-up anchor is the last in-flow TEXT, but a float is never above the top of its containing
+ * block (CSS 2.1 9.5.1 rule 4) nor above an earlier block box (rule 5): a closed bar of declared
+ * height that holds only floats has a bottom and no text. shared: the band's box, already open. */
+void defer_anchor_floor(rc_defer *d, const rc_layout *L, const rc_state *s, const rd_doc *doc, int shared) {
+    if (!d->anchor_set) return;
+    for (int i = 0; i < s->box_depth; ++i) {
+        const rc_open_box *o = &s->box_stack[i];
+        if (o->block_id == shared && o->box_idx < L->nbox && L->boxes[o->box_idx].top > d->anchor_top)
+            d->anchor_top = L->boxes[o->box_idx].top;
+    }
+    for (size_t i = 0; i < L->nbox; ++i) {
+        const rc_box *b = &L->boxes[i];
+        if (b->block_id < 0 || b->top + b->h <= d->anchor_top || rc_box_is_open(s, b->block_id)) continue;
+        const pv_box_def *def = rd_box_at(doc, (size_t)b->block_id);
+        if (def == NULL || !def->box_h_set || def->position == CSS_POS_ABSOLUTE || def->position == CSS_POS_FIXED) continue;
+        if (def->parent_id >= 0 && !rc_box_is_open(s, def->parent_id)) continue;   /* its outer box answers */
+        if (!box_floats(doc, b->block_id)) d->anchor_top = b->top + b->h;
+    }
+}
+
 /* Places every deferred column: each lays its inner bands (reused, not forked)
  * at the column's border width, stacked in document order, then shifts into
  * place beside the earlier content at the anchor. Sibling columns share ONE
@@ -421,14 +465,14 @@ void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
                     /* The FOUNDER's own declared width, carried on its runs: a run's own
                      * box width (an inline-block icon `width:12px` inside the float) is
                      * not the float's. */
-                    double t = bx_width_cap(bb->float_w, bb->float_w_pct, ctx_w);
+                    double t = float_declared_w(doc, bb->float_box, bb->float_w, bb->float_w_pct, ctx_w);
                     if (t > fw) fw = t;
                 } else if (bb->float_oid == dc->key) {
                     /* A founder with no run of its own (a `nav{float:right;width:30%}`
                      * holding only floated children) still declares its width: the
                      * nested runs carry it. Without it the column took the whole
                      * context and its children resolved their `%` against the page. */
-                    double t = bx_width_cap(bb->float_ow, bb->float_ow_pct, ctx_w);
+                    double t = float_declared_w(doc, bb->float_obox, bb->float_ow, bb->float_ow_pct, ctx_w);
                     if (t > fw) fw = t;
                 }
                 if (bb->box_w > 0 || bb->box_mw > 0) {
@@ -537,10 +581,9 @@ void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
              * (the rail beside the stories and vice versa): inherit the live
              * exclusions. Column-local lone floats stay inside (discarded
              * with si below — same as nested floats anywhere). */
-            si.nfloats = s->nfloats;
-            for (int fi = 0; fi < s->nfloats; ++fi) {
-                si.floats[fi] = s->floats[fi];
-                si.floats[fi].edge -= ctx_left + colx;
+            for (int fi = s->float_base; fi < s->nfloats; ++fi) {
+                si.floats[si.nfloats] = s->floats[fi];
+                si.floats[si.nfloats++].edge -= ctx_left + colx;
             }
             si.float_avail = colw;
             size_t sr = L->nrow, sbx = L->nbox;

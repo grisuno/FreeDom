@@ -480,3 +480,10 @@ declaración por elemento.
   geometría (`OP_GEOM`, solo allow∩js), como el de las container queries.
 - Caso real: las tarjetas de producto de GitHub (`inline-size: calc(100cqw - 64px)`) colapsaban a
   1 px.
+
+## `font-size: 0` (tanda 145c)
+
+`font_scale` 0 significa «sin declarar», así que el tamaño cero viaja como el mínimo representable
+(`CSS_FONT_SCALE_MIN` = 1/160 de 16 px = 0,1 px): ni el texto ni el espacio entre `inline-block`
+ocupan sitio visible. Con el mínimo anterior (1,6 px) la cabecera oculta de la tabla de GitHub dejaba
+una raya sobre la primera fila.

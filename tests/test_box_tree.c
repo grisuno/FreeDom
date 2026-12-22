@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <math.h>
 #include <string.h>
 
 #include <cmocka.h>
@@ -544,9 +545,9 @@ static void test_positioning_fixed_against_viewport(void **state) {
     assert_true(dbl_eq(out[1].y, 5));
 }
 
-static void test_positioning_sticky_treated_as_relative(void **state) {
+static void test_positioning_sticky_rests_in_the_flow(void **state) {
     (void)state;
-    /* position:sticky → relative (fail-closed). */
+    /* CSS Positioned 3 3.4: its insets are limits for scrolling, not an offset. */
     pv_box_def boxes[1] = {{
         .parent_id = -1, .position = BT_POS_STICKY,
         .inset_top = 10, .inset_left = 20,
@@ -557,9 +558,8 @@ static void test_positioning_sticky_treated_as_relative(void **state) {
     assert_int_equal(bt_resolve_positioning(boxes, 1, gx, gy, gw, gh,
                                             800, 600, out, 4, &cnt), BT_OK);
     assert_int_equal(cnt, 1);
-    /* Sticky → relative: offset by insets from in-flow position. */
-    assert_true(dbl_eq(out[0].x, 20));
-    assert_true(dbl_eq(out[0].y, 10));
+    assert_true(dbl_eq(out[0].x, 0));
+    assert_true(dbl_eq(out[0].y, 0));
 }
 
 static void test_positioning_stacking_order(void **state) {
@@ -1088,6 +1088,37 @@ static void test_grid_row_tracks_definite_height(void **state) {
 /* An item spanning a flexible row and an auto row (a full-height sidebar beside
  * `1fr auto`) neither inflates the auto row nor pushes the grid past its height
  * when it fits the span. */
+/* align-content packs the rows of a grid of definite height; unset, the auto rows stretch. */
+static void test_grid_align_content(void **state) {
+    (void)state;
+    static const struct { int ac; double y, h; } T[] = {
+        { CSS_AK_UNSET, 0, 200 }, { CSS_AK_CENTER, 90, 20 }, { CSS_AK_END, 180, 20 }, { CSS_AK_START, 0, 20 },
+    };
+    for (size_t i = 0; i < sizeof T / sizeof *T; ++i) {
+        bt_node kid = { .display = BX_DISPLAY_BLOCK, .content_h = 20, .align = BT_ALIGN_STRETCH };
+        bt_node g = { .display = BX_DISPLAY_GRID, .grid_cols = 1, .grid_align = 1, .inner_h = 200,
+                      .align_content = T[i].ac, .children = &kid, .child_count = 1 };
+        assert_int_equal(bt_layout(&g, 100), BT_OK);
+        assert_true(fabs(kid.y - T[i].y) < 0.01 && fabs(kid.h - T[i].h) < 0.01);
+    }
+}
+
+/* CSS 2.1 10.1: the containing block of an absolute box is the PADDING box of its ancestor. */
+static void test_containing_block_is_padding_box(void **state) {
+    (void)state;
+    pv_box_def b[2];
+    memset(b, 0, sizeof b);
+    b[0].parent_id = -1; b[0].position = BT_POS_RELATIVE;
+    b[0].bord_lw = 3; b[0].bord_rw = 5; b[0].bord_tw = 7; b[0].bord_bw = 11;
+    b[1].parent_id = 0; b[1].position = BT_POS_ABSOLUTE;
+    double x[2] = { 10, 0 }, y[2] = { 20, 0 }, w[2] = { 100, 0 }, h[2] = { 80, 0 }, cx, cy, cw, ch;
+    bt_containing_block(b, 2, 1, x, y, w, h, NULL, 1000, 700, &cx, &cy, &cw, &ch);
+    assert_true(cx == 13 && cy == 27 && cw == 92 && ch == 62);
+    b[0].bord_lw = 500;                      /* wider than the box: never a negative block */
+    bt_containing_block(b, 2, 1, x, y, w, h, NULL, 1000, 700, &cx, &cy, &cw, &ch);
+    assert_true(cw >= 0);
+}
+
 static void test_grid_spanning_item_fits_tracked_rows(void **state) {
     (void)state;
     int rtrack[2] = { -100, 0 };
@@ -1190,6 +1221,53 @@ static void test_grid_justify_self(void **state) {
     kids[0].fit_w = 500;
     assert_int_equal(bt_layout(&root, 400), BT_OK);
     assert_rect(&kids[0], 0, 0, 200, 20);
+}
+
+/* An item that spans rows fills them only when it stretches. */
+static void test_grid_row_span_alignment(void **state) {
+    (void)state;
+    for (int a = BT_ALIGN_START; a <= BT_ALIGN_STRETCH; ++a) {
+        bt_node kids[2] = {
+            { .display = BX_DISPLAY_BLOCK, .content_h = 20, .align = a, .grid_row_span = 2 },
+            { .display = BX_DISPLAY_BLOCK, .content_h = 80, .align = BT_ALIGN_START, .grid_row_span = 2 },
+        };
+        bt_node root = { .display = BX_DISPLAY_GRID, .grid_cols = 2, .grid_align = 1, .children = kids, .child_count = 2 };
+        assert_int_equal(bt_layout(&root, 200), BT_OK);
+        assert_rect(&kids[0], 0, a == BT_ALIGN_CENTER ? 30 : a == BT_ALIGN_END ? 60 : 0, 100, a == BT_ALIGN_STRETCH ? 80 : 20);
+    }
+}
+
+/* The item's own width, limits and auto margins in its area (CSS Grid 1 6.2, 10.2): a percentage is of
+ * the area, a declared width may overflow it, max-width stops the stretch. */
+static void test_grid_item_own_size(void **state) {
+    (void)state;
+    enum { L = BT_MAUTO_LEFT, R = BT_MAUTO_RIGHT };
+    static const struct { bt_node in; double x, w; } T[] = {
+        { { .size = { 1, 50, 0 } }, 0, 50 },
+        { { .size = { 1, 0, 500 } }, 0, 100 },
+        { { .size = { 1, -30, 1000 } }, 0, 170 },
+        { { .size = { 1, 250, 0 } }, 0, 250 },
+        { { .size = { 1, 60, 0 }, .mauto = L | R }, 70, 60 },
+        { { .size = { 1, 60, 0 }, .mauto = L }, 140, 60 },
+        { { .size = { 1, 50, 0 }, .mauto = R, .justify_self = BT_ALIGN_CENTER }, 0, 50 },
+        { { .size = { 1, 50, 0 }, .justify_self = BT_ALIGN_END }, 150, 50 },
+        { { .size_max = { 1, 60, 0 } }, 0, 60 },
+        { { .size_max = { 1, 0, 500 } }, 0, 100 },
+        { { .size_max = { 1, 400, 0 } }, 0, 200 },
+        { { .fit_w = 30, .size_min = { 1, 90, 0 }, .justify_self = BT_ALIGN_START }, 0, 90 },
+        { { .fit_w = 30, .mauto = L | R }, 85, 30 },
+        { { .size = { 1, 250, 0 }, .mauto = L | R }, 0, 250 },
+    };
+    int track[1] = { 200 };
+    for (size_t i = 0; i < sizeof T / sizeof *T; ++i) {
+        bt_node kid = T[i].in;
+        kid.display = BX_DISPLAY_BLOCK;
+        kid.content_h = 20;
+        bt_node root = { .display = BX_DISPLAY_GRID, .grid_cols = 1, .grid_track = track, .grid_ntrack = 1,
+                         .children = &kid, .child_count = 1 };
+        assert_int_equal(bt_layout(&root, 400), BT_OK);
+        assert_rect(&kid, T[i].x, 0, T[i].w, 20);
+    }
 }
 
 /* Tanda 47: in-flow positioned subtrees paint in the positioned layer. */
@@ -1305,6 +1383,19 @@ static void test_defer_relative_after_abs(void **state) {
     assert_int_equal(root[1], -1);
     assert_int_equal(root[2], 2);
     assert_int_equal(root[3], 2);   /* the descendant rides with its root */
+}
+
+/* What comes after a sticky box scrolls under it, so its turn is the positioned layer's. */
+static void test_defer_sticky_alone(void **state) {
+    (void)state;
+    pv_box_def bx[2] = { { .parent_id = -1, .position = BT_POS_STICKY, .z_index = PV_LEN_UNSET },
+                         { .parent_id = 0, .z_index = PV_LEN_UNSET } };
+    char in_flow[2] = { 1, 1 };
+    int root[2];
+    assert_int_equal(bt_defer_roots(bx, 2, NULL, 0, in_flow, root, NULL), 1);
+    assert_true(root[0] == 0 && root[1] == 0);
+    bx[0].z_index = -1;
+    assert_int_equal(bt_defer_roots(bx, 2, NULL, 0, in_flow, root, NULL), 0);
 }
 
 static void test_defer_relative_before_abs_is_not_deferred(void **state) {
@@ -1446,6 +1537,8 @@ static void test_tree_order_matches_recursive_walk(void **state) {
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_grid_justify_self),
+        cmocka_unit_test(test_grid_item_own_size),
+        cmocka_unit_test(test_grid_row_span_alignment),
         cmocka_unit_test(test_flex_single_line_definite_height),
         cmocka_unit_test(test_flex_align_content),
         cmocka_unit_test(test_null_root),
@@ -1479,7 +1572,7 @@ int main(void) {
         cmocka_unit_test(test_positioning_absolute_against_ancestor),
         cmocka_unit_test(test_positioning_absolute_against_viewport),
         cmocka_unit_test(test_positioning_fixed_against_viewport),
-        cmocka_unit_test(test_positioning_sticky_treated_as_relative),
+        cmocka_unit_test(test_positioning_sticky_rests_in_the_flow),
         cmocka_unit_test(test_positioning_stacking_order),
         cmocka_unit_test(test_positioning_doc_order_tiebreak),
         cmocka_unit_test(test_positioning_no_insets),
@@ -1506,6 +1599,7 @@ int main(void) {
         cmocka_unit_test(test_flex_auto_margin_pushes_item),
         cmocka_unit_test(test_oof_avail_stretch_and_shrink),
         cmocka_unit_test(test_defer_relative_after_abs),
+        cmocka_unit_test(test_defer_sticky_alone),
         cmocka_unit_test(test_defer_relative_before_abs_is_not_deferred),
         cmocka_unit_test(test_defer_respects_z_order),
         cmocka_unit_test(test_defer_outermost_root_and_negative_z),
@@ -1519,6 +1613,8 @@ int main(void) {
         cmocka_unit_test(test_fixed_pinned_self_and_subtree),
         cmocka_unit_test(test_fixed_pinned_absolute_is_not),
         cmocka_unit_test(test_fixed_pinned_captured_by_transform_or_filter),
+        cmocka_unit_test(test_grid_align_content),
+        cmocka_unit_test(test_containing_block_is_padding_box),
         cmocka_unit_test(test_fixed_pinned_fails_open),
         cmocka_unit_test(test_tree_order_matches_recursive_walk),
     };

@@ -69,7 +69,8 @@ typedef enum jt_ws_kind {
     /* MessagePort ends living in another window (spec/msg_port.md) */
     JT_WS_PORT_POST = 12, /* data "gid:side\nports\nJSON" */
     JT_WS_PORT_CLOSE = 13, /* data "gid:side" */
-    JT_WS_FORM_POST = 14   /* data "action\nurlencoded body" (spec/form.md) */
+    JT_WS_FORM_POST = 14,  /* data "action\nurlencoded body" (spec/form.md) */
+    JT_WS_CLIPBOARD = 16   /* data: text for the clipboard (spec/js_clipboard.md); 15 is not a page's */
 } jt_ws_kind;
 
 typedef struct jt_ws_op {

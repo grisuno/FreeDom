@@ -63,6 +63,9 @@ typedef struct wx_manifest {
     int         dnr_perm;           /* the manifest asks for declarativeNetRequest* */
     wx_list     bg_scripts;         /* background.scripts or a service_worker, in order */
     int         bg_module;          /* background type "module": the scripts are ES modules */
+    char       *bg_page;            /* background.page (MV2): the document whose scripts are the background */
+    int         injects;            /* it may run code in a page on demand (MV2 tabs.executeScript, MV3 scripting) */
+    int         action;             /* the manifest declares a toolbar button */
     char       *popup;              /* action/browser_action/page_action default_popup (spec/ext_pages.md) */
     char       *options;            /* options_ui.page, else options_page */
     char       *json;               /* canonical manifest text (runtime.getManifest) */
@@ -137,6 +140,10 @@ typedef struct wx_item {
     size_t       len;
 } wx_item;
 
+/* A bundle with no item: nothing runs, but the page prepares for an injection later
+ * (js_world_prepare, spec/ext_inject.md). malloc'd; NULL on OOM. */
+uint8_t *wx_empty_bundle(size_t *len);
+
 /* The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anything malformed. */
 uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);
 
@@ -145,15 +152,21 @@ uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);
  * META item with the same ext. */
 int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count);
 
-/* The JS program for extension ext at run_at: its META (JSON) and its JS items in order,
- * concatenated into one function call that receives browser/chrome as arguments and
- * defines no global (spec/webext.md section 6). NULL when there is nothing to run, no META,
- * or on OOM. */
-char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len);
+/* The program that turns a fresh realm (js_world_open: the page's global is its __page) into the
+ * isolated world of the extension whose META item is meta: browser/chrome as globals, the page's
+ * platform names, none of the page's script (spec/webext.md 6). chan: the messaging channel offered
+ * under that global of the page (js_ext.h: an identifier, taken and deleted); NULL = none, the API
+ * then answers like Firefox with no receiver. NULL on a bad argument or OOM. */
+char *wx_js_world(const wx_item *meta, const char *chan, size_t *len);
 
-/* wx_js_program whose code receives the messaging channel offered under the global `chan`
- * (js_ext.h: an identifier, captured and deleted before anything else runs); NULL = none, the
- * API then answers like Firefox with no receiver. run_at WX_RUN_BG builds the background. */
+/* The program that runs one world:'MAIN' injection in the page's own world and answers through the
+ * channel offered as chan (taken and deleted first). json: the object of the wire message "i"
+ * (spec/ext_inject.md), parent-made. NULL on a bad argument or OOM. */
+char *wx_js_inject_main(const char *chan, uint64_t id, const char *json, size_t jlen, size_t *len);
+
+/* The program of a background (WX_RUN_BG) or of the extension's own page (WX_RUN_PAGE): META and
+ * the JS items of ext at run_at, in order, as one function that receives browser/chrome. NULL for
+ * any other phase, when there is nothing to run, no META, or on OOM. chan as above. */
 char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
                        const char *chan, size_t *len);
 

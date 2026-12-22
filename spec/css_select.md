@@ -109,10 +109,24 @@ pseudo desconocido y la regla entera se descartaba.
 - **Dado** `customElements.define('x-tip', …)` y la mejora del elemento, **entonces**
   `:defined` coincide (también en `el.matches`).
 
+## `:has()` (tanda 143, 2026-12-22)
+
+`src/css_has.c`, sobre los nodos de Lexbor: a diferencia del resto, mira lo que el elemento contiene
+o precede, no la cadena de ancestros. Puro, sin asignación.
+
+- Argumento: lista de selectores relativos (`>`, `+`, `~` o descendiente implícito), con
+  combinadores, tipo/clase/id/atributos y las pseudo-clases de estado y estructura.
+- Un `:has()` mira como mucho `HAS_MAX_NODES` elementos; agotada la cota **no coincide**.
+- `:not(:has(…))` funciona. Un `:not()` dentro del argumento no se admite: el selector se descarta.
+
+- **Dado** `<div id=a><p class=x></div>`, **entonces** `div:has(.x)` y `div:has(> p)` coinciden.
+- **Dado** `<h1></h1><p></p>`, **entonces** `h1:has(+ p)` coincide y `p:has(+ h1)` no.
+- Test `test_has_pseudo_class`: 28 selectores con el resultado de `querySelectorAll` de Firefox.
+
 ## Fuera de alcance
 
-`:not()`/`:is()`/`:where()`/`:has()`, familia of-type, `:empty`/`:target`/
-`:lang()`, pseudo-elementos `::` (y sus grafías legadas de un solo `:`), y el
+`:not()` dentro de `:has()`, familia of-type, `:empty`/`:target`/
+pseudo-elementos `::` (y sus grafías legadas de un solo `:`), y el
 re-matcheo dinámico de `:hover`/`:focus` (necesita re-cascada por evento de
 puntero — hito de interactividad). La semántica de qué pseudo-clase matchea qué
 estado vive en `spec/css.md` §Pseudo-clases.
@@ -177,3 +191,18 @@ no. Dado `.t:where(.dark *){c1} .t{c2}`, cuando `.t` está bajo `.dark`, entonce
 
 `:not()`, `:is()` y `:where()` aceptan argumentos complejos en cualquier compuesto, evaluados contra el
 elemento (no solo la reescritura de texto del primer compuesto, que sigue siendo exacta ahí).
+
+## Función dentro de un argumento (tanda 145b)
+
+Un compuesto de un argumento de `:not()`/`:is()`/`:where()`/`:has()` puede llevar UNA de `:not()`/`:is()`/
+`:where()` (`css_sub_sel.fn_*`, un nivel; más adentro el argumento no se representa). Es la regla `[hidden]` del
+reset de Tailwind. Antes el argumento se descartaba en silencio y la regla no casaba nunca.
+
+Dado `p:where(:not(.x))`, cuando `p` no tiene la clase `x`, entonces casa con especificidad (0,0,1).
+Dado `b:is(:not(.x, .y .z))`, cuando `b.z` cuelga de `.y`, entonces no casa.
+Dado `u:is(:not(#q))`, entonces su especificidad es la de `u` más la de `#q`.
+
+## `:lang()` se hereda (tanda 145c)
+
+El idioma de un elemento es el `lang` de su ancestro más cercano que lo declara, él incluido (Selectors 4
+§7.2). `:lang(es)` casa `es` y `es-AR`, nunca `est`.

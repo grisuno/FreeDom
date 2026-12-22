@@ -327,6 +327,11 @@ url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t
     return url_omnibox_engine(input, URL_SE_DUCKDUCKGO, kind, out, outsz);
 }
 
+url_status url_search_url(const char *text, url_search_engine e, char *out, size_t outsz) {
+    if (text == NULL || out == NULL || outsz == 0) return URL_ERR_NULL_ARG;
+    return build_search(e, text, out, outsz);
+}
+
 url_status url_omnibox_engine(const char *input, url_search_engine e, url_omni_kind *kind,
                               char *out, size_t outsz) {
     if (input == NULL || kind == NULL || out == NULL || outsz == 0)
@@ -690,12 +695,14 @@ url_status url_history_target(const char *base, const char *ref, char *out, size
         else if (ref[0] != '\0') return URL_ERR_NOT_LOCAL;
         return copy_bounded(out, outsz, base, cut, ref, rlen);
     }
-    if (url_validate_https(base) != URL_OK) return URL_ERR_NOT_HTTPS;
+    int ext = url_is_extension(base);
+    if (!ext && url_validate_https(base) != URL_OK) return URL_ERR_NOT_HTTPS;
     if (rlen == 0) return copy_bounded(out, outsz, base, blen, "", 0);
     /* RFC 3986 5.2.2: a query-only reference keeps the base path, a fragment-only
      * one keeps path and query. Same document, so same origin by construction. */
     if (ref[0] == '?') return copy_bounded(out, outsz, base, strcspn(base, "?#"), ref, rlen);
     if (ref[0] == '#') return copy_bounded(out, outsz, base, strcspn(base, "#"), ref, rlen);
+    if (ext) return url_resolve_extension(base, ref, out, outsz);   /* its own package only */
     url_status st = url_resolve_https(base, ref, out, outsz);
     if (st != URL_OK) return st;
     /* Compare the parsed origins: a raw authority scan would stop at a '/' inside a
@@ -783,4 +790,11 @@ url_status url_resolve_extension(const char *base, const char *ref, char *out, s
     memcpy(out + prefix + nl, tail, tl);
     out[prefix + nl + tl] = '\0';
     return URL_OK;
+}
+
+url_status url_resolve_page(const char *base, const char *ref, char *out, size_t outsz) {
+    if (base == NULL || ref == NULL) return URL_ERR_NULL_ARG;
+    if (!url_is_extension(base)) return url_resolve_https(base, ref, out, outsz);
+    if (url_validate_https(ref) == URL_OK) return copy_bounded(out, outsz, ref, strlen(ref), "", 0);
+    return url_resolve_extension(base, ref, out, outsz);
 }

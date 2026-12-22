@@ -23,7 +23,7 @@ flowchart LR
     n_src_css_rebase_c__strip_comments(["strip_comments"])
     n_src_css_rebase_c__css_inherit_from(["css_inherit_from"])
     n_src_css_rebase_c__INH_LEN(["INH_LEN"])
-    n_src_css_rebase_c__INH_LEN_477(["INH_LEN"])
+    n_src_css_rebase_c__INH_LEN_481(["INH_LEN"])
     n_src_css_rebase_c__css_computed_font_size_for_tag(["css_computed_font_size_for_tag"])
     n_src_css_rebase_c__css_ua_heading_em(["css_ua_heading_em"])
     n_src_css_rebase_c__computed_font_size(["computed_font_size"])
@@ -40,7 +40,7 @@ flowchart LR
     n_src_css_rebase_c__css_parse_logged --> n_src_css_rebase_c__len_rebase
     n_src_css_rebase_c__css_parse_logged --> n_src_css_rebase_c__strip_comments
     n_src_css_rebase_c__css_inherit_from --> n_src_css_rebase_c__INH_LEN
-    n_src_css_rebase_c__INH_LEN_477 --> n_src_css_rebase_c__INH_LEN
+    n_src_css_rebase_c__INH_LEN_481 --> n_src_css_rebase_c__INH_LEN
     n_src_css_rebase_c__css_computed_font_size_for_tag --> n_src_css_rebase_c__css_ua_heading_em
     n_src_css_rebase_c__computed_font_size --> n_src_css_rebase_c__css_computed_font_size_for_tag
     n_src_css_rebase_c__len_rebase -.-> n_include_css_select_h__csel_lower_ch
@@ -94,7 +94,7 @@ Viewport height (px) the sheet was parsed for: the initial containing block's.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`css_sheet_viewport_h`](#css_sheet_viewport_h) (include/css.h:1126).
+> **Inherited:** Documentation from [`css_sheet_viewport_h`](#css_sheet_viewport_h) (include/css.h:1159).
 
 ---
 
@@ -163,7 +163,7 @@ NULL on OOM. Caller frees.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`strip_comments`](#strip_comments) (src/css_internal.h:474).
+> **Inherited:** Documentation from [`strip_comments`](#strip_comments) (src/css_internal.h:483).
 
 *Called by:* [`css_parse_logged`](#css_parse_logged)
 
@@ -311,7 +311,7 @@ Idempotent; NULL-safe.
 |---|---|---|---|
 | `s` | `css_sheet *` |  |  |
 
-> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1210).
+> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1243).
 
 *Called by:* [`css_parse_logged`](#css_parse_logged)
 
@@ -344,7 +344,7 @@ void css_inherit_from(css_style *st, const css_style *parent)
 
 ### `INH_LEN`
 
-`function` | [src/css_rebase.c:477](../../src/css_rebase.c#L477)
+`function` | [src/css_rebase.c:481](../../src/css_rebase.c#L481)
 
 ```c
 INH_LEN(CSS_INH_WIDTH, width, CSS_PCT_WIDTH) INH_LEN(CSS_INH_HEIGHT, height, CSS_PCT_HEIGHT) ...
@@ -358,7 +358,7 @@ INH_LEN(CSS_INH_WIDTH, width, CSS_PCT_WIDTH) INH_LEN(CSS_INH_HEIGHT, height, CSS
 
 ### `page_view`
 
-`function` | [src/css_rebase.c:504](../../src/css_rebase.c#L504)
+`function` | [src/css_rebase.c:508](../../src/css_rebase.c#L508)
 
 ```c
 * the generated text reaches page_view (which materialises it as a synthetic * run);
@@ -378,7 +378,7 @@ INH_LEN(CSS_INH_WIDTH, width, CSS_PCT_WIDTH) INH_LEN(CSS_INH_HEIGHT, height, CSS
 
 ### `css_ua_heading_em`
 
-`function` | [src/css_rebase.c:1006](../../src/css_rebase.c#L1006)
+`function` | [src/css_rebase.c:1026](../../src/css_rebase.c#L1026)
 
 ```c
 double css_ua_heading_em(int level)
@@ -396,7 +396,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1342).
+> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1382).
 
 *Called by:* [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag)
 
@@ -406,7 +406,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 ### `css_computed_font_size_for_tag`
 
-`function` | [src/css_rebase.c:1011](../../src/css_rebase.c#L1011)
+`function` | [src/css_rebase.c:1031](../../src/css_rebase.c#L1031)
 
 ```c
 double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)
@@ -432,7 +432,7 @@ double css_computed_font_size_for_tag(const css_style *o, double inherited_px, c
 
 ### `computed_font_size`
 
-`function` | [src/css_rebase.c:1019](../../src/css_rebase.c#L1019)
+`function` | [src/css_rebase.c:1039](../../src/css_rebase.c#L1039)
 
 ```c
 double computed_font_size(const css_style *o, const css_element *el)

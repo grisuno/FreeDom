@@ -1,11 +1,11 @@
 # `src/css_box.c`
 
-> Source: [src/css_box.c:1](../../src/css_box.c#L1) | language `c` | coverage 44.4% | [API index](../index.md)
+> Source: [src/css_box.c:1](../../src/css_box.c#L1) | language `c` | coverage 47.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`calc_val`](#calc_val), [`calc_parser`](#calc_parser)
-- **Functions:** [`cb_length_px`](#cb_length_px), [`cb_interp_align`](#cb_interp_align), [`RELATIVE`](#relative), [`cb_interp_fontsize_ex`](#cb_interp_fontsize_ex), [`cb_interp_lineheight`](#cb_interp_lineheight), [`cb_interp_weight`](#cb_interp_weight), [`cb_interp_style`](#cb_interp_style), [`cb_interp_textdeco`](#cb_interp_textdeco), [`cb_interp_display`](#cb_interp_display), [`cb_interp_gap`](#cb_interp_gap), [`cb_interp_justify`](#cb_interp_justify), [`repeat`](#repeat), [`resolve`](#resolve), [`cb_expand_grid_template_cols`](#cb_expand_grid_template_cols), [`cb_expand_grid_template_rows`](#cb_expand_grid_template_rows), [`accepts`](#accepts), [`min`](#min), [`cb_math_length_px`](#cb_math_length_px), [`cb_interp_len_px`](#cb_interp_len_px), [`cb_interp_len`](#cb_interp_len), [`cb_value_em_milli`](#cb_value_em_milli), [`cb_clip_inset`](#cb_clip_inset), [`cb_interp_lp`](#cb_interp_lp), [`term`](#term), [`interp_len`](#interp_len), [`cb_expand_box2`](#cb_expand_box2)
+- **Functions:** [`cb_length_px`](#cb_length_px), [`cb_interp_align`](#cb_interp_align), [`RELATIVE`](#relative), [`cb_interp_fontsize_ex`](#cb_interp_fontsize_ex), [`cb_interp_lineheight`](#cb_interp_lineheight), [`cb_lineheight_is_length`](#cb_lineheight_is_length), [`cb_interp_weight`](#cb_interp_weight), [`cb_interp_style`](#cb_interp_style), [`cb_interp_textdeco`](#cb_interp_textdeco), [`cb_interp_display`](#cb_interp_display), [`cb_interp_gap`](#cb_interp_gap), [`cb_interp_justify`](#cb_interp_justify), [`repeat`](#repeat), [`resolve`](#resolve), [`cb_expand_grid_auto_cols`](#cb_expand_grid_auto_cols), [`cb_expand_grid_template_cols`](#cb_expand_grid_template_cols), [`cb_expand_grid_template_rows`](#cb_expand_grid_template_rows), [`accepts`](#accepts), [`min`](#min), [`cb_math_length_px`](#cb_math_length_px), [`cb_interp_len_px`](#cb_interp_len_px), [`cb_interp_len`](#cb_interp_len), [`cb_value_em_milli`](#cb_value_em_milli), [`cb_clip_inset`](#cb_clip_inset), [`cb_interp_lp`](#cb_interp_lp), [`term`](#term), [`interp_len`](#interp_len), [`cb_expand_box2`](#cb_expand_box2)
 - **Macros:** [`CSS_CALC_MAX_DEPTH`](#css_calc_max_depth), [`CSS_MATHFN_MAX_ARGS`](#css_mathfn_max_args), [`AUTO_REJECT`](#auto_reject), [`AUTO_VALUE`](#auto_value), [`AUTO_RESET`](#auto_reset), [`AUTO_RESET_NONE`](#auto_reset_none)
 
 ## Type Diagram
@@ -47,9 +47,9 @@ flowchart LR
     n_src_css_box_c__cb_interp_display(["cb_interp_display"])
     n_src_css_box_c__cb_interp_justify(["cb_interp_justify"])
     n_include_css_select_h__csel_ci_starts["css_select.csel_ci_starts"]
+    n_src_css_box_c__cb_expand_grid_auto_cols(["cb_expand_grid_auto_cols"])
     n_src_css_box_c__cb_expand_grid_template_cols(["cb_expand_grid_template_cols"])
     n_include_css_select_h__csel_substr["css_select.csel_substr"]
-    n_src_css_box_c__cb_expand_grid_template_rows(["cb_expand_grid_template_rows"])
     n_src_css_box_c__cb_interp_fontsize_ex --> n_src_css_box_c__cb_length_px
     n_src_css_box_c__cb_interp_lineheight --> n_src_css_box_c__cb_length_px
     n_src_css_box_c__cb_interp_gap --> n_src_css_box_c__cb_interp_len
@@ -71,9 +71,9 @@ flowchart LR
     n_src_css_box_c__cb_interp_gap -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_box_c__cb_interp_justify -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_box_c__cb_interp_justify -.-> n_include_css_select_h__csel_ci_starts
+    n_src_css_box_c__cb_expand_grid_auto_cols -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_box_c__cb_expand_grid_template_cols -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_box_c__cb_expand_grid_template_cols -.-> n_include_css_select_h__csel_substr
-    n_src_css_box_c__cb_expand_grid_template_rows -.-> n_include_css_select_h__csel_ci_eq
 ```
 
 ## Structs
@@ -82,7 +82,7 @@ flowchart LR
 
 ### `calc_val`
 
-`struct` | [src/css_box.c:807](../../src/css_box.c#L807)
+`struct` | [src/css_box.c:836](../../src/css_box.c#L836)
 
 ```c
 typedef struct calc_val { double px; double em; double pct; int is_length; int bare0; } calc_val;
@@ -102,7 +102,7 @@ Under +/- it may stand for a length (lenient, like every engine's legacy path); 
 
 #### `calc_val.px`
 
-`type_alias` | [src/css_box.c:807](../../src/css_box.c#L807)
+`type_alias` | [src/css_box.c:836](../../src/css_box.c#L836)
 
 ```c
 typedef struct calc_val { double px;
@@ -118,7 +118,7 @@ Under +/- it may stand for a length (lenient, like every engine's legacy path); 
 
 ### `calc_parser`
 
-`struct` `const` | [src/css_box.c:808](../../src/css_box.c#L808)
+`struct` `const` | [src/css_box.c:837](../../src/css_box.c#L837)
 
 ```c
 typedef struct calc_parser { const char *s; size_t n, i; } calc_parser;
@@ -248,11 +248,36 @@ A unitless multiplier ("1.5" -> 150) or a percent ("160%" -> 160); "normal" is C
 
 ---
 
+<a id="cb_lineheight_is_length"></a>
+
+### `cb_lineheight_is_length`
+
+`function` | [src/css_box.c:198](../../src/css_box.c#L198)
+
+```c
+int cb_lineheight_is_length(const char *v, int line)
+```
+
+1 when `line` (cb_interp_lineheight of v) came from an em or %: its computed value is a length of the declaring element, inherited as such, unlike a number (CSS 2.1 10.8.1).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+| `line` | `int` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`cb_lineheight_is_length`](#cb_lineheight_is_length) (include/css_box.h:47).
+
+---
+
 <a id="cb_interp_weight"></a>
 
 ### `cb_interp_weight`
 
-`function` | [src/css_box.c:198](../../src/css_box.c#L198)
+`function` | [src/css_box.c:207](../../src/css_box.c#L207)
 
 ```c
 int cb_interp_weight(const char *v)
@@ -274,7 +299,7 @@ int cb_interp_weight(const char *v)
 
 ### `cb_interp_style`
 
-`function` | [src/css_box.c:208](../../src/css_box.c#L208)
+`function` | [src/css_box.c:217](../../src/css_box.c#L217)
 
 ```c
 int cb_interp_style(const char *v)
@@ -296,7 +321,7 @@ int cb_interp_style(const char *v)
 
 ### `cb_interp_textdeco`
 
-`function` | [src/css_box.c:218](../../src/css_box.c#L218)
+`function` | [src/css_box.c:227](../../src/css_box.c#L227)
 
 ```c
 int cb_interp_textdeco(const char *v)
@@ -322,7 +347,7 @@ text-decoration / text-decoration-line: OR of the line keywords underline / over
 
 ### `cb_interp_display`
 
-`function` | [src/css_box.c:238](../../src/css_box.c#L238)
+`function` | [src/css_box.c:247](../../src/css_box.c#L247)
 
 ```c
 int cb_interp_display(const char *v)
@@ -344,7 +369,7 @@ int cb_interp_display(const char *v)
 
 ### `cb_interp_gap`
 
-`function` | [src/css_box.c:320](../../src/css_box.c#L320)
+`function` | [src/css_box.c:329](../../src/css_box.c#L329)
 
 ```c
 int cb_interp_gap(const char *v)
@@ -370,7 +395,7 @@ Reuses interp_len (px / em / rem / bare 0 / calc() / math functions), so a `gap:
 
 ### `cb_interp_justify`
 
-`function` | [src/css_box.c:327](../../src/css_box.c#L327)
+`function` | [src/css_box.c:336](../../src/css_box.c#L336)
 
 ```c
 int cb_interp_justify(const char *v)
@@ -392,7 +417,7 @@ int cb_interp_justify(const char *v)
 
 ### `repeat`
 
-`function` | [src/css_box.c:348](../../src/css_box.c#L348)
+`function` | [src/css_box.c:357](../../src/css_box.c#L357)
 
 ```c
 * repeat(<positive-integer>, <track-list>) into (count * tracks-in-pattern). * repeat(auto-fill|...) / repeat(auto-fit|...) need an available width this pure * parser does not have, so they fail the W
@@ -413,7 +438,7 @@ int cb_interp_justify(const char *v)
 
 ### `resolve`
 
-`function` | [src/css_box.c:399](../../src/css_box.c#L399)
+`function` | [src/css_box.c:413](../../src/css_box.c#L413)
 
 ```c
 * only columns resolve (spec/grid_tracks.md). */ static int track_size_of(const char *tok);
@@ -429,11 +454,39 @@ int cb_interp_justify(const char *v)
 
 ---
 
+<a id="cb_expand_grid_auto_cols"></a>
+
+### `cb_expand_grid_auto_cols`
+
+`function` | [src/css_box.c:577](../../src/css_box.c#L577)
+
+```c
+int cb_expand_grid_auto_cols(const char *v, css_decl *dst, int cap)
+```
+
+grid-auto-columns: one track, the size of every implicit column.
+
+A list of several is not representable and stays a visible drop.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
 <a id="cb_expand_grid_template_cols"></a>
 
 ### `cb_expand_grid_template_cols`
 
-`function` | [src/css_box.c:691](../../src/css_box.c#L691)
+`function` | [src/css_box.c:720](../../src/css_box.c#L720)
 
 ```c
 int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap)
@@ -459,7 +512,7 @@ grid-template-columns: track count PLUS the first CSS_GRID_TRACKS_MAX track size
 
 ### `cb_expand_grid_template_rows`
 
-`function` | [src/css_box.c:717](../../src/css_box.c#L717)
+`function` | [src/css_box.c:746](../../src/css_box.c#L746)
 
 ```c
 int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)
@@ -485,7 +538,7 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)
 
 ### `accepts`
 
-`function` | [src/css_box.c:777](../../src/css_box.c#L777)
+`function` | [src/css_box.c:806](../../src/css_box.c#L806)
 
 ```c
 * itself accepts (no %: this engine has no containing block to resolve it * against, so calc() cannot reach further than interp_len already can). Bounded: * the whole expression already lives inside o
@@ -506,7 +559,7 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)
 
 ### `min`
 
-`function` | [src/css_box.c:878](../../src/css_box.c#L878)
+`function` | [src/css_box.c:907](../../src/css_box.c#L907)
 
 ```c
 * without the basis: min(50%, 600px) would compare a px half of 0 against 600 * and pick 0, i.e. collapse the element to zero width. Dropping the declaration * leaves the element at its content size,
@@ -527,7 +580,7 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)
 
 ### `cb_math_length_px`
 
-`function` | [src/css_box.c:1104](../../src/css_box.c#L1104)
+`function` | [src/css_box.c:1133](../../src/css_box.c#L1133)
 
 ```c
 int cb_math_length_px(const char *v, double *px)
@@ -548,7 +601,7 @@ int cb_math_length_px(const char *v, double *px)
 
 ### `cb_interp_len_px`
 
-`function` | [src/css_box.c:1113](../../src/css_box.c#L1113)
+`function` | [src/css_box.c:1142](../../src/css_box.c#L1142)
 
 ```c
 int cb_interp_len_px(const char *v, double *px)
@@ -575,7 +628,7 @@ A <length>, math functions included, unrounded; 0 when v is not one.
 
 ### `cb_interp_len`
 
-`function` | [src/css_box.c:1120](../../src/css_box.c#L1120)
+`function` | [src/css_box.c:1149](../../src/css_box.c#L1149)
 
 ```c
 int cb_interp_len(const char *v, int allow_auto, int *out)
@@ -601,7 +654,7 @@ int cb_interp_len(const char *v, int allow_auto, int *out)
 
 ### `cb_value_em_milli`
 
-`function` | [src/css_box.c:1199](../../src/css_box.c#L1199)
+`function` | [src/css_box.c:1228](../../src/css_box.c#L1228)
 
 ```c
 int cb_value_em_milli(const char *v)
@@ -634,7 +687,7 @@ its own sum via calc_eval; a bare token answers through cl_resolve_lp.
 
 ### `cb_clip_inset`
 
-`function` | [src/css_box.c:1219](../../src/css_box.c#L1219)
+`function` | [src/css_box.c:1263](../../src/css_box.c#L1263)
 
 ```c
 int cb_clip_inset(const char *val, int px[4], int pm[4])
@@ -660,7 +713,7 @@ int cb_clip_inset(const char *val, int px[4], int pm[4])
 
 ### `cb_interp_lp`
 
-`function` | [src/css_box.c:1253](../../src/css_box.c#L1253)
+`function` | [src/css_box.c:1297](../../src/css_box.c#L1297)
 
 ```c
 int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm)
@@ -688,7 +741,7 @@ int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int 
 
 ### `term`
 
-`function` | [src/css_box.c:1260](../../src/css_box.c#L1260)
+`function` | [src/css_box.c:1304](../../src/css_box.c#L1304)
 
 ```c
 * the same expression and failed closed on the percentage term (its property * may not accept one);
@@ -708,7 +761,7 @@ int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int 
 
 ### `interp_len`
 
-`function` | [src/css_box.c:1429](../../src/css_box.c#L1429)
+`function` | [src/css_box.c:1478](../../src/css_box.c#L1478)
 
 ```c
 * this file that might hand a token to interp_len (transitively: margin/padding/ * inset, flex-basis, border/outline width, text-shadow/box-shadow offsets) uses * this helper, so calc() works uniformly instead of only in single-value * properties. Returns 0 (tok untouched) when there is nothing left to read. */ int cb_next_ws_token(const char **p, char *tok, size_t cap)
@@ -733,7 +786,7 @@ int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int 
 
 ### `cb_expand_box2`
 
-`function` | [src/css_box.c:1500](../../src/css_box.c#L1500)
+`function` | [src/css_box.c:1551](../../src/css_box.c#L1551)
 
 ```c
 int cb_expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int cap)
@@ -767,7 +820,7 @@ Fail closed on zero, more than two, or any uninterpretable token.
 
 ### `CSS_CALC_MAX_DEPTH`
 
-`macro` | [src/css_box.c:785](../../src/css_box.c#L785)
+`macro` | [src/css_box.c:814](../../src/css_box.c#L814)
 
 ```c
 #define CSS_CALC_MAX_DEPTH
@@ -779,7 +832,7 @@ A small recursive-descent evaluator over +, -, *, / and parens. Operands are
 plain numbers or px/em/rem/vw/vh/vmin/vmax lengths -- the same units interp_len
 itself accepts (no %: this engine has no containing block to resolve it
 against, so calc() cannot reach further than interp_len already can). Bounded:
-the whole expression already lives inside one CSS_TOK_MAX (64-byte) token,
+the whole expression already lives inside one CSS_VAL_TOK_MAX token,
 and CSS_CALC_MAX_DEPTH additionally caps parenthesis nesting -- never unbounded
 recursion. Dimensionally checked like real calc(): +/- require both sides to be
 the same "shape" (both lengths, or both bare numbers); * requires at least one
@@ -792,7 +845,7 @@ bare-number side; / requires a bare-number, non-zero divisor. A bare-number
 
 ### `CSS_MATHFN_MAX_ARGS`
 
-`macro` | [src/css_box.c:789](../../src/css_box.c#L789)
+`macro` | [src/css_box.c:818](../../src/css_box.c#L818)
 
 ```c
 #define CSS_MATHFN_MAX_ARGS
@@ -800,7 +853,7 @@ bare-number side; / requires a bare-number, non-zero divisor. A bare-number
 
 Max arguments of one min()/max() call (clamp() takes exactly three).
 
-More fail the declaration (anti-DoS; the whole value already fits one CSS_TOK_MAX token).
+More fail the declaration (anti-DoS; the whole value already fits one CSS_VAL_TOK_MAX token).
 
 ---
 
@@ -808,7 +861,7 @@ More fail the declaration (anti-DoS; the whole value already fits one CSS_TOK_MA
 
 ### `AUTO_REJECT`
 
-`macro` | [src/css_box.c:1326](../../src/css_box.c#L1326)
+`macro` | [src/css_box.c:1370](../../src/css_box.c#L1370)
 
 ```c
 #define AUTO_REJECT
@@ -831,7 +884,7 @@ before) left the 200px in place. 90 declarations in the measured corpus.
 
 ### `AUTO_VALUE`
 
-`macro` | [src/css_box.c:1327](../../src/css_box.c#L1327)
+`macro` | [src/css_box.c:1371](../../src/css_box.c#L1371)
 
 ```c
 #define AUTO_VALUE
@@ -845,7 +898,7 @@ before) left the 200px in place. 90 declarations in the measured corpus.
 
 ### `AUTO_RESET`
 
-`macro` | [src/css_box.c:1328](../../src/css_box.c#L1328)
+`macro` | [src/css_box.c:1372](../../src/css_box.c#L1372)
 
 ```c
 #define AUTO_RESET
@@ -859,7 +912,7 @@ before) left the 200px in place. 90 declarations in the measured corpus.
 
 ### `AUTO_RESET_NONE`
 
-`macro` | [src/css_box.c:1332](../../src/css_box.c#L1332)
+`macro` | [src/css_box.c:1376](../../src/css_box.c#L1376)
 
 ```c
 #define AUTO_RESET_NONE
@@ -869,6 +922,6 @@ max-width/max-height take `none`, not `auto`, as their "no constraint" initial v
 
 Same reset semantics, different spelling -- kept a distinct mode so `width:none`, which is not valid CSS, still fails closed.
 
-*Calls:* [`cb_emit_len`](include.css_box.h.md#cb_emit_len), [`cb_lp_can_be_nonneg`](include.css_box.h.md#cb_lp_can_be_nonneg), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_span_eq`](include.css_select.h.md#csel_span_eq), [`cb_interp_lp`](#cb_interp_lp), [`cb_value_em_milli`](#cb_value_em_milli)
+*Calls:* [`cb_emit_len`](include.css_box.h.md#cb_emit_len), [`cb_lp_can_be_nonneg`](include.css_box.h.md#cb_lp_can_be_nonneg), [`cb_value_lh_milli`](include.css_box.h.md#cb_value_lh_milli), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_span_eq`](include.css_select.h.md#csel_span_eq), [`cb_interp_lp`](#cb_interp_lp), [`cb_value_em_milli`](#cb_value_em_milli)
 
 ---

@@ -1,12 +1,12 @@
 # `include/request_policy.h`
 
-> Source: [include/request_policy.h:1](../../include/request_policy.h#L1) | language `h` | coverage 54.5% | [API index](../index.md)
+> Source: [include/request_policy.h:1](../../include/request_policy.h#L1) | language `h` | coverage 66.7% | [API index](../index.md)
 
 ## Contents
 
 - **Enums:** [`rp_decision`](#rp_decision)
-- **Functions:** [`rp_host_of`](#rp_host_of), [`rp_site_of`](#rp_site_of), [`rp_same_site`](#rp_same_site), [`rp_sanitize_request_headers`](#rp_sanitize_request_headers), [`rp_headers_have`](#rp_headers_have)
-- **Macros:** [`RP_HDR_MAX_COUNT`](#rp_hdr_max_count), [`RP_HDR_MAX_BYTES`](#rp_hdr_max_bytes), [`RP_HDR_NAME_MAX`](#rp_hdr_name_max), [`RP_HDR_VALUE_MAX`](#rp_hdr_value_max)
+- **Functions:** [`rp_host_of`](#rp_host_of), [`rp_site_of`](#rp_site_of), [`rp_same_site`](#rp_same_site), [`rp_sanitize_request_headers`](#rp_sanitize_request_headers), [`rp_headers_drop`](#rp_headers_drop), [`rp_method_ok`](#rp_method_ok), [`rp_redirect_to_get`](#rp_redirect_to_get), [`rp_headers_have`](#rp_headers_have)
+- **Macros:** [`RP_HDR_MAX_COUNT`](#rp_hdr_max_count), [`RP_HDR_MAX_BYTES`](#rp_hdr_max_bytes), [`RP_HDR_NAME_MAX`](#rp_hdr_name_max), [`RP_HDR_VALUE_MAX`](#rp_hdr_value_max), [`RP_METHOD_MAX`](#rp_method_max)
 
 ## Enums
 
@@ -101,7 +101,7 @@ int rp_same_site(const char *top_level_url, const char *request_url);
 
 **Returns:** `int`
 
-*Called by:* [`rqm_site_of`](src.req_meta.c.md#rqm_site_of)
+*Called by:* [`rqm_site_of`](src.req_meta.c.md#rqm_site_of), [`wr_question`](src.web_request.c.md#wr_question)
 
 ---
 
@@ -115,7 +115,7 @@ int rp_same_site(const char *top_level_url, const char *request_url);
 int rp_sanitize_request_headers(const char *raw, char *out, size_t cap);
 ```
 
-Filters the page-supplied header block `raw` ("Name: value" lines separated by '\n') into `out` (same format, '\n'-terminated lines, NUL-terminated) keeping ONLY headers a page may set: well-formed token name and a value free of control bytes, within the count/size caps, and not on the forbidden list (identity and framing headers the browser owns: Host, Cookie, Referer, User-Agent, Accept-Language, Accept-Encoding, Connection, Content-Length, Transfer-Encoding, TE, Upgrade, Expect, Date, DNT, Via, Origin, Sec-*, Proxy-*, X-HTTP-Method*, Access-Control-Request-*).
+Filters the page-supplied header block `raw` ("Name: value" lines separated by '\n') into [`out`](src.web_request.c.md#out) (same format, '\n'-terminated lines, NUL-terminated) keeping ONLY headers a page may set: well-formed token name and a value free of control bytes, within the count/size caps, and not on the forbidden list (identity and framing headers the browser owns: Host, Cookie, Referer, User-Agent, Accept-Language, Accept-Encoding, Connection, Content-Length, Transfer-Encoding, TE, Upgrade, Expect, Date, DNT, Via, Origin, Sec-*, Proxy-*, X-HTTP-Method*, Access-Control-Request-*).
 
 A repeated name keeps its first occurrence. Pure; fail-closed (anything doubtful is dropped, never rewritten). Returns the number of headers kept, or -1 on NULL/zero-capacity arguments.
 
@@ -131,11 +131,79 @@ A repeated name keeps its first occurrence. Pure; fail-closed (anything doubtful
 
 ---
 
+<a id="rp_headers_drop"></a>
+
+### `rp_headers_drop`
+
+`function` | [include/request_policy.h:60](../../include/request_policy.h#L60)
+
+```c
+void rp_headers_drop(char *lines, const char *name);
+```
+
+Removes every line of the sanitized block `lines` whose name is `name` (lowercase), in place.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `lines` | `char *` |  |  |
+| `name` | `char *` |  |  |
+
+---
+
+<a id="rp_method_ok"></a>
+
+### `rp_method_ok`
+
+`function` | [include/request_policy.h:65](../../include/request_policy.h#L65)
+
+```c
+int rp_method_ok(const char *m);
+```
+
+1 when m is a method a page may ask for: an HTTP token of at most RP_METHOD_MAX bytes that is not * CONNECT, TRACE or TRACK (Fetch 2.2.1). define RP_METHOD_MAX 32
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `m` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`sf_request_navigable`](src.secure_fetch.c.md#sf_request_navigable)
+
+---
+
+<a id="rp_redirect_to_get"></a>
+
+### `rp_redirect_to_get`
+
+`function` | [include/request_policy.h:69](../../include/request_policy.h#L69)
+
+```c
+int rp_redirect_to_get(long code, const char *method);
+```
+
+1 when a redirect with status code answers method by GET without a body (Fetch 4.4 step 12): 303 for anything but GET/HEAD, 301 and 302 for POST.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `code` | `long` |  |  |
+| `method` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="rp_headers_have"></a>
 
 ### `rp_headers_have`
 
-`function` `inline` `static` | [include/request_policy.h:61](../../include/request_policy.h#L61)
+`function` `inline` `static` | [include/request_policy.h:73](../../include/request_policy.h#L73)
 
 ```c
 static inline int rp_headers_have(const char *lines, const char *name)
@@ -207,5 +275,19 @@ Inline so secure_fetch can ask it without linking the policy module.
 ```c
 #define RP_HDR_VALUE_MAX
 ```
+
+---
+
+<a id="rp_method_max"></a>
+
+### `RP_METHOD_MAX`
+
+`macro` | [include/request_policy.h:64](../../include/request_policy.h#L64)
+
+```c
+#define RP_METHOD_MAX
+```
+
+1 when m is a method a page may ask for: an HTTP token of at most RP_METHOD_MAX bytes that is not CONNECT, TRACE or TRACK (Fetch 2.2.1).
 
 ---

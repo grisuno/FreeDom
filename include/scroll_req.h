@@ -41,7 +41,8 @@ typedef struct srq_req {
     double y;              /* SRQ_TO: absolute; SRQ_BY: delta */
     double margin_top;     /* the target's computed scroll-margin-top/bottom, px */
     double margin_bottom;
-    size_t n, nsub;        /* SRQ_ELEMENT: handles that follow (anc_collect shape) */
+    size_t n, nsub;        /* SRQ_ELEMENT: handles that follow (anc_collect shape). Any other kind: n/2
+                            * (node, scrollTop) pairs of scroll containers inside the page */
 } srq_req;
 
 typedef struct srq_view {
@@ -58,8 +59,8 @@ typedef struct srq_view {
 void srq_encode(const srq_req *r, int32_t out[SRQ_WIRE_N]);
 
 /* Reads a record written by srq_encode, validating EVERY field: enums in range, |coords|
- * <= SRQ_MAX_COORD, n <= max_handles, nsub <= n, handles only (and always) for
- * SRQ_ELEMENT. Returns 0 on success, -1 otherwise (*out is then SRQ_NONE when out is not
+ * <= SRQ_MAX_COORD, n <= max_handles, nsub <= n, handles always for SRQ_ELEMENT and whole pairs
+ * for the rest. Returns 0 on success, -1 otherwise (*out is then SRQ_NONE when out is not
  * NULL). A record of kind SRQ_NONE with every other field 0 is valid. */
 int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out);
 

@@ -24,7 +24,6 @@ flowchart LR
     n_src_req_meta_c__rqm_origin(["rqm_origin"])
     n_src_req_meta_c__rqm_mode(["rqm_mode"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_request_policy_h__rp_same_site["request_policy.rp_same_site"]
     n_src_req_meta_c__rqm_site_of --> n_src_req_meta_c__rqm_origin_of
     n_src_req_meta_c__rqm_referer_policy --> n_src_req_meta_c__rqm_origin_of
@@ -34,10 +33,7 @@ flowchart LR
     n_src_req_meta_c__rqm_origin --> n_src_req_meta_c__rqm_origin_of
     n_src_req_meta_c__rqm_origin --> n_src_req_meta_c__rqm_site_of
     n_src_req_meta_c__rqm_origin_of -.-> n_src_wamr_glue_c__memcpy
-    n_src_req_meta_c__rqm_site_of -.-> n_gui_bui_tabs_c__strcmp
     n_src_req_meta_c__rqm_site_of -.-> n_include_request_policy_h__rp_same_site
-    n_src_req_meta_c__rqm_referer_policy -.-> n_gui_bui_tabs_c__strcmp
-    n_src_req_meta_c__rqm_origin -.-> n_gui_bui_tabs_c__strcmp
     n_src_req_meta_c__rqm_origin -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -226,7 +222,7 @@ rqm_site rqm_site_of(const char *initiator, const char *target)
 
 **Returns:** `rqm_site`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`rp_same_site`](include.request_policy.h.md#rp_same_site), [`rqm_origin_of`](#rqm_origin_of)
+*Calls:* [`rp_same_site`](include.request_policy.h.md#rp_same_site), [`rqm_origin_of`](#rqm_origin_of)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_req_meta.c.md#llvmfuzzertestoneinput), [`rqm_origin`](#rqm_origin)
 
@@ -279,7 +275,7 @@ rqm_referer under the initiator's policy (8.3), capped by the doctrine: across o
 
 > **Inherited:** Documentation from [`rqm_referer_policy`](#rqm_referer_policy) (include/req_meta.h:51).
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`rqm_origin_of`](#rqm_origin_of)
+*Calls:* [`rqm_origin_of`](#rqm_origin_of)
 
 *Called by:* [`rqm_referer`](#rqm_referer)
 
@@ -412,7 +408,7 @@ Origin header for a request: 1 = written ("null" when it must be sent but may no
 
 > **Inherited:** Documentation from [`rqm_origin`](#rqm_origin) (include/req_meta.h:62).
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`rqm_mode`](#rqm_mode), [`rqm_origin_of`](#rqm_origin_of), [`rqm_site_of`](#rqm_site_of), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`rqm_mode`](#rqm_mode), [`rqm_origin_of`](#rqm_origin_of), [`rqm_site_of`](#rqm_site_of), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

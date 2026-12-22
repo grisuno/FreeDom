@@ -149,6 +149,10 @@ que ocupa en el eje principal (`kid->w` es la caja de margen; la caja de borde s
   `[1, ncols]`; si el span no cabe en las columnas restantes de la fila, el ítem **salta a la fila
   siguiente** (auto-placement CSS). Escribe fila y columna inicial por ítem. `nitems == 0` → `FX_OK`;
   `ncols == 0`, `nitems > FX_MAX_ITEMS` o punteros de salida NULL → error (falla cerrado).
+- Un ítem automático busca fila libre hasta `FX_MAX_ITEMS`, **no hasta `nitems`** (tanda 149): un ítem
+  con `grid-area: 1/1/span 4/span 4` ocupa más filas que ítems hay, y parar en `nitems` devolvía error;
+  la rejilla entera caía a flujo plano y un `<svg>` salía como su código fuente (selfawaresoup.com). Ese
+  flujo de reserva usa ahora `flow_nested_block`: un reemplazado nunca se pinta como texto.
 
 ### `fx_auto_min_size` (2026-08-11)
 

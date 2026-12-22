@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><title>Selecting text</title><style>
+body{font:16px/1.5 sans-serif;margin:20px}
+.cols{display:flex;gap:30px}.cols>div{flex:1}
+nav{user-select:none;color:#666}
+pre{background:#eee;padding:8px}
+#out{color:#060;white-space:pre-wrap}
+</style></head><body>
+<h1>Selecting text</h1>
+<nav>This bar cannot be selected.</nav>
+<div class="cols"><div><p>The quick <b>brown</b> fox jumps over the lazy dog, a sentence long enough to wrap in its own column.</p><p>A second paragraph, after a gap.</p></div>
+<div><p>The side column has its own text, which a drag in the first one never takes.</p></div></div>
+<pre>if (ready) {
+    start();
+	if (tab)	stop();
+}</pre>
+<p id="out">nothing selected</p>
+<script>document.addEventListener('selectionchange',function(){ document.getElementById('out').textContent='page sees: ['+getSelection()+']'; });</script>
+</body></html>

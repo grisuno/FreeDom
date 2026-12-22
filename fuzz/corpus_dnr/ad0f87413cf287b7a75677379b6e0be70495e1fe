@@ -1,3 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||a.dstest^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"n":{"urlFilter":"|https://a.tnst/","resourceTct":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
-ht[{"id":1,[{":{"type":"|https://a.test/","res:["maiÿ_frame"]}},{"id":4,"action":{"type":"redirect","rediretest/p
-

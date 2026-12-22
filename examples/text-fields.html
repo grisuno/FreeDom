@@ -1,0 +1,20 @@
+<!doctype html>
+<title>Text fields</title>
+<style>input,textarea{display:block;margin:6px 0} #long{width:220px}</style>
+<p id="s">-</p>
+<input id="one" value="select one word here">
+<input id="long" value="a long value that does not fit in its small box at all, ever">
+<input id="pw" type="password" value="secret">
+<input id="ro" readonly value="read only text">
+<input id="di" disabled value="disabled">
+<textarea id="ta" cols="30" rows="4">First line of the text area that wraps to a second row.
+Third</textarea>
+<script>
+document.addEventListener('selectionchange', show);
+document.addEventListener('input', show);
+function show() {
+  var e = document.activeElement;
+  if (e && e.value !== undefined)
+    document.getElementById('s').textContent = e.id + ' ' + e.selectionStart + '-' + e.selectionEnd + ' ' + JSON.stringify(e.value.slice(e.selectionStart, e.selectionEnd)) + ' len ' + e.value.length;
+}
+</script>

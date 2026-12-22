@@ -33,6 +33,14 @@ repl_edges replaced_edges(const rd_doc *doc, const rd_block *b, double cb_w) {
     return e;
 }
 
+/* Whether b is the root of the out-of-flow subtree doc lays out: the column it is given already is its
+ * percentage of the containing block, as a flex item's is. */
+int repl_is_oof_root(const rd_doc *doc, const rd_block *b) {
+    if (doc == NULL || doc->oof_view_root <= 0 || doc->float_view || b->node_id == DOM_NODE_NONE) return 0;
+    const pv_box_def *d = rd_box_at(doc, (size_t)doc->oof_view_root - 1);
+    return d != NULL && d->node_id == b->node_id;
+}
+
 double repl_avail(const rd_doc *doc, const rd_block *b, const repl_edges *e, double content_w, int flexed) {
     double used = content_w - repl_edges_x(e);
     if (b->box_w_pct <= 0) return used < 1.0 ? 1.0 : used;
@@ -150,7 +158,7 @@ static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
     /* A shape nobody gave a `fill` is black (SVG 2 13.3), whatever the text colour around it:
      * an icon follows the text only by saying `currentColor`, in the markup or in CSS (the
      * worker writes a CSS fill into the markup). */
-    if (sv_parse_ex(blk->text, strlen(blk->text), img, 0x000000) == SV_OK)
+    if (sv_parse_box(blk->text, strlen(blk->text), img, 0x000000, dw, dh) == SV_OK)
         svp_draw(cr, img, dx, dy, dw, dh, cur);
     free(img);
 }

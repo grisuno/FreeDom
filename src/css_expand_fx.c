@@ -18,7 +18,7 @@ static int box_shadow_layer(const char *val, size_t len, int out[6]) {
     buf[len] = '\0';
     int lens[4], nlen = 0, color = CC_COLOR_CURRENT, have_color = 0, inset = 0;
     const char *p = buf;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     while (next_ws_token(&p, tok, sizeof tok)) {
         if (csel_ci_eq(tok, "inset")) { inset = 1; continue; }
         int px;
@@ -143,7 +143,7 @@ int expand_flex(const char *val, css_decl *dst, int cap) {
         int g = 0, sh = 0, ba = 0, have_g = 0, have_sh = 0, have_ba = 0;
         const char *p = val;
         int ntok = 0;
-        char tok[CSS_TOK_MAX];
+        char tok[CSS_VAL_TOK_MAX];
         while (ntok < 4 && next_ws_token(&p, tok, sizeof tok)) {
             ++ntok;
             double num;
@@ -270,7 +270,7 @@ int interp_grid_flow(const char *v) {
     while (*p != '\0') {
         while (*p == ' ' || *p == '\t') ++p;
         if (*p == '\0') break;
-        char tok[CSS_TOK_MAX];
+        char tok[CSS_VAL_TOK_MAX];
         size_t k = 0;
         while (*p != '\0' && *p != ' ' && *p != '\t' && k + 1 < sizeof tok) tok[k++] = *p++;
         tok[k] = '\0';
@@ -527,7 +527,7 @@ static int parse_angle_deg(const char *s, int *out) {
  * y' = b*x + d*y + f, the layout expand_transform's matrix() branch
  * decomposes. Pure arithmetic, no allocation, no I/O.
  */
-static void tr_mul(double out[6], const double l[6], const double r[6]) {
+void tr_mul(double out[6], const double l[6], const double r[6]) {
     double a = l[0] * r[0] + l[2] * r[1];
     double b = l[1] * r[0] + l[3] * r[1];
     double c = l[0] * r[2] + l[2] * r[3];
@@ -547,7 +547,7 @@ static void tr_mul(double out[6], const double l[6], const double r[6]) {
  * and documented as such in expand_transform_list. Returns 0 when singular
  * (zero first column or zero determinant): the caller falls back or fails.
  */
-static int tr_decompose(const double m[6], int *tx, int *ty, int *rot,
+int tr_decompose(const double m[6], int *tx, int *ty, int *rot,
                         int *sx, int *sy, int *skx) {
     double r11 = hypot(m[0], m[1]);
     double det = m[0] * m[3] - m[1] * m[2];
@@ -573,7 +573,7 @@ static int tr_decompose(const double m[6], int *tx, int *ty, int *rot,
 static int parse_numlist(const char *p, size_t argn, double *m6, int count) {
     size_t k = 0;
     for (int arg = 0; arg < count; ++arg) {
-        char tok[CSS_TOK_MAX];
+        char tok[CSS_VAL_TOK_MAX];
         size_t stop = argn;
         for (size_t q = k; q < argn; ++q) {
             if (p[q] == ',') { stop = q; break; }
@@ -685,7 +685,7 @@ static int expand_transform_list(const char *val, css_decl *dst, int cap) {
         size_t argn = (size_t)(p - 1 - ab);
         double f[6] = { 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 };
         size_t starts[3], stops[3];
-        char a[CSS_TOK_MAX], b[CSS_TOK_MAX], c[CSS_TOK_MAX];
+        char a[CSS_VAL_TOK_MAX], b[CSS_VAL_TOK_MAX], c[CSS_VAL_TOK_MAX];
         /* 3D functions whose projection onto the z=0 plane under the identity
          * camera is exactly a 2D function (Transforms 2 section 12): rotateZ is
          * rotate, scale3d drops its z factor, rotate3d about the z axis is rotate,
@@ -803,7 +803,16 @@ static int expand_transform_list(const char *val, css_decl *dst, int cap) {
                 return 0;
             int deg;
             if (!parse_angle_deg(a, &deg)) return 0;
-            if (deg != 0) return 0;   /* edge-on tilt: no 2D form, fail closed */
+            /* Without perspective a tilt projects onto the page as a scale of the other axis
+             * (Transforms 2 section 12). Past 90 degrees the back faces the viewer: its mirror
+             * image needs backface-visibility and preserve-3d, so it stays the identity, which
+             * still replaces a weaker rule's transform. */
+            double face = cos((double)deg * pi / 180.0);
+            if (deg != 0 && face > -1e-6) {
+                f[name[6] == 'x' ? 3 : 0] = (face < 1e-6) ? 0.0 : face;
+                spec |= (name[6] == 'x') ? SPEC_SY : SPEC_SX;
+                any2d = 1;
+            }
             seenz = 1;
         } else if (strcmp(name, "scalex") == 0 || strcmp(name, "scaley") == 0) {
             if (split_top_args(ab, argn, starts, stops, 3) != 1) return 0;
@@ -968,27 +977,10 @@ static int expand_transform_list(const char *val, css_decl *dst, int cap) {
  * rect, same documented limit as M1.2 translate. "none" is not special-cased
  * -- it simply fails every function-name match below and emits nothing, same
  * net effect (unset). */
-int expand_transform(const char *val, css_decl *dst, int cap) {
+int expand_transform_functions(const char *val, css_decl *dst, int cap) {
     if (cap < 2) return 0;
     const char *p = val;
     while (*p == ' ' || *p == '\t') ++p;
-
-    /* `transform: none` is the initial value and, on a page, a RESET -- it is how a
-     * rule cancels a transform a lower-specificity rule applied. Dropping it left
-     * the transform in place, which is the opposite of what the author wrote. It
-     * emits the identity explicitly rather than returning 0, so it claims the
-     * cascade slots instead of yielding them. */
-    if (csel_ci_eq(p, "none")) {
-        dst[0].prop = P_TRANSFORM_TX; dst[0].ival = 0;
-        dst[1].prop = P_TRANSFORM_TY; dst[1].ival = 0;
-        int k = 2;
-        if (k < cap) { dst[k].prop = P_TRANSFORM_SX;  dst[k].ival = 100; ++k; }
-        if (k < cap) { dst[k].prop = P_TRANSFORM_SY;  dst[k].ival = 100; ++k; }
-        if (k < cap) { dst[k].prop = P_TRANSFORM_ROTATE; dst[k].ival = 0; ++k; }
-        if (k < cap) { dst[k].prop = P_TRANSFORM_SKX;    dst[k].ival = 0; ++k; }
-        if (k < cap) { dst[k].prop = P_TRANSFORM_SKY;    dst[k].ival = 0; ++k; }
-        return k;
-    }
 
     enum { TR_X, TR_Y, TR_BOTH, TR_3D, TR_Z, SC_X, SC_Y, SC_BOTH, ROTATE,
            SK_X, SK_Y, SK_BOTH, MATRIX, RX, RY } kind;
@@ -1063,7 +1055,7 @@ int expand_transform(const char *val, css_decl *dst, int cap) {
     }
     int has_second = comma < argn;
 
-    char a[CSS_TOK_MAX], b[CSS_TOK_MAX];
+    char a[CSS_VAL_TOK_MAX], b[CSS_VAL_TOK_MAX];
     if (copy_trim(p, 0, comma, a, sizeof a) == (size_t)-1 || a[0] == '\0') return 0;
     if (has_second &&
         (copy_trim(p, comma + 1, argn, b, sizeof b) == (size_t)-1 || b[0] == '\0'))
@@ -1187,7 +1179,7 @@ static int origin_component(const char *tok, int axis, int *out) {
  * Emits both percent slots; unset downstream means the CSS default 50% 50%. */
 int expand_transform_origin(const char *val, css_decl *dst, int cap) {
     if (cap < 2) return 0;
-    char a[CSS_TOK_MAX], b[CSS_TOK_MAX], extra[CSS_TOK_MAX];
+    char a[CSS_VAL_TOK_MAX], b[CSS_VAL_TOK_MAX], extra[CSS_VAL_TOK_MAX];
     const char *p = val;
     if (!next_ws_token(&p, a, sizeof a)) return 0;
     int has_b = next_ws_token(&p, b, sizeof b);
@@ -1218,7 +1210,7 @@ int expand_transform_origin(const char *val, css_decl *dst, int cap) {
  * `<row> <col>` (row feeds row-gap, col feeds gap). column-gap stays a
  * single-value longhand in the dispatch below. */
 int expand_gap(const char *val, css_decl *dst, int cap) {
-    char a[CSS_TOK_MAX], b[CSS_TOK_MAX], extra[CSS_TOK_MAX];
+    char a[CSS_VAL_TOK_MAX], b[CSS_VAL_TOK_MAX], extra[CSS_VAL_TOK_MAX];
     const char *p = val;
     if (!next_ws_token(&p, a, sizeof a)) return 0;
     int has_b = next_ws_token(&p, b, sizeof b);
@@ -1243,7 +1235,7 @@ int expand_gap(const char *val, css_decl *dst, int cap) {
  * feeds justify-content (its own keyword set); place-self's feeds justify-self.
  * An uninterpretable token drops the whole shorthand (fail closed). */
 int expand_place(const char *prop, const char *val, css_decl *dst, int cap) {
-    char a[CSS_TOK_MAX], b[CSS_TOK_MAX], extra[CSS_TOK_MAX];
+    char a[CSS_VAL_TOK_MAX], b[CSS_VAL_TOK_MAX], extra[CSS_VAL_TOK_MAX];
     const char *p = val;
     if (!next_ws_token(&p, a, sizeof a)) return 0;
     int has_b = next_ws_token(&p, b, sizeof b);
@@ -1494,7 +1486,7 @@ int expand_font(const char *val, css_decl *dst, int cap,
                        char (*contenttab)[CSS_URL_MAX], size_t *ncontent,
                        size_t contentcap) {
     const char *p = val;
-    char tok[CSS_TOK_MAX];
+    char tok[CSS_VAL_TOK_MAX];
     int style = 0, weight = CSS_WEIGHT_NORMAL, variant = -1;
 
     if (css_wide_keyword(val)) {
@@ -1527,7 +1519,7 @@ int expand_font(const char *val, css_decl *dst, int cap,
     }
 
     if (!next_ws_token(&p, tok, sizeof tok)) return 0;
-    int line = CSS_LINE_NORMAL;
+    int line = CSS_LINE_NORMAL, line_len = 0;
     char *slash = strchr(tok, '/');
     if (slash != NULL) *slash = '\0';
     int size_abs;
@@ -1536,6 +1528,7 @@ int expand_font(const char *val, css_decl *dst, int cap,
     if (slash != NULL) {
         line = interp_lineheight(slash + 1);
         if (line == -1) return 0;   /* a present but invalid line-height: all invalid */
+        line_len = cb_lineheight_is_length(slash + 1, line);
     }
 
     while (*p == ' ' || *p == '\t') ++p;
@@ -1549,7 +1542,7 @@ int expand_font(const char *val, css_decl *dst, int cap,
     if (variant >= 0) { dst[n].prop = P_FONT_VARIANT; dst[n].ival = variant; ++n; }
     dst[n].prop = P_FONTSIZE; dst[n].ival = size;     ++n;
     dst[n].prop = P_FONTABS;  dst[n].ival = size_abs; ++n;
-    if (line != 0)    { dst[n].prop = P_LINEHEIGHT;   dst[n].ival = line;    ++n; }
+    if (line != 0)    { dst[n].prop = P_LINEHEIGHT;   dst[n].ival = line;    dst[n].emil = line_len; ++n; }
     if (fam > 0)      { dst[n].prop = P_FONTFAMILY;   dst[n].ival = fam;     ++n; }
     /* The shorthand's first family name rides along for @font-face matching,
      * like the longhand's companion (spec/webfont.md). No room left degrades

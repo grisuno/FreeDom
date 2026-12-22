@@ -1,10 +1,10 @@
 # `include/box_tree.h`
 
-> Source: [include/box_tree.h:1](../../include/box_tree.h#L1) | language `h` | coverage 43.2% | [API index](../index.md)
+> Source: [include/box_tree.h:1](../../include/box_tree.h#L1) | language `h` | coverage 43.6% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`bt_node`](#bt_node), [`bt_positioned`](#bt_positioned)
+- **Structs:** [`bt_size`](#bt_size), [`bt_node`](#bt_node), [`bt_positioned`](#bt_positioned)
 - **Enums:** [`bt_status`](#bt_status)
 - **Type Aliases:** [`display`](#display), [`box_index`](#box_index)
 - **Functions:** [`closed`](#closed), [`node`](#node), [`bt_abs_auto_shift`](#bt_abs_auto_shift), [`bt_position_of`](#bt_position_of), [`flow`](#flow), [`bottom`](#bottom), [`placed`](#placed), [`bt_box_hidden`](#bt_box_hidden), [`bt_in_subtree`](#bt_in_subtree), [`bt_oof_anchor`](#bt_oof_anchor), [`bt_oof_root`](#bt_oof_root), [`bt_fixed_pinned`](#bt_fixed_pinned), [`insets`](#insets), [`bt_containing_block`](#bt_containing_block), [`bt_defer_roots`](#bt_defer_roots)
@@ -15,6 +15,10 @@
 ```mermaid
 classDiagram
     direction LR
+    class bt_size
+    <<struct>> bt_size
+    class bt_size_set
+    <<type_alias>> bt_size_set
     class display
     <<type_alias>> display
     class bt_node
@@ -29,30 +33,45 @@ classDiagram
     <<enum>> bt_status
 ```
 
-## Call Graph
+## Structs
 
-Solid arrows stay in this module, dashed arrows leave it.
+<a id="bt_size"></a>
 
-```mermaid
-flowchart LR
-    n_include_box_tree_h__BT_MAUTO_RIGHT(["BT_MAUTO_RIGHT"])
-    n_gui_bui_boxes_c__children["bui_boxes.children"]
-    n_gui_bui_boxes_c__columns["bui_boxes.columns"]
-    n_include_box_style_h__bx_edges_left["box_style.bx_edges.left"]
-    n_src_mse_player_c__track["mse_player.track"]
-    n_include_box_tree_h__BT_MAUTO_RIGHT -.-> n_gui_bui_boxes_c__children
-    n_include_box_tree_h__BT_MAUTO_RIGHT -.-> n_gui_bui_boxes_c__columns
-    n_include_box_tree_h__BT_MAUTO_RIGHT -.-> n_include_box_style_h__bx_edges_left
-    n_include_box_tree_h__BT_MAUTO_RIGHT -.-> n_src_mse_player_c__track
+### `bt_size`
+
+`struct` | [include/box_tree.h:68](../../include/box_tree.h#L68)
+
+```c
+typedef struct bt_size
 ```
 
-## Structs
+A declared outer size of a grid item: px plus per mille of its grid area.
+
+**Members**
+
+| Member | Kind | Summary |
+|---|---|---|
+| [`set`](#bt_size-set) | type_alias | A declared outer size of a grid item: px plus per mille of its grid area. |
+
+<a id="bt_size-set"></a>
+
+#### `bt_size.set`
+
+`type_alias` | [include/box_tree.h:68](../../include/box_tree.h#L68)
+
+```c
+typedef struct bt_size { int set;
+```
+
+A declared outer size of a grid item: px plus per mille of its grid area.
+
+---
 
 <a id="bt_node"></a>
 
 ### `bt_node`
 
-`struct` | [include/box_tree.h:67](../../include/box_tree.h#L67)
+`struct` | [include/box_tree.h:74](../../include/box_tree.h#L74)
 
 ```c
 typedef struct bt_node
@@ -69,7 +88,7 @@ typedef struct bt_node
 
 #### `bt_node.one`
 
-`method` | [include/box_tree.h:101](../../include/box_tree.h#L101)
+`method` | [include/box_tree.h:112](../../include/box_tree.h#L112)
 
 ```c
 * of forcing them all onto one (flex-wrap);
@@ -87,7 +106,7 @@ typedef struct bt_node
 
 #### `bt_node.line`
 
-`method` | [include/box_tree.h:122](../../include/box_tree.h#L122)
+`method` | [include/box_tree.h:133](../../include/box_tree.h#L133)
 
 ```c
 * its line (already resolved from align-self / the * container's align-items by the caller). */ /* this node as a grid item of its GRID parent (2026-07-11): columns it spans * (grid-column: span N);
@@ -107,7 +126,7 @@ typedef struct bt_node
 
 ### `bt_positioned`
 
-`struct` | [include/box_tree.h:153](../../include/box_tree.h#L153)
+`struct` | [include/box_tree.h:167](../../include/box_tree.h#L167)
 
 ```c
 typedef struct bt_positioned
@@ -125,7 +144,7 @@ The GUI paints the in-flow rc_layout.rows first, then the bt_positioned list in 
 
 ### `bt_status`
 
-`enum` | [include/box_tree.h:160](../../include/box_tree.h#L160)
+`enum` | [include/box_tree.h:174](../../include/box_tree.h#L174)
 
 ```c
 typedef enum bt_status
@@ -139,15 +158,11 @@ typedef enum bt_status
 
 ### `display`
 
-`type_alias` | [include/box_tree.h:66](../../include/box_tree.h#L66)
+`type_alias` | [include/box_tree.h:73](../../include/box_tree.h#L73)
 
 ```c
 typedef struct bt_node { bx_display display;
 ```
-
-Cross-axis alignment of a node as a flex item of its FLEX parent (bt_node.align).
-
-0 (the zero-init default) is START, matching the layout's behaviour before this field existed: every existing caller that never sets it keeps its exact geometry. STRETCH is v1-approximated as START (the engine has no mechanism to force a leaf's * content to grow to fill the line -- see spec/box_engine.md). #define BT_ALIGN_START   0 #define BT_ALIGN_CENTER  1 #define BT_ALIGN_END     2 #define BT_ALIGN_STRETCH 3 /* bt_node.mauto bits (same values as page_view's PV_MAUTO_*). define BT_MAUTO_LEFT  1 define BT_MAUTO_RIGHT 2
 
 ---
 
@@ -155,7 +170,7 @@ Cross-axis alignment of a node as a flex item of its FLEX parent (bt_node.align)
 
 ### `box_index`
 
-`type_alias` | [include/box_tree.h:153](../../include/box_tree.h#L153)
+`type_alias` | [include/box_tree.h:167](../../include/box_tree.h#L167)
 
 ```c
 typedef struct bt_positioned { size_t box_index;
@@ -187,7 +202,7 @@ The GUI paints the in-flow rc_layout.rows first, then the bt_positioned list in 
 
 ### `node`
 
-`function` | [include/box_tree.h:169](../../include/box_tree.h#L169)
+`function` | [include/box_tree.h:183](../../include/box_tree.h#L183)
 
 ```c
 * node (x/y parent-relative, w/h border-box). display:none nodes get a zero rect and * take no space. The caller composes absolute coordinates by accumulating parent * origins. */ bt_status bt_layout(
@@ -208,7 +223,7 @@ The GUI paints the in-flow rc_layout.rows first, then the bt_positioned list in 
 
 ### `bt_abs_auto_shift`
 
-`function` | [include/box_tree.h:209](../../include/box_tree.h#L209)
+`function` | [include/box_tree.h:223](../../include/box_tree.h#L223)
 
 ```c
 double bt_abs_auto_shift(double avail, double size, int horizontal);
@@ -234,7 +249,7 @@ Along the inline axis (horizontal) an overflowing box keeps its start edge; alon
 
 ### `bt_position_of`
 
-`function` | [include/box_tree.h:214](../../include/box_tree.h#L214)
+`function` | [include/box_tree.h:228](../../include/box_tree.h#L228)
 
 ```c
 int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const double *box_w, const double *box_h, const double *static_x, const double *static_y, const char *placed, double viewport_w, double viewport_h, double *out_x, double *out_y)
@@ -271,7 +286,7 @@ Returns 0 (outputs untouched) when the box is not positioned.
 
 ### `flow`
 
-`function` | [include/box_tree.h:222](../../include/box_tree.h#L222)
+`function` | [include/box_tree.h:236](../../include/box_tree.h#L236)
 
 ```c
 * position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);
@@ -291,7 +306,7 @@ Returns 0 (outputs untouched) when the box is not positioned.
 
 ### `bottom`
 
-`function` | [include/box_tree.h:229](../../include/box_tree.h#L229)
+`function` | [include/box_tree.h:243](../../include/box_tree.h#L243)
 
 ```c
 * bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in box_x/y/w/h: * an absolutely positioned box whose containing block was never placed
@@ -305,7 +320,7 @@ Returns 0 (outputs untouched) when the box is not positioned.
 
 ### `placed`
 
-`function` | [include/box_tree.h:236](../../include/box_tree.h#L236)
+`function` | [include/box_tree.h:250](../../include/box_tree.h#L250)
 
 ```c
 * box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour). */ bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox, const do
@@ -325,7 +340,7 @@ Returns 0 (outputs untouched) when the box is not positioned.
 
 ### `bt_box_hidden`
 
-`function` | [include/box_tree.h:254](../../include/box_tree.h#L254)
+`function` | [include/box_tree.h:268](../../include/box_tree.h#L268)
 
 ```c
 int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);
@@ -351,7 +366,7 @@ The walk is bounded by nbox links and fails closed (returns 1, hidden) on NULL b
 
 ### `bt_in_subtree`
 
-`function` | [include/box_tree.h:260](../../include/box_tree.h#L260)
+`function` | [include/box_tree.h:274](../../include/box_tree.h#L274)
 
 ```c
 int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);
@@ -378,7 +393,7 @@ The walk is bounded by nbox links. An out-of-flow sub-layout owns its anchor's s
 
 ### `bt_oof_anchor`
 
-`function` | [include/box_tree.h:274](../../include/box_tree.h#L274)
+`function` | [include/box_tree.h:288](../../include/box_tree.h#L288)
 
 ```c
 int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);
@@ -404,7 +419,7 @@ Both walk the parent_id chain from `bid` (self first) looking for a box whose po
 
 ### `bt_oof_root`
 
-`function` | [include/box_tree.h:275](../../include/box_tree.h#L275)
+`function` | [include/box_tree.h:289](../../include/box_tree.h#L289)
 
 ```c
 int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);
@@ -426,7 +441,7 @@ int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);
 
 ### `bt_fixed_pinned`
 
-`function` | [include/box_tree.h:287](../../include/box_tree.h#L287)
+`function` | [include/box_tree.h:301](../../include/box_tree.h#L301)
 
 ```c
 int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);
@@ -454,7 +469,7 @@ A pinned box keeps its place in the viewport while the page scrolls, and no over
 
 ### `insets`
 
-`function` | [include/box_tree.h:291](../../include/box_tree.h#L291)
+`function` | [include/box_tree.h:305](../../include/box_tree.h#L305)
 
 ```c
 * minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may be NULL) is 1 iff both insets were * declared -- the box then stretches between the
@@ -474,13 +489,13 @@ A pinned box keeps its place in the viewport while the page scrolls, and no over
 
 ### `bt_containing_block`
 
-`function` | [include/box_tree.h:301](../../include/box_tree.h#L301)
+`function` | [include/box_tree.h:315](../../include/box_tree.h#L315)
 
 ```c
 void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const double *box_w, const double *box_h, const char *placed, double viewport_w, double viewport_h, double *cb_x, double *cb_y, double *cb_w, double *cb_h)
 ```
 
-The containing block of box i as the positioning solver resolves it: the viewport for FIXED (and for ABSOLUTE with no positioned ancestor), else the geometry of the nearest positioned ancestor -- climbing to the nearest PLACED ancestor when [`placed`](#placed) (may be NULL) says it never got a rect.
+The containing block of box i as the positioning solver resolves it: the viewport for FIXED (and for ABSOLUTE with no positioned ancestor), else the PADDING box of the nearest positioned ancestor (CSS 2.1 10.1) -- climbing to the nearest PLACED ancestor when [`placed`](#placed) (may be NULL) says it never got a rect.
 
 Any non-absolute box answers the viewport. Pure; out pointers must be non-NULL.
 
@@ -509,7 +524,7 @@ Any non-absolute box answers the viewport. Pure; out pointers must be non-NULL.
 
 ### `bt_defer_roots`
 
-`function` | [include/box_tree.h:324](../../include/box_tree.h#L324)
+`function` | [include/box_tree.h:338](../../include/box_tree.h#L338)
 
 ```c
 size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char *in_flow, int *root_of, size_t *order_of);
@@ -731,7 +746,5 @@ bt_node.mauto bits (same values as page_view's PV_MAUTO_*).
 ```c
 #define BT_MAUTO_RIGHT
 ```
-
-*Calls:* [`children`](gui.bui_boxes.c.md#children), [`columns`](gui.bui_boxes.c.md#columns), [`bx_edges.left`](include.box_style.h.md#bx_edges-left), [`track`](src.mse_player.c.md#track)
 
 ---

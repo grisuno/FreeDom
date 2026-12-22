@@ -1,6 +1,7 @@
 /* Min-content sizes of flex items and the automatic minimum they give (CSS Sizing 3 section 5,
  * Flexbox 1 section 4.5 and 9.9.1). spec/flex_layout.md. */
 #include "bui_shared.h"
+#include "grid_tracks.h"
 
 static double box_edges_x(const pv_box_def *d) {
     return box_pad_px(d->pad_l, d->pad_l_pct, 0.0) + box_pad_px(d->pad_r, d->pad_r_pct, 0.0)
@@ -31,8 +32,13 @@ static int run_compressible(const rd_block *bk) {
 static double flow_min_content_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
                                  const rd_doc *doc, size_t b0, size_t b1, int root) {
     double best = 0.0;
+    int flow = measure_flow(doc, b0, b1, root);
     for (size_t k = b0; k < b1; ) {
         const rd_block *bk = rd_at(doc, k);
+        /* Judged against the whole range: a piece that starts inside an absolute menu would take the
+         * menu's flow for its own (GitHub's "Products" was as wide as its closed panel). */
+        if (block_leaves_flow(doc, bk) &&
+            bt_oof_anchor(doc->boxes, rd_box_count(doc), bk->block_id) != flow) { ++k; continue; }
         int sized = sized_box_below(doc, bk, root);
         double v = 0.0;
         size_t e = k + 1;
@@ -53,8 +59,7 @@ static double flow_min_content_w(cairo_t *cr, const browser_window *w, const ui_
             while (e < b1 && sized_box_below(doc, rd_at(doc, e), root) < 0 &&
                    !run_compressible(rd_at(doc, e)))
                 ++e;
-            v = measure_item_w_at(cr, w, th, doc, k, e, FLEX_MIN_MEASURE_W)
-              + item_inner_inset(doc, k, e, root);
+            v = measure_inner_w(cr, w, th, doc, k, e, FLEX_MIN_MEASURE_W, root);
         }
         if (v > best) best = v;
         k = e;
@@ -66,6 +71,25 @@ static double item_min_content_w(cairo_t *cr, const browser_window *w, const ui_
                                  const rd_doc *doc, size_t b0, size_t b1, int cid, int root,
                                  int cont_box, double content_w, int depth);
 
+/* Outer min-content contribution of item [k, e) of container cid. */
+static double item_min_contribution(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                                    const rd_doc *doc, size_t k, size_t e, int cid, int bound,
+                                    double content_w, int depth) {
+    item_sides isd = item_sides_at_level(cr, w, th, doc, k, e, cid, bound, content_w);
+    double edges = isd.pl + isd.pr + isd.bl + isd.br;
+    double v = item_declared_basis(doc, &isd, 0.0);
+    if (v <= 0.0)
+        v = edges + item_min_content_w(cr, w, th, doc, k, e, cid, isd.box, bound,
+                                       content_w, depth + 1);
+    v += isd.ml + isd.mr;
+    const pv_box_def *d = (isd.box >= 0) ? rd_box_at(doc, (size_t)isd.box) : NULL;
+    v = cap_outer_w(v, d, edges, isd.ml + isd.mr);
+    if (d != NULL && d->box_min_w > 0)
+        v = bx_flex_min_clamp(v, (double)d->box_min_w, d->box_sizing == CSS_BOXS_BORDER,
+                              edges, isd.ml + isd.mr);
+    return v;
+}
+
 /* Min-content width of nested container cid holding runs [b0, b1): a single-line row needs all
  * of its items side by side, anything that can break or stack needs its widest one. An item's
  * contribution is its outer size, so its declared width counts here (Flexbox 9.9.1). */
@@ -74,22 +98,17 @@ static double cont_min_content_w(cairo_t *cr, const browser_window *w, const ui_
                                  double content_w, int depth) {
     const pv_cont_def *cd = rd_cont_at(doc, (size_t)cid);
     if (cd == NULL || depth > PV_CONT_DEPTH) return 0.0;
-    int one_line = cd->display == CSS_DISP_FLEX && !cd->wrap && !cd->anon_row && !cd->is_table
+    int one_line = cd->display == BX_DISPLAY_FLEX && !cd->wrap && !cd->anon_row && !cd->is_table
                 && cd->direction != CSS_FD_COLUMN && cd->direction != CSS_FD_COLUMN_REVERSE;
     double total = 0.0, best = 0.0;
     size_t n = 0;
+    int bound = cont_bound_box(doc, cd, b0, b1);
+    if (cd->display == BX_DISPLAY_GRID && !cd->is_table) {
+        double gw = grid_intrinsic_w(cr, w, th, doc, b0, b1, cid, bound, content_w, GTK_MIN_CONTENT, depth);
+        if (gw >= 0.0) return gw;
+    }
     for (size_t k = b0, e = b0; k < b1 && cont_next_item(doc, cid, b1, &k, &e); k = e, ++n) {
-        item_sides isd = item_sides_at_level(cr, w, th, doc, k, e, cid, cd->box_id, content_w);
-        double edges = isd.pl + isd.pr + isd.bl + isd.br;
-        double v = item_declared_basis(doc, &isd, 0.0);
-        if (v <= 0.0)
-            v = edges + item_min_content_w(cr, w, th, doc, k, e, cid, isd.box, cd->box_id,
-                                           content_w, depth + 1);
-        v += isd.ml + isd.mr;
-        const pv_box_def *d = (isd.box >= 0) ? rd_box_at(doc, (size_t)isd.box) : NULL;
-        if (d != NULL && d->box_min_w > 0)
-            v = bx_flex_min_clamp(v, (double)d->box_min_w, d->box_sizing == CSS_BOXS_BORDER,
-                                  edges, isd.ml + isd.mr);
+        double v = item_min_contribution(cr, w, th, doc, k, e, cid, bound, content_w, depth);
         total += v;
         if (v > best) best = v;
     }
@@ -134,6 +153,8 @@ double flex_item_min_main(cairo_t *cr, const browser_window *w,
      * of `flex:1`) is not a size the author specified for the content to respect. */
     double decl = item_declared_basis(doc, sd, content_w);
     double specified = (decl > 0.0) ? decl + sd->ml + sd->mr : -1.0;
+    /* A cell's width is a wish: its column is never narrower than its content (CSS 2.1 17.5.2.2). */
+    if (d != NULL && d->display == CSS_DISP_TABLE_CELL) specified = -1.0;
     /* box_min_w_set, not box_min_w > 0: `min-width:0` is a declared minimum that
      * switches the automatic one off (Flexbox 4.5) -- the idiom that lets a
      * `flex:1` column shrink beside a fixed sidebar. */
@@ -147,6 +168,103 @@ double flex_item_min_main(cairo_t *cr, const browser_window *w,
     if (author_min < 0.0 && !scroll) {
         mc = item_min_content_w(cr, w, th, doc, b0, b1, cid, sd->box, cont_box, content_w, 0)
            + sd->pl + sd->pr + sd->bl + sd->br + sd->ml + sd->mr;
+        mc = cap_outer_w(mc, d, sd->pl + sd->pr + sd->bl + sd->br, sd->ml + sd->mr);
     }
     return fx_auto_min_size(mc, specified, author_min, scroll);
+}
+
+void grid_item_cell(const rd_doc *doc, size_t b0, int cid, grid_cell *out) {
+    const rd_block *bk = rd_at(doc, b0);
+    int nested = child_cont_at_level(doc, bk, cid);
+    const pv_cont_def *ncd = (nested >= 0) ? rd_cont_at(doc, (size_t)nested) : NULL;
+    /* An item that is itself a container: bk is a run INSIDE it and carries the inner level's
+     * placement, even when the item is auto-placed; its own rides its descriptor
+     * (spec/grid_areas.md 6). */
+    if (ncd != NULL)
+        *out = (grid_cell){ ncd->item_col_start, ncd->item_col_span,
+                            ncd->item_row_start, ncd->item_row_span };
+    else
+        *out = (grid_cell){ bk->grid_col_start, bk->grid_span, bk->grid_row_start, bk->row_span };
+}
+
+void grid_flow_columns(const pv_cont_def *cd, grid_cell *cell, size_t n) {
+    if (cd->is_table || cd->grid_flow != CSS_GF_COLUMN || cd->rows <= 1) return;
+    for (size_t i = 0; i < n; ++i)
+        if (cell[i].col >= 0 || cell[i].row >= 0 || cell[i].col_span > 1 || cell[i].row_span > 1) return;
+    for (size_t i = 0; i < n; ++i) {
+        cell[i].col = (int)(i / (size_t)cd->rows);
+        cell[i].row = (int)(i % (size_t)cd->rows);
+    }
+}
+
+/* The template of container cd over ncols columns. The descriptor carries PV_GRID_TRACKS of
+ * them: a longer template goes on as its last one, and what is past it is implicit. */
+static void grid_template(const pv_cont_def *cd, size_t ncols, int *track, int *minv) {
+    size_t named = (cd->cols > 0) ? (size_t)cd->cols : ncols;
+    for (size_t i = 0; i < ncols; ++i) {
+        size_t s = (i < PV_GRID_TRACKS) ? i : PV_GRID_TRACKS - 1;
+        track[i] = (i < named) ? cd->col_w[s] : cd->auto_col;
+        minv[i] = (i < named) ? cd->col_min[s] : cd->auto_col_min;
+    }
+}
+
+double grid_solve_columns(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
+                          const pv_cont_def *cd, int cid, int bound, const size_t *b0,
+                          const size_t *b1, const grid_cell *cell, size_t n, size_t ncols,
+                          double gap, double avail, int mode, int depth, double *col_x, double *col_w) {
+    if (n > BT_MAX_CHILDREN || ncols == 0 || ncols > BT_MAX_CHILDREN) return -1.0;
+    int track[BT_MAX_CHILDREN], minv[BT_MAX_CHILDREN];
+    int span[BT_MAX_CHILDREN] = { 0 }, rspan[BT_MAX_CHILDREN] = { 0 };
+    int row[BT_MAX_CHILDREN] = { 0 }, col[BT_MAX_CHILDREN] = { 0 };
+    size_t prow[BT_MAX_CHILDREN], pcol[BT_MAX_CHILDREN];
+    gtk_item items[BT_MAX_CHILDREN];
+    grid_template(cd, ncols, track, minv);
+    for (size_t i = 0; i < n; ++i) {
+        span[i] = cell[i].col_span;
+        rspan[i] = cell[i].row_span;
+        row[i] = cell[i].row;
+        col[i] = cell[i].col;
+    }
+    if (fx_grid_place_span(n, ncols, span, rspan, row, col, prow, pcol) != FX_OK) return -1.0;
+    for (size_t i = 0; i < n; ++i) {
+        gtk_item *it = &items[i];
+        *it = (gtk_item){ .col = pcol[i], .span = (span[i] > 1) ? (size_t)span[i] : 1 };
+        unsigned need = gtk_needs((gtk_mode)mode, track, minv, ncols, ncols, it->col, it->span);
+        if (need & 1u) {
+            item_sides sd = item_sides_at_level(cr, w, th, doc, b0[i], b1[i], cid, bound, avail);
+            const pv_box_def *d = (sd.box >= 0) ? rd_box_at(doc, (size_t)sd.box) : NULL;
+            it->scrolls = d != NULL && (ov_box_clips(d) || (d->box_min_w_set && d->box_min_w == 0))
+                        && item_declared_basis(doc, &sd, 0.0) <= 0.0;
+            it->min_w = item_min_contribution(cr, w, th, doc, b0[i], b1[i], cid, bound, avail, depth);
+        }
+        if (need & 2u)
+            it->max_w = item_max_contribution(cr, w, th, doc, b0[i], b1[i], cid, bound, avail, depth);
+        if (it->max_w < it->min_w) it->max_w = it->min_w;
+    }
+    return gtk_columns((gtk_mode)mode, avail, ncols, gap, track, minv, ncols, items, n,
+                       cd->justify == FX_JUSTIFY_NORMAL, (fx_justify)cd->justify, col_x, col_w);
+}
+
+double grid_intrinsic_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
+                        size_t b0, size_t b1, int cid, int bound, double content_w, int mode,
+                        int depth) {
+    const pv_cont_def *cd = rd_cont_at(doc, (size_t)cid);
+    size_t from[BT_MAX_CHILDREN], to[BT_MAX_CHILDREN], n = 0;
+    grid_cell cell[BT_MAX_CHILDREN];
+    double col_x[BT_MAX_CHILDREN], col_w[BT_MAX_CHILDREN];
+    if (cd == NULL || depth > PV_CONT_DEPTH) return -1.0;
+    for (size_t k = b0, e = b0; k < b1 && cont_next_item(doc, cid, b1, &k, &e); k = e) {
+        if (item_at_level(doc, rd_at(doc, k), cid) < 0) continue;
+        if (n == BT_MAX_CHILDREN) return -1.0;
+        from[n] = k;
+        to[n] = e;
+        grid_item_cell(doc, k, cid, &cell[n]);
+        ++n;
+    }
+    grid_flow_columns(cd, cell, n);
+    /* auto-fill in an indefinite width is one repetition (CSS Grid 1 7.2.3.2). */
+    size_t ncols = (cd->cols < 0) ? 1 : (size_t)fx_grid_column_count(cd->grid_flow, cd->cols, cd->rows, n);
+    return grid_solve_columns(cr, w, th, doc, cd, cid, bound, from, to, cell, n, ncols,
+                              (n > 0) ? cont_gap_px(cr, w, th, doc, cd, b0) : 0.0, content_w, mode,
+                              depth + 1, col_x, col_w);
 }

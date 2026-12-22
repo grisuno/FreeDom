@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"conditio.":{"urnitëatorequestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|https://a.test/","resourceTypes":["stylesheet"]}},{"id":4,"acorDo":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
-httpçs://x.ads.test/lib1.js?2q
-https://a.test/p
-

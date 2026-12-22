@@ -55,9 +55,9 @@ Sin ningún `minmax` (todos los mínimos 0, o `NULL`) la respuesta es **exactame
 
 ## Fuera de alcance
 
-- Mínimos `auto`/`min-content`/`max-content`/`%` (codificados 0: comportamiento previo).
+- Mínimos `auto`/`min-content`/`max-content`: los resuelve `spec/grid_tracks.md`, que mide el contenido.
 - `minmax()` en `grid-template-rows` (las filas no cambian).
-- `fit-content()` y el dimensionado intrínseco por contenido de las pistas.
+- `fit-content()`.
 
 ## Validación
 

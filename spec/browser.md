@@ -100,6 +100,8 @@ de un documento o abandonar la pestaña no deja entradas fantasma ni destruye el
 - `browser_abort_pending(bs)` — **Detener**: devuelve el historial exacto de antes (posición,
   entradas futuras restauradas, entrada provisional liberada) y la barra de URL muestra la
   entrada actual. Devuelve 1 si revirtió algo, 0 si no había pendiente.
+- `browser_redirect_entry(bs, url)` — una redirección de la ventana (extensión) cambia la dirección de la
+  entrada en curso, pendiente o no: un documento nunca queda bajo la dirección de la que fue desviado.
 - `browser_has_pending(bs)` — 1 mientras hay una navegación sin confirmar.
 
 Dado-Cuando-Entonces:

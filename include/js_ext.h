@@ -17,11 +17,12 @@
 
 #define JX_NAME_LEN    36u   /* "__fx" + 32 hex digits */
 #define JX_MAX_QUEUE   1024u   /* messages one response carries; the rest waits for the next */
-#define JX_MAX_QUEUE_BYTES ((size_t)16u << 20)   /* and their bytes */
+#define JX_MAX_QUEUE_BYTES ((size_t)32u << 20)   /* and their bytes */
 #define JX_MAX_PENDING 8192u   /* messages waiting in the worker (uBOL validates ~600 regexes at once) */
-#define JX_MAX_PENDING_BYTES ((size_t)64u << 20)
+#define JX_MAX_DELIVER ((size_t)72u << 20)   /* one message INTO a worker: storage.get(null) of a full area */
+#define JX_MAX_PENDING_BYTES ((size_t)128u << 20)
 #define JX_MAX_LISTEN  64u   /* listeners per port (one per program) */
-#define JX_MAX_MSG     ((1u << 20) + 64u)
+#define JX_MAX_MSG     ((16u << 20) + 64u)   /* one storage.set holds a compiled filter list */
 
 typedef struct jx_port jx_port;
 

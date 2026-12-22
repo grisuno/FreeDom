@@ -46,9 +46,25 @@ Dado un elemento `el`:
 - Llamar a un método o accesor sobre un objeto que no es una declaración lanza
   `TypeError` (comprobación de marca).
 
+## Shorthands declarados (tanda 156)
+
+Un shorthand en `el.style` o en `CSSStyleRule.style` se descompone en sus longhands, cada una con su valor
+inicial si no se nombra (`background`, `border` y sus lados, `outline`, `border-radius`, `list-style`,
+`flex`, `flex-flow`, `overflow`, `gap`, `place-*`, `columns`, `text-decoration`). Dark Reader recorre
+`rule.style` y pide cada valor: con `""` en `background-color`, `background: #fff` se quedaba blanco bajo
+texto ya aclarado. Contrato, comprobado contra Firefox 153 en 45 declaraciones:
+
+- valor CSS-wide: el mismo en todas; con `var()`: todas `""` (Firefox igual).
+- una longhand puesta después gana; un shorthand puesto después reemplaza las suyas.
+- lo que no se entiende **queda entero, como se escribió**: el atributo `style` se reescribe desde esta
+  lista y nada del autor puede perderse por un valor que este módulo no conoce.
+- al escribir, el shorthand vuelve a salir como shorthand (con las longhands posteriores detrás), salvo que
+  se haya quitado una de las suyas: entonces salen las que quedan.
+- `#rgb[a]`/`#rrggbb[aa]` en una propiedad de color se lee `rgb()`/`rgba()`, como en Firefox.
+- la declaración se analiza una vez por texto: recorrer `style` no la vuelve a analizar en cada lectura.
+
 ## Fuera de alcance
 
-Valores usados de `width`/`height` (Firefox da px de la maquetación), la forma
-exacta en que Firefox normaliza cada valor inline (`#FFF` → `rgb(…)`), la
-expansión de shorthands que no son de cuatro lados en `el.style`, y las reglas
-`CSSStyleRule.style`.
+Valores usados de `width`/`height` (Firefox da px de la maquetación), la forma exacta en que Firefox
+normaliza los demás valores (espacios tras las comas, `rgb(1 2 3 / 50%)`), y la expansión de `font`,
+`transition`, `animation`, `mask` y los shorthands de grid.

@@ -958,12 +958,68 @@ static void test_get_element_by_id_ignores_detached_nodes(void **state) {
     hp_document_free(doc);
 }
 
+/* :has() (spec/css_select.md): the expected ids are Firefox's own querySelectorAll on this markup. */
+static void test_has_pseudo_class(void **state) {
+    (void)state;
+    static const char H[] = "<!DOCTYPE html><body>"
+        "<label id=l1>x</label><section id=a><p id=p1>t</p><i id=i0></i><i id=i1></i></section><label id=l2>y</label><b id=b0></b><section id=b><div class=in id=c data-x=1><p id=deep></p></div></section><section id=d><input id=k type=checkbox checked><input id=k2 disabled></section><section id=e class=in></section><div id=f><section id=g><section id=h><p id=q></p></section></section></div><ul id=u><li id=v></li><li id=w><b id=x></b></li><li id=y> t<b id=z></b><i id=zz></i></li></ul>";
+    static const struct { const char *sel, *ids; } T[] = {
+        { "section:has(p)", "a b g h" },
+        { "section:has(> p)", "a h" },
+        { "section:has(> .in > p)", "b" },
+        { "section:has(.in p)", "b" },
+        { "section:has(section p)", "g" },
+        { "*:has(> input:checked)", "d" },
+        { "*:has(input:checked)", "d" },
+        { "*:has(input:disabled)", "d" },
+        { "label:has(+ section)", "l1" },
+        { "label:has(~ section)", "l1 l2" },
+        { "label:has(+ p)", "" },
+        { "label:has(+ section > p)", "l1" },
+        { "label:has(~ section .in)", "l1 l2" },
+        { "section:not(:has(p))", "d e" },
+        { "section:not( :has(> p, > input) )", "b e g" },
+        { "li:has(:first-child)", "w y" },
+        { "li:has(> b:last-child)", "w" },
+        { "ul:has(> li:empty)", "u" },
+        { "section:has([data-x])", "b" },
+        { "section:has([data-x=\"1\"] > *)", "b" },
+        { "section:has(p ~ i)", "a" },
+        { "section:has(p + i)", "a" },
+        { "*:has(#deep)", "b c" },
+        { "section:has(#a)", "" },
+        { "section:has(p):not(.in)", "a b g h" },
+        { "div:has(div, p)", "c f" },
+        { "section:has(>.in>*)", "b" },
+        { "input:has(*)", "" },
+    };
+    hp_document *doc = NULL;
+    dom_index *idx = NULL;
+    assert_int_equal(hp_parse(H, sizeof H - 1, NULL, &doc), HP_OK);
+    assert_int_equal(dom_build(doc, &idx), DOM_OK);
+    for (size_t i = 0; i < sizeof T / sizeof *T; ++i) {
+        dom_node_id out[64];
+        char got[256] = "";
+        size_t n = dom_query_selector_all(idx, DOM_NODE_NONE, T[i].sel, out, 64);
+        for (size_t k = 0; k < n && k < 64; ++k) {
+            size_t il = 0;
+            const char *id = dom_get_attribute(idx, out[k], "id", &il);
+            if (id == NULL || il == 0) continue;
+            snprintf(got + strlen(got), sizeof got - strlen(got), "%s%.*s", got[0] ? " " : "", (int)il, id);
+        }
+        if (strcmp(got, T[i].ids) != 0) fail_msg("%s: got [%s], Firefox [%s]", T[i].sel, got, T[i].ids);
+    }
+    dom_free(idx);
+    hp_document_free(doc);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_get_element_by_id_ignores_detached_nodes),
         cmocka_unit_test(test_qs_subject_prefilter_is_exact),
         cmocka_unit_test(test_take_template_content),
         cmocka_unit_test(test_text_content_reads_do_not_grow),
+        cmocka_unit_test(test_has_pseudo_class),
         cmocka_unit_test(test_defined_pseudo_class),
         cmocka_unit_test(test_attr_selector_behind_a_long_attribute),
         cmocka_unit_test(test_get_inner_html_over_one_block),

@@ -1,12 +1,12 @@
 # `include/css_chain.h`
 
-> Source: [include/css_chain.h:1](../../include/css_chain.h#L1) | language `h` | coverage 41.2% | [API index](../index.md)
+> Source: [include/css_chain.h:1](../../include/css_chain.h#L1) | language `h` | coverage 42.1% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`cvr_chain`](#cvr_chain), [`cvr_table`](#cvr_table), [`cch_state`](#cch_state)
 - **Type Aliases:** [`cch_path`](#cch_path)
-- **Functions:** [`cch_path_new`](#cch_path_new), [`cch_path_free`](#cch_path_free), [`cch_element_matches`](#cch_element_matches), [`lacks`](#lacks), [`cch_element_matches_any_in`](#cch_element_matches_any_in), [`COMPARED`](#compared), [`cch_state_of`](#cch_state_of), [`cch_state_matters`](#cch_state_matters), [`box`](#box)
+- **Functions:** [`cch_path_new`](#cch_path_new), [`cch_path_on_style`](#cch_path_on_style), [`cch_path_free`](#cch_path_free), [`cch_element_matches`](#cch_element_matches), [`lacks`](#lacks), [`cch_element_matches_any_in`](#cch_element_matches_any_in), [`COMPARED`](#compared), [`cch_state_bits`](#cch_state_bits), [`cch_state_of`](#cch_state_of), [`cch_state_matters`](#cch_state_matters), [`box`](#box)
 - **Macros:** [`CCH_CHAIN_MAX`](#cch_chain_max), [`CCH_SIB_MAX`](#cch_sib_max), [`CCH_NTH_MAX`](#cch_nth_max)
 
 ## Type Diagram
@@ -54,7 +54,7 @@ struct cvr_table;
 
 ### `cch_state`
 
-`struct` | [include/css_chain.h:105](../../include/css_chain.h#L105)
+`struct` | [include/css_chain.h:108](../../include/css_chain.h#L108)
 
 ```c
 typedef struct cch_state
@@ -100,11 +100,31 @@ cch_path *cch_path_new(void);
 
 ---
 
+<a id="cch_path_on_style"></a>
+
+### `cch_path_on_style`
+
+`function` | [include/css_chain.h:73](../../include/css_chain.h#L73)
+
+```c
+void cch_path_on_style(cch_path *p, cch_style_fn fn, void *ctx);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `p` | `cch_path *` |  |  |
+| `fn` | `cch_style_fn` |  |  |
+| `ctx` | `void *` |  |  |
+
+---
+
 <a id="cch_path_free"></a>
 
 ### `cch_path_free`
 
-`function` | [include/css_chain.h:71](../../include/css_chain.h#L71)
+`function` | [include/css_chain.h:74](../../include/css_chain.h#L74)
 
 ```c
 void cch_path_free(cch_path *pa);
@@ -122,7 +142,7 @@ void cch_path_free(cch_path *pa);
 
 ### `cch_element_matches`
 
-`function` | [include/css_chain.h:82](../../include/css_chain.h#L82)
+`function` | [include/css_chain.h:85](../../include/css_chain.h#L85)
 
 ```c
 int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel);
@@ -147,7 +167,7 @@ This is the single source of truth for selector matching: the DOM's querySelecto
 
 ### `lacks`
 
-`function` | [include/css_chain.h:86](../../include/css_chain.h#L86)
+`function` | [include/css_chain.h:89](../../include/css_chain.h#L89)
 
 ```c
 * the element lacks (csel's subj_req) is rejected before the ancestor chain is built: on a * query that scans a whole document nearly every candidate dies there, so the scan no longer * pays O(depth)
@@ -167,7 +187,7 @@ This is the single source of truth for selector matching: the DOM's querySelecto
 
 ### `cch_element_matches_any_in`
 
-`function` | [include/css_chain.h:93](../../include/css_chain.h#L93)
+`function` | [include/css_chain.h:96](../../include/css_chain.h#L96)
 
 ```c
 int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n, lxb_dom_element_t *scope);
@@ -192,7 +212,7 @@ As cch_element_matches_any, with :scope bound to [`scope`](src.import_map.c.md#s
 
 ### `COMPARED`
 
-`function` | [include/css_chain.h:99](../../include/css_chain.h#L99)
+`function` | [include/css_chain.h:102](../../include/css_chain.h#L102)
 
 ```c
 * pointer is only ever COMPARED (a detached element is never freed while the document * lives). Returns 1 when the target changed, 0 when it was already el or doc_node is NULL. */ int cch_set_target(l
@@ -208,11 +228,36 @@ As cch_element_matches_any, with :scope bound to [`scope`](src.import_map.c.md#s
 
 ---
 
+<a id="cch_state_bits"></a>
+
+### `cch_state_bits`
+
+`function` | [include/css_chain.h:115](../../include/css_chain.h#L115)
+
+```c
+unsigned cch_state_bits(const cch_state *s, const void *dom_node);
+```
+
+The CSEL_STATE_* bits *s gives element dom_node (css_has.c).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `cch_state *` |  |  |
+| `dom_node` | `void *` |  |  |
+
+**Returns:** `unsigned`
+
+*Called by:* [`cch_state_matters`](src.css_chain.c.md#cch_state_matters)
+
+---
+
 <a id="cch_state_of"></a>
 
 ### `cch_state_of`
 
-`function` | [include/css_chain.h:113](../../include/css_chain.h#L113)
+`function` | [include/css_chain.h:119](../../include/css_chain.h#L119)
 
 ```c
 cch_state *cch_state_of(lxb_dom_node_t *doc_node);
@@ -238,7 +283,7 @@ NULL on a NULL node or OOM.
 
 ### `cch_state_matters`
 
-`function` | [include/css_chain.h:118](../../include/css_chain.h#L118)
+`function` | [include/css_chain.h:124](../../include/css_chain.h#L124)
 
 ```c
 int cch_state_matters(const css_sheet *sheet, const cch_state *was, const cch_state *now);
@@ -264,7 +309,7 @@ Errs on the side of true; with no sheet to ask, only a moved focus counts.
 
 ### `box`
 
-`function` | [include/css_chain.h:121](../../include/css_chain.h#L121)
+`function` | [include/css_chain.h:127](../../include/css_chain.h#L127)
 
 ```c
 * generated box (css_resolve_pseudo) against the same element context. * font_size is el's own COMPUTED font-size (the pseudo inherits it) and * inherited el's own custom-property chain (NULL = none).

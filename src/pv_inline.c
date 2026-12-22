@@ -26,10 +26,10 @@ static int is_italic_tag(lxb_tag_id_t t) {
     return t == LXB_TAG_I || t == LXB_TAG_EM || t == LXB_TAG_VAR || t == LXB_TAG_CITE ||
            t == LXB_TAG_DFN;
 }
-/* Tags the UA sheet sets in monospace (HTML 15.3.4; <pre> is handled with its
- * white-space default). */
+/* Tags the UA sheet sets in monospace (HTML 15.3.3, 15.3.4). */
 static int is_mono_tag(lxb_tag_id_t t) {
-    return t == LXB_TAG_CODE || t == LXB_TAG_KBD || t == LXB_TAG_SAMP || t == LXB_TAG_TT;
+    return t == LXB_TAG_CODE || t == LXB_TAG_KBD || t == LXB_TAG_SAMP || t == LXB_TAG_TT ||
+           t == LXB_TAG_PRE || t == LXB_TAG_LISTING || t == LXB_TAG_PLAINTEXT || t == LXB_TAG_XMP;
 }
 
 /* A bare generic monospace (the UA family of code/kbd/samp/tt/pre, or an author list that
@@ -203,6 +203,15 @@ int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs,
     return verdict;
 }
 
+/* A child that may end up shorter than its content -- the scrolling pane of an application -- is
+ * sized by the flex algorithm, not by the flow (Flexbox 4.5: its automatic minimum is 0). */
+static int column_item_gives_way(const css_style *col, const css_style *item) {
+    int clips = item->overflow_y > CSS_OF_VISIBLE || item->overflow_x > CSS_OF_VISIBLE;
+    if (item->display == CSS_DISP_NONE || is_out_of_flow(item)) return 0;
+    if (!clips && item->min_height != 0) return 0;
+    return item->flex_grow > 0 || col_has_free_space(col) || col->max_height > 0;
+}
+
 static int flex_column_flows_as_block_uncached(const lxb_dom_node_t *el, const css_style *cs,
                                                const css_sheet *sheet, pv_style_cache *cache) {
     if (!(cs->display == CSS_DISP_FLEX
@@ -220,6 +229,7 @@ static int flex_column_flows_as_block_uncached(const lxb_dom_node_t *el, const c
         if (ccs->order != CSS_LEN_UNSET && ccs->order != 0) return 0;
         if (ccs->align_self != CSS_AK_UNSET && ccs->align_self != CSS_AK_AUTO &&
             ccs->align_self != CSS_AK_STRETCH) return 0;
+        if (column_item_gives_way(cs, ccs)) return 0;
         /* A growing item or a vertical auto margin (the sticky footer) does NOT
          * leave block flow: the column's free space is handed to the painter as
          * each child's share (col_free_share) and spent when the column's box
@@ -320,9 +330,34 @@ int is_layout_container(const lxb_dom_node_t *el, const css_style *cs,
  * runs but let a decorated child box span the whole page; and a flex item's size
  * (`.meter{width:280px}` in a centring column) had nowhere to be read from
  * (spec/page_view.md, tanda 40). */
+/* True iff p's in-flow content is a run of `display: table-cell` children with no row or table around
+ * them: CSS 2.1 17.2.1 wraps the run in an anonymous row, whose cells sit side by side. */
+static int is_anon_cell_row(const lxb_dom_node_t *p, const css_sheet *sheet, pv_style_cache *cache) {
+    if (p == NULL || p->type != LXB_DOM_NODE_TYPE_ELEMENT) return 0;
+    switch (cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)p), sheet, cache)->display) {
+        case CSS_DISP_UNSET: {
+            lxb_tag_id_t t = node_tag(p);
+            if (t == LXB_TAG_TABLE || t == LXB_TAG_TBODY || t == LXB_TAG_THEAD || t == LXB_TAG_TFOOT ||
+                t == LXB_TAG_TR) return 0;
+            break;
+        }
+        case CSS_DISP_BLOCK: case CSS_DISP_LIST_ITEM: case CSS_DISP_INLINE_BLOCK: case CSS_DISP_TABLE_CELL: break;
+        default: return 0;
+    }
+    int nel = 0;
+    for (const lxb_dom_node_t *c = p->first_child; c != NULL; c = c->next) {
+        if (c->type == LXB_DOM_NODE_TYPE_TEXT && !text_node_is_blank(c)) return 0;
+        if (c->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        const css_style *cs = cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)c), sheet, cache);
+        if (cs->display == CSS_DISP_NONE || is_out_of_flow(cs)) continue;
+        if (cs->display != CSS_DISP_TABLE_CELL || ++nel > PV_MAX_INLINE_ROW_ITEMS) return 0;
+    }
+    return nel > 1;
+}
+
 /* A flex/grid ITEM: its parent element is a layout container. Such an item is
  * blockified whatever its display says (CSS Display 3 2.7, Flexbox 4). */
-static int is_layout_item(const lxb_dom_node_t *el, const css_sheet *sheet,
+int is_layout_item(const lxb_dom_node_t *el, const css_sheet *sheet,
                           pv_style_cache *cache) {
     /* A display:contents parent is transparent: the item belongs to the first
      * box-generating ancestor (Display 3 2.5). Bounded by the DOM depth. */
@@ -331,10 +366,42 @@ static int is_layout_item(const lxb_dom_node_t *el, const css_sheet *sheet,
         const css_style *pcs = cached_element_style_ref(
             lxb_dom_interface_element((lxb_dom_node_t *)par), sheet, cache);
         if (pcs->display != CSS_DISP_CONTENTS)
-            return is_layout_container(par, pcs, sheet, cache);
+            return is_layout_container(par, pcs, sheet, cache) ||
+                   (cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)el), sheet, cache)->display
+                        == CSS_DISP_TABLE_CELL && is_anon_cell_row(par, sheet, cache));
         par = par->parent;
     }
     return 0;
+}
+
+/* `<input type=hidden>`: generates no box (HTML 15.3.1). */
+static int is_hidden_input(const lxb_dom_node_t *n) {
+    if (node_tag(n) != LXB_TAG_INPUT) return 0;
+    size_t len = 0;
+    const lxb_char_t *t = lxb_dom_element_get_attribute(lxb_dom_interface_element((lxb_dom_node_t *)n),
+                                                        (const lxb_char_t *)"type", 4, &len);
+    return t != NULL && len == 6 && strncasecmp((const char *)t, "hidden", 6) == 0;
+}
+
+/* Whether everything el renders is inside its descendant `inner`: at each level down to it, the
+ * siblings are blank text, comments or elements that generate nothing. */
+static int holds_only(const lxb_dom_node_t *el, const lxb_dom_node_t *inner, const css_sheet *sheet,
+                      pv_style_cache *cache) {
+    for (const lxb_dom_node_t *n = inner; n != NULL && n != el; n = n->parent) {
+        const lxb_dom_node_t *par = n->parent;
+        for (const lxb_dom_node_t *k = (par != NULL) ? par->first_child : NULL; k != NULL; k = k->next) {
+            if (k == n) continue;
+            if (k->type == LXB_DOM_NODE_TYPE_TEXT) {
+                if (!text_node_is_blank(k)) return 0;
+            } else if (k->type == LXB_DOM_NODE_TYPE_ELEMENT) {
+                if (is_hidden_input(k)) continue;
+                const css_style *cs = cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)k),
+                                                               sheet, cache);
+                if (cs == NULL || cs->display != CSS_DISP_NONE) return 0;
+            }
+        }
+    }
+    return 1;
 }
 
 /* A non-zero horizontal margin, either half. */
@@ -406,6 +473,12 @@ int li_is_list_item(const lxb_dom_node_t *li, const css_sheet *sheet,
     const css_style *lcs = cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)li),
                                          sheet, cache);
     return lcs->display == CSS_DISP_UNSET || lcs->display == CSS_DISP_LIST_ITEM;
+}
+
+/* The px half of a float's declared width; negative only beside a percentage (`calc(100% - 324px)`). */
+static int float_width_px(const css_style *cs) {
+    if (cs->width == CSS_LEN_UNSET || cs->width == CSS_LEN_AUTO || CSS_LEN_IS_INTRINSIC(cs->width)) return 0;
+    return (cs->width > 0 || cs->pct[CSS_PCT_WIDTH] != 0) ? cs->width : 0;
 }
 
 /* The anonymous row is a BLOCK-level box, so only a parent that may be one gets it.
@@ -593,6 +666,21 @@ int element_is_content_leaf(const lxb_dom_node_t *n, const css_sheet *sheet,
     return element_is_content_leaf_d(n, sheet, cache, 0);
 }
 
+/* Named placement (CSS Grid 1 8.4): the lines gl (column start/end, row start/end) of an item whose
+ * `grid-area: <name>` is in the template of container cs. The sides the author left auto take the
+ * area's. Resolved in the worker: only numbers cross the codec. A name the template does not hold
+ * leaves the item on auto-placement. */
+static void area_lines(const css_style *cs, unsigned name, int gl[4]) {
+    fx_area_map am;
+    int at[2], span[2];     /* column, row */
+    if (name == 0u || cs->grid_areas[0] == '\0' || fx_grid_areas_parse(cs->grid_areas, &am) != FX_OK ||
+        fx_grid_area_rect(&am, name, &at[1], &at[0], &span[1], &span[0]) != FX_OK) return;
+    for (int k = 0; k < 2; ++k) {
+        if (gl[2 * k] == FX_GL_AUTO) gl[2 * k] = at[k] + 1;
+        if (gl[2 * k + 1] == FX_GL_AUTO) gl[2 * k + 1] = at[k] + span[k] + 1;
+    }
+}
+
 void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                             const css_sheet *sheet,
                             const char **href, size_t *href_len,
@@ -648,6 +736,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
     box->mw = 0; box->mw_pct = 0;
     pv_text_ext_reset(ext);
     *block_id_out = -1;
+    int own_margins = 0;
     int got_link = 0, got_block = 0, got_heading = 0, heading_in_atom = 0, got_color = 0, got_bg = 0, got_cont = 0;
     int color_inherits = 0;   /* an element on the walk said `color:inherit|currentColor` */
     int got_align = 0, got_fs = 0, got_lh = 0, got_deco = 0, got_hbox = 0, got_boxdeco = 0;
@@ -693,7 +782,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
      * container (anonymous item) has no previous element and keeps the sentinels. */
     int prev_grow = -1, prev_shrink = -1;
     int prev_basis = CSS_LEN_UNSET, prev_order = CSS_LEN_UNSET;
-    int prev_align_self = CSS_AK_UNSET;
+    int prev_align_self = CSS_AK_UNSET, prev_valign = CSS_VA_UNSET;
     int prev_justify_self = CSS_AK_UNSET;
     int prev_mauto = 0;
     /* The item's raw placement sides (FX_GL_*): resolved only at its container,
@@ -782,16 +871,17 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
              * whatever that container makes of it, not a synthesised grid item. */
             int is_table_cont = (trole == BX_TROLE_TABLE && tcell != NULL && !is_real_cont);
             if (trole == BX_TROLE_TABLE && !is_table_cont) tcell = NULL;
-            int is_anon_cont = (reg != NULL && !is_real_cont && !is_table_cont) &&
-                               is_inline_block_row(p, sheet, style_cache);
+            int is_cell_row = reg != NULL && !is_real_cont && !is_table_cont &&
+                              is_anon_cell_row(p, sheet, style_cache);
+            int is_anon_cont = is_cell_row || ((reg != NULL && !is_real_cont && !is_table_cont) &&
+                               is_inline_block_row(p, sheet, style_cache));
             int p_is_container = (reg != NULL) &&
                                  (is_real_cont || is_anon_cont || is_table_cont);
             if (p_is_container) crossed_container = 1;
             if (!got_li && t == LXB_TAG_LI) { *li = p; got_li = 1; }
-            if (t == LXB_TAG_UL || t == LXB_TAG_OL) {
-                /* The UA indent of a list level IS its padding-inline-start (HTML
-                 * rendering 15.3.7): an author padding-left replaces it, and the box
-                 * model applies that one, so the level no longer counts here. */
+            if (t == LXB_TAG_UL || t == LXB_TAG_OL || t == LXB_TAG_MENU) {
+                /* The UA indent of a list level IS its padding-inline-start, which the style cache
+                 * declares (ua_flow_box); a level resolved without it still counts here. */
                 if (cs->pad_left == CSS_LEN_UNSET && cs->pct[CSS_PCT_PAD_LEFT] == 0)
                     ++(*list_depth);
                 if (!got_list_kind) { *ordered = (t == LXB_TAG_OL); got_list_kind = 1; }
@@ -835,7 +925,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
              * flattens into the line.) */
             if (got_block && *block != p && cs->display == CSS_DISP_INLINE_BLOCK &&
                 !is_out_of_flow(cs) && in_mixed_line(p, sheet, style_cache)) {
-                got_block = 0;
+                got_block = own_margins = 0;
                 /* A heading seen on the way up lives INSIDE this atom: its margin is the
                  * atom's own (laid out by the item), not the margin of the block found
                  * above, which the UA heading margin would otherwise leak into. */
@@ -844,14 +934,17 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
             int block_set_here = (!got_block &&
                                   (causes_block_break(t, cs->display) ||
                                    (reg != NULL && is_flow_column_item(p, sheet, style_cache))));
-            if (block_set_here) {
-                *block = p; got_block = 1;
+            /* A floated inline element is a block (CSS 2.1 9.7): the vertical margins of its text
+             * are its own, not those of the block it floats in. */
+            int blockified = !got_block && !block_set_here && !own_margins &&
+                             (cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT);
+            if ((block_set_here && !own_margins) || blockified) {
                 /* The leaf block's OWN vertical margins override the UA (a wrapper's
                  * do not, so they are not duplicated across its inner blocks).
                  * A table row has NO margins in real CSS (margins do not apply to
                  * table-row boxes): default it to 0 explicitly, or the painter
                  * spaces every row a full paragraph apart (4x-tall tables). */
-                int row_zero = (t == LXB_TAG_TR ||
+                int row_zero = (t == LXB_TAG_TR || blockified ||
                                 (heading_in_atom && ua_tag_of(t) == BX_UA_NONE)) ? 0 : PV_LEN_UNSET;
                 box->mt = (cs->margin_top != CSS_LEN_UNSET) ? cs->margin_top : row_zero;
                 box->mb = (cs->margin_bottom != CSS_LEN_UNSET) ? cs->margin_bottom : row_zero;
@@ -864,6 +957,10 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                  * user-agent margin instead of assuming <p>. Same nearest-block-
                  * ancestor rule as the margins it rides with. spec/box_style.md 4d. */
                 box->ua = ua_tag_of(t);
+                own_margins = 1;
+            }
+            if (block_set_here) {
+                *block = p; got_block = 1;
                 /* The leaf block's own `clear` ends any preceding float band (float.md). */
                 cont->float_clear = (cs->clear != CSS_CLEAR_UNSET) ? cs->clear : 0;
             }
@@ -910,12 +1007,14 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                 if (cs->margin_right != CSS_LEN_UNSET && cs->margin_right != CSS_LEN_AUTO)
                     cont->float_omr = cs->margin_right;
                 cont->float_omr_pct = cs->pct[CSS_PCT_MARGIN_RIGHT];
-                cont->float_ow = (cs->width > 0 && !CSS_LEN_IS_INTRINSIC(cs->width)) ? cs->width : 0;
-                cont->float_ow_pct = (cs->pct[CSS_PCT_WIDTH] > 0) ? cs->pct[CSS_PCT_WIDTH] : 0;
+                cont->float_ow = float_width_px(cs);
+                cont->float_ow_pct = cs->pct[CSS_PCT_WIDTH];
                 cont->float_obox = -1;
                 float_oel = p;
                 if (!got_float) {
                     cont->float_side = cs->float_side;
+                    /* The float's own `clear`, not that of the leaf block inside it (a table's row). */
+                    cont->float_clear = (cs->clear != CSS_CLEAR_UNSET) ? cs->clear : 0;
                     cont->float_id = container_id(float_reg, p);
                     got_float = 1;
                     float_el = p;
@@ -933,9 +1032,8 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                     if (cs->margin_right != CSS_LEN_UNSET && cs->margin_right != CSS_LEN_AUTO)
                         cont->float_mr = cs->margin_right;
                     cont->float_mr_pct = cs->pct[CSS_PCT_MARGIN_RIGHT];
-                    cont->float_w = (cs->width > 0 && !CSS_LEN_IS_INTRINSIC(cs->width))
-                                   ? cs->width : 0;
-                    cont->float_w_pct = (cs->pct[CSS_PCT_WIDTH] > 0) ? cs->pct[CSS_PCT_WIDTH] : 0;
+                    cont->float_w = float_width_px(cs);
+                    cont->float_w_pct = cs->pct[CSS_PCT_WIDTH];
                     /* The float COLUMN is sized by the floated element's own width, which
                      * the nearest-hbox search misses whenever a width-less inner wrapper
                      * (a padding-only <header>/<div>) claimed the hbox first. Seed the box
@@ -948,7 +1046,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                      * band packer from float_w_pct. Seeded on the runs too, the painter
                      * resolved it again against the column (25% of a 225px float). */
                     if (box != NULL && !crossed_container && box->w == 0 && box->w_pct == 0) {
-                        if (cs->width != CSS_LEN_UNSET && cs->width > 0) box->w = cs->width;
+                        if (cs->pct[CSS_PCT_WIDTH] == 0) box->w = float_width_px(cs);
                     }
                 }
             }
@@ -1047,7 +1145,15 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                     /* A table cell laid out as a grid item is one too (tcell == p). */
                     /* A flex column the block flow lays out, and each of its items, is a formatting
                      * context (Flexbox 3, 4): only a box keeps the margins inside. */
-                    want_box = sized || is_flow_column_item(p, sheet, style_cache) ||
+                    /* A cell's width sizes its column (CSS 2.1 17.5.2.2), decorated or not, and its
+                     * background fills its row, which its text does not. */
+                    if ((cs->width > 0 || cs->pct[CSS_PCT_WIDTH] > 0 || has_bg) &&
+                        node_table_role((const lxb_dom_node_t *)p, flowreg) == BX_TROLE_CELL) sized = 1;
+                    /* An undecorated item that holds a box needs its own: the outermost box of an item is
+                     * the one its container stretches and places, and that is not a descendant's. */
+                    int holds = prev_box_id >= 0 && !crossed_container && is_layout_item(p, sheet, style_cache) &&
+                                holds_only(p, box_reg->node[prev_box_id], sheet, style_cache);
+                    want_box = sized || holds || is_flow_column_item(p, sheet, style_cache) ||
                                (cs->display == CSS_DISP_FLEX &&
                                 flex_column_flows_as_block(p, cs, sheet, style_cache)) ||
                                ((has_deco || has_bg || css_has_hmargin(cs)) &&
@@ -1071,7 +1177,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                          * same margin a second time INSIDE the box, which is where the
                          * old engine put a block's whole margin-top: it made every
                          * decorated block that much taller instead of moving it down. */
-                        if (block_set_here && box != NULL) {
+                        if ((block_set_here || blockified) && box != NULL) {
                             box->mt = 0; box->mb = 0;
                             box->mt_pct = 0; box->mb_pct = 0;
                         }
@@ -1217,7 +1323,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                             cd->justify = FX_JUSTIFY_START;
                             cd->gap = pv_table_spacing(cs);
                             cd->row_gap = cd->gap;
-                            cd->is_table = 1;
+                            cd->is_table = (cs->table_layout == CSS_TL_FIXED) ? PV_TABLE_FIXED : PV_TABLE_AUTO;
                         } else if (is_real) {
                             cd->display = (cs->display == CSS_DISP_FLEX) ? BX_DISPLAY_FLEX
                                                                         : BX_DISPLAY_GRID;
@@ -1238,6 +1344,8 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                                 cd->rows = (cs->grid_rows > 0) ? cs->grid_rows : 0;
                                 for (int gk = 0; gk < PV_GRID_TRACKS; ++gk)
                                     cd->row_h[gk] = cs->grid_row_h[gk];
+                                cd->auto_col = cs->grid_auto_col;
+                                cd->auto_col_min = cs->grid_auto_col_min;
                                 cd->grid_flow = (cs->grid_auto_flow != CSS_GF_UNSET)
                                                 ? cs->grid_auto_flow : 0;
                                 /* grid-template-areas defines the EXPLICIT grid just
@@ -1251,17 +1359,28 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                                     if (am.cols > cd->cols) cd->cols = am.cols;
                                     if (am.rows > cd->rows) cd->rows = am.rows;
                                 }
+                                /* A column no template names is an implicit one. */
+                                for (int gk = cs->grid_cols; gk >= 0 && gk < cd->cols && gk < PV_GRID_TRACKS; ++gk) {
+                                    cd->col_w[gk] = cd->auto_col;
+                                    cd->col_min[gk] = cd->auto_col_min;
+                                }
                             }
                             cd->direction = (cs->flex_direction != CSS_FD_UNSET)
                                             ? cs->flex_direction : 0;
                             cd->wrap = (cs->flex_wrap != CSS_FW_UNSET) ? cs->flex_wrap : 0;
-                            cd->row_gap = (cs->row_gap >= 0) ? cs->row_gap : -1;
+                            cd->row_gap = (cs->row_gap >= 0) ? cs->row_gap : 0;
                             cd->align_items = (cs->align_items != CSS_AK_UNSET)
                                               ? cs->align_items : 0;
                             cd->align_content = (cs->align_content != CSS_AK_UNSET)
                                                 ? cs->align_content : 0;
                             cd->justify_items = (cs->justify_items != CSS_AK_UNSET)
                                                 ? cs->justify_items : 0;
+                        } else if (is_cell_row) {
+                            cd->display = BX_DISPLAY_FLEX;
+                            cd->justify = FX_JUSTIFY_START;
+                            cd->align_items = CSS_AK_STRETCH;
+                            cd->direction = CSS_FD_ROW;
+                            cd->wrap = CSS_FW_NOWRAP;
                         } else {
                             cd->display = BX_DISPLAY_FLEX;
                             cd->gap = row_atoms_space_separated(p, sheet, style_cache)
@@ -1299,13 +1418,16 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                             cont->anc_item_shrink[a] = item_props ? prev_shrink     : -1;
                             cont->anc_item_basis[a]  = item_props ? prev_basis      : CSS_LEN_UNSET;
                             cont->anc_item_order[a]  = item_props ? prev_order      : CSS_LEN_UNSET;
-                            cont->anc_item_align[a]  = item_props ? prev_align_self : CSS_AK_UNSET;
+                            cont->anc_item_align[a]  = is_table_cont ? cell_content_align(tcell, sheet, style_cache)
+                                                     : !item_props ? CSS_AK_UNSET
+                                                     : cd->anon_row ? PV_ITEM_VA(prev_valign) : prev_align_self;
                             cont->anc_item_jself[a]  = item_props ? prev_justify_self : CSS_AK_UNSET;
                             cont->anc_item_mauto[a]  = item_props ? prev_mauto      : 0;
                             cont->anc_item_gl[a][0]  = item_props ? prev_gcs : FX_GL_AUTO;
                             cont->anc_item_gl[a][1]  = item_props ? prev_gce : FX_GL_AUTO;
                             cont->anc_item_gl[a][2]  = item_props ? prev_grs : FX_GL_AUTO;
                             cont->anc_item_gl[a][3]  = item_props ? prev_gre : FX_GL_AUTO;
+                            if (item_props) area_lines(cs, prev_area_name, cont->anc_item_gl[a]);
                             /* A cell that is itself a container (it holds a nested table)
                              * sits in its table by its row and column, as grid lines. */
                             int trow, tcol;
@@ -1365,6 +1487,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                                 cont->col_span = (csp > 1) ? csp : 0;
                                 cont->row_span = (rsp > 1) ? rsp : 0;
                                 cont->item = tcell;
+                                cont->align_self = cell_content_align(tcell, sheet, style_cache);
                                 /* The cell's own slot: a short row, an empty row or a
                                  * colspan must not let the next row's cells slide into
                                  * the gap, which auto-placement would do. */
@@ -1376,7 +1499,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                             } else if (have_prev_el) {
                                 cont->grow = prev_grow; cont->shrink = prev_shrink;
                                 cont->basis = prev_basis; cont->order = prev_order;
-                                cont->align_self = prev_align_self;
+                                cont->align_self = cd->anon_row ? PV_ITEM_VA(prev_valign) : prev_align_self;
                                 cont->justify_self = prev_justify_self;
                                 cont->mauto = prev_mauto;
                                 if (is_real) {
@@ -1384,43 +1507,14 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                                      * 6): resolved against THIS container's explicit
                                      * tracks; an auto-fill count (negative marker) is
                                      * only known at layout, so it passes as unknown. */
-                                    int lcol, lcsp, lrow, lrsp;
-                                    fx_grid_line_resolve(prev_gcs, prev_gce,
-                                                         cd->cols > 0 ? cd->cols : 0,
-                                                         &lcol, &lcsp);
-                                    fx_grid_line_resolve(prev_grs, prev_gre,
-                                                         cd->rows > 0 ? cd->rows : 0,
-                                                         &lrow, &lrsp);
-                                    cont->col_span = (lcsp > 1) ? lcsp : 0;
-                                    cont->row_span = (lrsp > 1) ? lrsp : 0;
-                                    /* Named placement (CSS Grid 1 8.4): the item's
-                                     * `grid-area: <name>` resolved against THIS
-                                     * container's template. Resolved here, on the
-                                     * trusted side, so only the numbers cross the IPC
-                                     * codec -- the painter never sees a name. A name
-                                     * the template does not hold leaves the item on
-                                     * auto-placement, exactly as a browser does. */
-                                    fx_area_map am;
-                                    if (prev_area_name != 0u && cs->grid_areas[0] != '\0' &&
-                                        fx_grid_areas_parse(cs->grid_areas, &am) == FX_OK) {
-                                        int ar, ac, ars, acs;
-                                        if (fx_grid_area_rect(&am, prev_area_name,
-                                                              &ar, &ac, &ars, &acs) == FX_OK) {
-                                            cont->grid_row_start = ar;
-                                            cont->grid_col_start = ac;
-                                            cont->col_span = acs;
-                                            cont->row_span = ars;
-                                        }
-                                    }
-                                    /* A definite line on an axis overrides that axis. */
-                                    if (lcol >= 0) {
-                                        cont->grid_col_start = lcol;
-                                        cont->col_span = (lcsp > 1) ? lcsp : 0;
-                                    }
-                                    if (lrow >= 0) {
-                                        cont->grid_row_start = lrow;
-                                        cont->row_span = (lrsp > 1) ? lrsp : 0;
-                                    }
+                                    int gl[4] = { prev_gcs, prev_gce, prev_grs, prev_gre }, span;
+                                    area_lines(cs, prev_area_name, gl);
+                                    fx_grid_line_resolve(gl[0], gl[1], cd->cols > 0 ? cd->cols : 0,
+                                                         &cont->grid_col_start, &span);
+                                    cont->col_span = (span > 1) ? span : 0;
+                                    fx_grid_line_resolve(gl[2], gl[3], cd->rows > 0 ? cd->rows : 0,
+                                                         &cont->grid_row_start, &span);
+                                    cont->row_span = (span > 1) ? span : 0;
                                 }
                                 cont->item = prev_el;
                             }
@@ -1447,6 +1541,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                 prev_grow = cs->flex_grow; prev_shrink = cs->flex_shrink;
                 prev_basis = cs->flex_basis; prev_order = cs->order;
                 prev_align_self = cs->align_self;
+                prev_valign = cs->valign;
                 prev_justify_self = cs->justify_self;
                 prev_mauto = pv_mauto_of(cs);
                 prev_gcs = cs->grid_col_start; prev_gce = cs->grid_col_end;

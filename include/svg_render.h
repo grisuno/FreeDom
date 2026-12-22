@@ -46,6 +46,7 @@ typedef enum sv_status {
 
 /* CSS default replaced-element size, used when the markup declares neither
  * width/height nor a viewBox (CSS 2.1 §10.3.2). */
+#define SV_MAX_BOX   100000.0   /* a used box past this is not one */
 #define SV_DEFAULT_W 300.0
 #define SV_DEFAULT_H 150.0
 
@@ -130,10 +131,15 @@ typedef struct sv_clip { size_t first, count; int parent; } sv_clip;
 /* A parsed SVG. LARGE (fixed pools): allocate on the HEAP, never on the stack.
  * width/height are the intrinsic pixel dimensions; the viewBox (when present) is the
  * user-space rect those dimensions map to. */
+enum { SV_FIT_MEET = 0, SV_FIT_SLICE = 1, SV_FIT_NONE = 2 };
+
 typedef struct sv_image {
     double   width, height;
     double   vb_x, vb_y, vb_w, vb_h;
+    double   box_w, box_h;   /* the used box it paints into (sv_parse_box), 0 = not known */
     int      has_viewbox;
+    int      fit;                 /* preserveAspectRatio of the root: SV_FIT_* */
+    int      align_x, align_y;    /* -1 Min, 0 Mid (the default), 1 Max */
     size_t   nshape;
     sv_shape shapes[SV_MAX_SHAPES];
     size_t   npt;
@@ -157,11 +163,17 @@ sv_status sv_parse(const char *markup, size_t len, sv_image *out);
  * `style`, which belong to its CSS box. */
 sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fill);
 
-/* Maps the image's user space onto the destination rect [dx, dy, dw, dh] the way a
- * `preserveAspectRatio="xMidYMid meet"` SVG does: uniform scale, centred. Writes the
- * scale and the translation the painter must apply. Never divides by zero (a
- * degenerate viewBox yields scale 1 and no offset). */
+/* Like sv_parse_ex for a drawing about to be painted into a box_w x box_h box: without a viewBox
+ * that box IS the viewport a percentage or a <symbol> measures against (SVG 2 8.9), and only the
+ * layout knows it. A size that is not positive and finite leaves sv_parse_ex's answer. */
+sv_status sv_parse_box(const char *markup, size_t len, sv_image *out, int root_fill,
+                       double box_w, double box_h);
+
+/* Maps the image's user space onto a destination box of dw x dh as the root's
+ * preserveAspectRatio asks (SVG 2 8.6): meet = all of the viewBox shows, slice = it covers the box,
+ * none = each axis on its own. Writes the scales and the translation the painter must apply. Never
+ * divides by zero (a degenerate viewBox yields scale 1 and no offset). */
 void sv_fit(const sv_image *img, double dw, double dh,
-            double *scale, double *off_x, double *off_y);
+            double *scale_x, double *scale_y, double *off_x, double *off_y);
 
 #endif /* FREEDOM_SVG_RENDER_H */

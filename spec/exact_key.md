@@ -42,9 +42,9 @@ de webfonts (`tsh_webfont_generation`), y por cada imagen, fondo y control su es
 (diferida, decodificada, tamaño natural; marcado, foco, longitud del valor). Si es igual a la del
 layout retenido, el cuadro pinta ese layout; si no, maqueta y retiene el nuevo.
 
-El pintor muta dos cosas del layout durante el cuadro (`canvas_done` y el desplazamiento de
-`position: sticky`); ambas se deshacen al terminar el cuadro, así que el layout retenido es
-siempre el que produjo la maquetación.
+El pintor muta `canvas_done` durante el cuadro y lo deshace al terminar. Los contenedores de
+desplazamiento y `position: sticky` mueven el layout retenido en sitio y por diferencia
+(`spec/inner_scroll.md`, `spec/sticky.md`); el oráculo admite 1e-6 px en las alturas por esas sumas.
 
 `FREEDOM_LAYOUT_CACHE_CHECK=1` es el oráculo diferencial: en cada acierto vuelve a maquetar y
 compara la geometría completa (filas, fragmentos con su texto, cajas, cajas posicionadas, alto

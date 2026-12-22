@@ -1,3 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilt=jr":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":1,"priority":2,"action":{"type":"allow"},"cority":2,"action":{"type":"allow"},"con":{"urlFilter":"|https://a.test/","resourceTypes":["main_frame"]}},{"ie":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"cn":{"urlFilter":"|https://a.test/","resourceTypes":["main_frame"]}},{"ie":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
-https://x.aa/p
-

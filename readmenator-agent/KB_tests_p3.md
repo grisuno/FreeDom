@@ -1,5 +1,52 @@
-# Subsystem: tests (page 3 of 11)
+# Subsystem: tests (page 3 of 12)
 Previous: [KB_tests_p2.md](KB_tests_p2.md)
+
+## tests/test_css_color.c
+- Doc: test_hsl_fractional_hue: A fractional hue is a <number> too (and hsl() takes an <angle>, whose...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_null_args` (function, line 22) `static void test_null_args(void **state)`
+  - `test_hex_short` (function, line 28) `static void test_hex_short(void **state)`
+  - `test_hex_short_alpha` (function, line 37) `static void test_hex_short_alpha(void **state)`
+  - `test_hex_long` (function, line 44) `static void test_hex_long(void **state)`
+  - `test_hex_long_alpha` (function, line 53) `static void test_hex_long_alpha(void **state)`
+  - `test_hex_bad` (function, line 59) `static void test_hex_bad(void **state)`
+  - `test_rgb_integer` (function, line 68) `static void test_rgb_integer(void **state)`
+  - `test_rgba_integer` (function, line 77) `static void test_rgba_integer(void **state)`
+  - `test_rgb_percent` (function, line 84) `static void test_rgb_percent(void **state)`
+  - `test_rgb_out_of_range` (function, line 90) `static void test_rgb_out_of_range(void **state)`
+  - `test_named` (function, line 100) `static void test_named(void **state)`
+  - `test_named_bad` (function, line 118) `static void test_named_bad(void **state)`
+  - `test_transparent_currentcolor` (function, line 126) `static void test_transparent_currentcolor(void **state)`
+  - `test_hsl` (function, line 134) `static void test_hsl(void **state)`
+  - `test_hsl_120` (function, line 140) `static void test_hsl_120(void **state)`
+  - `test_hsl_240` (function, line 147) `static void test_hsl_240(void **state)`
+  - `test_hsla` (function, line 154) `static void test_hsla(void **state)`
+  - `test_hsl_out_of_range` (function, line 160) `static void test_hsl_out_of_range(void **state)`
+  - `test_unsupported_syntax` (function, line 168) `static void test_unsupported_syntax(void **state)`
+  - `palette` (function, line 178) `* Tailwind v4 palette (sRGB fallbacks it publishes). One unit of rounding slack
+ * per channel. *...`
+  - `test_oklch_oklab` (function, line 188) `static void test_oklch_oklab(void **state)`
+  - `test_lab_lch` (function, line 203) `static void test_lab_lch(void **state)`
+  - `test_lab_family_malformed` (function, line 211) `static void test_lab_family_malformed(void **state)`
+  - `test_pack_unpack` (function, line 223) `static void test_pack_unpack(void **state)`
+  - `preprocessor` (function, line 241) `* is how a page written by a preprocessor (`hsl(0,0%,15.8333333333%)`, the shape a
+ * SASS/LESS c...`
+  - `test_hsl_fractional_hue` (function, line 256) `static void test_hsl_fractional_hue(void **state)`
+  - `test_rgb_fractional` (function, line 263) `static void test_rgb_fractional(void **state)`
+  - `test_leading_dot_number` (function, line 272) `static void test_leading_dot_number(void **state)`
+  - `test_fractional_still_fails_closed` (function, line 280) `static void test_fractional_still_fails_closed(void **state)`
+  - `test_rgb_space_separated` (function, line 292) `static void test_rgb_space_separated(void **state)`
+  - `test_hsl_space_separated` (function, line 310) `static void test_hsl_space_separated(void **state)`
+  - `test_space_separated_still_fails_closed` (function, line 323) `static void test_space_separated_still_fails_closed(void **state)`
+  - `result` (function, line 342) `* result (`border:1px solid rgba(0,0,0,0)`). A non-zero alpha stays a colour. */
+static void test...`
+  - `test_system_colors` (function, line 361) `static void test_system_colors(void **state)`
+  - `main` (function, line 381) `int main(void)`
+  - `oklch` (function, line 176) `* Tailwind v4 writes its whole palette in oklch();`
+  - `rgba` (function, line 340) `* rgba(0,0,0,0)). Minifiers and frameworks write it as #0000, rgba(0,0,0,0) or * hsla(...,0);`
+- Depends on: `include/css_color.h`
 
 ## tests/test_css_computed.c
 - Doc: test_percentages_and_flex_items: (void)state; assert_true(ccm_property_count() >= 40); css_style...
@@ -36,7 +83,10 @@ Previous: [KB_tests_p2.md](KB_tests_p2.md)
   - `test_scope_nested_counters_join` (function, line 158) `static void test_scope_nested_counters_join(void **state)`
   - `test_reset_by_sibling_replaces_not_nests` (function, line 178) `static void test_reset_by_sibling_replaces_not_nests(void **state)`
   - `test_state_is_bounded` (function, line 193) `static void test_state_is_bounded(void **state)`
-  - `main` (function, line 207) `int main(void)`
+  - `test_quotes_follow_depth` (function, line 209) `static void test_quotes_follow_depth(void **state)`
+  - `test_quotes_auto_follow_the_language` (function, line 235) `static void test_quotes_auto_follow_the_language(void **state)`
+  - `test_quotes_fail_closed` (function, line 253) `static void test_quotes_fail_closed(void **state)`
+  - `main` (function, line 262) `int main(void)`
 - Depends on: `include/css_counter.h`
 
 ## tests/test_css_drops.c
@@ -142,13 +192,15 @@ static void test_leading_b...`
   - `test_id_key` (function, line 61) `static void test_id_key(void **state)`
   - `test_long_class_folds` (function, line 82) `static void test_long_class_folds(void **state)`
   - `test_matching_implies_candidate` (function, line 105) `static void test_matching_implies_candidate(void **state)`
-  - `test_invalid_index_reports_fallback` (function, line 140) `static void test_invalid_index_reports_fallback(void **state)`
-  - `test_anc_filter_rejects_when_a_required_ancestor_is_absent` (function, line 167) `static void test_anc_filter_rejects_when_a_required_ancestor_is_absent(void **state)`
-  - `test_anc_filter_is_off_without_a_bloom_and_ignores_sibling_combinators` (function, line 188) `static void test_anc_filter_is_off_without_a_bloom_and_ignores_sibling_combinators(void **state)`
-  - `test_anc_filter_long_class_names_fold_the_same_way` (function, line 202) `static void test_anc_filter_long_class_names_fold_the_same_way(void **state)`
-  - `test_anc_filter_never_rejects_a_matching_selector` (function, line 217) `static void test_anc_filter_never_rejects_a_matching_selector(void **state)`
-  - `test_anc_filter_also_checks_the_subjects_own_tag_id_and_classes` (function, line 234) `static void test_anc_filter_also_checks_the_subjects_own_tag_id_and_classes(void **state)`
-  - `main` (function, line 252) `int main(void)`
+  - `with_bloom` (function, line 140) `static css_element with_bloom(css_element e, const css_element *const *ancestors, size_t n)`
+  - `test_candidates_are_filtered` (function, line 150) `static void test_candidates_are_filtered(void **state)`
+  - `test_attribute_root_and_is_filters` (function, line 177) `static void test_attribute_root_and_is_filters(void **state)`
+  - `test_invalid_index_reports_fallback` (function, line 215) `static void test_invalid_index_reports_fallback(void **state)`
+  - `test_anc_filter_is_off_without_a_bloom_and_ignores_sibling_combinators` (function, line 255) `static void test_anc_filter_is_off_without_a_bloom_and_ignores_sibling_combinators(void **state)`
+  - `test_anc_filter_long_class_names_fold_the_same_way` (function, line 269) `static void test_anc_filter_long_class_names_fold_the_same_way(void **state)`
+  - `test_anc_filter_never_rejects_a_matching_selector` (function, line 284) `static void test_anc_filter_never_rejects_a_matching_selector(void **state)`
+  - `test_anc_filter_also_checks_the_subjects_own_tag_id_and_classes` (function, line 301) `static void test_anc_filter_also_checks_the_subjects_own_tag_id_and_classes(void **state)`
+  - `main` (function, line 319) `int main(void)`
 - Depends on: `include/css_index.h`
 
 ## tests/test_css_length.c
@@ -289,9 +341,24 @@ static void test_leading_b...`
   - `test_cycle_takes_fallback` (function, line 149) `static void test_cycle_takes_fallback(void **state)`
   - `test_fallback_fanout_is_budgeted` (function, line 162) `static void test_fallback_fanout_is_budgeted(void **state)`
   - `test_resolve_overflow_fails` (function, line 174) `static void test_resolve_overflow_fails(void **state)`
-  - `test_css_wide_keyword_values` (function, line 185) `static void test_css_wide_keyword_values(void **state)`
-  - `main` (function, line 219) `int main(void)`
+  - `test_empty_value_is_a_value` (function, line 187) `static void test_empty_value_is_a_value(void **state)`
+  - `test_css_wide_keyword_values` (function, line 206) `static void test_css_wide_keyword_values(void **state)`
+  - `main` (function, line 240) `int main(void)`
 - Depends on: `include/css_vars.h`
+
+## tests/test_data_refs.c
+- Doc: data_refs: spec/data_refs.md.
+- Layer: testing
+- Language: c
+- Symbols:
+  - `text` (function, line 14) `static char *text(const char *before, int c, size_t n, const char *after)`
+  - `check` (function, line 25) `static void check(const char *before, const char *after, const char *want_before, const char *wan...`
+  - `test_lifts` (function, line 49) `static void test_lifts(void **state)`
+  - `test_left_alone` (function, line 57) `static void test_left_alone(void **state)`
+  - `test_escapes_and_sharing` (function, line 72) `static void test_escapes_and_sharing(void **state)`
+  - `test_table_bounds` (function, line 99) `static void test_table_bounds(void **state)`
+  - `main` (function, line 123) `int main(void)`
+- Depends on: `include/data_refs.h`
 
 ## tests/test_data_url.c
 - Layer: testing
@@ -352,29 +419,41 @@ static void test_leading_b...`
 - Layer: testing
 - Language: c
 - Symbols:
-  - `ask` (function, line 66) `static dnr_result ask(dnr_engine *e, const char *url, const char *init, dnr_type t, const char *m)`
-  - `engine` (function, line 75) `static dnr_engine *engine(void)`
-  - `test_conditions` (function, line 83) `static void test_conditions(void **state)`
-  - `test_redirect_and_allow_all` (function, line 109) `static void test_redirect_and_allow_all(void **state)`
-  - `test_priority_ties_and_extensions` (function, line 124) `static void test_priority_ties_and_extensions(void **state)`
-  - `test_rejects_and_null` (function, line 147) `static void test_rejects_and_null(void **state)`
-  - `test_partial_tokens_not_indexed` (function, line 166) `static void test_partial_tokens_not_indexed(void **state)`
-  - `test_index_scale` (function, line 180) `static void test_index_scale(void **state)`
-  - `test_regex_filter` (function, line 203) `static void test_regex_filter(void **state)`
-  - `main` (function, line 229) `int main(void)`
-- Depends on: `include/dnr.h`
+  - `ask` (function, line 67) `static dnr_result ask(dnr_engine *e, const char *url, const char *init, dnr_type t, const char *m)`
+  - `engine` (function, line 76) `static dnr_engine *engine(void)`
+  - `test_conditions` (function, line 84) `static void test_conditions(void **state)`
+  - `test_redirect_and_allow_all` (function, line 110) `static void test_redirect_and_allow_all(void **state)`
+  - `test_priority_ties_and_extensions` (function, line 125) `static void test_priority_ties_and_extensions(void **state)`
+  - `test_rejects_and_null` (function, line 148) `static void test_rejects_and_null(void **state)`
+  - `test_partial_tokens_not_indexed` (function, line 167) `static void test_partial_tokens_not_indexed(void **state)`
+  - `test_index_scale` (function, line 181) `static void test_index_scale(void **state)`
+  - `test_regex_filter` (function, line 204) `static void test_regex_filter(void **state)`
+  - `only_first` (function, line 233) `static int only_first(void *ctx, int ext)`
+  - `test_modify_headers` (function, line 235) `static void test_modify_headers(void **state)`
+  - `test_modify_headers_rejects` (function, line 273) `static void test_modify_headers_rejects(void **state)`
+  - `test_header_ops_apply_malformed_block` (function, line 296) `static void test_header_ops_apply_malformed_block(void **state)`
+  - `test_header_ops_apply` (function, line 305) `static void test_header_ops_apply(void **state)`
+  - `no_ext` (function, line 324) `static int no_ext(void *ctx, int ext)`
+  - `sends` (function, line 327) `static const char *sends(const char *redirect, const char *cond, const char *url)`
+  - `test_redirect_elsewhere` (function, line 364) `static void test_redirect_elsewhere(void **state)`
+  - `main` (function, line 393) `int main(void)`
+  - `RM` (macro, line 361) `#define RM`
+  - `ADD` (macro, line 362) `#define ADD(x)`
+- Depends on: `include/dnr.h`, `include/header_ops.h`
 
 ## tests/test_dnr_regex.c
 - Doc: test_linear: drx_status st = drx_compile(bad[i], strlen(bad[i]), 1, &r); if (st == DRX_OK)...
 - Layer: testing
 - Language: c
 - Symbols:
-  - `m` (function, line 16) `static int m(const char *pat, int cs, const char *text)`
-  - `test_basics` (function, line 27) `static void test_basics(void **state)`
-  - `assert_int_equal` (function, line 48) `assert_int_equal(m("(?<n>q)`
-  - `test_rejects` (function, line 59) `static void test_rejects(void **state)`
-  - `test_linear` (function, line 81) `static void test_linear(void **state)`
-  - `main` (function, line 101) `int main(void)`
+  - `m` (function, line 17) `static int m(const char *pat, int cs, const char *text)`
+  - `test_basics` (function, line 28) `static void test_basics(void **state)`
+  - `assert_int_equal` (function, line 49) `assert_int_equal(m("(?<n>q)`
+  - `test_rejects` (function, line 60) `static void test_rejects(void **state)`
+  - `test_linear` (function, line 82) `static void test_linear(void **state)`
+  - `groups` (function, line 102) `static void groups(const char *re, const char *t, const char *want)`
+  - `test_groups` (function, line 120) `static void test_groups(void **state)`
+  - `main` (function, line 139) `int main(void)`
 - Depends on: `include/dnr_regex.h`
 
 ## tests/test_doc_title.c
@@ -390,110 +469,6 @@ static void test_leading_b...`
   - `test_scan_bound` (function, line 59) `static void test_scan_bound(void **state)`
   - `main` (function, line 68) `int main(void)`
 - Depends on: `include/doc_title.h`
-
-## tests/test_dom.c
-- Doc: setup_doc: #include "dom.h" #include "html_parse.h" static const char HTML[] = "<!DOCTYPE...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `setup_doc` (function, line 37) `static int setup_doc(void **state)`
-  - `teardown_doc` (function, line 50) `static int teardown_doc(void **state)`
-  - `test_build_null_args` (function, line 65) `static void test_build_null_args(void **state)`
-  - `test_free_null_and_double` (function, line 75) `static void test_free_null_and_double(void **state)`
-  - `test_node_count` (function, line 86) `static void test_node_count(void **state)`
-  - `test_get_by_id` (function, line 93) `static void test_get_by_id(void **state)`
-  - `test_get_by_id_absent` (function, line 107) `static void test_get_by_id_absent(void **state)`
-  - `test_by_class` (function, line 114) `static void test_by_class(void **state)`
-  - `test_by_tag` (function, line 123) `static void test_by_tag(void **state)`
-  - `test_by_tag_results_in_document_order` (function, line 132) `static void test_by_tag_results_in_document_order(void **state)`
-  - `test_document_order` (function, line 142) `static void test_document_order(void **state)`
-  - `test_navigation` (function, line 156) `static void test_navigation(void **state)`
-  - `test_attributes` (function, line 176) `static void test_attributes(void **state)`
-  - `test_text_content_read` (function, line 190) `static void test_text_content_read(void **state)`
-  - `test_set_text_content_changes_tree` (function, line 201) `static void test_set_text_content_changes_tree(void **state)`
-  - `test_set_text_content_empty_clears` (function, line 219) `static void test_set_text_content_empty_clears(void **state)`
-  - `test_set_text_content_invalid_node` (function, line 229) `static void test_set_text_content_invalid_node(void **state)`
-  - `test_set_and_get_document_title` (function, line 234) `static void test_set_and_get_document_title(void **state)`
-  - `test_create_and_append` (function, line 246) `static void test_create_and_append(void **state)`
-  - `test_append_rejects_cycle` (function, line 264) `static void test_append_rejects_cycle(void **state)`
-  - `test_remove_child` (function, line 274) `static void test_remove_child(void **state)`
-  - `test_set_attribute_reindexes_id` (function, line 286) `static void test_set_attribute_reindexes_id(void **state)`
-  - `test_remove_attribute` (function, line 299) `static void test_remove_attribute(void **state)`
-  - `test_set_inner_html` (function, line 316) `static void test_set_inner_html(void **state)`
-  - `test_construction_invalid_args` (function, line 332) `static void test_construction_invalid_args(void **state)`
-  - `test_get_inner_html` (function, line 340) `static void test_get_inner_html(void **state)`
-  - `test_attr_selector_behind_a_long_attribute` (function, line 395) `static void test_attr_selector_behind_a_long_attribute(void **state)`
-  - `test_query_selector_scope` (function, line 477) `static void test_query_selector_scope(void **state)`
-  - `test_query_selector_type_class_id` (function, line 501) `static void test_query_selector_type_class_id(void **state)`
-  - `test_query_selector_all_counts` (function, line 515) `static void test_query_selector_all_counts(void **state)`
-  - `test_query_selector_combinators` (function, line 526) `static void test_query_selector_combinators(void **state)`
-  - `rule` (function, line 543) `* silently drops the whole rule (fail closed), so the title read black-on-teal
- * instead of the ...`
-  - `test_query_selector_nth_and_structural` (function, line 573) `static void test_query_selector_nth_and_structural(void **state)`
-  - `test_query_selector_scope_is_descendants_only` (function, line 586) `static void test_query_selector_scope_is_descendants_only(void **state)`
-  - `test_matches_and_closest` (function, line 598) `static void test_matches_and_closest(void **state)`
-  - `test_query_selector_fail_closed` (function, line 611) `static void test_query_selector_fail_closed(void **state)`
-  - `test_insert_before` (function, line 631) `static void test_insert_before(void **state)`
-  - `test_clone_node` (function, line 663) `static void test_clone_node(void **state)`
-  - `test_take_template_content` (function, line 748) `static void test_take_template_content(void **state)`
-  - `test_move_children` (function, line 778) `static void test_move_children(void **state)`
-  - `test_mutation_count` (function, line 821) `static void test_mutation_count(void **state)`
-  - `test_char_nodes` (function, line 853) `static void test_char_nodes(void **state)`
-  - `test_qs_subject_prefilter_is_exact` (function, line 902) `static void test_qs_subject_prefilter_is_exact(void **state)`
-  - `test_get_element_by_id_ignores_detached_nodes` (function, line 928) `static void test_get_element_by_id_ignores_detached_nodes(void **state)`
-  - `main` (function, line 961) `int main(void)`
-  - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
-  - `DOC` (macro, line 60) `#define DOC(state)`
-  - `IDX` (macro, line 61) `#define IDX(state)`
-- Depends on: `include/dom.h`, `include/html_parse.h`
-
-## tests/test_dom_debug.c
-- Doc: build: #include "dom_debug.h" #include "page_view.h" #include "render_doc.h" #include...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `caps_css_on` (function, line 29) `static rdp_caps caps_css_on(void)`
-  - `build` (function, line 36) `static rd_doc *build(pv_view *v, rdp_caps caps)`
-  - `test_null_doc_is_empty_header` (function, line 45) `static void test_null_doc_is_empty_header(void **state)`
-  - `test_heading_paragraph_link` (function, line 59) `static void test_heading_paragraph_link(void **state)`
-  - `test_grid_container_annotation` (function, line 92) `static void test_grid_container_annotation(void **state)`
-  - `test_box_tree_width_cap` (function, line 116) `static void test_box_tree_width_cap(void **state)`
-  - `test_visibility_overflow_cursor_and_text_wrap` (function, line 154) `static void test_visibility_overflow_cursor_and_text_wrap(void **state)`
-  - `test_no_box_tree_without_css` (function, line 197) `static void test_no_box_tree_without_css(void **state)`
-  - `test_truncation_no_overflow` (function, line 217) `static void test_truncation_no_overflow(void **state)`
-  - `test_control_bytes_kept_on_one_line` (function, line 245) `static void test_control_bytes_kept_on_one_line(void **state)`
-  - `main` (function, line 269) `int main(void)`
-- Depends on: `include/box_style.h`, `include/css.h`, `include/dom_debug.h`, `include/flex_layout.h`, `include/page_view.h`, `include/render_doc.h`, `include/render_policy.h`
-
-## tests/test_download.c
-- Layer: testing
-- Language: c
-- Symbols:
-  - `builder` (function, line 8) `* builder (join, separator rejection, overflow, NULL), and the size cap.
- */
-
-#include <setjmp.h>...`
-  - `test_should_renderable_types` (function, line 30) `static void test_should_renderable_types(void **state)`
-  - `test_should_binary_types` (function, line 41) `static void test_should_binary_types(void **state)`
-  - `test_ext_known_types` (function, line 52) `static void test_ext_known_types(void **state)`
-  - `test_ext_unknown_type` (function, line 63) `static void test_ext_unknown_type(void **state)`
-  - `test_pick_from_disposition_quoted` (function, line 72) `static void test_pick_from_disposition_quoted(void **state)`
-  - `test_pick_from_disposition_ext_form` (function, line 81) `static void test_pick_from_disposition_ext_form(void **state)`
-  - `test_pick_from_url_segment` (function, line 91) `static void test_pick_from_url_segment(void **state)`
-  - `test_pick_appends_extension_when_missing` (function, line 99) `static void test_pick_appends_extension_when_missing(void **state)`
-  - `test_pick_keeps_existing_extension` (function, line 108) `static void test_pick_keeps_existing_extension(void **state)`
-  - `test_pick_traversal_contained` (function, line 117) `static void test_pick_traversal_contained(void **state)`
-  - `test_pick_fallback_when_empty` (function, line 129) `static void test_pick_fallback_when_empty(void **state)`
-  - `test_pick_null_out` (function, line 141) `static void test_pick_null_out(void **state)`
-  - `test_pick_overflow_fails_closed` (function, line 148) `static void test_pick_overflow_fails_closed(void **state)`
-  - `test_build_path_basic` (function, line 158) `static void test_build_path_basic(void **state)`
-  - `test_build_path_trailing_slash` (function, line 165) `static void test_build_path_trailing_slash(void **state)`
-  - `test_build_path_rejects_separator_in_name` (function, line 172) `static void test_build_path_rejects_separator_in_name(void **state)`
-  - `test_build_path_overflow` (function, line 179) `static void test_build_path_overflow(void **state)`
-  - `test_build_path_null_args` (function, line 186) `static void test_build_path_null_args(void **state)`
-  - `test_check_size` (function, line 197) `static void test_check_size(void **state)`
-  - `main` (function, line 204) `int main(void)`
-- Depends on: `include/download.h`
 
 
 Next: [KB_tests_p4.md](KB_tests_p4.md)

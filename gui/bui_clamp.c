@@ -106,5 +106,8 @@ void drop_rows_past(rc_layout *L, size_t row0, size_t box0, double bottom) {
     free(moved);
     if (fout != (size_t)-1 && fout < L->nfrag) L->nfrag = fout;
     L->nrow = out;
-    while (L->nbox > box0 && L->boxes[L->nbox - 1].top >= bottom) --L->nbox;
+    for (; L->nbox > box0 && L->boxes[L->nbox - 1].top >= bottom; --L->nbox) {
+        int bid = L->boxes[L->nbox - 1].block_id;
+        if (bid >= 0 && (size_t)bid < BT_MAX_POSITIONED) L->cut_off[bid] = 1;
+    }
 }

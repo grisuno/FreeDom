@@ -1,4 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFiltjr":"||ads.test^","initinType":"thy"}},{"id":2,"priority":2,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|https://a.test/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"red.js|"}}]
-https://x.ads.tset/lib1.js?q
-https://a.test/p
-

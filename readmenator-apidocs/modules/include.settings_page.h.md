@@ -57,7 +57,7 @@ classDiagram
 
 ### `stp_rect`
 
-`struct` | [include/settings_page.h:112](../../include/settings_page.h#L112)
+`struct` | [include/settings_page.h:115](../../include/settings_page.h#L115)
 
 ```c
 typedef struct stp_rect { double x, y, w, h; } stp_rect;
@@ -69,7 +69,7 @@ typedef struct stp_rect { double x, y, w, h; } stp_rect;
 
 ### `stp_item`
 
-`struct` | [include/settings_page.h:115](../../include/settings_page.h#L115)
+`struct` | [include/settings_page.h:118](../../include/settings_page.h#L118)
 
 ```c
 typedef struct stp_item
@@ -83,7 +83,7 @@ Strings are borrowed: literals of the module or the caller's state.
 
 ### `stp_state`
 
-`struct` | [include/settings_page.h:128](../../include/settings_page.h#L128)
+`struct` | [include/settings_page.h:131](../../include/settings_page.h#L131)
 
 ```c
 typedef struct stp_state
@@ -99,7 +99,7 @@ Plain values: the window copies its state in.
 
 ### `stp_layout`
 
-`struct` | [include/settings_page.h:156](../../include/settings_page.h#L156)
+`struct` | [include/settings_page.h:162](../../include/settings_page.h#L162)
 
 ```c
 typedef struct stp_layout
@@ -205,7 +205,7 @@ What activating an item does; stp_item.arg is the operand.
 
 ### `stp_kind`
 
-`enum` | [include/settings_page.h:94](../../include/settings_page.h#L94)
+`enum` | [include/settings_page.h:97](../../include/settings_page.h#L97)
 
 ```c
 typedef enum stp_kind
@@ -217,7 +217,7 @@ typedef enum stp_kind
 
 ### `stp_font`
 
-`enum` | [include/settings_page.h:107](../../include/settings_page.h#L107)
+`enum` | [include/settings_page.h:110](../../include/settings_page.h#L110)
 
 ```c
 typedef enum stp_font { STP_FONT_BODY = 0, STP_FONT_SMALL, STP_FONT_H1, STP_FONT_H2, STP_FONT_COUNT } stp_font;
@@ -231,7 +231,7 @@ typedef enum stp_font { STP_FONT_BODY = 0, STP_FONT_SMALL, STP_FONT_H1, STP_FONT
 
 ### `h`
 
-`type_alias` | [include/settings_page.h:111](../../include/settings_page.h#L111)
+`type_alias` | [include/settings_page.h:114](../../include/settings_page.h#L114)
 
 ```c
 typedef struct stp_rect { double x, y, w, h;
@@ -243,7 +243,7 @@ typedef struct stp_rect { double x, y, w, h;
 
 ### `kind`
 
-`type_alias` | [include/settings_page.h:115](../../include/settings_page.h#L115)
+`type_alias` | [include/settings_page.h:118](../../include/settings_page.h#L118)
 
 ```c
 typedef struct stp_item { stp_kind kind;
@@ -257,7 +257,7 @@ Strings are borrowed: literals of the module or the caller's state.
 
 ### `cat`
 
-`type_alias` | [include/settings_page.h:128](../../include/settings_page.h#L128)
+`type_alias` | [include/settings_page.h:131](../../include/settings_page.h#L131)
 
 ```c
 typedef struct stp_state { stp_cat cat;
@@ -273,7 +273,7 @@ Plain values: the window copies its state in.
 
 ### `it`
 
-`type_alias` | [include/settings_page.h:155](../../include/settings_page.h#L155)
+`type_alias` | [include/settings_page.h:161](../../include/settings_page.h#L161)
 
 ```c
 typedef struct stp_layout { stp_item it[STP_MAX_ITEMS];
@@ -287,7 +287,7 @@ typedef struct stp_layout { stp_item it[STP_MAX_ITEMS];
 
 ### `stp_build`
 
-`function` | [include/settings_page.h:164](../../include/settings_page.h#L164)
+`function` | [include/settings_page.h:172](../../include/settings_page.h#L172)
 
 ```c
 void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);
@@ -316,7 +316,7 @@ NULL s, m or out: out is empty.
 
 ### `stp_hit`
 
-`function` `const` | [include/settings_page.h:168](../../include/settings_page.h#L168)
+`function` `const` | [include/settings_page.h:176](../../include/settings_page.h#L176)
 
 ```c
 const stp_item *stp_hit(const stp_layout *l, double x, double y);
@@ -344,7 +344,7 @@ The sidebar covers what scrolls under it.
 
 ### `stp_step`
 
-`function` | [include/settings_page.h:172](../../include/settings_page.h#L172)
+`function` | [include/settings_page.h:180](../../include/settings_page.h#L180)
 
 ```c
 int stp_step(const stp_layout *l, int from, int dir);
@@ -370,7 +370,7 @@ Keyboard focus: the next interactive item after index from in direction dir, wra
 
 ### `stp_find`
 
-`function` | [include/settings_page.h:175](../../include/settings_page.h#L175)
+`function` | [include/settings_page.h:183](../../include/settings_page.h#L183)
 
 ```c
 int stp_find(const stp_layout *l, stp_act act, int arg);
@@ -388,13 +388,15 @@ The item that does (act, arg), or -1.
 
 **Returns:** `int`
 
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_settings_page.c.md#llvmfuzzertestoneinput)
+
 ---
 
 <a id="stp_wrap"></a>
 
 ### `stp_wrap`
 
-`function` | [include/settings_page.h:179](../../include/settings_page.h#L179)
+`function` | [include/settings_page.h:187](../../include/settings_page.h#L187)
 
 ```c
 size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);
@@ -423,7 +425,7 @@ Breaks at spaces; a word wider than w is cut at a character. 0 only for "".
 
 ### `stp_line_h`
 
-`function` | [include/settings_page.h:182](../../include/settings_page.h#L182)
+`function` | [include/settings_page.h:190](../../include/settings_page.h#L190)
 
 ```c
 double stp_line_h(stp_font f);
@@ -445,7 +447,7 @@ Line height of a font, px.
 
 ### `stp_cat_name`
 
-`function` `const` | [include/settings_page.h:188](../../include/settings_page.h#L188)
+`function` `const` | [include/settings_page.h:196](../../include/settings_page.h#L196)
 
 ```c
 const char *stp_cat_name(stp_cat c);
@@ -467,7 +469,7 @@ The name of a category ("general"), never NULL, and its title.
 
 ### `stp_cat_title`
 
-`function` `const` | [include/settings_page.h:189](../../include/settings_page.h#L189)
+`function` `const` | [include/settings_page.h:197](../../include/settings_page.h#L197)
 
 ```c
 const char *stp_cat_title(stp_cat c);
@@ -487,7 +489,7 @@ const char *stp_cat_title(stp_cat c);
 
 ### `stp_list_file`
 
-`function` `const` | [include/settings_page.h:192](../../include/settings_page.h#L192)
+`function` `const` | [include/settings_page.h:200](../../include/settings_page.h#L200)
 
 ```c
 const char *stp_list_file(stp_list l);

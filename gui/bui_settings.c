@@ -575,6 +575,7 @@ void settings_free(browser_window *w) {
     offer_drop(w);
     if (w->settings == NULL) return;
     hosts_free(w->settings);
+    for (int i = 0; i < STP_F_COUNT; ++i) tf_free(&w->settings->field[i]);
     free(w->settings);
     w->settings = NULL;
 }

@@ -1,22 +1,21 @@
 # `include/textfield.h`
 
-> Source: [include/textfield.h:1](../../include/textfield.h#L1) | language `h` | coverage 53.3% | [API index](../index.md)
+> Source: [include/textfield.h:1](../../include/textfield.h#L1) | language `h` | coverage 40.7% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`tf_field`](#tf_field)
+- **Structs:** [`tf_history`](#tf_history), [`tf_field`](#tf_field)
 - **Enums:** [`tf_status`](#tf_status)
-- **Type Aliases:** [`buf`](#buf)
-- **Functions:** [`tf_init`](#tf_init), [`tf_clear`](#tf_clear), [`tf_backspace`](#tf_backspace), [`tf_delete`](#tf_delete), [`tf_move`](#tf_move), [`tf_home`](#tf_home), [`tf_end`](#tf_end), [`tf_text`](#tf_text), [`tf_len`](#tf_len), [`tf_cursor`](#tf_cursor)
-- **Macros:** [`TF_CAP`](#tf_cap)
+- **Functions:** [`tf_init`](#tf_init), [`tf_free`](#tf_free), [`tf_take`](#tf_take), [`tf_clear`](#tf_clear), [`tf_backspace`](#tf_backspace), [`tf_delete`](#tf_delete), [`tf_move`](#tf_move), [`tf_step`](#tf_step), [`tf_word`](#tf_word), [`tf_edge`](#tf_edge), [`tf_to`](#tf_to), [`tf_home`](#tf_home), [`tf_end`](#tf_end), [`tf_select_all`](#tf_select_all), [`tf_pick_word`](#tf_pick_word), [`tf_selection`](#tf_selection), [`tf_undo`](#tf_undo), [`tf_redo`](#tf_redo), [`tf_text`](#tf_text), [`tf_len`](#tf_len), [`tf_cursor`](#tf_cursor)
+- **Macros:** [`TF_MAX`](#tf_max), [`TF_UNDO_MAX`](#tf_undo_max)
 
 ## Type Diagram
 
 ```mermaid
 classDiagram
     direction LR
-    class buf
-    <<type_alias>> buf
+    class tf_history
+    <<struct>> tf_history
     class tf_field
     <<struct>> tf_field
     class tf_status
@@ -25,15 +24,31 @@ classDiagram
 
 ## Structs
 
+<a id="tf_history"></a>
+
+### `tf_history`
+
+`struct` | [include/textfield.h:19](../../include/textfield.h#L19)
+
+```c
+struct tf_history;
+```
+
+---
+
 <a id="tf_field"></a>
 
 ### `tf_field`
 
-`struct` | [include/textfield.h:25](../../include/textfield.h#L25)
+`struct` | [include/textfield.h:22](../../include/textfield.h#L22)
 
 ```c
 typedef struct tf_field
 ```
+
+{0} is an empty field.
+
+Owns its text: tf_free releases it, tf_take moves it; never assign one.
 
 ---
 
@@ -43,27 +58,11 @@ typedef struct tf_field
 
 ### `tf_status`
 
-`enum` | [include/textfield.h:31](../../include/textfield.h#L31)
+`enum` | [include/textfield.h:33](../../include/textfield.h#L33)
 
 ```c
 typedef enum tf_status
 ```
-
----
-
-## Type Aliases
-
-<a id="buf"></a>
-
-### `buf`
-
-`type_alias` | [include/textfield.h:24](../../include/textfield.h#L24)
-
-```c
-typedef struct tf_field { char buf[TF_CAP];
-```
-
-fixed buffer capacity, including the trailing NUL
 
 ---
 
@@ -73,15 +72,13 @@ fixed buffer capacity, including the trailing NUL
 
 ### `tf_init`
 
-`function` | [include/textfield.h:38](../../include/textfield.h#L38)
+`function` | [include/textfield.h:40](../../include/textfield.h#L40)
 
 ```c
 void tf_init(tf_field *f);
 ```
 
-Resets the field to empty with the cursor at 0.
-
-NULL-safe.
+Every function is NULL-safe. tf_init is for a field that owns nothing yet.
 
 **Parameters**
 
@@ -89,7 +86,46 @@ NULL-safe.
 |---|---|---|---|
 | `f` | `tf_field *` |  |  |
 
-*Called by:* [`freebug_show`](gui.bui_freebug.c.md#freebug_show), [`rebuild_inputs`](gui.bui_load.c.md#rebuild_inputs), [`tf_clear`](src.textfield.c.md#tf_clear), [`whole`](src.textfield.c.md#whole)
+---
+
+<a id="tf_free"></a>
+
+### `tf_free`
+
+`function` | [include/textfield.h:41](../../include/textfield.h#L41)
+
+```c
+void tf_free(tf_field *f);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `tf_field *` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="tf_take"></a>
+
+### `tf_take`
+
+`function` | [include/textfield.h:42](../../include/textfield.h#L42)
+
+```c
+void tf_take(tf_field *dst, tf_field *src);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `dst` | `tf_field *` |  |  |
+| `src` | `tf_field *` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -97,15 +133,11 @@ NULL-safe.
 
 ### `tf_clear`
 
-`function` | [include/textfield.h:45](../../include/textfield.h#L45)
+`function` | [include/textfield.h:46](../../include/textfield.h#L46)
 
 ```c
 void tf_clear(tf_field *f);
 ```
-
-Empties the field (cursor at 0).
-
-NULL-safe.
 
 **Parameters**
 
@@ -125,15 +157,15 @@ NULL-safe.
 void tf_backspace(tf_field *f);
 ```
 
-Deletes the character (UTF-8) before the cursor (no-op at the start).
-
-NULL-safe.
+Deletes the selection, or the character before / after the caret.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `f` | `tf_field *` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -141,21 +173,19 @@ NULL-safe.
 
 ### `tf_delete`
 
-`function` | [include/textfield.h:56](../../include/textfield.h#L56)
+`function` | [include/textfield.h:54](../../include/textfield.h#L54)
 
 ```c
 void tf_delete(tf_field *f);
 ```
-
-Deletes the character at the cursor (no-op at the end).
-
-NULL-safe.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `f` | `tf_field *` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -163,15 +193,15 @@ NULL-safe.
 
 ### `tf_move`
 
-`function` | [include/textfield.h:59](../../include/textfield.h#L59)
+`function` | [include/textfield.h:57](../../include/textfield.h#L57)
 
 ```c
 void tf_move(tf_field *f, long delta);
 ```
 
-Moves the cursor by delta characters, saturating to [0, len].
+The caret.
 
-NULL-safe.
+With extend the anchor stays, which selects. tf_move is tf_step without extend.
 
 **Parameters**
 
@@ -179,6 +209,96 @@ NULL-safe.
 |---|---|---|---|
 | `f` | `tf_field *` |  |  |
 | `delta` | `long` |  |  |
+
+---
+
+<a id="tf_step"></a>
+
+### `tf_step`
+
+`function` | [include/textfield.h:58](../../include/textfield.h#L58)
+
+```c
+void tf_step(tf_field *f, long delta, int extend);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `tf_field *` |  |  |
+| `delta` | `long` |  |  |
+| `extend` | `int` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="tf_word"></a>
+
+### `tf_word`
+
+`function` | [include/textfield.h:59](../../include/textfield.h#L59)
+
+```c
+void tf_word(tf_field *f, int dir, int extend);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `tf_field *` |  |  |
+| `dir` | `int` |  |  |
+| `extend` | `int` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="tf_edge"></a>
+
+### `tf_edge`
+
+`function` | [include/textfield.h:60](../../include/textfield.h#L60)
+
+```c
+void tf_edge(tf_field *f, int dir, int extend);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `tf_field *` |  |  |
+| `dir` | `int` |  |  |
+| `extend` | `int` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="tf_to"></a>
+
+### `tf_to`
+
+`function` | [include/textfield.h:61](../../include/textfield.h#L61)
+
+```c
+void tf_to(tf_field *f, size_t pos, int extend);
+```
+
+of the line
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `tf_field *` |  |  |
+| `pos` | `size_t` |  |  |
+| `extend` | `int` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -192,9 +312,7 @@ NULL-safe.
 void tf_home(tf_field *f);
 ```
 
-Moves the cursor to the start / end.
-
-NULL-safe.
+moved back to a character's start
 
 **Parameters**
 
@@ -214,6 +332,8 @@ NULL-safe.
 void tf_end(tf_field *f);
 ```
 
+of the text
+
 **Parameters**
 
 | Name | Type | Default | Description |
@@ -222,19 +342,128 @@ void tf_end(tf_field *f);
 
 ---
 
+<a id="tf_select_all"></a>
+
+### `tf_select_all`
+
+`function` | [include/textfield.h:64](../../include/textfield.h#L64)
+
+```c
+void tf_select_all(tf_field *f);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `tf_field *` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="tf_pick_word"></a>
+
+### `tf_pick_word`
+
+`function` | [include/textfield.h:65](../../include/textfield.h#L65)
+
+```c
+void tf_pick_word(tf_field *f, size_t pos);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `tf_field *` |  |  |
+| `pos` | `size_t` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="tf_selection"></a>
+
+### `tf_selection`
+
+`function` | [include/textfield.h:68](../../include/textfield.h#L68)
+
+```c
+int tf_selection(const tf_field *f, size_t *a, size_t *b);
+```
+
+1 with a selection, and its ends in [*a, *b) (either may be NULL).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `tf_field *` |  |  |
+| `a` | `size_t *` |  |  |
+| `b` | `size_t *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="tf_undo"></a>
+
+### `tf_undo`
+
+`function` | [include/textfield.h:71](../../include/textfield.h#L71)
+
+```c
+int tf_undo(tf_field *f);
+```
+
+1 when there was a step to take.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `tf_field *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="tf_redo"></a>
+
+### `tf_redo`
+
+`function` | [include/textfield.h:72](../../include/textfield.h#L72)
+
+```c
+int tf_redo(tf_field *f);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `tf_field *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
+
+---
+
 <a id="tf_text"></a>
 
 ### `tf_text`
 
-`function` `const` | [include/textfield.h:66](../../include/textfield.h#L66)
+`function` `const` | [include/textfield.h:74](../../include/textfield.h#L74)
 
 ```c
 const char *tf_text(const tf_field *f);
 ```
-
-Read accessors.
-
-NULL-safe (return ""/0).
 
 **Parameters**
 
@@ -244,17 +473,21 @@ NULL-safe (return ""/0).
 
 **Returns:** `char *`
 
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput)
+
 ---
 
 <a id="tf_len"></a>
 
 ### `tf_len`
 
-`function` | [include/textfield.h:67](../../include/textfield.h#L67)
+`function` | [include/textfield.h:75](../../include/textfield.h#L75)
 
 ```c
 size_t tf_len(const tf_field *f);
 ```
+
+"" when empty
 
 **Parameters**
 
@@ -270,7 +503,7 @@ size_t tf_len(const tf_field *f);
 
 ### `tf_cursor`
 
-`function` | [include/textfield.h:68](../../include/textfield.h#L68)
+`function` | [include/textfield.h:76](../../include/textfield.h#L76)
 
 ```c
 size_t tf_cursor(const tf_field *f);
@@ -288,14 +521,28 @@ size_t tf_cursor(const tf_field *f);
 
 ## Macros
 
-<a id="tf_cap"></a>
+<a id="tf_max"></a>
 
-### `TF_CAP`
+### `TF_MAX`
 
-`macro` | [include/textfield.h:23](../../include/textfield.h#L23)
+`macro` | [include/textfield.h:16](../../include/textfield.h#L16)
 
 ```c
-#define TF_CAP
+#define TF_MAX
 ```
+
+---
+
+<a id="tf_undo_max"></a>
+
+### `TF_UNDO_MAX`
+
+`macro` | [include/textfield.h:17](../../include/textfield.h#L17)
+
+```c
+#define TF_UNDO_MAX
+```
+
+bytes a field may hold, its NUL included
 
 ---

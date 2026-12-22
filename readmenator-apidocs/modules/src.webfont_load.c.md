@@ -129,7 +129,7 @@ Loader cursor: keys, budgets and counters shared across sheets so first-wins and
 
 ### `ref`
 
-`function` | [src/webfont_load.c:173](../../src/webfont_load.c#L173)
+`function` | [src/webfont_load.c:174](../../src/webfont_load.c#L174)
 
 ```c
 * their ref (the register call copies what it keeps). */ if (!is_data) free(fbytes);
@@ -149,7 +149,7 @@ Loader cursor: keys, budgets and counters shared across sheets so first-wins and
 
 ### `wf_load_document`
 
-`function` | [src/webfont_load.c:280](../../src/webfont_load.c#L280)
+`function` | [src/webfont_load.c:281](../../src/webfont_load.c#L281)
 
 ```c
 int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t nextern, const char *html, size_t html_len)
@@ -177,7 +177,7 @@ int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const 
 
 ### `wf_prefetch_document`
 
-`function` | [src/webfont_load.c:286](../../src/webfont_load.c#L286)
+`function` | [src/webfont_load.c:287](../../src/webfont_load.c#L287)
 
 ```c
 int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t nextern, const char *html, size_t html_len)
@@ -209,7 +209,7 @@ The same pass, only calling fetch for each face wf_load_document would register 
 
 ### `WF_DATA_URL_MAX`
 
-`macro` | [src/webfont_load.c:93](../../src/webfont_load.c#L93)
+`macro` | [src/webfont_load.c:94](../../src/webfont_load.c#L94)
 
 ```c
 #define WF_DATA_URL_MAX

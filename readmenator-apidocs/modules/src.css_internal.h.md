@@ -1,11 +1,11 @@
 # `src/css_internal.h`
 
-> Source: [src/css_internal.h:1](../../src/css_internal.h#L1) | language `h` | coverage 10.1% | [API index](../index.md)
+> Source: [src/css_internal.h:1](../../src/css_internal.h#L1) | language `h` | coverage 11.3% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`css_rule`](#css_rule), [`css_sheet`](#css_sheet), [`len_rebase_ctx`](#len_rebase_ctx), [`css_match`](#css_match), [`css_cand`](#css_cand)
-- **Functions:** [`emit`](#emit), [`var`](#var), [`css_decl`](#css_decl), [`through`](#through), [`parse_num`](#parse_num), [`interp_color`](#interp_color), [`color_ok`](#color_ok), [`css_wide_keyword`](#css_wide_keyword), [`bg_alpha_of`](#bg_alpha_of), [`interp_bg`](#interp_bg), [`expand_bg_image`](#expand_bg_image), [`expand_background`](#expand_background), [`emit_len`](#emit_len), [`expand_box4`](#expand_box4), [`expand_box2`](#expand_box2), [`interp_len`](#interp_len), [`interp_lp`](#interp_lp), [`lp_can_be_nonneg`](#lp_can_be_nonneg), [`next_ws_token`](#next_ws_token), [`interp_align`](#interp_align), [`interp_fontsize_ex`](#interp_fontsize_ex), [`anim_iters`](#anim_iters), [`interp_lineheight`](#interp_lineheight), [`interp_weight`](#interp_weight), [`interp_style`](#interp_style), [`interp_textdeco`](#interp_textdeco), [`interp_display`](#interp_display), [`interp_gap`](#interp_gap), [`interp_justify`](#interp_justify), [`expand_grid_template_cols`](#expand_grid_template_cols), [`interp_fontfamily`](#interp_fontfamily), [`interp_texttransform`](#interp_texttransform), [`interp_opacity`](#interp_opacity), [`expand_valign`](#expand_valign), [`interp_transition_property`](#interp_transition_property), [`interp_whitespace`](#interp_whitespace), [`interp_tabsize`](#interp_tabsize), [`interp_textdeco_style`](#interp_textdeco_style), [`interp_textdeco_thickness`](#interp_textdeco_thickness), [`interp_aspect_ratio`](#interp_aspect_ratio), [`interp_direction`](#interp_direction), [`interp_liststyle`](#interp_liststyle), [`emit_spacing`](#emit_spacing), [`expand_shadow`](#expand_shadow), [`interp_position`](#interp_position), [`interp_boxsizing`](#interp_boxsizing), [`interp_float`](#interp_float), [`interp_clear`](#interp_clear), [`interp_visibility`](#interp_visibility), [`interp_overflow`](#interp_overflow), [`expand_overflow`](#expand_overflow), [`interp_cursor`](#interp_cursor), [`interp_text_overflow`](#interp_text_overflow), [`interp_word_break`](#interp_word_break), [`interp_overflow_wrap`](#interp_overflow_wrap), [`interp_border_collapse`](#interp_border_collapse), [`interp_border_spacing`](#interp_border_spacing), [`interp_empty_cells`](#interp_empty_cells), [`interp_caption_side`](#interp_caption_side), [`interp_table_layout`](#interp_table_layout), [`interp_font_variant`](#interp_font_variant), [`interp_hyphens`](#interp_hyphens), [`interp_user_select`](#interp_user_select), [`interp_caret_color`](#interp_caret_color), [`interp_appearance`](#interp_appearance), [`interp_pointer_events`](#interp_pointer_events), [`interp_bg_repeat2`](#interp_bg_repeat2), [`expand_background_layer`](#expand_background_layer), [`expand_mask_geometry`](#expand_mask_geometry), [`emit_mask_image`](#emit_mask_image), [`interp_bg_size`](#interp_bg_size), [`interp_bg_clip`](#interp_bg_clip), [`interp_bg_origin`](#interp_bg_origin), [`interp_bg_attachment`](#interp_bg_attachment), [`interp_isolation`](#interp_isolation), [`interp_contain`](#interp_contain), [`interp_content_visibility`](#interp_content_visibility), [`interp_image_rendering`](#interp_image_rendering), [`interp_color_scheme`](#interp_color_scheme), [`interp_accent_color`](#interp_accent_color), [`interp_print_color_adjust`](#interp_print_color_adjust), [`interp_forced_color_adjust`](#interp_forced_color_adjust), [`interp_mix_blend_mode`](#interp_mix_blend_mode), [`interp_object_pos`](#interp_object_pos), [`interp_object_fit`](#interp_object_fit), [`interp_list_style_pos`](#interp_list_style_pos), [`interp_font_kerning`](#interp_font_kerning), [`interp_text_rendering`](#interp_text_rendering), [`interp_font_stretch`](#interp_font_stretch), [`interp_resize`](#interp_resize), [`interp_scroll_behavior`](#interp_scroll_behavior), [`interp_touch_action`](#interp_touch_action), [`interp_overscroll_behavior`](#interp_overscroll_behavior), [`interp_backface_visibility`](#interp_backface_visibility), [`interp_int`](#interp_int), [`interp_border_style`](#interp_border_style), [`interp_bwidth1`](#interp_bwidth1), [`interp_time_ms`](#interp_time_ms), [`expand_border_radius`](#expand_border_radius), [`emit_radius_corner`](#emit_radius_corner), [`interp_bw_tok`](#interp_bw_tok), [`interp_bs_tok`](#interp_bs_tok), [`interp_border_color`](#interp_border_color), [`interp_bc_tok`](#interp_bc_tok), [`expand_quad`](#expand_quad), [`expand_border_shorthand`](#expand_border_shorthand), [`interp_outline_style`](#interp_outline_style), [`expand_outline`](#expand_outline), [`interp_column_count`](#interp_column_count), [`interp_column_width`](#interp_column_width), [`expand_columns`](#expand_columns), [`expand_flex_flow`](#expand_flex_flow), [`expand_column_rule`](#expand_column_rule), [`first_comma_item`](#first_comma_item), [`anim_easing_iv`](#anim_easing_iv), [`expand_animation`](#expand_animation), [`expand_transition`](#expand_transition), [`expand_filter`](#expand_filter), [`expand_backdrop_filter`](#expand_backdrop_filter), [`expand_bg_position`](#expand_bg_position), [`expand_bg_size`](#expand_bg_size), [`expand_counter_decls`](#expand_counter_decls), [`expand_content`](#expand_content), [`expand_grid_areas`](#expand_grid_areas), [`expand_grid_line`](#expand_grid_line), [`expand_grid_area`](#expand_grid_area), [`expand_grid_template`](#expand_grid_template), [`expand_box_shadow`](#expand_box_shadow), [`interp_flex_factor`](#interp_flex_factor), [`interp_flex_basis`](#interp_flex_basis), [`expand_flex`](#expand_flex), [`interp_align_kw`](#interp_align_kw), [`interp_flex_direction`](#interp_flex_direction), [`interp_box_orient`](#interp_box_orient), [`interp_flex_pack`](#interp_flex_pack), [`interp_flex_line_pack`](#interp_flex_line_pack), [`interp_flex_wrap`](#interp_flex_wrap), [`interp_grid_flow`](#interp_grid_flow), [`copy_trim`](#copy_trim), [`strip_important`](#strip_important), [`has_double_dash`](#has_double_dash), [`selector_matches_root`](#selector_matches_root), [`selector_is_root_scoped`](#selector_is_root_scoped), [`expand_transform`](#expand_transform), [`expand_transform_origin`](#expand_transform_origin), [`expand_gap`](#expand_gap), [`expand_place`](#expand_place), [`expand_clip`](#expand_clip), [`expand_clip_path`](#expand_clip_path), [`font_list_alias`](#font_list_alias), [`expand_fontfamily`](#expand_fontfamily), [`expand_font`](#expand_font), [`interpret_prop`](#interpret_prop), [`drop_record`](#drop_record), [`raw_add`](#raw_add), [`interpret_decls`](#interpret_decls), [`sel_list_comma`](#sel_list_comma), [`cq_holds`](#cq_holds), [`collect_custom_props_scoped`](#collect_custom_props_scoped), [`parse_block`](#parse_block), [`css_media_height`](#css_media_height), [`strip_comments`](#strip_comments), [`len_rebase`](#len_rebase), [`apply_decl`](#apply_decl), [`computed_font_size`](#computed_font_size)
+- **Functions:** [`emit`](#emit), [`var`](#var), [`css_decl`](#css_decl), [`through`](#through), [`parse_num`](#parse_num), [`interp_color`](#interp_color), [`color_ok`](#color_ok), [`css_wide_keyword`](#css_wide_keyword), [`bg_alpha_of`](#bg_alpha_of), [`interp_bg`](#interp_bg), [`expand_bg_image`](#expand_bg_image), [`expand_background`](#expand_background), [`emit_len`](#emit_len), [`expand_box4`](#expand_box4), [`expand_box2`](#expand_box2), [`interp_len`](#interp_len), [`interp_lp`](#interp_lp), [`lp_can_be_nonneg`](#lp_can_be_nonneg), [`next_ws_token`](#next_ws_token), [`interp_align`](#interp_align), [`interp_fontsize_ex`](#interp_fontsize_ex), [`anim_iters`](#anim_iters), [`interp_lineheight`](#interp_lineheight), [`interp_weight`](#interp_weight), [`interp_style`](#interp_style), [`interp_textdeco`](#interp_textdeco), [`interp_display`](#interp_display), [`interp_gap`](#interp_gap), [`interp_justify`](#interp_justify), [`expand_grid_template_cols`](#expand_grid_template_cols), [`interp_fontfamily`](#interp_fontfamily), [`interp_texttransform`](#interp_texttransform), [`interp_opacity`](#interp_opacity), [`expand_valign`](#expand_valign), [`interp_transition_property`](#interp_transition_property), [`interp_whitespace`](#interp_whitespace), [`interp_tabsize`](#interp_tabsize), [`interp_textdeco_style`](#interp_textdeco_style), [`interp_textdeco_thickness`](#interp_textdeco_thickness), [`interp_aspect_ratio`](#interp_aspect_ratio), [`interp_direction`](#interp_direction), [`interp_liststyle`](#interp_liststyle), [`emit_spacing`](#emit_spacing), [`expand_shadow`](#expand_shadow), [`interp_position`](#interp_position), [`interp_boxsizing`](#interp_boxsizing), [`interp_float`](#interp_float), [`interp_clear`](#interp_clear), [`interp_visibility`](#interp_visibility), [`interp_overflow`](#interp_overflow), [`expand_overflow`](#expand_overflow), [`interp_cursor`](#interp_cursor), [`interp_text_overflow`](#interp_text_overflow), [`interp_word_break`](#interp_word_break), [`interp_overflow_wrap`](#interp_overflow_wrap), [`interp_border_collapse`](#interp_border_collapse), [`interp_border_spacing`](#interp_border_spacing), [`interp_empty_cells`](#interp_empty_cells), [`interp_caption_side`](#interp_caption_side), [`interp_table_layout`](#interp_table_layout), [`interp_font_variant`](#interp_font_variant), [`interp_hyphens`](#interp_hyphens), [`interp_user_select`](#interp_user_select), [`interp_caret_color`](#interp_caret_color), [`interp_appearance`](#interp_appearance), [`interp_pointer_events`](#interp_pointer_events), [`interp_bg_repeat2`](#interp_bg_repeat2), [`expand_background_layer`](#expand_background_layer), [`expand_mask_geometry`](#expand_mask_geometry), [`emit_mask_image`](#emit_mask_image), [`interp_bg_size`](#interp_bg_size), [`interp_bg_clip`](#interp_bg_clip), [`interp_bg_origin`](#interp_bg_origin), [`interp_bg_attachment`](#interp_bg_attachment), [`interp_isolation`](#interp_isolation), [`interp_contain`](#interp_contain), [`interp_content_visibility`](#interp_content_visibility), [`interp_image_rendering`](#interp_image_rendering), [`interp_accent_color`](#interp_accent_color), [`interp_print_color_adjust`](#interp_print_color_adjust), [`interp_forced_color_adjust`](#interp_forced_color_adjust), [`interp_mix_blend_mode`](#interp_mix_blend_mode), [`interp_object_pos`](#interp_object_pos), [`interp_object_fit`](#interp_object_fit), [`interp_list_style_pos`](#interp_list_style_pos), [`interp_font_kerning`](#interp_font_kerning), [`interp_text_rendering`](#interp_text_rendering), [`interp_font_stretch`](#interp_font_stretch), [`interp_resize`](#interp_resize), [`interp_scroll_behavior`](#interp_scroll_behavior), [`interp_touch_action`](#interp_touch_action), [`interp_overscroll_behavior`](#interp_overscroll_behavior), [`interp_backface_visibility`](#interp_backface_visibility), [`interp_int`](#interp_int), [`interp_border_style`](#interp_border_style), [`interp_bwidth1`](#interp_bwidth1), [`interp_time_ms`](#interp_time_ms), [`expand_border_radius`](#expand_border_radius), [`emit_radius_corner`](#emit_radius_corner), [`interp_bw_tok`](#interp_bw_tok), [`interp_bs_tok`](#interp_bs_tok), [`interp_border_color`](#interp_border_color), [`interp_bc_tok`](#interp_bc_tok), [`expand_quad`](#expand_quad), [`expand_border_shorthand`](#expand_border_shorthand), [`interp_outline_style`](#interp_outline_style), [`expand_outline`](#expand_outline), [`interp_column_count`](#interp_column_count), [`interp_column_width`](#interp_column_width), [`expand_columns`](#expand_columns), [`expand_flex_flow`](#expand_flex_flow), [`expand_column_rule`](#expand_column_rule), [`first_comma_item`](#first_comma_item), [`anim_easing_iv`](#anim_easing_iv), [`expand_animation`](#expand_animation), [`expand_transition`](#expand_transition), [`expand_filter`](#expand_filter), [`expand_backdrop_filter`](#expand_backdrop_filter), [`expand_bg_position`](#expand_bg_position), [`expand_bg_size`](#expand_bg_size), [`expand_counter_decls`](#expand_counter_decls), [`expand_content`](#expand_content), [`expand_grid_areas`](#expand_grid_areas), [`expand_grid_line`](#expand_grid_line), [`expand_grid_area`](#expand_grid_area), [`expand_grid_template`](#expand_grid_template), [`expand_box_shadow`](#expand_box_shadow), [`interp_flex_factor`](#interp_flex_factor), [`interp_flex_basis`](#interp_flex_basis), [`expand_flex`](#expand_flex), [`interp_align_kw`](#interp_align_kw), [`interp_flex_direction`](#interp_flex_direction), [`interp_box_orient`](#interp_box_orient), [`interp_flex_pack`](#interp_flex_pack), [`interp_flex_line_pack`](#interp_flex_line_pack), [`interp_flex_wrap`](#interp_flex_wrap), [`interp_grid_flow`](#interp_grid_flow), [`copy_trim`](#copy_trim), [`strip_important`](#strip_important), [`has_double_dash`](#has_double_dash), [`selector_matches_root`](#selector_matches_root), [`selector_is_root_scoped`](#selector_is_root_scoped), [`expand_transform`](#expand_transform), [`expand_individual_transform`](#expand_individual_transform), [`fold_individual_transforms`](#fold_individual_transforms), [`expand_transform_functions`](#expand_transform_functions), [`tr_mul`](#tr_mul), [`tr_decompose`](#tr_decompose), [`expand_transform_origin`](#expand_transform_origin), [`expand_gap`](#expand_gap), [`expand_place`](#expand_place), [`expand_clip`](#expand_clip), [`expand_clip_path`](#expand_clip_path), [`font_list_alias`](#font_list_alias), [`expand_fontfamily`](#expand_fontfamily), [`expand_font`](#expand_font), [`css_fold_numbers`](#css_fold_numbers), [`interpret_prop`](#interpret_prop), [`drop_record`](#drop_record), [`raw_add`](#raw_add), [`interpret_decls`](#interpret_decls), [`sel_list_comma`](#sel_list_comma), [`cq_holds`](#cq_holds), [`collect_custom_props_scoped`](#collect_custom_props_scoped), [`parse_block`](#parse_block), [`css_media_height`](#css_media_height), [`strip_comments`](#strip_comments), [`len_rebase`](#len_rebase), [`apply_decl`](#apply_decl), [`computed_font_size`](#computed_font_size)
 - **Macros:** [`CSS_INIT_SELS`](#css_init_sels), [`CSS_INIT_DECLS`](#css_init_decls), [`CSS_DECL_SLOTS_MIN`](#css_decl_slots_min), [`CSS_INIT_RULES`](#css_init_rules), [`CSS_SELS_PER_GROUP`](#css_sels_per_group), [`CSS_INLINE_DECLS`](#css_inline_decls), [`P_META_CUSTOM`](#p_meta_custom), [`P_META_VARSRC`](#p_meta_varsrc), [`P_META_CQSRC`](#p_meta_cqsrc), [`CSS_MAX_RAW`](#css_max_raw), [`CSS_WIDE_RESET`](#css_wide_reset), [`AUTO_REJECT`](#auto_reject), [`AUTO_VALUE`](#auto_value), [`AUTO_RESET`](#auto_reset), [`AUTO_RESET_NONE`](#auto_reset_none), [`CSS_ANIM_ITERS_FINITE_MAX`](#css_anim_iters_finite_max), [`CSS_ATTR_MARK`](#css_attr_mark), [`CSS_ATTR_SEP`](#css_attr_sep), [`CSS_MAX_CQ`](#css_max_cq), [`CSS_CQ_TEXT_MAX`](#css_cq_text_max), [`CSS_MEDIA_MAX_DEPTH`](#css_media_max_depth), [`CSS_VAR_POOL`](#css_var_pool)
 
 ## Type Diagram
@@ -215,7 +215,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 **Returns:** `* * It must exceed the most slots ANY single declaration can`
 
-*Called by:* [`ci_rebase_urls`](src.css_import.c.md#ci_rebase_urls), [`drx_compile`](src.dnr_regex.c.md#drx_compile), [`he_rewrite`](src.hostedit.c.md#he_rewrite), [`pf_scan`](src.prefetch.c.md#pf_scan), [`wh_on_notify`](src.ws_hub.c.md#wh_on_notify), [`wh_on_readable`](src.ws_hub.c.md#wh_on_readable), [`main`](tools.gen_psl.c.md#main)
+*Called by:* [`ci_rebase_urls`](src.css_import.c.md#ci_rebase_urls), [`he_rewrite`](src.hostedit.c.md#he_rewrite), [`pf_scan`](src.prefetch.c.md#pf_scan), [`pv_gen_enter`](src.pv_generated.c.md#pv_gen_enter), [`pv_gen_leave`](src.pv_generated.c.md#pv_gen_leave), [`wh_on_notify`](src.ws_hub.c.md#wh_on_notify), [`wh_on_readable`](src.ws_hub.c.md#wh_on_readable), [`main`](tools.gen_psl.c.md#main)
 
 ---
 
@@ -628,7 +628,7 @@ int next_ws_token(const char **p, char *tok, size_t cap);
 
 **Returns:** `int`
 
-*Called by:* [`multiplying`](src.css_dispatch.c.md#multiplying), [`written`](src.css_dispatch.c.md#written), [`axis`](src.css_expand.c.md#axis), [`emit_radius_corner`](src.css_expand.c.md#emit_radius_corner), [`expand_backdrop_filter`](src.css_expand.c.md#expand_backdrop_filter), [`expand_bg_size`](src.css_expand.c.md#expand_bg_size), [`expand_columns`](src.css_expand.c.md#expand_columns), [`expand_flex_flow`](src.css_expand.c.md#expand_flex_flow), [`expand_outline`](src.css_expand.c.md#expand_outline), [`expand_flex`](src.css_expand_fx.c.md#expand_flex), [`expand_gap`](src.css_expand_fx.c.md#expand_gap), [`expand_transform_origin`](src.css_expand_fx.c.md#expand_transform_origin) and 2 more
+*Called by:* [`written`](src.css_dispatch.c.md#written), [`axis`](src.css_expand.c.md#axis), [`emit_radius_corner`](src.css_expand.c.md#emit_radius_corner), [`expand_backdrop_filter`](src.css_expand.c.md#expand_backdrop_filter), [`expand_bg_size`](src.css_expand.c.md#expand_bg_size), [`expand_columns`](src.css_expand.c.md#expand_columns), [`expand_flex_flow`](src.css_expand.c.md#expand_flex_flow), [`expand_outline`](src.css_expand.c.md#expand_outline), [`expand_flex`](src.css_expand_fx.c.md#expand_flex), [`expand_gap`](src.css_expand_fx.c.md#expand_gap), [`expand_transform_origin`](src.css_expand_fx.c.md#expand_transform_origin), [`shorthand`](src.css_expand_fx.c.md#shorthand) and 1 more
 
 ---
 
@@ -1857,31 +1857,11 @@ int interp_image_rendering(const char *v);
 
 ---
 
-<a id="interp_color_scheme"></a>
-
-### `interp_color_scheme`
-
-`function` | [src/css_internal.h:366](../../src/css_internal.h#L366)
-
-```c
-int interp_color_scheme(const char *v);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `v` | `char *` |  |  |
-
-**Returns:** `int`
-
----
-
 <a id="interp_accent_color"></a>
 
 ### `interp_accent_color`
 
-`function` | [src/css_internal.h:367](../../src/css_internal.h#L367)
+`function` | [src/css_internal.h:366](../../src/css_internal.h#L366)
 
 ```c
 int interp_accent_color(const char *v);
@@ -1901,7 +1881,7 @@ int interp_accent_color(const char *v);
 
 ### `interp_print_color_adjust`
 
-`function` | [src/css_internal.h:368](../../src/css_internal.h#L368)
+`function` | [src/css_internal.h:367](../../src/css_internal.h#L367)
 
 ```c
 int interp_print_color_adjust(const char *v);
@@ -1921,7 +1901,7 @@ int interp_print_color_adjust(const char *v);
 
 ### `interp_forced_color_adjust`
 
-`function` | [src/css_internal.h:369](../../src/css_internal.h#L369)
+`function` | [src/css_internal.h:368](../../src/css_internal.h#L368)
 
 ```c
 int interp_forced_color_adjust(const char *v);
@@ -1941,7 +1921,7 @@ int interp_forced_color_adjust(const char *v);
 
 ### `interp_mix_blend_mode`
 
-`function` | [src/css_internal.h:370](../../src/css_internal.h#L370)
+`function` | [src/css_internal.h:369](../../src/css_internal.h#L369)
 
 ```c
 int interp_mix_blend_mode(const char *v);
@@ -1961,7 +1941,7 @@ int interp_mix_blend_mode(const char *v);
 
 ### `interp_object_pos`
 
-`function` | [src/css_internal.h:371](../../src/css_internal.h#L371)
+`function` | [src/css_internal.h:370](../../src/css_internal.h#L370)
 
 ```c
 int interp_object_pos(const char *v);
@@ -1981,7 +1961,7 @@ int interp_object_pos(const char *v);
 
 ### `interp_object_fit`
 
-`function` | [src/css_internal.h:372](../../src/css_internal.h#L372)
+`function` | [src/css_internal.h:371](../../src/css_internal.h#L371)
 
 ```c
 int interp_object_fit(const char *v);
@@ -2001,7 +1981,7 @@ int interp_object_fit(const char *v);
 
 ### `interp_list_style_pos`
 
-`function` | [src/css_internal.h:373](../../src/css_internal.h#L373)
+`function` | [src/css_internal.h:372](../../src/css_internal.h#L372)
 
 ```c
 int interp_list_style_pos(const char *v);
@@ -2021,7 +2001,7 @@ int interp_list_style_pos(const char *v);
 
 ### `interp_font_kerning`
 
-`function` | [src/css_internal.h:374](../../src/css_internal.h#L374)
+`function` | [src/css_internal.h:373](../../src/css_internal.h#L373)
 
 ```c
 int interp_font_kerning(const char *v);
@@ -2041,7 +2021,7 @@ int interp_font_kerning(const char *v);
 
 ### `interp_text_rendering`
 
-`function` | [src/css_internal.h:375](../../src/css_internal.h#L375)
+`function` | [src/css_internal.h:374](../../src/css_internal.h#L374)
 
 ```c
 int interp_text_rendering(const char *v);
@@ -2061,7 +2041,7 @@ int interp_text_rendering(const char *v);
 
 ### `interp_font_stretch`
 
-`function` | [src/css_internal.h:376](../../src/css_internal.h#L376)
+`function` | [src/css_internal.h:375](../../src/css_internal.h#L375)
 
 ```c
 int interp_font_stretch(const char *v);
@@ -2081,7 +2061,7 @@ int interp_font_stretch(const char *v);
 
 ### `interp_resize`
 
-`function` | [src/css_internal.h:377](../../src/css_internal.h#L377)
+`function` | [src/css_internal.h:376](../../src/css_internal.h#L376)
 
 ```c
 int interp_resize(const char *v);
@@ -2101,7 +2081,7 @@ int interp_resize(const char *v);
 
 ### `interp_scroll_behavior`
 
-`function` | [src/css_internal.h:378](../../src/css_internal.h#L378)
+`function` | [src/css_internal.h:377](../../src/css_internal.h#L377)
 
 ```c
 int interp_scroll_behavior(const char *v);
@@ -2121,7 +2101,7 @@ int interp_scroll_behavior(const char *v);
 
 ### `interp_touch_action`
 
-`function` | [src/css_internal.h:379](../../src/css_internal.h#L379)
+`function` | [src/css_internal.h:378](../../src/css_internal.h#L378)
 
 ```c
 int interp_touch_action(const char *v);
@@ -2141,7 +2121,7 @@ int interp_touch_action(const char *v);
 
 ### `interp_overscroll_behavior`
 
-`function` | [src/css_internal.h:380](../../src/css_internal.h#L380)
+`function` | [src/css_internal.h:379](../../src/css_internal.h#L379)
 
 ```c
 int interp_overscroll_behavior(const char *v);
@@ -2161,7 +2141,7 @@ int interp_overscroll_behavior(const char *v);
 
 ### `interp_backface_visibility`
 
-`function` | [src/css_internal.h:381](../../src/css_internal.h#L381)
+`function` | [src/css_internal.h:380](../../src/css_internal.h#L380)
 
 ```c
 int interp_backface_visibility(const char *v);
@@ -2181,7 +2161,7 @@ int interp_backface_visibility(const char *v);
 
 ### `interp_int`
 
-`function` | [src/css_internal.h:382](../../src/css_internal.h#L382)
+`function` | [src/css_internal.h:381](../../src/css_internal.h#L381)
 
 ```c
 int interp_int(const char *v, int *out);
@@ -2202,7 +2182,7 @@ int interp_int(const char *v, int *out);
 
 ### `interp_border_style`
 
-`function` | [src/css_internal.h:383](../../src/css_internal.h#L383)
+`function` | [src/css_internal.h:382](../../src/css_internal.h#L382)
 
 ```c
 int interp_border_style(const char *v);
@@ -2224,7 +2204,7 @@ int interp_border_style(const char *v);
 
 ### `interp_bwidth1`
 
-`function` | [src/css_internal.h:384](../../src/css_internal.h#L384)
+`function` | [src/css_internal.h:383](../../src/css_internal.h#L383)
 
 ```c
 int interp_bwidth1(const char *v);
@@ -2244,7 +2224,7 @@ int interp_bwidth1(const char *v);
 
 ### `interp_time_ms`
 
-`function` | [src/css_internal.h:385](../../src/css_internal.h#L385)
+`function` | [src/css_internal.h:384](../../src/css_internal.h#L384)
 
 ```c
 int interp_time_ms(const char *v);
@@ -2264,7 +2244,7 @@ int interp_time_ms(const char *v);
 
 ### `expand_border_radius`
 
-`function` | [src/css_internal.h:386](../../src/css_internal.h#L386)
+`function` | [src/css_internal.h:385](../../src/css_internal.h#L385)
 
 ```c
 int expand_border_radius(const char *val, css_decl *dst, int cap);
@@ -2286,7 +2266,7 @@ int expand_border_radius(const char *val, css_decl *dst, int cap);
 
 ### `emit_radius_corner`
 
-`function` | [src/css_internal.h:387](../../src/css_internal.h#L387)
+`function` | [src/css_internal.h:386](../../src/css_internal.h#L386)
 
 ```c
 int emit_radius_corner(css_decl *dst, int cap, int slot, const char *val);
@@ -2309,7 +2289,7 @@ int emit_radius_corner(css_decl *dst, int cap, int slot, const char *val);
 
 ### `interp_bw_tok`
 
-`function` | [src/css_internal.h:388](../../src/css_internal.h#L388)
+`function` | [src/css_internal.h:387](../../src/css_internal.h#L387)
 
 ```c
 int interp_bw_tok(const char *t, int *o);
@@ -2330,7 +2310,7 @@ int interp_bw_tok(const char *t, int *o);
 
 ### `interp_bs_tok`
 
-`function` | [src/css_internal.h:389](../../src/css_internal.h#L389)
+`function` | [src/css_internal.h:388](../../src/css_internal.h#L388)
 
 ```c
 int interp_bs_tok(const char *t, int *o);
@@ -2351,7 +2331,7 @@ int interp_bs_tok(const char *t, int *o);
 
 ### `interp_border_color`
 
-`function` | [src/css_internal.h:390](../../src/css_internal.h#L390)
+`function` | [src/css_internal.h:389](../../src/css_internal.h#L389)
 
 ```c
 int interp_border_color(const char *v);
@@ -2371,7 +2351,7 @@ int interp_border_color(const char *v);
 
 ### `interp_bc_tok`
 
-`function` | [src/css_internal.h:391](../../src/css_internal.h#L391)
+`function` | [src/css_internal.h:390](../../src/css_internal.h#L390)
 
 ```c
 int interp_bc_tok(const char *t, int *o);
@@ -2392,7 +2372,7 @@ int interp_bc_tok(const char *t, int *o);
 
 ### `expand_quad`
 
-`function` | [src/css_internal.h:392](../../src/css_internal.h#L392)
+`function` | [src/css_internal.h:391](../../src/css_internal.h#L391)
 
 ```c
 int expand_quad(const char *val, int slot_top, tok_interp f, css_decl *dst, int cap);
@@ -2416,7 +2396,7 @@ int expand_quad(const char *val, int slot_top, tok_interp f, css_decl *dst, int 
 
 ### `expand_border_shorthand`
 
-`function` | [src/css_internal.h:393](../../src/css_internal.h#L393)
+`function` | [src/css_internal.h:392](../../src/css_internal.h#L392)
 
 ```c
 int expand_border_shorthand(const char *val, int mask, css_decl *dst, int cap);
@@ -2439,7 +2419,7 @@ int expand_border_shorthand(const char *val, int mask, css_decl *dst, int cap);
 
 ### `interp_outline_style`
 
-`function` | [src/css_internal.h:394](../../src/css_internal.h#L394)
+`function` | [src/css_internal.h:393](../../src/css_internal.h#L393)
 
 ```c
 int interp_outline_style(const char *v);
@@ -2459,7 +2439,7 @@ int interp_outline_style(const char *v);
 
 ### `expand_outline`
 
-`function` | [src/css_internal.h:395](../../src/css_internal.h#L395)
+`function` | [src/css_internal.h:394](../../src/css_internal.h#L394)
 
 ```c
 int expand_outline(const char *val, css_decl *dst, int cap);
@@ -2481,7 +2461,7 @@ int expand_outline(const char *val, css_decl *dst, int cap);
 
 ### `interp_column_count`
 
-`function` | [src/css_internal.h:396](../../src/css_internal.h#L396)
+`function` | [src/css_internal.h:395](../../src/css_internal.h#L395)
 
 ```c
 int interp_column_count(const char *v);
@@ -2501,7 +2481,7 @@ int interp_column_count(const char *v);
 
 ### `interp_column_width`
 
-`function` | [src/css_internal.h:397](../../src/css_internal.h#L397)
+`function` | [src/css_internal.h:396](../../src/css_internal.h#L396)
 
 ```c
 int interp_column_width(const char *v);
@@ -2521,7 +2501,7 @@ int interp_column_width(const char *v);
 
 ### `expand_columns`
 
-`function` | [src/css_internal.h:398](../../src/css_internal.h#L398)
+`function` | [src/css_internal.h:397](../../src/css_internal.h#L397)
 
 ```c
 int expand_columns(const char *val, css_decl *dst, int cap);
@@ -2543,7 +2523,7 @@ int expand_columns(const char *val, css_decl *dst, int cap);
 
 ### `expand_flex_flow`
 
-`function` | [src/css_internal.h:399](../../src/css_internal.h#L399)
+`function` | [src/css_internal.h:398](../../src/css_internal.h#L398)
 
 ```c
 int expand_flex_flow(const char *val, css_decl *dst, int cap);
@@ -2565,7 +2545,7 @@ int expand_flex_flow(const char *val, css_decl *dst, int cap);
 
 ### `expand_column_rule`
 
-`function` | [src/css_internal.h:400](../../src/css_internal.h#L400)
+`function` | [src/css_internal.h:399](../../src/css_internal.h#L399)
 
 ```c
 int expand_column_rule(const char *val, css_decl *dst, int cap);
@@ -2587,7 +2567,7 @@ int expand_column_rule(const char *val, css_decl *dst, int cap);
 
 ### `first_comma_item`
 
-`function` | [src/css_internal.h:401](../../src/css_internal.h#L401)
+`function` | [src/css_internal.h:400](../../src/css_internal.h#L400)
 
 ```c
 void first_comma_item(const char *val, char *buf, size_t cap);
@@ -2609,7 +2589,7 @@ void first_comma_item(const char *val, char *buf, size_t cap);
 
 ### `anim_easing_iv`
 
-`function` | [src/css_internal.h:402](../../src/css_internal.h#L402)
+`function` | [src/css_internal.h:401](../../src/css_internal.h#L401)
 
 ```c
 int anim_easing_iv(const char *tok);
@@ -2629,7 +2609,7 @@ int anim_easing_iv(const char *tok);
 
 ### `expand_animation`
 
-`function` | [src/css_internal.h:403](../../src/css_internal.h#L403)
+`function` | [src/css_internal.h:402](../../src/css_internal.h#L402)
 
 ```c
 int expand_animation(const char *val, css_decl *dst, int cap);
@@ -2651,7 +2631,7 @@ int expand_animation(const char *val, css_decl *dst, int cap);
 
 ### `expand_transition`
 
-`function` | [src/css_internal.h:404](../../src/css_internal.h#L404)
+`function` | [src/css_internal.h:403](../../src/css_internal.h#L403)
 
 ```c
 int expand_transition(const char *val, css_decl *dst, int cap);
@@ -2673,7 +2653,7 @@ int expand_transition(const char *val, css_decl *dst, int cap);
 
 ### `expand_filter`
 
-`function` | [src/css_internal.h:405](../../src/css_internal.h#L405)
+`function` | [src/css_internal.h:404](../../src/css_internal.h#L404)
 
 ```c
 int expand_filter(const char *val, css_decl *dst, int cap);
@@ -2695,7 +2675,7 @@ int expand_filter(const char *val, css_decl *dst, int cap);
 
 ### `expand_backdrop_filter`
 
-`function` | [src/css_internal.h:406](../../src/css_internal.h#L406)
+`function` | [src/css_internal.h:405](../../src/css_internal.h#L405)
 
 ```c
 int expand_backdrop_filter(const char *val, css_decl *dst, int cap);
@@ -2717,7 +2697,7 @@ int expand_backdrop_filter(const char *val, css_decl *dst, int cap);
 
 ### `expand_bg_position`
 
-`function` | [src/css_internal.h:407](../../src/css_internal.h#L407)
+`function` | [src/css_internal.h:406](../../src/css_internal.h#L406)
 
 ```c
 int expand_bg_position(const char *val, css_decl *dst, int cap);
@@ -2741,7 +2721,7 @@ int expand_bg_position(const char *val, css_decl *dst, int cap);
 
 ### `expand_bg_size`
 
-`function` | [src/css_internal.h:408](../../src/css_internal.h#L408)
+`function` | [src/css_internal.h:407](../../src/css_internal.h#L407)
 
 ```c
 int expand_bg_size(const char *val, css_decl *dst, int cap);
@@ -2765,7 +2745,7 @@ int expand_bg_size(const char *val, css_decl *dst, int cap);
 
 ### `expand_counter_decls`
 
-`function` | [src/css_internal.h:409](../../src/css_internal.h#L409)
+`function` | [src/css_internal.h:408](../../src/css_internal.h#L408)
 
 ```c
 int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap);
@@ -2791,7 +2771,7 @@ int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int c
 
 ### `expand_content`
 
-`function` | [src/css_internal.h:412](../../src/css_internal.h#L412)
+`function` | [src/css_internal.h:411](../../src/css_internal.h#L411)
 
 ```c
 int expand_content(const char *decl, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap);
@@ -2816,7 +2796,7 @@ int expand_content(const char *decl, css_decl *dst, int cap, char (*contenttab)[
 
 ### `expand_grid_areas`
 
-`function` | [src/css_internal.h:414](../../src/css_internal.h#L414)
+`function` | [src/css_internal.h:413](../../src/css_internal.h#L413)
 
 ```c
 int expand_grid_areas(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap);
@@ -2841,7 +2821,7 @@ int expand_grid_areas(const char *val, css_decl *dst, int cap, char (*contenttab
 
 ### `expand_grid_line`
 
-`function` | [src/css_internal.h:417](../../src/css_internal.h#L417)
+`function` | [src/css_internal.h:416](../../src/css_internal.h#L416)
 
 ```c
 int expand_grid_line(const char *val, css_decl *dst, int cap, int p_start, int p_end);
@@ -2865,7 +2845,7 @@ int expand_grid_line(const char *val, css_decl *dst, int cap, int p_start, int p
 
 ### `expand_grid_area`
 
-`function` | [src/css_internal.h:418](../../src/css_internal.h#L418)
+`function` | [src/css_internal.h:417](../../src/css_internal.h#L417)
 
 ```c
 int expand_grid_area(const char *val, css_decl *dst, int cap);
@@ -2887,7 +2867,7 @@ int expand_grid_area(const char *val, css_decl *dst, int cap);
 
 ### `expand_grid_template`
 
-`function` | [src/css_internal.h:419](../../src/css_internal.h#L419)
+`function` | [src/css_internal.h:418](../../src/css_internal.h#L418)
 
 ```c
 int expand_grid_template(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap);
@@ -2912,7 +2892,7 @@ int expand_grid_template(const char *val, css_decl *dst, int cap, char (*content
 
 ### `expand_box_shadow`
 
-`function` | [src/css_internal.h:422](../../src/css_internal.h#L422)
+`function` | [src/css_internal.h:421](../../src/css_internal.h#L421)
 
 ```c
 int expand_box_shadow(const char *val, css_decl *dst, int cap);
@@ -2936,7 +2916,7 @@ int expand_box_shadow(const char *val, css_decl *dst, int cap);
 
 ### `interp_flex_factor`
 
-`function` | [src/css_internal.h:423](../../src/css_internal.h#L423)
+`function` | [src/css_internal.h:422](../../src/css_internal.h#L422)
 
 ```c
 int interp_flex_factor(const char *v);
@@ -2956,7 +2936,7 @@ int interp_flex_factor(const char *v);
 
 ### `interp_flex_basis`
 
-`function` | [src/css_internal.h:424](../../src/css_internal.h#L424)
+`function` | [src/css_internal.h:423](../../src/css_internal.h#L423)
 
 ```c
 int interp_flex_basis(const char *v, int *out);
@@ -2977,7 +2957,7 @@ int interp_flex_basis(const char *v, int *out);
 
 ### `expand_flex`
 
-`function` | [src/css_internal.h:425](../../src/css_internal.h#L425)
+`function` | [src/css_internal.h:424](../../src/css_internal.h#L424)
 
 ```c
 int expand_flex(const char *val, css_decl *dst, int cap);
@@ -2999,7 +2979,7 @@ int expand_flex(const char *val, css_decl *dst, int cap);
 
 ### `interp_align_kw`
 
-`function` | [src/css_internal.h:426](../../src/css_internal.h#L426)
+`function` | [src/css_internal.h:425](../../src/css_internal.h#L425)
 
 ```c
 int interp_align_kw(const char *v, int allow_auto, int allow_dist);
@@ -3021,7 +3001,7 @@ int interp_align_kw(const char *v, int allow_auto, int allow_dist);
 
 ### `interp_flex_direction`
 
-`function` | [src/css_internal.h:427](../../src/css_internal.h#L427)
+`function` | [src/css_internal.h:426](../../src/css_internal.h#L426)
 
 ```c
 int interp_flex_direction(const char *v);
@@ -3043,7 +3023,7 @@ int interp_flex_direction(const char *v);
 
 ### `interp_box_orient`
 
-`function` | [src/css_internal.h:428](../../src/css_internal.h#L428)
+`function` | [src/css_internal.h:427](../../src/css_internal.h#L427)
 
 ```c
 int interp_box_orient(const char *v);
@@ -3063,7 +3043,7 @@ int interp_box_orient(const char *v);
 
 ### `interp_flex_pack`
 
-`function` | [src/css_internal.h:429](../../src/css_internal.h#L429)
+`function` | [src/css_internal.h:428](../../src/css_internal.h#L428)
 
 ```c
 int interp_flex_pack(const char *v);
@@ -3083,7 +3063,7 @@ int interp_flex_pack(const char *v);
 
 ### `interp_flex_line_pack`
 
-`function` | [src/css_internal.h:430](../../src/css_internal.h#L430)
+`function` | [src/css_internal.h:429](../../src/css_internal.h#L429)
 
 ```c
 int interp_flex_line_pack(const char *v);
@@ -3103,7 +3083,7 @@ int interp_flex_line_pack(const char *v);
 
 ### `interp_flex_wrap`
 
-`function` | [src/css_internal.h:431](../../src/css_internal.h#L431)
+`function` | [src/css_internal.h:430](../../src/css_internal.h#L430)
 
 ```c
 int interp_flex_wrap(const char *v);
@@ -3125,7 +3105,7 @@ int interp_flex_wrap(const char *v);
 
 ### `interp_grid_flow`
 
-`function` | [src/css_internal.h:432](../../src/css_internal.h#L432)
+`function` | [src/css_internal.h:431](../../src/css_internal.h#L431)
 
 ```c
 int interp_grid_flow(const char *v);
@@ -3145,7 +3125,7 @@ int interp_grid_flow(const char *v);
 
 ### `copy_trim`
 
-`function` | [src/css_internal.h:433](../../src/css_internal.h#L433)
+`function` | [src/css_internal.h:432](../../src/css_internal.h#L432)
 
 ```c
 size_t copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap);
@@ -3169,7 +3149,7 @@ size_t copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap);
 
 ### `strip_important`
 
-`function` | [src/css_internal.h:434](../../src/css_internal.h#L434)
+`function` | [src/css_internal.h:433](../../src/css_internal.h#L433)
 
 ```c
 int strip_important(char *val);
@@ -3189,7 +3169,7 @@ int strip_important(char *val);
 
 ### `has_double_dash`
 
-`function` | [src/css_internal.h:435](../../src/css_internal.h#L435)
+`function` | [src/css_internal.h:434](../../src/css_internal.h#L434)
 
 ```c
 int has_double_dash(const char *p, size_t n);
@@ -3212,7 +3192,7 @@ int has_double_dash(const char *p, size_t n);
 
 ### `selector_matches_root`
 
-`function` | [src/css_internal.h:436](../../src/css_internal.h#L436)
+`function` | [src/css_internal.h:435](../../src/css_internal.h#L435)
 
 ```c
 int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m, const char *root_scope);
@@ -3238,7 +3218,7 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
 
 ### `selector_is_root_scoped`
 
-`function` | [src/css_internal.h:438](../../src/css_internal.h#L438)
+`function` | [src/css_internal.h:437](../../src/css_internal.h#L437)
 
 ```c
 int selector_is_root_scoped(const char *s, size_t a, size_t b, const char *root_scope);
@@ -3269,6 +3249,8 @@ int selector_is_root_scoped(const char *s, size_t a, size_t b, const char *root_
 int expand_transform(const char *val, css_decl *dst, int cap);
 ```
 
+css_transform.c: `transform` and the individual transform properties.
+
 **Parameters**
 
 | Name | Type | Default | Description |
@@ -3279,7 +3261,124 @@ int expand_transform(const char *val, css_decl *dst, int cap);
 
 **Returns:** `int`
 
-*Called by:* [`multiplying`](src.css_dispatch.c.md#multiplying), [`function`](src.css_expand_fx.c.md#function)
+---
+
+<a id="expand_individual_transform"></a>
+
+### `expand_individual_transform`
+
+`function` | [src/css_internal.h:441](../../src/css_internal.h#L441)
+
+```c
+int expand_individual_transform(const char *prop, const char *val, css_decl *dst, int cap);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `prop` | `char *` |  |  |
+| `val` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="fold_individual_transforms"></a>
+
+### `fold_individual_transforms`
+
+`function` | [src/css_internal.h:442](../../src/css_internal.h#L442)
+
+```c
+void fold_individual_transforms(css_style *o);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `o` | `css_style *` |  |  |
+
+*Called by:* [`other`](src.css_transform.c.md#other)
+
+---
+
+<a id="expand_transform_functions"></a>
+
+### `expand_transform_functions`
+
+`function` | [src/css_internal.h:444](../../src/css_internal.h#L444)
+
+```c
+int expand_transform_functions(const char *val, css_decl *dst, int cap);
+```
+
+The slots the functions of a `transform` value name, and only those.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`function`](src.css_expand_fx.c.md#function), [`expand_transform`](src.css_transform.c.md#expand_transform)
+
+---
+
+<a id="tr_mul"></a>
+
+### `tr_mul`
+
+`function` | [src/css_internal.h:445](../../src/css_internal.h#L445)
+
+```c
+void tr_mul(double out[6], const double l[6], const double r[6]);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `out` | `double [6]` |  |  |
+| `l` | `double [6]` |  |  |
+| `r` | `double [6]` |  |  |
+
+*Called by:* [`other`](src.css_transform.c.md#other)
+
+---
+
+<a id="tr_decompose"></a>
+
+### `tr_decompose`
+
+`function` | [src/css_internal.h:446](../../src/css_internal.h#L446)
+
+```c
+int tr_decompose(const double m[6], int *tx, int *ty, int *rot, int *sx, int *sy, int *skx);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `m` | `double [6]` |  |  |
+| `tx` | `int *` |  |  |
+| `ty` | `int *` |  |  |
+| `rot` | `int *` |  |  |
+| `sx` | `int *` |  |  |
+| `sy` | `int *` |  |  |
+| `skx` | `int *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`other`](src.css_transform.c.md#other)
 
 ---
 
@@ -3287,7 +3386,7 @@ int expand_transform(const char *val, css_decl *dst, int cap);
 
 ### `expand_transform_origin`
 
-`function` | [src/css_internal.h:441](../../src/css_internal.h#L441)
+`function` | [src/css_internal.h:447](../../src/css_internal.h#L447)
 
 ```c
 int expand_transform_origin(const char *val, css_decl *dst, int cap);
@@ -3309,7 +3408,7 @@ int expand_transform_origin(const char *val, css_decl *dst, int cap);
 
 ### `expand_gap`
 
-`function` | [src/css_internal.h:442](../../src/css_internal.h#L442)
+`function` | [src/css_internal.h:448](../../src/css_internal.h#L448)
 
 ```c
 int expand_gap(const char *val, css_decl *dst, int cap);
@@ -3331,7 +3430,7 @@ int expand_gap(const char *val, css_decl *dst, int cap);
 
 ### `expand_place`
 
-`function` | [src/css_internal.h:443](../../src/css_internal.h#L443)
+`function` | [src/css_internal.h:449](../../src/css_internal.h#L449)
 
 ```c
 int expand_place(const char *prop, const char *val, css_decl *dst, int cap);
@@ -3356,7 +3455,7 @@ int expand_place(const char *prop, const char *val, css_decl *dst, int cap);
 
 ### `expand_clip`
 
-`function` | [src/css_internal.h:444](../../src/css_internal.h#L444)
+`function` | [src/css_internal.h:450](../../src/css_internal.h#L450)
 
 ```c
 int expand_clip(const char *val, css_decl *dst, int cap);
@@ -3380,7 +3479,7 @@ int expand_clip(const char *val, css_decl *dst, int cap);
 
 ### `expand_clip_path`
 
-`function` | [src/css_internal.h:445](../../src/css_internal.h#L445)
+`function` | [src/css_internal.h:451](../../src/css_internal.h#L451)
 
 ```c
 int expand_clip_path(const char *val, css_decl *dst, int cap);
@@ -3402,7 +3501,7 @@ int expand_clip_path(const char *val, css_decl *dst, int cap);
 
 ### `font_list_alias`
 
-`function` | [src/css_internal.h:446](../../src/css_internal.h#L446)
+`function` | [src/css_internal.h:452](../../src/css_internal.h#L452)
 
 ```c
 void font_list_alias(const css_sheet *sheet, const char *ls, char *out, size_t cap);
@@ -3423,7 +3522,7 @@ void font_list_alias(const css_sheet *sheet, const char *ls, char *out, size_t c
 
 ### `expand_fontfamily`
 
-`function` | [src/css_internal.h:447](../../src/css_internal.h#L447)
+`function` | [src/css_internal.h:453](../../src/css_internal.h#L453)
 
 ```c
 int expand_fontfamily(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap);
@@ -3450,7 +3549,7 @@ int expand_fontfamily(const char *val, css_decl *dst, int cap, char (*contenttab
 
 ### `expand_font`
 
-`function` | [src/css_internal.h:450](../../src/css_internal.h#L450)
+`function` | [src/css_internal.h:456](../../src/css_internal.h#L456)
 
 ```c
 int expand_font(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap);
@@ -3473,11 +3572,37 @@ int expand_font(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_
 
 ---
 
+<a id="css_fold_numbers"></a>
+
+### `css_fold_numbers`
+
+`function` | [src/css_internal.h:460](../../src/css_internal.h#L460)
+
+```c
+int css_fold_numbers(const char *val, char *out, size_t cap);
+```
+
+Rewrites each math function of plain numbers in val as its value.
+
+1 when it changed something.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="interpret_prop"></a>
 
 ### `interpret_prop`
 
-`function` | [src/css_internal.h:453](../../src/css_internal.h#L453)
+`function` | [src/css_internal.h:462](../../src/css_internal.h#L462)
 
 ```c
 int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t conten
@@ -3506,7 +3631,7 @@ int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap, ch
 
 ### `drop_record`
 
-`function` | [src/css_internal.h:457](../../src/css_internal.h#L457)
+`function` | [src/css_internal.h:466](../../src/css_internal.h#L466)
 
 ```c
 void drop_record(css_drop_log *log, const char *prop, const char *val, int cause);
@@ -3527,7 +3652,7 @@ void drop_record(css_drop_log *log, const char *prop, const char *val, int cause
 
 ### `raw_add`
 
-`function` | [src/css_internal.h:458](../../src/css_internal.h#L458)
+`function` | [src/css_internal.h:467](../../src/css_internal.h#L467)
 
 ```c
 int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl);
@@ -3551,7 +3676,7 @@ int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl);
 
 ### `interpret_decls`
 
-`function` | [src/css_internal.h:459](../../src/css_internal.h#L459)
+`function` | [src/css_internal.h:468](../../src/css_internal.h#L468)
 
 ```c
 size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap, const cvr_scope *vs, css_sheet *rawsh, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap, char (*contenttab)[CSS_URL_M
@@ -3580,7 +3705,7 @@ size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap, const
 
 ### `sel_list_comma`
 
-`function` | [src/css_internal.h:464](../../src/css_internal.h#L464)
+`function` | [src/css_internal.h:473](../../src/css_internal.h#L473)
 
 ```c
 size_t sel_list_comma(const char *s, size_t i, size_t end);
@@ -3604,7 +3729,7 @@ size_t sel_list_comma(const char *s, size_t i, size_t end);
 
 ### `cq_holds`
 
-`function` | [src/css_internal.h:465](../../src/css_internal.h#L465)
+`function` | [src/css_internal.h:474](../../src/css_internal.h#L474)
 
 ```c
 int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope);
@@ -3626,7 +3751,7 @@ int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope);
 
 ### `collect_custom_props_scoped`
 
-`function` | [src/css_internal.h:466](../../src/css_internal.h#L466)
+`function` | [src/css_internal.h:475](../../src/css_internal.h#L475)
 
 ```c
 void collect_custom_props_scoped(const char *s, size_t start, size_t end, const css_media *m, const char *root_scope, cvr_table *tab, cvr_table *initial, int depth);
@@ -3653,7 +3778,7 @@ void collect_custom_props_scoped(const char *s, size_t start, size_t end, const 
 
 ### `parse_block`
 
-`function` | [src/css_internal.h:469](../../src/css_internal.h#L469)
+`function` | [src/css_internal.h:478](../../src/css_internal.h#L478)
 
 ```c
 void parse_block(css_sheet *sh, const char *s, size_t start, size_t end, const css_media *media, int depth, css_drop_log *log);
@@ -3679,7 +3804,7 @@ void parse_block(css_sheet *sh, const char *s, size_t start, size_t end, const c
 
 ### `css_media_height`
 
-`function` | [src/css_internal.h:471](../../src/css_internal.h#L471)
+`function` | [src/css_internal.h:480](../../src/css_internal.h#L480)
 
 ```c
 int css_media_height(const css_media *m);
@@ -3699,7 +3824,7 @@ int css_media_height(const css_media *m);
 
 ### `strip_comments`
 
-`function` | [src/css_internal.h:474](../../src/css_internal.h#L474)
+`function` | [src/css_internal.h:483](../../src/css_internal.h#L483)
 
 ```c
 char *strip_comments(const char *text, size_t len, size_t *outlen);
@@ -3725,7 +3850,7 @@ NULL on OOM. Caller frees.
 
 ### `len_rebase`
 
-`function` | [src/css_internal.h:475](../../src/css_internal.h#L475)
+`function` | [src/css_internal.h:484](../../src/css_internal.h#L484)
 
 ```c
 char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen);
@@ -3748,7 +3873,7 @@ char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outle
 
 ### `apply_decl`
 
-`function` | [src/css_internal.h:476](../../src/css_internal.h#L476)
+`function` | [src/css_internal.h:485](../../src/css_internal.h#L485)
 
 ```c
 void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, const css_decl *d, int spec, int layer, int ord, const char (*urltab)[CSS_URL_MAX], const char (*contenttab)[CSS_URL_MAX], i
@@ -3777,7 +3902,7 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, cons
 
 ### `computed_font_size`
 
-`function` | [src/css_internal.h:481](../../src/css_internal.h#L481)
+`function` | [src/css_internal.h:490](../../src/css_internal.h#L490)
 
 ```c
 double computed_font_size(const css_style *o, const css_element *el);

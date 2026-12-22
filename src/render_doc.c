@@ -115,12 +115,15 @@ static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
     b->text_indent = PV_LEN_UNSET;
     b->white_space = 0;
     b->text_balance = 0;
+    b->unselectable = 0;
     /* 2026-07-10 batch (text-ext): tab_size, direction, font_variant, list_style_pos.
      * All gated by caps.css downstream like the rest of the text extensions. */
     b->tab_size = 0;
     b->direction = 0;
     b->font_variant = 0;
     b->list_style_pos = 0;
+    b->marker_len = 0;
+    b->marker_rgb = -1;
     b->text_overflow = 0;
     b->word_break = 0;
     b->visibility = 0;
@@ -184,6 +187,7 @@ static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
     b->img_h_css = 0;
     b->img_inline = 0;
     b->img_lazy = 0;
+    b->img_strut = 0;
     b->box_mw = 0;
     b->box_mw_pct = 0;
     b->box_l_pct = 0;
@@ -208,6 +212,8 @@ static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
     b->ph_color = PV_PH_THEME;
     b->ctl_cols = 0; b->ctl_rows = 0;
     b->ctl_bare = 0;
+    b->ctl_dark = 0;
+    b->ctl_lock = 0;
     b->bg_inline = 0;
     return 0;
 }
@@ -288,8 +294,12 @@ static rdp_img_decision resolve_image_decision(rdp_caps caps, const char *top_le
         return RDP_IMG_BLOCK_SCHEME;
     }
     if (top_level_url != NULL && raw_src != NULL
-        && url_resolve_https(top_level_url, raw_src, resolved, resolved_cap) == URL_OK)
+        && url_resolve_page(top_level_url, raw_src, resolved, resolved_cap) == URL_OK)
         *out_url = resolved;
+    /* An extension's own page shows what its package holds: no network, so nothing to track. The
+     * parent serves it, and only from that page's own package (spec/ext_pages.md). */
+    if (url_is_extension(top_level_url) && url_is_extension(*out_url))
+        return caps.images ? RDP_IMG_ALLOW : RDP_IMG_BLOCK_DISABLED;
     return rdp_image_decision(caps, top_level_url, *out_url, w, h);
 }
 
@@ -299,8 +309,13 @@ static rdp_img_decision resolve_image_decision(rdp_caps caps, const char *top_le
  * scheme checks). Anything short of RDP_IMG_ALLOW clears the field, so the GUI never
  * sees a URL for a blocked image and structurally cannot fetch it; a resolved URL
  * that would not fit is cleared too (never truncated-and-fetched). */
-static void gate_box_image_url(rdp_caps caps, const char *top_level_url, char *url, size_t cap) {
+static void gate_box_image_url(rdp_caps caps, const char *top_level_url, const rd_doc *d, char *url, size_t cap) {
     if (url[0] == '\0') return;
+    if (dr_is_ref(url)) {      /* judged by what it names, which stays beside the document */
+        const char *data = dr_find(d->canv != NULL ? &d->canv->data : NULL, url);
+        if (data == NULL || rdp_image_decision(caps, top_level_url, data, -1, -1) != RDP_IMG_ALLOW) url[0] = '\0';
+        return;
+    }
     char resolved[URL_MAX_LEN + 1] = "";
     const char *img_url = NULL;
     rdp_img_decision dec = resolve_image_decision(caps, top_level_url, url, -1, -1,
@@ -308,6 +323,90 @@ static void gate_box_image_url(rdp_caps caps, const char *top_level_url, char *u
     size_t ulen = (dec == RDP_IMG_ALLOW && img_url != NULL) ? strlen(img_url) : cap;
     if (ulen >= cap) { url[0] = '\0'; return; }
     memmove(url, img_url, ulen + 1);
+}
+
+/* Keeps box i of the view as the user agent alone draws it. */
+static void ua_box_keep(pv_input_type type, const pv_view *view, size_t i, int *map, pv_box_def *def, size_t *made) {
+    pv_ua_control_def(type, pv_box_at(view, i)->node_id, &def[*made]);
+    map[i] = (int)(*made)++;
+}
+
+/* The controls of a page rendered without author CSS (spec/page_view.md "Controles sin CSS de
+ * autor"): each keeps the box of the user agent's own sheet, so a field, a list and a button stay
+ * atoms of their line. The author's boxes do not exist here; every index of the view's box table a
+ * block still carries is turned into that control's box, or none. */
+static int ua_controls(rd_doc *d, const pv_view *view) {
+    size_t n = pv_count(view), nb = pv_box_count(view), made = 0;
+    if (nb == 0) return 0;
+    int *map = (int *)malloc(nb * sizeof *map);
+    pv_box_def *def = (pv_box_def *)calloc(nb, sizeof *def);
+    if (map == NULL || def == NULL) { free(map); free(def); return -1; }
+    for (size_t i = 0; i < nb; ++i) map[i] = -1;
+    for (size_t i = 0; i < n; ++i) {
+        const pv_run *r = pv_at(view, i);
+        if (r->kind != PV_INPUT) continue;
+        size_t bi = (r->own_box_id >= 0) ? (size_t)r->own_box_id : nb;
+        /* The proxy of a <button> has no box of its own: the button's is found by its element. */
+        if (r->input_type == PV_IN_SUBMIT_BOX && r->node_id != DOM_NODE_NONE)
+            for (bi = 0; bi < nb && pv_box_at(view, bi)->node_id != r->node_id;) ++bi;
+        if (bi < nb && map[bi] < 0) ua_box_keep((pv_input_type)r->input_type, view, bi, map, def, &made);
+    }
+    for (size_t i = 0; i < nb; ++i)        /* a <button> outside any form has no run of its own */
+        if (map[i] < 0 && pv_box_at(view, i)->vcenter) ua_box_keep(PV_IN_SUBMIT_BOX, view, i, map, def, &made);
+    /* A float holding a control is laid out in its founder's box: that one stays too, bare. */
+    for (size_t i = 0; i < n; ++i) {
+        const pv_run *r = pv_at(view, i);
+        if (r->block_id < 0 || (size_t)r->block_id >= nb || map[r->block_id] < 0) continue;
+        const int founder[2] = { r->float_id >= 0 ? r->float_box : -1, r->float_oid >= 0 ? r->float_obox : -1 };
+        for (int k = 0; k < 2; ++k)
+            if (founder[k] >= 0 && (size_t)founder[k] < nb && map[founder[k]] < 0)
+                ua_box_keep(PV_IN_HIDDEN, view, (size_t)founder[k], map, def, &made);
+    }
+    /* Every other box is its nearest kept ancestor's content (a button's label, however deep). */
+    int *kept = (int *)malloc(nb * sizeof *kept);
+    if (kept == NULL) { free(map); free(def); return -1; }
+    memcpy(kept, map, nb * sizeof *kept);
+    for (size_t i = 0; i < nb; ++i) {
+        int up = pv_box_at(view, i)->parent_id;
+        for (size_t hop = 0; up >= 0 && (size_t)up < nb && kept[up] < 0 && hop < nb; ++hop) up = pv_box_at(view, (size_t)up)->parent_id;
+        int above = (up >= 0 && (size_t)up < nb) ? kept[up] : -1;
+        if (kept[i] < 0) map[i] = above;
+        else def[kept[i]].parent_id = above;
+    }
+    free(kept);
+#define UA_BOX(id) ((id) >= 0 && (size_t)(id) < nb ? map[id] : -1)
+    for (size_t i = 0; i < d->count; ++i) {
+        rd_block *b = &d->blocks[i];
+        b->cont_box_id = UA_BOX(b->cont_box_id);
+        b->float_box = UA_BOX(b->float_box);
+        b->float_obox = UA_BOX(b->float_obox);
+        b->own_box_id = -1;
+    }
+    for (size_t i = 0; i < d->ncont; ++i) d->conts[i].box_id = UA_BOX(d->conts[i].box_id);
+    /* A notice block at the head has no run of its own. */
+    size_t skip = d->count - n;
+    for (size_t i = 0; i < n; ++i) {
+        const pv_run *r = pv_at(view, i);
+        rd_block *b = &d->blocks[skip + i];
+        b->block_id = UA_BOX(r->block_id);
+        int face = b->block_id >= 0 && def[b->block_id].display == CSS_DISP_INLINE_BLOCK;
+        if (face) b->fg_rgb = RD_UA_CONTROL_INK;                /* its face is light in every theme */
+        if (r->kind == PV_INPUT) {
+            b->own_box_id = UA_BOX(r->own_box_id);
+            b->ctl_cols = r->ctl_cols;                          /* size, cols, rows: markup, not style */
+            b->ctl_rows = r->ctl_rows;
+        } else if (face && (b->kind == RD_PARAGRAPH || b->kind == RD_LINK)) {
+            b->font_scale = RD_UA_CONTROL_FONT;
+            b->font_abs = 1;
+        }
+    }
+#undef UA_BOX
+    free(map);
+    if (made == 0) { free(def); return 0; }
+    d->boxes = def;
+    d->nbox = made;
+    d->boxcap = nb;
+    return 0;
 }
 
 rd_status rd_build(const pv_view *view, rdp_caps caps,
@@ -327,9 +426,11 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
     d->scroll_pad_top = (view != NULL) ? (double)view->scroll_pad_top : 0.0;
     d->scroll_pad_bottom = (view != NULL) ? (double)view->scroll_pad_bottom : 0.0;
     d->author_css = caps.css ? 1 : 0;
-    if (pv_canvas_count(view) > 0 || (view != NULL && view->links.n > 0)) {
+    if (pv_canvas_count(view) > 0 || (view != NULL && (view->links.n > 0 || view->data.n > 0))) {
         d->canv = pv_new();
         if (d->canv != NULL) (void)pv_links_copy(&d->canv->links, &view->links);
+        for (size_t i = 0; d->canv != NULL && i < view->data.n; ++i)
+            (void)dr_add(&d->canv->data, view->data.v[i].url, view->data.v[i].len);
         for (size_t i = 0; d->canv != NULL && i < pv_canvas_count(view); ++i) {
             const pv_canvas *c = pv_canvas_at(view, i);
             (void)pv_canvas_add(d->canv, c->node, c->w, c->h, c->data);
@@ -377,14 +478,14 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
                 char resolved[URL_MAX_LEN + 1] = "";
                 const char *vid_url = r->src;
                 if (top_level_url != NULL && r->src != NULL
-                    && url_resolve_https(top_level_url, r->src, resolved,
+                    && url_resolve_page(top_level_url, r->src, resolved,
                                          sizeof resolved) == URL_OK) {
                     vid_url = resolved;
                 }
                 const char *poster_url = r->poster_src;
                 char presolved[URL_MAX_LEN + 1] = "";
                 if (top_level_url != NULL && r->poster_src != NULL
-                    && url_resolve_https(top_level_url, r->poster_src, presolved,
+                    && url_resolve_page(top_level_url, r->poster_src, presolved,
                                          sizeof presolved) == URL_OK) {
                     poster_url = presolved;
                 }
@@ -448,12 +549,14 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
             }
             case PV_INPUT:
                 rc = rd_push_input(d, r->block_break, r);
+                if (rc == 0) d->blocks[d->count - 1].ctl_lock = r->ctl_lock;
                 /* ::placeholder is author presentation: caps.css-gated. */
                 if (rc == 0 && caps.css) {
                     d->blocks[d->count - 1].ph_color = r->ph_color;
                     d->blocks[d->count - 1].ctl_cols = r->ctl_cols;
                     d->blocks[d->count - 1].ctl_rows = r->ctl_rows;
                     d->blocks[d->count - 1].ctl_bare = r->ctl_bare;
+                    d->blocks[d->count - 1].ctl_dark = r->ctl_dark;
                     d->blocks[d->count - 1].bold = r->bold;
                     d->blocks[d->count - 1].italic = r->italic;
                     d->blocks[d->count - 1].fg_rgb = r->fg_rgb;
@@ -510,7 +613,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
              * collapsed to a text-height bar and let its `alt` reflow the page. */
             if (r->kind == PV_IMAGE || r->kind == PV_VIDEO || r->kind == PV_SVG)
                 nb->own_box_id = r->own_box_id;
-            if (r->kind == PV_IMAGE || r->kind == PV_SVG) nb->valign = r->valign;
+            if (r->kind == PV_IMAGE || r->kind == PV_SVG) { nb->valign = r->valign; nb->img_strut = r->img_strut; }
         }
 
         /* The element of a replaced run (<img>, <canvas>, inline <svg>) is structure like a text
@@ -528,11 +631,18 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
             lb->bold = r->bold;
             lb->italic = r->italic;
             lb->indent = r->indent;
+            lb->marker_len = r->marker_len;
+            lb->marker_rgb = r->marker_rgb;
             /* Author text-align/font-size are presentation, gated by caps.css like
              * the colors above (they reveal nothing to the network, but Privacy by
              * Default keeps author styling off until the user opts in). */
             lb->text_align = caps.css ? r->text_align : 0;
             if (caps.css && rd_copy_font(lb, r) != 0) { rd_free(d); return RD_ERR_OOM; }
+            /* Which white space is content, and that code is monospaced, are structure (the UA sheet
+             * itself says both of <pre>): without them code loses its indentation. nowrap only makes sense with the author's
+             * overflow and ellipsis, so it goes with them. */
+            if (caps.css || r->white_space != CSS_WS_NOWRAP) lb->white_space = r->white_space;
+            if (r->font_family == CSS_FF_MONO) lb->font_family = CSS_FF_MONO;
             lb->line_scale = (caps.css && r->line_scale > 0) ? r->line_scale : 0;
             lb->text_decoration = caps.css ? r->text_decoration : -1;
             /* Author text-decoration sub-properties: same caps.css gate as above. */
@@ -555,8 +665,8 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
                 lb->opacity = r->opacity;
                 lb->valign = r->valign;
                 lb->text_indent = r->text_indent;
-                lb->white_space = r->white_space;
                 lb->text_balance = r->text_balance;
+                lb->unselectable = r->unselectable;
                 /* 2026-07-10 text-extension batch. */
                 lb->tab_size = r->tab_size;
                 lb->direction = r->direction;
@@ -746,13 +856,13 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
                  * background paints as if unset (no border/box-shadow-style
                  * "broken image" placeholder) -- it is decoration, not content
                  * with alt text, matching real-browser behaviour. */
-                gate_box_image_url(caps, top_level_url, d->boxes[i].bg_image_url,
+                gate_box_image_url(caps, top_level_url, d, d->boxes[i].bg_image_url,
                                    sizeof d->boxes[i].bg_image_url);
                 /* R5b: the second background-image layer. */
-                gate_box_image_url(caps, top_level_url, d->boxes[i].bg_image_url2,
+                gate_box_image_url(caps, top_level_url, d, d->boxes[i].bg_image_url2,
                                    sizeof d->boxes[i].bg_image_url2);
                 /* mask-image: url() (tanda 83): an image like any other, same gate. */
-                gate_box_image_url(caps, top_level_url, d->boxes[i].mask_url,
+                gate_box_image_url(caps, top_level_url, d, d->boxes[i].mask_url,
                                    sizeof d->boxes[i].mask_url);
             }
             d->nbox = nb;
@@ -777,6 +887,8 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
         }
     }
 
+    if (!caps.css && ua_controls(d, view) != 0) { rd_free(d); return RD_ERR_OOM; }
+
     *out = d;
     return RD_OK;
 }
@@ -797,6 +909,10 @@ void rd_free(rd_doc *d) {
     free(d->conts);
     pv_free(d->canv);
     free(d);
+}
+
+const char *rd_image_url(const rd_doc *d, const char *url) {
+    return dr_is_ref(url) ? dr_find(d != NULL && d->canv != NULL ? &d->canv->data : NULL, url) : url;
 }
 
 const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href) {
@@ -883,7 +999,6 @@ const char *rd_block_tag(const rd_block *b) {
                 case PV_IN_SELECT:   return "select";
                 case PV_IN_PROGRESS: return "progress";
                 case PV_IN_METER:    return "meter";
-                case PV_IN_LEGEND:   return "legend";
                 default:             return "input";
             }
         case RD_NOTICE:    return NULL;
@@ -902,10 +1017,10 @@ const char *rd_input_label(int input_type) {
         case PV_IN_CHECKBOX: return "checkbox";
         case PV_IN_RADIO:    return "radio";
         case PV_IN_RANGE:    return "range";
+        case PV_IN_COLOR:    return "color";
         case PV_IN_SELECT:   return "select";
         case PV_IN_PROGRESS: return "progress";
         case PV_IN_METER:    return "meter";
-        case PV_IN_LEGEND:   return "legend";
         case PV_IN_SUBMIT_BOX: return "submit";
     }
     return "field";

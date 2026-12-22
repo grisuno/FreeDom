@@ -21,24 +21,26 @@ flowchart LR
     n_gui_bui_frame_c__paint_positioned_layer(["paint_positioned_layer"])
     n_gui_bui_frame_c___GNU_SOURCE(["_GNU_SOURCE"])
     n_gui_bui_replaced_c__replaced_edges["bui_replaced.replaced_edges"]
+    n_gui_bui_frame_c__geom_from_layout(["geom_from_layout"])
+    n_gui_bui_shared_h__positioned_matrix["bui_shared.positioned_matrix"]
     n_gui_bui_shared_h__defer_root_of["bui_shared.defer_root_of"]
     n_gui_bui_frame_c__bui_pop_group_composite(["bui_pop_group_composite"])
     n_gui_bui_shared_h__now_ms["bui_shared.now_ms"]
     n_gui_bui_frame_c__once(["once"])
     n_gui_bui_shared_h__image_ask["bui_shared.image_ask"]
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
+    n_gui_bui_shared_h__iscroll_apply["bui_shared.iscroll_apply"]
+    n_gui_bui_shared_h__iscroll_page["bui_shared.iscroll_page"]
+    n_gui_bui_shared_h__iscroll_settle["bui_shared.iscroll_settle"]
     n_gui_bui_shared_h__layout_doc["bui_shared.layout_doc"]
+    n_gui_bui_shared_h__page_gutter["bui_shared.page_gutter"]
     n_gui_bui_shared_h__position_doc["bui_shared.position_doc"]
     n_gui_bui_shared_h__rc_free["bui_shared.rc_free"]
+    n_gui_bui_shared_h__sticky_apply["bui_shared.sticky_apply"]
     n_gui_bui_frame_c__layout_cache_free(["layout_cache_free"])
     n_gui_bui_shared_h__fip_clear_hits["bui_shared.fip_clear_hits"]
-    n_gui_bui_shared_h__content_margin_x["bui_shared.content_margin_x"]
+    n_gui_bui_shared_h__content_left["bui_shared.content_left"]
     n_gui_bui_shared_h__content_width["bui_shared.content_width"]
     n_gui_bui_shared_h__fip_reveal["bui_shared.fip_reveal"]
-    n_gui_bui_shared_h__fip_sync["bui_shared.fip_sync"]
-    n_gui_bui_shared_h__html_center_offset["bui_shared.html_center_offset"]
-    n_gui_bui_shared_h__negz_owner_box["bui_shared.negz_owner_box"]
-    n_gui_bui_shared_h__page_gutter["bui_shared.page_gutter"]
     n_gui_bui_frame_c__layout_for_frame --> n_gui_bui_frame_c__gui_prof_log
     n_gui_bui_frame_c__layout_for_frame --> n_gui_bui_frame_c__gui_prof_now_ms
     n_gui_bui_frame_c__paint_structured --> n_gui_bui_frame_c__gui_prof_log
@@ -46,23 +48,23 @@ flowchart LR
     n_gui_bui_frame_c__paint_structured --> n_gui_bui_frame_c__layout_for_frame
     n_gui_bui_frame_c__paint_structured --> n_gui_bui_frame_c__paint_positioned_layer
     n_gui_bui_frame_c___GNU_SOURCE -.-> n_gui_bui_replaced_c__replaced_edges
+    n_gui_bui_frame_c__geom_from_layout -.-> n_gui_bui_shared_h__positioned_matrix
     n_gui_bui_frame_c__paint_positioned_layer -.-> n_gui_bui_shared_h__defer_root_of
     n_gui_bui_frame_c__bui_pop_group_composite -.-> n_gui_bui_shared_h__now_ms
     n_gui_bui_frame_c__once -.-> n_gui_bui_shared_h__image_ask
-    n_gui_bui_frame_c__once -.-> n_gui_bui_tabs_c__strcmp
+    n_gui_bui_frame_c__layout_for_frame -.-> n_gui_bui_shared_h__iscroll_apply
+    n_gui_bui_frame_c__layout_for_frame -.-> n_gui_bui_shared_h__iscroll_page
+    n_gui_bui_frame_c__layout_for_frame -.-> n_gui_bui_shared_h__iscroll_settle
     n_gui_bui_frame_c__layout_for_frame -.-> n_gui_bui_shared_h__layout_doc
+    n_gui_bui_frame_c__layout_for_frame -.-> n_gui_bui_shared_h__page_gutter
     n_gui_bui_frame_c__layout_for_frame -.-> n_gui_bui_shared_h__position_doc
     n_gui_bui_frame_c__layout_for_frame -.-> n_gui_bui_shared_h__rc_free
+    n_gui_bui_frame_c__layout_for_frame -.-> n_gui_bui_shared_h__sticky_apply
     n_gui_bui_frame_c__layout_cache_free -.-> n_gui_bui_shared_h__fip_clear_hits
     n_gui_bui_frame_c__layout_cache_free -.-> n_gui_bui_shared_h__rc_free
-    n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__content_margin_x
+    n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__content_left
     n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__content_width
     n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__fip_reveal
-    n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__fip_sync
-    n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__html_center_offset
-    n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__layout_doc
-    n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__negz_owner_box
-    n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__page_gutter
 ```
 
 ## Structs
@@ -71,7 +73,7 @@ flowchart LR
 
 ### `positioned_pass`
 
-`struct` | [gui/bui_frame.c:225](../../gui/bui_frame.c#L225)
+`struct` | [gui/bui_frame.c:250](../../gui/bui_frame.c#L250)
 
 ```c
 typedef struct positioned_pass
@@ -85,7 +87,7 @@ typedef struct positioned_pass
 
 ### `geom_from_layout`
 
-`function` | [gui/bui_frame.c:102](../../gui/bui_frame.c#L102)
+`function` | [gui/bui_frame.c:122](../../gui/bui_frame.c#L122)
 
 ```c
 void geom_from_layout(const browser_window *w, const rc_layout *L, double left, double top0, double content_w, double pin, jg_table *g)
@@ -107,13 +109,15 @@ Shared by the window and the headless export so both hand page JS the same geome
 | `pin` | `double` |  |  |
 | `g` | `jg_table *` |  |  |
 
+*Calls:* [`positioned_matrix`](gui.bui_shared.h.md#positioned_matrix)
+
 ---
 
 <a id="paint_positioned_layer"></a>
 
 ### `paint_positioned_layer`
 
-`function` | [gui/bui_frame.c:276](../../gui/bui_frame.c#L276)
+`function` | [gui/bui_frame.c:301](../../gui/bui_frame.c#L301)
 
 ```c
 void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, rc_layout *L, double left, double origin, double content_top, double content_h, double view_w, defer_paint_fn paint_deferred, void *dctx)
@@ -145,7 +149,7 @@ void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, 
 
 ### `bui_pop_group_composite`
 
-`function` | [gui/bui_frame.c:497](../../gui/bui_frame.c#L497)
+`function` | [gui/bui_frame.c:505](../../gui/bui_frame.c#L505)
 
 ```c
 bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin, ...
@@ -166,7 +170,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `once`
 
-`function` | [gui/bui_frame.c:596](../../gui/bui_frame.c#L596)
+`function` | [gui/bui_frame.c:608](../../gui/bui_frame.c#L608)
 
 ```c
 * box the layout never placed loads at once (fail open);
@@ -180,7 +184,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 **Returns:** `* box the layout never placed loads at`
 
-*Calls:* [`image_ask`](gui.bui_shared.h.md#image_ask), [`strcmp`](gui.bui_tabs.c.md#strcmp)
+*Calls:* [`image_ask`](gui.bui_shared.h.md#image_ask)
 
 ---
 
@@ -188,7 +192,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `gui_prof_now_ms`
 
-`function` | [gui/bui_frame.c:634](../../gui/bui_frame.c#L634)
+`function` | [gui/bui_frame.c:646](../../gui/bui_frame.c#L646)
 
 ```c
 double gui_prof_now_ms(void)
@@ -206,7 +210,7 @@ FREEDOM_JS_PROFILE=1: GUI-side phase timings on stderr (same switch as the worke
 
 ### `gui_prof_log`
 
-`function` | [gui/bui_frame.c:639](../../gui/bui_frame.c#L639)
+`function` | [gui/bui_frame.c:651](../../gui/bui_frame.c#L651)
 
 ```c
 void gui_prof_log(const char *what, double ms)
@@ -227,7 +231,7 @@ void gui_prof_log(const char *what, double ms)
 
 ### `layout_for_frame`
 
-`function` | [gui/bui_frame.c:736](../../gui/bui_frame.c#L736)
+`function` | [gui/bui_frame.c:751](../../gui/bui_frame.c#L751)
 
 ```c
 rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w, double content_h)
@@ -248,7 +252,7 @@ NULL only when the retained slot cannot be allocated; the caller then lays out i
 
 **Returns:** `rc_layout *`
 
-*Calls:* [`gui_prof_log`](#gui_prof_log), [`gui_prof_now_ms`](#gui_prof_now_ms), [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`position_doc`](gui.bui_shared.h.md#position_doc), [`rc_free`](gui.bui_shared.h.md#rc_free)
+*Calls:* [`gui_prof_log`](#gui_prof_log), [`gui_prof_now_ms`](#gui_prof_now_ms), [`iscroll_apply`](gui.bui_shared.h.md#iscroll_apply), [`iscroll_page`](gui.bui_shared.h.md#iscroll_page), [`iscroll_settle`](gui.bui_shared.h.md#iscroll_settle), [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`page_gutter`](gui.bui_shared.h.md#page_gutter), [`position_doc`](gui.bui_shared.h.md#position_doc), [`rc_free`](gui.bui_shared.h.md#rc_free), [`sticky_apply`](gui.bui_shared.h.md#sticky_apply)
 
 *Called by:* [`paint_structured`](#paint_structured)
 
@@ -258,7 +262,7 @@ NULL only when the retained slot cannot be allocated; the caller then lays out i
 
 ### `layout_cache_free`
 
-`function` | [gui/bui_frame.c:777](../../gui/bui_frame.c#L777)
+`function` | [gui/bui_frame.c:797](../../gui/bui_frame.c#L797)
 
 ```c
 void layout_cache_free(browser_window *w)
@@ -282,7 +286,7 @@ Idempotent.
 
 ### `paint_structured`
 
-`function` | [gui/bui_frame.c:798](../../gui/bui_frame.c#L798)
+`function` | [gui/bui_frame.c:807](../../gui/bui_frame.c#L807)
 
 ```c
 void paint_structured(cairo_t *cr, browser_window *w, double content_top, double content_h)
@@ -297,7 +301,7 @@ void paint_structured(cairo_t *cr, browser_window *w, double content_top, double
 | `content_top` | `double` |  |  |
 | `content_h` | `double` |  |  |
 
-*Calls:* [`gui_prof_log`](#gui_prof_log), [`gui_prof_now_ms`](#gui_prof_now_ms), [`layout_for_frame`](#layout_for_frame), [`paint_positioned_layer`](#paint_positioned_layer), [`content_margin_x`](gui.bui_shared.h.md#content_margin_x), [`content_width`](gui.bui_shared.h.md#content_width), [`fip_reveal`](gui.bui_shared.h.md#fip_reveal), [`fip_sync`](gui.bui_shared.h.md#fip_sync), [`html_center_offset`](gui.bui_shared.h.md#html_center_offset), [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`negz_owner_box`](gui.bui_shared.h.md#negz_owner_box), [`page_gutter`](gui.bui_shared.h.md#page_gutter) and 5 more
+*Calls:* [`gui_prof_log`](#gui_prof_log), [`gui_prof_now_ms`](#gui_prof_now_ms), [`layout_for_frame`](#layout_for_frame), [`paint_positioned_layer`](#paint_positioned_layer), [`content_left`](gui.bui_shared.h.md#content_left), [`content_width`](gui.bui_shared.h.md#content_width), [`fip_reveal`](gui.bui_shared.h.md#fip_reveal), [`fip_sync`](gui.bui_shared.h.md#fip_sync), [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`negz_owner_box`](gui.bui_shared.h.md#negz_owner_box), [`page_gutter`](gui.bui_shared.h.md#page_gutter), [`paint_canvas_background`](gui.bui_shared.h.md#paint_canvas_background) and 4 more
 
 ---
 

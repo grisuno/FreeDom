@@ -26,7 +26,6 @@ flowchart LR
     n_src_css_expand_c__blur(["blur"])
     n_src_css_expand_c__expand_grid_template(["expand_grid_template"])
     n_src_css_expand_c__expand_grid_areas(["expand_grid_areas"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_css_internal_h__parse_num["css_internal.parse_num"]
     n_src_css_expand_c__emit_radius_corner(["emit_radius_corner"])
     n_src_css_internal_h__emit_len["css_internal.emit_len"]
@@ -37,6 +36,8 @@ flowchart LR
     n_include_css_select_h__csel_ci_eq["css_select.csel_ci_eq"]
     n_src_css_internal_h__interp_color["css_internal.interp_color"]
     n_src_css_internal_h__interp_len["css_internal.interp_len"]
+    n_src_css_expand_c__expand_flex_flow(["expand_flex_flow"])
+    n_src_css_internal_h__interp_flex_direction["css_internal.interp_flex_direction"]
     n_src_css_expand_c__interp_bc_tok --> n_src_css_expand_c__interp_border_color
     n_src_css_expand_c__expand_outline --> n_src_css_expand_c__interp_outline_style
     n_src_css_expand_c__expand_columns --> n_src_css_expand_c__interp_column_count
@@ -45,7 +46,6 @@ flowchart LR
     n_src_css_expand_c__expand_animation --> n_src_css_expand_c__interp_time_ms
     n_src_css_expand_c__expand_backdrop_filter --> n_src_css_expand_c__blur
     n_src_css_expand_c__expand_grid_template --> n_src_css_expand_c__expand_grid_areas
-    n_src_css_expand_c__interp_time_ms -.-> n_gui_bui_tabs_c__strcmp
     n_src_css_expand_c__interp_time_ms -.-> n_src_css_internal_h__parse_num
     n_src_css_expand_c__emit_radius_corner -.-> n_src_css_internal_h__emit_len
     n_src_css_expand_c__emit_radius_corner -.-> n_src_css_internal_h__next_ws_token
@@ -61,6 +61,7 @@ flowchart LR
     n_src_css_expand_c__interp_column_width -.-> n_src_css_internal_h__interp_len
     n_src_css_expand_c__expand_columns -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_expand_c__expand_columns -.-> n_src_css_internal_h__next_ws_token
+    n_src_css_expand_c__expand_flex_flow -.-> n_src_css_internal_h__interp_flex_direction
 ```
 
 ## Functions
@@ -107,7 +108,7 @@ Returns -1 on invalid/missing unit.
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`parse_num`](src.css_internal.h.md#parse_num)
+*Calls:* [`parse_num`](src.css_internal.h.md#parse_num)
 
 *Called by:* [`expand_animation`](#expand_animation)
 
@@ -239,7 +240,7 @@ int interp_bc_tok(const char *t, int *o)
 
 ### `interp_outline_style`
 
-`function` | [src/css_expand.c:142](../../src/css_expand.c#L142)
+`function` | [src/css_expand.c:143](../../src/css_expand.c#L143)
 
 ```c
 int interp_outline_style(const char *v)
@@ -267,7 +268,7 @@ This engine draws it as the solid ring it looks like; the keyword exists only on
 
 ### `expand_outline`
 
-`function` | [src/css_expand.c:147](../../src/css_expand.c#L147)
+`function` | [src/css_expand.c:148](../../src/css_expand.c#L148)
 
 ```c
 int expand_outline(const char *val, css_decl *dst, int cap)
@@ -291,7 +292,7 @@ int expand_outline(const char *val, css_decl *dst, int cap)
 
 ### `interp_column_count`
 
-`function` | [src/css_expand.c:173](../../src/css_expand.c#L173)
+`function` | [src/css_expand.c:174](../../src/css_expand.c#L174)
 
 ```c
 int interp_column_count(const char *v)
@@ -319,7 +320,7 @@ Anything else fails closed. The count is clamped to FX_MAX_COLUMNS' worth of san
 
 ### `interp_column_width`
 
-`function` | [src/css_expand.c:185](../../src/css_expand.c#L185)
+`function` | [src/css_expand.c:186](../../src/css_expand.c#L186)
 
 ```c
 int interp_column_width(const char *v)
@@ -345,7 +346,7 @@ int interp_column_width(const char *v)
 
 ### `expand_columns`
 
-`function` | [src/css_expand.c:196](../../src/css_expand.c#L196)
+`function` | [src/css_expand.c:197](../../src/css_expand.c#L197)
 
 ```c
 int expand_columns(const char *val, css_decl *dst, int cap)
@@ -373,7 +374,7 @@ A bare number is the count, a length is the width, `auto` fills whichever slot i
 
 ### `expand_flex_flow`
 
-`function` | [src/css_expand.c:227](../../src/css_expand.c#L227)
+`function` | [src/css_expand.c:228](../../src/css_expand.c#L228)
 
 ```c
 int expand_flex_flow(const char *val, css_decl *dst, int cap)
@@ -401,7 +402,7 @@ Fails closed on an unknown token rather than applying half the declaration.
 
 ### `expand_column_rule`
 
-`function` | [src/css_expand.c:249](../../src/css_expand.c#L249)
+`function` | [src/css_expand.c:250](../../src/css_expand.c#L250)
 
 ```c
 int expand_column_rule(const char *val, css_decl *dst, int cap)
@@ -425,7 +426,7 @@ int expand_column_rule(const char *val, css_decl *dst, int cap)
 
 ### `item`
 
-`function` | [src/css_expand.c:303](../../src/css_expand.c#L303)
+`function` | [src/css_expand.c:304](../../src/css_expand.c#L304)
 
 ```c
 * timing list takes its first item (CSS Animations/Transitions 1: with one * transition/animation running, extra items have nothing to apply to). */ void first_comma_item(const char *val, char *buf, size_t cap)
@@ -448,7 +449,7 @@ int expand_column_rule(const char *val, css_decl *dst, int cap)
 
 ### `anim_easing_iv`
 
-`function` | [src/css_expand.c:396](../../src/css_expand.c#L396)
+`function` | [src/css_expand.c:397](../../src/css_expand.c#L397)
 
 ```c
 int anim_easing_iv(const char *tok)
@@ -472,7 +473,7 @@ int anim_easing_iv(const char *tok)
 
 ### `declaration`
 
-`function` | [src/css_expand.c:428](../../src/css_expand.c#L428)
+`function` | [src/css_expand.c:429](../../src/css_expand.c#L429)
 
 ```c
 * declaration (precedent: expand_filter);
@@ -492,7 +493,7 @@ int anim_easing_iv(const char *tok)
 
 ### `expand_animation`
 
-`function` | [src/css_expand.c:429](../../src/css_expand.c#L429)
+`function` | [src/css_expand.c:430](../../src/css_expand.c#L430)
 
 ```c
 int expand_animation(const char *val, css_decl *dst, int cap)
@@ -520,7 +521,7 @@ Unrepresentable tokens (cubic-bezier()/steps() timing, a second name) are ignore
 
 ### `order`
 
-`function` | [src/css_expand.c:655](../../src/css_expand.c#L655)
+`function` | [src/css_expand.c:656](../../src/css_expand.c#L656)
 
 ```c
 * declaration order (dx, dy, optional blur >= 0);
@@ -540,7 +541,7 @@ Unrepresentable tokens (cubic-bezier()/steps() timing, a second name) are ignore
 
 ### `blur`
 
-`function` | [src/css_expand.c:690](../../src/css_expand.c#L690)
+`function` | [src/css_expand.c:691](../../src/css_expand.c#L691)
 
 ```c
 * The painter consumes only blur(Npx), but ONE value owns the slot, as with `filter`: * `none` or a valid list without blur() writes 0 so it cancels a lower rule's blur, and * a CSS-wide keyword claim
@@ -556,7 +557,7 @@ Unrepresentable tokens (cubic-bezier()/steps() timing, a second name) are ignore
 
 ### `expand_backdrop_filter`
 
-`function` | [src/css_expand.c:695](../../src/css_expand.c#L695)
+`function` | [src/css_expand.c:696](../../src/css_expand.c#L696)
 
 ```c
 int expand_backdrop_filter(const char *val, css_decl *dst, int cap)
@@ -584,7 +585,7 @@ The painter consumes only blur(Npx), but ONE value owns the slot, as with `filte
 
 ### `axis`
 
-`function` | [src/css_expand.c:741](../../src/css_expand.c#L741)
+`function` | [src/css_expand.c:742](../../src/css_expand.c#L742)
 
 ```c
 * bare center displaces it to the free axis (`center right` = x:right, y:center). * Any other co...
@@ -607,7 +608,7 @@ The painter consumes only blur(Npx), but ONE value owns the slot, as with `filte
 
 ### `expand_bg_size`
 
-`function` | [src/css_expand.c:857](../../src/css_expand.c#L857)
+`function` | [src/css_expand.c:858](../../src/css_expand.c#L858)
 
 ```c
 int expand_bg_size(const char *val, css_decl *dst, int cap)
@@ -639,7 +640,7 @@ them.
 
 ### `cap`
 
-`function` | [src/css_expand.c:964](../../src/css_expand.c#L964)
+`function` | [src/css_expand.c:965](../../src/css_expand.c#L965)
 
 ```c
 * string past the cap (emit_content): a conforming declaration must not * count as a discard just because an icon font ate the pool. */ if (*ncontent >= contentcap) return emit_content(dst, cap, NULL,
@@ -653,7 +654,7 @@ them.
 
 ### `expand_counter_decls`
 
-`function` | [src/css_expand.c:995](../../src/css_expand.c#L995)
+`function` | [src/css_expand.c:996](../../src/css_expand.c#L996)
 
 ```c
 int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
@@ -685,7 +686,7 @@ counter-reset / counter-increment / counter-set: validated here (hostile text), 
 
 ### `expand_content`
 
-`function` | [src/css_expand.c:1042](../../src/css_expand.c#L1042)
+`function` | [src/css_expand.c:1043](../../src/css_expand.c#L1043)
 
 ```c
 int expand_content(const char *decl, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
@@ -716,7 +717,7 @@ Extracts quoted string, stores in content pool, emits P_CONTENT with pool index.
 
 ### `empty`
 
-`function` | [src/css_expand.c:1051](../../src/css_expand.c#L1051)
+`function` | [src/css_expand.c:1052](../../src/css_expand.c#L1052)
 
 ```c
 * the slot with an explicit empty (ival -1) instead of dropping, or a * lower-priority string would leak through and the drops gate would count * a conforming declaration as a discard. */ if (csel_ci_
@@ -736,7 +737,7 @@ Extracts quoted string, stores in content pool, emits P_CONTENT with pool index.
 
 ### `expand_grid_areas`
 
-`function` | [src/css_expand.c:1104](../../src/css_expand.c#L1104)
+`function` | [src/css_expand.c:1105](../../src/css_expand.c#L1105)
 
 ```c
 int expand_grid_areas(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
@@ -775,7 +776,7 @@ everywhere else -- a template can never be one, and the guard costs nothing.
 
 ### `expand_grid_line`
 
-`function` | [src/css_expand.c:1157](../../src/css_expand.c#L1157)
+`function` | [src/css_expand.c:1158](../../src/css_expand.c#L1158)
 
 ```c
 int expand_grid_line(const char *val, css_decl *dst, int cap, int p_start, int p_end)
@@ -801,7 +802,7 @@ grid-column / grid-row: `<side> [ / <side> ]` into the axis's two longhands.
 
 ### `expand_grid_area`
 
-`function` | [src/css_expand.c:1166](../../src/css_expand.c#L1166)
+`function` | [src/css_expand.c:1167](../../src/css_expand.c#L1167)
 
 ```c
 int expand_grid_area(const char *val, css_decl *dst, int cap)
@@ -825,7 +826,7 @@ int expand_grid_area(const char *val, css_decl *dst, int cap)
 
 ### `expand_grid_template`
 
-`function` | [src/css_expand.c:1205](../../src/css_expand.c#L1205)
+`function` | [src/css_expand.c:1206](../../src/css_expand.c#L1206)
 
 ```c
 int expand_grid_template(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)

@@ -208,6 +208,30 @@ static void test_cellspacing(void **state) {
     assert_int_equal(cs.border_spacing, 10);
 }
 
+static void test_table_border(void **state) {
+    (void)state;
+    kv two[] = { { "border", "2" }, { "bordercolor", "#ff0000" }, { NULL, NULL } };
+    kv bare[] = { { "border", "" }, { NULL, NULL } };
+    kv none[] = { { "border", "0" }, { NULL, NULL } };
+    kv absent[] = { { NULL, NULL } };
+    int c = -1;
+    assert_int_equal(ph_table_border(get, two, &c), 2);
+    assert_int_equal(c, 0xff0000);
+    assert_int_equal(ph_table_border(get, bare, &c), 1);
+    assert_int_equal(c, PH_FRAME_COLOR);
+    assert_int_equal(ph_table_border(get, none, &c), 0);
+    assert_int_equal(ph_table_border(get, absent, &c), 0);
+    css_style cs = fresh();
+    cs.border_top_width = cs.border_right_width = cs.border_bottom_width = CSS_LEN_UNSET;
+    cs.border_top_color = -1;
+    cs.border_left_width = 5;
+    ph_apply("table", get, two, 0, &cs);
+    assert_int_equal(cs.border_top_width, 2);
+    assert_int_equal(cs.border_top_style, CSS_BST_OUTSET);
+    assert_int_equal(cs.border_top_color, 0xff0000);
+    assert_int_equal(cs.border_left_width, 5);
+}
+
 static void test_cellpadding(void **state) {
     (void)state;
     kv a[] = { { "cellpadding", "12" }, { NULL, NULL } };
@@ -238,10 +262,22 @@ static void test_cellpadding(void **state) {
     ph_cell_padding(12, NULL);
 }
 
+static void test_valign(void **state) {
+    (void)state;
+    assert_int_equal(ph_parse_valign("top", 3), CSS_AK_START);
+    assert_int_equal(ph_parse_valign("BaseLine", 8), CSS_AK_START);
+    assert_int_equal(ph_parse_valign("Middle", 6), CSS_AK_CENTER);
+    assert_int_equal(ph_parse_valign("bottom", 6), CSS_AK_END);
+    assert_int_equal(ph_parse_valign("bottom", 3), CSS_AK_UNSET);
+    assert_int_equal(ph_parse_valign("", 0), CSS_AK_UNSET);
+    assert_int_equal(ph_parse_valign(NULL, 6), CSS_AK_UNSET);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_nonneg),
         cmocka_unit_test(test_cellspacing),
+        cmocka_unit_test(test_table_border),
         cmocka_unit_test(test_cellpadding),
         cmocka_unit_test(test_dimension),
         cmocka_unit_test(test_table_width_and_centering),
@@ -249,6 +285,7 @@ int main(void) {
         cmocka_unit_test(test_cell_hints),
         cmocka_unit_test(test_center_and_block_align),
         cmocka_unit_test(test_bgcolor_and_quirks),
+        cmocka_unit_test(test_valign),
         cmocka_unit_test(test_fail_closed),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

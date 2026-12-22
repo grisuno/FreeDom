@@ -74,7 +74,7 @@ void clamp_lines(rc_layout *L, rc_state *s, size_t row0, size_t box0, int lines,
 void drop_rows_past(rc_layout *L, size_t row0, size_t box0, double bottom)
 ```
 
-Drops the rows from row0 and the boxes from box0 that start at or past [`bottom`](include.flex_layout.h.md#bottom): the scrolled-out part of a height-capped scroll container.
+Drops the rows from row0 and the boxes from box0 that start at or past `bottom`: the scrolled-out part of a height-capped scroll container.
 
 Each row is asked on its own -- the items of a nested container are not in top order -- and only a text row owns a fragment range: the `first` of a picture's row is 0, and cutting there erased every word of the list (YouTube's suggestions).
 

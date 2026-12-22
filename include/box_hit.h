@@ -32,4 +32,8 @@ dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py);
 dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,
                          const int *parent, size_t nparent);
 
+/* The rect itself (NULL: none). */
+const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py,
+                            const int *parent, size_t nparent);
+
 #endif /* FREEDOM_BOX_HIT_H */

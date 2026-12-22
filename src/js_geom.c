@@ -47,7 +47,7 @@ static int grow(jg_table *t) {
 static int push(jg_table *t, dom_node_id node, int32_t x, int32_t y, int32_t w, int32_t h,
                 int32_t flags) {
     if (grow(t) != 0) return -1;
-    t->r[t->n++] = (jg_rect){ node, x, y, w, h, flags, x, y, w, h };
+    t->r[t->n++] = (jg_rect){ node, x, y, w, h, flags, x, y, w, h, 0, 0 };
     return 0;
 }
 
@@ -66,6 +66,14 @@ int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h
 
 int jg_add_box(jg_table *t, dom_node_id node, double x, double y, double w, double h, int oof) {
     return add(t, node, x, y, w, h, JG_BOX | (oof ? JG_OOF : 0));
+}
+
+void jg_scroller(jg_table *t, size_t i, double top, double max) {
+    if (t == NULL || i >= t->n || !isfinite(top) || !(max >= 0.5) || max > (double)JG_COORD_MAX) return;
+    jg_rect *r = &t->r[i];
+    r->flags |= JG_SCROLL;
+    r->scroll_max = clamp_coord(max, 0.0);
+    r->scroll_top = clamp_coord(top < max ? top : max, 0.0);
 }
 
 /* Grows the rect at *x..*h to contain bx..bh; returns 1 if it changed. 64-bit so the sum of
@@ -104,6 +112,10 @@ static void merge_same_node(jg_rect *a, const jg_rect *b) {
         a->x = b->x; a->y = b->y; a->w = b->w; a->h = b->h;
     } else if ((a->flags & JG_BOX) == (b->flags & JG_BOX)) {
         (void)unite_own(a, b);
+    }
+    if ((b->flags & JG_SCROLL) != 0 && b->scroll_max >= a->scroll_max) {
+        a->scroll_top = b->scroll_top;
+        a->scroll_max = b->scroll_max;
     }
     a->flags |= b->flags;
 }
@@ -154,6 +166,12 @@ static size_t index_of(jg_table *t, uint32_t *slots, dom_node_id node, const jg_
     return t->n - 1;
 }
 
+/* The overflow of a scroll container stays in it. */
+static void hold_extent(jg_rect *r) {
+    if ((r->flags & JG_SCROLL) == 0) return;
+    r->ex = r->x; r->ey = r->y; r->ew = r->w; r->eh = r->h;
+}
+
 int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node), void *ctx) {
     if (t == NULL || parent == NULL) return -1;
     if (jg_finish(t) != 0) return -1;
@@ -174,6 +192,7 @@ int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node)
         if (walked[i]) continue;
         walked[i] = 1;
         jg_rect cur = t->r[i];
+        hold_extent(&cur);
         dom_node_id p = parent(ctx, cur.node);
         for (size_t d = 0; d < JG_MAX_DEPTH && p != DOM_NODE_NONE; ++d) {
             int ins = 0;
@@ -186,6 +205,7 @@ int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node)
             walked[k] = 1;
             if (!changed && was_walked) break;   /* chain above already holds it */
             cur = t->r[k];
+            hold_extent(&cur);
             p = parent(ctx, p);
         }
     }
@@ -215,7 +235,8 @@ int jg_encode(const jg_table *t, int32_t *out, size_t cap) {
         out[k++] = (int32_t)t->r[i].node;
         out[k++] = t->r[i].x; out[k++] = t->r[i].y;
         out[k++] = t->r[i].w; out[k++] = t->r[i].h;
-        out[k++] = t->r[i].flags & (JG_BOX | JG_OOF);
+        out[k++] = t->r[i].flags & (JG_BOX | JG_OOF | JG_SCROLL);
+        out[k++] = t->r[i].scroll_top; out[k++] = t->r[i].scroll_max;
     }
     return 0;
 }
@@ -239,11 +260,15 @@ int jg_decode(const int32_t *in, size_t n, jg_table *out) {
         if (node == DOM_NODE_NONE
             || !in_range(p[1], -JG_COORD_MAX) || !in_range(p[2], -JG_COORD_MAX)
             || !in_range(p[3], 0) || !in_range(p[4], 0)
-            || (p[5] & ~(JG_BOX | JG_OOF)) != 0
+            || (p[5] & ~(JG_BOX | JG_OOF | JG_SCROLL)) != 0
+            || !in_range(p[7], (p[5] & JG_SCROLL) != 0) || ((p[5] & JG_SCROLL) == 0 && p[7] != 0)
+            || p[6] < 0 || p[6] > p[7]
             || push(out, node, p[1], p[2], p[3], p[4], p[5]) != 0) {
             jg_free(out);
             return -1;
         }
+        out->r[out->n - 1].scroll_top = p[6];
+        out->r[out->n - 1].scroll_max = p[7];
     }
     out->scroll_x = in[0]; out->scroll_y = in[1];
     out->view_w = in[2];   out->view_h = in[3];
@@ -272,6 +297,7 @@ uint64_t jg_hash(const jg_table *t) {
         h = fnv(h, t->r[i].x); h = fnv(h, t->r[i].y);
         h = fnv(h, t->r[i].w); h = fnv(h, t->r[i].h);
         h = fnv(h, t->r[i].flags);
+        h = fnv(h, t->r[i].scroll_top); h = fnv(h, t->r[i].scroll_max);
     }
     return h;
 }

@@ -25,6 +25,24 @@ int add_current_host_to_list(browser_window *w, int sel);
 int host_list_edit(browser_window *w, int sel, const char *host, int add);
 void http_cache_enable(browser_window *w, int on);
 
+void clipboard_set(browser_window *w, const char *text);
+void clipboard_from_page(browser_window *w, const tab_page *page);   /* bui_keys.c */
+
+/* bui_textsel.c: selecting the page's text (spec/text_select.md). */
+void textsel_free(browser_window *w);
+void textsel_clear(browser_window *w);
+void textsel_all(browser_window *w);
+void textsel_press(browser_window *w, double x, double y, int shift);
+void textsel_cancel_press(browser_window *w);              /* the page prevented its mousedown */
+int  textsel_motion(browser_window *w, double x, double y); /* 1: a selecting press is down */
+int  textsel_release(browser_window *w);
+int  textsel_step(browser_window *w);                      /* scrolls while dragging outside; ms or -1 */
+int  textsel_over_text(browser_window *w, double x, double y);
+void textsel_sync(browser_window *w);                      /* before painting a frame */
+const char *textsel_text(browser_window *w, size_t *len);  /* what Ctrl+C copies, or NULL */
+void textsel_paint_frag(cairo_t *cr, const browser_window *w, const rc_frag *f,
+                        double fx, double ry, double rh, double gap);
+
 /* bui_settings.c: the native settings panel (spec/settings_page.md). */
 int settings_open(browser_window *w, const char *query);   /* query names the category; 0 ok */
 void settings_free(browser_window *w);
@@ -73,6 +91,24 @@ int placeholder_display_size(const rd_doc *doc, const rd_block *blk, double box_
 void rebuild_inputs(browser_window *w);
 void refresh_inputs(browser_window *w, const rd_doc *old_doc);
 ui_input_state *find_input_state(browser_window *w, const rd_block *blk);
+const char *key_sym_to_js_key(xkb_keysym_t sym);
+int key_sym_to_keycode(xkb_keysym_t sym);
+/* bui_field (spec/textfield.md 4) */
+void set_fg_packed(cairo_t *cr, int fg);
+void field_state_free(ui_input_state *st);
+void field_states_free(ui_input_state *st, size_t n);
+ui_input_state *field_focused(const browser_window *w);     /* the text field that has the keyboard, or NULL */
+void field_paint(cairo_t *cr, browser_window *w, const rd_block *b, int focused, int author_face, field_box f);
+int  field_paste(browser_window *w, const char *text, size_t len);  /* 1: a field took it */
+char *field_selected(const browser_window *w);               /* malloc'd, NULL without a selection */
+void field_cut(browser_window *w);
+void field_select_all(browser_window *w);
+int  field_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift);
+void field_press(browser_window *w, double x, double y, int shift);
+int  field_motion(browser_window *w, double x, double y);    /* 1 while a press selects */
+void field_release(browser_window *w);
+int  field_wheel(browser_window *w, double x, double y, double dy);  /* 1: the field scrolled */
+void dispatch_key(browser_window *w, dom_node_id nid, const char *key, int key_code, const char *text);
 void set_doc(browser_window *w, rd_doc *d);
 void clear_doc(browser_window *w);
 void load_requests_reset(browser_window *w);
@@ -96,6 +132,9 @@ void apply_operator_override(sf_config *cfg);
 extern int g_net_closed;
 void net_ctx_lock(browser_window *w);
 void net_ctx_unlock(browser_window *w);
+int gui_ext_fetch(void *vw, const char *page, int (*stop)(void *), void *stop_ctx, const char *method,
+                  const char *url, const char *body, size_t body_len, int *out_status, char **out_body,
+                  size_t *out_body_len, char **out_ctype);
 int gui_subresource_fetch(void *vctx, const char *method, const char *url,
                                  const char *body, size_t body_len,
                                  int *out_status, char **out_body, size_t *out_body_len,
@@ -115,6 +154,51 @@ int gui_image_fetch_bg(void *vctx, const char *method, const char *url,
                               const char *body, size_t body_len,
                               int *out_status, char **out_body, size_t *out_len,
                               char **out_ctype);
+/* One request as the extensions' webRequest sees it (gui/bui_webreq.c, spec/web_request.md). The
+ * strings are borrowed for each call; id links the events of one request (0: not asked yet). */
+typedef struct ext_req {
+    const char *url, *from, *top, *method;
+    int         dest;     /* rqm_dest */
+    uint32_t    tab;
+    uint64_t    id;
+} ext_req;
+/* The current backgrounds (NULL none); returns when no network thread is inside the previous
+ * ones. On the window's thread. */
+void ext_gate_set(xh_group *g);
+/* What the extensions decide about q; may wait for them. */
+wr_verdict ext_request_ask(ext_req *q, uint16_t *ext, char *to, size_t cap);
+/* Tells them how it ended: the HTTP status, or 0 when it failed. */
+void ext_request_done(ext_req *q, int status);
+/* Who asks for a transfer's headers to be judged: the ctx of ext_request_headers. q and a are borrowed. */
+typedef struct ext_hdr_ask {
+    ext_req     *q;
+    wxs_hdr_ask *a;
+    int          cancelled;  /* an extension stopped it, */
+    uint16_t     by;         /* this one */
+    /* Judging redirects (ext_hop): the user's block list through w, for as long as *alive (NULL: the
+     * window's life); page_trusted as hb_check_subresource takes it, or -1 for a document. */
+    browser_window *w;
+    const int   *alive;
+    int          page_trusted;
+    char        *to;         /* takes where an extension sends it instead, */
+    size_t       cap;
+    int          away;       /* and that it did; */
+    int          to_get;     /* the request had become a GET by then */
+    int          hops;       /* redirects judged */
+} ext_hdr_ask;
+/* sf_config.hdr_cb: modifyHeaders rules, then onBeforeSendHeaders. On the transfer's thread, each hop. */
+size_t ext_request_headers(void *ctx, const char *url, const char *method, const char *lines, char *out, size_t cap);
+/* sf_config.hop_cb: a redirect is a new request to its target, judged by the block list, the network
+ * rules and webRequest before anything is asked of it. a NULL: by the block list alone. */
+int ext_hop(void *ctx, const char *from, const char *to, const char *method, long code, const char *headers);
+/* 1 when the user's block list refuses url (see ext_hdr_ask), or the asker is gone. Any thread. */
+int net_host_refused(browser_window *w, const int *alive, const char *url, int page_trusted);
+/* The answer that came: onHeadersReceived and the modifyHeaders rules change resp's headers and what is
+ * read from them. WR_REDIRECT: to names where to; else the body is the page's, or nobody's. */
+wr_verdict ext_response_judge(ext_hdr_ask *h, sf_response *resp, char *to, size_t cap);
+/* The file of ext's OWN package a redirect names, malloc'd; NULL for any other address. */
+char *ext_request_file(const wxs_store *wx, uint16_t ext, const char *url, size_t *len, const char **mime);
+
 int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
                          fetch_prep *pr);
 void fetch_job_free(fetch_job *j);
@@ -137,7 +221,7 @@ int page_trusted(const browser_window *w);
 wc_caps page_wc(const browser_window *w);
 void seed_session_cookies(tab *t, int trusted, const char *url);
 /* The user's WebExtension content scripts for a top document at url (spec/webext.md). */
-void gui_seed_extensions(browser_window *w, tab *t, const char *url);
+void gui_seed_extensions(browser_window *w, tab *t, const char *url, int popup);
 void seed_local_storage(browser_window *w, tab *t, int trusted);
 void collect_local_storage(browser_window *w, const tab_page *page);
 void live_release(page_live *l);
@@ -176,6 +260,7 @@ double page_gutter(const browser_window *w);
 double content_margin_x(const browser_window *w);
 double content_width(const browser_window *w);
 double html_center_offset(const browser_window *w);
+double content_left(const browser_window *w);      /* where the painted content starts */
 int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y,
                              double *track_h, double *thumb_y, double *thumb_h);
 void scrollbar_drag_to(browser_window *w);
@@ -184,12 +269,21 @@ uint32_t resize_edge_at(const browser_window *w, double x, double y);
 ui_hot chrome_hot_at(const browser_window *w, double px, double py);
 int hot_actionable(const browser_window *w, ui_hot hot);
 am_layout menu_layout_of(const browser_window *w);
+double rc_float_bottom(const rc_state *s);
 void rc_float_clear(rc_state *s);
 int rc_box_is_open(const rc_state *s, int block_id);
 /* `clear` (css_clear) of an element whose collapsed top margin is `margin`: forgets the floats it
  * clears and puts cur_top where the margin ends at their bottom, if that is lower (CSS 2.1 9.5.2).
  * 1 when the clearance moved it. */
+void caption_note(const rc_layout *L, rc_state *s, const rc_open_box *cap, double bottom);
+void caption_place(rc_layout *L, const rc_open_box *tbl);
+void rc_float_band(const rc_state *s, double y, double h, double ctx_left, double avail,
+                   double *l, double *r);
+double rc_float_next(const rc_state *s, double y);
 int rc_float_clear_side(rc_state *s, int clear, double margin);
+/* The content width html{max-width} leaves its body: the cap is the root box's, the body's margins are
+ * inside it. Only meaningful with doc->html_max_width > 0. */
+double root_cap(const rd_doc *doc);
 double line_limit(const rc_state *s, double content_w);
 void rc_free(rc_layout *L);
 void snap_to_device(cairo_t *cr, double *x, double *y, double *w, double *h);
@@ -216,6 +310,8 @@ void block_style(const ui_theme *th, const rd_block *b,
                         double *size, int *bold, int *italic, int *underline, ui_rgb *color);
 void block_margins(const ui_theme *th, const rd_block *b,
                           double cb_w, double *top_px, double *bottom_px);
+/* flush_line at a soft wrap: the inline boxes still open go on in the line it opens. */
+void break_line(rc_layout *L, rc_state *s, const ui_theme *th);
 void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id);
 void flush_line(rc_layout *L, rc_state *s, const ui_theme *th);
 double open_line_height(const rc_state *s, const ui_theme *th);
@@ -266,19 +362,12 @@ int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid);
 double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk);
 double measure_cell_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
                       size_t b0, size_t b1, double measure_w, int cell);
-double measure_item_w_ex(cairo_t *cr, const browser_window *w,
-                                const ui_theme *th, const rd_doc *doc,
-                                size_t b0, size_t b1, double measure_w, int inline_root);
-double measure_item_w_at(cairo_t *cr, const browser_window *w,
-                                const ui_theme *th, const rd_doc *doc,
-                                size_t b0, size_t b1, double measure_w);
 double balanced_wrap_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
                                   const rd_block *b, double W);
-double item_inner_inset(const rd_doc *doc, size_t b0, size_t b1, int root);
-double item_inner_inset_max(const rd_doc *doc, size_t b0, size_t b1, int root);
-double measure_item_content_w(cairo_t *cr, const browser_window *w,
-                                     const ui_theme *th, const rd_doc *doc,
-                                     size_t b0, size_t b1);
+/* The widest line of runs [b0, b1) flowed at measure_w, with the sides of every box between them and
+ * `root` (-1: their container's box), whose own sides the caller adds. */
+double measure_inner_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
+                       size_t b0, size_t b1, double measure_w, int root);
 /* run_width_cap for a run flowing in the innermost open box: 0 (no cap) when that box is the run's own
  * element, which already took the percentage. */
 double run_cap_in_box(const rc_state *s, const rd_doc *doc, const rd_block *b, double avail_w);
@@ -290,6 +379,7 @@ double cont_gap_px(cairo_t *cr, const browser_window *w, const ui_theme *th,
 double item_least_w(const item_sides *sd);
 double item_declared_basis(const rd_doc *doc, const item_sides *sd,
                                   double content_w);
+int cont_bound_box(const rd_doc *doc, const pv_cont_def *cd, size_t b0, size_t b1);
 double nested_cont_basis(cairo_t *cr, const browser_window *w,
                                 const ui_theme *th, const rd_doc *doc,
                                 size_t b0, size_t b1, int cid, double content_w,
@@ -298,12 +388,33 @@ double flex_item_basis(cairo_t *cr, const browser_window *w,
                               const ui_theme *th, const rd_doc *doc,
                               size_t b0, size_t b1, const item_sides *sd,
                               double content_w, int row_axis);
+double cap_outer_w(double v, const pv_box_def *d, double edges, double margins);
+double item_max_contribution(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                             const rd_doc *doc, size_t k, size_t e, int cid, int bound,
+                             double content_w, int depth);
+/* Where a grid item asked to be: 0-based line (-1 = auto) and span, per axis. */
+typedef struct grid_cell { int col, col_span, row, row_span; } grid_cell;
+void grid_item_cell(const rd_doc *doc, size_t b0, int cid, grid_cell *out);
+/* grid-auto-flow: column over explicit rows: auto-placed items of one cell fill each column
+ * top to bottom. Any placed or spanning item leaves the cells as they are. */
+void grid_flow_columns(const pv_cont_def *cd, grid_cell *cell, size_t n);
+/* Column widths and left edges of grid cd over its items [b0[i], b1[i]), sized by content
+ * (spec/grid_tracks.md); `mode` is a gtk_mode. Returns their sum with gaps, < 0 = unsolved. */
+double grid_solve_columns(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
+                          const pv_cont_def *cd, int cid, int bound, const size_t *b0,
+                          const size_t *b1, const grid_cell *cell, size_t n, size_t ncols,
+                          double gap, double avail, int mode, int depth, double *col_x, double *col_w);
+/* The grid's own min-content or max-content width, or < 0 when it cannot be solved. */
+double grid_intrinsic_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
+                        size_t b0, size_t b1, int cid, int bound, double content_w, int mode,
+                        int depth);
 double flex_item_min_main(cairo_t *cr, const browser_window *w,
                                  const ui_theme *th, const rd_doc *doc,
                                  size_t b0, size_t b1, const item_sides *sd,
                                  double content_w, int cid, int cont_box);
 double box_declared_content_w(const pv_box_def *d);
 size_t item_segment_end(const rd_doc *doc, size_t k, size_t end, int cid, int *seg_cont);
+int measure_flow(const rd_doc *doc, size_t b0, size_t b1, int root);
 int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e);
 int empty_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
 void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th);
@@ -311,6 +422,11 @@ void grow_record(rc_layout *L, const rc_grow_cont *c, const rc_grow_item *items)
 /* Spends `extra` px of new cross space inside the recorded flex container `cont_id` (its own box
  * already grew). 0 = no such container. */
 int grow_container(rc_layout *L, int cont_id, double extra, unsigned depth);
+/* Container cont_id has a definite content height H: its column's items grow and shrink into it
+ * (Flexbox 9.7), its single row is as tall as it (9.4 step 8), and so down through the containers
+ * that are items. An item left shorter than its content scrolls when it is a scroll container.
+ * Returns the height the content takes; H for a container with no record. */
+double fit_container(rc_layout *L, int cont_id, double H, unsigned depth);
 int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate);
 int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
 int item_at_level(const rd_doc *doc, const rd_block *bk, int cid);
@@ -354,7 +470,10 @@ int defer_key_block(const rd_block *bk);
 int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end, const int *outer, int nouter);
 double float_group_pref_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t g0, size_t g1, double ctx_w);
 double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w);
+double float_declared_w(const rd_doc *doc, int fbox, int px, int pct, double ctx_w);
+double float_content_w(const rd_doc *doc, int fbox, int px, int pct, double ctx_w);
 int run_width_in_float(const rd_doc *doc, const rd_block *b);
+void defer_anchor_floor(rc_defer *d, const rc_layout *L, const rc_state *s, const rd_doc *doc, int shared);
 void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, rc_defer *d);
 /* A run of collapsible white space outside any float: between two floats, or where a line would
  * start, it makes no box (CSS 2.1 9.2.2.1, 16.6.1). */
@@ -503,6 +622,7 @@ void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx);
 /* The width a replaced element of a content_w column is sized in: its own edges out, and such that its
  * percentage width of it is its content width (CSS 2.1 10.3.2, box-sizing honoured). flexed: content_w is
  * already the used width a flex container gave it. */
+int repl_is_oof_root(const rd_doc *doc, const rd_block *b);
 double repl_avail(const rd_doc *doc, const rd_block *b, const repl_edges *e, double content_w, int flexed);
 double repl_row_shift(const rd_doc *doc, const rd_block *b, double slack);
 void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap,
@@ -511,6 +631,7 @@ void valign_extend_line(const rc_state *s, double *h, double *baseline_off);
 void valign_place_line(rc_layout *L, const rc_state *s, double h, double baseline_off);
 int valign_in_atom(const rc_state *s);
 int valign_feed_parent(rc_state *s, const rc_ibox *ib);
+double valign_half_ex(const rc_state *s);
 void valign_raise_atom(const rc_state *s, rc_ibox *ib);
 void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double *y);
 void valign_offset_line(rc_layout *L, const rc_state *s);
@@ -519,10 +640,59 @@ double repl_ascent(const rd_block *b, double h, double font_px);
 void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y,
                    double ow, double oh, double cb_w);
 int ov_collect_chain(const rd_doc *doc, int block_id, int *out, int cap);
+int iscroll_container(const pv_box_def *d);
+/* Nothing of [top, top + h) is in sight / y is out of sight. */
+int iscroll_out_of_view(const rc_view *v, double top, double h);
+int iscroll_misses(const rc_view *v, double y);
+/* Moves what each scroll container of the laid-out page holds to its offset; 1 when something moved.
+ * fresh: the layout was just made. */
+int iscroll_apply(const browser_window *w, rc_layout *L, int fresh);
+/* What each container leaves in sight, again: something else moved the finished layout. */
+void iscroll_views(const browser_window *w, rc_layout *L);
+/* Every layout of a page: its own (i = 0, *anchor = -1) and those of its out-of-flow boxes, *dy down. */
+size_t page_layout_count(const rc_layout *L);
+rc_layout *page_layout_at(rc_layout *L, size_t i, int *anchor, double *dy);
+/* Moves the sticky boxes to where a window showing [view_top, view_top + view_h) of the page keeps them;
+ * 1 when something moved. */
+int sticky_apply(const browser_window *w, rc_layout *L, double view_top, double view_h);
+/* Scrolls the innermost container under the point that can still move by delta: 0 = none, the page's. */
+int iscroll_by(browser_window *w, double px, double py, double delta, int animate);
+/* The same at once, for box bid of a layout that is not the window's: only the offset is set. */
+int iscroll_move(browser_window *w, rc_layout *L, int bid, double delta);
+void iscroll_step(browser_window *w);
+/* Forgets the offsets of the previous document. */
+void iscroll_page(browser_window *w);
+/* What the content left of an offset asked for: the page never keeps one past its end. */
+void iscroll_settle(browser_window *w, const rc_layout *L);
+/* n (node, offset) pairs a script asked for. */
+void iscroll_request(browser_window *w, const dom_node_id *pairs, size_t n);
+/* Brings [*top, *bottom] of the element the request names into view inside every container around
+ * it, and moves both to where that leaves it. 1 when a container moved. */
+int iscroll_reveal(browser_window *w, rc_layout *L, const srq_req *r, const dom_node_id *h,
+                   double *top, double *bottom);
+/* A press on that thumb takes hold of it (1); the pointer then carries it until released. */
+int iscroll_press(browser_window *w);
+void iscroll_drag_to(browser_window *w);
+void iscroll_paint_thumb(cairo_t *cr, browser_window *w);
+/* The innermost box under the point (pv_box_def index), or -1. */
+int box_at_point(browser_window *w, double px, double py);
 int row_owner_block_id(const rc_layout *L, const rc_row *r);
 void ov_reconcile(cairo_t *cr, int *clip_stack, int *clip_depth,
-                         const rd_doc *doc, int block_id,
+                         const browser_window *w, int block_id, int stop,
                          const rc_layout *L, double origin, double left);
+int ov_box_bounds(const rd_doc *doc, const rc_layout *L, int bid, rc_box *out);
+/* bui_xform.c: the transforms of a box and of those around it. */
+enum { FLOW_NOT_RENDERED = 0, FLOW_STILL = 1, FLOW_MOVED = 2 };
+int flow_matrix(const browser_window *w, const rc_layout *L, int id, int stop, double left,
+                double origin, cairo_matrix_t *m);
+int flow_unproject(const browser_window *w, const rc_layout *L, int id, int stop, double left,
+                   double origin, double *px, double *py);
+int frag_matrix(const browser_window *w, const rc_layout *L, const rc_row *r, const rc_frag *f,
+                double left, double origin, cairo_matrix_t *m);
+void cull_band(const cairo_matrix_t *m, double left, double page_w, double *y, double *h);
+int flow_span_shown(const browser_window *w, const rc_layout *L, int id, int stop, double left,
+                    double origin, double page_w, double y, double h, double ink, double top,
+                    double band_h, cairo_matrix_t *m);
 int box_forms_stacking_context(const pv_box_def *def);
 void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,
                                     double bx, double by, double bw, double bh);
@@ -540,7 +710,7 @@ void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *
                                       const rc_box *bx, double left, double origin,
                                       double content_w, double page_w,
                                       double content_top, double content_h,
-                                      char *row_done);
+                                      int stop, char *row_done);
 int negz_owner_box(const browser_window *w, const rc_layout *L, const bt_positioned *pb);
 double pinned_dy_at(const browser_window *w, int box_index, double pin);
 /* The painter's transform of positioned box pb, layout space -> window; *any = 0 when identity. */
@@ -644,12 +814,23 @@ int ext_storage_flush(browser_window *w, uint64_t now, int force);
 void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
                     const char *tab_url, int frame_id, const tab_page *page);
 void ext_from_bg(browser_window *w);
+void ext_tabs_sync(browser_window *w);
+void ext_action_clicked(browser_window *w, size_t ext);
+uint32_t ext_panel_uid(const browser_window *w, size_t ext);
 
 /* Extension action buttons and their popup panel (gui/bui_popup.c, spec/ext_pages.md 7). */
 int ext_action_count(const browser_window *w);
 /* The user invoked ext's action on the page in front: activeTab for that tab (bui_ext.c). */
 void ext_grant_active(browser_window *w, size_t ext);
 const char *ext_action_name(const browser_window *w, int k);
+size_t action_ext(const browser_window *w, int k);
+/* The button of toolbar slot k for the tab in front, into v (gui/bui_action.c, spec/ext_action.md). */
+void ext_action_fill(browser_window *w, int k, bui_chrome_view *v);
+/* The title of the button under the pointer; 0 when there is none. */
+int  ext_action_tip(browser_window *w, lp_preview *p);
+/* A decoded icon (images_land): 1 when it was one of them. */
+int  ext_icon_land(browser_window *w, const il_result *r, cairo_surface_t *surf);
+void ext_icons_free(browser_window *w);
 int ext_panel_action(const browser_window *w);   /* slot of the open popup, -1 none */
 void ext_panel_open(browser_window *w, int action);
 void ext_panel_close(browser_window *w);
@@ -659,12 +840,46 @@ int ext_panel_timeout(const browser_window *w, uint64_t now);
 void ext_panel_step(browser_window *w);
 int ext_panel_press(browser_window *w, double px, double py);
 void ext_panel_paint(cairo_t *cr, browser_window *w);
-/* A view painted at bw wide (height = content, at most max_h); images via fetch. */
-cairo_surface_t *ext_view_surface(const pv_view *view, tab *t, const char *url, tab_fetch_fn fetch,
-                                  void *ctx, int bw, int max_h, long *out_h);
+int ext_panel_deliver(browser_window *w, fetch_job *j);   /* 1: j was a popup's load */
+int ext_panel_fd(const browser_window *w);       /* its worker's completion fd, -1 none */
+void ext_panel_async(browser_window *w);
+/* Input over the open popup; 1 when it was the popup's. */
+int ext_panel_release(browser_window *w, double px, double py);
+int ext_panel_motion(browser_window *w, double px, double py);
+int ext_panel_wheel(browser_window *w, double px, double py, double delta);
+int ext_panel_key(browser_window *w, const char *key, int key_code, const char *text);   /* text NULL: released */
+int ext_panel_editing(const browser_window *w);  /* an element of it holds the focus */
+int ext_panel_cursor(const browser_window *w);   /* css_cursor under the pointer, -1 when not over it */
+/* Loads an extension page beside the page on screen (bui_fetch.c); takes html. 0, or -1. */
+int panel_launch(browser_window *w, nt_token *nav, const char *url, char *html, size_t len, int vw, int vh);
+void gui_load_free(gui_load *g);
+
+/* A document shown beside the page (gui/bui_pane.c). */
+typedef struct doc_pane doc_pane;
+typedef struct doc_hit { dom_node_id node; int box; const char *href; int cursor; } doc_hit;   /* href borrowed */
+doc_pane *pane_new(int view_w, int view_h);
+void pane_free(doc_pane *p);
+void pane_set_fonts(doc_pane *p, pgl_fonts *f);  /* takes f (NULL ok) */
+int  pane_set(doc_pane *p, const pv_view *view, const char *url, tab *t, tab_fetch_fn fetch, void *ctx,
+              dom_node_id focus);
+int  pane_ready(const doc_pane *p);
+void pane_focus(doc_pane *p, dom_node_id focus);
+dom_node_id pane_focused(const doc_pane *p);
+void pane_caret(doc_pane *p, int delta, int edge);
+int  pane_height(const doc_pane *p);
+cairo_surface_t *pane_paint(doc_pane *p);
+void pane_hit(doc_pane *p, double x, double y, doc_hit *out);
+int  pane_wheel(doc_pane *p, double x, double y, double delta);   /* 1 = something moved */
+void pane_geometry(const doc_pane *p, jg_table *g);
+void doc_hit_at(cairo_t *cr, const browser_window *w, const rc_layout *L, double x, double y,
+                double origin, double left, double content_w, double scroll, doc_hit *out);
+void paint_doc_layout(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin,
+                      double content_w, double page_w);
 /* The node under (lx, ly) of a view laid out at bw x bh (the frame/panel hit-test). */
 dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh, double lx, double ly);
 void ext_window_gone(browser_window *w, uint32_t uid);
+int ext_inject_drop(browser_window *w, uint32_t uid, int ext, const char *d, size_t len);
+void ext_inject_lost(browser_window *w, uint32_t uid, const char *d, size_t len);
 /* The installed extension whose own page url is (spec/ext_pages.md), or (size_t)-1. */
 size_t ext_page_index(const browser_window *w, const char *url);
 int apply_click_result(browser_window *w, tab_page *page);
@@ -747,5 +962,51 @@ chl_find_part fip_hot_at(const browser_window *w, double x, double y);
 void page_key_default(browser_window *w, xkb_keysym_t sym);
 void key_repeat_fire(browser_window *w);
 extern const struct wl_keyboard_listener keyboard_listener;
+
+/* --- The open list of a <select> (bui_select.c, spec/select_menu.md) --- */
+/* The visible rows of an options string; *out is the caller's to free. */
+size_t select_rows(const char *opts, sm_opt **out);
+void select_open(browser_window *w, const rd_block *b);                 /* a control of the page */
+void select_open_panel(browser_window *w, const rd_block *b, double x, double y, double bw, double bh);
+void select_close(browser_window *w);
+/* Space, Enter or a vertical arrow on the page's focused select opens it: 1 when it did. */
+int  select_open_focused(browser_window *w, xkb_keysym_t sym);
+/* Each returns 1 when the open list took the event. */
+int  select_press(browser_window *w, double x, double y);
+int  select_release(browser_window *w);
+int  select_motion(browser_window *w, double x, double y);
+int  select_wheel(browser_window *w, double delta);
+int  select_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n);
+void select_paint(cairo_t *cr, browser_window *w);
+/* The popup's page hears that option of its select node was picked. */
+void ext_panel_select(browser_window *w, dom_node_id node, int option);
+/* The select node of a pane, or NULL, and its rectangle in the pane. */
+const rd_block *pane_select(const doc_pane *p, dom_node_id node, double *x, double *y, double *bw, double *bh);
+
+/* --- The right-click menu (bui_pagemenu.c, spec/page_menu.md) --- */
+void pagemenu_open(browser_window *w, double x, double y, int force);   /* the right button went down */
+void pagemenu_release(browser_window *w, double x, double y);           /* ...and up */
+void pagemenu_allowed(browser_window *w, int prevented);                /* the page answered its contextmenu */
+int  pagemenu_step(browser_window *w, uint64_t now);                    /* ms until an unanswered one opens, or -1 */
+void pagemenu_close(browser_window *w);
+int  pagemenu_shown(const browser_window *w);
+/* Each returns 1 when the open menu took the event. */
+int  pagemenu_press(browser_window *w, double x, double y);
+int  pagemenu_motion(browser_window *w, double x, double y);
+int  pagemenu_key(browser_window *w, xkb_keysym_t sym);
+void pagemenu_paint(cairo_t *cr, browser_window *w);
+/* The picture painted at a point, or NULL. */
+const rd_block *image_at_point(browser_window *w, double px, double py);
+/* Puts the keyboard in a text control of the page; was: the node that had it. */
+void field_focus(browser_window *w, const rd_block *ctl, dom_node_id was);
+void clipboard_copy(browser_window *w);
+void clipboard_cut(browser_window *w);
+void clipboard_paste(browser_window *w);
+/* Downloads url for the user, from this page: its own request, the load in flight is not touched. */
+void save_url_as(browser_window *w, const char *url);
+/* The extension behind toolbar button k, or (size_t)-1. */
+size_t action_ext(const browser_window *w, int k);
+/* The user chose an item an extension put in the menu. */
+void ext_menu_clicked(browser_window *w, size_t ext, const char *id, const xu_ctx *c);
 
 #endif /* FREEDOM_BUI_SHARED_H */

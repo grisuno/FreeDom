@@ -307,7 +307,7 @@ shorthands (`margin: 0 auto !important` stamps all four sides important).
 | `background-image` | `bg_grad_*` (unchanged) **or** `bg_image_url` (2026-07-16): `linear-gradient(...)` resolves to the gradient fields as before; `url(...)` (quoted or bare, 1 layer) captures the **raw, unresolved** URL text into `bg_image_url` (`css_style`, bounded `CSS_URL_MAX` (1024, enough to also hold the resolved absolute URL) — an overlong URL is dropped, fail closed, same as any other overlong token here); `radial-gradient(...)`/`conic-gradient(...)` resolve to the same gradient fields with the kind flag (1/2, 2026-07-19); `none`/`repeating-*`/multi-layer (comma-separated) → both fields unset. `css.c` itself still never fetches anything — it only extracts the literal string between the parens, same as it already does for `href`/`src` attributes elsewhere in the pipeline; resolving the URL against the page origin and deciding whether to actually fetch it happens downstream in `render_doc`/the GUI, under the exact same `caps.images` + `rdp_image_decision` gate as an `<img>` (see "Background image" below). |
 | `text-align` | `text_align`: left/center/right/justify |
 | `font-size` | `font_scale` (percent) **+ `font_abs`** (2026-07-31): `px`/`pt`/`rem`/`vw`/`vh`/`vmin`/`vmax` and the absolute keywords (`xx-small`=60, `x-small`=75, `small`=85, `medium`=100, `large`=120, `x-large`=150, `xx-large`=200) resolve against the **16px root** and set `font_abs = 1`; `em`/`%` and the relative keywords (`smaller`=85, `larger`=120) keep `font_abs = 0`. See "font-size: absolute vs relative" below. |
-| `line-height` | `line_scale` (percent of the natural line box): unitless multiplier (`1.5` → 150) or `%` (`160%` → 160), clamped `[CSS_LINE_MIN, CSS_LINE_MAX]`; `normal` → 0 (unset, uses the UA default). Absolute `px`/`em` line-heights are out of scope (dropped). Inherits, like `font-size`. **Line-box rule (2026-07-30, CSS 2.1 §10.8):** when several runs share one flushed line, the line takes the **max** leaded height over its fragments (each fragment leads with its own `line_scale`, unset → UA spacing) — the last run's value must never shrink the line. Regression: Wikipedia's `.mw-editsection{line-height:0}` after every heading collapsed the heading line and the next paragraph painted through the glyphs. Locked by `test_download_png_line_height_zero_does_not_shrink_line`. |
+| `line-height` | `line_scale` (percent of the natural line box): unitless multiplier (`1.5` → 150) or `%` (`160%` → 1.6 × its font-size, a length), clamped `[CSS_LINE_MIN, CSS_LINE_MAX]`; `normal` → 0 (unset, uses the UA default). An absolute length is `CSS_LINE_ABS_BASE` + tenths of px. An `em` or `%` is a multiple of the DECLARING element's font-size and is folded to that length when its cascade closes (`fold_font_relative`), so descendants inherit px, not the factor (CSS 2.1 §10.8.1). Inherits, like `font-size`. **Line-box rule (2026-07-30, CSS 2.1 §10.8):** when several runs share one flushed line, the line takes the **max** leaded height over its fragments (each fragment leads with its own `line_scale`, unset → UA spacing) — the last run's value must never shrink the line. Regression: Wikipedia's `.mw-editsection{line-height:0}` after every heading collapsed the heading line and the next paragraph painted through the glyphs. Locked by `test_download_png_line_height_zero_does_not_shrink_line`. |
 | `font-weight` | `bold`: `bold`/`bolder` or numeric ≥ 600 → 1; `normal`/`lighter`/< 600 → 0 |
 | `font-style` | `italic`: `italic`/`oblique` → 1; `normal` → 0 |
 | `text-decoration`, `text-decoration-line` | `text_decoration` (OR of `CSS_DECO_UNDERLINE`/`CSS_DECO_LINE_THROUGH`/`CSS_DECO_OVERLINE`): collects the line keywords `underline`/`overline`/`line-through` from the (space-separated) value; `none` → 0 (explicit removal — e.g. `a { text-decoration: none }` drops the link underline); a value with *no* line keyword (only a color/style/thickness token) is dropped → unset (-1). Style/color/thickness tokens (`wavy`, `red`, `2px`, `solid`, …) are **no longer** ignored if they reach the dedicated properties below: the combined shorthand still extracts only line keywords. |
@@ -353,7 +353,7 @@ shorthands (`margin: 0 auto !important` stamps all four sides important).
 | `contain` | `contain` (bitmask `CSS_CONTAIN_*`): `none`/`strict`/`content`/space‑separated `size` `layout` `style` `paint`; unknown tokens ignored |
 | `content-visibility` | `content_visibility` (`css_content_visibility`): `visible`/`auto`/`hidden`; unknown dropped |
 | `image-rendering` | `image_rendering` (`css_image_rendering`): `auto`/`pixelated`/`crisp-edges`; unknown dropped |
-| `color-scheme` | `color_scheme` (`css_color_scheme`): `normal`/`light`/`dark`; first keyword in `"light dark"` wins; unknown dropped |
+| `color-scheme` | `color_scheme` (`css_color_scheme`): `normal`/`light`/`dark`/ambos (`light dark`: decide la preferencia del usuario); se hereda y `<meta name=color-scheme>` vale para la raíz que no declara. Oscuro ⇒ colores de sistema de Firefox: lienzo `#1c1b22`, texto `#fbfbfe`, enlace `#00ddff`, cara de control `#2b2a33` (`settle_scheme`). `light-dark()` sigue dando el claro |
 | `accent-color` | `accent_color` (0xRRGGBB or `CSS_LEN_AUTO` for `auto`, or -1 unset): colour of form‑control accents |
 | `print-color-adjust` | `print_color_adjust` (`css_print_color_adjust`): `economy`/`exact`; unknown dropped |
 | `forced-color-adjust` | `forced_color_adjust` (`css_forced_color_adjust`): `auto`/`none`; unknown dropped |
@@ -421,7 +421,7 @@ later milestones. Insets/`z-index`/`order` reuse the `CSS_LEN_*` sentinels.
 | `overflow`, `overflow-x`, `overflow-y` | `overflow_x`/`overflow_y` (`css_overflow`): `visible`/`hidden`/`scroll`/`auto`; `clip` maps to `hidden` (no scroll). The `overflow` shorthand sets both axes to the same value (the two-token per-axis form is out of scope — use the longhands). | **Yes** (2026-07-09). Clipping is painted for in-flow box rows (the main `paint_structured` loop, `ov_reconcile` per row) and for positioned boxes (the two-pass painter applies the same ancestor clip). The clip rect is the box's content area after padding. `text-overflow:ellipsis` with `overflow:hidden+white-space:nowrap` continues to work (pre-existing). |
 | `cursor` | `cursor` (`css_cursor`): `auto`/`default`/`pointer`/`text`/`move`/`not-allowed`/`help`/`wait`/`crosshair`/`grab`/`zoom-in`/`none`; unknown dropped | **Partially.** v1 only distinguishes `pointer` (shows the existing hand cursor, on ANY element — not just links) from every other value (shows the default arrow); the rest resolve for completeness/`debug_dom` and a future milestone that loads more cursor theme shapes. Overriding a **link's** default hand cursor away (e.g. `a{cursor:default}`) is not yet honoured. |
 | `text-overflow` | `text_overflow` (`css_text_overflow`): `clip`/`ellipsis` | **Yes**, but only where `white-space:nowrap` is also set (the only signal this engine has that a line is meant to stay on one row, since `overflow:hidden` clipping is not painted yet): the line truncates at the character that fits and an ellipsis is appended. Truncating mid-word is at a UTF-8 cluster boundary, not a word boundary (matches real `text-overflow`). Text from a later inline run on the *same* visual line (after the one that triggered truncation) is a known v1 gap. |
-| `word-break`, `overflow-wrap`, `word-wrap` | `word_break` (`css_word_break`): `normal`/`break-all`/`keep-all` (word-break) or `normal`/`break-word`/`anywhere` (overflow-wrap/word-wrap). `break-all` → `CSS_WB_BREAK` (greedy); `break-word`/`anywhere` and `word-break:break-word` → `CSS_WB_BREAK_WORD` (last resort) — see note below | **Yes**, with the two CSS semantics kept distinct. `break-word` (last resort): a word that does not fit the space left on the line wraps *whole* to the next line, and is split at UTF-8 cluster boundaries only when it is wider than the *entire* line. `break-all` (greedy): a word that does not fit the remaining space is split immediately to fill the current line. |
+| `word-break`, `overflow-wrap`, `word-wrap` | `word_break` (`css_word_break`): `normal`/`break-all`/`keep-all` (word-break) or `normal`/`break-word`/`anywhere` (overflow-wrap/word-wrap). `break-all` → `CSS_WB_BREAK` (greedy); `break-word` → `CSS_WB_BREAK_WORD` (last resort, min-content is still the longest word); `anywhere` and `word-break:break-word` → `CSS_WB_ANYWHERE` (same breaks, but they count for min-content, CSS Text 3 5.5) — see note below | **Yes**, with the two CSS semantics kept distinct. `break-word` (last resort): a word that does not fit the space left on the line wraps *whole* to the next line, and is split at UTF-8 cluster boundaries only when it is wider than the *entire* line. `break-all` (greedy): a word that does not fit the remaining space is split immediately to fill the current line. |
 
 **word-break vs overflow-wrap (two distinct behaviours).** Real CSS gives
 `word-break: break-all` (breaks greedily, even where unnecessary) and `overflow-wrap:
@@ -430,8 +430,9 @@ now models both: `break-all` → `CSS_WB_BREAK`, `break-word`/`anywhere` → `CS
 (the deprecated `word-break: break-word` is an alias of the latter). Collapsing the two into
 one value used to chop the last word on **every** line of any element carrying the near-universal
 defensive rule `word-wrap:break-word` (e.g. DuckDuckGo result snippets: "cre|ating", "u|sed");
-fixed 2026-08-03. `overflow-wrap:anywhere` differs from `break-word` only in min-content sizing,
-which this flat builder does not model, so the two share a value. `word-break: keep-all` (CJK
+fixed 2026-08-03. `overflow-wrap:anywhere` and `word-break:break-word` (`CSS_WB_ANYWHERE`)
+break like `break-word` but also count in the min-content width (Text 3 §5.5): with `break-word` a
+table column keeps its longest word. Under `white-space:nowrap` nothing breaks. `word-break: keep-all` (CJK
 line-breaking) is not modeled and falls back to `normal`.
 
 `visibility`/`overflow_x`/`overflow_y`/`cursor` are **not inherited** (read from the
@@ -764,12 +765,11 @@ of them, the field already has the value ready. Grouped by family:
 - *Out of v1 engine scope*: `text-decoration-thickness` (resolved; the
   painter uses the `deco_thick` field but currently collapses it to the
   default 1.0 in v1), `vertical-align` length / `top` / `middle` /
-  `bottom` keywords (only `sub`/`super`/`baseline` are painted), and
-  `position: sticky` scroll pinning (fail-closed to `relative`).
+  `bottom` keywords (only `sub`/`super`/`baseline` are painted).
 - *Positioning, finer grain*: text **wrapping around** a single float (a float
    followed by non-floated content — v1 float bands are self-contained rows; see
    spec/float.md), line-number / named grid placement (only `span N` is
-   resolved), `position: sticky` scroll pinning. `overflow` clipping and
+   resolved). `overflow` clipping and
    `z-index` negative stacking **are** painted since 2026-07-09.
 - *Backgrounds beyond a solid color, a linear/radial/conic gradient or a
   single image*: `repeating-*` gradients (fail closed to unset), multi-layer
@@ -2138,8 +2138,8 @@ Cada punto es Dado-Cuando-Entonces y tiene su test en `tests/test_css_drops.c` o
 - **`grid-auto-flow: column` (CSS Grid 1 §8.5).** Dado un grid con `grid-auto-flow: column` y sin
   filas explícitas, cuando se maqueta, entonces cada ítem abre una columna implícita (`fx_grid_column_count`,
   pura, tope `FX_GRID_COLS_MAX`): el layout ya recibía `grid_flow` por el IPC pero no lo leía y apilaba todo.
-  `grid-auto-columns` (`auto`/`1fr`/`minmax(0,1fr)`) y `grid-auto-rows: auto` se aceptan porque son
-  exactamente el reparto igual que hace el motor; cualquier otro tamaño sigue siendo un descarte visible.
+  `grid-auto-columns` lleva una pista de cualquier tamaño a las columnas implícitas (`spec/grid_tracks.md`);
+  de `grid-auto-rows` solo se acepta `auto`: cualquier otro tamaño sigue siendo un descarte visible.
   Medido con `make geom` (sonda `tests/parity/pages/grid-auto-flow-col.html`): 193/213/417 px = Firefox.
 
 ## Tanda 81 (2026-10-30) — contadores y encabezados en línea
@@ -2221,3 +2221,17 @@ decodifican en el worker (`du_decode`), sin petición; el tipo sigue teniendo qu
   vuelve al 1.5em de la hoja UA (todo encabezado de MediaWiki); `initial` es `medium`/`normal`; `revert`
   deja la regla UA. Test `test_font_wide_keywords_have_a_value`, sonda `heading-inherit`.
 - `content` acepta varias cadenas y el texto alternativo tras `/`.
+
+## Tanda 145 — funciones matemáticas que dan un número
+
+`css_number.c`: cuando una propiedad rechaza su valor, `calc()/min()/max()/clamp()` de números sin unidad se
+pliega a un número y se pregunta una vez más: `line-height: calc((13 + 4)/13)`. Una unidad, una división por
+cero o un paréntesis suelto dejan el texto como estaba, y la declaración se descarta como antes.
+
+- Un valor que salió de un `var()` y que la propiedad no admite (`background-color: var(--x)` con `--x: none`) es
+  inválido al calcularse: la propiedad queda `unset`, nunca vuelve la regla más débil (CSS Variables 1 §3).
+- `initial`/`unset` en `background-color` es transparente y en `border*` ninguno; `inherit` de un padre sin fondo,
+  transparente. No declarar nada es otra cosa: ahí un botón o un campo tiene su cara nativa.
+- `@supports` con un nombre prefijado solo es cierto si Firefox lo admite (`prefixed_elsewhere`): las páginas usan
+  `(-webkit-touch-callout: none)` para reconocer Safari en iOS y le dan otro tamaño de letra.
+- `word-break: keep-all` es `CSS_WB_KEEP_ALL`: impide partir entre ideogramas (`spec/line_break.md`).

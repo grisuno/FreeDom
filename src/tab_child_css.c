@@ -279,7 +279,7 @@ static int links_scan(child_state *cs) {
                 && tab_url_resolve(NULL, cs->page_url, href, abs, sizeof abs) == 0
                 && (own[k] = strdup(abs)) != NULL) href = own[k];
             it[k++] = (lks_item){ h[i], kind, href, dom_get_attribute(cs->idx, h[i], "media", NULL),
-                                  dom_get_attribute(cs->idx, h[i], "disabled", NULL) != NULL };
+                                  dom_get_attribute(cs->idx, h[i], "disabled", NULL) != NULL || dom_sheet_off(cs->idx, h[i]) };
         }
         rc = lks_sync(cs->links, it, k);
     }
@@ -316,6 +316,40 @@ static void inline_imports_fetch(child_state *cs) {
     free(st);
 }
 
+/* Script of the page's own origin may read a sheet it could have fetched as text (CSSOM 6.6.1). */
+#define TAB_EXT_PATH_CAP 1024   /* over any package path */
+static void sheet_keep_source(child_state *cs, uint32_t id, const char *url, const char *body, size_t len) {
+    char page[512], sheet[512], path[TAB_EXT_PATH_CAP];
+    if (cs->page_url == NULL) return;
+    if (wx_ext_url(cs->page_url, page, sizeof page, path, sizeof path) == 0) {   /* a package is an origin */
+        if (wx_ext_url(url, sheet, sizeof sheet, path, sizeof path) != 0) return;
+    } else if (rqm_origin_of(cs->page_url, page, sizeof page) != 0 || rqm_origin_of(url, sheet, sizeof sheet) != 0) {
+        return;
+    }
+    if (strcmp(page, sheet) != 0) return;
+    (void)lks_keep_source(cs->links, id, body, len);
+}
+
+/* jd_link_sheet_fn. */
+static int link_sheet(void *vctx, dom_node_id h, const char *set, size_t set_len, const char **text, size_t *len) {
+    child_state *cs = (child_state *)vctx;
+    const lks_entry *e = NULL;
+    for (size_t i = 0; i < lks_count(cs->links) && e == NULL; ++i)
+        if (lks_at(cs->links, i)->node == h && lks_at(cs->links, i)->kind == LKS_SHEET) e = lks_at(cs->links, i);
+    if (e == NULL || e->state == LKS_NEW || e->state == LKS_PENDING) return JD_LS_NONE;
+    if (e->src == NULL) return JD_LS_OPAQUE;
+    if (set != NULL) {
+        css_text t = { NULL, 0, 0 };
+        if (sheet_text(cs, e->url, set, set_len, &t) == 0
+            && lks_replace(cs->links, e->id, t.p != NULL ? t.p : "", t.n) == 0
+            && lks_keep_source(cs->links, e->id, set, set_len) == 0) links_compose(cs);
+        free(t.p);
+    }
+    *text = e->src;
+    *len = e->src_len;
+    return JD_LS_TEXT;
+}
+
 /* Loads the document's own <link rel=stylesheet> sheets before its scripts, as a browser does, each
  * a blocking GET through the trusted parent (TAG_SUBREQ; the confined worker never touches a
  * socket). Every failure is fail-open for the PAGE (the sheet is skipped with a Freebug warn) and
@@ -331,13 +365,15 @@ void child_fetch_stylesheets(child_state *cs) {
         uint32_t id = e->id;
         char *body = (e->kind == LKS_SHEET) ? child_get_sheet(cs, "stylesheet", e->url, &blen) : NULL;
         int ok = body != NULL && sheet_text(cs, e->url, body, blen, &t) == 0;
-        (void)lks_deliver(cs->links, id, ok ? (t.p != NULL ? t.p : "") : NULL, t.n);
+        if (lks_deliver(cs->links, id, ok ? (t.p != NULL ? t.p : "") : NULL, t.n) == 0 && ok)
+            sheet_keep_source(cs, id, e->url, body, blen);
         free(t.p);
         free(body);
     }
     inline_imports_fetch(cs);
     links_compose(cs);
     cs->links_gen = dom_mutation_count(cs->idx);
+    if (cs->js != NULL) (void)jd_set_link_sheet(cs->js, link_sheet, cs);
 }
 
 void child_links_free(child_state *cs) {
@@ -357,6 +393,7 @@ static int link_accept(child_state *cs, uint32_t id, const char *body, size_t le
     css_text t = { NULL, 0, 0 };
     int ok = body != NULL && (!sheet || sheet_text(cs, e->url, body, len, &t) == 0);
     if (lks_deliver(cs->links, id, ok ? (t.p != NULL ? t.p : "") : NULL, t.n) != 0) ok = 0;
+    if (ok && sheet) sheet_keep_source(cs, id, e->url, body, len);
     free(t.p);
     if (ok && sheet) links_compose(cs);
     return ok;
@@ -403,27 +440,36 @@ void child_links_sync(child_state *cs) {
     }
 }
 
-int child_user_css(child_state *cs, const char *data, size_t len) {
-    static const char pre[] = "e\t0\t{\"css\":2,";
-    if (cs == NULL || data == NULL || len < sizeof pre - 1 || memcmp(data, pre, sizeof pre - 1) != 0) return 0;
-    jsl_doc *d = jsl_parse(data + 4, len - 4, 0);
-    size_t n = 0;
-    const char *code = d != NULL ? jsl_str(d, jsl_get(d, jsl_root(d), "code"), &n) : NULL;
-    if (code != NULL && n > 0 && n <= TAB_MAX_USER_CSS && cs->user_len <= TAB_MAX_USER_CSS - n - 1) {
-        char *g = (char *)realloc(cs->user_css, cs->user_len + n + 2);
+void child_user_css(child_state *cs, const char *code, size_t n, int remove) {
+    if (cs == NULL || code == NULL || n == 0 || n > TAB_MAX_USER_CSS) return;
+    char *t = (char *)malloc(n + 2);
+    if (t == NULL) return;
+    memcpy(t, code, n);
+    (void)css_defang_origin(t, n);
+    for (size_t i = 0; i < n; ++i) if (t[i] == '\0') t[i] = ' ';
+    t[n] = '\n';
+    t[n + 1] = '\0';
+    size_t bl = n + 1;
+    int changed = 0;
+    if (remove) {   /* the last block insertCSS added with this text; every block ends in '\n' */
+        for (size_t at = cs->user_len; at >= bl && !changed; --at) {
+            char *p = cs->user_css + (at - bl);
+            if ((p != cs->user_css && p[-1] != '\n') || memcmp(p, t, bl) != 0) continue;
+            memmove(p, p + bl, cs->user_len - at + 1);
+            cs->user_len -= bl;
+            changed = 1;
+        }
+    } else if (cs->user_len <= TAB_MAX_USER_CSS - bl) {
+        char *g = (char *)realloc(cs->user_css, cs->user_len + bl + 1);
         if (g != NULL) {
-            memcpy(g + cs->user_len, code, n);
-            (void)css_defang_origin(g + cs->user_len, n);
-            for (size_t i = cs->user_len; i < cs->user_len + n; ++i) if (g[i] == '\0') g[i] = ' ';
-            cs->user_len += n;
-            g[cs->user_len++] = '\n';
-            g[cs->user_len] = '\0';
+            memcpy(g + cs->user_len, t, bl + 1);
+            cs->user_len += bl;
             cs->user_css = g;
-            links_compose(cs);
+            changed = 1;
         }
     }
-    jsl_free(d);
-    return 1;
+    free(t);
+    if (changed) links_compose(cs);
 }
 
 void child_js_flush(child_state *cs) {

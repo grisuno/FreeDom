@@ -167,6 +167,35 @@ static void test_rules_are_objects(void **state) {
                 " r[2] instanceof CSSSupportsRule,String(r),s instanceof CSSStyleSheet,s.ownerNode.tagName,"
                 " Array.from(r).length].join('|')</script>",
                 "3|true|true|true|a|red|1|a { color: red; }|true|print|blue|true|true|true|[object CSSRuleList]|true|STYLE|3");
+    check_title("<title>T</title><style>@media screen, (min-width:1px){b{color:blue}}</style><script>"
+                "var m=document.querySelector('style').sheet.cssRules[0].media; m.appendMedium('print');"
+                "document.title=[m[0],m[2],m[3],m.length,Array.from(m).length,[...m][1],1 in m,m instanceof MediaList].join('|')</script>",
+                "screen|print||3|3|(min-width:1px)|true|true");
+}
+
+static void test_sheet_disabled(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    load(t, "<title>T</title><style id=s>.a{display:none}</style><p class=a>ALPHA</p><p>KEEP</p><script>"
+            "var s=document.getElementById('s').sheet,n=document.createElement('style');"
+            "document.head.insertBefore(n,document.head.firstChild);n.textContent='i{}';"
+            "document.title=[s.disabled,document.styleSheets.length,document.styleSheets[0].ownerNode===n].join()</script>", &p);
+    assert_string_equal(p.title, "false,2,true");
+    assert_false(view_has_text(p.view, "ALPHA"));
+    tab_page_free(&p);
+    run(t, "s.disabled=true; 1");
+    assert_int_equal(tab_tick(t, 1, &p), TAB_OK);
+    assert_non_null(p.view);
+    assert_true(view_has_text(p.view, "ALPHA"));
+    tab_page_free(&p);
+    run(t, "s.disabled=false; 1");
+    assert_int_equal(tab_tick(t, 1, &p), TAB_OK);
+    assert_non_null(p.view);
+    assert_false(view_has_text(p.view, "ALPHA"));
+    tab_page_free(&p);
+    tab_close(t);
 }
 
 static void test_rule_edits_reach_the_render(void **state) {
@@ -229,6 +258,7 @@ int main(int argc, char **argv) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_document_adopts_and_reacts),
         cmocka_unit_test(test_rules_are_objects),
+        cmocka_unit_test(test_sheet_disabled),
         cmocka_unit_test(test_rule_edits_reach_the_render),
         cmocka_unit_test(test_sheet_errors_and_owner),
         cmocka_unit_test(test_group_and_keyframes),

@@ -23,7 +23,10 @@ static gtk_track track_of(gtk_mode mode, double avail, const int *track, const i
     } else if (t >= CSS_TRACK_PCT && t <= CSS_TRACK_PCT + CSS_TRACK_PCT_MAX) {
         if (mode == GTK_FIT) {
             r.lo = r.hi = SK_PX;
-            r.lo_px = r.hi_px = avail * (double)(t - CSS_TRACK_PCT) / 1000.0;
+            r.lo_px = avail * (double)(t - CSS_TRACK_PCT) / 1000.0;
+            if (m >= CSS_TMIN_CALC - CSS_LEN_MAX && m <= CSS_TMIN_MAX) r.lo_px += (double)(m - CSS_TMIN_CALC);
+            if (r.lo_px < 0.0) r.lo_px = 0.0;
+            r.hi_px = r.lo_px;
         }
     } else if (t == CSS_TRACK_MIN_CONTENT) {
         r.lo = r.hi = SK_MIN;

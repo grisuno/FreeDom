@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "dnr.h"
+#include "header_ops.h"
 
 static int sep(unsigned char c) {
     if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) return 0;
@@ -79,10 +80,32 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     }
     dnr_engine *e = dnr_new();
     if (e != NULL && dnr_add_rules(e, 0, parts[0], strlen(parts[0])) > 0 && dnr_finish(e) == 0) {
-        dnr_request q = { parts[1], parts[2][0] ? parts[2] : NULL,
-                          (dnr_type)((unsigned char)parts[3][0] % DNR_T_COUNT), parts[3][0] ? "POST" : NULL };
-        dnr_result a = dnr_decide(e, &q), b = dnr_decide_slow(e, &q);
+        static char to[DRD_MAX_URL], to2[DRD_MAX_URL];
+        dnr_request q = { .url = parts[1], .initiator = parts[2][0] ? parts[2] : NULL,
+                          .type = (dnr_type)((unsigned char)parts[3][0] % DNR_T_COUNT),
+                          .method = parts[3][0] ? "POST" : NULL, .to = to, .to_cap = sizeof to };
+        dnr_result a = dnr_decide(e, &q);
+        q.to = to2;
+        dnr_result b = dnr_decide_slow(e, &q);
+        if (strcmp(to, to2) != 0 || (a.verdict == DNR_REDIRECT_URL) != (to[0] != '\0')) abort();
+        for (const char *c = to; *c; ++c) if ((unsigned char)*c <= 0x20 || (unsigned char)*c >= 0x7f) abort();
+        if (to[0] != '\0' && (strcmp(to, q.url) == 0 || strstr(to, "://") == NULL)) abort();
         if (a.verdict != b.verdict || a.rule_id != b.rule_id || a.ext != b.ext || strcmp(a.path, b.path) != 0) abort();
+        for (int side = 0; side < 2; ++side) {
+            static char x[HO_BLOCK_MAX], y[HO_BLOCK_MAX];
+            size_t n = dnr_header_ops(e, &q, side, NULL, NULL, x, sizeof x);
+            dnr_header_ops_slow(e, &q, side, NULL, NULL, y, sizeof y);
+            if (strcmp(x, y) != 0 || strlen(x) != n) abort();
+            const char *p = x;
+            ho_op o;
+            while (ho_next(&p, &o)) {
+                if (!ho_allowed((ho_side)side, o.op, o.name, o.name_len)) abort();
+                if (memchr(o.value, '\r', o.value_len) != NULL || (o.op != '-' && o.value_len == 0)) abort();
+            }
+            char *r = ho_apply(parts[2], x);
+            if (r == NULL || strstr(r, "\n\n") != NULL) abort();
+            free(r);
+        }
     }
     dnr_free(e);
     free(s);

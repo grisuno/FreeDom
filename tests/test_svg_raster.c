@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 #include <cmocka.h>
@@ -66,6 +67,28 @@ static void test_viewbox_sets_size_and_transparent_bg(void **state) {
     img_pixels_free(&px);
 }
 
+/* The root's size is a CSS length (SVG 2 8.1): an icon of `1em` is 16 px, not one; a percentage is no
+ * size of its own, and one given side takes the other from the viewBox. */
+static void test_root_size_has_units(void **state) {
+    (void)state;
+    static const struct { const char *attrs; uint32_t w, h; } T[] = {
+        { "width='1em' height='1em'", 16, 16 },    { "width='1.5rem' height='12pt'", 24, 16 },
+        { "width='32px' height=' 20 '", 32, 20 },  { "width='100%' height='100%'", 24, 24 },
+        { "width='48'", 48, 48 },                  { "height='1in'", 96, 96 },
+        { "width='4zz' height='4zz'", 24, 24 },
+    };
+    for (size_t i = 0; i < sizeof T / sizeof *T; ++i) {
+        char svg[256];
+        img_pixels px;
+        (void)snprintf(svg, sizeof svg, "<svg viewBox='0 0 24 24' %s><path d='M0 0h24v24H0z'/></svg>", T[i].attrs);
+        assert_int_equal(raster(svg, &px), IMG_OK);
+        assert_int_equal(px.width / px.scale, T[i].w);
+        assert_int_equal(px.height / px.scale, T[i].h);
+        assert_int_equal(pixel(&px, (int)px.width / 2, (int)px.height / 2), 0xFF000000u);
+        img_pixels_free(&px);
+    }
+}
+
 static void test_large_svg_is_not_oversampled(void **state) {
     (void)state;
     img_pixels px;
@@ -113,6 +136,7 @@ int main(void) {
         cmocka_unit_test(test_sniff),
         cmocka_unit_test(test_rect_fills_red),
         cmocka_unit_test(test_viewbox_sets_size_and_transparent_bg),
+        cmocka_unit_test(test_root_size_has_units),
         cmocka_unit_test(test_large_svg_is_not_oversampled),
         cmocka_unit_test(test_huge_scales_down),
         cmocka_unit_test(test_garbage_fails_closed),

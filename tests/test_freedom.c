@@ -376,6 +376,113 @@ static int png_leftmost_ink(const img_pixels *px, uint32_t y0, uint32_t y1, uint
     return -1;
 }
 
+/* Renders `html` with author CSS through the PNG export into *px (caller frees). */
+static void png_of_html(const char *html, img_pixels *px) {
+    const char *path = "__freedom_xf.html", *png = "__freedom_xf.png";
+    FILE *f = fopen(path, "w");
+    assert_non_null(f);
+    assert_int_equal(fwrite(html, 1, strlen(html), f), strlen(html));
+    fclose(f);
+    (void)unlink(png);
+    char args[256];
+    assert_true((size_t)snprintf(args, sizeof args, "--author-css --download-png=%s %s", png, path)
+                < sizeof args);
+    int rc = -1;
+    assert_int_equal(run_freedom_raw(args, &rc), 0);
+    assert_int_equal(rc, 0);
+    FILE *pf = fopen(png, "rb");
+    assert_non_null(pf);
+    static unsigned char buf[1 << 20];
+    size_t n = fread(buf, 1, sizeof buf, pf);
+    fclose(pf);
+    memset(px, 0, sizeof *px);
+    assert_int_equal(img_decode(buf, n, px), IMG_OK);
+    unlink(path);
+    unlink(png);
+}
+
+/* Pixels whose green channel differs by more than an antialiasing step. */
+static size_t png_diff_pixels(const img_pixels *a, const img_pixels *b) {
+    assert_int_equal(a->width, b->width);
+    assert_int_equal(a->height, b->height);
+    size_t n = 0;
+    for (uint32_t y = 0; y < a->height; ++y) {
+        const uint32_t *la = (const uint32_t *)(a->data + (size_t)y * a->stride);
+        const uint32_t *lb = (const uint32_t *)(b->data + (size_t)y * b->stride);
+        for (uint32_t x = 0; x < a->width; ++x)
+            if (abs((int)((la[x] >> 8) & 0xFFu) - (int)((lb[x] >> 8) & 0xFFu)) > 96) ++n;
+    }
+    return n;
+}
+
+/* A transform moves the box and everything inside it (CSS Transforms 1 section 3): a flip inside a
+ * flip is upright. The flow painter gave each box only its own, so the text of every flipped
+ * wrapper with a flipped child (the scrollbar-on-top trick) was drawn upside down. */
+static void test_nested_flips_paint_upright(void **state) {
+    (void)state;
+#define XF_PAGE(outer, inner) "<!DOCTYPE html><body style=\"margin:0;font:20px sans-serif\">" \
+        "<div style=\"" outer "\"><div style=\"" inner "\">Lpqy upright text 7</div></div></body>"
+    img_pixels plain, xf;
+    png_of_html(XF_PAGE("", ""), &plain);
+    static const char *const flipped[] = {
+        XF_PAGE("transform:scaleY(-1)", "transform:scaleY(-1)"),
+        XF_PAGE("transform:rotate(180deg)", "transform:rotate(180deg)"),
+        XF_PAGE("transform:translateX(300px)", "transform:translateX(-300px)"),
+        XF_PAGE("transform:translateX(300px)", "margin-left:-300px;background:#fff"),
+    };
+    for (size_t i = 0; i < sizeof flipped / sizeof flipped[0]; ++i) {
+        png_of_html(flipped[i], &xf);
+        size_t d = png_diff_pixels(&plain, &xf);
+        if (d > 20) fail_msg("case %zu: %zu pixels differ from the untransformed page", i, d);
+        img_pixels_free(&xf);
+    }
+    img_pixels_free(&plain);
+#undef XF_PAGE
+}
+
+static void dump_layout_of(const char *html, const char *path, char *out, size_t cap);
+
+/* Top of layout row k in a --dump-layout output, or -1. */
+static double dumped_row_top(const char *dump, int k) {
+    char key[24];
+    (void)snprintf(key, sizeof key, "  row[%d] top=", k);
+    const char *p = strstr(dump, key);
+    return (p != NULL) ? strtod(p + strlen(key), NULL) : -1.0;
+}
+
+/* A cell's content sits in its row by vertical-align (CSS 2.1 17.5.3): the UA sheet centres an HTML
+ * cell, `valign` and CSS override it, a table's height is shared by its rows, and cells written
+ * straight in a display:table share one anonymous row. */
+static void test_table_cells_align_vertically(void **state) {
+    (void)state;
+#define VA_HEAD "<!DOCTYPE html><style>body{margin:0;font:14px/20px sans-serif}td{padding:0}" \
+                "table{border-spacing:0}.t{display:table;height:90px}.c{display:table-cell}</style>"
+    static const struct { const char *html; int row; double top; } cases[] = {
+        { VA_HEAD "<table><tr><td>a</td><td>b<br>b<br>b</td></tr></table>", 0, 20.0 },
+        { VA_HEAD "<table><tr><td valign=top>a</td><td>b<br>b<br>b</td></tr></table>", 0, 0.0 },
+        { VA_HEAD "<table><tr valign=bottom><td>a</td><td>b<br>b<br>b</td></tr></table>", 0, 40.0 },
+        { VA_HEAD "<table><tr valign=bottom><td style='vertical-align:top'>a</td><td>b<br>b<br>b</td></tr></table>", 0, 0.0 },
+        { VA_HEAD "<table style='height:90px'><tr><td>a</td></tr><tr><td>b</td></tr></table>", 1, 58.0 },
+        { VA_HEAD "<div class=t><div class=c>a</div><div class=c style='vertical-align:middle'>b</div></div>", 0, 0.0 },
+        { VA_HEAD "<div class=t><div class=c>a</div><div class=c style='vertical-align:middle'>b</div></div>", 1, 35.0 },
+    };
+    char out[8192];
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; ++i) {
+        dump_layout_of(cases[i].html, "__freedom_cell_valign.html", out, sizeof out);
+        double top = dumped_row_top(out, cases[i].row);
+        if (top < cases[i].top - 1.0 || top > cases[i].top + 1.0)
+            fail_msg("case %zu: row at %.1f, wanted %.1f\n%s", i, top, cases[i].top, out);
+    }
+    /* reCAPTCHA's label: inline-blocks that hold one-cell tables stay on one line, each as wide as
+     * its cell, instead of the label dropping under the checkbox and being clipped. */
+    dump_layout_of(VA_HEAD "<div style='width:206px;height:74px'><div style='display:inline-block'><div class=t>"
+                   "<div class=c style='width:52px'>x</div></div></div><div style='display:inline-block'><div class=t>"
+                   "<div class=c style='width:152px'>y</div></div></div></div>", "__freedom_cell_valign.html", out, sizeof out);
+    assert_non_null(strstr(out, "row[1] top=0.0"));
+    assert_non_null(strstr(out, "x_off=52.0 w=152.0"));
+#undef VA_HEAD
+}
+
 /* white-space:pre keeps leading spaces: the second line of a <pre> must start
  * further right than the first. The painter advanced the pen for the leading
  * spaces BEFORE opening the line, and open_line reset the pen, so the indent was
@@ -2586,6 +2693,79 @@ static void test_dump_layout_abspos_static_in_flex(void **state) {
     remove(path);
 }
 
+/* CSS 2.1 9.5: a float moves neither the line it is met on nor the margins around it. A second
+ * float pushed under the first by `clear` leaves the text beside the first (Wikipedia: an infobox
+ * and the picture under it), and a float between two paragraphs leaves their margins collapsed.
+ * Tops measured in Firefox. */
+static void test_float_leaves_the_flow_where_it_was(void **state) {
+    (void)state;
+#define FF_HEAD "<!DOCTYPE html><style>body{margin:0;font:16px/20px sans-serif}" \
+                "div{float:right;clear:right;width:300px;height:400px;background:#ddd}</style><p>before</p>"
+    static const struct { const char *html; int row; double top; } cases[] = {
+        { FF_HEAD "<div>one</div><p>text</p>", 1, 52.0 },
+        { FF_HEAD "<div>one</div><p>text</p>", 2, 52.0 },
+        { FF_HEAD "<div>one</div><div>two</div><p>text</p><p>more</p>", 2, 452.0 },
+        { FF_HEAD "<div>one</div><div>two</div><p>text</p><p>more</p>", 3, 52.0 },
+        { FF_HEAD "<div>one</div><div>two</div><p>text</p><p>more</p>", 4, 88.0 },
+        { FF_HEAD "<div>one</div><div>two</div><p style='clear:both'>text</p>", 3, 852.0 },
+    };
+#undef FF_HEAD
+    char out[8192];
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; ++i) {
+        dump_layout_of(cases[i].html, "__freedom_ffloat.html", out, sizeof out);
+        double top = dumped_row_top(out, cases[i].row);
+        if (top != cases[i].top) fprintf(stderr, "case %zu: %.1f, want %.1f\n", i, top, cases[i].top);
+        assert_true(top == cases[i].top);
+    }
+}
+
+/* A space between two `nowrap` items keeps its opportunity to break although it collapses
+ * into the space that ends the item before it; inside an item nothing breaks, and what
+ * does not fit goes down whole. */
+static void test_nowrap_items_break_at_the_space_between_them(void **state) {
+    (void)state;
+#define NW_HEAD "<!DOCTYPE html><style>body{margin:0;font:16px/20px monospace;width:100px}" \
+                "li,ul{display:inline;margin:0;padding:0;white-space:nowrap}ul{white-space:normal}" \
+                ".d li::after{content:' - '}</style>"
+    static const struct { const char *html; int rows; } cases[] = {
+        { NW_HEAD "<ul class=d><li><a>aaa</a></li> <li><a>bbb</a></li> <li><a>ccc</a></li></ul>", 3 },
+        { NW_HEAD "<ul class=d><li>aaa</li><li>bbb</li><li>ccc</li></ul>", 1 },
+        { NW_HEAD "<ul><li>aaa</li> <li>bbb ccc ddd</li></ul>", 2 },
+        { NW_HEAD "<ul><li>aaa bbb ccc ddd eee</li></ul>", 1 },
+    };
+#undef NW_HEAD
+    char out[8192];
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; ++i) {
+        dump_layout_of(cases[i].html, "__freedom_nowrap.html", out, sizeof out);
+        int rows = 0;
+        for (const char *p = out; (p = strstr(p, "row[")) != NULL; ++p) ++rows;
+        if (rows != cases[i].rows) fprintf(stderr, "case %zu: %d rows, want %d\n", i, rows, cases[i].rows);
+        assert_int_equal(rows, cases[i].rows);
+    }
+}
+
+/* A notification dot (`::after`, absolute) after an icon is not content of its flex item:
+ * the item, and everything before it in the row, stays where it was without the dot. */
+static void test_flex_item_width_ignores_its_absolute_dot(void **state) {
+    (void)state;
+#define DOT_PAGE(css) "<!DOCTYPE html><style>body{margin:0;font:14px/20px sans-serif}" \
+        "ul{display:flex;justify-content:flex-end;list-style:none;margin:0;padding:0}" \
+        ".b{display:inline-flex;min-width:32px;min-height:32px;position:relative}" \
+        ".i{display:block;width:20px;height:20px;background:#222}.dot{position:relative}" \
+        ".b span+span{display:block;position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden}" css \
+        "</style><div style='display:flex;justify-content:flex-end'><ul><li>One</li><li class=dot><a class=b><span class=i></span>\n<span>Save</span>\n</a>\n</li></ul>"
+    char plain[8192], dotted[8192];
+    dump_layout_of(DOT_PAGE(""), "__freedom_dot.html", plain, sizeof plain);
+    dump_layout_of(DOT_PAGE(".dot::after{content:'';display:block;position:absolute;width:12px;"
+                            "height:12px;top:-6px;left:-6px;background:#36c}"),
+                   "__freedom_dot.html", dotted, sizeof dotted);
+#undef DOT_PAGE
+    const char *a = strstr(plain, "row[0]"), *b = strstr(dotted, "row[0]");
+    assert_non_null(a);
+    assert_non_null(b);
+    assert_int_equal(strncmp(a, b, strcspn(a, "\n")), 0);
+}
+
 /* slashdot's bar: a float holding an inline-block row whose second item opens with white
  * space and then nests another inline-block row. The float's max-content must spend that
  * nested row as a row (all its links' padding), or the last item wraps under the bar; and
@@ -2733,6 +2913,52 @@ static void test_dump_layout_nested_table_inside_item_box(void **state) {
         assert_true(x >= 533.0);
     }
     assert_true(right_rows >= 3);
+}
+
+/* A pulled-up float (negative margin) is never above the block that came before its container
+ * (CSS 2.1 9.5.1): a bar of declared height holding only a float has a bottom and no text. */
+static void test_dump_layout_pulled_float_stays_below_closed_bar(void **state) {
+    (void)state;
+    const char *html =
+        "<html><head><style>body{margin:0}.bar{height:77px;background:#456}"
+        ".nav{float:right;padding-right:20px}"
+        "#side{float:left;width:321px;margin-left:-321px}#side p{float:left;margin:0}</style></head><body>"
+        "<p>Lead</p><div><div class=bar><nav class=nav></nav></div></div>"
+        "<section><div><aside id=side><section><div><p>P</p></div></section></aside></div></section>"
+        "</body></html>";
+    char out[8192];
+    dump_layout_of(html, "__freedom_pulled_float.html", out, sizeof out);
+    double top = -1.0;
+    for (char *p = strstr(out, "row["); p != NULL; p = strstr(p + 1, "row[")) {
+        double t = 0, h = 0, x = 0;
+        if (sscanf(strchr(p, ' '), " top=%lf h=%lf x_off=%lf", &t, &h, &x) == 3 && x > 600.0) top = t;
+    }
+    assert_true(top >= 132.0);   /* 16 + 23 + 16 above the bar, 77 of it */
+}
+
+/* An out-of-flow block after the last float of a bar belongs to what follows, not to the float
+ * band: counted in it, the band lost its common box and the bar's background was opened once per
+ * column, a part of the width each. */
+static void test_dump_layout_oof_after_float_bar_keeps_its_box(void **state) {
+    (void)state;
+    const char *html =
+        "<html><head><style>body{margin:0}.bar{height:30px;background:#789}"
+        ".l{float:left}.r{float:right}.main{float:left;width:60%}.pic{position:absolute;right:0}"
+        "</style></head><body><p>Lead</p>"
+        "<div class=bar><div class=l>One</div><div class=r>Two</div></div>"
+        "<div><div class=main><span class=pic>Pic</span><div class=l>Title</div></div></div></body></html>";
+    char out[8192];
+    dump_layout_of(html, "__freedom_oof_bar.html", out, sizeof out);
+    int whole = 0, part = 0;
+    for (char *p = strstr(out, "box["); p != NULL; p = strstr(p + 1, "box[")) {
+        double x = 0, t = 0, w = 0, h = 0;
+        int bid = 0;
+        if (sscanf(strchr(p, ' '), " bid=%d x=%lf top=%lf w=%lf h=%lf", &bid, &x, &t, &w, &h) != 5) continue;
+        if (h != 30.0) continue;
+        if (w >= 999.0) ++whole; else ++part;
+    }
+    assert_int_equal(whole, 1);
+    assert_int_equal(part, 0);
 }
 
 /* A table's bound is the box its cells share, never the box of the author flex
@@ -4697,10 +4923,68 @@ static void test_dump_layout_grid_justify_self(void **state) {
     unlink(path);
 }
 
+/* CSS Text 3 5.5: the breaks of `overflow-wrap: break-word` do not count in the min-content width, so a
+ * table column keeps its longest word (Wikipedia's navbox headers stood one letter per line); those of
+ * `anywhere` do, unless the text does not wrap at all. */
+static void test_table_column_keeps_its_longest_word(void **state) {
+    (void)state;
+#define WB_PAGE(css) "<!DOCTYPE html><style>body{margin:0}table{border-spacing:0;width:100%}td{width:100%}" \
+        "th{width:1%;" css "}</style><table><tr><th>Proprietary</th><td>one</td></tr></table>"
+    static const struct { const char *html; int one_line; } T[] = {
+        { WB_PAGE(""), 1 }, { WB_PAGE("overflow-wrap:break-word"), 1 },
+        { WB_PAGE("overflow-wrap:anywhere"), 0 }, { WB_PAGE("overflow-wrap:anywhere;white-space:nowrap"), 1 },
+    };
+#undef WB_PAGE
+    for (size_t i = 0; i < sizeof T / sizeof *T; ++i) {
+        char out[8192];
+        dump_layout_of(T[i].html, "__freedom_wrapmin.html", out, sizeof out);
+        int rows = 0;
+        for (const char *p = out; (p = strstr(p, "row[")) != NULL; ++p) ++rows;
+        if ((rows == 2) != T[i].one_line) fail_msg("case %zu: %d rows", i, rows);
+    }
+}
+
+/* The panes of an application: an item that is a scroll container ends up shorter than its content
+ * where its container has a definite height, in a row, a column, a column in a row, under a
+ * max-height and in a grid (Flexbox 4.5 and 9.7, Grid 6.6). */
+static void test_scrolling_pane_takes_what_is_left(void **state) {
+    (void)state;
+#define PANE "<div class=p><div style='height:900px;background:#eee'>x</div></div>"
+#define BAR "<div class=b>bar</div>"
+#define SHELL(css, body) "<!DOCTYPE html><style>body{margin:0}.b{height:40px;background:#cde;flex:none}" \
+        ".p{background:#ffe;overflow:auto}" css "</style>" body
+    static const struct { const char *html; const char *box; } T[] = {
+        { SHELL(".c{display:flex;flex-direction:column;height:300px}.p{flex:1}", "<div class=c>" BAR PANE BAR "</div>"),
+          "top=40.0 w=1000.0 h=220.0" },
+        { SHELL(".c{display:flex;height:300px}.p{flex:1}", "<div class=c>" PANE "</div>"), "top=0.0 w=1000.0 h=300.0" },
+        { SHELL(".r{display:flex;height:300px}.c{flex:1;display:flex;flex-direction:column}.p{flex:1}",
+                "<div class=r><div class=c>" BAR PANE BAR "</div></div>"), "top=40.0 w=1000.0 h=220.0" },
+        { SHELL(".c{display:flex;flex-direction:column;max-height:200px}", "<div class=c>" BAR PANE BAR "</div>"),
+          "top=40.0 w=1000.0 h=120.0" },
+        { SHELL(".c{display:grid;grid-template-rows:auto 1fr auto;height:300px}", "<div class=c>" BAR PANE BAR "</div>"),
+          "top=40.0 w=1000.0 h=220.0" },
+        { SHELL(".c{display:grid;height:300px}", "<div class=c>" PANE "</div>"), "top=0.0 w=1000.0 h=300.0" },
+    };
+#undef SHELL
+#undef BAR
+#undef PANE
+    for (size_t i = 0; i < sizeof T / sizeof *T; ++i) {
+        char out[8192];
+        dump_layout_of(T[i].html, "__freedom_pane.html", out, sizeof out);
+        if (strstr(out, T[i].box) == NULL) fail_msg("case %zu: no box %s in\n%s", i, T[i].box, out);
+        if (strstr(out, "total_h=900") != NULL) fail_msg("case %zu: the page grew", i);
+    }
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_scrolling_pane_takes_what_is_left),
+        cmocka_unit_test(test_table_column_keeps_its_longest_word),
         cmocka_unit_test(test_dump_layout_grid_justify_self),
         cmocka_unit_test(test_dump_layout_rail_with_nested_float_sits_beside),
+        cmocka_unit_test(test_float_leaves_the_flow_where_it_was),
+        cmocka_unit_test(test_nowrap_items_break_at_the_space_between_them),
+        cmocka_unit_test(test_flex_item_width_ignores_its_absolute_dot),
         cmocka_unit_test(test_dump_layout_float_items_hold_inner_padding),
         cmocka_unit_test(test_dump_layout_nested_float_navs_share_a_line),
         cmocka_unit_test(test_dump_layout_fixed_header_float_navs),
@@ -4720,6 +5004,8 @@ int main(void) {
         cmocka_unit_test(test_no_args),
         cmocka_unit_test(test_local_html),
         cmocka_unit_test(test_examples_all_export_png),
+        cmocka_unit_test(test_nested_flips_paint_upright),
+        cmocka_unit_test(test_table_cells_align_vertically),
         cmocka_unit_test(test_headless_js_measures_real_geometry),
         cmocka_unit_test(test_headless_intersection_observer_reveals_visible_only),
         cmocka_unit_test(test_download_png_svg_in_button_stays_in_its_box),
@@ -4813,6 +5099,8 @@ int main(void) {
         cmocka_unit_test(test_dump_layout_nested_column_takes_max),
         cmocka_unit_test(test_dump_layout_total_h_covers_overflowing_content),
         cmocka_unit_test(test_dump_layout_nested_table_inside_item_box),
+        cmocka_unit_test(test_dump_layout_pulled_float_stays_below_closed_bar),
+        cmocka_unit_test(test_dump_layout_oof_after_float_bar_keeps_its_box),
         cmocka_unit_test(test_dump_layout_table_cells_do_not_reopen_wrappers),
         cmocka_unit_test(test_download_png_degenerate_transform_paints_rest),
         cmocka_unit_test(test_download_png_overflow_cell_clip_not_shifted),

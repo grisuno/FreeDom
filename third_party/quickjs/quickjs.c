@@ -524,6 +524,16 @@ struct JSContext {
     JSValue gecko_host_sym;   /* marks a host object whose registered keys are hidden */
     JSAtom *gecko_hidden;     /* registered host-private keys */
     uint32_t gecko_hidden_n, gecko_hidden_cap;
+    /* Freedom: JS_XrayCapture's pristine copies (owned by the captured realm), open addressing. */
+    struct JSObject **xray_key, **xray_val;
+    uint32_t xray_mask;
+    JSContext *xray_from;     /* the realm this one looks at through them, or NULL */
+    /* Freedom: the legacy static properties of RegExp (B.2 proposal): the last match of a page's own
+     * code, as offsets into its subject. [0..9] are the match and $1..$9, [10] the last group. */
+    JSValue re_subject, re_input;
+    JSValue re_caps;          /* the captures of a replace callback instead of spans, or undefined */
+    int re_ncaps;
+    int re_span[11][2];
     JSValue iterator_ctor;
     JSValue iterator_ctor_getset;
     JSValue iterator_proto;
@@ -2527,6 +2537,7 @@ JSContext *JS_NewContextRaw(JSRuntime *rt)
     for(i = 0; i < rt->class_count; i++)
         ctx->class_proto[i] = JS_NULL;
     ctx->array_ctor = JS_NULL;
+    ctx->re_subject = ctx->re_input = ctx->re_caps = JS_UNDEFINED;
     ctx->iterator_ctor = JS_NULL;
     ctx->iterator_ctor_getset = JS_NULL;
     ctx->regexp_ctor = JS_NULL;
@@ -2539,6 +2550,9 @@ JSContext *JS_NewContextRaw(JSRuntime *rt)
     ctx->gecko_host_sym = JS_UNDEFINED;
     ctx->gecko_hidden = NULL;
     ctx->gecko_hidden_n = ctx->gecko_hidden_cap = 0;
+    ctx->xray_key = ctx->xray_val = NULL;
+    ctx->xray_mask = 0;
+    ctx->xray_from = NULL;
     init_list_head(&ctx->loaded_modules);
 
     if (JS_AddIntrinsicBasicObjects(ctx)) {
@@ -2636,6 +2650,48 @@ JSContext *JS_DupContext(JSContext *ctx)
 }
 
 /* used by the GC */
+static void xray_release(JSContext *ctx)
+{
+    JSObject **k = ctx->xray_key, **v = ctx->xray_val;
+    ctx->xray_key = ctx->xray_val = NULL;
+    for(uint32_t i = 0; k != NULL && i <= ctx->xray_mask; i++) {
+        if (k[i]) {
+            JS_FreeValue(ctx, JS_MKPTR(JS_TAG_OBJECT, k[i]));
+            JS_FreeValue(ctx, JS_MKPTR(JS_TAG_OBJECT, v[i]));
+        }
+    }
+    js_free(ctx, k);
+    js_free(ctx, v);
+    JSContext *from = ctx->xray_from;
+    ctx->xray_from = NULL;
+    if (from)
+        JS_FreeContext(from);
+}
+
+static uint32_t xray_slot(const JSContext *owner, const JSObject *p)
+{
+    uint32_t i = (uint32_t)(((uintptr_t)p >> 4) * 0x9E3779B1u) & owner->xray_mask;
+    while (owner->xray_key[i] != NULL && owner->xray_key[i] != p)
+        i = (i + 1) & owner->xray_mask;
+    return i;
+}
+
+/* Freedom: what code of realm ctx reads and writes when it names object p: p itself, or the copy
+   taken by JS_XrayCapture when ctx looks at p's realm from outside. */
+static JSObject *xray_find(JSContext *ctx, JSObject *p)
+{
+    const JSContext *owner = ctx->xray_from;
+    if (owner->xray_key == NULL)
+        return p;
+    uint32_t i = xray_slot(owner, p);
+    return owner->xray_key[i] != NULL ? owner->xray_val[i] : p;
+}
+
+static inline JSObject *xray(JSContext *ctx, JSObject *p)
+{
+    return likely(ctx->xray_from == NULL) || p == NULL ? p : xray_find(ctx, p);
+}
+
 static void JS_MarkContext(JSRuntime *rt, JSContext *ctx,
                            JS_MarkFunc *mark_func)
 {
@@ -2666,6 +2722,9 @@ static void JS_MarkContext(JSRuntime *rt, JSContext *ctx,
     for(i = 0; i < rt->class_count; i++) {
         JS_MarkValue(rt, ctx->class_proto[i], mark_func);
     }
+    JS_MarkValue(rt, ctx->re_subject, mark_func);
+    JS_MarkValue(rt, ctx->re_input, mark_func);
+    JS_MarkValue(rt, ctx->re_caps, mark_func);
     JS_MarkValue(rt, ctx->iterator_ctor, mark_func);
     JS_MarkValue(rt, ctx->iterator_ctor_getset, mark_func);
     JS_MarkValue(rt, ctx->async_iterator_proto, mark_func);
@@ -2689,6 +2748,15 @@ static void JS_MarkContext(JSRuntime *rt, JSContext *ctx,
 
     if (ctx->regexp_result_shape)
         mark_func(rt, &ctx->regexp_result_shape->header);
+
+    if (ctx->xray_from)
+        mark_func(rt, &ctx->xray_from->header);
+    for(uint32_t xi = 0; ctx->xray_key != NULL && xi <= ctx->xray_mask; xi++) {
+        if (ctx->xray_key[xi]) {
+            mark_func(rt, &ctx->xray_key[xi]->header);
+            mark_func(rt, &ctx->xray_val[xi]->header);
+        }
+    }
 }
 
 void JS_FreeContext(JSContext *ctx)
@@ -2750,10 +2818,14 @@ void JS_FreeContext(JSContext *ctx)
     for (uint32_t gi = 0; gi < ctx->gecko_hidden_n; gi++)
         JS_FreeAtom(ctx, ctx->gecko_hidden[gi]);
     js_free(ctx, ctx->gecko_hidden);
+    xray_release(ctx);
     for(i = 0; i < rt->class_count; i++) {
         JS_FreeValue(ctx, ctx->class_proto[i]);
     }
     js_free_rt(rt, ctx->class_proto);
+    JS_FreeValue(ctx, ctx->re_subject);
+    JS_FreeValue(ctx, ctx->re_input);
+    JS_FreeValue(ctx, ctx->re_caps);
     JS_FreeValue(ctx, ctx->iterator_ctor);
     JS_FreeValue(ctx, ctx->iterator_ctor_getset);
     JS_FreeValue(ctx, ctx->async_iterator_proto);
@@ -7727,6 +7799,110 @@ int JS_GeckoHideOwn(JSContext *ctx, JSValueConst obj, const char *prefix)
 /* Freedom patch (2026-12-08, see VERSION.md): Errors take SpiderMonkey's shape in this
    context -- `name@file:line:col` traces behind an Error.prototype.stack accessor, own
    fileName/lineNumber/columnNumber, Gecko messages, no Error.prepareStackTrace. Idempotent. */
+static int __exception JS_GetOwnPropertyNamesInternal(JSContext *ctx, JSPropertyEnum **ptab,
+                                                      uint32_t *plen, JSObject *p, int flags);
+static void js_free_prop_enum(JSContext *ctx, JSPropertyEnum *tab, uint32_t len);
+
+/* A copy of p's own properties (accessors, values and attributes as they are), or NULL. */
+static JSObject *xray_copy(JSContext *ctx, JSObject *p)
+{
+    JSPropertyEnum *tab = NULL;
+    uint32_t n = 0;
+    JSValue o = JS_NewObjectProto(ctx, p->shape->proto ? JS_MKPTR(JS_TAG_OBJECT, p->shape->proto) : JS_NULL);
+    if (JS_IsException(o))
+        return NULL;
+    bool ok = JS_GetOwnPropertyNamesInternal(ctx, &tab, &n, p, JS_GPN_STRING_MASK | JS_GPN_SYMBOL_MASK) == 0;
+    for(uint32_t i = 0; ok && i < n; i++) {
+        JSPropertyDescriptor d;
+        int r = JS_GetOwnPropertyInternal(ctx, &d, p, tab[i].atom);
+        if (r <= 0) {
+            ok = r == 0;
+            continue;
+        }
+        int fl = (d.flags & JS_PROP_C_W_E) | JS_PROP_HAS_CONFIGURABLE | JS_PROP_HAS_ENUMERABLE;
+        fl |= (d.flags & JS_PROP_GETSET) ? (JS_PROP_HAS_GET | JS_PROP_HAS_SET) : (JS_PROP_HAS_VALUE | JS_PROP_HAS_WRITABLE);
+        ok = JS_DefineProperty(ctx, o, tab[i].atom, d.value, d.getter, d.setter, fl) >= 0;
+        js_free_desc(ctx, &d);
+    }
+    js_free_prop_enum(ctx, tab, n);
+    if (ok)
+        return JS_VALUE_GET_OBJ(o);
+    JS_FreeValue(ctx, o);
+    return NULL;
+}
+
+/* Takes p into the table. 1 = added, 0 = already there or not an ordinary object, -1 = failed or full. */
+static int xray_add(JSContext *ctx, JSObject *p, uint32_t *count)
+{
+    if (p->is_exotic || p->class_id == JS_CLASS_PROXY)
+        return 0;
+    uint32_t i = xray_slot(ctx, p);
+    if (ctx->xray_key[i] != NULL)
+        return 0;
+    JSObject *c = *count < ctx->xray_mask - ctx->xray_mask / 4 ? xray_copy(ctx, p) : NULL;
+    if (c == NULL)
+        return -1;
+    js_dup(JS_MKPTR(JS_TAG_OBJECT, p));
+    ctx->xray_key[i] = p;
+    ctx->xray_val[i] = c;
+    ++*count;
+    return 1;
+}
+
+int JS_XrayCapture(JSContext *ctx)
+{
+    enum { XRAY_SLOTS = 1 << 12 };   /* the host surface is about 800 objects */
+    if (ctx == NULL || ctx->xray_key != NULL)
+        return ctx == NULL ? -1 : 0;
+    ctx->xray_key = js_mallocz(ctx, XRAY_SLOTS * sizeof *ctx->xray_key);
+    ctx->xray_val = js_mallocz(ctx, XRAY_SLOTS * sizeof *ctx->xray_val);
+    ctx->xray_mask = XRAY_SLOTS - 1;
+    JSPropertyEnum *tab = NULL;
+    uint32_t n = 0, count = 0;
+    JSObject *g = JS_VALUE_GET_OBJ(ctx->global_obj);
+    bool ok = ctx->xray_key != NULL && ctx->xray_val != NULL
+           && JS_GetOwnPropertyNamesInternal(ctx, &tab, &n, g, JS_GPN_STRING_MASK) == 0;
+    for(uint32_t i = 0; ok && i < n; i++) {
+        JSPropertyDescriptor d, pd;
+        if (JS_GetOwnPropertyInternal(ctx, &d, g, tab[i].atom) <= 0)
+            continue;
+        if (!(d.flags & JS_PROP_GETSET) && JS_VALUE_GET_TAG(d.value) == JS_TAG_OBJECT) {
+            JSObject *c = JS_VALUE_GET_OBJ(d.value);
+            if (c->is_constructor) {
+                ok = xray_add(ctx, c, &count) >= 0;
+                if (ok && !c->is_exotic && JS_GetOwnPropertyInternal(ctx, &pd, c, JS_ATOM_prototype) > 0) {
+                    JSObject *p = JS_VALUE_GET_TAG(pd.value) == JS_TAG_OBJECT ? JS_VALUE_GET_OBJ(pd.value) : NULL;
+                    for(int r = 1; ok && p != NULL && r != 0; p = p->shape->proto) {
+                        r = xray_add(ctx, p, &count);
+                        ok = r >= 0;
+                    }
+                    js_free_desc(ctx, &pd);
+                }
+            }
+        }
+        js_free_desc(ctx, &d);
+    }
+    js_free_prop_enum(ctx, tab, n);
+    if (ok)
+        return 0;
+    if (ctx->xray_key == NULL || ctx->xray_val == NULL) {
+        js_free(ctx, ctx->xray_key);
+        js_free(ctx, ctx->xray_val);
+        ctx->xray_key = ctx->xray_val = NULL;
+    }
+    xray_release(ctx);
+    JS_FreeValue(ctx, JS_GetException(ctx));
+    return -1;
+}
+
+int JS_XrayLookAt(JSContext *ctx, JSContext *from)
+{
+    if (ctx == NULL || from == NULL || ctx == from || ctx->rt != from->rt || ctx->xray_from != NULL)
+        return -1;
+    ctx->xray_from = JS_DupContext(from);
+    return 0;
+}
+
 int JS_GeckoErrorsOn(JSContext *ctx)
 {
     return ctx != NULL && !JS_IsUndefined(ctx->gecko_stack_sym);
@@ -9079,6 +9255,7 @@ static JSValue JS_GetPropertyInternal(JSContext *ctx, JSValueConst obj,
     } else {
         p = JS_VALUE_GET_OBJ(obj);
     }
+    p = xray(ctx, p);
 
     for(;;) {
         prs = find_own_property(&pr, p, prop);
@@ -9166,7 +9343,7 @@ static JSValue JS_GetPropertyInternal(JSContext *ctx, JSValueConst obj,
                 }
             }
         }
-        p = p->shape->proto;
+        p = xray(ctx, p->shape->proto);
         if (!p)
             break;
     }
@@ -9435,6 +9612,7 @@ static int __exception JS_GetOwnPropertyNamesInternal(JSContext *ctx,
     *ptab = NULL;
     *plen = 0;
     bool host_marked = gecko_is_host(ctx, p);
+    p = xray(ctx, p);
 
     /* compute the number of returned properties */
     num_keys_count = 0;
@@ -9630,6 +9808,7 @@ static int JS_GetOwnPropertyInternal2(JSContext *ctx, JSPropertyDescriptor *desc
     JSProperty *pr;
     int flags_only = (desc == NULL && pflags != NULL);
 
+    p = xray(ctx, p);
 retry:
     prs = find_own_property(&pr, p, prop);
     if (prs) {
@@ -9800,7 +9979,7 @@ int JS_HasProperty(JSContext *ctx, JSValueConst obj, JSAtom prop)
 
     if (unlikely(JS_VALUE_GET_TAG(obj) != JS_TAG_OBJECT))
         return false;
-    p = JS_VALUE_GET_OBJ(obj);
+    p = xray(ctx, JS_VALUE_GET_OBJ(obj));
     for(;;) {
         if (p->is_exotic) {
             const JSClassExoticMethods *em = ctx->rt->class_array[p->class_id].exotic;
@@ -9826,7 +10005,7 @@ int JS_HasProperty(JSContext *ctx, JSValueConst obj, JSAtom prop)
                 return false;
             }
         }
-        p = p->shape->proto;
+        p = xray(ctx, p->shape->proto);
         if (!p)
             break;
     }
@@ -10478,8 +10657,8 @@ static int JS_SetPropertyInternal2(JSContext *ctx, JSValueConst obj, JSAtom prop
         JS_ThrowTypeErrorAtom(ctx, "cannot set property '%s' of undefined", prop);
         goto fail;
     case JS_TAG_OBJECT:
-        p = JS_VALUE_GET_OBJ(this_obj);
-        p1 = JS_VALUE_GET_OBJ(obj);
+        p = xray(ctx, JS_VALUE_GET_OBJ(this_obj));
+        p1 = xray(ctx, JS_VALUE_GET_OBJ(obj));
         if (p == p1)
             break;
         goto retry2;
@@ -10608,7 +10787,7 @@ retry:
                 }
             }
         }
-        p1 = p1->shape->proto;
+        p1 = xray(ctx, p1->shape->proto);
     prototype_lookup:
         if (!p1)
             break;
@@ -11134,7 +11313,7 @@ int JS_DefineProperty(JSContext *ctx, JSValueConst this_obj,
         JS_ThrowTypeErrorNotAnObject(ctx);
         return -1;
     }
-    p = JS_VALUE_GET_OBJ(this_obj);
+    p = xray(ctx, JS_VALUE_GET_OBJ(this_obj));
 
  redo_prop_update:
     prs = find_own_property(&pr, p, prop);
@@ -11841,7 +12020,7 @@ int JS_DeleteProperty(JSContext *ctx, JSValueConst obj, JSAtom prop, int flags)
     obj1 = JS_ToObject(ctx, obj);
     if (JS_IsException(obj1))
         return -1;
-    p = JS_VALUE_GET_OBJ(obj1);
+    p = xray(ctx, JS_VALUE_GET_OBJ(obj1));
     res = delete_property(ctx, p, prop);
     JS_FreeValue(ctx, obj1);
     if (res != false)
@@ -18101,7 +18280,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
 
                 obj = sp[-1];
                 if (likely(JS_VALUE_GET_TAG(obj) == JS_TAG_OBJECT)) {
-                    p = JS_VALUE_GET_OBJ(obj);
+                    p = xray(ctx, JS_VALUE_GET_OBJ(obj));
                     for(;;) {
                         prs = find_own_property(&pr, p, atom);
                         if (prs) {
@@ -18115,7 +18294,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                             obj = JS_MKPTR(JS_TAG_OBJECT, p);
                             goto get_length_slow_path;
                         }
-                        p = p->shape->proto;
+                        p = xray(ctx, p->shape->proto);
                         if (!p) {
                             val = JS_UNDEFINED;
                             break;
@@ -19425,7 +19604,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
 
                 obj = sp[-1];
                 if (likely(JS_VALUE_GET_TAG(obj) == JS_TAG_OBJECT)) {
-                    p = JS_VALUE_GET_OBJ(obj);
+                    p = xray(ctx, JS_VALUE_GET_OBJ(obj));
                     for(;;) {
                         prs = find_own_property(&pr, p, atom);
                         if (prs) {
@@ -19442,7 +19621,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                             obj = JS_MKPTR(JS_TAG_OBJECT, p);
                             goto get_field_slow_path;
                         }
-                        p = p->shape->proto;
+                        p = xray(ctx, p->shape->proto);
                         if (!p) {
                             val = JS_UNDEFINED;
                             break;
@@ -19473,7 +19652,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
 
                 obj = sp[-1];
                 if (likely(JS_VALUE_GET_TAG(obj) == JS_TAG_OBJECT)) {
-                    p = JS_VALUE_GET_OBJ(obj);
+                    p = xray(ctx, JS_VALUE_GET_OBJ(obj));
                     for(;;) {
                         prs = find_own_property(&pr, p, atom);
                         if (prs) {
@@ -19490,7 +19669,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                             obj = JS_MKPTR(JS_TAG_OBJECT, p);
                             goto get_field2_slow_path;
                         }
-                        p = p->shape->proto;
+                        p = xray(ctx, p->shape->proto);
                         if (!p) {
                             val = JS_UNDEFINED;
                             break;
@@ -19521,7 +19700,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
 
                 obj = sp[-2];
                 if (likely(JS_VALUE_GET_TAG(obj) == JS_TAG_OBJECT)) {
-                    p = JS_VALUE_GET_OBJ(obj);
+                    p = xray(ctx, JS_VALUE_GET_OBJ(obj));
                     prs = find_own_property(&pr, p, atom);
                     if (!prs)
                         goto put_field_slow_path;
@@ -49191,6 +49370,96 @@ static JSValue js_regexp_escape(JSContext *ctx, JSValueConst this_val,
     return string_buffer_end(b);
 }
 
+/* Freedom: the running script is host code: a shim's own matches are not the page's. */
+static bool js_regexp_by_host(JSContext *ctx)
+{
+    for (JSStackFrame *sf = ctx->rt->current_stack_frame; sf != NULL; sf = sf->prev_frame) {
+        JSObject *p;
+        if (JS_VALUE_GET_TAG(sf->cur_func) != JS_TAG_OBJECT)
+            continue;
+        p = JS_VALUE_GET_OBJ(sf->cur_func);
+        if (js_class_has_bytecode(p->class_id))
+            return p->u.func.function_bytecode->host_code;
+    }
+    return false;
+}
+
+/* Freedom: keeps the last match for RegExp.$1 and the rest. */
+static void js_regexp_note(JSContext *ctx, JSValueConst str_val, uint8_t **capture,
+                           int capture_count, const uint8_t *str_buf, int shift)
+{
+    if (js_regexp_by_host(ctx))
+        return;
+    JS_FreeValue(ctx, ctx->re_caps);
+    ctx->re_caps = JS_UNDEFINED;
+    if (JS_VALUE_GET_TAG(ctx->re_subject) != JS_TAG_STRING ||
+        JS_VALUE_GET_STRING(ctx->re_subject) != JS_VALUE_GET_STRING(str_val)) {
+        JS_FreeValue(ctx, ctx->re_subject);
+        ctx->re_subject = js_dup(str_val);
+    }
+    if (JS_VALUE_GET_TAG(ctx->re_input) != JS_TAG_STRING ||
+        JS_VALUE_GET_STRING(ctx->re_input) != JS_VALUE_GET_STRING(str_val)) {
+        JS_FreeValue(ctx, ctx->re_input);
+        ctx->re_input = js_dup(str_val);
+    }
+    for (int i = 0; i < 11; i++) {
+        int g = (i < 10) ? i : (capture_count > 1 ? capture_count - 1 : -1);
+        uint8_t **m = (g >= 0 && g < capture_count) ? &capture[2 * g] : NULL;
+        int ok = m != NULL && m[0] != NULL && m[1] != NULL;
+        ctx->re_span[i][0] = ok ? (int)((m[0] - str_buf) >> shift) : 0;
+        ctx->re_span[i][1] = ok ? (int)((m[1] - str_buf) >> shift) : 0;
+    }
+}
+
+/* Freedom: a replace callback sees the match it is called for, not the last one collected. */
+static void js_regexp_note_replace(JSContext *ctx, JSValueConst str, JSValueConst caps, int ncaps,
+                                   int64_t position, JSValueConst matched)
+{
+    if (JS_VALUE_GET_TAG(ctx->re_subject) != JS_TAG_STRING || JS_VALUE_GET_TAG(str) != JS_TAG_STRING ||
+        JS_VALUE_GET_STRING(ctx->re_subject) != JS_VALUE_GET_STRING(str) || js_regexp_by_host(ctx))
+        return;
+    int64_t end = position + JS_VALUE_GET_STRING(matched)->len;
+    if (end > JS_VALUE_GET_STRING(str)->len)
+        return;                 /* an exec of the page's own answered something else */
+    ctx->re_span[0][0] = (int)position;
+    ctx->re_span[0][1] = (int)end;
+    JS_FreeValue(ctx, ctx->re_caps);
+    ctx->re_caps = js_dup(caps);
+    ctx->re_ncaps = ncaps;
+}
+
+enum { RE_STATIC_LEFT = 11, RE_STATIC_RIGHT, RE_STATIC_INPUT };
+
+static JSValue js_regexp_static_get(JSContext *ctx, JSValueConst this_val, int magic)
+{
+    JSString *str;
+    if (magic == RE_STATIC_INPUT)
+        return JS_IsUndefined(ctx->re_input) ? js_empty_string(ctx->rt) : js_dup(ctx->re_input);
+    if (JS_VALUE_GET_TAG(ctx->re_subject) != JS_TAG_STRING)
+        return magic == 0 ? JS_UNDEFINED : js_empty_string(ctx->rt);
+    str = JS_VALUE_GET_STRING(ctx->re_subject);
+    if (magic == RE_STATIC_LEFT)
+        return js_sub_string(ctx, str, 0, ctx->re_span[0][0]);
+    if (magic == RE_STATIC_RIGHT)
+        return js_sub_string(ctx, str, ctx->re_span[0][1], str->len);
+    if (magic > 0 && !JS_IsUndefined(ctx->re_caps)) {
+        int g = (magic == 10) ? ctx->re_ncaps - 1 : magic;
+        JSValue v = (g > 0 && g < ctx->re_ncaps) ? JS_GetPropertyInt64(ctx, ctx->re_caps, g) : JS_UNDEFINED;
+        return JS_IsUndefined(v) ? js_empty_string(ctx->rt) : v;
+    }
+    return js_sub_string(ctx, str, ctx->re_span[magic][0], ctx->re_span[magic][1]);
+}
+
+static JSValue js_regexp_static_set(JSContext *ctx, JSValueConst this_val, JSValueConst val, int magic)
+{
+    JSValue v = JS_ToString(ctx, val);
+    if (JS_IsException(v))
+        return v;
+    JS_FreeValue(ctx, ctx->re_input);
+    ctx->re_input = v;
+    return JS_UNDEFINED;
+}
+
 static JSValue js_regexp_exec(JSContext *ctx, JSValueConst this_val,
                               int argc, JSValueConst *argv)
 {
@@ -49273,6 +49542,7 @@ static JSValue js_regexp_exec(JSContext *ctx, JSValueConst this_val,
                                js_int32((capture[1] - str_buf) >> shift)) < 0)
                 goto fail;
         }
+        js_regexp_note(ctx, str_val, capture, capture_count, str_buf, shift);
         group_name_ptr = lre_get_groupnames(re_bytecode);
         if (group_name_ptr) {
             groups = JS_NewObjectProto(ctx, JS_NULL);
@@ -49467,6 +49737,7 @@ static JSValue JS_RegExpDelete(JSContext *ctx, JSValueConst this_val, JSValue ar
             }
             break;
         }
+        js_regexp_note(ctx, str_val, capture, capture_count, str_buf, shift);
         start = (capture[0] - str_buf) >> shift;
         end = (capture[1] - str_buf) >> shift;
         last_index = end;
@@ -49995,6 +50266,7 @@ static JSValue js_regexp_Symbol_replace(JSContext *ctx, JSValueConst this_val,
                 if (JS_DefinePropertyValueInt64Const(ctx, tab, n++, namedCaptures, JS_PROP_C_W_E | JS_PROP_THROW) < 0)
                     goto exception;
             }
+            js_regexp_note_replace(ctx, str, tab, (int)nCaptures, position, matched);
             args[0] = JS_UNDEFINED;
             args[1] = tab;
             JS_FreeValue(ctx, rep_str);
@@ -50238,6 +50510,25 @@ done:
 static const JSCFunctionListEntry js_regexp_funcs[] = {
     JS_CFUNC_DEF("escape", 1, js_regexp_escape ),
     JS_CGETSET_DEF("[Symbol.species]", js_get_this, NULL ),
+    { "input", 0, JS_DEF_CGETSET_MAGIC, RE_STATIC_INPUT, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = js_regexp_static_set } } } },
+    { "$_", 0, JS_DEF_CGETSET_MAGIC, RE_STATIC_INPUT, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = js_regexp_static_set } } } },
+    { "lastMatch", 0, JS_DEF_CGETSET_MAGIC, 0, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$&", 0, JS_DEF_CGETSET_MAGIC, 0, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "lastParen", 0, JS_DEF_CGETSET_MAGIC, 10, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$+", 0, JS_DEF_CGETSET_MAGIC, 10, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "leftContext", 0, JS_DEF_CGETSET_MAGIC, RE_STATIC_LEFT, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$`", 0, JS_DEF_CGETSET_MAGIC, RE_STATIC_LEFT, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "rightContext", 0, JS_DEF_CGETSET_MAGIC, RE_STATIC_RIGHT, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$'", 0, JS_DEF_CGETSET_MAGIC, RE_STATIC_RIGHT, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$1", JS_PROP_ENUMERABLE, JS_DEF_CGETSET_MAGIC, 1, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$2", JS_PROP_ENUMERABLE, JS_DEF_CGETSET_MAGIC, 2, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$3", JS_PROP_ENUMERABLE, JS_DEF_CGETSET_MAGIC, 3, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$4", JS_PROP_ENUMERABLE, JS_DEF_CGETSET_MAGIC, 4, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$5", JS_PROP_ENUMERABLE, JS_DEF_CGETSET_MAGIC, 5, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$6", JS_PROP_ENUMERABLE, JS_DEF_CGETSET_MAGIC, 6, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$7", JS_PROP_ENUMERABLE, JS_DEF_CGETSET_MAGIC, 7, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$8", JS_PROP_ENUMERABLE, JS_DEF_CGETSET_MAGIC, 8, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
+    { "$9", JS_PROP_ENUMERABLE, JS_DEF_CGETSET_MAGIC, 9, { .getset = { .get = { .getter_magic = js_regexp_static_get }, .set = { .setter_magic = NULL } } } },
 };
 
 static const JSCFunctionListEntry js_regexp_proto_funcs[] = {

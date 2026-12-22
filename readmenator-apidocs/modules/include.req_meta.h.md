@@ -182,7 +182,7 @@ Returns 0, or -1 when url has no such origin (nothing usable is written).
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_req_meta.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_req_meta.c.md#llvmfuzzertestoneinput), [`TAB_EXT_PATH_CAP`](src.tab_child_css.c.md#tab_ext_path_cap), [`wr_question`](src.web_request.c.md#wr_question)
 
 ---
 
@@ -204,7 +204,7 @@ Returns 0, or -1 when url has no such origin (nothing usable is written).
 
 **Returns:** `* origin where it`
 
-*Called by:* [`SF_RESPONSE_HEADERS_MAX`](include.secure_fetch.h.md#sf_response_headers_max)
+*Called by:* [`SF_HDR_CANCEL`](include.secure_fetch.h.md#sf_hdr_cancel)
 
 ---
 

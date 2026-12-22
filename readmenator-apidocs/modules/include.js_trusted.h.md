@@ -31,7 +31,7 @@ classDiagram
 
 ### `jt_ws_op`
 
-`struct` | [include/js_trusted.h:75](../../include/js_trusted.h#L75)
+`struct` | [include/js_trusted.h:76](../../include/js_trusted.h#L76)
 
 ```c
 typedef struct jt_ws_op
@@ -57,7 +57,7 @@ typedef enum jt_ws_kind
 
 ### `jt_ws_event_kind`
 
-`enum` | [include/js_trusted.h:82](../../include/js_trusted.h#L82)
+`enum` | [include/js_trusted.h:83](../../include/js_trusted.h#L83)
 
 ```c
 typedef enum jt_ws_event_kind
@@ -71,7 +71,7 @@ typedef enum jt_ws_event_kind
 
 ### `kind`
 
-`type_alias` | [include/js_trusted.h:74](../../include/js_trusted.h#L74)
+`type_alias` | [include/js_trusted.h:75](../../include/js_trusted.h#L75)
 
 ```c
 typedef struct jt_ws_op { int kind;
@@ -150,7 +150,7 @@ Drains the recorded window.open targets as "token\turl\n" lines (token 0 = noope
 
 ### `parent`
 
-`function` | [include/js_trusted.h:104](../../include/js_trusted.h#L104)
+`function` | [include/js_trusted.h:105](../../include/js_trusted.h#L105)
 
 ```c
 * socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);
@@ -164,7 +164,7 @@ Drains the recorded window.open targets as "token\turl\n" lines (token 0 = noope
 
 ### `jt_take_ws`
 
-`function` | [include/js_trusted.h:110](../../include/js_trusted.h#L110)
+`function` | [include/js_trusted.h:111](../../include/js_trusted.h#L111)
 
 ```c
 size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap);
@@ -192,7 +192,7 @@ Returns the count. Operations past JT_WS_MAX_OPS/JT_WS_MAX_BYTES are dropped and
 
 ### `jt_ws_ops_free`
 
-`function` | [include/js_trusted.h:111](../../include/js_trusted.h#L111)
+`function` | [include/js_trusted.h:112](../../include/js_trusted.h#L112)
 
 ```c
 void jt_ws_ops_free(jt_ws_op *ops, size_t n);
@@ -213,7 +213,7 @@ void jt_ws_ops_free(jt_ws_op *ops, size_t n);
 
 ### `jt_ws_event`
 
-`function` | [include/js_trusted.h:116](../../include/js_trusted.h#L116)
+`function` | [include/js_trusted.h:117](../../include/js_trusted.h#L117)
 
 ```c
 int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);
@@ -244,7 +244,7 @@ Returns 1 when a live socket with that id received it.
 
 ### `jt_take_storage`
 
-`function` | [include/js_trusted.h:128](../../include/js_trusted.h#L128)
+`function` | [include/js_trusted.h:129](../../include/js_trusted.h#L129)
 
 ```c
 int jt_take_storage(js_context *ctx, char **out, size_t *len);
@@ -270,7 +270,7 @@ When the store changed since the last call, returns 1 with an owned snapshot of 
 
 ### `realm`
 
-`function` | [include/js_trusted.h:131](../../include/js_trusted.h#L131)
+`function` | [include/js_trusted.h:132](../../include/js_trusted.h#L132)
 
 ```c
 * runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and budget. ctx NULL => JD_ERR_NULL_ARG. */ jd_status jt_enable_worker(js_context *ctx);

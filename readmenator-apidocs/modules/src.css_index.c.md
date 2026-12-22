@@ -9,19 +9,32 @@ css_index -- see include/css_index.h and spec/css_index.md.
 - **Structs:** [`cix_run`](#cix_run)
 - **Functions:** [`cix_free`](#cix_free), [`cix_candidates`](#cix_candidates), [`cix_build`](#cix_build), [`cix_build_ptrs`](#cix_build_ptrs)
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_css_index_c__cix_build(["cix_build"])
+    n_src_page_menu_c__build["page_menu.build"]
+    n_src_css_index_c__cix_build_ptrs(["cix_build_ptrs"])
+    n_src_css_index_c__cix_build -.-> n_src_page_menu_c__build
+    n_src_css_index_c__cix_build_ptrs -.-> n_src_page_menu_c__build
+```
+
 ## Structs
 
 <a id="cix_run"></a>
 
 ### `cix_run`
 
-`struct` | [src/css_index.c:98](../../src/css_index.c#L98)
+`struct` | [src/css_index.c:96](../../src/css_index.c#L96)
 
 ```c
 typedef struct
 ```
 
-One sorted run of selector ordinals: the universal list, or the bucket of one key (entries with equal keys are stored in ascending selector order, see entry_cmp).
+One sorted run of entries: the universal list, or the bucket of one key (entries with equal keys are stored in ascending selector order, see entry_cmp).
 
 ---
 
@@ -47,7 +60,7 @@ Leaves it invalid.
 |---|---|---|---|
 | `idx` | `cix_index *` |  |  |
 
-> **Inherited:** Documentation from [`cix_free`](#cix_free) (include/css_index.h:40).
+> **Inherited:** Documentation from [`cix_free`](#cix_free) (include/css_index.h:44).
 
 ---
 
@@ -55,7 +68,7 @@ Leaves it invalid.
 
 ### `cix_candidates`
 
-`function` | [src/css_index.c:129](../../src/css_index.c#L129)
+`function` | [src/css_index.c:135](../../src/css_index.c#L135)
 
 ```c
 size_t cix_candidates(const cix_index *idx, const css_element *el, uint32_t **buf, size_t *cap)
@@ -80,7 +93,7 @@ Candidates in ascending selector order without duplicates: a k-way merge of the 
 
 ### `cix_build`
 
-`function` | [src/css_index.c:166](../../src/css_index.c#L166)
+`function` | [src/css_index.c:174](../../src/css_index.c#L174)
 
 ```c
 void cix_build(const css_sel *sels, size_t n, cix_index *idx)
@@ -98,7 +111,9 @@ On OOM leaves *idx invalid (valid == 0).
 | `n` | `size_t` |  |  |
 | `idx` | `cix_index *` |  |  |
 
-> **Inherited:** Documentation from [`cix_build`](#cix_build) (include/css_index.h:34).
+> **Inherited:** Documentation from [`cix_build`](#cix_build) (include/css_index.h:38).
+
+*Calls:* [`build`](src.page_menu.c.md#build)
 
 ---
 
@@ -106,7 +121,7 @@ On OOM leaves *idx invalid (valid == 0).
 
 ### `cix_build_ptrs`
 
-`function` | [src/css_index.c:168](../../src/css_index.c#L168)
+`function` | [src/css_index.c:176](../../src/css_index.c#L176)
 
 ```c
 void cix_build_ptrs(css_sel *const *sels, size_t n, cix_index *idx)
@@ -122,6 +137,8 @@ Same over a table of pointers (a sheet keeps its selectors compact, one allocati
 | `n` | `size_t` |  |  |
 | `idx` | `cix_index *` |  |  |
 
-> **Inherited:** Documentation from [`cix_build_ptrs`](#cix_build_ptrs) (include/css_index.h:37).
+> **Inherited:** Documentation from [`cix_build_ptrs`](#cix_build_ptrs) (include/css_index.h:41).
+
+*Calls:* [`build`](src.page_menu.c.md#build)
 
 ---

@@ -1,10 +1,10 @@
 # `gui/bui_defer.c`
 
-> Source: [gui/bui_defer.c:1](../../gui/bui_defer.c#L1) | language `c` | coverage 40.0% | [API index](../index.md)
+> Source: [gui/bui_defer.c:1](../../gui/bui_defer.c#L1) | language `c` | coverage 45.5% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`defer_key_block`](#defer_key_block), [`defer_split`](#defer_split), [`beside`](#beside), [`float_founder_edges`](#float_founder_edges), [`run_width_in_float`](#run_width_in_float), [`defer_flush`](#defer_flush), [`width`](#width), [`x`](#x)
+- **Functions:** [`defer_key_block`](#defer_key_block), [`defer_split`](#defer_split), [`beside`](#beside), [`float_founder_edges`](#float_founder_edges), [`float_content_w`](#float_content_w), [`run_width_in_float`](#run_width_in_float), [`defer_flush`](#defer_flush), [`width`](#width), [`x`](#x)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -15,11 +15,13 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_gui_bui_defer_c__defer_split(["defer_split"])
     n_gui_bui_defer_c__defer_key_block(["defer_key_block"])
-    n_gui_bui_defer_c__defer_flush(["defer_flush"])
+    n_gui_bui_defer_c__float_content_w(["float_content_w"])
     n_gui_bui_defer_c__float_founder_edges(["float_founder_edges"])
+    n_gui_bui_defer_c__defer_flush(["defer_flush"])
     n_gui_bui_shared_h__block_leaves_flow["bui_shared.block_leaves_flow"]
     n_gui_bui_shared_h__box_edge_px["bui_shared.box_edge_px"]
     n_gui_bui_shared_h__box_pad_px["bui_shared.box_pad_px"]
+    n_gui_bui_shared_h__float_declared_w["bui_shared.float_declared_w"]
     n_gui_bui_shared_h__band_common_box["bui_shared.band_common_box"]
     n_gui_bui_shared_h__block_margins["bui_shared.block_margins"]
     n_gui_bui_shared_h__float_founder_box["bui_shared.float_founder_box"]
@@ -34,13 +36,16 @@ flowchart LR
     n_gui_bui_shared_h__reconcile_boxes_below["bui_shared.reconcile_boxes_below"]
     n_src_block_flow_c__bf_collapse["block_flow.bf_collapse"]
     n_gui_bui_defer_c__defer_split --> n_gui_bui_defer_c__defer_key_block
+    n_gui_bui_defer_c__float_content_w --> n_gui_bui_defer_c__float_founder_edges
     n_gui_bui_defer_c__defer_flush --> n_gui_bui_defer_c__float_founder_edges
     n_gui_bui_defer_c__defer_split -.-> n_gui_bui_shared_h__block_leaves_flow
     n_gui_bui_defer_c__float_founder_edges -.-> n_gui_bui_shared_h__box_edge_px
     n_gui_bui_defer_c__float_founder_edges -.-> n_gui_bui_shared_h__box_pad_px
+    n_gui_bui_defer_c__float_content_w -.-> n_gui_bui_shared_h__float_declared_w
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__band_common_box
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__block_leaves_flow
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__block_margins
+    n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__float_declared_w
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__float_founder_box
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__float_group_pref_w
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__layout_bfc
@@ -133,7 +138,7 @@ int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end, const 
 
 ### `float_founder_edges`
 
-`function` | [gui/bui_defer.c:283](../../gui/bui_defer.c#L283)
+`function` | [gui/bui_defer.c:282](../../gui/bui_defer.c#L282)
 
 ```c
 double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)
@@ -155,7 +160,35 @@ The border+padding a floated founder's box adds around its content: the shrink-t
 
 *Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px)
 
-*Called by:* [`defer_flush`](#defer_flush)
+*Called by:* [`defer_flush`](#defer_flush), [`float_content_w`](#float_content_w)
+
+---
+
+<a id="float_content_w"></a>
+
+### `float_content_w`
+
+`function` | [gui/bui_defer.c:303](../../gui/bui_defer.c#L303)
+
+```c
+double float_content_w(const rd_doc *doc, int fbox, int px, int pct, double ctx_w)
+```
+
+What a float's own percentages are a share of: its content width, 0 when it declares no width.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `doc` | `rd_doc *` |  |  |
+| `fbox` | `int` |  |  |
+| `px` | `int` |  |  |
+| `pct` | `int` |  |  |
+| `ctx_w` | `double` |  |  |
+
+**Returns:** `double`
+
+*Calls:* [`float_founder_edges`](#float_founder_edges), [`float_declared_w`](gui.bui_shared.h.md#float_declared_w)
 
 ---
 
@@ -163,7 +196,7 @@ The border+padding a floated founder's box adds around its content: the shrink-t
 
 ### `run_width_in_float`
 
-`function` | [gui/bui_defer.c:355](../../gui/bui_defer.c#L355)
+`function` | [gui/bui_defer.c:371](../../gui/bui_defer.c#L371)
 
 ```c
 int run_width_in_float(const rd_doc *doc, const rd_block *b)
@@ -186,7 +219,7 @@ Whether the declared width a float's run carries was declared inside the float: 
 
 ### `defer_flush`
 
-`function` | [gui/bui_defer.c:392](../../gui/bui_defer.c#L392)
+`function` | [gui/bui_defer.c:436](../../gui/bui_defer.c#L436)
 
 ```c
 void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, rc_defer *d)
@@ -209,7 +242,7 @@ Sibling columns share ONE synthetic pack row with a full-width proxy standing in
 | `doc` | `rd_doc *` |  |  |
 | `d` | `rc_defer *` |  |  |
 
-*Calls:* [`float_founder_edges`](#float_founder_edges), [`band_common_box`](gui.bui_shared.h.md#band_common_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`float_founder_box`](gui.bui_shared.h.md#float_founder_box), [`float_group_pref_w`](gui.bui_shared.h.md#float_group_pref_w), [`layout_bfc`](gui.bui_shared.h.md#layout_bfc), [`layout_float_band`](gui.bui_shared.h.md#layout_float_band), [`nested_stop`](gui.bui_shared.h.md#nested_stop), [`oof_static_shift`](gui.bui_shared.h.md#oof_static_shift), [`ov_box_clips`](gui.bui_shared.h.md#ov_box_clips), [`rc_box_context`](gui.bui_shared.h.md#rc_box_context) and 3 more
+*Calls:* [`float_founder_edges`](#float_founder_edges), [`band_common_box`](gui.bui_shared.h.md#band_common_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`float_declared_w`](gui.bui_shared.h.md#float_declared_w), [`float_founder_box`](gui.bui_shared.h.md#float_founder_box), [`float_group_pref_w`](gui.bui_shared.h.md#float_group_pref_w), [`layout_bfc`](gui.bui_shared.h.md#layout_bfc), [`layout_float_band`](gui.bui_shared.h.md#layout_float_band), [`nested_stop`](gui.bui_shared.h.md#nested_stop), [`oof_static_shift`](gui.bui_shared.h.md#oof_static_shift), [`ov_box_clips`](gui.bui_shared.h.md#ov_box_clips) and 4 more
 
 ---
 
@@ -217,10 +250,10 @@ Sibling columns share ONE synthetic pack row with a full-width proxy standing in
 
 ### `width`
 
-`function` | [gui/bui_defer.c:422](../../gui/bui_defer.c#L422)
+`function` | [gui/bui_defer.c:466](../../gui/bui_defer.c#L466)
 
 ```c
-* box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t = bx_width_cap(bb->float_w, bb->float_w_pct, ctx_w);
+* box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t = float_declared_w(doc, bb->float_box, bb->float_w, bb->float_w_pct, ctx_w);
 ```
 
 **Parameters**
@@ -237,7 +270,7 @@ Sibling columns share ONE synthetic pack row with a full-width proxy standing in
 
 ### `x`
 
-`function` | [gui/bui_defer.c:474](../../gui/bui_defer.c#L474)
+`function` | [gui/bui_defer.c:518](../../gui/bui_defer.c#L518)
 
 ```c
 * reported x is already the BORDER x (the §7c.2 rule);

@@ -230,6 +230,22 @@ void js_set_current_script(js_context *ctx, const char *src, const char *type);
  * JS_ERR_NULL_ARG; OOM => JS_ERR_OOM. */
 #define JS_REALM_MAX 16
 
+/* --- isolated worlds (spec/webext.md 6) ---
+ * A world is a realm of this runtime for host code that must not share a global with the page:
+ * its own built-ins and global scope, the page's global handed over once as `__page` (the first
+ * program evaluated there takes and deletes it). Keyed by the caller, freed with the context.
+ * js_world_prepare: takes the page's globals and prototypes as they are now, for every world opened
+ * later (`__clean`, taken and deleted like `__page`): called before the page's scripts, a world
+ * opened after them sees neither their variables nor their overrides. js_world_open calls it when
+ * nobody did. 0, or -1 (NULL, OOM).
+ * js_world_open: 1 = created now, 0 = it already existed, -1 = no room, OOM or NULL ctx.
+ * js_world_eval: js_eval_named inside that world; an unknown key => JS_ERR_NULL_ARG. */
+#define JS_WORLD_MAX 64
+int js_world_prepare(js_context *ctx);
+int js_world_open(js_context *ctx, uint32_t key);
+js_status js_world_eval(js_context *ctx, uint32_t key, const char *src, size_t len,
+                        const char *filename, js_result *res);
+
 /* Unhandled promise rejections remembered per context between job checkpoints. */
 #define JS_REJECT_MAX 64
 js_status js_install_realms(js_context *ctx);

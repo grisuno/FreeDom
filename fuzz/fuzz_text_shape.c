@@ -62,7 +62,10 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
                 if ((unsigned char)text[i] < 0x20 || (unsigned char)text[i] > 0x7e) ascii = 0;
             double d = m - adv;
             if (d < 0.0) d = -d;
-            if (ascii && d > 1e-3) abort();
+            /* A bold run on a face with no bold is emboldened: a 48th of the size per glyph. */
+            double synth = d - (bold ? (double)n * px / 48.0 : 0.0);
+            if (synth < 0.0) synth = -synth;
+            if (ascii && d > 1e-3 && synth > 1e-3) abort();
         }
     }
 

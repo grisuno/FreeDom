@@ -156,3 +156,10 @@ contra Firefox 153 en el mismo Xvfb+weston (sondas `errs.html`, `chain.html`, `c
   `JSON.parse`, `Reflect`/`Proxy`, `structuredClone`/`atob`; `querySelector('[')` devuelve `null` en
   vez de lanzar `SyntaxError`; la ventana de un iframe en blanco comparte las interfaces del padre
   (`W.HTMLMediaElement === HTMLMediaElement`, falso en Firefox); `ScreenOrientation` sin padre.
+
+## Estáticas heredadas de `RegExp` (tanda 145c)
+
+`RegExp.$1`…`$9`, `input`/`$_`, `lastMatch`/`$&`, `lastParen`/`$+`, `leftContext`/`` $` `` y
+`rightContext`/`$'` reflejan la última coincidencia, como en todo navegador (jQuery Migrate de
+MediaWiki lee `RegExp.$1`). Solo las escribe el código de la página: una coincidencia hecha por el
+código del host no se registra, o la página vería el interior del navegador.

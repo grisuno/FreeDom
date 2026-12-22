@@ -51,6 +51,13 @@ int jd_pop_state(js_context *ctx, int index);
 #define JD_SCROLL_N 5u
 int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N]);
 
+#define JD_INNER_MAX 64u   /* containers one reply moves */
+
+/* Takes and clears the offsets the page asked for its inner scroll containers
+ * (spec/inner_scroll.md): (handle, scrollTop) pairs into out, whole and in range. Returns how many
+ * numbers were written: even, <= cap. */
+size_t jd_take_inner_scroll(js_context *ctx, int32_t *out, size_t cap);
+
 /* A same-document fragment navigation the parent already recorded (spec/anchor.md):
  * pushes url (resolved by the page's own same-origin check, dom.histTarget) as a new
  * entry of the page's history, moves location and dispatches hashchange when the URL

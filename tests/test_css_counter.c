@@ -204,6 +204,61 @@ static void test_state_is_bounded(void **state) {
     cnt_state_free(s);
 }
 
+/* Given q::before/::after, when quotes nest, then each depth takes its own pair, the last pair
+ * repeats, and a close with nothing open writes nothing. */
+static void test_quotes_follow_depth(void **state) {
+    (void)state;
+    char o[64], c[64], no[64], q[CNT_QUOTES_MAX], out[32];
+    assert_int_equal(cnt_parse_content("open-quote", o, sizeof o), 1);
+    assert_int_equal(cnt_parse_content("close-quote \"!\"", c, sizeof c), 1);
+    assert_int_equal(cnt_parse_content("no-open-quote", no, sizeof no), 1);
+    assert_int_equal(cnt_parse_content("\"open-quote\"", q, sizeof q), 0);
+    assert_int_equal(cnt_parse_quotes("'<' '>' '(' \")\"", q, sizeof q), 0);
+    cnt_state *s = cnt_state_new();
+    cnt_quotes(s, q, NULL, 0);
+    static const char *const want[] = { "!", "<", "(", "(", ")!", ")!", ">!", "!" };
+    for (int i = 0; i < 8; ++i) {
+        cnt_resolve(s, i >= 1 && i <= 3 ? o : c, NULL, NULL, out, sizeof out);
+        assert_string_equal(out, want[i]);
+    }
+    cnt_resolve(s, no, NULL, NULL, out, sizeof out);
+    assert_string_equal(out, "");
+    cnt_resolve(s, o, NULL, NULL, out, sizeof out);
+    assert_string_equal(out, "(");
+    assert_int_equal(cnt_parse_quotes("none", q, sizeof q), 0);
+    cnt_quotes(s, q, NULL, 0);
+    cnt_resolve(s, c, NULL, NULL, out, sizeof out);
+    assert_string_equal(out, "!");
+    cnt_state_free(s);
+}
+
+static void test_quotes_auto_follow_the_language(void **state) {
+    (void)state;
+    static const struct { const char *lang, *open; } T[] = {
+        { "en", "\xE2\x80\x9C" }, { "es-AR", "\xE2\x80\x9C" }, { "FR", "\xC2\xAB" },
+        { "de-AT", "\xE2\x80\x9E" }, { "pt", "\xE2\x80\x9C" }, { "pt-PT", "\xC2\xAB" },
+        { "dex", "\xE2\x80\x9C" }, { "", "\xE2\x80\x9C" },
+    };
+    char o[64], out[32];
+    assert_int_equal(cnt_parse_content("open-quote", o, sizeof o), 1);
+    for (size_t i = 0; i < sizeof T / sizeof T[0]; ++i) {
+        cnt_state *s = cnt_state_new();
+        cnt_quotes(s, i % 2 ? "a" : NULL, T[i].lang, strlen(T[i].lang));
+        cnt_resolve(s, o, NULL, NULL, out, sizeof out);
+        assert_string_equal(out, T[i].open);
+        cnt_state_free(s);
+    }
+}
+
+static void test_quotes_fail_closed(void **state) {
+    (void)state;
+    static const char *const bad[] = { "", "'a'", "'a' 'b' 'c'", "'a' b", "'a' 'b", "a 'b' 'c'",
+        "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'" };
+    char q[CNT_QUOTES_MAX];
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i)
+        assert_int_equal(cnt_parse_quotes(bad[i], q, sizeof q), -1);
+}
+
 int main(void) {
     const struct CMUnitTest t[] = {
         cmocka_unit_test(test_parse_decls_defaults_and_values),
@@ -217,6 +272,9 @@ int main(void) {
         cmocka_unit_test(test_scope_nested_counters_join),
         cmocka_unit_test(test_reset_by_sibling_replaces_not_nests),
         cmocka_unit_test(test_state_is_bounded),
+        cmocka_unit_test(test_quotes_follow_depth),
+        cmocka_unit_test(test_quotes_auto_follow_the_language),
+        cmocka_unit_test(test_quotes_fail_closed),
     };
     return cmocka_run_group_tests(t, NULL, NULL);
 }

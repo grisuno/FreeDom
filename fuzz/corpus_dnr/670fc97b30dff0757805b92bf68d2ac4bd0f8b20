@@ -1,2 +1,0 @@
-[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||a.dstest^","initiato":"thirdParty"}},{"id":2,"priority":2,"n":{"urlFilter":"|https://a.test/","resourceTypes":["maiÿ_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condi":{"type":"block"},"condition":{"urlFilter":"||[ads.tllReqs|"}}]
-https:/diretest/ct

@@ -13,6 +13,7 @@
 #include <cmocka.h>
 
 #include "dnr.h"
+#include "header_ops.h"
 
 static void test_url_filter_syntax(void **state) {
     (void)state;
@@ -64,7 +65,7 @@ static const char RULES[] =
     " \"junk\", {\"id\":14}]";
 
 static dnr_result ask(dnr_engine *e, const char *url, const char *init, dnr_type t, const char *m) {
-    dnr_request r = { url, init, t, m };
+    dnr_request r = { .url = url, .initiator = init, .type = t, .method = m };
     dnr_result a = dnr_decide(e, &r);
     dnr_result b = dnr_decide_slow(e, &r);       /* the indices never change the answer */
     assert_int_equal(a.verdict, b.verdict);
@@ -75,7 +76,7 @@ static dnr_result ask(dnr_engine *e, const char *url, const char *init, dnr_type
 static dnr_engine *engine(void) {
     dnr_engine *e = dnr_new();
     assert_non_null(e);
-    assert_int_equal(dnr_add_rules(e, 0, RULES, sizeof RULES - 1), 11);   /* 7, 8, 10, junk, 14 dropped */
+    assert_int_equal(dnr_add_rules(e, 0, RULES, sizeof RULES - 1), 12);   /* 7, 8, junk, 14 dropped */
     assert_int_equal(dnr_finish(e), 0);
     return e;
 }
@@ -152,7 +153,7 @@ static void test_rejects_and_null(void **state) {
     assert_int_equal(dnr_add_rules(e, -1, "[]", 2), -1);
     assert_int_equal(dnr_add_rules(e, 0, "[]", 2), 0);
     assert_int_equal(dnr_finish(e), 0);
-    dnr_request r = { "https://a/", NULL, DNR_T_OTHER, NULL };
+    dnr_request r = { .url = "https://a/", .type = DNR_T_OTHER };
     assert_int_equal(dnr_decide(NULL, &r).verdict, DNR_PASS);
     assert_int_equal(dnr_decide(e, NULL).verdict, DNR_PASS);
     assert_int_equal(dnr_type_from_name("xmlhttprequest"), DNR_T_XHR);
@@ -221,9 +222,172 @@ static void test_regex_filter(void **state) {
     assert_int_equal(ask(e, "https://cdn.test/TRACK123.js", page, DNR_T_SCRIPT, NULL).verdict, DNR_PASS);
     assert_int_equal(ask(e, "https://other.test/track123.js", page, DNR_T_SCRIPT, NULL).verdict, DNR_PASS);
     assert_int_equal(ask(e, "https://a/(a", page, DNR_T_IMAGE, NULL).verdict, DNR_PASS);
-    dnr_request q = { "https://x.ads.example/b", page, DNR_T_IMAGE, NULL };
+    dnr_request q = { .url = "https://x.ads.example/b", .initiator = page, .type = DNR_T_IMAGE };
     assert_int_equal(dnr_decide_slow(e, &q).verdict, DNR_BLOCK);
     dnr_free(e);
+}
+
+/* Given modifyHeaders rules of two extensions, when a request leaves, then the higher priority decides
+ * each header, an allow rule of at least its priority silences a rule, one extension does not append
+ * to another's header, and an extension without host access does nothing. */
+static int only_first(void *ctx, int ext) { (void)ctx; return ext == 0; }
+
+static void test_modify_headers(void **state) {
+    (void)state;
+    static const char A[] =
+        "[{\"id\":1,\"priority\":2,\"action\":{\"type\":\"modifyHeaders\",\"requestHeaders\":["
+        "{\"header\":\"Referer\",\"operation\":\"remove\"},{\"header\":\"X-A\",\"operation\":\"set\",\"value\":\"1\"},"
+        "{\"header\":\"Host\",\"operation\":\"set\",\"value\":\"evil.test\"}],"
+        "\"responseHeaders\":[{\"header\":\"X-R\",\"operation\":\"set\",\"value\":\"r\"}]},\"condition\":{\"urlFilter\":\"||h.test^\"}},"
+        "{\"id\":2,\"action\":{\"type\":\"modifyHeaders\",\"requestHeaders\":["
+        "{\"header\":\"referer\",\"operation\":\"set\",\"value\":\"no\"},{\"header\":\"x-a\",\"operation\":\"remove\"},"
+        "{\"header\":\"x-b\",\"operation\":\"set\",\"value\":\"2\"}]},\"condition\":{\"urlFilter\":\"h.test/a/a\"}},"
+        "{\"id\":3,\"action\":{\"type\":\"allow\"},\"condition\":{\"urlFilter\":\"/quiet/\"}}]";
+    static const char B[] =
+        "[{\"id\":1,\"action\":{\"type\":\"modifyHeaders\",\"requestHeaders\":["
+        "{\"header\":\"x-a\",\"operation\":\"set\",\"value\":\"b\"},{\"header\":\"via\",\"operation\":\"append\",\"value\":\"v\"}]},"
+        "\"condition\":{\"requestDomains\":[\"h.test\"]}}]";
+    dnr_engine *e = dnr_new();
+    assert_int_equal(dnr_add_rules(e, 0, A, sizeof A - 1), 3);
+    assert_int_equal(dnr_add_rules(e, 1, B, sizeof B - 1), 1);
+    assert_int_equal(dnr_finish(e), 0);
+    char b[512], c[512];
+    dnr_request q = { .url = "https://h.test/a/a/a/a", .initiator = "https://p.test/", .type = DNR_T_XHR };
+    assert_true(dnr_header_ops(e, &q, 0, NULL, NULL, b, sizeof b) > 0);
+    assert_string_equal(b, "-referer\n=x-a: 1\n=x-b: 2\n+via: v\n");
+    dnr_header_ops_slow(e, &q, 0, NULL, NULL, c, sizeof c);
+    assert_string_equal(b, c);
+    dnr_header_ops(e, &q, 0, only_first, NULL, b, sizeof b);
+    assert_string_equal(b, "-referer\n=x-a: 1\n=x-b: 2\n");
+    dnr_header_ops(e, &q, 1, NULL, NULL, b, sizeof b);
+    assert_string_equal(b, "=x-r: r\n");
+    assert_int_equal(dnr_decide(e, &q).verdict, DNR_PASS);
+    q.url = "https://h.test/quiet/a/a";
+    dnr_header_ops(e, &q, 0, only_first, NULL, b, sizeof b);
+    assert_string_equal(b, "-referer\n=x-a: 1\n");
+    q.url = "https://other.test/";
+    assert_int_equal(dnr_header_ops(e, &q, 0, NULL, NULL, b, sizeof b), 0);
+    dnr_free(e);
+}
+
+static void test_modify_headers_rejects(void **state) {
+    (void)state;
+    static const char *const BAD[] = {
+        "{\"header\":\"a\",\"operation\":\"remove\",\"value\":\"x\"}", "{\"header\":\"a\",\"operation\":\"set\"}",
+        "{\"header\":\"a\",\"operation\":\"swap\",\"value\":\"x\"}", "{\"operation\":\"remove\"}",
+        "{\"header\":\"a\",\"operation\":\"set\",\"value\":\"x\\r\\nCookie: y\"}", "{\"header\":\"host\",\"operation\":\"remove\"}",
+        "{\"header\":\"cookie\",\"operation\":\"set\",\"value\":\"x\"}", "{\"header\":\"a b\",\"operation\":\"remove\"}",
+        "{\"header\":\"x-a\",\"operation\":\"append\",\"value\":\"x\"}",
+    };
+    for (size_t i = 0; i < sizeof BAD / sizeof BAD[0]; ++i) {
+        char j[512];
+        snprintf(j, sizeof j, "[{\"id\":1,\"action\":{\"type\":\"modifyHeaders\",\"requestHeaders\":[%s]},\"condition\":{}}]", BAD[i]);
+        dnr_engine *e = dnr_new();
+        assert_int_equal(dnr_add_rules(e, 0, j, strlen(j)), 0);
+        dnr_free(e);
+    }
+    static const char COND[] = "[{\"id\":1,\"action\":{\"type\":\"block\"},\"condition\":{\"responseHeaders\":[{\"header\":\"x\"}]}}]";
+    dnr_engine *e = dnr_new();
+    assert_int_equal(dnr_add_rules(e, 0, COND, sizeof COND - 1), 0);
+    dnr_free(e);
+}
+
+/* A block with blank or malformed lines never writes past what ho_apply allocated. */
+static void test_header_ops_apply_malformed_block(void **state) {
+    (void)state;
+    char *r = ho_apply("a: 1\n", "\n\n\n=x\n\n=y: 2\n");
+    if (r != NULL) {
+        assert_true(strlen(r) <= strlen("a: 1\n") + strlen("\n\n\n=x\n\n=y: 2\n") + 1);
+        free(r);
+    }
+}
+
+static void test_header_ops_apply(void **state) {
+    (void)state;
+    char b[256] = "";
+    assert_int_equal(ho_add(b, sizeof b, HO_RESPONSE, '-', "X-Old", 5, NULL, 0), 0);
+    assert_int_equal(ho_add(b, sizeof b, HO_RESPONSE, '=', "Content-Type", 12, "text/plain", 10), 0);
+    assert_int_equal(ho_add(b, sizeof b, HO_RESPONSE, '+', "vary", 4, "b", 1), 0);
+    assert_int_equal(ho_add(b, sizeof b, HO_RESPONSE, '-', "set-cookie", 10, NULL, 0), -1);
+    char *r = ho_apply("x-old: 1\nX-OLD: 2\ncontent-type: text/html\nvary: a\n", b);
+    assert_string_equal(r, "vary: a\ncontent-type: text/plain\nvary: b\n");
+    char v[16];
+    assert_int_equal(ho_value(r, "Content-Type", v, sizeof v), 10);
+    assert_string_equal(v, "text/plain");
+    assert_int_equal(ho_value(r, "content-type", v, 4), -1);
+    free(r);
+    char tiny[8] = "";
+    assert_int_equal(ho_add(tiny, sizeof tiny, HO_REQUEST, '-', "referer", 7, NULL, 0), -1);
+    assert_string_equal(tiny, "");
+}
+
+static int no_ext(void *ctx, int ext) { (void)ctx; (void)ext; return 0; }
+
+/* Where a lone redirect rule sends url: "" when it does not. NULL: the rule was dropped. */
+static const char *sends(const char *redirect, const char *cond, const char *url) {
+    static char to[DRD_MAX_URL];
+    char js[1024];
+    int n = snprintf(js, sizeof js, "[{\"id\":1,\"action\":{\"type\":\"redirect\",\"redirect\":%s},"
+                     "\"condition\":{\"resourceTypes\":[\"main_frame\",\"image\"]%s}}]", redirect, cond);
+    assert_true(n > 0 && (size_t)n < sizeof js);
+    dnr_engine *e = dnr_new();
+    if (dnr_add_rules(e, 0, js, (size_t)n) != 1) { dnr_free(e); return NULL; }
+    assert_int_equal(dnr_finish(e), 0);
+    dnr_request q = { .url = url, .type = DNR_T_IMAGE, .to = to, .to_cap = sizeof to };
+    dnr_result r = dnr_decide(e, &q);
+    assert_int_equal(r.verdict, to[0] ? DNR_REDIRECT_URL : DNR_PASS);
+    char small[8];                                /* no room, no caller, no permission: it does not redirect */
+    dnr_request t = q;
+    t.to = small; t.to_cap = sizeof small;
+    assert_int_equal(dnr_decide(e, &t).verdict, DNR_PASS);
+    t.to = NULL; t.to_cap = 0;
+    assert_int_equal(dnr_decide(e, &t).verdict, DNR_PASS);
+    char stale[DRD_MAX_URL] = "x";                /* no decision leaves an old address behind */
+    t = q;
+    t.url = "nowhere"; t.to = stale;
+    assert_int_equal(dnr_decide(e, &t).verdict, DNR_PASS);
+    assert_string_equal(stale, "");
+    const char *paths[2];
+    assert_int_equal(dnr_redirect_paths(e, 0, paths, 2), 0);
+    char keep[256];
+    snprintf(keep, sizeof keep, "%.255s", to);
+    q.may_send = no_ext;
+    assert_int_equal(dnr_decide(e, &q).verdict, DNR_PASS);
+    snprintf(to, sizeof to, "%s", keep);
+    dnr_free(e);
+    return to;
+}
+
+#define RM "{\"transform\":{\"queryTransform\":{\"removeParams\":[\"utm_source\",\"a b\"]}}}"
+#define ADD(x) "{\"transform\":{\"queryTransform\":{\"addOrReplaceParams\":[{\"key\":\"q\",\"value\":\"a b&\"" x "}]}}}"
+
+static void test_redirect_elsewhere(void **state) {
+    (void)state;
+    assert_string_equal(sends(RM, "", "https://h.test/p?a=1&utm_source=x&b=2#f"), "https://h.test/p?a=1&b=2#f");
+    assert_string_equal(sends(RM, "", "https://h.test/p?utm_source&a+b=3"), "https://h.test/p");
+    assert_string_equal(sends(RM, "", "https://h.test/p?xutm_source=1&utm_sourcex=2"), "");
+    assert_string_equal(sends(RM, "", "https://h.test/p?"), "");
+    assert_string_equal(sends(ADD(""), "", "https://h.test/?q=1&q=2"), "https://h.test/?q=a+b%26&q=2");
+    assert_string_equal(sends(ADD(""), "", "https://h.test/"), "https://h.test/?q=a+b%26");
+    assert_string_equal(sends(ADD(",\"replaceOnly\":true"), "", "https://h.test/?z"), "");
+    assert_string_equal(sends("{\"transform\":{\"host\":\"b.test\",\"port\":\"\"}}", "", "https://u:p@a.test:8443/x?y"),
+                        "https://u:p@b.test/x?y");
+    assert_string_equal(sends("{\"transform\":{\"path\":\"a ?b\",\"query\":\"\",\"fragment\":\"#z\"}}", "", "https://a.test/x?y"),
+                        "https://a.test/a%20%3Fb#z");
+    assert_string_equal(sends("{\"url\":\"https://e.test/\"}", "", "https://a.test/"), "https://e.test/");
+    assert_string_equal(sends("{\"url\":\"https://e.test/\"}", "", "https://e.test/"), "");   /* never itself */
+    assert_string_equal(sends("{\"regexSubstitution\":\"https://b.test/\\\\1\\\\\\\\\"}", ",\"regexFilter\":\"^https://a\\\\.test/(\\\\w+)\"",
+                              "https://a.test/x/y"), "https://b.test/x\\/y");
+    assert_string_equal(sends("{\"regexSubstitution\":\"nowhere\"}", ",\"regexFilter\":\"^.*$\"", "https://a.test/"), "");
+    static const char *const bad[] = {
+        "{\"url\":\"javascript:alert(1)\"}", "{\"url\":\"https:///x\"}", "{\"url\":\"https://e.test/\",\"extensionPath\":\"/a\"}", "{}",
+        "{\"extensionPath\":\"/../a\"}", "{\"transform\":{}}", "{\"transform\":{\"scheme\":\"ftp\"}}",
+        "{\"transform\":{\"query\":\"x\"}}", "{\"transform\":{\"port\":\"8a\"}}", "{\"transform\":{\"host\":\"a/b\"}}",
+        "{\"transform\":{\"query\":\"?x\",\"queryTransform\":{}}}", "{\"regexSubstitution\":\"https://b.test/\"}" };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) assert_null(sends(bad[i], "", "https://a.test/"));
+    assert_null(sends("{\"regexSubstitution\":\"https://b.test/\\\\2\"}", ",\"regexFilter\":\"(a)\"", "https://a.test/"));
+    assert_null(sends("{\"regexSubstitution\":\"https://b.test/\\\\q\"}", ",\"regexFilter\":\"(a)\"", "https://a.test/"));
+    assert_null(sends("{\"regexSubstitution\":\"https://b.test/\\\\\"}", ",\"regexFilter\":\"(a)\"", "https://a.test/"));
 }
 
 int main(void) {
@@ -236,6 +400,11 @@ int main(void) {
         cmocka_unit_test(test_partial_tokens_not_indexed),
         cmocka_unit_test(test_index_scale),
         cmocka_unit_test(test_regex_filter),
+        cmocka_unit_test(test_redirect_elsewhere),
+        cmocka_unit_test(test_modify_headers),
+        cmocka_unit_test(test_modify_headers_rejects),
+        cmocka_unit_test(test_header_ops_apply),
+        cmocka_unit_test(test_header_ops_apply_malformed_block),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

@@ -46,6 +46,134 @@ static void ibx_advance(const rc_layout *L, rc_state *s, double adv) {
     s->pen_x += adv;
 }
 
+/* The right side the run's own inline box closes with: its last word cannot part from it. */
+static double closing_side(const rc_state *s, int block_id) {
+    const rc_ibox *ib = (s->ibx_open > 0) ? &s->ibx[s->ibx_open - 1] : NULL;
+    return (ib != NULL && ib->id == block_id && ib->def != NULL &&
+            ib->def->display == CSS_DISP_INLINE_BOX) ? ib->pad_r + ib->mar_r : 0.0;
+}
+
+/* Index of the first fragment of the word the open line ends with: fragments that touch, with no space
+ * between them, are one word however many inline elements it crosses. An atom is a break opportunity. */
+static size_t tail_word_start(const rc_layout *L, const rc_state *s) {
+    size_t c = L->nfrag - 1;
+    while (c > s->line_first && L->frags[c].repl == NULL && L->frags[c - 1].repl == NULL &&
+           fabs(L->frags[c - 1].x + L->frags[c - 1].width - L->frags[c].x) < 0.01 &&
+           !lbk_between(L->frags[c - 1].text, L->frags[c - 1].len, L->frags[c].text, L->frags[c].len, s->keep_all))
+        --c;
+    return c;
+}
+
+/* True when the open line is a single word that the next one is glued to: there is nowhere to break, so
+ * the word overflows (CSS Text 3 5.1). A line a float shortens still parts, or it would paint over it. */
+static int line_is_one_word(const rc_layout *L, const rc_state *s, double content_w) {
+    return s->ibx_open == 0 && s->break_words == 0 && s->line_atoms == 0 && L->nfrag > s->line_first &&
+           L->frags[L->nfrag - 1].repl == NULL && s->float_l <= 0.0 && line_limit(s, content_w) >= content_w - s->indent_px - 0.01 &&
+           tail_word_start(L, s) == s->line_first &&
+           lbk_last(L->frags[s->line_first].text, L->frags[s->line_first].len, s->keep_all) == 0;
+}
+
+/* The longest piece of the word w that ends at a wrap opportunity (spec/line_break.md) and fits in
+ * budget, *width wide; w->len when all of it fits. With nothing that fits: the first piece when force,
+ * else 0 and *width is that piece's. Never measures past the first piece that overflows. */
+static size_t fit_piece(cairo_t *cr, const rc_frag *w, double budget, int force, int keep_all, double *width) {
+    lbk_iter it;
+    size_t best = 0, from = 0;
+    double acc = 0.0, best_w = 0.0;
+    lbk_init(&it, w->text, w->len, keep_all);
+    while (from < w->len) {
+        size_t end = lbk_next(&it);
+        rc_frag piece = *w;
+        piece.text = w->text + from;
+        piece.len = end - from;
+        acc += styled_advance(cr, &piece);
+        double shown = acc + ((end < w->len && lbk_soft_hyphen(w->text, end)) ? measure_slice(cr, "-", 1) : 0.0);
+        if (from == 0) best_w = acc;
+        if (shown <= budget) { best = end; best_w = acc; }
+        else if (from == 0 && force) { best = end; break; }
+        if (acc > budget) break;
+        from = end;
+    }
+    *width = best_w;
+    return best;
+}
+
+/* Cuts the word that ends the open line at the last wrap opportunity inside its first fragment: what
+ * goes before it stays, the rest becomes a fragment of its own at the returned index. */
+static size_t split_tail(cairo_t *cr, rc_layout *L, size_t c, int keep_all) {
+    size_t cut = (L->frags[c].repl == NULL) ? lbk_last(L->frags[c].text, L->frags[c].len, keep_all) : 0;
+    if (cut == 0 || rc_add_frag(L) == NULL) return c;
+    memmove(&L->frags[c + 1], &L->frags[c], (L->nfrag - 1 - c) * sizeof L->frags[0]);
+    rc_frag *a = &L->frags[c], *b = &L->frags[c + 1];
+    cairo_save(cr);
+    content_font_ex(cr, a->font_size, a->bold, a->italic, a->family, a->webfont, a->localfont);
+    a->len = cut;
+    a->width = styled_advance(cr, a);
+    cairo_restore(cr);
+    b->text += cut;
+    b->len -= cut;
+    b->x += a->width;
+    b->width -= a->width;
+    return c + 1;
+}
+
+/* Emits the piece of a word a wrap opportunity ends and breaks the line after it. */
+static void flow_piece(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th, cairo_font_extents_t *fe,
+                       const char *text, size_t len, double adv, double size, int bold, int italic,
+                       int underline, int strike, int overline, ui_rgb color, const char *href,
+                       dom_node_id node_id, int block_id, const rc_ext *x) {
+    rc_frag f = (rc_frag){ 0 };
+    f.text = text; f.len = len;
+    f.transform = x->transform; f.letter_spacing = x->letter_spacing;
+    ibx_advance(L, s, adv);
+    flow_emit_frag(L, s, fe, text, len, styled_advance(cr, &f), size, bold, italic, underline, strike,
+                   overline, color, href, node_id, block_id, x);
+    if (lbk_soft_hyphen(text, len))
+        flow_emit_frag(L, s, fe, "-", 1, measure_slice(cr, "-", 1), size, bold, italic, underline, strike,
+                       overline, color, href, node_id, block_id, x);
+    break_line(L, s, th);
+}
+
+/* Bytes above which a word is measured piece by piece: a Chinese paragraph is one word, and measuring
+ * all of it for each of its lines is quadratic. */
+#define FLOW_WHOLE_MAX 96
+
+static int tab_columns(const rc_ext *x) {
+    int n = (x->tab_size > 0) ? x->tab_size : 8;
+    return n > 32 ? 32 : n;                /* anti-DoS: cap a hostile tab-size */
+}
+
+/* Columns the character c takes: a tab reaches the next stop (CSS Text 3 4.2), counted from the
+ * start of the run. *col moves with it. */
+static size_t shown_bytes(char c, int tab_n, size_t *col) {
+    size_t n = 1;
+    if (c == '\t') n = (size_t)tab_n - *col % (size_t)tab_n;
+    if (c == '\n') *col = 0;
+    else if (((unsigned char)c & 0xC0u) != 0x80u) *col += n;
+    return n;
+}
+
+/* The fragments from `first` on that show the tab-expanded copy of text remember which bytes of text
+ * they are: a selection speaks of the document. */
+static void map_tab_frags(rc_layout *L, size_t first, size_t bufs, const char *text, int tab_n) {
+    if (L->n_text_bufs == bufs) return;
+    const char *buf = L->text_bufs[L->n_text_bufs - 1];
+    size_t end = strlen(buf), shown = 0;
+    for (size_t k = first; k < L->nfrag; ++k) {
+        rc_frag *f = &L->frags[k];
+        if ((uintptr_t)f->text < (uintptr_t)buf || (uintptr_t)f->text > (uintptr_t)buf + end) continue;
+        size_t from = (size_t)(f->text - buf), to = from + f->len;
+        const char *p = text, *at = NULL;
+        size_t col = 0;
+        for (shown = 0; *p != '\0' && shown < to; ++p) {
+            shown += shown_bytes(*p, tab_n, &col);
+            if (at == NULL && shown > from) at = p;
+        }
+        f->src = at != NULL ? at : p;
+        f->src_len = (size_t)(p - f->src);
+    }
+}
+
 static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,
                       const char *text, double size, int bold, int italic, int underline,
                       int strike, int overline,
@@ -71,10 +199,9 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
      * so the rc_frag.text slice into it stays valid past this function. */
     const char *src = text;
     size_t src_len = strlen(text);
-    if (s->white_space == CSS_WS_PRE || s->white_space == CSS_WS_PRE_WRAP ||
-        s->white_space == CSS_WS_PRE_LINE) {
-        int tab_n = (x->tab_size > 0) ? x->tab_size : 8;
-        if (tab_n > 32) tab_n = 32;            /* anti-DoS: cap a hostile tab-size */
+    if ((s->white_space == CSS_WS_PRE || s->white_space == CSS_WS_PRE_WRAP ||
+         s->white_space == CSS_WS_PRE_LINE) && memchr(text, '\t', src_len) != NULL) {
+        int tab_n = tab_columns(x);
 
         /* Heap-allocate the expanded text: the slice (f->text) must stay
          * valid past this function, and the rc_frag.text pointer is "not
@@ -85,14 +212,11 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
         if (need < src_len + 1) need = src_len + 1;  /* overflow guard */
         char *expanded = (char *)malloc(need);
         if (expanded == NULL) return;
-        size_t o = 0;
+        size_t o = 0, col = 0;
         for (size_t j = 0; j < src_len; ++j) {
-            if (text[j] == '\t') {
-                for (int k = 0; k < tab_n && o + 1 < need; ++k)
-                    expanded[o++] = ' ';
-            } else {
-                expanded[o++] = text[j];
-            }
+            size_t cells = shown_bytes(text[j], tab_n, &col);
+            for (size_t k = 0; k < cells && o + 1 < need; ++k)
+                expanded[o++] = text[j] == '\t' ? ' ' : text[j];
         }
         expanded[o] = '\0';
         if (L->n_text_bufs == L->cap_text_bufs) {
@@ -110,6 +234,7 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
     content_font_ex(cr, size, bold, italic, x->family, x->webfont, x->localfont);
     cairo_font_extents_t fe;
     cairo_font_extents(cr, &fe);
+    s->probe_h = fe.height;
     double space_w = measure_slice(cr, " ", 1) + x->word_spacing;
     if (space_w < 0.0) space_w = 0.0;
 
@@ -154,19 +279,55 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
         if (separate && first_word) separate = s->prev_ended_ws || (starts_ws && !atom_starts(L, s));
         /* Glued to the previous run's last word (`<a>Champiñón</a>,`): no break between them. */
         int glued = line_has_frag && !is_pre && first_word && !separate;
-        double adv = separate ? space_w : 0.0;
+        if (glued && L->nfrag > s->line_first) {
+            const rc_frag *pf = &L->frags[L->nfrag - 1];
+            if (pf->repl != NULL || lbk_between(pf->text, pf->len, src + ws, wl, s->keep_all)) glued = 0;
+        }
+        int parted = line_has_frag && !is_pre && first_word && !separate && !glued;
+        int may_break = (parted && !s->nowrap) ||
+                        (separate && (first_word ? s->prev_ws_wraps || (starts_ws && !s->nowrap) : !s->nowrap));
+        if (may_break) s->break_frag = L->nfrag;
+        /* The space is a glyph of the run that wrote it. */
+        double adv = !separate ? 0.0 : (first_word && s->prev_ended_ws) ? s->prev_space_w : space_w;
         first_word = 0;
 
         rc_frag probe = (rc_frag){ 0 };
         probe.text = src + ws; probe.len = wl;
         probe.transform = xform; probe.letter_spacing = x->letter_spacing;
-        double ww = smallcaps
+        /* A word may wrap inside itself (CJK text, hyphens, slashes). */
+        int wraps_in = !s->nowrap && !smallcaps && s->break_words != 1 && L->cr != NULL;
+        double ww = 0.0;
+        size_t cut = 0;
+        if (wraps_in && wl > FLOW_WHOLE_MAX) {
+            cut = fit_piece(cr, &probe, line_limit(s, content_w) - s->pen_x - adv, 0, s->keep_all, &ww);
+        } else ww = smallcaps
             ? flow_smallcaps_word(cr, NULL, NULL, &fe, src + ws, wl, size, bold, italic,
                                   underline, strike, overline, color, href, node_id,
                                   block_id, x)
             : styled_advance(cr, &probe);
 
-        if (line_has_frag && !s->nowrap && s->pen_x + adv + ww > line_limit(s, content_w)) {
+        /* A `nowrap` word that does not fit takes down the ones it cannot part from. */
+        int held = s->nowrap && !may_break;
+        int can_break = !held || (s->ibx_open == 0 && s->break_frag > s->line_first
+                                  && s->break_frag < L->nfrag
+                                  && L->nfrag - s->break_frag <= RC_GLUE_TAIL_MAX);
+        if (glued && line_is_one_word(L, s, content_w)) can_break = 0;
+        size_t rest = i;
+        while (rest < n && src[rest] == ' ') ++rest;
+        double tail_w = (rest == n) ? closing_side(s, block_id) : 0.0;
+        double over = s->pen_x + adv + ww + tail_w - line_limit(s, content_w);
+        if (wraps_in && over > 0.0 && cut == 0 && wl <= FLOW_WHOLE_MAX) {
+            double pw;
+            cut = fit_piece(cr, &probe, line_limit(s, content_w) - s->pen_x - adv, 0, s->keep_all, &pw);
+            if (cut == wl) cut = 0;        /* the sum of its pieces rounds under the budget */
+        }
+        if (cut > 0 && cut < wl) {
+            flow_piece(cr, L, s, th, &fe, src + ws, cut, adv, size, bold, italic, underline, strike, overline,
+                       color, href, node_id, block_id, x);
+            i = ws + cut;
+            continue;
+        }
+        if (line_has_frag && can_break && over > (tail_w > 0.0 ? 0.01 : 0.0)) {
             /* Greedy (word-break:break-all, mode 1) splits the word into the space
              * left on THIS line. Last-resort (overflow-wrap:break-word, mode 2) does
              * not: it wraps the whole word to the next line (the else branch) and only
@@ -191,8 +352,7 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
                     flow_emit_frag(L, s, &fe, src + ws, p - ws, acc, size, bold, italic,
                                    underline, strike, overline, color, href, node_id,
                                    block_id, x);
-                flush_line(L, s, th);
-                open_line(L, s);
+                break_line(L, s, th);
                 size_t rem_start = p;
                 while (rem_start < ws + wl) {
                     size_t chunk_start = rem_start;
@@ -209,7 +369,7 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
                     flow_emit_frag(L, s, &fe, src + chunk_start, rem_start - chunk_start,
                                    chunk_w, size, bold, italic, underline, strike,
                                    overline, color, href, node_id, block_id, x);
-                    if (rem_start < ws + wl) { flush_line(L, s, th); open_line(L, s); }
+                    if (rem_start < ws + wl) break_line(L, s, th);
                 }
                 continue;
             } else {
@@ -220,19 +380,18 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
                  * (es.wikipedia: "Reino Champiñón" / ", donde reside"). */
                 rc_frag tail[RC_GLUE_TAIL_MAX];
                 size_t ntail = 0;
-                if (glued && s->ibx_open == 0 && L->nfrag > s->line_first) {
-                    size_t c = L->nfrag - 1;
-                    while (c > s->line_first &&
-                           fabs(L->frags[c - 1].x + L->frags[c - 1].width - L->frags[c].x) < 0.01)
-                        --c;
+                double gap = 0.0;
+                if ((glued || held) && s->ibx_open == 0 && L->nfrag > s->line_first) {
+                    size_t c = held ? s->break_frag : tail_word_start(L, s);
+                    if (held) gap = adv;
+                    else c = split_tail(cr, L, c, s->keep_all);
                     if (c > s->line_first && L->nfrag - c <= RC_GLUE_TAIL_MAX) {
                         ntail = L->nfrag - c;
                         memcpy(tail, &L->frags[c], ntail * sizeof tail[0]);
                         L->nfrag = c;
                     }
                 }
-                flush_line(L, s, th);
-                open_line(L, s);
+                break_line(L, s, th);
                 adv = 0.0;
                 line_has_frag = 0;
                 if (ntail > 0) {
@@ -245,8 +404,23 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
                     }
                     s->pen_x = start + (tail[ntail - 1].x + tail[ntail - 1].width - x0);
                     line_has_frag = 1;
+                    adv = gap;
                 }
             }
+        }
+
+        if (wraps_in && s->pen_x + adv + ww > line_limit(s, content_w)) {
+            /* On the line it was given: the pieces that fit, or its first one when nothing can part it. */
+            double pw;
+            cut = fit_piece(cr, &probe, line_limit(s, content_w) - s->pen_x - adv, s->break_words == 0,
+                            s->keep_all, &pw);
+            if (cut > 0 && cut < wl) {
+                flow_piece(cr, L, s, th, &fe, src + ws, cut, adv, size, bold, italic, underline, strike, overline,
+                           color, href, node_id, block_id, x);
+                i = ws + cut;
+                continue;
+            }
+            if (wl > FLOW_WHOLE_MAX) ww = styled_advance(cr, &probe);
         }
 
         if (s->nowrap && s->text_overflow == CSS_TO_ELLIPSIS &&
@@ -276,7 +450,8 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
             return;
         }
 
-        if (s->break_words && !line_has_frag && ww > line_limit(s, content_w) && content_w > 0.0) {
+        int breaks = s->break_words == 2 ? content_w > FLEX_MIN_MEASURE_W : s->break_words != 0;
+        if (breaks && !line_has_frag && ww > line_limit(s, content_w) && content_w > 0.0) {
             ibx_advance(L, s, adv);
             size_t p = ws;
             while (p < ws + wl) {
@@ -294,7 +469,7 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
                 flow_emit_frag(L, s, &fe, src + chunk_start, p - chunk_start, chunk_w,
                                size, bold, italic, underline, strike, overline, color,
                                href, node_id, block_id, x);
-                if (p < ws + wl) { flush_line(L, s, th); open_line(L, s); }
+                if (p < ws + wl) break_line(L, s, th);
             }
             continue;
         }
@@ -311,6 +486,7 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
     /* Hand the trailing-whitespace half of the collapse rule to the next run. A run
      * that emitted nothing (all whitespace) still passes its whitespace along, which
      * is what makes `<b>a</b> <i>b</i>` separate through the blank text node. */
+    s->prev_ws_wraps = ends_ws && (!s->nowrap || (first_word && s->prev_ws_wraps));
     s->prev_ended_ws = ends_ws;
     s->prev_space_w = space_w;
 }
@@ -384,15 +560,17 @@ int svg_pct_height(const rd_doc *doc, const rd_block *b) {
 }
 
 /* The size an inline <svg> takes in a column of avail_w px: a percentage width IS the used
- * width (CSS 2.1 10.3.2) and leaves a declared height alone; any other one is only kept from
- * spilling out of its column. */
+ * width (CSS 2.1 10.3.2) and leaves a declared height alone; one declared in px spills out of a
+ * narrower column unless its max-width says otherwise; any other one is kept inside. */
 static void svg_display_size(const rd_block *b, double avail_w, double *out_w, double *out_h) {
     svg_intrinsic_size(b, out_w, out_h);
     if (avail_w <= 0.0 || *out_w <= 0.0) return;
     double used = (b->box_w_pct > 0) ? avail_w * (double)b->box_w_pct / 1000.0 : *out_w;
     if (b->box_w_pct <= 0) {
-        if (used <= avail_w) return;
-        used = avail_w;
+        double cap = avail_w;
+        if (b->video_w > 0) cap = bx_width_cap(b->box_mw, b->box_mw_pct, avail_w);
+        if (cap <= 0.0 || used <= cap) return;
+        used = cap;
     }
     if (b->box_w_pct <= 0 || b->video_h <= 0) *out_h *= used / *out_w;
     *out_w = used;
@@ -401,12 +579,12 @@ static void svg_display_size(const rd_block *b, double avail_w, double *out_w, d
 /* A native form control (no author box of its own -- one with a box goes through the
  * box engine) is an inline-level atom of its line, like an <img> (HTML Rendering
  * 15.5: input/button/select are inline-block). Invisible and structural controls
- * (hidden, legend, the submit proxy of a <button>) never are. */
+ * (hidden, the submit proxy of a <button>) never are. */
 static int input_inline_eligible(const rd_block *b) {
     if (b->kind != RD_INPUT || b->own_box_id >= 0) return 0;
     if (rd_input_invisible(b->input_type)) return 0;
     switch (b->input_type) {
-        case PV_IN_LEGEND: case PV_IN_SUBMIT_BOX: case PV_IN_PROGRESS:
+        case PV_IN_SUBMIT_BOX: case PV_IN_PROGRESS:
         case PV_IN_METER: case PV_IN_RANGE:
             return 0;
         default:
@@ -420,7 +598,14 @@ static int bare_tick(const rd_block *b) {
            (b->text == NULL || b->text[0] == '\0');
 }
 
-static double control_height(const rd_block *b, const cairo_font_extents_t *fe, double pad_y) {
+static double control_height(const rd_doc *doc, const rd_block *b, const cairo_font_extents_t *fe, double pad_y) {
+    if (b->input_type == PV_IN_COLOR) {      /* the swatch fills the content box */
+        const pv_box_def *d = (b->own_box_id >= 0) ? rd_box_at(doc, (size_t)b->own_box_id) : NULL;
+        if (d == NULL || d->box_h <= 0) return UI_COLOR_H;
+        double h = d->box_h - box_edge_px(d->bord_tw) - box_edge_px(d->bord_bw) - box_pad_px(d->pad_t, 0, 0.0)
+                   - box_pad_px(d->pad_b, 0, 0.0);
+        return (h > 2.0) ? h : 2.0;
+    }
     return bare_tick(b) ? UI_TICK_SIZE : field_text_height(b, fe->ascent + fe->descent) + 2.0 * pad_y;
 }
 
@@ -437,7 +622,7 @@ static int input_inline_size(cairo_t *cr, const browser_window *w, const ui_them
     *out_w = wv;
     double ppx, ppy;
     control_pad(w, b, &ppx, &ppy);
-    *out_h = control_height(b, &fe, ppy);
+    *out_h = control_height(w->doc, b, &fe, ppy);
     return 1;
 }
 
@@ -552,15 +737,20 @@ size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end) {
 int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,
                                  const browser_window *w, const rd_block *b,
                                  double content_w) {
-    double avail = content_w - s->indent_px;
+    /* The line runs to the right edge of the box open now, whose content width is what a percentage
+     * and the fit measure against (CSS 2.1 10.3.2). */
+    double cb_l = s->indent_px, cb_w = content_w - s->indent_px;
+    if (s->box_depth > 0) rc_box_context(s, content_w, &cb_l, &cb_w);
+    double avail = cb_l + cb_w - s->indent_px;
     if (avail < 1.0) avail = 1.0;
+    if (cb_w < 1.0) cb_w = 1.0;
     double rw, rh;
     /* An image atom occupies its MARGIN box: the picture plus its own margin,
      * border and padding (replaced_edges; a % edge resolves against nothing
      * inline, here and at paint alike). */
     repl_edges ed = (b->kind != RD_INPUT) ? replaced_edges(w->doc, b, 0.0)
                                           : replaced_edges(NULL, b, 0.0);
-    double avail_in = repl_avail(w->doc, b, &ed, avail, s->flexed_repl == b);
+    double avail_in = repl_avail(w->doc, b, &ed, cb_w, s->flexed_repl == b || repl_is_oof_root(w->doc, b));
     if (!replaced_inline_size(cr, w, th, b, avail_in, &rw, &rh)) return 0;
     rw += repl_edges_x(&ed);
     rh += repl_edges_y(&ed);
@@ -706,7 +896,7 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
         cairo_font_extents(cr, &fe);
         double ppx, ppy;
         control_pad(w, b, &ppx, &ppy);
-        double h = control_height(b, &fe, ppy);
+        double h = control_height(w->doc, b, &fe, ppy);
         double top = s->cur_top + s->pending_gap;
         s->pending_gap = 0;
         rc_row *r = rc_add_row(L);
@@ -719,13 +909,14 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
         s->cur_top = top + h;
         return 1;
     }
+    int resolved = s->flexed_repl == b || repl_is_oof_root(doc, b);   /* its % width is the column's already */
     if (b->kind == RD_SVG) {
         double sw, sh;
         repl_edges ed = replaced_edges(doc, b, content_w);
         double avail = content_w - repl_edges_x(&ed);
         rd_block sized = *b;   /* a percentage height resolved against the box it lays out in */
         if (PV_SVG_H_IS_PCT(b->video_h)) sized.video_h = svg_pct_height(doc, b);
-        svg_display_size(&sized, repl_avail(doc, b, &ed, content_w, s->flexed_repl == b), &sw, &sh);
+        svg_display_size(&sized, repl_avail(doc, b, &ed, content_w, resolved), &sw, &sh);
         double top = s->cur_top + s->pending_gap;
         s->pending_gap = 0;
         rc_row *r = rc_add_row(L);
@@ -748,7 +939,7 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
         cairo_font_extents(cr, &fe);
         double dw, dh;
         repl_edges ed = replaced_edges(doc, b, content_w);
-        double box_w = repl_avail(doc, b, &ed, content_w, s->flexed_repl == b);
+        double box_w = repl_avail(doc, b, &ed, content_w, resolved);
         /* A decoded image sizes the row to its blit; an unavailable image with a
          * declared intrinsic size reserves that box (broken-image parity); one sized
          * only by CSS -- a definite width plus an aspect-ratio, which is how every
@@ -771,7 +962,7 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
         s->pending_gap = 0;
         rc_row *r = rc_add_row(L);
         if (r != NULL) {
-            r->flexed = (s->flexed_repl == b);
+            r->flexed = resolved;
             r->kind = RC_IMAGE; r->top = top; r->height = h; r->ascent = fe.ascent;
             r->first = 0; r->count = 0; r->banner = 0; r->bg_rgb = -1; r->x_off = 0.0;
             r->align = 0; r->blk = b; r->hidden = pv_content_hidden(s->hidden_from != 0, b->visibility);
@@ -800,6 +991,22 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
     return 0;
 }
 
+/* The strut of the line a lone inline picture sits on (CSS 2.1 10.8.1): how far its block's font and
+ * line-height reach above and below the baseline the picture stands on. */
+static int lone_strut(cairo_t *cr, const ui_theme *th, const rd_block *b, double *above, double *below) {
+    if (cr == NULL || !b->img_strut || b->valign != 0) return 0;
+    double size = th->body_font;
+    if (b->font_scale > 0) size = size * (double)b->font_scale / CSS_FONT_ONE;
+    content_font_ex(cr, size, 0, 0, b->font_family, b->fontface, tsh_local_handle(b->font_list));
+    cairo_font_extents_t fe;
+    cairo_font_extents(cr, &fe);
+    double lead = (b->line_scale > 0) ? (bx_line_height_px(b->line_scale, size) - fe.ascent - fe.descent) / 2.0 : 0.0;
+    *above = fe.ascent + lead;
+    *below = fe.descent + lead;
+    if (*below < 0.0) *below = 0.0;
+    return 1;
+}
+
 /* Lays a replaced element out as a row of its own. Inside an open box it is sized against
  * that box's content width (an img{width:100%} in a card is the card's width) and placed at
  * its content edge, exactly as text rows are through s->indent_px; with no open box both are
@@ -811,6 +1018,12 @@ int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
     if (s->box_depth > 0) rc_box_context(s, content_w, &left, &width);
     size_t before = L->nrow;
     if (!emit_replaced_row_at(cr, w, L, s, th, b, width, doc)) return 0;
+    double above, below;
+    if (L->nrow > before && lone_strut(cr, th, b, &above, &below)) {
+        rc_row *r = &L->rows[L->nrow - 1];
+        if (above > r->height) { r->top += above - r->height; s->cur_top += above - r->height; }
+        s->cur_top += below;
+    }
     if (L->nrow > before) L->rows[L->nrow - 1].x_off += left;
     return 1;
 }
@@ -833,6 +1046,32 @@ void block_text_style(const browser_window *w, const ui_theme *th, const rd_bloc
         double base = b->font_abs ? th->body_font : *size;
         *size = base * (double)b->font_scale / CSS_FONT_ONE;
     }
+}
+
+/* The marker of an outside list item: a fragment ending where the item's first line starts, that the inline
+ * boxes open there do not hold. Returns the bytes of b->text it took. */
+static size_t hang_marker(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th, const rd_block *b, double size,
+                          int bold, int italic, ui_rgb color, const rc_ext *x) {
+    size_t ml = b->marker_len > 0 ? (size_t)b->marker_len : 0;
+    if (ml == 0 || cr == NULL || strlen(b->text) < ml) return 0;
+    if (b->marker_rgb >= 0) color = rgb_from_packed(b->marker_rgb);
+    else if (b->kind == RD_LINK) color = th->text;
+    content_font_ex(cr, size, bold, italic, x->family, x->webfont, x->localfont);
+    cairo_font_extents_t fe;
+    cairo_font_extents(cr, &fe);
+    double mw = measure_slice(cr, b->text, ml);
+    open_line(L, s);
+    double pen = s->pen_x;
+    s->pen_x -= mw;
+    int bg = s->bg_rgb;
+    if (s->bg_inline) s->bg_rgb = -1;
+    for (int o = 0; o < s->n_ibx; ++o) if (s->ibx[o].frag0 == L->nfrag) ++s->ibx[o].frag0;
+    flow_emit_frag(L, s, &fe, b->text, ml, mw, size, bold, italic, 0, 0, 0, color, NULL,
+                   b->node_id, b->block_id, x);
+    s->bg_rgb = bg;
+    s->pen_x = pen;
+    s->prev_ended_ws = 0;
+    return ml;
 }
 
 void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
@@ -910,7 +1149,10 @@ void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
 
     s->nowrap = (b->white_space == CSS_WS_NOWRAP || b->white_space == CSS_WS_PRE);
     s->break_words = (b->word_break == CSS_WB_BREAK)      ? 1 :   /* break-all: greedy */
-                     (b->word_break == CSS_WB_BREAK_WORD) ? 2 : 0;/* break-word: last resort */
+                     (b->word_break == CSS_WB_BREAK_WORD) ? 2 :   /* break-word: last resort */
+                     (b->word_break == CSS_WB_ANYWHERE)   ? 3 : 0;/* the same, min-content too */
+    s->keep_all = (b->word_break == CSS_WB_KEEP_ALL);
+    if (s->nowrap) s->break_words = 0;                            /* no wrapping at all (Text 3 5.5) */
     s->text_overflow = b->text_overflow;
     s->white_space = b->white_space;  /* 2026-07-10: page_view fills the pre UA default (CSS_WS_PRE) upstream */
     s->tab_size = b->tab_size;        /* 0 -> 8 at expand time */
@@ -937,8 +1179,11 @@ void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
         flush_line(L, s, th);
         s->banner = 0;
     } else {
-        flow_text(cr, L, s, th, b->text, size, bold, italic, underline, strike, overline,
+        size_t ml = hang_marker(cr, L, s, th, b, size, bold, italic, color, &x);
+        size_t frag0 = L->nfrag, bufs0 = L->n_text_bufs;
+        flow_text(cr, L, s, th, b->text + ml, size, bold, italic, underline, strike, overline,
                   color, content_w, href, b->node_id, b->block_id, &x);
+        map_tab_frags(L, frag0, bufs0, b->text + ml, tab_columns(&x));
     }
     s->nowrap = 0;
     s->break_words = 0;

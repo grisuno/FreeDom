@@ -20,6 +20,7 @@
 #include <cmocka.h>
 
 #include "text_shape.h"
+#include <fontconfig/fontconfig.h>
 #include "css.h"
 #include "webfont.h"
 
@@ -274,6 +275,51 @@ static void test_webfont_variable_weight(void **state) {
     free(bytes);
 }
 
+static double ink_sum(const tsh_font *f, double px) {
+    cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_A8, 256, 64);
+    cairo_t *cr = cairo_create(s);
+    (void)tsh_draw(cr, f, px, 4.0, 48.0, "ABCD", 4);
+    cairo_destroy(cr);
+    cairo_surface_flush(s);
+    const unsigned char *d = cairo_image_surface_get_data(s);
+    int stride = cairo_image_surface_get_stride(s);
+    double sum = 0.0;
+    for (int y = 0; y < 64; ++y) for (int x = 0; x < 256; ++x) sum += d[y * stride + x];
+    cairo_surface_destroy(s);
+    return sum;
+}
+
+/* A family with one regular face serves its bold and italic runs from it, emboldened and slanted
+ * (spec/text_shape.md): never from another family. */
+static void test_webfont_synthesized_styles(void **state) {
+    (void)state;
+    size_t nbytes = 0;
+    unsigned char *bytes = read_host_font("tests/fonts/dejavu-subset.woff2", &nbytes);
+    assert_non_null(bytes);
+    if (!tsh_ready()) { free(bytes); return; }
+    assert_int_equal(tsh_webfont_register("OneFace", bytes, nbytes, 0, 0), 0);
+    unsigned h = wf_name_hash("OneFace", 7);
+    tsh_font reg = { .family = CSS_FF_SERIF, .wfh = h }, bold = reg, ital = reg;
+    bold.bold = 1;
+    ital.italic = 1;
+    cairo_glyph_t gr[16], gb[16];
+    size_t nr = 0, nb = 0;
+    double ar = 0.0, ab = 0.0;
+    assert_int_equal(tsh_shape(&reg, 48.0, "ABCD", 4, gr, 16, &nr, &ar), TSH_OK);
+    assert_int_equal(tsh_shape(&bold, 48.0, "ABCD", 4, gb, 16, &nb, &ab), TSH_OK);
+    assert_int_equal((int)nr, (int)nb);
+    for (size_t i = 0; i < nr; ++i) assert_int_equal((int)gr[i].index, (int)gb[i].index);
+    ar = tsh_measure(&reg, 48.0, "ABCD", 4);
+    ab = tsh_measure(&bold, 48.0, "ABCD", 4);
+    assert_true(fabs(ab - ar - 4.0) < 0.01);   /* a 48th of the size per glyph */
+    assert_true(fabs(tsh_measure(&ital, 48.0, "ABCD", 4) - ar) < 0.01);
+    double plain = ink_sum(&reg, 48.0);
+    assert_true(ink_sum(&bold, 48.0) > plain * 1.05);
+    assert_true(fabs(ink_sum(&ital, 48.0) - plain) < plain * 0.03);
+    tsh_webfont_clear();
+    free(bytes);
+}
+
 /* Automatic optical sizing (spec/webfont.md): an `opsz` axis follows the font size.
  * The fixture's advances grow with the axis, so advance per px grows with the size;
  * a face shaped at a fixed axis position would scale linearly. Painting takes the
@@ -516,6 +562,60 @@ static void test_segment_runs(void **state) {
     assert_int_equal(tsh_segment(NULL, 3, fake_cover, NULL, r, 8), -1);
 }
 
+/* Face 1 for what asks for its emoji form, 0 for the rest. */
+static int emoji_cover(unsigned cp, void *ctx) {
+    (void)ctx;
+    return (cp & TSH_COVER_EMOJI) != 0;
+}
+
+static void test_segment_emoji(void **state) {
+    (void)state;
+    static const struct { const char *t; int n; int face[3]; } k[] = {
+        { "a\u2705", 2, { 0, 1 } },                  /* emoji by default */
+        { "a\u2705\ufe0e", 1, { 0 } },               /* asked for as text */
+        { "a\u26a0", 1, { 0 } },                     /* text by default */
+        { "a\u26a0\ufe0f" "b", 3, { 0, 1, 0 } },    /* asked for as emoji */
+        { "1\ufe0f\u20e3" "2", 2, { 1, 0 } },        /* keycap */
+        { "\U0001F469\u200d\u2695", 1, { 1 } },      /* a joined sequence is one glyph */
+        { "a\u200d\u2695", 1, { 0 } },
+        { "\U0001F1E6\U0001F1F7", 1, { 1 } },        /* flag */
+        { "\U0001F44D\U0001F3FD", 1, { 1 } },        /* skin tone */
+        { "#1 \u2192 \u00a9", 1, { 0 } },
+    };
+    for (size_t i = 0; i < sizeof k / sizeof k[0]; ++i) {
+        tsh_run r[8];
+        int n = tsh_segment(k[i].t, strlen(k[i].t), emoji_cover, NULL, r, 8);
+        if (n != k[i].n) fail_msg("case %zu: %d runs", i, n);
+        for (int j = 0; j < n; ++j)
+            if (r[j].face != k[i].face[j]) fail_msg("case %zu run %d: face %d", i, j, r[j].face);
+    }
+}
+
+/* Real fontconfig: a check mark that DejaVu also has in black is painted in colour. */
+static void test_emoji_in_colour(void **state) {
+    (void)state;
+    FcPattern *p = FcNameParse((const FcChar8 *)":color=true:charset=2705");
+    FcFontSet *fs = FcFontList(NULL, p, NULL);
+    int have = fs != NULL && fs->nfont > 0;
+    if (fs != NULL) FcFontSetDestroy(fs);
+    FcPatternDestroy(p);
+    if (!have) return;
+    static const struct { const char *t; int colour; } k[] = { { "\u2705", 1 }, { "\u2705\ufe0e", 0 } };
+    for (size_t i = 0; i < 2; ++i) {
+        cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 40, 40);
+        cairo_t *cr = cairo_create(s);
+        tsh_font f = { .family = CSS_FF_SANS };
+        assert_int_equal(tsh_draw(cr, &f, 30.0, 2.0, 32.0, k[i].t, strlen(k[i].t)), TSH_OK);
+        cairo_surface_flush(s);
+        const unsigned char *px = cairo_image_surface_get_data(s);
+        int colour = 0;
+        for (int q = 0; q < 40 * 40; ++q) colour |= px[q * 4 + 1] > px[q * 4 + 2] + 40;
+        assert_int_equal(colour, k[i].colour);
+        cairo_destroy(cr);
+        cairo_surface_destroy(s);
+    }
+}
+
 /* Real fontconfig: text the bucket face cannot cover still measures as real glyphs
  * (a fallback face drew it), not as the zero/notdef advance. Skipped on a host
  * without a CJK-capable font. */
@@ -573,6 +673,44 @@ static long web_ink(const char *family, double px) {
     return ink;
 }
 
+/* A document painted beside the page has a table of its own (spec/ext_pages.md 7). */
+static void test_websets_do_not_mix(void **state) {
+    (void)state;
+    size_t n = 0;
+    unsigned char *b = read_host_font("tests/fonts/dejavu-subset.woff2", &n);
+    assert_non_null(b);
+    if (!tsh_ready()) { free(b); return; }
+    tsh_font f;
+    memset(&f, 0, sizeof f);
+    f.wfh = wf_name_hash("SetFace", 7);
+    cairo_font_face_t *plain = tsh_face(&f);
+    assert_int_equal(tsh_webfont_register("SetFace", b, n, 0, 0), 0);
+    cairo_font_face_t *mine = tsh_face(&f);
+    unsigned g = tsh_face_generation();
+    assert_ptr_not_equal(mine, plain);
+
+    tsh_webset *s = tsh_webset_new();
+    assert_non_null(s);
+    tsh_webset *was = tsh_webset_use(s);
+    assert_int_not_equal(tsh_face_generation(), g);
+    assert_ptr_equal(tsh_face(&f), plain);                /* not registered here */
+    assert_int_equal(tsh_webfont_register("SetFace", b, n, 0, 0), 0);
+    assert_ptr_not_equal(tsh_face(&f), mine);
+    assert_true(tsh_measure(&f, 20.0, "abc", 3) > 0.0);
+    tsh_webfont_clear();
+    assert_ptr_equal(tsh_webset_use(was), s);
+
+    assert_int_equal(tsh_face_generation(), g);           /* the page's layout still holds */
+    assert_ptr_equal(tsh_face(&f), mine);
+    assert_true(tsh_measure(&f, 20.0, "abc", 3) > 0.0);
+    tsh_webset_use(s);
+    tsh_webset_free(s);                                   /* in use: the default takes over */
+    assert_ptr_equal(tsh_face(&f), mine);
+    tsh_webset_free(NULL);
+    tsh_webfont_clear();
+    free(b);
+}
+
 static void test_reregistered_faces_still_draw(void **state) {
     (void)state;
     static const char *F[2] = { "tests/fonts/dejavu-subset.woff2", "tests/fonts/robotoslab-wght-subset.woff2" };
@@ -611,6 +749,7 @@ int main(void) {
         cmocka_unit_test(test_webfont_register_find_clear),
         cmocka_unit_test(test_webfont_woff2_container),
         cmocka_unit_test(test_webfont_variable_weight),
+        cmocka_unit_test(test_webfont_synthesized_styles),
         cmocka_unit_test(test_webfont_optical_size),
         cmocka_unit_test(test_webfont_woff_container),
         cmocka_unit_test(test_generic_keywords),
@@ -619,7 +758,10 @@ int main(void) {
         cmocka_unit_test(test_local_handle_real_fontconfig),
         cmocka_unit_test(test_local_handle_exact_full_name),
         cmocka_unit_test(test_segment_runs),
+        cmocka_unit_test(test_segment_emoji),
+        cmocka_unit_test(test_emoji_in_colour),
         cmocka_unit_test(test_measure_uses_fallback_face),
+        cmocka_unit_test(test_websets_do_not_mix),
         cmocka_unit_test(test_reregistered_faces_still_draw),
     };
     return cmocka_run_group_tests(tests, NULL, teardown);

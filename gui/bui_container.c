@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "bui_shared.h"
+#include "grid_tracks.h"
 
 
 /* Lays out container `cid` over the runs [start, end). The parameters come from the
@@ -70,7 +71,13 @@ double item_segments_basis(cairo_t *cr, const browser_window *w,
                                   size_t b0, size_t b1, int cid, int item_box,
                                   int outer_box, double content_w, int depth, int cyclic) {
     double best = 0.0, line = 0.0;   /* line: consecutive inline-level atoms share it */
+    int own = (item_box >= 0) ? item_box : outer_box;
+    int flow = (own >= 0) ? bt_oof_anchor(doc->boxes, rd_box_count(doc), own) : -1;
     for (size_t k = b0; k < b1; ) {
+        /* What hangs from the item out of its flow (a notification dot's ::after) sizes no segment. */
+        const rd_block *kb = rd_at(doc, k);
+        if (own >= 0 && block_leaves_flow(doc, kb) &&
+            bt_oof_anchor(doc->boxes, rd_box_count(doc), kb->block_id) != flow) { ++k; continue; }
         int sc = -1;
         size_t se = item_segment_end(doc, k, b1, cid, &sc);
         if (se <= k) se = k + 1;
@@ -78,8 +85,7 @@ double item_segments_basis(cairo_t *cr, const browser_window *w,
             ? nested_wrap_outer(doc, sc, item_box, outer_box,
                                 nested_cont_basis(cr, w, th, doc, k, se, sc, content_w,
                                                   depth, cyclic))
-            : measure_item_w_ex(cr, w, th, doc, k, se, FLEX_MEASURE_W, item_box)
-              + item_inner_inset_max(doc, k, se, item_box);
+            : measure_inner_w(cr, w, th, doc, k, se, FLEX_MEASURE_W, item_box);
         /* An anonymous inline-block row is inline-level: consecutive ones sit on ONE line
          * and add up (MediaWiki's Read / View source / View history tabs). */
         const pv_cont_def *scd = (sc >= 0) ? rd_cont_at(doc, (size_t)sc) : NULL;
@@ -117,13 +123,48 @@ static void item_vmargins(const ui_theme *th, const rd_doc *doc, const pv_box_de
     }
 }
 
+static double box_inner_h(const pv_box_def *cbd, double content_w);
+
 /* A flex/grid container's definite inner (content-box) height: a declared
  * height, or a min-height floor, of its OWN box. A borrowed enclosing box (a
  * container with no decoration of its own) is some ancestor's, and its height is
  * not this container's. 0 = indefinite. */
 static double container_inner_h(const rd_doc *doc, const pv_cont_def *cdv, double content_w) {
-    const pv_box_def *cbd = (cdv->box_id >= 0 && cdv->box_own)
-                          ? rd_box_at(doc, (size_t)cdv->box_id) : NULL;
+    return box_inner_h((cdv->box_id >= 0 && cdv->box_own)
+                       ? rd_box_at(doc, (size_t)cdv->box_id) : NULL, content_w);
+}
+
+/* The content height the container's own box holds its content to: the declared one, or the
+ * max-height that content passes; 0 = none. */
+static double container_fixed_h(const rd_doc *doc, const pv_cont_def *cdv, double content_w, double natural) {
+    const pv_box_def *d = (cdv->box_id >= 0 && cdv->box_own) ? rd_box_at(doc, (size_t)cdv->box_id) : NULL;
+    if (d == NULL) return 0.0;
+    if (d->box_h > 0) return box_inner_h(d, content_w);
+    if (d->box_max_h <= 0 || d->box_h_set) return 0.0;
+    double pt = box_pad_px(d->pad_t, d->pad_t_pct, content_w), pb = box_pad_px(d->pad_b, d->pad_b_pct, content_w);
+    double bt = box_edge_px(d->bord_tw), bb = box_edge_px(d->bord_bw);
+    double most = bx_border_box_h((double)d->box_max_h, d->box_sizing == CSS_BOXS_BORDER, pt, pb, bt, bb)
+                - pt - pb - bt - bb;
+    return (most > 0.0 && natural > most) ? most : 0.0;
+}
+
+/* What fit_container needs of an item: its main-axis sizes as border-box heights. */
+static void grow_item_sizes(rc_grow_item *gi, const pv_box_def *d, double edge, double H, int basis) {
+    int bb = d != NULL && d->box_sizing == CSS_BOXS_BORDER;
+    gi->edge = edge;
+    gi->basis = gi->min = -1.0;
+    if (basis >= 0) gi->basis = (double)basis;
+    else if (basis <= -1000000 && basis > -2000000) gi->basis = H * (double)(-basis - 1000000) / 1000.0;
+    if (gi->basis >= 0.0 && !bb) gi->basis += edge;
+    if (d == NULL) return;
+    if (d->box_min_h_set || d->box_min_h > 0) gi->min = (double)d->box_min_h + (bb ? 0.0 : edge);
+    if (d->box_max_h > 0 || d->box_max_h_zero) gi->max = fmax((double)d->box_max_h + (bb ? 0.0 : edge), 0.01);
+    gi->clips = d->overflow_y > CSS_OF_VISIBLE || d->overflow_x > CSS_OF_VISIBLE;
+    gi->scrolls = iscroll_container(d);
+}
+
+/* The definite content height box cbd declares (height, floored by min-height); 0 = indefinite. */
+static double box_inner_h(const pv_box_def *cbd, double content_w) {
     if (cbd == NULL) return 0.0;
     double inner_h = 0.0;
     int bb = (cbd->box_sizing == CSS_BOXS_BORDER);
@@ -185,6 +226,50 @@ static void table_item_slot(const rd_doc *doc, size_t k, int cid, int *row, int 
     if (*span < 1) *span = 1;
 }
 
+/* The declared width of a cell's box in solver terms: px of its margin box, or per-mille of the
+ * table. Returns 1 when it is a px width. */
+static int cell_declared(const rd_doc *doc, const item_sides *sd, tl_cell *cell) {
+    const pv_box_def *bd = (sd->box >= 0) ? rd_box_at(doc, (size_t)sd->box) : NULL;
+    cell->decl_w = -1.0;
+    if (bd == NULL) return 0;
+    /* A px width only: a percentage of a width still being solved is auto. */
+    double dw = def_declared_width(bd, 0.0);
+    if (dw > 0.0) {
+        cell->decl_w = dw + ((bd->box_sizing == CSS_BOXS_BORDER) ? 0.0 : sd->pl + sd->pr + sd->bl + sd->br)
+                     + sd->ml + sd->mr;
+        return 1;
+    }
+    if (bd->box_w_pct > 0) cell->pct = bd->box_w_pct;       /* a share of the table (width: N%) */
+    return 0;
+}
+
+/* `table-layout: fixed`: the columns of a sized table from its first row, no cell measured. */
+static double table_solve_fixed(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                                const rd_doc *doc, size_t b0, size_t b1, int cid, int item_cbox,
+                                double avail, double table_w, size_t ncols, double gap, double *out) {
+    tl_cell cells[TL_MAX_COLS];
+    size_t n = 0;
+    int first = -2, next = 0;
+    for (size_t k = b0, e = b0; n < TL_MAX_COLS && cont_next_item(doc, cid, b1, &k, &e); k = e) {
+        if (item_at_level(doc, rd_at(doc, k), cid) < 0) continue;
+        int row, col, span;
+        table_item_slot(doc, k, cid, &row, &col, &span);
+        if (first == -2) first = row;
+        if (col < 0) col = next;
+        if (row != first || (size_t)col >= ncols) break;
+        next = col + span;
+        item_sides sd = item_sides_at_level(cr, w, th, doc, k, e, cid, item_cbox, avail);
+        cells[n] = (tl_cell){ .col = col, .span = span };
+        if (!cell_declared(doc, &sd, &cells[n]) && cells[n].pct > 0) {
+            const pv_box_def *bd = rd_box_at(doc, (size_t)sd.box);
+            cells[n].decl_w = (table_w - gap * (double)(ncols - 1)) * (double)cells[n].pct / 1000.0 +
+                ((bd->box_sizing == CSS_BOXS_BORDER) ? 0.0 : sd.pl + sd.pr + sd.bl + sd.br);
+        }
+        ++n;
+    }
+    return tl_columns_fixed(cells, n, ncols, gap, table_w, out);
+}
+
 /* Measures every cell of table cid (runs [b0, b1)) and solves its columns (spec/
  * table_layout.md). With out != NULL writes the used column widths for a table laid out in
  * `avail` px with declared width table_w (< 0 = auto) and returns the table's width; with
@@ -200,6 +285,9 @@ double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th,
     if (cd == NULL) return 0.0;
     size_t ncols = (cd->cols > 0) ? (size_t)cd->cols : 1;
     if (ncols > TL_MAX_COLS) ncols = TL_MAX_COLS;
+    if (cd->is_table == PV_TABLE_FIXED && table_w >= 0.0 && out != NULL && min_out == NULL && max_out == NULL)
+        return table_solve_fixed(cr, w, th, doc, b0, b1, cid, item_cbox, avail, table_w, ncols,
+                                 (cd->gap > 0) ? (double)cd->gap : 0.0, out);
     size_t n = 0;
     for (size_t k = b0, e = b0; cont_next_item(doc, cid, b1, &k, &e); k = e)
         if (item_at_level(doc, rd_at(doc, k), cid) >= 0) ++n;
@@ -256,17 +344,10 @@ double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th,
             cells[i].span = span;
             cells[i].max_w = mx + outer;
             cells[i].min_w = cells[i].max_w;
-            cells[i].decl_w = -1.0;
-            const pv_box_def *bd = (sd.box >= 0) ? rd_box_at(doc, (size_t)sd.box) : NULL;
-            /* A px width only: a percentage of a width still being solved is auto. */
-            double dw = (bd != NULL) ? def_declared_width(bd, 0.0) : 0.0;
-            if (dw > 0.0) {
-                cells[i].decl_w = dw + ((bd->box_sizing == CSS_BOXS_BORDER) ? 0.0 : inner)
-                                + sd.ml + sd.mr;
+            if (cell_declared(doc, &sd, &cells[i])) {
                 if (cells[i].decl_w < cells[i].max_w) want_min = 1;
-            } else if (bd != NULL && bd->box_w_pct > 0) {
-                cells[i].pct = bd->box_w_pct;       /* a share of the table (width: N%) */
-                if (table_w >= 0.0) want_min = 1;
+            } else if (cells[i].pct > 0 && table_w >= 0.0) {
+                want_min = 1;
             }
             ++i;
         }
@@ -288,10 +369,54 @@ double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th,
     return total;
 }
 
+/* Cell item [b0, b1) of a table whose row (or row group) has a box: the item's root box is the row's,
+ * shared with its other cells, and the cell's own box is inside it. Every box down to the cell's fills
+ * the row (CSS 2.1 17.5.3), only the content moved by dy. boxes are the ones opened in the item. */
+static void cell_fills_row(rc_layout *L, const rd_doc *doc, const size_t *gstart, size_t j, size_t g,
+                           int root, size_t box0, size_t nbox, double h, double dy) {
+    for (unsigned depth = 0; depth < BT_MAX_DEPTH && root >= 0; ++depth) {
+        int shared = (j > 0 && box_path_has(doc, rd_at(doc, gstart[j - 1])->block_id, root)) ||
+                     (j + 1 < g && box_path_has(doc, rd_at(doc, gstart[j + 1])->block_id, root));
+        if (!shared) return;
+        int inner = -1;
+        for (size_t bi = box0; bi < box0 + nbox && bi < L->nbox; ++bi) {
+            const pv_box_def *d = (L->boxes[bi].block_id >= 0) ? rd_box_at(doc, (size_t)L->boxes[bi].block_id) : NULL;
+            if (d == NULL || d->parent_id != root || d->position == BT_POS_ABSOLUTE ||
+                d->position == BT_POS_FIXED) continue;
+            inner = L->boxes[bi].block_id;
+            L->boxes[bi].top -= dy;
+            if (L->boxes[bi].h < h) L->boxes[bi].h = h;
+            break;
+        }
+        root = inner;
+    }
+}
+
 /* Lays out a table: solves its columns ONCE over every cell, then hands its rows to the
  * grid engine in chunks that fit it (BT_MAX_CHILDREN items), each with the same tracks. A
  * table used to degrade to plain flow past 128 cells -- any real listing -- and to an equal
  * split whenever a cell spanned columns. */
+/* One declared size of box d as an outer size: its edges when the author sized the content box. */
+static bt_size outer_size(const pv_box_def *d, int px, int pm, double edges, double margins) {
+    double add = margins + (d->box_sizing == CSS_BOXS_BORDER ? 0.0 : edges);
+    return (bt_size){ .set = px > 0 || pm != 0, .px = (double)px + add, .pm = pm };
+}
+
+/* What the item [b0, b1) of grid cid declares about its own width, for bt_layout. */
+static void grid_item_sizes(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
+                            size_t b0, size_t b1, int cid, int cbox, double content_w, int mauto, bt_node *kid) {
+    item_sides sd = item_sides_at_level(cr, w, th, doc, b0, b1, cid, cbox, content_w);
+    const pv_box_def *d = (sd.box >= 0) ? rd_box_at(doc, (size_t)sd.box) : NULL;
+    if (d == NULL || rd_at(doc, b0)->own_box_id == sd.box) return;   /* a replaced element sizes itself */
+    double edges = sd.pl + sd.pr + sd.bl + sd.br, margins = sd.ml + sd.mr;
+    if (!d->box_w_intrinsic) kid->size = outer_size(d, d->box_w, d->box_w_pct, edges, margins);
+    kid->size_max = outer_size(d, d->box_mw, d->box_mw_pct, edges, margins);
+    kid->size_min = outer_size(d, d->box_min_w, d->box_min_w_pct, edges, margins);
+    kid->mauto = ((mauto & PV_MAUTO_LEFT) ? BT_MAUTO_LEFT : 0) | ((mauto & PV_MAUTO_RIGHT) ? BT_MAUTO_RIGHT : 0);
+    if (!kid->size.set && kid->fit_w <= 0.0 && (kid->mauto != 0 || d->box_w_intrinsic))
+        kid->fit_w = item_max_contribution(cr, w, th, doc, b0, b1, cid, cbox, content_w, 0);
+}
+
 static void layout_table(cairo_t *cr, const browser_window *w, rc_layout *L,
                          rc_state *s, const ui_theme *th, double origin_x, double content_w,
                          const rd_doc *doc, size_t start, size_t end, int cid,
@@ -301,7 +426,7 @@ static void layout_table(cairo_t *cr, const browser_window *w, rc_layout *L,
     ctx.cid = cid;
     ctx.ncols = (cd->cols > 0) ? (size_t)cd->cols : 1;
     if (ctx.ncols > TL_MAX_COLS) ctx.ncols = TL_MAX_COLS;
-    int item_cbox = (cd->box_id >= 0) ? cd->box_id : band_common_box(doc, start, end);
+    int item_cbox = cont_bound_box(doc, cd, start, end);
     /* border-spacing also separates the cells from the table's edges (CSS 2.1 17.6.1):
      * the grid is inset by it on all four sides. */
     double edge = (cd->gap > 0) ? (double)cd->gap : 0.0;
@@ -323,6 +448,7 @@ static void layout_table(cairo_t *cr, const browser_window *w, rc_layout *L,
             const pv_box_def *bd = rd_box_at(doc, b);
             if (bd == NULL || bd->node_id != cd->node_id) continue;
             if (def_declared_width(bd, content_w) > 0.0) table_w = content_w;
+            ctx.fill_h = box_inner_h(bd, content_w) - 2.0 * edge;
             break;
         }
     }
@@ -393,6 +519,7 @@ static void layout_table(cairo_t *cr, const browser_window *w, rc_layout *L,
             /* Close the chunk at the last row boundary; a single row too long for the
              * engine is cut where it stands. */
             size_t cut = (row_start > chunk_start) ? row_start : k;
+            ctx.fill_h = 0.0;   /* more rows than one grid holds: no chunk knows the others' heights */
             ctx.row_base = chunk_row;
             layout_container(cr, w, L, s, th, origin_x, content_w, doc, chunk_start, cut, cid);
             count = (cut == row_start) ? count - before_row : 0;
@@ -537,7 +664,11 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
         {
             size_t lim = (ncols < (size_t)PV_GRID_TRACKS) ? ncols
                                                          : (size_t)PV_GRID_TRACKS;
-            for (size_t t = 1; t < lim; ++t) cdv.col_w[t] = cdv.col_w[0];
+            for (size_t t = 1; t < lim; ++t) {
+                cdv.col_w[t] = cdv.col_w[0];
+                cdv.col_min[t] = cdv.col_min[0];
+            }
+            cdv.cols = (int)ncols;
         }
     } else {
         ncols = is_grid ? (size_t)fx_grid_column_count(cdv.grid_flow, cdv.cols, cdv.rows, g)
@@ -555,7 +686,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             if (bk->block_break) flush_line(L, s, th);
             s->bg_rgb = (!w->force_theme) ? bk->bg_rgb : -1;
             s->bg_inline = bk->bg_inline;
-            flow_text_block(cr, w, L, s, th, bk, content_w);
+            flow_nested_block(cr, w, L, s, th, doc, k, end, content_w);
         }
         return;
     }
@@ -629,10 +760,10 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
     }
     bt_node kids[BT_MAX_CHILDREN];
     bt_node root;
-    /* Measured column widths for a synthesised table grid (automatic table layout);
-     * root.grid_track points here, so it must outlive the block that fills it. */
-    int table_track[PV_GRID_TRACKS];
-    memset(table_track, 0, sizeof table_track);
+    int item_va[BT_MAX_CHILDREN];   /* css_align_kw of a table cell's content; css_valign in an anonymous row */
+    memset(item_va, 0, sizeof item_va[0] * g);
+    /* root.grid_col_x/_w point here, so they must outlive the block that fills them. */
+    double col_x[BT_MAX_CHILDREN], col_w[BT_MAX_CHILDREN];
     memset(&root, 0, sizeof root);
     memset(kids, 0, sizeof kids[0] * g);
     root.gap = cont_gap_px(cr, w, th, doc, &cdv, start);
@@ -675,6 +806,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             int it_grow  = (ncd != NULL) ? ncd->item_grow   : bk->flex_grow;
             int it_shrink= (ncd != NULL) ? ncd->item_shrink : bk->flex_shrink;
             int it_align = (ncd != NULL) ? ncd->item_align_self : bk->flex_align_self;
+            if (cdv.anon_row) { item_va[j] = PV_ITEM_VA_OF(it_align); it_align = CSS_AK_UNSET; }
             kid->grow = (it_grow >= 0) ? (double)it_grow / 100.0 : 0.0;
             kid->shrink = (it_shrink >= 0) ? (double)it_shrink / 100.0 : 1.0;
             /* Main-axis auto margins (Flexbox 8.1): `margin-left:auto` pushes the
@@ -762,8 +894,9 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             if (cdv.rows > 0) {
                 root.grid_row_track = cdv.row_h;
                 root.grid_nrow_track = PV_GRID_TRACKS;
-                root.inner_h = container_inner_h(doc, &cdv, content_w);
             }
+            root.inner_h = cdv.is_table ? 0.0 : container_inner_h(doc, &cdv, content_w);
+            root.align_content = cdv.align_content;
             root.grid_align = 1;
         }
         for (size_t j = 0; j < g; ++j) {
@@ -800,6 +933,11 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                                ? ncd->item_align_self : bk->flex_align_self;
                 int akw = (it_align != CSS_AK_UNSET && it_align != CSS_AK_AUTO)
                           ? it_align : cdv.align_items;
+                if (cdv.is_table) {
+                    /* A cell fills its row and moves its CONTENT (CSS 2.1 17.5.3). */
+                    item_va[j] = it_align;
+                    akw = CSS_AK_STRETCH;
+                }
                 kids[pos_of[j]].align = (akw == CSS_AK_UNSET || akw == CSS_AK_AUTO ||
                                          akw == CSS_AK_STRETCH)
                                         ? BT_ALIGN_STRETCH : css_align_to_bt(akw);
@@ -811,16 +949,13 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 int jkw = (jself != CSS_AK_UNSET && jself != CSS_AK_AUTO)
                           ? jself : cdv.justify_items;
                 if (jkw == CSS_AK_START || jkw == CSS_AK_CENTER || jkw == CSS_AK_END) {
-                    item_sides jsd = item_sides_at_level(cr, w, th, doc, gstart[j], gstart[j + 1],
-                                                         cid, item_cbox, content_w);
-                    const pv_box_def *jbd = (jsd.box >= 0) ? rd_box_at(doc, (size_t)jsd.box) : NULL;
-                    double fw = (jbd != NULL) ? def_declared_width(jbd, content_w) : 0.0;
-                    if (fw <= 0.0)
-                        fw = measure_item_content_w(cr, w, th, doc, gstart[j], gstart[j + 1])
-                             + jsd.pl + jsd.pr + jsd.bl + jsd.br;
-                    kids[pos_of[j]].fit_w = (fw > 0.0) ? fw + jsd.ml + jsd.mr : 0.0;
+                    kids[pos_of[j]].fit_w = item_max_contribution(cr, w, th, doc, gstart[j], gstart[j + 1],
+                                                                  cid, item_cbox, content_w, 0);
                     kids[pos_of[j]].justify_self = css_align_to_bt(jkw);
                 }
+                if (!cdv.is_table) grid_item_sizes(cr, w, th, doc, gstart[j], gstart[j + 1], cid, item_cbox,
+                                                   content_w, (ncd != NULL) ? ncd->item_mauto : bk->flex_mauto,
+                                                   &kids[pos_of[j]]);
             }
         }
         /* A table's columns were solved once, over all of its cells (layout_table,
@@ -829,69 +964,25 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             root.grid_track = L->tbl->track;
             root.grid_ntrack = L->tbl->ncols;
         }
-        /* Intrinsic tracks mixed with fr (CSS Grid §11.5): a track sized `min-content`
-         * / `max-content` / `auto` (encoded 0) must take its CONTENT width, and the fr
-         * tracks share the REMAINDER -- not an equal 1fr slice each. The equal split
-         * was the single dominant parity offender: Wikipedia's Vector body is
-         * `grid-template-columns:minmax(0,1fr) min-content` (article + rail), and giving
-         * the rail half the page squeezed the article's whole text into a ~248px column,
-         * wrapping it one word per line and making the page ~5x Firefox's height. Only
-         * fires when an fr track exists to absorb the remainder, so an all-auto author
-         * grid keeps its historical equal split byte-for-byte (spec/css.md, doctrine
-         * "author grid with auto tracks"). Tables took their own path above. */
-        if (is_grid && !cdv.is_table && ncols <= PV_GRID_TRACKS) {
-            int has_fr = 0, has_intrinsic = 0;
-            for (size_t t = 0; t < ncols; ++t) {
-                if (cdv.col_w[t] < 0) has_fr = 1;
-                else if (cdv.col_w[t] == 0) has_intrinsic = 1;
+        /* Columns sized by what they hold (CSS Grid 1 section 11, spec/grid_tracks.md). */
+        if (is_grid && !cdv.is_table) {
+            size_t from[BT_MAX_CHILDREN], to[BT_MAX_CHILDREN];
+            grid_cell cell[BT_MAX_CHILDREN];
+            for (size_t j = 0; j < g; ++j) {
+                size_t at = pos_of[j];
+                from[at] = gstart[j];
+                to[at] = gstart[j + 1];
+                grid_item_cell(doc, gstart[j], cid, &cell[at]);
             }
-            if (has_fr && has_intrinsic) {
-                /* Min-content width per intrinsic column: the longest unbreakable word,
-                 * so the fr track keeps every pixel the rail does not strictly need. */
-                double colw[PV_GRID_TRACKS];
-                for (size_t t = 0; t < PV_GRID_TRACKS; ++t) colw[t] = 0.0;
-                for (size_t j = 0; j < g; ++j) {
-                    size_t c = j % ncols;
-                    if (c >= ncols || cdv.col_w[c] != 0) continue;
-                    item_sides cs = item_sides_at_level(cr, w, th, doc, gstart[j], gstart[j + 1],
-                                                        cid, item_cbox, content_w);
-                    double mw = measure_item_w_at(cr, w, th, doc,
-                                                  gstart[j], gstart[j + 1], 1.0)
-                              + cs.pl + cs.pr + cs.bl + cs.br + cs.ml + cs.mr;
-                    if (mw > colw[c]) colw[c] = mw;
-                }
-                /* Reserve for the fr tracks: an intrinsic rail may never eat the space a
-                 * 1fr column needs, so cap the intrinsic total at the room left after
-                 * every fr track keeps a minimum usable line. */
-                double avail = content_w - (double)cdv.gap * (double)(ncols - 1);
-                if (avail < 1.0) avail = 1.0;
-                int fr_count = 0;
-                double intrinsic_sum = 0.0;
-                for (size_t t = 0; t < ncols; ++t) {
-                    if (cdv.col_w[t] < 0) ++fr_count;
-                    else if (cdv.col_w[t] == 0) intrinsic_sum += colw[t];
-                }
-                double fr_reserve = (double)fr_count * FX_FLOAT_MIN_LINE;
-                double cap = avail - fr_reserve;
-                if (cap < 0.0) cap = 0.0;
-                if (intrinsic_sum > cap && intrinsic_sum > 0.0) {
-                    double k = cap / intrinsic_sum;
-                    for (size_t t = 0; t < ncols; ++t)
-                        if (cdv.col_w[t] == 0) colw[t] *= k;
-                }
-                for (size_t t = 0; t < PV_GRID_TRACKS; ++t) {
-                    if (t < ncols && cdv.col_w[t] == 0) {
-                        double px = colw[t];
-                        if (px < 1.0) px = 1.0;
-                        /* CEIL, never round: a track half a pixel under its widest word
-                         * wraps that word, the very thing content-sizing prevents. */
-                        table_track[t] = (int)ceil(px - 0.001);
-                    } else {
-                        table_track[t] = cdv.col_w[t];   /* fr / fixed pass through */
-                    }
-                }
-                root.grid_track = table_track;
-                root.grid_ntrack = PV_GRID_TRACKS;
+            grid_flow_columns(&cdv, cell, g);
+            for (size_t at = 0; at < g; ++at) {
+                kids[at].grid_col_start = (cell[at].col >= 0) ? cell[at].col + 1 : 0;
+                kids[at].grid_row_start = (cell[at].row >= 0) ? cell[at].row + 1 : 0;
+            }
+            if (grid_solve_columns(cr, w, th, doc, &cdv, cid, item_cbox, from, to, cell, g, ncols,
+                                   root.gap, content_w, GTK_FIT, 0, col_x, col_w) >= 0.0) {
+                root.grid_col_x = col_x;
+                root.grid_col_w = col_w;
             }
         }
     }
@@ -939,7 +1030,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             if (bk->block_break) flush_line(L, s, th);
             s->bg_rgb = (!w->force_theme) ? bk->bg_rgb : -1;
             s->bg_inline = bk->bg_inline;
-            flow_text_block(cr, w, L, s, th, bk, content_w);
+            flow_nested_block(cr, w, L, s, th, doc, k, end, content_w);
         }
         return;
     }
@@ -972,7 +1063,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
     int item_seg_cont[BT_MAX_CHILDREN];
     /* The item's content as it flowed and its vertical padding+border: what a nested
      * column that GROWS inside its wrapper has to justify within. */
-    double item_flow_h[BT_MAX_CHILDREN], item_vedge[BT_MAX_CHILDREN];
+    double item_flow_h[BT_MAX_CHILDREN], item_vedge[BT_MAX_CHILDREN], item_content_h[BT_MAX_CHILDREN];
     for (size_t jz = 0; jz < g; ++jz) {
         item_nested[jz] = 0; item_seg_cont[jz] = -1;
         item_flow_h[jz] = 0.0; item_vedge[jz] = 0.0;
@@ -1263,20 +1354,25 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
              * `height` + `padding` on a card is how every tile grid on the web is
              * written, so the shortfall repeated once per item, per row. */
             int bbox = (rbd->box_sizing == CSS_BOXS_BORDER);
-            if (rbd->box_h > 0 || rbd->box_h_set)
-                ih = bx_border_box_h((double)rbd->box_h, bbox, pt, pb, bt, bb);
+            if (rbd->box_h > 0 || rbd->box_h_set) {
+                double dh = bx_border_box_h((double)rbd->box_h, bbox, pt, pb, bt, bb);
+                if (!cdv.is_table || dh > ih) ih = dh;   /* a cell's height is a minimum (17.5.3) */
+            }
             if (rbd->box_min_h > 0) {
                 double mn = bx_border_box_h((double)rbd->box_min_h, bbox, pt, pb, bt, bb);
                 if (ih < mn) ih = mn;
             }
-            if (rbd->box_max_h > 0) {
+            if (rbd->box_max_h > 0 || rbd->box_max_h_zero) {
                 double mx = bx_border_box_h((double)rbd->box_max_h, bbox, pt, pb, bt, bb);
                 if (ih > mx) ih = mx;
             }
         }
         kid->content_h = ih;
+        item_content_h[j] = si.cur_top + pt + pb + bt + bb;
+        kid->gives = is_grid && !cdv.is_table && rbd != NULL && rbd->box_h <= 0 && rbd->box_min_h <= 0
+                  && (rbd->box_min_h_set || rbd->overflow_y > CSS_OF_VISIBLE || rbd->overflow_x > CSS_OF_VISIBLE);
         /* stretch only fills an item whose height is auto (Box Alignment 6.1). */
-        if ((is_grid || (use_flex && !is_col)) && kid->align == BT_ALIGN_STRETCH && rbd != NULL &&
+        if (((is_grid && !cdv.is_table) || (use_flex && !is_col)) && kid->align == BT_ALIGN_STRETCH && rbd != NULL &&
             (rbd->box_h > 0 || rbd->box_h_set))
             kid->align = BT_ALIGN_START;
         item_vmargins(th, doc, rbd, rd_at(doc, gstart[j]), content_w,
@@ -1326,6 +1422,13 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
         root.h = extent;
     } else {
         if (bt_layout(&root, content_w) != BT_OK) return;
+        if (tbl_chunk && L->tbl->fill_h > root.h) {
+            double ky[BT_MAX_CHILDREN], kh[BT_MAX_CHILDREN], ny[BT_MAX_CHILDREN], nh[BT_MAX_CHILDREN];
+            for (size_t j = 0; j < g; ++j) { ky[j] = ny[j] = kids[j].y; kh[j] = nh[j] = kids[j].h; }
+            root.h = tl_fill_rows(ky, kh, g, root.has_row_gap ? root.row_gap : root.gap, root.h,
+                                  L->tbl->fill_h, ny, nh);
+            for (size_t j = 0; j < g; ++j) { kids[j].y = ny[j]; kids[j].h = nh[j]; }
+        }
         /* The line placed each item's MARGIN box; its border box (what the rows,
          * the nested boxes and the root box are relative to) sits inside it. */
         for (size_t j = 0; j < g; ++j) {
@@ -1356,8 +1459,10 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                     bl = item_oy[j] + r0->top + ((r0->ascent > 0.0) ? r0->ascent : r0->height);
                 }
                 base_of[j] = bl;
-                int va = rd_at(doc, gstart[j])->valign;
+                int va = item_va[j] != CSS_VA_UNSET ? item_va[j] : rd_at(doc, gstart[j])->valign;
                 va_of[j] = (va == CSS_VA_TOP || va == CSS_VA_BOTTOM) ? va : 0;
+                /* middle: its midpoint half an x-height above the line's baseline. */
+                if (va == CSS_VA_MIDDLE) base_of[j] = kd->h / 2.0 + th->body_font * 0.26;
             }
             /* Lines: items that bt_layout put at the same y. */
             double shift = 0.0;               /* growth of the lines above */
@@ -1422,7 +1527,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
         double grown_h = 0.0, inner_grow = 0.0;
         if (item_nested[j] && item_seg_cont[j] >= 0) {
             const pv_cont_def *ncd = rd_cont_at(doc, (size_t)item_seg_cont[j]);
-            double extra = kid->h - kid->content_h;
+            double extra = kid->h - (kid->content_h - (is_col ? 0.0 : item_mt[j] + item_mb[j]));
             /* The nested column is not the item but a `flex-grow` child of the item's
              * wrapper column: it fills the wrapper's content box, however tall a
              * min-height made it, and justifies within THAT (Facebook's login card, a
@@ -1455,6 +1560,10 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             const pv_box_def *ibd = rd_box_at(doc, (size_t)item_box[j]);
             double extra = kid->h - item_vedge[j] - item_flow_h[j];
             if (ibd != NULL && ibd->vcenter && extra > 0.0 && jshift == 0.0) jshift = extra / 2.0;
+        }
+        if (!cdv.anon_row && (item_va[j] == CSS_AK_CENTER || item_va[j] == CSS_AK_END)) {
+            double extra = kid->h - item_vedge[j] - item_flow_h[j];
+            if (extra > 0.0) jshift = (item_va[j] == CSS_AK_CENTER) ? floor(extra / 2.0 + 0.5) : extra;
         }
         /* position:relative paints the item and all it holds off its place; the line keeps
          * the place itself (CSS 2.1 9.4.3). */
@@ -1493,6 +1602,9 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 if (L->boxes[bi].h < grown_h) L->boxes[bi].h = grown_h;
             } else if (bi != item_root_idx[j]) L->boxes[bi].top += jshift;
         }
+        if (cdv.is_table && item_box[j] >= 0)
+            cell_fills_row(L, doc, gstart, j, g, item_box[j], item_box_start[j], item_box_count[j],
+                           kid->h - item_vedge[j], jshift);
         if (item_box[j] >= 0 && item_root_idx[j] < L->nbox) {
             const pv_box_def *def = rd_box_at(doc, (size_t)item_box[j]);
             rc_box *bx = &L->boxes[item_root_idx[j]];
@@ -1508,6 +1620,13 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 bx->block_id = item_box[j];
                 bx->ibox_row = 0;   /* placed by its container now, not by a line */
                 rc_box_copy_decoration(bx, def);
+                double held = item_content_h[j];
+                if (kid->gives && item_nested[j] && item_seg_cont[j] >= 0 && item_flow_h[j] > bx->h - item_vedge[j]) {
+                    const pv_cont_def *ncd = rd_cont_at(doc, (size_t)item_seg_cont[j]);
+                    if (ncd != NULL && ncd->is_item)
+                        held = fit_container(L, item_seg_cont[j], bx->h - item_vedge[j], 1) + item_vedge[j];
+                }
+                if (iscroll_container(def) && held > bx->h + 0.5) bx->scroll_max = held - bx->h;
                 bx->hidden = (def->visibility == CSS_VIS_HIDDEN ||
                               def->visibility == CSS_VIS_COLLAPSE);
             }
@@ -1517,22 +1636,36 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
     if (!is_grid && !cdv.anon_row && cid >= 0) {
         rc_grow_item gi[BT_MAX_CHILDREN];
         size_t lines = 1;
+        double fixed_h = container_fixed_h(doc, &cdv, content_w, root.h);
         for (size_t j = 0; j < g; ++j) {
             const pv_box_def *ibd = (item_box[j] >= 0) ? rd_box_at(doc, (size_t)item_box[j]) : NULL;
             const pv_cont_def *ncd = (item_seg_cont[j] >= 0) ? rd_cont_at(doc, (size_t)item_seg_cont[j]) : NULL;
             int is_item = ncd != NULL && ncd->is_item && container_inner_h(doc, ncd, content_w) <= 0.0;
-            gi[j] = (rc_grow_item){ .row0 = row_start[j], .nrow = row_count[j],
+            const bt_node *kid = &kids[pos_of[j]];
+            const rd_block *bk0 = rd_at(doc, gstart[j]);
+            int nb = item_child_cont(doc, gstart[j], gstart[j + 1], cid);
+            const pv_cont_def *own = (nb >= 0) ? rd_cont_at(doc, (size_t)nb) : NULL;
+            rc_grow_item *it = &gi[pos_of[j]];
+            *it = (rc_grow_item){ .row0 = row_start[j], .nrow = row_count[j],
                 .box0 = item_box_start[j], .nbox = item_box_count[j],
                 .oof0 = item_oof_start[j], .noof = item_oof_count[j],
                 .root = item_root_idx[j], .cont_id = is_item ? item_seg_cont[j] : -1, .align = kids[pos_of[j]].align,
-                .vcenter = ibd != NULL && ibd->vcenter };
+                .vcenter = ibd != NULL && ibd->vcenter,
+                .h = kid->h, .margins = item_mt[j] + item_mb[j],
+                .nat = kid->content_h - (is_col ? 0.0 : item_mt[j] + item_mb[j]),
+                .content = item_content_h[j],
+                .grow = kid->grow, .shrink = kid->shrink };
+            grow_item_sizes(it, ibd, item_vedge[j], fixed_h, (own != NULL) ? own->item_basis : bk0->flex_basis);
             if (!is_col && j > 0 && kids[j].x <= kids[j - 1].x) ++lines;
         }
         int pack = cdv.align_content;
         if (is_col) pack = (cdv.justify == FX_JUSTIFY_CENTER) ? CSS_AK_CENTER
                          : (cdv.justify == FX_JUSTIFY_END) ? CSS_AK_END : CSS_AK_START;
         grow_record(L, &(rc_grow_cont){ .cont_id = cid, .is_col = is_col, .wraps = root.wrap,
-                                        .pack = pack, .nlines = lines, .nitem = g }, gi);
+                                        .pack = pack, .nlines = lines, .nitem = g,
+                                        .gap = (double)(cdv.gap > 0 ? cdv.gap : 0), .extent = root.h,
+                                        .reverse = cdv.direction == CSS_FD_COLUMN_REVERSE }, gi);
+        if (fixed_h > 0.0) root.h = fit_container(L, cid, fixed_h, 0);
     }
     s->cur_top = base_top + root.h;
 }

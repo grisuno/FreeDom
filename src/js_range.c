@@ -134,6 +134,23 @@ static const char JRG_SHIM[] =
     "  var SC=cls('Selection',function Selection(){ throw new TE('Illegal constructor.'); }); put(SC.prototype,SM); self=Object.create(SC.prototype);\n"
     "  g.getSelection=({ getSelection(){ return self; } }).getSelection;\n"
     "  if(d.getSelection) d.getSelection=({ getSelection(){ return self; } }).getSelection;\n"
+    /* The user selected text in the window (spec/text_select.md): v is what stands before it, U+001F
+     * and the text; el is where it starts. White space does not count: the window's is laid out. */
+    "  function solid(s){ return s.replace(/[\\s\\u00ad]+/g,''); }\n"
+    "  function after(n,top){ if(n.firstChild&&!/^(script|style|template|noscript)$/i.test(String(n.tagName))) return n.firstChild;\n"
+    "    for(;n&&n!==top;n=n.parentNode) if(n.nextSibling) return n.nextSibling; return null; }\n"
+    "  function nth(s,k){ for(var i=0;i<s.length;i++) if(solid(s.charAt(i))&&k--===0) return i; return s.length; }\n"
+    "  g.__hostSelect=function(el,v){ if(!el||typeof v!=='string'){ if(cur) use(null,false); return 1; }\n"
+    "    var cut=v.indexOf('\\x1f'), pre=solid(v.slice(0,cut)), want=solid(v.slice(cut+1)), all='', seg=[], left=-1; if(!want) return 1;\n"
+    "    for(var n=el,k=0;n&&k++<200000;n=after(n,d)){ if(left<0&&n!==el&&!incl(el,n)) left=all.length+pre.length+want.length+512;\n"
+    "      if(left>=0&&all.length>=left) break; if(n.nodeType!==3) continue; var x=solid(String(n.data)); if(x){ seg.push([n,all.length,x.length]); all+=x; } }\n"
+    "    var at=all.indexOf(pre+want); at=at<0?all.indexOf(want):at+pre.length, to=at+want.length;\n"
+    /* Text of the window's own (a list number) or none of it (user-select) lies between: its two ends. */
+    "    if(at<0){ var k1=48; while(at<0&&(k1>>=1)>2) at=all.indexOf(want.slice(0,k1));\n"
+    "      for(k1=48,to=-1;to<0&&(k1>>=1)>2;){ var t1=want.slice(-k1); to=all.indexOf(t1,Math.max(0,at+want.length-t1.length)); if(to>=0) to+=t1.length; }\n"
+    "      if(at<0||to<=at){ use(make(el,0,el,len(el)),false); return 1; } }\n"
+    "    function spot(i){ for(var j=0;j<seg.length;j++) if(i<seg[j][1]+seg[j][2]) return [seg[j][0],nth(String(seg[j][0].data),i-seg[j][1])]; }\n"
+    "    var a=spot(at), z=spot(to-1); use(make(a[0],a[1],z[0],z[1]+1),false); return 1; };\n"
     /* A key in an editable element: what it types or deletes, at the selection. Returns hostKey's verdict. */
     "  g.__ceKey=function(el,t,k){ var s=cur&&S.get(cur), D=g.__dispatchEvent, h=el._h;\n"
     "    if(!s||!incl(el,s.sc)||!incl(el,s.ec)){ var e=el; while(e.lastChild&&!/^(br|img|input)$/i.test(String(e.lastChild.tagName))) e=e.lastChild; use(make(e,len(e),e,len(e)),false); s=S.get(cur); }\n"

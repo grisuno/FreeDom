@@ -12,17 +12,6 @@ Contract and rationale: spec/doc_title.md.
 - **Functions:** [`dt_scan`](#dt_scan)
 - **Macros:** [`DT_REPLACEMENT`](#dt_replacement), [`DT_MAX_CP`](#dt_max_cp), [`DT_REF_DIGITS`](#dt_ref_digits)
 
-## Call Graph
-
-Solid arrows stay in this module, dashed arrows leave it.
-
-```mermaid
-flowchart LR
-    n_src_doc_title_c__dt_scan(["dt_scan"])
-    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
-    n_src_doc_title_c__dt_scan -.-> n_gui_bui_tabs_c__strcmp
-```
-
 ## Structs
 
 <a id="dt_writer"></a>
@@ -65,8 +54,6 @@ Returns 1 when a non-empty title was written, 0 otherwise (out is "" whenever ca
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`dt_scan`](#dt_scan) (include/doc_title.h:20).
-
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 

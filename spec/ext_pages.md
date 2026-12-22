@@ -81,11 +81,34 @@ puntero leen la MISMA geometría.
 
 **Panel.** Un clic en el botón abre el popup en un worker confinado propio (paquete de página, red =
 el paquete) y lo pinta en un panel anclado bajo el botón, alineado a su derecha, de
-`EXT_POPUP_W`×(alto del contenido, entre `EXT_POPUP_MIN_H` y `EXT_POPUP_MAX_H`). El popup es una
+`EXT_POPUP_W`×(alto del contenido, entre `EXT_POPUP_MIN_H` y `EXT_POPUP_MAX_H`). El ancho es el de lo
+pintado; un contenido maquetado desde el borde derecho (uBlock Origin, `row-reverse`) pierde el blanco
+de su izquierda, y puntero y desplegables suman ese corte (`x0`). El popup es una
 ventana con uid propio pero **no** una pestaña: `tabs.query({active:true})` sigue siendo la página
 que el usuario mira (lo que uBOL necesita). Un clic dentro va a su worker (hit-test sobre la misma
 maquetación que lo pinta); un clic fuera, `Esc`, otro botón o cambiar de pestaña lo cierran; al
 cerrarse, sus peticiones y puertos se cierran (`ext_window_gone`).
+
+**El panel es una página entera** (tanda 145b), no solo un sitio donde hacer clic:
+
+- **Carga fuera de la ventana.** El worker se configura en el hilo de la ventana y la carga y sus
+  fuentes corren en un hilo propio; el resultado llega por la tubería de cargas y se reconoce por la
+  identidad de su token. Un panel cerrado mientras carga descarta el resultado.
+- **Entrada.** Puntero (`over/out/move/down/up` y `click`), teclas y mensajes van por una
+  `input_queue` propia y un único trabajo asíncrono a la vez: la ventana nunca espera al popup. Con el
+  panel abierto las teclas son suyas, salvo `Esc` (lo cierra) y los atajos con Ctrl; `Ctrl+V` escribe
+  el portapapeles en su campo.
+- **Rueda.** Mueve el contenedor con scroll bajo el puntero y, si ninguno puede, el documento.
+- **Fuentes.** Las `@font-face` del paquete viven en un registro del panel (`tsh_webset`): pintar el
+  popup no toca las caras de la página ni obliga a re-maquetarla.
+- **Enlaces.** Un clic no cancelado en un enlace abre una pestaña y cierra el panel (Firefox); una
+  navegación por script dentro del paquete vuelve a cargar el panel.
+
+| Dado | Cuando | Entonces |
+| :-- | :-- | :-- |
+| dos registros de fuentes | se usa el segundo y se vuelve al primero | la cara del primero sigue ahí y su generación no cambió |
+| un popup con un campo de texto enfocado | se teclea `ab` | el campo muestra `ab` y la página recibe `input` |
+| un popup más alto que el panel | rueda hacia abajo | se desplaza, sin pasar del final |
 
 | Dado | Cuando | Entonces |
 | :-- | :-- | :-- |
@@ -93,3 +116,9 @@ cerrarse, sus peticiones y puertos se cierran (`ext_window_gone`).
 | barra de 400 px, 2 acciones | `chl_set_actions` | ningún botón (la píldora no cede por debajo del mínimo) |
 | un punto sobre el 2.º botón | `chl_hit` | `CHL_PART_ACTION`, índice 1 |
 | 9 acciones | `chl_set_actions` | 6 botones |
+
+## 8. Imágenes y fuentes (tanda 143)
+
+Una imagen, un fondo o una fuente `@font-face` de una página de extensión sale de su propio paquete.
+Una imagen https de fuera pasa por el mismo camino que las peticiones de la extensión («Red» en
+`spec/ext_background.md`): solo hosts que declara su manifest, y con tope de tamaño.
