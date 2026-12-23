@@ -196,21 +196,6 @@ int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id,
 
 
 
-/* Enables and seeds the page's in-memory session cookie jar (document.cookie). Call ONLY
- * for a trusted host (allow.conf AND js.conf); until called, document.cookie is a no-op
- * ('' on get, ignored on set) so untrusted sites see no cookies (Zero Knowledge). cookies
- * is a "name=value; name=value" string (may be NULL/empty). It is passed as a JS string
- * VALUE, never interpolated into source (the hostile bytes cannot inject code). Call after
- * jd_install. ctx == NULL => JD_ERR_NULL_ARG. */
-jd_status jd_set_cookies(js_context *ctx, const char *cookies);
-
-/* Serialises the page's current cookie jar ("name=value; ...") into buf (bounded,
- * NUL-terminated) and returns its length, so the trusted parent can fold JS-set cookies
- * back into its ephemeral network jar. Returns 0 when the jar is disabled/empty or on any
- * error. Never throws into the page. */
-int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz);
-
-
 /* Host fetch callback for XMLHttpRequest/fetch. The JS sandbox NEVER touches a socket:
  * this proxies a subresource request to the TRUSTED parent, which re-applies the FULL
  * network policy (host blocklist/tracker filter, realm routing, TLS-PQ) before fetching.

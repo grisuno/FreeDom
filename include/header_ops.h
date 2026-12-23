@@ -44,6 +44,10 @@ char *ho_apply(const char *lines, const char *block);
  * longer than cap allows. */
 long ho_value(const char *lines, const char *name, char *out, size_t cap);
 
+/* 1 when the answer whose header lines these are lets origin read it without credentials (Fetch 4.10):
+ * exactly one Access-Control-Allow-Origin, "*" or that origin. */
+int ho_cors_admits(const char *lines, const char *origin);
+
 /* Next operation of a block. *p starts at the block; returns 0 at its end. */
 typedef struct ho_op { char op; const char *name; size_t name_len; const char *value; size_t value_len; } ho_op;
 int ho_next(const char **p, ho_op *out);

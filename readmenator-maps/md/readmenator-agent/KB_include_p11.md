@@ -1,6 +1,94 @@
 # Subsystem: include (page 11 of 11)
 Previous: [KB_include_p10.md](KB_include_p10.md)
 
+## include/webext_store.h
+- Doc: wxs_hdr_ask: Who asks for a request whose headers the extensions may change (spec/dnr.md 2b).
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `wxs_hdr_ask` (struct, line 59)
+  - `xa_state` (struct, line 82)
+  - `xa_result` (struct, line 83)
+  - `wxs_store` (type_alias, line 20) `typedef struct wxs_store wxs_store;`
+  - `wxs_load_root` (function, line 26) `wxs_store *wxs_load_root(const char *root);`
+  - `wxs_is_disabled` (function, line 31) `int wxs_is_disabled(const char *name);`
+  - `wxs_load_dirs` (function, line 34) `wxs_store *wxs_load_dirs(const hcf_dirs *dirs);`
+  - `wxs_count` (function, line 36) `size_t wxs_count(const wxs_store *s);`
+  - `wxs_id` (function, line 37) `const char *wxs_id(const wxs_store *s, size_t i);`
+  - `wxs_name` (function, line 38) `const char *wxs_name(const wxs_store *s, size_t i);`
+  - `wxs_bundle_for` (function, line 42) `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len);`
+  - `wxs_styles` (function, line 46) `int wxs_styles(const wxs_store *s, const char *url, int is_frame);`
+  - `make` (function, line 49) `* parent is about to make (spec/dnr.md): dest is an rqm_dest, initiator the asking document * (NULL = the user)...`
+  - `wxs_request_headers` (function, line 62) `size_t wxs_request_headers(void *ctx, const char *url, const char *method, const char *lines, char *out, size_t cap);`
+  - `wxs_response_headers` (function, line 65) `char *wxs_response_headers(const wxs_hdr_ask *a, const char *url, const char *method, const char *lines);`
+  - `wxs_redirect_body` (function, line 69) `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len);`
+  - `wxs_mime_of` (function, line 72) `const char *wxs_mime_of(const char *path);`
+  - `wxs_set_net` (function, line 79) `int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len, const char *rules, size_t rules_len);`
+  - `wxs_apply_api` (function, line 86) `int wxs_apply_api(wxs_store *s, const struct xa_state *api, size_t ext, const struct xa_result *res);`
+  - `wxs_net_rule_count` (function, line 89) `size_t wxs_net_rule_count(const wxs_store *s);`
+  - `wxs_free` (function, line 92) `void wxs_free(wxs_store *s);`
+  - `wxs_set_dynamic` (function, line 102) `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len);`
+  - `wxs_ext_applies` (function, line 106) `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame);`
+  - `wxs_manifest_json` (function, line 109) `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len);`
+  - `wxs_meta` (function, line 112) `const char *wxs_meta(const wxs_store *s, size_t ext, size_t *len);`
+  - `wxs_read` (function, line 114) `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);`
+  - `wxs_bg_path` (function, line 118) `const char *wxs_bg_path(const wxs_store *s, size_t ext);`
+  - `wxs_bg_doc` (function, line 124) `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len);`
+  - `reach` (function, line 128) `* its own pages reach (spec/ext_background.md "Red"). */ int wxs_host_allowed(const wxs_store *s, size_t ext, const...`
+  - `wxs_ext_id` (function, line 132) `const char *wxs_ext_id(const wxs_store *s, size_t ext);`
+  - `none` (function, line 135) `* when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t...`
+  - `wxs_ext_index` (function, line 139) `size_t wxs_ext_index(const wxs_store *s, const char *id);`
+  - `wxs_has_action` (function, line 142) `int wxs_has_action(const wxs_store *s, size_t ext);`
+  - `wxs_popup` (function, line 143) `const char *wxs_popup(const wxs_store *s, size_t ext);`
+  - `wxs_options` (function, line 144) `const char *wxs_options(const wxs_store *s, size_t ext);`
+  - `wxs_page_bundle` (function, line 148) `uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, int popup, size_t *len);`
+  - `wxs_page_read` (function, line 153) `char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const char **mime);`
+  - `FREEDOM_WEBEXT_STORE_H` (macro, line 2) `#define FREEDOM_WEBEXT_STORE_H`
+  - `WXS_DISABLED_EXT` (macro, line 30) `#define WXS_DISABLED_EXT`
+- Depends on: `include/dnr.h`, `include/host_conf.h`
+- Imported by: `gui/bui_window.h`, `include/ext_host.h`, `src/ext_host.c`, `src/frame_host.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_webext.c`
+
+## include/webfont.h
+- Doc: wf_name_hash: FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wf_ref` (struct, line 31)
+  - `wf_list` (struct, line 48)
+  - `family` (type_alias, line 30) `typedef struct wf_ref { char family[WF_FAMILY_MAX];`
+  - `wf_name_hash` (function, line 75) `static inline unsigned wf_name_hash(const char *s, size_t n)`
+  - `wf_weight_face` (function, line 89) `static inline unsigned wf_weight_face(unsigned h, int weight)`
+  - `here` (function, line 40) `* set with the decoded bytes owned here (freed by wf_list_free);`
+  - `wf_scan` (function, line 54) `int wf_scan(const char *css, size_t len, wf_list *out);`
+  - `wf_declares_face` (function, line 58) `int wf_declares_face(const char *css, size_t len);`
+  - `wf_list_free` (function, line 59) `void wf_list_free(wf_list *l);`
+  - `boundaries` (function, line 63) `* boundaries (scan_inline accumulation, loader collection). */ void wf_ref_move(wf_ref *dst, wf_ref *src);`
+  - `wf_supported_format` (function, line 66) `int wf_supported_format(const char *fmt);`
+  - `FREEDOM_WEBFONT_H` (macro, line 2) `#define FREEDOM_WEBFONT_H`
+  - `WF_FAMILY_MAX` (macro, line 20) `#define WF_FAMILY_MAX`
+  - `WF_URL_MAX` (macro, line 21) `#define WF_URL_MAX`
+  - `WF_FORMAT_MAX` (macro, line 22) `#define WF_FORMAT_MAX`
+  - `WF_MAX_REFS` (macro, line 23) `#define WF_MAX_REFS`
+  - `WF_MAX_FACE_BYTES` (macro, line 24) `#define WF_MAX_FACE_BYTES`
+  - `WF_MAX_TOTAL_BYTES` (macro, line 25) `#define WF_MAX_TOTAL_BYTES`
+  - `WF_DATA_URL_MAX` (macro, line 29) `#define WF_DATA_URL_MAX`
+- Imported by: `fuzz/fuzz_webfont.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/css_internal.h`, `src/freedom.c`, `src/page_load.c`, `src/page_view.c`, `src/text_shape.c`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_css.c`, `tests/test_page_view.c`, `tests/test_text_shape.c`, `tests/test_webfont.c`, `tests/test_webfont_load.c`
+
+## include/webfont_load.h
+- Doc: wf_sheet: One collected stylesheet: text plus the URL it was fetched from (the * resolution base...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wf_sheet` (struct, line 24)
+  - `free` (function, line 31) `* free()), *out_status the HTTP status. Nonzero on refusal/error (fail-closed: * the face is skipped, never the...`
+  - `skipped` (function, line 47) `* URLs are skipped (no base). Returns faces registered (>= 0) otherwise. */ int wf_load_document(wf_fetch_fn fetch...`
+  - `wf_prefetch_document` (function, line 58) `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t...`
+  - `FREEDOM_WEBFONT_LOAD_H` (macro, line 2) `#define FREEDOM_WEBFONT_LOAD_H`
+  - `WF_LOAD_TRIES_PER_KEY` (macro, line 52) `#define WF_LOAD_TRIES_PER_KEY`
+  - `WF_LOAD_MAX_KEYS` (macro, line 53) `#define WF_LOAD_MAX_KEYS`
+  - `WF_LOAD_MAX_FETCHES` (macro, line 54) `#define WF_LOAD_MAX_FETCHES`
+- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/page_load.c`, `src/webfont_load.c`, `tests/test_webfont_load.c`
+
 ## include/wire_identity.h
 - Doc: The connection says what the User-Agent says (spec/wire_identity.md): Firefox 153's TLS
 - Layer: utility
@@ -117,7 +205,7 @@ Previous: [KB_include_p10.md](KB_include_p10.md)
   - `ZR_MAX_ARCHIVE` (macro, line 19) `#define ZR_MAX_ARCHIVE`
   - `ZR_MAX_ENTRIES` (macro, line 20) `#define ZR_MAX_ENTRIES`
   - `ZR_MAX_NAME` (macro, line 21) `#define ZR_MAX_NAME`
-- Imported by: `fuzz/fuzz_zip_read.c`, `src/ext_install.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_zip_read.c`
+- Imported by: `fuzz/fuzz_zip_read.c`, `gui/bui_addons.c`, `src/ext_install.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_zip_read.c`
 
 ## include/zoom.h
 - Doc: zm_clamp: stops (50..300) so Ctrl + / Ctrl - land on predictable values, like a mainstream browser.

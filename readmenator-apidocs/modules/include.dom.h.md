@@ -1,12 +1,12 @@
 # `include/dom.h`
 
-> Source: [include/dom.h:1](../../include/dom.h#L1) | language `h` | coverage 53.5% | [API index](../index.md)
+> Source: [include/dom.h:1](../../include/dom.h#L1) | language `h` | coverage 52.3% | [API index](../index.md)
 
 ## Contents
 
 - **Enums:** [`dom_status`](#dom_status), [`dom_place`](#dom_place)
 - **Type Aliases:** [`dom_node_id`](#dom_node_id), [`dom_index`](#dom_index)
-- **Functions:** [`dom_free`](#dom_free), [`dom_node_count`](#dom_node_count), [`tree`](#tree), [`dom_is_connected`](#dom_is_connected), [`count`](#count), [`dom_get_by_tag`](#dom_get_by_tag), [`dom_get_by_class`](#dom_get_by_class), [`element`](#element), [`dom_tree_query_selector_all`](#dom_tree_query_selector_all), [`dom_in_shadow_tree`](#dom_in_shadow_tree), [`dom_matches`](#dom_matches), [`dom_document_position`](#dom_document_position), [`dom_precedes`](#dom_precedes), [`dom_tag_name`](#dom_tag_name), [`dom_get_attribute`](#dom_get_attribute), [`dom_attribute_names`](#dom_attribute_names), [`document`](#document), [`dom_document_title`](#dom_document_title), [`valid`](#valid), [`DOM`](#dom), [`dom_set_sheet_off`](#dom_set_sheet_off), [`dom_sheet_off`](#dom_sheet_off), [`dom_set_focus`](#dom_set_focus), [`dom_set_shadow_top`](#dom_set_shadow_top), [`cycle`](#cycle), [`parent`](#parent), [`dom_node_kind`](#dom_node_kind), [`dom_tree_text_content`](#dom_tree_text_content), [`index`](#index), [`length`](#length), [`process`](#process), [`sight`](#sight)
+- **Functions:** [`dom_free`](#dom_free), [`dom_node_count`](#dom_node_count), [`tree`](#tree), [`dom_is_connected`](#dom_is_connected), [`count`](#count), [`dom_get_by_tag`](#dom_get_by_tag), [`dom_get_by_class`](#dom_get_by_class), [`element`](#element), [`dom_tree_query_selector_all`](#dom_tree_query_selector_all), [`dom_in_shadow_tree`](#dom_in_shadow_tree), [`dom_matches`](#dom_matches), [`dom_document_position`](#dom_document_position), [`dom_precedes`](#dom_precedes), [`dom_tag_name`](#dom_tag_name), [`dom_get_attribute`](#dom_get_attribute), [`dom_attribute_names`](#dom_attribute_names), [`document`](#document), [`dom_document_title`](#dom_document_title), [`valid`](#valid), [`DOM`](#dom), [`dom_set_sheet_off`](#dom_set_sheet_off), [`dom_sheet_off`](#dom_sheet_off), [`dom_set_focus`](#dom_set_focus), [`dom_set_shadow_top`](#dom_set_shadow_top), [`cycle`](#cycle), [`parent`](#parent), [`dom_node_kind`](#dom_node_kind), [`dom_tree_child_count`](#dom_tree_child_count), [`dom_tree_text_content`](#dom_tree_text_content), [`index`](#index), [`length`](#length), [`process`](#process), [`sight`](#sight)
 - **Macros:** [`DOM_NODE_NONE`](#dom_node_none), [`DOM_KIND_NONE`](#dom_kind_none), [`DOM_KIND_ELEMENT`](#dom_kind_element), [`DOM_KIND_TEXT`](#dom_kind_text), [`DOM_KIND_COMMENT`](#dom_kind_comment), [`DOM_MAX_HANDLES`](#dom_max_handles)
 
 ## Type Diagram
@@ -719,11 +719,33 @@ DOM_KIND_* of node, DOM_KIND_NONE for an invalid handle.
 
 ---
 
+<a id="dom_tree_child_count"></a>
+
+### `dom_tree_child_count`
+
+`function` | [include/dom.h:284](../../include/dom.h#L284)
+
+```c
+uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `idx` | `dom_index *` |  |  |
+| `node` | `dom_node_id` |  |  |
+| `elements` | `int` |  |  |
+
+**Returns:** `uint32_t`
+
+---
+
 <a id="dom_tree_text_content"></a>
 
 ### `dom_tree_text_content`
 
-`function` `const` | [include/dom.h:285](../../include/dom.h#L285)
+`function` `const` | [include/dom.h:286](../../include/dom.h#L286)
 
 ```c
 const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);
@@ -747,7 +769,7 @@ dom_text_content of the node's own tree: shadow content mirrored below a host is
 
 ### `index`
 
-`function` | [include/dom.h:294](../../include/dom.h#L294)
+`function` | [include/dom.h:295](../../include/dom.h#L295)
 
 ```c
 * stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child);
@@ -767,7 +789,7 @@ dom_text_content of the node's own tree: shadow content mirrored below a host is
 
 ### `length`
 
-`function` | [include/dom.h:319](../../include/dom.h#L319)
+`function` | [include/dom.h:320](../../include/dom.h#L320)
 
 ```c
 * length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard cap — OOM from malloc is the only limit. * Invalid handle / NULL out => DOM_ERR_NULL
@@ -787,7 +809,7 @@ dom_text_content of the node's own tree: shadow content mirrored below a host is
 
 ### `process`
 
-`function` | [include/dom.h:326](../../include/dom.h#L326)
+`function` | [include/dom.h:327](../../include/dom.h#L327)
 
 ```c
 * modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next mutation of that node. */ const void *dom_native_node(const dom_index *idx, dom_node_id n
@@ -807,7 +829,7 @@ dom_text_content of the node's own tree: shadow content mirrored below a host is
 
 ### `sight`
 
-`function` | [include/dom.h:331](../../include/dom.h#L331)
+`function` | [include/dom.h:332](../../include/dom.h#L332)
 
 ```c
 * first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change: dom_mutation_count does not move. DOM_NODE_NONE for NULL args, * a node kind the index ne

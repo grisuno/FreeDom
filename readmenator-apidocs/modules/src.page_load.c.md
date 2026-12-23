@@ -49,7 +49,7 @@ flowchart LR
 
 ### `pgl_fonts`
 
-`struct` | [src/page_load.c:100](../../src/page_load.c#L100)
+`struct` | [src/page_load.c:102](../../src/page_load.c#L102)
 
 ```c
 struct pgl_fonts
@@ -63,7 +63,7 @@ struct pgl_fonts
 
 ### `pgl_css_free`
 
-`function` | [src/page_load.c:30](../../src/page_load.c#L30)
+`function` | [src/page_load.c:31](../../src/page_load.c#L31)
 
 ```c
 void pgl_css_free(pgl_css *c)
@@ -85,7 +85,7 @@ void pgl_css_free(pgl_css *c)
 
 ### `pgl_run`
 
-`function` | [src/page_load.c:74](../../src/page_load.c#L74)
+`function` | [src/page_load.c:76](../../src/page_load.c#L76)
 
 ```c
 void pgl_run(pgl_load *l)
@@ -105,7 +105,7 @@ void pgl_run(pgl_load *l)
 
 ### `pgl_fonts_new`
 
-`function` | [src/page_load.c:112](../../src/page_load.c#L112)
+`function` | [src/page_load.c:114](../../src/page_load.c#L114)
 
 ```c
 pgl_fonts *pgl_fonts_new(pgl_css *css, const char *html, size_t html_len, const char *url, tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *))
@@ -133,7 +133,7 @@ pgl_fonts *pgl_fonts_new(pgl_css *css, const char *html, size_t html_len, const 
 
 ### `pgl_fonts_run`
 
-`function` | [src/page_load.c:161](../../src/page_load.c#L161)
+`function` | [src/page_load.c:163](../../src/page_load.c#L163)
 
 ```c
 void pgl_fonts_run(pgl_fonts *f)
@@ -153,7 +153,7 @@ void pgl_fonts_run(pgl_fonts *f)
 
 ### `pgl_fonts_apply`
 
-`function` | [src/page_load.c:166](../../src/page_load.c#L166)
+`function` | [src/page_load.c:168](../../src/page_load.c#L168)
 
 ```c
 int pgl_fonts_apply(pgl_fonts *f)
@@ -179,7 +179,7 @@ any thread: network
 
 ### `pgl_fonts_url`
 
-`function` `const` | [src/page_load.c:171](../../src/page_load.c#L171)
+`function` `const` | [src/page_load.c:173](../../src/page_load.c#L173)
 
 ```c
 const char *pgl_fonts_url(const pgl_fonts *f)
@@ -203,7 +203,7 @@ window thread: never network; faces registered
 
 ### `pgl_fonts_free`
 
-`function` | [src/page_load.c:173](../../src/page_load.c#L173)
+`function` | [src/page_load.c:175](../../src/page_load.c#L175)
 
 ```c
 void pgl_fonts_free(pgl_fonts *f)
@@ -245,7 +245,7 @@ page_load -- see include/page_load.h and spec/page_load.md.
 
 ### `PGL_CSS_MAX_SHEETS`
 
-`macro` | [src/page_load.c:17](../../src/page_load.c#L17)
+`macro` | [src/page_load.c:18](../../src/page_load.c#L18)
 
 ```c
 #define PGL_CSS_MAX_SHEETS
@@ -261,7 +261,7 @@ Beyond them the pass runs on what fit.
 
 ### `PGL_CSS_MAX_BYTES`
 
-`macro` | [src/page_load.c:18](../../src/page_load.c#L18)
+`macro` | [src/page_load.c:19](../../src/page_load.c#L19)
 
 ```c
 #define PGL_CSS_MAX_BYTES
@@ -273,7 +273,7 @@ Beyond them the pass runs on what fit.
 
 ### `PGL_FONTS_MAX`
 
-`macro` | [src/page_load.c:19](../../src/page_load.c#L19)
+`macro` | [src/page_load.c:20](../../src/page_load.c#L20)
 
 ```c
 #define PGL_FONTS_MAX

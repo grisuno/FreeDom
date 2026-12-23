@@ -1,13 +1,13 @@
 # `include/web_request.h`
 
-> Source: [include/web_request.h:1](../../include/web_request.h#L1) | language `h` | coverage 60.0% | [API index](../index.md)
+> Source: [include/web_request.h:1](../../include/web_request.h#L1) | language `h` | coverage 60.9% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`wr_request`](#wr_request)
 - **Type Aliases:** [`wr_state`](#wr_state)
-- **Functions:** [`wr_new`](#wr_new), [`wr_free`](#wr_free), [`wr_set_ext`](#wr_set_ext), [`wr_may_block`](#wr_may_block), [`wr_message`](#wr_message), [`wr_ext_gone`](#wr_ext_gone), [`wr_question`](#wr_question), [`wr_answer_id`](#wr_answer_id), [`url`](#url), [`wr_answer_headers`](#wr_answer_headers), [`wr_type_name`](#wr_type_name)
-- **Macros:** [`WR_MAX_EXTS`](#wr_max_exts), [`WR_MAX_LISTENERS`](#wr_max_listeners), [`WR_MAX_URLS`](#wr_max_urls), [`WR_MAX_HEADERS`](#wr_max_headers), [`WR_MAX_URL`](#wr_max_url), [`WR_MAX_REDIRECTS`](#wr_max_redirects)
+- **Functions:** [`wr_new`](#wr_new), [`wr_free`](#wr_free), [`wr_set_ext`](#wr_set_ext), [`wr_may_block`](#wr_may_block), [`wr_message`](#wr_message), [`wr_ext_gone`](#wr_ext_gone), [`wr_question`](#wr_question), [`wr_answer_id`](#wr_answer_id), [`url`](#url), [`wr_answer_headers`](#wr_answer_headers), [`from`](#from), [`wr_filter_piece`](#wr_filter_piece), [`wr_type_name`](#wr_type_name)
+- **Macros:** [`WR_MAX_EXTS`](#wr_max_exts), [`WR_MAX_LISTENERS`](#wr_max_listeners), [`WR_MAX_URLS`](#wr_max_urls), [`WR_MAX_HEADERS`](#wr_max_headers), [`WR_MAX_URL`](#wr_max_url), [`WR_MAX_FILTERS`](#wr_max_filters), [`WR_MAX_REDIRECTS`](#wr_max_redirects)
 
 ## Type Diagram
 
@@ -26,7 +26,7 @@ classDiagram
 
 ### `wr_request`
 
-`struct` | [include/web_request.h:31](../../include/web_request.h#L31)
+`struct` | [include/web_request.h:32](../../include/web_request.h#L32)
 
 ```c
 typedef struct wr_request
@@ -40,7 +40,7 @@ typedef struct wr_request
 
 ### `wr_state`
 
-`type_alias` | [include/web_request.h:28](../../include/web_request.h#L28)
+`type_alias` | [include/web_request.h:29](../../include/web_request.h#L29)
 
 ```c
 typedef struct wr_state wr_state;
@@ -54,7 +54,7 @@ typedef struct wr_state wr_state;
 
 ### `wr_new`
 
-`function` | [include/web_request.h:47](../../include/web_request.h#L47)
+`function` | [include/web_request.h:48](../../include/web_request.h#L48)
 
 ```c
 wr_state *wr_new(void);
@@ -70,7 +70,7 @@ wr_state *wr_new(void);
 
 ### `wr_free`
 
-`function` | [include/web_request.h:48](../../include/web_request.h#L48)
+`function` | [include/web_request.h:49](../../include/web_request.h#L49)
 
 ```c
 void wr_free(wr_state *s);
@@ -90,7 +90,7 @@ void wr_free(wr_state *s);
 
 ### `wr_set_ext`
 
-`function` | [include/web_request.h:52](../../include/web_request.h#L52)
+`function` | [include/web_request.h:53](../../include/web_request.h#L53)
 
 ```c
 int wr_set_ext(wr_state *s, uint16_t ext, const char *manifest, size_t len);
@@ -119,7 +119,7 @@ Drops what it had. 0, or -1 (bad index, bad JSON, OOM: nothing may listen).
 
 ### `wr_may_block`
 
-`function` | [include/web_request.h:55](../../include/web_request.h#L55)
+`function` | [include/web_request.h:56](../../include/web_request.h#L56)
 
 ```c
 int wr_may_block(const wr_state *s, uint16_t ext);
@@ -136,13 +136,15 @@ int wr_may_block(const wr_state *s, uint16_t ext);
 
 **Returns:** `int`
 
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_web_request.c.md#llvmfuzzertestoneinput)
+
 ---
 
 <a id="wr_message"></a>
 
 ### `wr_message`
 
-`function` | [include/web_request.h:59](../../include/web_request.h#L59)
+`function` | [include/web_request.h:60](../../include/web_request.h#L60)
 
 ```c
 int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len);
@@ -150,7 +152,7 @@ int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len);
 
 A message of ext's background.
 
-1 when it was a listener's ("l\t", "u\t"), applied or refused; 0 otherwise.
+1 when it was a listener's or a filter's ("l\t", "u\t", "F\t"), applied or refused; 0 otherwise.
 
 **Parameters**
 
@@ -171,7 +173,7 @@ A message of ext's background.
 
 ### `wr_ext_gone`
 
-`function` | [include/web_request.h:62](../../include/web_request.h#L62)
+`function` | [include/web_request.h:63](../../include/web_request.h#L63)
 
 ```c
 void wr_ext_gone(wr_state *s, uint16_t ext);
@@ -192,7 +194,7 @@ The background is gone: so are its listeners.
 
 ### `wr_question`
 
-`function` | [include/web_request.h:66](../../include/web_request.h#L66)
+`function` | [include/web_request.h:67](../../include/web_request.h#L67)
 
 ```c
 char *wr_question(const wr_state *s, uint16_t ext, wr_event ev, const wr_request *r, uint64_t ask, int *blocking, size_t *len);
@@ -222,7 +224,7 @@ The message that asks ext about r, "w\t<ask>\t{...}", malloc'd; NULL when none o
 
 ### `wr_answer_id`
 
-`function` | [include/web_request.h:70](../../include/web_request.h#L70)
+`function` | [include/web_request.h:71](../../include/web_request.h#L71)
 
 ```c
 int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json, size_t *jlen);
@@ -250,7 +252,7 @@ int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json,
 
 ### `url`
 
-`function` | [include/web_request.h:73](../../include/web_request.h#L73)
+`function` | [include/web_request.h:74](../../include/web_request.h#L74)
 
 ```c
 * goes to url (cap bytes);
@@ -270,7 +272,7 @@ int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json,
 
 ### `wr_answer_headers`
 
-`function` | [include/web_request.h:80](../../include/web_request.h#L80)
+`function` | [include/web_request.h:81](../../include/web_request.h#L81)
 
 ```c
 int wr_answer_headers(const char *json, size_t len, ho_side side, const char *lines, char *block, size_t cap);
@@ -297,11 +299,60 @@ What ho_allowed refuses, a null value and an ill-formed one stay as they were. 0
 
 ---
 
+<a id="from"></a>
+
+### `from`
+
+`function` | [include/web_request.h:84](../../include/web_request.h#L84)
+
+```c
+* permissions cover where it came from (r->url) and who asked. Forgets the request either way. */ int wr_filter_take(wr_state *s, uint16_t ext, const wr_request *r);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `url` | `r->` |  |  |
+
+**Returns:** `* permissions cover where it came`
+
+---
+
+<a id="wr_filter_piece"></a>
+
+### `wr_filter_piece`
+
+`function` | [include/web_request.h:88](../../include/web_request.h#L88)
+
+```c
+int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, size_t *blen);
+```
+
+"G\t<n>\t<last><base64>": 1 with the id, whether it is the last piece and the borrowed base64.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `data` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `ask` | `uint64_t *` |  |  |
+| `last` | `int *` |  |  |
+| `b64` | `char **` |  |  |
+| `blen` | `size_t *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_web_request.c.md#llvmfuzzertestoneinput)
+
+---
+
 <a id="wr_type_name"></a>
 
 ### `wr_type_name`
 
-`function` `const` | [include/web_request.h:83](../../include/web_request.h#L83)
+`function` `const` | [include/web_request.h:91](../../include/web_request.h#L91)
 
 ```c
 const char *wr_type_name(int dest);
@@ -387,16 +438,30 @@ headers of one answer
 
 ---
 
+<a id="wr_max_filters"></a>
+
+### `WR_MAX_FILTERS`
+
+`macro` | [include/web_request.h:22](../../include/web_request.h#L22)
+
+```c
+#define WR_MAX_FILTERS
+```
+
+longest URL asked about (data: excluded: never a request)
+
+---
+
 <a id="wr_max_redirects"></a>
 
 ### `WR_MAX_REDIRECTS`
 
-`macro` | [include/web_request.h:22](../../include/web_request.h#L22)
+`macro` | [include/web_request.h:23](../../include/web_request.h#L23)
 
 ```c
 #define WR_MAX_REDIRECTS
 ```
 
-longest URL asked about (data: excluded: never a request)
+bodies awaited by filterResponseData, all extensions; the oldest gives way
 
 ---

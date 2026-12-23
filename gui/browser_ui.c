@@ -115,6 +115,16 @@ int ensure_buffer(browser_window *w) {
 
 /* --- input --- */
 
+#define CURSOR_STEP_MS    60
+#define LOAD_FADE_STEP_MS 30
+
+static int any_tab_loading(const browser_window *w) {
+    if (w->loading) return 1;
+    for (int i = 0; i < w->tab_count; ++i)
+        if (i != w->active_tab && w->tab_slots[i].loading) return 1;
+    return 0;
+}
+
 /* Applies the appropriate Wayland cursor for the given CSS cursor value.
  * A no-op when no themed cursor is available (the compositor keeps its own default). */
 static void set_cursor(browser_window *w, int cur_kind) {
@@ -125,6 +135,7 @@ static void set_cursor(browser_window *w, int cur_kind) {
         case CSS_CUR_TEXT:        c = w->cursor_text; break;
         case CSS_CUR_MOVE:        c = w->cursor_move; break;
         case CSS_CUR_WAIT:        c = w->cursor_wait; break;
+        case CSS_CUR_PROGRESS:    c = w->cursor_progress; break;
         case CSS_CUR_NOT_ALLOWED: c = w->cursor_not_allowed; break;
         case CSS_CUR_CROSSHAIR:   /* fallback to default arrow */ break;
         case CSS_CUR_HELP:        /* fallback to default arrow */ break;
@@ -134,7 +145,9 @@ static void set_cursor(browser_window *w, int cur_kind) {
         default:                  c = w->cursor_default; break;
     }
     if (c == NULL || c->image_count == 0) return;
-    struct wl_cursor_image *img = c->images[0];
+    w->cursor_shown = cur_kind;
+    w->cursor_frame = c->image_count > 1 ? wl_cursor_frame(c, (uint32_t)now_ms()) : 0;
+    struct wl_cursor_image *img = c->images[w->cursor_frame];
     struct wl_buffer *buf = wl_cursor_image_get_buffer(img);
     if (buf == NULL) return;
     wl_pointer_set_cursor(w->pointer, w->pointer_serial, w->cursor_surface,
@@ -155,7 +168,19 @@ static void set_cursor(browser_window *w, int cur_kind) {
 static int pointer_cursor(const browser_window *w, int css_cur, const char *href, ui_hot hot) {
     if (css_cur != CSS_CUR_UNSET && css_cur != CSS_CUR_AUTO) return css_cur;
     if (UI_HOT_PART(hot) == CHL_PART_URL) return CSS_CUR_TEXT;
-    return (href != NULL || hot_actionable(w, hot)) ? CSS_CUR_POINTER : CSS_CUR_DEFAULT;
+    if (href != NULL || hot_actionable(w, hot)) return CSS_CUR_POINTER;
+    return w->loading ? CSS_CUR_PROGRESS : CSS_CUR_DEFAULT;
+}
+
+/* The arrow carries a clock while the page loads and drops it when it is done; a cursor of several
+ * frames turns. Ms until its next step, -1 none. */
+static int cursor_step(browser_window *w) {
+    if (w->pointer == NULL || w->ptr_focus != w->surface) return -1;
+    int kind = pointer_cursor(w, w->hover_cursor, w->hover_href, w->hot);
+    struct wl_cursor *c = kind == CSS_CUR_PROGRESS ? w->cursor_progress : kind == CSS_CUR_WAIT ? w->cursor_wait : NULL;
+    int turns = c != NULL && c->image_count > 1;
+    if (kind != w->cursor_shown || (turns && wl_cursor_frame(c, (uint32_t)now_ms()) != w->cursor_frame)) set_cursor(w, kind);
+    return turns ? CURSOR_STEP_MS : -1;
 }
 
 /* Pointer moved: hit-test what is under it (link, cursor, chrome) and repaint on change. */
@@ -198,7 +223,8 @@ static void update_hover_inner(browser_window *w) {
     chl_find_part fhot = fip_hot_at(w, w->ptr_x, w->ptr_y);
     if (fhot != CHL_FIND_NONE) { h = NULL; cur = CSS_CUR_UNSET; }
     if (fhot != w->fip_hot) { w->fip_hot = fhot; redraw(w); }
-    int pcur = ext_panel_cursor(w);
+    int pcur = addons_hover(w, w->ptr_x, w->ptr_y);
+    if (pcur < 0) pcur = ext_panel_cursor(w);
     if (pcur >= 0) { h = NULL; cur = pcur; hot = UI_HOT_NONE; }   /* the popup covers what is under it */
     if (h != NULL && h == w->hover_href &&
         bui_link_status_flips(w->ls_zone, w->ptr_x, w->ptr_y) != w->ls_flipped)
@@ -206,11 +232,10 @@ static void update_hover_inner(browser_window *w) {
     if (h == w->hover_href && cur == w->hover_cursor && hot == w->hot) return;
 
     int cursor_kind = pointer_cursor(w, cur, h, hot);
-    int old_cursor_kind = pointer_cursor(w, w->hover_cursor, w->hover_href, w->hot);
     w->hover_href = h;
     w->hover_cursor = cur;
     w->hot = hot;
-    if (cursor_kind != old_cursor_kind) set_cursor(w, cursor_kind);
+    if (cursor_kind != w->cursor_shown) set_cursor(w, cursor_kind);
     redraw(w);
 }
 
@@ -222,6 +247,7 @@ static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
     w->ptr_x = wl_fixed_to_double(x);
     w->ptr_y = wl_fixed_to_double(y);
     w->ptr_focus = sf; /* route later pointer events to the focused window */
+    w->cursor_shown = -1;       /* a new serial: whatever was set is gone */
     set_cursor(w, 0);
     if (freebug_owns_surface(w, sf)) return;
     update_hover(w);
@@ -344,11 +370,9 @@ void go_omnibox(browser_window *w) {
     /* An extension page address is an internal name: it opens (or says it does not exist) and
      * never leaves as a search (spec/ext_pages.md). */
     {
-        char xid[160], xpath[300];
-        char xurl[700];
-        if (wx_ext_url(raw, xid, sizeof xid, xpath, sizeof xpath) == 0) {
-            int xl = snprintf(xurl, sizeof xurl, "moz-extension://%s/%s", xid, xpath);   /* one spelling */
-            if (xl > 0 && (size_t)xl < sizeof xurl && gui_navigate(w, xurl) == BROWSER_OK) do_load(w, xurl);
+        char xurl[SF_MAX_URL];
+        if (wx_ext_canonical(raw, xurl, sizeof xurl) == 0) {
+            if (gui_navigate(w, xurl) == BROWSER_OK) do_load(w, xurl);
             return;
         }
     }
@@ -435,6 +459,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
      * inside it goes to its worker, outside it dismisses it (spec/ext_pages.md 7). */
     if (pagemenu_press(w, w->ptr_x, w->ptr_y)) return;
     if (select_press(w, w->ptr_x, w->ptr_y)) return;
+    if (addons_press(w, w->ptr_x, w->ptr_y)) return;
     if (ext_panel_press(w, w->ptr_x, w->ptr_y)) { redraw(w); return; }
     /* Dispatch mousedown before any chrome logic so JS handlers see the press even
      * when the UI consumes the release (e.g. toolbar click). Only content-area
@@ -567,6 +592,9 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
                 break;
             case CHL_PART_FWD:    history_step(w, 1); break;
             case CHL_PART_BACK:   history_step(w, -1); break;
+            case CHL_PART_OFFER:        /* a store page: add or remove its extension */
+                addons_store_click(w);
+                break;
             case CHL_PART_STAR:         /* the pill's bookmark toggle (same as Ctrl+B) */
                 bookmark_toggle_current(w);
                 break;
@@ -975,6 +1003,8 @@ void http_cache_enable(browser_window *w, int on) {
 static void startup_abort_release(browser_window *w) {
     mkc_free(w->mask_cache);
     w->mask_cache = NULL;
+    bbc_free(w->blur_cache);
+    w->blur_cache = NULL;
     prefs_free(&w->prefs);
     cf_attach_redirect_memory(NULL);
     cf_set_store(NULL);
@@ -1013,6 +1043,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     w.running = 1;
     w.use_csd = 1;
     w.mask_cache = mkc_new(FC_MASK_CACHE_BYTES, FC_MASK_CACHE_ENTRIES);
+    w.blur_cache = bbc_new(FC_BLUR_CACHE_BYTES, FC_BLUR_CACHE_ENTRIES);
     w.caps = rdp_caps_safe();   /* Privacy by Default: images/CSS/JS off */
 
     /* Persisted profile (Hito 10): open the encrypted profile in the writable
@@ -1172,6 +1203,10 @@ ui_status ui_run_browser(const char *start_url_arg) {
         if (w.cursor_text == NULL) w.cursor_text = wl_cursor_theme_get_cursor(w.cursor_theme, "ibeam");
         w.cursor_move   = wl_cursor_theme_get_cursor(w.cursor_theme, "move");
         w.cursor_wait   = wl_cursor_theme_get_cursor(w.cursor_theme, "watch");
+        static const char *const busy[] = { "progress", "left_ptr_watch", "half-busy", "watch" };
+        for (size_t i = 0; i < sizeof busy / sizeof busy[0] && w.cursor_progress == NULL; ++i)
+            w.cursor_progress = wl_cursor_theme_get_cursor(w.cursor_theme, busy[i]);
+        if (w.cursor_progress == NULL) w.cursor_progress = w.cursor_default;
         w.cursor_not_allowed = wl_cursor_theme_get_cursor(w.cursor_theme, "not-allowed");
         if (w.cursor_not_allowed == NULL) w.cursor_not_allowed = wl_cursor_theme_get_cursor(w.cursor_theme, "crossed_circle");
     }
@@ -1282,7 +1317,14 @@ ui_status ui_run_browser(const char *start_url_arg) {
             if (kw >= 0 && (timeout < 0 || kw < timeout)) timeout = kw;
         }
         /* While a fetch is in flight, wake ~12 fps to animate the spinner. */
-        if (w.loading && (timeout < 0 || timeout > 80)) timeout = 80;
+        if (any_tab_loading(&w) && (timeout < 0 || timeout > 80)) timeout = 80;
+        if (!w.loading && w.load_bar_drawn && (timeout < 0 || timeout > LOAD_FADE_STEP_MS)) timeout = LOAD_FADE_STEP_MS;
+        {
+            int cs = cursor_step(&w), as = addons_step(&w, t), aw = addons_arm_wait(&w, t);
+            if (cs >= 0 && (timeout < 0 || cs < timeout)) timeout = cs;
+            if (as >= 0 && (timeout < 0 || as < timeout)) timeout = as;
+            if (aw >= 0 && (timeout < 0 || aw < timeout)) timeout = aw;
+        }
         /* The timing probe's own wake-ups must not repaint (that would perturb what it measures
          * and the page could never be seen quiet): remember when it alone set the timeout. */
         int timing_wake_only = 0;
@@ -1331,8 +1373,10 @@ ui_status ui_run_browser(const char *start_url_arg) {
             int bt = win_background_ticks(&w, now_ms());
             if (bt >= 0 && (timeout < 0 || bt < timeout)) timeout = bt;
         }
-        win_drain(&w);
-        if (w.win_qn > 0) timeout = 0;
+        {
+            int wt = win_drain(&w);
+            if (wt >= 0 && (timeout < 0 || wt < timeout)) timeout = wt;
+        }
 
         /* Poll the Wayland fd, the key-repeat timer, the async-fetch result pipe,
          * and the video decoder + feeder-thread eventfds together. */
@@ -1587,6 +1631,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     hb_free(w.js_hosts);
     ext_panel_close(&w);
     settings_free(&w);
+    addons_free(&w);
     ext_bg_stop(&w);          /* before the store its hosts read */
     wxs_free(w.webext);
     for (size_t i = 0; i < w.n_webext_retired; ++i) wxs_free(w.webext_retired[i]);
@@ -1607,6 +1652,8 @@ ui_status ui_run_browser(const char *start_url_arg) {
     w.http_cache = NULL;
     mkc_free(w.mask_cache);
     w.mask_cache = NULL;
+    bbc_free(w.blur_cache);
+    w.blur_cache = NULL;
     layout_cache_free(&w);
     profile_close(&w.profile);
 

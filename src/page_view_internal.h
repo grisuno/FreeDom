@@ -101,6 +101,7 @@ typedef struct pv_node_map {
  * cch_element_style like the colors. --- */
 
 #define PV_MAX_GRID_COLS    64
+#define PV_MAX_ROW_SPAN     1000   /* rows one cell may span */
 
 /* Anti-DoS bound on the BOX registry (spec/page_view.md). Distinct from
  * PV_MAX_CONTAINERS: a flex/grid container is a rare element, while a box is
@@ -462,10 +463,8 @@ typedef struct pv_flow_reg {
      * cell arrive consecutively, and each asked for a scan of the whole cell. */
     const lxb_dom_node_t *kind_cell;
     unsigned char         kind;
-    /* table_cell_pos index: a table's rows are numbered ONCE (row -> ordinal, table ->
-     * row count) and each cell's slot is remembered (cell -> row * PV_MAX_GRID_COLS + col).
-     * Every run of a cell asks, and an outer and an inner table alternate, so a memo of
-     * "the last row" rescanned the table per run. NULL (or OOM) = recomputed by scan. */
+    /* The slots of every table met, found in ONE walk each (table_scan): every run of a cell asks, and
+     * an outer and an inner table alternate. NULL = recomputed by scan. */
     pv_ptrmap            *pos;
 } pv_flow_reg;
 
@@ -584,8 +583,24 @@ void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, co
 int is_block_tag(lxb_tag_id_t t);
 int is_block_like(lxb_tag_id_t t, css_display display);
 int is_out_of_flow(const css_style *cs);
+
+/* The css_clear an element applies between two runs: 0 for a float, an out-of-flow or a hidden one. */
+int gap_clear_of(lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache);
+
+/* Empty elements that clear floats between two runs (src/pv_clear.c): `el` is the one the walk is
+ * in, `owed` what its parent still has to hand to the next run. Zero-initialised. */
+typedef struct {
+    const lxb_dom_node_t *el, *parent;
+    int value, owed;
+    size_t at;
+} pv_clear_gap;
+/* Before the walk visits n (NULL at its end), v->count runs emitted so far. */
+void pv_clear_gap_leave(pv_clear_gap *g, pv_view *v, const lxb_dom_node_t *n);
+/* n starts, with the css_clear of its own style (0 when it is not an in-flow element). */
+void pv_clear_gap_enter(pv_clear_gap *g, const pv_view *v, const lxb_dom_node_t *n, int clear);
 int is_block_like_style(lxb_tag_id_t t, const css_style *cs);
 int generates_box_style(lxb_tag_id_t t, const css_style *cs);
+int is_mono_tag(lxb_tag_id_t t);   /* code, kbd, samp, tt */
 int causes_block_break(lxb_tag_id_t t, css_display display);
 int pre_ancestor(const lxb_dom_node_t *n);
 int text_node_is_blank(const lxb_dom_node_t *c);
@@ -688,6 +703,9 @@ void pv_scheme_init(pv_style_cache *cache, lxb_dom_node_t *root, int prefers_dar
 #define PV_UA_COLOR_H 32
 #define PV_UA_FIELD_RADIUS  2
 double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node);
+int pv_cached_line_scale(const pv_style_cache *cache, const lxb_dom_node_t *node);   /* computed line-height */
+/* pv_run.strut_* of the last run, printed by the text node `text` (src/pv_strut.c). */
+void pv_set_strut(pv_view *v, const lxb_dom_node_t *text, const css_sheet *sheet, pv_style_cache *cache);
 lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el);
 int pv_table_spacing(const css_style *cs);
 const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet *sheet,
@@ -807,10 +825,9 @@ const lxb_dom_node_t *nearest_row(const lxb_dom_node_t *n, const lxb_dom_node_t 
                                          const pv_flow_reg *fr);
 int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr);
 int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr);
-int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len,
-                          long max);
-int table_cell_pos(pv_flow_reg *fr, const lxb_dom_node_t *table,
-                          const lxb_dom_node_t *cell, int *row, int *col);
+int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len, int max);
+typedef struct { int row, col, rows, cols; } pv_slot;   /* 0-based; the spans end with the row group and the table */
+int table_cell_slot(pv_flow_reg *fr, const lxb_dom_node_t *table, const lxb_dom_node_t *cell, pv_slot *out);
 int cell_content_align(const lxb_dom_node_t *cell, const css_sheet *sheet, pv_style_cache *cache);
 int cell_is_walked(const lxb_dom_node_t *cell, pv_flow_reg *fr);
 int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base,

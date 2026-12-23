@@ -498,6 +498,13 @@ void css_inherit_from(css_style *st, const css_style *parent) {
 #undef INH_LEN
 }
 
+/* A new winning width/height leaves the bounds of the one it beat behind. wem == NULL is the
+ * font-size fold re-applying the same winner: its bounds stay. */
+static void reset_bounds(int b[4]) {
+    b[0] = CSS_LEN_UNSET; b[1] = 0;
+    b[2] = CSS_LEN_UNSET; b[3] = 0;
+}
+
 void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
                         const css_decl *d,
                         int spec, int layer, int ord, const char (*urltab)[CSS_URL_MAX],
@@ -664,11 +671,21 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
             case P_PAD_RIGHT:  o->pad_right = d->ival; break;
             case P_PAD_BOTTOM: o->pad_bottom = d->ival; break;
             case P_PAD_LEFT:   o->pad_left = d->ival; break;
-            case P_WIDTH:      o->width = d->ival; o->width_auto = (d->wide != 0); break;
+            case P_WIDTH:
+                o->width = d->ival; o->width_auto = (d->wide != 0);
+                if (wem != NULL) reset_bounds(o->size_bound[0]);
+                break;
+            case P_WIDTH_LO: case P_WIDTH_LO_PM: case P_WIDTH_HI: case P_WIDTH_HI_PM:
+                o->size_bound[0][d->prop - P_WIDTH_LO] = d->ival; break;
+            case P_HEIGHT_LO: case P_HEIGHT_LO_PM: case P_HEIGHT_HI: case P_HEIGHT_HI_PM:
+                o->size_bound[1][d->prop - P_HEIGHT_LO] = d->ival; break;
             case P_MAXWIDTH:   o->max_width = d->ival; break;
 
             case P_MINWIDTH:   o->min_width = d->ival; break;
-            case P_HEIGHT:     o->height = d->ival; o->height_auto = (d->wide != 0); break;
+            case P_HEIGHT:
+                o->height = d->ival; o->height_auto = (d->wide != 0);
+                if (wem != NULL) reset_bounds(o->size_bound[1]);
+                break;
             case P_MINHEIGHT:  o->min_height = d->ival; break;
             case P_MAXHEIGHT:  o->max_height = d->ival; break;
             case P_FONTFAMILY:    o->font_family = d->ival; break;

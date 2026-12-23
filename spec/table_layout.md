@@ -63,8 +63,9 @@ bajo cada titular — caía al reparto en tercios iguales o directamente a flujo
    `<td>`/`<th>`; una celda creada solo por `display:table-cell` empieza arriba. `baseline` se maqueta
    como `top` (límite conocido: no alinea líneas base entre celdas). Viaja en el `align_self` del ítem.
 8. **Altura declarada de la tabla** (`tl_fill_rows`, puro). **Dado** una tabla con `height` mayor que
-   sus filas **entonces** el sobrante se reparte en proporción a la altura de cada fila (a partes
-   iguales si todas están vacías) y los espacios no crecen. La `height` de una celda es un mínimo.
+   sus filas **entonces** el sobrante se reparte entre las filas sin altura declarada (entre todas si
+   todas la declaran; una celda con `rowspan` no fija ninguna), en proporción a su altura (a partes
+   iguales si están vacías), y los espacios no crecen. La `height` de una celda es un mínimo.
 9. **Fila anónima** (§17.2.1). Las celdas escritas directamente en una tabla sin ninguna fila
    comparten una sola fila.
 10. **Tabla de una celda**: la caja que «comparten» sus celdas es la de la propia celda, así que el
@@ -108,5 +109,12 @@ dependientes de valores (solo de `n` y `ncols`).
 ## Fuera de alcance
 
 porcentaje en celdas con `colspan`,
-`rowspan` en la asignación de columna, `border-collapse`, `height` de `<tr>`, reparto de altura en una
+`border-collapse`, `height` de `<tr>`, reparto de altura en una
 tabla de más filas que una rejilla del motor de cajas, `caption`.
+
+## Sobrante de una celda con `colspan` (tanda 157)
+
+- **Dado** una celda que abarca columnas con `%` declarado, **cuando** pide más de lo que miden, **entonces** el
+  sobrante va a las columnas con `%`, en proporción a él; las demás conservan su contenido.
+- Pesos que suman menos de `TL_WEIGHT_MIN` px no llevan proporción (reparto igual): uno desnormal la perdía por
+  redondeo y las columnas sumaban más que la tabla (`fuzz-tl`).

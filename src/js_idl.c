@@ -130,6 +130,23 @@ static const char JID_FINISH[] =
     "      o={ get [k](){ if(own(this,k)) return this[k]; if(!(this instanceof C)) throw new TypeError(\"'get \"+k+\"' called on an object that does not implement interface \"+n+'.'); return undefined; },\n"
     "          set [k](v){ if(own(this,k)) this[k]=v; else if(this instanceof C) def(this,k,{value:v,writable:true,enumerable:true,configurable:true}); } };\n"
     "      o=gopd(o,k); def(P,k,{get:o.get,set:o.set,enumerable:true,configurable:true}); }); });\n"
+    /* The interfaces a page may construct (DOM 4.5, 4.7, 4.11, 4.14): the object is the one the
+     * document's factory makes, wearing the prototype of the class asked for. */
+    "  (function(){ var I=d&&d.implementation;\n"
+    "  function made(n,make){ var P=typeof g[n]==='function'&&g[n].prototype; if(!P) return;\n"
+    "    var F={ [n]:function(){ if(!new.target) throw new TypeError(n+\" constructor: 'new' is required\"); var o=make(arguments);\n"
+    "      if(new.target!==F) Object.setPrototypeOf(o,new.target.prototype); return o; } }[n];\n"
+    "    F.prototype=P; Object.defineProperty(F,'prototype',{writable:false}); Object.defineProperty(P,'constructor',{value:F,writable:true,configurable:true,enumerable:false});\n"
+    "    Object.defineProperty(g,n,{value:F,writable:true,configurable:true,enumerable:false}); }\n"
+    "  function str(a){ return a[0]===undefined?'':String(a[0]); }\n"
+    "  if(d){ made('Text',function(a){ return d.createTextNode(str(a)); }); made('Comment',function(a){ return d.createComment(str(a)); });\n"
+    "    made('DocumentFragment',function(){ return d.createDocumentFragment(); });\n"
+    "    if(I&&I.createHTMLDocument) made('Document',function(){ return I.createHTMLDocument(''); }); }\n"
+    "  if(I&&!I.createDocument) Object.defineProperty(I,'createDocument',{value:({ createDocument(ns,q){ q=q===null||q===undefined?'':String(q);\n"
+    "      if(q!==''&&!/^[A-Za-z_][\\w.:-]*$/.test(q)) throw new g.DOMException('String contains an invalid character','InvalidCharacterError');\n"
+    "      return new g.DOMParser().parseFromString(q===''?'<x/>':'<'+q+(ns?' xmlns=\"'+String(ns).replace(/[&<\"]/g,'')+'\"':'')+'/>','application/xml'); } }).createDocument,\n"
+    "    writable:true,enumerable:true,configurable:true});\n"
+    "  })();\n"
     /* canPlayType is stateless: ONE function on the prototype, as in Firefox (an own copy per element
      * made `el.canPlayType !== HTMLMediaElement.prototype.canPlayType`, a probed tell). */
     "  (function(){ var C=g.HTMLMediaElement, f=g.__canPlayType; if(typeof C!=='function'||typeof f!=='function') return;\n"

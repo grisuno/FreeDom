@@ -585,6 +585,11 @@ static double frame_auto_height(const rd_doc *doc, const rd_block *blk, double u
     return decl_h;
 }
 
+double image_min_width(const rd_doc *doc, const rd_block *blk) {
+    const pv_box_def *d = (blk->own_box_id >= 0 && doc != NULL) ? rd_box_at(doc, (size_t)blk->own_box_id) : NULL;
+    return (d != NULL && d->box_min_w > 0) ? (double)d->box_min_w : 0.0;
+}
+
 int image_display_size(const browser_window *w, const rd_block *blk,
                               double box_w, double *dw, double *dh) {
     const ui_image *im = find_image(w, blk->href);
@@ -594,7 +599,8 @@ int image_display_size(const browser_window *w, const rd_block *blk,
      * tanda 42). A % height needs a definite container height this flat layout
      * does not model, so it stays fail-closed. */
     if (blk->box_w_pct != 0 && box_w > 0.0) {
-        double pw = box_w * (double)blk->box_w_pct / 1000.0;
+        double pw = box_w * (double)blk->box_w_pct / 1000.0, least = image_min_width(w->doc, blk);
+        if (pw < least) pw = least;             /* CSS 2.1 10.4: min-width wins over width */
         if (!(pw >= 1.0)) return 0;
         *dw = pw;
         *dh = is_frame_href(blk->href) ? frame_auto_height(w->doc, blk, pw, (double)im->nat_h)
@@ -622,7 +628,9 @@ int image_display_size(const browser_window *w, const rd_block *blk,
     }
     double scale = (base_w > box_w) ? box_w / base_w : 1.0;
     *dw = base_w * scale;
-    *dh = base_h * scale;
+    /* The line of a flex container shrinks an item's width alone (Flexbox 9.7): a height the author
+     * set stays, and object-fit places the picture in what is left. */
+    *dh = (blk->cont_id >= 0 && blk->img_h_css && blk->video_h > 0) ? base_h : base_h * scale;
     /* max-height caps the used height (CSS 2.1 10.7). With an auto width the ratio is
      * kept (the constraint table of 10.4): go.dev's `img{height:auto;max-height:2rem}`
      * logos are 32px tall at their own aspect, not 51px. */
@@ -632,6 +640,11 @@ int image_display_size(const browser_window *w, const rd_block *blk,
         double mh = (double)od->box_max_h;
         if (blk->video_w <= 0) *dw = *dw * mh / *dh;
         *dh = mh;
+    }
+    double least = image_min_width(w->doc, blk);
+    if (*dw < least) {                          /* an automatic height keeps the ratio (10.4) */
+        if (blk->video_h <= 0) *dh = *dh * least / *dw;
+        *dw = least;
     }
     return 1;
 }
@@ -684,7 +697,7 @@ int placeholder_display_size(const rd_doc *doc, const rd_block *blk, double box_
      * kept as is -- both are definite, so the aspect ratio does not apply (the
      * card cover `img{width:100%;height:150px}`); an attribute height scales. */
     if (blk->box_w_pct > 0) {
-        *dw = box_w * (double)blk->box_w_pct / 1000.0;
+        *dw = fmax(box_w * (double)blk->box_w_pct / 1000.0, image_min_width(doc, blk));
         *dh = blk->img_h_css ? (double)blk->video_h
                              : *dw * (double)blk->video_h / (double)blk->video_w;
         return *dw >= 1.0 && *dh >= 1.0;
@@ -1026,7 +1039,7 @@ static int ext_page_prepare(browser_window *w, const char *top, const char *url,
 static int ext_net_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p) {
     char host[256];
     size_t ext = ext_page_index(w, top);
-    if (ext == (size_t)-1 || !wxs_host_allowed(w->webext, ext, url)
+    if (ext == (size_t)-1
         || ln_resolve(EXT_INITIATOR, url, &p->ln) != LN_OK || p->ln.action != LN_NAVIGATE
         || p->ln.kind != LN_TARGET_HTTPS || rp_host_of(p->ln.target, host, sizeof host) != 0
         || hb_check_subresource(w->hosts, host, 0) == HB_BLOCK) return -1;
@@ -1036,12 +1049,18 @@ static int ext_net_prepare(browser_window *w, const char *top, const char *url, 
     if (apply_route(w, p->ln.target, &cfg) == NR_ROUTE_BLOCKED) return -1;
     cfg.no_cookies = 1;
     cfg.dest = RQM_FETCH;
-    p->relaxed = hb_is_allowlisted(w->hosts, host);
+    /* The user's own extension asks: the same sovereignty as a page on allow.conf, so an RSA-2048
+     * leaf is accepted. The certificate is verified either way. */
+    p->relaxed = 1;
     p->cfg = cfg;
     memcpy(p->from, EXT_INITIATOR, sizeof EXT_INITIATOR);
     p->cfg.referrer_url = p->from;
     p->wx = w->webext;
     p->ext = 1 + (int)ext;
+    p->cors = !wxs_host_allowed(w->webext, ext, p->ln.target);
+    const char *id = wxs_ext_id(w->webext, ext);
+    int on = snprintf(p->ext_origin, sizeof p->ext_origin, "moz-extension://%s", id != NULL ? id : "");
+    if (on < 0 || (size_t)on >= sizeof p->ext_origin) return -1;
     return gui_sub_own(p);
 }
 
@@ -1110,7 +1129,11 @@ static int gui_sub_deliver(sf_response *resp, int *out_status, char **out_body, 
 /* No other extension judges it: a background that waits for one could be the one that asks. */
 static int ext_net_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len,
                            int *out_status, char **out_body, size_t *out_body_len, char **out_ctype) {
-    int dg = 0;
+    int dg = 0, get = method == NULL || strcmp(method, "GET") == 0 || strcmp(method, "HEAD") == 0;
+    /* What a host it was not given would take from any page of the web: no preflight is sent, so no
+     * other method (Fetch 2.2.1). */
+    if (p->cors && !get && strcmp(method, "POST") != 0) return -1;
+    if (p->cors || !get) p->cfg.origin = p->ext_origin;
     sf_response resp;
     memset(&resp, 0, sizeof resp);
     p->cfg.extra_headers = tab_inflight_request_headers();
@@ -1118,8 +1141,9 @@ static int ext_net_perform(gui_sub_prep *p, const char *method, const void *body
     p->cfg.hop_cb = ext_hop;
     p->cfg.hop_ctx = &hk;
     sf_status s = sf_request_navigable(p->ln.target, &p->cfg, method, body, body_len, &resp, &dg, p->relaxed);
-    /* A redirect may end on a host the extension was not given: it does not read that answer. */
-    int ok = s == SF_OK && wxs_host_allowed(p->wx, (size_t)(p->ext - 1), resp.final_url);
+    /* A redirect may end on a host the extension was not given: that one has to agree. */
+    int ok = s == SF_OK && (p->nocors || wxs_host_allowed(p->wx, (size_t)(p->ext - 1), resp.final_url)
+                            || ho_cors_admits(resp.headers, p->ext_origin));
     if (getenv("FREEDOM_TRACE_FETCH") != NULL)
         fprintf(stderr, "fetch[ext %d] %s %s -> %s (%d)\n", p->ext - 1, method != NULL ? method : "GET",
                 p->ln.target, ok ? "ok" : "FAIL", s == SF_OK ? (int)resp.http_code : (int)s);
@@ -1361,7 +1385,7 @@ static int gui_image_prepare(browser_window *w, const char *top, const char *url
     if (url_is_extension(top)) {
         int net = strncmp(url, "https://", 8) == 0;
         int rc = net ? ext_net_prepare(w, top, url, p) : ext_page_prepare(w, top, url, p);
-        if (net) p->cfg.max_body_bytes = UI_IMAGE_MAX_BODY;
+        if (net) { p->cfg.max_body_bytes = UI_IMAGE_MAX_BODY; p->nocors = 1; p->cors = 0; }
         return rc;
     }
     if (url_resolve_https(top, url, p->ln.target, sizeof p->ln.target) != URL_OK) return -1;

@@ -1,13 +1,13 @@
 # `src/nav_token.c`
 
-> Source: [src/nav_token.c:1](../../src/nav_token.c#L1) | language `c` | coverage 9.1% | [API index](../index.md)
+> Source: [src/nav_token.c:1](../../src/nav_token.c#L1) | language `c` | coverage 15.4% | [API index](../index.md)
 
 nav_token -- per-tab navigation identity shared with fetch threads. spec/nav_token.md
 
 ## Contents
 
 - **Structs:** [`nt_token`](#nt_token)
-- **Functions:** [`nt_new`](#nt_new), [`nt_ref`](#nt_ref), [`nt_unref`](#nt_unref), [`nt_cancel`](#nt_cancel), [`nt_cancelled`](#nt_cancelled), [`nt_set_foreground`](#nt_set_foreground), [`nt_foreground`](#nt_foreground), [`nt_id`](#nt_id), [`nt_route`](#nt_route)
+- **Functions:** [`nt_new`](#nt_new), [`nt_ref`](#nt_ref), [`nt_unref`](#nt_unref), [`nt_cancel`](#nt_cancel), [`nt_cancelled`](#nt_cancelled), [`nt_set_foreground`](#nt_set_foreground), [`nt_foreground`](#nt_foreground), [`nt_set_progress`](#nt_set_progress), [`nt_progress`](#nt_progress), [`nt_id`](#nt_id), [`nt_route`](#nt_route)
 
 ## Call Graph
 
@@ -40,7 +40,7 @@ struct nt_token
 
 ### `nt_new`
 
-`function` | [src/nav_token.c:16](../../src/nav_token.c#L16)
+`function` | [src/nav_token.c:18](../../src/nav_token.c#L18)
 
 ```c
 nt_token *nt_new(void)
@@ -54,7 +54,7 @@ nt_token *nt_new(void)
 
 ### `nt_ref`
 
-`function` | [src/nav_token.c:26](../../src/nav_token.c#L26)
+`function` | [src/nav_token.c:31](../../src/nav_token.c#L31)
 
 ```c
 nt_token *nt_ref(nt_token *t)
@@ -74,7 +74,7 @@ nt_token *nt_ref(nt_token *t)
 
 ### `nt_unref`
 
-`function` | [src/nav_token.c:31](../../src/nav_token.c#L31)
+`function` | [src/nav_token.c:36](../../src/nav_token.c#L36)
 
 ```c
 void nt_unref(nt_token **tp)
@@ -92,7 +92,7 @@ void nt_unref(nt_token **tp)
 
 ### `nt_cancel`
 
-`function` | [src/nav_token.c:38](../../src/nav_token.c#L38)
+`function` | [src/nav_token.c:43](../../src/nav_token.c#L43)
 
 ```c
 void nt_cancel(nt_token *t)
@@ -110,7 +110,7 @@ void nt_cancel(nt_token *t)
 
 ### `nt_cancelled`
 
-`function` | [src/nav_token.c:42](../../src/nav_token.c#L42)
+`function` | [src/nav_token.c:47](../../src/nav_token.c#L47)
 
 ```c
 int nt_cancelled(const nt_token *t)
@@ -132,7 +132,7 @@ int nt_cancelled(const nt_token *t)
 
 ### `nt_set_foreground`
 
-`function` | [src/nav_token.c:47](../../src/nav_token.c#L47)
+`function` | [src/nav_token.c:52](../../src/nav_token.c#L52)
 
 ```c
 void nt_set_foreground(nt_token *t, int on)
@@ -151,7 +151,7 @@ void nt_set_foreground(nt_token *t, int on)
 
 ### `nt_foreground`
 
-`function` | [src/nav_token.c:51](../../src/nav_token.c#L51)
+`function` | [src/nav_token.c:56](../../src/nav_token.c#L56)
 
 ```c
 int nt_foreground(const nt_token *t)
@@ -167,11 +167,60 @@ int nt_foreground(const nt_token *t)
 
 ---
 
+<a id="nt_set_progress"></a>
+
+### `nt_set_progress`
+
+`function` | [src/nav_token.c:61](../../src/nav_token.c#L61)
+
+```c
+void nt_set_progress(nt_token *t, int phase, int64_t now, int64_t total)
+```
+
+How far the navigation is (spec/load_status.md): written by its threads, read by the window. phase is an lds_phase; now/total are body bytes.
+
+NULL-safe: reads give 0.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `nt_token *` |  |  |
+| `phase` | `int` |  |  |
+| `now` | `int64_t` |  |  |
+| `total` | `int64_t` |  |  |
+
+> **Inherited:** Documentation from [`nt_set_progress`](#nt_set_progress) (include/nav_token.h:31).
+
+---
+
+<a id="nt_progress"></a>
+
+### `nt_progress`
+
+`function` | [src/nav_token.c:68](../../src/nav_token.c#L68)
+
+```c
+int nt_progress(const nt_token *ct, int64_t *now, int64_t *total)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ct` | `nt_token *` |  |  |
+| `now` | `int64_t *` |  |  |
+| `total` | `int64_t *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="nt_id"></a>
 
 ### `nt_id`
 
-`function` | [src/nav_token.c:56](../../src/nav_token.c#L56)
+`function` | [src/nav_token.c:76](../../src/nav_token.c#L76)
 
 ```c
 uint64_t nt_id(const nt_token *t)
@@ -191,7 +240,7 @@ uint64_t nt_id(const nt_token *t)
 
 ### `nt_route`
 
-`function` | [src/nav_token.c:58](../../src/nav_token.c#L58)
+`function` | [src/nav_token.c:78](../../src/nav_token.c#L78)
 
 ```c
 nt_route_kind nt_route(const nt_token *job, const nt_token *active, nt_token *const *parked, int n, int *slot)

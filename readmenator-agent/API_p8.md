@@ -1,5 +1,49 @@
-# API (page 8 of 25)
+# API (page 8 of 26)
 Previous: [API_p7.md](API_p7.md)
+
+## include/app_menu.h
+Imported by: `fuzz/fuzz_app_menu.c`, `gui/browser_ui_internal.h`, `gui/bui_window.h`, `src/app_menu.c`, `tests/test_app_menu.c`
+- `am_count` (function) `include/app_menu.h:68` `int am_count(void);` -- const char *shortcut;   /* "" when none int         checkable;  /* draws a check mark when the caller says it is on...
+- `am_item_at` (function) `include/app_menu.h:71` `const am_item *am_item_at(int row);` -- typedef struct am_rect { double x, y, w, h; } am_rect; typedef struct am_layout { am_rect panel; int     n...
+- `am_row_of` (function) `include/app_menu.h:74` `int am_row_of(am_action a);` -- typedef struct am_layout { am_rect panel; int     n;                        /* rows, separators included am_rect...
+- `height` (function) `include/app_menu.h:77` `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...`
+- `am_hit` (function) `include/app_menu.h:84` `int am_hit(const am_layout *l, double x, double y, am_part *part);` -- The row under (x, y), or -1 outside the panel. *part (may be NULL) receives which part: AM_PART_ROW for an action...
+- `am_step` (function) `include/app_menu.h:88` `int am_step(int row, int dir);` -- Keyboard focus: the next row in direction dir (+1 / -1) after `row` that is not a * separator, wrapping around. row...
+
+## include/audio_sink.h
+Imported by: `gui/bui_window.h`, `src/audio_sink.c`, `src/mse_player.c`
+- `aus_init` (function) `include/audio_sink.h:31` `void aus_init(aus_sink *s, int pipe_bytes);`
+- `aus_play` (function) `include/audio_sink.h:33` `void aus_play(aus_sink *s, const uint8_t *pcm, size_t len, int rate, int ch, uint64_t now_ms);` -- #define AUS_PIPE_HLS (1 << 20)      /* ~6 s of 44.1 kHz stereo: absorbs catch-up bursts #define AUS_PIPE_LIVE (1 <<...
+- `aus_stop` (function) `include/audio_sink.h:35` `void aus_stop(aus_sink *s);` -- typedef struct aus_sink { pid_t    pid;          /* player child, 0 = none int      fd;           /* its stdin, -1 =...
+
+## include/block_flow.h
+Imported by: `gui/bui_window.h`, `src/block_flow.c`, `tests/test_block_flow.c`
+- `ABSENT` (function) `include/block_flow.h:26` `* as ABSENT (0) rather than propagated: a poisoned length must not spread into * the geometry of the rest of the...`
+- `bf_collapse_n` (function) `include/block_flow.h:33` `* bf_collapse_n((double[])`
+- `bf_margins_adjoin` (function) `include/block_flow.h:43` `int bf_margins_adjoin(double border_px, double padding_px);` -- Whether two vertical margins separated by this much border and padding ADJOIN, i.e. whether they collapse at all...
+
+## include/blur_cache.h
+Imported by: `fuzz/fuzz_blur_cache.c`, `gui/bui_window.h`, `src/blur_cache.c`, `tests/test_blur_cache.c`
+- `bbc_new` (function) `include/blur_cache.h:17` `bbc_cache *bbc_new(size_t byte_budget, size_t max_entries);` -- Holds at most byte_budget bytes (each entry keeps its input and its output) in max_entries. * NULL when either bound...
+- `bbc_free` (function) `include/blur_cache.h:18` `void bbc_free(bbc_cache *c);`
+- `bbc_blur` (function) `include/blur_cache.h:23` `int bbc_blur(bbc_cache *c, unsigned char *px, int w, int h, int stride, double sigma);` -- Blurs the w x h premultiplied ARGB32 rectangle px in place, or writes what the same pixels gave before: a hit...
+- `bbc_bytes` (function) `include/blur_cache.h:25` `size_t bbc_bytes(const bbc_cache *c);`
+- `bbc_hits` (function) `include/blur_cache.h:26` `size_t bbc_hits(const bbc_cache *c);`
+
+## include/border_collapse.h
+Imported by: `fuzz/fuzz_border_collapse.c`, `src/border_collapse.c`, `src/pv_collapse.c`, `tests/test_border_collapse.c`
+- `bcl_resolve` (function) `include/border_collapse.h:38` `int bcl_resolve(bcl_cell *cells, size_t n, const bcl_side *rows, int nrows, int ncols, const bcl_side table[4]);` -- Rewrites the sides of cells[0, n): the shared borders halved, the outer ones whole. rows holds the borders of nrows...
+
+## include/box_blur.h
+Imported by: `fuzz/fuzz_box_blur.c`, `gui/bui_window.h`, `src/blur_cache.c`, `src/box_blur.c`, `tests/test_box_blur.c`
+- `bb_box_sizes` (function) `include/box_blur.h:16` `int bb_box_sizes(double sigma, int sizes[3]);` -- The three odd box widths approximating a Gaussian of standard deviation sigma. * Returns 0 (sizes untouched) when...
+- `wider` (function) `include/box_blur.h:21` `* BB_BOX_MAX px or wider (buffer untouched). One scratch copy of w x h bytes. */ int bb_blur_a8(unsigned char *buf...`
+- `alpha` (function) `include/box_blur.h:27` `* no pixel has alpha (nothing to blur), 1 otherwise. Everything outside rect stays 0 after the blur, * so blurring...`
+
+## include/box_hit.h
+Depends on: `include/dom.h`
+Imported by: `fuzz/fuzz_box_hit.c`, `gui/bui_window.h`, `src/box_hit.c`, `tests/test_box_hit.c`
+- `bh_pick_rect` (function) `include/box_hit.h:36` `const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py, const int *parent, size_t nparent);` -- bh_pick, but a box never loses to one of its own ancestors: a child overflowing a narrower parent is the innermost...
 
 ## include/box_style.h
 Depends on: `include/css.h`
@@ -35,14 +79,15 @@ Imported by: `fuzz/fuzz_box_tree.c`, `gui/bui_window.h`, `src/box_tree.c`, `src/
 - `flow` (function) `include/box_tree.h:236` `* position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);`
 - `bottom` (function) `include/box_tree.h:243` `* bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in...`
 - `placed` (function) `include/box_tree.h:250` `* box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour)....`
-- `bt_box_hidden` (function) `include/box_tree.h:268` `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);` -- Stage 2b visibility gate: 1 when the box at `bid` or any ancestor on the parent_id chain has visibility...
-- `bt_in_subtree` (function) `include/box_tree.h:274` `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);` -- 1 when box `bid` is `root` or a descendant of it on the parent_id chain, else 0 (ancestors, siblings, out-of-range...
-- `bt_oof_anchor` (function) `include/box_tree.h:288` `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);` -- Stage 2d out-of-flow subtree classification (spec/box_engine.md).
-- `bt_oof_root` (function) `include/box_tree.h:289` `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);`
-- `bt_fixed_pinned` (function) `include/box_tree.h:301` `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);` -- Viewport pinning (spec/box_engine.md "Fixed pinned to the viewport"): 1 when box `bid` is position:fixed or lies...
-- `insets` (function) `include/box_tree.h:305` `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
-- `bt_containing_block` (function) `include/box_tree.h:315` `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...` -- The containing block of box i as the positioning solver resolves it: the viewport for FIXED (and for ABSOLUTE with...
-- `bt_defer_roots` (function) `include/box_tree.h:338` `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...` -- (an absolute backdrop, say) comes EARLIER in the tree than S, S must paint above it -- but the painter draws all...
+- `bt_box_hidden` (function) `include/box_tree.h:267` `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);` -- Stage 2b visibility gate: 1 when the nearest box from `bid` up the parent_id chain that declares a visibility...
+- `bt_in_subtree` (function) `include/box_tree.h:273` `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);` -- 1 when box `bid` is `root` or a descendant of it on the parent_id chain, else 0 (ancestors, siblings, out-of-range...
+- `bt_oof_anchor` (function) `include/box_tree.h:287` `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);` -- Stage 2d out-of-flow subtree classification (spec/box_engine.md).
+- `bt_oof_root` (function) `include/box_tree.h:288` `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);`
+- `bt_fixed_pinned` (function) `include/box_tree.h:300` `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);` -- Viewport pinning (spec/box_engine.md "Fixed pinned to the viewport"): 1 when box `bid` is position:fixed or lies...
+- `insets` (function) `include/box_tree.h:304` `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
+- `bt_containing_block` (function) `include/box_tree.h:314` `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...` -- The containing block of box i as the positioning solver resolves it: the viewport for FIXED (and for ABSOLUTE with...
+- `bt_defer_roots` (function) `include/box_tree.h:338` `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...` -- it -- but the painter draws all in-flow content first.
+- `bt_fades` (function) `include/box_tree.h:344` `int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i);` -- 1 when box i holds other boxes and shows them through a declared opacity (0 < opacity < 1), which * places it like a...
 
 ## include/browser.h
 Imported by: `fuzz/fuzz_browser.c`, `gui/bui_window.h`, `src/browser.c`, `tests/test_browser.c`
@@ -117,16 +162,17 @@ Imported by: `fuzz/fuzz_canvas2d.c`, `src/canvas2d.c`, `src/js_canvas.c`, `tests
 - `written` (function) `include/canvas2d.h:143` `* written (cap >= 32 always suffices) or 0 when it does not fit. */ size_t c2d_serialize_color(const double rgba[4]...`
 
 ## include/chrome_layout.h
-Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`
-- `chl_set_actions` (function) `include/chrome_layout.h:94` `void chl_set_actions(chl_layout *l, int n);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
-- `chl_tab_rect` (function) `include/chrome_layout.h:97` `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
-- `chl_tab_close_rect` (function) `include/chrome_layout.h:98` `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);`
-- `chl_rect_has` (function) `include/chrome_layout.h:101` `int chl_rect_has(chl_rect r, double x, double y);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
-- `chl_tab_drop_index` (function) `include/chrome_layout.h:109` `int chl_tab_drop_index(const chl_layout *l, double x);` -- Absolute index of the visible tab slot under x (clamped to the visible tabs): where a * dragged tab dropped at x...
-- `chl_move_index` (function) `include/chrome_layout.h:113` `int chl_move_index(int i, int from, int to);` -- Where element i ends up after the element at `from` moves to `to` (the others shift to * close the gap and open the...
-- `chl_tab_for_digit` (function) `include/chrome_layout.h:116` `int chl_tab_for_digit(int digit, int tab_count);` -- Where element i ends up after the element at `from` moves to `to` (the others shift to * close the gap and open the...
-- `chl_tab_fallback_title` (function) `include/chrome_layout.h:121` `void chl_tab_fallback_title(const char *url, char *out, size_t cap);` -- A tab label for a page without <title> (Firefox): a file's name for file: URLs and local paths, otherwise the URL...
-- `chl_identity_label` (function) `include/chrome_layout.h:172` `const char *chl_identity_label(chl_identity id);` -- CHL_ID_CLASSICAL,   /* https, TLS 1.3 classical key exchange CHL_ID_WEAK,        /* https under the per-host...
+Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `include/ext_prompt.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`
+- `chl_set_actions` (function) `include/chrome_layout.h:98` `void chl_set_actions(chl_layout *l, int n);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
+- `chl_set_offer` (function) `include/chrome_layout.h:101` `void chl_set_offer(chl_layout *l, int on);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
+- `chl_tab_rect` (function) `include/chrome_layout.h:104` `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
+- `chl_tab_close_rect` (function) `include/chrome_layout.h:105` `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);`
+- `chl_rect_has` (function) `include/chrome_layout.h:108` `int chl_rect_has(chl_rect r, double x, double y);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
+- `chl_tab_drop_index` (function) `include/chrome_layout.h:116` `int chl_tab_drop_index(const chl_layout *l, double x);` -- Absolute index of the visible tab slot under x (clamped to the visible tabs): where a * dragged tab dropped at x...
+- `chl_move_index` (function) `include/chrome_layout.h:120` `int chl_move_index(int i, int from, int to);` -- Where element i ends up after the element at `from` moves to `to` (the others shift to * close the gap and open the...
+- `chl_tab_for_digit` (function) `include/chrome_layout.h:123` `int chl_tab_for_digit(int digit, int tab_count);` -- Where element i ends up after the element at `from` moves to `to` (the others shift to * close the gap and open the...
+- `chl_tab_fallback_title` (function) `include/chrome_layout.h:128` `void chl_tab_fallback_title(const char *url, char *out, size_t cap);` -- A tab label for a page without <title> (Firefox): a file's name for file: URLs and local paths, otherwise the URL...
+- `chl_identity_label` (function) `include/chrome_layout.h:179` `const char *chl_identity_label(chl_identity id);` -- CHL_ID_CLASSICAL,   /* https, TLS 1.3 classical key exchange CHL_ID_WEAK,        /* https under the per-host...
 
 ## include/compositor.h
 Imported by: `gui/bui_window.h`, `src/box_tree.c`, `src/compositor.c`, `tests/test_compositor.c`
@@ -136,6 +182,19 @@ Imported by: `gui/bui_window.h`, `src/box_tree.c`, `src/compositor.c`, `tests/te
 - `cx_ink_reach` (function) `include/compositor.h:91` `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset);` -- How far (px, >= 0) a box's paint may reach beyond its border box (spec/compositor.md, tanda 95): each outset...
 - `cx_span_visible` (function) `include/compositor.h:95` `int cx_span_visible(double top, double h, double reach, double view_top, double view_h);` -- 1 when [top - reach, top + h + reach] touches [view_top, view_top + view_h] (edges * included), else 0.
 
+## include/cookie.h
+Imported by: `src/cookie.c`, `src/js_cookie.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/test_cookie.c`
+- `ck_from_script` (function) `include/cookie.h:34` `int ck_from_script(const char *set, const char *host, const char *path, long long now, ck_cookie *out);` -- One document.cookie assignment on the document at host (lowercase) and path.
+- `ck_make` (function) `include/cookie.h:38` `int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, int secure, int http_only, long long...` -- A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly. * domain and path may...
+- `ck_parse_line` (function) `include/cookie.h:42` `int ck_parse_line(const char *line, ck_cookie *out);` -- A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly. * domain and path may...
+- `ck_line` (function) `include/cookie.h:45` `size_t ck_line(const ck_cookie *c, char *out, size_t cap);` -- A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly. * domain and path may...
+- `ck_applies` (function) `include/cookie.h:48` `int ck_applies(const ck_cookie *c, const char *host, const char *path);` -- A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly. * domain and path may...
+- `ck_expired` (function) `include/cookie.h:49` `int ck_expired(const ck_cookie *c, long long now);`
+- `ck_shadowed` (function) `include/cookie.h:52` `int ck_shadowed(const ck_cookie *c, const ck_cookie *old);` -- int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, int secure, int http_only, long long...
+- `ck_same` (function) `include/cookie.h:53` `int ck_same(const ck_cookie *a, const ck_cookie *b);`
+- `ck_date` (function) `include/cookie.h:56` `long long ck_date(const char *s, size_t n);` -- int ck_parse_line(const char *line, ck_cookie *out); /* The jar's line for c.
+- `ck_document` (function) `include/cookie.h:60` `char *ck_document(const char *const *lines, size_t n, const char *host, const char *path, long long now, int http_only);` -- "name=value; ..." of the n jar lines for host and path: longest path first, no expired one; * http_only 0: what a...
+
 ## include/css.h
 Depends on: `include/css_color.h`, `include/css_counter.h`, `include/css_mq.h`
 Imported by: `fuzz/fuzz_border_collapse.c`, `fuzz/fuzz_css.c`, `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_grid_tracks.c`, `fuzz/fuzz_text_case.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`, `gui/bui_window.h`, `include/box_style.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_decl.h`, `include/css_select.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `src/border_collapse.c`, `src/box_tree.c`, `src/compositor.c`, `src/css_atrule.c`, `src/css_box.c`, `src/css_internal.h`, `src/css_length.c`, `src/css_text.c`, `src/css_values.c`, `src/dom_debug.c`, `src/grid_tracks.c`, `src/js_native.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/tab_internal.h`, `src/text_case.c`, `src/text_shape.c`, `tests/test_border_collapse.c`, `tests/test_box_tree.c`, `tests/test_compositor.c`, `tests/test_css.c`, `tests/test_css_drops.c`, `tests/test_css_gradient.c`, `tests/test_css_length.c`, `tests/test_css_text.c`, `tests/test_css_values.c`, `tests/test_dom_debug.c`, `tests/test_grid_tracks.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`, `tests/test_tab.c`, `tests/test_text_case.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
@@ -144,27 +203,28 @@ Imported by: `fuzz/fuzz_border_collapse.c`, `fuzz/fuzz_css.c`, `fuzz/fuzz_ext_ap
 - `POINTER` (function) `include/css.h:259` `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);`
 - `interp_color_scheme` (function) `include/css.h:411` `int interp_color_scheme(const char *v);` -- /* content-visibility.
 - `container` (function) `include/css.h:747` `* container (Display 3 section 2);`
-- `family` (function) `include/css.h:804` `* LOCAL family (spec/text_shape.md section 7);`
-- `translate` (function) `include/css.h:982` `* translate()/translateX()/translateY();`
-- `scaleY` (function) `include/css.h:983` `* scaleY() as a PERCENT of identity (100 = scale(1) * convention);`
-- `declared` (function) `include/css.h:987` `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...`
-- `slots` (function) `include/css.h:996` `* parse time into ALL seven slots (singular matrices fail closed);`
-- `parent` (function) `include/css.h:1111` `* parent (the root) leaves the initial values. */ void css_inherit_from(css_style *st, const css_style *parent);`
-- `css_sheet_uses_counters` (function) `include/css.h:1156` `int css_sheet_uses_counters(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
-- `css_sheet_viewport_h` (function) `include/css.h:1159` `double css_sheet_viewport_h(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
-- `css_sheet_uses_containers` (function) `include/css.h:1163` `int css_sheet_uses_containers(const css_sheet *sheet);` -- 1 when the sheet holds any rule gated by an @container condition: only then does * the engine need to track query...
-- `palette` (function) `include/css.h:1180` `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...`
-- `them` (function) `include/css.h:1235` `* all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */ #define...`
-- `css_free` (function) `include/css.h:1243` `void css_free(css_sheet *s);` -- Replaces every U+FFFF in s[0,n) (UTF-8 EF BF BF) by U+FFFD in place, so hostile text can never * spell...
-- `order` (function) `include/css.h:1246` `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
-- `css_custom_value` (function) `include/css.h:1344` `int css_custom_value(const css_sheet *sheet, const struct cvr_chain *vars, const char *name, char *out, size_t cap);` -- As css_resolve, but matches descendant (`A B`) and child (`A > B`) combinators against el's ancestor chain. el ==...
-- `inherited_px` (function) `include/css.h:1370` `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
-- `css_ua_heading_em` (function) `include/css.h:1382` `double css_ua_heading_em(int level);` -- The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HTML Rendering 15.3.6: 2em, 1.5em...
-- `name` (function) `include/css.h:1387` `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
-- `css_font_face_count` (function) `include/css.h:1397` `size_t css_font_face_count(const css_sheet *sheet);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
-- `css_font_face_at` (function) `include/css.h:1398` `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
-- `css_resolve_anim_keyframes` (function) `include/css.h:1406` `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);` -- Resolve @keyframes: scans sheet->keyframes[] for a name matching s->anim_name (first-char match).
-- `css_sheet_state_hit` (function) `include/css.h:1411` `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const struct css_element *el);` -- True when a compound of some selector asks for one of the CSEL_STATE_* bits (also inside :not() and the like) and...
+- `family` (function) `include/css.h:807` `* LOCAL family (spec/text_shape.md section 7);`
+- `translate` (function) `include/css.h:985` `* translate()/translateX()/translateY();`
+- `scaleY` (function) `include/css.h:986` `* scaleY() as a PERCENT of identity (100 = scale(1) * convention);`
+- `declared` (function) `include/css.h:990` `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...`
+- `slots` (function) `include/css.h:999` `* parse time into ALL seven slots (singular matrices fail closed);`
+- `parent` (function) `include/css.h:1119` `* parent (the root) leaves the initial values. */ void css_inherit_from(css_style *st, const css_style *parent);`
+- `css_sheet_uses_counters` (function) `include/css.h:1164` `int css_sheet_uses_counters(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
+- `css_sheet_viewport_h` (function) `include/css.h:1167` `double css_sheet_viewport_h(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
+- `css_sheet_uses_containers` (function) `include/css.h:1171` `int css_sheet_uses_containers(const css_sheet *sheet);` -- 1 when the sheet holds any rule gated by an @container condition: only then does * the engine need to track query...
+- `palette` (function) `include/css.h:1188` `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...`
+- `them` (function) `include/css.h:1243` `* all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */ #define...`
+- `css_free` (function) `include/css.h:1251` `void css_free(css_sheet *s);` -- Replaces every U+FFFF in s[0,n) (UTF-8 EF BF BF) by U+FFFD in place, so hostile text can never * spell...
+- `order` (function) `include/css.h:1254` `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
+- `css_prev_element` (function) `include/css.h:1349` `static inline const css_element *css_prev_element(const css_element *e)` -- Loads `prev` when a selector asks for it (css_prev_element); NULL = prev is already final. * May cache into the...
+- `css_custom_value` (function) `include/css.h:1360` `int css_custom_value(const css_sheet *sheet, const struct cvr_chain *vars, const char *name, char *out, size_t cap);` -- As css_resolve, but matches descendant (`A B`) and child (`A > B`) combinators against el's ancestor chain. el ==...
+- `inherited_px` (function) `include/css.h:1386` `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
+- `css_ua_heading_em` (function) `include/css.h:1398` `double css_ua_heading_em(int level);` -- The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HTML Rendering 15.3.6: 2em, 1.5em...
+- `name` (function) `include/css.h:1403` `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
+- `css_font_face_count` (function) `include/css.h:1413` `size_t css_font_face_count(const css_sheet *sheet);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_font_face_at` (function) `include/css.h:1414` `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
+- `css_resolve_anim_keyframes` (function) `include/css.h:1422` `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);` -- Resolve @keyframes: scans sheet->keyframes[] for a name matching s->anim_name (first-char match).
+- `css_sheet_state_hit` (function) `include/css.h:1427` `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const struct css_element *el);` -- True when a compound of some selector asks for one of the CSEL_STATE_* bits (also inside :not() and the like) and...
 
 ## include/css_atrule.h
 Imported by: `src/css_atrule.c`, `src/css_internal.h`, `tests/test_css_atrule.c`
@@ -179,29 +239,31 @@ Imported by: `src/css_box.c`, `src/css_internal.h`, `src/css_mq.c`, `src/css_tex
 - `cb_interp_len_px` (function) `include/css_box.h:17` `int cb_interp_len_px(const char *v, double *px);` -- #ifdef __cplusplus #error "Freedom is pure C (C11).
 - `block` (function) `include/css_box.h:21` `* For contexts with no element and no containing block (media query values). */ int cb_math_length_px(const char *v...`
 - `cb_interp_len` (function) `include/css_box.h:23` `int cb_interp_len(const char *v, int allow_auto, int *out);`
-- `cb_emit_len` (function) `include/css_box.h:24` `int cb_emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);`
-- `cb_expand_box4` (function) `include/css_box.h:26` `int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap);`
-- `cb_expand_box2` (function) `include/css_box.h:28` `int cb_expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int...`
-- `cb_interp_lp` (function) `include/css_box.h:30` `int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm);`
-- `cb_value_em_milli` (function) `include/css_box.h:32` `int cb_value_em_milli(const char *v);`
-- `cb_value_lh_milli` (function) `include/css_box.h:34` `int cb_value_lh_milli(const char *v);` -- result, a syntax error or a value that is not a math function: 0, *px untouched. * For contexts with no element and...
-- `rectangle` (function) `include/css_box.h:36` `* rectangle (top, right, bottom, left): px[i] + pm[i]/1000 of the border box (height for * top/bottom, width for...`
-- `cb_lp_can_be_nonneg` (function) `include/css_box.h:40` `int cb_lp_can_be_nonneg(int px_val, int pct_pm);`
-- `cb_next_ws_token` (function) `include/css_box.h:41` `int cb_next_ws_token(const char **p, char *tok, size_t cap);`
-- `cb_interp_align` (function) `include/css_box.h:42` `int cb_interp_align(const char *v);`
-- `cb_interp_fontsize_ex` (function) `include/css_box.h:43` `int cb_interp_fontsize_ex(const char *v, int *abs_out);`
-- `cb_interp_lineheight` (function) `include/css_box.h:44` `int cb_interp_lineheight(const char *v);`
-- `cb_lineheight_is_length` (function) `include/css_box.h:47` `int cb_lineheight_is_length(const char *v, int line);` -- 1 when `line` (cb_interp_lineheight of v) came from an em or %: its computed value is a length * of the declaring...
-- `cb_interp_weight` (function) `include/css_box.h:48` `int cb_interp_weight(const char *v);`
-- `cb_interp_style` (function) `include/css_box.h:49` `int cb_interp_style(const char *v);`
-- `cb_interp_textdeco` (function) `include/css_box.h:50` `int cb_interp_textdeco(const char *v);`
-- `cb_interp_display` (function) `include/css_box.h:51` `int cb_interp_display(const char *v);`
-- `cb_interp_gap` (function) `include/css_box.h:52` `int cb_interp_gap(const char *v);`
-- `cb_interp_justify` (function) `include/css_box.h:53` `int cb_interp_justify(const char *v);`
-- `cb_interp_gridcols` (function) `include/css_box.h:54` `int cb_interp_gridcols(const char *v);`
-- `cb_expand_grid_template_cols` (function) `include/css_box.h:55` `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap);`
-- `cb_expand_grid_auto_cols` (function) `include/css_box.h:56` `int cb_expand_grid_auto_cols(const char *v, css_decl *dst, int cap);`
-- `strings` (function) `include/css_box.h:58` `* Quoted area strings (the grid-template shorthand's row half) are skipped. */ int...`
+- `cb_math_bounds` (function) `include/css_box.h:31` `int cb_math_bounds(const char *v, cb_lp3 *mid, cb_lp3 *lo, cb_lp3 *hi);` -- Splits a value that is ONE min()/max() of two lengths or a clamp() into a value and its bounds: * used = max(lo...
+- `wide` (function) `include/css_box.h:33` `* containing block is as wide (or tall) as the viewport vw x vh. Returns 1 with the new text in out, * 0 when v has...`
+- `cb_emit_len` (function) `include/css_box.h:36` `int cb_emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);`
+- `cb_expand_box4` (function) `include/css_box.h:38` `int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap);`
+- `cb_expand_box2` (function) `include/css_box.h:40` `int cb_expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int...`
+- `cb_interp_lp` (function) `include/css_box.h:42` `int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm);`
+- `cb_value_em_milli` (function) `include/css_box.h:44` `int cb_value_em_milli(const char *v);`
+- `cb_value_lh_milli` (function) `include/css_box.h:46` `int cb_value_lh_milli(const char *v);` -- Replaces every min()/max()/clamp() of v holding a percentage by the operand it selects when the containing block is...
+- `rectangle` (function) `include/css_box.h:48` `* rectangle (top, right, bottom, left): px[i] + pm[i]/1000 of the border box (height for * top/bottom, width for...`
+- `cb_lp_can_be_nonneg` (function) `include/css_box.h:52` `int cb_lp_can_be_nonneg(int px_val, int pct_pm);`
+- `cb_next_ws_token` (function) `include/css_box.h:53` `int cb_next_ws_token(const char **p, char *tok, size_t cap);`
+- `cb_interp_align` (function) `include/css_box.h:54` `int cb_interp_align(const char *v);`
+- `cb_interp_fontsize_ex` (function) `include/css_box.h:55` `int cb_interp_fontsize_ex(const char *v, int *abs_out);`
+- `cb_interp_lineheight` (function) `include/css_box.h:56` `int cb_interp_lineheight(const char *v);`
+- `cb_lineheight_is_length` (function) `include/css_box.h:59` `int cb_lineheight_is_length(const char *v, int line);` -- 1 when `line` (cb_interp_lineheight of v) came from an em or %: its computed value is a length * of the declaring...
+- `cb_interp_weight` (function) `include/css_box.h:60` `int cb_interp_weight(const char *v);`
+- `cb_interp_style` (function) `include/css_box.h:61` `int cb_interp_style(const char *v);`
+- `cb_interp_textdeco` (function) `include/css_box.h:62` `int cb_interp_textdeco(const char *v);`
+- `cb_interp_display` (function) `include/css_box.h:63` `int cb_interp_display(const char *v);`
+- `cb_interp_gap` (function) `include/css_box.h:64` `int cb_interp_gap(const char *v);`
+- `cb_interp_justify` (function) `include/css_box.h:65` `int cb_interp_justify(const char *v);`
+- `cb_interp_gridcols` (function) `include/css_box.h:66` `int cb_interp_gridcols(const char *v);`
+- `cb_expand_grid_template_cols` (function) `include/css_box.h:67` `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap);`
+- `cb_expand_grid_auto_cols` (function) `include/css_box.h:68` `int cb_expand_grid_auto_cols(const char *v, css_decl *dst, int cap);`
+- `strings` (function) `include/css_box.h:70` `* Quoted area strings (the grid-template shorthand's row half) are skipped. */ int...`
 
 ## include/css_chain.h
 Depends on: `include/css.h`, `include/css_select.h`
@@ -261,10 +323,10 @@ Imported by: `gui/bui_window.h`, `src/css_gradient.c`, `src/css_internal.h`, `sr
 - `cg_expand_bg_image` (function) `include/css_gradient.h:15` `int cg_expand_bg_image(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...`
 - `cg_expand_background` (function) `include/css_gradient.h:17` `int cg_expand_background(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...`
 - `width` (function) `include/css_gradient.h:21` `* width (x, rx) or height (y, ry);`
-- `out` (function) `include/css_gradient.h:36` `* Returns 1 and fills *out (defaults first) when seg is a valid prelude, 0 when seg is not * one (it is a colour...`
-- `cg_radial_len_px` (function) `include/css_gradient.h:41` `double cg_radial_len_px(int enc, double dim);` -- The first comma segment of a radial-gradient() argument list, when it is a prelude.
-- `zero` (function) `include/css_gradient.h:45` `* floored at a hair above zero (the spec paints the last colour for a degenerate size) and * never non-finite. Pure....`
-- `cg_parse_linear` (function) `include/css_gradient.h:55` `int cg_parse_linear(const char *fn, int *angle, int *colors, int *positions);` -- Parses one `linear-gradient(...)` function (the whole text, nothing around it) into its angle (CSS degrees), packed...
+- `out` (function) `include/css_gradient.h:40` `* Returns 1 and fills *out (defaults first) when seg is a valid prelude, 0 when seg is not * one (it is a colour...`
+- `cg_radial_len_px` (function) `include/css_gradient.h:45` `double cg_radial_len_px(int enc, double dim);` -- The first comma segment of a radial-gradient() argument list, when it is a prelude.
+- `zero` (function) `include/css_gradient.h:49` `* floored at a hair above zero (the spec paints the last colour for a degenerate size) and * never non-finite. Pure....`
+- `cg_parse_linear` (function) `include/css_gradient.h:59` `int cg_parse_linear(const char *fn, int *angle, int *colors, int *positions);` -- Parses one `linear-gradient(...)` function (the whole text, nothing around it) into its angle (CSS degrees), packed...
 
 ## include/css_import.h
 Imported by: `fuzz/fuzz_css_import.c`, `fuzz/fuzz_html_parse.c`, `src/css_import.c`, `src/page_view.c`, `src/tab_internal.h`, `tests/test_css_import.c`, `tests/test_tab.c`
@@ -402,7 +464,7 @@ Imported by: `fuzz/fuzz_data_refs.c`, `include/page_view.h`, `src/data_refs.c`, 
 - `dr_expand` (function) `include/data_refs.h:45` `int dr_expand(const dr_table *t, const char *text, char *out, size_t cap);` -- css with every long url(data:image/...) replaced by its reference: a new NUL-terminated text * (*outlen bytes), or...
 
 ## include/data_url.h
-Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_pagemenu.c`, `gui/bui_window.h`, `src/data_url.c`, `src/ext_action.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/svg_raster.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
+Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_pagemenu.c`, `gui/bui_window.h`, `src/data_url.c`, `src/ext_action.c`, `src/ext_host.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/svg_raster.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
 - `allocation` (function) `include/data_url.h:21` `* * du_base64_payload does no allocation (it only slices the caller's url string);`
 - `du_is_data_url` (function) `include/data_url.h:46` `int du_is_data_url(const char *url);` -- 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/ logo/image, bounding the allocation...
 - `worker` (function) `include/data_url.h:59` `* the confined worker (du_decode). */ du_status du_shape_ok(const char *url);`
@@ -432,60 +494,6 @@ Depends on: `include/dnr_regex.h`, `include/json_lite.h`
 Imported by: `include/dnr.h`, `src/dnr_redirect.c`
 - `drd_parse` (function) `include/dnr_redirect.h:27` `int drd_parse(const jsl_doc *d, int node, const drx *re, drd_kind *kind, char *plan, size_t cap);` -- Compiles the action.redirect object `node` into a NUL-terminated plan (never holding a NUL inside). re: the compiled...
 - `drd_apply` (function) `include/dnr_redirect.h:31` `int drd_apply(drd_kind kind, const char *plan, const drx *re, const char *url, char *out, size_t cap);` -- The address the plan gives for url, NUL-terminated into out.
-
-## include/dnr_regex.h
-Imported by: `fuzz/fuzz_dnr_regex.c`, `include/dnr_redirect.h`, `src/dnr.c`, `src/dnr_regex.c`, `src/ext_api.c`, `tests/test_dnr_regex.c`
-- `drx_groups` (function) `include/dnr_regex.h:38` `int drx_groups(const drx *r);` -- DRX_OK = 0, DRX_ERR_SYNTAX,   /* outside the accepted subset (isRegexSupported: syntaxError) DRX_ERR_MEMORY    /*...
-- `drx_match` (function) `include/dnr_regex.h:42` `int drx_match(const drx *r, const char *text, size_t len, size_t cap[DRX_CAPS]);` -- The leftmost match and its groups, preferring earlier alternatives as RE2 does.
-- `drx_search` (function) `include/dnr_regex.h:45` `int drx_search(const drx *r, const char *text, size_t len);` -- The leftmost match and its groups, preferring earlier alternatives as RE2 does.
-- `drx_search_slow` (function) `include/dnr_regex.h:50` `int drx_search_slow(const drx *r, const char *text, size_t len, size_t *at);` -- Reference search by backtracking over the parsed tree (the fuzz oracle): 1, 0, or -1 when its step budget ran out....
-- `drx_free` (function) `include/dnr_regex.h:52` `void drx_free(drx *r);`
-
-## include/doc_title.h
-Imported by: `fuzz/fuzz_doc_title.c`, `gui/bui_window.h`, `src/doc_title.c`, `tests/test_doc_title.c`
-- `dt_scan` (function) `include/doc_title.h:20` `int dt_scan(const char *html, size_t len, char *out, size_t cap);` -- Writes the text of the document's first <title> into out (NUL-terminated, valid UTF-8, whitespace collapsed and...
-
-## include/dom.h
-Depends on: `include/html_parse.h`
-Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/hit_stack.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_named.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
-- `dom_free` (function) `include/dom.h:48` `void dom_free(dom_index *idx);` -- Builds the index over an already-parsed document. doc must outlive *out. doc == NULL / out == NULL =>...
-- `dom_node_count` (function) `include/dom.h:51` `size_t dom_node_count(const dom_index *idx);` -- Builds the index over an already-parsed document. doc must outlive *out. doc == NULL / out == NULL =>...
-- `tree` (function) `include/dom.h:59` `* tree (the index only grows, so a node a script removed is still registered and must not be * found);`
-- `dom_is_connected` (function) `include/dom.h:67` `int dom_is_connected(const dom_index *idx, dom_node_id node);` -- Nonzero iff node is a valid element that is IN the document tree (a node a script * detached stays indexed but is...
-- `count` (function) `include/dom.h:70` `* match count (which may exceed cap, so the caller can size a buffer). */ /* getElementsByTagName: the elements IN...`
-- `dom_get_by_tag` (function) `include/dom.h:75` `size_t dom_get_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap);`
-- `dom_get_by_class` (function) `include/dom.h:77` `size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap);`
-- `element` (function) `include/dom.h:108` `* every custom element (Reddit's login sent each field twice). The engine's own walks keep the * piercing variants...`
-- `dom_tree_query_selector_all` (function) `include/dom.h:111` `size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root, const char *selector, dom_node_id *out...`
-- `dom_in_shadow_tree` (function) `include/dom.h:115` `int dom_in_shadow_tree(const dom_index *idx, dom_node_id node);` -- The same, within root's own TREE (DOM 4.2.6 "descendant"): never past a shadow root's top-level node below root...
-- `dom_matches` (function) `include/dom.h:118` `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);` -- The same, within root's own TREE (DOM 4.2.6 "descendant"): never past a shadow root's top-level node below root...
-- `dom_document_position` (function) `include/dom.h:128` `size_t dom_document_position(const dom_index *idx, dom_node_id node);` -- Nearest element at or above node matching the selector list, or DOM_NODE_NONE * (Element.closest). dom_node_id...
-- `dom_precedes` (function) `include/dom.h:131` `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);` -- Nearest element at or above node matching the selector list, or DOM_NODE_NONE * (Element.closest). dom_node_id...
-- `dom_tag_name` (function) `include/dom.h:145` `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);` -- int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b); /* Node at the given document-order position...
-- `dom_get_attribute` (function) `include/dom.h:148` `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);` -- dom_node_id dom_node_at(const dom_index *idx, size_t position); /* --- navigation (element-only; DOM_NODE_NONE at...
-- `dom_attribute_names` (function) `include/dom.h:155` `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);` -- Qualified names of node's attributes, in document order, written to names[] (borrowed, valid while idx/doc are...
-- `document` (function) `include/dom.h:161` `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...`
-- `dom_document_title` (function) `include/dom.h:165` `const char *dom_document_title(const dom_index *idx, size_t *len);` -- Concatenated text content of node's subtree, or NULL. *len (optional) excludes the NUL.
-- `valid` (function) `include/dom.h:170` `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
-- `DOM` (function) `include/dom.h:181` `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
-- `dom_set_sheet_off` (function) `include/dom.h:186` `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off);` -- The sheet of <style>/<link> node is out of the cascade by script (`sheet.disabled`).
-- `dom_sheet_off` (function) `include/dom.h:187` `int dom_sheet_off(const dom_index *idx, dom_node_id node);`
-- `dom_set_focus` (function) `include/dom.h:191` `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);` -- Records node as the focused element the :focus* pseudo-classes match (DOM_NODE_NONE: none); * visible...
-- `dom_set_shadow_top` (function) `include/dom.h:195` `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);` -- node is (on) or stops being a direct child of its parent's shadow root (spec/flat_tree.md).
-- `cycle` (function) `include/dom.h:217` `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-- `parent` (function) `include/dom.h:244` `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-- `dom_node_kind` (function) `include/dom.h:269` `int dom_node_kind(const dom_index *idx, dom_node_id node);` -- -- text and comment nodes (spec/dom.md 9) --- Character-data nodes get LAZY handles in the same arena: registered...
-- `dom_tree_text_content` (function) `include/dom.h:285` `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);` -- The same navigation inside the node's own tree (spec/js_dom.md 7k.3): a shadow root's top-level nodes, mirrored...
-- `index` (function) `include/dom.h:294` `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-- `length` (function) `include/dom.h:319` `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-- `process` (function) `include/dom.h:326` `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-- `sight` (function) `include/dom.h:331` `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
-
-## include/dom_debug.h
-Depends on: `include/render_doc.h`
-Imported by: `fuzz/fuzz_dom_debug.c`, `gui/browser_ui.c`, `src/dom_debug.c`, `src/freedom.c`, `tests/test_dom_debug.c`
-- `dd_format` (function) `include/dom_debug.h:36` `size_t dd_format(const rd_doc *doc, char *out, size_t cap);` -- Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec for the stable format).
-- `dd_format_css` (function) `include/dom_debug.h:41` `size_t dd_format_css(const rd_doc *doc, char *out, size_t cap);` -- CSS inspector: dumps every block with its FULL resolved css_style fields as a compact property list.
 
 
 Next: [API_p9.md](API_p9.md)

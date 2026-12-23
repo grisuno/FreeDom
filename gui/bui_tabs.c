@@ -161,9 +161,8 @@ void do_load(browser_window *w, const char *url) {
                 browser_set_page(&w->bs, NULL, "No installed extension has this page.", 1);
                 return;
             }
-            char top[700];
-            int tl = snprintf(top, sizeof top, "moz-extension://%s/%s", id, path);
-            if (tl < 0 || (size_t)tl >= sizeof top) { free(html); return; }
+            char top[SF_MAX_URL];
+            if (wx_ext_canonical(url, top, sizeof top) != 0) { free(html); return; }
             set_cache(w, html, hl, top);
             browser_set_url_bar(&w->bs, top);
             render_current_ex(w, 1);
@@ -356,7 +355,9 @@ void tab_switch(browser_window *w, int idx) {
 /* Opens a new tab after the active one and loads url (the start page when NULL). A
  * url (a window.open target, already policy-gated by the parent) is a navigation of
  * the new tab: it enters its history and stays in the URL bar. */
-void tab_new(browser_window *w, const char *url) {
+void tab_new(browser_window *w, const char *url) { tab_new_as(w, url, 0); }
+
+void tab_new_as(browser_window *w, const char *url, uint32_t uid) {
     fip_close_bar(w);
     w->site_panel_open = 0;
     if (w->tab_count >= UI_MAX_TABS) {
@@ -374,7 +375,7 @@ void tab_new(browser_window *w, const char *url) {
 
     /* Blank live page, then load. */
     drop_repl_worker(w); /* the previous tab's worker/console must not bleed into the new one */
-    w->live.uid = ++w->next_tab_uid;
+    w->live.uid = uid != 0 ? uid : ++w->next_tab_uid;
     if (w->live.uid == 0) w->live.uid = ++w->next_tab_uid;
     set_doc(w, NULL); w->hover_href = NULL; w->hover_cursor = CSS_CUR_UNSET;
     w->inputs = NULL; w->input_count = 0; w->focused_input = -1;
@@ -464,6 +465,7 @@ chl_layout chrome_of(const browser_window *w) {
     if (chl_compute((double)w->width, w->use_csd, n, a, &l) != CHL_OK)
         (void)chl_compute((double)w->width, w->use_csd, 1, 0, &l);
     chl_set_actions(&l, ext_action_count(w));
+    chl_set_offer(&l, addons_store_state(w) != 0);
     return l;
 }
 

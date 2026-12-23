@@ -1037,7 +1037,8 @@ void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     /* width:max-content|fit-content (CSS Sizing 3 3.1): the box shrink-wraps its
      * content, exactly the inline-block measurement; fit-content is that clamped
      * to the available width, which the shrink path already does. */
-    d->box_w_intrinsic = (cs->width == CSS_LEN_MAX_CONTENT || cs->width == CSS_LEN_FIT_CONTENT);
+    d->box_w_intrinsic = (cs->width == CSS_LEN_MIN_CONTENT) ? PV_W_MIN_CONTENT
+                       : (cs->width == CSS_LEN_MAX_CONTENT || cs->width == CSS_LEN_FIT_CONTENT);
     d->grad_n = (cs->bg_grad_n >= 2) ? cs->bg_grad_n : 0;
     d->grad_angle = cs->bg_grad_angle;
     d->grad_c0 = cs->bg_grad_c[0]; d->grad_c1 = cs->bg_grad_c[1];
@@ -1261,6 +1262,18 @@ int pseudo_generates_box(const css_style *ps) {
         || ps->background >= 0 || ps->bg_image_url[0] != '\0';
 }
 
+/* HTML 7.3.1.7: a target other than the current window or its ancestors asks for another window. */
+static int opens_window(const lxb_dom_node_t *a) {
+    size_t n = 0;
+    const lxb_char_t *t = lxb_dom_element_get_attribute(lxb_dom_interface_element((lxb_dom_node_t *)(uintptr_t)a),
+                                                        (const lxb_char_t *)"target", 6, &n);
+    if (t == NULL || n == 0) return 0;
+    static const char *const same[] = { "_self", "_top", "_parent" };
+    for (size_t i = 0; i < sizeof same / sizeof same[0]; ++i)
+        if (strlen(same[i]) == n && strncasecmp((const char *)t, same[i], n) == 0) return 0;
+    return 1;
+}
+
 void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, const pv_node_map *ids) {
     pv_ptrmap boxed;
     memset(&boxed, 0, sizeof boxed);
@@ -1273,6 +1286,10 @@ void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, co
                                                             (const lxb_char_t *)"href", 4, &len);
         if (h == NULL || len == 0) continue;
         int href = -1, seen;
+        if (opens_window(a)) {
+            href = pv_links_href(&v->links, (const char *)h, len);
+            if (href >= 0) (void)pv_links_blank_add(&v->links, href);
+        }
         for (lxb_dom_node_t *n = a; n != NULL; n = node_next(n, a)) {
             if (n->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
             int picture = n->local_name == LXB_TAG_IMG || n->local_name == LXB_TAG_SVG

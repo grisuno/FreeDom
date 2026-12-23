@@ -12,7 +12,7 @@
 
 ### `identity`
 
-`function` | [src/js_dom_ext.c:109](../../src/js_dom_ext.c#L109)
+`function` | [src/js_dom_ext.c:111](../../src/js_dom_ext.c#L111)
 
 ```c
 * identity (host/shadowRoot/mode preserved) but every mutation ALSO mirrors * into the host's light DOM via dom.*, so the next pv_build_styled paints it. * innerHTML/textContent append (never replace
@@ -34,7 +34,7 @@
 
 ### `one`
 
-`function` | [src/js_dom_ext.c:275](../../src/js_dom_ext.c#L275)
+`function` | [src/js_dom_ext.c:277](../../src/js_dom_ext.c#L277)
 
 ```c
 * cascade parses one (spec/js_dom.md 7k.1). A root with no <style> yet keeps its own id. */ " var CANON=Object.create(null);
@@ -54,7 +54,7 @@
 
 ### `id`
 
-`function` | [src/js_dom_ext.c:296](../../src/js_dom_ext.c#L296)
+`function` | [src/js_dom_ext.c:298](../../src/js_dom_ext.c#L298)
 
 ```c
 * reddit and left hosts on a stale scope id (spec/js_dom.md 7k.1). */ " g.__shRoots=function()
@@ -74,7 +74,7 @@
 
 ### `registration`
 
-`function` | [src/js_dom_ext.c:616](../../src/js_dom_ext.c#L616)
+`function` | [src/js_dom_ext.c:618](../../src/js_dom_ext.c#L618)
 
 ```c
 * registration (options, attributeFilter, subtree) and delivered in one microtask. An * observer...
@@ -88,7 +88,7 @@
 
 ### `cancels`
 
-`function` | [src/js_dom_ext.c:1152](../../src/js_dom_ext.c#L1152)
+`function` | [src/js_dom_ext.c:1191](../../src/js_dom_ext.c#L1191)
 
 ```c
 * toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);
@@ -108,7 +108,7 @@
 
 ### `order`
 
-`function` | [src/js_dom_ext.c:1515](../../src/js_dom_ext.c#L1515)
+`function` | [src/js_dom_ext.c:1569](../../src/js_dom_ext.c#L1569)
 
 ```c
 * run in insertion order (HTML's "list of scripts that will execute in order as soon as * possible"). Modules go through import(). A throw is reported like any uncaught * error and never propagates into the inserting script. Bounds: 4096 started scripts. */ static const char JDX_DYNSCRIPT_SHIM[] = "(function()
@@ -128,7 +128,7 @@
 
 ### `__async`
 
-`function` | [src/js_dom_ext.c:1557](../../src/js_dom_ext.c#L1557)
+`function` | [src/js_dom_ext.c:1614](../../src/js_dom_ext.c#L1614)
 
 ```c
 * The written value lives in __async (js_reflect);
@@ -142,7 +142,7 @@
 
 ### `focus`
 
-`function` | [src/js_dom_ext.c:1583](../../src/js_dom_ext.c#L1583)
+`function` | [src/js_dom_ext.c:1642](../../src/js_dom_ext.c#L1642)
 
 ```c
 * focus() did nothing and activeElement was always <body>. */ static const char JDX_FOCUS_SHIM[] ...
@@ -156,7 +156,7 @@
 
 ### `jdx_install`
 
-`function` | [src/js_dom_ext.c:1703](../../src/js_dom_ext.c#L1703)
+`function` | [src/js_dom_ext.c:1762](../../src/js_dom_ext.c#L1762)
 
 ```c
 int jdx_install(JSContext *ctx)
@@ -176,7 +176,7 @@ int jdx_install(JSContext *ctx)
 
 ### `jd_install_repl_api`
 
-`function` | [src/js_dom_ext.c:1713](../../src/js_dom_ext.c#L1713)
+`function` | [src/js_dom_ext.c:1772](../../src/js_dom_ext.c#L1772)
 
 ```c
 jd_status jd_install_repl_api(js_context *ctx)
@@ -196,7 +196,7 @@ jd_status jd_install_repl_api(js_context *ctx)
 
 ### `jd_set_repl_css`
 
-`function` | [src/js_dom_ext.c:1721](../../src/js_dom_ext.c#L1721)
+`function` | [src/js_dom_ext.c:1780](../../src/js_dom_ext.c#L1780)
 
 ```c
 jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)
@@ -218,7 +218,7 @@ jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)
 
 ### `jd_install_geolocation`
 
-`function` | [src/js_dom_ext.c:1734](../../src/js_dom_ext.c#L1734)
+`function` | [src/js_dom_ext.c:1793](../../src/js_dom_ext.c#L1793)
 
 ```c
 jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)
@@ -243,7 +243,7 @@ jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double
 
 ### `jd_install_indexeddb`
 
-`function` | [src/js_dom_ext.c:1753](../../src/js_dom_ext.c#L1753)
+`function` | [src/js_dom_ext.c:1812](../../src/js_dom_ext.c#L1812)
 
 ```c
 jd_status jd_install_indexeddb(js_context *ctx)

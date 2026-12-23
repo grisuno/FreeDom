@@ -182,6 +182,7 @@ wr_verdict ext_response_judge(ext_hdr_ask *h, sf_response *resp, char *to, size_
         r.headers = resp->headers;
         r.ops = NULL;
         (void)xh_gate_request(&g_gate, WR_RESPONSE_STARTED, &r, 0, NULL, none, sizeof none);
+        if (xh_gate_filter(&g_gate, &r, ask_wait(), &h->by, &resp->body, &resp->body_len) != 0) v = WR_CANCEL;
     }
     if (v == WR_CANCEL) h->cancelled = 1;
     free(rules);

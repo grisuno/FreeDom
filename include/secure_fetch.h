@@ -86,6 +86,8 @@ typedef enum sf_proxy_type {
 
 #define SF_HDR_CANCEL ((size_t)-1)   /* sf_config.hdr_cb: do not send it */
 
+typedef enum sf_xfer_phase { SF_XFER_CONNECT = 0, SF_XFER_WAIT, SF_XFER_BODY } sf_xfer_phase;
+
 typedef struct sf_config {
     sf_policy   policy;
     long        timeout_ms;     /* total request timeout; 0 => SF_DEFAULT_TIMEOUT_MS */
@@ -140,6 +142,8 @@ typedef struct sf_config {
     int (*hop_cb)(void *ctx, const char *from, const char *to, const char *method, long code, const char *headers);
     const char *referrer_url;    /* document that asks for a subresource; also the initiator of the
                                   * private-network guard. NULL => top-level navigation */
+    const char *origin;          /* an extension asks: this Origin, as it is, on every request;
+                                  * NULL => what the initiator implies (rqm_origin) */
     const char *redirect_from;   /* URL of the hop whose redirect led here; set by the
                                   * redirect followers, NULL on a first request. It is
                                   * the initiator for the private-network guard: a
@@ -155,6 +159,10 @@ typedef struct sf_config {
      * SF_ERR_CANCELLED and no further redirect hop is made. NULL => never cancelled. */
     void *cancel_ctx;
     int (*cancel_cb)(void *ctx);
+    /* What the transfer is doing (spec/load_status.md), on its thread: for every hop, connecting, then
+     * waiting for an answer, then body bytes received so far of total (<= 0: not announced). */
+    void *phase_ctx;
+    void (*phase_cb)(void *ctx, sf_xfer_phase phase, int64_t now, int64_t total);
     /* Byte-range request (HTTP Range: header). range_start >= 0 enables it;
      * range_end >= range_start specifies an inclusive end, or -1 for open-ended. */
     int64_t range_start;
@@ -268,25 +276,18 @@ void sf_global_init(void);
 
 /* --- ephemeral session cookie jar (in-memory, never persisted) --- */
 
-/* Builds the document.cookie view ("name=value; name=value") for url from the shared
- * in-memory jar into out (NUL-terminated, bounded), returning its length. HttpOnly
- * cookies are EXCLUDED (network-only, never exposed to JS) and expired cookies skipped.
- * Only for a TRUSTED host (the caller gates on allow.conf AND js.conf). 0 on empty/error. */
-size_t sf_cookie_header_for(const char *url, char *out, size_t outsz);
-
 /* The Cookie header url's request carries, HttpOnly ones included: for the extensions, never a page. */
 size_t sf_cookie_sent_for(const char *url, char *out, size_t outsz);
 
-/* Injects a JS-set cookie ("name=value") into the shared jar, scoped to url's host, as if
- * it arrived via Set-Cookie -- so a trusted page's document.cookie writes reach the next
- * request. namevalue past the first ';' (attributes) is ignored. No-op on malformed input. */
-void sf_cookie_put(const char *url, const char *namevalue);
+/* document.cookie on the document at url (spec/cookie.md): set != NULL applies that assignment
+ * first. What a script may read afterwards, malloc'd; NULL when url has no cookies at all. Only for
+ * a trusted page (the caller gates). Safe from any thread. */
+char *sf_document_cookie(const char *url, const char *set);
 
-/* Pure: parses one CURLINFO_COOKIELIST Netscape line ("domain\\tflag\\tpath\\tsecure\\t
- * expiry\\tname\\tvalue"); if the cookie applies to (host, path), is not HttpOnly and is
- * unexpired at `now`, writes "name=value" to out (bounded) and returns 1, else 0. */
-int sf_cookie_line_matches(const char *line, const char *host, const char *path,
-                           long now, char *out, size_t outsz);
+/* The jar's lines (cookie.h ck_parse_line), and one line put into it (a past expiry deletes). */
+char **sf_cookie_lines(size_t *n);
+void sf_cookie_lines_free(char **v, size_t n);
+int sf_cookie_store(const char *line);
 
 /* Returns a configuration with the secure defaults applied. */
 sf_config sf_config_default(void);

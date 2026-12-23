@@ -122,3 +122,10 @@ cerrarse, sus peticiones y puertos se cierran (`ext_window_gone`).
 Una imagen, un fondo o una fuente `@font-face` de una página de extensión sale de su propio paquete.
 Una imagen https de fuera pasa por el mismo camino que las peticiones de la extensión («Red» en
 `spec/ext_background.md`): solo hosts que declara su manifest, y con tope de tamaño.
+
+## 9. Dirección y *workers* (tanda 158)
+
+- `wx_ext_canonical` da la única forma de una dirección de extensión: `moz-extension://<id>/<ruta>` con su consulta y
+  fragmento, donde muchas extensiones dicen a su página qué mostrar. `location` la descompone (`url_split_location`).
+- `new Worker(ruta)` en una página propia carga el script del paquete; nunca de la red.
+- `webRequest` existe también en las páginas propias, como en Firefox.

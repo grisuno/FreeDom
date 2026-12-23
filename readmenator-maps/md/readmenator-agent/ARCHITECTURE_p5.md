@@ -2,6 +2,32 @@
 Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 
 ## External Imports (continued)
+- `src/web_request.c` -> stdio.h, stdlib.h, string.h
+- `src/web_storage.c` -> stdint.h, stdlib.h, string.h
+- `src/web_store.c` -> openssl/evp.h, openssl/x509.h, stdio.h, string.h
+- `src/webcaps.c` -> stddef.h
+- `src/webcrypto.c` -> openssl/bn.h, openssl/core_names.h, openssl/crypto.h, openssl/ec.h, openssl/evp.h, openssl/kdf.h, openssl/param_build.h, openssl/rand.h, openssl/x509.h, string.h
+- `src/webcrypto_rsa.c` -> openssl/bn.h, openssl/core_names.h, openssl/crypto.h, openssl/evp.h, openssl/param_build.h, openssl/rsa.h, openssl/x509.h, string.h
+- `src/webext.c` -> stdio.h, stdlib.h, string.h
+- `src/webext_store.c` -> dirent.h, errno.h, fcntl.h, pthread.h, stdio.h, stdlib.h, string.h, sys/stat.h, unistd.h
+- `src/webfont.c` -> stdint.h, stdlib.h, string.h
+- `src/webfont_load.c` -> stdlib.h, string.h
+- `src/wire_h2.c` -> dlfcn.h, nghttp2/nghttp2.h, stdlib.h
+- `src/wire_identity.c` -> string.h
+- `src/wire_tls.c` -> openssl/crypto.h, openssl/rand.h, openssl/ssl.h, string.h
+- `src/wl_display.c` -> dirent.h, stdlib.h, string.h
+- `src/wl_guard.c` -> poll.h, pthread.h, stdatomic.h, stdlib.h, unistd.h, wayland-client.h
+- `src/ws_hub.c` -> curl/curl.h, errno.h, fcntl.h, pthread.h, stdint.h, stdlib.h, string.h, sys/socket.h, unistd.h
+- `src/xfer_loop.c` -> pthread.h, signal.h, stddef.h
+- `src/zip_read.c` -> stdlib.h, string.h, zlib.h
+- `tests/itest_secure_fetch.c` -> stdio.h, string.h
+- `tests/test_about_page.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
+- `tests/test_anchor.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
+- `tests/test_anti_fp.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
+- `tests/test_app_menu.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, string.h
+- `tests/test_block_flow.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h
+- `tests/test_blur_cache.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdlib.h, string.h
+- `tests/test_border_collapse.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_box_blur.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_box_hit.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_box_style.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
@@ -11,6 +37,7 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `tests/test_canvas2d.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h, unistd.h
 - `tests/test_chrome_layout.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_compositor.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h
+- `tests/test_cookie.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_css.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_css_atrule.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_css_box.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h
@@ -46,6 +73,7 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `tests/test_ext_menu.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdlib.h, string.h
 - `tests/test_ext_msg.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_ext_persist.c` -> cmocka.h, dirent.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/stat.h
+- `tests/test_ext_prompt.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdio.h, string.h
 - `tests/test_fb_cmdline.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdio.h, string.h
 - `tests/test_fb_panes.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_find_text.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
@@ -91,6 +119,7 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `tests/test_link_nav.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_link_preview.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdlib.h, string.h
 - `tests/test_link_sheets.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
+- `tests/test_load_status.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_local_store.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_mask_cache.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_media_convert.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
@@ -135,8 +164,9 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `tests/test_svg_raster.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, string.h
 - `tests/test_svg_render.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_tab.c` -> cmocka.h, poll.h, pthread.h, setjmp.h, signal.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/types.h, sys/wait.h, time.h, unistd.h
-- `tests/test_table_layout.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h
+- `tests/test_table_layout.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_text_case.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
+- `tests/test_text_codec.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_text_select.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdlib.h, string.h
 - `tests/test_text_shape.c` -> cmocka.h, fontconfig/fontconfig.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_textfield.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
@@ -148,6 +178,7 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `tests/test_video_pick.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_web_request.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_web_storage.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
+- `tests/test_web_store.c` -> cmocka.h, openssl/evp.h, openssl/x509.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_webcaps.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_webcrypto.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_webext.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/stat.h, unistd.h, zlib.h

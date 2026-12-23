@@ -705,6 +705,15 @@ static int rad_len(const char *tok, int *enc) {
     return 0;
 }
 
+/* As rad_len, for a position: it may be negative, before the box. */
+static int rad_pos_len(const char *tok, int *enc) {
+    if (tok[0] != '-') return rad_len(tok, enc);
+    int e;
+    if (tok[1] == '-' || tok[1] == '+' || !rad_len(tok + 1, &e)) return 0;
+    *enc = (e == 0) ? 0 : (e > 0) ? CG_NEG_PM - e : CG_NEG_PX + e + 1;
+    return 1;
+}
+
 static int rad_is_len_start(const char *t) {
     return (t[0] >= '0' && t[0] <= '9') || t[0] == '.' || t[0] == '-' || t[0] == '+';
 }
@@ -727,7 +736,7 @@ static int rad_parse_position(char (*tok)[CSS_VAL_TOK_MAX], int n, int *cx, int 
         int k = rad_pos_kw(tok[i], &axis);
         if (k >= 0) { ax[i] = axis; val[i] = k; kw[i] = 1; continue; }
         int enc;
-        if (!rad_len(tok[i], &enc)) return 0;
+        if (!rad_pos_len(tok[i], &enc)) return 0;
         ax[i] = 2; val[i] = enc; kw[i] = 0;
     }
     if (n == 1) {
@@ -826,6 +835,8 @@ int cg_parse_radial_prelude(const char *seg, cg_radial *out) {
 
 double cg_radial_len_px(int enc, double dim) {
     if (enc == CG_LEN_UNSET) return 0.0;
+    if (enc < CG_NEG_PX) return (double)(enc - CG_NEG_PX);
+    if (enc < CG_NEG_PM) return dim * (double)(enc - CG_NEG_PM) / 1000.0;
     if (enc < 0) return (double)(-(enc + 1));
     return dim * (double)enc / 1000.0;
 }

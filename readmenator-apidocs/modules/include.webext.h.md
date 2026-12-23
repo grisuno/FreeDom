@@ -1,13 +1,13 @@
 # `include/webext.h`
 
-> Source: [include/webext.h:1](../../include/webext.h#L1) | language `h` | coverage 46.3% | [API index](../index.md)
+> Source: [include/webext.h:1](../../include/webext.h#L1) | language `h` | coverage 56.5% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`wx_list`](#wx_list), [`wx_cscript`](#wx_cscript), [`wx_manifest`](#wx_manifest), [`wx_buf`](#wx_buf), [`wx_item`](#wx_item)
 - **Type Aliases:** [`exclude_globs`](#exclude_globs), [`manifest_version`](#manifest_version), [`kind`](#kind)
-- **Functions:** [`wx_manifest_free`](#wx_manifest_free), [`wx_ext_url`](#wx_ext_url), [`wx_path_ok`](#wx_path_ok), [`wx_match_pattern`](#wx_match_pattern), [`wx_glob`](#wx_glob), [`wx_cscript_applies`](#wx_cscript_applies), [`wx_i18n_expand`](#wx_i18n_expand), [`wx_buf_init`](#wx_buf_init), [`wx_buf_add`](#wx_buf_add), [`wx_buf_mark`](#wx_buf_mark), [`wx_buf_rollback`](#wx_buf_rollback), [`wx_buf_take`](#wx_buf_take), [`wx_buf_free`](#wx_buf_free), [`wx_empty_bundle`](#wx_empty_bundle), [`wx_bundle_ext_mask`](#wx_bundle_ext_mask), [`inconsistency`](#inconsistency), [`page`](#page), [`wx_js_world`](#wx_js_world), [`chan`](#chan), [`wx_js_program_ch`](#wx_js_program_ch)
-- **Macros:** [`WX_MAX_MANIFEST`](#wx_max_manifest), [`WX_MAX_SCRIPTS`](#wx_max_scripts), [`WX_MAX_PATTERNS`](#wx_max_patterns), [`WX_MAX_FILES`](#wx_max_files), [`WX_MAX_RULESETS`](#wx_max_rulesets), [`WX_MAX_DECLARED_RULESETS`](#wx_max_declared_rulesets), [`WX_MAX_FILE_BYTES`](#wx_max_file_bytes), [`WX_MAX_BUNDLE`](#wx_max_bundle), [`WX_MAX_ITEMS`](#wx_max_items), [`WX_MAX_EXTS`](#wx_max_exts), [`WX_MAX_TEXT_FIELD`](#wx_max_text_field), [`WX_URL_MAX`](#wx_url_max)
+- **Functions:** [`wx_manifest_free`](#wx_manifest_free), [`wx_ext_url`](#wx_ext_url), [`wx_ext_canonical`](#wx_ext_canonical), [`wx_path_ok`](#wx_path_ok), [`wx_match_pattern`](#wx_match_pattern), [`wx_glob`](#wx_glob), [`wx_cscript_applies`](#wx_cscript_applies), [`wx_i18n_expand`](#wx_i18n_expand), [`wx_buf_init`](#wx_buf_init), [`wx_buf_add`](#wx_buf_add), [`wx_buf_mark`](#wx_buf_mark), [`wx_buf_rollback`](#wx_buf_rollback), [`wx_buf_take`](#wx_buf_take), [`wx_buf_free`](#wx_buf_free), [`wx_empty_bundle`](#wx_empty_bundle), [`wx_bundle_ext_mask`](#wx_bundle_ext_mask), [`inconsistency`](#inconsistency), [`page`](#page), [`wx_js_world`](#wx_js_world), [`wx_js_user_world`](#wx_js_user_world), [`WX_USER_GLOBAL`](#wx_user_global), [`chan`](#chan), [`wx_js_program_ch`](#wx_js_program_ch)
+- **Macros:** [`WX_MAX_MANIFEST`](#wx_max_manifest), [`WX_MAX_SCRIPTS`](#wx_max_scripts), [`WX_MAX_PATTERNS`](#wx_max_patterns), [`WX_MAX_FILES`](#wx_max_files), [`WX_MAX_REGISTERED`](#wx_max_registered), [`WX_MAX_RULESETS`](#wx_max_rulesets), [`WX_MAX_DECLARED_RULESETS`](#wx_max_declared_rulesets), [`WX_MAX_FILE_BYTES`](#wx_max_file_bytes), [`WX_MAX_BUNDLE`](#wx_max_bundle), [`WX_MAX_ITEMS`](#wx_max_items), [`WX_MAX_EXTS`](#wx_max_exts), [`WX_MAX_TEXT_FIELD`](#wx_max_text_field), [`WX_URL_MAX`](#wx_url_max), [`WX_USER_GLOBAL`](#wx_user_global)
 
 ## Type Diagram
 
@@ -38,7 +38,7 @@ classDiagram
 
 ### `wx_list`
 
-`struct` | [include/webext.h:41](../../include/webext.h#L41)
+`struct` | [include/webext.h:48](../../include/webext.h#L48)
 
 ```c
 typedef struct wx_list
@@ -50,7 +50,7 @@ typedef struct wx_list
 
 ### `wx_cscript`
 
-`struct` | [include/webext.h:47](../../include/webext.h#L47)
+`struct` | [include/webext.h:54](../../include/webext.h#L54)
 
 ```c
 typedef struct wx_cscript
@@ -64,7 +64,7 @@ One content_scripts entry.
 
 ### `wx_manifest`
 
-`struct` | [include/webext.h:54](../../include/webext.h#L54)
+`struct` | [include/webext.h:64](../../include/webext.h#L64)
 
 ```c
 typedef struct wx_manifest
@@ -76,7 +76,7 @@ typedef struct wx_manifest
 
 ### `wx_buf`
 
-`struct` | [include/webext.h:111](../../include/webext.h#L111)
+`struct` | [include/webext.h:132](../../include/webext.h#L132)
 
 ```c
 typedef struct wx_buf
@@ -88,7 +88,7 @@ typedef struct wx_buf
 
 ### `wx_item`
 
-`struct` | [include/webext.h:135](../../include/webext.h#L135)
+`struct` | [include/webext.h:156](../../include/webext.h#L156)
 
 ```c
 typedef struct wx_item
@@ -102,7 +102,7 @@ typedef struct wx_item
 
 ### `exclude_globs`
 
-`type_alias` | [include/webext.h:47](../../include/webext.h#L47)
+`type_alias` | [include/webext.h:54](../../include/webext.h#L54)
 
 ```c
 typedef struct wx_cscript { wx_list matches, exclude_matches, include_globs, exclude_globs;
@@ -116,7 +116,7 @@ One content_scripts entry.
 
 ### `manifest_version`
 
-`type_alias` | [include/webext.h:53](../../include/webext.h#L53)
+`type_alias` | [include/webext.h:63](../../include/webext.h#L63)
 
 ```c
 typedef struct wx_manifest { int manifest_version;
@@ -128,7 +128,7 @@ typedef struct wx_manifest { int manifest_version;
 
 ### `kind`
 
-`type_alias` | [include/webext.h:134](../../include/webext.h#L134)
+`type_alias` | [include/webext.h:155](../../include/webext.h#L155)
 
 ```c
 typedef struct wx_item { wx_item_kind kind;
@@ -142,7 +142,7 @@ typedef struct wx_item { wx_item_kind kind;
 
 ### `wx_manifest_free`
 
-`function` | [include/webext.h:82](../../include/webext.h#L82)
+`function` | [include/webext.h:98](../../include/webext.h#L98)
 
 ```c
 void wx_manifest_free(wx_manifest *m);
@@ -164,7 +164,7 @@ Idempotent; leaves *m zeroed.
 
 ### `wx_ext_url`
 
-`function` | [include/webext.h:87](../../include/webext.h#L87)
+`function` | [include/webext.h:103](../../include/webext.h#L103)
 
 ```c
 int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path_cap);
@@ -190,11 +190,37 @@ Splits moz-extension://<id>/<path>[?q][#f] (or chrome-extension://) into id and 
 
 ---
 
+<a id="wx_ext_canonical"></a>
+
+### `wx_ext_canonical`
+
+`function` | [include/webext.h:108](../../include/webext.h#L108)
+
+```c
+int wx_ext_canonical(const char *url, char *out, size_t cap);
+```
+
+The one spelling of an extension address: moz-extension://<id>/<path> with its query and fragment kept, where an extension passes its page what to show.
+
+0, or -1 (out empty) when wx_ext_url refuses it, the tail holds a control character or a space, or out is too small.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `url` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="wx_path_ok"></a>
 
 ### `wx_path_ok`
 
-`function` | [include/webext.h:91](../../include/webext.h#L91)
+`function` | [include/webext.h:112](../../include/webext.h#L112)
 
 ```c
 int wx_path_ok(const char *rel);
@@ -220,7 +246,7 @@ A leading "./" is allowed.
 
 ### `wx_match_pattern`
 
-`function` | [include/webext.h:95](../../include/webext.h#L95)
+`function` | [include/webext.h:116](../../include/webext.h#L116)
 
 ```c
 int wx_match_pattern(const char *pattern, const char *url);
@@ -247,7 +273,7 @@ The URL's fragment is ignored.
 
 ### `wx_glob`
 
-`function` | [include/webext.h:98](../../include/webext.h#L98)
+`function` | [include/webext.h:119](../../include/webext.h#L119)
 
 ```c
 int wx_glob(const char *glob, const char *url);
@@ -274,7 +300,7 @@ Bounded work.
 
 ### `wx_cscript_applies`
 
-`function` | [include/webext.h:102](../../include/webext.h#L102)
+`function` | [include/webext.h:123](../../include/webext.h#L123)
 
 ```c
 int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);
@@ -300,7 +326,7 @@ int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);
 
 ### `wx_i18n_expand`
 
-`function` | [include/webext.h:107](../../include/webext.h#L107)
+`function` | [include/webext.h:128](../../include/webext.h#L128)
 
 ```c
 char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);
@@ -328,7 +354,7 @@ Returns a malloc'd string, or NULL on OOM / over WX_MAX_TEXT_FIELD. messages may
 
 ### `wx_buf_init`
 
-`function` | [include/webext.h:118](../../include/webext.h#L118)
+`function` | [include/webext.h:139](../../include/webext.h#L139)
 
 ```c
 void wx_buf_init(wx_buf *b);
@@ -350,7 +376,7 @@ Starts an empty bundle.
 
 ### `wx_buf_add`
 
-`function` | [include/webext.h:122](../../include/webext.h#L122)
+`function` | [include/webext.h:143](../../include/webext.h#L143)
 
 ```c
 int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);
@@ -379,7 +405,7 @@ Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MA
 
 ### `wx_buf_mark`
 
-`function` | [include/webext.h:126](../../include/webext.h#L126)
+`function` | [include/webext.h:147](../../include/webext.h#L147)
 
 ```c
 size_t wx_buf_mark(const wx_buf *b, uint32_t *count);
@@ -404,7 +430,7 @@ Size of the bundle as it stands (to roll back a partly added extension).
 
 ### `wx_buf_rollback`
 
-`function` | [include/webext.h:127](../../include/webext.h#L127)
+`function` | [include/webext.h:148](../../include/webext.h#L148)
 
 ```c
 void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);
@@ -426,7 +452,7 @@ void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);
 
 ### `wx_buf_take`
 
-`function` | [include/webext.h:131](../../include/webext.h#L131)
+`function` | [include/webext.h:152](../../include/webext.h#L152)
 
 ```c
 uint8_t *wx_buf_take(wx_buf *b, size_t *len);
@@ -453,7 +479,7 @@ NULL for an empty bundle or OOM. The buffer is reset either way.
 
 ### `wx_buf_free`
 
-`function` | [include/webext.h:133](../../include/webext.h#L133)
+`function` | [include/webext.h:154](../../include/webext.h#L154)
 
 ```c
 void wx_buf_free(wx_buf *b);
@@ -473,7 +499,7 @@ void wx_buf_free(wx_buf *b);
 
 ### `wx_empty_bundle`
 
-`function` | [include/webext.h:145](../../include/webext.h#L145)
+`function` | [include/webext.h:166](../../include/webext.h#L166)
 
 ```c
 uint8_t *wx_empty_bundle(size_t *len);
@@ -497,7 +523,7 @@ A bundle with no item: nothing runs, but the page prepares for an injection late
 
 ### `wx_bundle_ext_mask`
 
-`function` | [include/webext.h:148](../../include/webext.h#L148)
+`function` | [include/webext.h:169](../../include/webext.h#L169)
 
 ```c
 uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);
@@ -520,7 +546,7 @@ The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anythin
 
 ### `inconsistency`
 
-`function` | [include/webext.h:151](../../include/webext.h#L151)
+`function` | [include/webext.h:172](../../include/webext.h#L172)
 
 ```c
 * inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same ext. */ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, s
@@ -540,7 +566,7 @@ The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anythin
 
 ### `page`
 
-`function` | [include/webext.h:158](../../include/webext.h#L158)
+`function` | [include/webext.h:179](../../include/webext.h#L179)
 
 ```c
 * under that global of the page (js_ext.h: an identifier, taken and deleted);
@@ -561,7 +587,7 @@ The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anythin
 
 ### `wx_js_world`
 
-`function` | [include/webext.h:160](../../include/webext.h#L160)
+`function` | [include/webext.h:181](../../include/webext.h#L181)
 
 ```c
 char *wx_js_world(const wx_item *meta, const char *chan, size_t *len);
@@ -585,11 +611,61 @@ NULL on a bad argument or OOM.
 
 ---
 
+<a id="wx_js_user_world"></a>
+
+### `wx_js_user_world`
+
+`function` | [include/webext.h:185](../../include/webext.h#L185)
+
+```c
+char *wx_js_user_world(size_t *len);
+```
+
+The program that turns a fresh realm into the world of one user script: the page's platform names and unsafe access through wrappedJSObject, no browser/chrome.
+
+NULL on OOM.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+---
+
+<a id="wx_user_global"></a>
+
+### `WX_USER_GLOBAL`
+
+`function` | [include/webext.h:188](../../include/webext.h#L188)
+
+```c
+* the user world whose global is offered there as WX_USER_GLOBAL (taken and deleted). metadata: * JSON. NULL on OOM. */ #define WX_USER_GLOBAL "__freedomUser" char *wx_js_user_begin(const char *metada
+```
+
+The program, run in the extension's isolated world, that tells userScripts.onBeforeScript about the user world whose global is offered there as WX_USER_GLOBAL (taken and deleted). metadata: JSON.
+
+NULL on OOM.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `deleted` | `taken and` |  |  |
+
+**Returns:** `* the user world whose global is offered there as`
+
+> **Inherited:** Documentation from [`WX_USER_GLOBAL`](#wx_user_global) (include/webext.h:190).
+
+---
+
 <a id="chan"></a>
 
 ### `chan`
 
-`function` | [include/webext.h:163](../../include/webext.h#L163)
+`function` | [include/webext.h:194](../../include/webext.h#L194)
 
 ```c
 * channel offered as chan (taken and deleted first). json: the object of the wire message "i" * (spec/ext_inject.md), parent-made. NULL on a bad argument or OOM. */ char *wx_js_inject_main(const char
@@ -609,15 +685,15 @@ NULL on a bad argument or OOM.
 
 ### `wx_js_program_ch`
 
-`function` | [include/webext.h:170](../../include/webext.h#L170)
+`function` | [include/webext.h:202](../../include/webext.h#L202)
 
 ```c
 char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len);
 ```
 
-The program of a background (WX_RUN_BG) or of the extension's own page (WX_RUN_PAGE): META and the JS items of ext at run_at, in order, as one function that receives browser/chrome.
+The program that opens a background (WX_RUN_BG) or the extension's own page (WX_RUN_PAGE): browser/chrome as globals.
 
-NULL for any other phase, when there is nothing to run, no META, or on OOM. chan as above.
+The JS items of ext at run_at run after it, each a script of its own: joined, a "use strict" was no directive and [`this`](src.secure_fetch.c.md#this) was the window inside every function. NULL for any other phase, when there is no such item, no META, or on OOM. chan as above.
 
 **Parameters**
 
@@ -684,17 +760,33 @@ NULL for any other phase, when there is nothing to run, no META, or on OOM. chan
 #define WX_MAX_FILES
 ```
 
+per list: ClearURLs lists 193 sites
+
+---
+
+<a id="wx_max_registered"></a>
+
+### `WX_MAX_REGISTERED`
+
+`macro` | [include/webext.h:22](../../include/webext.h#L22)
+
+```c
+#define WX_MAX_REGISTERED
+```
+
 ---
 
 <a id="wx_max_rulesets"></a>
 
 ### `WX_MAX_RULESETS`
 
-`macro` `static` | [include/webext.h:22](../../include/webext.h#L22)
+`macro` `static` | [include/webext.h:23](../../include/webext.h#L23)
 
 ```c
 #define WX_MAX_RULESETS
 ```
+
+scripts registered at run time, per extension
 
 ---
 
@@ -702,7 +794,7 @@ NULL for any other phase, when there is nothing to run, no META, or on OOM. chan
 
 ### `WX_MAX_DECLARED_RULESETS`
 
-`macro` `static` | [include/webext.h:23](../../include/webext.h#L23)
+`macro` `static` | [include/webext.h:24](../../include/webext.h#L24)
 
 ```c
 #define WX_MAX_DECLARED_RULESETS
@@ -716,7 +808,7 @@ enabled static rulesets per extension (Chrome's limit)
 
 ### `WX_MAX_FILE_BYTES`
 
-`macro` | [include/webext.h:24](../../include/webext.h#L24)
+`macro` | [include/webext.h:25](../../include/webext.h#L25)
 
 ```c
 #define WX_MAX_FILE_BYTES
@@ -730,11 +822,13 @@ declared static rulesets per extension (Chrome's limit)
 
 ### `WX_MAX_BUNDLE`
 
-`macro` | [include/webext.h:25](../../include/webext.h#L25)
+`macro` | [include/webext.h:26](../../include/webext.h#L26)
 
 ```c
 #define WX_MAX_BUNDLE
 ```
+
+Return YouTube Dislike: one of 5 MiB
 
 ---
 
@@ -742,7 +836,7 @@ declared static rulesets per extension (Chrome's limit)
 
 ### `WX_MAX_ITEMS`
 
-`macro` | [include/webext.h:26](../../include/webext.h#L26)
+`macro` | [include/webext.h:27](../../include/webext.h#L27)
 
 ```c
 #define WX_MAX_ITEMS
@@ -754,7 +848,7 @@ declared static rulesets per extension (Chrome's limit)
 
 ### `WX_MAX_EXTS`
 
-`macro` | [include/webext.h:27](../../include/webext.h#L27)
+`macro` | [include/webext.h:28](../../include/webext.h#L28)
 
 ```c
 #define WX_MAX_EXTS
@@ -766,7 +860,7 @@ declared static rulesets per extension (Chrome's limit)
 
 ### `WX_MAX_TEXT_FIELD`
 
-`macro` | [include/webext.h:28](../../include/webext.h#L28)
+`macro` | [include/webext.h:29](../../include/webext.h#L29)
 
 ```c
 #define WX_MAX_TEXT_FIELD
@@ -778,10 +872,26 @@ declared static rulesets per extension (Chrome's limit)
 
 ### `WX_URL_MAX`
 
-`macro` | [include/webext.h:29](../../include/webext.h#L29)
+`macro` | [include/webext.h:30](../../include/webext.h#L30)
 
 ```c
 #define WX_URL_MAX
 ```
+
+---
+
+<a id="wx_user_global"></a>
+
+### `WX_USER_GLOBAL`
+
+`macro` | [include/webext.h:190](../../include/webext.h#L190)
+
+```c
+#define WX_USER_GLOBAL
+```
+
+The program, run in the extension's isolated world, that tells userScripts.onBeforeScript about the user world whose global is offered there as WX_USER_GLOBAL (taken and deleted). metadata: JSON.
+
+NULL on OOM.
 
 ---

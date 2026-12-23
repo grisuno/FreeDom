@@ -164,7 +164,7 @@ El parser **jamás fetchea**: igual que con los `<script src>` (§6), las hojas 
 
 ```c
 /* Tope anti-DoS de hojas reportadas (una página real usa <10; el resto se descarta). */
-#define HP_MAX_STYLESHEETS ((size_t)64)
+#define HP_MAX_STYLESHEETS ((size_t)1024)
 
 /* Devuelve los href crudos de los <link rel=stylesheet> aplicables, en orden de
  * documento, como arreglo propio de strings NUL-terminadas; *out_count recibe la

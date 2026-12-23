@@ -12,6 +12,23 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `FREEDOM_ABOUT_PAGE_H` (macro, line 2) `#define FREEDOM_ABOUT_PAGE_H`
 - Imported by: `fuzz/fuzz_settings_page.c`, `gui/bui_window.h`, `src/about_page.c`, `src/browser.c`, `tests/test_about_page.c`
 
+## include/addon_api.h
+- Doc: aap_origin_ok: #define AAP_URL_MAX   2048u #define AAP_HASH_HEX  64u typedef enum aap_verb {...
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `aap_req` (struct, line 23)
+  - `aap_verb` (enum, line 21)
+  - `verb` (type_alias, line 22) `typedef struct aap_req { aap_verb verb;`
+  - `aap_origin_ok` (function, line 32) `int aap_origin_ok(const char *url);`
+  - `aap_parse` (function, line 35) `int aap_parse(const char *data, size_t len, aap_req *out);`
+  - `FREEDOM_ADDON_API_H` (macro, line 2) `#define FREEDOM_ADDON_API_H`
+  - `AAP_ORIGIN` (macro, line 16) `#define AAP_ORIGIN`
+  - `AAP_ID_MAX` (macro, line 17) `#define AAP_ID_MAX`
+  - `AAP_URL_MAX` (macro, line 18) `#define AAP_URL_MAX`
+  - `AAP_HASH_HEX` (macro, line 19) `#define AAP_HASH_HEX`
+- Imported by: `fuzz/fuzz_ext_prompt.c`, `gui/bui_addons.c`, `src/addon_api.c`, `src/js_addons.c`, `tests/test_ext_prompt.c`
+
 ## include/anchor.h
 - Doc: anc_collect: Writes target and its element subtree in preorder (*nsub handles), then the...
 - Layer: utility
@@ -124,6 +141,20 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `FREEDOM_BLOCK_FLOW_H` (macro, line 11) `#define FREEDOM_BLOCK_FLOW_H`
 - Imported by: `gui/bui_window.h`, `src/block_flow.c`, `tests/test_block_flow.c`
 
+## include/blur_cache.h
+- Doc: blur_cache (bbc_) -- blurred ARGB rectangles retained across frames (spec/blur_cache.md).
+- Layer: infrastructure
+- Language: h
+- Symbols:
+  - `bbc_cache` (type_alias, line 12) `typedef struct bbc_cache bbc_cache;`
+  - `bbc_new` (function, line 17) `bbc_cache *bbc_new(size_t byte_budget, size_t max_entries);`
+  - `bbc_free` (function, line 18) `void bbc_free(bbc_cache *c);`
+  - `bbc_blur` (function, line 23) `int bbc_blur(bbc_cache *c, unsigned char *px, int w, int h, int stride, double sigma);`
+  - `bbc_bytes` (function, line 25) `size_t bbc_bytes(const bbc_cache *c);`
+  - `bbc_hits` (function, line 26) `size_t bbc_hits(const bbc_cache *c);`
+  - `FREEDOM_BLUR_CACHE_H` (macro, line 2) `#define FREEDOM_BLUR_CACHE_H`
+- Imported by: `fuzz/fuzz_blur_cache.c`, `gui/bui_window.h`, `src/blur_cache.c`, `tests/test_blur_cache.c`
+
 ## include/border_collapse.h
 - Doc: conflict resolution of the collapsing border model (CSS 2.1 17.6.2).
 - Layer: utility
@@ -146,7 +177,7 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `alpha` (function, line 27) `* no pixel has alpha (nothing to blur), 1 otherwise. Everything outside rect stays 0 after the blur, * so blurring...`
   - `FREEDOM_BOX_BLUR_H` (macro, line 2) `#define FREEDOM_BOX_BLUR_H`
   - `BB_MAX_PIXELS` (macro, line 12) `#define BB_MAX_PIXELS`
-- Imported by: `fuzz/fuzz_box_blur.c`, `gui/bui_window.h`, `src/box_blur.c`, `tests/test_box_blur.c`
+- Imported by: `fuzz/fuzz_box_blur.c`, `gui/bui_window.h`, `src/blur_cache.c`, `src/box_blur.c`, `tests/test_box_blur.c`
 
 ## include/box_hit.h
 - Doc: bh_pick_rect: bh_pick, but a box never loses to one of its own ancestors: a child overflowing a...
@@ -221,14 +252,15 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `flow` (function, line 236) `* position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);`
   - `bottom` (function, line 243) `* bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in...`
   - `placed` (function, line 250) `* box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour)....`
-  - `bt_box_hidden` (function, line 268) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);`
-  - `bt_in_subtree` (function, line 274) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);`
-  - `bt_oof_anchor` (function, line 288) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);`
-  - `bt_oof_root` (function, line 289) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);`
-  - `bt_fixed_pinned` (function, line 301) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);`
-  - `insets` (function, line 305) `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
-  - `bt_containing_block` (function, line 315) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...`
+  - `bt_box_hidden` (function, line 267) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);`
+  - `bt_in_subtree` (function, line 273) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);`
+  - `bt_oof_anchor` (function, line 287) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);`
+  - `bt_oof_root` (function, line 288) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);`
+  - `bt_fixed_pinned` (function, line 300) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);`
+  - `insets` (function, line 304) `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
+  - `bt_containing_block` (function, line 314) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...`
   - `bt_defer_roots` (function, line 338) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...`
+  - `bt_fades` (function, line 344) `int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i);`
   - `FREEDOM_BOX_TREE_H` (macro, line 2) `#define FREEDOM_BOX_TREE_H`
   - `BT_MAX_DEPTH` (macro, line 35) `#define BT_MAX_DEPTH`
   - `BT_MAX_CHILDREN` (macro, line 36) `#define BT_MAX_CHILDREN`
@@ -359,25 +391,26 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Layer: presentation
 - Language: h
 - Symbols:
-  - `chl_rect` (struct, line 42)
-  - `chl_layout` (struct, line 66)
-  - `chl_findbar` (struct, line 140)
-  - `chl_status` (enum, line 40)
-  - `chl_part` (enum, line 44)
-  - `chl_find_part` (enum, line 131)
-  - `chl_identity` (enum, line 153)
-  - `h` (type_alias, line 41) `typedef struct chl_rect { double x, y, w, h;`
-  - `width` (type_alias, line 65) `typedef struct chl_layout { double width;`
-  - `close` (type_alias, line 139) `typedef struct chl_findbar { chl_rect bar, field, prev, next, count, close;`
-  - `chl_set_actions` (function, line 94) `void chl_set_actions(chl_layout *l, int n);`
-  - `chl_tab_rect` (function, line 97) `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);`
-  - `chl_tab_close_rect` (function, line 98) `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);`
-  - `chl_rect_has` (function, line 101) `int chl_rect_has(chl_rect r, double x, double y);`
-  - `chl_tab_drop_index` (function, line 109) `int chl_tab_drop_index(const chl_layout *l, double x);`
-  - `chl_move_index` (function, line 113) `int chl_move_index(int i, int from, int to);`
-  - `chl_tab_for_digit` (function, line 116) `int chl_tab_for_digit(int digit, int tab_count);`
-  - `chl_tab_fallback_title` (function, line 121) `void chl_tab_fallback_title(const char *url, char *out, size_t cap);`
-  - `chl_identity_label` (function, line 172) `const char *chl_identity_label(chl_identity id);`
+  - `chl_rect` (struct, line 44)
+  - `chl_layout` (struct, line 69)
+  - `chl_findbar` (struct, line 147)
+  - `chl_status` (enum, line 42)
+  - `chl_part` (enum, line 46)
+  - `chl_find_part` (enum, line 138)
+  - `chl_identity` (enum, line 160)
+  - `h` (type_alias, line 43) `typedef struct chl_rect { double x, y, w, h;`
+  - `width` (type_alias, line 68) `typedef struct chl_layout { double width;`
+  - `close` (type_alias, line 146) `typedef struct chl_findbar { chl_rect bar, field, prev, next, count, close;`
+  - `chl_set_actions` (function, line 98) `void chl_set_actions(chl_layout *l, int n);`
+  - `chl_set_offer` (function, line 101) `void chl_set_offer(chl_layout *l, int on);`
+  - `chl_tab_rect` (function, line 104) `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);`
+  - `chl_tab_close_rect` (function, line 105) `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);`
+  - `chl_rect_has` (function, line 108) `int chl_rect_has(chl_rect r, double x, double y);`
+  - `chl_tab_drop_index` (function, line 116) `int chl_tab_drop_index(const chl_layout *l, double x);`
+  - `chl_move_index` (function, line 120) `int chl_move_index(int i, int from, int to);`
+  - `chl_tab_for_digit` (function, line 123) `int chl_tab_for_digit(int digit, int tab_count);`
+  - `chl_tab_fallback_title` (function, line 128) `void chl_tab_fallback_title(const char *url, char *out, size_t cap);`
+  - `chl_identity_label` (function, line 179) `const char *chl_identity_label(chl_identity id);`
   - `FREEDOM_CHROME_LAYOUT_H` (macro, line 2) `#define FREEDOM_CHROME_LAYOUT_H`
   - `CHL_TABBAR_H` (macro, line 17) `#define CHL_TABBAR_H`
   - `CHL_TOOLBAR_H` (macro, line 18) `#define CHL_TOOLBAR_H`
@@ -396,17 +429,19 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `CHL_URL_H` (macro, line 31) `#define CHL_URL_H`
   - `CHL_ID_W` (macro, line 32) `#define CHL_ID_W`
   - `CHL_STAR_W` (macro, line 33) `#define CHL_STAR_W`
-  - `CHL_STAR_MIN_URL` (macro, line 34) `#define CHL_STAR_MIN_URL`
-  - `CHL_MORE_W` (macro, line 35) `#define CHL_MORE_W`
-  - `CHL_DRAG_THRESHOLD` (macro, line 36) `#define CHL_DRAG_THRESHOLD`
-  - `CHL_MAX_ACTIONS` (macro, line 37) `#define CHL_MAX_ACTIONS`
-  - `CHL_ACTIONS_MIN_URL` (macro, line 38) `#define CHL_ACTIONS_MIN_URL`
-  - `CHL_FIND_H` (macro, line 125) `#define CHL_FIND_H`
-  - `CHL_FIND_FIELD_W` (macro, line 126) `#define CHL_FIND_FIELD_W`
-  - `CHL_FIND_FIELD_H` (macro, line 127) `#define CHL_FIND_FIELD_H`
-  - `CHL_FIND_BTN` (macro, line 128) `#define CHL_FIND_BTN`
-  - `CHL_FIND_COUNT_W` (macro, line 129) `#define CHL_FIND_COUNT_W`
-- Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`
+  - `CHL_OFFER_W` (macro, line 34) `#define CHL_OFFER_W`
+  - `CHL_OFFER_MIN_URL` (macro, line 35) `#define CHL_OFFER_MIN_URL`
+  - `CHL_STAR_MIN_URL` (macro, line 36) `#define CHL_STAR_MIN_URL`
+  - `CHL_MORE_W` (macro, line 37) `#define CHL_MORE_W`
+  - `CHL_DRAG_THRESHOLD` (macro, line 38) `#define CHL_DRAG_THRESHOLD`
+  - `CHL_MAX_ACTIONS` (macro, line 39) `#define CHL_MAX_ACTIONS`
+  - `CHL_ACTIONS_MIN_URL` (macro, line 40) `#define CHL_ACTIONS_MIN_URL`
+  - `CHL_FIND_H` (macro, line 132) `#define CHL_FIND_H`
+  - `CHL_FIND_FIELD_W` (macro, line 133) `#define CHL_FIND_FIELD_W`
+  - `CHL_FIND_FIELD_H` (macro, line 134) `#define CHL_FIND_FIELD_H`
+  - `CHL_FIND_BTN` (macro, line 135) `#define CHL_FIND_BTN`
+  - `CHL_FIND_COUNT_W` (macro, line 136) `#define CHL_FIND_COUNT_W`
+- Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `include/ext_prompt.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`
 
 ## include/compositor.h
 - Doc: cx_style: A box's resolved style, in the SAME value-spaces as css.h: position uses css_position...
@@ -425,6 +460,31 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `cx_span_visible` (function, line 95) `int cx_span_visible(double top, double h, double reach, double view_top, double view_h);`
   - `FREEDOM_COMPOSITOR_H` (macro, line 2) `#define FREEDOM_COMPOSITOR_H`
 - Imported by: `gui/bui_window.h`, `src/box_tree.c`, `src/compositor.c`, `tests/test_compositor.c`
+
+## include/cookie.h
+- Doc: ck_from_script: One document.cookie assignment on the document at host (lowercase) and path.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ck_str` (struct, line 20)
+  - `ck_cookie` (struct, line 22)
+  - `value` (type_alias, line 21) `typedef struct ck_cookie { ck_str name, value;`
+  - `ck_from_script` (function, line 34) `int ck_from_script(const char *set, const char *host, const char *path, long long now, ck_cookie *out);`
+  - `ck_make` (function, line 38) `int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, int secure, int http_only, long long...`
+  - `ck_parse_line` (function, line 42) `int ck_parse_line(const char *line, ck_cookie *out);`
+  - `ck_line` (function, line 45) `size_t ck_line(const ck_cookie *c, char *out, size_t cap);`
+  - `ck_applies` (function, line 48) `int ck_applies(const ck_cookie *c, const char *host, const char *path);`
+  - `ck_expired` (function, line 49) `int ck_expired(const ck_cookie *c, long long now);`
+  - `ck_shadowed` (function, line 52) `int ck_shadowed(const ck_cookie *c, const ck_cookie *old);`
+  - `ck_same` (function, line 53) `int ck_same(const ck_cookie *a, const ck_cookie *b);`
+  - `ck_date` (function, line 56) `long long ck_date(const char *s, size_t n);`
+  - `ck_document` (function, line 60) `char *ck_document(const char *const *lines, size_t n, const char *host, const char *path, long long now, int http_only);`
+  - `FREEDOM_COOKIE_H` (macro, line 7) `#define FREEDOM_COOKIE_H`
+  - `CK_MAX_PAIR` (macro, line 15) `#define CK_MAX_PAIR`
+  - `CK_MAX_LINE` (macro, line 16) `#define CK_MAX_LINE`
+  - `CK_MAX_ATTR` (macro, line 17) `#define CK_MAX_ATTR`
+  - `CK_EXPIRED` (macro, line 18) `#define CK_EXPIRED`
+- Imported by: `src/cookie.c`, `src/js_cookie.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/test_cookie.c`
 
 
 Next: [KB_include_p2.md](KB_include_p2.md)

@@ -129,6 +129,7 @@ static void test_leading_b...`
 - Depends on: `include/css.h`
 
 ## tests/test_css_gradient.c
+- Doc: test_radial_centre_before_the_box: static void test_radial_prelude_github_glow(void **state) {...
 - Layer: testing
 - Language: c
 - Symbols:
@@ -139,13 +140,14 @@ static void test_leading_b...`
   - `test_shorthand_broken_drops` (function, line 54) `static void test_shorthand_broken_drops(void **state)`
   - `test_degree_prelude_edges` (function, line 64) `static void test_degree_prelude_edges(void **state)`
   - `test_radial_prelude_github_glow` (function, line 85) `static void test_radial_prelude_github_glow(void **state)`
-  - `test_radial_prelude_keywords_and_defaults` (function, line 98) `static void test_radial_prelude_keywords_and_defaults(void **state)`
-  - `test_radial_prelude_px_sizes_and_failures` (function, line 123) `static void test_radial_prelude_px_sizes_and_failures(void **state)`
-  - `test_radial_len_resolution` (function, line 148) `static void test_radial_len_resolution(void **state)`
-  - `near_d` (function, line 157) `static int near_d(double a, double b)`
-  - `test_radial_geometry_keywords` (function, line 159) `static void test_radial_geometry_keywords(void **state)`
-  - `test_interpolation_method` (function, line 196) `static void test_interpolation_method(void **state)`
-  - `main` (function, line 227) `int main(void)`
+  - `test_radial_centre_before_the_box` (function, line 99) `static void test_radial_centre_before_the_box(void **state)`
+  - `test_radial_prelude_keywords_and_defaults` (function, line 115) `static void test_radial_prelude_keywords_and_defaults(void **state)`
+  - `test_radial_prelude_px_sizes_and_failures` (function, line 140) `static void test_radial_prelude_px_sizes_and_failures(void **state)`
+  - `test_radial_len_resolution` (function, line 165) `static void test_radial_len_resolution(void **state)`
+  - `near_d` (function, line 174) `static int near_d(double a, double b)`
+  - `test_radial_geometry_keywords` (function, line 176) `static void test_radial_geometry_keywords(void **state)`
+  - `test_interpolation_method` (function, line 213) `static void test_interpolation_method(void **state)`
+  - `main` (function, line 244) `int main(void)`
 - Depends on: `include/css.h`, `include/css_gradient.h`
 
 ## tests/test_css_import.c
@@ -315,12 +317,12 @@ static void test_leading_b...`
   - `test_sentinels_ok` (function, line 16) `static void test_sentinels_ok(void **state)`
   - `test_junk_fails_closed` (function, line 24) `static void test_junk_fails_closed(void **state)`
   - `test_alpha` (function, line 33) `static void test_alpha(void **state)`
-  - `test_light_dark_takes_the_light_branch` (function, line 56) `static void test_light_dark_takes_the_light_branch(void **state)`
-  - `test_alpha_modern_functions` (function, line 70) `static void test_alpha_modern_functions(void **state)`
-  - `test_bg_skips_url` (function, line 113) `static void test_bg_skips_url(void **state)`
-  - `test_filter_scale_neutral_when_undeclared` (function, line 120) `static void test_filter_scale_neutral_when_undeclared(void **state)`
-  - `main` (function, line 133) `int main(void)`
-  - `digit` (function, line 43) `* digit(s) -- the minifier writes `transparent` as #0000. */ assert_int_equal(cv_bg_alpha_of("#0000"), 0);`
+  - `test_light_dark_takes_the_light_branch` (function, line 59) `static void test_light_dark_takes_the_light_branch(void **state)`
+  - `test_alpha_modern_functions` (function, line 73) `static void test_alpha_modern_functions(void **state)`
+  - `test_bg_skips_url` (function, line 116) `static void test_bg_skips_url(void **state)`
+  - `test_filter_scale_neutral_when_undeclared` (function, line 123) `static void test_filter_scale_neutral_when_undeclared(void **state)`
+  - `main` (function, line 136) `int main(void)`
+  - `digit` (function, line 43) `* digit(s) -- the minifier writes `transparent` as #0000. */ assert_int_equal(cv_bg_alpha_of("hsl(0 calc(1*0%)...`
 - Depends on: `include/css.h`, `include/css_values.h`
 
 ## tests/test_css_vars.c
@@ -431,14 +433,15 @@ static void test_leading_b...`
   - `only_first` (function, line 233) `static int only_first(void *ctx, int ext)`
   - `test_modify_headers` (function, line 235) `static void test_modify_headers(void **state)`
   - `test_modify_headers_rejects` (function, line 273) `static void test_modify_headers_rejects(void **state)`
-  - `test_header_ops_apply_malformed_block` (function, line 296) `static void test_header_ops_apply_malformed_block(void **state)`
-  - `test_header_ops_apply` (function, line 305) `static void test_header_ops_apply(void **state)`
-  - `no_ext` (function, line 324) `static int no_ext(void *ctx, int ext)`
-  - `sends` (function, line 327) `static const char *sends(const char *redirect, const char *cond, const char *url)`
-  - `test_redirect_elsewhere` (function, line 364) `static void test_redirect_elsewhere(void **state)`
-  - `main` (function, line 393) `int main(void)`
-  - `RM` (macro, line 361) `#define RM`
-  - `ADD` (macro, line 362) `#define ADD(x)`
+  - `test_cors_admits` (function, line 296) `static void test_cors_admits(void **state)`
+  - `test_header_ops_apply_malformed_block` (function, line 311) `static void test_header_ops_apply_malformed_block(void **state)`
+  - `test_header_ops_apply` (function, line 320) `static void test_header_ops_apply(void **state)`
+  - `no_ext` (function, line 339) `static int no_ext(void *ctx, int ext)`
+  - `sends` (function, line 342) `static const char *sends(const char *redirect, const char *cond, const char *url)`
+  - `test_redirect_elsewhere` (function, line 379) `static void test_redirect_elsewhere(void **state)`
+  - `main` (function, line 408) `int main(void)`
+  - `RM` (macro, line 376) `#define RM`
+  - `ADD` (macro, line 377) `#define ADD(x)`
 - Depends on: `include/dnr.h`, `include/header_ops.h`
 
 ## tests/test_dnr_regex.c

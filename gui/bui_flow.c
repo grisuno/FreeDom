@@ -15,6 +15,19 @@ static int atom_starts(const rc_layout *L, const rc_state *s) {
 }
 
 
+/* The right edge of an inline-block of declared width that opens at the pen, or `edge` when none does:
+ * text that cannot wrap overflows such a box, and the line only has to hold the box (CSS 2.1 9.4.2). */
+static double atom_line_edge(const rc_layout *L, const rc_state *s, double edge) {
+    for (int i = 0; i < s->ibx_open; ++i) {
+        const rc_ibox *ib = &s->ibx[i];
+        if (ib->def == NULL || ib->def->display != CSS_DISP_INLINE_BLOCK || ib->frag0 != L->nfrag) continue;
+        if (ib->def->box_w <= 0 || ib->def->box_w_pct != 0) continue;
+        double w = (double)ib->def->box_w + (ib->def->box_sizing == CSS_BOXS_BORDER ? 0.0 : ib->pad_l + ib->pad_r);
+        return fmin(edge, ib->pen0 + w);
+    }
+    return edge;
+}
+
 /* Places the words of text into the current inline line, wrapping at content_w.
  * href tags every fragment produced (NULL for non-link runs) so a later hit-test
  * can recover the click target without re-walking the document. node_id tags the
@@ -268,7 +281,14 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
         size_t wl = i - ws;
         if (wl == 0) break;
 
+        if (!s->line_open && s->nfloats > s->float_base && wl <= FLOW_WHOLE_MAX) {
+            rc_frag lead = (rc_frag){ 0 };
+            lead.text = src + ws; lead.len = wl;
+            lead.transform = xform; lead.letter_spacing = x->letter_spacing;
+            s->probe_w = styled_advance(cr, &lead);
+        }
         open_line(L, s);
+        s->probe_w = 0.0;
         /* An atom the flow already left is content of this line like a word is. */
         int line_has_frag = (L->nfrag > s->line_first) || s->line_atoms > 0;
         /* Words WITHIN one run were split on a real space, so they always separate.
@@ -315,7 +335,9 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
         size_t rest = i;
         while (rest < n && src[rest] == ' ') ++rest;
         double tail_w = (rest == n) ? closing_side(s, block_id) : 0.0;
-        double over = s->pen_x + adv + ww + tail_w - line_limit(s, content_w);
+        double edge = s->pen_x + adv + ww + tail_w;
+        if (s->nowrap) edge = atom_line_edge(L, s, edge);
+        double over = edge - line_limit(s, content_w);
         if (wraps_in && over > 0.0 && cut == 0 && wl <= FLOW_WHOLE_MAX) {
             double pw;
             cut = fit_piece(cr, &probe, line_limit(s, content_w) - s->pen_x - adv, 0, s->keep_all, &pw);
@@ -502,7 +524,7 @@ void svg_intrinsic_size(const rd_block *b, double *out_w, double *out_h) {
     double sh = (b->video_h > 0) ? (double)b->video_h : 0.0;
     if (sw <= 0.0 || sh <= 0.0) {
         double iw = 0.0, ih = 0.0;
-        sv_image *probe = (sv_image *)calloc(1, sizeof *probe);
+        sv_image *probe = (sv_image *)malloc(sizeof *probe);
         if (probe != NULL) {
             if (b->text != NULL
                 && sv_parse(b->text, strlen(b->text), probe) == SV_OK) {
@@ -529,7 +551,7 @@ void svg_intrinsic_size(const rd_block *b, double *out_w, double *out_h) {
  * without one it is the default replaced height, 150 px (CSS 2.1 10.6.2; Firefox: 373 x 150). */
 static int svg_auto_height(const rd_block *b) {
     int vb = 0;
-    sv_image *probe = (sv_image *)calloc(1, sizeof *probe);
+    sv_image *probe = (sv_image *)malloc(sizeof *probe);
     if (probe != NULL && b->text != NULL && sv_parse(b->text, strlen(b->text), probe) == SV_OK)
         vb = probe->has_viewbox && probe->vb_w > 0.0 && probe->vb_h > 0.0;
     free(probe);
@@ -690,6 +712,18 @@ static int run_in_atom(const rd_doc *doc, const rd_block *n, int outside) {
     return 0;
 }
 
+static size_t line_mate_of(const rd_doc *doc, size_t i, size_t end);
+
+/* Whether run i starts a line of its own: a block break, or the first run of a flex/grid item or
+ * table cell (only the first cell of a row carries a break). */
+static int run_opens_block(const rd_doc *doc, size_t i) {
+    const rd_block *b = rd_at(doc, i);
+    if (b->block_break) return 1;
+    if (i == 0 || b->cont_id < 0) return 0;
+    const rd_block *p = rd_at(doc, i - 1);
+    return p->cont_id != b->cont_id || p->cont_item != b->cont_item;
+}
+
 /* The same atomic inline when it OPENS its block's first line: a replaced element
  * whose next in-flow run continues the same line (no block break, same float and
  * container). A 16px avatar before " via author" is one line in every browser;
@@ -700,8 +734,23 @@ static int run_in_atom(const rd_doc *doc, const rd_block *n, int outside) {
  * that next run's index, or 0 when the element is not followed by inline flow. */
 size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end) {
     const rd_block *b = rd_at(doc, i);
-    if ((b->kind != RD_SVG && b->kind != RD_IMAGE && !input_inline_eligible(b))
-        || !b->block_break) return 0;
+    if (b->kind != RD_SVG && b->kind != RD_IMAGE && !input_inline_eligible(b)) return 0;
+    return line_mate_of(doc, i, end);
+}
+
+/* The box of author-styled control i of a nested flow when it is an atom of a line with other
+ * content (the line already open, or the one it opens), or -1: alone it is its own box. */
+int control_on_line(const rc_state *s, const rd_doc *doc, size_t i, size_t end) {
+    const rd_block *b = rd_at(doc, i);
+    int box = control_atom_box(doc, b);
+    if (box < 0) return -1;
+    if (run_opens_block(doc, i)) return (line_mate_of(doc, i, end) > 0) ? box : -1;
+    return s->line_open ? box : -1;
+}
+
+static size_t line_mate_of(const rd_doc *doc, size_t i, size_t end) {
+    const rd_block *b = rd_at(doc, i);
+    if (!run_opens_block(doc, i)) return 0;
     if (end > rd_count(doc)) end = rd_count(doc);
     for (size_t k = i + 1; k < end; ++k) {
         const rd_block *n = rd_at(doc, k);
@@ -709,7 +758,7 @@ size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end) {
         if (n->kind == RD_INPUT && rd_input_invisible(n->input_type)) continue;
         if (n->block_break) return 0;
         if (n->kind == RD_PARAGRAPH || n->kind == RD_LINK) {
-            if (n->float_id != b->float_id || n->cont_id != b->cont_id) return 0;
+            if (n->float_id != b->float_id || n->cont_id != b->cont_id || n->cont_item != b->cont_item) return 0;
             /* Collapsible white space alone does not make a line: keep looking. */
             int blank = 1;
             for (const char *t = n->text; t != NULL && *t != '\0' && blank; ++t)
@@ -718,8 +767,9 @@ size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end) {
             if (blank && !run_in_atom(doc, n, b->block_id)) continue;
             return k;
         }
-        if (n->kind == RD_IMAGE || n->kind == RD_SVG || input_inline_eligible(n)) {
-            if (n->float_id != b->float_id || n->cont_id != b->cont_id) return 0;
+        if (n->kind == RD_IMAGE || n->kind == RD_SVG || input_inline_eligible(n) ||
+            control_atom_box(doc, n) >= 0) {
+            if (n->float_id != b->float_id || n->cont_id != b->cont_id || n->cont_item != b->cont_item) return 0;
             return k;
         }
         return 0;
@@ -758,7 +808,8 @@ int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
     const rc_ibox *own = (s->ibx_open > 0 && b->kind == RD_INPUT &&
                           s->ibx[s->ibx_open - 1].id == b->own_box_id)
                        ? &s->ibx[s->ibx_open - 1] : NULL;
-    if (own != NULL && own->min_w > 0.0) rw = own->min_w;
+    if (own != NULL && own->min_w > 0.0 &&
+        (rw < own->min_w || def_declared_width(own->def, avail) > 0.0)) rw = own->min_w;
     open_line(L, s);   /* no-op mid-line; opens it when the element starts one */
 
     /* The collapsible space the previous run ended with separates it from the
@@ -1074,6 +1125,15 @@ static size_t hang_marker(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
     return ml;
 }
 
+/* The opacity an inline element without a box puts on a run. That of a box is its group's
+ * (bui_fade.c): counted here too, `opacity: .5` text came out at a quarter. */
+static int run_inline_opacity(const rd_doc *doc, const rd_block *b) {
+    const pv_box_def *d = (doc != NULL && b->block_id >= 0) ? rd_box_at(doc, (size_t)b->block_id) : NULL;
+    for (size_t guard = 0; d != NULL && d->opacity < 0 && guard < rd_box_count(doc); ++guard)
+        d = (d->parent_id >= 0) ? rd_box_at(doc, (size_t)d->parent_id) : NULL;
+    return (d != NULL && d->opacity == b->opacity) ? -1 : b->opacity;
+}
+
 void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
                             rc_state *s, const ui_theme *th, const rd_block *b,
                             double content_w) {
@@ -1114,7 +1174,7 @@ void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
     x.letter_spacing = (b->letter_spacing != PV_LEN_UNSET) ? (double)b->letter_spacing / CSS_SPACING_ONE : 0.0;
     x.word_spacing = (b->word_spacing != PV_LEN_UNSET) ? (double)b->word_spacing / CSS_SPACING_ONE : 0.0;
     x.shadow_dx = b->shadow_dx; x.shadow_dy = b->shadow_dy; x.shadow_color = b->shadow_color;
-    x.opacity = b->opacity;
+    x.opacity = run_inline_opacity(w->doc, b);
     /* The text colour's own alpha (transparency in bits 24..30, css_values)
      * multiplies the run's opacity; gradient-clipped text paints its fill
      * instead of the colour, so its alpha does not apply there. */
@@ -1143,6 +1203,18 @@ void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
     for (int gt = 0; gt < 4; ++gt) x.grad_c[gt] = b->grad_text_c[gt];
     x.rel_dx = (double)b->rel_dx / 10.0;
     x.rel_dy = (double)b->rel_dy / 10.0;
+    if (cr != NULL && b->strut_fs > 0) {
+        int own = b->strut_family == PV_STRUT_OWN_FONT;
+        double ss = th->body_font * (double)b->strut_fs / CSS_FONT_ONE;
+        cairo_font_extents_t fe;
+        content_font_ex(cr, ss, 0, 0, own ? x.family : b->strut_family, own ? x.webfont : b->strut_face,
+                        own ? x.localfont : 0);
+        cairo_font_extents(cr, &fe);
+        double gap = fe.height - fe.ascent - fe.descent;
+        x.strut_asc = fe.ascent + (gap > 0.0 ? gap / 2.0 : 0.0);
+        x.strut_desc = fe.descent + (gap > 0.0 ? gap / 2.0 : 0.0);
+        x.strut_lead = b->strut_lh > 0 ? bx_line_height_px(b->strut_lh, ss) : 0.0;
+    }
     if (PV_IS_RAISE(b->valign)) x.valign_dy = -PV_RAISE_PX(b->valign);
     else if (b->valign == PV_VALIGN_LINE_TOP || b->valign == PV_VALIGN_LINE_BOTTOM)
         x.valign_edge = (b->valign == PV_VALIGN_LINE_TOP) ? 1 : 2;

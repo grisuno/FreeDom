@@ -50,6 +50,13 @@ telemetry, mandatory API keys or hidden solver workers.
   `about:config`) is an HTML/CSS/JS page of the browser's own, with categories, Find in
   Settings and changes that apply at once. It runs sandboxed like any page, without network,
   and only accepts submissions that carry a per-process random token.
+- **You can see the page loading.** A progress bar under the address bar, a spinner in the tab, a status
+  line that says what Freedom is waiting for, and a busy cursor; `Esc` stops it.
+- **Install from addons.mozilla.org.** Press "Add to Firefox" on the extension's page: Freedom asks with the
+  permissions, installs it, and the page's button turns into "Remove".
+- **Install from the Chrome Web Store.** On an extension's page the address bar offers "Add to
+  Freedom"; it asks with the permissions, installs, and the same button removes it. User-script
+  managers (Violentmonkey, Tampermonkey) run their scripts.
 - **Firefox, Chrome and Brave extensions.** Open an extension's `.xpi` or `.crx` link (for
   example "Add to Firefox" on addons.mozilla.org) and Freedom shows its name, version and
   permissions in Settings > Extensions; **Add** installs it and it works at once, without a

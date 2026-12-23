@@ -8,6 +8,7 @@
 #include "link_nav.h"
 #include "prefetch.h"
 #include "url.h"
+#include "webfont.h"
 #include "webfont_load.h"
 
 #include <stdlib.h>
@@ -41,6 +42,7 @@ static void css_sink(void *ctx, const char *url, const char *body, size_t len, c
     pgl_load *l = (pgl_load *)ctx;
     (void)ctype;
     if (url == NULL || body == NULL || len == 0 || l->url == NULL) return;
+    if (!wf_declares_face(body, len)) return;
     if (l->css.n >= PGL_CSS_MAX_SHEETS || len > PGL_CSS_MAX_BYTES - l->css.bytes) return;
     ln_result ln;
     const char *abs = "";

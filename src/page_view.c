@@ -12,7 +12,6 @@
 #include "css_import.h"
 #include "style_set.h"
 
-static int table_columns_scan(const lxb_dom_node_t *table, const pv_flow_reg *fr);
 pv_status pv_build_full(const hp_document *doc, int js_enabled, int reader,
                         int prefers_dark, pv_view **out);
 pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,
@@ -208,6 +207,8 @@ static void run_init_common(pv_run *r) {
     r->float_side = 0;
     r->float_id = -1;
     r->float_clear = 0;
+    r->clear_before = 0;
+    r->strut_fs = 0; r->strut_lh = 0; r->strut_family = PV_STRUT_OWN_FONT; r->strut_face = 0u;
     r->float_ml = 0;
     r->float_ml_pct = 0;
     r->float_box = -1;
@@ -1180,16 +1181,15 @@ static lxb_dom_node_t *next_skip(lxb_dom_node_t *n, const lxb_dom_node_t *root) 
     return n->next;
 }
 
-/* A colspan/rowspan attribute of a cell as an int in [2, max], or 0. */
-int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len,
-                          long max) {
+/* A colspan/rowspan attribute of a cell as an int in [2, max] (a larger one is max), or 0. */
+int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len, int max) {
     size_t len = 0;
     const lxb_char_t *val = lxb_dom_element_get_attribute(
         lxb_dom_interface_element((lxb_dom_node_t *)cell),
         (const lxb_char_t *)name, name_len, &len);
     if (val == NULL || len == 0) return 0;
     long sv = strtol((const char *)val, NULL, 10);
-    return (sv > 1 && sv <= max) ? (int)sv : 0;
+    return sv <= 1 ? 0 : sv > max ? max : (int)sv;
 }
 
 /* The row after `from` among the rows of `table` in document order (from == NULL: the
@@ -1213,75 +1213,86 @@ static int table_is_its_row(const lxb_dom_node_t *table, const pv_flow_reg *fr) 
     return node_table_role(table, fr) == BX_TROLE_TABLE && table_next_row(table, NULL, fr) == NULL;
 }
 
-/* The 0-based (row, column) a cell occupies in its table: the row's ordinal among the
- * table's rows and the sum of the colspans of the cells before it in that row. rowspan does
- * not shift later rows (spec/table_layout.md, out of scope). Returns 0 with both outputs
- * untouched when the cell has no row of this table above it. */
-int table_cell_pos(pv_flow_reg *fr, const lxb_dom_node_t *table,
-                          const lxb_dom_node_t *cell, int *row, int *col) {
+/* `rowspan="0"`: down to the end of the row group (HTML 4.9.11). */
+static int spans_whole_group(const lxb_dom_node_t *cell) {
+    size_t len = 0;
+    const char *v = (const char *)lxb_dom_element_get_attribute(
+        lxb_dom_interface_element((lxb_dom_node_t *)cell), (const lxb_char_t *)"rowspan", 7, &len);
+    char *end = NULL;
+    return v != NULL && len > 0 && strtol(v, &end, 10) == 0 && end != v;
+}
+
+/* The slots of a table's cells (HTML 4.9.12): each takes the first column free in its row, past the
+ * cells beside it and those an earlier row's rowspan still holds; a rowspan ends with its row group.
+ * One walk of the table, remembered in fr->pos: cell -> row * PV_MAX_GRID_COLS + column, the byte after
+ * the cell -> its rows when over 1. `want` (may be NULL) is reported directly. Returns the columns: the
+ * ones past the last cell's first have nothing to size them and do not exist, unless a <col> may. */
+static int table_scan(const lxb_dom_node_t *table, pv_ptrmap *pos, const pv_flow_reg *fr,
+                      const lxb_dom_node_t *want, pv_slot *out) {
+    int held[PV_MAX_GRID_COLS] = { 0 };   /* rows, this one included, a cell from above still covers */
+    int cols = 1, begun = 1, row = 0, left = 0, anon = table_is_its_row(table, fr);
+    const lxb_dom_node_t *group = NULL;
+    for (const lxb_dom_node_t *r = anon ? table : table_next_row(table, NULL, fr); r != NULL;
+         r = anon ? NULL : table_next_row(table, r, fr), ++row, --left) {
+        if (r->parent != group || left <= 0) {
+            group = r->parent;
+            left = 0;
+            for (const lxb_dom_node_t *k = r; k != NULL && k->parent == group; ++left)
+                k = anon ? NULL : table_next_row(table, k, fr);
+            memset(held, 0, sizeof held);
+        }
+        int c = 0;
+        for (const lxb_dom_node_t *k = r->first_child; k != NULL; k = k->next) {
+            if (node_table_role(k, fr) != BX_TROLE_CELL) continue;
+            while (c < PV_MAX_GRID_COLS && held[c] > 0) ++c;
+            int at = c < PV_MAX_GRID_COLS ? c : PV_MAX_GRID_COLS - 1;
+            int wide = cell_span_attr(k, "colspan", 7, PV_MAX_GRID_COLS);
+            int down = cell_span_attr(k, "rowspan", 7, PV_MAX_ROW_SPAN);
+            if (down > left || (down == 0 && spans_whole_group(k))) down = left;
+            if (at >= begun) begun = at + 1;
+            for (c = at; c < PV_MAX_GRID_COLS && c < at + (wide > 1 ? wide : 1); ++c) held[c] = down > 1 ? down : 1;
+            if (pos != NULL && row < INT_MAX / PV_MAX_GRID_COLS) {
+                pv_ptrmap_put(pos, k, row * PV_MAX_GRID_COLS + at);
+                if (down > 1) pv_ptrmap_put(pos, (const char *)k + 1, down);
+            }
+            if (k == want) *out = (pv_slot){ row, at, down > 1 ? down : 1, 1 };
+        }
+        for (int i = 0; i < PV_MAX_GRID_COLS; ++i)
+            if (held[i] > 0) { --held[i]; if (i >= cols) cols = i + 1; }
+    }
+    for (const lxb_dom_node_t *k = table->first_child; k != NULL; k = k->next)
+        if (k->local_name == LXB_TAG_COL || k->local_name == LXB_TAG_COLGROUP) return cols;
+    return begun;
+}
+
+/* The slot a cell occupies in its table. 0, with *out untouched, when it has no row of this table. */
+int table_cell_slot(pv_flow_reg *fr, const lxb_dom_node_t *table, const lxb_dom_node_t *cell, pv_slot *out) {
     if (fr == NULL || table == NULL || cell == NULL) return 0;
     int v = 0;
-    if (fr->pos != NULL && pv_ptrmap_get(fr->pos, cell, &v) && v >= 0) {
-        *row = v / PV_MAX_GRID_COLS; *col = v % PV_MAX_GRID_COLS;
-        return 1;
+    pv_slot s = { -1, -1, 1, 1 };
+    int cols;
+    if (fr->pos != NULL) {
+        cols = table_columns(table, fr);
+        if (!pv_ptrmap_get(fr->pos, cell, &v) || v < 0) return 0;
+        s.row = v / PV_MAX_GRID_COLS;
+        s.col = v % PV_MAX_GRID_COLS;
+        if (pv_ptrmap_get(fr->pos, (const char *)cell + 1, &v)) s.rows = v;
+    } else {
+        cols = table_scan(table, NULL, fr, cell, &s);
+        if (s.row < 0) return 0;
     }
-    const lxb_dom_node_t *rown = cell->parent;
-    int anon = (rown == table && table_is_its_row(table, fr));
-    if (rown == NULL || (!anon && node_table_role(rown, fr) != BX_TROLE_ROW)) return 0;
-    int idx = anon ? 0 : -1;
-    if (!anon && fr->pos != NULL) {
-        if (!pv_ptrmap_get(fr->pos, table, &v)) {
-            int i = 0;
-            for (const lxb_dom_node_t *r = table_next_row(table, NULL, fr); r != NULL;
-                 r = table_next_row(table, r, fr), ++i)
-                pv_ptrmap_put(fr->pos, r, i);
-            pv_ptrmap_put(fr->pos, table, i);
-        }
-        if (pv_ptrmap_get(fr->pos, rown, &v)) idx = v;
-    }
-    if (idx < 0) {                       /* no index (OOM): find the row by scanning */
-        int i = 0;
-        for (const lxb_dom_node_t *r = table_next_row(table, NULL, fr); r != NULL;
-             r = table_next_row(table, r, fr), ++i)
-            if (r == rown) { idx = i; break; }
-    }
-    if (idx < 0) return 0;
-    int c = 0;
-    for (const lxb_dom_node_t *k = rown->first_child; k != NULL && k != cell; k = k->next) {
-        if (node_table_role(k, fr) != BX_TROLE_CELL) continue;
-        int sp = cell_span_attr(k, "colspan", 7, PV_MAX_GRID_COLS);
-        c += (sp > 1) ? sp : 1;
-        if (c >= PV_MAX_GRID_COLS) { c = PV_MAX_GRID_COLS - 1; break; }
-    }
-    if (fr->pos != NULL && idx < INT_MAX / PV_MAX_GRID_COLS)
-        pv_ptrmap_put(fr->pos, cell, idx * PV_MAX_GRID_COLS + c);
-    *row = idx; *col = c;
+    int wide = cell_span_attr(cell, "colspan", 7, PV_MAX_GRID_COLS);
+    s.cols = wide > cols - s.col ? cols - s.col : wide;
+    if (s.cols < 1) s.cols = 1;
+    *out = s;
     return 1;
 }
 
-/* Nonzero when flattening the cell to one text run would lose structure: it holds a
- * line break, a replaced element or control, a block, a cell of its own, or text beside its one link
- * (the collected run would make the whole cell the link). Bounded by the subtree. */
-static int cell_is_rich(const lxb_dom_node_t *cell, const pv_flow_reg *fr) {
-    for (lxb_dom_node_t *k = cell->first_child; k != NULL; k = node_next(k, cell)) {
-        if (k->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
-        lxb_tag_id_t t = node_tag(k);
-        switch (t) {
-            case LXB_TAG_BR: case LXB_TAG_IMG: case LXB_TAG_SVG: case LXB_TAG_PICTURE:
-            case LXB_TAG_VIDEO: case LXB_TAG_CANVAS: case LXB_TAG_INPUT:
-            case LXB_TAG_BUTTON: case LXB_TAG_SELECT: case LXB_TAG_TEXTAREA:
-                return 1;
-            default:
-                break;
-        }
-        if (is_block_tag(t) || node_table_role(k, fr) == BX_TROLE_CELL) return 1;
-        if (t == LXB_TAG_A) {
-            size_t hl = 0;
-            const lxb_char_t *h = lxb_dom_element_get_attribute(
-                lxb_dom_interface_element(k), (const lxb_char_t *)"href", 4, &hl);
-            if (h != NULL && hl > 0) return 1;
-        }
-    }
+/* Nonzero when flattening the cell to one text run would lose something: any element in it may carry a
+ * style of its own (a <b>, a coloured <span>), a link, a break, a box. Only bare text is collected. */
+static int cell_is_rich(const lxb_dom_node_t *cell) {
+    for (const lxb_dom_node_t *k = cell->first_child; k != NULL; k = k->next)
+        if (k->type == LXB_DOM_NODE_TYPE_ELEMENT) return 1;
     return 0;
 }
 
@@ -1291,7 +1302,7 @@ static unsigned cell_kind(pv_flow_reg *fr, const lxb_dom_node_t *cell) {
     unsigned k = cell_has_nested_table(cell, fr) ? PV_CELL_NESTED : 0u;
     /* A lone `display: table-cell` has no grid to be collected into: it flows like any block, so its
      * text stays in the flex/grid item, and keeps the inherited context, of what encloses it. */
-    if (k == 0u && (cell_is_rich(cell, fr) || nearest_table(cell, NULL, fr) == NULL)) k = PV_CELL_RICH;
+    if (k == 0u && (cell_is_rich(cell) || nearest_table(cell, NULL, fr) == NULL)) k = PV_CELL_RICH;
     fr->kind_cell = cell;
     fr->kind = (unsigned char)k;
     return k;
@@ -1358,42 +1369,14 @@ int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
     return 0;
 }
 
-/* Memoised per table: every run of every rich cell asks, and the scan is the whole table.
- * The key is the table node offset by one byte, so it cannot collide with the node keys
- * table_cell_pos stores in the same map. */
+/* Memoised per table: every run of every rich cell asks, and the scan is the whole table. */
 int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr) {
-    const void *key = (const char *)table + 1;
     int v = 0;
-    if (fr != NULL && fr->pos != NULL && pv_ptrmap_get(fr->pos, key, &v) && v >= 1) return v;
-    v = table_columns_scan(table, fr);
-    if (fr != NULL && fr->pos != NULL) pv_ptrmap_put(fr->pos, key, v);
+    pv_ptrmap *pos = fr != NULL ? fr->pos : NULL;
+    if (pos != NULL && pv_ptrmap_get(pos, (const char *)table + 2, &v) && v >= 1) return v;
+    v = table_scan(table, pos, fr, NULL, NULL);
+    if (pos != NULL) pv_ptrmap_put(pos, (const char *)table + 2, v);
     return v;
-}
-
-static int table_columns_scan(const lxb_dom_node_t *table, const pv_flow_reg *fr) {
-    int maxc = 1;
-    int anon = table_is_its_row(table, fr);
-    for (const lxb_dom_node_t *n = anon ? table : table->first_child; n != NULL;
-         n = anon ? NULL : node_next((lxb_dom_node_t *)n, table)) {
-        if (!anon && node_table_role(n, fr) != BX_TROLE_ROW) continue;
-        int c = 0;
-        for (const lxb_dom_node_t *k = n->first_child; k != NULL; k = k->next) {
-            if (node_table_role(k, fr) != BX_TROLE_CELL) continue;
-            int span = 1;
-            size_t cl = 0;
-            const lxb_char_t *cv = lxb_dom_element_get_attribute(
-                lxb_dom_interface_element((lxb_dom_node_t *)k),
-                (const lxb_char_t *)"colspan", 7, &cl);
-            if (cv != NULL && cl > 0) {
-                long sv = strtol((const char *)cv, NULL, 10);
-                if (sv > 1) span = (sv > PV_MAX_GRID_COLS) ? PV_MAX_GRID_COLS : (int)sv;
-            }
-            c += span;
-        }
-        if (c > maxc) maxc = c;
-    }
-    if (maxc > PV_MAX_GRID_COLS) maxc = PV_MAX_GRID_COLS;
-    return maxc;
 }
 
 /* The single text child of <style> n (its whole sheet), or NULL when it has none or several:

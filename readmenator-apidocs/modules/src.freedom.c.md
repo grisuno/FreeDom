@@ -29,8 +29,6 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_freedom_c__EXIT_USAGE(["EXIT_USAGE"])
     n_gui_bui_load_c__proxy["bui_load.proxy"]
-    n_include_app_menu_h__panel["app_menu.panel"]
-    n_include_js_dom_h__host["js_dom.host"]
     n_include_page_view_h__policy["page_view.policy"]
     n_include_page_view_h__pv_box_def_tree["page_view.pv_box_def.tree"]
     n_src_freedom_c__gets(["gets"])
@@ -53,9 +51,10 @@ flowchart LR
     n_src_secure_fetch_c__sf_request_navigable["secure_fetch.sf_request_navigable"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_webext_store_c__wxs_net_route["webext_store.wxs_net_route"]
+    n_src_freedom_c__first(["first"])
+    n_include_text_shape_h__tsh_webfont_clear["text_shape.tsh_webfont_clear"]
+    n_src_webfont_load_c__wf_load_document["webfont_load.wf_load_document"]
     n_src_freedom_c__EXIT_USAGE -.-> n_gui_bui_load_c__proxy
-    n_src_freedom_c__EXIT_USAGE -.-> n_include_app_menu_h__panel
-    n_src_freedom_c__EXIT_USAGE -.-> n_include_js_dom_h__host
     n_src_freedom_c__EXIT_USAGE -.-> n_include_page_view_h__policy
     n_src_freedom_c__EXIT_USAGE -.-> n_include_page_view_h__pv_box_def_tree
     n_src_freedom_c__gets -.-> n_include_hostblock_h__hb_is_allowlisted
@@ -77,6 +76,8 @@ flowchart LR
     n_src_freedom_c__gets -.-> n_src_secure_fetch_c__sf_request_navigable
     n_src_freedom_c__gets -.-> n_src_wamr_glue_c__memcpy
     n_src_freedom_c__gets -.-> n_src_webext_store_c__wxs_net_route
+    n_src_freedom_c__first -.-> n_include_text_shape_h__tsh_webfont_clear
+    n_src_freedom_c__first -.-> n_src_webfont_load_c__wf_load_document
 ```
 
 ## Structs
@@ -115,7 +116,7 @@ sf_config.hop_cb without a window: a redirect to a blocked host, or one an exten
 
 ### `hl_font_stash`
 
-`struct` | [src/freedom.c:694](../../src/freedom.c#L694)
+`struct` | [src/freedom.c:677](../../src/freedom.c#L677)
 
 ```c
 typedef struct
@@ -153,7 +154,7 @@ typedef struct
 
 ### `pool`
 
-`function` | [src/freedom.c:864](../../src/freedom.c#L864)
+`function` | [src/freedom.c:842](../../src/freedom.c#L842)
 
 ```c
 * the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void *)(uintptr_t)top_url);
@@ -174,7 +175,7 @@ typedef struct
 
 ### `first`
 
-`function` | [src/freedom.c:878](../../src/freedom.c#L878)
+`function` | [src/freedom.c:856](../../src/freedom.c#L856)
 
 ```c
 * always cleared first (fetch_and_render may paint several pages per * process). A NULL top_...
@@ -196,7 +197,7 @@ typedef struct
 
 ### `only`
 
-`function` | [src/freedom.c:950](../../src/freedom.c#L950)
+`function` | [src/freedom.c:923](../../src/freedom.c#L923)
 
 ```c
 * styling for the local render only (no network). --images enables image loading * AND rendering, including remote fetches (so --download-png --images actually * shows images in the bitmap). */ rdp_ca
@@ -216,7 +217,7 @@ typedef struct
 
 ### `BLOCKED`
 
-`function` | [src/freedom.c:1141](../../src/freedom.c#L1141)
+`function` | [src/freedom.c:1114](../../src/freedom.c#L1114)
 
 ```c
 * is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);
@@ -236,7 +237,7 @@ typedef struct
 
 ### `elsewhere`
 
-`function` | [src/freedom.c:1193](../../src/freedom.c#L1193)
+`function` | [src/freedom.c:1166](../../src/freedom.c#L1166)
 
 ```c
 * page whose script immediately forwards elsewhere (e.g. a search engine's * JS-capability interstitial) renders as an empty husk instead of its destination. */ static int fetch_and_render(const char *url)
@@ -258,7 +259,7 @@ typedef struct
 
 ### `parent`
 
-`function` | [src/freedom.c:1219](../../src/freedom.c#L1219)
+`function` | [src/freedom.c:1192](../../src/freedom.c#L1192)
 
 ```c
 * gated by the parent (ln_resolve: a local target stays under the document's * directory, a remote one must be https), bounded by HL_JS_NAV_MAX hops. */ static int render_local(const char *target, int hop)
@@ -280,7 +281,7 @@ typedef struct
 
 ### `main`
 
-`function` | [src/freedom.c:1477](../../src/freedom.c#L1477)
+`function` | [src/freedom.c:1450](../../src/freedom.c#L1450)
 
 ```c
 int main(int argc, char **argv)
@@ -359,7 +360,7 @@ int main(int argc, char **argv)
 #define EXIT_USAGE
 ```
 
-*Calls:* [`proxy`](gui.bui_load.c.md#proxy), [`panel`](include.app_menu.h.md#panel), [`host`](include.js_dom.h.md#host), [`policy`](include.page_view.h.md#policy), [`pv_box_def.tree`](include.page_view.h.md#pv_box_def-tree)
+*Calls:* [`proxy`](gui.bui_load.c.md#proxy), [`policy`](include.page_view.h.md#policy), [`pv_box_def.tree`](include.page_view.h.md#pv_box_def-tree)
 
 ---
 
@@ -383,7 +384,7 @@ The corpus's worst page has ~25; the cap keeps the report readable and the buffe
 
 ### `HL_FONT_MAX_SHEETS`
 
-`macro` | [src/freedom.c:691](../../src/freedom.c#L691)
+`macro` | [src/freedom.c:674](../../src/freedom.c#L674)
 
 ```c
 #define HL_FONT_MAX_SHEETS
@@ -399,7 +400,7 @@ Same 16-sheet / 2 MiB bounds as the GUI stash (anti-DoS).
 
 ### `HL_FONT_MAX_BYTES`
 
-`macro` | [src/freedom.c:692](../../src/freedom.c#L692)
+`macro` | [src/freedom.c:675](../../src/freedom.c#L675)
 
 ```c
 #define HL_FONT_MAX_BYTES
@@ -411,7 +412,7 @@ Same 16-sheet / 2 MiB bounds as the GUI stash (anti-DoS).
 
 ### `HL_JS_NAV_MAX`
 
-`macro` | [src/freedom.c:1094](../../src/freedom.c#L1094)
+`macro` | [src/freedom.c:1067](../../src/freedom.c#L1067)
 
 ```c
 #define HL_JS_NAV_MAX

@@ -70,12 +70,13 @@ static int clip_pm_ok(int32_t v) {
     return (v >= -CSS_PCT_MAX && v <= CSS_PCT_MAX) ? (int)v : 0;
 }
 
-/* A radial-gradient length off the wire (cg_radial encoding): per-mille 0..1e6, or
- * -(px)-1 with px <= 100000, or CG_LEN_UNSET. Anything else is the caller's default. */
+/* A radial-gradient length off the wire (cg_radial encoding, css_gradient.h). Anything outside it
+ * is the caller's default. */
 static int rad_len_ok(int32_t v, int dflt) {
     if (v == CG_LEN_UNSET) return v;
     if (v >= 0 && v <= 1000000) return v;
     if (v < 0 && v >= -100001) return v;
+    if (v < CG_NEG_PM && v >= CG_NEG_END) return v;
     return dflt;
 }
 
@@ -138,10 +139,11 @@ void tab_refresh_alive(tab *t) {
     /* r == 0: still running, liveness unchanged. */
 }
 
-/* The link table: [nhref][n], each href as a field, then n (node, index) pairs. */
+/* The link table: [nhref][n][nblank], each href as a field, n (node, index) pairs, nblank indexes. */
 static int read_links(int fd, pv_links *l) {
-    uint32_t h[2];
-    if (tab_read_full(fd, h, sizeof h) != 0 || h[0] > FC_LINKS_MAX || h[1] > FC_LINKS_MAX) return -1;
+    uint32_t h[3];
+    if (tab_read_full(fd, h, sizeof h) != 0 || h[0] > FC_LINKS_MAX || h[1] > FC_LINKS_MAX
+        || h[2] > FC_LINKS_MAX) return -1;
     for (uint32_t i = 0; i < h[0]; ++i) {
         char *s = NULL;
         size_t n = 0;
@@ -153,6 +155,10 @@ static int read_links(int fd, pv_links *l) {
     for (uint32_t i = 0; i < h[1]; ++i) {
         int32_t e[2];
         if (tab_read_full(fd, e, sizeof e) != 0 || pv_links_add(l, (dom_node_id)e[0], e[1]) != 0) return -1;
+    }
+    for (uint32_t i = 0; i < h[2]; ++i) {
+        int32_t b;
+        if (tab_read_full(fd, &b, sizeof b) != 0 || pv_links_blank_add(l, b) != 0) return -1;
     }
     return 0;
 }
@@ -300,6 +306,13 @@ static int read_view_raw(int fd, pv_view **out) {
             pv_run *mr = &v->runs[v->count - 1];
             int ok = b[74] > 0 && mr->text != NULL && (size_t)b[74] <= strlen(mr->text);
             mr->marker_len = ok ? (int)b[74] : 0;
+            if (b[77] > 0 && b[77] <= CSS_FONT_ONE * 64) {
+                mr->strut_fs = (int)b[77];
+                mr->strut_lh = (b[78] > 0 && b[78] <= CSS_LINE_ABS_BASE + CSS_LINE_ABS_MAX_PX) ? (int)b[78] : 0;
+                mr->strut_family = (b[79] >= 0 && b[79] <= CSS_FF_FANTASY) ? (int)b[79] : PV_STRUT_OWN_FONT;
+                mr->strut_face = (unsigned)b[80];
+            }
+            mr->clear_before = (b[76] >= 0 && b[76] <= CSS_CLEAR_BOTH) ? (int)b[76] : 0;
             mr->marker_rgb = (b[75] >= 0 && b[75] <= 0xffffff) ? (int)b[75] : -1;
         }
         /* The text extensions ride every run kind (an input's caret_color and an
@@ -567,7 +580,7 @@ static int read_view_raw(int fd, pv_view **out) {
             .box_mw = f[220], .box_mw_pct = f[221],
             .box_min_w_set = (f[222] != 0),
             .line_align = (f[223] >= 0 && f[223] <= 8) ? f[223] : 0,
-            .box_w_intrinsic = (f[224] != 0),
+            .box_w_intrinsic = (f[224] == PV_W_MIN_CONTENT) ? PV_W_MIN_CONTENT : (f[224] != 0),
             .col_grow = (f[225] > 0 && f[225] <= CSS_LEN_MAX) ? f[225] : 0,
             .col_mauto = f[226] & (PV_MAUTO_TOP | PV_MAUTO_BOTTOM),
             .bsh_n = (f[227] >= 0 && f[227] <= PV_BSHADOW_LAYERS) ? f[227] : 0,
@@ -1184,11 +1197,7 @@ void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len) {
     t->ext_in_len = len;
 }
 
-void tab_set_cookies(tab *t, const char *cookies) {
-    if (t == NULL) return;
-    free(t->cookies_in);
-    t->cookies_in = (cookies != NULL && cookies[0] != '\0') ? strdup(cookies) : NULL;
-}
+void tab_set_cookie_jar(tab *t, tab_cookie_fn fn) { if (t != NULL) t->cookie = fn; }
 
 int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method) {
     if (method == NULL || method[0] == '\0') return 0; /* malformed: fail closed */

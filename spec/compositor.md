@@ -322,3 +322,25 @@ abajo**, porque solo llegaba una de las dos inversiones.
 - Una matriz singular en la cadena: ni la caja ni su contenido se pintan.
 
 Pruebas: `test_nested_flips_paint_upright` (`tests/test_freedom.c`), `examples/nested-transform.html`.
+
+## Descendientes posicionados de un subárbol diferido (tanda 157)
+
+- **Dado** una caja `relative; z-index>0` dentro de la sub-maquetación de una caja fuera de flujo, **cuando** el
+  orden posicionado llega antes a un descendiente suyo (una etiqueta flotante, z 0), **entonces** este espera
+  (`held_sub`) y se pinta justo después del subárbol, dentro de su contexto. Antes la tarjeta lo tapaba.
+- Prueba: `test_png_label_paints_over_its_card`.
+
+## Grupos abiertos (`gui/bui_fade.c`, tanda 158)
+
+Las cajas, las filas y las cajas posicionadas se pintan desde listas planas, así que el grupo de un ancestro puede estar o
+no abierto cuando se pinta algo suyo. `browser_window.fade_open` (hasta `UI_FADE_MAX`) lista las cajas cuyo grupo lo está.
+
+- **Dado** un elemento con `opacity`, **entonces** su subárbol recibe esa opacidad **una vez** (CSS Color 4 §3.2): lo que se
+  pinta toma la de los ancestros que no están abiertos, y de ninguno dos veces. Antes el texto la recibía hasta tres.
+- **Dado** un contexto de apilamiento que se compone opaco, sin filtro, máscara ni mezcla, **y** un documento sin
+  `mix-blend-mode`, **entonces** no se abre grupo: el resultado es el mismo píxel a píxel. Cada grupo es una superficie del
+  tamaño de la ventana; los innecesarios eran un tercio de cada cuadro en GitHub.
+- Los desenfoques de `filter`/`backdrop-filter` se retienen entre cuadros: `spec/blur_cache.md`.
+
+Una caja en flujo con `opacity` y cajas dentro es además una raíz diferida (`bt_fades`, `spec/box_engine.md`): su subárbol
+entero se compone en UN grupo. Abierto: una caja atenuada anidada dentro de otra raíz atenuada.

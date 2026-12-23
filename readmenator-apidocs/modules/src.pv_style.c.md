@@ -1,11 +1,11 @@
 # `src/pv_style.c`
 
-> Source: [src/pv_style.c:1](../../src/pv_style.c#L1) | language `c` | coverage 61.8% | [API index](../index.md)
+> Source: [src/pv_style.c:1](../../src/pv_style.c#L1) | language `c` | coverage 61.1% | [API index](../index.md)
 
 ## Contents
 
 - **Enums:** [`ua_face`](#ua_face)
-- **Functions:** [`pseudo_is_oof`](#pseudo_is_oof), [`pseudo_inline_box`](#pseudo_inline_box), [`pseudo_text_ext`](#pseudo_text_ext), [`pseudo_is_block`](#pseudo_is_block), [`pseudo_key`](#pseudo_key), [`pv_style_cache_init`](#pv_style_cache_init), [`pv_style_cache_free`](#pv_style_cache_free), [`pv_style_cache_reserve`](#pv_style_cache_reserve), [`pv_cached_style`](#pv_cached_style), [`pv_cached_font_px`](#pv_cached_font_px), [`pv_parent_element`](#pv_parent_element), [`pv_ua_control_def`](#pv_ua_control_def), [`pv_scheme_init`](#pv_scheme_init), [`cached_element_style_ref`](#cached_element_style_ref), [`cached_element_style`](#cached_element_style), [`inherited_text_color`](#inherited_text_color), [`pv_generates_items`](#pv_generates_items), [`is_inline_container_style`](#is_inline_container_style), [`parent_is_author_container`](#parent_is_author_container), [`clears_floats`](#clears_floats), [`box_reg_id_ex`](#box_reg_id_ex), [`cached_pseudo_style`](#cached_pseudo_style), [`subtree_is_oof`](#subtree_is_oof), [`size`](#size), [`css_replaced_h_fixed`](#css_replaced_h_fixed), [`builder`](#builder), [`ancestor`](#ancestor), [`nearest_ancestor_definite_height`](#nearest_ancestor_definite_height), [`parse_pct_attr`](#parse_pct_attr), [`css_to_fx_justify`](#css_to_fx_justify), [`pv_cached_vars`](#pv_cached_vars)
+- **Functions:** [`pseudo_is_oof`](#pseudo_is_oof), [`pseudo_inline_box`](#pseudo_inline_box), [`pseudo_text_ext`](#pseudo_text_ext), [`pseudo_is_block`](#pseudo_is_block), [`pseudo_key`](#pseudo_key), [`pv_style_cache_init`](#pv_style_cache_init), [`pv_style_cache_free`](#pv_style_cache_free), [`pv_style_cache_reserve`](#pv_style_cache_reserve), [`pv_cached_style`](#pv_cached_style), [`pv_cached_font_px`](#pv_cached_font_px), [`pv_cached_line_scale`](#pv_cached_line_scale), [`pv_parent_element`](#pv_parent_element), [`pv_ua_control_def`](#pv_ua_control_def), [`pv_scheme_init`](#pv_scheme_init), [`cached_element_style_ref`](#cached_element_style_ref), [`cached_element_style`](#cached_element_style), [`inherited_text_color`](#inherited_text_color), [`pv_generates_items`](#pv_generates_items), [`is_inline_container_style`](#is_inline_container_style), [`parent_is_author_container`](#parent_is_author_container), [`clears_floats`](#clears_floats), [`gap_clear_of`](#gap_clear_of), [`box_reg_id_ex`](#box_reg_id_ex), [`cached_pseudo_style`](#cached_pseudo_style), [`subtree_is_oof`](#subtree_is_oof), [`size`](#size), [`css_replaced_h_fixed`](#css_replaced_h_fixed), [`builder`](#builder), [`ancestor`](#ancestor), [`nearest_ancestor_definite_height`](#nearest_ancestor_definite_height), [`parse_pct_attr`](#parse_pct_attr), [`css_to_fx_justify`](#css_to_fx_justify), [`pv_cached_vars`](#pv_cached_vars)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -22,6 +22,8 @@ flowchart LR
     n_src_pv_style_c__cached_element_style(["cached_element_style"])
     n_src_pv_style_c__inherited_text_color(["inherited_text_color"])
     n_src_pv_style_c__parent_is_author_container(["parent_is_author_container"])
+    n_src_pv_style_c__gap_clear_of(["gap_clear_of"])
+    n_src_pv_style_c__clears_floats(["clears_floats"])
     n_src_pv_style_c__box_reg_id_ex(["box_reg_id_ex"])
     n_src_pv_style_c__is_inline_container_style(["is_inline_container_style"])
     n_src_pv_style_c__cached_pseudo_style(["cached_pseudo_style"])
@@ -38,9 +40,6 @@ flowchart LR
     n_src_pv_style_c__pv_ua_control_def(["pv_ua_control_def"])
     n_src_css_cascade_c__css_parse_inline["css_cascade.css_parse_inline"]
     n_src_page_view_internal_h__boxdef_from_style["page_view_internal.boxdef_from_style"]
-    n_src_pv_style_c__pv_scheme_init(["pv_scheme_init"])
-    n_src_page_view_internal_h__node_next["page_view_internal.node_next"]
-    n_src_page_view_internal_h__node_tag["page_view_internal.node_tag"]
     n_src_pv_style_c__pseudo_inline_box --> n_src_pv_style_c__pseudo_is_oof
     n_src_pv_style_c__cached_element_style_ref --> n_src_pv_style_c__pseudo_is_oof
     n_src_pv_style_c__cached_element_style_ref --> n_src_pv_style_c__pv_generates_items
@@ -49,6 +48,8 @@ flowchart LR
     n_src_pv_style_c__inherited_text_color --> n_src_pv_style_c__cached_element_style_ref
     n_src_pv_style_c__inherited_text_color --> n_src_pv_style_c__pv_parent_element
     n_src_pv_style_c__parent_is_author_container --> n_src_pv_style_c__cached_element_style_ref
+    n_src_pv_style_c__gap_clear_of --> n_src_pv_style_c__cached_element_style_ref
+    n_src_pv_style_c__gap_clear_of --> n_src_pv_style_c__clears_floats
     n_src_pv_style_c__box_reg_id_ex --> n_src_pv_style_c__inherited_text_color
     n_src_pv_style_c__box_reg_id_ex --> n_src_pv_style_c__is_inline_container_style
     n_src_pv_style_c__box_reg_id_ex --> n_src_pv_style_c__parent_is_author_container
@@ -63,8 +64,6 @@ flowchart LR
     n_src_pv_style_c__pv_style_cache_free -.-> n_src_page_view_internal_h__pv_ptrmap_free
     n_src_pv_style_c__pv_ua_control_def -.-> n_src_css_cascade_c__css_parse_inline
     n_src_pv_style_c__pv_ua_control_def -.-> n_src_page_view_internal_h__boxdef_from_style
-    n_src_pv_style_c__pv_scheme_init -.-> n_src_page_view_internal_h__node_next
-    n_src_pv_style_c__pv_scheme_init -.-> n_src_page_view_internal_h__node_tag
 ```
 
 ## Enums
@@ -73,7 +72,7 @@ flowchart LR
 
 ### `ua_face`
 
-`enum` | [src/pv_style.c:427](../../src/pv_style.c#L427)
+`enum` | [src/pv_style.c:501](../../src/pv_style.c#L501)
 
 ```c
 typedef enum ua_face { UA_FACE_NONE = 0, UA_FACE_FIELD, UA_FACE_AREA, UA_FACE_BUTTON, UA_FACE_SELECT,
@@ -89,7 +88,7 @@ The box the UA sheet gives a form control.
 
 ### `pseudo_is_oof`
 
-`function` | [src/pv_style.c:12](../../src/pv_style.c#L12)
+`function` | [src/pv_style.c:13](../../src/pv_style.c#L13)
 
 ```c
 int pseudo_is_oof(const css_style *ps)
@@ -111,7 +110,7 @@ int pseudo_is_oof(const css_style *ps)
 
 ### `pseudo_inline_box`
 
-`function` | [src/pv_style.c:21](../../src/pv_style.c#L21)
+`function` | [src/pv_style.c:22](../../src/pv_style.c#L22)
 
 ```c
 int pseudo_inline_box(const css_style *ps)
@@ -137,7 +136,7 @@ Without text there is nothing in the line to carry it, so the textless paths kee
 
 ### `pseudo_text_ext`
 
-`function` | [src/pv_style.c:39](../../src/pv_style.c#L39)
+`function` | [src/pv_style.c:40](../../src/pv_style.c#L40)
 
 ```c
 void pseudo_text_ext(pv_text_ext *e, const css_style *ps)
@@ -152,7 +151,7 @@ The generated text's font: the pseudo's own `font-family` (bucket, @font-face an
 | `e` | `pv_text_ext *` |  |  |
 | `ps` | `css_style *` |  |  |
 
-> **Inherited:** Documentation from [`pseudo_text_ext`](#pseudo_text_ext) (src/page_view_internal.h:636).
+> **Inherited:** Documentation from [`pseudo_text_ext`](#pseudo_text_ext) (src/page_view_internal.h:651).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -162,7 +161,7 @@ The generated text's font: the pseudo's own `font-family` (bucket, @font-face an
 
 ### `pseudo_is_block`
 
-`function` | [src/pv_style.c:49](../../src/pv_style.c#L49)
+`function` | [src/pv_style.c:50](../../src/pv_style.c#L50)
 
 ```c
 int pseudo_is_block(const css_style *ps)
@@ -182,7 +181,7 @@ int pseudo_is_block(const css_style *ps)
 
 ### `pseudo_key`
 
-`function` `const` | [src/pv_style.c:55](../../src/pv_style.c#L55)
+`function` `const` | [src/pv_style.c:56](../../src/pv_style.c#L56)
 
 ```c
 const void *pseudo_key(const lxb_dom_node_t *el, int which)
@@ -205,7 +204,7 @@ The tagged registry key of el's generated box (see pseudo_box_reg).
 
 ### `pv_style_cache_init`
 
-`function` | [src/pv_style.c:77](../../src/pv_style.c#L77)
+`function` | [src/pv_style.c:78](../../src/pv_style.c#L78)
 
 ```c
 int pv_style_cache_init(pv_style_cache *c)
@@ -225,7 +224,7 @@ int pv_style_cache_init(pv_style_cache *c)
 
 ### `pv_style_cache_free`
 
-`function` | [src/pv_style.c:99](../../src/pv_style.c#L99)
+`function` | [src/pv_style.c:100](../../src/pv_style.c#L100)
 
 ```c
 void pv_style_cache_free(pv_style_cache *c)
@@ -245,7 +244,7 @@ void pv_style_cache_free(pv_style_cache *c)
 
 ### `pv_style_cache_reserve`
 
-`function` | [src/pv_style.c:121](../../src/pv_style.c#L121)
+`function` | [src/pv_style.c:122](../../src/pv_style.c#L122)
 
 ```c
 void pv_style_cache_reserve(pv_style_cache *c, size_t n)
@@ -268,7 +267,7 @@ Growing it one doubling at a time copied the whole 7 KB-per-element style array 
 
 ### `pv_cached_style`
 
-`function` | [src/pv_style.c:157](../../src/pv_style.c#L157)
+`function` | [src/pv_style.c:158](../../src/pv_style.c#L158)
 
 ```c
 css_style *pv_cached_style(pv_style_cache *cache, const lxb_dom_node_t *node)
@@ -285,7 +284,7 @@ The memoized style of node, writable, or NULL when it is not in the cache.
 
 **Returns:** `css_style *`
 
-> **Inherited:** Documentation from [`pv_cached_style`](#pv_cached_style) (src/page_view_internal.h:846).
+> **Inherited:** Documentation from [`pv_cached_style`](#pv_cached_style) (src/page_view_internal.h:863).
 
 ---
 
@@ -293,7 +292,7 @@ The memoized style of node, writable, or NULL when it is not in the cache.
 
 ### `pv_cached_font_px`
 
-`function` | [src/pv_style.c:166](../../src/pv_style.c#L166)
+`function` | [src/pv_style.c:167](../../src/pv_style.c#L167)
 
 ```c
 double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node)
@@ -314,11 +313,32 @@ Every caller that needs it has already gone through cached_element_style for the
 
 ---
 
+<a id="pv_cached_line_scale"></a>
+
+### `pv_cached_line_scale`
+
+`function` | [src/pv_style.c:172](../../src/pv_style.c#L172)
+
+```c
+int pv_cached_line_scale(const pv_style_cache *cache, const lxb_dom_node_t *node)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cache` | `pv_style_cache *` |  |  |
+| `node` | `lxb_dom_node_t *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="pv_parent_element"></a>
 
 ### `pv_parent_element`
 
-`function` | [src/pv_style.c:283](../../src/pv_style.c#L283)
+`function` | [src/pv_style.c:289](../../src/pv_style.c#L289)
 
 ```c
 lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el)
@@ -342,7 +362,7 @@ The nearest ancestor that is an element, or NULL at the root.
 
 ### `pv_ua_control_def`
 
-`function` | [src/pv_style.c:489](../../src/pv_style.c#L489)
+`function` | [src/pv_style.c:563](../../src/pv_style.c#L563)
 
 ```c
 void pv_ua_control_def(pv_input_type type, dom_node_id node, pv_box_def *out)
@@ -360,7 +380,7 @@ PV_IN_HIDDEN gives a bare block box.
 | `node` | `dom_node_id` |  |  |
 | `out` | `pv_box_def *` |  |  |
 
-> **Inherited:** Documentation from [`pv_ua_control_def`](#pv_ua_control_def) (include/page_view.h:1420).
+> **Inherited:** Documentation from [`pv_ua_control_def`](#pv_ua_control_def) (include/page_view.h:1434).
 
 *Calls:* [`css_parse_inline`](src.css_cascade.c.md#css_parse_inline), [`boxdef_from_style`](src.page_view_internal.h.md#boxdef_from_style)
 
@@ -370,7 +390,7 @@ PV_IN_HIDDEN gives a bare block box.
 
 ### `pv_scheme_init`
 
-`function` | [src/pv_style.c:512](../../src/pv_style.c#L512)
+`function` | [src/pv_style.c:586](../../src/pv_style.c#L586)
 
 ```c
 void pv_scheme_init(pv_style_cache *cache, lxb_dom_node_t *root, int prefers_dark)
@@ -386,7 +406,7 @@ What PV_UA_CSS writes for ButtonText/FieldText and LinkText: colours no author w
 | `root` | `lxb_dom_node_t *` |  |  |
 | `prefers_dark` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_scheme_init`](#pv_scheme_init) (src/page_view_internal.h:686).
+> **Inherited:** Documentation from [`pv_scheme_init`](#pv_scheme_init) (src/page_view_internal.h:701).
 
 *Calls:* [`node_next`](src.page_view_internal.h.md#node_next), [`node_tag`](src.page_view_internal.h.md#node_tag)
 
@@ -396,7 +416,7 @@ What PV_UA_CSS writes for ButtonText/FieldText and LinkText: colours no author w
 
 ### `cached_element_style_ref`
 
-`function` `const` | [src/pv_style.c:789](../../src/pv_style.c#L789)
+`function` `const` | [src/pv_style.c:863](../../src/pv_style.c#L863)
 
 ```c
 const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache)
@@ -418,7 +438,7 @@ The pointer is valid until the cache is freed (retired blocks, see pv_style_cach
 
 *Calls:* [`cch_element_style_path`](src.css_chain.c.md#cch_element_style_path), [`css_computed_font_size_for_tag`](src.css_rebase.c.md#css_computed_font_size_for_tag), [`css_inherit_from`](src.css_rebase.c.md#css_inherit_from), [`is_out_of_flow`](src.page_view_internal.h.md#is_out_of_flow), [`pseudo_is_oof`](#pseudo_is_oof), [`pv_generates_items`](#pv_generates_items), [`pv_parent_element`](#pv_parent_element)
 
-*Called by:* [`ancestor`](#ancestor), [`builder`](#builder), [`cached_element_style`](#cached_element_style), [`cached_pseudo_style`](#cached_pseudo_style), [`css_replaced_h_fixed`](#css_replaced_h_fixed), [`inherited_text_color`](#inherited_text_color), [`parent_is_author_container`](#parent_is_author_container), [`size`](#size), [`subtree_is_oof`](#subtree_is_oof)
+*Called by:* [`ancestor`](#ancestor), [`builder`](#builder), [`cached_element_style`](#cached_element_style), [`cached_pseudo_style`](#cached_pseudo_style), [`css_replaced_h_fixed`](#css_replaced_h_fixed), [`gap_clear_of`](#gap_clear_of), [`inherited_text_color`](#inherited_text_color), [`parent_is_author_container`](#parent_is_author_container), [`size`](#size), [`subtree_is_oof`](#subtree_is_oof)
 
 ---
 
@@ -426,7 +446,7 @@ The pointer is valid until the cache is freed (retired blocks, see pv_style_cach
 
 ### `cached_element_style`
 
-`function` | [src/pv_style.c:950](../../src/pv_style.c#L950)
+`function` | [src/pv_style.c:1025](../../src/pv_style.c#L1025)
 
 ```c
 css_style cached_element_style(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache)
@@ -450,7 +470,7 @@ css_style cached_element_style(lxb_dom_element_t *el, const css_sheet *sheet, pv
 
 ### `inherited_text_color`
 
-`function` | [src/pv_style.c:1015](../../src/pv_style.c#L1015)
+`function` | [src/pv_style.c:1090](../../src/pv_style.c#L1090)
 
 ```c
 int inherited_text_color(const lxb_dom_node_t *node, const css_sheet *sheet, pv_style_cache *cache)
@@ -480,7 +500,7 @@ Bounded by PV_FONT_CHAIN_MAX.
 
 ### `pv_generates_items`
 
-`function` | [src/pv_style.c:1028](../../src/pv_style.c#L1028)
+`function` | [src/pv_style.c:1103](../../src/pv_style.c#L1103)
 
 ```c
 int pv_generates_items(const css_style *cs)
@@ -504,7 +524,7 @@ An inline-level flex/grid container (`inline-flex`, `inline-grid`; CSS Display 3
 
 ### `is_inline_container_style`
 
-`function` | [src/pv_style.c:1032](../../src/pv_style.c#L1032)
+`function` | [src/pv_style.c:1107](../../src/pv_style.c#L1107)
 
 ```c
 int is_inline_container_style(const css_style *cs)
@@ -526,7 +546,7 @@ int is_inline_container_style(const css_style *cs)
 
 ### `parent_is_author_container`
 
-`function` | [src/pv_style.c:1043](../../src/pv_style.c#L1043)
+`function` | [src/pv_style.c:1118](../../src/pv_style.c#L1118)
 
 ```c
 int parent_is_author_container(const lxb_dom_node_t *node, const css_sheet *sheet, pv_style_cache *cache)
@@ -554,7 +574,7 @@ The parent element's own display is flex or grid (an AUTHOR container, as oppose
 
 ### `clears_floats`
 
-`function` | [src/pv_style.c:1086](../../src/pv_style.c#L1086)
+`function` | [src/pv_style.c:1161](../../src/pv_style.c#L1161)
 
 ```c
 int clears_floats(const css_style *cs)
@@ -568,13 +588,43 @@ int clears_floats(const css_style *cs)
 
 **Returns:** `int`
 
+*Called by:* [`gap_clear_of`](#gap_clear_of)
+
+---
+
+<a id="gap_clear_of"></a>
+
+### `gap_clear_of`
+
+`function` | [src/pv_style.c:1165](../../src/pv_style.c#L1165)
+
+```c
+int gap_clear_of(lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache)
+```
+
+The css_clear an element applies between two runs: 0 for a float, an out-of-flow or a hidden one.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `n` | `lxb_dom_node_t *` |  |  |
+| `sheet` | `css_sheet *` |  |  |
+| `cache` | `pv_style_cache *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`gap_clear_of`](#gap_clear_of) (src/page_view_internal.h:588).
+
+*Calls:* [`is_out_of_flow`](src.page_view_internal.h.md#is_out_of_flow), [`cached_element_style_ref`](#cached_element_style_ref), [`clears_floats`](#clears_floats)
+
 ---
 
 <a id="box_reg_id_ex"></a>
 
 ### `box_reg_id_ex`
 
-`function` | [src/pv_style.c:1116](../../src/pv_style.c#L1116)
+`function` | [src/pv_style.c:1198](../../src/pv_style.c#L1198)
 
 ```c
 int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs, double font_px, const css_sheet *sheet, pv_style_cache *cache)
@@ -601,7 +651,7 @@ int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs
 
 ### `cached_pseudo_style`
 
-`function` | [src/pv_style.c:1194](../../src/pv_style.c#L1194)
+`function` | [src/pv_style.c:1276](../../src/pv_style.c#L1276)
 
 ```c
 css_style cached_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache, int which)
@@ -632,7 +682,7 @@ Not memoized -- only elements whose cascade already said `content` generates a b
 
 ### `subtree_is_oof`
 
-`function` | [src/pv_style.c:1214](../../src/pv_style.c#L1214)
+`function` | [src/pv_style.c:1296](../../src/pv_style.c#L1296)
 
 ```c
 int subtree_is_oof(const lxb_dom_node_t *el, const css_sheet *sheet, pv_style_cache *cache)
@@ -660,7 +710,7 @@ Such a subtree is removed from normal flow (CSS 2.1 9.7): its runs carry no bloc
 
 ### `size`
 
-`function` | [src/pv_style.c:1236](../../src/pv_style.c#L1236)
+`function` | [src/pv_style.c:1318](../../src/pv_style.c#L1318)
 
 ```c
 * viewBox natural size (~100px) instead of the CSS 40px, blowing up flex rows. */ void apply_css_...
@@ -682,7 +732,7 @@ Such a subtree is removed from normal flow (CSS 2.1 9.7): its runs carry no bloc
 
 ### `css_replaced_h_fixed`
 
-`function` | [src/pv_style.c:1265](../../src/pv_style.c#L1265)
+`function` | [src/pv_style.c:1347](../../src/pv_style.c#L1347)
 
 ```c
 int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache)
@@ -708,7 +758,7 @@ int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet, pv_style
 
 ### `builder`
 
-`function` | [src/pv_style.c:1283](../../src/pv_style.c#L1283)
+`function` | [src/pv_style.c:1365](../../src/pv_style.c#L1365)
 
 ```c
 * unresolvable in this flat builder (no containing width in hand). box-sizing:border-box * (the ...
@@ -730,7 +780,7 @@ int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet, pv_style
 
 ### `ancestor`
 
-`function` | [src/pv_style.c:1314](../../src/pv_style.c#L1314)
+`function` | [src/pv_style.c:1396](../../src/pv_style.c#L1396)
 
 ```c
 * box of its nearest positioned ancestor (10.1). Fixed (the viewport) and anything else is indefi...
@@ -752,7 +802,7 @@ int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet, pv_style
 
 ### `nearest_ancestor_definite_height`
 
-`function` | [src/pv_style.c:1351](../../src/pv_style.c#L1351)
+`function` | [src/pv_style.c:1433](../../src/pv_style.c#L1433)
 
 ```c
 int nearest_ancestor_definite_height(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache *cache)
@@ -771,7 +821,7 @@ px a percentage height of n resolves against, 0 when indefinite (CSS 2.1 10.5).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`nearest_ancestor_definite_height`](#nearest_ancestor_definite_height) (src/page_view_internal.h:722).
+> **Inherited:** Documentation from [`nearest_ancestor_definite_height`](#nearest_ancestor_definite_height) (src/page_view_internal.h:740).
 
 ---
 
@@ -779,7 +829,7 @@ px a percentage height of n resolves against, 0 when indefinite (CSS 2.1 10.5).
 
 ### `parse_pct_attr`
 
-`function` | [src/pv_style.c:1358](../../src/pv_style.c#L1358)
+`function` | [src/pv_style.c:1440](../../src/pv_style.c#L1440)
 
 ```c
 int parse_pct_attr(const lxb_char_t *s, size_t len)
@@ -802,7 +852,7 @@ A percentage attribute value (`100%`, `50.5%`) in per-mille, or 0 when it is not
 
 ### `css_to_fx_justify`
 
-`function` | [src/pv_style.c:1375](../../src/pv_style.c#L1375)
+`function` | [src/pv_style.c:1457](../../src/pv_style.c#L1457)
 
 ```c
 int css_to_fx_justify(css_justify j)
@@ -826,7 +876,7 @@ Unset / start / unknown all fall to FX_JUSTIFY_START (the default).
 
 ### `pv_cached_vars`
 
-`function` `const` | [src/pv_style.c:1388](../../src/pv_style.c#L1388)
+`function` `const` | [src/pv_style.c:1470](../../src/pv_style.c#L1470)
 
 ```c
 const cvr_chain *pv_cached_vars(const pv_style_cache *c, const lxb_dom_node_t *n)
@@ -843,7 +893,7 @@ The custom properties in scope on a cached element.
 
 **Returns:** `cvr_chain *`
 
-> **Inherited:** Documentation from [`pv_cached_vars`](#pv_cached_vars) (src/page_view_internal.h:833).
+> **Inherited:** Documentation from [`pv_cached_vars`](#pv_cached_vars) (src/page_view_internal.h:850).
 
 ---
 

@@ -1644,52 +1644,47 @@ static void test_load_ex_media_element_facade(void **state) {
     tab_close(t);
 }
 
-/* Session cookies (trusted host): the parent seeds document.cookie from its ephemeral
- * network jar (tab_set_cookies), the page's JS reads and sets cookies, and the worker
- * dumps the jar back (tab_page.set_cookies) for the parent to fold in. In-memory only. */
-static void test_load_session_cookies_roundtrip(void **state) {
-    (void)state;
-    static const char H[] =
-        "<html><head><title>t</title></head><body>"
-        "<script>document.title=document.cookie;document.cookie='newpref=42';</script>"
-        "</body></html>";
-    tab *t = NULL;
-    assert_int_equal(tab_open(&t), TAB_OK);
-    tab_set_net_allowed(t, 1);                 /* trusted host (allow.conf AND js.conf) */
-    tab_set_cookies(t, "sid=abc; theme=dark"); /* parent seeded from its network jar */
-    tab_page p;
-    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://trusted.example/",
-                                   1, 0, 0, &p), TAB_OK);
-    /* the seed reached document.cookie inside the worker */
-    assert_non_null(p.title);
-    assert_non_null(strstr(p.title, "sid=abc"));
-    /* the JS-set cookie (and the seed) come back for the parent to fold into its jar */
-    assert_non_null(p.set_cookies);
-    assert_non_null(strstr(p.set_cookies, "newpref=42"));
-    assert_non_null(strstr(p.set_cookies, "sid=abc"));
-    tab_page_free(&p);
-    tab_close(t);
+/* The session's jar is the parent's (spec/cookie.md): the worker asks it for every write and for the
+ * first read after anything that may have changed it. */
+static char g_jar[256], g_jar_url[128];
+static int g_jar_asked;
+static char *test_jar(const char *url, const char *set) {
+    ++g_jar_asked;
+    snprintf(g_jar_url, sizeof g_jar_url, "%s", url);
+    if (set != NULL) {
+        size_t n = strlen(g_jar);
+        snprintf(g_jar + n, sizeof g_jar - n, "%s%.*s", n ? "; " : "", (int)strcspn(set, ";"), set);
+    }
+    return strdup(g_jar);
 }
 
-/* FIRST visit to a trusted host (nothing to seed): the jar must still be live, or the page's
- * very first document.cookie write is dropped and every analytics/consent script reports
- * "error setting cookie". */
-static void test_first_visit_trusted_host_can_set_cookie(void **state) {
+static void test_cookies_go_through_the_parent(void **state) {
     (void)state;
     static const char H[] =
-        "<html><head><title>t</title></head><body><script>"
-        "document.cookie='first=1; path=/'; document.title='jar:'+document.cookie;"
+        "<html><head><title>t</title></head><body><p id=b>x</p><script>"
+        "for(var i=0;i<50;i++) document.cookie; document.title=document.cookie; document.cookie='newpref=42; path=/';"
+        "document.getElementById('b').onclick=function(){ document.cookie='token=late'; document.title=document.cookie; };"
         "</script></body></html>";
     tab *t = NULL;
     assert_int_equal(tab_open(&t), TAB_OK);
     tab_set_net_allowed(t, 1);
+    tab_set_cookie_jar(t, test_jar);
+    snprintf(g_jar, sizeof g_jar, "sid=abc");
+    g_jar_asked = 0;
     tab_page p;
-    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://trusted.example/",
-                                   1, 0, 0, &p), TAB_OK);
-    assert_non_null(p.title);
-    assert_string_equal(p.title, "jar:first=1");
-    assert_non_null(p.set_cookies);
-    assert_non_null(strstr(p.set_cookies, "first=1"));
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://trusted.example/a", 1, 0, 0, &p), TAB_OK);
+    assert_string_equal(p.title, "sid=abc");
+    assert_string_equal(g_jar, "sid=abc; newpref=42");
+    assert_string_equal(g_jar_url, "https://trusted.example/a");
+    assert_int_equal(g_jar_asked, 2);                       /* one read for the fifty, one write */
+    dom_node_id btn = DOM_NODE_NONE;
+    for (size_t i = 0; i < pv_count(p.view); ++i)
+        if (pv_at(p.view, i)->text != NULL && strstr(pv_at(p.view, i)->text, "x") != NULL) btn = pv_at(p.view, i)->node_id;
+    tab_page_free(&p);
+    /* a write long after the load -- what a login does -- reaches the jar too */
+    snprintf(g_jar, sizeof g_jar, "csrf=2");
+    assert_int_equal(tab_click(t, btn, &p), TAB_OK);
+    assert_string_equal(g_jar, "csrf=2; token=late");
     tab_page_free(&p);
     tab_close(t);
 }
@@ -1751,13 +1746,14 @@ static void test_load_no_session_cookies_when_untrusted(void **state) {
     tab *t = NULL;
     assert_int_equal(tab_open(&t), TAB_OK);
     tab_set_net_allowed(t, 0);                 /* untrusted */
-    tab_set_cookies(t, "sid=abc");             /* ignored: jar stays disabled */
+    tab_set_cookie_jar(t, test_jar);           /* never asked */
+    g_jar_asked = 0;
     tab_page p;
     assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://untrusted.example/",
                                    1, 0, 0, &p), TAB_OK);
     assert_non_null(p.title);
     assert_string_equal(p.title, "[]");        /* document.cookie is empty */
-    assert_null(p.set_cookies);                /* nothing folded back */
+    assert_int_equal(g_jar_asked, 0);
     tab_page_free(&p);
     tab_close(t);
 }
@@ -3270,6 +3266,91 @@ static const char *clip_op(const tab_page *p) {
     for (size_t i = 0; i < p->nws; ++i)
         if (p->ws[i].kind == TAB_WS_CLIPBOARD) { assert_null(t); t = p->ws[i].data; }
     return t;
+}
+
+/* The nodes the parser inserts after a script has registered its observer reach it, before the next
+ * script runs (spec/js_mutation.md): appleid.apple.com reads its settings that way. */
+/* HTML 8.4 (spec/js_doc_write.md): login.live.com shows its body with a sheet it writes. */
+static void test_document_write(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><head><script>var log=[];document.write(unescape('%3C%73')+'tyle id=ws>p{color:red}</style>');"
+        "log.push(document.getElementById('ws').parentNode.nodeName);document.write('<i id=hb>1</i>')</script></head>"
+        "<body><p id=a>a</p><script id=s1>document.write('<b id=b1>');document.write('x</b>');"
+        "log.push(document.getElementById('b1').textContent);"
+        "document.write('<scr'+'ipt>log.push(\"in\");document.write(\"<u id=u>\"+(document.currentScript!==null)+\"</u>\")</scr'+'ipt><em id=e></em>');"
+        "log.push(document.getElementById('u').nextSibling.id);document.write('<div id=open>left')</script>"
+        "<script>log.push(document.getElementById('open').textContent,document.currentScript.textContent.length>9)</script><q id=q></q>"
+        "<script>document.addEventListener('DOMContentLoaded',function(){log.push('ready')})</script></body></html>";
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    assert_int_equal(tab_load_ex(t, H, sizeof H - 1, 1, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t, "log.join()", "HEAD,x,in,e,left,true,ready");
+    expect_eval(t, "[].map.call(document.body.children,function(n){return n.id||n.nodeName}).join()",
+                "hb,a,s1,b1,SCRIPT,u,e,open,SCRIPT,q,SCRIPT");
+    expect_eval(t, "document.open()===document&&(document.write('<title>n</title><body class=k><p id=z>new</p>'),"
+                   "document.close(),document.body.className+document.body.innerHTML)", "k<p id=\"z\">new</p>");
+    tab_close(t);
+}
+
+static void test_observer_hears_the_parser(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><head></head><body><p id=before>x</p><script>var log=[],at=[];"
+        "new MutationObserver(function(l){l.forEach(function(r){var n=r.addedNodes[0];"
+        "if(n)log.push((n.id||n.nodeName)+'<'+(r.target.id||r.target.nodeName))})}).observe(document.body,{childList:true,subtree:true});"
+        "var own=document.createElement('i');own.id='own';document.getElementById('before').appendChild(own);"
+        "document.currentScript.remove()</script><script type='application/json' class=cfg>{\"a\":7}</script>"
+        "<div id=d><b id=b>t</b>tail</div><script id=s2>at.push(log.length);var seen=log.join(' ')</script><u id=u></u>"
+        "</body></html>";
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    assert_int_equal(tab_load_ex(t, H, sizeof H - 1, 1, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t, "seen", "own<before SCRIPT<BODY #text<SCRIPT d<BODY b<d #text<b #text<d s2<BODY #text<s2");
+    expect_eval(t, "log.slice(at[0]).join(' ')", "u<BODY");
+    tab_close(t);
+}
+
+static const tab_ws_op *addon_op(const tab_page *p) {
+    for (size_t i = 0; i < p->nws; ++i) if (p->ws[i].kind == TAB_WS_ADDONS) return &p->ws[i];
+    return NULL;
+}
+
+/* The add-ons site, and no other, asks the browser for an extension and hears how it went. */
+static void test_addon_manager_is_of_the_add_ons_site(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><body><p>x</p><script>var out='',m=navigator.mozAddonManager;"
+        "if(m){m.getAddonByID('a@b').then(function(a){out+=a.name+' '+a.version+' '+a.isEnabled+' '});"
+        "m.addEventListener('onInstalled',function(e){out+=e.id+' '})}</script></body></html>";
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://addons.mozilla.org/en-US/", 1, 0, 0, &p), TAB_OK);
+    const tab_ws_op *op = addon_op(&p);
+    assert_non_null(op);
+    assert_string_equal(op->data, "get\na@b");
+    int id = op->id;
+    tab_page_free(&p);
+    static const char A[] = "addon\na@b\n1.2\n1\nMy add-on", B[] = "changed\nonInstalled\nz@z";
+    assert_int_equal(tab_ws_event(t, id, TAB_WSE_ADDONS, 0, A, sizeof A - 1, &p), TAB_OK);
+    tab_page_free(&p);
+    assert_int_equal(tab_ws_event(t, 0, TAB_WSE_ADDONS, 0, B, sizeof B - 1, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t, "out", "My add-on 1.2 true z@z ");
+    static const char *const OTHER[] = { "https://a.test/", "https://addons.mozilla.org.a.test/", "http://addons.mozilla.org/" };
+    for (size_t i = 0; i < sizeof OTHER / sizeof *OTHER; ++i) {
+        assert_int_equal(tab_load_full(t, H, sizeof H - 1, OTHER[i], 1, 0, 0, &p), TAB_OK);
+        assert_null(addon_op(&p));
+        tab_page_free(&p);
+        expect_eval(t, "'mozAddonManager' in navigator", "false");
+    }
+    tab_close(t);
 }
 
 static void test_page_copies_on_a_gesture(void **state) {
@@ -6302,8 +6383,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_load_ex_runs_script_and_mutates),
         cmocka_unit_test(test_load_ex_noscript_hidden_with_js),
         cmocka_unit_test(test_load_ex_media_element_facade),
-        cmocka_unit_test(test_load_session_cookies_roundtrip),
-        cmocka_unit_test(test_first_visit_trusted_host_can_set_cookie),
+        cmocka_unit_test(test_cookies_go_through_the_parent),
         cmocka_unit_test(test_identity_override_reaches_worker),
         cmocka_unit_test(test_indexeddb_only_for_trusted_host),
         cmocka_unit_test(test_load_no_session_cookies_when_untrusted),
@@ -6354,6 +6434,9 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_click_bubbles_to_delegated_document_listener),
         cmocka_unit_test(test_boxdef_node_id_crosses_codec),
         cmocka_unit_test(test_page_copies_on_a_gesture),
+        cmocka_unit_test(test_observer_hears_the_parser),
+        cmocka_unit_test(test_document_write),
+        cmocka_unit_test(test_addon_manager_is_of_the_add_ons_site),
         cmocka_unit_test(test_long_data_image_crosses_codec),
         cmocka_unit_test(test_control_lock_crosses_codec),
         cmocka_unit_test(test_frame_viewport_is_its_box),

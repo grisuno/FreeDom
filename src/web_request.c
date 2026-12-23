@@ -37,7 +37,13 @@ typedef struct wr_ext {
     size_t       n;
 } wr_ext;
 
-struct wr_state { wr_ext e[WR_MAX_EXTS]; };
+typedef struct wr_filter { uint64_t id; uint16_t ext; } wr_filter;
+
+struct wr_state {
+    wr_ext    e[WR_MAX_EXTS];
+    wr_filter f[WR_MAX_FILTERS];   /* oldest first */
+    size_t    nf;
+};
 
 const char *wr_type_name(int dest) {
     switch (dest) {
@@ -97,7 +103,11 @@ static void listeners_clear(wr_ext *x) {
 wr_state *wr_new(void) { return (wr_state *)calloc(1, sizeof(wr_state)); }
 
 void wr_ext_gone(wr_state *s, uint16_t ext) {
-    if (s != NULL && ext < WR_MAX_EXTS) listeners_clear(&s->e[ext]);
+    if (s == NULL || ext >= WR_MAX_EXTS) return;
+    listeners_clear(&s->e[ext]);
+    size_t k = 0;
+    for (size_t i = 0; i < s->nf; ++i) if (s->f[i].ext != ext) s->f[k++] = s->f[i];
+    s->nf = k;
 }
 
 static void ext_clear(wr_ext *x) {
@@ -195,12 +205,30 @@ static void listen_to(wr_ext *x, uint64_t id, const char *json, size_t len) {
     listener_free(&l);
 }
 
+static int filter_drop(wr_state *s, uint16_t ext, uint64_t id) {
+    for (size_t i = 0; i < s->nf; ++i)
+        if (s->f[i].ext == ext && s->f[i].id == id) {
+            memmove(&s->f[i], &s->f[i + 1], (s->nf - i - 1) * sizeof s->f[0]);
+            s->nf--;
+            return 1;
+        }
+    return 0;
+}
+
+static void filter_add(wr_state *s, uint16_t ext, uint64_t id) {
+    if (!wr_may_block(s, ext)) return;
+    (void)filter_drop(s, ext, id);
+    if (s->nf == WR_MAX_FILTERS) (void)filter_drop(s, s->f[0].ext, s->f[0].id);
+    s->f[s->nf++] = (wr_filter){ id, ext };
+}
+
 int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len) {
-    if (data == NULL || len < 2 || (data[0] != 'l' && data[0] != 'u') || data[1] != '\t') return 0;
+    if (data == NULL || len < 2 || (data[0] != 'l' && data[0] != 'u' && data[0] != 'F') || data[1] != '\t') return 0;
     uint64_t id = 0;
     size_t at = 0;
     if (s == NULL || ext >= WR_MAX_EXTS || split(data, len, data[0], &id, &at) != 0) return 1;
-    if (data[0] == 'u') unlisten(&s->e[ext], id);
+    if (data[0] == 'F') filter_add(s, ext, id);
+    else if (data[0] == 'u') unlisten(&s->e[ext], id);
     else listen_to(&s->e[ext], id, data + at, len - at);
     return 1;
 }
@@ -223,6 +251,27 @@ static int any_match(const wr_list *l, const char *url) {
 static int has(const wr_list *l, const char *s) {
     for (size_t i = 0; i < l->n; ++i) if (strcmp(l->v[i], s) == 0) return 1;
     return 0;
+}
+
+/* The host permissions of x cover both the address and the document asking for it. */
+static int covered(const wr_ext *x, const wr_request *r) {
+    char b[WX_URL_MAX + 1];
+    return any_match(&x->hosts, matchable(r->url, b))
+        && (r->initiator == NULL || r->initiator[0] == '\0' || any_match(&x->hosts, matchable(r->initiator, b)));
+}
+
+int wr_filter_take(wr_state *s, uint16_t ext, const wr_request *r) {
+    if (s == NULL || ext >= WR_MAX_EXTS || r == NULL || !filter_drop(s, ext, r->id)) return 0;
+    return r->url != NULL && covered(&s->e[ext], r);
+}
+
+int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, size_t *blen) {
+    size_t at = 0;
+    if (split(data, len, 'G', ask, &at) != 0 || at >= len || (data[at] != '0' && data[at] != '1')) return 0;
+    *last = data[at] == '1';
+    *b64 = data + at + 1;
+    *blen = len - at - 1;
+    return 1;
 }
 
 typedef struct out { char *p; size_t n, cap; int bad; } out;
@@ -306,10 +355,10 @@ char *wr_question(const wr_state *s, uint16_t ext, wr_event ev, const wr_request
     if (s == NULL || r == NULL || r->url == NULL || ext >= WR_MAX_EXTS || ev >= WR_EVENTS) return NULL;
     const wr_ext *x = &s->e[ext];
     if (x->n == 0) return NULL;
-    char ub[WX_URL_MAX + 1], ib[WX_URL_MAX + 1], num[256];
+    char ub[WX_URL_MAX + 1], num[256];
     const char *url = matchable(r->url, ub);
     const char *from = (r->initiator != NULL && r->initiator[0] != '\0') ? r->initiator : NULL;
-    if (!any_match(&x->hosts, url) || (from != NULL && !any_match(&x->hosts, matchable(from, ib)))) return NULL;
+    if (!covered(x, r)) return NULL;
     const char *type = wr_type_name(r->dest);
     out ids = { 0 }, o = { 0 };
     int block = 0, headers = 0;

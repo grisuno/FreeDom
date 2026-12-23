@@ -38,7 +38,7 @@ El marcado SVG es **contenido remoto hostil**. Se procesa igual que el CSS de au
 | :-- | :-- | :-- |
 | `SV_MAX_SHAPES` | 512 | figuras por imagen |
 | `SV_MAX_POINTS` | 4096 | pool de puntos (polígonos/polilíneas) |
-| `SV_MAX_SEGS` | 4096 | pool de segmentos de `<path>` |
+| `SV_MAX_SEGS` | 131072 | pool de segmentos de `<path>` |
 | `SV_MAX_DEPTH` | 32 | anidamiento de `<g>` |
 | `SV_TEXT_MAX` | 128 | bytes de un `<text>` |
 | `SV_MAX_INPUT` | 1 MiB | marcado de entrada |

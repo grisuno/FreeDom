@@ -126,35 +126,19 @@ static void test_search_engine(void **state) {
     assert_true(stp_find(&L, STP_ACT_ENGINE, 0) >= 0);
 }
 
-/* spec/ext_install.md: an offered package asks Add/Cancel with what it wants; every installed
- * extension can be removed. */
-static void test_extension_install_offer_and_remove(void **state) {
+/* Every installed extension can be removed; the note of the last change shows at every width. */
+static void test_extension_remove(void **state) {
     (void)state;
     stp_state s = base(STP_CAT_EXTENSIONS);
-    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
-    assert_int_equal(stp_find(&L, STP_ACT_EXT_ADD, 0), -1);
-    assert_true(stp_find(&L, STP_ACT_EXT_REMOVE, 0) >= 0);
-    assert_true(stp_find(&L, STP_ACT_EXT_REMOVE, 1) >= 0);
-    assert_false(has_label("No extension installed."));
-    check_geometry(1000.0);
-    s.offer_name = "uBlock Origin";
-    s.offer_version = "1.60.0";
-    s.offer_perms = "storage, <all_urls>";
-    s.ext_note = "Installed.";
+    s.ext_note = "uBlock Origin was removed.";
     for (double w = 300.0; w <= 1600.0; w += 100.0) {
         stp_build(&s, w, 0.0, measure, NULL, &L);
-        assert_true(item(STP_ACT_EXT_ADD, 0)->on);
-        assert_false(item(STP_ACT_EXT_CANCEL, 0)->on);
+        assert_true(stp_find(&L, STP_ACT_EXT_REMOVE, 0) >= 0);
+        assert_true(stp_find(&L, STP_ACT_EXT_REMOVE, 1) >= 0);
         check_geometry(w);
     }
-    assert_true(has_label("Add \"uBlock Origin\"?"));
-    assert_true(has_label("Version 1.60.0. It asks for: storage, <all_urls>"));
-    assert_true(has_label("Installed."));
-    /* the offer comes before the list */
-    assert_true(item(STP_ACT_EXT_ADD, 0)->r.y < item(STP_ACT_EXT, 0)->r.y);
-    s.offer_perms = "";
-    stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
-    assert_true(has_label("Version 1.60.0. It asks for no permissions."));
+    assert_false(has_label("No extension installed."));
+    assert_true(has_label("uBlock Origin was removed."));
     s.n_exts = 0;
     stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
     assert_int_equal(stp_find(&L, STP_ACT_EXT_REMOVE, 0), -1);
@@ -276,7 +260,7 @@ int main(void) {
         cmocka_unit_test(test_every_category_lays_out),
         cmocka_unit_test(test_state_is_shown),
         cmocka_unit_test(test_search_engine),
-        cmocka_unit_test(test_extension_install_offer_and_remove),
+        cmocka_unit_test(test_extension_remove),
         cmocka_unit_test(test_sites),
         cmocka_unit_test(test_search_spans_categories),
         cmocka_unit_test(test_scroll_moves_content_not_sidebar),

@@ -133,7 +133,7 @@ int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_
         return 0;
     bui_paint_backdrop_blur(cr, d, fx->box.x, fx->box.top, fx->box.w, fx->box.h);
     fx->def = d;
-    cairo_push_group(cr);
+    fx->group = bui_group_begin(cr, w, b->own_box_id);
     cairo_save(cr);
     cairo_transform(cr, &m);
     return 1;
@@ -142,7 +142,7 @@ int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_
 void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx) {
     if (fx->def == NULL) return;
     cairo_restore(cr);
-    bui_pop_group_composite(cr, fx->def, now_ms() - w->page_load_mono_ms, &fx->box, 0.0, 0.0, NULL);
+    bui_group_end(cr, w, fx->group, &fx->box, 0.0, 0.0, NULL);
 }
 
 /* Draws one SVG block into an arbitrary rect. Shared by the row painter and the
@@ -153,7 +153,7 @@ static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
     if (blk == NULL || blk->text == NULL) return;
     /* Parse per paint: the markup is small, the parser is pure and bounded, and
      * keeping no cache means a re-render can never paint stale geometry. */
-    sv_image *img = (sv_image *)calloc(1, sizeof *img);
+    sv_image *img = (sv_image *)malloc(sizeof *img);
     if (img == NULL) return;
     /* A shape nobody gave a `fill` is black (SVG 2 13.3), whatever the text colour around it:
      * an icon follows the text only by saying `currentColor`, in the markup or in CSS (the

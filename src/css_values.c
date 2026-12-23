@@ -246,6 +246,17 @@ int cv_bg_alpha_of(const char *v)
     return alpha_of_depth(v, 0);
 }
 
+/* The ')' that closes the '(' at open, or NULL. */
+static const char *fn_close(const char *open)
+{
+    int depth = 0;
+    for (const char *q = open; *q != '\0'; ++q) {
+        if (*q == '(') ++depth;
+        else if (*q == ')' && --depth == 0) return q;
+    }
+    return NULL;
+}
+
 static int alpha_of_depth(const char *v, int depth)
 {
     const char *p;
@@ -302,7 +313,7 @@ static int alpha_of_depth(const char *v, int depth)
         }
         {
             const char *open = strchr(p, '(');
-            const char *close = (open != NULL) ? strchr(open + 1, ')') : NULL;
+            const char *close = (open != NULL) ? fn_close(open) : NULL;   /* a channel may be a calc() */
             const char *q;
             const char *a = NULL;
             int commas = 0;
@@ -333,7 +344,9 @@ static int alpha_of_depth(const char *v, int depth)
                     continue;
                 }
                 for (q = open + 1; q < close; ++q) {
-                    if (*q == ',') {
+                    if (*q == '(') ++pdepth;
+                    else if (*q == ')') --pdepth;
+                    else if (*q == ',' && pdepth == 0) {
                         ++commas;
                         if (commas == 3) {
                             a = q + 1;

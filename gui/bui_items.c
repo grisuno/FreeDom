@@ -24,7 +24,9 @@ void flow_nested_block(cairo_t *cr, const browser_window *w, rc_layout *L,
         flow_text_block(cr, w, L, s, th, bk, width);
         return;
     }
-    if (replaced_is_inline_level(s, bk) || replaced_opens_inline_line(doc, i, end) > 0) {
+    if (replaced_is_inline_level(s, bk) || replaced_opens_inline_line(doc, i, end) > 0 ||
+        (s->ibx_open > 0 && s->ibx[s->ibx_open - 1].id == bk->own_box_id && bk->own_box_id >= 0 &&
+         control_atom_box(doc, bk) >= 0)) {
         if (place_inline_replaced(cr, L, s, th, w, bk, width)) return;
         flush_line(L, s, th);
     }
@@ -152,6 +154,13 @@ double box_pad_px(int px_val, int pct_pm, double cb_w) {
     return (v > 0.0) ? v : 0.0;
 }
 
+/* The declared min-width against a containing block cb_w wide (0: unknown, a percentage is then
+ * cyclic and counts as none), in the box's own box-sizing units. */
+double box_min_width(const pv_box_def *d, double cb_w) {
+    double v = bx_lp_px(d->box_min_w > 0 ? d->box_min_w : 0, d->box_min_w_pct, cb_w);
+    return (v > 0.0) ? v : 0.0;
+}
+
 /* Copies a box def's paint-time decoration (borders, radius, shadow, outline,
  * background, gradient, background-image params, generated content, and author
  * vertical dimensions) into an rc_box. Geometry (x/top/w/h), block_id, hidden
@@ -204,8 +213,6 @@ void rc_box_copy_decoration(rc_box *bx, const pv_box_def *def) {
     bx->bg_size_w = def->bg_size_w; bx->bg_size_h = def->bg_size_h;
     bx->vcenter = def->vcenter;
     bx->bg_size_w_pct = def->bg_size_w_pct; bx->bg_size_h_pct = def->bg_size_h_pct;
-    memcpy(bx->bg_url2, def->bg_image_url2, sizeof bx->bg_url2);
-    bx->bg_url2[sizeof bx->bg_url2 - 1] = '\0';
     bx->box_h = def->box_h; bx->box_min_h = def->box_min_h;
     bx->box_max_h = def->box_max_h; bx->box_min_w = def->box_min_w;
     bx->box_h_set = def->box_h_set;
@@ -478,9 +485,13 @@ static double replaced_item_width(cairo_t *cr, const browser_window *w, const rd
         double dw, dh;
         /* A percentage width is cyclic in an intrinsic measurement and a replaced
          * element is compressible: it contributes nothing (CSS Sizing 3 5.2.2),
-         * so a 100%-wide cover does not inflate its column's flex base. */
-        if (b->box_w_pct > 0) return 0.0;
+         * so a 100%-wide cover does not inflate its column's flex base. Its min-width
+         * still holds (addons.mozilla.org's QR card). */
         repl_edges ed = replaced_edges(w->doc, b, FLEX_MEASURE_W);
+        if (b->box_w_pct > 0) {
+            double least = image_min_width(w->doc, b);
+            return least > 0.0 ? least + repl_edges_x(&ed) : 0.0;
+        }
         if (image_display_size(w, b, FLEX_MEASURE_W, &dw, &dh))
             return dw + repl_edges_x(&ed);
         /* An unavailable image with declared dimensions still reserves that box
@@ -635,6 +646,16 @@ static double inline_side_w(const pv_box_def *d, int right) {
     return p + box_edge_px(right ? d->bord_rw : d->bord_lw) + (m > 0.0 ? m : 0.0);
 }
 
+/* What an inline-block's `min-width` adds after content that is `used` wide. */
+static double inline_floor_slack(const pv_box_def *d, double used) {
+    if (d->display != CSS_DISP_INLINE_BLOCK || d->box_min_w <= 0) return 0.0;
+    double edges = (d->box_sizing != CSS_BOXS_BORDER) ? 0.0
+                 : box_pad_px(d->pad_l, d->pad_l_pct, 0.0) + box_pad_px(d->pad_r, d->pad_r_pct, 0.0)
+                   + box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
+    double slack = (double)d->box_min_w - edges - used;
+    return (slack > 0.0) ? slack : 0.0;
+}
+
 /* Where the chain of a run without a root box ends: its container's own box. */
 static int measure_root(const rd_doc *doc, size_t k, int root) {
     if (root >= 0) return root;
@@ -655,13 +676,14 @@ static double measure_runs_w(cairo_t *cr, const browser_window *w,
                                 size_t b0, size_t b1, double measure_w, int root, int atoms, int cell) {
     rc_layout M;
     rc_state  si;
-    memset(&M, 0, sizeof M);
-    memset(&si, 0, sizeof si);
+    rc_layout_reset(&M, 1);
+    rc_state_reset(&si);
     double repl_max = 0.0;
     double atom_line_max = 0.0;
     size_t nbx = rd_box_count(doc);
     int anchor0 = measure_flow(doc, b0, b1, root);
     int prev[ICHAIN_MAX], nprev = 0;
+    double from[ICHAIN_MAX] = {0};               /* where the content of prev[i] begins on its line */
     for (size_t k = b0; k < b1; ++k) {
         const rd_block *bk = rd_at(doc, k);
         /* What is not in this flow takes no width in it: an absolutely positioned
@@ -682,6 +704,11 @@ static double measure_runs_w(cairo_t *cr, const browser_window *w,
         double el = 0.0;
         for (int i = 0; i < nchain; ++i)
             if (!chain_has(prev, nprev, chain[i])) el += inline_side_w(rd_box_at(doc, (size_t)chain[i]), 0);
+        double kept[ICHAIN_MAX];
+        for (int i = 0; i < nchain; ++i) {
+            kept[i] = -1.0;
+            for (int j = 0; j < nprev; ++j) if (prev[j] == chain[i]) kept[i] = from[j];
+        }
         memcpy(prev, chain, sizeof prev);
         nprev = nchain;
         if (el > 0.0) {
@@ -692,6 +719,9 @@ static double measure_runs_w(cairo_t *cr, const browser_window *w,
             }
             si.pen_x += el;
         }
+        for (int i = 0; i < nchain; ++i)
+            from[i] = (kept[i] >= 0.0) ? kept[i]
+                    : si.pen_x + ((si.line_open && si.prev_ended_ws) ? si.prev_space_w : 0.0);
         /* A replaced element contributes its own intrinsic box, not the width of its
          * markup/alt flowed as text. An inline-level one is an atom of its line, so
          * it adds to that line's width exactly as the layout places it
@@ -749,7 +779,11 @@ static double measure_runs_w(cairo_t *cr, const browser_window *w,
             nnext = inline_chain(doc, b0, b1, k + 1, measure_root(doc, k + 1, root), atoms, next, &above);
         double er = 0.0;
         for (int i = 0; i < nchain; ++i)
-            if (!chain_has(next, nnext, chain[i])) er += inline_side_w(rd_box_at(doc, (size_t)chain[i]), 1);
+            if (!chain_has(next, nnext, chain[i])) {
+                const pv_box_def *cd = rd_box_at(doc, (size_t)chain[i]);
+                er += inline_side_w(cd, 1) +
+                      inline_floor_slack(cd, si.pen_x > from[i] ? si.pen_x - from[i] : si.pen_x);
+            }
         if (er > 0.0 && si.line_open) {
             si.pen_x += er;
             if (si.pen_x > atom_line_max) atom_line_max = si.pen_x;
@@ -772,7 +806,7 @@ static double measure_runs_w(cairo_t *cr, const browser_window *w,
     return maxw;
 }
 
-/* The horizontal padding+border of the boxes between the runs and `root` that inline_chain leaves out (a
+/* The horizontal padding, border and margin of the boxes between the runs and `root` that inline_chain leaves out (a
  * padded `<a style=display:block>` inside an inline-block `<li>`). The widest over the runs: exact for one
  * line, an upper bound when lines nest at different depths. */
 static double item_inner_inset(const rd_doc *doc, size_t b0, size_t b1, int root, int atoms) {
@@ -789,8 +823,8 @@ static double item_inner_inset(const rd_doc *doc, size_t b0, size_t b1, int root
         double acc = 0.0;
         for (size_t steps = 0; id >= 0 && id != stop && (size_t)id < nbox && steps <= nbox; ++steps) {
             const pv_box_def *d = rd_box_at(doc, (size_t)id);
-            acc += box_pad_px(d->pad_l, d->pad_l_pct, 0.0) + box_pad_px(d->pad_r, d->pad_r_pct, 0.0)
-                 + box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
+            item_sides sd = item_sides_from_box(doc, id, 0.0);
+            acc += sd.pl + sd.pr + sd.bl + sd.br + sd.ml + sd.mr;
             id = d->parent_id;
         }
         if (id == stop && acc > best) best = acc;
@@ -801,6 +835,10 @@ static double item_inner_inset(const rd_doc *doc, size_t b0, size_t b1, int root
 double measure_inner_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
                        size_t b0, size_t b1, double measure_w, int root) {
     int atoms = measure_w >= FLEX_MEASURE_W;
+    if (atoms) {
+        double fl = measure_float_lines_w(cr, w, th, doc, b0, b1, root);
+        if (fl >= 0.0) return fl;
+    }
     return measure_runs_w(cr, w, th, doc, b0, b1, measure_w, root, atoms, -1)
          + item_inner_inset(doc, b0, b1, root, atoms);
 }
@@ -820,8 +858,8 @@ static size_t lines_at(cairo_t *cr, const browser_window *w, const ui_theme *th,
                        const rd_block *b, double W) {
     rc_layout M;
     rc_state si;
-    memset(&M, 0, sizeof M);
-    memset(&si, 0, sizeof si);
+    rc_layout_reset(&M, 1);
+    rc_state_reset(&si);
     si.bg_rgb = -1;
     flow_text_block(cr, w, &M, &si, th, b, W);
     flush_line(&M, &si, th);
@@ -948,6 +986,8 @@ static double item_contribution(cairo_t *cr, const browser_window *w, const ui_t
      * inside a shrink-to-fit pill measure the whole page. Only a px width
      * (resolved against a zero basis) counts. */
     const pv_box_def *ibd = (isd.box >= 0) ? rd_box_at(doc, (size_t)isd.box) : NULL;
+    if (ibd != NULL && ibd->box_w_intrinsic == PV_W_MIN_CONTENT)
+        return item_min_contribution(cr, w, th, doc, k, e, cid, bound, content_w, depth);
     /* Only a max-content measurement (cyclic != 0) makes the percentage cyclic. */
     int pct_only = cyclic && ibd != NULL && ibd->box_w_pct != 0 && ibd->box_w <= 0;
     if (child >= 0) {
@@ -972,8 +1012,8 @@ static double item_contribution(cairo_t *cr, const browser_window *w, const ui_t
     base = cap_outer_w(base, ibd, isd.pl + isd.pr + isd.bl + isd.br, isd.ml + isd.mr);
     /* The item's min-width floors its contribution exactly as it floors its
      * hypothetical size in the real layout (Flexbox 9.2.3). */
-    if (ibd != NULL && ibd->box_min_w > 0)
-        base = bx_flex_min_clamp(base, (double)ibd->box_min_w,
+    if (ibd != NULL && box_min_width(ibd, content_w) > 0.0)
+        base = bx_flex_min_clamp(base, box_min_width(ibd, content_w),
                                  ibd->box_sizing == CSS_BOXS_BORDER,
                                  isd.pl + isd.pr + isd.bl + isd.br, isd.ml + isd.mr);
     return base;
@@ -983,6 +1023,13 @@ double item_max_contribution(cairo_t *cr, const browser_window *w, const ui_them
                              const rd_doc *doc, size_t k, size_t e, int cid, int bound,
                              double content_w, int depth) {
     return item_contribution(cr, w, th, doc, k, e, cid, bound, content_w, depth, 1, 0);
+}
+
+/* Run b sits in a float of its item, whose width is not the item's. */
+static int item_run_floats(const rd_doc *doc, const rd_block *b) {
+    const pv_cont_def *c = (b->cont_id >= 0) ? rd_cont_at(doc, (size_t)b->cont_id) : NULL;
+    return c != NULL && c->box_id >= 0 && b->float_id >= 0 && b->float_box >= 0 &&
+           b->float_box != c->box_id && box_under(doc, b->float_box, c->box_id);
 }
 
 /* The flow runs [b0, b1) are laid out in: the outermost out-of-flow box among those that hold them,
@@ -1082,7 +1129,7 @@ double flex_item_basis(cairo_t *cr, const browser_window *w,
     if (sd->box >= 0)
         explicit_w = item_declared_basis(doc, sd, content_w);
     else
-        explicit_w = (bx_width_cap(bk->box_w, bk->box_w_pct, content_w) > 0.0)
+        explicit_w = (bx_width_cap(bk->box_w, bk->box_w_pct, content_w) > 0.0 && !item_run_floats(doc, bk))
                      ? run_width_cap(bk, content_w) : 0.0;
     if (explicit_w > 0.0) return explicit_w + edges;
     double basis = measure_inner_w(cr, w, th, doc, b0, b1, FLEX_MEASURE_W, sd->box)
@@ -1128,26 +1175,45 @@ int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate) {
     }
     return -1;
 }
+/* Text the line can carry on with: plain or a link's own. */
+static int flows_as_text(const rd_block *b) { return b->kind == RD_PARAGRAPH || b->kind == RD_LINK; }
+
 int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id) {
     size_t n = rd_count(doc);
     if (run_i >= n) return 0;
     const rd_block *r = rd_at(doc, run_i);
-    if (r->kind != RD_PARAGRAPH || r->block_id != box_id || r->text == NULL ||
+    if (!flows_as_text(r) || r->block_id != box_id || r->text == NULL ||
         r->text[0] == '\0')
         return 0;
     size_t k = run_i + 1;
     for (; k < n && rd_at(doc, k)->block_id == box_id; ++k) {
         const rd_block *in = rd_at(doc, k);
-        if (k - run_i >= RC_ATOM_SCAN || in->kind != RD_PARAGRAPH || in->block_break) return 0;
+        if (k - run_i >= RC_ATOM_SCAN || !flows_as_text(in) || in->block_break) return 0;
     }
     for (; k < n && k - run_i < 2 * RC_ATOM_SCAN; ++k) {
         const rd_block *nx = rd_at(doc, k);
         if (block_leaves_flow(doc, nx)) continue;
         if (nx->kind == RD_INPUT && rd_input_invisible(nx->input_type)) continue;
-        return nx->block_break == 0 && (nx->kind == RD_PARAGRAPH || nx->kind == RD_LINK || nx->kind == RD_INPUT ||
+        return nx->block_break == 0 && (flows_as_text(nx) || nx->kind == RD_INPUT ||
                                         nx->kind == RD_IMAGE || nx->kind == RD_SVG);
     }
     return 0;
+}
+
+/* Whether run i starts a block whose own box is an inline atom that opens the line: an
+ * inline-block with more of the line after it, or a display:inline box (`<p><kbd>Esc</kbd>
+ * closes`, a heading's `::before` section number). Its line opens inside the reconcile, so the
+ * caller settles the previous line and the gap first; settled after, its border box
+ * materialised on the PREVIOUS line. */
+int atom_opens_line(const rd_doc *doc, size_t i) {
+    const rd_block *b = rd_at(doc, i);
+    if (b == NULL || !b->block_break || b->block_id < 0) return 0;
+    const pv_box_def *d = rd_box_at(doc, (size_t)b->block_id);
+    if (d == NULL) return 0;
+    if (d->display == CSS_DISP_INLINE_BLOCK)
+        return empty_atom_continues_line(doc, i, b->block_id) || text_atom_continues_line(doc, i, b->block_id);
+    return d->display == CSS_DISP_INLINE_BOX &&
+           (b->kind == RD_PARAGRAPH || b->kind == RD_LINK || b->kind == RD_HEADING);
 }
 
 /* Item index of run `bk` at container level `cid`: the run's own cont_item when it

@@ -455,7 +455,7 @@ static void layout_table(cairo_t *cr, const browser_window *w, rc_layout *L,
     int sized = (table_w >= 0.0);
     int hit = -1;
     for (unsigned q = 0; q < RC_TABLE_SOLVED_N; ++q)
-        if (L->tbl_solved[q].ok && L->tbl_solved[q].ctx.cid == cid &&
+        if (L->tbl_ok[q] && L->tbl_solved[q].ctx.cid == cid &&
             L->tbl_solved[q].sized == sized && fabs(L->tbl_solved[q].w - content_w) < 0.01 &&
             L->tbl_solved[q].ctx.ncols == ctx.ncols) { hit = (int)q; break; }
     if (hit >= 0) {
@@ -489,7 +489,7 @@ static void layout_table(cairo_t *cr, const browser_window *w, rc_layout *L,
         L->tbl_solved[slot].ctx = ctx;
         L->tbl_solved[slot].w = content_w;
         L->tbl_solved[slot].sized = sized;
-        L->tbl_solved[slot].ok = 1;
+        L->tbl_ok[slot] = 1;
     }
 
     const rc_table_ctx *saved = L->tbl;
@@ -1070,7 +1070,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
     }
     for (size_t j = 0; j < g; ++j) {
         rc_state si;
-        memset(&si, 0, sizeof si);
+        rc_state_reset(&si);
         bt_node *kid = &kids[pos_of[j]];
         double cw = (kid->w < 1.0) ? 1.0 : kid->w;
         if (getenv("FREEDOM_MEASURE_DEBUG") != NULL)
@@ -1134,6 +1134,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
              * own flow -- nested containers in it included -- so the item's text
              * wraps beside it: the same band the top level builds (spec/float.md). */
             const rd_block *fk = rd_at(doc, k);
+            rc_clear_before(L, &si, th, doc, fk, rb);
             int seg_cont;
             size_t seg_end = item_segment_end(doc, k, gstart[j + 1], cid, &seg_cont);
             /* Inside a nested container (which does not itself live in the float) the float
@@ -1145,7 +1146,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 while (mj < gstart[j + 1]) {
                     const rd_block *bj = rd_at(doc, mj);
                     if (block_leaves_flow(doc, bj)) { ++mj; continue; }
-                    if (bj->float_id < 0) break;
+                    if (bj->float_id < 0 || bj->clear_before != 0) break;
                     if (bj->float_clear != 0 && bj->float_id != fk->float_id) break;
                     ++mj;
                 }
@@ -1289,11 +1290,24 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                  * second time, at item size, on top of itself. */
                 leave_inline_box(L, &si, doc, bk->block_id);
                 int stop_at = (rb >= 0) ? rb : nested_stop(s, doc, bk->block_id, item_cbox);
+                /* An inline atom that opens the line opens it in the reconcile: the gap above the
+                 * line is settled first, as in the main flow (the button under a form's last field). */
+                int atom_first = (m > gstart[j] && si.ibx_open == 0 && atom_opens_line(doc, m));
+                double atom_mb = 0.0;
+                if (atom_first) {
+                    double amt = 0.0;
+                    while (si.box_depth > 0 &&
+                           !box_path_has(doc, bk->block_id, si.box_stack[si.box_depth - 1].block_id))
+                        close_top_box(L, &si, th);
+                    if (!own_block) block_margins(th, bk, inner_w, &amt, &atom_mb);
+                    si.pending_gap = bf_collapse(si.prev_bottom, amt);
+                }
                 reconcile_nested_run(cr, w, L, &si, th, doc, inner_w, m, seg_end, stop_at);
+                if (atom_first) si.prev_bottom = atom_mb;
                 /* After the reconcile, as in the main flow: a box that ended above ends above this
                  * block's margin, and one that just opened collapses it through its edge. */
                 if ((bk->block_break || m == gstart[j]) && !(bk->br_line & PV_BR_CONT)
-                    && !own_block) {
+                    && !own_block && !atom_first) {
                     double bmt, bmb;
                     block_margins(th, bk, inner_w, &bmt, &bmb);
                     si.pending_gap = collapse_into_parent(L, &si, bmt) ? 0.0 : bf_collapse(si.prev_bottom, bmt);
@@ -1331,6 +1345,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
         /* The last block's bottom margin stays inside the item (its own
          * formatting context). */
         if (si.prev_bottom > 0.0) si.cur_top += si.prev_bottom;
+        rc_float_clear(&si);   /* and so do its floats (CSS 2.1 10.6.7) */
         if (rbd != NULL) clamp_lines(L, &si, sr, sb, rbd->line_clamp, inner_w);
         item_oof_start[j] = so;
         item_oof_count[j] = L->noof_log - so;
@@ -1424,8 +1439,13 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
         if (bt_layout(&root, content_w) != BT_OK) return;
         if (tbl_chunk && L->tbl->fill_h > root.h) {
             double ky[BT_MAX_CHILDREN], kh[BT_MAX_CHILDREN], ny[BT_MAX_CHILDREN], nh[BT_MAX_CHILDREN];
-            for (size_t j = 0; j < g; ++j) { ky[j] = ny[j] = kids[j].y; kh[j] = nh[j] = kids[j].h; }
-            root.h = tl_fill_rows(ky, kh, g, root.has_row_gap ? root.row_gap : root.gap, root.h,
+            unsigned char fixed[BT_MAX_CHILDREN];
+            for (size_t j = 0; j < g; ++j) {
+                const pv_box_def *cb = (item_box[j] >= 0) ? rd_box_at(doc, (size_t)item_box[j]) : NULL;
+                fixed[pos_of[j]] = cb != NULL && cb->box_h > 0;
+                ky[j] = ny[j] = kids[j].y; kh[j] = nh[j] = kids[j].h;
+            }
+            root.h = tl_fill_rows(ky, kh, fixed, g, root.has_row_gap ? root.row_gap : root.gap, root.h,
                                   L->tbl->fill_h, ny, nh);
             for (size_t j = 0; j < g; ++j) { kids[j].y = ny[j]; kids[j].h = nh[j]; }
         }
@@ -1627,8 +1647,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                         held = fit_container(L, item_seg_cont[j], bx->h - item_vedge[j], 1) + item_vedge[j];
                 }
                 if (iscroll_container(def) && held > bx->h + 0.5) bx->scroll_max = held - bx->h;
-                bx->hidden = (def->visibility == CSS_VIS_HIDDEN ||
-                              def->visibility == CSS_VIS_COLLAPSE);
+                bx->hidden = bt_box_hidden(doc->boxes, rd_box_count(doc), (size_t)item_box[j]);
             }
         }
         if (inner_grow > 0.0) (void)grow_container(L, item_seg_cont[j], inner_grow, 0);

@@ -474,6 +474,26 @@ static void test_query_selector_all_is_linear_on_wide_flat_documents(void **stat
 
 /* :scope (Selectors 4 8.4): the query's root element for el.querySelectorAll / matches / closest,
  * :root for a document query. jQuery's .find('> .x') rides on it (MediaWiki's collapsibles). */
+/* A list longer than any fixed table still finds what its last selector names. */
+static void test_query_selector_long_list(void **state) {
+    (void)state;
+    static const char html[] = "<html><body><button id=go class=btn>x</button></body></html>";
+    hp_document *doc = NULL;
+    dom_index *idx = NULL;
+    assert_int_equal(hp_parse(html, sizeof html - 1, NULL, &doc), HP_OK);
+    assert_int_equal(dom_build(doc, &idx), DOM_OK);
+    char q[1024];
+    size_t n = 0;
+    for (int i = 0; i < 60; ++i) n += (size_t)snprintf(q + n, sizeof q - n, "x%d,", i);
+    (void)snprintf(q + n, sizeof q - n, "button#go.btn");
+    dom_node_id go = dom_query_selector(idx, DOM_NODE_NONE, "#go");
+    assert_int_equal(dom_query_selector(idx, DOM_NODE_NONE, q), go);
+    assert_int_equal(dom_matches(idx, go, q), 1);
+    assert_int_equal(dom_closest(idx, go, q), go);
+    dom_free(idx);
+    hp_document_free(doc);
+}
+
 static void test_query_selector_scope(void **state) {
     (void)state;
     static const char html[] =
@@ -1062,6 +1082,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_move_children, setup_doc, teardown_doc),
         cmocka_unit_test_setup_teardown(test_char_nodes, setup_doc, teardown_doc),
         cmocka_unit_test_setup_teardown(test_mutation_count, setup_doc, teardown_doc),
+        cmocka_unit_test(test_query_selector_long_list),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

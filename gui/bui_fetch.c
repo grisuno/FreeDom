@@ -51,6 +51,12 @@ static int fetch_job_cancelled(void *ctx) {
     return nt_cancelled(j->nav);
 }
 
+/* Transfer thread: what the loading bar and the status line say (spec/load_status.md). */
+static void fetch_job_phase(void *ctx, sf_xfer_phase phase, int64_t now, int64_t total) {
+    static const lds_phase as[] = { [SF_XFER_CONNECT] = LDS_CONNECT, [SF_XFER_WAIT] = LDS_WAIT, [SF_XFER_BODY] = LDS_RECEIVE };
+    nt_set_progress(((const fetch_job *)ctx)->nav, (int)as[phase], now, total);
+}
+
 /* Worker body: runs the (blocking) policy-enforcing fetch, then posts the job pointer
  * back to the event loop. Pure with respect to the window: it reads/writes only the
  * job and writes one pointer to the pipe. */
@@ -75,6 +81,8 @@ static void *fetch_thread(void *arg) {
     cfg.accept_language = j->accept_language;
     cfg.cancel_cb = fetch_job_cancelled;
     cfg.cancel_ctx = j;
+    cfg.phase_cb = fetch_job_phase;
+    cfg.phase_ctx = j;
 
     sf_response resp;
     memset(&resp, 0, sizeof resp);
@@ -187,7 +195,7 @@ void nav_supersede(browser_window *w) {
  * nonzero on success. On failure nothing is launched and the caller shows an error. */
 static int launch(browser_window *w, const char *url, const sf_config *cfg,
                         int allowlisted, int is_post, const void *body, size_t body_len,
-                        const char *content_type, int save) {
+                        const char *content_type, int save, nt_token **addon) {
     if (w->fetch_pipe[1] < 0) return 0;
     fetch_job *j = (fetch_job *)calloc(1, sizeof *j);
     if (j == NULL) return 0;
@@ -200,6 +208,7 @@ static int launch(browser_window *w, const char *url, const sf_config *cfg,
     }
     j->nav = save ? nt_new() : nt_ref(w->nav);
     j->save = save;
+    j->addon = addon != NULL;
     if (j->nav == NULL) { fetch_job_free(j); return 0; }
     j->tab = w->live.uid;
     j->wx = w->webext;
@@ -244,18 +253,21 @@ static int launch(browser_window *w, const char *url, const sf_config *cfg,
     }
 
     pthread_t th;
+    nt_token *ref = addon != NULL ? nt_ref(j->nav) : NULL;     /* j is the thread's once it runs */
     if (pthread_create(&th, NULL, fetch_thread, j) != 0) {
+        nt_unref(&ref);
         fetch_job_free(j);
         return 0;
     }
     pthread_detach(th);
+    if (addon != NULL) *addon = ref;
     return 1;
 }
 
 int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,
                         int allowlisted, int is_post, const void *body, size_t body_len,
                         const char *content_type) {
-    return launch(w, url, cfg, allowlisted, is_post, body, body_len, content_type, 0);
+    return launch(w, url, cfg, allowlisted, is_post, body, body_len, content_type, 0, NULL);
 }
 
 void save_url_as(browser_window *w, const char *url) {
@@ -263,11 +275,23 @@ void save_url_as(browser_window *w, const char *url) {
     fetch_prep pr;
     nav_cause was = w->nav_why;
     w->nav_why = NAV_LINK;          /* this page is where it was asked from: net_guard, Referer */
-    int ok = prepare_fetch(w, url, &cfg, &pr) && launch(w, url, &cfg, pr.allowlisted, 0, NULL, 0, NULL, 1);
+    int ok = prepare_fetch(w, url, &cfg, &pr) && launch(w, url, &cfg, pr.allowlisted, 0, NULL, 0, NULL, 1, NULL);
     w->nav_why = was;
     browser_set_status(&w->bs, ok ? "Downloading..." : pr.err[0] != '\0' ? pr.err : "Could not start the download.", now_ms());
     redraw(w);
 }
+
+nt_token *addon_launch(browser_window *w, const char *url) {
+    sf_config cfg;
+    fetch_prep pr;
+    nt_token *t = NULL;
+    nav_cause was = w->nav_why;
+    w->nav_why = NAV_LINK;
+    if (prepare_fetch(w, url, &cfg, &pr)) (void)launch(w, url, &cfg, pr.allowlisted, 0, NULL, 0, NULL, 1, &t);
+    w->nav_why = was;
+    return t;
+}
+
 void memo_surface_free(void *v) { cairo_surface_destroy((cairo_surface_t *)v); }
 static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_fn img_fetch,
                                           void *fetch_ctx, const char *href,
@@ -634,19 +658,6 @@ void gui_seed_extensions(browser_window *w, tab *t, const char *url, int popup) 
     free(b);
 }
 
-/* Seeds document.cookie for the next load from the ephemeral network jar (trusted host
- * only); reset to none otherwise so a persistent worker never leaks stale cookies. */
-void seed_session_cookies(tab *t, int trusted, const char *url) {
-    if (trusted && url != NULL && url[0] != '\0') {
-        char ckhdr[4096];
-        if (sf_cookie_header_for(url, ckhdr, sizeof ckhdr) > 0) {
-            tab_set_cookies(t, ckhdr);
-            return;
-        }
-    }
-    tab_set_cookies(t, NULL);
-}
-
 /* The page origin ("https://host[:port]") localStorage is keyed by, or 0 when the
  * page has none (a local file never reaches the store: it is never trusted). */
 static int page_origin(const char *url, char *out, size_t outsz) {
@@ -683,23 +694,6 @@ void collect_local_storage(browser_window *w, const tab_page *page) {
         (void)wst_replace(w->web_store, origin, page->storage, page->storage_len);
 }
 
-/* Folds a page's document.cookie jar ("a=1; b=2") back into the ephemeral network jar
- * one pair at a time, so JS-set session cookies reach the next request. */
-static void foldback_session_cookies(const char *url, const char *jar) {
-    if (url == NULL || jar == NULL) return;
-    for (const char *p = jar; *p != '\0'; ) {
-        while (*p == ' ' || *p == ';') ++p;
-        const char *end = p;
-        while (*end != '\0' && *end != ';') ++end;
-        size_t plen = (size_t)(end - p);
-        if (plen > 0 && plen < 700) {
-            char pair[768];
-            memcpy(pair, p, plen); pair[plen] = '\0';
-            sf_cookie_put(url, pair);
-        }
-        p = end;
-    }
-}
 static void live_close(page_live *l) {
     wh_close_all(l->ws_hub);
     fh_free(l->frames);
@@ -824,7 +818,7 @@ static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const c
     tab_set_identity(t, w->prefs.identity);
     tab_set_css_allowed(t, g->wc.css);
     gui_seed_extensions(w, t, w->cur_top, 0);
-    seed_session_cookies(t, g->wc.cookies, w->cur_top);
+    tab_set_cookie_jar(t, g->wc.cookies ? sf_document_cookie : NULL);
     seed_local_storage(w, t, g->wc.cookies);
     tab_set_media_decoder(t, mf_decode_media);   /* drawImage(video) (spec/media_frames.md) */
     g->mse = mse_for_tab(t);
@@ -981,10 +975,6 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
     memset(&g->l.page, 0, sizeof g->l.page);
     start_fonts(w, g);
 
-    /* Fold JS-set session cookies back into the ephemeral network jar before any
-     * JS-driven navigation, so a consent/redirect hop carries them (trusted host only). */
-    if (wc.net && page.set_cookies != NULL)
-        foldback_session_cookies(w->cur_top, page.set_cookies);
 
     /* JS-requested navigation (location.href=/assign/replace). page.nav_url is already
      * resolved AND policy-gated by the trusted parent; we never render the transient
@@ -1137,6 +1127,7 @@ int load_launch(browser_window *w, fetch_job *j) {
     lj->load = g;
     g->l.cancelled = fetch_job_cancelled;
     g->l.cancel_ctx = lj;
+    nt_set_progress(lj->nav, LDS_RENDER, 0, 0);
     if (!lj->rerender) {              /* a re-render has the page on screen already */
         g->l.preview = post_preview;
         g->l.preview_ctx = lj;

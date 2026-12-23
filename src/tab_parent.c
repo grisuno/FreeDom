@@ -185,6 +185,24 @@ static int tab_serve_mse(tab *t, int net_granted) {
     return mw_write_rep(fd_write_io, &t->req_fd, &rep);
 }
 
+/* TAG_COOKIE: document.cookie of the page THIS side loaded, never of a URL the worker names, on a
+ * load the parent granted network to; anything else reads "". */
+static int tab_serve_cookie(tab *t, int net_granted) {
+    uint8_t has = 0;
+    size_t n = 0;
+    if (tab_read_full(t->resp_fd, &has, 1) != 0 || tab_read_full(t->resp_fd, &n, sizeof n) != 0 || n > CK_MAX_LINE) return -1;
+    char *set = (char *)malloc(n + 1);
+    if (set == NULL || (n != 0 && tab_read_full(t->resp_fd, set, n) != 0)) { free(set); return -1; }
+    set[n] = '\0';
+    char *s = net_granted && t->cookie != NULL && t->page_url != NULL ? t->cookie(t->page_url, has ? set : NULL) : NULL;
+    free(set);
+    size_t sl = s != NULL ? strlen(s) : 0;
+    if (sl > TAB_MAX_COOKIES) sl = 0;
+    int rc = tab_write_full(t->req_fd, &sl, sizeof sl) == 0 && (sl == 0 || tab_write_full(t->req_fd, s, sl) == 0) ? 0 : -1;
+    free(s);
+    return rc;
+}
+
 static int tab_take_preview(tab *t) {
     char *title = NULL;
     size_t tl = 0;
@@ -207,6 +225,7 @@ static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted) 
     if (tag == TAG_PREVIEW)      return tab_take_preview(t) == 0 ? 1 : -1;
     if (tag == TAG_MEDIA)        return tab_serve_media(t, net_granted) == 0 ? 1 : -1;
     if (tag == TAG_MSE)          return tab_serve_mse(t, net_granted) == 0 ? 1 : -1;
+    if (tag == TAG_COOKIE)       return tab_serve_cookie(t, net_granted) == 0 ? 1 : -1;
     if (tag == TAG_GL)           return tab_serve_gl(t, net_granted) == 0 ? 1 : -1;
     return 0;
 }
@@ -389,7 +408,7 @@ static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout) {
         d[len] = '\0';
         bytes += len;
         int ext_ok = kind == TAB_WS_EXT_MSG && id >= 0 && id < 64 && (((t->ext_mask | t->ext_injected) >> id) & 1u);
-        if (!ext_ok && (((kind < TAB_WS_OPEN || kind > TAB_WS_FORM_POST) && kind != TAB_WS_CLIPBOARD) || !t->last_net_granted)) {
+        if (!ext_ok && (((kind < TAB_WS_OPEN || kind > TAB_WS_FORM_POST) && kind != TAB_WS_CLIPBOARD && kind != TAB_WS_ADDONS) || !t->last_net_granted)) {
             free(d);
             continue;
         }
@@ -528,10 +547,10 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     t->lazy_ok = 0;
 
     /* OP_LOAD framing: [op][run_js:1][net:1][reader:1][dark:1][css:1][frame:1][vpw:4][url_len][url]
-     * [ck_len][cookies][st_len][storage][id_len][identity][fn_len][frame names][ext_len][ext bundle][len][html] (the flags, viewport width, URL and cookie seed
+     * [st_len][storage][id_len][identity][fn_len][frame names][ext_len][ext bundle][len][html] (the flags, viewport width and URL
      * precede the payload so the html stays zero-copy). net grants XHR/fetch and is only
      * meaningful with JS on; css grants GET-only external stylesheet fetches (Hito 27);
-     * vpw is the @media render width; cookies seed document.cookie for a trusted host. */
+     * vpw is the @media render width. */
     uint8_t op = OP_LOAD, jflag = run_js ? (uint8_t)(t->preview != NULL ? 3 : 1) : 0,   /* bit 1: preview */
             nflag = (run_js && t->net_allowed) ? (uint8_t)(1u | (t->webgl ? TAB_NET_WEBGL_BIT : 0u)
                                                         | (t->live_frames ? TAB_NET_FRAMES_BIT : 0u)) : 0,
@@ -540,8 +559,6 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
             fflag = (uint8_t)(((nflag && t->frame_id > 0 && t->frame_id <= 15) ? t->frame_id : 0)
                               | ((nflag && t->has_opener) ? TAB_FRAME_OPENER_BIT : 0));
     int32_t vpw = (int32_t)t->viewport_w;
-    const char *ck = (nflag && t->cookies_in != NULL) ? t->cookies_in : "";
-    size_t cklen = strlen(ck);
     /* localStorage seed: a trusted load only (the worker also re-checks net). */
     size_t stlen = (nflag && t->storage_in != NULL) ? t->storage_in_len : 0;
     size_t idlen = strlen(t->identity);
@@ -556,8 +573,6 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
      || tab_write_full(t->req_fd, &vpw, sizeof vpw) != 0
      || tab_write_full(t->req_fd, &ulen, sizeof ulen) != 0
      || (ulen != 0 && tab_write_full(t->req_fd, page_url, ulen) != 0)
-     || tab_write_full(t->req_fd, &cklen, sizeof cklen) != 0
-     || (cklen != 0 && tab_write_full(t->req_fd, ck, cklen) != 0)
      || tab_write_full(t->req_fd, &stlen, sizeof stlen) != 0
      || (stlen != 0 && tab_write_full(t->req_fd, t->storage_in, stlen) != 0)
      || tab_write_full(t->req_fd, &idlen, sizeof idlen) != 0
@@ -673,21 +688,10 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
         fb_buffer_free(&console);
         return io_failure(t);
     }
-    /* The page's document.cookie jar after the scripts ran (empty for an untrusted
-     * host). The caller folds it back into the ephemeral network jar. */
-    char *set_cookies = NULL;
-    size_t sclen = 0;
-    if (read_field(t->resp_fd, &set_cookies, &sclen) != 0) {
-        free(title); free(text); free(navreq); pv_free(view);
-        hist_ops_free(hist, nhist); ws_ops_free(wsops, nws); free(stor);
-        fb_buffer_free(&console);
-        return io_failure(t);
-    }
-    if (set_cookies != NULL && set_cookies[0] == '\0') { free(set_cookies); set_cookies = NULL; }
     if (read_scroll(t, out) != TAB_OK) {
         free(title); free(text); free(navreq); pv_free(view);
         hist_ops_free(hist, nhist); ws_ops_free(wsops, nws); free(stor);
-        fb_buffer_free(&console); free(set_cookies);
+        fb_buffer_free(&console);
         return TAB_ERR_IO;
     }
 
@@ -701,7 +705,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     if (nav_oom) {
         free(title); free(text); pv_free(view);
         hist_ops_free(hist, nhist); ws_ops_free(wsops, nws); free(stor);
-        fb_buffer_free(&console); free(set_cookies);
+        fb_buffer_free(&console);
         free(out->scroll_handles); out->scroll_handles = NULL;
         memset(&out->scroll, 0, sizeof out->scroll);
         return TAB_ERR_OOM;
@@ -715,7 +719,6 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     out->nav_replace = (nav_url != NULL || nav_frag != NULL) ? (nav_replace ? 1 : 0) : 0;
     out->console = console; /* ownership moves to the caller (tab_page_free) */
     out->next_timer_ms = (next_ms >= 0) ? (int)next_ms : -1;
-    out->set_cookies = set_cookies; /* ownership moves to the caller */
     out->hist = hist; out->nhist = nhist; out->hist_go = hist_go;
     out->ws = wsops; out->nws = nws;
     out->storage = stor; out->storage_len = stor_len;
@@ -1181,7 +1184,6 @@ void tab_close(tab *t) {
     gpu_client_free(t->gpu);
     free(t->gpu_exe);
     free(t->frame_names);
-    free(t->cookies_in);
     free(t->page_url);
     free(t->storage_in);
     free(t->ext_in);
@@ -1205,7 +1207,6 @@ void tab_page_free(tab_page *p) {
     pv_free(p->view);
     free(p->nav_url);
     free(p->nav_fragment);
-    free(p->set_cookies);
     hist_ops_free(p->hist, p->nhist);
     p->hist = NULL;
     p->nhist = 0;
@@ -1228,7 +1229,6 @@ void tab_page_free(tab_page *p) {
     p->nav_url = NULL;
     p->nav_fragment = NULL;
     p->nav_replace = 0;
-    p->set_cookies = NULL;
     p->nav_replace = 0;
     p->title_len = 0;
     p->text_len = 0;

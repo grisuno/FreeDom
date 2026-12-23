@@ -10,13 +10,17 @@ static double tl_width(double v) {
     return (v > TL_WIDTH_MAX) ? TL_WIDTH_MAX : v;
 }
 
-/* Adds `extra` to w[c0..c1), in proportion to weight[] (equally when the weights sum to 0). */
+/* Weights that sum to less than this px carry no proportion: a denormal one loses it to rounding,
+ * and the columns then added up to more than the table. */
+#define TL_WEIGHT_MIN 1e-9
+
+/* Adds `extra` to w[c0..c1), in proportion to weight[] (equally when the weights sum to nothing). */
 static void tl_spread(double *w, const double *weight, size_t c0, size_t c1, double extra) {
     double base = 0.0;
     for (size_t c = c0; c < c1; ++c) base += weight[c];
     double each = extra / (double)(c1 - c0);
     for (size_t c = c0; c < c1; ++c)
-        w[c] += (base > 0.0) ? extra * weight[c] / base : each;
+        w[c] += (base > TL_WEIGHT_MIN) ? extra * weight[c] / base : each;
 }
 
 /* Min-content and max-content width of every column (CSS 2.1 17.5.2.2 steps 1-3). */
@@ -67,6 +71,11 @@ static void tl_measure(const tl_cell *cells, size_t n, size_t ncols, double gap,
                 have_min += minw[c]; have_max += maxw[c];
                 weight[c] = maxw[c];
             }
+            /* A percentage column has said what part of the table it takes: it absorbs the span's
+             * surplus in that proportion, and the plain ones beside it keep their content. */
+            int shares = 0;
+            for (size_t c = c0; c < c1; ++c) shares += pct[c];
+            if (shares > 0) for (size_t c = c0; c < c1; ++c) weight[c] = (double)pct[c];
             if (mn > have_min) tl_spread(minw, weight, c0, c1, mn - have_min);
             if (mx > have_max) tl_spread(maxw, weight, c0, c1, mx - have_max);
             for (size_t c = c0; c < c1; ++c)
@@ -246,26 +255,52 @@ double tl_columns_fixed(const tl_cell *cells, size_t n, size_t ncols, double gap
     return gaps + ((used > room) ? used : room);
 }
 
-/* Distinct row tops above p (strictly), out of the n cells. Two tops closer than half a pixel are one row. */
-static size_t tl_tops_above(const double *y, size_t n, double p) {
-    size_t c = 0;
-    for (size_t i = 0; i < n; ++i) {
-        if (!(y[i] < p - 0.5)) continue;
-        size_t k = 0;
-        while (k < i && !(y[k] < p - 0.5 && fabs(y[k] - y[i]) <= 0.5)) ++k;
-        if (k == i) ++c;
+/* Whether cell i is the first of the n whose top is its row's (tops closer than half a pixel are one row). */
+static int tl_row_head(const double *y, size_t i) {
+    for (size_t k = 0; k < i; ++k)
+        if (fabs(y[k] - y[i]) <= 0.5) return 0;
+    return 1;
+}
+
+typedef struct {
+    const double *y, *h;
+    const unsigned char *fixed;
+    size_t n;
+    double gap, used_h;
+    int all;      /* every row takes a share: none is free of a declared height */
+    int evenly;   /* the rows that take one are empty */
+} tl_fill;
+
+/* The height of the row whose head is cell i, and whether a cell of it declares one. */
+static double tl_row_height(const tl_fill *f, size_t i, int *fixed) {
+    double end = f->used_h + f->gap;
+    for (size_t k = 0; k < f->n; ++k)
+        if (f->y[k] > f->y[i] + 0.5 && f->y[k] < end) end = f->y[k];
+    double tall = end - f->gap - f->y[i];
+    *fixed = 0;
+    for (size_t k = 0; f->fixed != NULL && k < f->n && !*fixed; ++k)
+        *fixed = f->fixed[k] && fabs(f->y[k] - f->y[i]) <= 0.5 && f->y[k] + f->h[k] <= end + 0.5;
+    return (tall > 0.0) ? tall : 0.0;
+}
+
+/* The weight of the rows above p that take a share, the one p falls in counted up to p. `own` is the
+ * top of a row counted whole whatever p says (-1: none): an empty cell still covers its row. */
+static double tl_weight_above(const tl_fill *f, double p, double own) {
+    double sum = 0.0;
+    for (size_t i = 0; i < f->n; ++i) {
+        int whole = fabs(f->y[i] - own) <= 0.5;
+        if ((!(f->y[i] < p - 0.5) && !whole) || !tl_row_head(f->y, i)) continue;
+        int fixed;
+        double tall = tl_row_height(f, i, &fixed);
+        if (fixed && !f->all) continue;
+        double part = (whole || tall <= 0.0) ? 1.0 : fmin((p - f->y[i]) / tall, 1.0);
+        sum += part * (f->evenly ? 1.0 : tall);
     }
-    return c;
+    return sum;
 }
 
-/* Where an edge at p lands: rows above it (tops strictly over p) grew, the gaps after them did not. */
-static double tl_moved(double p, size_t gaps, size_t above, size_t rows, double gap, double tall, double extra) {
-    double share = (tall > 0.0) ? (p - gap * (double)gaps) / tall : (double)above / (double)rows;
-    return p + extra * fmin(fmax(share, 0.0), 1.0);
-}
-
-double tl_fill_rows(const double *y, const double *h, size_t n, double gap, double used_h, double fill_h,
-                    double *out_y, double *out_h) {
+double tl_fill_rows(const double *y, const double *h, const unsigned char *fixed, size_t n, double gap,
+                    double used_h, double fill_h, double *out_y, double *out_h) {
     if (y == NULL || h == NULL || out_y == NULL || out_h == NULL || n == 0 || !isfinite(used_h) ||
         !isfinite(fill_h) || used_h < 0.0 || fill_h <= used_h || fill_h > TL_WIDTH_MAX)
         return used_h;
@@ -273,16 +308,21 @@ double tl_fill_rows(const double *y, const double *h, size_t n, double gap, doub
         if (!isfinite(y[i]) || !isfinite(h[i]) || y[i] < 0.0 || h[i] < 0.0 || y[i] + h[i] > TL_WIDTH_MAX)
             return used_h;
     if (!isfinite(gap) || gap < 0.0) gap = 0.0;
-    size_t rows = tl_tops_above(y, n, 2.0 * TL_WIDTH_MAX);
-    double tall = used_h - gap * (double)(rows - 1);
+    tl_fill f = { y, h, fixed, n, gap, used_h, 1, 0 };
+    for (size_t i = 0; i < n && f.all; ++i) {
+        int fx;
+        if (!tl_row_head(y, i)) continue;
+        (void)tl_row_height(&f, i, &fx);
+        if (!fx) f.all = 0;
+    }
+    const double past = 4.0 * TL_WIDTH_MAX;                /* below every row */
+    double total = tl_weight_above(&f, past, -1.0);
+    if (total <= 0.0) { f.evenly = 1; total = tl_weight_above(&f, past, -1.0); }
     double extra = fill_h - used_h;
     for (size_t i = 0; i < n; ++i) {
-        /* An edge at a row's top has one gap per row above; a bottom edge has one fewer. */
-        size_t over = tl_tops_above(y, n, y[i]);
-        size_t under = tl_tops_above(y, n, y[i] + h[i]);
-        if (under <= over) under = over + 1;               /* an empty cell still covers its row */
-        double top = tl_moved(y[i], over, over, rows, gap, tall, extra);
-        double bottom = tl_moved(y[i] + h[i], under - 1, under, rows, gap, tall, extra);
+        double top = y[i] + extra * tl_weight_above(&f, y[i], -1.0) / total;
+        double end = y[i] + h[i];
+        double bottom = end + extra * tl_weight_above(&f, end, (h[i] <= 0.5) ? y[i] : -1.0) / total;
         out_y[i] = top;
         out_h[i] = (bottom > top) ? bottom - top : 0.0;
     }

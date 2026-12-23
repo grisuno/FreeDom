@@ -1,6 +1,116 @@
 # Subsystem: include (page 6 of 11)
 Previous: [KB_include_p5.md](KB_include_p5.md)
 
+## include/interp.h
+- Doc: ip_ease: Compute eased t for normalized t ∈ [0,1].
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ip_ease_fn` (struct, line 38)
+  - `ip_keyframe` (struct, line 70)
+  - `ip_anim` (struct, line 101)
+  - `ip_easing` (enum, line 25)
+  - `ip_val_kind` (enum, line 54)
+  - `ip_direction` (enum, line 87)
+  - `ip_fill_mode` (enum, line 94)
+  - `kind` (type_alias, line 37) `typedef struct ip_ease_fn { ip_easing kind;`
+  - `pct` (type_alias, line 69) `typedef struct ip_keyframe { double pct;`
+  - `val_kind` (type_alias, line 100) `typedef struct ip_anim { ip_val_kind val_kind;`
+  - `ip_ease` (function, line 48) `double ip_ease(double t, const ip_ease_fn *fn);`
+  - `ip_lerp` (function, line 60) `double ip_lerp(double a, double b, double t);`
+  - `ip_lerp_color` (function, line 61) `uint32_t ip_lerp_color(uint32_t c1, uint32_t c2, double t);`
+  - `ip_interp` (function, line 62) `double ip_interp(ip_val_kind kind, double a, double b, double t);`
+  - `ip_kf_interp` (function, line 78) `double ip_kf_interp(ip_val_kind val_kind, const ip_keyframe *kf, int n_kf, double pct);`
+  - `ip_anim_init` (function, line 121) `void ip_anim_init(ip_anim *a, ip_val_kind vk, const ip_ease_fn *ease, const ip_keyframe *kf, int n_kf, double...`
+  - `ip_anim_tick` (function, line 128) `int ip_anim_tick(ip_anim *a, double dt_ms);`
+  - `ip_anim_current` (function, line 131) `double ip_anim_current(const ip_anim *a);`
+  - `ip_anim_done` (function, line 134) `int ip_anim_done(const ip_anim *a);`
+  - `FREEDOM_INTERP_H` (macro, line 2) `#define FREEDOM_INTERP_H`
+  - `IP_MAX_KEYFRAMES` (macro, line 68) `#define IP_MAX_KEYFRAMES`
+  - `IP_ITERATION_INFINITE` (macro, line 85) `#define IP_ITERATION_INFINITE`
+- Imported by: `gui/bui_window.h`, `src/css_internal.h`, `src/interp.c`, `tests/test_interp.c`
+
+## include/js_addons.h
+- Doc: js_addons (jam_) -- navigator.mozAddonManager for addons.mozilla.org (spec/ext_prompt.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jam_install` (function, line 14) `int jam_install(js_context *ctx, const char *page_url);`
+  - `FREEDOM_JS_ADDONS_H` (macro, line 3) `#define FREEDOM_JS_ADDONS_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_addons.c`, `src/tab_internal.h`
+
+## include/js_adopt.h
+- Doc: jad_install: document or on a shadow root.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jad_install` (function, line 19) `int jad_install(js_context *ctx);`
+  - `text` (function, line 22) `* composed text (owned, NUL-terminated, possibly empty: *out may be NULL with *len 0);`
+  - `change` (function, line 23) `* change (nothing allocated). Shadow-root sheets come out rewritten to their scope. */ int jad_take(js_context *ctx...`
+  - `FREEDOM_JS_ADOPT_H` (macro, line 9) `#define FREEDOM_JS_ADOPT_H`
+  - `JAD_MAX_BYTES` (macro, line 16) `#define JAD_MAX_BYTES`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_adopt.c`, `src/js_dom.c`, `src/tab_child_css.c`
+
+## include/js_canvas.h
+- Doc: jc_take_dirty: Installs the 2D context for every scripted page; with load_images != 0 (a trusted...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jc_take_dirty` (function, line 23) `int jc_take_dirty(js_context *ctx);`
+  - `jc_canvas_pixels` (function, line 28) `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h);`
+  - `FREEDOM_JS_CANVAS_H` (macro, line 2) `#define FREEDOM_JS_CANVAS_H`
+- Depends on: `include/js_dom.h`
+- Imported by: `src/js_canvas.c`, `src/tab_internal.h`
+
+## include/js_clipboard.h
+- Doc: js_clipboard (jcb_) -- a page puts text on the clipboard (spec/js_clipboard.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jcb_install` (function, line 10) `int jcb_install(js_context *ctx);`
+  - `FREEDOM_JS_CLIPBOARD_H` (macro, line 3) `#define FREEDOM_JS_CLIPBOARD_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_clipboard.c`, `src/tab_internal.h`
+
+## include/js_collection.h
+- Doc: js_collection -- live HTMLCollection objects (spec/js_collection.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jcl_install` (function, line 9) `int jcl_install(js_context *ctx);`
+  - `FREEDOM_JS_COLLECTION_H` (macro, line 3) `#define FREEDOM_JS_COLLECTION_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_collection.c`, `src/js_dom.c`
+
+## include/js_cookie.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `FREEDOM_JS_COOKIE_H` (macro, line 2) `#define FREEDOM_JS_COOKIE_H`
+- Depends on: `include/js_dom.h`
+- Imported by: `src/js_cookie.c`, `src/tab_internal.h`, `tests/test_js_dom.c`
+
+## include/js_crypto.h
+- Doc: js_crypto (jcr_) -- crypto.subtle over webcrypto (spec/webcrypto.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `digest` (function, line 10) `* digest_fn is the native digest(algorithm, data). 0 on success, -1 on failure. */ int jcr_install(JSContext *ctx...`
+  - `FREEDOM_JS_CRYPTO_H` (macro, line 3) `#define FREEDOM_JS_CRYPTO_H`
+- Imported by: `src/js_crypto.c`, `src/js_env.c`
+
+## include/js_cssom.h
+- Doc: js_cssom -- CSSStyleDeclaration objects shaped like Firefox's (spec/js_cssom.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jcso_install` (function, line 14) `int jcso_install(js_context *ctx);`
+  - `FREEDOM_JS_CSSOM_H` (macro, line 3) `#define FREEDOM_JS_CSSOM_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_cssom.c`, `src/js_dom.c`
+
 ## include/js_cssrule.h
 - Doc: jcu_install: js_cssrule -- the CSSOM rule tree behind every sheet script can read...
 - Layer: utility
@@ -20,6 +130,16 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `FREEDOM_JS_DOC_ALL_H` (macro, line 3) `#define FREEDOM_JS_DOC_ALL_H`
 - Depends on: `include/js_sandbox.h`
 - Imported by: `src/js_doc_all.c`, `src/js_dom.c`
+
+## include/js_doc_write.h
+- Doc: jdw_install: js_doc_write -- document.write, writeln, open and close (spec/js_doc_write.md)....
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jdw_install` (function, line 15) `int jdw_install(js_context *jc);`
+  - `FREEDOM_JS_DOC_WRITE_H` (macro, line 2) `#define FREEDOM_JS_DOC_WRITE_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_doc_write.c`, `src/js_dom.c`
 
 ## include/js_dom.h
 - Doc: jd_iframe_track: Tracks iframes already processed by jd_process_iframes, to avoid re-fetching...
@@ -42,18 +162,16 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `preventDefault` (function, line 163) `* preventDefault() was called, 1 if the default (form submission) should proceed. * ctx == NULL or no form found =>...`
   - `jd_fire_submit_from` (function, line 170) `int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from);`
   - `jd_fire_mouse_event` (function, line 193) `int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y...`
-  - `host` (function, line 200) `* for a trusted host (allow.conf AND js.conf);`
-  - `jd_get_cookies` (function, line 211) `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz);`
-  - `out_status` (function, line 219) `* On success returns 0 and sets *out_status (HTTP status, 0 if unknown), *out_body / * *out_body_len (response...`
-  - `jd_process_iframes` (function, line 261) `* BEFORE jd_process_iframes() (so iframes are in the DOM for it to process). * ctx == NULL => JD_ERR_NULL_ARG. */...`
-  - `URLs` (function, line 268) `* video URLs (.m3u8 then .mp4 patterns), and creates <video> elements in the document for * any found. Does NOT...`
-  - `jd_video_from_scripts` (function, line 282) `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts, const size_t *script_lens, size_t...`
-  - `jd_flush_custom_elements` (function, line 293) `void jd_flush_custom_elements(js_context *ctx);`
+  - `out_status` (function, line 204) `* On success returns 0 and sets *out_status (HTTP status, 0 if unknown), *out_body / * *out_body_len (response...`
+  - `jd_process_iframes` (function, line 246) `* BEFORE jd_process_iframes() (so iframes are in the DOM for it to process). * ctx == NULL => JD_ERR_NULL_ARG. */...`
+  - `URLs` (function, line 253) `* video URLs (.m3u8 then .mp4 patterns), and creates <video> elements in the document for * any found. Does NOT...`
+  - `jd_video_from_scripts` (function, line 267) `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts, const size_t *script_lens, size_t...`
+  - `jd_flush_custom_elements` (function, line 278) `void jd_flush_custom_elements(js_context *ctx);`
   - `FREEDOM_JS_DOM_H` (macro, line 2) `#define FREEDOM_JS_DOM_H`
   - `JD_IFRAME_TRACK_MAX` (macro, line 40) `#define JD_IFRAME_TRACK_MAX`
   - `JD_REPL_CSS_MAX` (macro, line 92) `#define JD_REPL_CSS_MAX`
 - Depends on: `include/dom.h`, `include/freebug.h`, `include/js_geom.h`, `include/js_location.h`, `include/js_sandbox.h`, `include/url.h`
-- Imported by: `fuzz/fuzz_js_dom.c`, `include/js_canvas.h`, `include/js_link.h`, `include/js_location.h`, `include/js_media.h`, `include/js_mse.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/js_webgl.h`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_location.c`, `src/js_named.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`
+- Imported by: `fuzz/fuzz_js_dom.c`, `include/js_canvas.h`, `include/js_cookie.h`, `include/js_link.h`, `include/js_location.h`, `include/js_media.h`, `include/js_mse.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/js_webgl.h`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_location.c`, `src/js_named.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`
 
 ## include/js_env.h
 - Layer: infrastructure
@@ -315,6 +433,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `js_set_current_script` (function, line 223) `void js_set_current_script(js_context *ctx, const char *src, const char *type);`
   - `js_world_prepare` (function, line 244) `int js_world_prepare(js_context *ctx);`
   - `js_world_open` (function, line 245) `int js_world_open(js_context *ctx, uint32_t key);`
+  - `js_world_share` (function, line 248) `int js_world_share(js_context *ctx, uint32_t from, uint32_t to, const char *name);`
   - `FREEDOM_JS_SANDBOX_H` (macro, line 2) `#define FREEDOM_JS_SANDBOX_H`
   - `JS_LOC_FILE_MAX` (macro, line 64) `#define JS_LOC_FILE_MAX`
   - `JS_DEFAULT_MAX_SOURCE` (macro, line 66) `#define JS_DEFAULT_MAX_SOURCE`
@@ -329,27 +448,37 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `JS_THROW_SLOTS` (macro, line 190) `#define JS_THROW_SLOTS`
   - `JS_REALM_MAX` (macro, line 231) `#define JS_REALM_MAX`
   - `JS_WORLD_MAX` (macro, line 243) `#define JS_WORLD_MAX`
-  - `JS_REJECT_MAX` (macro, line 250) `#define JS_REJECT_MAX`
-- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_adopt.h`, `include/js_clipboard.h`, `include/js_collection.h`, `include/js_cssom.h`, `include/js_cssrule.h`, `include/js_doc_all.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_event_model.h`, `include/js_event_target.h`, `include/js_ext.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_named.h`, `include/js_native.h`, `include/js_range.h`, `include/js_reflect.h`, `include/js_trusted.h`, `include/js_url.h`, `include/js_webauthn.h`, `src/js_canvas.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_link.c`, `src/js_media.c`, `src/js_mse.c`, `src/js_sandbox.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_js_sandbox.c`
+  - `JS_REJECT_MAX` (macro, line 253) `#define JS_REJECT_MAX`
+- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_addons.h`, `include/js_adopt.h`, `include/js_clipboard.h`, `include/js_collection.h`, `include/js_cssom.h`, `include/js_cssrule.h`, `include/js_doc_all.h`, `include/js_doc_write.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_event_model.h`, `include/js_event_target.h`, `include/js_ext.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_named.h`, `include/js_native.h`, `include/js_range.h`, `include/js_reflect.h`, `include/js_text.h`, `include/js_trusted.h`, `include/js_url.h`, `include/js_webauthn.h`, `src/js_canvas.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_link.c`, `src/js_media.c`, `src/js_mse.c`, `src/js_sandbox.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_js_sandbox.c`
+
+## include/js_text.h
+- Doc: js_text -- the page-visible TextDecoder and TextEncoder classes (spec/text_codec.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jtx_install` (function, line 8) `int jtx_install(js_context *ctx);`
+  - `FREEDOM_JS_TEXT_H` (macro, line 3) `#define FREEDOM_JS_TEXT_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_text.c`
 
 ## include/js_trusted.h
 - Doc: jt_take_opens: Drains the recorded window.open targets as "token\turl\n" lines (token 0 =...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `jt_ws_op` (struct, line 76)
+  - `jt_ws_op` (struct, line 77)
   - `jt_ws_kind` (enum, line 55)
-  - `jt_ws_event_kind` (enum, line 83)
-  - `kind` (type_alias, line 75) `typedef struct jt_ws_op { int kind;`
+  - `jt_ws_event_kind` (enum, line 84)
+  - `kind` (type_alias, line 76) `typedef struct jt_ws_op { int kind;`
   - `null` (function, line 24) `* noopener semantics: it returns null (no cross-window reference, so no same-origin * channel) and only records up...`
   - `scripts` (function, line 42) `* scripts (the first geometry table only exists after them). Trusted page only. */ jd_status...`
   - `jt_take_opens` (function, line 47) `char *jt_take_opens(js_context *ctx);`
-  - `parent` (function, line 105) `* socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);`
-  - `jt_take_ws` (function, line 111) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap);`
-  - `jt_ws_ops_free` (function, line 112) `void jt_ws_ops_free(jt_ws_op *ops, size_t n);`
-  - `jt_ws_event` (function, line 117) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);`
-  - `jt_take_storage` (function, line 129) `int jt_take_storage(js_context *ctx, char **out, size_t *len);`
-  - `realm` (function, line 132) `* runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and...`
+  - `parent` (function, line 107) `* socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);`
+  - `jt_take_ws` (function, line 113) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap);`
+  - `jt_ws_ops_free` (function, line 114) `void jt_ws_ops_free(jt_ws_op *ops, size_t n);`
+  - `jt_ws_event` (function, line 119) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);`
+  - `jt_take_storage` (function, line 131) `int jt_take_storage(js_context *ctx, char **out, size_t *len);`
+  - `realm` (function, line 134) `* runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and...`
   - `FREEDOM_JS_TRUSTED_H` (macro, line 2) `#define FREEDOM_JS_TRUSTED_H`
   - `JT_WS_MAX` (macro, line 51) `#define JT_WS_MAX`
   - `JT_WS_MAX_OPS` (macro, line 52) `#define JT_WS_MAX_OPS`
@@ -366,114 +495,6 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `FREEDOM_JS_URL_H` (macro, line 3) `#define FREEDOM_JS_URL_H`
 - Depends on: `include/js_sandbox.h`
 - Imported by: `src/js_dom.c`, `src/js_url.c`
-
-## include/js_wasm.h
-- Layer: utility
-- Language: h
-- Symbols:
-  - `page` (function, line 12) `* Installed for a trusted page (allow.conf AND js.conf) only, before the page's scripts. */ /* Installs...`
-  - `FREEDOM_JS_WASM_H` (macro, line 2) `#define FREEDOM_JS_WASM_H`
-- Depends on: `include/js_dom.h`
-- Imported by: `src/js_wasm.c`, `src/tab_internal.h`
-
-## include/js_webauthn.h
-- Doc: js_webauthn -- WebAuthn as Firefox on Linux answers with no authenticator (spec/js_webauthn.md).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jwa_install` (function, line 13) `int jwa_install(js_context *ctx);`
-  - `FREEDOM_JS_WEBAUTHN_H` (macro, line 3) `#define FREEDOM_JS_WEBAUTHN_H`
-- Depends on: `include/js_sandbox.h`
-- Imported by: `src/js_webauthn.c`, `src/tab_child.c`, `tests/test_js_dom.c`
-
-## include/js_webgl.h
-- Layer: utility
-- Language: h
-- Symbols:
-  - `FREEDOM_JS_WEBGL_H` (macro, line 2) `#define FREEDOM_JS_WEBGL_H`
-- Depends on: `include/js_dom.h`
-- Imported by: `src/js_webgl.c`, `src/tab_child_js.c`
-
-## include/json_lite.h
-- Doc: jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jsl_doc` (type_alias, line 30) `typedef struct jsl_doc jsl_doc;`
-  - `jsl_parse` (function, line 35) `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);`
-  - `jsl_root` (function, line 38) `int jsl_root(const jsl_doc *d);`
-  - `jsl_str` (function, line 44) `const char *jsl_str(const jsl_doc *d, int node, size_t *len);`
-  - `jsl_num` (function, line 47) `double jsl_num(const jsl_doc *d, int node);`
-  - `jsl_len` (function, line 50) `size_t jsl_len(const jsl_doc *d, int node);`
-  - `jsl_at` (function, line 53) `int jsl_at(const jsl_doc *d, int node, size_t i);`
-  - `jsl_first` (function, line 57) `int jsl_first(const jsl_doc *d, int node);`
-  - `jsl_next` (function, line 58) `int jsl_next(const jsl_doc *d, int child);`
-  - `jsl_key_at` (function, line 61) `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);`
-  - `jsl_key_of` (function, line 65) `const char *jsl_key_of(const jsl_doc *d, int child, size_t *len);`
-  - `jsl_get` (function, line 68) `int jsl_get(const jsl_doc *d, int node, const char *key);`
-  - `jsl_get_str` (function, line 71) `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);`
-  - `expression` (function, line 74) `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...`
-  - `jsl_quote` (function, line 80) `char *jsl_quote(const char *s, size_t n, size_t *len);`
-  - `jsl_free` (function, line 83) `void jsl_free(jsl_doc *d);`
-  - `FREEDOM_JSON_LITE_H` (macro, line 2) `#define FREEDOM_JSON_LITE_H`
-  - `JSL_MAX_TEXT` (macro, line 18) `#define JSL_MAX_TEXT`
-  - `JSL_MAX_NODES` (macro, line 19) `#define JSL_MAX_NODES`
-  - `JSL_MAX_NODES_LARGE` (macro, line 20) `#define JSL_MAX_NODES_LARGE`
-  - `JSL_MAX_DEPTH` (macro, line 21) `#define JSL_MAX_DEPTH`
-  - `JSL_COMMENTS` (macro, line 28) `#define JSL_COMMENTS`
-  - `JSL_LARGE` (macro, line 29) `#define JSL_LARGE`
-- Imported by: `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_json_lite.c`, `fuzz/fuzz_web_request.c`, `include/dnr_redirect.h`, `include/ext_action.h`, `include/ext_menu.h`, `src/dnr.c`, `src/ext_api.c`, `src/ext_inject.c`, `src/ext_install.c`, `src/json_lite.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/web_request.c`, `src/webext.c`, `src/webext_store.c`, `tests/test_json_lite.c`, `tests/test_web_request.c`
-
-## include/lazy_load.h
-- Layer: utility
-- Language: h
-- Symbols:
-  - `FREEDOM_LAZY_LOAD_H` (macro, line 2) `#define FREEDOM_LAZY_LOAD_H`
-- Imported by: `gui/bui_window.h`, `tests/test_ui.c`
-
-## include/line_break.h
-- Doc: soft wrap opportunities inside a word (UAX 14, as Firefox takes them).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `lbk_iter` (struct, line 15)
-  - `lbk_init` (function, line 25) `void lbk_init(lbk_iter *it, const char *s, size_t n, int keep_all);`
-  - `lbk_next` (function, line 29) `size_t lbk_next(lbk_iter *it);`
-  - `lbk_between` (function, line 33) `int lbk_between(const char *a, size_t na, const char *b, size_t nb, int keep_all);`
-  - `lbk_last` (function, line 36) `size_t lbk_last(const char *s, size_t n, int keep_all);`
-  - `lbk_soft_hyphen` (function, line 39) `int lbk_soft_hyphen(const char *s, size_t cut);`
-  - `LINE_BREAK_H` (macro, line 6) `#define LINE_BREAK_H`
-- Imported by: `fuzz/fuzz_line_break.c`, `gui/bui_window.h`, `src/line_break.c`, `tests/test_line_break.c`
-
-## include/link_nav.h
-- Doc: ln_block_reason: Why a reference was blocked, for a precise user-facing notice and for *...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ln_result` (struct, line 62)
-  - `ln_action` (enum, line 40)
-  - `ln_target_kind` (enum, line 46)
-  - `ln_block_reason` (enum, line 54)
-  - `ln_status` (enum, line 70)
-  - `action` (type_alias, line 61) `typedef struct ln_result { ln_action action;`
-  - `dropped` (function, line 36) `* A longer fragment is dropped (stored as "");`
-  - `ln_block_reason_text` (function, line 85) `const char *ln_block_reason_text(ln_block_reason reason);`
-  - `FREEDOM_LINK_NAV_H` (macro, line 2) `#define FREEDOM_LINK_NAV_H`
-  - `LN_MAX_TARGET` (macro, line 33) `#define LN_MAX_TARGET`
-  - `LN_MAX_FRAGMENT` (macro, line 38) `#define LN_MAX_FRAGMENT`
-- Imported by: `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `src/freedom.c`, `src/link_nav.c`, `src/link_preview.c`, `src/page_load.c`, `src/tab_internal.h`, `tests/test_link_nav.c`
-
-## include/link_preview.h
-- Layer: utility
-- Language: h
-- Symbols:
-  - `lp_preview` (struct, line 29)
-  - `lp_kind` (enum, line 23)
-  - `lp_status` (enum, line 36)
-  - `kind` (type_alias, line 28) `typedef struct lp_preview { lp_kind kind;`
-  - `FREEDOM_LINK_PREVIEW_H` (macro, line 2) `#define FREEDOM_LINK_PREVIEW_H`
-  - `LP_TEXT_MAX` (macro, line 21) `#define LP_TEXT_MAX`
-- Imported by: `fuzz/fuzz_link_preview.c`, `gui/browser_ui_internal.h`, `src/link_preview.c`, `tests/test_link_preview.c`
 
 
 Next: [KB_include_p7.md](KB_include_p7.md)

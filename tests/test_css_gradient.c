@@ -95,6 +95,23 @@ static void test_radial_prelude_github_glow(void **state)
     assert_int_equal(r.cy, 553);
 }
 
+/* A centre may lie before the box (`at 90% -8%`): a glow coming from the top edge. */
+static void test_radial_centre_before_the_box(void **state)
+{
+    (void)state;
+    cg_radial r;
+    double cx, cy, rx, ry;
+    assert_int_equal(cg_parse_radial_prelude("1100px 560px at 90% -8%", &r), 1);
+    cg_radial_geometry(&r, 1000.0, 500.0, &cx, &cy, &rx, &ry);
+    assert_true(cx > 899.9 && cx < 900.1 && cy > -40.1 && cy < -39.9);
+    assert_true(rx > 1099.9 && ry < 560.1);
+    assert_int_equal(cg_parse_radial_prelude("circle at -12px -0", &r), 1);
+    cg_radial_geometry(&r, 1000.0, 500.0, &cx, &cy, &rx, &ry);
+    assert_true(cx > -12.1 && cx < -11.9 && cy == 0.0);
+    assert_int_equal(cg_parse_radial_prelude("-10px 20px at center", &r), -1);   /* a radius may not */
+    assert_int_equal(cg_parse_radial_prelude("at --1px", &r), -1);
+}
+
 static void test_radial_prelude_keywords_and_defaults(void **state)
 {
     (void)state;
@@ -234,6 +251,7 @@ int main(void)
         cmocka_unit_test(test_shorthand_broken_drops),
         cmocka_unit_test(test_degree_prelude_edges),
         cmocka_unit_test(test_radial_prelude_github_glow),
+        cmocka_unit_test(test_radial_centre_before_the_box),
         cmocka_unit_test(test_radial_prelude_keywords_and_defaults),
         cmocka_unit_test(test_radial_prelude_px_sizes_and_failures),
         cmocka_unit_test(test_radial_len_resolution),

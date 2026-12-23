@@ -117,7 +117,7 @@ The name of a category ("general"), never NULL, and its title.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`stp_cat_name`](#stp_cat_name) (include/settings_page.h:196).
+> **Inherited:** Documentation from [`stp_cat_name`](#stp_cat_name) (include/settings_page.h:190).
 
 ---
 
@@ -161,7 +161,7 @@ The file behind a list ("allow.conf"), never NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`stp_list_file`](#stp_list_file) (include/settings_page.h:200).
+> **Inherited:** Documentation from [`stp_list_file`](#stp_list_file) (include/settings_page.h:194).
 
 ---
 
@@ -207,7 +207,7 @@ Line height of a font, px.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`stp_line_h`](#stp_line_h) (include/settings_page.h:190).
+> **Inherited:** Documentation from [`stp_line_h`](#stp_line_h) (include/settings_page.h:184).
 
 *Called by:* [`stp_build`](#stp_build)
 
@@ -240,7 +240,7 @@ Breaks at spaces; a word wider than w is cut at a character. 0 only for "".
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`stp_wrap`](#stp_wrap) (include/settings_page.h:187).
+> **Inherited:** Documentation from [`stp_wrap`](#stp_wrap) (include/settings_page.h:181).
 
 *Calls:* [`u8_next`](include.utf8_step.h.md#u8_next)
 
@@ -250,7 +250,7 @@ Breaks at spaces; a word wider than w is cut at a character. 0 only for "".
 
 ### `stp_build`
 
-`function` | [src/settings_page.c:509](../../src/settings_page.c#L509)
+`function` | [src/settings_page.c:486](../../src/settings_page.c#L486)
 
 ```c
 void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out)
@@ -271,7 +271,7 @@ NULL s, m or out: out is empty.
 | `ctx` | `void *` |  |  |
 | `out` | `stp_layout *` |  |  |
 
-> **Inherited:** Documentation from [`stp_build`](#stp_build) (include/settings_page.h:172).
+> **Inherited:** Documentation from [`stp_build`](#stp_build) (include/settings_page.h:166).
 
 *Calls:* [`stp_line_h`](#stp_line_h)
 
@@ -281,7 +281,7 @@ NULL s, m or out: out is empty.
 
 ### `stp_hit`
 
-`function` `const` | [src/settings_page.c:556](../../src/settings_page.c#L556)
+`function` `const` | [src/settings_page.c:533](../../src/settings_page.c#L533)
 
 ```c
 const stp_item *stp_hit(const stp_layout *l, double x, double y)
@@ -301,7 +301,7 @@ The sidebar covers what scrolls under it.
 
 **Returns:** `stp_item *`
 
-> **Inherited:** Documentation from [`stp_hit`](#stp_hit) (include/settings_page.h:176).
+> **Inherited:** Documentation from [`stp_hit`](#stp_hit) (include/settings_page.h:170).
 
 ---
 
@@ -309,7 +309,7 @@ The sidebar covers what scrolls under it.
 
 ### `stp_step`
 
-`function` | [src/settings_page.c:567](../../src/settings_page.c#L567)
+`function` | [src/settings_page.c:544](../../src/settings_page.c#L544)
 
 ```c
 int stp_step(const stp_layout *l, int from, int dir)
@@ -327,7 +327,7 @@ Keyboard focus: the next interactive item after index from in direction dir, wra
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`stp_step`](#stp_step) (include/settings_page.h:180).
+> **Inherited:** Documentation from [`stp_step`](#stp_step) (include/settings_page.h:174).
 
 ---
 
@@ -335,7 +335,7 @@ Keyboard focus: the next interactive item after index from in direction dir, wra
 
 ### `stp_find`
 
-`function` | [src/settings_page.c:578](../../src/settings_page.c#L578)
+`function` | [src/settings_page.c:555](../../src/settings_page.c#L555)
 
 ```c
 int stp_find(const stp_layout *l, stp_act act, int arg)
@@ -353,7 +353,7 @@ The item that does (act, arg), or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`stp_find`](#stp_find) (include/settings_page.h:183).
+> **Inherited:** Documentation from [`stp_find`](#stp_find) (include/settings_page.h:177).
 
 ---
 

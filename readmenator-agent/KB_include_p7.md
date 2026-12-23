@@ -1,8 +1,116 @@
 # Subsystem: include (page 7 of 11)
 Previous: [KB_include_p6.md](KB_include_p6.md)
 
+## include/js_wasm.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `page` (function, line 12) `* Installed for a trusted page (allow.conf AND js.conf) only, before the page's scripts. */ /* Installs...`
+  - `FREEDOM_JS_WASM_H` (macro, line 2) `#define FREEDOM_JS_WASM_H`
+- Depends on: `include/js_dom.h`
+- Imported by: `src/js_wasm.c`, `src/tab_internal.h`
+
+## include/js_webauthn.h
+- Doc: js_webauthn -- WebAuthn as Firefox on Linux answers with no authenticator (spec/js_webauthn.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jwa_install` (function, line 13) `int jwa_install(js_context *ctx);`
+  - `FREEDOM_JS_WEBAUTHN_H` (macro, line 3) `#define FREEDOM_JS_WEBAUTHN_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_webauthn.c`, `src/tab_child.c`, `tests/test_js_dom.c`
+
+## include/js_webgl.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `FREEDOM_JS_WEBGL_H` (macro, line 2) `#define FREEDOM_JS_WEBGL_H`
+- Depends on: `include/js_dom.h`
+- Imported by: `src/js_webgl.c`, `src/tab_child_js.c`
+
+## include/json_lite.h
+- Doc: jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jsl_doc` (type_alias, line 30) `typedef struct jsl_doc jsl_doc;`
+  - `jsl_parse` (function, line 35) `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);`
+  - `jsl_root` (function, line 38) `int jsl_root(const jsl_doc *d);`
+  - `jsl_str` (function, line 44) `const char *jsl_str(const jsl_doc *d, int node, size_t *len);`
+  - `jsl_num` (function, line 47) `double jsl_num(const jsl_doc *d, int node);`
+  - `jsl_len` (function, line 50) `size_t jsl_len(const jsl_doc *d, int node);`
+  - `jsl_at` (function, line 53) `int jsl_at(const jsl_doc *d, int node, size_t i);`
+  - `jsl_first` (function, line 57) `int jsl_first(const jsl_doc *d, int node);`
+  - `jsl_next` (function, line 58) `int jsl_next(const jsl_doc *d, int child);`
+  - `jsl_key_at` (function, line 61) `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);`
+  - `jsl_key_of` (function, line 65) `const char *jsl_key_of(const jsl_doc *d, int child, size_t *len);`
+  - `jsl_get` (function, line 68) `int jsl_get(const jsl_doc *d, int node, const char *key);`
+  - `jsl_get_str` (function, line 71) `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);`
+  - `expression` (function, line 74) `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...`
+  - `jsl_quote` (function, line 80) `char *jsl_quote(const char *s, size_t n, size_t *len);`
+  - `jsl_free` (function, line 83) `void jsl_free(jsl_doc *d);`
+  - `FREEDOM_JSON_LITE_H` (macro, line 2) `#define FREEDOM_JSON_LITE_H`
+  - `JSL_MAX_TEXT` (macro, line 18) `#define JSL_MAX_TEXT`
+  - `JSL_MAX_NODES` (macro, line 19) `#define JSL_MAX_NODES`
+  - `JSL_MAX_NODES_LARGE` (macro, line 20) `#define JSL_MAX_NODES_LARGE`
+  - `JSL_MAX_DEPTH` (macro, line 21) `#define JSL_MAX_DEPTH`
+  - `JSL_COMMENTS` (macro, line 28) `#define JSL_COMMENTS`
+  - `JSL_LARGE` (macro, line 29) `#define JSL_LARGE`
+- Imported by: `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_json_lite.c`, `fuzz/fuzz_web_request.c`, `include/dnr_redirect.h`, `include/ext_action.h`, `include/ext_menu.h`, `src/dnr.c`, `src/ext_api.c`, `src/ext_inject.c`, `src/ext_install.c`, `src/json_lite.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/web_request.c`, `src/webext.c`, `src/webext_store.c`, `tests/test_json_lite.c`, `tests/test_web_request.c`
+
+## include/lazy_load.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `FREEDOM_LAZY_LOAD_H` (macro, line 2) `#define FREEDOM_LAZY_LOAD_H`
+- Imported by: `gui/bui_window.h`, `tests/test_ui.c`
+
+## include/line_break.h
+- Doc: soft wrap opportunities inside a word (UAX 14, as Firefox takes them).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `lbk_iter` (struct, line 15)
+  - `lbk_init` (function, line 25) `void lbk_init(lbk_iter *it, const char *s, size_t n, int keep_all);`
+  - `lbk_next` (function, line 29) `size_t lbk_next(lbk_iter *it);`
+  - `lbk_between` (function, line 33) `int lbk_between(const char *a, size_t na, const char *b, size_t nb, int keep_all);`
+  - `lbk_last` (function, line 36) `size_t lbk_last(const char *s, size_t n, int keep_all);`
+  - `lbk_soft_hyphen` (function, line 39) `int lbk_soft_hyphen(const char *s, size_t cut);`
+  - `LINE_BREAK_H` (macro, line 6) `#define LINE_BREAK_H`
+- Imported by: `fuzz/fuzz_line_break.c`, `gui/bui_window.h`, `src/line_break.c`, `tests/test_line_break.c`
+
+## include/link_nav.h
+- Doc: ln_block_reason: Why a reference was blocked, for a precise user-facing notice and for *...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ln_result` (struct, line 62)
+  - `ln_action` (enum, line 40)
+  - `ln_target_kind` (enum, line 46)
+  - `ln_block_reason` (enum, line 54)
+  - `ln_status` (enum, line 70)
+  - `action` (type_alias, line 61) `typedef struct ln_result { ln_action action;`
+  - `dropped` (function, line 36) `* A longer fragment is dropped (stored as "");`
+  - `ln_block_reason_text` (function, line 85) `const char *ln_block_reason_text(ln_block_reason reason);`
+  - `FREEDOM_LINK_NAV_H` (macro, line 2) `#define FREEDOM_LINK_NAV_H`
+  - `LN_MAX_TARGET` (macro, line 33) `#define LN_MAX_TARGET`
+  - `LN_MAX_FRAGMENT` (macro, line 38) `#define LN_MAX_FRAGMENT`
+- Imported by: `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `src/frame_host.c`, `src/freedom.c`, `src/link_nav.c`, `src/link_preview.c`, `src/page_load.c`, `src/tab_internal.h`, `tests/test_link_nav.c`
+
+## include/link_preview.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `lp_preview` (struct, line 29)
+  - `lp_kind` (enum, line 23)
+  - `lp_status` (enum, line 36)
+  - `kind` (type_alias, line 28) `typedef struct lp_preview { lp_kind kind;`
+  - `FREEDOM_LINK_PREVIEW_H` (macro, line 2) `#define FREEDOM_LINK_PREVIEW_H`
+  - `LP_TEXT_MAX` (macro, line 21) `#define LP_TEXT_MAX`
+- Imported by: `fuzz/fuzz_link_preview.c`, `gui/browser_ui_internal.h`, `src/link_preview.c`, `tests/test_link_preview.c`
+
 ## include/link_sheets.h
-- Doc: lks_item: #include <stddef.h> #include <stdint.h> #define LKS_MAX 256u            /* links...
+- Doc: lks_item: #include <stddef.h> #include <stdint.h> #define LKS_MAX 2048u           /* links...
 - Layer: utility
 - Language: h
 - Symbols:
@@ -24,6 +132,22 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `FREEDOM_LINK_SHEETS_H` (macro, line 2) `#define FREEDOM_LINK_SHEETS_H`
   - `LKS_MAX` (macro, line 16) `#define LKS_MAX`
 - Imported by: `src/link_sheets.c`, `src/tab_child_css.c`, `src/tab_internal.h`, `tests/test_link_sheets.c`
+
+## include/load_status.h
+- Doc: lds_state: load_status (lds_) -- how far a navigation is and what the window says about it: a...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `lds_state` (struct, line 23)
+  - `lds_phase` (enum, line 20)
+  - `nav` (type_alias, line 23) `typedef struct lds_state { uint64_t nav;`
+  - `lds_step` (function, line 34) `double lds_step(lds_state *st, uint64_t nav, lds_phase phase, int64_t now, int64_t total, uint64_t t_ms);`
+  - `lds_alpha` (function, line 37) `double lds_alpha(const lds_state *st, uint64_t t_ms);`
+  - `lds_text` (function, line 40) `size_t lds_text(lds_phase phase, const char *url, int64_t now, char *out, size_t cap);`
+  - `FREEDOM_LOAD_STATUS_H` (macro, line 2) `#define FREEDOM_LOAD_STATUS_H`
+  - `LDS_FADE_MS` (macro, line 17) `#define LDS_FADE_MS`
+  - `LDS_TEXT_MAX` (macro, line 18) `#define LDS_TEXT_MAX`
+- Imported by: `fuzz/fuzz_ext_prompt.c`, `gui/bui_window.h`, `src/load_status.c`, `tests/test_load_status.c`
 
 ## include/local_store.h
 - Doc: ls_free: Passphrase variant: generates a random salt, derives the key with Argon2id, * and...
@@ -240,7 +364,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
 - Imported by: `fuzz/fuzz_msg_port.c`, `gui/bui_window.h`, `src/msg_port.c`, `tests/test_frame_host.c`, `tests/test_msg_port.c`
 
 ## include/nav_token.h
-- Doc: nt_token: include <stdint.h>
+- Doc: nt_set_progress: How far the navigation is (spec/load_status.md): written by its threads, read...
 - Layer: utility
 - Language: h
 - Symbols:
@@ -254,6 +378,8 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `nt_set_foreground` (function, line 25) `void nt_set_foreground(nt_token *t, int on);`
   - `nt_foreground` (function, line 26) `int nt_foreground(const nt_token *t);`
   - `nt_id` (function, line 27) `uint64_t nt_id(const nt_token *t);`
+  - `nt_set_progress` (function, line 31) `void nt_set_progress(nt_token *t, int phase, int64_t now, int64_t total);`
+  - `nt_progress` (function, line 32) `int nt_progress(const nt_token *t, int64_t *now, int64_t *total);`
   - `FREEDOM_NAV_TOKEN_H` (macro, line 2) `#define FREEDOM_NAV_TOKEN_H`
 - Imported by: `fuzz/fuzz_nav_token.c`, `gui/bui_window.h`, `src/nav_token.c`, `tests/test_nav_token.c`
 

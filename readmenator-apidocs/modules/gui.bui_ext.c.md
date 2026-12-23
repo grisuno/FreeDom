@@ -70,7 +70,7 @@ Returns ms until the next save is due, or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_storage_flush`](#ext_storage_flush) (gui/bui_shared.h:813).
+> **Inherited:** Documentation from [`ext_storage_flush`](#ext_storage_flush) (gui/bui_shared.h:856).
 
 *Calls:* [`xa_storage_dump`](src.ext_api.c.md#xa_storage_dump), [`xp_save`](src.ext_persist.c.md#xp_save)
 
@@ -96,7 +96,7 @@ WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_backgrou
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`ext_bg_start`](#ext_bg_start) (gui/bui_shared.h:807).
+> **Inherited:** Documentation from [`ext_bg_start`](#ext_bg_start) (gui/bui_shared.h:850).
 
 *Calls:* [`ext_gate_set`](gui.bui_shared.h.md#ext_gate_set)
 
@@ -243,7 +243,7 @@ The user chose an item an extension put in the menu.
 | `id` | `char *` |  |  |
 | `c` | `xu_ctx *` |  |  |
 
-> **Inherited:** Documentation from [`ext_menu_clicked`](#ext_menu_clicked) (gui/bui_shared.h:1010).
+> **Inherited:** Documentation from [`ext_menu_clicked`](#ext_menu_clicked) (gui/bui_shared.h:1053).
 
 *Calls:* [`ext_grant_active`](#ext_grant_active), [`ext_tabs_sync`](#ext_tabs_sync), [`xa_menu_clicked`](src.ext_api.c.md#xa_menu_clicked)
 
@@ -253,7 +253,7 @@ The user chose an item an extension put in the menu.
 
 ### `ext_route_page`
 
-`function` | [gui/bui_ext.c:382](../../gui/bui_ext.c#L382)
+`function` | [gui/bui_ext.c:396](../../gui/bui_ext.c#L396)
 
 ```c
 void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url, const char *tab_url, int frame_id, const tab_page *page)
@@ -277,7 +277,7 @@ void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha
 
 ### `ext_from_bg`
 
-`function` | [gui/bui_ext.c:409](../../gui/bui_ext.c#L409)
+`function` | [gui/bui_ext.c:423](../../gui/bui_ext.c#L423)
 
 ```c
 void ext_from_bg(browser_window *w)
@@ -295,7 +295,7 @@ void ext_from_bg(browser_window *w)
 
 ### `ext_grant_active`
 
-`function` | [gui/bui_ext.c:431](../../gui/bui_ext.c#L431)
+`function` | [gui/bui_ext.c:445](../../gui/bui_ext.c#L445)
 
 ```c
 void ext_grant_active(browser_window *w, size_t ext)
@@ -310,7 +310,7 @@ The user invoked ext's action on the page in front: activeTab for that tab (bui_
 | `w` | `browser_window *` |  |  |
 | `ext` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`ext_grant_active`](#ext_grant_active) (gui/bui_shared.h:824).
+> **Inherited:** Documentation from [`ext_grant_active`](#ext_grant_active) (gui/bui_shared.h:867).
 
 *Calls:* [`ext_tabs_sync`](#ext_tabs_sync)
 
@@ -322,7 +322,7 @@ The user invoked ext's action on the page in front: activeTab for that tab (bui_
 
 ### `ext_window_gone`
 
-`function` | [gui/bui_ext.c:438](../../gui/bui_ext.c#L438)
+`function` | [gui/bui_ext.c:452](../../gui/bui_ext.c#L452)
 
 ```c
 void ext_window_gone(browser_window *w, uint32_t uid)

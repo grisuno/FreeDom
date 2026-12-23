@@ -61,6 +61,8 @@ static void test_config_blend_fields_default_null(void **state) {
     assert_null(c.progress_cb);
     assert_null(c.cancel_ctx);
     assert_null(c.cancel_cb);
+    assert_null(c.phase_cb);
+    assert_null(c.phase_ctx);
 }
 
 /* --- sf_user_agent_or_default --- */
@@ -637,56 +639,42 @@ static void test_post_rejects_non_https(void **state) {
 
 /* --- session cookie jar (document.cookie bridge for trusted hosts) --- */
 
-static void test_cookie_line_matches_pure(void **state) {
-    (void)state;
-    char out[256];
-    const long now = 2000000000L; /* far future: session cookies (expiry 0) stay valid */
-    /* domain cookie (.google.com) reaches www.google.com */
-    assert_int_equal(sf_cookie_line_matches(
-        ".google.com\tTRUE\t/\tFALSE\t0\tSID\tabc", "www.google.com", "/search",
-        now, out, sizeof out), 1);
-    assert_string_equal(out, "SID=abc");
-    /* host-only cookie matches exact host but NOT a bare parent domain */
-    assert_int_equal(sf_cookie_line_matches(
-        "google.com\tFALSE\t/\tFALSE\t0\tA\t1", "www.google.com", "/",
-        now, out, sizeof out), 0);
-    /* unrelated domain never matches */
-    assert_int_equal(sf_cookie_line_matches(
-        ".evil.com\tTRUE\t/\tFALSE\t0\tX\t1", "www.google.com", "/",
-        now, out, sizeof out), 0);
-    /* HttpOnly marker is network-only -> excluded from the document.cookie view */
-    assert_int_equal(sf_cookie_line_matches(
-        "#HttpOnly_.google.com\tTRUE\t/\tFALSE\t0\tSEC\ty", "www.google.com", "/",
-        now, out, sizeof out), 0);
-    /* an expired cookie is skipped; a path that is not a prefix is skipped */
-    assert_int_equal(sf_cookie_line_matches(
-        ".google.com\tTRUE\t/\tFALSE\t1000000000\tOLD\tz", "www.google.com", "/",
-        now, out, sizeof out), 0);
-    assert_int_equal(sf_cookie_line_matches(
-        ".google.com\tTRUE\t/deep\tFALSE\t0\tP\t1", "www.google.com", "/",
-        now, out, sizeof out), 0);
-    assert_int_equal(sf_cookie_line_matches(
-        ".google.com\tTRUE\t/deep\tFALSE\t0\tP\t1", "www.google.com", "/deep/x",
-        now, out, sizeof out), 1);
-    /* a Netscape comment line is ignored */
-    assert_int_equal(sf_cookie_line_matches(
-        "# Netscape HTTP Cookie File", "www.google.com", "/", now, out, sizeof out), 0);
+/* document.cookie over the session's jar (spec/cookie.md). */
+static void doc_is(const char *url, const char *set, const char *want) {
+    char *s = sf_document_cookie(url, set);
+    assert_non_null(s);
+    assert_string_equal(s, want);
+    free(s);
 }
 
-static void test_cookie_jar_put_and_header(void **state) {
+static void test_document_cookie_over_the_jar(void **state) {
     (void)state;
-    sf_global_init(); /* creates the shared in-memory jar */
-    sf_cookie_put("https://www.google.com/", "SOCS=xyz123");
-    sf_cookie_put("https://www.google.com/", "CONSENT=yes; path=/; SameSite=Lax");
-    char buf[512];
-    size_t n = sf_cookie_header_for("https://www.google.com/search?q=x", buf, sizeof buf);
-    assert_true(n > 0);
-    assert_non_null(strstr(buf, "SOCS=xyz123"));
-    assert_non_null(strstr(buf, "CONSENT=yes")); /* attributes past ';' were dropped */
-    /* an unrelated host never receives google's cookies (domain-scoped) */
-    char buf2[512];
-    sf_cookie_header_for("https://example.com/", buf2, sizeof buf2);
-    assert_null(strstr(buf2, "SOCS"));
+    sf_global_init();
+    const char *u = "https://www.google.com/";
+    assert_int_equal(sf_cookie_store("www.google.com\tFALSE\t/\tTRUE\t0\tsid\tserver"), 0);
+    assert_int_equal(sf_cookie_store("#HttpOnly_www.google.com\tFALSE\t/\tTRUE\t0\tsecret\ts"), 0);
+    doc_is(u, NULL, "sid=server");
+    doc_is(u, "sid=page; path=/", "sid=page");             /* one cookie, not a second copy */
+    char sent[256];
+    assert_true(sf_cookie_sent_for(u, sent, sizeof sent) > 0);
+    assert_null(strstr(sent, "server"));
+    assert_non_null(strstr(sent, "secret=s"));
+    doc_is(u, "secret=mine; path=/", "sid=page");          /* an HttpOnly cookie is not a script's */
+    doc_is(u, "secret=; path=/; max-age=0", "sid=page");
+    assert_true(sf_cookie_sent_for(u, sent, sizeof sent) > 0);
+    assert_non_null(strstr(sent, "secret=s"));
+    doc_is(u, "sid=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/", "");
+    doc_is("https://example.com/", NULL, "");
+    doc_is(u, "wide=1; domain=google.com; path=/", "wide=1");
+    doc_is("https://mail.google.com/x", NULL, "wide=1");
+    char big[3100];
+    memset(big, 'j', sizeof big - 1);
+    memcpy(big, "jwt=", 4);
+    big[sizeof big - 1] = '\0';
+    char *s = sf_document_cookie("https://jwt.test/", big);
+    assert_string_equal(s, big);
+    free(s);
+    assert_null(sf_document_cookie("about:blank", "a=1"));
 }
 
 /* --- WebSocket (spec/secure_fetch.md 6quater) --- */
@@ -921,8 +909,7 @@ int main(void) {
         cmocka_unit_test(test_get_follow_null_args),
         cmocka_unit_test(test_post_null_args),
         cmocka_unit_test(test_post_rejects_non_https),
-        cmocka_unit_test(test_cookie_line_matches_pure),
-        cmocka_unit_test(test_cookie_jar_put_and_header),
+        cmocka_unit_test(test_document_cookie_over_the_jar),
         cmocka_unit_test(test_ws_url_check),
         cmocka_unit_test(test_fallback_ladder_is_shared_and_ordered),
         cmocka_unit_test(test_rcache_remembers_permanent_redirects),

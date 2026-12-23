@@ -714,34 +714,6 @@ url_status url_history_target(const char *base, const char *ref, char *out, size
     return URL_OK;
 }
 
-url_status url_split_location(const char *url, url_parts *out) {
-    if (url == NULL || out == NULL) return URL_ERR_NULL_ARG;
-    if (strncmp(url, "file:///", 8) != 0) {
-        url_status st = url_split(url, out);
-        if (st == URL_OK && out->hash_len == 1) out->hash_len = 0;     /* "#" reads as "" */
-        if (st == URL_OK && out->search_len == 1) out->search_len = 0; /* "?" reads as "" */
-        return st;
-    }
-    memset(out, 0, sizeof *out);
-    size_t total = strlen(url);
-    static const char opaque[] = "null";       /* WHATWG: a file origin is opaque */
-    out->href = url;          out->href_len = total;
-    out->protocol = url;      out->protocol_len = 5;   /* "file:" */
-    out->origin = opaque;     out->origin_len = sizeof opaque - 1;
-    out->host = url + 7;      out->hostname = url + 7;  out->port = url + 7;
-    const char *rem = url + 7;                          /* the path's leading '/' */
-    size_t rem_len = total - 7;
-    size_t hpos = strcspn(rem, "#");
-    size_t qpos = strcspn(rem, "?#");
-    if (qpos > hpos) qpos = hpos;
-    out->pathname = rem;        out->pathname_len = qpos;
-    out->search   = rem + qpos; out->search_len   = hpos - qpos;
-    out->hash     = rem + hpos; out->hash_len     = rem_len - hpos;
-    if (out->hash_len == 1) out->hash_len = 0;          /* WHATWG: an empty fragment is "" */
-    if (out->search_len == 1) out->search_len = 0;
-    return URL_OK;
-}
-
 static const char EXT_SCHEME[] = "moz-extension://";
 
 int url_is_extension(const char *s) {
@@ -749,6 +721,47 @@ int url_is_extension(const char *s) {
     const char *a = s + sizeof EXT_SCHEME - 1;
     size_t al = strcspn(a, "/?#");
     return al > 0;
+}
+
+/* pathname / search / hash of `rem`; an empty "?" or "#" reads as "" (WHATWG). */
+static void split_tail(const char *rem, url_parts *out) {
+    size_t hpos = strcspn(rem, "#"), qpos = strcspn(rem, "?#");
+    out->pathname = rem;        out->pathname_len = qpos;
+    out->search   = rem + qpos; out->search_len   = hpos - qpos;
+    out->hash     = rem + hpos; out->hash_len     = strlen(rem + hpos);
+    if (out->hash_len == 1) out->hash_len = 0;
+    if (out->search_len == 1) out->search_len = 0;
+}
+
+url_status url_split_location(const char *url, url_parts *out) {
+    if (url == NULL || out == NULL) return URL_ERR_NULL_ARG;
+    if (url_is_extension(url)) {
+        memset(out, 0, sizeof *out);
+        const char *id = url + sizeof EXT_SCHEME - 1;
+        size_t idl = strcspn(id, "/?#");
+        out->href = url;      out->href_len = strlen(url);
+        out->protocol = url;  out->protocol_len = sizeof EXT_SCHEME - 3;   /* without the slashes */
+        out->origin = url;    out->origin_len = (size_t)(id - url) + idl;
+        out->host = id;       out->host_len = idl;
+        out->hostname = id;   out->hostname_len = idl;
+        out->port = id + idl;
+        split_tail(id + idl, out);
+        return URL_OK;
+    }
+    if (strncmp(url, "file:///", 8) != 0) {
+        url_status st = url_split(url, out);
+        if (st == URL_OK && out->hash_len == 1) out->hash_len = 0;     /* "#" reads as "" */
+        if (st == URL_OK && out->search_len == 1) out->search_len = 0; /* "?" reads as "" */
+        return st;
+    }
+    memset(out, 0, sizeof *out);
+    static const char opaque[] = "null";       /* WHATWG: a file origin is opaque */
+    out->href = url;          out->href_len = strlen(url);
+    out->protocol = url;      out->protocol_len = 5;   /* "file:" */
+    out->origin = opaque;     out->origin_len = sizeof opaque - 1;
+    out->host = url + 7;      out->hostname = url + 7;  out->port = url + 7;
+    split_tail(url + 7, out);                           /* the path's leading '/' */
+    return URL_OK;
 }
 
 url_status url_resolve_extension(const char *base, const char *ref, char *out, size_t outsz) {
@@ -797,4 +810,17 @@ url_status url_resolve_page(const char *base, const char *ref, char *out, size_t
     if (!url_is_extension(base)) return url_resolve_https(base, ref, out, outsz);
     if (url_validate_https(ref) == URL_OK) return copy_bounded(out, outsz, ref, strlen(ref), "", 0);
     return url_resolve_extension(base, ref, out, outsz);
+}
+
+int url_document(const char *requested, const char *final_url, char *out, size_t cap) {
+    if (out == NULL || cap == 0) return -1;
+    out[0] = '\0';
+    if (requested == NULL || final_url == NULL || final_url[0] == '\0') return -1;
+    size_t rl = strcspn(requested, "#"), fl = strcspn(final_url, "#");
+    const char *frag = (final_url[fl] != '\0') ? final_url + fl : requested + rl;
+    size_t gl = strlen(frag);
+    if (fl >= cap || gl >= cap - fl) return -1;
+    memcpy(out, final_url, fl);
+    memcpy(out + fl, frag, gl + 1);
+    return !(rl == fl && memcmp(requested, final_url, fl) == 0);
 }

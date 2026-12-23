@@ -636,7 +636,7 @@ int blit_video_frame(cairo_t *cr, browser_window *w,
 double row_line_slack(const rc_layout *L, const rc_row *r, double content_w) {
     if (r->count == 0 || r->first + r->count > L->nfrag) return 0.0;
     const rc_frag *last = &L->frags[r->first + r->count - 1];
-    double line_w = last->x + last->width;
+    double line_w = last->x + last->width + r->trail;
     double avail = (r->bg_w > 0.0) ? r->bg_w : (content_w - r->x_off);
     return avail - line_w;
 }

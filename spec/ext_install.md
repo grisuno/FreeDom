@@ -30,7 +30,7 @@ caracteres de control):
 | `name` | nombre visible, con `__MSG_x__` resuelto por `_locales/<default_locale>` |
 | `version` | `version` del manifest |
 | `file` | nombre de archivo en `extensions/`: `<stem>.xpi` o `<stem>.crx`, `stem` ⊂ `[A-Za-z0-9._@-]`, sin empezar por `.`, ≤ `XI_STEM_MAX` |
-| `perms` | `permissions` + `host_permissions` (+ `optional_*` no), separados por `, `, truncado con `…` |
+| `perms` | `permissions` + `host_permissions` + los `matches` de `content_scripts` (`optional_*` no), sin repetir, separados por `, `, truncado con `…` |
 | `manifest_version` | 2 o 3 |
 
 El `stem` es el id cuando el manifest trae uno de gecko, y si no el nombre saneado: así el id
@@ -57,12 +57,11 @@ En error `*out` queda a cero.
 - Fuzzeado (`make fuzz-xi`) con oráculo: todo paquete aceptado lo carga `webext_store` con el
   mismo id.
 
-## Orquestador (GUI)
+## Orquestador (GUI, `gui/bui_addons.c`)
 
-- Una navegación cuya respuesta cumple `xi_offer` no se guarda como descarga: si `xi_check`
-  acepta, se abre `about:preferences` → Extensiones con «Add *name* *version*?» y sus permisos;
-  **Add** escribe el paquete atómico 0600 (`O_EXCL`; si ya existe ese archivo se reemplaza
-  solo tras confirmar) y **Cancel** lo descarta. Nunca se instala sin el clic.
+- Una navegación cuya respuesta cumple `xi_offer` no se guarda como descarga: si `xi_check` acepta, se
+  abre el panel de `spec/ext_prompt.md` sobre la página que sigue en pantalla. **Add** escribe el paquete
+  atómico 0600 y **Cancel** lo descarta. Nunca se instala sin el clic.
 - Cada extensión instalada tiene **Remove**, que borra su archivo o lo mueve aparte.
 - Si `xi_check` rechaza, se guarda como una descarga normal y la barra de estado dice por qué.
 - **Sin reiniciar** (`ext_reload`): instalar, quitar o apagar una extensión para los fondos

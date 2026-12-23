@@ -1,10 +1,10 @@
 # `gui/bui_items.c`
 
-> Source: [gui/bui_items.c:1](../../gui/bui_items.c#L1) | language `c` | coverage 45.5% | [API index](../index.md)
+> Source: [gui/bui_items.c:1](../../gui/bui_items.c#L1) | language `c` | coverage 44.7% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`them`](#them), [`itself`](#itself), [`box_edge_px`](#box_edge_px), [`rc_box_copy_decoration`](#rc_box_copy_decoration), [`nested_wrap_outer`](#nested_wrap_outer), [`alone`](#alone), [`item_sides_at_level`](#item_sides_at_level), [`container_box_of`](#container_box_of), [`table`](#table), [`container`](#container), [`row`](#row), [`empty_atom_outer_w`](#empty_atom_outer_w), [`box_declared_content_w`](#box_declared_content_w), [`inside`](#inside), [`measure_flow`](#measure_flow), [`width`](#width), [`measure_inner_w`](#measure_inner_w), [`measure_cell_w`](#measure_cell_w), [`balanced_wrap_width`](#balanced_wrap_width), [`run_cap_in_box`](#run_cap_in_box), [`run_width_cap`](#run_width_cap), [`def_width_cap`](#def_width_cap), [`def_declared_width`](#def_declared_width), [`cont_gap_px`](#cont_gap_px), [`item_least_w`](#item_least_w), [`item_declared_basis`](#item_declared_basis), [`cont_bound_box`](#cont_bound_box), [`text`](#text), [`layout`](#layout), [`item_max_contribution`](#item_max_contribution), [`nested_cont_basis`](#nested_cont_basis), [`flex_item_basis`](#flex_item_basis), [`icon_atom_box`](#icon_atom_box), [`text_atom_continues_line`](#text_atom_continues_line), [`item_at_level`](#item_at_level), [`item_child_cont`](#item_child_cont), [`child_cont_at_level`](#child_cont_at_level), [`cont_in_view`](#cont_in_view), [`root_cont_of`](#root_cont_of), [`box_under`](#box_under), [`box_inside_item`](#box_inside_item), [`root_cont_in`](#root_cont_in)
+- **Functions:** [`them`](#them), [`itself`](#itself), [`box_edge_px`](#box_edge_px), [`box_min_width`](#box_min_width), [`rc_box_copy_decoration`](#rc_box_copy_decoration), [`nested_wrap_outer`](#nested_wrap_outer), [`alone`](#alone), [`item_sides_at_level`](#item_sides_at_level), [`container_box_of`](#container_box_of), [`table`](#table), [`container`](#container), [`row`](#row), [`nothing`](#nothing), [`empty_atom_outer_w`](#empty_atom_outer_w), [`box_declared_content_w`](#box_declared_content_w), [`inside`](#inside), [`measure_flow`](#measure_flow), [`width`](#width), [`measure_inner_w`](#measure_inner_w), [`measure_cell_w`](#measure_cell_w), [`balanced_wrap_width`](#balanced_wrap_width), [`run_cap_in_box`](#run_cap_in_box), [`run_width_cap`](#run_width_cap), [`def_width_cap`](#def_width_cap), [`def_declared_width`](#def_declared_width), [`cont_gap_px`](#cont_gap_px), [`item_least_w`](#item_least_w), [`item_declared_basis`](#item_declared_basis), [`cont_bound_box`](#cont_bound_box), [`text`](#text), [`layout`](#layout), [`item_max_contribution`](#item_max_contribution), [`nested_cont_basis`](#nested_cont_basis), [`flex_item_basis`](#flex_item_basis), [`icon_atom_box`](#icon_atom_box), [`text_atom_continues_line`](#text_atom_continues_line), [`atom_opens_line`](#atom_opens_line), [`item_at_level`](#item_at_level), [`item_child_cont`](#item_child_cont), [`child_cont_at_level`](#child_cont_at_level), [`cont_in_view`](#cont_in_view), [`root_cont_of`](#root_cont_of), [`box_under`](#box_under), [`box_inside_item`](#box_inside_item), [`root_cont_in`](#root_cont_in)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -29,6 +29,8 @@ flowchart LR
     n_gui_bui_items_c__flex_item_basis(["flex_item_basis"])
     n_gui_bui_items_c__item_least_w(["item_least_w"])
     n_gui_bui_items_c__measure_inner_w(["measure_inner_w"])
+    n_gui_bui_items_c__atom_opens_line(["atom_opens_line"])
+    n_gui_bui_items_c__text_atom_continues_line(["text_atom_continues_line"])
     n_gui_bui_items_c__item_child_cont(["item_child_cont"])
     n_gui_bui_items_c__child_cont_at_level(["child_cont_at_level"])
     n_gui_bui_items_c__box_inside_item(["box_inside_item"])
@@ -43,7 +45,6 @@ flowchart LR
     n_gui_bui_items_c__row(["row"])
     n_gui_bui_replaced_c__replaced_edges["bui_replaced.replaced_edges"]
     n_gui_bui_shared_h__control_content_width["bui_shared.control_content_width"]
-    n_gui_bui_shared_h__image_display_size["bui_shared.image_display_size"]
     n_gui_bui_items_c__rc_box_copy_decoration --> n_gui_bui_items_c__box_edge_px
     n_gui_bui_items_c__table --> n_gui_bui_items_c__item_at_level
     n_gui_bui_items_c__box_declared_content_w --> n_gui_bui_items_c__box_edge_px
@@ -57,6 +58,7 @@ flowchart LR
     n_gui_bui_items_c__flex_item_basis --> n_gui_bui_items_c__item_least_w
     n_gui_bui_items_c__flex_item_basis --> n_gui_bui_items_c__measure_inner_w
     n_gui_bui_items_c__flex_item_basis --> n_gui_bui_items_c__run_width_cap
+    n_gui_bui_items_c__atom_opens_line --> n_gui_bui_items_c__text_atom_continues_line
     n_gui_bui_items_c__item_child_cont --> n_gui_bui_items_c__child_cont_at_level
     n_gui_bui_items_c__box_inside_item --> n_gui_bui_items_c__box_under
     n_gui_bui_items_c__root_cont_in --> n_gui_bui_items_c__box_under
@@ -67,7 +69,6 @@ flowchart LR
     n_gui_bui_items_c__table -.-> n_gui_bui_shared_h__block_leaves_flow
     n_gui_bui_items_c__row -.-> n_gui_bui_replaced_c__replaced_edges
     n_gui_bui_items_c__row -.-> n_gui_bui_shared_h__control_content_width
-    n_gui_bui_items_c__row -.-> n_gui_bui_shared_h__image_display_size
 ```
 
 ## Functions
@@ -76,7 +77,7 @@ flowchart LR
 
 ### `them`
 
-`function` | [gui/bui_items.c:101](../../gui/bui_items.c#L101)
+`function` | [gui/bui_items.c:103](../../gui/bui_items.c#L103)
 
 ```c
 * to them (jkanime's badge-only tiles keep their box). */ static int item_root_box_in(const rd_do...
@@ -98,7 +99,7 @@ flowchart LR
 
 ### `itself`
 
-`function` | [gui/bui_items.c:130](../../gui/bui_items.c#L130)
+`function` | [gui/bui_items.c:132](../../gui/bui_items.c#L132)
 
 ```c
 * STRETCH itself (box_tree fills the line with it). */ int css_align_to_bt(int align_kw)
@@ -120,7 +121,7 @@ flowchart LR
 
 ### `box_edge_px`
 
-`function` | [gui/bui_items.c:141](../../gui/bui_items.c#L141)
+`function` | [gui/bui_items.c:143](../../gui/bui_items.c#L143)
 
 ```c
 double box_edge_px(int wpx)
@@ -140,11 +141,34 @@ A border/outline width in px, or 0 when unset/non-positive.
 
 ---
 
+<a id="box_min_width"></a>
+
+### `box_min_width`
+
+`function` | [gui/bui_items.c:159](../../gui/bui_items.c#L159)
+
+```c
+double box_min_width(const pv_box_def *d, double cb_w)
+```
+
+The declared min-width against a containing block cb_w wide (0: unknown, a percentage is then cyclic and counts as none), in the box's own box-sizing units.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `d` | `pv_box_def *` |  |  |
+| `cb_w` | `double` |  |  |
+
+**Returns:** `double`
+
+---
+
 <a id="rc_box_copy_decoration"></a>
 
 ### `rc_box_copy_decoration`
 
-`function` | [gui/bui_items.c:161](../../gui/bui_items.c#L161)
+`function` | [gui/bui_items.c:170](../../gui/bui_items.c#L170)
 
 ```c
 void rc_box_copy_decoration(rc_box *bx, const pv_box_def *def)
@@ -169,7 +193,7 @@ Geometry (x/top/w/h), block_id, hidden state and the position:relative inset off
 
 ### `nested_wrap_outer`
 
-`function` | [gui/bui_items.c:267](../../gui/bui_items.c#L267)
+`function` | [gui/bui_items.c:274](../../gui/bui_items.c#L274)
 
 ```c
 double nested_wrap_outer(const rd_doc *doc, int child_cid, int item_box, int outer_box, double inner)
@@ -197,7 +221,7 @@ The horizontal edges (padding + border + margin) of the boxes that sit BETWEEN a
 
 ### `alone`
 
-`function` | [gui/bui_items.c:286](../../gui/bui_items.c#L286)
+`function` | [gui/bui_items.c:293](../../gui/bui_items.c#L293)
 
 ```c
 * centred column item and its fields measured as the fields alone (180px). */ int bb = (d->box_sizing == CSS_BOXS_BORDER);
@@ -217,7 +241,7 @@ The horizontal edges (padding + border + margin) of the boxes that sit BETWEEN a
 
 ### `item_sides_at_level`
 
-`function` | [gui/bui_items.c:319](../../gui/bui_items.c#L319)
+`function` | [gui/bui_items.c:326](../../gui/bui_items.c#L326)
 
 ```c
 item_sides item_sides_at_level(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, int cid, int cont_box, double cb_w)
@@ -241,7 +265,7 @@ item_sides for one item of container [`cid`](gui.bui_layout.h.md#cid), plus the 
 
 **Returns:** `item_sides`
 
-*Called by:* [`layout_container`](gui.bui_container.c.md#layout_container), [`table_solve`](gui.bui_container.c.md#table_solve), [`grid_solve_columns`](gui.bui_minsize.c.md#grid_solve_columns)
+*Called by:* [`layout_container`](gui.bui_container.c.md#layout_container), [`table_solve`](gui.bui_container.c.md#table_solve), [`grid_solve_columns`](gui.bui_minsize.c.md#grid_solve_columns), [`item_min_contribution`](gui.bui_minsize.c.md#item_min_contribution)
 
 ---
 
@@ -249,7 +273,7 @@ item_sides for one item of container [`cid`](gui.bui_layout.h.md#cid), plus the 
 
 ### `container_box_of`
 
-`function` | [gui/bui_items.c:390](../../gui/bui_items.c#L390)
+`function` | [gui/bui_items.c:397](../../gui/bui_items.c#L397)
 
 ```c
 int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid)
@@ -272,7 +296,7 @@ int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid)
 
 ### `table`
 
-`function` | [gui/bui_items.c:412](../../gui/bui_items.c#L412)
+`function` | [gui/bui_items.c:419](../../gui/bui_items.c#L419)
 
 ```c
 * synthesised table (no descriptors to disagree) keeps the stamp. */ if (cd != NULL && !c...
@@ -294,7 +318,7 @@ int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid)
 
 ### `container`
 
-`function` | [gui/bui_items.c:422](../../gui/bui_items.c#L422)
+`function` | [gui/bui_items.c:429](../../gui/bui_items.c#L429)
 
 ```c
 * were the container (github's tab pill). */ int item = item_at_level(doc, rd_at(doc, k), cid);
@@ -314,7 +338,7 @@ int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid)
 
 ### `row`
 
-`function` | [gui/bui_items.c:469](../../gui/bui_items.c#L469)
+`function` | [gui/bui_items.c:476](../../gui/bui_items.c#L476)
 
 ```c
 * label beside them shrank to one word per row (spec/page_view.md, jkanime/slashdot). */ static d...
@@ -329,7 +353,27 @@ int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid)
 
 **Returns:** `* label beside them shrank to one word per`
 
-*Calls:* [`replaced_edges`](gui.bui_replaced.c.md#replaced_edges), [`control_content_width`](gui.bui_shared.h.md#control_content_width), [`image_display_size`](gui.bui_shared.h.md#image_display_size), [`placeholder_display_size`](gui.bui_shared.h.md#placeholder_display_size), [`repl_edges_x`](gui.bui_shared.h.md#repl_edges_x), [`svg_intrinsic_size`](gui.bui_shared.h.md#svg_intrinsic_size), [`video_display_size`](gui.bui_shared.h.md#video_display_size)
+*Calls:* [`replaced_edges`](gui.bui_replaced.c.md#replaced_edges), [`control_content_width`](gui.bui_shared.h.md#control_content_width), [`image_display_size`](gui.bui_shared.h.md#image_display_size), [`image_min_width`](gui.bui_shared.h.md#image_min_width), [`placeholder_display_size`](gui.bui_shared.h.md#placeholder_display_size), [`repl_edges_x`](gui.bui_shared.h.md#repl_edges_x), [`svg_intrinsic_size`](gui.bui_shared.h.md#svg_intrinsic_size), [`video_display_size`](gui.bui_shared.h.md#video_display_size)
+
+---
+
+<a id="nothing"></a>
+
+### `nothing`
+
+`function` | [gui/bui_items.c:487](../../gui/bui_items.c#L487)
+
+```c
+* element is compressible: it contributes nothing (CSS Sizing 3 5.2.2), * so a 100%-wide cover does not inflate its column's flex base. Its min-width * still holds (addons.mozilla.org's QR card). */ r
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `Sizing` | `CSS 3 5.2.2` |  |  |
+
+**Returns:** `* element is compressible: it contributes`
 
 ---
 
@@ -337,7 +381,7 @@ int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid)
 
 ### `empty_atom_outer_w`
 
-`function` | [gui/bui_items.c:525](../../gui/bui_items.c#L525)
+`function` | [gui/bui_items.c:536](../../gui/bui_items.c#L536)
 
 ```c
 double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk)
@@ -358,7 +402,7 @@ double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk)
 
 ### `box_declared_content_w`
 
-`function` | [gui/bui_items.c:545](../../gui/bui_items.c#L545)
+`function` | [gui/bui_items.c:556](../../gui/bui_items.c#L556)
 
 ```c
 double box_declared_content_w(const pv_box_def *d)
@@ -382,7 +426,7 @@ The content width a block-level box declares in px, 0 when it declares none.
 
 ### `inside`
 
-`function` | [gui/bui_items.c:565](../../gui/bui_items.c#L565)
+`function` | [gui/bui_items.c:576](../../gui/bui_items.c#L576)
 
 ```c
 * whatever its own items do inside (jkanime's fixed nav: one `<a display:flex>` per * entry, measured as one line "Inicio Directorio Comunidad" and three times too wide). */ static int top_block_cont(const rd_doc *doc, const rd_block *bk)
@@ -402,7 +446,7 @@ The content width a block-level box declares in px, 0 when it declares none.
 
 ### `measure_flow`
 
-`function` | [gui/bui_items.c:647](../../gui/bui_items.c#L647)
+`function` | [gui/bui_items.c:668](../../gui/bui_items.c#L668)
 
 ```c
 int measure_flow(const rd_doc *doc, size_t b0, size_t b1, int root)
@@ -427,7 +471,7 @@ The out-of-flow box whose content [b0, b1) is: the root's, or the first run's (-
 
 ### `width`
 
-`function` | [gui/bui_items.c:721](../../gui/bui_items.c#L721)
+`function` | [gui/bui_items.c:751](../../gui/bui_items.c#L751)
 
 ```c
 * the line: the layout spends its width (reconcile_boxes_below), so the * measure must too, or the label wraps inside a float sized without it. */ open_line(&M, &si);
@@ -441,13 +485,11 @@ The out-of-flow box whose content [b0, b1) is: the root's, or the first run's (-
 
 ### `measure_inner_w`
 
-`function` | [gui/bui_items.c:801](../../gui/bui_items.c#L801)
+`function` | [gui/bui_items.c:835](../../gui/bui_items.c#L835)
 
 ```c
 double measure_inner_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, double measure_w, int root)
 ```
-
-The widest line of runs [b0, b1) flowed at measure_w, with the sides of every box between them and `root` (-1: their container's box), whose own sides the caller adds.
 
 **Parameters**
 
@@ -464,7 +506,7 @@ The widest line of runs [b0, b1) flowed at measure_w, with the sides of every bo
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`measure_inner_w`](#measure_inner_w) (gui/bui_shared.h:369).
+*Calls:* [`measure_float_lines_w`](gui.bui_shared.h.md#measure_float_lines_w)
 
 *Called by:* [`flex_item_basis`](#flex_item_basis)
 
@@ -474,7 +516,7 @@ The widest line of runs [b0, b1) flowed at measure_w, with the sides of every bo
 
 ### `measure_cell_w`
 
-`function` | [gui/bui_items.c:810](../../gui/bui_items.c#L810)
+`function` | [gui/bui_items.c:848](../../gui/bui_items.c#L848)
 
 ```c
 double measure_cell_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, double measure_w, int cell)
@@ -503,7 +545,7 @@ What a table cell holds, its own declared width left out: the column algorithm w
 
 ### `balanced_wrap_width`
 
-`function` | [gui/bui_items.c:832](../../gui/bui_items.c#L832)
+`function` | [gui/bui_items.c:870](../../gui/bui_items.c#L870)
 
 ```c
 double balanced_wrap_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_block *b, double W)
@@ -527,7 +569,7 @@ double balanced_wrap_width(cairo_t *cr, const browser_window *w, const ui_theme 
 
 ### `run_cap_in_box`
 
-`function` | [gui/bui_items.c:860](../../gui/bui_items.c#L860)
+`function` | [gui/bui_items.c:898](../../gui/bui_items.c#L898)
 
 ```c
 double run_cap_in_box(const rc_state *s, const rd_doc *doc, const rd_block *b, double avail_w)
@@ -554,7 +596,7 @@ The used width cap of a run / a box: the tighter of its [`width`](#width) and it
 
 ### `run_width_cap`
 
-`function` | [gui/bui_items.c:870](../../gui/bui_items.c#L870)
+`function` | [gui/bui_items.c:908](../../gui/bui_items.c#L908)
 
 ```c
 double run_width_cap(const rd_block *b, double avail_w)
@@ -577,7 +619,7 @@ double run_width_cap(const rd_block *b, double avail_w)
 
 ### `def_width_cap`
 
-`function` | [gui/bui_items.c:874](../../gui/bui_items.c#L874)
+`function` | [gui/bui_items.c:912](../../gui/bui_items.c#L912)
 
 ```c
 double def_width_cap(const pv_box_def *d, double avail_w)
@@ -600,7 +642,7 @@ double def_width_cap(const pv_box_def *d, double avail_w)
 
 ### `def_declared_width`
 
-`function` | [gui/bui_items.c:880](../../gui/bui_items.c#L880)
+`function` | [gui/bui_items.c:918](../../gui/bui_items.c#L918)
 
 ```c
 double def_declared_width(const pv_box_def *d, double avail_w)
@@ -629,7 +671,7 @@ A DECLARED width (not a max-width alone), clamped by max-width: what an item's f
 
 ### `cont_gap_px`
 
-`function` | [gui/bui_items.c:889](../../gui/bui_items.c#L889)
+`function` | [gui/bui_items.c:927](../../gui/bui_items.c#L927)
 
 ```c
 double cont_gap_px(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, const pv_cont_def *cd, size_t first_run)
@@ -660,7 +702,7 @@ An anonymous inline-block row whose atoms are separated by white space carries P
 
 ### `item_least_w`
 
-`function` | [gui/bui_items.c:897](../../gui/bui_items.c#L897)
+`function` | [gui/bui_items.c:935](../../gui/bui_items.c#L935)
 
 ```c
 double item_least_w(const item_sides *sd)
@@ -684,7 +726,7 @@ The least outer width of an item: an empty one with a negative margin pulls the 
 
 ### `item_declared_basis`
 
-`function` | [gui/bui_items.c:902](../../gui/bui_items.c#L902)
+`function` | [gui/bui_items.c:940](../../gui/bui_items.c#L940)
 
 ```c
 double item_declared_basis(const rd_doc *doc, const item_sides *sd, double content_w)
@@ -710,7 +752,7 @@ double item_declared_basis(const rd_doc *doc, const item_sides *sd, double conte
 
 ### `cont_bound_box`
 
-`function` | [gui/bui_items.c:919](../../gui/bui_items.c#L919)
+`function` | [gui/bui_items.c:957](../../gui/bui_items.c#L957)
 
 ```c
 int cont_bound_box(const rd_doc *doc, const pv_cont_def *cd, size_t b0, size_t b1)
@@ -741,7 +783,7 @@ Unbounded, the item-box walk climbs to the page and an item answers with some an
 
 ### `text`
 
-`function` | [gui/bui_items.c:941](../../gui/bui_items.c#L941)
+`function` | [gui/bui_items.c:979](../../gui/bui_items.c#L979)
 
 ```c
 * inside as flat text (one link's padding instead of three), so the float was * 16px short and its last link wrapped out of the bar. */ int child = item_child_cont(doc, k, e, cid);
@@ -761,10 +803,10 @@ Unbounded, the item-box walk climbs to the page and an item answers with some an
 
 ### `layout`
 
-`function` | [gui/bui_items.c:974](../../gui/bui_items.c#L974)
+`function` | [gui/bui_items.c:1014](../../gui/bui_items.c#L1014)
 
 ```c
-* hypothetical size in the real layout (Flexbox 9.2.3). */ if (ibd != NULL && ibd->box_min_w > 0) base = bx_flex_min_clamp(base, (double)ibd->box_min_w, ibd->box_sizing == CSS_BOXS_BORDER, isd.pl + is
+* hypothetical size in the real layout (Flexbox 9.2.3). */ if (ibd != NULL && box_min_width(ibd, content_w) > 0.0) base = bx_flex_min_clamp(base, box_min_width(ibd, content_w), ibd->box_sizing == CSS_
 ```
 
 **Parameters**
@@ -781,7 +823,7 @@ Unbounded, the item-box walk climbs to the page and an item answers with some an
 
 ### `item_max_contribution`
 
-`function` | [gui/bui_items.c:982](../../gui/bui_items.c#L982)
+`function` | [gui/bui_items.c:1022](../../gui/bui_items.c#L1022)
 
 ```c
 double item_max_contribution(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t k, size_t e, int cid, int bound, double content_w, int depth)
@@ -810,7 +852,7 @@ double item_max_contribution(cairo_t *cr, const browser_window *w, const ui_them
 
 ### `nested_cont_basis`
 
-`function` | [gui/bui_items.c:1000](../../gui/bui_items.c#L1000)
+`function` | [gui/bui_items.c:1047](../../gui/bui_items.c#L1047)
 
 ```c
 double nested_cont_basis(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, int cid, double content_w, int depth, int cyclic)
@@ -841,7 +883,7 @@ double nested_cont_basis(cairo_t *cr, const browser_window *w, const ui_theme *t
 
 ### `flex_item_basis`
 
-`function` | [gui/bui_items.c:1053](../../gui/bui_items.c#L1053)
+`function` | [gui/bui_items.c:1100](../../gui/bui_items.c#L1100)
 
 ```c
 double flex_item_basis(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, const item_sides *sd, double content_w, int row_axis)
@@ -871,7 +913,7 @@ double flex_item_basis(cairo_t *cr, const browser_window *w, const ui_theme *th,
 
 ### `icon_atom_box`
 
-`function` | [gui/bui_items.c:1117](../../gui/bui_items.c#L1117)
+`function` | [gui/bui_items.c:1164](../../gui/bui_items.c#L1164)
 
 ```c
 int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate)
@@ -899,7 +941,7 @@ Taking the mate's box instead lost the button altogether.
 
 ### `text_atom_continues_line`
 
-`function` | [gui/bui_items.c:1131](../../gui/bui_items.c#L1131)
+`function` | [gui/bui_items.c:1181](../../gui/bui_items.c#L1181)
 
 ```c
 int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id)
@@ -917,13 +959,42 @@ int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id)
 
 *Calls:* [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow)
 
+*Called by:* [`atom_opens_line`](#atom_opens_line)
+
+---
+
+<a id="atom_opens_line"></a>
+
+### `atom_opens_line`
+
+`function` | [gui/bui_items.c:1208](../../gui/bui_items.c#L1208)
+
+```c
+int atom_opens_line(const rd_doc *doc, size_t i)
+```
+
+Whether run i starts a block whose own box is an inline atom that opens the line: an inline-block with more of the line after it, or a display:inline box (`<p><kbd>Esc</kbd> closes`, a heading's `::before` section number).
+
+Its line opens inside the reconcile, so the caller settles the previous line and the gap first; settled after, its border box materialised on the PREVIOUS line.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `doc` | `rd_doc *` |  |  |
+| `i` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`text_atom_continues_line`](#text_atom_continues_line), [`empty_atom_continues_line`](gui.bui_shared.h.md#empty_atom_continues_line)
+
 ---
 
 <a id="item_at_level"></a>
 
 ### `item_at_level`
 
-`function` | [gui/bui_items.c:1158](../../gui/bui_items.c#L1158)
+`function` | [gui/bui_items.c:1224](../../gui/bui_items.c#L1224)
 
 ```c
 int item_at_level(const rd_doc *doc, const rd_block *bk, int cid)
@@ -951,7 +1022,7 @@ Bounded by the chain depth, so a hostile parent cycle that survived read_view's 
 
 ### `item_child_cont`
 
-`function` | [gui/bui_items.c:1173](../../gui/bui_items.c#L1173)
+`function` | [gui/bui_items.c:1239](../../gui/bui_items.c#L1239)
 
 ```c
 int item_child_cont(const rd_doc *doc, size_t b0, size_t b1, int cid)
@@ -980,7 +1051,7 @@ That child is the nested container the item's content must be laid out by.
 
 ### `child_cont_at_level`
 
-`function` | [gui/bui_items.c:1179](../../gui/bui_items.c#L1179)
+`function` | [gui/bui_items.c:1245](../../gui/bui_items.c#L1245)
 
 ```c
 int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid)
@@ -1004,7 +1075,7 @@ int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid)
 
 ### `cont_in_view`
 
-`function` | [gui/bui_items.c:1198](../../gui/bui_items.c#L1198)
+`function` | [gui/bui_items.c:1264](../../gui/bui_items.c#L1264)
 
 ```c
 int cont_in_view(const rd_doc *doc, int cid)
@@ -1029,7 +1100,7 @@ A box-less container is kept (fail-open: its items still lay out).
 
 ### `root_cont_of`
 
-`function` | [gui/bui_items.c:1212](../../gui/bui_items.c#L1212)
+`function` | [gui/bui_items.c:1278](../../gui/bui_items.c#L1278)
 
 ```c
 int root_cont_of(const rd_doc *doc, int cid)
@@ -1052,7 +1123,7 @@ int root_cont_of(const rd_doc *doc, int cid)
 
 ### `box_under`
 
-`function` | [gui/bui_items.c:1223](../../gui/bui_items.c#L1223)
+`function` | [gui/bui_items.c:1289](../../gui/bui_items.c#L1289)
 
 ```c
 int box_under(const rd_doc *doc, int child, int anc)
@@ -1078,7 +1149,7 @@ Whether box [`child`](src.page_view_internal.h.md#child) is `anc` or lies under 
 
 ### `box_inside_item`
 
-`function` | [gui/bui_items.c:1234](../../gui/bui_items.c#L1234)
+`function` | [gui/bui_items.c:1300](../../gui/bui_items.c#L1300)
 
 ```c
 int box_inside_item(const rd_doc *doc, int bid, int cbox)
@@ -1096,7 +1167,7 @@ Box `bid` lies strictly below the box `cbox` a container lays its items out in.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`box_inside_item`](#box_inside_item) (gui/bui_shared.h:442).
+> **Inherited:** Documentation from [`box_inside_item`](#box_inside_item) (gui/bui_shared.h:474).
 
 *Calls:* [`box_under`](#box_under)
 
@@ -1106,7 +1177,7 @@ Box `bid` lies strictly below the box `cbox` a container lays its items out in.
 
 ### `root_cont_in`
 
-`function` | [gui/bui_items.c:1253](../../gui/bui_items.c#L1253)
+`function` | [gui/bui_items.c:1319](../../gui/bui_items.c#L1319)
 
 ```c
 int root_cont_in(const rd_doc *doc, int cid, int float_box)

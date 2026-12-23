@@ -6,6 +6,8 @@
 #ifndef FREEDOM_BUI_LAYOUT_H
 #define FREEDOM_BUI_LAYOUT_H
 
+#include <stddef.h>
+#include <string.h>
 #include "bui_window.h"
 
 
@@ -110,6 +112,7 @@ typedef struct rc_row {
     double          bg_w;          /* background width; 0 = full content width */
     double          x_off;         /* extra horizontal offset (flex/grid column), 0 normally */
     int             align;         /* author text-align (css_align), 0 = left/unset */
+    double          trail;         /* RC_TEXT: what inline-level boxes put after the last fragment */
     const rd_block *blk;           /* RC_IMAGE: source image block */
     int             hidden;        /* visibility:hidden on this row's box (or an ancestor):
                                      * space is still reserved, painting is skipped */
@@ -201,7 +204,6 @@ typedef struct rc_box {
      * component pair; resolved against the box by bx_background_layer. */
     int    bg_pos_x_pct, bg_pos_y_pct;
     int    bg_size_w, bg_size_h, bg_size_w_pct, bg_size_h_pct;
-    char   bg_url2[PV_BG_URL_MAX];  /* R5b: second bg layer */
 } rc_box;
 
 struct rc_oof_sub;
@@ -246,13 +248,9 @@ typedef struct rc_layout {
     /* The tables solved in this layout pass. The caller hands a table over in SEGMENTS
      * (cut wherever a run outside the grid interrupts it: an empty spacer row), and every
      * segment must use the columns of the WHOLE table; nested tables are solved in
-     * between, so more than one entry is kept (round-robin). Valid for (cid, width, sized). */
-    struct {
-        rc_table_ctx ctx;
-        double       w;
-        int          sized;
-        int          ok;
-    } tbl_solved[RC_TABLE_SOLVED_N];
+     * between, so more than one entry is kept (round-robin). Valid for (cid, width, sized); the
+     * entries themselves are tbl_solved, below. */
+    char     tbl_ok[RC_TABLE_SOLVED_N];
     unsigned tbl_solved_next;
     cairo_t *cr;                   /* the context that measured the fragments */
     rc_frag *frags; size_t nfrag, capfrag;
@@ -264,14 +262,11 @@ typedef struct rc_layout {
      * npositioned is the number of valid entries (out-of-flow blocks painted on
      * top of the in-flow content). z_index < 0 entries are skipped by the painter
      * in v1 (would need a two-pass painter to paint behind in-flow). */
-    bt_positioned positioned[BT_MAX_POSITIONED];
-    size_t        npositioned;
+    size_t        npositioned;   /* entries of positioned, below */
     /* Tanda 47: the in-flow positioned subtrees the painter defers into the
      * positioned layer (bt_defer_roots): defer_root[box id] = the outermost
      * deferred root containing it, or -1. ndefer = box count it covers (0 = none:
      * the array is unwritten and every box paints in the normal pass). */
-    int           defer_root[BT_MAX_POSITIONED];
-    size_t        defer_order[BT_MAX_POSITIONED];   /* tree order of every box */
     size_t        ndefer;
     /* Stage 2b: static (hypothetical in-flow) position of each out-of-flow box,
      * recorded by layout_doc at the moment it skips the block — the pen position
@@ -280,8 +275,6 @@ typedef struct rc_layout {
      * oof_static_set guards the first fragment (a multi-fragment box keeps the
      * position of its first block). Unrecorded boxes (no laid-out blocks) keep
      * zeros and never paint (zero geometry). */
-    double oof_sx[BT_MAX_POSITIONED];
-    double oof_sy[BT_MAX_POSITIONED];
     char   oof_static_set[BT_MAX_POSITIONED];
     /* Boxes drop_rows_past cut: below the end of a clipping ancestor. What is placed against one is
      * out of sight with it (hidden_with_cb), not placed against the next ancestor up. */
@@ -289,7 +282,6 @@ typedef struct rc_layout {
     /* The boxes in the order their static position was recorded: a column or item whose
      * content was laid out in its own coordinates shifts the ones recorded since it began
      * (oof_static_shift), exactly like its rows and boxes. */
-    unsigned short oof_log[BT_MAX_POSITIONED];
     size_t         noof_log;
     rc_grow_cont *grow_conts; size_t ngrow_cont, capgrow_cont;
     rc_grow_item *grow_items; size_t ngrow_item, capgrow_item;
@@ -307,7 +299,28 @@ typedef struct rc_layout {
     struct rc_oof_sub *oof_sub;
     size_t             noof_sub;
     size_t             defer_placed;   /* deferred float columns placed so far */
+
+    /* From here on nothing is read before it is written (each array has its count or its flag above),
+     * except oof_sx/oof_sy by the pass that places boxes: rc_layout_reset clears those two for a
+     * whole document and nothing for a measure. Clearing all of it on every measured label was a
+     * tenth of the time GitHub kept the window busy. */
+    double         oof_sx[BT_MAX_POSITIONED];
+    double         oof_sy[BT_MAX_POSITIONED];
+    struct {
+        rc_table_ctx ctx;
+        double       w;
+        int          sized;
+    } tbl_solved[RC_TABLE_SOLVED_N];
+    bt_positioned  positioned[BT_MAX_POSITIONED];
+    int            defer_root[BT_MAX_POSITIONED];
+    size_t         defer_order[BT_MAX_POSITIONED];   /* tree order of every box */
+    unsigned short oof_log[BT_MAX_POSITIONED];
 } rc_layout;
+
+/* An empty layout: for a whole document, or only to measure runs in (no static positions read). */
+static inline void rc_layout_reset(rc_layout *L, int measure) {
+    memset(L, 0, measure ? offsetof(rc_layout, oof_sx) : offsetof(rc_layout, tbl_solved));
+}
 
 /* One out-of-flow subtree's own layout and where it lands on the page. */
 typedef struct rc_oof_sub {
@@ -386,6 +399,7 @@ typedef struct rc_open_box {
 typedef struct rc_ibox {
     const pv_box_def *def;
     int    id;
+    int    hidden;      /* visibility, inherited: bt_box_hidden of its box */
     size_t frag0;
     /* Fragment index one past the box's last fragment, or (size_t)-1 while it is
      * still open. Without it the rect was measured at flush_line over EVERY
@@ -427,7 +441,7 @@ typedef struct rc_ibox {
 } rc_ibox;
 #define RC_IBOX_MAX 16
 
-#define RC_BOX_STACK_MAX 16
+#define RC_BOX_STACK_MAX 64   /* sixteen was shallower than an ordinary page */
 
 /* Live float exclusions one layout state tracks (anti-DoS). A ninth float is
  * dropped, so a pathological page overlaps a float instead of losing content. */
@@ -513,7 +527,6 @@ typedef struct rc_state {
      * every rc_state gets already means "none". ibx_open is the 1-based index of the
      * box still collecting fragments (0 = every box on the line is closed).
      * spec/page_view.md "Cajas de nivel inline". */
-    rc_ibox ibx[RC_IBOX_MAX];
     int icon_lead;      /* the run being reconciled is an icon whose atom opens the line */
     int    n_ibx;
     int    ibx_open;
@@ -527,7 +540,6 @@ typedef struct rc_state {
      * outermost (index 0) to innermost. A run is laid out inside the innermost box's
      * content rect; a child box nests inside its parent's, so a box is no longer split
      * when a child interrupts it. box_depth 0 = no open box (default flat flow). */
-    rc_open_box box_stack[RC_BOX_STACK_MAX];
     int         box_depth;
     /* Float exclusions the following line boxes must flow BESIDE (CSS 2.1 §9.5;
      * spec/float.md §6b). A single-item float band registers one instead of pushing
@@ -541,6 +553,7 @@ typedef struct rc_state {
      * All zero by default (memset), which is exactly "no float on this page". */
     fx_float_rect floats[RC_FLOAT_MAX];
     int    float_many;           /* a band of several floats lets the flow in beside it too */
+    double probe_w;              /* width of the word about to open a line beside floats, 0 unknown */
     double probe_h;              /* height of the text about to open a line, for its floats */
     double band_flow, band_end; /* where the last band of several floats started, and its bottom margin
                                  * edge while nothing has flowed since; band_end 0 = none */
@@ -555,7 +568,12 @@ typedef struct rc_state {
      * rc_float_fit_line uses it to decide whether the line fits beside the
      * float at all or has to be pushed below it. */
     double      float_line_avail;
+    /* Not cleared (rc_state_reset): written whole when n_ibx / box_depth reach them. */
+    rc_ibox     ibx[RC_IBOX_MAX];
+    rc_open_box box_stack[RC_BOX_STACK_MAX];
 } rc_state;
+
+static inline void rc_state_reset(rc_state *s) { memset(s, 0, offsetof(rc_state, ibx)); }
 
 /* Author text-presentation extensions for a block, derived from its rd_block (already
  * gated by caps.css upstream) and handed to flow_text. */
@@ -590,6 +608,7 @@ typedef struct rc_ext {
     /* Resolved visibility of the run these fragments come from (css_visibility,
      * 0 unset). Combined with the box stack by pv_content_hidden. */
     int    visibility;
+    double strut_asc, strut_desc, strut_lead;   /* the line's strut in px, half gap included; lead 0 = normal */
 } rc_ext;
 
 /* Emits one fragment at the current pen position, advancing it. Shared by the

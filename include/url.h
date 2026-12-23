@@ -171,7 +171,8 @@ url_status url_split(const char *url, url_parts *out);
 /* As url_split, for the read side of `location` only: also decomposes a local
  * "file:///path" URL (spec/anchor.md) -- protocol "file:", origin the opaque "null"
  * (a static string, not a span of url), host/hostname/port empty, then pathname /
- * search / hash. A file URL with an authority ("file://host/") is refused. Never use
+ * search / hash; and an extension page's "moz-extension://{id}/path" (spec/ext_pages.md), whose
+ * id is its host. A file URL with an authority ("file://host/") is refused. Never use
  * it for a network or storage decision: those take url_split (https-only). */
 url_status url_split_location(const char *url, url_parts *out);
 
@@ -221,5 +222,10 @@ url_status url_resolve_page(const char *base, const char *ref, char *out, size_t
  * (else URL_ERR_NOT_LOCAL). Empty ref => base unchanged. NULL args /
  * outsz == 0 => URL_ERR_NULL_ARG; overflow => URL_ERR_OVERFLOW. */
 url_status url_history_target(const char *base, const char *ref, char *out, size_t outsz);
+
+/* The URL a fetched document belongs to: where it finally came from, with the requested fragment when
+ * that URL has none (Fetch 4.4). 1 = redirected, 0 = the requested document, -1 = unknown or does not
+ * fit (*out is ""). Pure. */
+int url_document(const char *requested, const char *final_url, char *out, size_t cap);
 
 #endif /* FREEDOM_URL_H */

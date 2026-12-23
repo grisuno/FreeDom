@@ -315,7 +315,7 @@ runs are not grouped → byte-identical to before, exactly as Step A gated `bloc
 
 ### Painter (gui/browser_ui.c `layout_doc`) — open-box STACK reconciliation
 
-Replaces the single `cur_box_id` with a bounded stack (`RC_BOX_STACK_MAX`, 16) of
+Replaces the single `cur_box_id` with a bounded stack (`RC_BOX_STACK_MAX`, 64; past it the innermost are left out) of
 open boxes. For each run it computes the run's box **path** root→`block_id` from the
 box-def `parent_id` chain (bounded), then reconciles: pop (close, innermost first)
 any open box not on the path; push (open, outermost first) any path box not yet open,
@@ -666,8 +666,8 @@ Two rules close the gap:
    strictly better than zeros.
 4. **Visibility gate.** `bt_box_hidden(boxes, nbox, bid)` (pure) walks the
    `parent_id` chain from `bid` and returns 1 when the nearest explicit
-   `visibility` on the chain is HIDDEN or COLLAPSE (the same simplification the
-   in-flow path makes — no `visible`-override re-entry), bounded to `nbox` steps
+   `visibility` on the chain is HIDDEN or COLLAPSE (the property inherits, CSS 2.1
+   §11.2: a `visible` box shows inside a hidden one, in flow too), bounded to `nbox` steps
    so a hostile cycle terminates, fail-closed to 1 (hidden) on NULL/range/cycle.
    The positioned painter (`paint_positioned_one`) skips a box whose chain is
    hidden: out-of-flow reserves no in-flow space anyway, so nothing is reserved
@@ -1064,7 +1064,9 @@ retira del paso en flujo y se pinta en la capa posicionada, intercalado con P po
   hay. Acotada por `nbox` enlaces; entradas inválidas (NULL, ciclos) fallan ABIERTO: `-1`,
   o sea pintado normal en flujo.
 - Una caja `sticky` con `z >= 0` es raíz siempre: lo que la sigue se desplaza por debajo.
-- Una página sin absolutos anteriores a un relativo ni pegajosas no difiere nada:
+- Una caja en flujo con `0 < opacity < 100` que contiene otras cajas (`bt_fades`) es raíz siempre, y
+  nada de dentro escapa de ella: la opacidad se aplica UNA vez al grupo (CSS Color 4 §3.3).
+- Una página sin absolutos anteriores a un relativo, ni pegajosas, ni atenuadas no difiere nada:
   pintado byte-idéntico.
 - **Raíz anidada con `z` mayor (tanda 67):** un candidato en flujo DENTRO de otra raíz diferida
   conserva su propio turno cuando su `z` es ESTRICTAMENTE mayor que el de su raíz envolvente más
@@ -1204,7 +1206,7 @@ mandaba a otra línea.
   (`box-decoration-break: slice`): el izquierdo el primero, el derecho el último.
 - El lado derecho de la caja cuenta para decidir si cabe su última palabra (`closing_side`).
 
-Abierto: una línea que solo tiene una caja de fuente más pequeña no toma el alto del *strut* del padre.
+El alto del *strut* del padre: `spec/page_view.md` «Strut».
 
 ## Tanda 145c — imágenes en porcentaje, palabra partida y tope de `<html>`
 
@@ -1253,3 +1255,18 @@ Abierto: una línea que solo tiene una caja de fuente más pequeña no toma el a
   `examples/bare-table-cells.html`. Fuera de alcance: ancho en `%` de la celda (Firefox encoge la tabla
   anónima), texto suelto entre celdas.
 - **El ancho de la caja del contenedor no es el de un ítem sin caja** (`sized_block_content_w`).
+
+## Átomo que abre línea dentro de un ítem (tanda 157)
+
+El flujo de un ítem flex/grid aplica la misma regla que el principal (`atom_opens_line`): antes de que un átomo
+inline abra su línea se cierran las cajas que quedan fuera y se fija el margen pendiente. El botón bajo el último
+campo de un formulario centrado perdía el margen de ese campo. La medida max-content suma los márgenes de las
+cajas interiores (`item_inner_inset`).
+
+## Tanda 158 — anchos mínimos y ventana sin esperas
+
+- El mínimo de una caja (`box_min_content_w`) es el de su contenido más sus lados; un ítem no baja de él salvo que declare
+  `min-width`. Un control en línea dentro de una celda, un ítem o un flotante comparte la línea con el texto.
+- Un ítem flex/grid contiene a sus flotantes: es un contexto de formato propio y mide hasta el final de ellos.
+- Los arreglos grandes de `rc_layout` van al final de la estructura y `rc_layout_reset` solo limpia la cabecera: maquetar
+  un ítem ya no borra megabytes.

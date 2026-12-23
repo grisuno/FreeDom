@@ -25,7 +25,7 @@ flowchart LR
 
 ### `jcl_install`
 
-`function` | [src/js_collection.c:42](../../src/js_collection.c#L42)
+`function` | [src/js_collection.c:58](../../src/js_collection.c#L58)
 
 ```c
 int jcl_install(js_context *jc)

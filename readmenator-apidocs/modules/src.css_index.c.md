@@ -9,19 +9,6 @@ css_index -- see include/css_index.h and spec/css_index.md.
 - **Structs:** [`cix_run`](#cix_run)
 - **Functions:** [`cix_free`](#cix_free), [`cix_candidates`](#cix_candidates), [`cix_build`](#cix_build), [`cix_build_ptrs`](#cix_build_ptrs)
 
-## Call Graph
-
-Solid arrows stay in this module, dashed arrows leave it.
-
-```mermaid
-flowchart LR
-    n_src_css_index_c__cix_build(["cix_build"])
-    n_src_page_menu_c__build["page_menu.build"]
-    n_src_css_index_c__cix_build_ptrs(["cix_build_ptrs"])
-    n_src_css_index_c__cix_build -.-> n_src_page_menu_c__build
-    n_src_css_index_c__cix_build_ptrs -.-> n_src_page_menu_c__build
-```
-
 ## Structs
 
 <a id="cix_run"></a>
@@ -113,8 +100,6 @@ On OOM leaves *idx invalid (valid == 0).
 
 > **Inherited:** Documentation from [`cix_build`](#cix_build) (include/css_index.h:38).
 
-*Calls:* [`build`](src.page_menu.c.md#build)
-
 ---
 
 <a id="cix_build_ptrs"></a>
@@ -138,7 +123,5 @@ Same over a table of pointers (a sheet keeps its selectors compact, one allocati
 | `idx` | `cix_index *` |  |  |
 
 > **Inherited:** Documentation from [`cix_build_ptrs`](#cix_build_ptrs) (include/css_index.h:41).
-
-*Calls:* [`build`](src.page_menu.c.md#build)
 
 ---

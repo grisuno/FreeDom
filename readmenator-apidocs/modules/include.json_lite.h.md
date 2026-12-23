@@ -74,7 +74,7 @@ The root node (always 0 for a parsed document); -1 for NULL.
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_web_request.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`xi_check`](src.ext_install.c.md#xi_check), [`child_ext_inject`](src.tab_child_js.c.md#child_ext_inject), [`wr_answer`](src.web_request.c.md#wr_answer), [`wr_answer_headers`](src.web_request.c.md#wr_answer_headers), [`wr_set_ext`](src.web_request.c.md#wr_set_ext), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse) and 3 more
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_web_request.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`xi_check`](src.ext_install.c.md#xi_check), [`child_ext_inject`](src.tab_child_js.c.md#child_ext_inject), [`wr_answer`](src.web_request.c.md#wr_answer), [`wr_answer_headers`](src.web_request.c.md#wr_answer_headers), [`wr_set_ext`](src.web_request.c.md#wr_set_ext), [`wx_cscripts_parse`](src.webext.c.md#wx_cscripts_parse) and 3 more
 
 ---
 
@@ -150,7 +150,7 @@ Elements of an array / members of an object; 0 otherwise.
 
 **Returns:** `size_t`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`wr_answer_headers`](src.web_request.c.md#wr_answer_headers), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`wr_answer_headers`](src.web_request.c.md#wr_answer_headers)
 
 ---
 
@@ -176,7 +176,7 @@ i-th element of an array, or i-th member VALUE of an object (document order); -1
 
 **Returns:** `int`
 
-*Called by:* [`xa_call`](src.ext_api.c.md#xa_call), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
+*Called by:* [`xa_call`](src.ext_api.c.md#xa_call)
 
 ---
 
@@ -325,7 +325,7 @@ Convenience: member key as a C string (no embedded NUL), or NULL.
 
 **Returns:** `char *`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_web_request.c.md#llvmfuzzertestoneinput), [`XA_NO_ACCESS`](src.ext_api.c.md#xa_no_access), [`xi_check`](src.ext_install.c.md#xi_check)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_web_request.c.md#llvmfuzzertestoneinput), [`XA_NO_ACCESS`](src.ext_api.c.md#xa_no_access), [`xi_check`](src.ext_install.c.md#xi_check), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
 
 ---
 

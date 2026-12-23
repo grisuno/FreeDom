@@ -40,7 +40,7 @@ flowchart LR
 
 ### `LLVMFuzzerTestOneInput`
 
-`function` | [fuzz/fuzz_webcrypto.c:74](../../fuzz/fuzz_webcrypto.c#L74)
+`function` | [fuzz/fuzz_webcrypto.c:88](../../fuzz/fuzz_webcrypto.c#L88)
 
 ```c
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
@@ -63,7 +63,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 ### `MAXN`
 
-`macro` | [fuzz/fuzz_webcrypto.c:12](../../fuzz/fuzz_webcrypto.c#L12)
+`macro` | [fuzz/fuzz_webcrypto.c:13](../../fuzz/fuzz_webcrypto.c#L13)
 
 ```c
 #define MAXN

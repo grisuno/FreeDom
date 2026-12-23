@@ -1,10 +1,10 @@
 # `src/css.c`
 
-> Source: [src/css.c:1](../../src/css.c#L1) | language `c` | coverage 44.2% | [API index](../index.md)
+> Source: [src/css.c:1](../../src/css.c#L1) | language `c` | coverage 44.8% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`parse_num`](#parse_num), [`interp_color`](#interp_color), [`css_wide_keyword`](#css_wide_keyword), [`bg_alpha_of`](#bg_alpha_of), [`interp_bg`](#interp_bg), [`expand_bg_image`](#expand_bg_image), [`expand_background`](#expand_background), [`emit_len`](#emit_len), [`expand_box4`](#expand_box4), [`expand_box2`](#expand_box2), [`interp_len`](#interp_len), [`interp_lp`](#interp_lp), [`lp_can_be_nonneg`](#lp_can_be_nonneg), [`next_ws_token`](#next_ws_token), [`interp_align`](#interp_align), [`interp_fontsize_ex`](#interp_fontsize_ex), [`anim_iters`](#anim_iters), [`interp_lineheight`](#interp_lineheight), [`interp_weight`](#interp_weight), [`interp_style`](#interp_style), [`interp_textdeco`](#interp_textdeco), [`interp_display`](#interp_display), [`interp_gap`](#interp_gap), [`interp_justify`](#interp_justify), [`expand_grid_template_cols`](#expand_grid_template_cols), [`interp_fontfamily`](#interp_fontfamily), [`interp_texttransform`](#interp_texttransform), [`interp_opacity`](#interp_opacity), [`expand_valign`](#expand_valign), [`interp_transition_property`](#interp_transition_property), [`interp_whitespace`](#interp_whitespace), [`interp_tabsize`](#interp_tabsize), [`interp_textdeco_style`](#interp_textdeco_style), [`interp_textdeco_thickness`](#interp_textdeco_thickness), [`interp_aspect_ratio`](#interp_aspect_ratio), [`interp_direction`](#interp_direction), [`interp_liststyle`](#interp_liststyle), [`emit_spacing`](#emit_spacing), [`expand_shadow`](#expand_shadow), [`interp_position`](#interp_position), [`interp_boxsizing`](#interp_boxsizing), [`interp_float`](#interp_float), [`interp_clear`](#interp_clear), [`interp_visibility`](#interp_visibility), [`interp_overflow`](#interp_overflow), [`interp_cursor`](#interp_cursor), [`interp_text_overflow`](#interp_text_overflow), [`interp_word_break`](#interp_word_break), [`interp_overflow_wrap`](#interp_overflow_wrap), [`interp_border_collapse`](#interp_border_collapse), [`number`](#number), [`interp_empty_cells`](#interp_empty_cells), [`interp_caption_side`](#interp_caption_side), [`interp_table_layout`](#interp_table_layout), [`interp_font_variant`](#interp_font_variant), [`interp_hyphens`](#interp_hyphens), [`interp_user_select`](#interp_user_select), [`interp_caret_color`](#interp_caret_color), [`interp_appearance`](#interp_appearance), [`interp_pointer_events`](#interp_pointer_events), [`interp_bg_repeat2`](#interp_bg_repeat2), [`layer`](#layer), [`expand_background_layer`](#expand_background_layer), [`expand_mask_geometry`](#expand_mask_geometry), [`emit_mask_image`](#emit_mask_image), [`interp_bg_size`](#interp_bg_size), [`interp_bg_clip`](#interp_bg_clip), [`interp_bg_origin`](#interp_bg_origin), [`interp_bg_attachment`](#interp_bg_attachment), [`interp_isolation`](#interp_isolation), [`interp_contain`](#interp_contain), [`interp_content_visibility`](#interp_content_visibility), [`interp_image_rendering`](#interp_image_rendering), [`interp_color_scheme`](#interp_color_scheme), [`interp_accent_color`](#interp_accent_color), [`interp_print_color_adjust`](#interp_print_color_adjust), [`interp_forced_color_adjust`](#interp_forced_color_adjust), [`interp_mix_blend_mode`](#interp_mix_blend_mode), [`interp_object_pos`](#interp_object_pos), [`interp_object_fit`](#interp_object_fit), [`interp_list_style_pos`](#interp_list_style_pos), [`interp_font_kerning`](#interp_font_kerning), [`interp_text_rendering`](#interp_text_rendering), [`interp_font_stretch`](#interp_font_stretch), [`interp_resize`](#interp_resize), [`interp_scroll_behavior`](#interp_scroll_behavior), [`interp_overscroll_behavior`](#interp_overscroll_behavior), [`interp_backface_visibility`](#interp_backface_visibility), [`interp_border_style`](#interp_border_style), [`interpret_decls`](#interpret_decls), [`csel_substr`](#csel_substr), [`cq_holds`](#cq_holds), [`collect_custom_props_scoped`](#collect_custom_props_scoped), [`parse_block`](#parse_block)
+- **Functions:** [`parse_num`](#parse_num), [`interp_color`](#interp_color), [`css_wide_keyword`](#css_wide_keyword), [`bg_alpha_of`](#bg_alpha_of), [`interp_bg`](#interp_bg), [`expand_bg_image`](#expand_bg_image), [`expand_background`](#expand_background), [`emit_len`](#emit_len), [`expand_box4`](#expand_box4), [`expand_box2`](#expand_box2), [`interp_len`](#interp_len), [`interp_lp`](#interp_lp), [`lp_can_be_nonneg`](#lp_can_be_nonneg), [`next_ws_token`](#next_ws_token), [`interp_align`](#interp_align), [`interp_fontsize_ex`](#interp_fontsize_ex), [`anim_iters`](#anim_iters), [`interp_lineheight`](#interp_lineheight), [`interp_weight`](#interp_weight), [`interp_style`](#interp_style), [`interp_textdeco`](#interp_textdeco), [`interp_display`](#interp_display), [`interp_gap`](#interp_gap), [`interp_justify`](#interp_justify), [`expand_grid_template_cols`](#expand_grid_template_cols), [`interp_fontfamily`](#interp_fontfamily), [`interp_texttransform`](#interp_texttransform), [`interp_opacity`](#interp_opacity), [`expand_valign`](#expand_valign), [`interp_transition_property`](#interp_transition_property), [`interp_whitespace`](#interp_whitespace), [`interp_tabsize`](#interp_tabsize), [`interp_textdeco_style`](#interp_textdeco_style), [`interp_textdeco_thickness`](#interp_textdeco_thickness), [`interp_aspect_ratio`](#interp_aspect_ratio), [`interp_direction`](#interp_direction), [`interp_liststyle`](#interp_liststyle), [`emit_spacing`](#emit_spacing), [`expand_shadow`](#expand_shadow), [`interp_position`](#interp_position), [`interp_boxsizing`](#interp_boxsizing), [`interp_float`](#interp_float), [`interp_clear`](#interp_clear), [`interp_visibility`](#interp_visibility), [`interp_overflow`](#interp_overflow), [`interp_cursor`](#interp_cursor), [`interp_text_overflow`](#interp_text_overflow), [`interp_word_break`](#interp_word_break), [`interp_overflow_wrap`](#interp_overflow_wrap), [`interp_border_collapse`](#interp_border_collapse), [`number`](#number), [`interp_empty_cells`](#interp_empty_cells), [`interp_caption_side`](#interp_caption_side), [`interp_table_layout`](#interp_table_layout), [`interp_font_variant`](#interp_font_variant), [`interp_hyphens`](#interp_hyphens), [`interp_user_select`](#interp_user_select), [`interp_caret_color`](#interp_caret_color), [`interp_appearance`](#interp_appearance), [`interp_pointer_events`](#interp_pointer_events), [`interp_bg_repeat2`](#interp_bg_repeat2), [`layer`](#layer), [`expand_background_layer`](#expand_background_layer), [`expand_mask_geometry`](#expand_mask_geometry), [`emit_mask_image`](#emit_mask_image), [`interp_bg_size`](#interp_bg_size), [`interp_bg_clip`](#interp_bg_clip), [`interp_bg_origin`](#interp_bg_origin), [`interp_bg_attachment`](#interp_bg_attachment), [`interp_isolation`](#interp_isolation), [`interp_contain`](#interp_contain), [`interp_content_visibility`](#interp_content_visibility), [`interp_image_rendering`](#interp_image_rendering), [`interp_color_scheme`](#interp_color_scheme), [`interp_accent_color`](#interp_accent_color), [`interp_print_color_adjust`](#interp_print_color_adjust), [`interp_forced_color_adjust`](#interp_forced_color_adjust), [`interp_mix_blend_mode`](#interp_mix_blend_mode), [`interp_object_pos`](#interp_object_pos), [`interp_object_fit`](#interp_object_fit), [`interp_list_style_pos`](#interp_list_style_pos), [`interp_font_kerning`](#interp_font_kerning), [`interp_text_rendering`](#interp_text_rendering), [`interp_font_stretch`](#interp_font_stretch), [`interp_resize`](#interp_resize), [`interp_scroll_behavior`](#interp_scroll_behavior), [`interp_overscroll_behavior`](#interp_overscroll_behavior), [`interp_backface_visibility`](#interp_backface_visibility), [`interp_border_style`](#interp_border_style), [`sheet_viewport`](#sheet_viewport), [`interpret_decls`](#interpret_decls), [`csel_substr`](#csel_substr), [`cq_holds`](#cq_holds), [`collect_custom_props_scoped`](#collect_custom_props_scoped), [`parse_block`](#parse_block)
 
 ## Call Graph
 
@@ -29,8 +29,6 @@ flowchart LR
     n_include_css_select_h__csel_ci_eq["css_select.csel_ci_eq"]
     n_src_css_c__expand_bg_image(["expand_bg_image"])
     n_include_css_gradient_h__cg_expand_bg_image["css_gradient.cg_expand_bg_image"]
-    n_src_css_c__emit_len(["emit_len"])
-    n_include_css_box_h__cb_emit_len["css_box.cb_emit_len"]
     n_src_css_c__expand_box4(["expand_box4"])
     n_include_css_box_h__cb_expand_box4["css_box.cb_expand_box4"]
     n_src_css_c__lp_can_be_nonneg(["lp_can_be_nonneg"])
@@ -45,6 +43,7 @@ flowchart LR
     n_src_css_c__interp_float(["interp_float"])
     n_src_css_c__interp_clear(["interp_clear"])
     n_src_css_c__interp_visibility(["interp_visibility"])
+    n_src_css_c__interp_overflow(["interp_overflow"])
     n_src_css_c__number --> n_src_css_c__interp_len
     n_src_css_c__number --> n_src_css_c__parse_num
     n_src_css_c__layer --> n_src_css_c__interp_lp
@@ -58,7 +57,6 @@ flowchart LR
     n_src_css_c__parse_block --> n_src_css_c__parse_num
     n_src_css_c__css_wide_keyword -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_c__expand_bg_image -.-> n_include_css_gradient_h__cg_expand_bg_image
-    n_src_css_c__emit_len -.-> n_include_css_box_h__cb_emit_len
     n_src_css_c__expand_box4 -.-> n_include_css_box_h__cb_expand_box4
     n_src_css_c__lp_can_be_nonneg -.-> n_include_css_box_h__cb_lp_can_be_nonneg
     n_src_css_c__next_ws_token -.-> n_include_css_box_h__cb_next_ws_token
@@ -69,6 +67,7 @@ flowchart LR
     n_src_css_c__interp_float -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_c__interp_clear -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_c__interp_visibility -.-> n_include_css_select_h__csel_ci_eq
+    n_src_css_c__interp_overflow -.-> n_include_css_select_h__csel_ci_eq
 ```
 
 ## Functions
@@ -263,8 +262,6 @@ int emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, 
 | `allow_neg` | `int` |  |  |
 
 **Returns:** `int`
-
-*Calls:* [`cb_emit_len`](include.css_box.h.md#cb_emit_len)
 
 ---
 
@@ -2131,11 +2128,35 @@ int interp_border_style(const char *v)
 
 ---
 
+<a id="sheet_viewport"></a>
+
+### `sheet_viewport`
+
+`function` | [src/css.c:1014](../../src/css.c#L1014)
+
+```c
+void sheet_viewport(const css_sheet *sheet, double *w, double *h)
+```
+
+The viewport the sheet was parsed for, in px (the normalized one without a sheet).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sheet` | `css_sheet *` |  |  |
+| `w` | `double *` |  |  |
+| `h` | `double *` |  |  |
+
+> **Inherited:** Documentation from [`sheet_viewport`](#sheet_viewport) (src/css_internal.h:495).
+
+---
+
 <a id="interpret_decls"></a>
 
 ### `interpret_decls`
 
-`function` | [src/css.c:1014](../../src/css.c#L1014)
+`function` | [src/css.c:1025](../../src/css.c#L1025)
 
 ```c
 size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap, const cvr_scope *vs, css_sheet *rawsh, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap, css_drop_log *log)
@@ -2173,7 +2194,7 @@ Returns count. tab/ntab is the custom-property table var() resolves against (NUL
 
 ### `csel_substr`
 
-`function` | [src/css.c:1296](../../src/css.c#L1296)
+`function` | [src/css.c:1320](../../src/css.c#L1320)
 
 ```c
 return known && csel_substr(val, "var(", 1);
@@ -2202,7 +2223,7 @@ A non-empty needle only; an empty one never matches.
 
 ### `cq_holds`
 
-`function` | [src/css.c:1383](../../src/css.c#L1383)
+`function` | [src/css.c:1407](../../src/css.c#L1407)
 
 ```c
 int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope)
@@ -2230,7 +2251,7 @@ A parent id is always smaller than its child's, so the walk terminates.
 
 ### `collect_custom_props_scoped`
 
-`function` | [src/css.c:1436](../../src/css.c#L1436)
+`function` | [src/css.c:1460](../../src/css.c#L1460)
 
 ```c
 void collect_custom_props_scoped(const char *s, size_t start, size_t end, const css_media *m, const char *root_scope, cvr_table *tab, cvr_table *initial, int depth)
@@ -2261,7 +2282,7 @@ Runs BEFORE parse_block so every rule's var() references resolve against the com
 
 ### `parse_block`
 
-`function` | [src/css.c:1518](../../src/css.c#L1518)
+`function` | [src/css.c:1542](../../src/css.c#L1542)
 
 ```c
 void parse_block(css_sheet *sh, const char *s, size_t start, size_t end, const css_media *media, int depth, css_drop_log *log)

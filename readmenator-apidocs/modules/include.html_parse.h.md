@@ -515,6 +515,6 @@ A real page has a handful; the cap is a fail-closed, anti-DoS limit so a hostile
 #define HP_MAX_STYLESHEETS
 ```
 
-Upper bound on external stylesheets reported per document (a real page uses a handful; extras are dropped, fail-closed anti-DoS).
+Upper bound on external stylesheets reported per document (an application links one per bundle: discord.com has 311; extras are dropped, fail-closed anti-DoS).
 
 ---

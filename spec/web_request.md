@@ -22,7 +22,7 @@ el cableado en `webext`/`webext_store` y en el punto único de red del padre
   llega a abrir conexión. Una redirección recordada (301/308) no tiene respuesta: pasa a la dirección nueva.
 - `ResourceType`, `handlerBehaviorChanged()`; `onAuthRequired` existe y acepta oyentes, pero **no se
   dispara** (abierto).
-- `filterResponseData` no existe (como en Chrome): la extensión lo detecta.
+- `filterResponseData(requestId)` (Firefox): la extensión lee y reescribe el CUERPO de la respuesta (§2b).
 
 ## 2. Garantías
 
@@ -51,6 +51,30 @@ el cableado en `webext`/`webext_store` y en el punto único de red del padre
   ve lo que dejó el anterior. Las reglas `modifyHeaders` ganan a `webRequest`.
 - Cotas: `WR_MAX_LISTENERS` por extensión, `WR_MAX_URLS` patrones, URL ≤ `WR_MAX_URL`.
 
+## 2b. `filterResponseData`
+
+- Se pide dentro de un oyente bloqueante; exige `webRequest` + `webRequestBlocking`, y `wr_filter_take` vuelve a
+  comprobar los permisos de host contra la URL **final** y el iniciador: una redirección a un host no
+  concedido no entrega su cuerpo.
+- Corre tras `onHeadersReceived`, en el hilo de red, sobre el cuerpo completo y decodificado; el caché guarda el del
+  servidor. `onstart`, un `ondata` con todo el cuerpo (ninguno si está vacío), `onstop`. `write` acumula; `close()` entrega
+  lo escrito; `disconnect()` entrega lo escrito más lo que no se había dado a la extensión. `suspend`/`resume`
+  aplazan los eventos. Varios filtros de una extensión, y varias extensiones, se encadenan en orden de
+  instalación.
+- Una petición sin cuerpo que filtrar (falló, se canceló, se redirigió) da `onerror`. Un cuerpo de más de `XH_MAX_FILTER` también,
+  y pasa entero. Un filtro que no cierra en `FC_WEBREQUEST_TIMEOUT_MS`, o una salida ilegible o de más de `XH_MAX_FILTER`
+  ⇒ la petición se cancela. Fondo caído ⇒ el cuerpo pasa como estaba.
+- Abierto: por trozos según llegan de la red (hoy la extensión espera al cuerpo entero).
+
+| Dado | Cuando | Entonces |
+| :-- | :-- | :-- |
+| filtro que escribe `x` y el dato, y cierra | llega `body` | la página recibe `xbody` |
+| `disconnect()` en `onstart` | — | el cuerpo original |
+| dos extensiones con filtro | — | la segunda recibe lo que dejó la primera |
+| sin `webRequestBlocking` | `filterResponseData` | no recibe nada; el cuerpo pasa |
+| la respuesta final es de un host sin permiso | — | no recibe el cuerpo |
+| el filtro no cierra | vence el plazo | se cancela |
+
 ## 3. Cable (worker del fondo ↔ `ext_host`)
 
 | Mensaje | Sentido | Significado |
@@ -59,6 +83,9 @@ el cableado en `webext`/`webext_store` y en el punto único de red del padre
 | `u\t<id>\t0` | fondo → padre | baja |
 | `w\t<n>\t{"ev","ids":[…],"d":{detalles}}` | padre → fondo | pregunta (o aviso, `n` = 0) |
 | `W\t<n>\t{"cancel":true}` / `{"redirectUrl":"…"}` / `{"headers":[{name,value}]}` / `{}` | fondo → padre | respuesta |
+| `F\t<requestId>\t0` | fondo → padre | quiere el cuerpo de esa petición |
+| `f\t<n>\t<requestId>\t<base64>` (o `!`) | padre → fondo | el cuerpo; `!` y `n` = 0: no lo habrá |
+| `G\t<n>\t0<base64>`…`1<base64>` | fondo → padre | lo que queda, en trozos; `1` es el último |
 
 Detalles: `requestId`, `url`, `method`, `type`, `tabId`, `frameId`, `parentFrameId`, `timeStamp`,
 `originUrl`/`documentUrl`/`initiator` (el documento que pide), `thirdParty`. `tabId` lo pone el padre.
@@ -83,9 +110,14 @@ Detalles: `requestId`, `url`, `method`, `type`, `tabId`, `frameId`, `parentFrame
 | el fondo no contesta | vence el plazo | se cancela; el siguiente sigue preguntando |
 | el fondo muere con una pregunta viva | — | la petición pasa |
 
+**Navegación desviada (tanda 158).** `redirectUrl` sobre el documento conserva la causa original
+(`job_cause`): una dirección tecleada sigue saliendo con `Sec-Fetch-Site: none` y sin `Referer`
+(ClearURLs mandaba la página anterior). `tabs.update` es del navegador, no de la página:
+también sin `Referer`. Cancelar el documento de una navegación la aborta sin página de error.
+
 ## 5. Fuera de alcance (abierto)
 
-`onAuthRequired`, cambiar las cabeceras de un 3xx, quitar `Set-Cookie` de una respuesta, poner `Cookie`, `filterResponseData`, peticiones
+`onAuthRequired`, cambiar las cabeceras de un 3xx, quitar `Set-Cookie` de una respuesta, poner `Cookie`, peticiones
 WebSocket, medios y headless; `dns.resolve`.
 
 Aproximaciones: `frameId` es 0 para el documento principal, pero el de un iframe en `webRequest` no coincide aún con el

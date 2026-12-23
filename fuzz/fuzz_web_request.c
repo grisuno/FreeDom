@@ -57,6 +57,8 @@ int LLVMFuzzerTestOneInput(const uint8_t *p, size_t n) {
         uint64_t id;
         const char *j;
         size_t jl;
+        int last;
+        if (wr_filter_piece(m, len, &id, &last, &j, &jl)) CHECK(j + jl == m + len && (last == 0 || last == 1));
         if (wr_answer_id(m, len, &id, &j, &jl)) {
             CHECK(j + jl == m + len);
             wr_verdict v = wr_answer(j, jl, target, sizeof target);
@@ -86,6 +88,11 @@ int LLVMFuzzerTestOneInput(const uint8_t *p, size_t n) {
         char *url = cut(&q, &ql, 1), *from = cut(&q, &ql, 1);
         wr_request r = { .url = url, .initiator = from, .dest = dest, .tab = 3, .status = 200, .now_ms = 1.0, .id = 5,
                          .headers = from, .redirect = from };
+        wr_request f = r;                       /* a body goes only to who may hold requests, and once */
+        f.id = 7;
+        int took = wr_filter_take(s, 1, &f);
+        CHECK(!took || (set >= 2 && wr_may_block(s, 1)));
+        CHECK(wr_filter_take(s, 1, &f) == 0);
         for (int ev = 0; ev < WR_EVENTS; ++ev) {
             int block = 0;
             size_t len = 0;

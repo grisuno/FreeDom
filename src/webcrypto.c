@@ -1,5 +1,6 @@
 /* webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). OpenSSL 3 EVP only. */
 #include "webcrypto.h"
+#include "webcrypto_rsa.h"
 
 #include <string.h>
 
@@ -421,6 +422,7 @@ void wcr_prime(void) {
         (void)wcr_aes_cbc(1, k, kl, iv, k, 16, buf, sizeof buf, &len);
         (void)wcr_aes_ctr(k, kl, iv, 128, k, 16, buf);
     }
+    wrs_prime();
     (void)wcr_random(buf, 16);
     OPENSSL_cleanse(d, sizeof d);
     OPENSSL_cleanse(d2, sizeof d2);

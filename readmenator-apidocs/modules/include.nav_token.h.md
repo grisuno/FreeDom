@@ -1,12 +1,12 @@
 # `include/nav_token.h`
 
-> Source: [include/nav_token.h:1](../../include/nav_token.h#L1) | language `h` | coverage 9.1% | [API index](../index.md)
+> Source: [include/nav_token.h:1](../../include/nav_token.h#L1) | language `h` | coverage 15.4% | [API index](../index.md)
 
 ## Contents
 
 - **Enums:** [`nt_route_kind`](#nt_route_kind)
 - **Type Aliases:** [`nt_token`](#nt_token)
-- **Functions:** [`nt_new`](#nt_new), [`nt_ref`](#nt_ref), [`nt_unref`](#nt_unref), [`nt_cancel`](#nt_cancel), [`nt_cancelled`](#nt_cancelled), [`nt_set_foreground`](#nt_set_foreground), [`nt_foreground`](#nt_foreground), [`nt_id`](#nt_id)
+- **Functions:** [`nt_new`](#nt_new), [`nt_ref`](#nt_ref), [`nt_unref`](#nt_unref), [`nt_cancel`](#nt_cancel), [`nt_cancelled`](#nt_cancelled), [`nt_set_foreground`](#nt_set_foreground), [`nt_foreground`](#nt_foreground), [`nt_id`](#nt_id), [`nt_set_progress`](#nt_set_progress), [`nt_progress`](#nt_progress)
 
 ## Type Diagram
 
@@ -211,5 +211,52 @@ uint64_t nt_id(const nt_token *t);
 | `t` | `nt_token *` |  |  |
 
 **Returns:** `uint64_t`
+
+---
+
+<a id="nt_set_progress"></a>
+
+### `nt_set_progress`
+
+`function` | [include/nav_token.h:31](../../include/nav_token.h#L31)
+
+```c
+void nt_set_progress(nt_token *t, int phase, int64_t now, int64_t total);
+```
+
+How far the navigation is (spec/load_status.md): written by its threads, read by the window. phase is an lds_phase; now/total are body bytes.
+
+NULL-safe: reads give 0.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `nt_token *` |  |  |
+| `phase` | `int` |  |  |
+| `now` | `int64_t` |  |  |
+| `total` | `int64_t` |  |  |
+
+---
+
+<a id="nt_progress"></a>
+
+### `nt_progress`
+
+`function` | [include/nav_token.h:32](../../include/nav_token.h#L32)
+
+```c
+int nt_progress(const nt_token *t, int64_t *now, int64_t *total);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `nt_token *` |  |  |
+| `now` | `int64_t *` |  |  |
+| `total` | `int64_t *` |  |  |
+
+**Returns:** `int`
 
 ---

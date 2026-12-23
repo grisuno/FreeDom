@@ -21,10 +21,10 @@
  */
 
 /* Bounds (anti-DoS; beyond each the context reads unknown/absent, fail closed):
- * ancestors carried for combinator matching, preceding siblings carried for the
- * subject's `+`/`~`, and the sibling-position walk cap. */
+ * ancestors carried for combinator matching, preceding siblings a `+`/`~` can reach
+ * from the element or an ancestor, and the sibling-position walk cap. */
 #define CCH_CHAIN_MAX 32
-#define CCH_SIB_MAX   16
+#define CCH_SIB_MAX   64
 #define CCH_NTH_MAX   1024
 
 /* Resolves the author presentation for one element from the document sheet plus

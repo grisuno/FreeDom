@@ -1,12 +1,12 @@
 # `include/url.h`
 
-> Source: [include/url.h:1](../../include/url.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
+> Source: [include/url.h:1](../../include/url.h#L1) | language `h` | coverage 47.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`url_parts`](#url_parts)
 - **Enums:** [`url_status`](#url_status), [`url_omni_kind`](#url_omni_kind), [`url_search_engine`](#url_search_engine)
-- **Functions:** [`url_is_https`](#url_is_https), [`url_has_scheme`](#url_has_scheme), [`url_authority_len`](#url_authority_len), [`url_search_endpoint`](#url_search_endpoint), [`url_search_engine_name`](#url_search_engine_name), [`url_search_engine_host`](#url_search_engine_host), [`URL_ERR_NOT_HTTPS`](#url_err_not_https), [`path`](#path), [`url_file_path`](#url_file_path), [`url`](#url), [`url_split`](#url_split), [`password`](#password), [`url_is_extension`](#url_is_extension)
+- **Functions:** [`url_is_https`](#url_is_https), [`url_has_scheme`](#url_has_scheme), [`url_authority_len`](#url_authority_len), [`url_search_endpoint`](#url_search_endpoint), [`url_search_engine_name`](#url_search_engine_name), [`url_search_engine_host`](#url_search_engine_host), [`URL_ERR_NOT_HTTPS`](#url_err_not_https), [`path`](#path), [`url_file_path`](#url_file_path), [`url`](#url), [`url_split`](#url_split), [`password`](#password), [`url_is_extension`](#url_is_extension), [`none`](#none)
 - **Macros:** [`URL_MAX_LEN`](#url_max_len), [`URL_SEARCH_ENDPOINT`](#url_search_endpoint)
 
 ## Type Diagram
@@ -309,7 +309,7 @@ The pointer aliases s (not owned).
 
 ### `url_split`
 
-`function` | [include/url.h:175](../../include/url.h#L175)
+`function` | [include/url.h:176](../../include/url.h#L176)
 
 ```c
 * it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const char *url, url_parts *out);
@@ -331,7 +331,7 @@ The pointer aliases s (not owned).
 
 ### `password`
 
-`function` | [include/url.h:181](../../include/url.h#L181)
+`function` | [include/url.h:182](../../include/url.h#L182)
 
 ```c
 * username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When there is no userinfo ("@") in the * URL, writes the original URL into out and sets *user
@@ -345,15 +345,13 @@ The pointer aliases s (not owned).
 
 **Returns:** `* username and`
 
-*Called by:* [`SF_HDR_CANCEL`](include.secure_fetch.h.md#sf_hdr_cancel)
-
 ---
 
 <a id="url_is_extension"></a>
 
 ### `url_is_extension`
 
-`function` | [include/url.h:205](../../include/url.h#L205)
+`function` | [include/url.h:206](../../include/url.h#L206)
 
 ```c
 int url_is_extension(const char *s);
@@ -372,6 +370,26 @@ moz-extension://<id>/path (spec/ext_background.md): an extension page's own pack
 **Returns:** `int`
 
 *Called by:* [`wxs_page_read`](src.webext_store.c.md#wxs_page_read)
+
+---
+
+<a id="none"></a>
+
+### `none`
+
+`function` | [include/url.h:227](../../include/url.h#L227)
+
+```c
+* that URL has none (Fetch 4.4). 1 = redirected, 0 = the requested document, -1 = unknown or does not * fit (*out is ""). Pure. */ int url_document(const char *requested, const char *final_url, char *
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `Fetch` |  |  |  |
+
+**Returns:** `* that URL has`
 
 ---
 

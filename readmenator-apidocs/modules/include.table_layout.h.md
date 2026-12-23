@@ -1,6 +1,6 @@
 # `include/table_layout.h`
 
-> Source: [include/table_layout.h:1](../../include/table_layout.h#L1) | language `h` | coverage 72.7% | [API index](../index.md)
+> Source: [include/table_layout.h:1](../../include/table_layout.h#L1) | language `h` | coverage 66.7% | [API index](../index.md)
 
 table_layout (tl_) -- used column widths of a table (automatic table layout).
 
@@ -8,7 +8,7 @@ table_layout (tl_) -- used column widths of a table (automatic table layout).
 
 - **Structs:** [`tl_cell`](#tl_cell)
 - **Type Aliases:** [`col`](#col)
-- **Functions:** [`px`](#px), [`percentage`](#percentage), [`tl_columns_fixed`](#tl_columns_fixed), [`tl_intrinsic`](#tl_intrinsic), [`tl_fill_rows`](#tl_fill_rows)
+- **Functions:** [`px`](#px), [`percentage`](#percentage), [`tl_columns_fixed`](#tl_columns_fixed), [`tl_intrinsic`](#tl_intrinsic), [`height`](#height), [`tl_fill_rows`](#tl_fill_rows)
 - **Macros:** [`TL_MAX_COLS`](#tl_max_cols), [`TL_WIDTH_MAX`](#tl_width_max), [`TL_PER_MILLE`](#tl_per_mille)
 
 ## Type Diagram
@@ -156,19 +156,39 @@ Either output may be NULL. Both are 0 for an invalid ncols.
 
 ---
 
+<a id="height"></a>
+
+### `height`
+
+`function` | [include/table_layout.h:68](../../include/table_layout.h#L68)
+
+```c
+* in proportion to their height (evenly when they are all empty) and the gaps stay. fixed[k] says * that cell k declares a height (it fixes its row when it does not span);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `empty` | `evenly when they are all` |  |  |
+
+**Returns:** `* in proportion to their`
+
+---
+
 <a id="tl_fill_rows"></a>
 
 ### `tl_fill_rows`
 
-`function` | [include/table_layout.h:71](../../include/table_layout.h#L71)
+`function` | [include/table_layout.h:72](../../include/table_layout.h#L72)
 
 ```c
-double tl_fill_rows(const double *y, const double *h, size_t n, double gap, double used_h, double fill_h, double *out_y, double *out_h);
+double tl_fill_rows(const double *y, const double *h, const unsigned char *fixed, size_t n, double gap, double used_h, double fill_h, double *out_y, double *out_h);
 ```
 
 Stretches a laid-out table of height used_h to fill_h (CSS 2.1 17.5.3): cell k covers [y[k], y[k] + h[k]] from the table's top, rows are the distinct tops, gap separates them.
 
-The surplus goes to the rows in proportion to their height (evenly when all are empty) and the gaps stay. Writes the new edges to out_y/out_h (distinct from the inputs) and returns the new height; used_h, with nothing written, when there is no surplus or an input is not finite. O(n^3) worst case without allocating; n is one grid's cells (BT_MAX_CHILDREN).
+The surplus goes to the rows without a declared height -- to all of them when every row has one -- in proportion to their height (evenly when they are all empty) and the gaps stay. fixed[k] says that cell k declares a height (it fixes its row when it does not span); NULL = none does. Writes the new edges to out_y/out_h (distinct from the inputs) and returns the new height; used_h, with nothing written, when there is no surplus or an input is not finite. O(n^3) worst case without allocating; n is one grid's cells (BT_MAX_CHILDREN).
 
 **Parameters**
 
@@ -176,6 +196,7 @@ The surplus goes to the rows in proportion to their height (evenly when all are 
 |---|---|---|---|
 | `y` | `double *` |  |  |
 | `h` | `double *` |  |  |
+| `fixed` | `unsigned char *` |  |  |
 | `n` | `size_t` |  |  |
 | `gap` | `double` |  |  |
 | `used_h` | `double` |  |  |

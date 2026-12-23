@@ -304,6 +304,9 @@ static void test_inline_display(void **state) {
     assert_int_equal(css_parse_inline("display:grid", 0).display, CSS_DISP_GRID);
     assert_int_equal(css_parse_inline("display:block", 0).display, CSS_DISP_BLOCK);
     assert_int_equal(css_parse_inline("color:red", 0).display, CSS_DISP_UNSET);
+    /* The initial value is `inline` (CSS Display 3 2), for `unset` too: it is not inherited. */
+    assert_int_equal(css_parse_inline("display:initial", 0).display, CSS_DISP_INLINE);
+    assert_int_equal(css_parse_inline("display:unset", 0).display, CSS_DISP_INLINE);
 }
 
 /* The table roles of CSS 2.1 17.2. They used to fail closed to CSS_DISP_UNSET, which
@@ -4259,7 +4262,7 @@ static void test_calc_shape_mismatch_drops(void **state) {
     (void)state;
     assert_int_equal(css_parse_inline("margin-right: calc((calc(10px * .7) - 2) * -1)", 0).margin_right,
                      CSS_LEN_UNSET);
-    assert_int_equal(css_parse_inline("height: min(50px,70%)", 0).height, CSS_LEN_UNSET);
+    assert_int_equal(css_parse_inline("height: min(50px,7)", 0).height, CSS_LEN_UNSET);
 }
 
 /* ms-box-sizing without the leading dash is not a property (Firefox drops it too). */
@@ -5476,8 +5479,79 @@ static void test_math_min_max_top_level(void **state) {
     /* mixing a length with a bare number fails the declaration (dimensional check) */
     assert_int_equal(css_parse_inline("width:min(600px, 5)", 0).width, CSS_LEN_UNSET);
     assert_int_equal(css_parse_inline("width:min()", 0).width, CSS_LEN_UNSET);
-    /* %/viewport units stay rejected inside math functions too */
-    assert_int_equal(css_parse_inline("width:min(50%, 600px)", 0).width, CSS_LEN_UNSET);
+}
+
+/* min()/max()/clamp() over a percentage (spec/css_length.md section 8.8): on width and height the
+ * percentage is the value and the length bounds it; elsewhere the operand that wins at the
+ * viewport is the value. */
+static void test_math_over_percentages(void **state) {
+    (void)state;
+    css_style s = css_parse_inline("width:min(100% - 32px, 1120px)", 0);
+    assert_int_equal(s.width, -32);
+    assert_int_equal(s.pct[CSS_PCT_WIDTH], 1000);
+    assert_int_equal(s.max_width, 1120);
+    s = css_parse_inline("width:min(600px, 50%)", 0);
+    assert_int_equal(s.pct[CSS_PCT_WIDTH], 500);
+    assert_int_equal(s.max_width, 600);
+    s = css_parse_inline("width:calc(max(381px, 50% - 12px))", 0);
+    assert_int_equal(s.width, -12);
+    assert_int_equal(s.min_width, 381);
+    assert_int_equal(s.max_width, CSS_LEN_UNSET);
+    s = css_parse_inline("width:clamp(128px, 50%, 256px)", 0);
+    assert_int_equal(s.pct[CSS_PCT_WIDTH], 500);
+    assert_int_equal(s.min_width, 128);
+    assert_int_equal(s.max_width, 256);
+    s = css_parse_inline("height:min(50px, 70%)", 0);
+    assert_int_equal(s.pct[CSS_PCT_HEIGHT], 700);
+    assert_int_equal(s.max_height, 50);
+    /* The author's own max-width stays when it is the tighter one. */
+    assert_int_equal(css_parse_inline("max-width:300px;width:min(100%, 420px)", 0).max_width, 300);
+    assert_int_equal(css_parse_inline("width:min(100%, 420px);max-width:900px", 0).max_width, 420);
+    /* Font-relative operands follow the element's own font-size. */
+    s = css_parse_inline("font-size:32px;width:min(100%, 10em)", 0);
+    assert_int_equal(s.max_width, 320);
+    /* Bounds go with the declaration that carried them. */
+    s = css_parse_inline("width:min(100%, 420px);width:200px", 0);
+    assert_int_equal(s.width, 200);
+    assert_int_equal(s.max_width, CSS_LEN_UNSET);
+    const char css[] = "#a{width:200px}.a{width:min(100%,420px)}"
+                       ".p{padding-left:max(24px,(100% - 900px)/2);margin:0 max(12%,42px)}"
+                       ".v{--g:16px;width:min(100% - 2*var(--g),500px);padding:min(5%,30px)}";
+    css_media m = { 0 };
+    m.width_px = 1000;
+    m.height_px = 800;
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse_media(css, sizeof css - 1, &m, &sh), CSS_OK);
+    const char *a[] = { "a" }, *p[] = { "p" }, *v[] = { "v" };
+    s = css_resolve(sh, "div", "a", a, 1, NULL, 0);
+    assert_int_equal(s.width, 200);
+    assert_int_equal(s.max_width, CSS_LEN_UNSET);
+    s = css_resolve(sh, "div", NULL, p, 1, NULL, 0);   /* (1000 - 900)/2 = 50 > 24 */
+    assert_int_equal(s.pad_left, -450);
+    assert_int_equal(s.pct[CSS_PCT_PAD_LEFT], 500);
+    assert_int_equal(s.pct[CSS_PCT_MARGIN_RIGHT], 120);
+    s = css_resolve(sh, "div", NULL, v, 1, NULL, 0);
+    assert_int_equal(s.width, -32);
+    assert_int_equal(s.max_width, 500);
+    assert_int_equal(s.pad_top, 30);
+    css_free(sh);
+    /* Nested deeper than a value and its bounds: the operand the viewport selects. */
+    assert_int_equal(css_parse_inline("width:min(900px, max(30%, 200px))", 0).pct[CSS_PCT_WIDTH], 300);
+    /* What a colour or a bare number does with a percentage is not this. */
+    assert_int_equal(css_parse_inline("width:min(50%, 6)", 0).width, CSS_LEN_UNSET);
+}
+
+/* The colour of a multi-layer background is its final layer's; the image, its first one's. */
+static void test_background_final_layer_color(void **state) {
+    (void)state;
+    css_style s = css_parse_inline("background:radial-gradient(red, blue 60%), "
+                                   "linear-gradient(red, blue), #0f0f0f", 0);
+    assert_int_equal(s.background, 0x0f0f0f);
+    assert_int_equal(s.bg_grad_radial, 1);
+    s = css_parse_inline("background:linear-gradient(red, blue), rgba(1,2,3,.5) url(a,b.png)", 0);
+    assert_int_equal(s.background, 0x010203);
+    assert_int_equal(s.bg_alpha, 50);
+    assert_int_equal(css_parse_inline("background:red", 0).background, 0xff0000);
 }
 
 static void test_math_clamp(void **state) {
@@ -6502,6 +6576,19 @@ static void test_long_value_components(void **state) {
     assert_int_equal(s.margin_top, 10);
 }
 
+/* Every selector of a rule's list counts: the usual reset names some seventy types. */
+static void test_long_selector_list(void **state) {
+    (void)state;
+    char css[2048];
+    size_t n = 0;
+    for (int i = 0; i < 90; ++i) n += (size_t)snprintf(css + n, sizeof css - n, "x%d,", i);
+    (void)snprintf(css + n, sizeof css - n, "ul{color:#010203}");
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse(css, 0, &sh), CSS_OK);
+    assert_int_equal(css_resolve(sh, "ul", NULL, NULL, 0, NULL, 0).color, 0x010203);
+    css_free(sh);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_long_value_components),
@@ -6829,6 +6916,8 @@ int main(void) {
         cmocka_unit_test(test_inline_overscroll_behavior),
         cmocka_unit_test(test_inline_backface_visibility),
         cmocka_unit_test(test_math_min_max_top_level),
+        cmocka_unit_test(test_math_over_percentages),
+        cmocka_unit_test(test_background_final_layer_color),
         cmocka_unit_test(test_math_clamp),
         cmocka_unit_test(test_math_nested_in_calc),
         cmocka_unit_test(test_logical_margin_padding),
@@ -6877,6 +6966,7 @@ int main(void) {
         cmocka_unit_test(test_container_query_real_width),
         cmocka_unit_test(test_lh_unit_is_the_computed_line_height),
         cmocka_unit_test(test_webkit_box_line_clamp_is_block),
+        cmocka_unit_test(test_long_selector_list),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

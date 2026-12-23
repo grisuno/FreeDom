@@ -348,6 +348,16 @@ typedef struct pv_run {
     int     float_side;
     int     float_id;
     int     float_clear;
+    /* css_clear of the empty in-flow elements right before this run, in the same parent
+     * (`<div style="clear:both"></div>` between two rows of floats): 0, or the sides whose
+     * floats must end above it. They print nothing, so the run after them carries it. */
+    int     clear_before;
+    /* The strut of the line (CSS 2.1 10.8.1) when the block's font is larger than the run's: its
+     * font-size (1/CSS_FONT_ONE of 16px; 0 = none), line-height (css_style.line_scale, 0 = normal),
+     * family bucket (PV_STRUT_OWN_FONT = the run's font) and @font-face hash. */
+#define PV_STRUT_OWN_FONT (-1)
+    int      strut_fs, strut_lh, strut_family;
+    unsigned strut_face;
     /* The FLOAT FOUNDER's own horizontal margins (spec/float.md §7c.1): the
      * <length-percentage> of the element whose float_side founded this run's
      * float_id group — px halves signed, pct halves per-mille signed, 0 = none.
@@ -520,6 +530,8 @@ typedef struct pv_run {
  * sentinels exactly (border widths/radius/outline width PV_LEN_UNSET, colors -1,
  * the rest 0). The whole list is author presentation: render_doc copies it only with
  * caps.css (empty otherwise -> default render byte-identical). */
+#define PV_W_MIN_CONTENT 2   /* pv_box_def.box_w_intrinsic: width:min-content (Sizing 3 5.1) */
+
 typedef struct pv_box_def {
     int parent_id;
     /* Horizontal box placement of this box (resolved like a run's box_l/r/w/center,
@@ -547,7 +559,7 @@ typedef struct pv_box_def {
      * alignment, never by its own -- a <button>'s UA text-align:center used to
      * centre the button itself on the parent's line. */
     int line_align;
-    int box_w_intrinsic;  /* width:max-content|fit-content: shrink-to-fit (tanda 43) */
+    int box_w_intrinsic;  /* 0 none, 1 max-content|fit-content (shrink-to-fit, tanda 43), else PV_W_MIN_CONTENT */
     /* Free-space share of a child of a flex COLUMN that flows as block (spec/
      * page_view.md "Flex en COLUMNA"): col_grow = its flex-grow x100 (0 none),
      * col_mauto = PV_MAUTO_TOP/BOTTOM for a vertical auto margin. Only set when
@@ -943,6 +955,8 @@ typedef struct pv_links {
     size_t         nhref, caphref;
     pv_link_entry *entry;
     size_t         n, cap;
+    int32_t       *blank;      /* hrefs whose <a target> asks for a new window (spec/page_view.md) */
+    size_t         nblank, capblank;
 } pv_links;
 
 typedef struct pv_view {
@@ -1485,6 +1499,9 @@ int         pv_links_href(pv_links *l, const char *href, size_t len);
 int         pv_links_add(pv_links *l, dom_node_id node, int32_t href);
 /* The href `node` navigates to, or NULL. */
 const char *pv_links_find(const pv_links *l, dom_node_id node);
+/* A link to that href asks for a new window (its target is _blank or a name no frame answers to). */
+int         pv_links_blank_add(pv_links *l, int32_t href);
+int         pv_links_is_blank(const pv_links *l, const char *href);
 int         pv_links_copy(pv_links *dst, const pv_links *src);
 void        pv_links_clear(pv_links *l);
 

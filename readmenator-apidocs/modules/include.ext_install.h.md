@@ -1,13 +1,13 @@
 # `include/ext_install.h`
 
-> Source: [include/ext_install.h:1](../../include/ext_install.h#L1) | language `h` | coverage 16.7% | [API index](../index.md)
+> Source: [include/ext_install.h:1](../../include/ext_install.h#L1) | language `h` | coverage 23.1% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`xi_info`](#xi_info)
 - **Enums:** [`xi_status`](#xi_status)
 - **Type Aliases:** [`id`](#id)
-- **Functions:** [`xi_offer`](#xi_offer), [`xi_status_text`](#xi_status_text)
+- **Functions:** [`xi_offer`](#xi_offer), [`xi_stem`](#xi_stem), [`xi_status_text`](#xi_status_text)
 - **Macros:** [`XI_STEM_MAX`](#xi_stem_max), [`XI_ID_MAX`](#xi_id_max), [`XI_NAME_MAX`](#xi_name_max), [`XI_VER_MAX`](#xi_ver_max), [`XI_FILE_MAX`](#xi_file_max), [`XI_PERMS_MAX`](#xi_perms_max)
 
 ## Type Diagram
@@ -94,11 +94,35 @@ NULL-safe.
 
 ---
 
+<a id="xi_stem"></a>
+
+### `xi_stem`
+
+`function` | [include/ext_install.h:51](../../include/ext_install.h#L51)
+
+```c
+int xi_stem(const char *id, char *out, size_t cap);
+```
+
+id as the stem of the file its package is kept in (the id of the installed extension): 1, or 0 when nothing usable is left. out holds at least XI_STEM_MAX + 1 bytes.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `id` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="xi_status_text"></a>
 
 ### `xi_status_text`
 
-`function` `const` | [include/ext_install.h:50](../../include/ext_install.h#L50)
+`function` `const` | [include/ext_install.h:54](../../include/ext_install.h#L54)
 
 ```c
 const char *xi_status_text(xi_status st);

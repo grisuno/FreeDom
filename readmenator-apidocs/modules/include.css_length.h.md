@@ -215,7 +215,7 @@ double cl_unit_font_ratio(const char *unit, size_t unit_len);
 
 How many px one of `unit` is worth per 1px of font-size -- the per-unit derivative behind cl_lp.em.
 
-`em` answers 1, `ex` its 0.5 fallback ratio, and every non-font-relative unit (px, pt, vw, and rem/rlh) answers 0.
+[`em`](include.css_box.h.md#cb_lp3-em) answers 1, `ex` its 0.5 fallback ratio, and every non-font-relative unit (px, pt, vw, and rem/rlh) answers 0.
 
 Read out of the cl_unit_scale table rather than written by hand, so a unit
 added to section 6.1 gets its coefficient automatically and the two can never
@@ -421,7 +421,7 @@ A <length> token is a number plus at most a handful of ASCII unit characters; an
 
 CSS initial value of `font-size` (the `medium` absolute-size keyword mapped to px).
 
-Not a Freedom convention: it is what every UA uses as the initial computed font-size, and it is the value against which a media query's `em` is defined to resolve.
+Not a Freedom convention: it is what every UA uses as the initial computed font-size, and it is the value against which a media query's [`em`](include.css_box.h.md#cb_lp3-em) is defined to resolve.
 
 ---
 

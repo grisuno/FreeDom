@@ -1,6 +1,24 @@
 # Subsystem: fuzz (page 2 of 2)
 Previous: [KB_fuzz.md](KB_fuzz.md)
 
+## fuzz/fuzz_link_preview.c
+- Doc: Fuzzer for link_preview (spec/link_preview.md): input = base NUL href.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/link_nav.h`, `include/link_preview.h`
+
+## fuzz/fuzz_mask_cache.c
+- Doc: libFuzzer harness for mask_cache (spec/mask_cache.md).
+- Layer: infrastructure
+- Language: c
+- Symbols:
+  - `key_for` (function, line 15) `static mkc_key key_for(unsigned id, int w, int h)`
+  - `LLVMFuzzerTestOneInput` (function, line 21) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `KEYS` (macro, line 13) `#define KEYS`
+- Depends on: `include/mask_cache.h`
+
 ## fuzz/fuzz_media_convert.c
 - Doc: fuzz_media_convert -- one converter across frames of hostile geometry and pixel format
 - Layer: utility
@@ -204,6 +222,14 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
   - `LLVMFuzzerTestOneInput` (function, line 13) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/css.h`, `include/text_case.h`
 
+## fuzz/fuzz_text_codec.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `well_formed` (function, line 13) `static void well_formed(const uint8_t *p, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 28) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/text_codec.h`
+
 ## fuzz/fuzz_text_select.c
 - Doc: libFuzzer harness for text_select (spec/text_select.md).
 - Layer: utility
@@ -289,16 +315,25 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
 - Language: c
 - Depends on: `include/web_storage.h`
 
+## fuzz/fuzz_web_store.c
+- Layer: data_access
+- Language: c
+- Symbols:
+  - `check` (function, line 12) `static void check(const char *id, int ok)`
+  - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/web_store.h`
+
 ## fuzz/fuzz_webcrypto.c
 - Doc: webcrypto (spec/webcrypto.md) over hostile key material and ciphertext -- what a page hands to
 - Layer: utility
 - Language: c
 - Symbols:
-  - `check_keys` (function, line 14) `static void check_keys(const uint8_t *data, size_t size)`
-  - `check_ciphers` (function, line 41) `static void check_ciphers(const uint8_t *data, size_t size)`
-  - `LLVMFuzzerTestOneInput` (function, line 74) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-  - `MAXN` (macro, line 12) `#define MAXN`
-- Depends on: `include/webcrypto.h`
+  - `check_keys` (function, line 15) `static void check_keys(const uint8_t *data, size_t size)`
+  - `check_rsa` (function, line 43) `static void check_rsa(const uint8_t *data, size_t size)`
+  - `check_ciphers` (function, line 55) `static void check_ciphers(const uint8_t *data, size_t size)`
+  - `LLVMFuzzerTestOneInput` (function, line 88) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `MAXN` (macro, line 13) `#define MAXN`
+- Depends on: `include/webcrypto.h`, `include/webcrypto_rsa.h`
 
 ## fuzz/fuzz_webext.c
 - Doc: ref_glob: 1 match pattern + URL (the fragment never changes the verdict), 2 glob vs a recursive...

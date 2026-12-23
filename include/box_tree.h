@@ -258,10 +258,9 @@ bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
                                     bt_positioned *out, size_t out_cap,
                                     size_t *out_count);
 
-/* Stage 2b visibility gate: 1 when the box at `bid` or any ancestor on the
- * parent_id chain has visibility HIDDEN/COLLAPSE (the same simplification the
- * in-flow path makes -- a visible re-entry under a hidden ancestor stays
- * hidden). The walk is bounded by nbox links and fails closed (returns 1,
+/* Stage 2b visibility gate: 1 when the nearest box from `bid` up the parent_id chain
+ * that declares a visibility declares HIDDEN/COLLAPSE. The property inherits (CSS 2.1
+ * section 11.2): a box declaring `visible` shows inside a hidden one. The walk is bounded by nbox links and fails closed (returns 1,
  * hidden) on NULL boxes, an out-of-range bid, a dangling parent link or a
  * parent cycle -- a hostile box tree can never make it loop or read out of
  * bounds. Pure; no allocation. */
@@ -333,10 +332,15 @@ void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
  * order_of (nbox entries, may be NULL) receives that tree order so the painter can
  * merge roots with the positioned list. root_of[i] (nbox entries, always written) gets
  * the OUTERMOST deferred root that contains box i (self included) or -1. Returns
- * the number of distinct roots. Pure; bounded by nbox links per box; NULL or
+ * the number of distinct roots. A box that bt_fades with boxes inside is a root too: its
+ * opacity groups the whole subtree (Color 4 section 3.2), and none of it leaves. Pure; bounded by nbox links per box; NULL or
  * malformed input fails OPEN: every entry -1, nothing deferred (normal paint). */
 size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
                       const bt_positioned *pos, size_t npos,
                       const char *in_flow, int *root_of, size_t *order_of);
+
+/* 1 when box i holds other boxes and shows them through a declared opacity (0 < opacity < 1), which
+ * places it like a positioned box of z-index 0. */
+int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i);
 
 #endif /* FREEDOM_BOX_TREE_H */

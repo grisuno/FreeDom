@@ -180,6 +180,16 @@ static void test_contexts_beside_a_float(void **state) {
     check(T, sizeof T / sizeof *T);
 }
 
+static void test_an_item_holds_its_floats(void **state) {
+    (void)state;
+    static const flow_case T[] = {
+        { "a flex item", ".x{display:flex}.i{background:#cfc;width:300px}.f{float:left;width:80px;height:50px}",
+          "<div class=x><div class=i><div class=f></div>a</div></div><p>after</p>",
+          { "x=0.0 top=0.0 w=300.0 h=50.0", "total_h=70.0" } },
+    };
+    check(T, sizeof T / sizeof *T);
+}
+
 static void test_floated_elements(void **state) {
     (void)state;
     static const flow_case T[] = {
@@ -267,6 +277,62 @@ static void test_table_columns_and_rows(void **state) {
         { "a cell fills a row that has a box", TCSS_ "tr{position:relative}.t{height:40px}",
           "<table class=f><tr><td><div class=t>a</div><td>b</table>",
           { "bid=4 x=300.0 top=0.0 w=300.0 h=40.0", "row[1] top=10.0" } },
+        { "a rowspan pushes the next row's cells", TCSS_ "td{width:50px}", "<table><tr><td rowspan=2>a<td>b<tr><td>c</table>",
+          { "bid=0 x=0.0 top=0.0 w=50.0 h=40.0", "x=50.0 top=20.0 w=50.0 h=20.0" } },
+        { "a colspan ends with the table", TCSS_ "td{width:50px}", "<table><tr><td colspan=9>a<tr><td>b<td>c</table>",
+          { "bid=0 x=0.0 top=0.0 w=100.0 h=20.0", "x=50.0 top=20.0 w=50.0 h=20.0" } },
+        { "table{display:block} is a block", TCSS_ "table{display:block;background:#cfc}td{width:50px}",
+          "<table><tr><td><i>a</i><td><b>b</b></table>", { "w=1000.0 h=20.0", "x=50.0 top=0.0 w=50.0 h=20.0" } },
+        { "a small text sits on a full line", "p{margin:0;background:#cfc;font-size:40px;line-height:50px}i{font-size:10px;line-height:12px}",
+          "<p><i>a</i></p>", { "top=0.0 w=1000.0 h=50.0", "nrow=1" } },
+    };
+    check(T, sizeof T / sizeof *T);
+}
+
+static void test_store_page_details(void **state) {
+    (void)state;
+#define PIC_ "<img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='228'/%3E\">"
+    static const flow_case T[] = {
+        { "links that are inline blocks share the line of their text", "a{display:inline-block;width:60px;background:#cfc}",
+          "<p><a href=x>a</a> and <a href=y>b</a></p>", { "nrow=1" } },
+        { "a heading whose link is on the next source line", "h2{margin:20px 0;font-size:16px}", "<h2>\n <a href=x>a</a></h2>",
+          { "row[0] top=20.0" } },
+        { "text that overflows an atom of declared width", ".f{width:200px;white-space:nowrap}i{display:inline-block;"
+          "width:14px;height:14px}h2{margin:0;font-size:16px}", "<h2 class=f><a href=x>Hamburg is replacing</a> <i>(tagesschau.de)"
+          "</i></h2>", { "nrow=1" } },
+        { "justify-self of an item that holds a field", "div,form{box-sizing:border-box}.g{display:grid;grid-template-columns:"
+          "200px 1fr}.z{justify-self:end;width:100%;max-width:284px;background:#cfc}input{width:100%;box-sizing:border-box}",
+          "<div class=g><p>x</p><form class=z><input></form></div>", { "x=716.0 top=0.0 w=284.0" } },
+        { "a min-content column", ".g{display:grid;grid-template-columns:auto auto}.k{justify-self:end;width:min-content;"
+          "background:#fd8}.b{width:450px;height:20px;background:#06f}", "<div class=g><p>x</p><div class=k><div class=b></div>"
+          "<p>Scan the QR code to open this extension in Firefox for Android, or type its address by hand</p></div></div>",
+          { "x=550.0 top=0.0 w=450.0 h=60.0" } },
+        { "min-width of a picture sized in percent", ".q,.w{display:flex}.q{width:450px;background:#def}img{width:100%;min-width:200px}",
+          "<div class=q><p>Scan the QR code to open this extension in Firefox for Android</p><div class=w><div>" PIC_ "</div></div></div>",
+          { "x_off=250.0 w=200.0" } },
+        { "a centred field keeps its right padding on the line", "div{width:460px;text-align:center}input{width:100%;height:56px;"
+          "box-sizing:border-box;border:1px solid;padding:0 43px 0 16px}", "<div><input></div>", { "x=0.0 top=0.0 w=460.0 h=56.0" } },
+        { "the text of a tall field is centred between its paddings", "input{height:56px;box-sizing:border-box;border:1px solid;"
+          "font:17px sans-serif}.p{padding:18px 0 0}.n{padding:0}", "<input class=n><input class=p>",
+          { "top=9.0 w=218.0 h=56.0", "row[0] top=0.0 h=65.0" } },
+        /* sixteen levels were tracked: the outer box closed and opened again, with its height, at every step */
+#define D4_ "<div class=d><div class=d><div class=d><div class=d>"
+#define E4_ "</div></div></div></div>"
+        { "boxes nested twenty-one deep", "p{margin:0}.m{min-height:300px;background:#eee}.d{background:#def}",
+          "<div class=m>" D4_ D4_ D4_ D4_ D4_ "<p>a</p><p>b</p>" E4_ "<p>c</p>" E4_ E4_ E4_ E4_ "</div>", { "total_h=300.0", "nbox=21" } },
+        { "boxes nested past what is tracked", "p{margin:0}.m{min-height:300px;background:#eee}.d{background:#def}",
+          "<div class=m>" D4_ D4_ D4_ D4_ D4_ D4_ D4_ D4_ D4_ D4_ D4_ D4_ D4_ D4_ D4_ D4_ D4_ "<p>a</p><p>b</p>", { "total_h=300.0", "nbox=64" } },
+        /* hCaptcha's checkbox: the cell, not what it holds, is what the row stretches */
+        { "a cell centres the sized block it holds", ".t{display:table;height:74px}.c{display:table-cell;vertical-align:middle}"
+          ".b{width:30px;height:30px;margin:0 15px;background:#ccc}", "<div class=t><div class=c><div class=b></div></div></div>",
+          { "x=15.0 top=22.0 w=30.0 h=30.0", "x=0.0 top=0.0 w=60.0 h=74.0" } },
+        { "a max-content width holds the margins inside", ".i{display:inline-block;background:#eee}.b{margin:0 15px;width:30px;"
+          "background:#ccc}", "<div class=i><div class=b>a</div></div>", { "w=60.0" } },
+        { "the button under a form's last field keeps the field's margin", ".x{display:flex}.c{background:#eee}"
+          ".f{margin:16px 0}", "<div class=x><form class=c><div class=f><input></div><button>n</button>\n</form></div>",
+          { "top=16.0 w=180.0 h=25.0", "top=57.0 w=20.0 h=25.0" } },
+        { "an out-of-flow label leaves its field's margins behind", ".f{position:relative;margin:16px 0}"
+          "span{position:absolute;left:0;top:0;background:#fff}", "<div class=f><input><span>L</span></div>", { "y=16.0 w=8.4 h=20.0" } },
     };
     check(T, sizeof T / sizeof *T);
 }
@@ -283,11 +349,13 @@ int main(void) {
         cmocka_unit_test(test_buttons_and_paragraphs),
         cmocka_unit_test(test_sticky_rests_in_the_flow),
         cmocka_unit_test(test_contexts_beside_a_float),
+        cmocka_unit_test(test_an_item_holds_its_floats),
         cmocka_unit_test(test_floated_elements),
         cmocka_unit_test(test_captions),
         cmocka_unit_test(test_language_and_alignment),
         cmocka_unit_test(test_empty_blocks_and_ceilings),
         cmocka_unit_test(test_table_columns_and_rows),
+        cmocka_unit_test(test_store_page_details),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

@@ -206,3 +206,9 @@ Dado `u:is(:not(#q))`, entonces su especificidad es la de `u` más la de `#q`.
 
 El idioma de un elemento es el `lang` de su ancestro más cercano que lo declara, él incluido (Selectors 4
 §7.2). `:lang(es)` casa `es` y `es-AR`, nunca `est`.
+
+## `+`/`~` sobre un ancestro (tanda 158)
+
+`A + B C` y `A ~ B > C` miran los hermanos anteriores del ANCESTRO, no solo los del sujeto: la
+cadena de ancestros lleva su índice de hermanos (`spec/css_chain.md`). **Dado** `h2 + div p` y un `<p>`
+dentro del `div` que sigue al `h2` ⇒ casa; con otro elemento entre medias ⇒ no.

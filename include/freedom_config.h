@@ -138,6 +138,10 @@
 #define FC_MASK_CACHE_BYTES   ((size_t)48u * 1024u * 1024u)
 #define FC_MASK_CACHE_ENTRIES 256u
 
+/* Blurs of `filter`/`backdrop-filter` the window retains across frames (spec/blur_cache.md). */
+#define FC_BLUR_CACHE_BYTES   ((size_t)48u * 1024u * 1024u)
+#define FC_BLUR_CACHE_ENTRIES 32u
+
 /* Distance (px) beyond the viewport at which a loading="lazy" image starts loading. */
 #define FC_LAZY_IMAGE_MARGIN_PX 1000.0
 

@@ -193,7 +193,8 @@ static void paint_selection(cairo_t *cr, const browser_window *w, double x0, dou
 }
 
 static void paint_caret(cairo_t *cr, const browser_window *w, const rd_block *b, double x, double y, double h) {
-    set_rgb(cr, b->caret_color >= 0 && !w->force_theme ? rgb_from_packed(b->caret_color) : w->theme.caret);
+    int author = b->caret_color >= 0 ? b->caret_color : b->fg_rgb > 0 ? b->fg_rgb & 0xffffff : -1;   /* auto is currentColor */
+    set_rgb(cr, author >= 0 && !w->force_theme ? rgb_from_packed(author) : w->theme.caret);
     cairo_rectangle(cr, x, y, FLD_CARET_W, h);
     cairo_fill(cr);
 }

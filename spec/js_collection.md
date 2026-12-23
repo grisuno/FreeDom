@@ -16,3 +16,8 @@
   `TypeError`.
 
 Sin capacidades nuevas: lee los mismos nativos validados de `dom`.
+
+## `childNodes` y coste (tanda 158)
+
+- `childNodes` es una `NodeList` viva y siempre el mismo objeto; `length` sale de `dom.childCount` sin construir la lista.
+- La colección se reutiliza mientras `dom.mutations()` no cambie: `getElementsByTagName` en un bucle era cuadrático.

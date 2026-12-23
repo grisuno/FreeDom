@@ -68,7 +68,6 @@ _Static_assert(FX_GL_SPAN_MAX == CSS_GRID_SPAN_MAX, "grid span caps must agree")
  * proves no declaration in the rule was refused for lack of room. */
 #define CSS_DECL_SLOTS_MIN         32u
 #define CSS_INIT_RULES           256u
-#define CSS_SELS_PER_GROUP      32
 #define CSS_INLINE_DECLS        64u
 
 /* Custom properties + var(): the table and the substitution live in css_vars
@@ -491,5 +490,8 @@ double computed_font_size(const css_style *o, const css_element *el);
 css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,
                       const char *const *classes, size_t nclasses,
                       const char *inline_style, size_t inline_len);
+
+/* The viewport the sheet was parsed for, in px (the normalized one without a sheet). */
+void sheet_viewport(const css_sheet *sheet, double *w, double *h);
 
 #endif /* FREEDOM_CSS_INTERNAL_H */

@@ -84,7 +84,7 @@ browser_status browser_init(browser_state *bs)
 
 *Calls:* [`browser_free`](#browser_free), [`browser_set_url_bar`](#browser_set_url_bar)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput), [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput), [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`tab_new_as`](gui.bui_tabs.c.md#tab_new_as)
 
 ---
 
@@ -698,7 +698,7 @@ browser_status browser_url_bar_clear(browser_state *bs)
 
 **Returns:** `browser_status`
 
-*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser)
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`tab_new_as`](gui.bui_tabs.c.md#tab_new_as)
 
 ---
 
@@ -747,7 +747,7 @@ browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t n
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`apply_zoom`](gui.browser_ui.c.md#apply_zoom), [`deliver_fetch_result`](gui.bui_events.c.md#deliver_fetch_result), [`reopen_closed_tab`](gui.bui_events.c.md#reopen_closed_tab), [`save_current_page`](gui.bui_events.c.md#save_current_page), [`submit_form_now`](gui.bui_events.c.md#submit_form_now), [`toggle_reader`](gui.bui_events.c.md#toggle_reader), [`export_pdf`](gui.bui_export.c.md#export_pdf), [`export_png`](gui.bui_export.c.md#export_png), [`save_url_as`](gui.bui_fetch.c.md#save_url_as), [`add_current_host_to_list`](gui.bui_load.c.md#add_current_host_to_list), [`bookmark_toggle_current`](gui.bui_load.c.md#bookmark_toggle_current), [`apply_click_result`](gui.bui_nav.c.md#apply_click_result) and 2 more
+*Called by:* [`apply_zoom`](gui.browser_ui.c.md#apply_zoom), [`addons_store_click`](gui.bui_addons.c.md#addons_store_click), [`deliver_fetch_result`](gui.bui_events.c.md#deliver_fetch_result), [`reopen_closed_tab`](gui.bui_events.c.md#reopen_closed_tab), [`save_current_page`](gui.bui_events.c.md#save_current_page), [`submit_form_now`](gui.bui_events.c.md#submit_form_now), [`toggle_reader`](gui.bui_events.c.md#toggle_reader), [`export_pdf`](gui.bui_export.c.md#export_pdf), [`export_png`](gui.bui_export.c.md#export_png), [`save_url_as`](gui.bui_fetch.c.md#save_url_as), [`add_current_host_to_list`](gui.bui_load.c.md#add_current_host_to_list), [`bookmark_toggle_current`](gui.bui_load.c.md#bookmark_toggle_current) and 4 more
 
 ---
 

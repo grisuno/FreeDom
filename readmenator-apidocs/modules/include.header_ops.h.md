@@ -1,11 +1,11 @@
 # `include/header_ops.h`
 
-> Source: [include/header_ops.h:1](../../include/header_ops.h#L1) | language `h` | coverage 69.2% | [API index](../index.md)
+> Source: [include/header_ops.h:1](../../include/header_ops.h#L1) | language `h` | coverage 71.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`ho_op`](#ho_op)
-- **Functions:** [`ho_allowed`](#ho_allowed), [`ho_add`](#ho_add), [`ho_merge`](#ho_merge), [`ho_removes`](#ho_removes), [`ho_apply`](#ho_apply), [`ho_value`](#ho_value), [`ho_next`](#ho_next)
+- **Functions:** [`ho_allowed`](#ho_allowed), [`ho_add`](#ho_add), [`ho_merge`](#ho_merge), [`ho_removes`](#ho_removes), [`ho_apply`](#ho_apply), [`ho_value`](#ho_value), [`ho_cors_admits`](#ho_cors_admits), [`ho_next`](#ho_next)
 - **Macros:** [`HO_BLOCK_MAX`](#ho_block_max), [`HO_NAME_MAX`](#ho_name_max), [`HO_VALUE_MAX`](#ho_value_max)
 
 ## Type Diagram
@@ -25,7 +25,7 @@ classDiagram
 
 ### `ho_op`
 
-`struct` `const` | [include/header_ops.h:48](../../include/header_ops.h#L48)
+`struct` `const` | [include/header_ops.h:52](../../include/header_ops.h#L52)
 
 ```c
 typedef struct ho_op { char op; const char *name; size_t name_len; const char *value; size_t value_len; } ho_op;
@@ -43,7 +43,7 @@ Next operation of a block. *p starts at the block; returns 0 at its end.
 
 #### `ho_op.op`
 
-`type_alias` `const` | [include/header_ops.h:48](../../include/header_ops.h#L48)
+`type_alias` `const` | [include/header_ops.h:52](../../include/header_ops.h#L52)
 
 ```c
 typedef struct ho_op { char op;
@@ -213,11 +213,34 @@ Its length, or -1 when absent or longer than cap allows.
 
 ---
 
+<a id="ho_cors_admits"></a>
+
+### `ho_cors_admits`
+
+`function` | [include/header_ops.h:49](../../include/header_ops.h#L49)
+
+```c
+int ho_cors_admits(const char *lines, const char *origin);
+```
+
+1 when the answer whose header lines these are lets origin read it without credentials (Fetch 4.10): exactly one Access-Control-Allow-Origin, "*" or that origin.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `lines` | `char *` |  |  |
+| `origin` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="ho_next"></a>
 
 ### `ho_next`
 
-`function` | [include/header_ops.h:49](../../include/header_ops.h#L49)
+`function` | [include/header_ops.h:53](../../include/header_ops.h#L53)
 
 ```c
 int ho_next(const char **p, ho_op *out);

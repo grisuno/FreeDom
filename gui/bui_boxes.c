@@ -437,8 +437,9 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc
     /* min-width floors the used width before the content is placed (CSS 2.1 10.4): enlarging only
      * the painted box left its rows laid out, and clipped, at the narrow width. It wins over the
      * containing block too, so it overflows like a declared width. */
-    if (!founder && def->box_min_w > 0) {
-        double least = bx_border_span((double)def->box_min_w, def->box_sizing == CSS_BOXS_BORDER,
+    double min_w = box_min_width(def, avail_w);
+    if (!founder && min_w > 0.0) {
+        double least = bx_border_span(min_w, def->box_sizing == CSS_BOXS_BORDER,
                                       pl, pr, bl, br);
         double used = (wcap > 0.0) ? wcap : avail_w - bx_lp_px(def->box_l, def->box_l_pct, avail_w)
                                                     - bx_lp_px(def->box_r, def->box_r_pct, avail_w);
@@ -510,9 +511,9 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc
                 bx->box_h_set = 1;
             }
         }
-        bx->hidden = inherited_hidden || this_hidden;
-        if (def->box_min_w > 0 && box_width < (double)def->box_min_w) {
-            box_width = (double)def->box_min_w;
+        bx->hidden = bt_box_hidden(doc->boxes, rd_box_count(doc), (size_t)block_id);
+        if (def->box_min_w > 0 && box_width < min_w) {
+            box_width = min_w;
             bx->w = box_width;
         }
         if (bx->aspect_num > 0 && bx->aspect_den > 0) {
@@ -550,6 +551,7 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc
     s->cur_top += bt + pt;       /* inner content starts below the top border + padding */
     if (s->box_depth < RC_BOX_STACK_MAX) {
         rc_open_box *ob = &s->box_stack[s->box_depth++];
+        memset(ob, 0, sizeof *ob);
         ob->block_id = block_id;
         ob->box_idx = idx;
         ob->bl = bl; ob->br = br; ob->pb = pb; ob->bb = bb;
@@ -823,7 +825,7 @@ static double table_box_shrink_width(cairo_t *cr, const browser_window *w, const
             L->tbl_solved[slot].ctx = ctx;
             L->tbl_solved[slot].w = sum;
             L->tbl_solved[slot].sized = 0;
-            L->tbl_solved[slot].ok = 1;
+            L->tbl_ok[slot] = 1;
         }
         return sum + 2.0 * gap;
     }
@@ -969,7 +971,9 @@ double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th
                              : box_shrink_width(cr, w, th, doc, run_i, box_id) + edge;
     double cap = bx_width_cap(d->box_mw, d->box_mw_pct, cb_w);
     if (cap > 0.0 && wd > cap + (border_box ? 0.0 : edge)) wd = cap + (border_box ? 0.0 : edge);
-    return wd;
+    double floor_w = box_min_width(d, cb_w);
+    if (floor_w > 0.0 && !border_box) floor_w += edge;
+    return (wd < floor_w) ? floor_w : wd;
 }
 
 /* An inline-block is among the open inline-level boxes: what comes next is inside that atom. */
@@ -984,7 +988,6 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
                                   const rd_doc *doc, double content_w, int block_id,
                                   size_t run_i, int stop_at) {
     int path[RC_BOX_STACK_MAX];
-    int n = 0;
     /* An inline image's OWN box (margin/border/padding of the <img>) is drawn by the replaced
      * painter around the picture (paint_replaced_frame): opening it here too as an inline box
      * left two empty fragments of its border, a dot after the previous line and a bar under
@@ -998,13 +1001,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
         if (od != NULL && od->display == CSS_DISP_INLINE_BOX) block_id = od->parent_id;
         break;
     }
-    for (int id = block_id; id >= 0 && n < RC_BOX_STACK_MAX; ) {
-        path[n++] = id;
-        const pv_box_def *d = rd_box_at(doc, (size_t)id);
-        id = (d != NULL) ? d->parent_id : -1;
-    }
-    /* path is innermost..outermost; reverse to root..innermost. */
-    for (int a = 0, b = n - 1; a < b; ++a, --b) { int t = path[a]; path[a] = path[b]; path[b] = t; }
+    int n = box_path_of(doc, block_id, path);   /* root..innermost */
 
     /* stop_at (>= 0) is a box the CALLER has already established as the layout
      * context -- a flex/grid item's root box, whose rect the item flow is already
@@ -1112,6 +1109,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
             memset(ib, 0, sizeof *ib);
             ib->def = d;
             ib->id = path[k];
+            ib->hidden = bt_box_hidden(doc->boxes, rd_box_count(doc), (size_t)path[k]);
             ib->frag0 = L->nfrag;
             ib->frag1 = (size_t)-1;
             ib->pen0 = s->pen_x;
@@ -1141,6 +1139,8 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
                 if (cap_w > 0.0 && decl_w > cap_w) decl_w = cap_w;
                 ib->min_w = (decl_w > 0.0) ? decl_w - (bb2 ? edge_w : 0.0) : 0.0;
                 ib->min_h = (d->box_h > 0) ? (double)d->box_h - (bb2 ? edge_h : 0.0) : 0.0;
+                double floor_w = box_min_width(d, ictx_w) - (bb2 ? edge_w : 0.0);
+                if (ib->min_w < floor_w) ib->min_w = floor_w;
                 if (ib->min_w < 0.0) ib->min_w = 0.0;
                 if (ib->min_h < 0.0) ib->min_h = 0.0;
             }
@@ -1155,16 +1155,16 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
         rc_box_context(s, content_w, &ctx_left, &ctx_w);
         double shrink = 0.0;
         int align = CSS_ALIGN_UNSET;
-        if ((d->display == CSS_DISP_INLINE_BLOCK || d->box_w_intrinsic)
+        if ((d->display == CSS_DISP_INLINE_BLOCK || d->box_w_intrinsic == 1)
             && cr != NULL && run_i < rd_count(doc)) {
-            shrink = box_shrink_width(cr, w, th, doc, run_i, path[k]);
+            /* A table's columns are its content; measured as text its cells are one line. */
+            shrink = table_box_shrink_width(cr, w, th, L, doc, path[k], d, ctx_w - atom_edges(d, ctx_w));
+            if (shrink <= 0.0) shrink = box_shrink_width(cr, w, th, doc, run_i, path[k]);
             /* Placed by the LINE's text-align (its parent's), not by its own: a
              * button's UA text-align:center centres its label, not the button. */
             align = d->line_align;
-        } else if (cr != NULL && def_declared_width(d, ctx_w) <= 0.0) {
-            double ins = box_pad_px(d->pad_l, d->pad_l_pct, ctx_w) +
-                         box_pad_px(d->pad_r, d->pad_r_pct, ctx_w) +
-                         box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
+        } else if (cr != NULL && d->display != CSS_DISP_BLOCK && def_declared_width(d, ctx_w) <= 0.0) {
+            double ins = atom_edges(d, ctx_w);
             double fl = 0.0, fr = 0.0;
             if (s->nfloats > s->float_base)
                 rc_float_band(s, s->cur_top + s->prev_bottom, RC_FLOAT_STRUT, ctx_left, ctx_w, &fl, &fr);
@@ -1188,6 +1188,16 @@ void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc
                           size_t k, size_t end, int stop_at) {
     size_t mate = (s->ibx_open == 0) ? replaced_opens_inline_line(doc, k, end) : 0;
     int icon = (mate > 0) ? icon_atom_box(doc, k, mate) : -1;
+    int ctl = (s->ibx_open == 0) ? control_on_line(s, doc, k, end) : -1;
+    if (ctl >= 0 && ctl != stop_at) {
+        icon = ctl;
+        double in_l, in_w;
+        rc_box_context(s, content_w, &in_l, &in_w);
+        if (s->line_open && L->nfrag > s->line_first &&
+            s->pen_x + control_atom_width(cr, w, rd_at(doc, k), in_w) > in_l + in_w)
+            flush_line(L, s, th);
+        if (!s->line_open) s->align = rd_box_at(doc, (size_t)ctl)->line_align;
+    }
     s->icon_lead = (icon >= 0 && icon != stop_at);
     reconcile_boxes_below(cr, w, L, s, th, doc, content_w,
                           s->icon_lead ? icon : rd_at(doc, k)->block_id, k, stop_at);

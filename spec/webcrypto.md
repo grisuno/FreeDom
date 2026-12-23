@@ -40,4 +40,14 @@
 
 ## Fuera de alcance (abierto)
 
-RSA (RSA-OAEP/PSS/PKCS1), Ed25519/X25519, AES-KW, claves EC comprimidas en `raw`.
+Ed25519/X25519, AES-KW, claves EC comprimidas en `raw`.
+
+## RSA (`webcrypto_rsa`, `wrs_`, tanda 158)
+
+`RSA-OAEP`, `RSA-PSS` y `RSASSA-PKCS1-v1_5`: `generateKey`, `importKey`/`exportKey` (`spki`, `pkcs8`, `jwk`), `encrypt`/`decrypt`,
+`sign`/`verify`, `wrapKey`/`unwrapKey`. Lo usan los gestores de contraseñas y el acceso por QR de Discord.
+
+- Una clave es su DER, siempre como lo escribe este módulo: lo importado se comprueba y se vuelve a codificar.
+- Módulo entre 1024 y 8192 bits; se genera desde 2048, con exponente 3 o 65537. Fuera de eso, error.
+- El hash pertenece a la clave, no a la llamada. Un texto que no descifra da `OperationError` sin decir por qué.
+- `wrs_prime` ejercita el código una vez antes de seccomp, como `wcr_prime`.

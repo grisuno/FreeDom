@@ -7,6 +7,11 @@
 
 #include "bui_shared.h"
 
+#define LOAD_BAR_H          3.0
+#define LOAD_SHIMMER_W    160.0
+#define LOAD_SHIMMER_MS  1300u
+#define LOAD_TEXT_AFTER_MS 150u   /* a load that is over at once says nothing */
+
 
 /* Renders a completed fetch on the main thread. A result whose generation no longer
  * matches w->net_gen is silently dropped: the user navigated again or switched tabs,
@@ -176,6 +181,13 @@ static void show_loaded(browser_window *w, fetch_job *j, gui_load *g) {
     redraw(w);
 }
 
+/* What started the navigation j fetched. A redirection keeps it: an address the user typed names no
+ * page as its referrer wherever it ends (Fetch, HTTP-redirect fetch). */
+static nav_cause job_cause(const fetch_job *j) {
+    if (j->nav_from == NULL) return NAV_TYPED;
+    return j->nav_scripted ? NAV_SCRIPT : NAV_LINK;
+}
+
 /* An extension's webRequest cancelled the document or sends the tab elsewhere: to an https address,
  * judged as any navigation the user did not make, or to a page of its own package. */
 static void ext_navigation_stopped(browser_window *w, fetch_job *j) {
@@ -188,26 +200,22 @@ static void ext_navigation_stopped(browser_window *w, fetch_job *j) {
             && browser_redirect_entry(&w->bs, j->ext_to) == BROWSER_OK) {
             int hops = w->ext_hops + 1;
             w->nav_redirect_from = j->url;
-            do_load_as(w, j->ext_to, NAV_SCRIPT);
+            do_load_as(w, j->ext_to, job_cause(j));
             w->nav_redirect_from = NULL;
             w->ext_hops = hops;
             redraw(w);
             return;
         }
     }
+    /* A cancelled navigation never happened (Firefox): the page on screen and its history stay. The
+     * extension that took it over (a script manager opening its install page) shows what it did. */
     if (j->ext_block != NULL) ext = wxs_ext_index(w->webext, j->ext_block);
     const char *who = ext != (size_t)-1 ? wxs_name(w->webext, ext) : NULL;
-    char msg[SF_MAX_URL + 256];
-    int r = snprintf(msg, sizeof msg,
-        "Blocked '%s' by the extension '%s'.\n\n"
-        "An extension you installed stopped this page.\n"
-        "To load it anyway, remove or disable that extension and reload.", j->url, who != NULL ? who : "?");
-    if (r < 0 || (size_t)r >= sizeof msg) snprintf(msg, sizeof msg, "Blocked by an extension you installed.");
-    browser_commit_pending(&w->bs);
-    clear_doc(w);
-    w->scroll = 0.0; w->focused_input = -1;
-    set_cache(w, NULL, 0, NULL);
-    browser_set_page(&w->bs, NULL, msg, 1);
+    (void)browser_abort_pending(&w->bs);
+    w->url_bar_focused = 0;
+    char msg[256];
+    (void)snprintf(msg, sizeof msg, "%.160s stopped this page from loading.", who != NULL ? who : "An extension");
+    browser_set_status(&w->bs, msg, now_ms());
     redraw(w);
 }
 
@@ -265,7 +273,7 @@ void deliver_fetch_result(browser_window *w, fetch_job *j) {
                 /* The server sent us there, not the user: a POST answered with a
                  * redirect to a private address is refused like any other hop. */
                 w->nav_redirect_from = j->url;
-                do_load_as(w, next, NAV_SCRIPT);
+                do_load_as(w, next, job_cause(j));
                 w->nav_redirect_from = NULL;
             }
             redraw(w);
@@ -278,17 +286,14 @@ void deliver_fetch_result(browser_window *w, fetch_job *j) {
      * an ordinary download. */
     if (xi_offer(j->url, j->resp_ctype)) {
         (void)browser_abort_pending(&w->bs);
-        char why[160];
-        why[0] = '\0';
-        if (j->html != NULL && settings_offer_extension(w, j->url, j->html, j->html_len, why, sizeof why)) {
-            j->html = NULL;                 /* the offer owns the bytes now */
+        const char *why = NULL;
+        if (j->html != NULL && addons_offer(w, j->url, j->html, j->html_len, &why)) {
+            j->html = NULL;                 /* the panel owns the bytes now; the page stays */
             j->html_len = 0;
-            do_load(w, "about:preferences?cat=extensions");
-            redraw(w);
             return;
         }
         save_download(w, j->url, j->html, j->html_len, j->resp_ctype, j->resp_disp);
-        if (why[0] != '\0') {
+        if (why != NULL) {
             char msg[240];
             snprintf(msg, sizeof msg, "Saved as a download, not installed: %s", why);
             browser_set_status(&w->bs, msg, now_ms());
@@ -332,7 +337,7 @@ static int save_deliver(browser_window *w, const fetch_job *j) {
 void drain_fetch_results(browser_window *w) {
     fetch_job *j;
     while (read(w->fetch_pipe[0], &j, sizeof j) == (ssize_t)sizeof j) {
-        if (ext_panel_deliver(w, j) || save_deliver(w, j)) { fetch_job_free(j); continue; }
+        if (ext_panel_deliver(w, j) || addons_deliver(w, j) || save_deliver(w, j)) { fetch_job_free(j); continue; }
         /* Route by token identity, not tab position (tabs are reordered by drag). */
         nt_token *parked[UI_MAX_TABS];
         for (int i = 0; i < w->tab_count && i < UI_MAX_TABS; ++i)
@@ -559,13 +564,45 @@ static void draw_menu(cairo_t *cr, browser_window *w) {
     bui_paint_menu(cr, &w->theme, &v);
 }
 
+/* The loading bar under the toolbar (spec/load_status.md). */
+static void draw_load_bar(cairo_t *cr, browser_window *w) {
+    int64_t got = 0, total = 0;
+    uint64_t t = now_ms();
+    int phase = nt_progress(w->nav, &got, &total);
+    double f = lds_step(&w->lds, w->loading ? nt_id(w->nav) : 0, (lds_phase)phase, got, total, t), a = lds_alpha(&w->lds, t);
+    w->load_bar_drawn = a > 0.0;
+    if (a <= 0.0) return;
+    double y = chrome_of(w).content_top, bw = (double)w->width * f, at = (double)(t % LOAD_SHIMMER_MS) / (double)LOAD_SHIMMER_MS;
+    ui_rgb c = w->theme.accent;
+    cairo_set_source_rgba(cr, c.r, c.g, c.b, a);
+    cairo_rectangle(cr, 0.0, y, bw, LOAD_BAR_H);
+    cairo_fill(cr);
+    double x = at * (bw + LOAD_SHIMMER_W) - LOAD_SHIMMER_W;      /* a light runs along it: the browser is alive */
+    cairo_pattern_t *g = cairo_pattern_create_linear(x, 0.0, x + LOAD_SHIMMER_W, 0.0);
+    cairo_pattern_add_color_stop_rgba(g, 0.0, 1.0, 1.0, 1.0, 0.0);
+    cairo_pattern_add_color_stop_rgba(g, 0.5, 1.0, 1.0, 1.0, 0.7 * a);
+    cairo_pattern_add_color_stop_rgba(g, 1.0, 1.0, 1.0, 1.0, 0.0);
+    cairo_set_source(cr, g);
+    cairo_rectangle(cr, 0.0, y, bw, LOAD_BAR_H);
+    cairo_fill(cr);
+    cairo_pattern_destroy(g);
+}
+
 /* Persistent bottom strip showing where a click on the link under the pointer goes:
  * the destination ln_resolve decides (absolute, escaped, host emphasised), or why the
  * click is blocked -- never the author's raw href (spec/link_preview.md). Returns the
  * strip height (0 when nothing is hovered; an extension's button shows its title) so the toast can stack above it. */
 static double draw_hover_url(cairo_t *cr, browser_window *w) {
     lp_preview p;
-    if (w->hover_href == NULL ? !ext_action_tip(w, &p) : lp_describe(browser_current_url(&w->bs), w->hover_href, &p) != LP_OK) return 0.0;
+    if (w->hover_href != NULL) {
+        if (lp_describe(browser_current_url(&w->bs), w->hover_href, &p) != LP_OK) return 0.0;
+    } else if (!ext_action_tip(w, &p)) {
+        if (!w->loading || now_ms() - w->lds.since_ms < LOAD_TEXT_AFTER_MS) return 0.0;
+        int64_t got = 0;
+        memset(&p, 0, sizeof p);
+        (void)nt_progress(w->nav, &got, NULL);
+        if (lds_text(w->lds.phase, browser_current_url(&w->bs), got, p.text, sizeof p.text) == 0) return 0.0;
+    }
     double bottom = (double)w->height - (w->fip_open ? CHL_FIND_H : 0.0);
     double hh = bui_paint_link_status(cr, &w->theme, &p, 0.0, (double)w->width - UI_SCROLLBAR_W,
                                       bottom, w->ptr_x, w->ptr_y, w->ls_zone);
@@ -671,6 +708,7 @@ void chrome_view_fill(browser_window *w, const chl_layout *l, const char **title
     }
     v->identity = page_identity(w);
     v->star = bookmark_star_state(w);
+    v->offer = addons_store_state(w);
     for (int i = 0; i < l->n_actions && i < (int)CHL_MAX_ACTIONS; ++i) ext_action_fill(w, i, v);
     v->action_open = ext_panel_action(w);
 }
@@ -740,6 +778,7 @@ static void draw_findbar(cairo_t *cr, browser_window *w) {
 static void paint(browser_window *w) {
     cairo_t *cr = cairo_create(w->cairo_surface);
     if (w->mask_cache != NULL) cairo_set_user_data(cr, &bui_mask_cache_key, w->mask_cache, NULL);
+    if (w->blur_cache != NULL) cairo_set_user_data(cr, &bui_blur_cache_key, w->blur_cache, NULL);
     const ui_theme *th = &w->theme;
 
     /* Background. */
@@ -836,9 +875,11 @@ static void paint(browser_window *w) {
     iscroll_paint_thumb(cr, w);
     draw_scrollbar(cr, w);
     draw_findbar(cr, w);
+    draw_load_bar(cr, w);
     draw_menu(cr, w);
     draw_site_panel(cr, w);
     ext_panel_paint(cr, w);
+    addons_paint(cr, w);
     select_paint(cr, w);
     draw_omnibox(cr, w);
     pagemenu_paint(cr, w);

@@ -483,9 +483,10 @@ size_t dom_get_by_class(const dom_index *idx, const char *cls,
 
 /* --- CSS-selector queries (querySelector / matches / closest) --- */
 
-/* Max complex selectors in one comma-separated list. A longer list is truncated
- * (anti-DoS): the extra selectors are dropped, which only narrows matches. */
-#define DOM_QS_MAX_SELECTORS 16
+/* Complex selectors of one list kept on the stack; a longer list goes to the heap, up to the
+ * anti-DoS cap (a page's own query never reaches it). */
+#define DOM_QS_INLINE_SELECTORS 16
+#define DOM_QS_MAX_SELECTORS    4096
 
 /* Reverse lookup: node pointer -> handle, or DOM_NODE_NONE if unindexed. */
 static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node) {
@@ -600,31 +601,56 @@ static dom_node_id qs_walk(const dom_index *idx, dom_node_id root,
     return DOM_NODE_NONE;
 }
 
+typedef struct {
+    css_sel  small[DOM_QS_INLINE_SELECTORS];
+    css_sel *v;
+    size_t   n;
+} qs_list;
+
+static void qs_list_parse(qs_list *q, const char *selector) {
+    q->v = q->small;
+    q->n = parse_selector_list(selector, q->small, DOM_QS_INLINE_SELECTORS);
+    for (size_t cap = DOM_QS_INLINE_SELECTORS; q->n == cap && cap < DOM_QS_MAX_SELECTORS; ) {
+        cap *= 4;
+        css_sel *g = (css_sel *)calloc(cap, sizeof *g);
+        if (g == NULL) return;
+        if (q->v != q->small) free(q->v);
+        q->v = g;
+        q->n = parse_selector_list(selector, g, cap);
+    }
+}
+
+static void qs_list_done(qs_list *q) {
+    if (q->v != q->small) free(q->v);
+}
+
 dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
                                const char *selector) {
     if (idx == NULL || selector == NULL) return DOM_NODE_NONE;
-    css_sel sels[DOM_QS_MAX_SELECTORS];
-    size_t nsel = parse_selector_list(selector, sels, DOM_QS_MAX_SELECTORS);
-    if (nsel == 0) return DOM_NODE_NONE;
-    return qs_walk(idx, root, sels, nsel, NULL, 0, NULL, 1, 0);
+    qs_list q;
+    qs_list_parse(&q, selector);
+    dom_node_id hit = (q.n != 0) ? qs_walk(idx, root, q.v, q.n, NULL, 0, NULL, 1, 0) : DOM_NODE_NONE;
+    qs_list_done(&q);
+    return hit;
 }
 
 dom_node_id dom_tree_query_selector(const dom_index *idx, dom_node_id root, const char *selector) {
     if (idx == NULL || selector == NULL) return DOM_NODE_NONE;
-    css_sel sels[DOM_QS_MAX_SELECTORS];
-    size_t nsel = parse_selector_list(selector, sels, DOM_QS_MAX_SELECTORS);
-    if (nsel == 0) return DOM_NODE_NONE;
-    return qs_walk(idx, root, sels, nsel, NULL, 0, NULL, 1, 1);
+    qs_list q;
+    qs_list_parse(&q, selector);
+    dom_node_id hit = (q.n != 0) ? qs_walk(idx, root, q.v, q.n, NULL, 0, NULL, 1, 1) : DOM_NODE_NONE;
+    qs_list_done(&q);
+    return hit;
 }
 
 size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root,
                                    const char *selector, dom_node_id *out, size_t cap) {
     if (idx == NULL || selector == NULL) return 0;
-    css_sel sels[DOM_QS_MAX_SELECTORS];
-    size_t nsel = parse_selector_list(selector, sels, DOM_QS_MAX_SELECTORS);
-    if (nsel == 0) return 0;
+    qs_list q;
+    qs_list_parse(&q, selector);
     size_t total = 0;
-    (void)qs_walk(idx, root, sels, nsel, out, cap, &total, 0, 1);
+    if (q.n != 0) (void)qs_walk(idx, root, q.v, q.n, out, cap, &total, 0, 1);
+    qs_list_done(&q);
     return total;
 }
 
@@ -638,11 +664,11 @@ int dom_in_shadow_tree(const dom_index *idx, dom_node_id node) {
 size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
                               const char *selector, dom_node_id *out, size_t cap) {
     if (idx == NULL || selector == NULL) return 0;
-    css_sel sels[DOM_QS_MAX_SELECTORS];
-    size_t nsel = parse_selector_list(selector, sels, DOM_QS_MAX_SELECTORS);
-    if (nsel == 0) return 0;
+    qs_list q;
+    qs_list_parse(&q, selector);
     size_t total = 0;
-    (void)qs_walk(idx, root, sels, nsel, out, cap, &total, 0, 0);
+    if (q.n != 0) (void)qs_walk(idx, root, q.v, q.n, out, cap, &total, 0, 0);
+    qs_list_done(&q);
     return total;
 }
 
@@ -650,25 +676,25 @@ int dom_matches(const dom_index *idx, dom_node_id node, const char *selector) {
     if (!valid_el(idx, node) || selector == NULL) return 0;
     lxb_dom_node_t *n = idx->nodes[node];
     if (n->type != LXB_DOM_NODE_TYPE_ELEMENT) return 0;
-    css_sel sels[DOM_QS_MAX_SELECTORS];
-    size_t nsel = parse_selector_list(selector, sels, DOM_QS_MAX_SELECTORS);
-    return node_matches_any(n, sels, nsel, n);
+    qs_list q;
+    qs_list_parse(&q, selector);
+    int hit = node_matches_any(n, q.v, q.n, n);
+    qs_list_done(&q);
+    return hit;
 }
 
 dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
                         const char *selector) {
     if (!valid_el(idx, node) || selector == NULL) return DOM_NODE_NONE;
-    css_sel sels[DOM_QS_MAX_SELECTORS];
-    size_t nsel = parse_selector_list(selector, sels, DOM_QS_MAX_SELECTORS);
-    if (nsel == 0) return DOM_NODE_NONE;
+    qs_list q;
+    qs_list_parse(&q, selector);
+    dom_node_id hit = DOM_NODE_NONE;
     for (lxb_dom_node_t *p = idx->nodes[node];
-         p != NULL && p->type == LXB_DOM_NODE_TYPE_ELEMENT; p = p->parent) {
-        if (node_matches_any(p, sels, nsel, idx->nodes[node])) {
-            dom_node_id id = id_of(idx, p);
-            if (id != DOM_NODE_NONE) return id;
-        }
+         hit == DOM_NODE_NONE && q.n != 0 && p != NULL && p->type == LXB_DOM_NODE_TYPE_ELEMENT; p = p->parent) {
+        if (node_matches_any(p, q.v, q.n, idx->nodes[node])) hit = id_of(idx, p);
     }
-    return DOM_NODE_NONE;
+    qs_list_done(&q);
+    return hit;
 }
 
 size_t dom_document_position(const dom_index *idx, dom_node_id node) {
@@ -1289,6 +1315,13 @@ dom_node_id dom_tree_child_node(dom_index *idx, dom_node_id node, int last, int 
     if (!valid_el(idx, node)) return DOM_NODE_NONE;
     lxb_dom_node_t *c = last ? idx->nodes[node]->last_child : idx->nodes[node]->first_child;
     return handle_of(idx, tree_step(c, last, elements));
+}
+
+uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements) {
+    uint32_t n = 0;
+    for (dom_node_id c = dom_tree_child_node(idx, node, 0, elements); c != DOM_NODE_NONE && n < UINT32_MAX;
+         c = dom_tree_sibling_node(idx, c, 0, elements)) ++n;
+    return n;
 }
 
 dom_node_id dom_tree_sibling_node(dom_index *idx, dom_node_id node, int prev, int elements) {

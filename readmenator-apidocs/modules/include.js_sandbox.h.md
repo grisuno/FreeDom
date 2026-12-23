@@ -1,13 +1,13 @@
 # `include/js_sandbox.h`
 
-> Source: [include/js_sandbox.h:1](../../include/js_sandbox.h#L1) | language `h` | coverage 56.1% | [API index](../index.md)
+> Source: [include/js_sandbox.h:1](../../include/js_sandbox.h#L1) | language `h` | coverage 57.1% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`js_limits`](#js_limits), [`js_result`](#js_result)
 - **Enums:** [`js_status`](#js_status)
 - **Type Aliases:** [`js_context`](#js_context), [`status`](#status)
-- **Functions:** [`js_stack_limit_for`](#js_stack_limit_for), [`js_prime_stack_limit`](#js_prime_stack_limit), [`js_context_free`](#js_context_free), [`loaded`](#loaded), [`js_set_module_host`](#js_set_module_host), [`js_loc_from_stack`](#js_loc_from_stack), [`js_task_begin`](#js_task_begin), [`js_set_time_budget`](#js_set_time_budget), [`out`](#out), [`js_profile_enable`](#js_profile_enable), [`js_profile_report`](#js_profile_report), [`silently`](#silently), [`js_throws_report`](#js_throws_report), [`global`](#global), [`js_result_free`](#js_result_free), [`js_pump_jobs`](#js_pump_jobs), [`handle`](#handle), [`js_set_current_script`](#js_set_current_script), [`js_world_prepare`](#js_world_prepare), [`js_world_open`](#js_world_open)
+- **Functions:** [`js_stack_limit_for`](#js_stack_limit_for), [`js_prime_stack_limit`](#js_prime_stack_limit), [`js_context_free`](#js_context_free), [`loaded`](#loaded), [`js_set_module_host`](#js_set_module_host), [`js_loc_from_stack`](#js_loc_from_stack), [`js_task_begin`](#js_task_begin), [`js_set_time_budget`](#js_set_time_budget), [`out`](#out), [`js_profile_enable`](#js_profile_enable), [`js_profile_report`](#js_profile_report), [`silently`](#silently), [`js_throws_report`](#js_throws_report), [`global`](#global), [`js_result_free`](#js_result_free), [`js_pump_jobs`](#js_pump_jobs), [`handle`](#handle), [`js_set_current_script`](#js_set_current_script), [`js_world_prepare`](#js_world_prepare), [`js_world_open`](#js_world_open), [`js_world_share`](#js_world_share)
 - **Macros:** [`JS_LOC_FILE_MAX`](#js_loc_file_max), [`JS_DEFAULT_MAX_SOURCE`](#js_default_max_source), [`JS_DEFAULT_MEM_LIMIT`](#js_default_mem_limit), [`JS_MIN_STACK_LIMIT`](#js_min_stack_limit), [`JS_MAX_STACK_LIMIT`](#js_max_stack_limit), [`JS_DEFAULT_STACK_LIMIT`](#js_default_stack_limit), [`JS_DEFAULT_TIME_BUDGET`](#js_default_time_budget), [`JS_MODULE_MAX`](#js_module_max), [`JS_MODULE_BYTES_MAX`](#js_module_bytes_max), [`JS_PROFILE_PERIOD_MS`](#js_profile_period_ms), [`JS_THROW_SLOTS`](#js_throw_slots), [`JS_REALM_MAX`](#js_realm_max), [`JS_WORLD_MAX`](#js_world_max), [`JS_REJECT_MAX`](#js_reject_max)
 
 ## Type Diagram
@@ -575,6 +575,33 @@ int js_world_open(js_context *ctx, uint32_t key);
 
 ---
 
+<a id="js_world_share"></a>
+
+### `js_world_share`
+
+`function` | [include/js_sandbox.h:248](../../include/js_sandbox.h#L248)
+
+```c
+int js_world_share(js_context *ctx, uint32_t from, uint32_t to, const char *name);
+```
+
+js_world_share: defines, on the global of world [`to`](src.js_mse.c.md#to), a configurable property `name` holding the global of world [`from`](include.smooth_scroll.h.md#from).
+
+0, or -1 (an unknown key, NULL, OOM).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `from` | `uint32_t` |  |  |
+| `to` | `uint32_t` |  |  |
+| `name` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
 ## Macros
 
 <a id="js_loc_file_max"></a>
@@ -769,7 +796,7 @@ js_world_eval: js_eval_named inside that world; an unknown key => JS_ERR_NULL_AR
 
 ### `JS_REJECT_MAX`
 
-`macro` | [include/js_sandbox.h:250](../../include/js_sandbox.h#L250)
+`macro` | [include/js_sandbox.h:253](../../include/js_sandbox.h#L253)
 
 ```c
 #define JS_REJECT_MAX

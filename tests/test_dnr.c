@@ -292,6 +292,21 @@ static void test_modify_headers_rejects(void **state) {
     dnr_free(e);
 }
 
+/* Who may read an answer an extension has no permission for. */
+static void test_cors_admits(void **state) {
+    (void)state;
+    const char *o = "moz-extension://a@t";
+    assert_int_equal(ho_cors_admits("x: 1\nAccess-Control-Allow-Origin: *\n", o), 1);
+    assert_int_equal(ho_cors_admits("access-control-allow-origin:moz-extension://a@t \n", o), 1);
+    assert_int_equal(ho_cors_admits("access-control-allow-origin: moz-extension://a@tt\n", o), 0);
+    assert_int_equal(ho_cors_admits("access-control-allow-origin: null\n", o), 0);
+    assert_int_equal(ho_cors_admits("access-control-allow-origin: *, *\n", o), 0);
+    assert_int_equal(ho_cors_admits("access-control-allow-origin: *\naccess-control-allow-origin: *\n", o), 0);
+    assert_int_equal(ho_cors_admits("access-control-allow-origin:\n", ""), 0);
+    assert_int_equal(ho_cors_admits("x: 1\n", o), 0);
+    assert_int_equal(ho_cors_admits(NULL, o), 0);
+}
+
 /* A block with blank or malformed lines never writes past what ho_apply allocated. */
 static void test_header_ops_apply_malformed_block(void **state) {
     (void)state;
@@ -392,6 +407,7 @@ static void test_redirect_elsewhere(void **state) {
 
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_cors_admits),
         cmocka_unit_test(test_url_filter_syntax),
         cmocka_unit_test(test_conditions),
         cmocka_unit_test(test_redirect_and_allow_all),

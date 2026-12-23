@@ -1,6 +1,6 @@
 # src: css_internal
 
-src: css_internal groups 81 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
+src: css_internal groups 82 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
 
 ```mermaid
 graph LR
@@ -21,7 +21,7 @@ graph LR
 
 ## fuzz (3.1)
 
-fuzz groups 5 files (c) around NEXT, SIDE, fuzz_root_match, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
+fuzz groups 6 files (c) around NEXT, SIDE, num, LLVMFuzzerTestOneInput, fuzz_root_match. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
 
 ## gui (3.2)
 
@@ -33,21 +33,23 @@ include groups 22 files (h) around FREEDOM_CSS_H, css_status, css_align, css_dis
 
 ## src (3.4)
 
-src groups 34 files (c, h) around FREEDOM_CSS_INTERNAL_H, CSS_INIT_SELS, CSS_INIT_DECLS, emit, CSS_DECL_SLOTS_MIN. see border_collapse.h and spec/border_collapse.md.
+src groups 33 files (c, h) around FREEDOM_CSS_INTERNAL_H, CSS_INIT_SELS, CSS_INIT_DECLS, emit, CSS_DECL_SLOTS_MIN. see border_collapse.h and spec/border_collapse.md.
 
 ## tests (3.5)
 
-tests groups 19 files (c) around line, cell, test_winner, test_shared_once, test_table_frame. spec/border_collapse.md.
+tests groups 20 files (c) around line, cell, test_winner, test_shared_once, test_table_frame. spec/border_collapse.md.
 
 **Files**:
 
 - fuzz/fuzz_border_collapse.c
+- fuzz/fuzz_canvas2d.c
 - fuzz/fuzz_css.c
 - fuzz/fuzz_css_counter.c
 - fuzz/fuzz_css_nest.c
 - fuzz/fuzz_text_case.c
 - gui/bui_valign.c
 - include/border_collapse.h
+- include/canvas2d.h
 - include/compositor.h
 - include/css.h
 - include/css_atrule.h
@@ -66,11 +68,11 @@ tests groups 19 files (c) around line, cell, test_winner, test_shared_once, test
 - include/css_text.h
 - include/css_values.h
 - include/css_vars.h
-- include/flat_tree.h
 - include/pres_hints.h
 - include/text_case.h
 - src/border_collapse.c
 - src/box_tree.c
+- src/canvas2d.c
 - src/compositor.c
 - src/css.c
 - src/css_atrule.c
@@ -98,12 +100,11 @@ tests groups 19 files (c) around line, cell, test_winner, test_shared_once, test
 - src/css_values.c
 - src/css_vars.c
 - src/dom.c
-- src/flat_tree.c
 - src/pres_hints.c
 - src/pv_collapse.c
-- src/pv_live.c
 - src/text_case.c
 - tests/test_border_collapse.c
+- tests/test_canvas2d.c
 - tests/test_compositor.c
 - tests/test_css.c
 - tests/test_css_atrule.c

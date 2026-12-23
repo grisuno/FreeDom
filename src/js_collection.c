@@ -37,6 +37,22 @@ static const char JCL_SHIM[] =
     "      getOwnPropertyDescriptor:function(o,k){ sync(); return Object.getOwnPropertyDescriptor(o,k); }\n"
     "    });\n"
     "    LEN.set(px,function(){ sync(); return n; }); return px; };\n"
+    /* Node.childNodes: a live NodeList. len() and first() answer a stale one without reading it all, so
+     * `while (n.childNodes.length) n.removeChild(n.childNodes[0])` stays linear. */
+    "  g.__liveNodes=function(read,len,first){ var NP=g.NodeList.prototype, t=Object.create(NP), n=0, at=-1, px;\n"
+    "    function sync(){ var m=count(); if(m===at) return; at=m; var a=read(), i=0;\n"
+    "      for(;i<a.length;i++) if(t[i]!==a[i]) Object.defineProperty(t,i,{value:a[i],writable:false,enumerable:true,configurable:true});\n"
+    "      for(;i<n;i++) delete t[i]; n=a.length; }\n"
+    "    function size(){ return count()===at?n:len(); }\n"
+    "    px=new Proxy(t,{\n"
+    "      get:function(o,k,r){ if(k==='length'&&r===px) return size(); if(k==='0'&&count()!==at) return first(); if(typeof k==='string'&&index(k)) sync(); return Reflect.get(o,k,r); },\n"
+    "      has:function(o,k){ sync(); return k in o; },\n"
+    "      set:function(o,k,v,r){ return index(k)?true:Reflect.set(o,k,v,r); },\n"
+    "      deleteProperty:function(o,k){ sync(); return index(k)?!(k in o):delete o[k]; },\n"
+    "      ownKeys:function(o){ sync(); return Reflect.ownKeys(o); },\n"
+    "      getOwnPropertyDescriptor:function(o,k){ sync(); return Object.getOwnPropertyDescriptor(o,k); }\n"
+    "    });\n"
+    "    g.__nodeListIs(px,size); return px; };\n"
     "})()";
 
 int jcl_install(js_context *jc) {

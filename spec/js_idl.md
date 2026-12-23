@@ -13,3 +13,8 @@ respuesta era `false` para algo que sí funciona.
 - Un miembro ya definido por otro shim nunca se pisa.
 
 Ninguna capacidad nueva: es la misma superficie, dicha donde la plataforma la dice.
+
+## Interfaces con constructor (tanda 158)
+
+`new Text()`, `Comment`, `Document` y `DocumentFragment` construyen el nodo que haría la fábrica del documento, con el prototipo de la clase pedida (`new.target`); los elementos y demás interfaces sin constructor lanzan
+`TypeError: Illegal constructor.`.

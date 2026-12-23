@@ -1,11 +1,10 @@
 React
-CSS drops: 15 declaration(s) dropped, 9 distinct
+CSS drops: 14 declaration(s) dropped, 8 distinct
   count  cause         property                     first value
       3  unknown-prop  font-feature-settings        normal
       3  unknown-prop  font-variation-settings      normal
       2  bad-value     -webkit-backdrop-filter              
       2  bad-value     backdrop-filter                      
-      1  bad-value     max-width                    calc(min(700px,100%))
       1  bad-value     filter                               
       1  bad-value     overflow-y                   overlay
       1  bad-value     list-style-type              "» "

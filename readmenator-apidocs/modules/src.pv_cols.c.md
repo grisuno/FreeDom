@@ -58,7 +58,7 @@ Hands the widths of table's <col>s to the cells of its first row (pv_cols.c).
 | `sheet` | `css_sheet *` |  |  |
 | `cache` | `pv_style_cache *` |  |  |
 
-> **Inherited:** Documentation from [`pv_col_widths`](#pv_col_widths) (src/page_view_internal.h:849).
+> **Inherited:** Documentation from [`pv_col_widths`](#pv_col_widths) (src/page_view_internal.h:866).
 
 *Calls:* [`cell_span_attr`](src.page_view_internal.h.md#cell_span_attr), [`node_tag`](src.page_view_internal.h.md#node_tag)
 

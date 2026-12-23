@@ -36,6 +36,9 @@ fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
  * synchronous. Set before the first fh_apply_top. */
 void fh_set_async(fh_host *h, int on);
 
+/* The jar behind each frame's document.cookie (sf_document_cookie); NULL = none. */
+void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn);
+
 /* Each frame worker's video-frame decoder (tab_set_media_decoder); NULL = none. Set before the
  * first fh_apply_top. */
 void fh_set_media_decoder(fh_host *h, tab_media_fn fn);
@@ -126,6 +129,9 @@ int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const
 /* Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_PORT_MSG) into
  * frame uid. 0 / -1. */
 int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);
+
+/* 1 while frame uid is still running a job: an event delivered now would wait for it. */
+int fh_window_busy(fh_host *h, uint32_t uid);
 
 /* Validates the MessagePort ends a message transfers from window `from` to window `to`
  * ("gid:side,..." of len bytes) and writes the accepted ones (same grammar, NUL-terminated) to out.

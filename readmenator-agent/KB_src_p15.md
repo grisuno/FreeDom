@@ -1,5 +1,271 @@
-# Subsystem: src (page 15 of 18)
+# Subsystem: src (page 15 of 19)
 Previous: [KB_src_p14.md](KB_src_p14.md)
+
+## src/req_meta.c
+- Doc: req_meta -- see include/req_meta.h and spec/req_meta.md.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `dest_row` (struct, line 14)
+  - `rqm_accept` (function, line 36) `const char *rqm_accept(rqm_dest d)`
+  - `rqm_dest_token` (function, line 37) `const char *rqm_dest_token(rqm_dest d)`
+  - `rqm_mode` (function, line 38) `const char *rqm_mode(rqm_dest d)`
+  - `rqm_priority` (function, line 39) `const char *rqm_priority(rqm_dest d)`
+  - `rqm_dest_line` (function, line 40) `const char *rqm_dest_line(rqm_dest d)`
+  - `rqm_is_navigation` (function, line 41) `int rqm_is_navigation(rqm_dest d)`
+  - `authority_of` (function, line 44) `static int authority_of(const char *url, const char **scheme, const char **a, const char **b)`
+  - `rqm_origin_of` (function, line 61) `int rqm_origin_of(const char *url, char *out, size_t cap)`
+  - `rqm_site_of` (function, line 86) `rqm_site rqm_site_of(const char *initiator, const char *target)`
+  - `rqm_site_token` (function, line 97) `const char *rqm_site_token(rqm_site s)`
+  - `origin_is_overlay` (function, line 108) `static int origin_is_overlay(const char *origin)`
+  - `origin_only` (function, line 117) `static int origin_only(const char *oi, char *out, size_t cap)`
+  - `full_url` (function, line 127) `static int full_url(const char *initiator, const char *oi, char *out, size_t cap)`
+  - `rqm_referer_policy` (function, line 143) `int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p,
+     ...`
+  - `rqm_referer` (function, line 170) `int rqm_referer(const char *initiator, const char *target, int share, char *out, size_t cap)`
+  - `ws_char` (function, line 179) `static int ws_char(char c)`
+  - `rp_token` (function, line 182) `static rqm_rpolicy rp_token(const char *s, size_t n)`
+  - `rqm_rp_parse` (function, line 190) `rqm_rpolicy rqm_rp_parse(const char *s, size_t n)`
+  - `rqm_rp_meta` (function, line 204) `rqm_rpolicy rqm_rp_meta(const char *s, size_t n)`
+  - `attr_of` (function, line 220) `static int attr_of(const char *p, const char *e, const char *name, const char **v, size_t *vn)`
+  - `rqm_rp_from_html` (function, line 251) `rqm_rpolicy rqm_rp_from_html(const char *html, size_t n)`
+  - `rqm_origin` (function, line 282) `int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method,
+       ...`
+  - `rqm_take_dest` (function, line 302) `const char *rqm_take_dest(const char *block, rqm_dest *d)`
+  - `rqm_set_ask` (function, line 316) `rqm_ask rqm_set_ask(rqm_ask a)`
+  - `rqm_get_ask` (function, line 317) `rqm_ask rqm_get_ask(void)`
+  - `ACCEPT_DOC` (macro, line 9) `#define ACCEPT_DOC`
+  - `ACCEPT_IMAGE` (macro, line 10) `#define ACCEPT_IMAGE`
+  - `ACCEPT_FONT` (macro, line 11) `#define ACCEPT_FONT`
+  - `ACCEPT_MEDIA` (macro, line 12) `#define ACCEPT_MEDIA`
+- Depends on: `include/req_meta.h`, `include/request_policy.h`
+
+## src/request_policy.c
+- Doc: public_suffix_labels: Number of labels of the public suffix (eTLD) of a lowercased host...
+- Layer: business_logic
+- Language: c
+- Symbols:
+  - `lower` (function, line 22) `static char lower(char c)`
+  - `ci_starts_with` (function, line 26) `static int ci_starts_with(const char *s, const char *prefix)`
+  - `psl_cmp` (function, line 36) `static int psl_cmp(const void *key, const void *elem)`
+  - `psl_in` (function, line 40) `static int psl_in(const char *const *arr, size_t n, const char *key)`
+  - `public_suffix_labels` (function, line 48) `static size_t public_suffix_labels(const char *host, const size_t *off, size_t n)`
+  - `rp_host_of` (function, line 76) `int rp_host_of(const char *url, char *out, size_t out_size)`
+  - `rp_site_of` (function, line 102) `int rp_site_of(const char *host, char *out, size_t out_size)`
+  - `rp_same_site` (function, line 134) `int rp_same_site(const char *top_level_url, const char *request_url)`
+  - `rp_evaluate` (function, line 143) `rp_decision rp_evaluate(const char *top_level_url, const char *request_url)`
+  - `hdr_lower` (function, line 162) `static int hdr_lower(int c)`
+  - `hdr_name_ieq` (function, line 164) `static int hdr_name_ieq(const char *a, size_t alen, const char *lit)`
+  - `hdr_name_has_prefix` (function, line 171) `static int hdr_name_has_prefix(const char *a, size_t alen, const char *lit)`
+  - `hdr_token_char` (function, line 178) `static int hdr_token_char(unsigned char c)`
+  - `hdr_forbidden` (function, line 184) `static int hdr_forbidden(const char *n, size_t len)`
+  - `rp_sanitize_request_headers` (function, line 197) `int rp_sanitize_request_headers(const char *raw, char *out, size_t cap)`
+  - `rp_headers_drop` (function, line 247) `void rp_headers_drop(char *lines, const char *name)`
+  - `rp_method_ok` (function, line 263) `int rp_method_ok(const char *m)`
+  - `rp_redirect_to_get` (function, line 274) `int rp_redirect_to_get(long code, const char *method)`
+  - `RP_MAX_HOST` (macro, line 17) `#define RP_MAX_HOST`
+  - `RP_MAX_LABELS` (macro, line 18) `#define RP_MAX_LABELS`
+- Depends on: `include/psl_data.h`, `include/request_policy.h`
+
+## src/scroll_req.c
+- Doc: element_scroll: The element's scroll for one block alignment inside the optimal viewing region *...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `clamp_coord` (function, line 10) `static int32_t clamp_coord(double v)`
+  - `clamp_count` (function, line 17) `static int32_t clamp_count(size_t n)`
+  - `srq_encode` (function, line 21) `void srq_encode(const srq_req *r, int32_t out[SRQ_WIRE_N])`
+  - `coord_ok` (function, line 33) `static int coord_ok(int32_t v)`
+  - `srq_decode` (function, line 37) `int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out)`
+  - `element_scroll` (function, line 60) `static double element_scroll(int block, double cur, double h, double pt, double pb,
+             ...`
+  - `srq_target` (function, line 80) `int srq_target(const srq_req *r, const srq_view *v, double el_top, double el_bottom,
+            ...`
+  - `srq_smooth` (function, line 110) `int srq_smooth(const srq_req *r, int root_smooth)`
+- Depends on: `include/scroll_req.h`
+
+## src/secure_fetch.c
+- Doc: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `body_sink` (struct, line 481)
+  - `tls_capture` (struct, line 494)
+  - `fetch_ctx` (struct, line 506)
+  - `sf_hop` (struct, line 1521)
+  - `sf_ws` (struct, line 1640)
+  - `sf_rcache_entry` (struct, line 1432)
+  - `sink` (type_alias, line 505) `typedef struct fetch_ctx { body_sink sink;`
+  - `cfg` (type_alias, line 1521) `typedef struct sf_hop { sf_config cfg;`
+  - `ci_starts_with` (function, line 53) `static int ci_starts_with(const char *haystack, const char *prefix)`
+  - `ci_index` (function, line 65) `static long ci_index(const char *haystack, const char *needle)`
+  - `sf_share_lock` (function, line 81) `static void sf_share_lock(CURL *handle, curl_lock_data data,
+                          curl_lock_...`
+  - `sf_share_unlock` (function, line 87) `static void sf_share_unlock(CURL *handle, curl_lock_data data, void *userptr)`
+  - `sf_global_init` (function, line 94) `void sf_global_init(void)`
+  - `sf_url_host_path` (function, line 117) `static int sf_url_host_path(const char *url, char *host, size_t hostsz,
+                         ...`
+  - `jar_open` (function, line 135) `static CURL *jar_open(void)`
+  - `sf_cookie_lines` (function, line 143) `char **sf_cookie_lines(size_t *n)`
+  - `sf_cookie_lines_free` (function, line 159) `void sf_cookie_lines_free(char **v, size_t n)`
+  - `sf_cookie_store` (function, line 164) `int sf_cookie_store(const char *line)`
+  - `cookies_for` (function, line 175) `static char *cookies_for(const char *url, int http_only)`
+  - `sf_cookie_sent_for` (function, line 185) `size_t sf_cookie_sent_for(const char *url, char *out, size_t outsz)`
+  - `sf_document_cookie` (function, line 196) `char *sf_document_cookie(const char *url, const char *set)`
+  - `sf_config_default` (function, line 212) `sf_config sf_config_default(void)`
+  - `header_value_clean` (function, line 245) `static int header_value_clean(const char *s)`
+  - `sf_user_agent_or_default` (function, line 251) `const char *sf_user_agent_or_default(const char *ua)`
+  - `sf_accept_language_or_default` (function, line 255) `const char *sf_accept_language_or_default(const char *lang)`
+  - `sf_impersonate_kex_groups` (function, line 259) `const char *sf_impersonate_kex_groups(void)`
+  - `sf_impersonate_tls13_ciphers` (function, line 260) `const char *sf_impersonate_tls13_ciphers(void)`
+  - `sf_validate_url` (function, line 264) `sf_status sf_validate_url(const char *url)`
+  - `sf_url_is_http` (function, line 272) `static int sf_url_is_http(const char *url)`
+  - `sf_check_tls_version` (function, line 284) `sf_status sf_check_tls_version(const char *negotiated_version)`
+  - `sf_check_group_is_pq` (function, line 289) `sf_status sf_check_group_is_pq(const char *negotiated_group)`
+  - `sf_check_chain_policy` (function, line 298) `sf_status sf_check_chain_policy(const sf_chain_info *chain, sf_policy policy)`
+  - `sf_enforce_policy` (function, line 308) `sf_status sf_enforce_policy(const char *tls_version, const char *group,
+                         ...`
+  - `copy_checked` (function, line 339) `static int copy_checked(char *dst, size_t dstsz, const char *src)`
+  - `sf_is_redirect_code` (function, line 348) `int sf_is_redirect_code(long http_code)`
+  - `sf_document_url` (function, line 355) `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap)`
+  - `sf_header_value` (function, line 359) `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz)`
+  - `sf_parse_location_header` (function, line 381) `sf_status sf_parse_location_header(const char *header_line, char *out, size_t outsz)`
+  - `sf_resolve_redirect` (function, line 399) `sf_status sf_resolve_redirect(const char *base_url, const char *location,
+                       ...`
+  - `sf_ci_prefix` (function, line 411) `static int sf_ci_prefix(const char *s, const char *p)`
+  - `sf_response_free` (function, line 451) `void sf_response_free(sf_response *resp)`
+  - `copy_bounded` (function, line 543) `static void copy_bounded(char *dst, size_t dstsz, const char *src)`
+  - `get_negotiated_group_name` (function, line 554) `static const char *get_negotiated_group_name(SSL *ssl)`
+  - `tls_capture_try` (function, line 587) `static void tls_capture_try(tls_capture *cap)`
+  - `tls_capture_from_ssl` (function, line 597) `static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl)`
+  - `header_cb` (function, line 623) `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)`
+  - `write_cb` (function, line 680) `static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)`
+  - `name_is_pq_sig` (function, line 712) `static int name_is_pq_sig(int pknid)`
+  - `inspect_chain` (function, line 722) `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)`
+  - `refused` (function, line 780) `* a private peer is then refused (fail closed). */
+static void sf_guard_init(fetch_ctx *ctx, cons...`
+  - `sf_guard_opensocket` (function, line 807) `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,
+                   ...`
+  - `sf_guard_prereq` (function, line 834) `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,
+           ...`
+  - `add_header` (function, line 910) `static int add_header(struct curl_slist **h, const char *line)`
+  - `sf_accept_encoding` (function, line 918) `static const char *sf_accept_encoding(void)`
+  - `add_header_kv` (function, line 924) `static int add_header_kv(struct curl_slist **h, const char *name, const char *value)`
+  - `sf_add_request_meta` (function, line 933) `static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const sf_config *local,...`
+  - `sf_trace_headers` (function, line 960) `static int sf_trace_headers(CURL *h, curl_infotype type, char *data, size_t size, void *u)`
+  - `sf_ssl_ctx_cb` (function, line 972) `static CURLcode sf_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)`
+  - `sf_setup_handle` (function, line 990) `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,
+           ...`
+  - `redirect` (function, line 1075) `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a
+     * different orig...`
+  - `lines_put` (function, line 1128) `static void lines_put(char *out, size_t cap, size_t *n, const char *name, const char *value)`
+  - `sf_header_lines` (function, line 1135) `static char *sf_header_lines(const struct curl_slist *h, const char *url, const sf_config *local)`
+  - `sf_perform_once` (function, line 1188) `static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_response *out,
+       ...`
+  - `strcmp` (function, line 1253) `&& strcmp(method, "PATCH") != 0)`
+  - `sf_perform` (function, line 1400) `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,
+            ...`
+  - `sf_get` (function, line 1409) `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)`
+  - `sf_post` (function, line 1413) `sf_status sf_post(const char *url, const sf_config *cfg,
+                  const void *body, size...`
+  - `sf_rcache_clear` (function, line 1443) `void sf_rcache_clear(void)`
+  - `sf_rcache_set_backing` (function, line 1454) `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)`
+  - `rcache_put_ram` (function, line 1462) `static int rcache_put_ram(const char *from, const char *to, time_t now)`
+  - `sf_rcache_put` (function, line 1481) `int sf_rcache_put(const char *from, const char *to, time_t now)`
+  - `sf_rcache_get` (function, line 1491) `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)`
+  - `hop_drop_header` (function, line 1527) `static int hop_drop_header(sf_hop *h, const char *name)`
+  - `hop_to` (function, line 1541) `static sf_status hop_to(sf_hop *h, const char *from, const char *to, const char *method, const sf...`
+  - `sf_get_follow` (function, line 1556) `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
+                ...`
+  - `get_follow` (function, line 1566) `static sf_status get_follow(sf_hop *hop, const char *url, sf_response *out, int max_redirects)`
+  - `ws_ssl_info_cb` (function, line 1632) `static void ws_ssl_info_cb(const SSL *ssl, int where, int ret)`
+  - `sf_ws_url_check` (function, line 1647) `sf_status sf_ws_url_check(const char *url)`
+  - `ws_free` (function, line 1659) `static void ws_free(sf_ws *ws)`
+  - `sf_ws_open` (function, line 1668) `sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)`
+  - `sf_ws_send` (function, line 1728) `sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)`
+  - `sf_ws_recv` (function, line 1751) `sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)`
+  - `sf_ws_fd` (function, line 1773) `int sf_ws_fd(const sf_ws *ws)`
+  - `sf_ws_close` (function, line 1780) `void sf_ws_close(sf_ws *ws)`
+  - `sf_may_resend` (function, line 1791) `int sf_may_resend(int idempotent, int request_sent)`
+  - `sf_fallback_policy` (function, line 1795) `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)`
+  - `sf_downgrade_of` (function, line 1816) `static int sf_downgrade_of(sf_policy p)`
+  - `sf_attempt_get` (function, line 1825) `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,
+        ...`
+  - `sf_attempt_post` (function, line 1831) `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,
+       ...`
+  - `sf_navigable` (function, line 1836) `static sf_status sf_navigable(sf_attempt_fn attempt, int idempotent, const char *url,
+           ...`
+  - `sf_get_follow_navigable` (function, line 1858) `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,
+            ...`
+  - `sf_post_navigable` (function, line 1863) `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
+                  ...`
+  - `hop_becomes_get` (function, line 1871) `static int hop_becomes_get(sf_hop *h)`
+  - `request_follow` (function, line 1882) `static sf_status request_follow(sf_hop *h, const char *url, const char *method, const void *body,...`
+  - `sf_request_navigable` (function, line 1912) `sf_status sf_request_navigable(const char *url, sf_config *cfg, const char *method,
+             ...`
+  - `module` (function, line 404) `* pure url module (DRY);`
+  - `progress` (function, line 490) `* transfer is in progress (via CURLINFO_TLS_SSL_PTR);`
+  - `database` (function, line 558) `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...`
+  - `group` (function, line 572) `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);`
+  - `this` (function, line 604) `* We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and...`
+  - `list` (function, line 1026) `* group list (a test forcing a classical KE) is honoured. */ curl_easy_setopt(curl, CURLOPT_SSL_EC_CURVES...`
+  - `configuration` (function, line 1303) `* configuration (version, curves, ciphers, verification) matches, and sf_enforce_policy still * runs on the live...`
+  - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
+  - `SF_COOKIE_HEADER_MAX` (macro, line 132) `#define SF_COOKIE_HEADER_MAX`
+  - `SF_GUARD_HOST_MAX` (macro, line 504) `#define SF_GUARD_HOST_MAX`
+  - `SF_RCACHE_SLOTS` (macro, line 1429) `#define SF_RCACHE_SLOTS`
+  - `SF_RCACHE_TTL_S` (macro, line 1430) `#define SF_RCACHE_TTL_S`
+- Depends on: `include/anti_fp.h`, `include/cookie.h`, `include/header_ops.h`, `include/net_guard.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/url.h`, `include/wire_tls.h`, `include/xfer_loop.h`
+
+## src/sel_syntax.c
+- Doc: sel_syntax (sx_) -- is a selectors string well formed?
+- Layer: utility
+- Language: c
+- Symbols:
+  - `sx_in` (struct, line 11)
+  - `is_ws` (function, line 13) `static bool is_ws(unsigned char c)`
+  - `is_hex` (function, line 14) `static bool is_hex(unsigned char c)`
+  - `name_start` (function, line 17) `static bool name_start(unsigned char c)`
+  - `name_ch` (function, line 20) `static bool name_ch(unsigned char c)`
+  - `skip_ws` (function, line 23) `static size_t skip_ws(const sx_in *in, size_t p)`
+  - `escape` (function, line 37) `static size_t escape(const sx_in *in, size_t p)`
+  - `starts_escape` (function, line 51) `static bool starts_escape(const sx_in *in, size_t p)`
+  - `ident` (function, line 56) `static size_t ident(const sx_in *in, size_t p)`
+  - `string` (function, line 73) `static size_t string(const sx_in *in, size_t p)`
+  - `balanced` (function, line 86) `static size_t balanced(sx_in *in, size_t p, bool *nonempty)`
+  - `name_is` (function, line 106) `static bool name_is(const sx_in *in, size_t a, size_t b, const char *w)`
+  - `pseudo` (function, line 116) `static size_t pseudo(sx_in *in, size_t p)`
+  - `attribute` (function, line 139) `static size_t attribute(const sx_in *in, size_t p)`
+  - `ends_compound` (function, line 175) `static bool ends_compound(const sx_in *in, size_t p)`
+  - `compound` (function, line 182) `static size_t compound(sx_in *in, size_t p)`
+  - `complex_sel` (function, line 207) `static size_t complex_sel(sx_in *in, size_t p, bool relative)`
+  - `list` (function, line 227) `static size_t list(sx_in *in, size_t p, bool nested, bool relative)`
+  - `sx_valid` (function, line 237) `int sx_valid(const char *s, size_t n)`
+  - `FAIL` (macro, line 9) `#define FAIL`
+- Depends on: `include/sel_syntax.h`
+
+## src/select_menu.c
+- Doc: next_record: char *o = b->s + b->n; o++ = (char)('0' + (flags & SM_FLAGS)); put_clean(o, value...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `put_clean` (function, line 11) `static void put_clean(char *o, const char *s, size_t n)`
+  - `sm_append` (function, line 15) `int sm_append(sm_buf *b, unsigned flags, const char *value, size_t vlen, const char *label, size_...`
+  - `next_record` (function, line 40) `static int next_record(const char **p, sm_opt *o)`
+  - `sm_parse` (function, line 57) `size_t sm_parse(const char *opts, int visible, sm_opt *out, size_t cap)`
+  - `sm_current` (function, line 70) `int sm_current(const char *opts, int choice, sm_opt *out)`
+  - `sm_pickable` (function, line 85) `int sm_pickable(const sm_opt *o)`
+  - `sm_step` (function, line 87) `int sm_step(const sm_opt *o, size_t n, int from, int dir, size_t steps)`
+  - `low` (function, line 100) `static char low(char c)`
+  - `sm_type` (function, line 102) `int sm_type(const sm_opt *o, size_t n, int from, const char *prefix, size_t len)`
+  - `sm_place` (function, line 117) `int sm_place(double ax, double ay, double aw, double ah, double want_w, size_t n, double row_h,
+ ...`
+  - `sm_scroll` (function, line 139) `size_t sm_scroll(const sm_box *b, size_t n, size_t first, int row)`
+  - `sm_row_at` (function, line 146) `int sm_row_at(const sm_box *b, size_t n, size_t first, double px, double py)`
+  - `SEP_VALUE` (macro, line 7) `#define SEP_VALUE`
+  - `SEP_LABEL` (macro, line 8) `#define SEP_LABEL`
+  - `SM_MAX_BYTES` (macro, line 9) `#define SM_MAX_BYTES`
+- Depends on: `include/select_menu.h`
 
 ## src/settings_page.c
 - Doc: flow: match(b, text); b->y += h; } static void shortcut(builder *b, const char *keys, const char...
@@ -37,15 +303,14 @@ Previous: [KB_src_p14.md](KB_src_p14.md)
   - `cat_privacy` (function, line 349) `static void cat_privacy(builder *b)`
   - `cat_network` (function, line 378) `static void cat_network(builder *b)`
   - `cat_identity` (function, line 392) `static void cat_identity(builder *b)`
-  - `ext_offer` (function, line 416) `static void ext_offer(builder *b)`
-  - `cat_extensions` (function, line 437) `static void cat_extensions(builder *b)`
-  - `cat_about` (function, line 468) `static void cat_about(builder *b)`
-  - `build_cat` (function, line 493) `static void build_cat(builder *b, stp_cat c)`
-  - `sane` (function, line 507) `static double sane(double v)`
-  - `stp_build` (function, line 509) `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout ...`
-  - `stp_hit` (function, line 556) `const stp_item *stp_hit(const stp_layout *l, double x, double y)`
-  - `stp_step` (function, line 567) `int stp_step(const stp_layout *l, int from, int dir)`
-  - `stp_find` (function, line 578) `int stp_find(const stp_layout *l, stp_act act, int arg)`
+  - `cat_extensions` (function, line 415) `static void cat_extensions(builder *b)`
+  - `cat_about` (function, line 445) `static void cat_about(builder *b)`
+  - `build_cat` (function, line 470) `static void build_cat(builder *b, stp_cat c)`
+  - `sane` (function, line 484) `static double sane(double v)`
+  - `stp_build` (function, line 486) `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout ...`
+  - `stp_hit` (function, line 533) `const stp_item *stp_hit(const stp_layout *l, double x, double y)`
+  - `stp_step` (function, line 544) `int stp_step(const stp_layout *l, int from, int dir)`
+  - `stp_find` (function, line 555) `int stp_find(const stp_layout *l, stp_act act, int arg)`
   - `PAD_PAGE` (macro, line 15) `#define PAD_PAGE`
   - `PAD_CARD` (macro, line 16) `#define PAD_CARD`
   - `PAD_CARD_Y` (macro, line 17) `#define PAD_CARD_Y`
@@ -195,271 +460,6 @@ Previous: [KB_src_p14.md](KB_src_p14.md)
   - `sr_image` (function, line 67) `static cairo_surface_t *sr_image(void *vctx, const sv_shape *sh)`
   - `sr_rasterize` (function, line 93) `img_status sr_rasterize(const uint8_t *bytes, size_t len, img_pixels *out)`
 - Depends on: `include/data_url.h`, `include/svg_paint.h`, `include/svg_raster.h`, `include/svg_render.h`
-
-## src/svg_render.c
-- Doc: svg_render — inline <svg> markup -> a bounded list of geometric shapes.
-- Layer: presentation
-- Language: c
-- Symbols:
-  - `sv_attr` (struct, line 96)
-  - `sv_span` (struct, line 176)
-  - `sv_ctx` (struct, line 202)
-  - `sv_rule` (struct, line 376)
-  - `sv_sheet` (struct, line 384)
-  - `sv_id` (struct, line 565)
-  - `sv_parser` (struct, line 569)
-  - `sv_tag` (struct, line 1117)
-  - `stroke` (type_alias, line 202) `typedef struct sv_ctx { int fill, stroke;`
-  - `r` (type_alias, line 383) `typedef struct sv_sheet { sv_rule r[SV_MAX_RULES];`
-  - `sv_is_space` (function, line 26) `static int sv_is_space(char c)`
-  - `sv_is_digit` (function, line 30) `static int sv_is_digit(char c)`
-  - `sv_lower` (function, line 32) `static char sv_lower(char c)`
-  - `sv_span_eq` (function, line 37) `static int sv_span_eq(const char *s, size_t n, const char *lit)`
-  - `sv_sep` (function, line 87) `static void sv_sep(const char *s, size_t n, size_t *i)`
-  - `sv_attr_get` (function, line 104) `static const char *sv_attr_get(const sv_attr *at, size_t nat, const char *name, size_t *len)`
-  - `sv_attr_num` (function, line 113) `static double sv_attr_num(const sv_attr *at, size_t nat, const char *name, double dflt)`
-  - `sv_root_len` (function, line 136) `static double sv_root_len(const sv_attr *at, size_t nat, const char *name)`
-  - `sv_paint` (function, line 155) `static int sv_paint(const char *v, size_t vlen, int dflt)`
-  - `sv_url_ref` (function, line 179) `static sv_span sv_url_ref(const char *v, size_t n)`
-  - `sv_mat_identity` (function, line 215) `static void sv_mat_identity(double *m)`
-  - `sv_mat_mul` (function, line 220) `static void sv_mat_mul(const double *a, const double *b, double *out)`
-  - `sv_parse_transform` (function, line 233) `static void sv_parse_transform(const char *s, size_t n, double *m)`
-  - `sv_style_next` (function, line 292) `static int sv_style_next(const char *s, size_t n, size_t *i,
-                         const char ...`
-  - `sv_apply_prop` (function, line 318) `static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
-                          const...`
-  - `sv_ident_ch` (function, line 389) `static int sv_ident_ch(char c)`
-  - `sv_rule_selector` (function, line 395) `static int sv_rule_selector(const char *s, size_t n, sv_rule *r)`
-  - `sv_sheet_parse` (function, line 419) `static void sv_sheet_parse(sv_sheet *sh, const char *s, size_t n)`
-  - `sv_sheet_collect` (function, line 462) `static void sv_sheet_collect(sv_sheet *sh, const char *m, size_t n)`
-  - `sv_has_token` (function, line 479) `static int sv_has_token(const char *l, size_t ln, const char *t, size_t tl)`
-  - `sv_rule_matches` (function, line 490) `static int sv_rule_matches(const sv_rule *r, const char *name, size_t nl,
-                       ...`
-  - `sv_apply_decls` (function, line 510) `static void sv_apply_decls(sv_ctx *ctx, const char *st, size_t sl)`
-  - `sv_ctx_from_attrs` (function, line 522) `static void sv_ctx_from_attrs(sv_ctx *ctx, const sv_attr *at, size_t nat,
-                       ...`
-  - `sv_ctx_from_inline_root` (function, line 551) `static void sv_ctx_from_inline_root(sv_ctx *ctx, const sv_attr *at, size_t nat, const sv_sheet *sh)`
-  - `sv_new_shape` (function, line 584) `static sv_shape *sv_new_shape(sv_parser *P, int kind, const sv_ctx *ctx)`
-  - `sv_parse_points` (function, line 610) `static void sv_parse_points(sv_image *im, sv_shape *sh, const char *s, size_t n)`
-  - `sv_new_seg` (function, line 630) `static sv_seg *sv_new_seg(sv_image *im, sv_shape *sh)`
-  - `sv_seg_move` (function, line 638) `static int sv_seg_move(sv_image *im, sv_shape *sh, double x, double y)`
-  - `sv_seg_line` (function, line 645) `static int sv_seg_line(sv_image *im, sv_shape *sh, double x, double y)`
-  - `sv_seg_cubic` (function, line 652) `static int sv_seg_cubic(sv_image *im, sv_shape *sh,
-                        double x1, double y1,...`
-  - `sv_arc_to_cubics` (function, line 666) `static int sv_arc_to_cubics(sv_image *im, sv_shape *sh,
-                            double x0, do...`
-  - `sv_flag` (function, line 744) `static int sv_flag(const char *s, size_t n, size_t *i, double *out)`
-  - `sv_parse_path` (function, line 755) `static void sv_parse_path(sv_image *im, sv_shape *sh, const char *s, size_t n)`
-  - `sv_scan_attrs` (function, line 923) `static void sv_scan_attrs(const char *s, size_t n, size_t *i,
-                          sv_attr *...`
-  - `sv_skip_subtree` (function, line 969) `static void sv_skip_subtree(const char *s, size_t n, size_t *i, const char *name, size_t nlen)`
-  - `sv_collect_text` (function, line 1001) `static void sv_collect_text(const char *s, size_t n, size_t *i, char *dst, size_t cap)`
-  - `sv_fit` (function, line 1019) `void sv_fit(const sv_image *img, double dw, double dh,
-            double *scale_x, double *scale...`
-  - `sv_aspect` (function, line 1044) `static void sv_aspect(const sv_attr *at, size_t nat, sv_image *out)`
-  - `sv_parse` (function, line 1073) `sv_status sv_parse(const char *markup, size_t len, sv_image *out)`
-  - `sv_parse_ex` (function, line 1077) `sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fill)`
-  - `sv_parse_box` (function, line 1081) `sv_status sv_parse_box(const char *markup, size_t len, sv_image *out, int root_fill,
-            ...`
-  - `sv_viewbox` (function, line 1086) `static int sv_viewbox(const sv_attr *at, size_t nat, double v[4])`
-  - `sv_index_ids` (function, line 1099) `static void sv_index_ids(sv_parser *P)`
-  - `sv_read_tag` (function, line 1124) `static void sv_read_tag(const sv_parser *P, size_t at, sv_tag *t)`
-  - `sv_find` (function, line 1135) `static int sv_find(sv_parser *P, sv_span ref, size_t *at, sv_tag *t)`
-  - `sv_href` (function, line 1147) `static sv_span sv_href(const sv_tag *t)`
-  - `sv_attr_len` (function, line 1155) `static double sv_attr_len(const sv_attr *at, size_t nat, const char *name, double dflt, double ref)`
-  - `sv_vw` (function, line 1163) `static double sv_vw(const sv_image *im)`
-  - `sv_vh` (function, line 1164) `static double sv_vh(const sv_image *im)`
-  - `sv_stop_prop` (function, line 1166) `static void sv_stop_prop(sv_stop *st, const char *n, size_t nl, const char *v, size_t vl)`
-  - `sv_stop_decls` (function, line 1179) `static void sv_stop_decls(sv_stop *st, const char *d, size_t dl)`
-  - `sv_grad_stops` (function, line 1186) `static void sv_grad_stops(const sv_parser *P, const sv_tag *t, sv_grad *g)`
-  - `sv_grad_read` (function, line 1215) `static void sv_grad_read(sv_parser *P, const sv_tag *t, sv_grad *g, int depth)`
-  - `sv_grad_of` (function, line 1240) `static int sv_grad_of(sv_parser *P, sv_span ref)`
-  - `sv_take_clip` (function, line 1273) `static void sv_take_clip(sv_parser *P, sv_ctx *ctx, int use_depth)`
-  - `sv_use` (function, line 1304) `static void sv_use(sv_parser *P, const sv_tag *u, const sv_ctx *ctx, int use_depth)`
-  - `sv_walk` (function, line 1316) `sv_walk(P, at, SV_WALK_ONE, (sv_span)`
-  - `sv_walk` (function, line 1332) `static void sv_walk(sv_parser *P, size_t i, int mode, sv_span stop, const sv_ctx *base,
-         ...`
-  - `sv_parse_root` (function, line 1535) `static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, int root_fill,
-    ...`
-  - `sv_walk` (function, line 1575) `sv_walk(&P, 0, SV_WALK_ALL, (sv_span)`
-  - `id` (function, line 370) `* one optional class and one optional id (comma lists split);`
-  - `point` (function, line 834) `* current point (SVG 8.3.6). */ int had = (prev == 'C' || prev == 'c' || prev == 'S' || prev == 's');`
-  - `stack` (function, line 1339) `* be able to drive the C stack (spec 2, SV_MAX_DEPTH);`
-  - `SV_MAX_ATTRS` (macro, line 101) `#define SV_MAX_ATTRS`
-  - `SV_MAX_RULES` (macro, line 374) `#define SV_MAX_RULES`
-- Depends on: `include/css_color.h`, `include/css_length.h`, `include/svg_render.h`
-
-## src/tab.c
-- Doc: tab_write_full: The buffered pipe I/O of the tab protocol.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `tab_wflush` (function, line 18) `int tab_wflush(void)`
-  - `tab_write_full` (function, line 29) `int tab_write_full(int fd, const void *buf, size_t n)`
-  - `tab_read_full` (function, line 41) `int tab_read_full(int fd, void *buf, size_t n)`
-  - `clip_pm_ok` (function, line 69) `static int clip_pm_ok(int32_t v)`
-  - `rad_len_ok` (function, line 75) `static int rad_len_ok(int32_t v, int dflt)`
-  - `parse_worker_fd` (function, line 85) `static int parse_worker_fd(const char *s, int *out)`
-  - `tab_parse_worker_args` (function, line 97) `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd)`
-  - `tab_worker_dispatch` (function, line 107) `void tab_worker_dispatch(int argc, char **argv)`
-  - `ignore_sigpipe` (function, line 117) `void ignore_sigpipe(void)`
-  - `tab_refresh_alive` (function, line 124) `void tab_refresh_alive(tab *t)`
-  - `read_links` (function, line 142) `static int read_links(int fd, pv_links *l)`
-  - `read_field` (function, line 162) `int read_field(int fd, char **out, size_t *out_len)`
-  - `read_view` (function, line 175) `int read_view(int fd, pv_view **out)`
-  - `read_view_raw` (function, line 183) `static int read_view_raw(int fd, pv_view **out)`
-  - `read_console` (function, line 806) `int read_console(int fd, fb_buffer *out)`
-  - `write_op` (function, line 844) `int write_op(tab *t, uint8_t op)`
-  - `send_request` (function, line 851) `tab_status send_request(tab *t, uint8_t op, const char *payload, size_t len)`
-  - `io_failure` (function, line 861) `tab_status io_failure(tab *t)`
-  - `lifeline_forked` (function, line 871) `static void lifeline_forked(void)`
-  - `lifeline_open` (function, line 875) `static void lifeline_open(void)`
-  - `lifeline_hold` (function, line 889) `static void lifeline_hold(void)`
-  - `exec_worker_child` (function, line 904) `static void exec_worker_child(int rfd, int wfd)`
-  - `spawn_worker` (function, line 931) `static tab_status spawn_worker(tab_spawned *sp)`
-  - `reap_spawned` (function, line 962) `static void reap_spawned(const tab_spawned *sp, int kill_it)`
-  - `adopt_worker` (function, line 971) `static tab_status adopt_worker(const tab_spawned *sp, tab **out)`
-  - `tab_prewarm` (function, line 993) `void tab_prewarm(void)`
-  - `tab_prewarmed` (function, line 999) `int tab_prewarmed(void)`
-  - `tab_prewarmed_pid` (function, line 1006) `int tab_prewarmed_pid(void)`
-  - `tab_shutdown_spare` (function, line 1013) `void tab_shutdown_spare(void)`
-  - `tab_open` (function, line 1022) `tab_status tab_open(tab **out)`
-  - `tab_set_live_frames` (function, line 1045) `void tab_set_live_frames(tab *t, int on)`
-  - `tab_set_webgl` (function, line 1047) `int tab_set_webgl(tab *t, int on, const char *exe)`
-  - `tab_set_media_decoder` (function, line 1066) `void tab_set_media_decoder(tab *t, tab_media_fn fn)`
-  - `tab_set_mse` (function, line 1070) `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *))`
-  - `tab_set_fetcher` (function, line 1078) `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx)`
-  - `tab_retire_batch` (function, line 1084) `void tab_retire_batch(tab *t)`
-  - `tab_set_async_fetcher` (function, line 1095) `void tab_set_async_fetcher(tab *t, tab_fetch_fn fn, void *ctx, void (*free_ctx)(void *))`
-  - `tab_set_css_sink` (function, line 1103) `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx)`
-  - `tab_set_op_net_budget_ms` (function, line 1109) `void tab_set_op_net_budget_ms(tab *t, int ms)`
-  - `tab_set_net_allowed` (function, line 1113) `void tab_set_net_allowed(tab *t, int allowed)`
-  - `tab_set_lazy_ticks` (function, line 1118) `void tab_set_lazy_ticks(tab *t, int on)`
-  - `tab_page_keep_view` (function, line 1123) `void tab_page_keep_view(tab_page *prev, tab_page *next)`
-  - `tab_set_css_allowed` (function, line 1134) `void tab_set_css_allowed(tab *t, int allowed)`
-  - `tab_last_subreq_stats` (function, line 1139) `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us)`
-  - `tab_set_identity` (function, line 1144) `void tab_set_identity(tab *t, const char *serialized)`
-  - `tab_set_has_opener` (function, line 1152) `void tab_set_has_opener(tab *t, int on)`
-  - `tab_set_frame_id` (function, line 1156) `void tab_set_frame_id(tab *t, int id)`
-  - `tab_set_frame_names` (function, line 1161) `void tab_set_frame_names(tab *t, const char *names)`
-  - `tab_set_viewport_w` (function, line 1167) `void tab_set_viewport_w(tab *t, int px)`
-  - `tab_set_viewport` (function, line 1172) `void tab_set_viewport(tab *t, int w, int h)`
-  - `tab_set_extensions` (function, line 1176) `void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len)`
-  - `tab_set_cookies` (function, line 1187) `void tab_set_cookies(tab *t, const char *cookies)`
-  - `tab_subreq_permitted` (function, line 1193) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method)`
-  - `tab_report_response_headers` (function, line 1207) `void tab_report_response_headers(const char *lines)`
-  - `tab_report_final_url` (function, line 1221) `void tab_report_final_url(const char *url)`
-  - `tab_take_final_url` (function, line 1226) `char *tab_take_final_url(void)`
-  - `tab_inflight_request_headers` (function, line 1232) `const char *tab_inflight_request_headers(void)`
-  - `tab_write_reply` (function, line 1238) `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen,
-                 ...`
-  - `tab_fetch_one` (function, line 1284) `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, siz...`
-  - `tab_read_subreq_fields` (function, line 1292) `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen,
-        ...`
-  - `tab_op_budget_us` (function, line 1303) `int64_t tab_op_budget_us(const tab *t)`
-  - `tab_note_css_served` (function, line 1307) `static void tab_note_css_served(tab *t, int ok, int status, const char *url, const char *rbody,
- ...`
-  - `tab_serve_subreq` (function, line 1323) `int tab_serve_subreq(tab *t, int net_granted, int css_granted)`
-  - `tab_net_fn_free` (function, line 1352) `void tab_net_fn_free(void *p)`
-  - `tab_batch_fill` (function, line 1359) `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs,
-     ...`
-  - `tests` (function, line 258) `* here lost the reserved box in the real browser while the page_view * tests (which never cross the pipe) stayed...`
-  - `layout` (function, line 386) `* only at layout (bx_lp_px): setting one without the other would make * the pair disagree about the same property....`
-  - `column` (function, line 397) `* a narrow column (jkanime's player). Mirrors the emission side, where a * control now carries the same annotation...`
-  - `fn` (function, line 1275) `&& fn(fctx, method, url, body, blen, status, rbody, rlen, rctype) == 0);`
-  - `_GNU_SOURCE` (macro, line 8) `#define _GNU_SOURCE`
-- Depends on: `include/gpu_proc.h`, `src/tab_internal.h`
-
-## src/tab_child.c
-- Doc: child_cq_width: pv_cq_src.width: the element's laid-out border-box width from the last geometry...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `child_cq_width` (function, line 17) `static int child_cq_width(void *ctx, dom_node_id node)`
-  - `child_cq` (function, line 31) `pv_cq_src *child_cq(child_state *cs)`
-  - `child_sheets` (function, line 57) `shc_cache *child_sheets(child_state *cs)`
-  - `child_state_now` (function, line 63) `static cch_state *child_state_now(child_state *cs)`
-  - `child_state_serial` (function, line 67) `static unsigned child_state_serial(child_state *cs)`
-  - `child_state_drawn` (function, line 72) `void child_state_drawn(child_state *cs, double ms)`
-  - `child_state_stale` (function, line 78) `int child_state_stale(child_state *cs)`
-  - `child_pointer_state` (function, line 86) `void child_pointer_state(child_state *cs, const char *events, dom_node_id node, int last)`
-  - `child_reset_page` (function, line 103) `void child_reset_page(child_state *cs)`
-  - `sig_mix` (function, line 140) `static uint64_t sig_mix(uint64_t h, const char *s, size_t n)`
-  - `computed_signature` (function, line 148) `static uint64_t computed_signature(dom_index *idx)`
-  - `child_computed_style` (function, line 191) `int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
-                         ...`
-  - `net_reply_free` (function, line 273) `static void net_reply_free(net_reply *r)`
-  - `child_write_subreq` (function, line 276) `static int child_write_subreq(child_state *cs, uint8_t tag, const char *method, const char *url,
-...`
-  - `child_read_reply` (function, line 301) `static int child_read_reply(child_state *cs, net_reply *out)`
-  - `child_fetch` (function, line 329) `int child_fetch(void *vctx, const char *method, const char *url,
-                       const cha...`
-  - `fd_read_io` (function, line 344) `static int fd_read_io(void *c, void *buf, size_t n)`
-  - `fd_write_io` (function, line 345) `int fd_write_io(void *c, void *buf, size_t n)`
-  - `child_media_frames` (function, line 350) `int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out)`
-  - `child_mse` (function, line 364) `int child_mse(void *vctx, const mw_req *q, mw_rep *rep)`
-  - `child_fetch_async` (function, line 398) `static int child_fetch_async(void *vctx, const char *method, const char *url,
-                   ...`
-  - `child_net_drain` (function, line 414) `void child_net_drain(child_state *cs, int settle_ms)`
-  - `child_start_parser_async` (function, line 460) `int child_start_parser_async(child_state *cs, const char *src)`
-  - `prof_now_ms` (function, line 495) `double prof_now_ms(void)`
-  - `prof_on` (function, line 500) `int prof_on(void)`
-  - `prof_lap` (function, line 505) `void prof_lap(const char *what, double *t0)`
-  - `run_js` (function, line 516) `* regardless of run_js (a no-JS load simply never records a request). */
-/* Installs the page-ind...`
-  - `child_load` (function, line 543) `int child_load(child_state *cs, const char *html, size_t len, int run_js,
-                      i...`
-  - `write_field` (function, line 651) `static int write_field(int fd, const char *s)`
-  - `write_links` (function, line 658) `static int write_links(int wfd, const pv_links *l)`
-  - `write_view` (function, line 670) `int write_view(int wfd, const pv_view *v)`
-  - `write_view_raw` (function, line 682) `static int write_view_raw(int wfd, const pv_view *v)`
-  - `FB_MAX_FILE_BYTES` (function, line 1155) `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify
- * the stream. ...`
-  - `budget_remaining_ms` (function, line 1185) `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)`
-  - `ctype_is_javascript` (function, line 1199) `int ctype_is_javascript(const char *ctype)`
-  - `ctype_is_css` (function, line 1208) `int ctype_is_css(const char *ctype)`
-  - `log_external_skip` (function, line 1216) `void log_external_skip(fb_buffer *log, const char *kind, const char *why,
-                       ...`
-  - `run` (function, line 1229) `* already contains a PV_VIDEO run (avoids duplicates on repeated injection).
- * Call after every ...`
-  - `buffer` (function, line 612) `* the buffer (stable child_state member) is wired into the new context's runtime * opaque. Installed regardless of...`
-  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-- Depends on: `include/gl_wire.h`, `include/js_webauthn.h`, `src/tab_internal.h`
-
-## src/tab_child_css.c
-- Doc: css_text_wrap: Replaces t with "<open>t\n<close>" for cond's layer/supports/media wrapper.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `css_text_put` (function, line 16) `static int css_text_put(css_text *t, const char *s, size_t n)`
-  - `css_text_emit` (function, line 33) `static int css_text_emit(void *ctx, const char *s, size_t n)`
-  - `css_text_wrap` (function, line 79) `static int css_text_wrap(css_text *t, const ci_import *cond)`
-  - `sheet_expand` (function, line 108) `static int sheet_expand(child_state *cs, const char *base, const char *body, size_t blen,
-       ...`
-  - `extern_append` (function, line 158) `static void extern_append(child_state *cs, const css_text *t, const char *src, int raw)`
-  - `extern_css_append` (function, line 174) `static void extern_css_append(child_state *cs, const css_text *t, const char *src)`
-  - `sheet_text` (function, line 179) `static int sheet_text(child_state *cs, const char *url, const char *body, size_t blen, css_text *...`
-  - `ext_css_first` (function, line 191) `static void ext_css_first(child_state *cs)`
-  - `adopted_last` (function, line 201) `static void adopted_last(child_state *cs)`
-  - `child_ext_css_compose` (function, line 223) `void child_ext_css_compose(child_state *cs)`
-  - `links_compose` (function, line 231) `static void links_compose(child_state *cs)`
-  - `links_scan` (function, line 262) `static int links_scan(child_state *cs)`
-  - `inline_imports_fetch` (function, line 295) `static void inline_imports_fetch(child_state *cs)`
-  - `sheet_keep_source` (function, line 321) `static void sheet_keep_source(child_state *cs, uint32_t id, const char *url, const char *body, si...`
-  - `link_sheet` (function, line 334) `static int link_sheet(void *vctx, dom_node_id h, const char *set, size_t set_len, const char **te...`
-  - `window` (function, line 357) `* the net window (cs->net_active). */
-void child_fetch_stylesheets(child_state *cs)`
-  - `child_links_free` (function, line 379) `void child_links_free(child_state *cs)`
-  - `link_accept` (function, line 387) `static int link_accept(child_state *cs, uint32_t id, const char *body, size_t len)`
-  - `link_reply` (function, line 403) `static int link_reply(void *vctx, uint32_t id, int status, const char *ctype,
-                   ...`
-  - `child_links_install` (function, line 415) `int child_links_install(child_state *cs)`
-  - `child_links_sync` (function, line 421) `void child_links_sync(child_state *cs)`
-  - `child_user_css` (function, line 443) `void child_user_css(child_state *cs, const char *code, size_t n, int remove)`
-  - `child_js_flush` (function, line 475) `void child_js_flush(child_state *cs)`
-  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-  - `TAB_EXT_PATH_CAP` (macro, line 320) `#define TAB_EXT_PATH_CAP`
-- Depends on: `include/data_url.h`, `include/js_adopt.h`, `include/js_link.h`, `include/json_lite.h`, `include/link_sheets.h`, `include/req_meta.h`, `src/tab_internal.h`
 
 
 Next: [KB_src_p16.md](KB_src_p16.md)

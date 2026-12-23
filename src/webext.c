@@ -193,8 +193,10 @@ int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame) {
 /* --- manifest --- */
 
 /* A JSON array of strings into l. path_mode: strip one leading '/', require wx_path_ok.
+ * code != NULL: an element may be {"code":"..."}; its bit is set (WX_MAX_FILES fits the mask).
  * 0 ok (absent key = empty list), -1 the entry must be dropped. */
-static int read_list(const jsl_doc *d, int obj, const char *key, int path_mode, wx_list *l) {
+_Static_assert(WX_MAX_FILES <= 32u, "one bit per file");
+static int read_list(const jsl_doc *d, int obj, const char *key, int path_mode, wx_list *l, uint32_t *code) {
     int a = jsl_get(d, obj, key);
     if (a < 0) return 0;
     if (jsl_type_of(d, a) != JSL_ARRAY) return -1;
@@ -203,9 +205,16 @@ static int read_list(const jsl_doc *d, int obj, const char *key, int path_mode, 
     if (n == 0) return 0;
     l->v = (char **)calloc(n, sizeof *l->v);
     if (l->v == NULL) return -1;
-    for (size_t i = 0; i < n; ++i) {
+    int el = jsl_first(d, a);
+    for (size_t i = 0; i < n; ++i, el = jsl_next(d, el)) {
         size_t sl = 0;
-        const char *s = jsl_str(d, jsl_at(d, a, i), &sl);
+        const char *s = jsl_str(d, el, &sl);
+        if (s == NULL && code != NULL && (s = jsl_str(d, jsl_get(d, el, "code"), &sl)) != NULL) {
+            if (sl > WX_MAX_FILE_BYTES || strlen(s) != sl || (l->v[i] = dup_n(s, sl)) == NULL) return -1;
+            l->n = i + 1;
+            *code |= 1u << i;
+            continue;
+        }
         if (s == NULL || strlen(s) != sl || sl > WX_MAX_PATTERN_LEN) return -1;
         if (path_mode) {
             if (s[0] == '/') { ++s; --sl; }
@@ -222,18 +231,20 @@ static void cscript_free(wx_cscript *c) {
     list_free(&c->matches); list_free(&c->exclude_matches);
     list_free(&c->include_globs); list_free(&c->exclude_globs);
     list_free(&c->css); list_free(&c->js);
+    free(c->metadata);
+    c->metadata = NULL;
 }
 
-static int read_cscript(const jsl_doc *d, int o, wx_cscript *c) {
+static int read_cscript(const jsl_doc *d, int o, int registered, wx_cscript *c) {
     memset(c, 0, sizeof *c);
     c->run_at = WX_RUN_IDLE;
     if (jsl_type_of(d, o) != JSL_OBJECT) return -1;
-    if (read_list(d, o, "matches", 0, &c->matches) != 0 || c->matches.n == 0
-     || read_list(d, o, "exclude_matches", 0, &c->exclude_matches) != 0
-     || read_list(d, o, "include_globs", 0, &c->include_globs) != 0
-     || read_list(d, o, "exclude_globs", 0, &c->exclude_globs) != 0
-     || read_list(d, o, "css", 1, &c->css) != 0
-     || read_list(d, o, "js", 1, &c->js) != 0
+    if (read_list(d, o, "matches", 0, &c->matches, NULL) != 0 || c->matches.n == 0
+     || read_list(d, o, "exclude_matches", 0, &c->exclude_matches, NULL) != 0
+     || read_list(d, o, "include_globs", 0, &c->include_globs, NULL) != 0
+     || read_list(d, o, "exclude_globs", 0, &c->exclude_globs, NULL) != 0
+     || read_list(d, o, "css", 1, &c->css, registered ? &c->css_code : NULL) != 0
+     || read_list(d, o, "js", 1, &c->js, registered ? &c->js_code : NULL) != 0
      || (c->css.n == 0 && c->js.n == 0)) { cscript_free(c); return -1; }
     const char *ra = jsl_get_str(d, o, "run_at");
     if (ra != NULL) {
@@ -242,8 +253,38 @@ static int read_cscript(const jsl_doc *d, int o, wx_cscript *c) {
         else if (strcmp(ra, "document_idle") == 0) c->run_at = WX_RUN_IDLE;
         else { cscript_free(c); return -1; }
     }
+    const char *w = jsl_get_str(d, o, "world");
+    if (w != NULL && strcmp(w, "MAIN") == 0) c->world = WX_WORLD_MAIN;
+    else if (w != NULL && registered && strcmp(w, "USER_SCRIPT") == 0) c->world = WX_WORLD_USER;
+    int meta = registered ? jsl_get(d, o, "metadata") : -1;
+    if (meta >= 0 && (c->metadata = jsl_write(d, meta, NULL)) == NULL) { cscript_free(c); return -1; }
     c->all_frames = jsl_type_of(d, jsl_get(d, o, "all_frames")) == JSL_TRUE;
     return 0;
+}
+
+/* The entries of array node cs into out->scripts, at most cap. 0 or -1 (OOM). */
+static int read_cscripts(const jsl_doc *d, int cs, size_t cap, int registered, wx_manifest *out) {
+    size_t n = jsl_type_of(d, cs) == JSL_ARRAY ? jsl_len(d, cs) : 0;
+    if (n > cap) n = cap;
+    if (n == 0) return 0;
+    if ((out->scripts = (wx_cscript *)calloc(n, sizeof *out->scripts)) == NULL) return -1;
+    int c = jsl_first(d, cs);
+    for (size_t i = 0; i < n; ++i, c = jsl_next(d, c))
+        if (read_cscript(d, c, registered, &out->scripts[out->n_scripts]) == 0) out->n_scripts++;
+    return 0;
+}
+
+wx_status wx_cscripts_parse(const char *arr, size_t len, wx_manifest *out) {
+    if (out == NULL) return WX_ERR_NULL;
+    memset(out, 0, sizeof *out);
+    if (arr == NULL) return WX_ERR_NULL;
+    jsl_doc *d = jsl_parse(arr, len, 0);
+    if (d == NULL) return WX_ERR_JSON;
+    wx_status st = jsl_type_of(d, jsl_root(d)) != JSL_ARRAY ? WX_ERR_SHAPE
+                 : read_cscripts(d, jsl_root(d), WX_MAX_REGISTERED, 1, out) != 0 ? WX_ERR_OOM : WX_OK;
+    jsl_free(d);
+    if (st != WX_OK) wx_manifest_free(out);
+    return st;
 }
 
 static char *sanitized_id(const char *s, int braces) {
@@ -288,6 +329,7 @@ void wx_manifest_free(wx_manifest *m) {
     list_free(&m->bg_scripts);
     free(m->bg_page);
     free(m->popup);
+    free(m->user_api);
     free(m->options);
     free(m->json);
     memset(m, 0, sizeof *m);
@@ -363,7 +405,7 @@ static int read_bg(const jsl_doc *d, int root, wx_manifest *m) {
     *module = type != NULL && strcmp(type, "module") == 0;
     if (type != NULL && strcmp(type, "classic") != 0 && !*module) return 0;
     if (jsl_get(d, b, "scripts") >= 0) {
-        if (read_list(d, b, "scripts", 1, l) != 0) list_free(l);
+        if (read_list(d, b, "scripts", 1, l, NULL) != 0) list_free(l);
         return 0;
     }
     if (jsl_get(d, b, "page") >= 0) {
@@ -426,6 +468,20 @@ int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path
     return 0;
 }
 
+int wx_ext_canonical(const char *url, char *out, size_t cap) {
+    char id[WX_ID_MAX + 1], path[1024];
+    if (out == NULL || cap == 0) return -1;
+    out[0] = '\0';
+    if (wx_ext_url(url, id, sizeof id, path, sizeof path) != 0) return -1;
+    const char *tail = url + strcspn(url, "?#");
+    for (const char *t = tail; *t != '\0'; ++t)
+        if ((unsigned char)*t <= 0x20 || *t == 0x7f) return -1;
+    int n = snprintf(out, cap, "moz-extension://%s/%s%s", id, path, tail);
+    if (n > 0 && (size_t)n < cap) return 0;
+    out[0] = '\0';
+    return -1;
+}
+
 wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out) {
     if (out == NULL) return WX_ERR_NULL;
     memset(out, 0, sizeof *out);
@@ -449,15 +505,10 @@ wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_i
     const char *gid = gecko_id(d, r);
     out->id = gid ? sanitized_id(gid, 1) : sanitized_id(fallback_id, 0);
     if (out->id == NULL) { st = WX_ERR_SHAPE; goto done; }
-    int cs = jsl_get(d, r, "content_scripts");
-    size_t n = jsl_type_of(d, cs) == JSL_ARRAY ? jsl_len(d, cs) : 0;
-    if (n > WX_MAX_SCRIPTS) n = WX_MAX_SCRIPTS;
-    if (n > 0) {
-        out->scripts = (wx_cscript *)calloc(n, sizeof *out->scripts);
-        if (out->scripts == NULL) { st = WX_ERR_OOM; goto done; }
-        for (size_t i = 0; i < n; ++i)
-            if (read_cscript(d, jsl_at(d, cs, i), &out->scripts[out->n_scripts]) == 0) out->n_scripts++;
-    }
+    if (read_cscripts(d, jsl_get(d, r, "content_scripts"), WX_MAX_SCRIPTS, 0, out) != 0) { st = WX_ERR_OOM; goto done; }
+    const char *ua = jsl_get_str(d, jsl_get(d, r, "user_scripts"), "api_script");
+    while (ua != NULL && *ua == '/') ++ua;
+    if (ua != NULL && wx_path_ok(ua) && (out->user_api = dup_n(ua, strlen(ua))) == NULL) { st = WX_ERR_OOM; goto done; }
     if (read_dnr(d, r, out) != 0 || read_bg(d, r, out) != 0
         || read_pages(d, r, out) != 0) { st = WX_ERR_OOM; goto done; }
     out->json = jsl_write(d, r, &out->json_len);
@@ -524,7 +575,7 @@ void wx_buf_free(wx_buf *b) { if (b) { free(b->p); memset(b, 0, sizeof *b); } }
 
 int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len) {
     if (b == NULL || (data == NULL && len != 0)) return -1;
-    if (kind < WX_ITEM_CSS || kind > WX_ITEM_META || run_at > WX_RUN_PAGE) return -1;
+    if (kind < WX_ITEM_CSS || kind > WX_ITEM_USER_JS || run_at > WX_RUN_PAGE) return -1;
     if (b->count >= WX_MAX_ITEMS) return -1;
     size_t base = b->n ? b->n : WX_HDR;
     if (len > WX_MAX_BUNDLE || base + WX_ITEM_HDR > WX_MAX_BUNDLE - len) return -1;
@@ -608,8 +659,9 @@ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, siz
         if (n - off < WX_ITEM_HDR) return -1;
         const uint8_t *h = p + off;
         uint32_t len = rd32(h + 4);
-        if (h[0] < WX_ITEM_CSS || h[0] > WX_ITEM_META || h[1] > WX_RUN_PAGE) return -1;
+        if (h[0] < WX_ITEM_CSS || h[0] > WX_ITEM_USER_JS || h[1] > WX_RUN_PAGE) return -1;
         if (len > n - off - WX_ITEM_HDR) return -1;
+        if (h[0] == WX_ITEM_META && len != 0 && memchr(h + WX_ITEM_HDR, 0, len) != NULL) return -1;   /* JSON: spliced into a program */
         items[i].kind = (wx_item_kind)h[0];
         items[i].run_at = (wx_run_at)h[1];
         items[i].ext = (uint16_t)(h[2] | (h[3] << 8));
@@ -623,6 +675,9 @@ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, siz
         for (uint32_t k = 0; k < c; ++k)
             if (items[k].kind == WX_ITEM_META && items[k].ext == items[i].ext) ++metas;
         if (metas != 1) return -1;
+        if (items[i].kind == WX_ITEM_USER_JS
+            && (i == 0 || (items[i - 1].kind != WX_ITEM_USER && items[i - 1].kind != WX_ITEM_USER_JS)
+                || items[i - 1].ext != items[i].ext || items[i - 1].run_at != items[i].run_at)) return -1;
     }
     if (count) *count = c;
     return 0;
@@ -699,7 +754,7 @@ static const char WX_FACTORY[] =
 "function dispatch(k,n,msg,sender){var yes=bg?'r':'R',no=bg?'x':'X',done=false,keep=false;"
 "function reply(v){if(done)return;done=true;var j;try{j=JSON.stringify(v===undefined?null:v);}catch(e){j='null';}ch(yes+'\\t'+n+'\\t'+(j===undefined?'null':j));}"
 "lis.slice().forEach(function(f){var r;try{r=f(msg,sender,reply);}catch(e){Promise.reject(e);return;}"
-"if(r===true)keep=true;else if(r&&typeof r.then==='function'){keep=true;r.then(reply,function(){if(!done){done=true;ch(no+'\\t'+n+'\\t1');}});}});"
+"if(r===true)keep=true;else if(r&&typeof r.then==='function'){keep=true;r.then(reply,function(e){if(!done){done=true;ch(no+'\\t'+n+'\\t'+JSON.stringify(String(e&&e.message!==undefined?e.message:e)));}});}});"
 "if(!done&&!keep){done=true;ch(no+'\\t'+n+'\\t1');}}"
 "if(ch)ch(function(s){s=String(s);var a=s.indexOf('\\t',2),k=s.charAt(0),n=+s.slice(2,a),rest=s.slice(a+1);"
 "if(a<0||!(n>=0))return false;"
@@ -715,13 +770,13 @@ static const char WX_FACTORY[] =
 "if(k==='o'){var t2=rest.indexOf('\\t'),so,nm;if(t2<0)return false;try{so=JSON.parse(rest.slice(0,t2));nm=JSON.parse(rest.slice(t2+1));}catch(e){return false;}"
 "if(ports[n])return false;var sd={id:id};if(bg){sd.url=so.url;if(so.tab){sd.tab=so.tab;sd.frameId=so.frameId;}try{sd.origin=xorig(so.url);}catch(e){}}"
 "var po=mkport(n,String(nm),sd);if(!rt.onConnect.hasListeners()){po.disconnect();return true;}fire(rt.onConnect,po);return true;}"
-"if(k==='w'){webreq(n,rest);return true;}"
+"if(k==='w'){webreq(n,rest);return true;}if(k==='f'){wfilt(n,rest);return true;}"
 "if(k==='n'){if(!bg&&!page)return false;var el;try{el=JSON.parse(rest);}catch(e){return false;}el.forEach(function(e){var q=String(e[0]).split('.'),g=api[q[0]],o=g&&g[q[1]],a=e[1];"
 "if(!o)return;if(q[0]==='webNavigation')a[0].timeStamp=Date.now();fire.apply(null,[o].concat(a));});return true;}"
 "if(k==='b'||k==='B'){var c=pend[n];if(!c)return false;delete pend[n];var w;try{w=parse(rest);}catch(e){w=null;}"
 "if(k==='B')c.rej(new Error(String(w)));else c.res(w===null?undefined:w);return true;}"
 "if(k==='r'||k==='x'){var q=pend[n];if(!q)return false;delete pend[n];"
-"if(k==='x'){if(rest==='1')q.res(undefined);else q.rej(new Error(NOCONN));return true;}"
+"if(k==='x'){if(rest==='1')q.res(undefined);else{var why=NOCONN;try{var er=JSON.parse(rest);if(typeof er==='string')why=er;}catch(e){}q.rej(new Error(why));}return true;}"
 "var v;try{v=JSON.parse(rest);}catch(e){v=undefined;}q.res(v);return true;}"
 "if((bg&&k==='m')||(!bg&&k==='t')){if(lis.length===0)return false;var snd={id:id},msg;"
 "try{if(bg){var t=rest.indexOf('\\t');var o=JSON.parse(rest.slice(0,t));snd.url=o.url;if(o.tab){snd.tab=o.tab;snd.frameId=o.frameId;}"
@@ -745,6 +800,29 @@ static const char WX_FACTORY[] =
 "if(r.redirectUrl!==undefined&&o.redirectUrl===undefined)o.redirectUrl=String(r.redirectUrl);if(hs[i]&&Array.isArray(r[K]))o.headers=r[K];});"
 "if(o.headers)o.headers=o.headers.map(function(x){return{name:String(x.name),value:x.value===undefined||x.value===null?(x.binaryValue?null:''):String(x.value)};});ch('W\\t'+n+'\\t'+JSON.stringify(o));}"
 "if(!wait){end(rs);return;}Promise.all(rs.map(function(r){return Promise.resolve(r).catch(function(e){Promise.reject(e);return null;});})).then(end);}"
+/* filterResponseData (spec/web_request.md 2b): the filters of one request run one after another over its body. */
+"var wfl=Object.create(null);"
+"function wcat(l){var n=0,o;l.forEach(function(b){n+=b.length;});o=new Uint8Array(n);n=0;l.forEach(function(b){o.set(b,n);n+=b.length;});return o;}"
+"function wfilter(rid){rid=String(rid);if(!/^\\d+$/.test(rid))throw new Error('Invalid request ID');"
+"var st='uninitialized',held=false,out=[],body=null,todo=[],then=null,o={onstart:null,ondata:null,onstop:null,onerror:null,error:''};"
+"function say(n,d){var f=o['on'+n];if(typeof f!=='function')return;d=d||{};d.type=n;d.target=o;try{f.call(o,d);}catch(e){Promise.reject(e);}}"
+"function live(){if(st!=='transferringdata'&&st!=='finishedtransferringdata'&&st!=='suspended')throw new Error('StreamFilter is '+st);}"
+"function end(s,rest){st=s;todo=[];var f=then;then=null;if(rest)out.push(rest);if(f)f(wcat(out));}"
+"function pump(){while(!held&&todo.length)todo.shift()();}"
+"o.write=function(d){live();if(d instanceof ArrayBuffer)out.push(new Uint8Array(d.slice(0)));"
+"else if(ArrayBuffer.isView(d))out.push(new Uint8Array(d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength)));else throw new TypeError('write needs an ArrayBuffer or a Uint8Array');};"
+"o.close=function(){if(st==='closed'||st==='disconnected')return;live();end('closed');};"
+"o.disconnect=function(){if(st==='closed'||st==='disconnected')return;live();end('disconnected',body);};"
+"o.suspend=function(){live();held=true;st='suspended';};o.resume=function(){if(!held)return;held=false;st=body||todo.length?'transferringdata':'finishedtransferringdata';Promise.resolve().then(pump);};"
+"Object.defineProperty(o,'status',{get:function(){return st;},enumerable:true});"
+"o.addEventListener=function(n,f){o['on'+n]=f;};"
+"var q=wfl[rid];if(!q){q=wfl[rid]=[];ch('F\\t'+rid+'\\t0');}"
+"q.push({fail:function(m){st='failed';o.error=m;say('error');},run:function(b,f){then=f;body=b;st='transferringdata';"
+"todo=[function(){say('start');},function(){if(body&&body.length){var d=body;body=null;say('data',{data:d.buffer});}else body=null;},"
+"function(){st='finishedtransferringdata';say('stop');}];pump();}});return o;}"
+"function wfilt(n,rest){var i=rest.indexOf('\\t'),rid=rest.slice(0,i),q=wfl[rid]||[],b=rest.slice(i+1);delete wfl[rid];"
+"if(b==='!'){q.forEach(function(x){x.fail('Channel redirected or cancelled');});return;}"
+"(function next(d){if(q.length){q.shift().run(d,next);return;}var at=0,M=3<<20;do{var p=d.subarray(at,at+M);at+=M;ch('G\\t'+n+'\\t'+(at<d.length?'0':'1')+p.toBase64());}while(at<d.length);})(Uint8Array.fromBase64(b));}"
 "function cbp(p,cb){if(typeof cb==='function'){p.then(function(v){cb(v);},function(e){rt.lastError={message:String(e&&e.message||e)};try{cb(undefined);}finally{rt.lastError=undefined;}});return undefined;}return p;}"
 /* Values cross as JSON; what structured clone keeps and JSON does not (Firefox's storage) travels
  * tagged: {"$fxc":"<type>","v":...}, an own "$fxc" of the caller included. */
@@ -789,7 +867,13 @@ static const char WX_FACTORY[] =
 "return ask('t',(Number(tab)>>>0)+'\\t',msg,cb);},"
 "connect:function(tab,info){var nm=String(info&&info.name!==undefined?info.name:''),key=4503599627370496+ch(),p=mkport(key,nm);"
 "if(!ch('o\\t'+key+'\\t'+(Number(tab)>>>0)+'\\t'+JSON.stringify(nm))){delete ports[key];pclosed(p,NOCONN);}return p;},onUpdated:ev(),onRemoved:ev(),onActivated:ev(),onCreated:ev(),onReplaced:ev(),onMoved:ev(),"
-"query:fn('tabs.query'),get:fn('tabs.get'),update:fn('tabs.update'),reload:fn('tabs.reload'),create:fn('tabs.create'),remove:fn('tabs.remove'),TAB_ID_NONE:-1};"
+"query:fn('tabs.query'),get:fn('tabs.get'),update:fn('tabs.update'),reload:fn('tabs.reload'),create:fn('tabs.create'),goBack:fn('tabs.goBack'),goForward:fn('tabs.goForward'),TAB_ID_NONE:-1,"
+"remove:function(t,cb){var l=Array.isArray(t)?t:[t];return cbp(Promise.all(l.map(function(i){return call('tabs.remove',[i]);})).then(function(){}),cb);},"
+"duplicate:function(t,o,cb){if(typeof o==='function')cb=o;return cbp(call('tabs.get',[t]).then(function(x){return call('tabs.create',[{url:x.url}]);}),cb);},"
+"highlight:function(q,cb){var l=[].concat(q&&q.tabs);return cbp(call('tabs.query',[{index:l[0]}]).then(function(r){if(!r.length)throw new Error('No tab at index: '+l[0]);return call('tabs.update',[r[0].id,{active:true}]);}).then(win),cb);},"
+"move:function(t,p,cb){return cbp(Array.isArray(t)?Promise.all(t.map(function(i){return call('tabs.get',[i]);})):call('tabs.get',[t]),cb);},"
+"getZoom:function(t,cb){return cbp(Promise.resolve(1),typeof t==='function'?t:cb);},setZoom:nop(undefined),discard:nop(undefined),"
+"warmup:nop(undefined),hide:nop([]),show:nop(undefined),onHighlighted:ev(),onAttached:ev(),onDetached:ev(),onZoomChange:ev()};"
 "api.scripting=ns('scripting',['registerContentScripts','getRegisteredContentScripts','unregisterContentScripts','updateContentScripts'],"
 "{removeCSS:fn('scripting.removeCSS'),"
 "executeScript:function(det,cb){var o={};try{o=Object.assign({},det);if(typeof o.func==='function'){var a=Array.isArray(o.args)?o.args:[];"
@@ -885,17 +969,17 @@ static const char WX_FACTORY[] =
 "if(has('cookies'))api.cookies={get:nop(null),getAll:nop([]),set:nop(null),remove:nop(null),getAllCookieStores:nop([{id:'firefox-default',incognito:false,tabIds:[]}]),onChanged:ev(),"
 "SameSiteStatus:enm('no_restriction lax strict unspecified'),OnChangedCause:enm('evicted expired explicit expired_overwrite overwrite')};"
 "if((m.manifest||{}).omnibox)api.omnibox={setDefaultSuggestion:nop(undefined),onInputStarted:ev(),onInputChanged:ev(),onInputEntered:ev(),onInputCancelled:ev()};"
-"if((m.manifest||{}).manifest_version===2)api.contentScripts={register:function(o,cb){o=o||{};var bad=[].concat(o.js||[],o.css||[]).some(function(x){return !x||x.file===undefined;});"
-"if(bad)return cbp(Promise.reject(new Error('contentScripts.register: only packaged files are supported')),cb);"
-"var i='cs-'+Date.now()+'-'+(++menuId),f=function(l){return l?l.map(function(x){return x.file;}):undefined;};"
-"return cbp(api.scripting.registerContentScripts([{id:i,matches:o.matches,excludeMatches:o.excludeMatches,js:f(o.js),css:f(o.css),allFrames:!!o.allFrames,runAt:o.runAt||'document_idle'}])"
-".then(function(){return{unregister:function(){return api.scripting.unregisterContentScripts({ids:[i]});}};}),cb);}};"
+"function reg(user){return function(o,cb){var i='r-'+Date.now()+'-'+(++menuId),q=Object.assign({},o,{id:i});if(user)q.world='USER_SCRIPT';else delete q.world;"
+"return cbp(call('contentScripts.register',[[q]]).then(function(){return{unregister:function(){return call('contentScripts.unregister',[{ids:[i]}]);}};}),cb);};}"
+"var mf=m.manifest||{};if(mf.manifest_version===2){api.contentScripts={register:reg(0)};if(mf.user_scripts)api.userScripts={register:reg(1)};}"
+"else if(has('userScripts'))api.userScripts=ns('userScripts',['register','update','unregister','getScripts'],{configureWorld:nop(undefined),"
+"getWorldConfigurations:nop([]),resetWorldConfiguration:nop(undefined),ExecutionWorld:{MAIN:'MAIN',USER_SCRIPT:'USER_SCRIPT'}});"
 "if(bg)setTimeout(function(){call('runtime.started',[]).then(function(r){"
 "if(r)fire(rt.onInstalled,r);if(!r||r.reason!=='install')fire(rt.onStartup);},function(){});},0);"
-"if(bg&&ch&&((m.manifest||{}).permissions||[]).indexOf('webRequest')>=0){var wr={handlerBehaviorChanged:nop(undefined),"
+"if((bg||page)&&ch&&((m.manifest||{}).permissions||[]).indexOf('webRequest')>=0){var wr={handlerBehaviorChanged:nop(undefined),"
 "MAX_HANDLER_BEHAVIOR_CHANGED_CALLS_PER_10_MINUTES:20,ResourceType:{}};"
-"['onBeforeRequest','onBeforeSendHeaders','onSendHeaders','onHeadersReceived','onBeforeRedirect','onResponseStarted','onCompleted','onErrorOccurred'].forEach(function(e){wr[e]=wev(e);});"
-"wr.onAuthRequired=ev();"
+"['onBeforeRequest','onBeforeSendHeaders','onSendHeaders','onHeadersReceived','onBeforeRedirect','onResponseStarted','onCompleted','onErrorOccurred'].forEach(function(e){wr[e]=bg?wev(e):ev();});"
+"wr.onAuthRequired=ev();if(m.manifest.permissions.indexOf('webRequestBlocking')>=0)wr.filterResponseData=wfilter;"
 "['main_frame','sub_frame','stylesheet','script','image','imageset','font','object','xmlhttprequest','ping','beacon','csp_report','media','websocket','other']"
 ".forEach(function(t){wr.ResourceType[t.toUpperCase()]=t;});"
 /* the names an extension tests for before it asks for a capability (Firefox's own set) */
@@ -907,6 +991,9 @@ static const char WX_FACTORY[] =
 "onTabReplaced:ev(),getFrame:fn('webNavigation.getFrame'),getAllFrames:fn('webNavigation.getAllFrames'),"
 "TransitionType:enm('link typed auto_bookmark auto_subframe manual_subframe generated start_page form_submit reload keyword keyword_generated')};"
 "Promise.resolve().then(function(){});}"
+"if(!bg&&!page&&(m.manifest||{}).user_scripts){var ob=ev();api.userScripts={onBeforeScript:ob};"
+"Object.defineProperty(ob,'__begin',{value:function(g,md){fire(ob,{metadata:md,global:g,export:function(v){return v;},"
+"defineGlobals:function(o){Object.defineProperties(g,Object.getOwnPropertyDescriptors(o));}});}});}"
 "return api;}";
 
 typedef struct sbuf { char *p; size_t n, cap; int bad; } sbuf;
@@ -1005,6 +1092,30 @@ char *wx_js_world(const wx_item *meta, const char *chan, size_t *len) {
     return s.p;
 }
 
+char *wx_js_user_world(size_t *len) {
+    if (len) *len = 0;
+    sbuf s = { NULL, 0, 0, 0 };
+    SLIT(&s, "(function(){var P=__page;(");
+    sput(&s, WX_WORLD, sizeof WX_WORLD - 1);
+    SLIT(&s, ")(P);})();");
+    if (s.bad) { free(s.p); return NULL; }
+    if (len) *len = s.n;
+    return s.p;
+}
+
+char *wx_js_user_begin(const char *metadata, size_t mlen, size_t *len) {
+    if (len) *len = 0;
+    if (metadata == NULL || mlen == 0) return NULL;
+    sbuf s = { NULL, 0, 0, 0 };
+    SLIT(&s, "(function(){var g=globalThis." WX_USER_GLOBAL ";delete globalThis." WX_USER_GLOBAL ";"
+             "var u=browser.userScripts,e=u&&u.onBeforeScript;if(e)e.__begin(g,(");
+    sput(&s, metadata, mlen);
+    SLIT(&s, "));})();");
+    if (s.bad) { free(s.p); return NULL; }
+    if (len) *len = s.n;
+    return s.p;
+}
+
 char *wx_js_inject_main(const char *chan, uint64_t id, const char *json, size_t jlen, size_t *len) {
     if (len) *len = 0;
     if (chan == NULL || !ident_ok(chan) || json == NULL || jlen == 0) return NULL;
@@ -1055,13 +1166,8 @@ char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at r
     sput(&s, meta->data, meta->len);
     if (run_at == WX_RUN_BG) SLIT(&s, ",__freedomCh,1);");
     else SLIT(&s, ",__freedomCh,2);");
-    SLIT(&s, "__freedomCh=null;(function(browser,chrome){\n");
-    for (size_t i = 0; i < n; ++i) {
-        if (items[i].ext != ext || items[i].kind != WX_ITEM_JS || items[i].run_at != run_at) continue;
-        sput(&s, items[i].data, items[i].len);
-        SLIT(&s, "\n;\n");
-    }
-    SLIT(&s, "}).call(window,__freedomWx,__freedomWx);})();\n");
+    SLIT(&s, "__freedomCh=null;['browser','chrome'].forEach(function(k){Object.defineProperty(globalThis,k,"
+             "{value:__freedomWx,writable:true,configurable:true,enumerable:true});});})();\n");
     if (s.bad) { free(s.p); return NULL; }
     if (len) *len = s.n;
     return s.p;

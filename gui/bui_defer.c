@@ -575,7 +575,7 @@ void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
                 if (d->pkey[p] == dc->key && d->pbot[p] > top) top = d->pbot[p];
             }
             rc_state si;
-            memset(&si, 0, sizeof si);
+            rc_state_reset(&si);
             si.bg_rgb = -1;
             /* The column's text wraps around floats the page already placed
              * (the rail beside the stories and vice versa): inherit the live

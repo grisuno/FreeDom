@@ -62,7 +62,7 @@ flowchart LR
 
 ### `jt_seed_ctx`
 
-`struct` | [src/js_trusted.c:685](../../src/js_trusted.c#L685)
+`struct` | [src/js_trusted.c:695](../../src/js_trusted.c#L695)
 
 ```c
 typedef struct jt_seed_ctx { JSContext *js; JSValue fn; JSValue global; } jt_seed_ctx;
@@ -286,7 +286,7 @@ Returns the count. Operations past JT_WS_MAX_OPS/JT_WS_MAX_BYTES are dropped and
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`jt_take_ws`](#jt_take_ws) (include/js_trusted.h:111).
+> **Inherited:** Documentation from [`jt_take_ws`](#jt_take_ws) (include/js_trusted.h:113).
 
 *Calls:* [`take`](src.box_style.c.md#take), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
@@ -319,7 +319,7 @@ Returns 1 when a live socket with that id received it.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jt_ws_event`](#jt_ws_event) (include/js_trusted.h:117).
+> **Inherited:** Documentation from [`jt_ws_event`](#jt_ws_event) (include/js_trusted.h:119).
 
 *Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
@@ -329,7 +329,7 @@ Returns 1 when a live socket with that id received it.
 
 ### `jt_enable_frames`
 
-`function` | [src/js_trusted.c:639](../../src/js_trusted.c#L639)
+`function` | [src/js_trusted.c:649](../../src/js_trusted.c#L649)
 
 ```c
 jd_status jt_enable_frames(js_context *ctx, int frame_id)
@@ -354,7 +354,7 @@ jd_status jt_enable_frames(js_context *ctx, int frame_id)
 
 ### `jt_enable_storage`
 
-`function` | [src/js_trusted.c:697](../../src/js_trusted.c#L697)
+`function` | [src/js_trusted.c:707](../../src/js_trusted.c#L707)
 
 ```c
 jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)
@@ -380,7 +380,7 @@ jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)
 
 ### `jt_take_storage`
 
-`function` | [src/js_trusted.c:717](../../src/js_trusted.c#L717)
+`function` | [src/js_trusted.c:727](../../src/js_trusted.c#L727)
 
 ```c
 int jt_take_storage(js_context *ctx, char **out, size_t *len)
@@ -398,7 +398,7 @@ When the store changed since the last call, returns 1 with an owned snapshot of 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jt_take_storage`](#jt_take_storage) (include/js_trusted.h:129).
+> **Inherited:** Documentation from [`jt_take_storage`](#jt_take_storage) (include/js_trusted.h:131).
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`wst_pack`](src.web_storage.c.md#wst_pack)
 
@@ -408,7 +408,7 @@ When the store changed since the last call, returns 1 with an owned snapshot of 
 
 ### `explicitly`
 
-`function` | [src/js_trusted.c:765](../../src/js_trusted.c#L765)
+`function` | [src/js_trusted.c:775](../../src/js_trusted.c#L775)
 
 ```c
 * explicitly (no window, no document). Delivery is always a timer task. */ static const char JT_W...
@@ -429,7 +429,7 @@ When the store changed since the last call, returns 1 with an owned snapshot of 
 
 ### `jt_enable_worker`
 
-`function` | [src/js_trusted.c:847](../../src/js_trusted.c#L847)
+`function` | [src/js_trusted.c:863](../../src/js_trusted.c#L863)
 
 ```c
 jd_status jt_enable_worker(js_context *ctx)

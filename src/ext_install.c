@@ -45,9 +45,9 @@ static int stem_char(unsigned char c) {
            c == '.' || c == '_' || c == '@' || c == '-';
 }
 
-/* src sanitized into a file stem: outside the alphabet becomes '_', no leading '.', bounded.
+/* src as a file stem: outside the alphabet becomes '_', no leading '.', bounded.
  * 0 when nothing usable is left. */
-static int make_stem(const char *src, char *out, size_t cap) {
+int xi_stem(const char *src, char *out, size_t cap) {
     size_t n = 0;
     for (const unsigned char *p = (const unsigned char *)src; *p != '\0' && n + 1 < cap && n < XI_STEM_MAX; ++p) {
         if (n == 0 && *p == '.') continue;
@@ -78,10 +78,22 @@ static void copy_clean(char *dst, size_t cap, const char *src) {
     dst[n] = '\0';
 }
 
-/* Appends one permission (printable ASCII only) to out, ", "-separated; once it would not
+/* 1 when the list out already names s. */
+static int perms_has(const char *out, const char *s, size_t len) {
+    for (const char *p = out; *p != '\0';) {
+        size_t l = strcspn(p, ",");
+        if (l == len && memcmp(p, s, len) == 0) return 1;
+        p += l;
+        while (*p == ',' || *p == ' ') ++p;
+    }
+    return 0;
+}
+
+/* Appends one permission (printable ASCII only) to out, ", "-separated, once; when it would not
  * fit, ends the text with "..." and returns 0. */
 static int perms_add(char *out, size_t cap, size_t *n, const char *s, size_t len) {
     if (*n > 0 && out[*n - 1] == '.' && *n >= 3 && strcmp(out + *n - 3, "...") == 0) return 0;
+    if (perms_has(out, s, len)) return 1;
     size_t need = len + (*n ? 2 : 0);
     if (*n + need + 4 > cap) {
         size_t k = *n;
@@ -99,21 +111,29 @@ static int perms_add(char *out, size_t cap, size_t *n, const char *s, size_t len
     return 1;
 }
 
+/* Adds the strings of array arr. 0 once the text is full. */
+static int perms_array(const jsl_doc *d, int arr, char *out, size_t cap, size_t *n) {
+    if (arr < 0 || jsl_type_of(d, arr) != JSL_ARRAY) return 1;
+    for (int c = jsl_first(d, arr); c >= 0; c = jsl_next(d, c)) {
+        size_t l = 0;
+        const char *s = jsl_type_of(d, c) == JSL_STRING ? jsl_str(d, c, &l) : NULL;
+        if (s != NULL && l > 0 && !perms_add(out, cap, n, s, l)) return 0;
+    }
+    return 1;
+}
+
+/* What it asks for. The sites its content scripts run on are access to those sites too. */
 static void perms_of(const jsl_doc *d, char *out, size_t cap) {
     static const char *const keys[] = { "permissions", "host_permissions" };
     size_t n = 0;
     out[0] = '\0';
     for (size_t k = 0; k < sizeof keys / sizeof keys[0]; ++k) {
-        int arr = jsl_get(d, jsl_root(d), keys[k]);
-        if (arr < 0 || jsl_type_of(d, arr) != JSL_ARRAY) continue;
-        for (int c = jsl_first(d, arr); c >= 0; c = jsl_next(d, c)) {
-            if (jsl_type_of(d, c) != JSL_STRING) continue;
-            size_t l = 0;
-            const char *s = jsl_str(d, c, &l);
-            if (s == NULL || l == 0) continue;
-            if (!perms_add(out, cap, &n, s, l)) return;
-        }
+        if (!perms_array(d, jsl_get(d, jsl_root(d), keys[k]), out, cap, &n)) return;
     }
+    int cs = jsl_get(d, jsl_root(d), "content_scripts");
+    if (cs < 0 || jsl_type_of(d, cs) != JSL_ARRAY) return;
+    for (int c = jsl_first(d, cs); c >= 0; c = jsl_next(d, c))
+        if (jsl_type_of(d, c) == JSL_OBJECT && !perms_array(d, jsl_get(d, c, "matches"), out, cap, &n)) return;
 }
 
 /* The default locale's messages.json as canonical JSON text, or "{}". */
@@ -179,12 +199,12 @@ xi_status xi_check(const uint8_t *data, size_t len, xi_info *out) {
     copy_clean(out->name, sizeof out->name, shown != NULL ? shown : raw_name);
 
     char fallback[XI_STEM_MAX + 1];
-    if (!make_stem(out->name, fallback, sizeof fallback)) memcpy(fallback, "extension", 10);
+    if (!xi_stem(out->name, fallback, sizeof fallback)) memcpy(fallback, "extension", 10);
     if (wx_manifest_parse(mt, ml, fallback, &m) != WX_OK || m.id == NULL) goto done;
     parsed = 1;
 
     char stem[XI_STEM_MAX + 1];
-    if (!make_stem(m.id, stem, sizeof stem)) { st = XI_ERR_NAME; goto done; }
+    if (!xi_stem(m.id, stem, sizeof stem)) { st = XI_ERR_NAME; goto done; }
     copy_clean(out->id, sizeof out->id, m.id);
     copy_clean(out->version, sizeof out->version, m.version);
     size_t sl = strlen(stem);

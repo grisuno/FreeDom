@@ -1,4 +1,4 @@
-# Subsystem: src (page 5 of 18)
+# Subsystem: src (page 5 of 19)
 Previous: [KB_src_p4.md](KB_src_p4.md)
 
 ## src/css_select.c
@@ -7,11 +7,11 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
 - Language: c
 - Symbols:
   - `sub_fn` (struct, line 292)
-  - `sel_buf` (struct, line 1441)
-  - `is_site` (struct, line 1451)
+  - `sel_buf` (struct, line 1442)
+  - `is_site` (struct, line 1452)
   - `csel_req` (struct, line 753)
   - `b` (type_alias, line 292) `typedef struct sub_fn { size_t a, b;`
-  - `ce` (type_alias, line 1450) `typedef struct is_site { size_t cs, ce;`
+  - `ce` (type_alias, line 1451) `typedef struct is_site { size_t cs, ce;`
   - `csel_hex_val` (function, line 23) `int csel_hex_val(char c)`
   - `csel_emit_utf8` (function, line 30) `size_t csel_emit_utf8(unsigned int cp, char *out)`
   - `csel_unescape` (function, line 52) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n)`
@@ -61,31 +61,31 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
                        ...`
   - `built` (function, line 1219) `* chains the caller built (an element without parent/prev links never matches
  * through that com...`
-  - `pseudo_is_local` (function, line 1264) `static int pseudo_is_local(int kind)`
-  - `csel_needs_structure` (function, line 1277) `int csel_needs_structure(const css_sel *sel)`
-  - `csel_is_shadow_scoped` (function, line 1300) `int csel_is_shadow_scoped(const css_sel *sel)`
-  - `csel_in_shadow` (function, line 1308) `int csel_in_shadow(const css_element *el)`
-  - `pseudo_state` (function, line 1314) `static unsigned pseudo_state(int kind)`
-  - `csel_state_hit` (function, line 1338) `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el)`
-  - `csel_matches` (function, line 1358) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,
+  - `pseudo_is_local` (function, line 1265) `static int pseudo_is_local(int kind)`
+  - `csel_needs_structure` (function, line 1278) `int csel_needs_structure(const css_sel *sel)`
+  - `csel_is_shadow_scoped` (function, line 1301) `int csel_is_shadow_scoped(const css_sel *sel)`
+  - `csel_in_shadow` (function, line 1309) `int csel_in_shadow(const css_element *el)`
+  - `pseudo_state` (function, line 1315) `static unsigned pseudo_state(int kind)`
+  - `csel_state_hit` (function, line 1339) `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el)`
+  - `csel_matches` (function, line 1359) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,
               ...`
-  - `is_sel_ws` (function, line 1368) `static int is_sel_ws(char c)`
-  - `compound_end` (function, line 1372) `static size_t compound_end(const char *s, size_t i, size_t b)`
-  - `close_paren` (function, line 1389) `static size_t close_paren(const char *s, size_t i, size_t b)`
-  - `trim_span` (function, line 1419) `static void trim_span(const char *s, size_t *x, size_t *y)`
-  - `type_len` (function, line 1425) `static size_t type_len(const char *t, size_t n)`
-  - `sb_put` (function, line 1443) `static void sb_put(sel_buf *w, const char *t, size_t n)`
-  - `arg_is_complex` (function, line 1459) `static int arg_is_complex(const char *s, size_t x, size_t y)`
-  - `find_is_site` (function, line 1468) `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)`
-  - `site_spec` (function, line 1532) `static int site_spec(const char *s, size_t b, const is_site *st, int depth)`
-  - `text_spec` (function, line 1573) `static int text_spec(const char *t, size_t n, int depth)`
-  - `complex_alt` (function, line 1593) `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,
+  - `is_sel_ws` (function, line 1369) `static int is_sel_ws(char c)`
+  - `compound_end` (function, line 1373) `static size_t compound_end(const char *s, size_t i, size_t b)`
+  - `close_paren` (function, line 1390) `static size_t close_paren(const char *s, size_t i, size_t b)`
+  - `trim_span` (function, line 1420) `static void trim_span(const char *s, size_t *x, size_t *y)`
+  - `type_len` (function, line 1426) `static size_t type_len(const char *t, size_t n)`
+  - `sb_put` (function, line 1444) `static void sb_put(sel_buf *w, const char *t, size_t n)`
+  - `arg_is_complex` (function, line 1460) `static int arg_is_complex(const char *s, size_t x, size_t y)`
+  - `find_is_site` (function, line 1469) `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)`
+  - `site_spec` (function, line 1533) `static int site_spec(const char *s, size_t b, const is_site *st, int depth)`
+  - `text_spec` (function, line 1574) `static int text_spec(const char *t, size_t n, int depth)`
+  - `complex_alt` (function, line 1594) `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,
           ...`
-  - `push_alt` (function, line 1619) `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,
+  - `push_alt` (function, line 1620) `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,
          ...`
-  - `expand_is_depth` (function, line 1644) `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+  - `expand_is_depth` (function, line 1645) `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
      ...`
-  - `csel_expand_is` (function, line 1724) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+  - `csel_expand_is` (function, line 1725) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
              ...`
   - `take_sub_arg` (function, line 294) `static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict, int rel);`
   - `between` (function, line 410) `* between ( and ) is split on commas (not inside [] or ());`
@@ -145,11 +145,12 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `mix_color` (function, line 216) `static int mix_color(const char *v, int depth)`
   - `mix_alpha` (function, line 224) `static int mix_alpha(const char *v, int depth)`
   - `cv_bg_alpha_of` (function, line 244) `int cv_bg_alpha_of(const char *v)`
-  - `alpha_of_depth` (function, line 249) `static int alpha_of_depth(const char *v, int depth)`
-  - `cv_interp_bg` (function, line 374) `int cv_interp_bg(const char *v)`
-  - `cv_parse_color_t7` (function, line 419) `int cv_parse_color_t7(const char *v)`
-  - `cv_text_color` (function, line 436) `int cv_text_color(const char *v)`
-  - `cv_filter_scale` (function, line 445) `double cv_filter_scale(int pct)`
+  - `fn_close` (function, line 250) `static const char *fn_close(const char *open)`
+  - `alpha_of_depth` (function, line 260) `static int alpha_of_depth(const char *v, int depth)`
+  - `cv_interp_bg` (function, line 387) `int cv_interp_bg(const char *v)`
+  - `cv_parse_color_t7` (function, line 432) `int cv_parse_color_t7(const char *v)`
+  - `cv_text_color` (function, line 449) `int cv_text_color(const char *v)`
+  - `cv_filter_scale` (function, line 458) `double cv_filter_scale(int pct)`
   - `CV_LD_MAX` (macro, line 18) `#define CV_LD_MAX`
 - Depends on: `include/css.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_select.h`, `include/css_values.h`
 

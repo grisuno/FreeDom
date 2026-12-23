@@ -1535,7 +1535,7 @@ static void sv_walk(sv_parser *P, size_t i, int mode, sv_span stop, const sv_ctx
 static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, int root_fill,
                                int inline_root, double box_w, double box_h) {
     if (markup == NULL || out == NULL) return SV_ERR_NULL_ARG;
-    memset(out, 0, sizeof *out);
+    memset(out, 0, offsetof(sv_image, segs));
     if (len > SV_MAX_INPUT) return SV_ERR_LIMIT;
     /* root_fill seeds the default fill every shape inherits until a fill attribute up
      * its <g> chain overrides it: the CSS `fill` on the <svg> element. A negative
@@ -1575,7 +1575,7 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
     sv_walk(&P, 0, SV_WALK_ALL, (sv_span){ NULL, 0 }, &base, inline_root, 0, &seen_svg);
 
     if (!seen_svg || out->nshape == 0) {
-        memset(out, 0, sizeof *out);
+        memset(out, 0, offsetof(sv_image, segs));
         return SV_ERR_PARSE;
     }
 

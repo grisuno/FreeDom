@@ -41,3 +41,34 @@ int pv_clear_pass(pv_view *v, const pv_node_map *map) {
     free(by_id);
     return 0;
 }
+
+static int node_within(const lxb_dom_node_t *n, const lxb_dom_node_t *anc) {
+    for (; n != NULL; n = n->parent)
+        if (n == anc) return 1;
+    return 0;
+}
+
+void pv_clear_gap_leave(pv_clear_gap *g, pv_view *v, const lxb_dom_node_t *n) {
+    if (g->owed != 0 && v->count > g->at) {
+        v->runs[g->at].clear_before = g->owed;
+        g->owed = 0;
+    }
+    if (g->el != NULL && !node_within(n, g->el)) {
+        /* It printed nothing, or it is a <br>, whose line ends before it clears: the next run clears. */
+        if (v->count == g->at || (g->el->type == LXB_DOM_NODE_TYPE_ELEMENT && node_tag(g->el) == LXB_TAG_BR)) {
+            g->at = v->count;
+            g->owed = (g->owed == 0 || g->owed == g->value) ? g->value : CSS_CLEAR_BOTH;
+            g->parent = g->el->parent;
+        }
+        g->el = NULL;
+    }
+    /* Past the parent the clearance is the parent's height (pv_box_def.holds_floats). */
+    if (g->owed != 0 && !node_within(n, g->parent)) g->owed = 0;
+}
+
+void pv_clear_gap_enter(pv_clear_gap *g, const pv_view *v, const lxb_dom_node_t *n, int clear) {
+    if (clear == 0 || g->el != NULL) return;
+    g->el = n;
+    g->value = clear;
+    g->at = v->count;
+}

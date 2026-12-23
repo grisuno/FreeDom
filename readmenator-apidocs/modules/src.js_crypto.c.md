@@ -26,7 +26,7 @@ flowchart LR
 
 ### `jcr_install`
 
-`function` | [src/js_crypto.c:437](../../src/js_crypto.c#L437)
+`function` | [src/js_crypto.c:614](../../src/js_crypto.c#L614)
 
 ```c
 int jcr_install(JSContext *ctx, JSValueConst crypto, JSValueConst digest_fn)
@@ -54,7 +54,7 @@ int jcr_install(JSContext *ctx, JSValueConst crypto, JSValueConst digest_fn)
 
 ### `JCR_MAX_DATA`
 
-`macro` | [src/js_crypto.c:17](../../src/js_crypto.c#L17)
+`macro` | [src/js_crypto.c:18](../../src/js_crypto.c#L18)
 
 ```c
 #define JCR_MAX_DATA

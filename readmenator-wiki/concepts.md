@@ -4,121 +4,121 @@ Second-brain semantic layer: nouns map atomically to file sets (EXTRACTED); verb
 
 | Concept | Files | Mentions | Top Files |
 |---------|-------|----------|-----------|
-| `one` | 412 | 1415 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_hit.c`, `fuzz/fuzz_box_tree.c` |
-| `null` | 385 | 2620 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_ext_msg.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c` |
-| `spec` | 346 | 785 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_border_collapse.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_tree.c` |
-| `int` | 336 | 3363 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h` |
-| `size` | 327 | 2017 | `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h` |
-| `const` | 322 | 2372 | `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_bfc.c` |
-| `max` | 319 | 1606 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_ext_menu.c`, `fuzz/fuzz_grid_tracks.c`, `fuzz/fuzz_js_dom.c` |
-| `not` | 311 | 1171 | `fuzz/fuzz_grid_tracks.c`, `gui/browser_ui.c`, `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c` |
-| `when` | 308 | 1185 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_boxes.c`, `gui/bui_chrome.c` |
-| `its` | 306 | 1630 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_textfield.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c` |
-| `out` | 304 | 1327 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_group_index.c`, `fuzz/fuzz_image_decode.c`, `gui/browser_ui.c` |
-| `include` | 292 | 668 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_fb_cmdline.c`, `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_text_select.c` |
-| `char` | 268 | 1603 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_install.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h` |
-| `free` | 263 | 1134 | `app.py`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_image_decode.c`, `gui/bui_action.c`, `gui/bui_boxes.c` |
-| `static` | 256 | 839 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui.c`, `gui/bui_action.c` |
-| `freedom` | 255 | 377 | `app.py`, `gui/browser_ui_internal.h`, `gui/bui_events.c`, `gui/bui_export.c`, `gui/bui_ext.c` |
-| `void` | 252 | 1659 | `fuzz/fuzz_ext_msg.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_border.c` |
-| `return` | 242 | 2041 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui.c` |
-| `text` | 240 | 1525 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_data_refs.c`, `fuzz/fuzz_ext_action.c`, `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_find_text.c` |
-| `every` | 240 | 611 | `fuzz/fuzz_data_refs.c`, `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_grid_tracks.c`, `fuzz/fuzz_image_decode.c`, `fuzz/fuzz_inner_scroll.c` |
-| `never` | 231 | 584 | `fuzz.sh`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_inner_scroll.c`, `fuzz/fuzz_webext.c`, `gui/browser_ui.c` |
-| `page` | 230 | 1403 | `fuzz.sh`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_page_view.c`, `fuzz/fuzz_settings_page.c`, `fuzz/fuzz_webcrypto.c` |
-| `only` | 225 | 636 | `fuzz/fuzz_line_break.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_clamp.c`, `gui/bui_container.c` |
-| `returns` | 213 | 526 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_boxes.c`, `gui/bui_container.c`, `gui/bui_events.c` |
-| `css` | 211 | 2877 | `fuzz/fuzz_css.c`, `fuzz/fuzz_css_counter.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_css_nest.c`, `gui/browser_ui.c` |
-| `len` | 200 | 1042 | `gui/browser_ui_internal.h`, `gui/bui_events.c`, `gui/bui_ext.c`, `gui/bui_fetch.c`, `gui/bui_field.c` |
-| `url` | 194 | 1240 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_data_url.c`, `fuzz/fuzz_site_panel.c`, `fuzz/fuzz_url.c` |
-| `name` | 191 | 709 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_bfc.c`, `gui/bui_chrome.c`, `gui/bui_export.c` |
-| `set` | 190 | 953 | `fuzz/fuzz_style_set.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_border.c` |
-| `first` | 186 | 480 | `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_clamp.c` |
-| `bytes` | 183 | 518 | `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_text_select.c`, `fuzz/fuzz_wasm.c`, `fuzz/fuzz_webext.c`, `gui/bui_action.c` |
-| `source` | 178 | 315 | `docker_run.sh`, `fuzz.sh`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_ext_install.c`, `gui/browser_ui.c` |
-| `cap` | 177 | 514 | `fuzz/fuzz_text_select.c`, `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_wasm.c`, `gui/bui_boxes.c`, `gui/bui_defer.c` |
-| `none` | 176 | 686 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_container.c`, `gui/bui_defer.c`, `gui/bui_export.c` |
-| `own` | 175 | 604 | `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_clamp.c`, `gui/bui_container.c` |
-| `what` | 173 | 422 | `fuzz/fuzz_req_meta.c`, `fuzz/fuzz_text_select.c`, `fuzz/fuzz_textfield.c`, `fuzz/fuzz_webcrypto.c`, `gui/browser_ui.c` |
-| `input` | 172 | 454 | `app.py`, `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_hit.c` |
-| `count` | 161 | 406 | `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_style_set.c`, `gui/bui_bfc.c`, `gui/bui_chrome.c`, `gui/bui_docflow.c` |
-| `define` | 159 | 629 | `fuzz/fuzz_browser.c`, `fuzz/fuzz_ext_action.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h` |
-| `same` | 158 | 411 | `fuzz/fuzz_data_refs.c`, `fuzz/fuzz_ext_menu.c`, `fuzz/fuzz_wasm.c`, `fuzz/fuzz_webext.c`, `gui/bui_bfc.c` |
-| `empty` | 158 | 382 | `gui/browser_ui_internal.h`, `gui/bui_control.c`, `gui/bui_field.c`, `gui/bui_freebug.c`, `gui/bui_items.c` |
-| `value` | 157 | 607 | `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_req_meta.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_control.c` |
-| `per` | 153 | 322 | `fuzz/fuzz_group_index.c`, `gui/browser_ui.c`, `gui/bui_boxes.c`, `gui/bui_container.c`, `gui/bui_events.c` |
-| `nothing` | 152 | 303 | `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_container.c`, `gui/bui_events.c`, `gui/bui_export.c` |
-| `line` | 151 | 797 | `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_line_break.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c` |
-| `state` | 149 | 756 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_boxes.c`, `gui/bui_events.c`, `gui/bui_export.c` |
-| `else` | 147 | 324 | `fuzz/fuzz_js_sandbox.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_container.c`, `gui/bui_defer.c` |
-| `any` | 147 | 284 | `fuzz/fuzz_border_collapse.c`, `fuzz/fuzz_box_tree.c`, `gui/bui_boxes.c`, `gui/bui_container.c`, `gui/bui_events.c` |
-| `string` | 146 | 372 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_fb_cmdline.c`, `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_select_menu.c`, `fuzz/fuzz_text_select.c` |
-| `does` | 146 | 296 | `gui/bui_action.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_defer.c`, `gui/bui_export.c` |
+| `one` | 434 | 1531 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_blur_cache.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_hit.c` |
+| `null` | 406 | 2817 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_ext_prompt.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h` |
+| `spec` | 365 | 825 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_blur_cache.c`, `fuzz/fuzz_border_collapse.c`, `fuzz/fuzz_box_blur.c` |
+| `int` | 360 | 3727 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_text_select.c`, `fuzz/fuzz_webcrypto.c`, `gui/browser_ui.c` |
+| `size` | 345 | 2181 | `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_ext_prompt.c`, `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_webcrypto.c` |
+| `const` | 342 | 2715 | `fuzz/fuzz_ext_prompt.c`, `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c` |
+| `max` | 335 | 1716 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_ext_menu.c`, `fuzz/fuzz_grid_tracks.c`, `fuzz/fuzz_js_dom.c` |
+| `its` | 326 | 1775 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_textfield.c`, `fuzz/fuzz_webcrypto.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h` |
+| `not` | 324 | 1231 | `fuzz/fuzz_grid_tracks.c`, `gui/browser_ui.c`, `gui/bui_action.c`, `gui/bui_addons.c`, `gui/bui_bfc.c` |
+| `when` | 323 | 1261 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_addons.c`, `gui/bui_boxes.c` |
+| `out` | 320 | 1450 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_group_index.c`, `fuzz/fuzz_image_decode.c`, `gui/browser_ui.c` |
+| `include` | 313 | 714 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_fb_cmdline.c`, `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_text_select.c` |
+| `char` | 285 | 1793 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_install.c`, `fuzz/fuzz_ext_prompt.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui_internal.h` |
+| `free` | 273 | 1233 | `app.py`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_image_decode.c`, `gui/bui_action.c`, `gui/bui_addons.c` |
+| `static` | 270 | 911 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_ext_prompt.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui.c` |
+| `freedom` | 270 | 400 | `app.py`, `gui/browser_ui_internal.h`, `gui/bui_addons.c`, `gui/bui_events.c`, `gui/bui_export.c` |
+| `void` | 263 | 1788 | `fuzz/fuzz_ext_msg.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_addons.c` |
+| `text` | 259 | 1646 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_data_refs.c`, `fuzz/fuzz_ext_action.c`, `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_ext_prompt.c` |
+| `return` | 254 | 2241 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_dnr.c`, `fuzz/fuzz_ext_msg.c`, `fuzz/fuzz_ext_prompt.c`, `fuzz/fuzz_text_select.c` |
+| `every` | 247 | 640 | `fuzz/fuzz_blur_cache.c`, `fuzz/fuzz_data_refs.c`, `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_grid_tracks.c`, `fuzz/fuzz_image_decode.c` |
+| `page` | 243 | 1473 | `fuzz.sh`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_page_view.c`, `fuzz/fuzz_settings_page.c`, `fuzz/fuzz_webcrypto.c` |
+| `only` | 236 | 660 | `fuzz/fuzz_line_break.c`, `gui/browser_ui.c`, `gui/bui_addons.c`, `gui/bui_bfc.c`, `gui/bui_clamp.c` |
+| `never` | 235 | 594 | `fuzz.sh`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_ext_prompt.c`, `fuzz/fuzz_inner_scroll.c`, `fuzz/fuzz_webext.c` |
+| `returns` | 218 | 525 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_boxes.c`, `gui/bui_container.c`, `gui/bui_events.c` |
+| `css` | 213 | 2972 | `fuzz/fuzz_css.c`, `fuzz/fuzz_css_counter.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_css_nest.c`, `gui/browser_ui.c` |
+| `len` | 208 | 1107 | `fuzz/fuzz_webcrypto.c`, `gui/browser_ui_internal.h`, `gui/bui_addons.c`, `gui/bui_events.c`, `gui/bui_ext.c` |
+| `url` | 203 | 1315 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_data_url.c`, `fuzz/fuzz_site_panel.c`, `fuzz/fuzz_url.c` |
+| `name` | 201 | 734 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_addons.c`, `gui/bui_bfc.c`, `gui/bui_chrome.c` |
+| `bytes` | 195 | 557 | `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_text_select.c`, `fuzz/fuzz_wasm.c`, `fuzz/fuzz_webext.c`, `gui/bui_action.c` |
+| `set` | 193 | 986 | `fuzz/fuzz_style_set.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_action.c`, `gui/bui_addons.c` |
+| `first` | 192 | 507 | `gui/bui_action.c`, `gui/bui_addons.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c` |
+| `none` | 187 | 737 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_addons.c`, `gui/bui_container.c`, `gui/bui_defer.c` |
+| `what` | 185 | 474 | `fuzz/fuzz_req_meta.c`, `fuzz/fuzz_text_select.c`, `fuzz/fuzz_textfield.c`, `fuzz/fuzz_webcrypto.c`, `gui/browser_ui.c` |
+| `cap` | 184 | 530 | `fuzz/fuzz_text_select.c`, `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_wasm.c`, `gui/bui_addons.c`, `gui/bui_boxes.c` |
+| `source` | 181 | 321 | `docker_run.sh`, `fuzz.sh`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_ext_install.c`, `gui/browser_ui.c` |
+| `own` | 180 | 628 | `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c`, `gui/bui_clamp.c` |
+| `input` | 177 | 466 | `app.py`, `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_blur_cache.c`, `fuzz/fuzz_box_blur.c` |
+| `define` | 168 | 663 | `fuzz/fuzz_browser.c`, `fuzz/fuzz_ext_action.c`, `fuzz/fuzz_text_select.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h` |
+| `count` | 166 | 448 | `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_style_set.c`, `fuzz/fuzz_webcrypto.c`, `gui/browser_ui.c`, `gui/bui_bfc.c` |
+| `same` | 165 | 433 | `fuzz/fuzz_data_refs.c`, `fuzz/fuzz_ext_menu.c`, `fuzz/fuzz_wasm.c`, `fuzz/fuzz_webext.c`, `gui/bui_addons.c` |
+| `nothing` | 163 | 319 | `gui/browser_ui.c`, `gui/bui_addons.c`, `gui/bui_bfc.c`, `gui/bui_container.c`, `gui/bui_events.c` |
+| `empty` | 162 | 400 | `gui/browser_ui_internal.h`, `gui/bui_control.c`, `gui/bui_field.c`, `gui/bui_freebug.c`, `gui/bui_hit.c` |
+| `state` | 159 | 812 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_addons.c`, `gui/bui_boxes.c`, `gui/bui_events.c` |
+| `value` | 158 | 612 | `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_req_meta.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_control.c` |
+| `line` | 157 | 856 | `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_line_break.c`, `gui/browser_ui.c`, `gui/bui_bfc.c`, `gui/bui_boxes.c` |
+| `per` | 154 | 321 | `fuzz/fuzz_group_index.c`, `gui/browser_ui.c`, `gui/bui_boxes.c`, `gui/bui_container.c`, `gui/bui_events.c` |
+| `over` | 154 | 307 | `fuzz.sh`, `fuzz/fuzz_data_refs.c`, `fuzz/fuzz_ext_prompt.c`, `fuzz/fuzz_req_meta.c`, `fuzz/fuzz_sel_syntax.c` |
+| `string` | 153 | 393 | `fuzz/fuzz_dnr.c`, `fuzz/fuzz_fb_cmdline.c`, `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_select_menu.c`, `fuzz/fuzz_text_select.c` |
+| `else` | 153 | 337 | `fuzz/fuzz_js_sandbox.c`, `gui/browser_ui.c`, `gui/bui_addons.c`, `gui/bui_chrome.c`, `gui/bui_container.c` |
+| `new` | 152 | 410 | `fuzz/fuzz_nav_token.c`, `gui/browser_ui.c`, `gui/bui_addons.c`, `gui/bui_boxes.c`, `gui/bui_chrome.c` |
 
 ## Verb Edges
 
 | Source | Verb | Target | Strength |
 |--------|------|--------|----------|
-| `one` | `depends_on` | `freedom` | 1.00 |
-| `null` | `depends_on` | `freedom` | 0.99 |
-| `one` | `depends_on` | `include` | 0.93 |
-| `null` | `depends_on` | `include` | 0.91 |
-| `spec` | `depends_on` | `freedom` | 0.88 |
+| `null` | `depends_on` | `freedom` | 1.00 |
+| `one` | `depends_on` | `freedom` | 0.99 |
+| `null` | `depends_on` | `include` | 0.92 |
+| `one` | `depends_on` | `include` | 0.92 |
+| `spec` | `depends_on` | `freedom` | 0.87 |
+| `size` | `depends_on` | `freedom` | 0.86 |
 | `not` | `depends_on` | `freedom` | 0.85 |
-| `size` | `depends_on` | `freedom` | 0.85 |
+| `int` | `depends_on` | `freedom` | 0.83 |
+| `its` | `depends_on` | `freedom` | 0.83 |
 | `one` | `depends_on` | `max` | 0.83 |
 | `spec` | `depends_on` | `include` | 0.83 |
-| `its` | `depends_on` | `freedom` | 0.82 |
-| `when` | `depends_on` | `freedom` | 0.82 |
-| `int` | `depends_on` | `freedom` | 0.81 |
 | `max` | `depends_on` | `freedom` | 0.81 |
-| `null` | `depends_on` | `max` | 0.80 |
-| `not` | `depends_on` | `include` | 0.78 |
-| `one` | `depends_on` | `null` | 0.78 |
-| `size` | `depends_on` | `include` | 0.78 |
-| `const` | `depends_on` | `freedom` | 0.77 |
-| `one` | `depends_on` | `when` | 0.77 |
-| `max` | `depends_on` | `include` | 0.76 |
-| `its` | `depends_on` | `include` | 0.75 |
-| `int` | `depends_on` | `include` | 0.74 |
-| `null` | `depends_on` | `when` | 0.74 |
-| `page` | `depends_on` | `freedom` | 0.74 |
-| `text` | `depends_on` | `freedom` | 0.74 |
-| `when` | `depends_on` | `include` | 0.74 |
-| `css` | `depends_on` | `freedom` | 0.72 |
-| `free` | `depends_on` | `freedom` | 0.72 |
+| `null` | `depends_on` | `max` | 0.81 |
+| `when` | `depends_on` | `freedom` | 0.81 |
+| `const` | `depends_on` | `freedom` | 0.79 |
+| `not` | `depends_on` | `include` | 0.79 |
+| `size` | `depends_on` | `include` | 0.79 |
+| `one` | `depends_on` | `null` | 0.77 |
+| `int` | `depends_on` | `include` | 0.76 |
+| `its` | `depends_on` | `include` | 0.76 |
+| `one` | `depends_on` | `when` | 0.76 |
+| `text` | `depends_on` | `freedom` | 0.76 |
+| `max` | `depends_on` | `include` | 0.75 |
+| `null` | `depends_on` | `when` | 0.75 |
+| `page` | `depends_on` | `freedom` | 0.75 |
+| `free` | `depends_on` | `freedom` | 0.73 |
+| `when` | `depends_on` | `include` | 0.73 |
+| `char` | `depends_on` | `freedom` | 0.72 |
+| `const` | `depends_on` | `include` | 0.72 |
 | `spec` | `depends_on` | `max` | 0.72 |
-| `char` | `depends_on` | `freedom` | 0.71 |
-| `const` | `depends_on` | `include` | 0.70 |
-| `never` | `depends_on` | `freedom` | 0.70 |
-| `set` | `depends_on` | `freedom` | 0.70 |
-| `url` | `depends_on` | `freedom` | 0.70 |
-| `size` | `depends_on` | `max` | 0.69 |
-| `text` | `depends_on` | `include` | 0.69 |
-| `its` | `depends_on` | `max` | 0.68 |
-| `null` | `depends_on` | `one` | 0.68 |
-| `out` | `depends_on` | `freedom` | 0.68 |
-| `static` | `depends_on` | `freedom` | 0.68 |
-| `free` | `depends_on` | `include` | 0.67 |
-| `int` | `depends_on` | `max` | 0.67 |
-| `not` | `depends_on` | `max` | 0.67 |
-| `null` | `depends_on` | `out` | 0.67 |
-| `one` | `depends_on` | `not` | 0.67 |
+| `null` | `depends_on` | `one` | 0.71 |
+| `size` | `depends_on` | `max` | 0.71 |
+| `css` | `depends_on` | `freedom` | 0.70 |
+| `text` | `depends_on` | `include` | 0.70 |
+| `int` | `depends_on` | `max` | 0.69 |
+| `its` | `depends_on` | `max` | 0.69 |
+| `out` | `depends_on` | `freedom` | 0.69 |
+| `static` | `depends_on` | `freedom` | 0.69 |
+| `url` | `depends_on` | `freedom` | 0.69 |
+| `char` | `depends_on` | `include` | 0.68 |
+| `free` | `depends_on` | `include` | 0.68 |
+| `never` | `depends_on` | `freedom` | 0.68 |
+| `not` | `depends_on` | `max` | 0.68 |
+| `null` | `depends_on` | `out` | 0.68 |
+| `page` | `depends_on` | `include` | 0.68 |
+| `return` | `depends_on` | `freedom` | 0.68 |
+| `void` | `depends_on` | `freedom` | 0.68 |
+| `null` | `depends_on` | `const` | 0.67 |
 | `one` | `depends_on` | `out` | 0.67 |
-| `page` | `depends_on` | `include` | 0.67 |
-| `return` | `depends_on` | `freedom` | 0.67 |
 | `spec` | `depends_on` | `null` | 0.67 |
-| `spec` | `depends_on` | `when` | 0.67 |
 
 ## Dialectic Prompts
 
-- Thesis: `any` centralizes 147 files; Antithesis: `every` pulls 240 files with 90 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 147 files; Antithesis: `first` pulls 186 files with 80 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 147 files; Antithesis: `its` pulls 306 files with 108 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 147 files; Antithesis: `never` pulls 231 files with 90 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 147 files; Antithesis: `not` pulls 311 files with 110 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 147 files; Antithesis: `only` pulls 225 files with 96 shared (Jaccard 0.35); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 147 files; Antithesis: `per` pulls 153 files with 77 shared (Jaccard 0.35); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 147 files; Antithesis: `same` pulls 158 files with 77 shared (Jaccard 0.34); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 147 files; Antithesis: `what` pulls 173 files with 74 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 147 files; Antithesis: `when` pulls 308 files with 106 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 195 files; Antithesis: `char` pulls 285 files with 114 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 195 files; Antithesis: `const` pulls 342 files with 133 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 195 files; Antithesis: `free` pulls 273 files with 115 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 195 files; Antithesis: `len` pulls 208 files with 97 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 195 files; Antithesis: `max` pulls 335 files with 135 shared (Jaccard 0.34); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 195 files; Antithesis: `null` pulls 406 files with 150 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 195 files; Antithesis: `out` pulls 320 files with 120 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 195 files; Antithesis: `size` pulls 345 files with 145 shared (Jaccard 0.37); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 195 files; Antithesis: `void` pulls 263 files with 107 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 195 files; Antithesis: `when` pulls 323 files with 125 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?

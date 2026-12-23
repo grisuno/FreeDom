@@ -191,7 +191,7 @@ Returns 1 when data was such a message (taken or refused), 0 otherwise.
 | `n` | `size_t` |  |  |
 | `remove` | `int` |  |  |
 
-> **Inherited:** Documentation from [`child_user_css`](#child_user_css) (src/tab_internal.h:457).
+> **Inherited:** Documentation from [`child_user_css`](#child_user_css) (src/tab_internal.h:464).
 
 *Calls:* [`css_defang_origin`](src.css_atrule.c.md#css_defang_origin), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -217,7 +217,7 @@ Call before deriving a view.
 |---|---|---|---|
 | `cs` | `child_state *` |  |  |
 
-> **Inherited:** Documentation from [`child_js_flush`](#child_js_flush) (src/tab_internal.h:454).
+> **Inherited:** Documentation from [`child_js_flush`](#child_js_flush) (src/tab_internal.h:461).
 
 *Calls:* [`jad_take`](src.js_adopt.c.md#jad_take)
 

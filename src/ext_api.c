@@ -22,10 +22,16 @@ typedef struct xa_sl { char **v; size_t n; } xa_sl;
 
 typedef struct xa_cs {
     char *id;
-    xa_sl js, css, matches, exclude;
+    xa_sl js, css, matches, exclude, inc_globs, exc_globs;
+    uint32_t js_code, css_code;   /* bit i: entry i is source text, not a path */
+    int   ns;               /* which API registered it: they do not see each other's (XA_NS_*) */
+    wx_world world;
+    char *metadata;         /* scriptMetadata, JSON */
     int   all_frames;       /* -1 unset */
     char  run_at[24];       /* "" unset */
 } xa_cs;
+
+enum { XA_NS_SCRIPTING = 0, XA_NS_LEGACY = 1, XA_NS_USER = 2 };   /* scripting.*, contentScripts.register, userScripts.* */
 
 typedef struct xa_rule { long id; char *json; size_t len; } xa_rule;
 typedef struct xa_rules { xa_rule *v; size_t n; } xa_rules;
@@ -62,7 +68,7 @@ typedef struct xa_tabrec {
 typedef struct xa_tablist { xa_tabrec *v; size_t n; } xa_tablist;
 
 struct xa_state {
-    uint32_t caller;   /* xa_set_caller */ xa_ext e[XA_MAX_EXTS]; xa_tabrec *tabs; size_t ntabs; xa_tablist prev; };
+    uint32_t caller;   /* xa_set_caller */ uint32_t next_tab; xa_ext e[XA_MAX_EXTS]; xa_tabrec *tabs; size_t ntabs; xa_tablist prev; };
 
 static char *dupn(const char *s, size_t n) {
     if (n == (size_t)-1) return NULL;
@@ -141,6 +147,9 @@ static void cs_free(xa_cs *c) {
     sl_free(&c->css);
     sl_free(&c->matches);
     sl_free(&c->exclude);
+    sl_free(&c->inc_globs);
+    sl_free(&c->exc_globs);
+    free(c->metadata);
     memset(c, 0, sizeof *c);
 }
 
@@ -635,20 +644,44 @@ static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_resul
 
 /* --- scripting --- */
 
-static long cs_find(const xa_ext *x, const char *id) {
-    for (size_t i = 0; i < x->ncs; ++i) if (strcmp(x->cs[i].id, id) == 0) return (long)i;
+static long cs_find(const xa_ext *x, int ns, const char *id) {
+    for (size_t i = 0; i < x->ncs; ++i) if (x->cs[i].ns == ns && strcmp(x->cs[i].id, id) == 0) return (long)i;
     return -1;
 }
 
 /* Fields present in the RegisteredContentScript object c, onto cs. */
+/* A list of {file:path} / {code:text} into l; bit i of *code marks a text. 0 or -1. */
+static int sources_from(const jsl_doc *d, int a, xa_sl *l, uint32_t *code) {
+    if (jsl_type_of(d, a) != JSL_ARRAY || jsl_len(d, a) > WX_MAX_FILES) return -1;
+    sl_free(l);
+    *code = 0;
+    for (int c = jsl_first(d, a); c >= 0; c = jsl_next(d, c)) {
+        size_t n = 0;
+        const char *p = jsl_str(d, jsl_get(d, c, "code"), &n);
+        if (p != NULL) *code |= 1u << l->n;
+        else if ((p = jsl_get_str(d, c, "file")) != NULL) {
+            while (*p == '/') ++p;
+            if (!wx_path_ok(p)) return -1;
+            n = strlen(p);
+        }
+        if (p == NULL || strlen(p) != n || sl_add(l, p, n) != 0) return -1;
+    }
+    return 0;
+}
+
 static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why) {
-    struct { const char *k; xa_sl *l; int path; } f[4] = {
-        { "js", &cs->js, 1 }, { "css", &cs->css, 1 }, { "matches", &cs->matches, 0 }, { "excludeMatches", &cs->exclude, 0 } };
-    for (int i = 0; i < 4; ++i) {
+    struct { const char *k; xa_sl *l; uint32_t *code; } f[6] = {
+        { "js", &cs->js, &cs->js_code }, { "css", &cs->css, &cs->css_code }, { "matches", &cs->matches, NULL },
+        { "excludeMatches", &cs->exclude, NULL }, { "includeGlobs", &cs->inc_globs, NULL }, { "excludeGlobs", &cs->exc_globs, NULL } };
+    for (int i = 0; i < 6; ++i) {
         int n = jsl_get(d, c, f[i].k);
-        if (n < 0) continue;
+        if (n < 0 || jsl_type_of(d, n) == JSL_NULL) continue;
+        if (f[i].code != NULL && cs->ns != XA_NS_SCRIPTING) {
+            if (sources_from(d, n, f[i].l, f[i].code) != 0) { *why = "js and css are lists of {file} or {code}"; return -1; }
+            continue;
+        }
         if (sl_from(d, n, f[i].l) != 0) { *why = "a list field is not a list of strings"; return -1; }
-        for (size_t k = 0; f[i].path && k < f[i].l->n; ++k) {
+        for (size_t k = 0; f[i].code != NULL && k < f[i].l->n; ++k) {
             char *p = f[i].l->v[k], *q = p;
             while (*q == '/') ++q;
             if (!wx_path_ok(q)) { *why = "a file path leaves the extension"; return -1; }
@@ -665,25 +698,57 @@ static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why) {
         }
         snprintf(cs->run_at, sizeof cs->run_at, "%s", ra);
     }
+    const char *w = jsl_get_str(d, c, "world");
+    if (w != NULL) {
+        int main = strcmp(w, "MAIN") == 0, user = strcmp(w, "USER_SCRIPT") == 0;
+        if (!main && (cs->ns == XA_NS_SCRIPTING ? strcmp(w, "ISOLATED") != 0 : !user)) { *why = "world is not an ExecutionWorld"; return -1; }
+        cs->world = main ? WX_WORLD_MAIN : user ? WX_WORLD_USER : WX_WORLD_ISOLATED;
+    }
+    int md = jsl_get(d, c, "scriptMetadata");
+    if (md >= 0) {
+        free(cs->metadata);
+        if ((cs->metadata = jsl_write(d, md, NULL)) == NULL) { *why = "out of memory"; return -1; }
+    }
     return 0;
 }
 
+/* ["path",{"code":"..."}]; objs: a path is {"file":"path"}, as userScripts gives it back. */
+static void put_sources(xb *b, const xa_sl *l, uint32_t code, int objs) {
+    xb_put(b, "[", 1);
+    for (size_t i = 0; i < l->n; ++i) {
+        int text = i < 32 && (code >> i & 1u);
+        if (i) xb_put(b, ",", 1);
+        if (text || objs) xb_puts(b, text ? "{\"code\":" : "{\"file\":");
+        xb_str(b, l->v[i], strlen(l->v[i]));
+        if (text || objs) xb_put(b, "}", 1);
+    }
+    xb_put(b, "]", 1);
+}
+
 static void put_cs(xb *b, const xa_cs *c, int manifest) {
+    static const char *const WORLD[3] = { "ISOLATED", "MAIN", "USER_SCRIPT" };
     xb_put(b, "{", 1);
     if (!manifest) { xb_puts(b, "\"id\":"); xb_str(b, c->id, strlen(c->id)); xb_put(b, ",", 1); }
     if (manifest) {
         xb_puts(b, "\"matches\":"); put_sl(b, &c->matches);
         if (c->exclude.n) { xb_puts(b, ",\"exclude_matches\":"); put_sl(b, &c->exclude); }
-        if (c->css.n) { xb_puts(b, ",\"css\":"); put_sl(b, &c->css); }
-        if (c->js.n) { xb_puts(b, ",\"js\":"); put_sl(b, &c->js); }
+        if (c->inc_globs.n) { xb_puts(b, ",\"include_globs\":"); put_sl(b, &c->inc_globs); }
+        if (c->exc_globs.n) { xb_puts(b, ",\"exclude_globs\":"); put_sl(b, &c->exc_globs); }
+        if (c->css.n) { xb_puts(b, ",\"css\":"); put_sources(b, &c->css, c->css_code, 0); }
+        if (c->js.n) { xb_puts(b, ",\"js\":"); put_sources(b, &c->js, c->js_code, 0); }
+        if (c->world != WX_WORLD_ISOLATED) { xb_puts(b, ",\"world\":\""); xb_puts(b, WORLD[c->world]); xb_put(b, "\"", 1); }
+        if (c->metadata != NULL) { xb_puts(b, ",\"metadata\":"); xb_puts(b, c->metadata); }
         if (c->all_frames >= 0) xb_puts(b, c->all_frames ? ",\"all_frames\":true" : ",\"all_frames\":false");
         if (c->run_at[0]) { xb_puts(b, ",\"run_at\":"); xb_str(b, c->run_at, strlen(c->run_at)); }
     } else {
         int any = 0;
-        if (c->js.n) { xb_puts(b, "\"js\":"); put_sl(b, &c->js); any = 1; }
+        if (c->js.n) { xb_puts(b, "\"js\":"); put_sources(b, &c->js, c->js_code, c->ns == XA_NS_USER); any = 1; }
         if (c->css.n) { xb_puts(b, any ? ",\"css\":" : "\"css\":"); put_sl(b, &c->css); any = 1; }
         xb_puts(b, any ? ",\"matches\":" : "\"matches\":"); put_sl(b, &c->matches);
         if (c->exclude.n) { xb_puts(b, ",\"excludeMatches\":"); put_sl(b, &c->exclude); }
+        if (c->inc_globs.n) { xb_puts(b, ",\"includeGlobs\":"); put_sl(b, &c->inc_globs); }
+        if (c->exc_globs.n) { xb_puts(b, ",\"excludeGlobs\":"); put_sl(b, &c->exc_globs); }
+        if (c->world != WX_WORLD_ISOLATED) { xb_puts(b, ",\"world\":\""); xb_puts(b, WORLD[c->world]); xb_put(b, "\"", 1); }
         if (c->all_frames >= 0) xb_puts(b, c->all_frames ? ",\"allFrames\":true" : ",\"allFrames\":false");
         if (c->run_at[0]) { xb_puts(b, ",\"runAt\":"); xb_str(b, c->run_at, strlen(c->run_at)); }
     }
@@ -691,7 +756,7 @@ static void put_cs(xb *b, const xa_cs *c, int manifest) {
 }
 
 /* The registration paths stored as given (a leading '/' kept) for getRegisteredContentScripts. */
-static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o) {
+static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, int ns, xa_result *o) {
     if (jsl_type_of(d, list) != JSL_ARRAY) return fail(o, "scripting: the argument must be an array");
     size_t n = jsl_len(d, list);
     if (!update && x->ncs + n > XA_MAX_SCRIPTS) return fail(o, "scripting: too many registered scripts");
@@ -702,19 +767,25 @@ static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_res
     for (int c = jsl_first(d, list); c >= 0 && why == NULL; c = jsl_next(d, c), ++k) {
         const char *id = jsl_get_str(d, c, "id");
         if (id == NULL || id[0] == '\0' || id[0] == '_') { why = "a script needs a non-empty id not starting with '_'"; break; }
-        long at = cs_find(x, id);
+        long at = cs_find(x, ns, id);
         for (size_t j = 0; j < k && at < 0 && !update; ++j) if (strcmp(tmp[j].id, id) == 0) at = 0;
         if (!update && at >= 0) { why = "Duplicate script ID"; break; }
         if (update && at < 0) { why = "No script with the given ID"; break; }
         tmp[k].all_frames = -1;
+        tmp[k].ns = ns;
+        if (ns == XA_NS_USER) tmp[k].world = WX_WORLD_USER;
         if ((tmp[k].id = dupn(id, strlen(id))) == NULL) { why = "out of memory"; break; }
         if (update) {   /* start from the registered one */
             const xa_cs *old = &x->cs[at];
-            const xa_sl *src[4] = { &old->js, &old->css, &old->matches, &old->exclude };
-            xa_sl *dst[4] = { &tmp[k].js, &tmp[k].css, &tmp[k].matches, &tmp[k].exclude };
-            for (int i = 0; i < 4; ++i)
+            const xa_sl *src[6] = { &old->js, &old->css, &old->matches, &old->exclude, &old->inc_globs, &old->exc_globs };
+            xa_sl *dst[6] = { &tmp[k].js, &tmp[k].css, &tmp[k].matches, &tmp[k].exclude, &tmp[k].inc_globs, &tmp[k].exc_globs };
+            for (int i = 0; i < 6; ++i)
                 for (size_t q = 0; q < src[i]->n; ++q) if (sl_add(dst[i], src[i]->v[q], strlen(src[i]->v[q])) != 0) why = "out of memory";
             tmp[k].all_frames = old->all_frames;
+            tmp[k].world = old->world;
+            tmp[k].js_code = old->js_code;
+            tmp[k].css_code = old->css_code;
+            if (old->metadata != NULL && (tmp[k].metadata = dupn(old->metadata, strlen(old->metadata))) == NULL) why = "out of memory";
             memcpy(tmp[k].run_at, old->run_at, sizeof tmp[k].run_at);
         }
         if (why == NULL && cs_take(d, c, &tmp[k], &why) == 0 && tmp[k].matches.n == 0) why = "a script needs matches";
@@ -727,7 +798,7 @@ static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_res
     }
     if (update) {
         for (size_t j = 0; j < n; ++j) {
-            long at = cs_find(x, tmp[j].id);
+            long at = cs_find(x, ns, tmp[j].id);
             cs_free(&x->cs[at]);
             x->cs[at] = tmp[j];
         }
@@ -846,37 +917,51 @@ static int inject(const xa_state *s, const xa_ext *x, const jsl_doc *d, int det,
     return answer(o, "null");   /* the caller answers when the windows have (ext_inject) */
 }
 
+static int cs_list(const xa_ext *x, const jsl_doc *d, int a0, int ns, xa_result *o) {
+    xb b = { 0 };
+    int first = 1;
+    xb_put(&b, "[", 1);
+    for (size_t i = 0; i < x->ncs; ++i) {
+        if (x->cs[i].ns != ns || !wanted(d, a0, x->cs[i].id)) continue;
+        if (!first) xb_put(&b, ",", 1);
+        first = 0;
+        put_cs(&b, &x->cs[i], 0);
+    }
+    xb_put(&b, "]", 1);
+    return answer_b(o, &b);
+}
+
+static int cs_unregister(xa_ext *x, const jsl_doc *d, int a0, int ns, xa_result *o) {
+    size_t w = 0;
+    for (size_t i = 0; i < x->ncs; ++i) {
+        if (x->cs[i].ns == ns && wanted(d, a0, x->cs[i].id)) cs_free(&x->cs[i]);
+        else x->cs[w++] = x->cs[i];
+    }
+    x->ncs = w;
+    o->scripts_changed = 1;
+    return answer(o, "null");
+}
+
 static int scripting(const xa_state *s, xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o) {
     int a0 = jsl_at(d, args, 0);
     if (strcmp(what, "executeScript") == 0) return inject(s, x, d, a0, 0, o);
     if (strcmp(what, "insertCSS") == 0) return inject(s, x, d, a0, 1, o);
     if (strcmp(what, "removeCSS") == 0) { o->inject_remove = 1; return inject(s, x, d, a0, 1, o); }
-    if (strcmp(what, "registerContentScripts") == 0) return cs_register(x, d, a0, 0, o);
-    if (strcmp(what, "updateContentScripts") == 0) return cs_register(x, d, a0, 1, o);
-    if (strcmp(what, "getRegisteredContentScripts") == 0) {
-        xb b = { 0 };
-        int first = 1;
-        xb_put(&b, "[", 1);
-        for (size_t i = 0; i < x->ncs; ++i) {
-            if (!wanted(d, a0, x->cs[i].id)) continue;
-            if (!first) xb_put(&b, ",", 1);
-            first = 0;
-            put_cs(&b, &x->cs[i], 0);
-        }
-        xb_put(&b, "]", 1);
-        return answer_b(o, &b);
-    }
-    if (strcmp(what, "unregisterContentScripts") == 0) {
-        size_t w = 0;
-        for (size_t i = 0; i < x->ncs; ++i) {
-            if (wanted(d, a0, x->cs[i].id)) cs_free(&x->cs[i]);
-            else x->cs[w++] = x->cs[i];
-        }
-        x->ncs = w;
-        o->scripts_changed = 1;
-        return answer(o, "null");
-    }
+    if (strcmp(what, "registerContentScripts") == 0) return cs_register(x, d, a0, 0, XA_NS_SCRIPTING, o);
+    if (strcmp(what, "updateContentScripts") == 0) return cs_register(x, d, a0, 1, XA_NS_SCRIPTING, o);
+    if (strcmp(what, "getRegisteredContentScripts") == 0) return cs_list(x, d, a0, XA_NS_SCRIPTING, o);
+    if (strcmp(what, "unregisterContentScripts") == 0) return cs_unregister(x, d, a0, XA_NS_SCRIPTING, o);
     return fail(o, "scripting: no such method");
+}
+
+/* contentScripts.* (Firefox MV2, with its userScripts.register) and userScripts.* (MV3). */
+static int registered(xa_ext *x, const char *what, int ns, const jsl_doc *d, int args, xa_result *o) {
+    int a0 = jsl_at(d, args, 0);
+    if (strcmp(what, "register") == 0) return cs_register(x, d, a0, 0, ns, o);
+    if (strcmp(what, "update") == 0) return cs_register(x, d, a0, 1, ns, o);
+    if (strcmp(what, "getScripts") == 0) return cs_list(x, d, a0, ns, o);
+    if (strcmp(what, "unregister") == 0) return cs_unregister(x, d, a0, ns, o);
+    return fail(o, "scripts: no such method");
 }
 
 /* get/getKeys display paths: getRegisteredContentScripts answers the paths as registered. The
@@ -982,12 +1067,42 @@ static int props_url(const jsl_doc *d, int props, char **out) {
     return v != NULL ? tab_url(v, n, out) : -1;
 }
 
+/* The Tab tabs.create resolves with, before the window opened it: right of the active one. The caller
+ * chose the address, so it may read it back. */
+static void put_new_tab(xb *b, const xa_state *s, const xa_ext *x, const char *url, int front) {
+    char title[] = "";
+    xa_tabrec t = { 0 };
+    t.id = s->next_tab;
+    for (size_t i = 0; i < s->ntabs; ++i) if (s->tabs[i].active) t.index = s->tabs[i].index + 1;
+    t.active = front;
+    t.loading = 1;
+    t.title = title;
+    char none[] = "about:blank";
+    char *own = url != NULL ? dupn(url, strlen(url)) : NULL;
+    t.url = own != NULL ? own : none;
+    put_tab(b, x, &t);
+    if (!tab_visible(x, &t) && url != NULL && !b->bad && b->n > 0) {
+        --b->n;                                   /* reopen the object: "}" */
+        xb_puts(b, ",\"url\":");
+        xb_str(b, url, strlen(url));
+        xb_puts(b, "}");
+    }
+    free(own);
+}
+
 static int tabs(const xa_state *s, const xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o) {
     int a0 = jsl_at(d, args, 0);
     if (strcmp(what, "reload") == 0 || strcmp(what, "remove") == 0) {
         const xa_tabrec *t = tab_arg(s, d, a0);
         if (t == NULL) return fail(o, "No tab with this id.");
         o->tab_op = what[2] == 'l' ? XA_TAB_RELOAD : XA_TAB_REMOVE;
+        o->tab_id = t->id;
+        return answer(o, "null");
+    }
+    if (strcmp(what, "goBack") == 0 || strcmp(what, "goForward") == 0) {
+        const xa_tabrec *t = tab_arg(s, d, a0);
+        if (t == NULL) return fail(o, "No tab with this id.");
+        o->tab_op = what[2] == 'B' ? XA_TAB_BACK : XA_TAB_FORWARD;
         o->tab_id = t->id;
         return answer(o, "null");
     }
@@ -999,13 +1114,21 @@ static int tabs(const xa_state *s, const xa_ext *x, const char *what, const jsl_
         if (!create && t == NULL) return fail(o, "No tab with this id.");
         char *url = NULL;
         if (props_url(d, props, &url) != 0) return fail(o, "Illegal URL");
-        if (create || url != NULL) {
-            o->tab_op = create ? XA_TAB_CREATE : XA_TAB_NAVIGATE;
-            o->tab_id = create ? 0 : t->id;
+        int act = props >= 0 ? jsl_get(d, props, "active") : -1;
+        if (act < 0 && props >= 0) act = jsl_get(d, props, create ? "selected" : "highlighted");
+        int front = act >= 0 ? jsl_type_of(d, act) == JSL_TRUE : create;
+        if (create || url != NULL || (front && !t->active)) {
+            o->tab_op = create ? XA_TAB_CREATE : url != NULL ? XA_TAB_NAVIGATE : XA_TAB_FOCUS;
+            o->tab_id = create ? s->next_tab : t->id;
+            o->tab_front = front;
             o->tab_url = url;
         }
-        if (create) return answer(o, "null");
         xb b = { 0 };
+        if (create) {
+            if (s->next_tab == 0) return answer(o, "null");
+            put_new_tab(&b, s, x, url, front);
+            return answer_b(o, &b);
+        }
         put_tab(&b, x, t);
         return answer_b(o, &b);
     }
@@ -1288,6 +1411,10 @@ int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id) {
     return 0;
 }
 
+void xa_set_next_tab(xa_state *s, uint32_t id) {
+    if (s != NULL) s->next_tab = id;
+}
+
 void xa_set_caller(xa_state *s, uint32_t tab) {
     if (s != NULL) s->caller = tab;
 }
@@ -1393,6 +1520,8 @@ int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *
         else if (ns == 11 && strncmp(name, "permissions", 11) == 0) rc = permissions(x, what, d, args, out);
         else if (ns == 21 && strncmp(name, "declarativeNetRequest", 21) == 0) rc = dnr(x, what, d, args, out);
         else if (ns == 9 && strncmp(name, "scripting", 9) == 0) rc = scripting(s, x, what, d, args, out);
+        else if (ns == 14 && strncmp(name, "contentScripts", 14) == 0) rc = registered(x, what, XA_NS_LEGACY, d, args, out);
+        else if (ns == 11 && strncmp(name, "userScripts", 11) == 0) rc = registered(x, what, XA_NS_USER, d, args, out);
         else if (ns == 4 && strncmp(name, "tabs", 4) == 0) rc = tabs(s, x, what, d, args, out);
         else if (ns == 5 && strncmp(name, "menus", 5) == 0) rc = menus(x, what, d, args, out);
         else if (ns == 6 && strncmp(name, "action", 6) == 0) rc = action(s, x, what, d, args, out);

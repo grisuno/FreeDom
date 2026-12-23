@@ -82,3 +82,8 @@ hardened build. quickjs-ng requires `_GNU_SOURCE` for `alloca`, `localtime_r`, `
   the subject and the spans of its last match; a `replace` callback sees its own match. A match made
   by host code (`host_code`) is not recorded. Names, attributes and values measured in Firefox;
   covered by `tests/test_js_native.c`.
+- **2026-12-23 — regular expressions with more than 254 groups.** The capture index was one byte of the
+  regexp bytecode and a longer pattern was a `SyntaxError: too many captures`: Discord's emoji pattern has
+  more, so its main bundle never ran. `save_start`, `save_end`, `save_reset`, both back references and the
+  header's capture count are 16 bits wide; `CAPTURE_COUNT_MAX` is 4096. Covered by
+  `test_regexp_with_many_groups` in `tests/test_js_dom.c`.

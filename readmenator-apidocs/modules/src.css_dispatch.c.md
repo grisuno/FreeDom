@@ -54,7 +54,7 @@ flowchart LR
 
 ### `slots`
 
-`function` | [src/css_dispatch.c:271](../../src/css_dispatch.c#L271)
+`function` | [src/css_dispatch.c:304](../../src/css_dispatch.c#L304)
 
 ```c
 * expand to several slots (border / box-shadow / outline / flex). */ if (strcmp(prop, "top") == 0) return emit_len(dst, cap, P_INSET_TOP, val, 1, 1);
@@ -74,7 +74,7 @@ flowchart LR
 
 ### `sentinel`
 
-`function` | [src/css_dispatch.c:411](../../src/css_dispatch.c#L411)
+`function` | [src/css_dispatch.c:446](../../src/css_dispatch.c#L446)
 
 ```c
 * cascade carries as the currentColor sentinel (in `color` the two are the * same thing);
@@ -96,7 +96,7 @@ flowchart LR
 
 ### `here`
 
-`function` | [src/css_dispatch.c:631](../../src/css_dispatch.c#L631)
+`function` | [src/css_dispatch.c:666](../../src/css_dispatch.c#L666)
 
 ```c
 * servers have no form here (fail closed). */ int o = csel_ci_eq(val, "none") ? CSS_SVG_PAINT_NONE : interp_color(val);
@@ -116,7 +116,7 @@ flowchart LR
 
 ### `drop_record`
 
-`function` | [src/css_dispatch.c:1026](../../src/css_dispatch.c#L1026)
+`function` | [src/css_dispatch.c:1061](../../src/css_dispatch.c#L1061)
 
 ```c
 void drop_record(css_drop_log *log, const char *prop, const char *val, int cause)
@@ -141,7 +141,7 @@ Records one dropped declaration, coalescing by (property, cause).
 
 ### `raw_add`
 
-`function` | [src/css_dispatch.c:1052](../../src/css_dispatch.c#L1052)
+`function` | [src/css_dispatch.c:1087](../../src/css_dispatch.c#L1087)
 
 ```c
 int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)
@@ -169,7 +169,7 @@ Stores "a\0b" in the sheet's raw pool; returns its index, or -1 (bound/OOM).
 
 ### `interpret_prop`
 
-`function` | [src/css_dispatch.c:1072](../../src/css_dispatch.c#L1072)
+`function` | [src/css_dispatch.c:1107](../../src/css_dispatch.c#L1107)
 
 ```c
 int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap, int *known)

@@ -8,6 +8,8 @@
 #include "flat_tree.h"
 #include "css_select.h"
 
+#include <stddef.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -40,7 +42,13 @@ typedef struct cch_node {
     char        attrbuf[CCH_ATTR_BUF];
     css_attr    attrs[CCH_MAX_ATTRS];
     css_element el;
+    lxb_dom_node_t  *dom;
+    struct cch_node *before;   /* the previous element sibling, owned; loaded on demand (load_prev) */
+    int              asked;    /* before is final, NULL included */
+    int              sib_no;   /* how many siblings away from a chain element this one is */
 } cch_node;
+
+static const css_element *load_prev(const css_element *e);
 
 static int cls_space(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f';
@@ -90,10 +98,16 @@ static void split_classes(cch_node *node, const char *v, size_t n) {
 }
 
 static void release_node(cch_node *node) {
-    free(node->spill);
-    free(node->aspill);
-    node->spill = NULL;
-    node->aspill = NULL;
+    while (node != NULL) {   /* the node itself belongs to the caller, its siblings are ours */
+        cch_node *b = node->before;
+        free(node->spill);
+        free(node->aspill);
+        node->spill = NULL;
+        node->aspill = NULL;
+        node->before = NULL;
+        if (node->sib_no > 0) free(node);
+        node = b;
+    }
 }
 
 /* Releases what fill_css_node spilled to the heap for the first n nodes. */
@@ -226,6 +240,11 @@ static void fill_css_node(lxb_dom_element_t *e, cch_node *node) {
     node->el.nsib_of_type = 0;
     node->el.child_count = -1; /* unknown until the caller fills it */
     node->el.prev = NULL;
+    node->dom = lxb_dom_interface_node(e);
+    node->before = NULL;
+    node->asked = 0;
+    node->sib_no = 0;
+    node->el.load_prev = load_prev;
     node->el.dom_node = (const void *)((lxb_dom_node_t *)e);  /* for :has() descendant traversal */
 }
 
@@ -246,45 +265,6 @@ static void sibling_position(lxb_dom_node_t *n, int *nth, int *nsib) {
     }
     *nth = before + 1;
     *nsib = before + 1 + after;
-}
-
-static int same_name(lxb_dom_node_t *a, const lxb_char_t *name, size_t nl) {
-    size_t pl = 0;
-    const lxb_char_t *pn = lxb_dom_element_local_name(lxb_dom_interface_element(a), &pl);
-    return pn != NULL && name != NULL && pl == nl && memcmp(name, pn, nl) == 0;
-}
-
-/* :nth-of-type() and friends on the previous siblings a `~`/`+` selector reads (sib[k] is the
- * k-th element before subj). One walk beyond the farthest one and one after subj, each element
- * compared with at most CCH_SIB_MAX names: re-running sibling_type_position per sibling would
- * rescan the whole list for each. A walk past CCH_NTH_MAX elements leaves them unknown (0). */
-static void sibling_types(lxb_dom_node_t *subj, lxb_dom_node_t *const *sib, cch_node *sn, int ns) {
-    const lxb_char_t *nm[CCH_SIB_MAX];
-    size_t nl[CCH_SIB_MAX];
-    int before[CCH_SIB_MAX], after[CCH_SIB_MAX];
-    for (int k = 0; k < ns; ++k) {
-        nm[k] = lxb_dom_element_local_name(lxb_dom_interface_element(sib[k]), &nl[k]);
-        before[k] = 0;
-        after[k] = same_name(subj, nm[k], nl[k]);
-        for (int j = k + 1; j < ns; ++j) before[k] += same_name(sib[j], nm[k], nl[k]);
-        for (int j = 0; j < k; ++j) after[k] += same_name(sib[j], nm[k], nl[k]);
-    }
-    int seen = 0;
-    for (lxb_dom_node_t *p = ns > 0 ? sib[ns - 1]->prev : NULL; p != NULL; p = p->prev) {
-        if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
-        if (++seen > CCH_NTH_MAX) return;
-        for (int k = 0; k < ns; ++k) before[k] += same_name(p, nm[k], nl[k]);
-    }
-    for (lxb_dom_node_t *p = subj->next; p != NULL; p = p->next) {
-        if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
-        if (++seen > CCH_NTH_MAX) return;
-        for (int k = 0; k < ns; ++k) after[k] += same_name(p, nm[k], nl[k]);
-    }
-    for (int k = 0; k < ns; ++k) {
-        if (nm[k] == NULL || nl[k] == 0) continue;
-        sn[k].el.nth_of_type = before[k] + 1;
-        sn[k].el.nsib_of_type = before[k] + 1 + after[k];
-    }
 }
 
 /* Like sibling_position but only counts siblings with the SAME local name as n.
@@ -324,25 +304,61 @@ static int count_children(lxb_dom_node_t *n) {
     return count;
 }
 
+/* Everything about n among its siblings and children that a structural pseudo-class reads. */
+static void fill_structure(lxb_dom_node_t *n, css_element *e) {
+    sibling_position(n, &e->nth, &e->nsib);
+    sibling_type_position(n, &e->nth_of_type, &e->nsib_of_type);
+    e->child_count = count_children(n);
+}
+
+/* The view of the element before e, built when a `+` or `~` first reaches it: most selectors never do.
+ * It shares e's parent; its position follows from e's, a scan only when the tag names differ. At most
+ * CCH_SIB_MAX away from the chain, past which (or out of memory) there is none: fail closed. */
+static const css_element *load_prev(const css_element *e) {
+    cch_node *nd = (cch_node *)((char *)(uintptr_t)e - offsetof(cch_node, el));
+    if (nd->asked) return nd->el.prev;
+    nd->asked = 1;
+    lxb_dom_node_t *p = nd->dom->prev;
+    while (p != NULL && p->type != LXB_DOM_NODE_TYPE_ELEMENT) p = p->prev;
+    cch_node *b = p != NULL && nd->sib_no < CCH_SIB_MAX ? (cch_node *)malloc(sizeof *b) : NULL;
+    if (b == NULL) return NULL;
+    fill_css_node(lxb_dom_interface_element(p), b);
+    b->sib_no = nd->sib_no + 1;
+    b->el.parent = nd->el.parent;
+    b->el.anc_bloom = nd->el.anc_bloom;
+    b->el.anc_bloom_valid = nd->el.anc_bloom_valid;
+    b->el.own_bloom = csel_element_feature_bits(&b->el);
+    b->el.own_attrs = csel_element_attr_bits(&b->el);
+    if (nd->el.nth > 1) {
+        b->el.nth = nd->el.nth - 1;
+        b->el.nsib = nd->el.nsib;
+    }
+    if (p->local_name == nd->dom->local_name && nd->el.nth_of_type > 1) {
+        b->el.nth_of_type = nd->el.nth_of_type - 1;
+        b->el.nsib_of_type = nd->el.nsib_of_type;
+    } else {
+        sibling_type_position(p, &b->el.nth_of_type, &b->el.nsib_of_type);
+    }
+    b->el.child_count = count_children(p);
+    nd->before = b;
+    nd->el.prev = &b->el;
+    return nd->el.prev;
+}
+
 /* Builds the bounded css_element chain for `el` into the caller's storage:
  * the ancestor chain (for descendant/child combinators), nth/nsib on every node
- * (so a zebra `tr:nth-child(even) td` can constrain an ancestor) and the
- * preceding-sibling chain for the SUBJECT only (for its `+`/`~`, bounded to
- * CCH_SIB_MAX; a `+`/`~` on a non-subject compound or past the bound fails
- * closed). Returns the subject css_element (&chain[0].el) or NULL when el has no
+ * (so a zebra `tr:nth-child(even) td` can constrain an ancestor); the preceding
+ * siblings of any of them load on demand (load_prev). Returns the subject css_element (&chain[0].el) or NULL when el has no
  * element context. Shared by style resolution and selector matching so both see
  * identical inputs (single source of truth). */
 static const css_element *build_chain(lxb_dom_element_t *el,
                                       cch_node chain[CCH_CHAIN_MAX],
-                                      cch_node sibs[CCH_SIB_MAX],
-                                      lxb_dom_node_t *nodes[CCH_CHAIN_MAX],
-                                      int *out_n, int *out_ns, int structural) {
+                                      int *out_n, int structural) {
     int n = 0;
     for (lxb_dom_node_t *p = (lxb_dom_node_t *)el;
          p != NULL && p->type == LXB_DOM_NODE_TYPE_ELEMENT && n < CCH_CHAIN_MAX;
          p = ft_logical_parent(p)) {
         fill_css_node(lxb_dom_interface_element(p), &chain[n]);
-        nodes[n] = p;
         ++n;
     }
     for (int i = 0; i < n; ++i)
@@ -362,35 +378,8 @@ static const css_element *build_chain(lxb_dom_element_t *el,
 
     /* Structure (positions among siblings, children counts) costs a scan of every sibling list
      * along the chain: only a selector that reads it pays for it (see csel_needs_structure). */
-    for (int i = 0; structural && i < n; ++i) {
-        sibling_position(nodes[i], &chain[i].el.nth, &chain[i].el.nsib);
-        sibling_type_position(nodes[i], &chain[i].el.nth_of_type,
-                              &chain[i].el.nsib_of_type);
-        chain[i].el.child_count = count_children(nodes[i]);
-    }
-    int ns = 0;
-    lxb_dom_node_t *sibn[CCH_SIB_MAX] = { 0 };
-    if (structural && n > 0) {
-        for (lxb_dom_node_t *p = nodes[0]->prev; p != NULL && ns < CCH_SIB_MAX;
-             p = p->prev) {
-            if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
-            sibn[ns] = p;
-            fill_css_node(lxb_dom_interface_element(p), &sibs[ns]);
-            sibs[ns].el.parent = chain[0].el.parent;
-            if (chain[0].el.nth > ns + 1) {
-                sibs[ns].el.nth = chain[0].el.nth - (ns + 1);
-                sibs[ns].el.nsib = chain[0].el.nsib;
-            }
-            sibs[ns].el.child_count = count_children(p);
-            ++ns;
-        }
-        sibling_types(nodes[0], sibn, sibs, ns);
-        chain[0].el.prev = (ns > 0) ? &sibs[0].el : NULL;
-        for (int i = 0; i + 1 < ns; ++i)
-            sibs[i].el.prev = &sibs[i + 1].el;
-    }
+    for (int i = 0; structural && i < n; ++i) fill_structure(chain[i].dom, &chain[i].el);
     *out_n = n;
-    *out_ns = ns;
     return (n > 0) ? &chain[0].el : NULL;
 }
 
@@ -419,10 +408,8 @@ static css_style element_style_ls(lxb_dom_element_t *el, const css_sheet *sheet,
                                   double parent_font_size, const struct cvr_chain *inherited,
                                   struct cvr_table *own_out, int parent_line_scale) {
     cch_node chain[CCH_CHAIN_MAX];
-    cch_node sibs[CCH_SIB_MAX];
-    lxb_dom_node_t *nodes[CCH_CHAIN_MAX];
-    int nfill = 0, nsfill = 0;
-    const css_element *subject = build_chain(el, chain, sibs, nodes, &nfill, &nsfill, 1);
+    int nfill = 0;
+    const css_element *subject = build_chain(el, chain, &nfill, 1);
 
     /* The inherited font-size is an ENGINE INPUT, like `state`: the cascade
      * cannot discover it (font-size is computed before every other property),
@@ -442,7 +429,6 @@ static css_style element_style_ls(lxb_dom_element_t *el, const css_sheet *sheet,
 
     css_style out = css_resolve_el_ex(sheet, subject, (const char *)st, sl, own_out);
     release_nodes(chain, nfill);
-    release_nodes(sibs, nsfill);
     return out;
 }
 
@@ -517,31 +503,11 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
         nd->el.anc_bloom_valid = 1;
         nd->el.own_bloom = csel_element_feature_bits(&nd->el);
         nd->el.own_attrs = csel_element_attr_bits(&nd->el);
-        sibling_position(dn, &nd->el.nth, &nd->el.nsib);
-        sibling_type_position(dn, &nd->el.nth_of_type, &nd->el.nsib_of_type);
-        nd->el.child_count = count_children(dn);
+        fill_structure(dn, &nd->el);
         pa->dom[i] = dn;
         pa->n = i + 1;
     }
     cch_node *subj = &pa->nodes[d - 1];
-    cch_node sibs[CCH_SIB_MAX];
-    lxb_dom_node_t *sibn[CCH_SIB_MAX] = { 0 };
-    int ns = 0;
-    for (lxb_dom_node_t *p = pa->dom[d - 1]->prev; p != NULL && ns < CCH_SIB_MAX; p = p->prev) {
-        if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
-        sibn[ns] = p;
-        fill_css_node(lxb_dom_interface_element(p), &sibs[ns]);
-        sibs[ns].el.parent = subj->el.parent;
-        if (subj->el.nth > ns + 1) {
-            sibs[ns].el.nth = subj->el.nth - (ns + 1);
-            sibs[ns].el.nsib = subj->el.nsib;
-        }
-        sibs[ns].el.child_count = count_children(p);
-        ++ns;
-    }
-    sibling_types(pa->dom[d - 1], sibn, sibs, ns);
-    subj->el.prev = (ns > 0) ? &sibs[0].el : NULL;
-    for (int i = 0; i + 1 < ns; ++i) sibs[i].el.prev = &sibs[i + 1].el;
     subj->el.font_size = parent_font_size;
     subj->el.vars = inherited;
     subj->el.containers = containers;
@@ -552,9 +518,7 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
     char *own_st = (st != NULL && pa->on_style != NULL) ? pa->on_style(pa->on_style_ctx, (const char *)st, sl, &sl) : NULL;
     css_style out = css_resolve_el_ex(sheet, &subj->el, own_st != NULL ? own_st : (const char *)st, sl, own_out);
     free(own_st);
-    release_nodes(sibs, ns);
     /* The node stays in the path as an ancestor of what follows: drop what only a subject has. */
-    subj->el.prev = NULL;
     subj->el.font_size = 0.0;
     subj->el.vars = NULL;
     subj->el.containers = NULL;
@@ -565,10 +529,8 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
 css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which,
                            double font_size, const struct cvr_chain *inherited) {
     cch_node chain[CCH_CHAIN_MAX];
-    cch_node sibs[CCH_SIB_MAX];
-    lxb_dom_node_t *nodes[CCH_CHAIN_MAX];
-    int nfill = 0, nsfill = 0;
-    const css_element *subject = build_chain(el, chain, sibs, nodes, &nfill, &nsfill, 1);
+    int nfill = 0;
+    const css_element *subject = build_chain(el, chain, &nfill, 1);
     if (subject != NULL) {
         /* The generated box inherits from its element: the element's computed
          * size is the "parent" size its own em lengths resolve against. */
@@ -577,7 +539,6 @@ css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int wh
     }
     css_style out = css_resolve_pseudo(sheet, subject, which);
     release_nodes(chain, nfill);
-    release_nodes(sibs, nsfill);
     return out;
 }
 
@@ -589,19 +550,15 @@ css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet) {
 static int matches_in(lxb_dom_element_t *el, const css_sel *sel, lxb_dom_element_t *scope) {
     if (el == NULL || sel == NULL) return 0;
     cch_node chain[CCH_CHAIN_MAX];
-    cch_node sibs[CCH_SIB_MAX];
-    lxb_dom_node_t *nodes[CCH_CHAIN_MAX];
-    int nfill = 0, nsfill = 0;
-    const css_element *subject = build_chain(el, chain, sibs, nodes, &nfill, &nsfill,
+    int nfill = 0;
+    const css_element *subject = build_chain(el, chain, &nfill,
                                              csel_needs_structure(sel));
     for (int i = 0; scope != NULL && i < nfill; ++i) {
         chain[i].el.state &= ~(unsigned)CSEL_STATE_SCOPE;
-        if (nodes[i] == lxb_dom_interface_node(scope)) chain[i].el.state |= CSEL_STATE_SCOPE;
+        if (chain[i].dom == lxb_dom_interface_node(scope)) chain[i].el.state |= CSEL_STATE_SCOPE;
     }
-    for (int i = 0; scope != NULL && i < nsfill; ++i) sibs[i].el.state &= ~(unsigned)CSEL_STATE_SCOPE;
     int m = (subject != NULL) ? csel_matches(sel, subject, NULL, 0, NULL) : 0;
     release_nodes(chain, nfill);
-    release_nodes(sibs, nsfill);
     return m;
 }
 

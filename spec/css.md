@@ -2235,3 +2235,8 @@ cero o un paréntesis suelto dejan el texto como estaba, y la declaración se de
 - `@supports` con un nombre prefijado solo es cierto si Firefox lo admite (`prefixed_elsewhere`): las páginas usan
   `(-webkit-touch-callout: none)` para reconocer Safari en iOS y le dan otro tamaño de letra.
 - `word-break: keep-all` es `CSS_WB_KEEP_ALL`: impide partir entre ideogramas (`spec/line_break.md`).
+
+## Listas de selectores sin tope (tanda 157)
+
+Una regla con más de 32 selectores perdía los sobrantes: el *reset* clásico de Meyer dejaba `ul`, `li` y
+`fieldset` con sus márgenes. La lista crece en el montón; solo la acota el tamaño de la hoja.

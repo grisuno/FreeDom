@@ -35,6 +35,7 @@ flowchart LR
     n_src_webcrypto_c__wcr_random(["wcr_random"])
     n_src_webcrypto_c__wcr_spki_encode(["wcr_spki_encode"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_include_webcrypto_rsa_h__wrs_prime["webcrypto_rsa.wrs_prime"]
     n_src_webcrypto_c__wcr_spki_decode --> n_src_webcrypto_c__wcr_ec_check
     n_src_webcrypto_c__wcr_pkcs8_decode --> n_src_webcrypto_c__wcr_ec_pair_check
     n_src_webcrypto_c__wcr_prime --> n_src_webcrypto_c__wcr_aes_cbc
@@ -53,6 +54,7 @@ flowchart LR
     n_src_webcrypto_c__wcr_prime --> n_src_webcrypto_c__wcr_spki_decode
     n_src_webcrypto_c__wcr_prime --> n_src_webcrypto_c__wcr_spki_encode
     n_src_webcrypto_c__wcr_aes_gcm -.-> n_src_wamr_glue_c__memcpy
+    n_src_webcrypto_c__wcr_prime -.-> n_include_webcrypto_rsa_h__wrs_prime
 ```
 
 ## Functions
@@ -61,7 +63,7 @@ flowchart LR
 
 ### `wcr_scalar_len`
 
-`function` | [src/webcrypto.c:21](../../src/webcrypto.c#L21)
+`function` | [src/webcrypto.c:22](../../src/webcrypto.c#L22)
 
 ```c
 size_t wcr_scalar_len(wcr_curve c)
@@ -81,7 +83,7 @@ size_t wcr_scalar_len(wcr_curve c)
 
 ### `wcr_point_len`
 
-`function` | [src/webcrypto.c:22](../../src/webcrypto.c#L22)
+`function` | [src/webcrypto.c:23](../../src/webcrypto.c#L23)
 
 ```c
 size_t wcr_point_len(wcr_curve c)
@@ -105,7 +107,7 @@ size_t wcr_point_len(wcr_curve c)
 
 ### `wcr_hash_len`
 
-`function` | [src/webcrypto.c:23](../../src/webcrypto.c#L23)
+`function` | [src/webcrypto.c:24](../../src/webcrypto.c#L24)
 
 ```c
 size_t wcr_hash_len(wcr_hash h)
@@ -129,7 +131,7 @@ size_t wcr_hash_len(wcr_hash h)
 
 ### `wcr_random`
 
-`function` | [src/webcrypto.c:25](../../src/webcrypto.c#L25)
+`function` | [src/webcrypto.c:26](../../src/webcrypto.c#L26)
 
 ```c
 int wcr_random(uint8_t *out, size_t n)
@@ -152,7 +154,7 @@ int wcr_random(uint8_t *out, size_t n)
 
 ### `wcr_ec_generate`
 
-`function` | [src/webcrypto.c:88](../../src/webcrypto.c#L88)
+`function` | [src/webcrypto.c:89](../../src/webcrypto.c#L89)
 
 ```c
 int wcr_ec_generate(wcr_curve c, uint8_t *d, uint8_t *q)
@@ -180,7 +182,7 @@ A fresh key pair: d (scalar_len bytes) and its uncompressed point q (point_len b
 
 ### `wcr_ec_check`
 
-`function` | [src/webcrypto.c:96](../../src/webcrypto.c#L96)
+`function` | [src/webcrypto.c:97](../../src/webcrypto.c#L97)
 
 ```c
 int wcr_ec_check(wcr_curve c, const uint8_t *q, size_t qlen)
@@ -208,7 +210,7 @@ q is a valid point of c (0) or not (-1).
 
 ### `wcr_ec_pair_check`
 
-`function` | [src/webcrypto.c:103](../../src/webcrypto.c#L103)
+`function` | [src/webcrypto.c:104](../../src/webcrypto.c#L104)
 
 ```c
 int wcr_ec_pair_check(wcr_curve c, const uint8_t *d, const uint8_t *q)
@@ -236,7 +238,7 @@ d and q are one valid key pair.
 
 ### `wcr_ecdh`
 
-`function` | [src/webcrypto.c:110](../../src/webcrypto.c#L110)
+`function` | [src/webcrypto.c:111](../../src/webcrypto.c#L111)
 
 ```c
 int wcr_ecdh(wcr_curve c, const uint8_t *d, const uint8_t *peer_q, uint8_t *z)
@@ -265,7 +267,7 @@ The shared x-coordinate (scalar_len bytes) of d and the peer's point.
 
 ### `wcr_ecdsa_sign`
 
-`function` | [src/webcrypto.c:153](../../src/webcrypto.c#L153)
+`function` | [src/webcrypto.c:154](../../src/webcrypto.c#L154)
 
 ```c
 int wcr_ecdsa_sign(wcr_curve c, wcr_hash h, const uint8_t *d, const uint8_t *q, const uint8_t *msg, size_t n, uint8_t *sig)
@@ -297,7 +299,7 @@ P1363 signature r||s (2 * scalar_len bytes) of msg hashed with h.
 
 ### `wcr_ecdsa_verify`
 
-`function` | [src/webcrypto.c:170](../../src/webcrypto.c#L170)
+`function` | [src/webcrypto.c:171](../../src/webcrypto.c#L171)
 
 ```c
 int wcr_ecdsa_verify(wcr_curve c, wcr_hash h, const uint8_t *q, const uint8_t *msg, size_t n, const uint8_t *sig, size_t siglen)
@@ -329,7 +331,7 @@ int wcr_ecdsa_verify(wcr_curve c, wcr_hash h, const uint8_t *q, const uint8_t *m
 
 ### `wcr_hmac`
 
-`function` | [src/webcrypto.c:200](../../src/webcrypto.c#L200)
+`function` | [src/webcrypto.c:201](../../src/webcrypto.c#L201)
 
 ```c
 int wcr_hmac(wcr_hash h, const uint8_t *key, size_t klen, const uint8_t *msg, size_t n, uint8_t *out)
@@ -360,7 +362,7 @@ HMAC(h) into out (wcr_hash_len bytes).
 
 ### `wcr_aes_gcm`
 
-`function` | [src/webcrypto.c:218](../../src/webcrypto.c#L218)
+`function` | [src/webcrypto.c:219](../../src/webcrypto.c#L219)
 
 ```c
 int wcr_aes_gcm(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, size_t ivlen, const uint8_t *aad, size_t aadlen, size_t tag_len, const uint8_t *in, size_t n, uint8_t *out, size_t cap, size_t *outlen)
@@ -400,7 +402,7 @@ AES-GCM. enc: out = ciphertext || tag (n + tag_len bytes); dec: in = ciphertext 
 
 ### `wcr_aes_cbc`
 
-`function` | [src/webcrypto.c:259](../../src/webcrypto.c#L259)
+`function` | [src/webcrypto.c:260](../../src/webcrypto.c#L260)
 
 ```c
 int wcr_aes_cbc(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, const uint8_t *in, size_t n, uint8_t *out, size_t cap, size_t *outlen)
@@ -434,7 +436,7 @@ AES-CBC with PKCS#7 padding; iv 16 bytes.
 
 ### `wcr_aes_ctr`
 
-`function` | [src/webcrypto.c:277](../../src/webcrypto.c#L277)
+`function` | [src/webcrypto.c:278](../../src/webcrypto.c#L278)
 
 ```c
 int wcr_aes_ctr(const uint8_t *key, size_t klen, const uint8_t *counter, unsigned ctr_bits, const uint8_t *in, size_t n, uint8_t *out)
@@ -466,7 +468,7 @@ AES-CTR; the low ctr_bits (1..128) of the 16-byte counter count blocks. -1 if th
 
 ### `wcr_hkdf`
 
-`function` | [src/webcrypto.c:303](../../src/webcrypto.c#L303)
+`function` | [src/webcrypto.c:304](../../src/webcrypto.c#L304)
 
 ```c
 int wcr_hkdf(wcr_hash h, const uint8_t *ikm, size_t n, const uint8_t *salt, size_t sn, const uint8_t *info, size_t in, uint8_t *out, size_t outlen)
@@ -496,7 +498,7 @@ int wcr_hkdf(wcr_hash h, const uint8_t *ikm, size_t n, const uint8_t *salt, size
 
 ### `wcr_pbkdf2`
 
-`function` | [src/webcrypto.c:323](../../src/webcrypto.c#L323)
+`function` | [src/webcrypto.c:324](../../src/webcrypto.c#L324)
 
 ```c
 int wcr_pbkdf2(wcr_hash h, const uint8_t *pw, size_t pn, const uint8_t *salt, size_t sn, unsigned iterations, uint8_t *out, size_t outlen)
@@ -525,7 +527,7 @@ int wcr_pbkdf2(wcr_hash h, const uint8_t *pw, size_t pn, const uint8_t *salt, si
 
 ### `wcr_spki_encode`
 
-`function` | [src/webcrypto.c:335](../../src/webcrypto.c#L335)
+`function` | [src/webcrypto.c:336](../../src/webcrypto.c#L336)
 
 ```c
 int wcr_spki_encode(wcr_curve c, const uint8_t *q, uint8_t *out, size_t cap, size_t *len)
@@ -555,7 +557,7 @@ DER SubjectPublicKeyInfo / PKCS#8 PrivateKeyInfo of an EC key.
 
 ### `wcr_spki_decode`
 
-`function` | [src/webcrypto.c:348](../../src/webcrypto.c#L348)
+`function` | [src/webcrypto.c:349](../../src/webcrypto.c#L349)
 
 ```c
 int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q)
@@ -582,7 +584,7 @@ int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q)
 
 ### `wcr_pkcs8_encode`
 
-`function` | [src/webcrypto.c:363](../../src/webcrypto.c#L363)
+`function` | [src/webcrypto.c:364](../../src/webcrypto.c#L364)
 
 ```c
 int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, size_t *len)
@@ -609,7 +611,7 @@ int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *o
 
 ### `wcr_pkcs8_decode`
 
-`function` | [src/webcrypto.c:377](../../src/webcrypto.c#L377)
+`function` | [src/webcrypto.c:378](../../src/webcrypto.c#L378)
 
 ```c
 int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q)
@@ -637,7 +639,7 @@ int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uin
 
 ### `wcr_prime`
 
-`function` | [src/webcrypto.c:395](../../src/webcrypto.c#L395)
+`function` | [src/webcrypto.c:396](../../src/webcrypto.c#L396)
 
 ```c
 void wcr_prime(void)
@@ -647,6 +649,6 @@ Loads libcrypto and every primitive above while files may still be opened (befor
 
 > **Inherited:** Documentation from [`wcr_prime`](#wcr_prime) (include/webcrypto.h:61).
 
-*Calls:* [`wcr_aes_cbc`](#wcr_aes_cbc), [`wcr_aes_ctr`](#wcr_aes_ctr), [`wcr_aes_gcm`](#wcr_aes_gcm), [`wcr_ec_generate`](#wcr_ec_generate), [`wcr_ecdh`](#wcr_ecdh), [`wcr_ecdsa_sign`](#wcr_ecdsa_sign), [`wcr_ecdsa_verify`](#wcr_ecdsa_verify), [`wcr_hkdf`](#wcr_hkdf), [`wcr_hmac`](#wcr_hmac), [`wcr_pbkdf2`](#wcr_pbkdf2), [`wcr_pkcs8_decode`](#wcr_pkcs8_decode), [`wcr_pkcs8_encode`](#wcr_pkcs8_encode) and 3 more
+*Calls:* [`wrs_prime`](include.webcrypto_rsa.h.md#wrs_prime), [`wcr_aes_cbc`](#wcr_aes_cbc), [`wcr_aes_ctr`](#wcr_aes_ctr), [`wcr_aes_gcm`](#wcr_aes_gcm), [`wcr_ec_generate`](#wcr_ec_generate), [`wcr_ecdh`](#wcr_ecdh), [`wcr_ecdsa_sign`](#wcr_ecdsa_sign), [`wcr_ecdsa_verify`](#wcr_ecdsa_verify), [`wcr_hkdf`](#wcr_hkdf), [`wcr_hmac`](#wcr_hmac), [`wcr_pbkdf2`](#wcr_pbkdf2), [`wcr_pkcs8_decode`](#wcr_pkcs8_decode) and 4 more
 
 ---

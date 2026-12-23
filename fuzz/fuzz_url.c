@@ -78,7 +78,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         if (url_history_target(base, ref, ht, sizeof ht) == URL_OK) {
             if (strlen(ht) >= sizeof ht) abort();
             if (url_is_file(base)) {
-                if (strncmp(ht, "file:", 5) != 0) abort();
+                if (strncasecmp(ht, "file:", 5) != 0) abort();
             } else {
                 url_parts pb, ph;
                 if (url_split(base, &pb) == URL_OK) {

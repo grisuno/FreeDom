@@ -171,3 +171,22 @@ long ho_value(const char *lines, const char *name, char *out, size_t cap) {
     }
     return -1;
 }
+
+int ho_cors_admits(const char *lines, const char *origin) {
+    static const char name[] = "access-control-allow-origin";
+    const char *v = NULL;
+    size_t vl = 0;
+    for (const char *s = lines; s != NULL && *s != '\0';) {
+        size_t nl = 0;
+        const char *e = line_at(s, &nl);
+        if (nl > 0 && same(s, nl, name, sizeof name - 1)) {
+            if (v != NULL) return 0;
+            v = s + nl + 1;
+            while (v < e && (*v == ' ' || *v == '\t')) ++v;
+            for (vl = (size_t)(e - v); vl > 0 && (v[vl - 1] == ' ' || v[vl - 1] == '\t' || v[vl - 1] == '\r'); --vl) { }
+        }
+        s = (*e == '\n') ? e + 1 : e;
+    }
+    if (v == NULL || origin == NULL || origin[0] == '\0') return 0;
+    return (vl == 1 && v[0] == '*') || (vl == strlen(origin) && memcmp(v, origin, vl) == 0);
+}

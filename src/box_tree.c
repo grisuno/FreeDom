@@ -987,6 +987,7 @@ int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid) {
         const pv_box_def *b = &boxes[bid];
         if (b->visibility == CSS_VIS_HIDDEN || b->visibility == CSS_VIS_COLLAPSE)
             return 1;
+        if (b->visibility == CSS_VIS_VISIBLE) return 0;    /* the nearest one that says so decides */
         if (b->parent_id < 0) return 0;                    /* reached the root */
         if ((size_t)b->parent_id >= nbox) return 1;        /* dangling link */
         bid = (size_t)b->parent_id;
@@ -1013,6 +1014,13 @@ double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both) {
     return (v > 0.0) ? v : 0.0;
 }
 
+int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i) {
+    if (boxes == NULL || i >= nbox || boxes[i].opacity <= 0 || boxes[i].opacity >= 100) return 0;
+    if (boxes[i].z_index != PV_LEN_UNSET && boxes[i].z_index < 0) return 0;
+    for (size_t k = 0; k < nbox; ++k) if (boxes[k].parent_id == (int)i) return 1;
+    return 0;
+}
+
 size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
                       const bt_positioned *pos, size_t npos,
                       const char *in_flow, int *root_of, size_t *order_of) {
@@ -1035,7 +1043,8 @@ size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
     size_t nroots = 0;
     for (size_t s = 0; s < nbox; ++s) {
         int position = boxes[s].position;
-        if (!in_flow[s] || (position != BT_POS_RELATIVE && position != BT_POS_STICKY))
+        int fades = in_flow[s] && bt_fades(boxes, nbox, s);
+        if (!in_flow[s] || (!fades && position != BT_POS_RELATIVE && position != BT_POS_STICKY))
             continue;
         if (bt_oof_root(boxes, nbox, (int)s) >= 0) continue;   /* inside an OOF subtree */
         int zs = (boxes[s].z_index == PV_LEN_UNSET) ? 0 : boxes[s].z_index;
@@ -1044,7 +1053,7 @@ size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
          * out-of-flow box (that one is painted inside its own anchor's subtree) and
          * does not sit inside s itself. */
         int under = 0;
-        for (size_t k = 0; k < npos && !under; ++k) {
+        for (size_t k = 0; k < npos && !under && !fades; ++k) {
             size_t p = pos[k].box_index;
             if (p >= nbox || order[p] >= order[s]) continue;
             int zp = (boxes[p].z_index == PV_LEN_UNSET) ? 0 : boxes[p].z_index;
@@ -1053,7 +1062,7 @@ size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
             under = 1;
         }
         /* What scrolls under a sticky box may come anywhere after it in the tree. */
-        if (!under && (position != BT_POS_STICKY || zs < 0)) continue;
+        if (!under && !fades && (position != BT_POS_STICKY || zs < 0)) continue;
         /* Outermost: skip when an ancestor is already a deferred root. Roots are met
          * in index order, which is not tree order, so ancestors are settled below. */
         root_of[s] = (int)s;
@@ -1074,7 +1083,7 @@ size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
             if (root_of[cur] == cur) {
                 int zc = (boxes[cur].z_index == PV_LEN_UNSET) ? 0 : boxes[cur].z_index;
                 int zs = (boxes[s].z_index == PV_LEN_UNSET) ? 0 : boxes[s].z_index;
-                if (zs <= zc) { root_of[s] = -1; --nroots; }
+                if (zs <= zc || bt_fades(boxes, nbox, (size_t)cur)) { root_of[s] = -1; --nroots; }
                 break;
             }
             cur = boxes[cur].parent_id;

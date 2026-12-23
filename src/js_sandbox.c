@@ -908,6 +908,15 @@ int js_world_open(js_context *ctx, uint32_t key) {
     return 1;
 }
 
+int js_world_share(js_context *ctx, uint32_t from, uint32_t to, const char *name) {
+    JSContext *f = ctx != NULL ? world_find(ctx, from) : NULL, *t = ctx != NULL ? world_find(ctx, to) : NULL;
+    if (f == NULL || t == NULL || name == NULL) return -1;
+    JSValue g = JS_GetGlobalObject(t);
+    int r = JS_DefinePropertyValueStr(t, g, name, JS_GetGlobalObject(f), JS_PROP_CONFIGURABLE);
+    JS_FreeValue(t, g);
+    return r < 0 ? -1 : 0;
+}
+
 js_status js_world_eval(js_context *ctx, uint32_t key, const char *src, size_t len,
                         const char *filename, js_result *res) {
     JSContext *w = (ctx != NULL) ? world_find(ctx, key) : NULL;
@@ -987,6 +996,14 @@ void js_set_current_script(js_context *ctx, const char *src, const char *type) {
         return;
     }
     if (src == NULL) {
+        /* The script is over: what it wrote and left unfinished goes in (spec/js_doc_write.md). */
+        JSValue end = JS_GetPropertyStr(jc, global, "__docWriteEnd");
+        if (JS_IsFunction(jc, end)) {
+            JSValue r = JS_Call(jc, end, global, 0, NULL);
+            if (JS_IsException(r)) JS_FreeValue(jc, JS_GetException(jc));
+            JS_FreeValue(jc, r);
+        }
+        JS_FreeValue(jc, end);
         JS_SetPropertyStr(jc, doc, "currentScript", JS_NULL);
     } else {
         /* Host code: compiled without source, like every shim (spec/js_native.md). */
@@ -1285,6 +1302,20 @@ static JSValue m_realm_clone(JSContext *ctx, JSValueConst this_val, int argc,
     return out;
 }
 
+/* __realmAdopt(global, sample): what that realm creates of sample's class takes sample's prototype, so
+ * a value made by either side passes the other's instanceof (the caller shares the constructor). */
+static JSValue m_realm_adopt(JSContext *ctx, JSValueConst this_val, int argc,
+                             JSValueConst *argv, int magic, JSValueConst *data) {
+    (void)this_val; (void)argc; (void)magic;
+    js_context *c = realm_owner(ctx, data);
+    JSContext *r = (c != NULL) ? realm_of(c, argv[0]) : NULL;
+    if (r == NULL || r == c->ctx || !JS_IsObject(argv[1])) return JS_ThrowTypeError(ctx, "not a realm global");
+    JSValue proto = JS_GetPrototype(ctx, argv[1]);
+    if (JS_IsException(proto)) return proto;
+    JS_SetClassProto(r, JS_GetClassID(argv[1]), proto);   /* takes proto */
+    return JS_UNDEFINED;
+}
+
 js_status js_install_realms(js_context *ctx) {
     if (ctx == NULL || ctx->ctx == NULL) return JS_ERR_NULL_ARG;
     JSContext *jc = ctx->ctx;
@@ -1293,6 +1324,7 @@ js_status js_install_realms(js_context *ctx) {
         { "__realmNew",   m_realm_new,   0 },
         { "__realmEval",  m_realm_eval,  3 },
         { "__realmClone", m_realm_clone, 2 },
+        { "__realmAdopt", m_realm_adopt, 2 },
     };
     JSValue g = JS_GetGlobalObject(jc);
     for (size_t i = 0; i < sizeof N / sizeof N[0]; ++i) {

@@ -57,7 +57,7 @@ ninguno de `exclude_matches`/`exclude_globs`. La URL nunca incluye el `#fragment
 
 Por cada carga, el padre elige (`wxs_bundle_for(url, is_frame)`) y serializa:
 `"WXB1"` · `u32 n` · `n ×` { `u8 kind` (1 css, 2 js, 3 meta) · `u8 run_at` (0 start,
-1 end, 2 idle) · `u16 ext` · `u32 len` · bytes }. Total ≤ `WX_MAX_BUNDLE` (8 MiB); lo
+1 end, 2 idle) · `u16 ext` · `u32 len` · bytes }. Total ≤ `WX_MAX_BUNDLE` (64 MiB; un archivo ≤ 16 MiB, una lista ≤ 4096 patrones: con 4 MiB y 32 perdían sus scripts en silencio Return YouTube Dislike, ClearURLs y Grammarly); lo
 que no cabe se descarta por extensión entera (nunca un script truncado). El worker lo
 decodifica completo (`wx_bundle_decode`) antes de usarlo: cualquier inconsistencia
 (tamaño, kind, índice, cota) ⇒ el paquete entero se ignora.
@@ -71,6 +71,8 @@ decodifica completo (`wx_bundle_decode`) antes de usarlo: cualquier inconsistenc
 | `js` sin `run_at` (= idle) | la página tiene JS activo | corre tras todos los scripts de la página |
 | cualquier `js` | la página NO tiene JS activo | **corre igual** (como Firefox con `javascript.enabled=false`); los scripts de la PÁGINA siguen sin correr |
 | un paquete corrupto | el worker lo decodifica | se ignora entero, la página carga igual |
+
+Una META con un byte NUL se rechaza: su JSON se empalma en un programa (hallado por `fuzz-wx`, tanda 158).
 
 ## 6. Ejecución en el worker
 
@@ -126,6 +128,22 @@ página.
   developer.chrome.com, igual que en Chrome.
 - `fuzz-wx` halló que `*` del patrón se tomaba como literal si la URL tenía `*` (arreglado,
   test de regresión).
+
+## 6c. Mundos de los scripts (tanda 158)
+
+| Mundo | Quién lo pide | API de extensión |
+| :-- | :-- | :-- |
+| `ISOLATED` | `content_scripts`, `scripting`, `contentScripts.register` | sí |
+| `MAIN` | `"world": "MAIN"` en el manifest o al registrar | no: corre en la página |
+| `USER_SCRIPT` | `userScripts.register` | no: un mundo **por script** |
+
+- Un script de usuario ve los nombres de plataforma y la página por `wrappedJSObject`/`unsafeWindow`, nunca `browser`.
+- En MV2, `user_scripts.api_script` corre antes en el mundo aislado y recibe en `userScripts.onBeforeScript` el global del
+  mundo del script (`WX_USER_GLOBAL`, que toma y borra), con lo que `defineGlobals` entrega las `GM_*`.
+- Una entrada puede ser texto (`{"code":"…"}`); lo registrado se valida entero (`wx_cscripts_parse`) y una entrada inválida se
+  descarta. Tope: `WX_MAX_REGISTERED` por extensión.
+
+Verificado en la ventana real: Violentmonkey y Tampermonkey instalan un script de usuario y lo ejecutan.
 
 ## 7. Garantías
 

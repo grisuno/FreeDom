@@ -141,16 +141,29 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
                 double mr = bx_lp_px(bd->box_r, bd->box_r_pct, cbw) - pr;
                 double shrink = gw[a] + (ml > 0.0 ? ml : 0.0) + (mr > 0.0 ? mr : 0.0);
                 if (shrink < W) W = shrink;
+                else if (shrink > W) {
+                    /* Never below what the content cannot break: a `nowrap` menu under a 22px button. */
+                    double floor_w = pl + pr + box_edge_px(bd->bord_lw) + box_edge_px(bd->bord_rw)
+                                   + (ml > 0.0 ? ml : 0.0) + (mr > 0.0 ? mr : 0.0)
+                                   + box_min_content_w(cr, w, &w->theme, doc, first[a], endb[a], (int)a, content_w);
+                    if (floor_w > shrink) floor_w = shrink;
+                    if (floor_w > W) W = floor_w;
+                }
                 /* min-width floors the used width (CSS 2.1 10.4) before the content is laid out in
                  * it: YouTube's suggestion list (`min-width:492px`) laid its rows at their text. */
-                if (bd->box_min_w > 0) {
-                    double mnw = (double)bd->box_min_w + (ml > 0.0 ? ml : 0.0) + (mr > 0.0 ? mr : 0.0);
+                double min_w = box_min_width(bd, cbw);
+                if (min_w > 0.0) {
+                    double mnw = min_w + (ml > 0.0 ? ml : 0.0) + (mr > 0.0 ? mr : 0.0);
                     if (bd->box_sizing != CSS_BOXS_BORDER)
                         mnw += pl + pr + box_edge_px(bd->bord_lw) + box_edge_px(bd->bord_rw);
                     if (W < mnw) W = mnw;
                 }
             }
             if (W < 1.0) W = 1.0;
+            if (bd->box_min_w_pct != 0) {
+                vboxes[a].box_min_w = (int)(box_min_width(bd, cbw) + 0.5);
+                vboxes[a].box_min_w_pct = 0;
+            }
             /* A max-width is a share of the containing block, not of the shrunk column. */
             if (bd->box_mw_pct != 0) {
                 double cap = bx_width_cap(bd->box_mw, bd->box_mw_pct, cbw);

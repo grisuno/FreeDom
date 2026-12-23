@@ -302,22 +302,70 @@ static int thumb_rect(const rc_box *bx, double left, double origin, double *x, d
     return 1;
 }
 
+/* The out-of-flow box whose layout holds bx, or -1 for the page's own. */
+static int box_anchor(rc_layout *L, const rc_box *bx) {
+    for (size_t i = 1; i < page_layout_count(L); ++i) {
+        int anchor;
+        double dy;
+        const rc_layout *S = page_layout_at(L, i, &anchor, &dy);
+        if (S != NULL && S->nbox > 0 && bx >= S->boxes && bx < S->boxes + S->nbox) return anchor;
+    }
+    return -1;
+}
+
+/* Moves a thumb laid out in the out-of-flow box `anchor` to where that box is painted: pinned to the
+ * window, and under its transforms (a modal centred by translate(-50%, -50%)). 0 when it is not. */
+static int thumb_on_screen(browser_window *w, const rc_layout *L, int anchor, double left, double origin,
+                           double *x, double *y, double *h) {
+    if (anchor < 0) return 1;
+    for (size_t i = 0; i < L->npositioned; ++i) {
+        const bt_positioned *pb = &L->positioned[i];
+        if (pb->box_index != (size_t)anchor) continue;
+        cairo_matrix_t m;
+        int any;
+        double pin = pinned_dy_at(w, anchor, w->scroll), x1 = *x, y1 = *y + *h + pin;
+        *y += pin;
+        if (!positioned_matrix(w, L, pb, left, origin + pin, &m, &any)) return 0;
+        if (!any) return 1;
+        cairo_matrix_transform_point(&m, x, y);
+        cairo_matrix_transform_point(&m, &x1, &y1);
+        *h = y1 - *y;
+        return *h > 0.0;
+    }
+    return 1;
+}
+
+/* Whether any box scrolls at all: most pages have none, and finding the box under the pointer to
+ * learn it was a fifteenth of every frame. */
+static int anything_scrolls(rc_layout *L) {
+    for (size_t i = 0; i < page_layout_count(L); ++i) {
+        int anchor;
+        double dy;
+        rc_layout *S = page_layout_at(L, i, &anchor, &dy);
+        for (size_t b = 0; S != NULL && b < S->nbox; ++b) if (S->boxes[b].scroll_max > 0.0) return 1;
+    }
+    return 0;
+}
+
 typedef struct held_thumb { const rc_box *bx; double x, y, h; } held_thumb;
 
 /* The thumb on screen: the held container's, else the one of the container under the pointer. */
 static int thumb_now(browser_window *w, held_thumb *t) {
     rc_layout *L = w->lc_layout;
     double content_top, content_h, dy = 0.0;
-    if (w->doc == NULL || L == NULL) return 0;
+    if (w->doc == NULL || L == NULL || !anything_scrolls(L)) return 0;
     content_geometry(w, &content_top, &content_h);
     t->bx = NULL;
     for (size_t b = 0; w->iscroll_drag && t->bx == NULL && b < rd_box_count(w->doc); ++b)
         if (rd_box_at(w->doc, b)->node_id == w->iscroll_node) t->bx = scroller_box(L, (int)b, &dy);
     if (!w->iscroll_drag && w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H)
         t->bx = scroller_around(w, L, box_at_point(w, w->ptr_x, w->ptr_y), 0.0, &dy);
-    double origin = content_top + page_gutter(w) - w->scroll + dy;
-    return t->bx != NULL
-        && thumb_rect(t->bx, content_left(w), origin, &t->x, &t->y, &t->h);
+    if (t->bx == NULL) return 0;
+    double origin = content_top + page_gutter(w) - w->scroll, left = content_left(w);
+    int anchor = box_anchor(L, t->bx);
+    double dx = (anchor >= 0) ? L->oof_sub[anchor].dx : 0.0;
+    return thumb_rect(t->bx, left + dx, origin + dy, &t->x, &t->y, &t->h)
+        && thumb_on_screen(w, L, anchor, left, origin, &t->x, &t->y, &t->h);
 }
 
 int iscroll_press(browser_window *w) {

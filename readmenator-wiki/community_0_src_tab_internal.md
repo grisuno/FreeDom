@@ -1,14 +1,14 @@
 # src: tab_internal
 
-*Community 0 | 117 files | cohesion 0.72*
+*Community 0 | 123 files | cohesion 0.72*
 
 ## Definition
 
-This community groups 117 file(s) rooted at `src` with dominant language c (cohesion 0.72). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `AbortController`, `BOX`, `CCM_NPROPS`, `CCM_VALUE_MAX`, `CHANGE`, `CHECK`. Core file: `tests/test_js_dom.c` (339 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
+This community groups 123 file(s) rooted at `src` with dominant language c (cohesion 0.72). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `AbortController`, `BOX`, `CCM_NPROPS`, `CCM_VALUE_MAX`, `CHANGE`, `CHECK`. Core file: `tests/test_js_dom.c` (351 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
 
 ## Files
 
-### `src` (51 files)
+### `src` (53 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -18,13 +18,13 @@ This community groups 117 file(s) rooted at `src` with dominant language c (cohe
 | `src/hit_stack.c` | c | utility | 11 | no |
 | `src/html_parse.c` | c | utility | 31 | no |
 
-### `include` (38 files)
+### `include` (42 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/anchor.h` | h | utility | 9 | no |
 | `include/css_computed.h` | h | utility | 7 | no |
-| `include/dom.h` | h | utility | 43 | no |
+| `include/dom.h` | h | utility | 44 | no |
 | `include/freebug.h` | h | utility | 18 | no |
 | `include/hit_stack.h` | h | utility | 6 | no |
 
@@ -34,7 +34,7 @@ This community groups 117 file(s) rooted at `src` with dominant language c (cohe
 |------|----------|-------|---------|-----|
 | `tests/test_anchor.c` | c | testing | 16 | yes |
 | `tests/test_css_computed.c` | c | testing | 10 | no |
-| `tests/test_dom.c` | c | testing | 49 | no |
+| `tests/test_dom.c` | c | testing | 50 | no |
 | `tests/test_freebug.c` | c | testing | 13 | no |
 | `tests/test_hit_stack.c` | c | testing | 9 | yes |
 
@@ -48,7 +48,7 @@ This community groups 117 file(s) rooted at `src` with dominant language c (cohe
 | `fuzz/fuzz_hit_stack.c` | c | utility | 2 | no |
 | `fuzz/fuzz_js_dom.c` | c | utility | 3 | no |
 
-*... and 97 more files in this community.*
+*... and 103 more files in this community.*
 
 
 ## Key Symbols
@@ -86,15 +86,15 @@ This community groups 117 file(s) rooted at `src` with dominant language c (cohe
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 272
-- Cross-boundary resolved imports (EXTRACTED): 107
+- Internal resolved imports (EXTRACTED): 285
+- Cross-boundary resolved imports (EXTRACTED): 114
 
 ## Connections
 
 - [EXTRACTED] depends_on community 3 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 11 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_html_parse.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 7 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_page_view.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 9 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
+- [EXTRACTED] depends_on community 8 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_html_parse.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 10 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
+- [EXTRACTED] depends_on community 1 <-> 0 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/anchor.h.
 
 ## Risks
 
@@ -106,7 +106,7 @@ This community groups 117 file(s) rooted at `src` with dominant language c (cohe
 
 ## Open Questions
 
-- Why do 91 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom.c`)? What purpose do they serve?
+- Why do 95 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom.c`)? What purpose do they serve?
 - Can the cycle `include/js_dom.h` -> `include/js_location.h` be broken with an interface?
 - What would break if the most connected file in src: tab_internal changed?
 - Should src: tab_internal be split, given cohesion 0.72?
@@ -129,8 +129,8 @@ This community groups 117 file(s) rooted at `src` with dominant language c (cohe
 - `include/freebug.h`
 - `include/hit_stack.h`
 - `include/html_parse.h`
+- `include/js_addons.h`
 - `include/js_adopt.h`
 - `include/js_canvas.h`
 - `include/js_clipboard.h`
-- `include/js_collection.h`
-- *... and 97 more*
+- *... and 103 more*

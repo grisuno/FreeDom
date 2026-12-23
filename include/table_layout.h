@@ -64,11 +64,12 @@ void tl_intrinsic(const tl_cell *cells, size_t n, size_t ncols, double gap,
 
 /* Stretches a laid-out table of height used_h to fill_h (CSS 2.1 17.5.3): cell k covers
  * [y[k], y[k] + h[k]] from the table's top, rows are the distinct tops, gap separates them. The
- * surplus goes to the rows in proportion to their height (evenly when all are empty) and the
- * gaps stay. Writes the new edges to out_y/out_h (distinct from the inputs) and returns the new
+ * surplus goes to the rows without a declared height -- to all of them when every row has one --
+ * in proportion to their height (evenly when they are all empty) and the gaps stay. fixed[k] says
+ * that cell k declares a height (it fixes its row when it does not span); NULL = none does. Writes the new edges to out_y/out_h (distinct from the inputs) and returns the new
  * height; used_h, with nothing written, when there is no surplus or an input is not finite.
  * O(n^3) worst case without allocating; n is one grid's cells (BT_MAX_CHILDREN). */
-double tl_fill_rows(const double *y, const double *h, size_t n, double gap, double used_h, double fill_h,
+double tl_fill_rows(const double *y, const double *h, const unsigned char *fixed, size_t n, double gap, double used_h, double fill_h,
                     double *out_y, double *out_h);
 
 #endif /* FREEDOM_TABLE_LAYOUT_H */

@@ -1,6 +1,6 @@
 # `include/svg_render.h`
 
-> Source: [include/svg_render.h:1](../../include/svg_render.h#L1) | language `h` | coverage 36.4% | [API index](../index.md)
+> Source: [include/svg_render.h:1](../../include/svg_render.h#L1) | language `h` | coverage 39.4% | [API index](../index.md)
 
 ## Contents
 
@@ -350,6 +350,8 @@ typedef struct sv_image { double width, height;
 ```c
 #define SV_MAX_DEPTH
 ```
+
+a QR code drawn module by module (177 x 177) fits
 
 ---
 

@@ -604,6 +604,22 @@ static void test_split_location_file(void **state) {
     assert_int_not_equal(url_split_location("http://h.test/", &u), URL_OK);
     assert_int_not_equal(url_split_location("file:relative", &u), URL_OK);
     assert_int_equal(url_split_location(NULL, &u), URL_ERR_NULL_ARG);
+    /* An extension's own page: scripts route on location.pathname/search. */
+    assert_int_equal(url_split_location("moz-extension://a@b.net/options/i.html?q=1#nav", &u), URL_OK);
+    assert_int_equal(u.protocol_len, 14);
+    assert_int_equal(u.host_len, 7);
+    assert_memory_equal(u.host, "a@b.net", 7);
+    assert_int_equal(u.hostname_len, 7);
+    assert_int_equal(u.port_len, 0);
+    assert_int_equal(u.origin_len, 23);
+    assert_int_equal(u.pathname_len, 15);
+    assert_memory_equal(u.pathname, "/options/i.html", 15);
+    assert_int_equal(u.search_len, 4);
+    assert_int_equal(u.hash_len, 4);
+    assert_int_equal(url_split_location("moz-extension://x#", &u), URL_OK);
+    assert_int_equal(u.pathname_len, 0);
+    assert_int_equal(u.hash_len, 0);
+    assert_int_not_equal(url_split_location("moz-extension:///p", &u), URL_OK);
     assert_int_not_equal(url_split("file:///d/p.html", &u), URL_OK);         /* unchanged */
 }
 

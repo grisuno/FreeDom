@@ -69,7 +69,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     s.id_note = (h[1] & 4) ? q : NULL;
     s.list_note = (h[1] & 8) ? q : NULL;
     s.geo_on = h[1] >> 4 & 1;
-    if (h[1] & 32) { s.offer_name = q; s.offer_version = q; s.offer_perms = (h[1] & 64) ? q : ""; }
     s.ext_note = (h[1] & 128) ? q : NULL;
     double w = (double)h[9] * 9.0, scroll = (double)h[10] * 40.0;
 
@@ -78,7 +77,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     if (l.n < 0 || l.n > STP_MAX_ITEMS || !isfinite(l.total_h) || l.total_h < 0.0) abort();
     int live = 0;
     if (s.cat == STP_CAT_EXTENSIONS && s.search == NULL && l.n < STP_MAX_ITEMS) {
-        if ((s.offer_name != NULL) != (stp_find(&l, STP_ACT_EXT_ADD, 0) >= 0)) abort();
         for (size_t e = 0; e < s.n_exts && e < STP_MAX_EXTS; ++e)
             if (stp_find(&l, STP_ACT_EXT, (int)e) >= 0 && stp_find(&l, STP_ACT_EXT_REMOVE, (int)e) < 0) abort();
     }

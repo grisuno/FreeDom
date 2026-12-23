@@ -18,6 +18,7 @@ void pv_links_clear(pv_links *l) {
     for (size_t i = 0; i < l->nhref; ++i) free(l->href[i]);
     free(l->href);
     free(l->entry);
+    free(l->blank);
     memset(l, 0, sizeof *l);
 }
 
@@ -57,10 +58,31 @@ const char *pv_links_find(const pv_links *l, dom_node_id node) {
     return NULL;
 }
 
+int pv_links_blank_add(pv_links *l, int32_t href) {
+    if (l == NULL || href < 0 || (size_t)href >= l->nhref || l->nblank >= FC_LINKS_MAX) return -1;
+    if (l->nblank == l->capblank) {
+        size_t cap = l->capblank != 0 ? l->capblank * 2 : 16;
+        int32_t *g = (int32_t *)realloc(l->blank, cap * sizeof *g);
+        if (g == NULL) return -1;
+        l->blank = g;
+        l->capblank = cap;
+    }
+    l->blank[l->nblank++] = href;
+    return 0;
+}
+
+int pv_links_is_blank(const pv_links *l, const char *href) {
+    for (size_t i = 0; l != NULL && href != NULL && i < l->nblank; ++i)
+        if (strcmp(l->href[l->blank[i]], href) == 0) return 1;
+    return 0;
+}
+
 int pv_links_copy(pv_links *dst, const pv_links *src) {
     for (size_t i = 0; i < src->nhref; ++i)
         if (pv_links_href(dst, src->href[i], strlen(src->href[i])) < 0) return -1;
     for (size_t i = 0; i < src->n; ++i)
         if (pv_links_add(dst, src->entry[i].node, src->entry[i].href) != 0) return -1;
+    for (size_t i = 0; i < src->nblank; ++i)
+        if (pv_links_blank_add(dst, src->blank[i]) != 0) return -1;
     return 0;
 }

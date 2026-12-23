@@ -50,6 +50,8 @@ flowchart LR
     n_src_css_select_c__csel_attr_value_ok(["csel_attr_value_ok"])
     n_include_css_select_h__csel_span_eq["css_select.csel_span_eq"]
     n_include_css_select_h__csel_substr["css_select.csel_substr"]
+    n_src_css_select_c__built(["built"])
+    n_include_css_h__css_prev_element["css.css_prev_element"]
     n_src_css_select_c__csel_is_shadow_scoped(["csel_is_shadow_scoped"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_css_select_c__csel_unescape --> n_src_css_select_c__csel_emit_utf8
@@ -70,6 +72,7 @@ flowchart LR
     n_src_css_select_c__csel_compact_dup -.-> n_src_wamr_glue_c__memcpy
     n_src_css_select_c__csel_attr_value_ok -.-> n_include_css_select_h__csel_span_eq
     n_src_css_select_c__csel_attr_value_ok -.-> n_include_css_select_h__csel_substr
+    n_src_css_select_c__built -.-> n_include_css_h__css_prev_element
     n_src_css_select_c__csel_is_shadow_scoped -.-> n_src_css_color_c__strncmp
 ```
 
@@ -105,7 +108,7 @@ typedef struct { unsigned long long feat, attr; } csel_req;
 
 ### `sel_buf`
 
-`struct` | [src/css_select.c:1441](../../src/css_select.c#L1441)
+`struct` | [src/css_select.c:1442](../../src/css_select.c#L1442)
 
 ```c
 typedef struct sel_buf { char *p; size_t n, cap; int bad; } sel_buf;
@@ -117,7 +120,7 @@ typedef struct sel_buf { char *p; size_t n, cap; int bad; } sel_buf;
 
 ### `is_site`
 
-`struct` | [src/css_select.c:1451](../../src/css_select.c#L1451)
+`struct` | [src/css_select.c:1452](../../src/css_select.c#L1452)
 
 ```c
 typedef struct is_site
@@ -145,7 +148,7 @@ Forward declaration for parse_pseudo sub-selector parsing.
 
 ### `ce`
 
-`type_alias` | [src/css_select.c:1450](../../src/css_select.c#L1450)
+`type_alias` | [src/css_select.c:1451](../../src/css_select.c#L1451)
 
 ```c
 typedef struct is_site { size_t cs, ce;
@@ -664,13 +667,15 @@ Attribute selector am against an attribute's value (NULL = the element has none)
 
 **Returns:** `* chains the caller`
 
+*Calls:* [`css_prev_element`](include.css.h.md#css_prev_element)
+
 ---
 
 <a id="csel_needs_structure"></a>
 
 ### `csel_needs_structure`
 
-`function` | [src/css_select.c:1277](../../src/css_select.c#L1277)
+`function` | [src/css_select.c:1278](../../src/css_select.c#L1278)
 
 ```c
 int csel_needs_structure(const css_sel *sel)
@@ -690,7 +695,7 @@ int csel_needs_structure(const css_sel *sel)
 
 ### `csel_is_shadow_scoped`
 
-`function` | [src/css_select.c:1300](../../src/css_select.c#L1300)
+`function` | [src/css_select.c:1301](../../src/css_select.c#L1301)
 
 ```c
 int csel_is_shadow_scoped(const css_sel *sel)
@@ -716,7 +721,7 @@ True when sel is a shadow root's own rule: the scope attribute spec/js_dom.md 7k
 
 ### `csel_in_shadow`
 
-`function` | [src/css_select.c:1308](../../src/css_select.c#L1308)
+`function` | [src/css_select.c:1309](../../src/css_select.c#L1309)
 
 ```c
 int csel_in_shadow(const css_element *el)
@@ -736,7 +741,7 @@ int csel_in_shadow(const css_element *el)
 
 ### `csel_state_hit`
 
-`function` | [src/css_select.c:1338](../../src/css_select.c#L1338)
+`function` | [src/css_select.c:1339](../../src/css_select.c#L1339)
 
 ```c
 int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el)
@@ -762,7 +767,7 @@ css_sheet_state_hit for one selector (include/css.h).
 
 ### `csel_matches`
 
-`function` | [src/css_select.c:1358](../../src/css_select.c#L1358)
+`function` | [src/css_select.c:1359](../../src/css_select.c#L1359)
 
 ```c
 int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int *pseudo_kind)
@@ -790,7 +795,7 @@ True if *sel matches element *el against its ancestor chain. target_id (optional
 
 ### `csel_expand_is`
 
-`function` | [src/css_select.c:1724](../../src/css_select.c#L1724)
+`function` | [src/css_select.c:1725](../../src/css_select.c#L1725)
 
 ```c
 int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout)

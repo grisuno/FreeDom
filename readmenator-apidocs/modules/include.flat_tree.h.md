@@ -132,7 +132,7 @@ The parent the author wrote: a node projected into a slot is still its host's ch
 
 **Returns:** `lxb_dom_node_t *`
 
-*Called by:* [`cch_element_style_path`](src.css_chain.c.md#cch_element_style_path), [`inputs`](src.css_chain.c.md#inputs)
+*Called by:* [`cch_element_style_path`](src.css_chain.c.md#cch_element_style_path), [`demand`](src.css_chain.c.md#demand)
 
 ---
 

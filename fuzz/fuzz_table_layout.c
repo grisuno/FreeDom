@@ -65,14 +65,16 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
      * cell of it stays inside, no shorter than it was and in the same vertical order. */
     size_t nr = (n > 48) ? 48 : n;
     double ry[48], rh[48], oy[48], oh[48], used = 0.0;
+    unsigned char fx[48];
     for (size_t k = 0; k < nr; ++k) {
         ry[k] = (data[0] & 1) ? cells[k].min_w : (double)(abs(cells[k].col % 400));
         rh[k] = (data[0] & 1) ? cells[k].max_w : (double)(abs(cells[k].span % 200));
         if (ry[k] + rh[k] > used) used = ry[k] + rh[k];
+        fx[k] = (unsigned char)(cells[k].col & 2);
     }
     if (nr > 0) {
         double g = (data[0] & 1) ? gap : 0.0, want = (data[0] & 1) ? avail : used + data[1];
-        double got = tl_fill_rows(ry, rh, nr, g, used, want, oy, oh);
+        double got = tl_fill_rows(ry, rh, (data[0] & 2) ? fx : NULL, nr, g, used, want, oy, oh);
         if (!(data[0] & 1)) {
             if (got != want && got != used) abort();
             if (want > used)

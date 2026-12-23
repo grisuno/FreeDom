@@ -415,7 +415,7 @@ the text field that has the keyboard, or NULL
 |---|---|---|---|
 | `field_box` |  |  |  |
 
-> **Inherited:** Documentation from [`field_paint`](#field_paint) (gui/bui_shared.h:101).
+> **Inherited:** Documentation from [`field_paint`](#field_paint) (gui/bui_shared.h:122).
 
 ---
 

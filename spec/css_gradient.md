@@ -46,6 +46,11 @@ centred circle of radius min(w,h)/2) and a size written as lengths made the WHOL
 Dado `radial-gradient(141.53% 114.68% at 87.46% 55.27%, #9a7cff 36.75%, #0e0aa200)`, entonces
 rx = 1415 per-mille of the width, ry = 1147 of the height, centre (875, 553), and the stops parse.
 
+**Centro fuera de la caja (tanda 158).** La posición admite negativos (`at 90% -8%`); un radio no.
+Codificación en `css_gradient.h` (`CG_NEG_PM`, `CG_NEG_PX`), validada al cruzar el IPC. El color de
+`background` es el de la **última** capa de la lista y se pinta bajo el gradiente de la primera,
+que puede ser translúcido (Backgrounds 3 §3.10).
+
 ## 3b. Color interpolation method (CSS Images 4 §3.1, CSS Color 4 §12) — 2026-11-23
 
 `<color-interpolation-method>` = `in <rectangular-color-space>` | `in <polar-color-space>

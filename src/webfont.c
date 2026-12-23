@@ -481,6 +481,18 @@ static void scan_face_block(const char *s, size_t bstart, size_t bend,
     }
 }
 
+int wf_declares_face(const char *css, size_t len) {
+    static const char AT[] = "@font-face";
+    const size_t n = sizeof AT - 1;
+    if (css == NULL) return 0;
+    for (size_t i = 0; len >= n && i <= len - n; ++i) {
+        size_t k = 0;
+        while (k < n && (css[i + k] == AT[k] || (css[i + k] >= 'A' && css[i + k] <= 'Z' && css[i + k] + 32 == AT[k]))) ++k;
+        if (k == n) return 1;
+    }
+    return 0;
+}
+
 int wf_scan(const char *css, size_t len, wf_list *out) {
     if (css == NULL || out == NULL) return -1;
     out->refs = NULL;

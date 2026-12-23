@@ -63,7 +63,7 @@ Moves the sticky boxes to where a window showing [view_top, view_top + view_h) o
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`sticky_apply`](#sticky_apply) (gui/bui_shared.h:657).
+> **Inherited:** Documentation from [`sticky_apply`](#sticky_apply) (gui/bui_shared.h:691).
 
 *Calls:* [`iscroll_views`](gui.bui_shared.h.md#iscroll_views), [`page_layout_at`](gui.bui_shared.h.md#page_layout_at), [`page_layout_count`](gui.bui_shared.h.md#page_layout_count), [`row_owner_block_id`](gui.bui_shared.h.md#row_owner_block_id)
 

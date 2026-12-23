@@ -28,7 +28,7 @@ flowchart LR
 
 ### `jid_install`
 
-`function` | [src/js_idl.c:168](../../src/js_idl.c#L168)
+`function` | [src/js_idl.c:185](../../src/js_idl.c#L185)
 
 ```c
 int jid_install(js_context *jc)
@@ -56,7 +56,7 @@ Host helper for the shims, defined before them: __idlNew(interface, fields) buil
 
 ### `jid_finish`
 
-`function` | [src/js_idl.c:178](../../src/js_idl.c#L178)
+`function` | [src/js_idl.c:195](../../src/js_idl.c#L195)
 
 ```c
 int jid_finish(js_context *jc)

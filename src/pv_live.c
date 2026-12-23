@@ -144,6 +144,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
      * after `cache` because it borrows it. */
     pv_ptrmap cell_pos = { NULL, NULL, 0, 0 };
     pv_flow_reg flowreg = { sheet, &cache, NULL, 0, &cell_pos };
+    pv_clear_gap clear_gap = { 0 };
     pv_gen gen = { v, base, sheet, &cache, &reg, &float_reg, &box_reg, &items, &flowreg, &node_map,
                    &pseudo_memo, &after_emitted, &oofl, &pending_break, &prev_block, NULL, 0, 0 };
     pv_counters_pass(root, sheet, &cache);
@@ -225,6 +226,9 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
          * came before it, which that path resolves (see `br_line` below). */
         const int br_line = n->type == LXB_DOM_NODE_TYPE_ELEMENT
                             && node_tag(n) == LXB_TAG_BR;
+        pv_clear_gap_leave(&clear_gap, v, n);
+        if (n->type == LXB_DOM_NODE_TYPE_ELEMENT)
+            pv_clear_gap_enter(&clear_gap, v, n, gap_clear_of(n, sheet, &cache));
         if (n->type == LXB_DOM_NODE_TYPE_ELEMENT && !br_line) {
             lxb_tag_id_t t = node_tag(n);
 
@@ -370,45 +374,17 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                      * in between (one padded copy of the wrapper per cell). Left unset,
                      * the layout derives the box the cells really share. */
                 }
-                /* HTML colspan/rowspan attributes override the CSS grid span for
-                 * table cells. Read them from the cell element and forward through
-                 * pv_set_grid/pv_set_row_span so the flex layout engine places
-                 * spanning cells across the correct columns/rows. */
-                {
-                    size_t span_len = 0;
-                    const lxb_char_t *span_v = lxb_dom_element_get_attribute(
-                        lxb_dom_interface_element((lxb_dom_node_t *)n),
-                        (const lxb_char_t *)"colspan", 7, &span_len);
-                    if (span_v != NULL && span_len > 0) {
-                        long sv = strtol((const char *)span_v, NULL, 10);
-                        if (sv > 1 && sv <= PV_MAX_GRID_COLS)
-                            pv_set_grid(v, NULL, 0, (int)sv);
-                    }
-                }
-                {
-                    size_t rs_len = 0;
-                    const lxb_char_t *rs_v = lxb_dom_element_get_attribute(
-                        lxb_dom_interface_element((lxb_dom_node_t *)n),
-                        (const lxb_char_t *)"rowspan", 7, &rs_len);
-                    if (rs_v != NULL && rs_len > 0) {
-                        long sv = strtol((const char *)rs_v, NULL, 10);
-                        if (sv > 1 && sv <= 1000)
-                            pv_set_row_span(v, (int)sv);
-                    }
-                }
+                pv_slot at = { -1, -1, 1, 1 };
+                if (table != NULL) (void)table_cell_slot(&flowreg, table, n, &at);
+                if (at.cols > 1) pv_set_grid(v, NULL, 0, at.cols);
+                if (at.rows > 1) pv_set_row_span(v, at.rows);
                 pv_set_flex(v, -1, -1, CSS_LEN_UNSET, CSS_LEN_UNSET, 0,
                             cell_content_align(n, sheet, &cache));
                 /* Every collected cell is its own grid item (the cell node is the
                  * item identity), so item-grouping downstream never merges cells. */
                 pv_set_cont_item(v, item_ordinal(&items, cid, n));
                 link_table_cont(&reg, &items, cid, &cu_cont);
-                {
-                    int trow = -1, tcol = -1;
-                    if (table != NULL && table_cell_pos(&flowreg, table, n, &trow, &tcol))
-                        pv_set_grid_area(v, trow, tcol);
-                    else
-                        pv_set_grid_area(v, -1, -1);
-                }
+                pv_set_grid_area(v, at.row, at.col);
                 pv_set_float(v, cu_cont.float_side, cu_cont.float_id, cu_cont.float_clear,
                          cu_cont.float_ml, cu_cont.float_ml_pct,
                          cu_cont.float_mr, cu_cont.float_mr_pct,
@@ -1784,6 +1760,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 pv_set_box_maxw(v, box.mw, box.mw_pct);
                 pv_set_block_node(v, box.block_node);
                 pv_set_text_ext(v, &ext);
+                pv_set_strut(v, n, sheet, &cache);
                 pv_set_block_id(v, bdeco);
                 pv_set_node_id(v, pv_node_map_id(&node_map, n->parent));
                 pv_set_oof(v, own_oof);
@@ -1826,7 +1803,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
          * Emitting an empty heading block for a \n between <h2> and <a> creates
          * a gap equal to the heading's font size + margins that has no text in it,
          * and on article-heavy sites that means dozens of blank lines. */
-        if (heading != 0 && !has_content) {
+        if (heading != 0 && !has_content && brk) {
+            pending_break = 1;
             free(collapsed);
             continue;
         }
@@ -1904,6 +1882,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
         pv_set_text_style(v, align, font_scale, font_abs, line_scale, text_decoration);
         annotate_flow_run(v, &reg, &items, &cont, &box);
                 pv_set_text_ext(v, &ext);
+                pv_set_strut(v, n, sheet, &cache);
                 pv_set_block_id(v, bdeco);
                 pv_set_node_id(v, pv_node_map_id(&node_map, n->parent));
                 pv_set_oof(v, own_oof);
@@ -1978,6 +1957,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     }
     rc = pv_gen_leave(&gen, NULL, NULL);
     if (rc != PV_OK) goto cleanup;
+    pv_clear_gap_leave(&clear_gap, v, NULL);
 
     if (forms.count > 0 && append_hidden_controls(v, base, sheet, &cache, &forms, &node_map, js_enabled) != 0) {
         rc = PV_ERR_OOM;

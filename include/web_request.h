@@ -19,6 +19,7 @@
 #define WR_MAX_URLS      1024u  /* match patterns per listener */
 #define WR_MAX_HEADERS   512u   /* headers of one answer */
 #define WR_MAX_URL       65536u /* longest URL asked about (data: excluded: never a request) */
+#define WR_MAX_FILTERS   256u   /* bodies awaited by filterResponseData, all extensions; the oldest gives way */
 #define WR_MAX_REDIRECTS 20   /* as Chrome: a list removes one tracking parameter per hop */
 
 typedef enum { WR_BEFORE_REQUEST = 0, WR_BEFORE_HEADERS, WR_SEND_HEADERS, WR_HEADERS_RECEIVED, WR_BEFORE_REDIRECT,
@@ -54,7 +55,7 @@ int wr_set_ext(wr_state *s, uint16_t ext, const char *manifest, size_t len);
 /* 1 when ext may hold requests back (both permissions): its start-up is worth waiting for. */
 int wr_may_block(const wr_state *s, uint16_t ext);
 
-/* A message of ext's background. 1 when it was a listener's ("l\t", "u\t"), applied or refused;
+/* A message of ext's background. 1 when it was a listener's or a filter's ("l\t", "u\t", "F\t"), applied or refused;
  * 0 otherwise. */
 int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len);
 
@@ -78,6 +79,13 @@ wr_verdict wr_answer(const char *json, size_t len, char *url, size_t cap);
  * null value and an ill-formed one stay as they were. 0 (block "" when nothing changes), or -1 when
  * the change does not fit: the request must not go on as if the extension had agreed. */
 int wr_answer_headers(const char *json, size_t len, ho_side side, const char *lines, char *block, size_t cap);
+
+/* 1 when ext asked for the body of request r->id (filterResponseData, "F\t<id>\t0") and its host
+ * permissions cover where it came from (r->url) and who asked. Forgets the request either way. */
+int wr_filter_take(wr_state *s, uint16_t ext, const wr_request *r);
+
+/* "G\t<n>\t<last><base64>": 1 with the id, whether it is the last piece and the borrowed base64. */
+int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, size_t *blen);
 
 /* The webRequest.ResourceType of a destination. */
 const char *wr_type_name(int dest);

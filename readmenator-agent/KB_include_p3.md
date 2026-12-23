@@ -1,6 +1,20 @@
 # Subsystem: include (page 3 of 11)
 Previous: [KB_include_p2.md](KB_include_p2.md)
 
+## include/css_nest.h
+- Doc: cn_has_nesting: 1 iff some style rule's block holds a nested block (a rule or a conditional...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cn_status` (enum, line 23)
+  - `cn_has_nesting` (function, line 27) `int cn_has_nesting(const char *css, size_t len);`
+  - `FREEDOM_CSS_NEST_H` (macro, line 10) `#define FREEDOM_CSS_NEST_H`
+  - `CN_MAX_DEPTH` (macro, line 18) `#define CN_MAX_DEPTH`
+  - `CN_MAX_SELECTORS` (macro, line 19) `#define CN_MAX_SELECTORS`
+  - `CN_MAX_OUT_FACTOR` (macro, line 20) `#define CN_MAX_OUT_FACTOR`
+  - `CN_OUT_SLACK` (macro, line 21) `#define CN_OUT_SLACK`
+- Imported by: `fuzz/fuzz_css_nest.c`, `src/css_internal.h`, `src/css_nest.c`, `tests/test_css_nest.c`
+
 ## include/css_select.h
 - Doc: css_attr_match: Sub-selector for :not()/:is()/:where(): simple compounds with only *...
 - Layer: utility
@@ -165,7 +179,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `closed` (function, line 65) `* 4 fails closed (DU_ERR_BAD_BASE64) -- never decodes a partial prefix. * b64/out/out_len == NULL (with b64_len !=...`
   - `FREEDOM_DATA_URL_H` (macro, line 2) `#define FREEDOM_DATA_URL_H`
   - `DU_MAX_ENCODED_LEN` (macro, line 43) `#define DU_MAX_ENCODED_LEN`
-- Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_pagemenu.c`, `gui/bui_window.h`, `src/data_url.c`, `src/ext_action.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/svg_raster.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
+- Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_pagemenu.c`, `gui/bui_window.h`, `src/data_url.c`, `src/ext_action.c`, `src/ext_host.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/svg_raster.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
 
 ## include/disk_store.h
 - Doc: ds_free: Reads and decrypts path.
@@ -285,11 +299,12 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `cycle` (function, line 217) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
   - `parent` (function, line 244) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
   - `dom_node_kind` (function, line 269) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
-  - `dom_tree_text_content` (function, line 285) `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);`
-  - `index` (function, line 294) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `length` (function, line 319) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-  - `process` (function, line 326) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-  - `sight` (function, line 331) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
+  - `dom_tree_child_count` (function, line 284) `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);`
+  - `dom_tree_text_content` (function, line 286) `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);`
+  - `index` (function, line 295) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `length` (function, line 320) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
+  - `process` (function, line 327) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
+  - `sight` (function, line 332) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
   - `FREEDOM_DOM_H` (macro, line 2) `#define FREEDOM_DOM_H`
   - `DOM_NODE_NONE` (macro, line 37) `#define DOM_NODE_NONE`
   - `DOM_KIND_NONE` (macro, line 260) `#define DOM_KIND_NONE`
@@ -374,37 +389,38 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Imported by: `fuzz/fuzz_ext_action.c`, `include/ext_api.h`, `src/ext_action.c`, `tests/test_ext_action.c`
 
 ## include/ext_api.h
-- Doc: xa_frame: window does. tab_url is NULL, an absolute http(s) URL, an extension URL (the caller...
+- Doc: xa_frame: int      tab_op;                        /* xa_tab_op uint32_t tab_id...
 - Layer: presentation
 - Language: h
 - Symbols:
   - `xa_result` (struct, line 29)
-  - `xa_frame` (struct, line 69)
-  - `xa_tab` (struct, line 70)
-  - `xa_tab_op` (enum, line 64)
+  - `xa_frame` (struct, line 71)
+  - `xa_tab` (struct, line 72)
+  - `xa_tab_op` (enum, line 65)
   - `xa_state` (type_alias, line 26) `typedef struct xa_state xa_state;`
-  - `id` (type_alias, line 69) `typedef struct xa_frame { uint32_t id;`
-  - `id` (type_alias, line 70) `typedef struct xa_tab { uint32_t id;`
-  - `xa_new` (function, line 86) `xa_state *xa_new(void);`
-  - `xa_free` (function, line 87) `void xa_free(xa_state *s);`
-  - `xa_add_ext` (function, line 90) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);`
-  - `xa_call` (function, line 94) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);`
-  - `xa_result_free` (function, line 95) `void xa_result_free(xa_result *r);`
-  - `xa_set_caller` (function, line 100) `void xa_set_caller(xa_state *s, uint32_t tab);`
-  - `res` (function, line 104) `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
-  - `xa_may_inject` (function, line 112) `int xa_may_inject(const xa_state *s, uint16_t ext, uint32_t uid);`
-  - `xa_inject_message` (function, line 117) `char *xa_inject_message(const xa_result *r, uint64_t id, const char *text, size_t len, const char *meta, size_t...`
-  - `xa_scripts_manifest` (function, line 122) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);`
-  - `rules` (function, line 125) `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
-  - `xa_storage_restore` (function, line 134) `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);`
-  - `xa_set_tabs` (function, line 138) `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);`
-  - `xa_tab_events` (function, line 142) `char *xa_tab_events(const xa_state *s, uint16_t ext, size_t *len);`
-  - `xa_action_view` (function, line 145) `void xa_action_view(const xa_state *s, uint16_t ext, uint32_t tab, xc_view *out);`
-  - `xa_action_clicked` (function, line 149) `char *xa_action_clicked(const xa_state *s, uint16_t ext, uint32_t id, size_t *len);`
-  - `xa_menu_rows` (function, line 152) `size_t xa_menu_rows(const xa_state *s, uint16_t ext, const xu_ctx *c, xu_row *rows, size_t cap);`
-  - `NULL` (function, line 155) `* NULL (gone, disabled). *kept: the change must be stored (xa_storage_dump). */ char *xa_menu_clicked(xa_state *s...`
-  - `xa_grant_active_tab` (function, line 162) `int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id);`
-  - `xa_net_state` (function, line 164) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
+  - `id` (type_alias, line 71) `typedef struct xa_frame { uint32_t id;`
+  - `id` (type_alias, line 72) `typedef struct xa_tab { uint32_t id;`
+  - `xa_new` (function, line 88) `xa_state *xa_new(void);`
+  - `xa_free` (function, line 89) `void xa_free(xa_state *s);`
+  - `xa_add_ext` (function, line 92) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);`
+  - `xa_call` (function, line 96) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);`
+  - `xa_result_free` (function, line 97) `void xa_result_free(xa_result *r);`
+  - `xa_set_caller` (function, line 102) `void xa_set_caller(xa_state *s, uint32_t tab);`
+  - `xa_set_next_tab` (function, line 105) `void xa_set_next_tab(xa_state *s, uint32_t id);`
+  - `res` (function, line 109) `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
+  - `xa_may_inject` (function, line 117) `int xa_may_inject(const xa_state *s, uint16_t ext, uint32_t uid);`
+  - `xa_inject_message` (function, line 122) `char *xa_inject_message(const xa_result *r, uint64_t id, const char *text, size_t len, const char *meta, size_t...`
+  - `xa_scripts_manifest` (function, line 127) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);`
+  - `rules` (function, line 130) `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
+  - `xa_storage_restore` (function, line 139) `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);`
+  - `xa_set_tabs` (function, line 143) `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);`
+  - `xa_tab_events` (function, line 147) `char *xa_tab_events(const xa_state *s, uint16_t ext, size_t *len);`
+  - `xa_action_view` (function, line 150) `void xa_action_view(const xa_state *s, uint16_t ext, uint32_t tab, xc_view *out);`
+  - `xa_action_clicked` (function, line 154) `char *xa_action_clicked(const xa_state *s, uint16_t ext, uint32_t id, size_t *len);`
+  - `xa_menu_rows` (function, line 157) `size_t xa_menu_rows(const xa_state *s, uint16_t ext, const xu_ctx *c, xu_row *rows, size_t cap);`
+  - `NULL` (function, line 160) `* NULL (gone, disabled). *kept: the change must be stored (xa_storage_dump). */ char *xa_menu_clicked(xa_state *s...`
+  - `xa_grant_active_tab` (function, line 167) `int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id);`
+  - `xa_net_state` (function, line 169) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
   - `FREEDOM_EXT_API_H` (macro, line 8) `#define FREEDOM_EXT_API_H`
   - `XA_MAX_EXTS` (macro, line 16) `#define XA_MAX_EXTS`
   - `XA_MAX_AREA` (macro, line 17) `#define XA_MAX_AREA`
@@ -416,10 +432,10 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `XA_MAX_TARGETS` (macro, line 23) `#define XA_MAX_TARGETS`
   - `XA_MAX_FILES` (macro, line 24) `#define XA_MAX_FILES`
   - `XA_MAX_INJECT` (macro, line 25) `#define XA_MAX_INJECT`
-  - `XA_VERSION_MAX` (macro, line 82) `#define XA_VERSION_MAX`
-  - `XA_MAX_FRAMES` (macro, line 83) `#define XA_MAX_FRAMES`
-  - `XA_MAX_TABS` (macro, line 84) `#define XA_MAX_TABS`
-  - `XA_CALLER_BG` (macro, line 99) `#define XA_CALLER_BG`
+  - `XA_VERSION_MAX` (macro, line 84) `#define XA_VERSION_MAX`
+  - `XA_MAX_FRAMES` (macro, line 85) `#define XA_MAX_FRAMES`
+  - `XA_MAX_TABS` (macro, line 86) `#define XA_MAX_TABS`
+  - `XA_CALLER_BG` (macro, line 101) `#define XA_CALLER_BG`
 - Depends on: `include/ext_action.h`, `include/ext_menu.h`
 - Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`, `tests/test_ext_host.c`
 
@@ -441,50 +457,28 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `xh_out` (struct, line 26)
-  - `xh_net` (struct, line 35)
-  - `xh_gate` (struct, line 70)
-  - `xh_group` (type_alias, line 21) `typedef struct xh_group xh_group;`
-  - `ext` (type_alias, line 26) `typedef struct xh_out { uint16_t ext;`
-  - `mu` (type_alias, line 70) `typedef struct xh_gate { pthread_mutex_t mu;`
-  - `xh_group_start` (function, line 45) `xh_group *xh_group_start(const wxs_store *s, const xh_net *net, int verbose);`
-  - `xh_group_fd` (function, line 48) `int xh_group_fd(const xh_group *g);`
-  - `xh_group_has` (function, line 51) `int xh_group_has(const xh_group *g, uint16_t ext);`
-  - `xh_group_post` (function, line 55) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);`
-  - `xh_group_take` (function, line 58) `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);`
-  - `xh_gate_set` (function, line 78) `void xh_gate_set(xh_gate *t, xh_group *g);`
-  - `xh_group_free` (function, line 83) `void xh_group_free(xh_group *g);`
+  - `xh_out` (struct, line 28)
+  - `xh_net` (struct, line 37)
+  - `xh_gate` (struct, line 77)
+  - `xh_group` (type_alias, line 23) `typedef struct xh_group xh_group;`
+  - `ext` (type_alias, line 28) `typedef struct xh_out { uint16_t ext;`
+  - `mu` (type_alias, line 77) `typedef struct xh_gate { pthread_mutex_t mu;`
+  - `xh_group_start` (function, line 47) `xh_group *xh_group_start(const wxs_store *s, const xh_net *net, int verbose);`
+  - `xh_group_fd` (function, line 50) `int xh_group_fd(const xh_group *g);`
+  - `xh_group_has` (function, line 53) `int xh_group_has(const xh_group *g, uint16_t ext);`
+  - `xh_group_post` (function, line 57) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);`
+  - `xh_group_take` (function, line 60) `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);`
+  - `xh_filter_body` (function, line 72) `int xh_filter_body(xh_group *g, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);`
+  - `xh_gate_set` (function, line 85) `void xh_gate_set(xh_gate *t, xh_group *g);`
+  - `xh_gate_filter` (function, line 89) `int xh_gate_filter(xh_gate *t, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);`
+  - `xh_group_free` (function, line 92) `void xh_group_free(xh_group *g);`
   - `FREEDOM_EXT_HOST_H` (macro, line 2) `#define FREEDOM_EXT_HOST_H`
   - `XH_MAX_INBOX` (macro, line 19) `#define XH_MAX_INBOX`
   - `XH_MAX_OUTBOX` (macro, line 20) `#define XH_MAX_OUTBOX`
-  - `XH_GATE_INIT` (macro, line 77) `#define XH_GATE_INIT`
+  - `XH_MAX_FILTER` (macro, line 22) `#define XH_MAX_FILTER`
+  - `XH_GATE_INIT` (macro, line 84) `#define XH_GATE_INIT`
 - Depends on: `include/web_request.h`, `include/webext_store.h`
 - Imported by: `gui/bui_window.h`, `src/ext_host.c`, `src/freedom.c`, `tests/test_ext_host.c`
-
-## include/ext_inject.h
-- Doc: xj_done: A finished injection: data (malloc'd) is "b\t<call>\t[...]" or...
-- Layer: infrastructure
-- Language: h
-- Symbols:
-  - `xj_done` (struct, line 24)
-  - `xj_table` (type_alias, line 19) `typedef struct xj_table xj_table;`
-  - `caller` (type_alias, line 24) `typedef struct xj_done { uint32_t caller;`
-  - `xj_new` (function, line 31) `xj_table *xj_new(void);`
-  - `xj_free` (function, line 32) `void xj_free(xj_table *t);`
-  - `id` (function, line 35) `* Returns its id (> 0), or 0 when the table is full, OOM or an argument is invalid. */ uint64_t xj_open(xj_table *t...`
-  - `xj_parse` (function, line 40) `int xj_parse(const char *d, size_t len, uint64_t *id, const char **body, size_t *blen);`
-  - `xj_answer` (function, line 44) `int xj_answer(xj_table *t, uint64_t id, uint32_t uid, uint16_t ext, const char *body, size_t blen, xj_done *out);`
-  - `xj_gone` (function, line 48) `size_t xj_gone(xj_table *t, uint32_t uid, uint64_t id, xj_done *out, size_t cap);`
-  - `xj_bg_gone` (function, line 51) `void xj_bg_gone(xj_table *t, uint16_t ext);`
-  - `xj_live` (function, line 53) `size_t xj_live(const xj_table *t);`
-  - `xj_done_free` (function, line 54) `void xj_done_free(xj_done *d);`
-  - `FREEDOM_EXT_INJECT_H` (macro, line 2) `#define FREEDOM_EXT_INJECT_H`
-  - `XJ_MAX_OPEN` (macro, line 14) `#define XJ_MAX_OPEN`
-  - `XJ_MAX_TARGETS` (macro, line 15) `#define XJ_MAX_TARGETS`
-  - `XJ_MAX_BYTES` (macro, line 16) `#define XJ_MAX_BYTES`
-  - `XJ_MAX_ID` (macro, line 17) `#define XJ_MAX_ID`
-  - `XJ_BG` (macro, line 18) `#define XJ_BG`
-- Imported by: `fuzz/fuzz_ext_inject.c`, `gui/bui_window.h`, `src/ext_inject.c`, `tests/test_ext_inject.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

@@ -575,13 +575,11 @@ void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
         cairo_clip(cr);
     }
 
-    /* Background fill inside the border box (covers the padding area). A linear
-     * gradient wins over the solid color: the gradient line runs through the box
+    /* Background fill inside the border box (covers the padding area): the colour, then the
+     * gradient over it, which may be translucent (Backgrounds 3 section 2.11). The gradient line runs through the box
      * center along the CSS angle (0 = to top, 90 = to right), long enough that the
      * first/last stops land on the box corners; stops paint evenly spaced. */
-    if (bx->grad_n >= 2) {
-        paint_gradient_tiled(cr, bx, x, y, w, h, radius_c, rad);
-    } else if (bx->bg_rgb >= 0 && !(bx->canvas_bg && bx->canvas_done)) {
+    if (bx->bg_rgb >= 0 && !(bx->canvas_bg && bx->canvas_done)) {
         /* Background alpha (2026-07-19): an rgba()/hsla() panel paints
          * translucent so the backdrop (or its backdrop-filter blur) shows
          * through. PV_LEN_UNSET = opaque, alpha 0 = nothing to paint. */
@@ -593,6 +591,7 @@ void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
             cairo_fill(cr);
         }
     }
+    if (bx->grad_n >= 2) paint_gradient_tiled(cr, bx, x, y, w, h, radius_c, rad);
 
     /* R5b: second background-image layer (bg_image_url2): paints UNDER the
      * first layer (CSS multi-background: the first declared URL is the topmost)

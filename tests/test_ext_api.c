@@ -12,6 +12,7 @@
 #include <cmocka.h>
 
 #include "ext_api.h"
+#include "webext.h"
 
 static const char MANIFEST[] =
     "{\"manifest_version\":3,\"name\":\"A\",\"version\":\"1\","
@@ -174,6 +175,38 @@ static void test_registered_content_scripts(void **state) {
     free(m);
     /* an unsafe path is refused at registration, as in the manifest */
     assert_true(strncmp(call(s, "[\"scripting.registerContentScripts\",[[{\"id\":\"x\",\"js\":[\"../../etc/passwd\"],\"matches\":[\"<all_urls>\"]}]]]"), "E:", 2) == 0);
+    xa_free(s);
+}
+
+/* scripting, contentScripts and userScripts keep separate registries; the last two take source text. */
+static void test_script_namespaces_and_worlds(void **state) {
+    (void)state;
+    xa_state *s = fresh();
+    size_t n = 0;
+    assert_string_equal(call(s, "[\"scripting.registerContentScripts\",[[{\"id\":\"a\",\"js\":[\"a.js\"],\"matches\":[\"https://*/*\"],\"world\":\"MAIN\"}]]]"), "null");
+    assert_true(strncmp(call(s, "[\"scripting.registerContentScripts\",[[{\"id\":\"b\",\"js\":[\"a.js\"],\"matches\":[\"https://*/*\"],\"world\":\"USER_SCRIPT\"}]]]"), "E:", 2) == 0);
+    assert_true(strncmp(call(s, "[\"scripting.registerContentScripts\",[[{\"id\":\"b\",\"js\":[{\"code\":\"1\"}],\"matches\":[\"https://*/*\"]}]]]"), "E:", 2) == 0);
+    assert_string_equal(call(s, "[\"userScripts.register\",[[{\"id\":\"a\",\"js\":[{\"file\":\"/u.js\"},{\"code\":\"go(1)\"}],"
+        "\"matches\":[\"https://a.test/*\"],\"includeGlobs\":[\"*x*\"]}]]]"), "null");
+    assert_true(strncmp(call(s, "[\"userScripts.register\",[[{\"id\":\"c\",\"js\":[{\"file\":\"../u.js\"}],\"matches\":[\"https://*/*\"]}]]]"), "E:", 2) == 0);
+    char *m = xa_scripts_manifest(s, 0, &n);
+    assert_string_equal(m, "[{\"matches\":[\"https://*/*\"],\"js\":[\"a.js\"],\"world\":\"MAIN\"},"
+        "{\"matches\":[\"https://a.test/*\"],\"include_globs\":[\"*x*\"],\"js\":[\"u.js\",{\"code\":\"go(1)\"}],\"world\":\"USER_SCRIPT\"}]");
+    wx_manifest w;
+    assert_int_equal(wx_cscripts_parse(m, n, &w), WX_OK);
+    assert_int_equal(w.n_scripts, 2);
+    assert_int_equal(w.scripts[0].world, WX_WORLD_MAIN);
+    assert_int_equal(w.scripts[1].world, WX_WORLD_USER);
+    assert_int_equal(w.scripts[1].js_code, 2);
+    assert_string_equal(w.scripts[1].js.v[1], "go(1)");
+    wx_manifest_free(&w);
+    free(m);
+    assert_string_equal(call(s, "[\"userScripts.getScripts\",[]]"),
+        "[{\"id\":\"a\",\"js\":[{\"file\":\"u.js\"},{\"code\":\"go(1)\"}],\"matches\":[\"https://a.test/*\"],"
+        "\"includeGlobs\":[\"*x*\"],\"world\":\"USER_SCRIPT\"}]");
+    assert_string_equal(call(s, "[\"userScripts.unregister\",[]]"), "null");
+    assert_string_equal(call(s, "[\"userScripts.getScripts\",[]]"), "[]");
+    assert_non_null(strstr(call(s, "[\"scripting.getRegisteredContentScripts\",[]]"), "\"world\":\"MAIN\""));
     xa_free(s);
 }
 
@@ -436,6 +469,9 @@ static void test_tab_actions(void **state) {
         { "[\"tabs.update\",[11,{\"url\":\"https://c.test/\"}]]", XA_TAB_NAVIGATE, 11, "https://c.test/" },
         { "[\"tabs.update\",[{\"url\":\"/dash.html#x\"}]]", XA_TAB_NAVIGATE, 12, "dash.html#x" },
         { "[\"tabs.update\",[12,{\"active\":true}]]", XA_TAB_NONE, 0, NULL },   /* nothing to load */
+        { "[\"tabs.update\",[11,{\"active\":true}]]", XA_TAB_FOCUS, 11, NULL },
+        { "[\"tabs.goBack\",[11]]", XA_TAB_BACK, 11, NULL },
+        { "[\"tabs.goForward\",[]]", XA_TAB_FORWARD, 12, NULL },
         { "[\"tabs.create\",[{\"url\":\"moz-extension://e/p.html\"}]]", XA_TAB_CREATE, 0, "moz-extension://e/p.html" },
         { "[\"tabs.create\",[{}]]", XA_TAB_CREATE, 0, NULL },                /* an empty new tab */
         { "[\"tabs.remove\",[11]]", XA_TAB_REMOVE, 11, NULL },
@@ -448,6 +484,23 @@ static void test_tab_actions(void **state) {
         assert_int_equal(r.tab_id, ok[i].id);
         if (ok[i].url == NULL) assert_null(r.tab_url);
         else assert_string_equal(r.tab_url, ok[i].url);
+        xa_result_free(&r);
+    }
+    /* tabs.create answers the Tab: the id the window will give it, right of the active one */
+    xa_set_next_tab(s, 40);
+    static const struct { const char *props, *want; int front; } NEW[] = {
+        { "{\"url\":\"p.html?a#b\"}", "{\"id\":40,\"index\":2,\"windowId\":1,\"active\":true,", 1 },
+        { "{\"url\":\"https://c.test/\",\"active\":false}", "{\"id\":40,\"index\":2,\"windowId\":1,\"active\":false,", 0 },
+    };
+    for (size_t i = 0; i < 2; ++i) {
+        char req[128];
+        snprintf(req, sizeof req, "[\"tabs.create\",[%s]]", NEW[i].props);
+        assert_int_equal(xa_call(s, 0, req, strlen(req), &r), 0);
+        assert_int_equal(r.tab_op, XA_TAB_CREATE);
+        assert_int_equal(r.tab_id, 40);
+        assert_int_equal(r.tab_front, NEW[i].front);
+        assert_true(strncmp(r.json, NEW[i].want, strlen(NEW[i].want)) == 0);
+        assert_non_null(strstr(r.json, i == 0 ? "\"url\":\"p.html?a#b\"" : "\"url\":\"https://c.test/\""));
         xa_result_free(&r);
     }
     const char *bad[] = {
@@ -738,6 +791,7 @@ int main(void) {
         cmocka_unit_test(test_storage),
         cmocka_unit_test(test_permissions_and_rulesets),
         cmocka_unit_test(test_registered_content_scripts),
+        cmocka_unit_test(test_script_namespaces_and_worlds),
         cmocka_unit_test(test_wire),
         cmocka_unit_test(test_started_once_per_version),
         cmocka_unit_test(test_inject), cmocka_unit_test(test_inject_permission),

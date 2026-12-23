@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 58 file(s) rooted at `src` with dominant language c (cohesion 0.72). Central symbols: `ACCEPT_DOC`, `ACCEPT_FONT`, `ACCEPT_IMAGE`, `ACCEPT_MEDIA`, `ADD`, `ALL`, `CHECK`, `DEFAULT_BG`. Core file: `src/ext_api.c` (108 symbols). Documented purpose: ext_inject: random opens, answers and departures against a shadow count; every finished answer must be one well-formed JSON value (a window cannot splice text i.
+This community groups 58 file(s) rooted at `src` with dominant language c (cohesion 0.72). Central symbols: `ACCEPT_DOC`, `ACCEPT_FONT`, `ACCEPT_IMAGE`, `ACCEPT_MEDIA`, `ADD`, `ALL`, `CHECK`, `DEFAULT_BG`. Core file: `src/ext_api.c` (115 symbols). Documented purpose: ext_inject: random opens, answers and departures against a shadow count; every finished answer must be one well-formed JSON value (a window cannot splice text i.
 
 ## Files
 
@@ -16,7 +16,7 @@ This community groups 58 file(s) rooted at `src` with dominant language c (cohes
 | `src/dnr_redirect.c` | c | utility | 26 | yes |
 | `src/dnr_regex.c` | c | utility | 61 | no |
 | `src/ext_action.c` | c | presentation | 33 | yes |
-| `src/ext_api.c` | c | presentation | 108 | no |
+| `src/ext_api.c` | c | presentation | 115 | no |
 
 ### `include` (16 files)
 
@@ -26,7 +26,7 @@ This community groups 58 file(s) rooted at `src` with dominant language c (cohes
 | `include/dnr_redirect.h` | h | utility | 5 | no |
 | `include/dnr_regex.h` | h | utility | 14 | no |
 | `include/ext_action.h` | h | presentation | 15 | no |
-| `include/ext_api.h` | h | presentation | 42 | no |
+| `include/ext_api.h` | h | presentation | 43 | no |
 
 ### `fuzz` (12 files)
 
@@ -42,16 +42,16 @@ This community groups 58 file(s) rooted at `src` with dominant language c (cohes
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `tests/test_dnr.c` | c | testing | 20 | no |
+| `tests/test_dnr.c` | c | testing | 21 | no |
 | `tests/test_dnr_regex.c` | c | testing | 8 | no |
 | `tests/test_ext_action.c` | c | testing | 15 | yes |
-| `tests/test_ext_api.c` | c | testing | 21 | no |
+| `tests/test_ext_api.c` | c | testing | 22 | no |
 
 ### `gui` (1 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `gui/bui_load.c` | c | utility | 79 | no |
+| `gui/bui_load.c` | c | utility | 80 | no |
 
 *... and 38 more files in this community.*
 
@@ -91,12 +91,13 @@ This community groups 58 file(s) rooted at `src` with dominant language c (cohes
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 87
-- Cross-boundary resolved imports (EXTRACTED): 34
+- Internal resolved imports (EXTRACTED): 88
+- Cross-boundary resolved imports (EXTRACTED): 35
 
 ## Connections
 
 - [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_ext_api.c imports include/css.h.
+- [EXTRACTED] depends_on community 7 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/bui_addons.c imports include/zip_read.h.
 - [EXTRACTED] depends_on community 4 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_load.c imports gui/bui_shared.h.
 
 ## Risks
@@ -105,8 +106,8 @@ This community groups 58 file(s) rooted at `src` with dominant language c (cohes
 - [layer strict] `tests/test_ext_action.c` (testing) -> `include/ext_action.h` (presentation)
 - [layer strict] `tests/test_ext_api.c` (testing) -> `include/ext_api.h` (presentation)
 - [layer strict] `tests/test_ext_host.c` (testing) -> `include/ext_api.h` (presentation)
-- [dataflow UNCHECKED_ALLOC] `gui/bui_load.c:1103` `gui_sub_deliver` `out_ctype`: Result of allocator stored in `out_ctype` is never checked against NULL.
-- [dataflow UNCHECKED_ALLOC] `gui/bui_load.c:1204` `gui_sub_perform` `out_ctype`: Result of allocator stored in `out_ctype` is never checked against NULL.
+- [dataflow UNCHECKED_ALLOC] `gui/bui_load.c:1122` `gui_sub_deliver` `out_ctype`: Result of allocator stored in `out_ctype` is never checked against NULL.
+- [dataflow UNCHECKED_ALLOC] `gui/bui_load.c:1228` `gui_sub_perform` `out_ctype`: Result of allocator stored in `out_ctype` is never checked against NULL.
 
 ## Open Questions
 

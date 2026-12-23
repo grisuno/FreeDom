@@ -298,9 +298,31 @@ static void paint_star(cairo_t *cr, const bui_chrome_view *v) {
     cairo_stroke(cr);
 }
 
-/* Where URL text must end: before the star when it shows, else at the pill's end. */
+/* The browser's own install button on a store page (the page's is off for any browser but Chrome). */
+static void paint_offer(cairo_t *cr, const bui_chrome_view *v) {
+    chl_rect r = v->l->offer;
+    if (r.w <= 0.0 || v->offer == 0) return;
+    const char *label = v->offer == 2 ? "Remove" : "Add to Freedom";
+    int hot = v->hot_part == CHL_PART_OFFER;
+    cairo_text_extents_t te;
+    cairo_font_extents_t fe;
+    if (v->offer == 1) cairo_set_source_rgba(cr, 0.0, 0.38, 0.88, hot ? 0.85 : 1.0);
+    else cairo_set_source_rgba(cr, v->th->url_text.r, v->th->url_text.g, v->th->url_text.b, hot ? 0.24 : 0.14);
+    bui_round_rect(cr, r.x + 2.0, r.y + 1.0, r.w - 6.0, r.h - 2.0, 5.0);
+    cairo_fill(cr);
+    bui_chrome_font(cr, 12.0);
+    cairo_font_extents(cr, &fe);
+    cairo_text_extents(cr, label, &te);
+    if (v->offer == 1) cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
+    else set_rgb(cr, v->th->url_text);
+    cairo_move_to(cr, r.x + 2.0 + (r.w - 6.0 - te.x_advance) / 2.0, r.y + (r.h + fe.ascent - fe.descent) / 2.0);
+    cairo_show_text(cr, label);
+}
+
+/* Where URL text must end: before the chip or the star when they show, else at the pill's end. */
 static double url_text_end(const bui_chrome_view *v) {
     const chl_rect url = v->l->url, st = v->l->star;
+    if (v->offer != 0 && v->l->offer.w > 0.0) return v->l->offer.x;
     return (v->star != 0 && st.w > 0.0) ? st.x : url.x + url.w;
 }
 
@@ -404,6 +426,7 @@ static void paint_url(cairo_t *cr, const bui_chrome_view *v) {
     }
     paint_identity(cr, v);
     paint_star(cr, v);
+    paint_offer(cr, v);
 
     bui_chrome_font(cr, BUI_URL_FONT_SIZE);
     cairo_font_extents_t fe;
@@ -903,12 +926,8 @@ static void text_in(cairo_t *cr, const char *s, double x, double baseline, doubl
     cairo_restore(cr);
 }
 
-void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, const sp_geom *g,
-                          int hot_action) {
-    if (cr == NULL || th == NULL || p == NULL || g == NULL) return;
-    chl_rect b = g->panel;
-    if (b.w <= 0.0 || b.h <= 0.0) return;
-    cairo_save(cr);
+/* The box of a panel under the toolbar: shadow, background, border. Leaves its inside clipped. */
+void bui_paint_popup_box(cairo_t *cr, const ui_theme *th, chl_rect b) {
     cairo_set_antialias(cr, CAIRO_ANTIALIAS_DEFAULT);
     for (int k = 4; k >= 1; --k) {
         cairo_set_source_rgba(cr, 0.0, 0.0, 0.0, 0.06);
@@ -924,6 +943,15 @@ void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, co
     cairo_stroke(cr);
     bui_round_rect(cr, b.x, b.y, b.w, b.h, BUI_SP_RADIUS);
     cairo_clip(cr);
+}
+
+void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, const sp_geom *g,
+                          int hot_action) {
+    if (cr == NULL || th == NULL || p == NULL || g == NULL) return;
+    chl_rect b = g->panel;
+    if (b.w <= 0.0 || b.h <= 0.0) return;
+    cairo_save(cr);
+    bui_paint_popup_box(cr, th, b);
 
     /* Header: the badge glyph in its tone, the host, the headline. */
     ui_rgb tc = tone_rgb(th, p->tone);

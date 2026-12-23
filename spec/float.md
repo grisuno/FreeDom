@@ -754,3 +754,10 @@ hasta `RC_FLOAT_MAX`. El ancho declarado de un flotante es el de su caja de CONT
 
 Abierto: el margen superior de un padre cuyo primer hijo es un flotante queda 6–10 px corrido.
 Tests: `tests/test_flow_details.c` (rojo comprobado con el binario anterior).
+
+## `clear` en un `::before` o un `<br>` (`clear_before`, tanda 158)
+
+El elemento que limpia puede no generar caja (`<br clear=all>`, `::before{clear:both}` vacío): el
+primer run que lo sigue lleva `clear_before` y la línea baja bajo los flotantes de ese lado antes de
+abrirse (CSS 2.1 §9.5.2). **Dado** un flotante de 100 px y `<br style=clear:left>texto` ⇒ el texto
+empieza en y=100.

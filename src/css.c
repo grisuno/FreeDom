@@ -981,10 +981,8 @@ static int parse_one_decl(const char *s, size_t n, css_decl *dst, int cap,
                 marker = 1;
             }
         }
-        double fw = (rawsh != NULL && rawsh->rw_vw_px > 0.0) ? rawsh->rw_vw_px * 100.0
-                                                             : (double)CSS_MEDIA_DEFAULT_WIDTH;
-        double fh = (rawsh != NULL && rawsh->rw_vh_px > 0.0) ? rawsh->rw_vh_px * 100.0
-                                                             : (double)CSS_MEDIA_DEFAULT_HEIGHT;
+        double fw, fh;
+        sheet_viewport(rawsh, &fw, &fh);
         if (cl_cq_rewrite(use_val, -1.0, -1.0, fw, fh, cqv, sizeof cqv) == (size_t)-1) {
             if (!marker) drop_record(log, prop, val, CSS_DROP_BAD_VALUE);
             return marker;
@@ -992,19 +990,32 @@ static int parse_one_decl(const char *s, size_t n, css_decl *dst, int cap,
         use_val = cqv;
     }
 
+    char picked[CSS_URL_MAX];
+    double vw, vh;
+    sheet_viewport(rawsh, &vw, &vh);
+    const char *src_val = use_val;
+    if (cb_math_pick(prop, use_val, vw, vh, picked, sizeof picked)) use_val = picked;
+
     int known = 1;
     int nw = interpret_prop(prop, use_val, dst + marker, cap - marker, urltab, nurl, urlcap,
                              contenttab, ncontent, contentcap, &known);
     if (nw == 0) {
-        drop_record(log, prop, use_val,
+        drop_record(log, prop, src_val,
                     known ? CSS_DROP_BAD_VALUE : CSS_DROP_UNKNOWN_PROP);
-        if (use_val == resolved && known && cap > marker)   /* it came from a var(): unset, not dropped */
+        if (src_val == resolved && known && cap > marker)   /* it came from a var(): unset, not dropped */
             nw = interpret_prop(prop, "unset", dst + marker, cap - marker, urltab, nurl, urlcap,
                                 contenttab, ncontent, contentcap, &known);
     }
     for (int i = 0; i < nw; ++i) dst[marker + i].important = important;
     if (marker) dst[0].span = nw;
     return nw + marker;
+}
+
+void sheet_viewport(const css_sheet *sheet, double *w, double *h) {
+    *w = (sheet != NULL && sheet->rw_vw_px > 0.0) ? sheet->rw_vw_px * 100.0
+                                                  : (double)CSS_MEDIA_DEFAULT_WIDTH;
+    *h = (sheet != NULL && sheet->rw_vh_px > 0.0) ? sheet->rw_vh_px * 100.0
+                                                  : (double)CSS_MEDIA_DEFAULT_HEIGHT;
 }
 
 /* Splits a ';'-separated declaration block into dst (up to cap). Returns count.
@@ -1074,31 +1085,64 @@ static void sheet_pools_reserve(css_sheet *sh) {
     pool_reserve(&sh->content_urls, sh->ncontent_urls, &sh->content_cap, CSS_MAX_CONTENT_URLS);
 }
 
-/* Adds a rule: selector list s[ss,se), declaration block s[ds,de). */
-static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,
-                     size_t ds, size_t de, css_drop_log *log) {
-    css_sel tmp[CSS_SELS_PER_GROUP];
-    int got = 0;
-    size_t i = ss;
+/* Appends one parsed selector of the rule about to be added; 0 on OOM. */
+static int push_sel(css_sheet *sh, css_sel *sel) {
+    if (sh->nsels >= sh->sels_cap) {
+        size_t nc = sh->sels_cap ? sh->sels_cap * 2 : CSS_INIT_SELS;
+        css_sel **gr = (css_sel **)realloc(sh->sels, nc * sizeof *gr);
+        if (gr == NULL) return 0;
+        sh->sels = gr;
+        sh->sels_cap = nc;
+    }
+    sel->rule = (int)sh->nrules;
+    sel->layer = sh->cur_layer;
+    sel->cq = sh->cur_cq;
+    sel->pierces = sh->cur_layer == CAR_LAYER_USER ||
+                   (sh->cur_layer != 0 && strcmp(sh->cur_layer_path, CSS_UA_LAYER) == 0) ||
+                   csel_is_shadow_scoped(sel);
+    sel->order = (int)sh->nsels;
+    css_sel *dst = csel_compact_dup(sel);
+    if (dst == NULL) return 0;
+    sh->sels[sh->nsels++] = dst;
+    return 1;
+}
+
+/* Appends every supported selector of the list s[ss,se), however long: a reset names some seventy
+ * types and the last ones are the lists it exists for. */
+static void push_selectors(css_sheet *sh, const char *s, size_t ss, size_t se) {
     csel_is_alt alts[CSEL_IS_MAX_ALT];
-    while (i < se && got < CSS_SELS_PER_GROUP) {
-        size_t j = sel_list_comma(s, i, se);
-        size_t nalt = 0;
+    css_sel sel;
+    for (size_t i = ss; i < se; ) {
+        size_t j = sel_list_comma(s, i, se), nalt = 0;
         if (csel_expand_is(s, i, j, alts, CSEL_IS_MAX_ALT, &nalt)) {
             /* :is()/:where() with a complex argument: its plain-selector rewrite, each
              * alternative with the original's specificity (spec/css_select.md). */
-            for (size_t k = 0; k < nalt && got < CSS_SELS_PER_GROUP; ++k) {
-                if (!csel_parse(alts[k].text, 0, strlen(alts[k].text), &tmp[got])) continue;
-                tmp[got].spec = alts[k].spec;
-                ++got;
+            for (size_t k = 0; k < nalt; ++k) {
+                if (!csel_parse(alts[k].text, 0, strlen(alts[k].text), &sel)) continue;
+                sel.spec = alts[k].spec;
+                if (!push_sel(sh, &sel)) return;
             }
-        } else if (csel_parse(s, i, j, &tmp[got])) {
-            ++got;
+        } else if (csel_parse(s, i, j, &sel) && !push_sel(sh, &sel)) {
+            return;
         }
         i = (j < se) ? j + 1 : j;
     }
-    if (got == 0) return;  /* no supported selector: skip the whole rule */
+}
 
+static int add_rule_block(css_sheet *sh, const char *s, size_t ds, size_t de, css_drop_log *log);
+
+/* Adds a rule: selector list s[ss,se), declaration block s[ds,de). */
+static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,
+                     size_t ds, size_t de, css_drop_log *log) {
+    size_t first = sh->nsels;
+    push_selectors(sh, s, ss, se);
+    if (sh->nsels == first) return;  /* no supported selector: skip the whole rule */
+    if (!add_rule_block(sh, s, ds, de, log))
+        while (sh->nsels > first) free(sh->sels[--sh->nsels]);
+}
+
+/* The declaration block of the rule its selectors were just pushed for; 0 = no rule was added. */
+static int add_rule_block(css_sheet *sh, const char *s, size_t ds, size_t de, css_drop_log *log) {
     /* Interpret the block with GUARANTEED headroom, growing and retrying until the
      * result is provably complete: the rule is trusted only when it finishes with
      * CSS_DECL_SLOTS_MIN slots still free, which proves no declaration in it was
@@ -1150,9 +1194,9 @@ static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,
             while (sh->nraw > raw_n) free(sh->raw[--sh->nraw]);
         }
         size_t nc = sh->decls_cap ? sh->decls_cap * 2 : CSS_INIT_DECLS;
-        if (nc <= sh->decls_cap) return;                  /* overflow: fail closed */
+        if (nc <= sh->decls_cap) return 0;                /* overflow: fail closed */
         css_decl *g = (css_decl *)realloc(sh->decls, nc * sizeof *g);
-        if (g == NULL) return;
+        if (g == NULL) return 0;
         /* V-002: zero the fresh region. The property emitters write only the fields
          * their property has -- `emil`, the font-relative coefficient, is written by
          * the LENGTH emitters alone -- so an unzeroed tail would hand a non-length
@@ -1163,7 +1207,7 @@ static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,
         sh->decls_cap = nc;
         dn = 0;
     }
-    if (dn == 0) return;
+    if (dn == 0) return 0;
 
     sh->ndecls += dn;
 
@@ -1171,7 +1215,7 @@ static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,
     if (sh->nrules >= sh->rules_cap) {
         size_t nc = sh->rules_cap ? sh->rules_cap * 2 : CSS_INIT_RULES;
         css_rule *g = (css_rule *)realloc(sh->rules, nc * sizeof *g);
-        if (g == NULL) return;
+        if (g == NULL) return 0;
         sh->rules = g;
         sh->rules_cap = nc;
     }
@@ -1179,27 +1223,7 @@ static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,
     sh->rules[rule_idx].start = dstart;
     sh->rules[rule_idx].count = dn;
     ++sh->nrules;
-
-    /* Grow sels array if needed. */
-    for (int g = 0; g < got; ++g) {
-        if (sh->nsels >= sh->sels_cap) {
-            size_t nc = sh->sels_cap ? sh->sels_cap * 2 : CSS_INIT_SELS;
-            css_sel **gr = (css_sel **)realloc(sh->sels, nc * sizeof *gr);
-            if (gr == NULL) break;  /* keep what we have */
-            sh->sels = gr;
-            sh->sels_cap = nc;
-        }
-        tmp[g].rule = (int)rule_idx;
-        tmp[g].layer = sh->cur_layer;
-        tmp[g].cq = sh->cur_cq;
-        tmp[g].pierces = sh->cur_layer == CAR_LAYER_USER ||
-                         (sh->cur_layer != 0 && strcmp(sh->cur_layer_path, CSS_UA_LAYER) == 0) ||
-                         csel_is_shadow_scoped(&tmp[g]);
-        tmp[g].order = (int)sh->nsels;
-        css_sel *dst = csel_compact_dup(&tmp[g]);
-        if (dst == NULL) break;
-        sh->sels[sh->nsels++] = dst;
-    }
+    return 1;
 }
 
 /* Skips an @-rule starting at s[i] ('@'): to the terminating ';' or past a

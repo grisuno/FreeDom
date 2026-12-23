@@ -22,6 +22,7 @@ flowchart LR
     n_gui_bui_shared_h__box_edge_px["bui_shared.box_edge_px"]
     n_gui_bui_shared_h__box_pad_px["bui_shared.box_pad_px"]
     n_gui_bui_shared_h__float_declared_w["bui_shared.float_declared_w"]
+    n_gui_bui_layout_h__rc_state_reset["bui_layout.rc_state_reset"]
     n_gui_bui_shared_h__band_common_box["bui_shared.band_common_box"]
     n_gui_bui_shared_h__block_margins["bui_shared.block_margins"]
     n_gui_bui_shared_h__float_founder_box["bui_shared.float_founder_box"]
@@ -42,6 +43,7 @@ flowchart LR
     n_gui_bui_defer_c__float_founder_edges -.-> n_gui_bui_shared_h__box_edge_px
     n_gui_bui_defer_c__float_founder_edges -.-> n_gui_bui_shared_h__box_pad_px
     n_gui_bui_defer_c__float_content_w -.-> n_gui_bui_shared_h__float_declared_w
+    n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_layout_h__rc_state_reset
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__band_common_box
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__block_leaves_flow
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__block_margins
@@ -242,7 +244,7 @@ Sibling columns share ONE synthetic pack row with a full-width proxy standing in
 | `doc` | `rd_doc *` |  |  |
 | `d` | `rc_defer *` |  |  |
 
-*Calls:* [`float_founder_edges`](#float_founder_edges), [`band_common_box`](gui.bui_shared.h.md#band_common_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`float_declared_w`](gui.bui_shared.h.md#float_declared_w), [`float_founder_box`](gui.bui_shared.h.md#float_founder_box), [`float_group_pref_w`](gui.bui_shared.h.md#float_group_pref_w), [`layout_bfc`](gui.bui_shared.h.md#layout_bfc), [`layout_float_band`](gui.bui_shared.h.md#layout_float_band), [`nested_stop`](gui.bui_shared.h.md#nested_stop), [`oof_static_shift`](gui.bui_shared.h.md#oof_static_shift), [`ov_box_clips`](gui.bui_shared.h.md#ov_box_clips) and 4 more
+*Calls:* [`float_founder_edges`](#float_founder_edges), [`rc_state_reset`](gui.bui_layout.h.md#rc_state_reset), [`band_common_box`](gui.bui_shared.h.md#band_common_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`float_declared_w`](gui.bui_shared.h.md#float_declared_w), [`float_founder_box`](gui.bui_shared.h.md#float_founder_box), [`float_group_pref_w`](gui.bui_shared.h.md#float_group_pref_w), [`layout_bfc`](gui.bui_shared.h.md#layout_bfc), [`layout_float_band`](gui.bui_shared.h.md#layout_float_band), [`nested_stop`](gui.bui_shared.h.md#nested_stop), [`oof_static_shift`](gui.bui_shared.h.md#oof_static_shift) and 5 more
 
 ---
 

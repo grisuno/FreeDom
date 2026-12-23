@@ -26,7 +26,7 @@ classDiagram
 
 ### `css_decl`
 
-`struct` | [include/css_decl.h:255](../../include/css_decl.h#L255)
+`struct` | [include/css_decl.h:260](../../include/css_decl.h#L260)
 
 ```c
 typedef struct css_decl
@@ -40,7 +40,7 @@ typedef struct css_decl
 
 ### `prop`
 
-`type_alias` | [include/css_decl.h:254](../../include/css_decl.h#L254)
+`type_alias` | [include/css_decl.h:259](../../include/css_decl.h#L259)
 
 ```c
 typedef struct css_decl { int prop;

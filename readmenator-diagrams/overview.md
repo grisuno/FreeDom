@@ -7,184 +7,191 @@ graph LR
     src_ext_api["src: ext_api"]
     src_secure_fetch["src: secure_fetch"]
     gui["gui"]
-    src_canvas2d["src: canvas2d"]
-    include_http_cache["include: http_cache"]
-    src_bui_chrome["src: bui_chrome"]
-    src_mse_player["src: mse_player"]
-    src_page_view["src: page_view"]
     include_bui_settings["include: bui_settings"]
+    src_page_view["src: page_view"]
+    include_http_cache["include: http_cache"]
+    include_bui_chrome["include: bui_chrome"]
+    src_svg_render["src: svg_render"]
+    src_mse_player["src: mse_player"]
     src_tab_parent["src: tab_parent"]
+    src_js_crypto["src: js_crypto"]
     include_download["include: download"]
     include_fb_cmdline["include: fb_cmdline"]
-    src_tab_child_ev["src: tab_child_ev"]
     include_media_probe["include: media_probe"]
     include_sel_syntax["include: sel_syntax"]
+    include_text_codec["include: text_codec"]
     tools["tools"]
     include_sha2["include: sha2"]
     include_subreq_batch["include: subreq_batch"]
-    src_tab_internal -- "calls into" --> src_bui_chrome
+    src_tab_internal -- "calls into" --> include_bui_chrome
+    src_tab_internal -- "calls into" --> src_svg_render
     src_tab_internal -- "calls into" --> src_mse_player
-    src_tab_internal -- "calls into" --> src_page_view
-    src_tab_internal -- "calls into" --> include_bui_settings
     src_tab_internal -- "calls into" --> src_tab_parent
+    src_tab_internal -- "calls into" --> src_js_crypto
     src_tab_internal -- "depends on" --> include_fb_cmdline
-    src_tab_internal -- "calls into" --> src_tab_child_ev
     src_tab_internal -- "calls into" --> include_media_probe
     src_tab_internal -- "calls into" --> include_sel_syntax
     src_tab_internal -- "calls into" --> include_bui_window
+    src_tab_internal -- "calls into" --> include_text_codec
     src_tab_internal -- "calls into" --> include_sha2
-    src_tab_internal -- "calls into" --> include_subreq_batch
+    src_tab_internal -- "depends on" --> include_subreq_batch
     src_tab_internal -- "calls into" --> src_css_internal
     src_tab_internal -- "calls into" --> src_page_view_internal
     src_tab_internal -- "calls into" --> src_ext_api
     src_tab_internal -- "calls into" --> src_secure_fetch
     src_tab_internal -- "calls into" --> gui
-    src_tab_internal -- "calls into" --> src_canvas2d
-    src_bui_chrome -- "calls into" --> src_tab_internal
-    src_bui_chrome -- "calls into" --> src_page_view
-    src_bui_chrome -- "calls into" --> include_bui_settings
-    src_bui_chrome -- "calls into" --> src_tab_parent
-    src_bui_chrome -- "calls into" --> include_bui_window
-    src_bui_chrome -- "calls into" --> src_css_internal
-    src_bui_chrome -- "calls into" --> src_page_view_internal
-    src_bui_chrome -- "calls into" --> src_ext_api
-    src_bui_chrome -- "depends on" --> src_secure_fetch
-    src_bui_chrome -- "calls into" --> src_canvas2d
+    src_tab_internal -- "calls into" --> include_bui_settings
+    src_tab_internal -- "calls into" --> src_page_view
+    include_http_cache -- "calls into" --> src_tab_internal
+    include_http_cache -- "calls into" --> include_bui_chrome
+    include_http_cache -- "calls into" --> include_bui_window
+    include_http_cache -- "calls into" --> src_css_internal
+    include_http_cache -- "calls into" --> src_page_view_internal
+    include_http_cache -- "calls into" --> src_ext_api
+    include_http_cache -- "calls into" --> gui
+    include_http_cache -- "calls into" --> include_bui_settings
+    include_http_cache -- "calls into" --> src_page_view
+    include_bui_chrome -- "calls into" --> src_tab_internal
+    include_bui_chrome -- "calls into" --> src_mse_player
+    include_bui_chrome -- "calls into" --> src_css_internal
+    include_bui_chrome -- "calls into" --> src_page_view_internal
+    include_bui_chrome -- "calls into" --> src_ext_api
+    include_bui_chrome -- "depends on" --> src_secure_fetch
+    include_bui_chrome -- "calls into" --> include_bui_settings
+    include_bui_chrome -- "calls into" --> src_page_view
+    src_svg_render -- "calls into" --> src_tab_internal
+    src_svg_render -- "calls into" --> include_bui_chrome
+    src_svg_render -- "calls into" --> src_tab_parent
+    src_svg_render -- "calls into" --> src_js_crypto
+    src_svg_render -- "calls into" --> include_bui_window
+    src_svg_render -- "calls into" --> src_css_internal
+    src_svg_render -- "calls into" --> src_page_view_internal
+    src_svg_render -- "calls into" --> src_ext_api
+    src_svg_render -- "calls into" --> gui
+    src_svg_render -- "calls into" --> include_bui_settings
+    src_svg_render -- "calls into" --> src_page_view
     src_mse_player -- "calls into" --> src_tab_internal
-    src_mse_player -- "calls into" --> src_bui_chrome
+    src_mse_player -- "calls into" --> include_bui_chrome
     src_mse_player -- "calls into" --> src_tab_parent
     src_mse_player -- "calls into" --> src_css_internal
     src_mse_player -- "calls into" --> src_page_view_internal
     src_mse_player -- "calls into" --> src_ext_api
     src_mse_player -- "calls into" --> gui
-    src_mse_player -- "calls into" --> src_canvas2d
-    src_page_view -- "calls into" --> src_tab_internal
-    src_page_view -- "calls into" --> src_bui_chrome
-    src_page_view -- "calls into" --> include_bui_settings
-    src_page_view -- "calls into" --> src_css_internal
-    src_page_view -- "calls into" --> src_page_view_internal
-    src_page_view -- "calls into" --> src_ext_api
-    src_page_view -- "calls into" --> gui
-    src_page_view -- "calls into" --> src_canvas2d
-    include_bui_settings -- "calls into" --> src_tab_internal
-    include_bui_settings -- "calls into" --> src_bui_chrome
-    include_bui_settings -- "calls into" --> src_css_internal
-    include_bui_settings -- "calls into" --> src_page_view_internal
-    include_bui_settings -- "calls into" --> src_ext_api
-    include_bui_settings -- "calls into" --> gui
-    include_bui_settings -- "calls into" --> src_canvas2d
     src_tab_parent -- "calls into" --> src_tab_internal
-    src_tab_parent -- "calls into" --> src_bui_chrome
-    src_tab_parent -- "calls into" --> src_mse_player
-    src_tab_parent -- "calls into" --> src_page_view
-    src_tab_parent -- "calls into" --> include_bui_settings
+    src_tab_parent -- "calls into" --> include_bui_chrome
+    src_tab_parent -- "calls into" --> src_svg_render
     src_tab_parent -- "calls into" --> include_bui_window
     src_tab_parent -- "calls into" --> src_css_internal
     src_tab_parent -- "calls into" --> src_page_view_internal
     src_tab_parent -- "calls into" --> src_ext_api
     src_tab_parent -- "calls into" --> src_secure_fetch
-    src_tab_parent -- "calls into" --> src_canvas2d
+    src_tab_parent -- "calls into" --> include_bui_settings
+    src_tab_parent -- "calls into" --> src_page_view
+    src_js_crypto -- "calls into" --> src_tab_internal
+    src_js_crypto -- "calls into" --> src_svg_render
+    src_js_crypto -- "calls into" --> src_tab_parent
+    src_js_crypto -- "calls into" --> include_bui_window
+    src_js_crypto -- "calls into" --> src_css_internal
+    src_js_crypto -- "calls into" --> src_page_view_internal
+    src_js_crypto -- "calls into" --> src_ext_api
+    src_js_crypto -- "calls into" --> include_bui_settings
+    src_js_crypto -- "calls into" --> src_page_view
     include_download -- "calls into" --> src_tab_internal
     include_download -- "calls into" --> src_css_internal
+    include_download -- "calls into" --> src_page_view_internal
     include_download -- "calls into" --> src_ext_api
-    include_download -- "calls into" --> src_canvas2d
     include_fb_cmdline -- "depends on" --> src_tab_internal
-    include_fb_cmdline -- "calls into" --> src_page_view
-    include_fb_cmdline -- "calls into" --> include_bui_settings
     include_fb_cmdline -- "calls into" --> include_bui_window
     include_fb_cmdline -- "calls into" --> src_css_internal
+    include_fb_cmdline -- "calls into" --> src_page_view_internal
     include_fb_cmdline -- "calls into" --> src_ext_api
-    include_fb_cmdline -- "calls into" --> src_canvas2d
-    src_tab_child_ev -- "calls into" --> src_tab_internal
-    src_tab_child_ev -- "calls into" --> src_page_view
-    src_tab_child_ev -- "calls into" --> include_bui_settings
-    src_tab_child_ev -- "calls into" --> src_tab_parent
-    src_tab_child_ev -- "calls into" --> include_bui_window
-    src_tab_child_ev -- "calls into" --> src_css_internal
-    src_tab_child_ev -- "calls into" --> src_page_view_internal
-    src_tab_child_ev -- "calls into" --> src_ext_api
-    src_tab_child_ev -- "calls into" --> src_canvas2d
-    include_media_probe -- "calls into" --> src_canvas2d
+    include_fb_cmdline -- "calls into" --> src_secure_fetch
+    include_fb_cmdline -- "calls into" --> include_bui_settings
+    include_fb_cmdline -- "calls into" --> src_page_view
+    include_media_probe -- "calls into" --> src_page_view_internal
     include_sel_syntax -- "calls into" --> src_page_view_internal
-    include_sel_syntax -- "calls into" --> src_canvas2d
     include_bui_window -- "calls into" --> src_tab_internal
-    include_bui_window -- "calls into" --> src_bui_chrome
+    include_bui_window -- "depends on" --> include_http_cache
+    include_bui_window -- "calls into" --> include_bui_chrome
+    include_bui_window -- "depends on" --> src_svg_render
     include_bui_window -- "depends on" --> src_mse_player
-    include_bui_window -- "calls into" --> src_page_view
-    include_bui_window -- "depends on" --> include_bui_settings
     include_bui_window -- "calls into" --> src_tab_parent
+    include_bui_window -- "calls into" --> src_js_crypto
     include_bui_window -- "depends on" --> include_download
     include_bui_window -- "depends on" --> include_fb_cmdline
-    include_bui_window -- "calls into" --> src_tab_child_ev
+    include_bui_window -- "calls into" --> include_text_codec
     include_bui_window -- "calls into" --> src_css_internal
-    include_bui_window -- "depends on" --> src_page_view_internal
+    include_bui_window -- "calls into" --> src_page_view_internal
     include_bui_window -- "calls into" --> src_ext_api
     include_bui_window -- "depends on" --> src_secure_fetch
     include_bui_window -- "calls into" --> gui
-    include_bui_window -- "calls into" --> src_canvas2d
-    include_bui_window -- "depends on" --> include_http_cache
+    include_bui_window -- "depends on" --> include_bui_settings
+    include_bui_window -- "calls into" --> src_page_view
+    include_text_codec -- "calls into" --> src_page_view_internal
+    include_text_codec -- "calls into" --> src_ext_api
     tools -- "calls into" --> src_tab_internal
     tools -- "calls into" --> src_mse_player
     tools -- "calls into" --> include_download
     tools -- "calls into" --> src_secure_fetch
     tools -- "calls into" --> gui
-    include_sha2 -- "calls into" --> src_canvas2d
+    include_sha2 -- "calls into" --> src_page_view_internal
     include_subreq_batch -- "calls into" --> include_bui_window
+    include_subreq_batch -- "calls into" --> src_page_view_internal
     include_subreq_batch -- "calls into" --> src_ext_api
-    include_subreq_batch -- "calls into" --> src_canvas2d
     src_css_internal -- "calls into" --> src_tab_internal
+    src_css_internal -- "calls into" --> include_http_cache
+    src_css_internal -- "calls into" --> src_svg_render
     src_css_internal -- "calls into" --> src_mse_player
-    src_css_internal -- "calls into" --> src_page_view
     src_css_internal -- "calls into" --> include_bui_window
     src_css_internal -- "calls into" --> src_page_view_internal
     src_css_internal -- "calls into" --> src_ext_api
+    src_css_internal -- "calls into" --> src_secure_fetch
     src_css_internal -- "calls into" --> gui
-    src_css_internal -- "calls into" --> src_canvas2d
-    src_css_internal -- "calls into" --> include_http_cache
+    src_css_internal -- "calls into" --> src_page_view
     src_page_view_internal -- "calls into" --> src_tab_internal
-    src_page_view_internal -- "calls into" --> src_bui_chrome
+    src_page_view_internal -- "calls into" --> include_http_cache
+    src_page_view_internal -- "calls into" --> include_bui_chrome
+    src_page_view_internal -- "calls into" --> src_svg_render
     src_page_view_internal -- "calls into" --> src_mse_player
-    src_page_view_internal -- "calls into" --> src_page_view
-    src_page_view_internal -- "calls into" --> include_bui_settings
     src_page_view_internal -- "calls into" --> src_tab_parent
+    src_page_view_internal -- "calls into" --> src_js_crypto
     src_page_view_internal -- "calls into" --> include_download
     src_page_view_internal -- "calls into" --> include_fb_cmdline
-    src_page_view_internal -- "calls into" --> src_tab_child_ev
     src_page_view_internal -- "calls into" --> include_bui_window
     src_page_view_internal -- "calls into" --> src_css_internal
     src_page_view_internal -- "calls into" --> src_ext_api
     src_page_view_internal -- "calls into" --> src_secure_fetch
     src_page_view_internal -- "calls into" --> gui
-    src_page_view_internal -- "calls into" --> src_canvas2d
-    src_page_view_internal -- "calls into" --> include_http_cache
+    src_page_view_internal -- "calls into" --> include_bui_settings
+    src_page_view_internal -- "calls into" --> src_page_view
     src_ext_api -- "calls into" --> src_tab_internal
-    src_ext_api -- "calls into" --> src_bui_chrome
-    src_ext_api -- "calls into" --> src_page_view
-    src_ext_api -- "calls into" --> include_bui_settings
+    src_ext_api -- "calls into" --> include_http_cache
+    src_ext_api -- "calls into" --> include_bui_chrome
+    src_ext_api -- "calls into" --> src_svg_render
     src_ext_api -- "calls into" --> src_tab_parent
     src_ext_api -- "calls into" --> include_bui_window
-    src_ext_api -- "calls into" --> include_subreq_batch
     src_ext_api -- "calls into" --> src_css_internal
     src_ext_api -- "calls into" --> src_page_view_internal
     src_ext_api -- "calls into" --> src_secure_fetch
     src_ext_api -- "calls into" --> gui
-    src_ext_api -- "calls into" --> src_canvas2d
-    src_ext_api -- "calls into" --> include_http_cache
+    src_ext_api -- "calls into" --> include_bui_settings
+    src_ext_api -- "calls into" --> src_page_view
     src_secure_fetch -- "calls into" --> src_tab_internal
-    src_secure_fetch -- "calls into" --> src_bui_chrome
+    src_secure_fetch -- "calls into" --> include_http_cache
+    src_secure_fetch -- "calls into" --> include_bui_chrome
+    src_secure_fetch -- "calls into" --> src_svg_render
     src_secure_fetch -- "calls into" --> src_mse_player
     src_secure_fetch -- "calls into" --> include_bui_window
     src_secure_fetch -- "calls into" --> src_css_internal
-    src_secure_fetch -- "depends on" --> src_page_view_internal
+    src_secure_fetch -- "calls into" --> src_page_view_internal
     src_secure_fetch -- "calls into" --> src_ext_api
     src_secure_fetch -- "calls into" --> gui
-    src_secure_fetch -- "calls into" --> src_canvas2d
-    src_secure_fetch -- "calls into" --> include_http_cache
+    src_secure_fetch -- "calls into" --> src_page_view
     gui -- "calls into" --> src_tab_internal
-    gui -- "calls into" --> src_bui_chrome
+    gui -- "calls into" --> include_http_cache
+    gui -- "calls into" --> include_bui_chrome
+    gui -- "calls into" --> src_svg_render
     gui -- "calls into" --> src_mse_player
-    gui -- "calls into" --> src_page_view
-    gui -- "calls into" --> include_bui_settings
     gui -- "calls into" --> src_tab_parent
     gui -- "calls into" --> include_download
     gui -- "calls into" --> include_bui_window
@@ -192,32 +199,26 @@ graph LR
     gui -- "calls into" --> src_page_view_internal
     gui -- "calls into" --> src_ext_api
     gui -- "calls into" --> src_secure_fetch
-    gui -- "calls into" --> src_canvas2d
-    gui -- "calls into" --> include_http_cache
-    src_canvas2d -- "calls into" --> src_tab_internal
-    src_canvas2d -- "calls into" --> src_bui_chrome
-    src_canvas2d -- "calls into" --> src_mse_player
-    src_canvas2d -- "calls into" --> src_page_view
-    src_canvas2d -- "calls into" --> include_bui_settings
-    src_canvas2d -- "calls into" --> src_tab_parent
-    src_canvas2d -- "calls into" --> src_tab_child_ev
-    src_canvas2d -- "calls into" --> include_bui_window
-    src_canvas2d -- "calls into" --> include_subreq_batch
-    src_canvas2d -- "calls into" --> src_css_internal
-    src_canvas2d -- "calls into" --> src_page_view_internal
-    src_canvas2d -- "calls into" --> src_ext_api
-    src_canvas2d -- "calls into" --> src_secure_fetch
-    src_canvas2d -- "calls into" --> gui
-    include_http_cache -- "calls into" --> src_tab_internal
-    include_http_cache -- "calls into" --> src_bui_chrome
-    include_http_cache -- "calls into" --> src_page_view
-    include_http_cache -- "calls into" --> include_bui_settings
-    include_http_cache -- "calls into" --> include_bui_window
-    include_http_cache -- "calls into" --> src_css_internal
-    include_http_cache -- "calls into" --> src_page_view_internal
-    include_http_cache -- "calls into" --> src_ext_api
-    include_http_cache -- "calls into" --> gui
-    include_http_cache -- "calls into" --> src_canvas2d
+    gui -- "calls into" --> include_bui_settings
+    gui -- "calls into" --> src_page_view
+    include_bui_settings -- "calls into" --> src_tab_internal
+    include_bui_settings -- "calls into" --> include_bui_chrome
+    include_bui_settings -- "calls into" --> src_mse_player
+    include_bui_settings -- "calls into" --> include_bui_window
+    include_bui_settings -- "calls into" --> src_css_internal
+    include_bui_settings -- "calls into" --> src_page_view_internal
+    include_bui_settings -- "calls into" --> src_ext_api
+    include_bui_settings -- "calls into" --> gui
+    include_bui_settings -- "calls into" --> src_page_view
+    src_page_view -- "calls into" --> src_tab_internal
+    src_page_view -- "calls into" --> include_bui_chrome
+    src_page_view -- "depends on" --> src_svg_render
+    src_page_view -- "calls into" --> src_tab_parent
+    src_page_view -- "calls into" --> include_bui_window
+    src_page_view -- "calls into" --> src_css_internal
+    src_page_view -- "calls into" --> src_page_view_internal
+    src_page_view -- "calls into" --> src_ext_api
+    src_page_view -- "calls into" --> include_bui_settings
     click src_tab_internal href "./src_tab_internal.md" "Details"
     click include_bui_window href "./include_bui_window.md" "Details"
     click src_css_internal href "./src_css_internal.md" "Details"
@@ -225,25 +226,25 @@ graph LR
     click src_ext_api href "./src_ext_api.md" "Details"
     click src_secure_fetch href "./src_secure_fetch.md" "Details"
     click gui href "./gui.md" "Details"
-    click src_canvas2d href "./src_canvas2d.md" "Details"
-    click include_http_cache href "./include_http_cache.md" "Details"
-    click src_bui_chrome href "./src_bui_chrome.md" "Details"
-    click src_mse_player href "./src_mse_player.md" "Details"
-    click src_page_view href "./src_page_view.md" "Details"
     click include_bui_settings href "./include_bui_settings.md" "Details"
+    click src_page_view href "./src_page_view.md" "Details"
+    click include_http_cache href "./include_http_cache.md" "Details"
+    click include_bui_chrome href "./include_bui_chrome.md" "Details"
+    click src_svg_render href "./src_svg_render.md" "Details"
+    click src_mse_player href "./src_mse_player.md" "Details"
     click src_tab_parent href "./src_tab_parent.md" "Details"
+    click src_js_crypto href "./src_js_crypto.md" "Details"
     click include_download href "./include_download.md" "Details"
     click include_fb_cmdline href "./include_fb_cmdline.md" "Details"
-    click src_tab_child_ev href "./src_tab_child_ev.md" "Details"
 ```
 
 ## Details
 
-Static architecture map of 790 files (c, h, inc, js, py, sh) in 22 components: src: tab_internal, include: bui_window, src: css_internal, src: page_view_internal, src: ext_api, src: secure_fetch, gui, src: canvas2d. Structure is extracted statically without LLM calls; component prose may be enriched locally.
+Static architecture map of 827 files (c, h, inc, js, py, sh) in 23 components: src: tab_internal, include: bui_window, src: css_internal, src: page_view_internal, src: ext_api, src: secure_fetch, gui, include: bui_settings. Structure is extracted statically without LLM calls; component prose may be enriched locally.
 
 ### src: tab_internal (1)
 
-src: tab_internal groups 117 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
+src: tab_internal groups 123 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
 **Related Classes/Methods**:
 
@@ -258,11 +259,11 @@ src: tab_internal groups 117 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_s
 
 ### include: bui_window (2)
 
-include: bui_window groups 113 files (c, h) around FREEDOM_BUI_WINDOW_H, painter, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT. libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
+include: bui_window groups 117 files (c, h) around FREEDOM_BUI_WINDOW_H, painter, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT. fuzz_blur_cache -- every answer of the cache equals a blur made from scratch...
 
 **Related Classes/Methods**:
 
-- <a href="../gui/bui_window.h#L7-L127">gui/bui_window.h::FREEDOM_BUI_WINDOW_H</a>
+- <a href="../gui/bui_window.h#L7-L129">gui/bui_window.h::FREEDOM_BUI_WINDOW_H</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::painter</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_TOOLBAR_H</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_MARGIN</a>
@@ -273,7 +274,7 @@ include: bui_window groups 113 files (c, h) around FREEDOM_BUI_WINDOW_H, painter
 
 ### src: css_internal (3)
 
-src: css_internal groups 81 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
+src: css_internal groups 82 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
 
 **Related Classes/Methods**:
 
@@ -288,7 +289,7 @@ src: css_internal groups 81 files (c, h) around FREEDOM_CSS_H, css_status, css_a
 
 ### src: page_view_internal (4)
 
-src: page_view_internal groups 65 files (c, h) around FREEDOM_PAGE_VIEW_H, PV_ADOPTED_MARK, pv_status, PV_BSHADOW_LAYERS, PV_CAPTION_TOP. Hostile box trees (any parent graph, cycles included) through the positioned paint
+src: page_view_internal groups 77 files (c, h) around FREEDOM_PAGE_VIEW_H, PV_ADOPTED_MARK, pv_status, PV_BSHADOW_LAYERS, PV_CAPTION_TOP. Hostile box trees (any parent graph, cycles included) through the positioned paint
 
 **Related Classes/Methods**:
 
@@ -333,7 +334,7 @@ src: secure_fetch groups 49 files (c, h) around FREEDOM_SECURE_FETCH_H, validato
 
 ### gui (7)
 
-gui groups 47 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. libFuzzer harness for gtk_columns (spec/grid_tracks.md).
+gui groups 48 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. libFuzzer harness for gtk_columns (spec/grid_tracks.md).
 
 **Related Classes/Methods**:
 
@@ -346,22 +347,37 @@ gui groups 47 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, app
 - <a href="../gui/bui_shared.h">gui/bui_shared.h::read_file</a>
 - <a href="../gui/bui_shared.h">gui/bui_shared.h::read_file_bounded</a>
 
-### src: canvas2d (8)
+### include: bui_settings (8)
 
-src: canvas2d groups 40 files (c, h) around FREEDOM_CONFIG_H, FC_PNG_PAGE_W, FC_MONO_DEFAULT_PX, FC_SMOOTH_SCROLL_MS, FC_SMOOTH_SCROLL_FRAME_MS. poke_and_free: Touch every claimed pixel corner so the sanitizer flags an...
+include: bui_settings groups 37 files (c, h) around FREEDOM_INNER_SCROLL_H, ISC_MAX, ISC_THUMB_MIN, node, isc_entry. pos: define SNAP_MAX 512
 
 **Related Classes/Methods**:
 
-- <a href="../include/freedom_config.h#L14-L19">include/freedom_config.h::FREEDOM_CONFIG_H</a>
-- <a href="../include/freedom_config.h#L20-L25">include/freedom_config.h::FC_PNG_PAGE_W</a>
-- <a href="../include/freedom_config.h#L26-L30">include/freedom_config.h::FC_MONO_DEFAULT_PX</a>
-- <a href="../include/freedom_config.h">include/freedom_config.h::FC_SMOOTH_SCROLL_MS</a>
-- <a href="../include/freedom_config.h#L32-L34">include/freedom_config.h::FC_SMOOTH_SCROLL_FRAME_MS</a>
-- <a href="../include/freedom_config.h#L35-L36">include/freedom_config.h::FC_GUI_STALL_LOG_MS</a>
-- <a href="../include/freedom_config.h#L37-L39">include/freedom_config.h::FC_IMG_THREADS</a>
-- <a href="../include/freedom_config.h#L40-L42">include/freedom_config.h::FC_KEY_RESPONSE_MS</a>
+- <a href="../include/inner_scroll.h#L2-L18">include/inner_scroll.h::FREEDOM_INNER_SCROLL_H</a>
+- <a href="../include/inner_scroll.h">include/inner_scroll.h::ISC_MAX</a>
+- <a href="../include/inner_scroll.h">include/inner_scroll.h::ISC_THUMB_MIN</a>
+- <a href="../include/inner_scroll.h">include/inner_scroll.h::node</a>
+- <a href="../include/inner_scroll.h">include/inner_scroll.h::isc_entry</a>
+- <a href="../include/inner_scroll.h">include/inner_scroll.h::e</a>
+- <a href="../include/inner_scroll.h#L24-L29">include/inner_scroll.h::isc_table</a>
+- <a href="../include/inner_scroll.h">include/inner_scroll.h::isc_clear</a>
 
-### include: http_cache (9)
+### src: page_view (9)
+
+src: page_view groups 36 files (c, h, inc) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. fuzz_css_import -- hostile stylesheet text through the @import prelude reader
+
+**Related Classes/Methods**:
+
+- <a href="../include/webfont.h#L2-L19">include/webfont.h::FREEDOM_WEBFONT_H</a>
+- <a href="../include/webfont.h">include/webfont.h::WF_FAMILY_MAX</a>
+- <a href="../include/webfont.h">include/webfont.h::WF_URL_MAX</a>
+- <a href="../include/webfont.h">include/webfont.h::WF_FORMAT_MAX</a>
+- <a href="../include/webfont.h">include/webfont.h::WF_MAX_REFS</a>
+- <a href="../include/webfont.h">include/webfont.h::WF_MAX_FACE_BYTES</a>
+- <a href="../include/webfont.h#L25-L28">include/webfont.h::WF_MAX_TOTAL_BYTES</a>
+- <a href="../include/webfont.h">include/webfont.h::WF_DATA_URL_MAX</a>
+
+### include: http_cache (10)
 
 include: http_cache groups 32 files (c, h) around FREEDOM_LOCAL_STORE_H, LS_KEY_LEN, LS_SALT_LEN, LS_NONCE_LEN, LS_TAG_LEN. storage_restore: storage.local/sync of ext i from its sealed file...
 
@@ -376,22 +392,37 @@ include: http_cache groups 32 files (c, h) around FREEDOM_LOCAL_STORE_H, LS_KEY_
 - <a href="../include/local_store.h">include/local_store.h::LS_OVERHEAD</a>
 - <a href="../include/local_store.h#L32-L33">include/local_store.h::LS_MAX_PLAINTEXT</a>
 
-### src: bui_chrome (10)
+### include: bui_chrome (11)
 
-src: bui_chrome groups 30 files (c, h) around FREEDOM_APP_MENU_H, AM_PANEL_W, AM_ROW_H, AM_ROW_MIN_H, AM_ZOOM_H. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
+include: bui_chrome groups 25 files (c, h) around FREEDOM_CHROME_LAYOUT_H, CHL_TABBAR_H, CHL_TOOLBAR_H, CHL_PAD, CHL_TAB_TOP_GAP. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
 
 **Related Classes/Methods**:
 
-- <a href="../include/app_menu.h#L2-L14">include/app_menu.h::FREEDOM_APP_MENU_H</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_PANEL_W</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_ROW_H</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_ROW_MIN_H</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_ZOOM_H</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_SEP_H</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_PAD</a>
-- <a href="../include/app_menu.h">include/app_menu.h::AM_GAP_Y</a>
+- <a href="../include/chrome_layout.h#L2-L16">include/chrome_layout.h::FREEDOM_CHROME_LAYOUT_H</a>
+- <a href="../include/chrome_layout.h">include/chrome_layout.h::CHL_TABBAR_H</a>
+- <a href="../include/chrome_layout.h">include/chrome_layout.h::CHL_TOOLBAR_H</a>
+- <a href="../include/chrome_layout.h">include/chrome_layout.h::CHL_PAD</a>
+- <a href="../include/chrome_layout.h">include/chrome_layout.h::CHL_TAB_TOP_GAP</a>
+- <a href="../include/chrome_layout.h">include/chrome_layout.h::CHL_TAB_MIN_W</a>
+- <a href="../include/chrome_layout.h">include/chrome_layout.h::CHL_TAB_MAX_W</a>
+- <a href="../include/chrome_layout.h">include/chrome_layout.h::CHL_TAB_GAP</a>
 
-### src: mse_player (11)
+### src: svg_render (12)
+
+src: svg_render groups 24 files (c, h) around FREEDOM_IMAGE_DECODE_H, guards, img_format, img_status, img_pixels. poke_and_free: Touch every claimed pixel corner so the sanitizer flags an...
+
+**Related Classes/Methods**:
+
+- <a href="../include/image_decode.h#L2-L24">include/image_decode.h::FREEDOM_IMAGE_DECODE_H</a>
+- <a href="../include/image_decode.h#L25-L32">include/image_decode.h::guards</a>
+- <a href="../include/image_decode.h#L33-L40">include/image_decode.h::img_format</a>
+- <a href="../include/image_decode.h#L41-L55">include/image_decode.h::img_status</a>
+- <a href="../include/image_decode.h">include/image_decode.h::img_pixels</a>
+- <a href="../include/image_decode.h#L56-L66">include/image_decode.h::width</a>
+- <a href="../include/image_decode.h#L67-L70">include/image_decode.h::IMG_MAX_SCALE</a>
+- <a href="../include/image_decode.h">include/image_decode.h::IMG_MAX_DIM</a>
+
+### src: mse_player (13)
 
 src: mse_player groups 24 files (c, h) around FREEDOM_MSE_STORE_H, MST_MAX_SEGS, MST_MAX_INITS, MST_MAX_INIT_BYTES, MST_MAX_BYTES_VIDEO. fuzz_media_convert -- one converter across frames of hostile geometry and pixel format
 
@@ -405,36 +436,6 @@ src: mse_player groups 24 files (c, h) around FREEDOM_MSE_STORE_H, MST_MAX_SEGS,
 - <a href="../include/mse_store.h#L21-L22">include/mse_store.h::MST_MAX_BYTES_AUDIO</a>
 - <a href="../include/mse_store.h#L23-L24">include/mse_store.h::MST_GAP_US</a>
 - <a href="../include/mse_store.h">include/mse_store.h::mst_init</a>
-
-### src: page_view (12)
-
-src: page_view groups 23 files (c, h, inc) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. fuzz_css_import -- hostile stylesheet text through the @import prelude reader
-
-**Related Classes/Methods**:
-
-- <a href="../include/webfont.h#L2-L19">include/webfont.h::FREEDOM_WEBFONT_H</a>
-- <a href="../include/webfont.h">include/webfont.h::WF_FAMILY_MAX</a>
-- <a href="../include/webfont.h">include/webfont.h::WF_URL_MAX</a>
-- <a href="../include/webfont.h">include/webfont.h::WF_FORMAT_MAX</a>
-- <a href="../include/webfont.h">include/webfont.h::WF_MAX_REFS</a>
-- <a href="../include/webfont.h">include/webfont.h::WF_MAX_FACE_BYTES</a>
-- <a href="../include/webfont.h#L25-L28">include/webfont.h::WF_MAX_TOTAL_BYTES</a>
-- <a href="../include/webfont.h">include/webfont.h::WF_DATA_URL_MAX</a>
-
-### include: bui_settings (13)
-
-include: bui_settings groups 22 files (c, h) around FREEDOM_INNER_SCROLL_H, ISC_MAX, ISC_THUMB_MIN, node, isc_entry. pos: define SNAP_MAX 512
-
-**Related Classes/Methods**:
-
-- <a href="../include/inner_scroll.h#L2-L18">include/inner_scroll.h::FREEDOM_INNER_SCROLL_H</a>
-- <a href="../include/inner_scroll.h">include/inner_scroll.h::ISC_MAX</a>
-- <a href="../include/inner_scroll.h">include/inner_scroll.h::ISC_THUMB_MIN</a>
-- <a href="../include/inner_scroll.h">include/inner_scroll.h::node</a>
-- <a href="../include/inner_scroll.h">include/inner_scroll.h::isc_entry</a>
-- <a href="../include/inner_scroll.h">include/inner_scroll.h::e</a>
-- <a href="../include/inner_scroll.h#L24-L29">include/inner_scroll.h::isc_table</a>
-- <a href="../include/inner_scroll.h">include/inner_scroll.h::isc_clear</a>
 
 ### src: tab_parent (14)
 
@@ -451,7 +452,22 @@ src: tab_parent groups 21 files (c, h) around FREEDOM_GL_WIRE_H, GLW_MAX_STREAM,
 - <a href="../include/gl_wire.h">include/gl_wire.h::GLW_MAX_NAME</a>
 - <a href="../include/gl_wire.h">include/gl_wire.h::GLW_MAX_BUFFER</a>
 
-### include: download (15)
+### src: js_crypto (15)
+
+src: js_crypto groups 9 files (c, h) around FREEDOM_WEBCRYPTO_H, WCR_MAX_SCALAR, WCR_MAX_POINT, WCR_MAX_DER, WCR_MAX_DIGEST. webcrypto (spec/webcrypto.md) over hostile key material and ciphertext -- what a page...
+
+**Related Classes/Methods**:
+
+- <a href="../include/webcrypto.h#L4-L13">include/webcrypto.h::FREEDOM_WEBCRYPTO_H</a>
+- <a href="../include/webcrypto.h">include/webcrypto.h::WCR_MAX_SCALAR</a>
+- <a href="../include/webcrypto.h">include/webcrypto.h::WCR_MAX_POINT</a>
+- <a href="../include/webcrypto.h">include/webcrypto.h::WCR_MAX_DER</a>
+- <a href="../include/webcrypto.h#L17-L18">include/webcrypto.h::WCR_MAX_DIGEST</a>
+- <a href="../include/webcrypto.h">include/webcrypto.h::wcr_scalar_len</a>
+- <a href="../include/webcrypto.h">include/webcrypto.h::wcr_point_len</a>
+- <a href="../include/webcrypto.h#L21-L22">include/webcrypto.h::wcr_hash_len</a>
+
+### include: download (16)
 
 include: download groups 8 files (c, h) around FREEDOM_PDF_EXPORT_H, PE_NAME_MAX, PE_EXT, PE_EXT_PNG, PE_FALLBACK_NAME. dl_should_download: 1 if the response should be saved (attachment, or a non-renderable...
 
@@ -466,7 +482,7 @@ include: download groups 8 files (c, h) around FREEDOM_PDF_EXPORT_H, PE_NAME_MAX
 - <a href="../include/pdf_export.h#L46-L50">include/pdf_export.h::fallback</a>
 - <a href="../include/pdf_export.h">include/pdf_export.h::trusted</a>
 
-### include: fb_cmdline (16)
+### include: fb_cmdline (17)
 
 include: fb_cmdline groups 7 files (c, h) around FREEDOM_FB_PANES_H, fbp_tab, FBP_SELECTOR_MAX, FBP_EXPR_MAX, fbp_tab_label. LLVMFuzzerTestOneInput: include <stdint.h> include <stdlib.h> include <string.h>...
 
@@ -480,21 +496,6 @@ include: fb_cmdline groups 7 files (c, h) around FREEDOM_FB_PANES_H, fbp_tab, FB
 - <a href="../include/fb_panes.h#L37-L39">include/fb_panes.h::fbp_tab_from_name</a>
 - <a href="../include/fb_panes.h#L40-L42">include/fb_panes.h::fbp_tab_wrap</a>
 - <a href="../include/fb_panes.h#L43-L45">include/fb_panes.h::fbp_tab_span</a>
-
-### src: tab_child_ev (17)
-
-src: tab_child_ev groups 7 files (c, h) around FREEDOM_WEBCRYPTO_H, WCR_MAX_SCALAR, WCR_MAX_POINT, WCR_MAX_DER, WCR_MAX_DIGEST. webcrypto (spec/webcrypto.md) over hostile key material and ciphertext -- what a page...
-
-**Related Classes/Methods**:
-
-- <a href="../include/webcrypto.h#L4-L13">include/webcrypto.h::FREEDOM_WEBCRYPTO_H</a>
-- <a href="../include/webcrypto.h">include/webcrypto.h::WCR_MAX_SCALAR</a>
-- <a href="../include/webcrypto.h">include/webcrypto.h::WCR_MAX_POINT</a>
-- <a href="../include/webcrypto.h">include/webcrypto.h::WCR_MAX_DER</a>
-- <a href="../include/webcrypto.h#L17-L18">include/webcrypto.h::WCR_MAX_DIGEST</a>
-- <a href="../include/webcrypto.h">include/webcrypto.h::wcr_scalar_len</a>
-- <a href="../include/webcrypto.h">include/webcrypto.h::wcr_point_len</a>
-- <a href="../include/webcrypto.h#L21-L22">include/webcrypto.h::wcr_hash_len</a>
 
 ### include: media_probe (18)
 
@@ -526,7 +527,22 @@ include: sel_syntax groups 4 files (c, h) around FREEDOM_SEL_SYNTAX_H, SX_MAX_DE
 - <a href="../src/sel_syntax.c">src/sel_syntax.c::is_ws</a>
 - <a href="../src/sel_syntax.c#L14-L16">src/sel_syntax.c::is_hex</a>
 
-### tools (20)
+### include: text_codec (20)
+
+include: text_codec groups 4 files (c, h) around FREEDOM_TEXT_CODEC_H, tcd_encoding, tcd_status, ignore_bom, tcd_state. tcd_state: #ifndef FREEDOM_TEXT_CODEC_H #define FREEDOM_TEXT_CODEC_H #ifdef...
+
+**Related Classes/Methods**:
+
+- <a href="../include/text_codec.h#L6-L14">include/text_codec.h::FREEDOM_TEXT_CODEC_H</a>
+- <a href="../include/text_codec.h">include/text_codec.h::tcd_encoding</a>
+- <a href="../include/text_codec.h#L16-L18">include/text_codec.h::tcd_status</a>
+- <a href="../include/text_codec.h">include/text_codec.h::ignore_bom</a>
+- <a href="../include/text_codec.h#L19-L28">include/text_codec.h::tcd_state</a>
+- <a href="../include/text_codec.h#L29-L35">include/text_codec.h::tcd_name</a>
+- <a href="../include/text_codec.h#L36-L38">include/text_codec.h::tcd_scrub</a>
+- <a href="../fuzz/fuzz_text_codec.c#L13-L27">fuzz/fuzz_text_codec.c::well_formed</a>
+
+### tools (21)
 
 tools groups 4 files (py) around start_display, one_run, main, phase_ms, one_page. guiscroll -- what one frame costs in the REAL Freedom window while the user scrolls....
 
@@ -541,7 +557,7 @@ tools groups 4 files (py) around start_display, one_run, main, phase_ms, one_pag
 - <a href="../tools/guiscroll.py#L149-L156">tools/guiscroll.py::procs_display</a>
 - <a href="../tools/guishot.py#L47-L51">tools/guishot.py::xdo</a>
 
-### include: sha2 (21)
+### include: sha2 (22)
 
 include: sha2 groups 3 files (c, h) around FREEDOM_SHA2_H, sha_alg, SHA_MAX_DIGEST, sha_digest_len, sha_alg_from_name. sha_digest_len: sha2 -- one-shot SHA-1 / SHA-256 / SHA-384 / SHA-512 (FIPS 180-4)...
 
@@ -556,7 +572,7 @@ include: sha2 groups 3 files (c, h) around FREEDOM_SHA2_H, sha_alg, SHA_MAX_DIGE
 - <a href="../src/sha2.c">src/sha2.c::ROR32</a>
 - <a href="../src/sha2.c">src/sha2.c::ROL32</a>
 
-### include: subreq_batch (22)
+### include: subreq_batch (23)
 
 include: subreq_batch groups 3 files (c, h) around SUBREQ_BATCH_H, SQB_MAX_JOBS, sqb_req, ok, sqb_res. sqb_res: #include <stddef.h> #define SQB_MAX_JOBS 64 typedef struct sqb_req { const...
 

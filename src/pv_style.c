@@ -6,6 +6,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include <math.h>
+#include "flat_tree.h"
 #include "page_view_internal.h"
 
 
@@ -168,6 +169,11 @@ double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node
     return (h >= 0) ? cache->font_size[h] : 0.0;
 }
 
+int pv_cached_line_scale(const pv_style_cache *cache, const lxb_dom_node_t *node) {
+    long h = pv_cache_find(cache, node);
+    return (h >= 0) ? cache->def_h[h].line_scale : 0;
+}
+
 static void pv_cache_put(pv_style_cache *cache, const lxb_dom_node_t *node,
                          const css_style *cs, double font_size, const cvr_chain *vars,
                          pv_def_h def_h) {
@@ -321,6 +327,61 @@ static lxb_dom_element_t *pv_cell_table(lxb_dom_element_t *el) {
     return NULL;
 }
 
+static bx_table_role table_role(const lxb_dom_node_t *n, const css_style *cs) {
+    size_t tl = 0;
+    const lxb_char_t *tn = lxb_dom_element_local_name(lxb_dom_interface_element((lxb_dom_node_t *)n), &tl);
+    char tag[8];
+    if (tn == NULL || tl >= sizeof tag) tl = 0;
+    if (tl > 0) memcpy(tag, tn, tl);
+    tag[tl] = '\0';
+    return bx_table_role_of(tag, cs->display);
+}
+
+/* The colour top at at% over the colour under at au%; *a is what the two cover together. */
+static int color_over(int top, int at, int under, int au, int *a) {
+    int below = au * (100 - at), sum = at * 100 + below, rgb = 0;
+    *a = (sum + 50) / 100;
+    if (sum <= 0) return under;
+    for (int sh = 16; sh >= 0; sh -= 8)
+        rgb |= ((((top >> sh) & 0xFF) * at * 100 + ((under >> sh) & 0xFF) * below + sum / 2) / sum) << sh;
+    return rgb;
+}
+
+/* The backgrounds of a cell's row and row group are painted under it, inside its edges and not between
+ * the cells (CSS 2.1 17.5.1), whether it holds something or not. */
+static void settle_cell_bg(const lxb_dom_node_t *cell, css_style *cs, const pv_style_cache *cache) {
+    if (cache == NULL || cs->background == CC_COLOR_CURRENT || table_role(cell, cs) != BX_TROLE_CELL) return;
+    const lxb_dom_node_t *p = ft_logical_parent((lxb_dom_node_t *)cell);
+    for (int hop = 0; hop < 2 && p != NULL && p->type == LXB_DOM_NODE_TYPE_ELEMENT;
+         ++hop, p = ft_logical_parent((lxb_dom_node_t *)p)) {
+        long h = pv_cache_find(cache, p);
+        if (h < 0) return;
+        const css_style *up = &cache->style[h];
+        bx_table_role role = table_role(p, up);
+        if (role != BX_TROLE_ROW && role != BX_TROLE_ROW_GROUP) return;
+        int au = up->background < 0 ? 0 : up->bg_alpha == CSS_LEN_UNSET ? 100 : up->bg_alpha;
+        int at = cs->background < 0 ? 0 : cs->bg_alpha == CSS_LEN_UNSET ? 100 : cs->bg_alpha;
+        int same = at >= 100 && au >= 100 && cs->background == up->background;
+        if (au <= 0 || (at >= 100 && !same)) continue;
+        /* The row shows square behind the cell's rounded corners. */
+        if ((at == 0 || same) && cs->bg_grad_n < 2 && cs->bg_image_url[0] == '\0' &&
+            cs->border_top_style < CSS_BST_SOLID && cs->border_right_style < CSS_BST_SOLID &&
+            cs->border_bottom_style < CSS_BST_SOLID && cs->border_left_style < CSS_BST_SOLID) {
+            cs->border_radius = cs->border_radius_tr = cs->border_radius_br = cs->border_radius_bl = CSS_LEN_UNSET;
+            for (int k = CSS_PCT_RADIUS_TL; k <= CSS_PCT_RADIUS_BL; ++k) cs->pct[k] = 0;
+        }
+        if (same) continue;
+        if (!cs->bg_over_row) {
+            cs->bg_over_row = 1;
+            cs->own_bg = cs->background;
+            cs->own_bg_alpha = cs->bg_alpha;
+        }
+        int a = 0;
+        cs->background = color_over(cs->background, at, up->background, au, &a);
+        cs->bg_alpha = a >= 100 ? CSS_LEN_UNSET : a;
+    }
+}
+
 /* border-spacing as the table grid's gap (spec/pres_hints.md): never negative, and
  * none at all in the collapsing border model (CSS 2.1 17.6.2). */
 int pv_table_spacing(const css_style *cs) {
@@ -329,8 +390,16 @@ int pv_table_spacing(const css_style *cs) {
            ? cs->border_spacing : 0;
 }
 
+static int align_declared_above(lxb_dom_element_t *el, const pv_style_cache *cache) {
+    for (el = pv_parent_element(el); el != NULL; el = pv_parent_element(el)) {
+        long h = pv_cache_find(cache, (const lxb_dom_node_t *)el);
+        if (h >= 0 && cache->style[h].text_align != CSS_ALIGN_UNSET) return !cache->style[h].align_reset;
+    }
+    return 0;
+}
+
 /* HTML presentational attributes, as zero-specificity style (spec/pres_hints.md). */
-static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs) {
+static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs, const pv_style_cache *cache) {
     size_t tl = 0;
     const lxb_char_t *tn = lxb_dom_element_local_name(el, &tl);
     char tag[8];
@@ -343,7 +412,9 @@ static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs) {
         const lxb_dom_document_t *od = ((lxb_dom_node_t *)el)->owner_document;
         if (od != NULL && od->compat_mode == LXB_DOM_DOCUMENT_CMODE_QUIRKS) flags |= PH_QUIRKS;
     }
+    int said = cs->text_align != CSS_ALIGN_UNSET;
     ph_apply(tag, pv_hint_attr, el, flags, cs);
+    cs->align_reset = (flags & PH_QUIRKS) != 0 && !said;
     lxb_tag_id_t tid = lxb_dom_element_tag_id(el);
     if (tid == LXB_TAG_TD || tid == LXB_TAG_TH) {
         lxb_dom_element_t *tbl = pv_cell_table(el);
@@ -351,6 +422,9 @@ static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs) {
         int color = -1;
         if (tbl != NULL && ph_table_border(pv_hint_attr, tbl, &color) > 0) ph_frame(1, CSS_BST_INSET, color, cs);
     }
+    /* th { text-align: -internal-center }: centred until the cell or something above it says otherwise. */
+    if (tid == LXB_TAG_TH && cs->text_align == CSS_ALIGN_UNSET && !align_declared_above(el, cache))
+        cs->text_align = CSS_ALIGN_CENTER;
     int role = bx_table_role_of(tag, cs->display);
     if ((role == BX_TROLE_ROW || role == BX_TROLE_ROW_GROUP) && !is_out_of_flow(cs)) ph_row_box(cs);
 }
@@ -858,7 +932,7 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
         }
         settle_scheme(&cs, cache, parent_scheme, cur == NULL && k == n - 1);
         parent_scheme = cs.color_scheme;
-        pv_apply_pres_hints(stack[k], &cs);
+        pv_apply_pres_hints(stack[k], &cs, cache);
         /* UA sheet: `slot { display: contents }` (HTML 15.3.10) -- what it holds is laid out as its
          * parent's own children. */
         if (cs.display == CSS_DISP_UNSET && lxb_dom_element_tag_id(stack[k]) == LXB_TAG_SLOT)
@@ -898,6 +972,7 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
             cs.display = (css_display)parent_disp;
             cs.display_inline = parent_disp_inline;
         }
+        settle_cell_bg((const lxb_dom_node_t *)stack[k], &cs, cache);
         flatten_text_flex(stack[k], &cs, parent_disp);
         if (parent_stretches) blockify_column_item(stack[k], &cs);
         ua_face face = input_face(stack[k], lxb_dom_element_tag_id(stack[k]));
@@ -1085,6 +1160,13 @@ static void settle_current_color(pv_box_def *d, const lxb_dom_node_t *node,
 
 int clears_floats(const css_style *cs) {
     return cs->clear == CSS_CLEAR_LEFT || cs->clear == CSS_CLEAR_RIGHT || cs->clear == CSS_CLEAR_BOTH;
+}
+
+int gap_clear_of(lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache) {
+    const css_style *cs = cached_element_style_ref(lxb_dom_interface_element(n), sheet, cache);
+    if (!clears_floats(cs) || cs->display == CSS_DISP_NONE || is_out_of_flow(cs) ||
+        cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT) return 0;
+    return cs->clear;
 }
 
 /* pv_box_def.holds_floats of node. */

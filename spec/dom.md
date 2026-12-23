@@ -305,3 +305,8 @@ real: 651 MB vivos de estas copias en ~30 s y el worker en 3,6 GB (antes del top
 - **Dado** un `<style>` de 64 KiB y 400 lecturas alternadas con un `<p>` mixto, **entonces** la
   memoria del proceso no crece más que unas pocas copias (`test_text_content_reads_do_not_grow`).
 - La misma fuga en `hp_extract_scripts` (texto de cada script en línea) se libera tras duplicarlo.
+
+## 13. Listas largas de selectores (tanda 157)
+
+`querySelector*` acepta hasta 4096 selectores por lista (16 en la pila, el resto en el montón). Antes se leían
+16 y los demás se perdían en silencio.

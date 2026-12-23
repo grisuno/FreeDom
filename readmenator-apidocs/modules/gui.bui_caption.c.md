@@ -33,7 +33,7 @@ void caption_note(const rc_layout *L, rc_state *s, const rc_open_box *cap, doubl
 | `cap` | `rc_open_box *` |  |  |
 | `bottom` | `double` |  |  |
 
-> **Inherited:** Documentation from [`caption_note`](#caption_note) (gui/bui_shared.h:278).
+> **Inherited:** Documentation from [`caption_note`](#caption_note) (gui/bui_shared.h:300).
 
 ---
 

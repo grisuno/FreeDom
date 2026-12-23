@@ -1,51 +1,51 @@
 # src: css_internal
 
-*Community 2 | 81 files | cohesion 0.69*
+*Community 2 | 82 files | cohesion 0.69*
 
 ## Definition
 
-This community groups 81 file(s) rooted at `src` with dominant language c (cohesion 0.69). Central symbols: `AUTO_REJECT`, `AUTO_RESET`, `AUTO_RESET_NONE`, `AUTO_VALUE`, `BCL_MAX_SLOTS`, `BORDER_COLLAPSE_H`, `BT_LEN_AUTO`, `BT_SC_DEPTH`. Core file: `tests/test_css.c` (391 symbols). Documented purpose: any grid: no crash, refusal leaves the cells alone, and between two plain neighbours the two halves add up to the border that won (spec/border_collapse.md)..
+This community groups 82 file(s) rooted at `src` with dominant language c (cohesion 0.69). Central symbols: `AUTO_REJECT`, `AUTO_RESET`, `AUTO_RESET_NONE`, `AUTO_VALUE`, `BCL_MAX_SLOTS`, `BORDER_COLLAPSE_H`, `BT_LEN_AUTO`, `BT_SC_DEPTH`. Core file: `tests/test_css.c` (394 symbols). Documented purpose: any grid: no crash, refusal leaves the cells alone, and between two plain neighbours the two halves add up to the border that won (spec/border_collapse.md)..
 
 ## Files
 
-### `src` (34 files)
+### `src` (33 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/border_collapse.c` | c | utility | 5 | yes |
-| `src/box_tree.c` | c | utility | 45 | no |
+| `src/box_tree.c` | c | utility | 46 | no |
+| `src/canvas2d.c` | c | utility | 80 | no |
 | `src/compositor.c` | c | utility | 10 | no |
-| `src/css.c` | c | utility | 109 | no |
-| `src/css_atrule.c` | c | utility | 12 | no |
+| `src/css.c` | c | utility | 113 | no |
 
 ### `include` (22 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/border_collapse.h` | h | utility | 5 | yes |
+| `include/canvas2d.h` | h | utility | 52 | no |
 | `include/compositor.h` | h | utility | 11 | no |
-| `include/css.h` | h | utility | 174 | no |
+| `include/css.h` | h | utility | 175 | no |
 | `include/css_atrule.h` | h | utility | 11 | no |
-| `include/css_box.h` | h | utility | 32 | no |
 
-### `tests` (19 files)
+### `tests` (20 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `tests/test_border_collapse.c` | c | testing | 9 | yes |
+| `tests/test_canvas2d.c` | c | testing | 21 | no |
 | `tests/test_compositor.c` | c | testing | 24 | no |
-| `tests/test_css.c` | c | testing | 391 | no |
+| `tests/test_css.c` | c | testing | 394 | no |
 | `tests/test_css_atrule.c` | c | testing | 10 | yes |
-| `tests/test_css_box.c` | c | testing | 15 | no |
 
-### `fuzz` (5 files)
+### `fuzz` (6 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_border_collapse.c` | c | utility | 2 | yes |
+| `fuzz/fuzz_canvas2d.c` | c | utility | 2 | no |
 | `fuzz/fuzz_css.c` | c | utility | 2 | no |
 | `fuzz/fuzz_css_counter.c` | c | utility | 1 | yes |
-| `fuzz/fuzz_css_nest.c` | c | utility | 1 | yes |
 
 ### `gui` (1 files)
 
@@ -53,13 +53,15 @@ This community groups 81 file(s) rooted at `src` with dominant language c (cohes
 |------|----------|-------|---------|-----|
 | `gui/bui_valign.c` | c | utility | 9 | yes |
 
-*... and 61 more files in this community.*
+*... and 62 more files in this community.*
 
 
 ## Key Symbols
 
 - `NEXT` (macro, `fuzz/fuzz_border_collapse.c:19`) `#define NEXT`
 - `SIDE` (macro, `fuzz/fuzz_border_collapse.c:20`) `#define SIDE`
+- `num` (function, `fuzz/fuzz_canvas2d.c:13`) `static double num(const uint8_t **p, const uint8_t *end)`
+- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_canvas2d.c:26`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `fuzz_root_match` (function, `fuzz/fuzz_css.c:80`) `static int fuzz_root_match(void *ctx, const css_sel *sel)` - Root matcher for the attribute-scoped custom-property path: a fixed <html class="theme-dark" data-co
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_css.c:94`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_css_counter.c:11`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
@@ -79,19 +81,17 @@ This community groups 81 file(s) rooted at `src` with dominant language c (cohes
 - `bcl_side` (struct, `include/border_collapse.h:21`)
 - `bcl_cell` (struct, `include/border_collapse.h:27`)
 - `bcl_resolve` (function, `include/border_collapse.h:38`) `int bcl_resolve(bcl_cell *cells, size_t n, const bcl_side *rows, int nrows, int` - Rewrites the sides of cells[0, n): the shared borders halved, the outer ones whole. rows holds the b
-- `FREEDOM_COMPOSITOR_H` (macro, `include/compositor.h:2`) `#define FREEDOM_COMPOSITOR_H`
-- `cx_layer` (enum, `include/compositor.h:27`) - allocation: given a box's already-resolved style scalars it decides (a) whether the box establishes
-- `cx_style` (struct, `include/compositor.h:46`) - A box's resolved style, in the SAME value-spaces as css.h: position uses css_position (CSS_POS_STATI
-- `position` (type_alias, `include/compositor.h:46`) `typedef struct cx_style { int position;` - A box's resolved style, in the SAME value-spaces as css.h: position uses css_position (CSS_POS_STATI
-- `cx_forms_stacking_context` (function, `include/compositor.h:60`) `int cx_forms_stacking_context(const cx_style *s);` - Does this box establish a stacking context? (The root context is the caller's.) * NULL-safe: returns
-- `cx_item` (struct, `include/compositor.h:69`) - One box to order for painting: its layer, z-index (z_auto treated as 0 within the ZERO_Z layer), doc
-- `layer` (type_alias, `include/compositor.h:69`) `typedef struct cx_item { cx_layer layer;` - One box to order for painting: its layer, z-index (z_auto treated as 0 within the ZERO_Z layer), doc
-- `cx_item_compare` (function, `include/compositor.h:80`) `int cx_item_compare(const cx_item *a, const cx_item *b);` - Total paint order: layer ascending, then z-index ascending (auto == 0), then document order ascendin
-- `cx_sort` (function, `include/compositor.h:84`) `void cx_sort(cx_item *items, size_t n);` - Stable in-place sort of `items` into paint order (uses cx_item_compare). Stable: * equal keys keep t
+- `FREEDOM_CANVAS2D_H` (macro, `include/canvas2d.h:2`) `#define FREEDOM_CANVAS2D_H`
+- `C2D_MAX_PIXELS` (macro, `include/canvas2d.h:22`) `#define C2D_MAX_PIXELS`
+- `C2D_MAX_SIDE` (macro, `include/canvas2d.h:23`) `#define C2D_MAX_SIDE`
+- `C2D_MAX_STATE` (macro, `include/canvas2d.h:24`) `#define C2D_MAX_STATE`
+- `C2D_MAX_DASH` (macro, `include/canvas2d.h:25`) `#define C2D_MAX_DASH`
+- `C2D_MAX_STOPS` (macro, `include/canvas2d.h:26`) `#define C2D_MAX_STOPS`
+- `C2D_MAX_SCALE` (macro, `include/canvas2d.h:28`) `#define C2D_MAX_SCALE`
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 142
+- Internal resolved imports (EXTRACTED): 143
 - Cross-boundary resolved imports (EXTRACTED): 64
 
 ## Connections
@@ -100,31 +100,33 @@ This community groups 81 file(s) rooted at `src` with dominant language c (cohes
 - [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_ext_api.c imports include/css.h.
 - [EXTRACTED] depends_on community 6 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_grid_tracks.c imports include/css.h.
 - [EXTRACTED] depends_on community 1 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_table_layout.c imports include/pres_hints.h.
-- [EXTRACTED] depends_on community 9 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
+- [EXTRACTED] depends_on community 10 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
 
 ## Risks
 
 - [taint medium] `include/tab.h` -> `include/css.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/css_counter.h` via `input` (3 hops)
 - [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
 - [taint medium] `include/tab.h` -> `include/css_color.h` via `input` (3 hops)
-- [taint medium] `include/tab.h` -> `include/css_counter.h` via `input` (3 hops)
 - [layer strict] `tests/test_css.c` (testing) -> `include/flex_layout.h` (presentation)
 
 ## Open Questions
 
-- Why do 53 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
+- Why do 54 file(s) lack file-level docs (e.g. `fuzz/fuzz_canvas2d.c`)? What purpose do they serve?
 - What would break if the most connected file in src: css_internal changed?
 - Should src: css_internal be split, given cohesion 0.69?
 
 ## Sources
 
 - `fuzz/fuzz_border_collapse.c`
+- `fuzz/fuzz_canvas2d.c`
 - `fuzz/fuzz_css.c`
 - `fuzz/fuzz_css_counter.c`
 - `fuzz/fuzz_css_nest.c`
 - `fuzz/fuzz_text_case.c`
 - `gui/bui_valign.c`
 - `include/border_collapse.h`
+- `include/canvas2d.h`
 - `include/compositor.h`
 - `include/css.h`
 - `include/css_atrule.h`
@@ -136,6 +138,4 @@ This community groups 81 file(s) rooted at `src` with dominant language c (cohes
 - `include/css_gradient.h`
 - `include/css_index.h`
 - `include/css_length.h`
-- `include/css_mask.h`
-- `include/css_mq.h`
-- *... and 61 more*
+- *... and 62 more*

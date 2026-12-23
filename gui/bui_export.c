@@ -90,10 +90,10 @@ static long write_doc_pdf(browser_window *w, const char *path) {
                 /* paint_box_decoration adds bx->top to oy, so oy maps the box's layout
                  * top to the same page line as its first enclosed row. */
                 double box_oy = PDF_MARGIN + yof[k] - L.rows[k].top;
-                double alpha;
-                if (!flow_group_open(cr, w, bx->block_id, -1, &alpha)) continue;
+                flow_fade fade;
+                if (!flow_group_open(cr, w, bx->block_id, -1, &fade)) continue;
                 paint_box_decoration_grouped(cr, w, bx, PDF_MARGIN, box_oy);
-                flow_group_close(cr, alpha);
+                flow_group_close(cr, w, &fade);
             }
             /* Note: overflow:hidden clipping is NOT applied to the PDF export in v1
              * because PDF pagination uses per-page Y offsets (yof[i]) and per-box
@@ -102,11 +102,13 @@ static long write_doc_pdf(browser_window *w, const char *path) {
              * and PNG (write_doc_png) paths DO honour overflow:hidden. */
             for (int pass = ROW_PAINT_BAND; pass <= ROW_PAINT_CONTENT; ++pass)
                 for (size_t i = 0; i < L.nrow; ++i) {
-                    if ((size_t)pageof[i] != p
-                        || flow_row_transparent(w, row_owner_block_id(&L, &L.rows[i]), -1)) continue;
+                    flow_fade fade;
+                    if ((size_t)pageof[i] != p || !flow_row_open(cr, w, &L.rows[i],
+                            row_owner_block_id(&L, &L.rows[i]), -1, PDF_MARGIN + yof[i], &fade)) continue;
                     paint_content_row_ex(cr, w, &L, &L.rows[i], PDF_MARGIN,
                                          PDF_MARGIN + yof[i], content_w, PDF_PAGE_W,
                                          pass);
+                    flow_row_close(cr, w, &fade);
                 }
             /* Stage 2: non-negative z-index PAINTS ABOVE in-flow content
              * (App E layers ZERO_Z/POS_Z). Reuses paint_positioned_one
@@ -197,24 +199,26 @@ static void paint_png_inflow(const png_flow_ctx *c, int only_root) {
     browser_window *w = c->w;
     rc_layout *L = c->L;
     char *row_done = (L->nrow > 0) ? (char *)calloc(L->nrow, 1) : NULL;
+    flow_fade whole;
+    if (!flow_root_open(cr, w, only_root, &whole)) { free(row_done); return; }
     for (size_t bi = 0; bi < L->nbox; ++bi) {
         if (!defer_wants(L, L->boxes[bi].block_id, only_root)) continue;
-        double alpha;
-        if (!flow_group_open(cr, w, L->boxes[bi].block_id, -1, &alpha)) continue;
+        flow_fade fade;
+        if (!flow_group_open(cr, w, L->boxes[bi].block_id, -1, &fade)) continue;
         paint_box_and_direct_rows(cr, w, L, &L->boxes[bi], c->left, c->margin,
                                   c->content_w, c->page_w, c->no_cull_top, c->no_cull_h,
                                   -1, row_done);
         {
             const pv_box_def *sd = (L->boxes[bi].block_id >= 0)
                 ? rd_box_at(w->doc, (size_t)L->boxes[bi].block_id) : NULL;
-            double own;
-            if (sd != NULL && box_forms_stacking_context(sd) && flow_group_open_self(cr, sd, w, &own)) {
+            flow_fade own;
+            if (sd != NULL && box_forms_stacking_context(sd) && flow_group_open_self(cr, w, L->boxes[bi].block_id, &own)) {
                 paint_owned_negz(cr, w, L, c->left, c->margin, c->no_cull_top, c->no_cull_h,
                                  c->page_w, L->boxes[bi].block_id);
-                flow_group_close(cr, own);
+                flow_group_close(cr, w, &own);
             }
         }
-        flow_group_close(cr, alpha);
+        flow_group_close(cr, w, &fade);
     }
     for (int pass = ROW_PAINT_BAND; pass <= ROW_PAINT_CONTENT; ++pass) {
         int ov_stack[OV_MAX_DEPTH] = {0};
@@ -223,19 +227,24 @@ static void paint_png_inflow(const png_flow_ctx *c, int only_root) {
             if (row_done != NULL && row_done[i]) continue;
             const rc_row *r = &L->rows[i];
             int row_bid = row_owner_block_id(L, r);
-            if (!defer_wants(L, row_bid, only_root) || flow_row_transparent(w, row_bid, -1)) continue;
+            if (!defer_wants(L, row_bid, only_root)) continue;
             /* (origin, left): the row paints at y = c->margin + top, x = c->left. */
             cairo_matrix_t around;
             if (flow_matrix(w, L, row_bid, -1, c->left, c->margin, &around) == FLOW_NOT_RENDERED) continue;
             ov_reconcile(cr, ov_stack, &ov_depth, w, row_bid, -1, L, c->margin, c->left);
             cairo_save(cr);
             cairo_transform(cr, &around);
-            paint_content_row_ex(cr, w, L, r, c->left,
-                                 c->margin + r->top, c->content_w, c->page_w, pass);
+            flow_fade fade;
+            if (flow_row_open(cr, w, r, row_bid, -1, c->margin + r->top, &fade)) {
+                paint_content_row_ex(cr, w, L, r, c->left,
+                                     c->margin + r->top, c->content_w, c->page_w, pass);
+                flow_row_close(cr, w, &fade);
+            }
             cairo_restore(cr);
         }
         while (ov_depth > 0) { cairo_restore(cr); ov_depth--; }
     }
+    flow_group_close(cr, w, &whole);
     free(row_done);
 }
 

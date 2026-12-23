@@ -1,5 +1,222 @@
-# API (page 15 of 25)
+# API (page 15 of 26)
 Previous: [API_p14.md](API_p14.md)
+
+## src/css_internal.h
+Depends on: `include/css.h`, `include/css_atrule.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_gradient.h`, `include/css_index.h`, `include/css_length.h`, `include/css_mask.h`, `include/css_mq.h`, `include/css_nest.h`, `include/css_select.h`, `include/css_text.h`, `include/css_values.h`, `include/css_vars.h`, `include/flex_layout.h`, `include/interp.h`, `include/webfont.h`
+Imported by: `src/css.c`, `src/css_cascade.c`, `src/css_dispatch.c`, `src/css_expand.c`, `src/css_expand_fx.c`, `src/css_number.c`, `src/css_rebase.c`, `src/css_transform.c`
+- `emit` (function) `src/css_internal.h:66` `* * It must exceed the most slots ANY single declaration can emit (the widest today * is the `background` shorthand...`
+- `var` (function) `src/css_internal.h:82` `* value holds var(), followed by the `span` declarations the page-global * resolution produced. ival indexes the...`
+- `css_decl` (function) `src/css_internal.h:96` `* text and stores the INDEX in the css_decl (int-only, see P_BG_IMAGE_URL);`
+- `through` (function) `src/css_internal.h:191` `* at the two SHARED chokepoints every property funnels through (the generic * dispatch tail, and emit_len for the...`
+- `parse_num` (function) `src/css_internal.h:284` `int parse_num(const char *s, double *out, const char **endp);`
+- `interp_color` (function) `src/css_internal.h:285` `int interp_color(const char *v);`
+- `color_ok` (function) `src/css_internal.h:286` `int color_ok(int c);`
+- `css_wide_keyword` (function) `src/css_internal.h:287` `int css_wide_keyword(const char *v);`
+- `bg_alpha_of` (function) `src/css_internal.h:288` `int bg_alpha_of(const char *v);`
+- `interp_bg` (function) `src/css_internal.h:289` `int interp_bg(const char *v);`
+- `expand_bg_image` (function) `src/css_internal.h:290` `int expand_bg_image(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap);`
+- `expand_background` (function) `src/css_internal.h:292` `int expand_background(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...`
+- `emit_len` (function) `src/css_internal.h:294` `int emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);`
+- `expand_box4` (function) `src/css_internal.h:296` `int expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap);`
+- `expand_box2` (function) `src/css_internal.h:298` `int expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int cap);`
+- `interp_len` (function) `src/css_internal.h:300` `int interp_len(const char *v, int allow_auto, int *out);`
+- `interp_lp` (function) `src/css_internal.h:301` `int interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm);`
+- `lp_can_be_nonneg` (function) `src/css_internal.h:303` `int lp_can_be_nonneg(int px_val, int pct_pm);`
+- `next_ws_token` (function) `src/css_internal.h:304` `int next_ws_token(const char **p, char *tok, size_t cap);`
+- `interp_align` (function) `src/css_internal.h:305` `int interp_align(const char *v);`
+- `interp_fontsize_ex` (function) `src/css_internal.h:306` `int interp_fontsize_ex(const char *v, int *abs_out);`
+- `anim_iters` (function) `src/css_internal.h:307` `int anim_iters(double d);`
+- `interp_lineheight` (function) `src/css_internal.h:308` `int interp_lineheight(const char *v);`
+- `interp_weight` (function) `src/css_internal.h:309` `int interp_weight(const char *v);`
+- `interp_style` (function) `src/css_internal.h:310` `int interp_style(const char *v);`
+- `interp_textdeco` (function) `src/css_internal.h:311` `int interp_textdeco(const char *v);`
+- `interp_display` (function) `src/css_internal.h:312` `int interp_display(const char *v);`
+- `interp_gap` (function) `src/css_internal.h:313` `int interp_gap(const char *v);`
+- `interp_justify` (function) `src/css_internal.h:314` `int interp_justify(const char *v);`
+- `expand_grid_template_cols` (function) `src/css_internal.h:315` `int expand_grid_template_cols(const char *val, css_decl *dst, int cap);`
+- `interp_fontfamily` (function) `src/css_internal.h:316` `int interp_fontfamily(const char *v);`
+- `interp_texttransform` (function) `src/css_internal.h:317` `int interp_texttransform(const char *v);`
+- `interp_opacity` (function) `src/css_internal.h:318` `int interp_opacity(const char *v);`
+- `expand_valign` (function) `src/css_internal.h:319` `int expand_valign(const char *val, css_decl *dst, int cap);`
+- `interp_transition_property` (function) `src/css_internal.h:320` `int interp_transition_property(const char *v);`
+- `interp_whitespace` (function) `src/css_internal.h:321` `int interp_whitespace(const char *v);`
+- `interp_tabsize` (function) `src/css_internal.h:322` `int interp_tabsize(const char *v);`
+- `interp_textdeco_style` (function) `src/css_internal.h:323` `int interp_textdeco_style(const char *v);`
+- `interp_textdeco_thickness` (function) `src/css_internal.h:324` `int interp_textdeco_thickness(const char *v);`
+- `interp_aspect_ratio` (function) `src/css_internal.h:325` `int interp_aspect_ratio(const char *v, int *num, int *den);`
+- `interp_direction` (function) `src/css_internal.h:326` `int interp_direction(const char *v);`
+- `interp_liststyle` (function) `src/css_internal.h:327` `int interp_liststyle(const char *v);`
+- `emit_spacing` (function) `src/css_internal.h:328` `int emit_spacing(css_decl *dst, int cap, int slot, const char *val);`
+- `expand_shadow` (function) `src/css_internal.h:329` `int expand_shadow(const char *val, css_decl *dst, int cap);`
+- `interp_position` (function) `src/css_internal.h:330` `int interp_position(const char *v);`
+- `interp_boxsizing` (function) `src/css_internal.h:331` `int interp_boxsizing(const char *v);`
+- `interp_float` (function) `src/css_internal.h:332` `int interp_float(const char *v);`
+- `interp_clear` (function) `src/css_internal.h:333` `int interp_clear(const char *v);`
+- `interp_visibility` (function) `src/css_internal.h:334` `int interp_visibility(const char *v);`
+- `interp_overflow` (function) `src/css_internal.h:335` `int interp_overflow(const char *v);`
+- `expand_overflow` (function) `src/css_internal.h:336` `int expand_overflow(const char *val, css_decl *dst, int cap);`
+- `interp_cursor` (function) `src/css_internal.h:337` `int interp_cursor(const char *v);`
+- `interp_text_overflow` (function) `src/css_internal.h:338` `int interp_text_overflow(const char *v);`
+- `interp_word_break` (function) `src/css_internal.h:339` `int interp_word_break(const char *v);`
+- `interp_overflow_wrap` (function) `src/css_internal.h:340` `int interp_overflow_wrap(const char *v);`
+- `interp_border_collapse` (function) `src/css_internal.h:341` `int interp_border_collapse(const char *v);`
+- `interp_border_spacing` (function) `src/css_internal.h:342` `int interp_border_spacing(const char *v);`
+- `interp_empty_cells` (function) `src/css_internal.h:343` `int interp_empty_cells(const char *v);`
+- `interp_caption_side` (function) `src/css_internal.h:344` `int interp_caption_side(const char *v);`
+- `interp_table_layout` (function) `src/css_internal.h:345` `int interp_table_layout(const char *v);`
+- `interp_font_variant` (function) `src/css_internal.h:346` `int interp_font_variant(const char *v);`
+- `interp_hyphens` (function) `src/css_internal.h:347` `int interp_hyphens(const char *v);`
+- `interp_user_select` (function) `src/css_internal.h:348` `int interp_user_select(const char *v);`
+- `interp_caret_color` (function) `src/css_internal.h:349` `int interp_caret_color(const char *v);`
+- `interp_appearance` (function) `src/css_internal.h:350` `int interp_appearance(const char *v);`
+- `interp_pointer_events` (function) `src/css_internal.h:351` `int interp_pointer_events(const char *v);`
+- `interp_bg_repeat2` (function) `src/css_internal.h:352` `int interp_bg_repeat2(const char *v);`
+- `expand_background_layer` (function) `src/css_internal.h:353` `int expand_background_layer(const char *val, css_decl *dst, int cap);`
+- `expand_mask_geometry` (function) `src/css_internal.h:354` `int expand_mask_geometry(const char *prop, const char *val, css_decl *dst, int cap);`
+- `emit_mask_image` (function) `src/css_internal.h:355` `int emit_mask_image(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t...`
+- `interp_bg_size` (function) `src/css_internal.h:357` `int interp_bg_size(const char *v);`
+- `interp_bg_clip` (function) `src/css_internal.h:358` `int interp_bg_clip(const char *v);`
+- `interp_bg_origin` (function) `src/css_internal.h:359` `int interp_bg_origin(const char *v);`
+- `interp_bg_attachment` (function) `src/css_internal.h:360` `int interp_bg_attachment(const char *v);`
+- `interp_isolation` (function) `src/css_internal.h:361` `int interp_isolation(const char *v);`
+- `interp_contain` (function) `src/css_internal.h:362` `int interp_contain(const char *v);`
+- `interp_content_visibility` (function) `src/css_internal.h:363` `int interp_content_visibility(const char *v);`
+- `interp_image_rendering` (function) `src/css_internal.h:364` `int interp_image_rendering(const char *v);`
+- `interp_accent_color` (function) `src/css_internal.h:365` `int interp_accent_color(const char *v);`
+- `interp_print_color_adjust` (function) `src/css_internal.h:366` `int interp_print_color_adjust(const char *v);`
+- `interp_forced_color_adjust` (function) `src/css_internal.h:367` `int interp_forced_color_adjust(const char *v);`
+- `interp_mix_blend_mode` (function) `src/css_internal.h:368` `int interp_mix_blend_mode(const char *v);`
+- `interp_object_pos` (function) `src/css_internal.h:369` `int interp_object_pos(const char *v);`
+- `interp_object_fit` (function) `src/css_internal.h:370` `int interp_object_fit(const char *v);`
+- `interp_list_style_pos` (function) `src/css_internal.h:371` `int interp_list_style_pos(const char *v);`
+- `interp_font_kerning` (function) `src/css_internal.h:372` `int interp_font_kerning(const char *v);`
+- `interp_text_rendering` (function) `src/css_internal.h:373` `int interp_text_rendering(const char *v);`
+- `interp_font_stretch` (function) `src/css_internal.h:374` `int interp_font_stretch(const char *v);`
+- `interp_resize` (function) `src/css_internal.h:375` `int interp_resize(const char *v);`
+- `interp_scroll_behavior` (function) `src/css_internal.h:376` `int interp_scroll_behavior(const char *v);`
+- `interp_touch_action` (function) `src/css_internal.h:377` `int interp_touch_action(const char *v);`
+- `interp_overscroll_behavior` (function) `src/css_internal.h:378` `int interp_overscroll_behavior(const char *v);`
+- `interp_backface_visibility` (function) `src/css_internal.h:379` `int interp_backface_visibility(const char *v);`
+- `interp_int` (function) `src/css_internal.h:380` `int interp_int(const char *v, int *out);`
+- `interp_border_style` (function) `src/css_internal.h:381` `int interp_border_style(const char *v);`
+- `interp_bwidth1` (function) `src/css_internal.h:382` `int interp_bwidth1(const char *v);`
+- `interp_time_ms` (function) `src/css_internal.h:383` `int interp_time_ms(const char *v);`
+- `expand_border_radius` (function) `src/css_internal.h:384` `int expand_border_radius(const char *val, css_decl *dst, int cap);`
+- `emit_radius_corner` (function) `src/css_internal.h:385` `int emit_radius_corner(css_decl *dst, int cap, int slot, const char *val);`
+- `interp_bw_tok` (function) `src/css_internal.h:386` `int interp_bw_tok(const char *t, int *o);`
+- `interp_bs_tok` (function) `src/css_internal.h:387` `int interp_bs_tok(const char *t, int *o);`
+- `interp_border_color` (function) `src/css_internal.h:388` `int interp_border_color(const char *v);`
+- `interp_bc_tok` (function) `src/css_internal.h:389` `int interp_bc_tok(const char *t, int *o);`
+- `expand_quad` (function) `src/css_internal.h:390` `int expand_quad(const char *val, int slot_top, tok_interp f, css_decl *dst, int cap);`
+- `expand_border_shorthand` (function) `src/css_internal.h:391` `int expand_border_shorthand(const char *val, int mask, css_decl *dst, int cap);`
+- `interp_outline_style` (function) `src/css_internal.h:392` `int interp_outline_style(const char *v);`
+- `expand_outline` (function) `src/css_internal.h:393` `int expand_outline(const char *val, css_decl *dst, int cap);`
+- `interp_column_count` (function) `src/css_internal.h:394` `int interp_column_count(const char *v);`
+- `interp_column_width` (function) `src/css_internal.h:395` `int interp_column_width(const char *v);`
+- `expand_columns` (function) `src/css_internal.h:396` `int expand_columns(const char *val, css_decl *dst, int cap);`
+- `expand_flex_flow` (function) `src/css_internal.h:397` `int expand_flex_flow(const char *val, css_decl *dst, int cap);`
+- `expand_column_rule` (function) `src/css_internal.h:398` `int expand_column_rule(const char *val, css_decl *dst, int cap);`
+- `first_comma_item` (function) `src/css_internal.h:399` `void first_comma_item(const char *val, char *buf, size_t cap);`
+- `anim_easing_iv` (function) `src/css_internal.h:400` `int anim_easing_iv(const char *tok);`
+- `expand_animation` (function) `src/css_internal.h:401` `int expand_animation(const char *val, css_decl *dst, int cap);`
+- `expand_transition` (function) `src/css_internal.h:402` `int expand_transition(const char *val, css_decl *dst, int cap);`
+- `expand_filter` (function) `src/css_internal.h:403` `int expand_filter(const char *val, css_decl *dst, int cap);`
+- `expand_backdrop_filter` (function) `src/css_internal.h:404` `int expand_backdrop_filter(const char *val, css_decl *dst, int cap);`
+- `expand_bg_position` (function) `src/css_internal.h:405` `int expand_bg_position(const char *val, css_decl *dst, int cap);`
+- `expand_bg_size` (function) `src/css_internal.h:406` `int expand_bg_size(const char *val, css_decl *dst, int cap);`
+- `expand_counter_decls` (function) `src/css_internal.h:407` `int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX]...`
+- `expand_content` (function) `src/css_internal.h:410` `int expand_content(const char *decl, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...`
+- `expand_grid_areas` (function) `src/css_internal.h:412` `int expand_grid_areas(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...`
+- `expand_grid_line` (function) `src/css_internal.h:415` `int expand_grid_line(const char *val, css_decl *dst, int cap, int p_start, int p_end);`
+- `expand_grid_area` (function) `src/css_internal.h:416` `int expand_grid_area(const char *val, css_decl *dst, int cap);`
+- `expand_grid_template` (function) `src/css_internal.h:417` `int expand_grid_template(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...`
+- `expand_box_shadow` (function) `src/css_internal.h:420` `int expand_box_shadow(const char *val, css_decl *dst, int cap);`
+- `interp_flex_factor` (function) `src/css_internal.h:421` `int interp_flex_factor(const char *v);`
+- `interp_flex_basis` (function) `src/css_internal.h:422` `int interp_flex_basis(const char *v, int *out);`
+- `expand_flex` (function) `src/css_internal.h:423` `int expand_flex(const char *val, css_decl *dst, int cap);`
+- `interp_align_kw` (function) `src/css_internal.h:424` `int interp_align_kw(const char *v, int allow_auto, int allow_dist);`
+- `interp_flex_direction` (function) `src/css_internal.h:425` `int interp_flex_direction(const char *v);`
+- `interp_box_orient` (function) `src/css_internal.h:426` `int interp_box_orient(const char *v);`
+- `interp_flex_pack` (function) `src/css_internal.h:427` `int interp_flex_pack(const char *v);`
+- `interp_flex_line_pack` (function) `src/css_internal.h:428` `int interp_flex_line_pack(const char *v);`
+- `interp_flex_wrap` (function) `src/css_internal.h:429` `int interp_flex_wrap(const char *v);`
+- `interp_grid_flow` (function) `src/css_internal.h:430` `int interp_grid_flow(const char *v);`
+- `copy_trim` (function) `src/css_internal.h:431` `size_t copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap);`
+- `strip_important` (function) `src/css_internal.h:432` `int strip_important(char *val);`
+- `has_double_dash` (function) `src/css_internal.h:433` `int has_double_dash(const char *p, size_t n);`
+- `selector_matches_root` (function) `src/css_internal.h:434` `int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m, const char *root_scope);`
+- `selector_is_root_scoped` (function) `src/css_internal.h:436` `int selector_is_root_scoped(const char *s, size_t a, size_t b, const char *root_scope);`
+- `expand_transform` (function) `src/css_internal.h:439` `int expand_transform(const char *val, css_decl *dst, int cap);` -- int interp_flex_direction(const char *v); int interp_box_orient(const char *v); int interp_flex_pack(const char *v)...
+- `expand_individual_transform` (function) `src/css_internal.h:440` `int expand_individual_transform(const char *prop, const char *val, css_decl *dst, int cap);`
+- `fold_individual_transforms` (function) `src/css_internal.h:441` `void fold_individual_transforms(css_style *o);`
+- `expand_transform_functions` (function) `src/css_internal.h:443` `int expand_transform_functions(const char *val, css_decl *dst, int cap);` -- int interp_flex_wrap(const char *v); int interp_grid_flow(const char *v); size_t copy_trim(const char *s, size_t a...
+- `tr_mul` (function) `src/css_internal.h:444` `void tr_mul(double out[6], const double l[6], const double r[6]);`
+- `tr_decompose` (function) `src/css_internal.h:445` `int tr_decompose(const double m[6], int *tx, int *ty, int *rot, int *sx, int *sy, int *skx);`
+- `expand_transform_origin` (function) `src/css_internal.h:446` `int expand_transform_origin(const char *val, css_decl *dst, int cap);`
+- `expand_gap` (function) `src/css_internal.h:447` `int expand_gap(const char *val, css_decl *dst, int cap);`
+- `expand_place` (function) `src/css_internal.h:448` `int expand_place(const char *prop, const char *val, css_decl *dst, int cap);`
+- `expand_clip` (function) `src/css_internal.h:449` `int expand_clip(const char *val, css_decl *dst, int cap);`
+- `expand_clip_path` (function) `src/css_internal.h:450` `int expand_clip_path(const char *val, css_decl *dst, int cap);`
+- `font_list_alias` (function) `src/css_internal.h:451` `void font_list_alias(const css_sheet *sheet, const char *ls, char *out, size_t cap);`
+- `expand_fontfamily` (function) `src/css_internal.h:452` `int expand_fontfamily(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...`
+- `expand_font` (function) `src/css_internal.h:455` `int expand_font(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t...`
+- `css_fold_numbers` (function) `src/css_internal.h:459` `int css_fold_numbers(const char *val, char *out, size_t cap);` -- int tr_decompose(const double m[6], int *tx, int *ty, int *rot, int *sx, int *sy, int *skx); int...
+- `interpret_prop` (function) `src/css_internal.h:461` `int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t...`
+- `drop_record` (function) `src/css_internal.h:465` `void drop_record(css_drop_log *log, const char *prop, const char *val, int cause);`
+- `raw_add` (function) `src/css_internal.h:466` `int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl);`
+- `interpret_decls` (function) `src/css_internal.h:467` `size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap, const cvr_scope *vs, css_sheet *rawsh...`
+- `sel_list_comma` (function) `src/css_internal.h:472` `size_t sel_list_comma(const char *s, size_t i, size_t end);`
+- `cq_holds` (function) `src/css_internal.h:473` `int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope);`
+- `collect_custom_props_scoped` (function) `src/css_internal.h:474` `void collect_custom_props_scoped(const char *s, size_t start, size_t end, const css_media *m, const char...`
+- `parse_block` (function) `src/css_internal.h:477` `void parse_block(css_sheet *sh, const char *s, size_t start, size_t end, const css_media *media, int depth...`
+- `css_media_height` (function) `src/css_internal.h:479` `int css_media_height(const css_media *m);`
+- `strip_comments` (function) `src/css_internal.h:482` `char *strip_comments(const char *text, size_t len, size_t *outlen);` -- Removes C-style block comments (never inside a string) and a leading BOM into a fresh * NUL-terminated buffer; each...
+- `len_rebase` (function) `src/css_internal.h:483` `char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen);`
+- `apply_decl` (function) `src/css_internal.h:484` `void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, const css_decl *d, int spec, int layer...`
+- `computed_font_size` (function) `src/css_internal.h:489` `double computed_font_size(const css_style *o, const css_element *el);`
+- `sheet_viewport` (function) `src/css_internal.h:495` `void sheet_viewport(const css_sheet *sheet, double *w, double *h);` -- NUL-terminated buffer; each comment becomes one space.
+
+## src/css_length.c
+Depends on: `include/css.h`, `include/css_length.h`
+- `know` (function) `src/css_length.c:7` `* this module cannot know (real font metrics, the viewport) arrives through
+ * cl_ctx rather than...`
+- `cl_unit_eq` (function) `src/css_length.c:30` `static int cl_unit_eq(const char *unit, size_t len, const char *lit)` -- ASCII case-insensitive compare of a possibly-unterminated unit slice against a lowercase literal.
+- `cl_font_size` (function) `src/css_length.c:56` `static double cl_font_size(const cl_ctx *ctx)` -- The element's font-size, falling back to the CSS initial value when the caller left it unset.
+- `cl_root_font_size` (function) `src/css_length.c:60` `static double cl_root_font_size(const cl_ctx *ctx)`
+- `cl_metric_or` (function) `src/css_length.c:67` `static double cl_metric_or(double measured, double ratio, const cl_ctx *ctx)` -- A font metric, or the fallback the spec itself names for when that metric is unavailable -- expressed as a ratio of...
+- `cl_viewport_scale` (function) `src/css_length.c:80` `static int cl_viewport_scale(const char *u, size_t len, const cl_ctx *ctx, double *per)` -- Viewport-relative units (section 6.2).
+- `cl_ctx_initial` (function) `src/css_length.c:100` `cl_ctx cl_ctx_initial(void)`
+- `cl_unit_scale` (function) `src/css_length.c:117` `cl_status cl_unit_scale(const char *unit, size_t unit_len,
+                        const cl_ctx *...`
+- `cl_is_length_unit` (function) `src/css_length.c:167` `int cl_is_length_unit(const char *unit, size_t unit_len)`
+- `cl_unit_is_font_relative` (function) `src/css_length.c:174` `int cl_unit_is_font_relative(const char *unit, size_t unit_len)`
+- `cl_em_refit` (function) `src/css_length.c:219` `double cl_em_refit(double px, double em, double from_font_size, double font_size)`
+- `cl_parse_number` (function) `src/css_length.c:233` `static int cl_parse_number(const char **pp, const char *end, double *out)` -- Parses a CSS <number> (CSS Syntax 4.3.12) without strtod -- strtod is locale-dependent, and a locale whose decimal...
+- `cl_number` (function) `src/css_length.c:292` `int cl_number(const char *s, double *out, const char **endp)`
+- `cl_resolve_core` (function) `src/css_length.c:309` `static cl_status cl_resolve_core(const char *value, const cl_ctx *ctx, cl_lp *out)` -- The shared core of cl_resolve and cl_resolve_lp: tokenize <number><unit> and resolve it into the two components of a...
+- `cl_resolve` (function) `src/css_length.c:383` `cl_status cl_resolve(const char *value, const cl_ctx *ctx, double *out_px)`
+- `cl_resolve_lp` (function) `src/css_length.c:397` `cl_status cl_resolve_lp(const char *value, const cl_ctx *ctx, cl_lp *out)`
+- `cl_lp_used` (function) `src/css_length.c:401` `double cl_lp_used(cl_lp lp, double basis)`
+- `cq_ident_ch` (function) `src/css_length.c:410` `static int cq_ident_ch(char c)`
+- `cq_unit` (function) `src/css_length.c:417` `static int cq_unit(const char *s, size_t n)` -- The cq unit spelled by s[0,n) (case-insensitive): 1 w, 2 h, 3 min, 4 max; 0 otherwise. * cqi/cqb are the...
+- `cq_format_px` (function) `src/css_length.c:431` `static size_t cq_format_px(double v, char *buf)` -- px as text without the locale (snprintf's %g would print "2,5" under a ',' locale): at * most 4 decimals, trailing...
+- `cq_scan` (function) `src/css_length.c:458` `static size_t cq_scan(const char *s, double w, double h, char *out, size_t cap, int *found)` -- char d[4]; for (int k = 3; k >= 0; --k) { d[k] = (char)('0' + fp % 10ull); fp /= 10ull; } int last = 3; while (last...
+- `cl_cq_rewrite` (function) `src/css_length.c:515` `size_t cl_cq_rewrite(const char *s, double w, double h, double fw, double fh,
+                   ...`
+- `cl_has_cq_units` (function) `src/css_length.c:524` `int cl_has_cq_units(const char *s)`
+
+## src/css_mask.c
+Depends on: `include/css_gradient.h`, `include/css_mask.h`
+- `ieq` (function) `src/css_mask.c:13` `static int ieq(const char *a, const char *b)`
+- `cm_is_mask_prop` (function) `src/css_mask.c:19` `int cm_is_mask_prop(const char *prop)`
+- `cm_encode_layer` (function) `src/css_mask.c:26` `void cm_encode_layer(const cm_layer *l, int *meta, int *alphas, int *poss)`
+- `cm_decode_layer` (function) `src/css_mask.c:47` `void cm_decode_layer(int meta, int alphas, int poss, cm_layer *out)`
+- `split` (function) `src/css_mask.c:65` `static int split(const char *s, int comma, char (*out)[CM_TOK_MAX], int max)` -- out->kind = 1; out->nst = (meta >> 4) & 0xf; if (out->nst < 2) out->nst = 2; if (out->nst > 4) out->nst = 4...
+- `composite_word` (function) `src/css_mask.c:92` `static int composite_word(const char *t, int webkit)`
+- `clip_word` (function) `src/css_mask.c:106` `static int clip_word(const char *t)`
+- `image_layer` (function) `src/css_mask.c:114` `static int image_layer(const char *tok, cm_layer *l)` -- if (ieq(t, "source-in")) return CM_COMP_INTERSECT; if (ieq(t, "xor")) return CM_COMP_EXCLUDE; } return -1; } static...
+- `emit_layers` (function) `src/css_mask.c:132` `static int emit_layers(css_decl *dst, int cap, int shorthand, const char *val)`
+- `cm_expand` (function) `src/css_mask.c:201` `int cm_expand(const char *prop, const char *val, css_decl *dst, int cap, int webkit_vocab)`
 
 ## src/css_mq.c
 Depends on: `include/css_box.h`, `include/css_length.h`, `include/css_mq.h`
@@ -101,10 +318,12 @@ Depends on: `src/css_internal.h`
 - `INH_LEN` (function) `src/css_rebase.c:481` `INH_LEN(CSS_INH_WIDTH, width, CSS_PCT_WIDTH)
     INH_LEN(CSS_INH_HEIGHT, height, CSS_PCT_HEIGHT)
 ...`
-- `page_view` (function) `src/css_rebase.c:508` `* the generated text reaches page_view (which materialises it as a synthetic * run);`
-- `css_ua_heading_em` (function) `src/css_rebase.c:1026` `double css_ua_heading_em(int level)`
-- `css_computed_font_size_for_tag` (function) `src/css_rebase.c:1031` `double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)`
-- `computed_font_size` (function) `src/css_rebase.c:1039` `double computed_font_size(const css_style *o, const css_element *el)`
+- `apply_decl` (function) `src/css_rebase.c:508` `void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
+                     ...`
+- `page_view` (function) `src/css_rebase.c:515` `* the generated text reaches page_view (which materialises it as a synthetic * run);`
+- `css_ua_heading_em` (function) `src/css_rebase.c:1043` `double css_ua_heading_em(int level)`
+- `css_computed_font_size_for_tag` (function) `src/css_rebase.c:1048` `double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)`
+- `computed_font_size` (function) `src/css_rebase.c:1056` `double computed_font_size(const css_style *o, const css_element *el)`
 
 ## src/css_select.c
 Depends on: `include/css_select.h`
@@ -161,31 +380,31 @@ Depends on: `include/css_select.h`
                        ...` -- True if one compound matches one element (no ancestor context).
 - `built` (function) `src/css_select.c:1219` `* chains the caller built (an element without parent/prev links never matches
  * through that com...`
-- `pseudo_is_local` (function) `src/css_select.c:1264` `static int pseudo_is_local(int kind)` -- case COMB_ADJACENT: return (el->prev != NULL) && complex_matches(sel, k - 1, el->prev, target_id, allow_pseudo_el...
-- `csel_needs_structure` (function) `src/css_select.c:1277` `int csel_needs_structure(const css_sel *sel)`
-- `csel_is_shadow_scoped` (function) `src/css_select.c:1300` `int csel_is_shadow_scoped(const css_sel *sel)`
-- `csel_in_shadow` (function) `src/css_select.c:1308` `int csel_in_shadow(const css_element *el)`
-- `pseudo_state` (function) `src/css_select.c:1314` `static unsigned pseudo_state(int kind)`
-- `csel_state_hit` (function) `src/css_select.c:1338` `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el)`
-- `csel_matches` (function) `src/css_select.c:1358` `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,
+- `pseudo_is_local` (function) `src/css_select.c:1265` `static int pseudo_is_local(int kind)` -- el = css_prev_element(el); return el != NULL && complex_matches(sel, k - 1, el, target_id, allow_pseudo_el, pk)...
+- `csel_needs_structure` (function) `src/css_select.c:1278` `int csel_needs_structure(const css_sel *sel)`
+- `csel_is_shadow_scoped` (function) `src/css_select.c:1301` `int csel_is_shadow_scoped(const css_sel *sel)`
+- `csel_in_shadow` (function) `src/css_select.c:1309` `int csel_in_shadow(const css_element *el)`
+- `pseudo_state` (function) `src/css_select.c:1315` `static unsigned pseudo_state(int kind)`
+- `csel_state_hit` (function) `src/css_select.c:1339` `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el)`
+- `csel_matches` (function) `src/css_select.c:1359` `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,
               ...`
-- `is_sel_ws` (function) `src/css_select.c:1368` `static int is_sel_ws(char c)`
-- `compound_end` (function) `src/css_select.c:1372` `static size_t compound_end(const char *s, size_t i, size_t b)` -- End of the compound starting at i: the first whitespace or combinator at bracket and paren * depth 0, or b.
-- `close_paren` (function) `src/css_select.c:1389` `static size_t close_paren(const char *s, size_t i, size_t b)` -- size_t esc = csel_escape_len(s, i, b); if (esc > 0) { i += esc; continue; } char c = s[i]; if (c == '[') ++br; else...
-- `trim_span` (function) `src/css_select.c:1419` `static void trim_span(const char *s, size_t *x, size_t *y)`
-- `type_len` (function) `src/css_select.c:1425` `static size_t type_len(const char *t, size_t n)` -- if (e >= y) break; i = e; while (i < y && (is_sel_ws(s[i]) || s[i] == '>' || s[i] == '+' || s[i] == '~')) ++i; q =...
-- `sb_put` (function) `src/css_select.c:1443` `static void sb_put(sel_buf *w, const char *t, size_t n)`
-- `arg_is_complex` (function) `src/css_select.c:1459` `static int arg_is_complex(const char *s, size_t x, size_t y)`
-- `find_is_site` (function) `src/css_select.c:1468` `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)` -- Finds, in the first compound of the trimmed s[a,b), an :is()/:where() with at least one * complex argument.
-- `site_spec` (function) `src/css_select.c:1532` `static int site_spec(const char *s, size_t b, const is_site *st, int depth)` -- The specificity of the original selector: everything but the pseudo, plus (for :is) its * most specific argument.
-- `text_spec` (function) `src/css_select.c:1573` `static int text_spec(const char *t, size_t n, int depth)` -- Specificity of a selector text as csel_parse sees it, or through its own :is() rewrite; * -1 when it is not a...
-- `complex_alt` (function) `src/css_select.c:1593` `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,
+- `is_sel_ws` (function) `src/css_select.c:1369` `static int is_sel_ws(char c)`
+- `compound_end` (function) `src/css_select.c:1373` `static size_t compound_end(const char *s, size_t i, size_t b)` -- End of the compound starting at i: the first whitespace or combinator at bracket and paren * depth 0, or b.
+- `close_paren` (function) `src/css_select.c:1390` `static size_t close_paren(const char *s, size_t i, size_t b)` -- size_t esc = csel_escape_len(s, i, b); if (esc > 0) { i += esc; continue; } char c = s[i]; if (c == '[') ++br; else...
+- `trim_span` (function) `src/css_select.c:1420` `static void trim_span(const char *s, size_t *x, size_t *y)`
+- `type_len` (function) `src/css_select.c:1426` `static size_t type_len(const char *t, size_t n)` -- if (e >= y) break; i = e; while (i < y && (is_sel_ws(s[i]) || s[i] == '>' || s[i] == '+' || s[i] == '~')) ++i; q =...
+- `sb_put` (function) `src/css_select.c:1444` `static void sb_put(sel_buf *w, const char *t, size_t n)`
+- `arg_is_complex` (function) `src/css_select.c:1460` `static int arg_is_complex(const char *s, size_t x, size_t y)`
+- `find_is_site` (function) `src/css_select.c:1469` `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)` -- Finds, in the first compound of the trimmed s[a,b), an :is()/:where() with at least one * complex argument.
+- `site_spec` (function) `src/css_select.c:1533` `static int site_spec(const char *s, size_t b, const is_site *st, int depth)` -- The specificity of the original selector: everything but the pseudo, plus (for :is) its * most specific argument.
+- `text_spec` (function) `src/css_select.c:1574` `static int text_spec(const char *t, size_t n, int depth)` -- Specificity of a selector text as csel_parse sees it, or through its own :is() rewrite; * -1 when it is not a...
+- `complex_alt` (function) `src/css_select.c:1594` `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,
           ...` -- } else if (depth < 3) { csel_is_alt *alts = (csel_is_alt *)malloc(CSEL_IS_MAX_ALT * sizeof *alts); if (alts != NULL)...
-- `push_alt` (function) `src/css_select.c:1619` `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,
+- `push_alt` (function) `src/css_select.c:1620` `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,
          ...`
-- `expand_is_depth` (function) `src/css_select.c:1644` `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+- `expand_is_depth` (function) `src/css_select.c:1645` `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
      ...`
-- `csel_expand_is` (function) `src/css_select.c:1724` `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+- `csel_expand_is` (function) `src/css_select.c:1725` `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
              ...`
 
 ## src/css_text.c
@@ -229,11 +448,12 @@ Depends on: `include/css.h`, `include/css_color.h`, `include/css_decl.h`, `inclu
 - `mix_color` (function) `src/css_values.c:216` `static int mix_color(const char *v, int depth)`
 - `mix_alpha` (function) `src/css_values.c:224` `static int mix_alpha(const char *v, int depth)`
 - `cv_bg_alpha_of` (function) `src/css_values.c:244` `int cv_bg_alpha_of(const char *v)`
-- `alpha_of_depth` (function) `src/css_values.c:249` `static int alpha_of_depth(const char *v, int depth)`
-- `cv_interp_bg` (function) `src/css_values.c:374` `int cv_interp_bg(const char *v)`
-- `cv_parse_color_t7` (function) `src/css_values.c:419` `int cv_parse_color_t7(const char *v)`
-- `cv_text_color` (function) `src/css_values.c:436` `int cv_text_color(const char *v)`
-- `cv_filter_scale` (function) `src/css_values.c:445` `double cv_filter_scale(int pct)`
+- `fn_close` (function) `src/css_values.c:250` `static const char *fn_close(const char *open)` -- { if (p > v && (csel_ident_ch(p[-1]))) return 0; size_t n = strlen(name); for (size_t k = 0; k < n; ++k) if...
+- `alpha_of_depth` (function) `src/css_values.c:260` `static int alpha_of_depth(const char *v, int depth)`
+- `cv_interp_bg` (function) `src/css_values.c:387` `int cv_interp_bg(const char *v)`
+- `cv_parse_color_t7` (function) `src/css_values.c:432` `int cv_parse_color_t7(const char *v)`
+- `cv_text_color` (function) `src/css_values.c:449` `int cv_text_color(const char *v)`
+- `cv_filter_scale` (function) `src/css_values.c:458` `double cv_filter_scale(int pct)`
 
 ## src/css_vars.c
 Depends on: `include/css_select.h`, `include/css_vars.h`
@@ -257,180 +477,6 @@ Depends on: `include/css_select.h`, `include/css_vars.h`
                   ...`
 - `cvr_resolve` (function) `src/css_vars.c:317` `int cvr_resolve(const char *val, char *out, size_t outcap, const cvr_scope *sc)`
 - `cvr_lookup` (function) `src/css_vars.c:326` `const char *cvr_lookup(const cvr_scope *sc, const char *name, size_t nlen)`
-
-## src/data_refs.c
-Depends on: `include/data_refs.h`
-- `is_ws` (function) `src/data_refs.c:12` `static int is_ws(char c)`
-- `lower` (function) `src/data_refs.c:13` `static int lower(char c)`
-- `is_image_url` (function) `src/data_refs.c:15` `static int is_image_url(const char *s, size_t n)`
-- `fnv` (function) `src/data_refs.c:21` `static uint64_t fnv(const char *s, size_t n, uint64_t h)`
-- `dr_is_ref` (function) `src/data_refs.c:26` `int dr_is_ref(const char *s)`
-- `dr_find` (function) `src/data_refs.c:28` `const char *dr_find(const dr_table *t, const char *ref)`
-- `dr_add` (function) `src/data_refs.c:34` `const char *dr_add(dr_table *t, const char *url, size_t len)`
-- `dr_clear` (function) `src/data_refs.c:62` `void dr_clear(dr_table *t)`
-- `hex` (function) `src/data_refs.c:69` `static int hex(char c)`
-- `escape` (function) `src/data_refs.c:76` `static size_t escape(const char *s, size_t i, size_t e, char *out, size_t *n)` -- Decodes the escape whose backslash is s[i] into out, never more bytes than it reads. * Index past it.
-- `argument` (function) `src/data_refs.c:93` `static int argument(const char *s, size_t a, size_t e, char *buf, size_t *n, size_t *end)` -- Reads the url() argument that starts at s[a]: its unescaped content into buf (room for e - a) and * the index past...
-- `ident_ch` (function) `src/data_refs.c:114` `static int ident_ch(char c)`
-- `skip_token` (function) `src/data_refs.c:120` `static size_t skip_token(const char *s, size_t i, size_t e)` -- } if (q != '\0') ++j; while (j < e && is_ws(s[j])) ++j; if (j >= e || s[j] != ')') return -1; end = j + 1; return 0...
-- `url_open` (function) `src/data_refs.c:134` `static size_t url_open(const char *s, size_t i, size_t e)` -- static size_t skip_token(const char *s, size_t i, size_t e) { if (s[i] == '/' && i + 1 < e && s[i + 1] == '*') { for...
-- `may_hold` (function) `src/data_refs.c:141` `static int may_hold(const char *s, size_t n)` -- if (s[j] == '\\') { ++j; continue; } if (s[j] == s[i] || s[j] == '\n' || s[j] == '\r' || s[j] == '\f') return j + 1...
-- `dr_lift` (function) `src/data_refs.c:147` `char *dr_lift(dr_table *t, const char *css, size_t len, size_t *outlen)`
-- `dr_expand` (function) `src/data_refs.c:181` `int dr_expand(const dr_table *t, const char *text, char *out, size_t cap)`
-
-## src/data_url.c
-Depends on: `include/data_url.h`
-- `lower` (function) `src/data_url.c:16` `static int lower(char c)`
-- `ci_starts_with` (function) `src/data_url.c:20` `static int ci_starts_with(const char *s, const char *prefix)`
-- `du_is_data_url` (function) `src/data_url.c:28` `int du_is_data_url(const char *url)`
-- `du_base64_payload` (function) `src/data_url.c:32` `du_status du_base64_payload(const char *url, const char **payload, size_t *payload_len)`
-- `du_shape_ok` (function) `src/data_url.c:59` `du_status du_shape_ok(const char *url)`
-- `b64_val` (function) `src/data_url.c:70` `static int b64_val(unsigned char c)` -- 0-63 for a base64 alphabet character, -1 otherwise.
-- `du_base64_decode` (function) `src/data_url.c:79` `du_status du_base64_decode(const char *b64, size_t b64_len, uint8_t **out, size_t *out_len)`
-- `hexval` (function) `src/data_url.c:117` `static int hexval(char c)`
-- `ascii_ws` (function) `src/data_url.c:124` `static int ascii_ws(char c)`
-- `ends_ci` (function) `src/data_url.c:129` `static int ends_ci(const char *s, size_t n, const char *suf)` -- } static int hexval(char c) { if (c >= '0' && c <= '9') return c - '0'; if (c >= 'a' && c <= 'f') return c - 'a' +...
-- `du_decode` (function) `src/data_url.c:140` `du_status du_decode(const char *url, char *mime, size_t mime_cap, uint8_t **out, size_t *out_len)`
-
-## src/disk_store.c
-Depends on: `include/disk_store.h`, `include/local_store.h`, `include/util.h`
-- `fsync_dir` (function) `src/disk_store.c:32` `static void fsync_dir(const char *path)` -- Best-effort fsync of the directory holding path, for crash durability of the * rename.
-- `map_ls` (function) `src/disk_store.c:50` `static ds_status map_ls(ls_status s)`
-- `ds_write` (function) `src/disk_store.c:66` `ds_status ds_write(const char *path, const uint8_t key[LS_KEY_LEN], ls_aead aead,
-               ...`
-- `ds_read` (function) `src/disk_store.c:103` `ds_status ds_read(const char *path, const uint8_t key[LS_KEY_LEN],
-                  uint8_t **ou...`
-- `ds_free` (function) `src/disk_store.c:136` `void ds_free(uint8_t *buf, size_t len)`
-
-## src/dnr.c
-Depends on: `include/dnr.h`, `include/dnr_regex.h`, `include/header_ops.h`, `include/json_lite.h`, `include/request_policy.h`
-- `act_rank` (function) `src/dnr.c:20` `static int act_rank(int a)`
-- `dnr_type_from_name` (function) `src/dnr.c:67` `int dnr_type_from_name(const char *name)`
-- `method_bit` (function) `src/dnr.c:73` `static unsigned method_bit(const char *m)`
-- `grow` (function) `src/dnr.c:84` `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)`
-- `arena_put` (function) `src/dnr.c:97` `static size_t arena_put(dnr_engine *e, const char *s, size_t len, int lower)`
-- `dnr_new` (function) `src/dnr.c:110` `dnr_engine *dnr_new(void)`
-- `dnr_rule_count` (function) `src/dnr.c:112` `size_t dnr_rule_count(const dnr_engine *e)`
-- `hindex_free` (function) `src/dnr.c:114` `static void hindex_free(hindex *x)`
-- `dnr_free` (function) `src/dnr.c:116` `void dnr_free(dnr_engine *e)`
-- `ascii_printable` (function) `src/dnr.c:132` `static int ascii_printable(const char *s, size_t n)`
-- `str_cmp` (function) `src/dnr.c:137` `static int str_cmp(const void *a, const void *b)`
-- `parse_domains` (function) `src/dnr.c:140` `static int parse_domains(dnr_engine *e, const jsl_doc *d, int obj, const char *key, dlist *out, i...` -- free(e->rx); free(e); } /* --- parsing --- static int ascii_printable(const char *s, size_t n) { for (size_t i = 0...
-- `parse_types` (function) `src/dnr.c:179` `static int parse_types(const jsl_doc *d, int obj, const char *key, uint32_t *mask, int *present)`
-- `parse_methods` (function) `src/dnr.c:199` `static int parse_methods(const jsl_doc *d, int obj, const char *key, uint32_t *mask)`
-- `int_field` (function) `src/dnr.c:218` `static int int_field(const jsl_doc *d, int obj, const char *key, int dflt, int *out)`
-- `parse_header_ops` (function) `src/dnr.c:230` `static int parse_header_ops(dnr_engine *e, const jsl_doc *d, int action, const char *key, ho_side...` -- The operations of one side of a modifyHeaders action.
-- `parse_rule` (function) `src/dnr.c:252` `static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r)` -- size_t nl = 0, vl = 0; const char *op = jsl_get_str(d, c, "operation"), *name = jsl_str(d, jsl_get(d, c, "header")...
-- `dnr_add_rules` (function) `src/dnr.c:347` `long dnr_add_rules(dnr_engine *e, int ext, const char *json, size_t len)`
-- `fnv` (function) `src/dnr.c:373` `static uint64_t fnv(const char *s, size_t n)`
-- `is_tok` (function) `src/dnr.c:379` `static int is_tok(char c)`
-- `hput` (function) `src/dnr.c:381` `static int hput(hindex *x, uint64_t h, uint32_t rule_i)`
-- `hkey_cmp` (function) `src/dnr.c:389` `static int hkey_cmp(const void *a, const void *b)`
-- `hlower` (function) `src/dnr.c:395` `static size_t hlower(const hindex *x, uint64_t h)`
-- `best_token` (function) `src/dnr.c:405` `static int best_token(const rule *r, const char *body, size_t *ts, size_t *tl)` -- if (x->h != y->h) return x->h < y->h ? -1 : 1; return (x->rule > y->rule) - (x->rule < y->rule); } static size_t...
-- `dnr_finish` (function) `src/dnr.c:421` `int dnr_finish(dnr_engine *e)`
-- `is_sep` (function) `src/dnr.c:459` `static int is_sep(unsigned char c)`
-- `fold` (function) `src/dnr.c:464` `static unsigned char fold(unsigned char c, int cs)`
-- `glob_at` (function) `src/dnr.c:468` `static int glob_at(const char *body, size_t m, const char *u, size_t s0, size_t n, int lead, int ...` -- Wildcard match of body (`*`, `^`, literals) against u[s0..n): single-star backtracking, * O(n*m) at worst. lead: an...
-- `host_range` (function) `src/dnr.c:487` `static int host_range(const char *u, size_t n, size_t *hs, size_t *he)` -- if (trail || s == n) return 1; } else { unsigned char c = (unsigned char)body[p]; if (c == '*') { sp = ++p; ss = s...
-- `filter_match` (function) `src/dnr.c:507` `static int filter_match(const char *body, int left, int domain, int right, int cs, const char *u)`
-- `dnr_url_filter_match` (function) `src/dnr.c:521` `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url)`
-- `list_has` (function) `src/dnr.c:551` `static int list_has(const dnr_engine *e, const dlist *l, const char *host)`
-- `rule_matches` (function) `src/dnr.c:568` `static int rule_matches(const dnr_engine *e, const rule *r, const ctx *c)`
-- `consider` (function) `src/dnr.c:587` `static void consider(best *b, const rule *r)`
-- `eval_rule` (function) `src/dnr.c:598` `static void eval_rule(const dnr_engine *e, uint32_t i, const ctx *c, best *per_ext, int only_allo...` -- Ties go to the earliest rule: the indexed and the brute-force passes visit rules in * different orders and must give...
-- `lookup` (function) `src/dnr.c:611` `static void lookup(const dnr_engine *e, const hindex *x, uint64_t h, const ctx *c, best *pe, int ...`
-- `host_suffixes` (function) `src/dnr.c:615` `static void host_suffixes(const dnr_engine *e, const hindex *x, const char *host, const ctx *c, b...`
-- `collect` (function) `src/dnr.c:624` `static void collect(const dnr_engine *e, const ctx *c, best *pe, int oaa, int slow)`
-- `host_of` (function) `src/dnr.c:648` `static int host_of(const char *url, char *out)`
-- `ctx_init` (function) `src/dnr.c:656` `static int ctx_init(ctx *c, const char *url, const char *init, dnr_type type, const char *method)`
-- `decide` (function) `src/dnr.c:672` `static dnr_result decide(const dnr_engine *e, const dnr_request *req, int slow)`
-- `dnr_decide` (function) `src/dnr.c:724` `dnr_result dnr_decide(const dnr_engine *e, const dnr_request *req)`
-- `dnr_decide_slow` (function) `src/dnr.c:726` `dnr_result dnr_decide_slow(const dnr_engine *e, const dnr_request *req)`
-- `dnr_redirect_paths` (function) `src/dnr.c:728` `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap)`
-- `mod_cmp` (function) `src/dnr.c:742` `static int mod_cmp(const void *a, const void *b)`
-- `header_ops` (function) `src/dnr.c:749` `static size_t header_ops(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok...`
-- `dnr_header_ops` (function) `src/dnr.c:788` `size_t dnr_header_ops(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, v...`
-- `dnr_header_ops_slow` (function) `src/dnr.c:793` `size_t dnr_header_ops_slow(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ...`
-
-## src/dnr_redirect.c
-Depends on: `include/dnr_redirect.h`
-- `put` (function) `src/dnr_redirect.c:13` `static void put(obuf *o, const char *s, size_t n)`
-- `putch` (function) `src/dnr_redirect.c:20` `static void putch(obuf *o, char c)`
-- `put_pct` (function) `src/dnr_redirect.c:22` `static void put_pct(obuf *o, unsigned char c)`
-- `alnum` (function) `src/dnr_redirect.c:28` `static int alnum(unsigned char c)`
-- `put_param` (function) `src/dnr_redirect.c:31` `static void put_param(obuf *o, const char *s, size_t n)` -- o->p[o->n] = '\0'; } static void putch(obuf *o, char c) { put(o, &c, 1); } static void put_pct(obuf *o, unsigned...
-- `put_piece` (function) `src/dnr_redirect.c:41` `static void put_piece(obuf *o, const char *s, size_t n, const char *ends)` -- static int alnum(unsigned char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <=...
-- `usable` (function) `src/dnr_redirect.c:50` `static int usable(const char *u)` -- else put_pct(o, c); } } /* A piece of a URL: what is not printable ASCII, and the marks of `ends`, go...
-- `str_member` (function) `src/dnr_redirect.c:61` `static int str_member(const jsl_doc *d, int obj, const char *key, const char **s, size_t *n)` -- } /* An absolute address a request may be sent to: printable, a known scheme, a host. static int usable(const char...
-- `host_ok` (function) `src/dnr_redirect.c:68` `static int host_ok(const char *s, size_t n)`
-- `port_ok` (function) `src/dnr_redirect.c:75` `static int port_ok(const char *s, size_t n)`
-- `parse_query_transform` (function) `src/dnr_redirect.c:85` `static int parse_query_transform(const jsl_doc *d, int q, obuf *o)`
-- `parse_transform` (function) `src/dnr_redirect.c:111` `static int parse_transform(const jsl_doc *d, int t, obuf *o)`
-- `drd_parse` (function) `src/dnr_redirect.c:139` `int drd_parse(const jsl_doc *d, int node, const drx *re, drd_kind *kind, char *plan, size_t cap)`
-- `span` (function) `src/dnr_redirect.c:180` `static piece span(const char *a, const char *b)`
-- `next_rec` (function) `src/dnr_redirect.c:183` `static char next_rec(const char **p, piece *v)` -- +i;                                   /* s[n] is the NUL: a trailing '\' fails below if (s[i] == '\\') continue; if...
-- `same` (function) `src/dnr_redirect.c:193` `static int same(piece a, piece b)`
-- `param_key` (function) `src/dnr_redirect.c:195` `static piece param_key(piece v)`
-- `transform_query` (function) `src/dnr_redirect.c:203` `static void transform_query(const char *plan, piece q, obuf *o)` -- p = e + 1; return k; } static int same(piece a, piece b) { return a.n == b.n && memcmp(a.s, b.s, a.n) == 0; } static...
-- `apply_transform` (function) `src/dnr_redirect.c:252` `static int apply_transform(const char *plan, const char *url, obuf *o)`
-- `apply_regex` (function) `src/dnr_redirect.c:307` `static int apply_regex(const char *plan, const drx *re, const char *url, obuf *o)`
-- `drd_apply` (function) `src/dnr_redirect.c:324` `int drd_apply(drd_kind kind, const char *plan, const drx *re, const char *url, char *out, size_t ...`
-
-## src/dnr_regex.c
-Depends on: `include/dnr_regex.h`
-- `lower` (function) `src/dnr_regex.c:52` `static int lower(int c)`
-- `is_word` (function) `src/dnr_regex.c:53` `static int is_word(int c)`
-- `new_node` (function) `src/dnr_regex.c:57` `static int new_node(parser *ps, uint8_t type)`
-- `new_class` (function) `src/dnr_regex.c:67` `static int new_class(parser *ps)`
-- `set_bit` (function) `src/dnr_regex.c:74` `static void set_bit(cls *c, int b)`
-- `has_bit` (function) `src/dnr_regex.c:75` `static int has_bit(const cls *c, int b)`
-- `perl_class` (function) `src/dnr_regex.c:78` `static int perl_class(cls *c, char e)` -- return (int)r->nn++; } static int new_class(parser *ps) { drx *r = ps->r; if (r->nc == r->ccap) { ps->err =...
-- `hexv` (function) `src/dnr_regex.c:91` `static int hexv(char c)`
-- `byte_escape` (function) `src/dnr_regex.c:98` `static int byte_escape(parser *ps)` -- else if (k == 's') { set_bit(&t, '\t'); set_bit(&t, '\n'); set_bit(&t, '\f'); set_bit(&t, '\r'); set_bit(&t, ' '); }...
-- `fold_class` (function) `src/dnr_regex.c:122` `static void fold_class(cls *c)` -- Folds a set for case-insensitive matching: the text is lowered, so a letter in either case * must be present lowered.
-- `parse_class` (function) `src/dnr_regex.c:127` `static int parse_class(parser *ps)`
-- `leaf_class` (function) `src/dnr_regex.c:165` `static int leaf_class(parser *ps, char e)`
-- `leaf_byte` (function) `src/dnr_regex.c:175` `static int leaf_byte(parser *ps, int b)`
-- `leaf_assert` (function) `src/dnr_regex.c:181` `static int leaf_assert(parser *ps, int k)`
-- `pair` (function) `src/dnr_regex.c:187` `static int pair(parser *ps, uint8_t type, int a, int b)`
-- `parse_atom` (function) `src/dnr_regex.c:195` `static int parse_atom(parser *ps, unsigned depth)`
-- `parse_count` (function) `src/dnr_regex.c:247` `static int parse_count(parser *ps, unsigned *mn, unsigned *mx)` -- {n}, {n,}, {n,m} at ps->i: 1 and the bounds, 0 when it is not a repetition (a literal '{'), * -1 on a bad count.
-- `parse_rep` (function) `src/dnr_regex.c:269` `static int parse_rep(parser *ps, unsigned depth)`
-- `parse_cat` (function) `src/dnr_regex.c:300` `static int parse_cat(parser *ps, unsigned depth)`
-- `parse_alt` (function) `src/dnr_regex.c:311` `static int parse_alt(parser *ps, unsigned depth)`
-- `top_items` (function) `src/dnr_regex.c:324` `static void top_items(const drx *r, int ni, int *out, size_t *n, size_t cap)`
-- `find_literal` (function) `src/dnr_regex.c:331` `static void find_literal(drx *r)`
-- `emit` (function) `src/dnr_regex.c:353` `static int emit(drx *r, uint8_t op, uint8_t arg, int x, int y)`
-- `gen` (function) `src/dnr_regex.c:359` `static int gen(drx *r, int ni)`
-- `drx_free` (function) `src/dnr_regex.c:412` `void drx_free(drx *r)`
-- `compile` (function) `src/dnr_regex.c:420` `static drx_status compile(const char *pat, size_t len, int case_sensitive, int save, drx **out)`
-- `drx_compile` (function) `src/dnr_regex.c:448` `drx_status drx_compile(const char *pat, size_t len, int case_sensitive, drx **out)`
-- `drx_compile_groups` (function) `src/dnr_regex.c:452` `drx_status drx_compile_groups(const char *pat, size_t len, int case_sensitive, drx **out)`
-- `drx_groups` (function) `src/dnr_regex.c:456` `int drx_groups(const drx *r)`
-- `assert_holds` (function) `src/dnr_regex.c:460` `static int assert_holds(int k, const unsigned char *t, size_t len, size_t pos)`
-- `add` (function) `src/dnr_regex.c:481` `static int add(vm *v, int *l, size_t *ln, int pc, size_t pos, uint32_t g)` -- Follows the epsilon closure of pc at text position pos (visit generation g) into list l. * 1 when MATCH is reached.
-- `has_run` (function) `src/dnr_regex.c:502` `static int has_run(const drx *r, const char *lit, size_t ln, const unsigned char *t, size_t len)` -- const instr *in = &v->r->prog[p]; switch (in->op) { case I_MATCH: return 1; case I_JMP: v->stack[sp++] = in->x...
-- `has_literal` (function) `src/dnr_regex.c:511` `static int has_literal(const drx *r, const unsigned char *t, size_t len)`
-- `drx_search` (function) `src/dnr_regex.c:519` `int drx_search(const drx *r, const char *text, size_t len)`
-- `push` (function) `src/dnr_regex.c:567` `static int push(walk *w, int pc, size_t pos)`
-- `walk_from` (function) `src/dnr_regex.c:580` `static int walk_from(const drx *r, const unsigned char *t, size_t len, size_t start, unsigned cha...`
-- `drx_match` (function) `src/dnr_regex.c:614` `int drx_match(const drx *r, const char *text, size_t len, size_t cap[DRX_CAPS])`
-- `bt_node` (function) `src/dnr_regex.c:637` `static int bt_node(bt *b, int ni, size_t pos, const kont *k)`
-- `bt_rep` (function) `src/dnr_regex.c:662` `static int bt_rep(bt *b, const node *x, int ni, int count, size_t pos, const kont *next)` -- } case N_ASSERT: return assert_holds(x->c, b->t, b->len, pos) ? bt_cont(b, pos, k) : 0; case N_CAT: { kont nk = {...
-- `bt_cont` (function) `src/dnr_regex.c:671` `static int bt_cont(bt *b, size_t pos, const kont *k)`
-- `drx_search_slow` (function) `src/dnr_regex.c:681` `int drx_search_slow(const drx *r, const char *text, size_t len, size_t *at)`
-
-## src/doc_title.c
-Depends on: `include/doc_title.h`
-- `is_ascii_space` (function) `src/doc_title.c:19` `static int is_ascii_space(unsigned c)`
-- `is_bidi_control` (function) `src/doc_title.c:23` `static int is_bidi_control(uint32_t cp)`
-- `lower` (function) `src/doc_title.c:28` `static unsigned lower(unsigned c)`
-- `utf8_next` (function) `src/doc_title.c:62` `static size_t utf8_next(const unsigned char *s, size_t n, uint32_t *cp)` -- } else { b[0] = (unsigned char)(0xF0u | (cp >> 18)); b[1] = (unsigned char)(0x80u | ((cp >> 12) & 0x3Fu)); b[2] =...
-- `char_ref` (function) `src/doc_title.c:83` `static size_t char_ref(const unsigned char *s, size_t n, uint32_t *cp)` -- A character reference at s[0] == '&'.
-- `at_end_tag` (function) `src/doc_title.c:116` `static int at_end_tag(const unsigned char *s, size_t i, size_t n, const char *name)` -- } if (i == d0) return 0; if (i < n && s[i] == ';') ++i; cp = v; return i; } for (size_t k = 0; k < sizeof named /...
-- `find_end_tag` (function) `src/doc_title.c:125` `static size_t find_end_tag(const unsigned char *s, size_t i, size_t n, const char *name)`
-- `dt_scan` (function) `src/doc_title.c:131` `int dt_scan(const char *html, size_t len, char *out, size_t cap)`
 
 
 Next: [API_p16.md](API_p16.md)

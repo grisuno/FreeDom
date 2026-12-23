@@ -19,16 +19,15 @@
   `CCH_CHAIN_MAX` (32; combinadores descendiente/hijo), **atributos** por nivel
   (para `[attr]`; nombre en minúsculas, buffers acotados), **posición entre
   hermanos** `nth`/`nsib` por **cada** nodo de la cadena (caminata acotada a
-  `CCH_NTH_MAX` (1024); más allá lee 0 = desconocido) y la cadena de **hermanos
-  previos del sujeto** acotada a `CCH_SIB_MAX` (16; para `+`/`~` y sus pseudo-
-  clases), cada hermano compartiendo el padre del sujeto y derivando su posición
-  de la del sujeto.
+  `CCH_NTH_MAX` (1024); más allá lee 0 = desconocido) y los **hermanos previos** del
+  sujeto **y de cada ancestro**, hasta `CCH_SIB_MAX` (64) por elemento resuelto (`+`/`~`).
 - **Dado** cualquier tope excedido (token largo, cadena profunda, hermano lejano,
   posición más allá del cap) — **entonces** ese dato queda ausente/desconocido y
   el selector correspondiente **no matchea** (fail closed, jamás un falso
   positivo).
-- **Dado** un `+`/`~` en un compuesto no-sujeto (`h1 + div p`) — **entonces** no
-  matchea en v1 (los ancestros no llevan `prev`); documentado en `spec/css.md`.
+- **Dado** un `+`/`~` en un compuesto no-sujeto (`.a:checked + .panel p`) — **entonces** matchea como
+  sobre el sujeto. Los hermanos se cargan **bajo demanda** (`css_element.load_prev`,
+  `css_prev_element`): una hoja sin `+`/`~` no paga nada.
 
 ## Garantías de seguridad
 
@@ -41,7 +40,7 @@
 ## Fuera de alcance
 
 Cachear posiciones de hermanos entre elementos (coste acotado ya; optimización,
-no contrato), `prev` en ancestros, y cualquier semántica de selector (vive en
+no contrato) y cualquier semántica de selector (vive en
 `spec/css.md` / `spec/css_select.md`).
 
 ## Camino persistente (`cch_path`, tanda 78)

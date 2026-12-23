@@ -1,12 +1,12 @@
 # `src/web_request.c`
 
-> Source: [src/web_request.c:1](../../src/web_request.c#L1) | language `c` | coverage 42.9% | [API index](../index.md)
+> Source: [src/web_request.c:1](../../src/web_request.c#L1) | language `c` | coverage 40.0% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`wr_list`](#wr_list), [`wr_listener`](#wr_listener), [`wr_ext`](#wr_ext), [`wr_state`](#wr_state), [`out`](#out), [`hdr`](#hdr)
-- **Type Aliases:** [`id`](#id), [`perm_block`](#perm_block)
-- **Functions:** [`wr_type_name`](#wr_type_name), [`wr_new`](#wr_new), [`wr_ext_gone`](#wr_ext_gone), [`wr_free`](#wr_free), [`wr_set_ext`](#wr_set_ext), [`wr_may_block`](#wr_may_block), [`wr_message`](#wr_message), [`wr_question`](#wr_question), [`wr_answer_id`](#wr_answer_id), [`wr_answer`](#wr_answer), [`wr_answer_headers`](#wr_answer_headers)
+- **Structs:** [`wr_list`](#wr_list), [`wr_listener`](#wr_listener), [`wr_ext`](#wr_ext), [`wr_filter`](#wr_filter), [`wr_state`](#wr_state), [`out`](#out), [`hdr`](#hdr)
+- **Type Aliases:** [`id`](#id), [`perm_block`](#perm_block), [`id`](#id)
+- **Functions:** [`wr_type_name`](#wr_type_name), [`wr_new`](#wr_new), [`wr_ext_gone`](#wr_ext_gone), [`wr_free`](#wr_free), [`wr_set_ext`](#wr_set_ext), [`wr_may_block`](#wr_may_block), [`wr_message`](#wr_message), [`wr_filter_take`](#wr_filter_take), [`wr_filter_piece`](#wr_filter_piece), [`wr_question`](#wr_question), [`wr_answer_id`](#wr_answer_id), [`wr_answer`](#wr_answer), [`wr_answer_headers`](#wr_answer_headers)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Type Diagram
@@ -24,6 +24,10 @@ classDiagram
     <<type_alias>> perm_block
     class wr_ext
     <<struct>> wr_ext
+    class id
+    <<type_alias>> id
+    class wr_filter
+    <<struct>> wr_filter
     class wr_state
     <<struct>> wr_state
     class out
@@ -120,14 +124,26 @@ typedef struct wr_ext
 
 ---
 
-<a id="wr_state"></a>
+<a id="wr_filter"></a>
 
-### `wr_state`
+### `wr_filter`
 
 `struct` | [src/web_request.c:40](../../src/web_request.c#L40)
 
 ```c
-struct wr_state { wr_ext e[WR_MAX_EXTS]; };
+typedef struct wr_filter { uint64_t id; uint16_t ext; } wr_filter;
+```
+
+---
+
+<a id="wr_state"></a>
+
+### `wr_state`
+
+`struct` | [src/web_request.c:42](../../src/web_request.c#L42)
+
+```c
+struct wr_state
 ```
 
 ---
@@ -136,7 +152,7 @@ struct wr_state { wr_ext e[WR_MAX_EXTS]; };
 
 ### `out`
 
-`struct` | [src/web_request.c:228](../../src/web_request.c#L228)
+`struct` | [src/web_request.c:277](../../src/web_request.c#L277)
 
 ```c
 typedef struct out { char *p; size_t n, cap; int bad; } out;
@@ -148,7 +164,7 @@ typedef struct out { char *p; size_t n, cap; int bad; } out;
 
 ### `hdr`
 
-`struct` `const` | [src/web_request.c:404](../../src/web_request.c#L404)
+`struct` `const` | [src/web_request.c:453](../../src/web_request.c#L453)
 
 ```c
 typedef struct hdr { const char *n, *v; size_t nl, vl; } hdr; /* v NULL: leave this name alone */
@@ -182,13 +198,25 @@ typedef struct wr_ext { int perm, perm_block;
 
 ---
 
+<a id="id"></a>
+
+### `id`
+
+`type_alias` | [src/web_request.c:39](../../src/web_request.c#L39)
+
+```c
+typedef struct wr_filter { uint64_t id;
+```
+
+---
+
 ## Functions
 
 <a id="wr_type_name"></a>
 
 ### `wr_type_name`
 
-`function` `const` | [src/web_request.c:42](../../src/web_request.c#L42)
+`function` `const` | [src/web_request.c:48](../../src/web_request.c#L48)
 
 ```c
 const char *wr_type_name(int dest)
@@ -204,7 +232,7 @@ The webRequest.ResourceType of a destination.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wr_type_name`](#wr_type_name) (include/web_request.h:83).
+> **Inherited:** Documentation from [`wr_type_name`](#wr_type_name) (include/web_request.h:91).
 
 *Called by:* [`wr_question`](#wr_question)
 
@@ -214,7 +242,7 @@ The webRequest.ResourceType of a destination.
 
 ### `wr_new`
 
-`function` | [src/web_request.c:97](../../src/web_request.c#L97)
+`function` | [src/web_request.c:103](../../src/web_request.c#L103)
 
 ```c
 wr_state *wr_new(void)
@@ -228,7 +256,7 @@ wr_state *wr_new(void)
 
 ### `wr_ext_gone`
 
-`function` | [src/web_request.c:99](../../src/web_request.c#L99)
+`function` | [src/web_request.c:105](../../src/web_request.c#L105)
 
 ```c
 void wr_ext_gone(wr_state *s, uint16_t ext)
@@ -243,7 +271,7 @@ The background is gone: so are its listeners.
 | `s` | `wr_state *` |  |  |
 | `ext` | `uint16_t` |  |  |
 
-> **Inherited:** Documentation from [`wr_ext_gone`](#wr_ext_gone) (include/web_request.h:62).
+> **Inherited:** Documentation from [`wr_ext_gone`](#wr_ext_gone) (include/web_request.h:63).
 
 ---
 
@@ -251,7 +279,7 @@ The background is gone: so are its listeners.
 
 ### `wr_free`
 
-`function` | [src/web_request.c:109](../../src/web_request.c#L109)
+`function` | [src/web_request.c:119](../../src/web_request.c#L119)
 
 ```c
 void wr_free(wr_state *s)
@@ -269,7 +297,7 @@ void wr_free(wr_state *s)
 
 ### `wr_set_ext`
 
-`function` | [src/web_request.c:115](../../src/web_request.c#L115)
+`function` | [src/web_request.c:125](../../src/web_request.c#L125)
 
 ```c
 int wr_set_ext(wr_state *s, uint16_t ext, const char *manifest, size_t len)
@@ -290,7 +318,7 @@ Drops what it had. 0, or -1 (bad index, bad JSON, OOM: nothing may listen).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wr_set_ext`](#wr_set_ext) (include/web_request.h:52).
+> **Inherited:** Documentation from [`wr_set_ext`](#wr_set_ext) (include/web_request.h:53).
 
 *Calls:* [`jsl_first`](include.json_lite.h.md#jsl_first), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_get`](include.json_lite.h.md#jsl_get), [`jsl_next`](include.json_lite.h.md#jsl_next), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
 
@@ -300,7 +328,7 @@ Drops what it had. 0, or -1 (bad index, bad JSON, OOM: nothing may listen).
 
 ### `wr_may_block`
 
-`function` | [src/web_request.c:140](../../src/web_request.c#L140)
+`function` | [src/web_request.c:150](../../src/web_request.c#L150)
 
 ```c
 int wr_may_block(const wr_state *s, uint16_t ext)
@@ -317,7 +345,7 @@ int wr_may_block(const wr_state *s, uint16_t ext)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wr_may_block`](#wr_may_block) (include/web_request.h:55).
+> **Inherited:** Documentation from [`wr_may_block`](#wr_may_block) (include/web_request.h:56).
 
 ---
 
@@ -325,7 +353,7 @@ int wr_may_block(const wr_state *s, uint16_t ext)
 
 ### `wr_message`
 
-`function` | [src/web_request.c:198](../../src/web_request.c#L198)
+`function` | [src/web_request.c:225](../../src/web_request.c#L225)
 
 ```c
 int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len)
@@ -333,7 +361,7 @@ int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len)
 
 A message of ext's background.
 
-1 when it was a listener's ("l\t", "u\t"), applied or refused; 0 otherwise.
+1 when it was a listener's or a filter's ("l\t", "u\t", "F\t"), applied or refused; 0 otherwise.
 
 **Parameters**
 
@@ -346,7 +374,60 @@ A message of ext's background.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wr_message`](#wr_message) (include/web_request.h:59).
+> **Inherited:** Documentation from [`wr_message`](#wr_message) (include/web_request.h:60).
+
+---
+
+<a id="wr_filter_take"></a>
+
+### `wr_filter_take`
+
+`function` | [src/web_request.c:263](../../src/web_request.c#L263)
+
+```c
+int wr_filter_take(wr_state *s, uint16_t ext, const wr_request *r)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wr_state *` |  |  |
+| `ext` | `uint16_t` |  |  |
+| `r` | `wr_request *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_web_request.c.md#llvmfuzzertestoneinput), [`xh_web_request`](src.ext_host.c.md#xh_web_request)
+
+---
+
+<a id="wr_filter_piece"></a>
+
+### `wr_filter_piece`
+
+`function` | [src/web_request.c:268](../../src/web_request.c#L268)
+
+```c
+int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, size_t *blen)
+```
+
+"G\t<n>\t<last><base64>": 1 with the id, whether it is the last piece and the borrowed base64.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `data` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `ask` | `uint64_t *` |  |  |
+| `last` | `int *` |  |  |
+| `b64` | `char **` |  |  |
+| `blen` | `size_t *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`wr_filter_piece`](#wr_filter_piece) (include/web_request.h:88).
 
 ---
 
@@ -354,7 +435,7 @@ A message of ext's background.
 
 ### `wr_question`
 
-`function` | [src/web_request.c:302](../../src/web_request.c#L302)
+`function` | [src/web_request.c:351](../../src/web_request.c#L351)
 
 ```c
 char *wr_question(const wr_state *s, uint16_t ext, wr_event ev, const wr_request *r, uint64_t ask, int *blocking, size_t *len)
@@ -376,7 +457,7 @@ The message that asks ext about r, "w\t<ask>\t{...}", malloc'd; NULL when none o
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wr_question`](#wr_question) (include/web_request.h:66).
+> **Inherited:** Documentation from [`wr_question`](#wr_question) (include/web_request.h:67).
 
 *Calls:* [`rqm_origin_of`](include.req_meta.h.md#rqm_origin_of), [`rp_same_site`](include.request_policy.h.md#rp_same_site), [`put`](src.css_nest.c.md#put), [`wr_type_name`](#wr_type_name)
 
@@ -386,7 +467,7 @@ The message that asks ext about r, "w\t<ask>\t{...}", malloc'd; NULL when none o
 
 ### `wr_answer_id`
 
-`function` | [src/web_request.c:364](../../src/web_request.c#L364)
+`function` | [src/web_request.c:413](../../src/web_request.c#L413)
 
 ```c
 int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json, size_t *jlen)
@@ -406,7 +487,7 @@ int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json,
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wr_answer_id`](#wr_answer_id) (include/web_request.h:70).
+> **Inherited:** Documentation from [`wr_answer_id`](#wr_answer_id) (include/web_request.h:71).
 
 ---
 
@@ -414,7 +495,7 @@ int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json,
 
 ### `wr_answer`
 
-`function` | [src/web_request.c:374](../../src/web_request.c#L374)
+`function` | [src/web_request.c:423](../../src/web_request.c#L423)
 
 ```c
 wr_verdict wr_answer(const char *json, size_t len, char *url, size_t cap)
@@ -441,7 +522,7 @@ wr_verdict wr_answer(const char *json, size_t len, char *url, size_t cap)
 
 ### `wr_answer_headers`
 
-`function` | [src/web_request.c:452](../../src/web_request.c#L452)
+`function` | [src/web_request.c:501](../../src/web_request.c#L501)
 
 ```c
 int wr_answer_headers(const char *json, size_t len, ho_side side, const char *lines, char *block, size_t cap)
@@ -464,7 +545,7 @@ What ho_allowed refuses, a null value and an ill-formed one stay as they were. 0
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wr_answer_headers`](#wr_answer_headers) (include/web_request.h:80).
+> **Inherited:** Documentation from [`wr_answer_headers`](#wr_answer_headers) (include/web_request.h:81).
 
 *Calls:* [`jsl_first`](include.json_lite.h.md#jsl_first), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_get`](include.json_lite.h.md#jsl_get), [`jsl_len`](include.json_lite.h.md#jsl_len), [`jsl_next`](include.json_lite.h.md#jsl_next), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
 

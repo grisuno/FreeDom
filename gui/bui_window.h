@@ -18,6 +18,7 @@
 #include "box_style.h"
 #include "box_tree.h"
 #include "compositor.h"
+#include "blur_cache.h"
 #include "mask_cache.h"
 #include "exact_key.h"
 #include "box_blur.h"
@@ -73,6 +74,7 @@
 #include "find_text.h"
 #include "site_panel.h"
 #include "nav_token.h"
+#include "load_status.h"
 #include "popup_link.h"
 #include "box_hit.h"
 #include "img_memo.h"
@@ -392,6 +394,7 @@ typedef struct browser_window {
     int redraw_pending;
     hc_store *http_cache;   /* sealed HTTP cache + redirect memory (NULL = off) */
     mkc_cache *mask_cache;  /* blurred box-shadow masks retained across frames (NULL = off) */
+    bbc_cache *blur_cache;  /* blurred groups and backdrops, the same way */
     /* The layout retained across frames (spec/exact_key.md): lc_layout was laid out for the
      * inputs lc_key observed; a frame whose observed inputs are byte-identical paints it.
      * doc_serial advances on every reassignment of doc (set_doc), so a new document that
@@ -399,6 +402,12 @@ typedef struct browser_window {
     struct rc_layout *lc_layout;
     ek_key            lc_key, lc_probe;
     uint64_t          doc_serial;
+    const void       *blend_doc;      /* the document blend_any was read from (doc_blends) */
+    uint64_t          blend_serial;
+    int               blend_any;
+#define UI_FADE_MAX 64
+    int               fade_open[UI_FADE_MAX];   /* the boxes whose compositing group is open (bui_fade.c) */
+    int               nfade_open;
     wl_guard *wl_guard;     /* drains the Wayland socket while this thread is busy */
 
     /* Double buffer (spec/shm_slots.md): the page is repainted whole every frame, so painting
@@ -577,9 +586,9 @@ typedef struct browser_window {
 
     int         config_page;     /* this tab shows about:preferences (set only by do_load) */
     struct settings_panel *settings; /* the native panel's state (bui_settings.c), NULL until first shown */
-    uint8_t *xi_pkg;                 /* an extension package waiting for Add/Cancel (spec/ext_install.md) */
-    size_t   xi_len;
-    xi_info  xi;
+    struct addons_ui *addons;        /* installing an extension (bui_addons.c), NULL until first used */
+    lds_state   lds;                 /* the loading bar and the status line (spec/load_status.md) */
+    int         load_bar_drawn;      /* the last frame shows it */
     idn_config  identity;        /* user identity override (spec/identity.md), one source for wire + navigator */
     char        accept_lang[160]; /* idn_accept_language of identity, for sf_config.accept_language */
     /* Auto-allow of CDN hosts (spec/identity.md): the fetch threads only QUEUE a host here
@@ -615,6 +624,9 @@ typedef struct browser_window {
     struct wl_cursor       *cursor_move;      /* move */
     struct wl_cursor       *cursor_wait;      /* watch */
     struct wl_cursor       *cursor_not_allowed; /* not-allowed */
+    struct wl_cursor       *cursor_progress;  /* arrow + clock, while a page loads */
+    int                     cursor_shown;     /* css_cursor on screen, -1 none yet */
+    int                     cursor_frame;     /* its animation frame */
     struct wl_surface      *cursor_surface;
 
     /* xkbcommon state for keyboard input. */
@@ -815,8 +827,10 @@ typedef struct fip_hit {
 /* Freebug second-window forward declarations (defined further down, but referenced
  * by render_current_ex, the menu and the input listeners above their definition). */
 typedef struct freebug_window freebug_window;
+/* The kind of a WIN_ACT_NAV an extension asked for (tabs.update): no page is behind it. */
+#define WIN_NAV_BROWSER 1
 enum { WIN_ACT_EVENT = 1, WIN_ACT_CLOSE, WIN_ACT_FOCUS, WIN_ACT_NAV, WIN_ACT_TICK, WIN_ACT_OPEN,
-       WIN_ACT_POST, WIN_ACT_RELOAD, WIN_ACT_NEWTAB };   /* spec/popup_link.md, spec/ext_pages.md 8 */
+       WIN_ACT_POST, WIN_ACT_RELOAD, WIN_ACT_NEWTAB, WIN_ACT_HISTORY };   /* spec/popup_link.md, spec/ext_pages.md 8 */
 struct tab_page;
 
 /* Rebuilds the live theme for the current mode and scales the font-driven metrics
@@ -872,6 +886,9 @@ typedef struct gui_sub_prep {
     int        trusted;            /* a page on allow.conf and js.conf asks */
     int        to_get;             /* out: an extension sent it elsewhere after it had become a GET */
     int        ext;                /* 1 + the extension that asks the network, 0 = a page */
+    char       ext_origin[320];    /* its origin; cfg.origin when it is sent */
+    int        cors;               /* that extension was not given the host: it reads what CORS lets it */
+    int        nocors;             /* shown, never read back: an <img> of its page */
     char       ext_top[2048];      /* an extension page asks (spec/ext_pages.md): served from its package */
     char       ext_url[2048];
 } gui_sub_prep;
@@ -952,6 +969,7 @@ typedef struct fetch_job {
     pgl_fonts       *fonts;      /* its web fonts, downloaded */
     pv_view         *preview;    /* the document before its scripts (first paint) */
     char            *preview_title;
+    int              addon;      /* an extension package for gui/bui_addons.c */
     int              save;       /* bytes the user asked to keep: written to disk, never shown */
     int              panel;      /* an extension popup's load, with its fonts (gui/bui_popup.c) */
     gui_net_ctx     *font_ctx;   /* owned: what its fonts are read through */

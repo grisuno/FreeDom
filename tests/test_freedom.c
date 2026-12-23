@@ -440,6 +440,37 @@ static void test_nested_flips_paint_upright(void **state) {
 #undef XF_PAGE
 }
 
+/* The colour of one pixel's green channel in a PNG render. */
+static int green_at(const img_pixels *px, uint32_t x, uint32_t y) {
+    assert_true(x < px->width && y < px->height);
+    return (int)((((const uint32_t *)(px->data + (size_t)y * px->stride))[x] >> 8) & 0xFFu);
+}
+
+/* An element's opacity applies once to all it holds (CSS Color 4 section 3.2), whatever paints it: a
+ * box in flow, one with its own stacking context, an absolute one, one group inside another. */
+static void test_opacity_applies_once(void **state) {
+    (void)state;
+#define OP_PAGE(css, inner) "<!DOCTYPE html><style>body{margin:0;background:#fff}div{width:100px;height:60px;background:#000}" \
+        ".i{width:40px;height:20px;background:#0f0}</style><div style=\"" css "\">" inner "</div>"
+    static const struct { const char *html; int box, inside; } cases[] = {
+        { OP_PAGE("opacity:.5", "<div class=i></div>"), 128, 255 },
+        { OP_PAGE("opacity:.5;position:relative;z-index:1", "<div class=i></div>"), 128, 255 },
+        { OP_PAGE("opacity:.5;position:absolute;left:0;top:0", "<div class=i></div>"), 128, 255 },
+        { OP_PAGE("opacity:.5;display:flex", "<div class=i></div>"), 128, 255 },
+        { OP_PAGE("opacity:.5", "<div class=i style='background:#000;opacity:.5'></div>"), 128, 128 },
+        { OP_PAGE("opacity:.5;background:#fff", "<div class=i style='background:#000;opacity:.5'></div>"), 255, 191 },
+    };
+#undef OP_PAGE
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; ++i) {
+        img_pixels px;
+        png_of_html(cases[i].html, &px);
+        int box = green_at(&px, 80, 45), inside = green_at(&px, 20, 10);
+        img_pixels_free(&px);
+        if (abs(box - cases[i].box) > 3 || abs(inside - cases[i].inside) > 3)
+            fail_msg("case %zu: box %d inside %d, wanted %d %d", i, box, inside, cases[i].box, cases[i].inside);
+    }
+}
+
 static void dump_layout_of(const char *html, const char *path, char *out, size_t cap);
 
 /* Top of layout row k in a --dump-layout output, or -1. */
@@ -4510,6 +4541,20 @@ static void test_png_leading_inline_block_shares_line(void **state) {
     assert_true(r < 60 && g > 200 && b < 60);   /* y=30 is already the green block */
 }
 
+/* A floating label inside a z-index:1 card centred by an out-of-flow wrapper paints in the card's
+ * stacking context, over its background: it was painted before the card, which covered it. */
+static void test_png_label_paints_over_its_card(void **state) {
+    (void)state;
+    const char *html =
+        "<html><head><style>body{margin:0;background:#fff}.o{position:absolute;left:0;top:0;width:300px;height:200px}"
+        ".c{position:relative;z-index:1;background:#eee;height:100px}"
+        "span{position:absolute;left:20px;top:20px;width:40px;height:20px;background:#ff0000}</style></head>"
+        "<body><div class=\"o\"><div class=\"c\">a<span></span></div></div></body></html>";
+    uint8_t r = 0, g = 0, b = 0;
+    sample_png_pixel(html, "--author-css", "cardlabel", 40, 30, &r, &g, &b);
+    assert_true(r > 200 && g < 60 && b < 60);
+}
+
 /* Firefox parity: a text row inside a box whose background is a GRADIENT (or an
  * image) must not repaint an OUTER ancestor's flat background behind its glyphs.
  *
@@ -5005,6 +5050,7 @@ int main(void) {
         cmocka_unit_test(test_local_html),
         cmocka_unit_test(test_examples_all_export_png),
         cmocka_unit_test(test_nested_flips_paint_upright),
+        cmocka_unit_test(test_opacity_applies_once),
         cmocka_unit_test(test_table_cells_align_vertically),
         cmocka_unit_test(test_headless_js_measures_real_geometry),
         cmocka_unit_test(test_headless_intersection_observer_reveals_visible_only),
@@ -5013,6 +5059,7 @@ int main(void) {
         cmocka_unit_test(test_download_png_background_clip_content_and_padding_box),
         cmocka_unit_test(test_png_wrapped_inline_bg_no_band),
         cmocka_unit_test(test_png_leading_inline_block_shares_line),
+        cmocka_unit_test(test_png_label_paints_over_its_card),
         cmocka_unit_test(test_headless_timer_navigation_followed),
         cmocka_unit_test(test_local_form_renders_inputs),
         cmocka_unit_test(test_missing_file),

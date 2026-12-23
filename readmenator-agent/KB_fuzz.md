@@ -21,6 +21,14 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 23) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/app_menu.h`
 
+## fuzz/fuzz_blur_cache.c
+- Doc: fuzz_blur_cache -- every answer of the cache equals a blur made from scratch (spec/blur_cache.md).
+- Layer: infrastructure
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 8) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/blur_cache.h`
+
 ## fuzz/fuzz_border_collapse.c
 - Doc: any grid: no crash, refusal leaves the cells alone, and between two plain neighbours the two...
 - Layer: utility
@@ -272,6 +280,18 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 42) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - Depends on: `include/ext_msg.h`
 
+## fuzz/fuzz_ext_prompt.c
+- Doc: libFuzzer: ext_prompt, addon_api and load_status over hostile text and geometry.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `px` (function, line 11) `static double px(void *ctx, const char *s, size_t n, xpr_font f)`
+  - `take` (function, line 16) `static char *take(const uint8_t **d, size_t *n)`
+  - `plain` (function, line 30) `static void plain(const char *s)`
+  - `readable` (function, line 35) `static void readable(const char *s)`
+  - `LLVMFuzzerTestOneInput` (function, line 42) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/addon_api.h`, `include/ext_prompt.h`, `include/load_status.h`
+
 ## fuzz/fuzz_fb_cmdline.c
 - Doc: LLVMFuzzerTestOneInput: include <stdint.h> include <stdlib.h> include <string.h> include...
 - Layer: utility
@@ -474,24 +494,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Layer: utility
 - Language: c
 - Depends on: `include/line_break.h`
-
-## fuzz/fuzz_link_preview.c
-- Doc: Fuzzer for link_preview (spec/link_preview.md): input = base NUL href.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/link_nav.h`, `include/link_preview.h`
-
-## fuzz/fuzz_mask_cache.c
-- Doc: libFuzzer harness for mask_cache (spec/mask_cache.md).
-- Layer: infrastructure
-- Language: c
-- Symbols:
-  - `key_for` (function, line 15) `static mkc_key key_for(unsigned id, int w, int h)`
-  - `LLVMFuzzerTestOneInput` (function, line 21) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-  - `KEYS` (macro, line 13) `#define KEYS`
-- Depends on: `include/mask_cache.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

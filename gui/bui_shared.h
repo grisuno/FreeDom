@@ -43,13 +43,33 @@ const char *textsel_text(browser_window *w, size_t *len);  /* what Ctrl+C copies
 void textsel_paint_frag(cairo_t *cr, const browser_window *w, const rc_frag *f,
                         double fx, double ry, double rh, double gap);
 
+/* bui_addons.c: installing and managing extensions (spec/ext_prompt.md). */
+#define ADDONS_MAX STP_MAX_EXTS
+typedef struct ext_entry { char dir[PATH_MAX]; char file[256]; char name[256]; char shown[256]; int on; } ext_entry;
+typedef enum addons_removed { ADDONS_REMOVED = 0, ADDONS_IS_FOLDER, ADDONS_NOT_REMOVED } addons_removed;
+size_t addons_list(browser_window *w, ext_entry *out, size_t cap);
+int  addons_enable(browser_window *w, const ext_entry *e, int on);     /* 0 ok */
+addons_removed addons_remove(browser_window *w, const ext_entry *e);
+/* Takes bytes (malloc'd) and asks the user about the package: 1. Not one: 0, bytes stay the caller's
+ * and *why is a fixed sentence. */
+int  addons_offer(browser_window *w, const char *url, char *bytes, size_t len, const char **why);
+void addons_from_page(browser_window *w, uint32_t uid, const char *url, const tab_page *page);
+int  addons_deliver(browser_window *w, fetch_job *j);                  /* 1: j was a package it asked for */
+int  addons_press(browser_window *w, double x, double y);              /* 1: the press was the panel's */
+int  addons_hover(browser_window *w, double x, double y);              /* css_cursor, -1 not over the panel */
+int  addons_escape(browser_window *w);                                 /* 1: a panel was open */
+int  addons_step(browser_window *w, uint64_t now);                     /* ms until its next step, -1 none */
+int  addons_arm_wait(const browser_window *w, uint64_t now);
+void addons_paint(cairo_t *cr, browser_window *w);
+void addons_free(browser_window *w);
+int  addons_store_state(const browser_window *w);                      /* store chip: 0 none, 1 add, 2 remove */
+void addons_store_click(browser_window *w);
+nt_token *addon_launch(browser_window *w, const char *url);            /* bui_fetch.c; one reference, NULL failed */
+
 /* bui_settings.c: the native settings panel (spec/settings_page.md). */
 int settings_open(browser_window *w, const char *query);   /* query names the category; 0 ok */
 void settings_free(browser_window *w);
-/* Takes bytes (malloc'd) as the package offered for install when it validates
- * (spec/ext_install.md) and returns 1; otherwise returns 0, leaves bytes to the caller and
- * writes why into why. */
-int settings_offer_extension(browser_window *w, const char *url, char *bytes, size_t len, char *why, size_t why_cap);
+void settings_exts_changed(browser_window *w);              /* something was installed, removed or switched */
 int settings_shown(const browser_window *w);                /* this tab shows it */
 void settings_paint(cairo_t *cr, browser_window *w, double top, double h);
 void settings_press(browser_window *w, double x, double y);
@@ -82,6 +102,7 @@ void set_packed_rgba(cairo_t *cr, int col);
 void paint_replaced_frame(cairo_t *cr, const rd_doc *doc, const rd_block *b,
                                  const repl_edges *e, double x, double y,
                                  double cw, double ch);
+double image_min_width(const rd_doc *doc, const rd_block *blk);   /* its own min-width in px, 0 none */
 int image_display_size(const browser_window *w, const rd_block *blk,
                               double box_w, double *dw, double *dh);
 int image_is_alt_text(const rd_block *blk);
@@ -219,7 +240,6 @@ int page_js_host_allowlisted(const browser_window *w);
 int compute_page_js(const browser_window *w);
 int page_trusted(const browser_window *w);
 wc_caps page_wc(const browser_window *w);
-void seed_session_cookies(tab *t, int trusted, const char *url);
 /* The user's WebExtension content scripts for a top document at url (spec/webext.md). */
 void gui_seed_extensions(browser_window *w, tab *t, const char *url, int popup);
 void seed_local_storage(browser_window *w, tab *t, int trusted);
@@ -249,6 +269,8 @@ void tab_restore(browser_window *w);
 void tab_ctx_release(tab_ctx *c);
 void tab_switch(browser_window *w, int idx);
 void tab_new(browser_window *w, const char *url);
+/* tab_new with the window id promised for it (0: the next one). */
+void tab_new_as(browser_window *w, const char *url, uint32_t uid);
 void uitab_close(browser_window *w, int idx);
 chl_layout chrome_of(const browser_window *w);
 void tab_move(browser_window *w, int from, int to);
@@ -281,6 +303,7 @@ void rc_float_band(const rc_state *s, double y, double h, double ctx_left, doubl
                    double *l, double *r);
 double rc_float_next(const rc_state *s, double y);
 int rc_float_clear_side(rc_state *s, int clear, double margin);
+void rc_clear_before(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, const rd_block *b, int stop_at);
 /* The content width html{max-width} leaves its body: the cap is the root box's, the body's margins are
  * inside it. Only meaningful with doc->html_max_width > 0. */
 double root_cap(const rd_doc *doc);
@@ -352,6 +375,7 @@ void flow_nested_block(cairo_t *cr, const browser_window *w, rc_layout *L,
 int css_align_to_bt(int align_kw);
 double box_edge_px(int wpx);
 double box_pad_px(int px_val, int pct_pm, double cb_w);
+double box_min_width(const pv_box_def *d, double cb_w);
 void rc_box_copy_decoration(rc_box *bx, const pv_box_def *def);
 double nested_wrap_outer(const rd_doc *doc, int child_cid, int item_box,
                                 int outer_box, double inner);
@@ -366,6 +390,8 @@ double balanced_wrap_width(cairo_t *cr, const browser_window *w, const ui_theme 
                                   const rd_block *b, double W);
 /* The widest line of runs [b0, b1) flowed at measure_w, with the sides of every box between them and
  * `root` (-1: their container's box), whose own sides the caller adds. */
+double measure_float_lines_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
+                             size_t b0, size_t b1, int root);
 double measure_inner_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
                        size_t b0, size_t b1, double measure_w, int root);
 /* run_width_cap for a run flowing in the innermost open box: 0 (no cap) when that box is the run's own
@@ -389,6 +415,11 @@ double flex_item_basis(cairo_t *cr, const browser_window *w,
                               size_t b0, size_t b1, const item_sides *sd,
                               double content_w, int row_axis);
 double cap_outer_w(double v, const pv_box_def *d, double edges, double margins);
+double item_min_contribution(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                             const rd_doc *doc, size_t k, size_t e, int cid, int bound,
+                             double content_w, int depth);
+double box_min_content_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                         const rd_doc *doc, size_t b0, size_t b1, int box, double content_w);
 double item_max_contribution(cairo_t *cr, const browser_window *w, const ui_theme *th,
                              const rd_doc *doc, size_t k, size_t e, int cid, int bound,
                              double content_w, int depth);
@@ -429,6 +460,7 @@ int grow_container(rc_layout *L, int cont_id, double extra, unsigned depth);
 double fit_container(rc_layout *L, int cont_id, double H, unsigned depth);
 int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate);
 int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
+int atom_opens_line(const rd_doc *doc, size_t i);
 int item_at_level(const rd_doc *doc, const rd_block *bk, int cid);
 int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid);
 /* The nested container an item [b0,b1) of cid holds: the first of its runs that sits in one
@@ -459,6 +491,7 @@ int box_line_visible(int style);
 void close_all_boxes(rc_layout *L, rc_state *s, const ui_theme *th);
 void rc_box_context(const rc_state *s, double content_w,
                            double *ctx_left, double *ctx_w);
+int box_path_of(const rd_doc *doc, int block_id, int *out);
 int box_path_has(const rd_doc *doc, int block_id, int want);
 int deepest_open_on_path(const rc_state *outer, const rd_doc *doc, int block_id);
 int float_in_pulled_column(const rd_block *bk, int founder_key);
@@ -547,6 +580,7 @@ double field_text_height(const rd_block *b, double line_h);
 double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);
 double control_content_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);
 int control_atom_box(const rd_doc *doc, const rd_block *b);
+int control_on_line(const rc_state *s, const rd_doc *doc, size_t i, size_t end);
 double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);
 void control_pad(const browser_window *w, const rd_block *b, double *px, double *py);
 void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b);
@@ -590,7 +624,7 @@ void box_path4(cairo_t *cr, double x, double y, double w, double h,
                       const double *rc);
 void box_path(cairo_t *cr, double x, double y, double w, double h, double r);
 double box_ink_reach(const rc_box *bx);
-extern const cairo_user_data_key_t bui_mask_cache_key;
+extern const cairo_user_data_key_t bui_mask_cache_key, bui_blur_cache_key;
 cairo_pattern_t *bui_linear_grad(double x, double y, double w, double h,
                                         int angle_deg, const int *cols,
                                         const int *pos1000, int nst, double alpha);
@@ -615,7 +649,7 @@ int box_is_transformed(const pv_box_def *d);
 int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, double box_w,
                          double box_h, cairo_matrix_t *m, int64_t elapsed_ms);
 /* An open compositing group of a replaced element (bui_replaced.c); def NULL = none was needed. */
-typedef struct repl_fx { const pv_box_def *def; rc_box box; } repl_fx;
+typedef struct repl_fx { const pv_box_def *def; rc_box box; int group; } repl_fx;
 int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e,
                   double x, double y, double cw, double ch, repl_fx *fx);
 void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx);
@@ -697,10 +731,19 @@ int box_forms_stacking_context(const pv_box_def *def);
 void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,
                                     double bx, double by, double bw, double bh);
 /* Opacity of the boxes around a flat-painted box or row (bui_stack.c). */
-int flow_row_transparent(const browser_window *w, int box, int stop);
-int flow_group_open(cairo_t *cr, const browser_window *w, int box, int stop, double *alpha);
-int flow_group_open_self(cairo_t *cr, const pv_box_def *def, const browser_window *w, double *alpha);
-void flow_group_close(cairo_t *cr, double alpha);
+/* bui_fade.c: what is painted takes the opacity of every box around it once. */
+#define UI_FADE_REACH 8.0
+typedef struct flow_fade { double alpha; int mark; } flow_fade;
+double box_alpha_now(const pv_box_def *def, uint64_t elapsed_ms);
+int flow_group_open(cairo_t *cr, browser_window *w, int box, int stop, flow_fade *f);
+int flow_group_open_self(cairo_t *cr, browser_window *w, int box, flow_fade *f);
+int flow_root_open(cairo_t *cr, browser_window *w, int root, flow_fade *f);
+void flow_group_close(cairo_t *cr, browser_window *w, const flow_fade *f);
+int flow_row_open(cairo_t *cr, browser_window *w, const rc_row *r, int box, int stop, double ry, flow_fade *f);
+void flow_row_close(cairo_t *cr, browser_window *w, const flow_fade *f);
+int bui_group_begin(cairo_t *cr, browser_window *w, int bid);
+void bui_group_end(cairo_t *cr, browser_window *w, int open, const rc_box *bx,
+                   double ox, double oy, const bui_mask_ctx *mc);
 void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms,
                                     const rc_box *mbx, double mox, double moy,
                                     const bui_mask_ctx *mc);
@@ -802,7 +845,7 @@ int tab_index_of_uid(const browser_window *w, uint32_t uid);
 void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
                         const char *data, size_t len);
 int win_background_ticks(browser_window *w, uint64_t now);
-void win_drain(browser_window *w);
+int win_drain(browser_window *w);
 /* WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_background.md). */
 void ext_bg_start(browser_window *w);
 void ext_bg_stop(browser_window *w);

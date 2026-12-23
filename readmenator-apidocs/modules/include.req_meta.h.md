@@ -204,8 +204,6 @@ Returns 0, or -1 when url has no such origin (nothing usable is written).
 
 **Returns:** `* origin where it`
 
-*Called by:* [`SF_HDR_CANCEL`](include.secure_fetch.h.md#sf_hdr_cancel)
-
 ---
 
 <a id="rqm_referer_policy"></a>

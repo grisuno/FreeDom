@@ -1,13 +1,13 @@
 # `src/webext.c`
 
-> Source: [src/webext.c:1](../../src/webext.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
+> Source: [src/webext.c:1](../../src/webext.c#L1) | language `c` | coverage 46.3% | [API index](../index.md)
 
 --- small helpers ---
 
 ## Contents
 
 - **Structs:** [`url_parts`](#url_parts), [`sbuf`](#sbuf)
-- **Functions:** [`wx_path_ok`](#wx_path_ok), [`wx_match_pattern`](#wx_match_pattern), [`wx_glob`](#wx_glob), [`wx_cscript_applies`](#wx_cscript_applies), [`wx_manifest_free`](#wx_manifest_free), [`wx_ext_url`](#wx_ext_url), [`wx_manifest_parse`](#wx_manifest_parse), [`wx_i18n_expand`](#wx_i18n_expand), [`wx_buf_init`](#wx_buf_init), [`wx_buf_free`](#wx_buf_free), [`wx_buf_add`](#wx_buf_add), [`wx_buf_mark`](#wx_buf_mark), [`wx_buf_rollback`](#wx_buf_rollback), [`wx_buf_take`](#wx_buf_take), [`wx_empty_bundle`](#wx_empty_bundle), [`wx_bundle_ext_mask`](#wx_bundle_ext_mask), [`wx_bundle_decode`](#wx_bundle_decode), [`leads`](#leads), [`wx_js_world`](#wx_js_world), [`SLIT`](#slit), [`wx_js_inject_main`](#wx_js_inject_main), [`SLIT`](#slit), [`wx_js_program_ch`](#wx_js_program_ch), [`SLIT`](#slit)
+- **Functions:** [`wx_path_ok`](#wx_path_ok), [`wx_match_pattern`](#wx_match_pattern), [`wx_glob`](#wx_glob), [`wx_cscript_applies`](#wx_cscript_applies), [`ok`](#ok), [`wx_cscripts_parse`](#wx_cscripts_parse), [`wx_manifest_free`](#wx_manifest_free), [`wx_ext_url`](#wx_ext_url), [`wx_ext_canonical`](#wx_ext_canonical), [`wx_manifest_parse`](#wx_manifest_parse), [`wx_i18n_expand`](#wx_i18n_expand), [`wx_buf_init`](#wx_buf_init), [`wx_buf_free`](#wx_buf_free), [`wx_buf_add`](#wx_buf_add), [`wx_buf_mark`](#wx_buf_mark), [`wx_buf_rollback`](#wx_buf_rollback), [`wx_buf_take`](#wx_buf_take), [`wx_empty_bundle`](#wx_empty_bundle), [`wx_bundle_ext_mask`](#wx_bundle_ext_mask), [`wx_bundle_decode`](#wx_bundle_decode), [`leads`](#leads), [`wx_js_world`](#wx_js_world), [`SLIT`](#slit), [`wx_js_user_world`](#wx_js_user_world), [`SLIT`](#slit), [`wx_js_user_begin`](#wx_js_user_begin), [`SLIT`](#slit), [`wx_js_inject_main`](#wx_js_inject_main), [`SLIT`](#slit), [`wx_js_program_ch`](#wx_js_program_ch), [`SLIT`](#slit)
 - **Macros:** [`WX_MAX_PATTERN_LEN`](#wx_max_pattern_len), [`WX_MAX_PATH_LEN`](#wx_max_path_len), [`WX_ID_MAX`](#wx_id_max), [`WX_HDR`](#wx_hdr), [`WX_ITEM_HDR`](#wx_item_hdr), [`WX_RUN_INJECTION`](#wx_run_injection), [`SLIT`](#slit)
 
 ## Type Diagram
@@ -27,56 +27,56 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_src_webext_c__wx_cscripts_parse(["wx_cscripts_parse"])
+    n_src_webext_c__wx_manifest_free(["wx_manifest_free"])
     n_src_webext_c__wx_ext_url(["wx_ext_url"])
     n_src_webext_c__wx_path_ok(["wx_path_ok"])
+    n_src_webext_c__wx_ext_canonical(["wx_ext_canonical"])
     n_src_webext_c__wx_manifest_parse(["wx_manifest_parse"])
-    n_src_webext_c__wx_manifest_free(["wx_manifest_free"])
     n_src_webext_c__wx_buf_take(["wx_buf_take"])
     n_src_webext_c__wx_buf_free(["wx_buf_free"])
     n_src_webext_c__wx_js_world(["wx_js_world"])
     n_src_webext_c__SLIT(["SLIT"])
-    n_src_webext_c__SLIT_987(["SLIT"])
+    n_src_webext_c__SLIT_1074(["SLIT"])
+    n_src_webext_c__wx_js_user_world(["wx_js_user_world"])
+    n_src_webext_c__SLIT_1098(["SLIT"])
+    n_src_webext_c__wx_js_user_begin(["wx_js_user_begin"])
+    n_src_webext_c__SLIT_1110(["SLIT"])
     n_src_webext_c__wx_js_inject_main(["wx_js_inject_main"])
-    n_src_webext_c__SLIT_1015(["SLIT"])
+    n_src_webext_c__SLIT_1126(["SLIT"])
     n_src_webext_c__wx_js_program_ch(["wx_js_program_ch"])
-    n_src_webext_c__SLIT_1042(["SLIT"])
+    n_src_webext_c__SLIT_1153(["SLIT"])
     n_src_webext_c__WX_ITEM_HDR(["WX_ITEM_HDR"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_src_css_color_c__strncmp["css_color.strncmp"]
-    n_include_json_lite_h__jsl_at["json_lite.jsl_at"]
     n_include_json_lite_h__jsl_free["json_lite.jsl_free"]
-    n_include_json_lite_h__jsl_get["json_lite.jsl_get"]
-    n_include_json_lite_h__jsl_len["json_lite.jsl_len"]
-    n_include_json_lite_h__jsl_num["json_lite.jsl_num"]
     n_include_json_lite_h__jsl_parse["json_lite.jsl_parse"]
     n_include_json_lite_h__jsl_root["json_lite.jsl_root"]
     n_src_json_lite_c__jsl_type_of["json_lite.jsl_type_of"]
-    n_src_json_lite_c__jsl_write["json_lite.jsl_write"]
-    n_src_webext_c__wx_i18n_expand(["wx_i18n_expand"])
+    n_src_css_color_c__strncmp["css_color.strncmp"]
+    n_src_webext_c__wx_cscripts_parse --> n_src_webext_c__wx_manifest_free
     n_src_webext_c__wx_ext_url --> n_src_webext_c__wx_path_ok
+    n_src_webext_c__wx_ext_canonical --> n_src_webext_c__wx_ext_url
     n_src_webext_c__wx_manifest_parse --> n_src_webext_c__wx_manifest_free
+    n_src_webext_c__wx_manifest_parse --> n_src_webext_c__wx_path_ok
     n_src_webext_c__wx_buf_take --> n_src_webext_c__wx_buf_free
     n_src_webext_c__wx_js_world --> n_src_webext_c__SLIT
-    n_src_webext_c__SLIT_987 --> n_src_webext_c__SLIT
+    n_src_webext_c__SLIT_1074 --> n_src_webext_c__SLIT
+    n_src_webext_c__wx_js_user_world --> n_src_webext_c__SLIT
+    n_src_webext_c__SLIT_1098 --> n_src_webext_c__SLIT
+    n_src_webext_c__wx_js_user_begin --> n_src_webext_c__SLIT
+    n_src_webext_c__SLIT_1110 --> n_src_webext_c__SLIT
     n_src_webext_c__wx_js_inject_main --> n_src_webext_c__SLIT
-    n_src_webext_c__SLIT_1015 --> n_src_webext_c__SLIT
+    n_src_webext_c__SLIT_1126 --> n_src_webext_c__SLIT
     n_src_webext_c__wx_js_program_ch --> n_src_webext_c__SLIT
-    n_src_webext_c__SLIT_1042 --> n_src_webext_c__SLIT
+    n_src_webext_c__SLIT_1153 --> n_src_webext_c__SLIT
     n_src_webext_c__WX_ITEM_HDR -.-> n_src_wamr_glue_c__memcpy
+    n_src_webext_c__wx_cscripts_parse -.-> n_include_json_lite_h__jsl_free
+    n_src_webext_c__wx_cscripts_parse -.-> n_include_json_lite_h__jsl_parse
+    n_src_webext_c__wx_cscripts_parse -.-> n_include_json_lite_h__jsl_root
+    n_src_webext_c__wx_cscripts_parse -.-> n_src_json_lite_c__jsl_type_of
     n_src_webext_c__wx_ext_url -.-> n_src_css_color_c__strncmp
     n_src_webext_c__wx_ext_url -.-> n_src_wamr_glue_c__memcpy
-    n_src_webext_c__wx_manifest_parse -.-> n_include_json_lite_h__jsl_at
     n_src_webext_c__wx_manifest_parse -.-> n_include_json_lite_h__jsl_free
-    n_src_webext_c__wx_manifest_parse -.-> n_include_json_lite_h__jsl_get
-    n_src_webext_c__wx_manifest_parse -.-> n_include_json_lite_h__jsl_len
-    n_src_webext_c__wx_manifest_parse -.-> n_include_json_lite_h__jsl_num
-    n_src_webext_c__wx_manifest_parse -.-> n_include_json_lite_h__jsl_parse
-    n_src_webext_c__wx_manifest_parse -.-> n_include_json_lite_h__jsl_root
-    n_src_webext_c__wx_manifest_parse -.-> n_src_json_lite_c__jsl_type_of
-    n_src_webext_c__wx_manifest_parse -.-> n_src_json_lite_c__jsl_write
-    n_src_webext_c__wx_i18n_expand -.-> n_include_json_lite_h__jsl_free
-    n_src_webext_c__wx_i18n_expand -.-> n_include_json_lite_h__jsl_parse
-    n_src_webext_c__wx_i18n_expand -.-> n_src_css_color_c__strncmp
 ```
 
 ## Structs
@@ -97,7 +97,7 @@ typedef struct url_parts
 
 ### `sbuf`
 
-`struct` | [src/webext.c:912](../../src/webext.c#L912)
+`struct` | [src/webext.c:999](../../src/webext.c#L999)
 
 ```c
 typedef struct sbuf { char *p; size_t n, cap; int bad; } sbuf;
@@ -129,9 +129,9 @@ A leading "./" is allowed.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wx_path_ok`](#wx_path_ok) (include/webext.h:91).
+> **Inherited:** Documentation from [`wx_path_ok`](#wx_path_ok) (include/webext.h:112).
 
-*Called by:* [`wx_ext_url`](#wx_ext_url)
+*Called by:* [`wx_ext_url`](#wx_ext_url), [`wx_manifest_parse`](#wx_manifest_parse)
 
 ---
 
@@ -158,7 +158,7 @@ The URL's fragment is ignored.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wx_match_pattern`](#wx_match_pattern) (include/webext.h:95).
+> **Inherited:** Documentation from [`wx_match_pattern`](#wx_match_pattern) (include/webext.h:116).
 
 ---
 
@@ -185,7 +185,7 @@ Bounded work.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wx_glob`](#wx_glob) (include/webext.h:98).
+> **Inherited:** Documentation from [`wx_glob`](#wx_glob) (include/webext.h:119).
 
 ---
 
@@ -211,7 +211,53 @@ int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wx_cscript_applies`](#wx_cscript_applies) (include/webext.h:102).
+> **Inherited:** Documentation from [`wx_cscript_applies`](#wx_cscript_applies) (include/webext.h:123).
+
+---
+
+<a id="ok"></a>
+
+### `ok`
+
+`function` | [src/webext.c:197](../../src/webext.c#L197)
+
+```c
+* 0 ok (absent key = empty list), -1 the entry must be dropped. */ _Static_assert(WX_MAX_FILES <= 32u, "one bit per file");
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `key` | `absent` | `empty list` |  |
+
+**Returns:** `* 0`
+
+---
+
+<a id="wx_cscripts_parse"></a>
+
+### `wx_cscripts_parse`
+
+`function` | [src/webext.c:277](../../src/webext.c#L277)
+
+```c
+wx_status wx_cscripts_parse(const char *arr, size_t len, wx_manifest *out)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `arr` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `out` | `wx_manifest *` |  |  |
+
+**Returns:** `wx_status`
+
+*Calls:* [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of), [`wx_manifest_free`](#wx_manifest_free)
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic)
 
 ---
 
@@ -219,7 +265,7 @@ int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame)
 
 ### `wx_manifest_free`
 
-`function` | [src/webext.c:280](../../src/webext.c#L280)
+`function` | [src/webext.c:321](../../src/webext.c#L321)
 
 ```c
 void wx_manifest_free(wx_manifest *m)
@@ -233,9 +279,9 @@ Idempotent; leaves *m zeroed.
 |---|---|---|---|
 | `m` | `wx_manifest *` |  |  |
 
-> **Inherited:** Documentation from [`wx_manifest_free`](#wx_manifest_free) (include/webext.h:82).
+> **Inherited:** Documentation from [`wx_manifest_free`](#wx_manifest_free) (include/webext.h:98).
 
-*Called by:* [`wx_manifest_parse`](#wx_manifest_parse)
+*Called by:* [`wx_cscripts_parse`](#wx_cscripts_parse), [`wx_manifest_parse`](#wx_manifest_parse)
 
 ---
 
@@ -243,7 +289,7 @@ Idempotent; leaves *m zeroed.
 
 ### `wx_ext_url`
 
-`function` | [src/webext.c:402](../../src/webext.c#L402)
+`function` | [src/webext.c:444](../../src/webext.c#L444)
 
 ```c
 int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path_cap)
@@ -265,9 +311,41 @@ Splits moz-extension://<id>/<path>[?q][#f] (or chrome-extension://) into id and 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wx_ext_url`](#wx_ext_url) (include/webext.h:87).
+> **Inherited:** Documentation from [`wx_ext_url`](#wx_ext_url) (include/webext.h:103).
 
 *Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy), [`wx_path_ok`](#wx_path_ok)
+
+*Called by:* [`wx_ext_canonical`](#wx_ext_canonical)
+
+---
+
+<a id="wx_ext_canonical"></a>
+
+### `wx_ext_canonical`
+
+`function` | [src/webext.c:471](../../src/webext.c#L471)
+
+```c
+int wx_ext_canonical(const char *url, char *out, size_t cap)
+```
+
+The one spelling of an extension address: moz-extension://<id>/<path> with its query and fragment kept, where an extension passes its page what to show.
+
+0, or -1 (out empty) when wx_ext_url refuses it, the tail holds a control character or a space, or out is too small.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `url` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`wx_ext_canonical`](#wx_ext_canonical) (include/webext.h:108).
+
+*Calls:* [`wx_ext_url`](#wx_ext_url)
 
 ---
 
@@ -275,7 +353,7 @@ Splits moz-extension://<id>/<path>[?q][#f] (or chrome-extension://) into id and 
 
 ### `wx_manifest_parse`
 
-`function` | [src/webext.c:429](../../src/webext.c#L429)
+`function` | [src/webext.c:485](../../src/webext.c#L485)
 
 ```c
 wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)
@@ -292,9 +370,9 @@ wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_i
 
 **Returns:** `wx_status`
 
-*Calls:* [`jsl_at`](include.json_lite.h.md#jsl_at), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_get`](include.json_lite.h.md#jsl_get), [`jsl_len`](include.json_lite.h.md#jsl_len), [`jsl_num`](include.json_lite.h.md#jsl_num), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of), [`jsl_write`](src.json_lite.c.md#jsl_write), [`wx_manifest_free`](#wx_manifest_free)
+*Calls:* [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_get`](include.json_lite.h.md#jsl_get), [`jsl_get_str`](include.json_lite.h.md#jsl_get_str), [`jsl_num`](include.json_lite.h.md#jsl_num), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of), [`jsl_write`](src.json_lite.c.md#jsl_write), [`wx_manifest_free`](#wx_manifest_free), [`wx_path_ok`](#wx_path_ok)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`xi_check`](src.ext_install.c.md#xi_check), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`xi_check`](src.ext_install.c.md#xi_check)
 
 ---
 
@@ -302,7 +380,7 @@ wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_i
 
 ### `wx_i18n_expand`
 
-`function` | [src/webext.c:487](../../src/webext.c#L487)
+`function` | [src/webext.c:538](../../src/webext.c#L538)
 
 ```c
 char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)
@@ -322,7 +400,7 @@ Returns a malloc'd string, or NULL on OOM / over WX_MAX_TEXT_FIELD. messages may
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wx_i18n_expand`](#wx_i18n_expand) (include/webext.h:107).
+> **Inherited:** Documentation from [`wx_i18n_expand`](#wx_i18n_expand) (include/webext.h:128).
 
 *Calls:* [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -332,7 +410,7 @@ Returns a malloc'd string, or NULL on OOM / over WX_MAX_TEXT_FIELD. messages may
 
 ### `wx_buf_init`
 
-`function` | [src/webext.c:521](../../src/webext.c#L521)
+`function` | [src/webext.c:572](../../src/webext.c#L572)
 
 ```c
 void wx_buf_init(wx_buf *b)
@@ -346,7 +424,7 @@ Starts an empty bundle.
 |---|---|---|---|
 | `b` | `wx_buf *` |  |  |
 
-> **Inherited:** Documentation from [`wx_buf_init`](#wx_buf_init) (include/webext.h:118).
+> **Inherited:** Documentation from [`wx_buf_init`](#wx_buf_init) (include/webext.h:139).
 
 ---
 
@@ -354,7 +432,7 @@ Starts an empty bundle.
 
 ### `wx_buf_free`
 
-`function` | [src/webext.c:523](../../src/webext.c#L523)
+`function` | [src/webext.c:574](../../src/webext.c#L574)
 
 ```c
 void wx_buf_free(wx_buf *b)
@@ -374,7 +452,7 @@ void wx_buf_free(wx_buf *b)
 
 ### `wx_buf_add`
 
-`function` | [src/webext.c:525](../../src/webext.c#L525)
+`function` | [src/webext.c:576](../../src/webext.c#L576)
 
 ```c
 int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len)
@@ -395,7 +473,7 @@ Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MA
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wx_buf_add`](#wx_buf_add) (include/webext.h:122).
+> **Inherited:** Documentation from [`wx_buf_add`](#wx_buf_add) (include/webext.h:143).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -405,7 +483,7 @@ Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MA
 
 ### `wx_buf_mark`
 
-`function` | [src/webext.c:553](../../src/webext.c#L553)
+`function` | [src/webext.c:604](../../src/webext.c#L604)
 
 ```c
 size_t wx_buf_mark(const wx_buf *b, uint32_t *count)
@@ -422,7 +500,7 @@ Size of the bundle as it stands (to roll back a partly added extension).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`wx_buf_mark`](#wx_buf_mark) (include/webext.h:126).
+> **Inherited:** Documentation from [`wx_buf_mark`](#wx_buf_mark) (include/webext.h:147).
 
 ---
 
@@ -430,7 +508,7 @@ Size of the bundle as it stands (to roll back a partly added extension).
 
 ### `wx_buf_rollback`
 
-`function` | [src/webext.c:558](../../src/webext.c#L558)
+`function` | [src/webext.c:609](../../src/webext.c#L609)
 
 ```c
 void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)
@@ -450,7 +528,7 @@ void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)
 
 ### `wx_buf_take`
 
-`function` | [src/webext.c:564](../../src/webext.c#L564)
+`function` | [src/webext.c:615](../../src/webext.c#L615)
 
 ```c
 uint8_t *wx_buf_take(wx_buf *b, size_t *len)
@@ -469,7 +547,7 @@ NULL for an empty bundle or OOM. The buffer is reset either way.
 
 **Returns:** `uint8_t *`
 
-> **Inherited:** Documentation from [`wx_buf_take`](#wx_buf_take) (include/webext.h:131).
+> **Inherited:** Documentation from [`wx_buf_take`](#wx_buf_take) (include/webext.h:152).
 
 *Calls:* [`wx_buf_free`](#wx_buf_free)
 
@@ -479,7 +557,7 @@ NULL for an empty bundle or OOM. The buffer is reset either way.
 
 ### `wx_empty_bundle`
 
-`function` | [src/webext.c:575](../../src/webext.c#L575)
+`function` | [src/webext.c:626](../../src/webext.c#L626)
 
 ```c
 uint8_t *wx_empty_bundle(size_t *len)
@@ -495,7 +573,7 @@ A bundle with no item: nothing runs, but the page prepares for an injection late
 
 **Returns:** `uint8_t *`
 
-> **Inherited:** Documentation from [`wx_empty_bundle`](#wx_empty_bundle) (include/webext.h:145).
+> **Inherited:** Documentation from [`wx_empty_bundle`](#wx_empty_bundle) (include/webext.h:166).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -505,7 +583,7 @@ A bundle with no item: nothing runs, but the page prepares for an injection late
 
 ### `wx_bundle_ext_mask`
 
-`function` | [src/webext.c:584](../../src/webext.c#L584)
+`function` | [src/webext.c:635](../../src/webext.c#L635)
 
 ```c
 uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n)
@@ -522,7 +600,7 @@ The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anythin
 
 **Returns:** `uint64_t`
 
-> **Inherited:** Documentation from [`wx_bundle_ext_mask`](#wx_bundle_ext_mask) (include/webext.h:148).
+> **Inherited:** Documentation from [`wx_bundle_ext_mask`](#wx_bundle_ext_mask) (include/webext.h:169).
 
 ---
 
@@ -530,7 +608,7 @@ The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anythin
 
 ### `wx_bundle_decode`
 
-`function` | [src/webext.c:601](../../src/webext.c#L601)
+`function` | [src/webext.c:652](../../src/webext.c#L652)
 
 ```c
 int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)
@@ -556,7 +634,7 @@ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, siz
 
 ### `leads`
 
-`function` | [src/webext.c:944](../../src/webext.c#L944)
+`function` | [src/webext.c:1031](../../src/webext.c#L1031)
 
 ```c
 * page code leads (through .constructor) to the PAGE's Function, never to this global. */ static ...
@@ -576,7 +654,7 @@ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, siz
 
 ### `wx_js_world`
 
-`function` | [src/webext.c:983](../../src/webext.c#L983)
+`function` | [src/webext.c:1070](../../src/webext.c#L1070)
 
 ```c
 char *wx_js_world(const wx_item *meta, const char *chan, size_t *len)
@@ -596,7 +674,7 @@ NULL on a bad argument or OOM.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wx_js_world`](#wx_js_world) (include/webext.h:160).
+> **Inherited:** Documentation from [`wx_js_world`](#wx_js_world) (include/webext.h:181).
 
 *Calls:* [`function`](src.css_expand_fx.c.md#function), [`SLIT`](#slit)
 
@@ -606,7 +684,101 @@ NULL on a bad argument or OOM.
 
 ### `SLIT`
 
-`function` | [src/webext.c:987](../../src/webext.c#L987)
+`function` | [src/webext.c:1074](../../src/webext.c#L1074)
+
+```c
+SLIT(&s, "(function()
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` |  |  |  |
+| `function` |  |  |  |
+
+*Calls:* [`function`](src.css_expand_fx.c.md#function), [`SLIT`](#slit)
+
+---
+
+<a id="wx_js_user_world"></a>
+
+### `wx_js_user_world`
+
+`function` | [src/webext.c:1095](../../src/webext.c#L1095)
+
+```c
+char *wx_js_user_world(size_t *len)
+```
+
+The program that turns a fresh realm into the world of one user script: the page's platform names and unsafe access through wrappedJSObject, no browser/chrome.
+
+NULL on OOM.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+> **Inherited:** Documentation from [`wx_js_user_world`](#wx_js_user_world) (include/webext.h:185).
+
+*Calls:* [`SLIT`](#slit)
+
+---
+
+<a id="slit"></a>
+
+### `SLIT`
+
+`function` | [src/webext.c:1098](../../src/webext.c#L1098)
+
+```c
+SLIT(&s, "(function()
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` |  |  |  |
+| `function` |  |  |  |
+
+*Calls:* [`function`](src.css_expand_fx.c.md#function), [`SLIT`](#slit)
+
+---
+
+<a id="wx_js_user_begin"></a>
+
+### `wx_js_user_begin`
+
+`function` | [src/webext.c:1106](../../src/webext.c#L1106)
+
+```c
+char *wx_js_user_begin(const char *metadata, size_t mlen, size_t *len)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `metadata` | `char *` |  |  |
+| `mlen` | `size_t` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+*Calls:* [`SLIT`](#slit)
+
+---
+
+<a id="slit"></a>
+
+### `SLIT`
+
+`function` | [src/webext.c:1110](../../src/webext.c#L1110)
 
 ```c
 SLIT(&s, "(function()
@@ -627,7 +799,7 @@ SLIT(&s, "(function()
 
 ### `wx_js_inject_main`
 
-`function` | [src/webext.c:1008](../../src/webext.c#L1008)
+`function` | [src/webext.c:1119](../../src/webext.c#L1119)
 
 ```c
 char *wx_js_inject_main(const char *chan, uint64_t id, const char *json, size_t jlen, size_t *len)
@@ -655,7 +827,7 @@ char *wx_js_inject_main(const char *chan, uint64_t id, const char *json, size_t 
 
 ### `SLIT`
 
-`function` | [src/webext.c:1015](../../src/webext.c#L1015)
+`function` | [src/webext.c:1126](../../src/webext.c#L1126)
 
 ```c
 SLIT(&s, "(function()
@@ -676,15 +848,15 @@ SLIT(&s, "(function()
 
 ### `wx_js_program_ch`
 
-`function` | [src/webext.c:1028](../../src/webext.c#L1028)
+`function` | [src/webext.c:1139](../../src/webext.c#L1139)
 
 ```c
 char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len)
 ```
 
-The program of a background (WX_RUN_BG) or of the extension's own page (WX_RUN_PAGE): META and the JS items of ext at run_at, in order, as one function that receives browser/chrome.
+The program that opens a background (WX_RUN_BG) or the extension's own page (WX_RUN_PAGE): browser/chrome as globals.
 
-NULL for any other phase, when there is nothing to run, no META, or on OOM. chan as above.
+The JS items of ext at run_at run after it, each a script of its own: joined, a "use strict" was no directive and [`this`](src.secure_fetch.c.md#this) was the window inside every function. NULL for any other phase, when there is no such item, no META, or on OOM. chan as above.
 
 **Parameters**
 
@@ -699,7 +871,7 @@ NULL for any other phase, when there is nothing to run, no META, or on OOM. chan
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wx_js_program_ch`](#wx_js_program_ch) (include/webext.h:170).
+> **Inherited:** Documentation from [`wx_js_program_ch`](#wx_js_program_ch) (include/webext.h:202).
 
 *Calls:* [`function`](src.css_expand_fx.c.md#function), [`SLIT`](#slit)
 
@@ -709,7 +881,7 @@ NULL for any other phase, when there is nothing to run, no META, or on OOM. chan
 
 ### `SLIT`
 
-`function` | [src/webext.c:1042](../../src/webext.c#L1042)
+`function` | [src/webext.c:1153](../../src/webext.c#L1153)
 
 ```c
 SLIT(&s, "(function()
@@ -794,7 +966,7 @@ SLIT(&s, "(function()
 
 ### `WX_RUN_INJECTION`
 
-`macro` | [src/webext.c:636](../../src/webext.c#L636)
+`macro` | [src/webext.c:691](../../src/webext.c#L691)
 
 ```c
 #define WX_RUN_INJECTION
@@ -810,12 +982,12 @@ The channel stays in the closure: in the page's own world the page sees the code
 
 ### `SLIT`
 
-`macro` | [src/webext.c:930](../../src/webext.c#L930)
+`macro` | [src/webext.c:1017](../../src/webext.c#L1017)
 
 ```c
 #define SLIT(s, lit)
 ```
 
-*Called by:* [`SLIT`](#slit), [`SLIT`](#slit), [`SLIT`](#slit), [`wx_js_inject_main`](#wx_js_inject_main), [`wx_js_program_ch`](#wx_js_program_ch), [`wx_js_world`](#wx_js_world)
+*Called by:* [`SLIT`](#slit), [`SLIT`](#slit), [`SLIT`](#slit), [`SLIT`](#slit), [`SLIT`](#slit), [`wx_js_inject_main`](#wx_js_inject_main), [`wx_js_program_ch`](#wx_js_program_ch), [`wx_js_user_begin`](#wx_js_user_begin), [`wx_js_user_world`](#wx_js_user_world), [`wx_js_world`](#wx_js_world)
 
 ---

@@ -1,12 +1,28 @@
 # `src/table_layout.c`
 
-> Source: [src/table_layout.c:1](../../src/table_layout.c#L1) | language `c` | coverage 80.0% | [API index](../index.md)
+> Source: [src/table_layout.c:1](../../src/table_layout.c#L1) | language `c` | coverage 71.4% | [API index](../index.md)
 
 table_layout (tl_) -- see include/table_layout.h and spec/table_layout.md.
 
 ## Contents
 
+- **Structs:** [`tl_fill`](#tl_fill)
 - **Functions:** [`tl_intrinsic`](#tl_intrinsic), [`tl_columns`](#tl_columns), [`tl_columns_fixed`](#tl_columns_fixed), [`tl_fill_rows`](#tl_fill_rows)
+- **Macros:** [`TL_WEIGHT_MIN`](#tl_weight_min)
+
+## Structs
+
+<a id="tl_fill"></a>
+
+### `tl_fill`
+
+`struct` | [src/table_layout.c:265](../../src/table_layout.c#L265)
+
+```c
+typedef struct
+```
+
+---
 
 ## Functions
 
@@ -14,7 +30,7 @@ table_layout (tl_) -- see include/table_layout.h and spec/table_layout.md.
 
 ### `tl_intrinsic`
 
-`function` | [src/table_layout.c:78](../../src/table_layout.c#L78)
+`function` | [src/table_layout.c:87](../../src/table_layout.c#L87)
 
 ```c
 void tl_intrinsic(const tl_cell *cells, size_t n, size_t ncols, double gap, double *min_total, double *max_total)
@@ -43,7 +59,7 @@ Either output may be NULL. Both are 0 for an invalid ncols.
 
 ### `tl_columns`
 
-`function` | [src/table_layout.c:134](../../src/table_layout.c#L134)
+`function` | [src/table_layout.c:143](../../src/table_layout.c#L143)
 
 ```c
 double tl_columns(const tl_cell *cells, size_t n, size_t ncols, double gap, double avail, double table_w, double *out)
@@ -71,7 +87,7 @@ double tl_columns(const tl_cell *cells, size_t n, size_t ncols, double gap, doub
 
 ### `tl_columns_fixed`
 
-`function` | [src/table_layout.c:210](../../src/table_layout.c#L210)
+`function` | [src/table_layout.c:219](../../src/table_layout.c#L219)
 
 ```c
 double tl_columns_fixed(const tl_cell *cells, size_t n, size_t ncols, double gap, double table_w, double *out)
@@ -102,15 +118,15 @@ No content is measured. Returns the table's used width: table_w, or more when th
 
 ### `tl_fill_rows`
 
-`function` | [src/table_layout.c:267](../../src/table_layout.c#L267)
+`function` | [src/table_layout.c:302](../../src/table_layout.c#L302)
 
 ```c
-double tl_fill_rows(const double *y, const double *h, size_t n, double gap, double used_h, double fill_h, double *out_y, double *out_h)
+double tl_fill_rows(const double *y, const double *h, const unsigned char *fixed, size_t n, double gap, double used_h, double fill_h, double *out_y, double *out_h)
 ```
 
 Stretches a laid-out table of height used_h to fill_h (CSS 2.1 17.5.3): cell k covers [y[k], y[k] + h[k]] from the table's top, rows are the distinct tops, gap separates them.
 
-The surplus goes to the rows in proportion to their height (evenly when all are empty) and the gaps stay. Writes the new edges to out_y/out_h (distinct from the inputs) and returns the new height; used_h, with nothing written, when there is no surplus or an input is not finite. O(n^3) worst case without allocating; n is one grid's cells (BT_MAX_CHILDREN).
+The surplus goes to the rows without a declared height -- to all of them when every row has one -- in proportion to their height (evenly when they are all empty) and the gaps stay. fixed[k] says that cell k declares a height (it fixes its row when it does not span); NULL = none does. Writes the new edges to out_y/out_h (distinct from the inputs) and returns the new height; used_h, with nothing written, when there is no surplus or an input is not finite. O(n^3) worst case without allocating; n is one grid's cells (BT_MAX_CHILDREN).
 
 **Parameters**
 
@@ -118,6 +134,7 @@ The surplus goes to the rows in proportion to their height (evenly when all are 
 |---|---|---|---|
 | `y` | `double *` |  |  |
 | `h` | `double *` |  |  |
+| `fixed` | `unsigned char *` |  |  |
 | `n` | `size_t` |  |  |
 | `gap` | `double` |  |  |
 | `used_h` | `double` |  |  |
@@ -127,6 +144,22 @@ The surplus goes to the rows in proportion to their height (evenly when all are 
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`tl_fill_rows`](#tl_fill_rows) (include/table_layout.h:71).
+> **Inherited:** Documentation from [`tl_fill_rows`](#tl_fill_rows) (include/table_layout.h:72).
+
+---
+
+## Macros
+
+<a id="tl_weight_min"></a>
+
+### `TL_WEIGHT_MIN`
+
+`macro` | [src/table_layout.c:15](../../src/table_layout.c#L15)
+
+```c
+#define TL_WEIGHT_MIN
+```
+
+Weights that sum to less than this px carry no proportion: a denormal one loses it to rounding, and the columns then added up to more than the table.
 
 ---

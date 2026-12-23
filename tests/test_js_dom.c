@@ -18,6 +18,7 @@
 
 #include "dom.h"
 #include "html_parse.h"
+#include "js_cookie.h"
 #include "js_dom.h"
 #include "js_location.h"
 #include "scroll_req.h"
@@ -1192,40 +1193,41 @@ static void test_storage_is_ephemeral(void **state) {
 static void test_cookie_and_referrer_leak_nothing(void **state) {
     fixture *f = (fixture *)*state;
     /* Default (untrusted host, jar disabled): cookie set is a no-op; get is always
-     * empty; referrer empty; the parent reads nothing back. */
+     * empty; referrer empty. */
     EXPECT(f, "document.cookie='track=1'; document.cookie", "");
     EXPECT(f, "document.referrer", "");
-    char buf[64];
-    assert_int_equal(jd_get_cookies(f->ctx, buf, sizeof buf), 0);
-    assert_string_equal(buf, "");
 }
 
-/* Trusted host (allow.conf AND js.conf): the parent enables + seeds the in-memory
- * session cookie jar via jd_set_cookies, so consent/session JS can read and set
- * document.cookie; the parent folds the result back via jd_get_cookies. Ephemeral --
- * never persisted (process-lifetime only). */
-static void test_cookie_jar_enabled_for_trusted_host(void **state) {
+/* A trusted page's cookies live in the host's jar (spec/cookie.md): every write goes there as the
+ * page wrote it, every read comes from there. */
+typedef struct cookie_host { char jar[128], last[128]; int asked; } cookie_host;
+static const char *fake_jar(void *user, const char *set) {
+    cookie_host *h = (cookie_host *)user;
+    ++h->asked;
+    if (set != NULL) {
+        snprintf(h->last, sizeof h->last, "%s", set);
+        snprintf(h->jar, sizeof h->jar, "%.*s", (int)strcspn(set, ";"), set);
+    }
+    return h->jar;
+}
+
+static void test_cookies_live_in_the_host(void **state) {
     fixture *f = (fixture *)*state;
-    assert_int_equal(jd_set_cookies(f->ctx, "sid=abc; theme=dark"), JD_OK);
-    /* seeded pairs are visible */
+    static cookie_host h;
+    h = (cookie_host){ .jar = "sid=abc; theme=dark" };
+    assert_int_equal(jck_install(f->ctx, fake_jar, &h), JD_OK);
     EXPECT(f, "document.cookie", "sid=abc; theme=dark");
-    /* a page assignment adds one pair, ignoring attributes (path/SameSite) */
-    EXPECT(f, "document.cookie='pref=1; path=/; SameSite=Lax';"
-              "document.cookie.indexOf('pref=1')>=0", "true");
-    /* assignment updates an existing name */
-    EXPECT(f, "document.cookie='sid=xyz'; document.cookie.indexOf('sid=xyz')>=0", "true");
-    /* an expiry in the past deletes the cookie */
-    EXPECT(f, "document.cookie='theme=dark; expires=Thu, 01 Jan 1970 00:00:00 GMT';"
-              "document.cookie.indexOf('theme=')>=0", "false");
-    /* max-age<=0 deletes too */
-    EXPECT(f, "document.cookie='pref=1; max-age=0';"
-              "document.cookie.indexOf('pref=')>=0", "false");
-    /* the parent reads the live jar back to fold into its network jar */
-    char buf[256];
-    int n = jd_get_cookies(f->ctx, buf, sizeof buf);
-    assert_true(n > 0);
-    assert_non_null(strstr(buf, "sid=xyz"));
-    assert_null(strstr(buf, "theme="));
+    EXPECT(f, "document.cookie='pref=1; path=/; SameSite=Lax'; document.cookie", "pref=1");
+    assert_string_equal(h.last, "pref=1; path=/; SameSite=Lax");
+    snprintf(h.jar, sizeof h.jar, "late=1; b=x=y");      /* a response set it meanwhile */
+    EXPECT(f, "document.cookie", "late=1; b=x=y");
+    EXPECT(f, "var out=''; cookieStore.get('b').then(function(c){ out=c.name+'|'+c.value; }); 'z'", "z");
+    js_pump_jobs(f->ctx, 64);
+    EXPECT(f, "out", "b|x=y");
+    EXPECT(f, "cookieStore.set({name:'k',value:'v',path:'/p'}); cookieStore instanceof CookieStore", "true");
+    assert_string_equal(h.last, "k=v; path=/p; secure; samesite=strict");
+    EXPECT(f, "cookieStore.delete('k'); 1", "1");
+    assert_non_null(strstr(h.last, "expires=Thu, 01 Jan 1970"));
 }
 
 static void test_ambient_apis_do_not_throw(void **state) {
@@ -2903,6 +2905,51 @@ static void test_slotted_nodes_unrendered_through_nested_shadow(void **state) {
               "tip.innerHTML='<span slot=content id=t>Open</span>';"
               "__shSync(); tip.querySelector('#t').hasAttribute('data-fzu')",
            "true");
+}
+
+/* TextDecoder/TextEncoder (spec/text_codec.md). */
+static void test_text_codec(void **state) {
+    fixture *f = *state;
+    EXPECT(f, "var D=TextDecoder, u=function(){ return new Uint8Array([].slice.call(arguments)); }, out=[];"
+              "out.push(new D('utf-16le').decode(u(97,0,98,0)), new D('LATIN1').encoding, new D('latin1').decode(u(0x80)));"
+              "var s=new D(); out.push(s.decode(u(0xE2,0x82),{stream:true})+s.decode(u(0xAC))); out.join('|')",
+           "ab|windows-1252|\xE2\x82\xAC|\xE2\x82\xAC");
+    EXPECT(f, "out=[]; try{ new D('klingon'); }catch(e){ out.push(e.name); } try{ new D('utf-8',{fatal:true}).decode(u(0xff)); }catch(e){ out.push(e.name); }"
+              "try{ new D().decode({}); }catch(e){ out.push(e.name); }"
+              "out.push(new D().decode(u(0xEF,0xBB,0xBF,97)).length, new D().decode(new DataView(u(97,98,99).buffer,1,1)), new D().decode()===''); out.join()",
+           "RangeError,TypeError,TypeError,1,b,true");
+    EXPECT(f, "var E=new TextEncoder(), b=new Uint8Array(4), r=E.encodeInto('a\\ud83d\\ude00z',b); [r.read,r.written,b.join('.'),"
+              "E.encode('\\ud800').join('.'), E.encode().length, E.encode('\\u00e9').join('.'), new D().decode(E.encode('\\ud83d\\ude00'))==='\\ud83d\\ude00'].join()",
+           "1,1,97.0.0.0,239.191.189,0,195.169,true");
+}
+
+/* What pages do thousands of times costs the same each time: each line took seconds (quadratic, or a
+ * whole-document query per read) and ran out of the budget. */
+static void test_hot_members_scale(void **state) {
+    fixture *f = *state;
+    EXPECT(f, "var h=document.createElement('div'), n=0; document.body.appendChild(h); h.innerHTML='<p><a href=\"/x\">l</a></p>'.repeat(3000);"
+              "var L=h.querySelectorAll('a'); for(var i=0;i<L.length;i++) if(L[i].href) n++; n", "3000");
+    EXPECT(f, "n=0; for(var i=0;i<h.childNodes.length;i++) n+=h.childNodes[i].nodeType; n", "3000");
+    EXPECT(f, "n=0; for(var i=0;i<3000;i++) if(document.getElementsByTagName('a')[i]) n++; n", "3000");
+    EXPECT(f, "n=0; for(var i=0;i<20000;i++) h.addEventListener('zz',function(){ n++; }); h.dispatchEvent(new Event('zz')); n", "20000");
+    EXPECT(f, "while(h.childNodes.length) h.removeChild(h.childNodes[0]); h.childNodes.length", "0");
+}
+
+/* childNodes is live and one object; classList too; a long listener list still refuses duplicates. */
+static void test_live_same_objects(void **state) {
+    fixture *f = *state;
+    EXPECT(f, "var h=document.createElement('div'), c=h.childNodes; h.innerHTML='a<b>x</b><!--c-->';"
+              "[c===h.childNodes, c.length, c[1].nodeName, c[3]===undefined, c instanceof NodeList, Array.from(c).length, c.item(9), 0 in c, h.childElementCount].join()",
+           "true,3,B,true,true,3,,true,1");
+    EXPECT(f, "h.removeChild(c[0]); h.append('z'); var k=0; c.forEach(function(){ k++; }); [c.length,k,c[0].nodeName,c[2].data].join()", "3,3,B,z");
+    EXPECT(f, "[h.classList===h.classList, h.classList.add('q'), h.className, document.createTextNode('t').childNodes.length].join()", "true,,q,0");
+    EXPECT(f, "document.getElementsByTagName('i')===document.getElementsByTagName('i')", "true");
+    EXPECT(f, "var g=0, fn=function(){ g++; }; for(var i=0;i<40;i++) h.addEventListener('k',function(){});"
+              "h.addEventListener('k',fn); h.addEventListener('k',fn); h.addEventListener('k',fn,true); h.dispatchEvent(new Event('k'));"
+              "h.removeEventListener('k',fn); h.dispatchEvent(new Event('k')); h.addEventListener('k',fn); h.dispatchEvent(new Event('k')); g", "5");
+    EXPECT(f, "var a=document.createDocumentFragment(), b=document.createDocumentFragment(); a.append('1'); b.append('2','3');"
+              "[a.childNodes.length,b.childNodes.length,b.lastChild.data,a.getRootNode()===a,a instanceof DocumentFragment,b.cloneNode(true).childNodes.length,a.firstChild.parentNode===a].join()",
+           "1,2,3,true,true,2,true");
 }
 
 /* HTMLCollection (spec/js_collection.md): live, item/namedItem, by name, not an Array. */
@@ -4690,6 +4737,33 @@ static void test_trusted_worker(void **state) {
               "{\"echo\":42,\"arr\":true,\"win\":\"undefined\",\"doc\":\"undefined\",\"me\":true}");
 }
 
+/* The bytes the window's TextEncoder, crypto and fetch hand a worker are its own Uint8Array: Apple's sign-in
+ * (SRP in a worker) tells bytes from numbers with instanceof. */
+static void test_worker_shares_the_binary_types(void **state) {
+    fixture *f = (fixture *)*state;
+    assert_int_equal(jt_enable_worker(f->ctx), JD_OK);
+    EXPECT(f, "var log=[], w=new Worker('data:text/javascript,'+encodeURIComponent('onmessage=function(e){ var b=new TextEncoder().encode(\"ab\");'"
+              "+'postMessage([b instanceof Uint8Array,b.buffer instanceof ArrayBuffer,e.data instanceof Uint8Array,'"
+              "+'new Uint8Array(2).subarray(1) instanceof Uint8Array,new DataView(b.buffer) instanceof DataView,'"
+              "+'(async function(){})() instanceof Promise,new DOMException(\"m\",\"AbortError\").code===20,Object.prototype.toString.call(b)].join()); postMessage(b) }'));"
+              "w.onmessage=function(e){ log.push(typeof e.data==='string'?e.data:e.data instanceof Uint8Array); };"
+              "w.postMessage(new Uint8Array([1])); 1", "1");
+    pump_ticks(f, 6);
+    EXPECT(f, "log.join('|')", "true,true,true,true,true,true,true,[object Uint8Array]|true");
+}
+
+/* discord.com's emoji pattern has more groups than one byte counts. */
+static void test_regexp_with_many_groups(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "function alt(n){ return Array.from({length:n},function(_,i){ return '(x'+i+'y)'; }).join('|'); }"
+              "var m=new RegExp(alt(600)).exec('zzx599y'); [m.length,m[600],m[1]===undefined,m.index].join()", "601,x599y,true,2");
+    EXPECT(f, "var g=''; for(var i=0;i<299;i++) g+='()'; [new RegExp(g+'(ab)\\\\300').test('abab'),"
+              "new RegExp(g+'(ab)\\\\300').test('abac'),new RegExp(g+'(?:(a)|b)?$').exec('b')[300]===undefined,"
+              "new RegExp(g+'(?<=(?<k>c))d').exec('cd').groups.k,new RegExp(g+'(?:(a)){0,3}b').exec('ab')[300]].join()",
+              "true,false,true,c,a");
+    EXPECT(f, "try{ new RegExp(alt(5000)); 'ok' }catch(e){ e.name }", "SyntaxError");
+}
+
 /* MessagePorts inside one worker process (spec/msg_port.md 5): a port holds its messages until it
  * is started, and window/Worker/port postMessage all move the ports of the transfer list.
  * reCAPTCHA's whole RPC ("recaptcha-setup" + port) is built on exactly this. */
@@ -5010,7 +5084,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_inner_html_getter_serializes, setup, teardown),
         cmocka_unit_test_setup_teardown(test_storage_is_ephemeral, setup, teardown),
         cmocka_unit_test_setup_teardown(test_cookie_and_referrer_leak_nothing, setup, teardown),
-        cmocka_unit_test_setup_teardown(test_cookie_jar_enabled_for_trusted_host, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_cookies_live_in_the_host, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ambient_apis_do_not_throw, setup, teardown),
         cmocka_unit_test_setup_teardown(test_location_reads_real_components, setup, teardown),
         cmocka_unit_test_setup_teardown(test_location_pathname_defaults_slash, setup, teardown),
@@ -5199,8 +5273,13 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_ce_attribute_changed, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ce_sync_on_mutation, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ce_define_validation, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_text_codec, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_hot_members_scale, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_live_same_objects, setup, teardown),
         cmocka_unit_test_setup_teardown(test_trusted_send_beacon, setup, teardown),
         cmocka_unit_test_setup_teardown(test_trusted_worker, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_regexp_with_many_groups, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_worker_shares_the_binary_types, setup, teardown),
         cmocka_unit_test_setup_teardown(test_port_transfer_in_realm, setup, teardown),
         cmocka_unit_test_setup_teardown(test_video_shim_no_video, setup, teardown),
         cmocka_unit_test_setup_teardown(test_video_shim_uses_index_1, setup, teardown),

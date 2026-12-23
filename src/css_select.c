@@ -1248,9 +1248,10 @@ static int complex_matches(const css_sel *sel, int k, const css_element *el,
         case COMB_CHILD:
             return (el->parent != NULL) && complex_matches(sel, k - 1, el->parent, target_id, allow_pseudo_el, pk);
         case COMB_ADJACENT:
-            return (el->prev != NULL) && complex_matches(sel, k - 1, el->prev, target_id, allow_pseudo_el, pk);
+            el = css_prev_element(el);
+            return el != NULL && complex_matches(sel, k - 1, el, target_id, allow_pseudo_el, pk);
         case COMB_GENERAL:
-            for (const css_element *sib = el->prev; sib != NULL; sib = sib->prev)
+            for (const css_element *sib = css_prev_element(el); sib != NULL; sib = css_prev_element(sib))
                 if (complex_matches(sel, k - 1, sib, target_id, allow_pseudo_el, pk)) return 1;
             return 0;
         default:

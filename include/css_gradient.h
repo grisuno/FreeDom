@@ -18,7 +18,11 @@ int cg_expand_background(const char *val, css_decl *dst, int cap,
                          char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap);
 
 /* Radial-gradient geometry (spec/css_gradient.md 3b). Lengths: >= 0 is per-mille of the box
- * width (x, rx) or height (y, ry); < 0 is -(px) - 1; CG_LEN_UNSET = not given. */
+ * width (x, rx) or height (y, ry); -1..CG_NEG_PM is -(px) - 1. A centre may lie before the box:
+ * below CG_NEG_PM its per-mille, below CG_NEG_PX its px, both negated. CG_LEN_UNSET = not given. */
+#define CG_NEG_PM  (-200000)
+#define CG_NEG_PX  (-1200001)
+#define CG_NEG_END (CG_NEG_PX - 100000)
 #define CG_LEN_UNSET (-2147483647 - 1)
 typedef enum cg_radial_shape { CG_RAD_ELLIPSE = 0, CG_RAD_CIRCLE = 1 } cg_radial_shape;
 typedef enum cg_radial_size {

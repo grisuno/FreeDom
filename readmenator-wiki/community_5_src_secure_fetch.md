@@ -1,22 +1,22 @@
 # src: secure_fetch
 
-*Community 5 | 49 files | cohesion 0.66*
+*Community 5 | 49 files | cohesion 0.65*
 
 ## Definition
 
-This community groups 49 file(s) rooted at `src` with dominant language c (cohesion 0.66). Central symbols: `CHECK`, `EXCLUDED`, `FP_ACCEPT_LANGUAGE`, `FP_ACCEPT_LANGUAGE_HEADER`, `FP_TIMER_RESOLUTION_MS`, `FP_USER_AGENT`, `FREEDOM_ANTI_FP_H`, `FREEDOM_CACHED_FETCH_H`. Core file: `src/secure_fetch.c` (106 symbols). Documented purpose: libFuzzer harness for hls (spec/hls.md): hostile playlist text, hostile.
+This community groups 49 file(s) rooted at `src` with dominant language c (cohesion 0.65). Central symbols: `CHECK`, `CK_EXPIRED`, `CK_MAX_ATTR`, `CK_MAX_LINE`, `CK_MAX_PAIR`, `D`, `FP_ACCEPT_LANGUAGE`, `FP_ACCEPT_LANGUAGE_HEADER`. Core file: `src/secure_fetch.c` (107 symbols). Documented purpose: libFuzzer harness for hls (spec/hls.md): hostile playlist text, hostile.
 
 ## Files
 
-### `src` (15 files)
+### `src` (16 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/anti_fp.c` | c | utility | 23 | no |
 | `src/cached_fetch.c` | c | infrastructure | 14 | no |
+| `src/cookie.c` | c | utility | 25 | no |
 | `src/hls.c` | c | utility | 20 | no |
 | `src/hostedit.c` | c | utility | 17 | no |
-| `src/identity.c` | c | utility | 23 | no |
 
 ### `include` (14 files)
 
@@ -24,9 +24,9 @@ This community groups 49 file(s) rooted at `src` with dominant language c (cohes
 |------|----------|-------|---------|-----|
 | `include/anti_fp.h` | h | utility | 30 | no |
 | `include/cached_fetch.h` | h | infrastructure | 4 | no |
+| `include/cookie.h` | h | utility | 18 | no |
 | `include/hls.h` | h | utility | 11 | no |
 | `include/hostedit.h` | h | utility | 8 | no |
-| `include/identity.h` | h | utility | 22 | no |
 
 ### `tests` (14 files)
 
@@ -35,10 +35,10 @@ This community groups 49 file(s) rooted at `src` with dominant language c (cohes
 | `tests/itest_secure_fetch.c` | c | testing | 3 | no |
 | `tests/test_anti_fp.c` | c | testing | 15 | no |
 | `tests/test_cached_fetch.c` | c | testing | 14 | no |
+| `tests/test_cookie.c` | c | testing | 11 | no |
 | `tests/test_hls.c` | c | testing | 25 | no |
-| `tests/test_hostedit.c` | c | testing | 14 | no |
 
-### `fuzz` (6 files)
+### `fuzz` (5 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -46,7 +46,7 @@ This community groups 49 file(s) rooted at `src` with dominant language c (cohes
 | `fuzz/fuzz_identity.c` | c | utility | 1 | yes |
 | `fuzz/fuzz_net_guard.c` | c | utility | 2 | yes |
 | `fuzz/fuzz_request_headers.c` | c | utility | 0 | no |
-| `fuzz/fuzz_video_controls.c` | c | utility | 2 | no |
+| `fuzz/fuzz_wire_identity.c` | c | utility | 2 | yes |
 
 *... and 29 more files in this community.*
 
@@ -57,8 +57,6 @@ This community groups 49 file(s) rooted at `src` with dominant language c (cohes
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_identity.c:13`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `private` (function, `fuzz/fuzz_net_guard.c:3`) `* for text the binary classifier would call private (the two cannot disagree);`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_net_guard.c:15`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- `take` (function, `fuzz/fuzz_video_controls.c:8`) `static double take(const uint8_t **p, size_t *n)`
-- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_video_controls.c:14`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `MAXH` (macro, `fuzz/fuzz_wire_identity.c:10`) `#define MAXH`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_wire_identity.c:12`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `FREEDOM_ANTI_FP_H` (macro, `include/anti_fp.h:2`) `#define FREEDOM_ANTI_FP_H`
@@ -83,15 +81,17 @@ This community groups 49 file(s) rooted at `src` with dominant language c (cohes
 - `fp_product_sub` (function, `include/anti_fp.h:60`) `const char *fp_product_sub(void);` - Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network l
 - `fp_oscpu` (function, `include/anti_fp.h:61`) `const char *fp_oscpu(void);` - Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network l
 - `fp_build_id` (function, `include/anti_fp.h:62`) `const char *fp_build_id(void);` - Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network l
+- `fp_max_touch_points` (function, `include/anti_fp.h:63`) `int fp_max_touch_points(void);` - Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network l
+- `fp_on_line` (function, `include/anti_fp.h:64`) `int fp_on_line(void);` - Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network l
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 52
-- Cross-boundary resolved imports (EXTRACTED): 27
+- Internal resolved imports (EXTRACTED): 53
+- Cross-boundary resolved imports (EXTRACTED): 29
 
 ## Connections
 
-- [EXTRACTED] depends_on community 9 <-> 5 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/video_controls.h.
+- No cross-community bridges recorded. This community is self-contained.
 
 ## Risks
 
@@ -101,7 +101,7 @@ This community groups 49 file(s) rooted at `src` with dominant language c (cohes
 
 - Why do 36 file(s) lack file-level docs (e.g. `fuzz/fuzz_request_headers.c`)? What purpose do they serve?
 - What would break if the most connected file in src: secure_fetch changed?
-- Should src: secure_fetch be split, given cohesion 0.66?
+- Should src: secure_fetch be split, given cohesion 0.65?
 
 ## Sources
 
@@ -109,10 +109,10 @@ This community groups 49 file(s) rooted at `src` with dominant language c (cohes
 - `fuzz/fuzz_identity.c`
 - `fuzz/fuzz_net_guard.c`
 - `fuzz/fuzz_request_headers.c`
-- `fuzz/fuzz_video_controls.c`
 - `fuzz/fuzz_wire_identity.c`
 - `include/anti_fp.h`
 - `include/cached_fetch.h`
+- `include/cookie.h`
 - `include/hls.h`
 - `include/hostedit.h`
 - `include/identity.h`
@@ -120,9 +120,9 @@ This community groups 49 file(s) rooted at `src` with dominant language c (cohes
 - `include/psl_data.h`
 - `include/request_policy.h`
 - `include/secure_fetch.h`
-- `include/video_controls.h`
 - `include/wire_identity.h`
 - `include/wire_tls.h`
 - `include/ws_hub.h`
 - `include/xfer_loop.h`
+- `src/anti_fp.c`
 - *... and 29 more*

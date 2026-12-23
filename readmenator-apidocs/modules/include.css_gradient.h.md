@@ -1,13 +1,13 @@
 # `include/css_gradient.h`
 
-> Source: [include/css_gradient.h:1](../../include/css_gradient.h#L1) | language `h` | coverage 35.7% | [API index](../index.md)
+> Source: [include/css_gradient.h:1](../../include/css_gradient.h#L1) | language `h` | coverage 29.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`cg_radial`](#cg_radial)
 - **Enums:** [`cg_radial_shape`](#cg_radial_shape), [`cg_radial_size`](#cg_radial_size)
 - **Functions:** [`cg_first_url`](#cg_first_url), [`cg_expand_bg_image`](#cg_expand_bg_image), [`cg_expand_background`](#cg_expand_background), [`width`](#width), [`out`](#out), [`cg_radial_len_px`](#cg_radial_len_px), [`zero`](#zero), [`cg_parse_linear`](#cg_parse_linear)
-- **Macros:** [`CG_LEN_UNSET`](#cg_len_unset)
+- **Macros:** [`CG_NEG_PM`](#cg_neg_pm), [`CG_NEG_PX`](#cg_neg_px), [`CG_NEG_END`](#cg_neg_end), [`CG_LEN_UNSET`](#cg_len_unset)
 
 ## Type Diagram
 
@@ -30,7 +30,7 @@ classDiagram
 
 ### `cg_radial`
 
-`struct` | [include/css_gradient.h:28](../../include/css_gradient.h#L28)
+`struct` | [include/css_gradient.h:32](../../include/css_gradient.h#L32)
 
 ```c
 typedef struct cg_radial
@@ -46,7 +46,7 @@ typedef struct cg_radial
 
 #### `cg_radial.shape`
 
-`type_alias` | [include/css_gradient.h:28](../../include/css_gradient.h#L28)
+`type_alias` | [include/css_gradient.h:32](../../include/css_gradient.h#L32)
 
 ```c
 typedef struct cg_radial { int shape;
@@ -60,7 +60,7 @@ typedef struct cg_radial { int shape;
 
 ### `cg_radial_shape`
 
-`enum` | [include/css_gradient.h:23](../../include/css_gradient.h#L23)
+`enum` | [include/css_gradient.h:27](../../include/css_gradient.h#L27)
 
 ```c
 typedef enum cg_radial_shape { CG_RAD_ELLIPSE = 0, CG_RAD_CIRCLE = 1 } cg_radial_shape;
@@ -68,7 +68,7 @@ typedef enum cg_radial_shape { CG_RAD_ELLIPSE = 0, CG_RAD_CIRCLE = 1 } cg_radial
 
 Radial-gradient geometry (spec/css_gradient.md 3b).
 
-Lengths: >= 0 is per-mille of the box * width (x, rx) or height (y, ry); < 0 is -(px) - 1; CG_LEN_UNSET = not given. define CG_LEN_UNSET (-2147483647 - 1)
+Lengths: >= 0 is per-mille of the box width (x, rx) or height (y, ry); -1..CG_NEG_PM is -(px) - 1. A centre may lie before the box: * below CG_NEG_PM its per-mille, below CG_NEG_PX its px, both negated. CG_LEN_UNSET = not given. define CG_NEG_PM  (-200000) define CG_NEG_PX  (-1200001) define CG_NEG_END (CG_NEG_PX - 100000) define CG_LEN_UNSET (-2147483647 - 1)
 
 ---
 
@@ -76,7 +76,7 @@ Lengths: >= 0 is per-mille of the box * width (x, rx) or height (y, ry); < 0 is 
 
 ### `cg_radial_size`
 
-`enum` | [include/css_gradient.h:24](../../include/css_gradient.h#L24)
+`enum` | [include/css_gradient.h:28](../../include/css_gradient.h#L28)
 
 ```c
 typedef enum cg_radial_size
@@ -182,7 +182,7 @@ int cg_expand_background(const char *val, css_decl *dst, int cap, char (*urltab)
 
 ### `out`
 
-`function` | [include/css_gradient.h:36](../../include/css_gradient.h#L36)
+`function` | [include/css_gradient.h:40](../../include/css_gradient.h#L40)
 
 ```c
 * Returns 1 and fills *out (defaults first) when seg is a valid prelude, 0 when seg is not * one (it is a colour stop), -1 when it is malformed (the caller drops the gradient). Pure. */ int cg_parse_r
@@ -202,7 +202,7 @@ int cg_expand_background(const char *val, css_decl *dst, int cap, char (*urltab)
 
 ### `cg_radial_len_px`
 
-`function` | [include/css_gradient.h:41](../../include/css_gradient.h#L41)
+`function` | [include/css_gradient.h:45](../../include/css_gradient.h#L45)
 
 ```c
 double cg_radial_len_px(int enc, double dim);
@@ -225,7 +225,7 @@ A radial length resolved against a box dimension in px.
 
 ### `zero`
 
-`function` | [include/css_gradient.h:45](../../include/css_gradient.h#L45)
+`function` | [include/css_gradient.h:49](../../include/css_gradient.h#L49)
 
 ```c
 * floored at a hair above zero (the spec paints the last colour for a degenerate size) and * never non-finite. Pure. */ void cg_radial_geometry(const cg_radial *r, double w, double h, double *cx, doub
@@ -245,7 +245,7 @@ A radial length resolved against a box dimension in px.
 
 ### `cg_parse_linear`
 
-`function` | [include/css_gradient.h:55](../../include/css_gradient.h#L55)
+`function` | [include/css_gradient.h:59](../../include/css_gradient.h#L59)
 
 ```c
 int cg_parse_linear(const char *fn, int *angle, int *colors, int *positions);
@@ -270,18 +270,54 @@ Parses one `linear-gradient(...)` function (the whole text, nothing around it) i
 
 ## Macros
 
-<a id="cg_len_unset"></a>
+<a id="cg_neg_pm"></a>
 
-### `CG_LEN_UNSET`
+### `CG_NEG_PM`
 
-`macro` | [include/css_gradient.h:22](../../include/css_gradient.h#L22)
+`macro` | [include/css_gradient.h:23](../../include/css_gradient.h#L23)
 
 ```c
-#define CG_LEN_UNSET
+#define CG_NEG_PM
 ```
 
 Radial-gradient geometry (spec/css_gradient.md 3b).
 
-Lengths: >= 0 is per-mille of the box width (x, rx) or height (y, ry); < 0 is -(px) - 1; CG_LEN_UNSET = not given.
+Lengths: >= 0 is per-mille of the box width (x, rx) or height (y, ry); -1..CG_NEG_PM is -(px) - 1. A centre may lie before the box: below CG_NEG_PM its per-mille, below CG_NEG_PX its px, both negated. CG_LEN_UNSET = not given.
+
+---
+
+<a id="cg_neg_px"></a>
+
+### `CG_NEG_PX`
+
+`macro` | [include/css_gradient.h:24](../../include/css_gradient.h#L24)
+
+```c
+#define CG_NEG_PX
+```
+
+---
+
+<a id="cg_neg_end"></a>
+
+### `CG_NEG_END`
+
+`macro` | [include/css_gradient.h:25](../../include/css_gradient.h#L25)
+
+```c
+#define CG_NEG_END
+```
+
+---
+
+<a id="cg_len_unset"></a>
+
+### `CG_LEN_UNSET`
+
+`macro` | [include/css_gradient.h:26](../../include/css_gradient.h#L26)
+
+```c
+#define CG_LEN_UNSET
+```
 
 ---

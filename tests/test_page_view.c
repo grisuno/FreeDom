@@ -457,20 +457,21 @@ static void test_build_table_inline_whitespace_kept(void **state) {
     hp_document_free(doc);
 }
 
-/* Cell inner markup is flattened into the cell's text and not re-emitted as a
- * separate run; the column count comes from the widest row. */
-static void test_build_table_flattens_cell(void **state) {
+/* A cell with markup inside keeps each run, all of one grid item; the column count comes from the widest row. */
+static void test_build_table_cell_keeps_its_runs(void **state) {
     (void)state;
     hp_document *doc = parse("<body><table><tr><td>a <b>bold</b> c</td>"
                              "<td>x</td><td>y</td></tr></table></body>");
     pv_view *v = NULL;
     assert_int_equal(pv_build(doc, &v), PV_OK);
 
-    const pv_run *cell = find_text(v, "a bold c");
-    assert_non_null(cell);
-    assert_int_equal(cell->cont_cols, 3);
-    /* "bold" is part of the cell text, not its own run. */
-    assert_null(find_text(v, "bold"));
+    const pv_run *bold = find_text(v, "bold"), *x = find_text(v, "x");
+    assert_non_null(bold);
+    assert_int_equal(bold->cont_cols, 3);
+    assert_int_equal(bold->bold, 1);
+    assert_int_equal(bold[-1].cont_item, bold->cont_item);
+    assert_int_equal(bold[1].cont_item, bold->cont_item);
+    assert_int_not_equal(x->cont_item, bold->cont_item);
 
     pv_free(v);
     hp_document_free(doc);
@@ -556,6 +557,22 @@ static void test_build_table_cellspacing_cellpadding(void **state) {
  * are WALKED (links survive as PV_LINK runs, one block per <tr>), not flattened
  * into grid runs. This is the Hacker News case: every story title and subtext
  * link lives inside a <td>, and collection was destroying all of them. */
+/* Which links ask for a new window: their target is _blank or a name of no frame here. */
+static void test_links_to_a_new_window(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><a href='https://s.example/b' target=_BLANK>b</a><a href='https://s.example/s' target=_self>s</a>"
+                             "<a href='https://s.example/n'>n</a><a href='https://s.example/t' target=_top>t</a></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    assert_int_equal(pv_links_is_blank(&v->links, "https://s.example/b"), 1);
+    assert_int_equal(pv_links_is_blank(&v->links, "https://s.example/s"), 0);
+    assert_int_equal(pv_links_is_blank(&v->links, "https://s.example/n"), 0);
+    assert_int_equal(pv_links_is_blank(&v->links, "https://s.example/t"), 0);
+    assert_int_equal(pv_links_is_blank(&v->links, "https://other.example/"), 0);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 static void test_build_multilink_table_flows_links(void **state) {
     (void)state;
     /* A cell with several links (the Hacker News title cell) is a REAL item of its
@@ -2166,6 +2183,33 @@ static void test_build_flex_item_values(void **state) {
     hp_document_free(doc);
 }
 
+/* CSS 2.1 9.5.2: an empty element that clears prints no run; the next run of its parent carries it. */
+static void test_build_clear_of_empty_elements(void **state) {
+    (void)state;
+    static const struct { const char *html; int want; } CASES[] = {
+        { "<p style='float:left'>a</p><div style='clear:both'></div><p style='float:left'>b</p>", CSS_CLEAR_BOTH },
+        { "<p style='float:left'>a</p><br style='clear:left'><p>b</p>", CSS_CLEAR_LEFT },
+        { "<p>a</p><i style='display:block;clear:left'></i><i style='display:block;clear:right'></i><p>b</p>", CSS_CLEAR_BOTH },
+        { "<p>a</p><div style='clear:both;display:none'></div><p>b</p>", 0 },
+        { "<p>a</p><div style='clear:both;position:absolute'></div><p>b</p>", 0 },
+        { "<p>a</p><div style='clear:both;float:left'></div><p>b</p>", 0 },
+        { "<div><p>a</p><div style='clear:both'></div></div><p>b</p>", 0 },   /* its parent's height */
+        { "<p>a</p><p>b</p>", 0 },
+    };
+    for (size_t i = 0; i < sizeof CASES / sizeof CASES[0]; ++i) {
+        hp_document *doc = parse(CASES[i].html);
+        pv_view *v = NULL;
+        assert_int_equal(pv_build(doc, &v), PV_OK);
+        const pv_run *b = find_text(v, "b"), *a = find_text(v, "a");
+        assert_non_null(a);
+        assert_non_null(b);
+        assert_int_equal(a->clear_before, 0);
+        assert_int_equal(b->clear_before, CASES[i].want);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
 /* float.md: a run inside a floated block carries that block's side + a stable float_id
  * grouping all its runs; two floated siblings get distinct ids; a run outside a float
  * has float_id == -1; a clear:both block carries its clear. */
@@ -2811,6 +2855,108 @@ static void test_build_table_colspan_rowspan(void **state) {
     hp_document_free(doc);
 }
 
+/* HTML 4.9.12: a cell takes the first column free in its row; what a rowspan above holds is not. */
+static void test_build_rowspan_moves_later_rows(void **state) {
+    (void)state;
+    static const struct { const char *cell; int row, col, rows, cols; } want[] = {
+        { "all", 0, 0, 3, 0 }, { "one", 0, 1, 0, 0 }, { "block", 0, 2, 2, 2 }, { "two", 1, 1, 0, 0 },
+        { "three", 2, 1, 0, 0 }, { "four", 2, 2, 0, 0 }, { "five", 2, 3, 0, 0 },
+        { "next", 3, 0, 0, 0 }, { "wide", 4, 0, 0, 4 },
+    };
+    hp_document *doc = parse(
+        "<body><table><tbody>"
+        "<tr><td rowspan=0>all</td><td>one</td><td rowspan=2 colspan=2><i>block</i></td></tr>"
+        "<tr><td>two</td></tr>"
+        "<tr><td>three</td><td><b>four</b></td><td>five</td></tr></tbody>"
+        "<tbody><tr><td rowspan=1>next</td></tr>"
+        "<tr><td colspan=99 rowspan=9>wide</td></tr></tbody></table></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    for (size_t i = 0; i < sizeof want / sizeof *want; ++i) {
+        const pv_run *r = find_text(v, want[i].cell);
+        if (r == NULL || r->grid_row_start != want[i].row || r->grid_col_start != want[i].col ||
+            r->row_span != want[i].rows || r->grid_span != want[i].cols)
+            fail_msg("%s: row %d col %d rows %d cols %d", want[i].cell, r ? r->grid_row_start : -9,
+                     r ? r->grid_col_start : -9, r ? r->row_span : -9, r ? r->grid_span : -9);
+        assert_int_equal(r->cont_cols, 4);
+    }
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* CSS 2.1 17.5.1: row and row group are painted under each cell, an empty one included. */
+static void test_build_row_background_shows_in_its_cells(void **state) {
+    (void)state;
+    static const struct { const char *text; int rgb, alpha; } want[] = {
+        { "row", 0xffaaaa, CSS_LEN_UNSET }, { "own", 0x00ff00, CSS_LEN_UNSET }, { "group", 0xffffbb, CSS_LEN_UNSET },
+        { "mix", 0x800080, CSS_LEN_UNSET }, { "glass", 0x0000ff, 50 },
+    };
+    hp_document *doc = parse(
+        "<head><style>.r{background:#faa}.g{background:#ffb}.b{background:#00f}.h{background:rgba(0,0,255,.5)}"
+        ".o{background:#0f0}.m{background:rgba(255,0,0,.5)}td{border-radius:4px}</style></head><body><table>"
+        "<tbody><tr class=r><td>row</td><td class=o>own</td><td></td></tr></tbody>"
+        "<tbody class=g><tr><td>group</td></tr><tr class=b><td class=m>mix</td></tr></tbody>"
+        "<tbody><tr class=h><td>glass</td></tr><tr><td>none</td></tr></tbody></table></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    for (size_t i = 0; i < sizeof want / sizeof *want; ++i) {
+        const pv_run *r = find_text(v, want[i].text);
+        assert_non_null(r);
+        assert_true(r->block_id >= 0);
+        const pv_box_def *b = &v->boxes[r->block_id];
+        if (b->bg_rgb != want[i].rgb || b->bg_alpha != want[i].alpha)
+            fail_msg("%s: %06x %d", want[i].text, (unsigned)b->bg_rgb, b->bg_alpha);
+    }
+    assert_int_equal(v->boxes[find_text(v, "row")->block_id].border_radius, CSS_LEN_UNSET);   /* the row is square */
+    assert_int_equal(v->boxes[find_text(v, "own")->block_id].border_radius, 4);
+    int empty = 0;
+    for (size_t i = 0; i < pv_box_count(v); ++i) empty += v->boxes[i].bg_rgb == 0xffaaaa;
+    assert_int_equal(empty, 2);
+    const pv_run *none = find_text(v, "none");
+    assert_true(none->block_id < 0 || v->boxes[none->block_id].bg_rgb < 0);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* `+` and `~` anywhere in the chain, not only next to the subject (Selectors 4 14). */
+static void test_build_sibling_combinator_on_an_ancestor(void **state) {
+    (void)state;
+    static const struct { const char *text; int rgb; } want[] = {
+        { "a1", 0x010101 }, { "b1", 0x020202 }, { "c1", 0x030303 }, { "d1", 0x040404 }, { "no", -1 }, { "e1", 0x050505 },
+    };
+    hp_document *doc = parse(
+        "<head><style>.x + div > p{color:#010101}.x ~ section b i{color:#020202}tr.k + tr td{color:#030303}"
+        "b.y + u > s{color:#040404}.x:first-child + div + section:nth-child(3) > em{color:#050505}</style></head><body>"
+        "<main><h1 class=x>h</h1><div><p>a1</p></div><section><b><i>b1</i></b><em>e1</em></section></main>"
+        "<table><tr class=k><td>no</td></tr><tr><td>c1</td></tr></table>"
+        "<p><b class=y>q</b><u><s>d1</s></u></p></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    for (size_t i = 0; i < sizeof want / sizeof *want; ++i) {
+        const pv_run *r = find_text(v, want[i].text);
+        assert_non_null(r);
+        if (r->fg_rgb != want[i].rgb) fail_msg("%s: %06x", want[i].text, (unsigned)r->fg_rgb);
+    }
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* A cell keeps the styles of what it holds, and a <th> is centred until something says otherwise. */
+static void test_build_cell_inline_styles_and_th_align(void **state) {
+    (void)state;
+    hp_document *doc = parse(
+        "<body><table><tr><th>mid</th><td>a <b>bold</b> <span style='color:#cc0000'>red</span></td></tr></table>"
+        "<table style='text-align:left'><tr><th>left</th></tr></table></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    assert_int_equal(find_text(v, "bold")->bold, 1);
+    assert_int_equal(find_text(v, "red")->fg_rgb, 0xcc0000);
+    assert_int_equal(find_text(v, "mid")->text_align, CSS_ALIGN_CENTER);
+    assert_int_equal(find_text(v, "left")->text_align, CSS_ALIGN_LEFT);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 static void test_build_grid_container(void **state) {
     (void)state;
     hp_document *doc = parse(
@@ -3282,15 +3428,36 @@ static void test_build_lone_float_container_is_row_item(void **state) {
     hp_document_free(doc);
 }
 
+/* React writes the space between a word and a link as its own text node: in a heading too it separates
+ * them, while the one that would open the heading's line, or its next block, generates nothing. */
+static void test_build_blank_nodes_of_a_heading(void **state) {
+    (void)state;
+    hp_document *doc = parse("<html><body><h1> <b>uBlock</b><span style='display:block'> <i>by</i> <a href='https://e.example/'>"
+                             "Raymond</a></span> </h1><p>after</p></body></html>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    char seen[128] = "";
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        strncat(seen, r->block_break ? "|" : "+", sizeof seen - strlen(seen) - 1);
+        strncat(seen, r->text != NULL ? r->text : "", sizeof seen - strlen(seen) - 1);
+    }
+    assert_string_equal(seen, "|uBlock|by+ +Raymond|after");
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 /* width:max-content|fit-content reaches the box as a shrink-to-fit request. */
 static void test_build_intrinsic_width_flag(void **state) {
     (void)state;
     hp_document *doc = parse(
         "<html><body><div style=\"width:max-content;border:1px solid #000\">m</div>"
         "<div style=\"width:fit-content;border:1px solid #000\">f</div>"
-        "<div style=\"width:200px;border:1px solid #000\">p</div></body></html>");
+        "<div style=\"width:200px;border:1px solid #000\">p</div>"
+        "<div style=\"width:min-content;border:1px solid #000\">n</div></body></html>");
     pv_view *v = NULL;
     assert_int_equal(pv_build(doc, &v), PV_OK);
+    assert_int_equal(pv_box_at(v, (size_t)find_text(v, "n")->block_id)->box_w_intrinsic, PV_W_MIN_CONTENT);
     const pv_run *m = find_text(v, "m"), *f = find_text(v, "f"), *p = find_text(v, "p");
     assert_non_null(m); assert_non_null(f); assert_non_null(p);
     assert_int_equal(pv_box_at(v, (size_t)m->block_id)->box_w_intrinsic, 1);
@@ -6202,7 +6369,8 @@ static void test_build_table_cell_author_styles(void **state) {
     const pv_run *b = find_text(v, "beta");
     assert_non_null(b);
     assert_int_equal(b->fg_rgb, 0xcc0011);
-    assert_int_equal(b->bg_rgb, 0xe8e8e8);   /* zebra via tr:nth-child(even) */
+    assert_true(b->block_id >= 0);           /* the row shows in the cell's own rect */
+    assert_int_equal(v->boxes[b->block_id].bg_rgb, 0xe8e8e8);   /* zebra via tr:nth-child(even) */
     assert_int_equal(b->bold, 0);
 
     const pv_run *g = find_text(v, "gamma");
@@ -7580,8 +7748,9 @@ int main(void) {
         cmocka_unit_test(test_build_table_grid),
         cmocka_unit_test(test_build_table_intercell_whitespace_dropped),
         cmocka_unit_test(test_build_table_inline_whitespace_kept),
-        cmocka_unit_test(test_build_table_flattens_cell),
+        cmocka_unit_test(test_build_table_cell_keeps_its_runs),
         cmocka_unit_test(test_build_collected_text_skips_style_and_script),
+        cmocka_unit_test(test_links_to_a_new_window),
         cmocka_unit_test(test_build_multilink_table_flows_links),
         cmocka_unit_test(test_build_table_cellspacing_cellpadding),
         cmocka_unit_test(test_build_single_link_cell_collected_as_link),
@@ -7611,6 +7780,7 @@ int main(void) {
         cmocka_unit_test(test_build_bg_inline_flag),
         cmocka_unit_test(test_build_oof_inline_static_flag),
         cmocka_unit_test(test_build_holds_floats_flag),
+        cmocka_unit_test(test_build_clear_of_empty_elements),
         cmocka_unit_test(test_oof_region_blocks_break),
         cmocka_unit_test(test_style_media_gates),
         cmocka_unit_test(test_build_zero_width_takes_min_width),
@@ -7676,6 +7846,10 @@ int main(void) {
         cmocka_unit_test(test_build_display_inherit_contents),
         cmocka_unit_test(test_build_table_cells_distinct_items),
         cmocka_unit_test(test_build_table_colspan_rowspan),
+        cmocka_unit_test(test_build_rowspan_moves_later_rows),
+        cmocka_unit_test(test_build_row_background_shows_in_its_cells),
+        cmocka_unit_test(test_build_sibling_combinator_on_an_ancestor),
+        cmocka_unit_test(test_build_cell_inline_styles_and_th_align),
         cmocka_unit_test(test_build_table_rich_cell_is_grid_item),
         cmocka_unit_test(test_build_table_cellless_display_table_is_not_nested),
         cmocka_unit_test(test_build_grid_container),
@@ -7840,6 +8014,7 @@ int main(void) {
         cmocka_unit_test(test_build_pct_height_under_definite_auto_parent),
         cmocka_unit_test(test_build_cached_reuses_sheet_and_tracks_root_attributes),
         cmocka_unit_test(test_build_quotation_marks),
+        cmocka_unit_test(test_build_blank_nodes_of_a_heading),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

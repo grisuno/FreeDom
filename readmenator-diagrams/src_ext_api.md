@@ -11,7 +11,7 @@ graph LR
     tests["tests"]
     fuzz -- "calls into" --> include
     fuzz -- "calls into" --> src
-    gui -- "depends on" --> include
+    gui -- "calls into" --> include
     gui -- "calls into" --> src
     include -- "calls into" --> src
     src -- "calls into" --> include

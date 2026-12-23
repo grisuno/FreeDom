@@ -384,6 +384,25 @@ static void test_action_buttons(void **state) {
     chl_set_actions(NULL, 2);
 }
 
+/* The store chip (spec/web_store.md): inside the pill, left of the star, never over it, and only
+ * where the address keeps room. */
+static void test_offer_chip(void **state) {
+    (void)state;
+    chl_layout l;
+    assert_int_equal(chl_compute(1000.0, 1, 1, 0, &l), CHL_OK);
+    assert_int_equal(chl_hit(&l, l.star.x - 10.0, l.star.y + 5.0, NULL), CHL_PART_URL);
+    chl_set_offer(&l, 1);
+    assert_true(l.offer.w > 0.0 && l.offer.x > l.url.x + l.identity.w && l.offer.x + l.offer.w <= l.star.x);
+    assert_int_equal(chl_hit(&l, l.star.x - 10.0, l.star.y + 5.0, NULL), CHL_PART_OFFER);
+    assert_int_equal(chl_hit(&l, l.star.x + 5.0, l.star.y + 5.0, NULL), CHL_PART_STAR);
+    chl_set_offer(&l, 0);
+    assert_int_equal(chl_hit(&l, l.star.x - 10.0, l.star.y + 5.0, NULL), CHL_PART_URL);
+    assert_int_equal(chl_compute(380.0, 1, 1, 0, &l), CHL_OK);
+    chl_set_offer(&l, 1);
+    assert_true(l.offer.w <= 0.0);
+    chl_set_offer(NULL, 1);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_rejects_bad_input),
@@ -403,6 +422,7 @@ int main(void) {
         cmocka_unit_test(test_move_index),
         cmocka_unit_test(test_tab_for_digit),
         cmocka_unit_test(test_action_buttons),
+        cmocka_unit_test(test_offer_chip),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

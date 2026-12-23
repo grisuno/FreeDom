@@ -67,6 +67,8 @@ flowchart LR
     n_src_text_shape_c__tsh_measure(["tsh_measure"])
     n_src_text_shape_c__tsh_face_generation(["tsh_face_generation"])
     n_src_text_shape_c__tsh_shutdown(["tsh_shutdown"])
+    n_src_text_shape_c__TSH_WEB_SLOTS(["TSH_WEB_SLOTS"])
+    n_src_css_chain_c__demand["css_chain.demand"]
     n_src_text_shape_c__tsh_webfont_register(["tsh_webfont_register"])
     n_include_webfont_h__wf_name_hash["webfont.wf_name_hash"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
@@ -78,6 +80,7 @@ flowchart LR
     n_src_text_shape_c__TSH_MAX_RUNS --> n_src_text_shape_c__tsh_segment
     n_src_text_shape_c__tsh_measure --> n_src_text_shape_c__tsh_face_generation
     n_src_text_shape_c__tsh_shutdown --> n_src_text_shape_c__tsh_webfont_clear
+    n_src_text_shape_c__TSH_WEB_SLOTS -.-> n_src_css_chain_c__demand
     n_src_text_shape_c__tsh_webfont_register -.-> n_include_webfont_h__wf_name_hash
     n_src_text_shape_c__tsh_pick_from_list -.-> n_src_wamr_glue_c__memcpy
     n_src_text_shape_c__TSH_SUBS_MAX -.-> n_src_wamr_glue_c__memcpy
@@ -897,6 +900,8 @@ Through the font matrix, not Cairo's own synthesis, whose extents forget the sla
 Per-document @font-face table (spec/webfont.md): registered by the trusted parent from policy-gated fetches, keyed by (name hash, bold, italic).
 
 Memory only, freed by tsh_webfont_clear (navigation) and tsh_shutdown. Never the worker: shaping a registered face runs on the painter side like every face.
+
+*Calls:* [`demand`](src.css_chain.c.md#demand)
 
 ---
 

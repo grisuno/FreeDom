@@ -53,7 +53,7 @@ Mensaje del worker al padre (`TAB_WS_EXT_MSG`, dato del op): `"<k>\t<n>\t<json>"
 | :-- | :-- | :-- |
 | `m` | content | `runtime.sendMessage`, `n` = id local del remitente |
 | `r` | fondo | respuesta a la petición `n` (id del padre) |
-| `x` | fondo | la petición `n` no tendrá respuesta (sin oyentes ⇒ `NOCONN`; `json` = `0`/`1`: 1 = había oyentes) |
+| `x` | fondo | la petición `n` no tendrá respuesta (sin oyentes ⇒ `NOCONN`; `json` = `0`/`1`: 1 = había oyentes; una cadena = el oyente rechazó con ese mensaje y la promesa del remitente se rechaza con él) |
 | `t` | fondo | `tabs.sendMessage`: `n` = id local, `json` = `"<tabId>\t<json>"` |
 | `R`/`X` | content | respuesta / sin respuesta a una petición `t` del fondo |
 
@@ -279,3 +279,18 @@ paso de inmediato cuando su respuesta salió llena, y solo si el buzón de salid
 (`XH_MAX_OUTBOX`) tiene sitio para una respuesta entera (nunca se descarta). El padre acepta por
 respuesta las operaciones de la página MÁS las de las extensiones (antes un tope compartido de 64
 podía dar por muerto al worker). Antes: más de 64 mensajes en una operación ⇒ rechazo.
+
+## 6. Tanda 158
+
+- **Red.** `fetch`/XHR de un fondo o de una página de la extensión salen con `Origin: moz-extension://<id>`
+  (`sf_config.origin`). Con permiso de host para la URL, la respuesta se lee sin más. Sin él, solo si el servidor lo admite
+  (`ho_cors_admits`: exactamente un `Access-Control-Allow-Origin`, `*` o ese origen, sin credenciales); un método o cabecera
+  que pediría *preflight* se rechaza. Una redirección a un host no concedido se juzga igual.
+- **Un archivo, un script.** Los archivos del fondo y de una página propia se evalúan por separado, en orden: un `"use strict"`
+  vale para su archivo y un error en uno no detiene al siguiente.
+- **Presupuesto.** Una tarea del fondo o de una página propia dispone de `FC_TRUSTED_TASK_BUDGET_MS` (10 s).
+- **`tabs`.** `create` responde con la pestaña que se va a abrir; `update({active})`, `goBack` y `goForward` actúan de verdad.
+- **`contentScripts.register`** (MV2) y **`userScripts`** (MV2 y MV3): `spec/webext.md` §6c.
+
+Abierto: `contextualIdentities`, cookies en las peticiones de la extensión, *workers* de módulo, `offscreen`,
+`tabs.captureVisibleTab`.

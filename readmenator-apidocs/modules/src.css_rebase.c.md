@@ -1,10 +1,10 @@
 # `src/css_rebase.c`
 
-> Source: [src/css_rebase.c:1](../../src/css_rebase.c#L1) | language `c` | coverage 27.8% | [API index](../index.md)
+> Source: [src/css_rebase.c:1](../../src/css_rebase.c#L1) | language `c` | coverage 26.3% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`css_media_height`](#css_media_height), [`css_sheet_viewport_h`](#css_sheet_viewport_h), [`len_rebase`](#len_rebase), [`strip_comments`](#strip_comments), [`var`](#var), [`css_parse`](#css_parse), [`css_parse_media`](#css_parse_media), [`css_parse_scoped`](#css_parse_scoped), [`css_parse_logged`](#css_parse_logged), [`css_free`](#css_free), [`css_inherit_from`](#css_inherit_from), [`INH_LEN`](#inh_len), [`page_view`](#page_view), [`css_ua_heading_em`](#css_ua_heading_em), [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag), [`computed_font_size`](#computed_font_size)
+- **Functions:** [`css_media_height`](#css_media_height), [`css_sheet_viewport_h`](#css_sheet_viewport_h), [`len_rebase`](#len_rebase), [`strip_comments`](#strip_comments), [`var`](#var), [`css_parse`](#css_parse), [`css_parse_media`](#css_parse_media), [`css_parse_scoped`](#css_parse_scoped), [`css_parse_logged`](#css_parse_logged), [`css_free`](#css_free), [`css_inherit_from`](#css_inherit_from), [`INH_LEN`](#inh_len), [`apply_decl`](#apply_decl), [`page_view`](#page_view), [`css_ua_heading_em`](#css_ua_heading_em), [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag), [`computed_font_size`](#computed_font_size)
 - **Macros:** [`INH_LEN`](#inh_len)
 
 ## Call Graph
@@ -32,6 +32,13 @@ flowchart LR
     n_src_css_internal_h__collect_custom_props_scoped["css_internal.collect_custom_props_scoped"]
     n_src_css_internal_h__parse_block["css_internal.parse_block"]
     n_src_css_nest_c__cn_flatten["css_nest.cn_flatten"]
+    n_src_css_rebase_c__apply_decl(["apply_decl"])
+    n_include_css_select_h__csel_ci_eq["css_select.csel_ci_eq"]
+    n_include_webfont_h__wf_name_hash["webfont.wf_name_hash"]
+    n_src_css_color_c__strncmp["css_color.strncmp"]
+    n_src_css_counter_c__cnt_parse_decls["css_counter.cnt_parse_decls"]
+    n_src_css_internal_h__font_list_alias["css_internal.font_list_alias"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_css_rebase_c__css_parse --> n_src_css_rebase_c__css_parse_media
     n_src_css_rebase_c__css_parse_media --> n_src_css_rebase_c__css_parse_scoped
     n_src_css_rebase_c__css_parse_scoped --> n_src_css_rebase_c__css_parse_logged
@@ -48,6 +55,12 @@ flowchart LR
     n_src_css_rebase_c__css_parse_logged -.-> n_src_css_internal_h__collect_custom_props_scoped
     n_src_css_rebase_c__css_parse_logged -.-> n_src_css_internal_h__parse_block
     n_src_css_rebase_c__css_parse_logged -.-> n_src_css_nest_c__cn_flatten
+    n_src_css_rebase_c__apply_decl -.-> n_include_css_select_h__csel_ci_eq
+    n_src_css_rebase_c__apply_decl -.-> n_include_webfont_h__wf_name_hash
+    n_src_css_rebase_c__apply_decl -.-> n_src_css_color_c__strncmp
+    n_src_css_rebase_c__apply_decl -.-> n_src_css_counter_c__cnt_parse_decls
+    n_src_css_rebase_c__apply_decl -.-> n_src_css_internal_h__font_list_alias
+    n_src_css_rebase_c__apply_decl -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -94,7 +107,7 @@ Viewport height (px) the sheet was parsed for: the initial containing block's.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`css_sheet_viewport_h`](#css_sheet_viewport_h) (include/css.h:1159).
+> **Inherited:** Documentation from [`css_sheet_viewport_h`](#css_sheet_viewport_h) (include/css.h:1167).
 
 ---
 
@@ -163,7 +176,7 @@ NULL on OOM. Caller frees.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`strip_comments`](#strip_comments) (src/css_internal.h:483).
+> **Inherited:** Documentation from [`strip_comments`](#strip_comments) (src/css_internal.h:482).
 
 *Called by:* [`css_parse_logged`](#css_parse_logged)
 
@@ -311,7 +324,7 @@ Idempotent; NULL-safe.
 |---|---|---|---|
 | `s` | `css_sheet *` |  |  |
 
-> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1243).
+> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1251).
 
 *Called by:* [`css_parse_logged`](#css_parse_logged)
 
@@ -354,11 +367,45 @@ INH_LEN(CSS_INH_WIDTH, width, CSS_PCT_WIDTH) INH_LEN(CSS_INH_HEIGHT, height, CSS
 
 ---
 
+<a id="apply_decl"></a>
+
+### `apply_decl`
+
+`function` | [src/css_rebase.c:508](../../src/css_rebase.c#L508)
+
+```c
+void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, const css_decl *d, int spec, int layer, int ord, const char (*urltab)[CSS_URL_MAX], const char (*contenttab)[CSS_URL_MAX], int pseudo_kind, const css_element *el, const css_sheet *sheet)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `o` | `css_style *` |  |  |
+| `wi` | `int *` |  |  |
+| `ws` | `int *` |  |  |
+| `wo` | `int *` |  |  |
+| `wem` | `int *` |  |  |
+| `wv` | `int *` |  |  |
+| `d` | `css_decl *` |  |  |
+| `spec` | `int` |  |  |
+| `layer` | `int` |  |  |
+| `ord` | `int` |  |  |
+| `CSS_URL_MAX` | `char (*urltab)[ ]` |  |  |
+| `CSS_URL_MAX` | `char (*contenttab)[ ]` |  |  |
+| `pseudo_kind` | `int` |  |  |
+| `el` | `css_element *` |  |  |
+| `sheet` | `css_sheet *` |  |  |
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`wf_name_hash`](include.webfont.h.md#wf_name_hash), [`strncmp`](src.css_color.c.md#strncmp), [`cnt_parse_decls`](src.css_counter.c.md#cnt_parse_decls), [`font_list_alias`](src.css_internal.h.md#font_list_alias), [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+---
+
 <a id="page_view"></a>
 
 ### `page_view`
 
-`function` | [src/css_rebase.c:508](../../src/css_rebase.c#L508)
+`function` | [src/css_rebase.c:515](../../src/css_rebase.c#L515)
 
 ```c
 * the generated text reaches page_view (which materialises it as a synthetic * run);
@@ -378,7 +425,7 @@ INH_LEN(CSS_INH_WIDTH, width, CSS_PCT_WIDTH) INH_LEN(CSS_INH_HEIGHT, height, CSS
 
 ### `css_ua_heading_em`
 
-`function` | [src/css_rebase.c:1026](../../src/css_rebase.c#L1026)
+`function` | [src/css_rebase.c:1043](../../src/css_rebase.c#L1043)
 
 ```c
 double css_ua_heading_em(int level)
@@ -396,7 +443,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1382).
+> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1398).
 
 *Called by:* [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag)
 
@@ -406,7 +453,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 ### `css_computed_font_size_for_tag`
 
-`function` | [src/css_rebase.c:1031](../../src/css_rebase.c#L1031)
+`function` | [src/css_rebase.c:1048](../../src/css_rebase.c#L1048)
 
 ```c
 double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)
@@ -432,7 +479,7 @@ double css_computed_font_size_for_tag(const css_style *o, double inherited_px, c
 
 ### `computed_font_size`
 
-`function` | [src/css_rebase.c:1039](../../src/css_rebase.c#L1039)
+`function` | [src/css_rebase.c:1056](../../src/css_rebase.c#L1056)
 
 ```c
 double computed_font_size(const css_style *o, const css_element *el)

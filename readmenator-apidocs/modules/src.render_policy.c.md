@@ -37,7 +37,7 @@ rdp_caps rdp_caps_safe(void)
 
 **Returns:** `rdp_caps`
 
-*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`frame_node_at`](gui.bui_hit.c.md#frame_node_at), [`pane_set`](gui.bui_pane.c.md#pane_set)
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`frame_node_at`](gui.bui_hit.c.md#frame_node_at), [`pane_set`](gui.bui_pane.c.md#pane_set), [`tab_new_as`](gui.bui_tabs.c.md#tab_new_as)
 
 ---
 

@@ -29,6 +29,7 @@ flowchart LR
     n_include_webext_h__wx_path_ok["webext.wx_path_ok"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_webext_c__wx_bundle_decode["webext.wx_bundle_decode"]
+    n_src_webext_c__wx_cscripts_parse["webext.wx_cscripts_parse"]
     n_src_webext_c__wx_manifest_parse["webext.wx_manifest_parse"]
     n_tools_css_props_py__cstr["css_props.cstr"]
     n_fuzz_fuzz_webext_c__LLVMFuzzerTestOneInput -.-> n_include_webext_h__wx_buf_add
@@ -47,6 +48,7 @@ flowchart LR
     n_fuzz_fuzz_webext_c__LLVMFuzzerTestOneInput -.-> n_include_webext_h__wx_path_ok
     n_fuzz_fuzz_webext_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
     n_fuzz_fuzz_webext_c__LLVMFuzzerTestOneInput -.-> n_src_webext_c__wx_bundle_decode
+    n_fuzz_fuzz_webext_c__LLVMFuzzerTestOneInput -.-> n_src_webext_c__wx_cscripts_parse
     n_fuzz_fuzz_webext_c__LLVMFuzzerTestOneInput -.-> n_src_webext_c__wx_manifest_parse
     n_fuzz_fuzz_webext_c__LLVMFuzzerTestOneInput -.-> n_tools_css_props_py__cstr
 ```
@@ -72,6 +74,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`wx_buf_add`](include.webext.h.md#wx_buf_add), [`wx_buf_free`](include.webext.h.md#wx_buf_free), [`wx_buf_init`](include.webext.h.md#wx_buf_init), [`wx_buf_take`](include.webext.h.md#wx_buf_take), [`wx_cscript_applies`](include.webext.h.md#wx_cscript_applies), [`wx_empty_bundle`](include.webext.h.md#wx_empty_bundle), [`wx_ext_url`](include.webext.h.md#wx_ext_url), [`wx_glob`](include.webext.h.md#wx_glob), [`wx_i18n_expand`](include.webext.h.md#wx_i18n_expand), [`wx_js_program_ch`](include.webext.h.md#wx_js_program_ch), [`wx_js_world`](include.webext.h.md#wx_js_world), [`wx_manifest_free`](include.webext.h.md#wx_manifest_free) and 6 more
+*Calls:* [`wx_buf_add`](include.webext.h.md#wx_buf_add), [`wx_buf_free`](include.webext.h.md#wx_buf_free), [`wx_buf_init`](include.webext.h.md#wx_buf_init), [`wx_buf_take`](include.webext.h.md#wx_buf_take), [`wx_cscript_applies`](include.webext.h.md#wx_cscript_applies), [`wx_empty_bundle`](include.webext.h.md#wx_empty_bundle), [`wx_ext_url`](include.webext.h.md#wx_ext_url), [`wx_glob`](include.webext.h.md#wx_glob), [`wx_i18n_expand`](include.webext.h.md#wx_i18n_expand), [`wx_js_program_ch`](include.webext.h.md#wx_js_program_ch), [`wx_js_world`](include.webext.h.md#wx_js_world), [`wx_manifest_free`](include.webext.h.md#wx_manifest_free) and 7 more
 
 ---

@@ -457,7 +457,7 @@ What a key does when no control of the window and no handler of the page took it
 void dispatch_key(browser_window *w, dom_node_id nid, const char *key, int key_code, const char *text)
 ```
 
-A key in a control the window edits: `text` is the control's value after it (NULL = unchanged).
+A key in a control the window edits: [`text`](include.ext_prompt.h.md#text) is the control's value after it (NULL = unchanged).
 
 **Parameters**
 
@@ -477,7 +477,7 @@ A key in a control the window edits: `text` is the control's value after it (NUL
 
 ### `key_repeat_fire`
 
-`function` | [gui/bui_keys.c:1209](../../gui/bui_keys.c#L1209)
+`function` | [gui/bui_keys.c:1212](../../gui/bui_keys.c#L1212)
 
 ```c
 void key_repeat_fire(browser_window *w)

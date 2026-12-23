@@ -1,5 +1,160 @@
-# Subsystem: src (page 11 of 18)
+# Subsystem: src (page 11 of 19)
 Previous: [KB_src_p10.md](KB_src_p10.md)
+
+## src/js_trusted.c
+- Doc: ws_payload: } void jt_ws_ops_free(jt_ws_op *ops, size_t n) { if (ops == NULL) return; for...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jt_seed_ctx` (struct, line 695)
+  - `jt_enable_open` (function, line 47) `jd_status jt_enable_open(js_context *ctx)`
+  - `jt_enable_observers` (function, line 156) `jd_status jt_enable_observers(js_context *ctx)`
+  - `jt_viewport_hint` (function, line 169) `jd_status jt_viewport_hint(js_context *ctx, int width, int height)`
+  - `jt_geometry_changed` (function, line 183) `jd_status jt_geometry_changed(js_context *ctx)`
+  - `jt_enable_windows` (function, line 251) `jd_status jt_enable_windows(js_context *ctx, int has_opener)`
+  - `jt_take_opens` (function, line 275) `char *jt_take_opens(js_context *ctx)`
+  - `jt_enable_ws` (function, line 352) `jd_status jt_enable_ws(js_context *ctx)`
+  - `jt_ws_ops_free` (function, line 363) `void jt_ws_ops_free(jt_ws_op *ops, size_t n)`
+  - `hex_nibble` (function, line 368) `static int hex_nibble(char c)`
+  - `ws_payload` (function, line 375) `static char *ws_payload(int kind, const char *s, size_t n, size_t *out_len)`
+  - `jt_take_ws` (function, line 399) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap)`
+  - `jt_ws_event` (function, line 450) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len)`
+  - `jt_enable_frames` (function, line 649) `jd_status jt_enable_frames(js_context *ctx, int frame_id)`
+  - `jt_seed_pair` (function, line 697) `static void jt_seed_pair(void *vctx, const char *k, size_t kl, const char *v, size_t vl)`
+  - `jt_enable_storage` (function, line 707) `jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)`
+  - `jt_take_storage` (function, line 727) `int jt_take_storage(js_context *ctx, char **out, size_t *len)`
+  - `explicitly` (function, line 775) `* explicitly (no window, no document). Delivery is always a timer task. */
+static const char JT_W...`
+  - `jt_enable_worker` (function, line 863) `jd_status jt_enable_worker(js_context *ctx)`
+  - `JT_IO_MAX_STR` (macro, line 60) `#define JT_IO_MAX_STR`
+- Depends on: `include/js_trusted.h`, `include/web_storage.h`, `src/js_native_internal.h`
+
+## src/js_url.c
+- Doc: parts: "    toJSON(){ return V(this)[HREF]; }\n" "    static canParse(url,base=undefined){...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `URLSearchParams` (class, line 28)
+  - `URL` (class, line 56)
+  - `parts` (function, line 77) `static JSValue parts(JSContext *ctx, uw_status st, uw_url *u)`
+  - `ju_parse` (function, line 90) `static JSValue ju_parse(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)`
+  - `ju_set` (function, line 108) `static JSValue ju_set(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)`
+  - `ju_install` (function, line 129) `int ju_install(js_context *jc)`
+- Depends on: `include/js_url.h`, `include/url_whatwg.h`, `src/js_native_internal.h`
+
+## src/js_wasm.c
+- Doc: name_js: } } static JSValue to_js(JSContext *ctx, const wasm_val_t *v) { switch (v->kind) { case...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jw_mod` (struct, line 30)
+  - `jw_host` (struct, line 37)
+  - `jw_inst` (struct, line 45)
+  - `refs` (type_alias, line 29) `typedef struct jw_mod { int refs;`
+  - `jw_inst` (type_alias, line 34) `typedef struct jw_inst jw_inst;`
+  - `jw_throw` (function, line 64) `static JSValue jw_throw(JSContext *ctx, const char *name, const char *msg)`
+  - `jw_ready` (function, line 71) `static int jw_ready(void)`
+  - `mod_unref` (function, line 82) `static void mod_unref(jw_mod *m)`
+  - `inst_unref` (function, line 88) `static void inst_unref(JSRuntime *rt, jw_inst *in)`
+  - `mod_finalizer` (function, line 132) `static void mod_finalizer(JSRuntime *rt, JSValue v)`
+  - `inst_finalizer` (function, line 137) `static void inst_finalizer(JSRuntime *rt, JSValue v)`
+  - `inst_mark` (function, line 146) `static void inst_mark(JSRuntime *rt, JSValueConst v, JS_MarkFunc *mark)`
+  - `bytes_of` (function, line 159) `static int bytes_of(JSContext *ctx, JSValueConst v, const uint8_t **p, size_t *n)`
+  - `to_wasm` (function, line 182) `static int to_wasm(JSContext *ctx, JSValueConst v, wasm_valkind_t k, wasm_val_t *out)`
+  - `to_js` (function, line 194) `static JSValue to_js(JSContext *ctx, const wasm_val_t *v)`
+  - `name_js` (function, line 205) `static JSValue name_js(JSContext *ctx, const wasm_name_t *n)`
+  - `kind_name` (function, line 212) `static const char *kind_name(wasm_externkind_t k)`
+  - `export_of` (function, line 223) `static wasm_extern_t *export_of(const jw_inst *in, int32_t idx, wasm_externkind_t k)`
+  - `n_validate` (function, line 231) `static JSValue n_validate(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_compile` (function, line 243) `static JSValue n_compile(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_mod_imports` (function, line 266) `static JSValue n_mod_imports(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_mod_exports` (function, line 287) `static JSValue n_mod_exports(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_call` (function, line 347) `static JSValue n_call(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,
+      ...`
+  - `inst_arg` (function, line 503) `static jw_inst *inst_arg(JSContext *ctx, int argc, JSValueConst *argv)`
+  - `n_mem_buffer` (function, line 510) `static JSValue n_mem_buffer(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_mem_grow` (function, line 525) `static JSValue n_mem_grow(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `global_arg` (function, line 536) `static wasm_global_t *global_arg(JSContext *ctx, jw_inst *in, int argc, JSValueConst *argv)`
+  - `n_global_get` (function, line 544) `static JSValue n_global_get(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_global_set` (function, line 556) `static JSValue n_global_set(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_table_len` (function, line 573) `static JSValue n_table_len(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `jw_install` (function, line 676) `jd_status jw_install(js_context *ctx)`
+- Depends on: `include/freedom_config.h`, `include/js_wasm.h`, `include/wamr_glue.h`, `src/js_native_internal.h`
+
+## src/js_webauthn.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jwa_install` (function, line 102) `int jwa_install(js_context *jc)`
+- Depends on: `include/js_webauthn.h`, `src/js_native_internal.h`
+
+## src/js_webgl.c
+- Doc: n_create: for (uint32_t i = 0; i < GLW_MAX_CONTEXTS; ++i) free(st->s[i].b); free(st); } static...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jgl_stream` (struct, line 16)
+  - `jgl_state` (struct, line 18)
+  - `exec` (type_alias, line 17) `typedef struct jgl_state { jgl_exec_fn exec;`
+  - `jgl_finalizer` (function, line 26) `static void jgl_finalizer(JSRuntime *rt, JSValue val)`
+  - `st_of` (function, line 35) `static jgl_state *st_of(JSValueConst v)`
+  - `stream_of` (function, line 37) `static jgl_stream *stream_of(JSContext *ctx, jgl_state *st, JSValueConst id)`
+  - `n_create` (function, line 44) `static JSValue n_create(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `blob_of` (function, line 61) `static int blob_of(JSContext *ctx, JSValueConst v, const uint8_t **p, size_t *n, const char **tmp)`
+  - `n_op` (function, line 88) `static JSValue n_op(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_size` (function, line 130) `static JSValue n_size(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `jgl_install` (function, line 479) `jd_status jgl_install(js_context *ctx, jgl_exec_fn exec, void *user)`
+- Depends on: `include/gl_wire.h`, `include/js_webgl.h`, `src/js_native_internal.h`, `src/js_webgl_consts.h`
+
+## src/js_webgl_consts.h
+- Doc: WebGL constants (generated once from the GLES 2/3 headers plus the WebGL-only names).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `FREEDOM_JS_WEBGL_CONSTS_H` (macro, line 3) `#define FREEDOM_JS_WEBGL_CONSTS_H`
+- Imported by: `src/js_webgl.c`
+
+## src/json_lite.c
+- Doc: parse_string: for (int k = 0; k < 4; ++k) { char c = p->s[p->i + (size_t)k]; v <<= 4; if (c >=...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jsl_node` (struct, line 9)
+  - `jsl_doc` (struct, line 20)
+  - `parser` (struct, line 28)
+  - `wbuf` (struct, line 397)
+  - `type` (type_alias, line 8) `typedef struct jsl_node { jsl_type type;`
+  - `grow` (function, line 35) `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)`
+  - `arena_put` (function, line 48) `static int arena_put(jsl_doc *d, const char *b, size_t len)`
+  - `new_node` (function, line 56) `static int new_node(jsl_doc *d, jsl_type t, int parent)`
+  - `skip_ws` (function, line 73) `static void skip_ws(parser *p)`
+  - `put_utf8` (function, line 91) `static int put_utf8(jsl_doc *d, uint32_t cp)`
+  - `hex4` (function, line 106) `static int hex4(parser *p, uint32_t *out)`
+  - `parse_string` (function, line 123) `static int parse_string(parser *p, size_t *off, size_t *len)`
+  - `parse_number` (function, line 179) `static int parse_number(parser *p, double *out)`
+  - `lit` (function, line 211) `static int lit(parser *p, const char *w)`
+  - `parse_value` (function, line 219) `static int parse_value(parser *p)`
+  - `jsl_parse` (function, line 302) `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags)`
+  - `at` (function, line 314) `static const jsl_node *at(const jsl_doc *d, int node)`
+  - `jsl_root` (function, line 319) `int jsl_root(const jsl_doc *d)`
+  - `jsl_type_of` (function, line 321) `jsl_type jsl_type_of(const jsl_doc *d, int node)`
+  - `jsl_str` (function, line 326) `const char *jsl_str(const jsl_doc *d, int node, size_t *len)`
+  - `jsl_num` (function, line 333) `double jsl_num(const jsl_doc *d, int node)`
+  - `jsl_len` (function, line 338) `size_t jsl_len(const jsl_doc *d, int node)`
+  - `jsl_at` (function, line 343) `int jsl_at(const jsl_doc *d, int node, size_t i)`
+  - `jsl_first` (function, line 351) `int jsl_first(const jsl_doc *d, int node)`
+  - `jsl_next` (function, line 357) `int jsl_next(const jsl_doc *d, int child)`
+  - `jsl_key_of` (function, line 362) `const char *jsl_key_of(const jsl_doc *d, int child, size_t *len)`
+  - `jsl_key_at` (function, line 369) `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len)`
+  - `jsl_get` (function, line 377) `int jsl_get(const jsl_doc *d, int node, const char *key)`
+  - `jsl_get_str` (function, line 389) `const char *jsl_get_str(const jsl_doc *d, int node, const char *key)`
+  - `wput` (function, line 399) `static void wput(wbuf *w, const char *s, size_t len)`
+  - `wstr` (function, line 408) `static void wstr(wbuf *w, const char *s, size_t len)`
+  - `wnum` (function, line 430) `static void wnum(wbuf *w, double v)`
+  - `jsl_write` (function, line 438) `char *jsl_write(const jsl_doc *d, int node, size_t *len)`
+  - `jsl_quote` (function, line 479) `char *jsl_quote(const char *s, size_t n, size_t *len)`
+  - `jsl_free` (function, line 489) `void jsl_free(jsl_doc *d)`
+- Depends on: `include/json_lite.h`
 
 ## src/line_break.c
 - Doc: see line_break.h and spec/line_break.md.
@@ -87,6 +242,18 @@ Previous: [KB_src_p10.md](KB_src_p10.md)
   - `lks_replace` (function, line 199) `int lks_replace(lks_set *s, uint32_t id, const char *text, size_t len)`
   - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
 - Depends on: `include/link_sheets.h`
+
+## src/load_status.c
+- Doc: load_status -- see include/load_status.h and spec/load_status.md.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `lds_step` (function, line 18) `double lds_step(lds_state *st, uint64_t nav, lds_phase phase, int64_t now, int64_t total, uint64_...`
+  - `lds_alpha` (function, line 47) `double lds_alpha(const lds_state *st, uint64_t t_ms)`
+  - `host_text` (function, line 55) `static size_t host_text(const char *url, char *out, size_t cap)`
+  - `lds_text` (function, line 81) `size_t lds_text(lds_phase phase, const char *url, int64_t now, char *out, size_t cap)`
+  - `LDS_HOST_MAX` (macro, line 8) `#define LDS_HOST_MAX`
+- Depends on: `include/load_status.h`
 
 ## src/local_store.c
 - Layer: data_access
@@ -313,170 +480,6 @@ Previous: [KB_src_p10.md](KB_src_p10.md)
   - `MAX_PIC_BYTES` (macro, line 29) `#define MAX_PIC_BYTES`
   - `GET` (macro, line 296) `#define GET(v)`
 - Depends on: `include/audio_sink.h`, `include/media_decoder.h`, `include/mse_player.h`, `include/util.h`
-
-## src/mse_store.c
-- Doc: free_init_slot: if (s == NULL) return; for (uint32_t i = 0; i < s->ninit; ++i)...
-- Layer: data_access
-- Language: c
-- Symbols:
-  - `mst_open` (function, line 9) `void mst_open(mst_store *s, size_t max_bytes)`
-  - `mst_close` (function, line 15) `void mst_close(mst_store *s)`
-  - `copy` (function, line 23) `static uint8_t *copy(const uint8_t *d, size_t len)`
-  - `free_init_slot` (function, line 30) `static long free_init_slot(const mst_store *s)`
-  - `mst_set_init` (function, line 40) `mst_status mst_set_init(mst_store *s, const uint8_t *d, size_t len)`
-  - `drop` (function, line 55) `static void drop(mst_store *s, size_t from, size_t to)`
-  - `lower` (function, line 63) `static size_t lower(const mst_store *s, int64_t t)`
-  - `mst_add` (function, line 72) `mst_status mst_add(mst_store *s, int64_t start_us, int64_t end_us, int64_t offset_us,
-           ...`
-  - `mst_remove` (function, line 98) `void mst_remove(mst_store *s, int64_t a_us, int64_t b_us)`
-  - `mst_find` (function, line 105) `long mst_find(const mst_store *s, int64_t t_us)`
-  - `mst_ranges` (function, line 114) `size_t mst_ranges(const mst_store *s, mst_range *out, size_t max)`
-- Depends on: `include/mse_store.h`
-
-## src/mse_wire.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `time_ok` (function, line 9) `static int time_ok(int64_t t)`
-  - `mw_req_ok` (function, line 11) `int mw_req_ok(const mw_req *q)`
-  - `head` (function, line 31) `static int head(mw_io io, void *ctx, mw_req *q)`
-  - `mw_write_req` (function, line 36) `int mw_write_req(mw_io w, void *ctx, const mw_req *q)`
-  - `mw_read_req` (function, line 43) `int mw_read_req(mw_io r, void *ctx, mw_req *q)`
-  - `rep_ok` (function, line 55) `static int rep_ok(const mw_rep *p)`
-  - `rep_head` (function, line 61) `static int rep_head(mw_io io, void *ctx, mw_rep *p)`
-  - `mw_write_rep` (function, line 66) `int mw_write_rep(mw_io w, void *ctx, const mw_rep *p)`
-  - `mw_read_rep` (function, line 73) `int mw_read_rep(mw_io r, void *ctx, mw_rep *p)`
-  - `MOVE` (macro, line 29) `#define MOVE(io, ctx, f)`
-- Depends on: `include/mse_wire.h`
-
-## src/msg_port.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `mp_init` (function, line 9) `void mp_init(mp_table *t)`
-  - `find` (function, line 13) `static mp_chan *find(mp_table *t, uint64_t gid)`
-  - `ok_ref` (function, line 19) `static int ok_ref(uint64_t gid, int side)`
-  - `mp_transfer` (function, line 23) `int mp_transfer(mp_table *t, uint32_t from, uint32_t to, uint64_t gid, int side)`
-  - `mp_route` (function, line 39) `int mp_route(const mp_table *t, uint32_t from, uint64_t gid, int side, uint32_t *dest)`
-  - `mp_close` (function, line 47) `void mp_close(mp_table *t, uint32_t from, uint64_t gid, int side)`
-  - `mp_gone` (function, line 53) `void mp_gone(mp_table *t, uint32_t uid)`
-  - `mp_parse` (function, line 60) `int mp_parse(const char *s, size_t n, mp_ref *out, size_t cap)`
-- Depends on: `include/msg_port.h`
-
-## src/nav_token.c
-- Doc: nav_token -- per-tab navigation identity shared with fetch threads. spec/nav_token.md
-- Layer: utility
-- Language: c
-- Symbols:
-  - `nt_token` (struct, line 7)
-  - `nt_new` (function, line 16) `nt_token *nt_new(void)`
-  - `nt_ref` (function, line 26) `nt_token *nt_ref(nt_token *t)`
-  - `nt_unref` (function, line 31) `void nt_unref(nt_token **tp)`
-  - `nt_cancel` (function, line 38) `void nt_cancel(nt_token *t)`
-  - `nt_cancelled` (function, line 42) `int nt_cancelled(const nt_token *t)`
-  - `nt_set_foreground` (function, line 47) `void nt_set_foreground(nt_token *t, int on)`
-  - `nt_foreground` (function, line 51) `int nt_foreground(const nt_token *t)`
-  - `nt_id` (function, line 56) `uint64_t nt_id(const nt_token *t)`
-  - `nt_route` (function, line 58) `nt_route_kind nt_route(const nt_token *job, const nt_token *active, nt_token *const *parked,
-    ...`
-- Depends on: `include/nav_token.h`
-
-## src/net_guard.c
-- Doc: net_guard -- see include/net_guard.h and spec/net_guard.md.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `ng_v4_is_private` (function, line 12) `static int ng_v4_is_private(const unsigned char o[NG_V4_LEN])`
-  - `ng_seg` (function, line 29) `static unsigned ng_seg(const unsigned char a[NG_V6_LEN], int i)`
-  - `ng_v6_is_private` (function, line 33) `static int ng_v6_is_private(const unsigned char a[NG_V6_LEN])`
-  - `ng_addr_is_private` (function, line 63) `int ng_addr_is_private(int family, const unsigned char *addr, size_t len)`
-  - `ng_parse` (function, line 71) `static int ng_parse(const char *text, int *family, unsigned char out[NG_V6_LEN])`
-  - `ng_text_is_private` (function, line 84) `int ng_text_is_private(const char *ip_text)`
-  - `ng_host_is_ip` (function, line 91) `int ng_host_is_ip(const char *host)`
-  - `ng_ci_eq` (function, line 97) `static int ng_ci_eq(const char *a, const char *b, size_t n)`
-  - `ng_host_is_local` (function, line 107) `int ng_host_is_local(const char *host)`
-  - `ng_decide` (function, line 121) `ng_verdict ng_decide(const ng_request *r, int peer_private)`
-  - `decides` (function, line 40) `* IPv4 decides (:: and ::1 embed 0.0.0.0 and 0.0.0.1, both in 0/8). */ if (head_zero && (s[5] == 0 || s[5] ==...`
-  - `NG_V4_LEN` (macro, line 8) `#define NG_V4_LEN`
-  - `NG_V6_LEN` (macro, line 9) `#define NG_V6_LEN`
-  - `NG_TEXT_MAX` (macro, line 10) `#define NG_TEXT_MAX`
-- Depends on: `include/net_guard.h`
-
-## src/net_realm.c
-- Doc: ends_with_realm: True if the lowercased host (length n) ends with ".suffix" AND has at least one...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `lower` (function, line 17) `static char lower(char c)`
-  - `ends_with_realm` (function, line 23) `static int ends_with_realm(const char *host, size_t n, const char *suffix)`
-  - `nr_classify_host` (function, line 34) `nr_realm nr_classify_host(const char *host)`
-  - `host_of` (function, line 52) `static int host_of(const char *url, char *out, size_t out_size)`
-  - `nr_classify_url` (function, line 68) `nr_realm nr_classify_url(const char *url)`
-  - `nr_route_for` (function, line 74) `nr_route nr_route_for(const char *url, nr_config cfg)`
-  - `nr_realm_allows_http` (function, line 88) `int nr_realm_allows_http(nr_realm r)`
-  - `nr_realm_name` (function, line 94) `const char *nr_realm_name(nr_realm r)`
-  - `nr_route_name` (function, line 103) `const char *nr_route_name(nr_route r)`
-  - `NR_MAX_HOST` (macro, line 15) `#define NR_MAX_HOST`
-- Depends on: `include/net_realm.h`
-
-## src/os_sandbox.c
-- Doc: os_prot_allowed: W^X mirror: mmap/mprotect keep their membership but lose any request that asks...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `os_decoder_soft_denies` (function, line 63) `int os_decoder_soft_denies(long syscall_nr)`
-  - `os_policy_allows` (function, line 69) `int os_policy_allows(long syscall_nr)`
-  - `os_policy_size` (function, line 76) `size_t os_policy_size(void)`
-  - `os_prot_allowed` (function, line 82) `int os_prot_allowed(long syscall_nr, unsigned long prot)`
-  - `os_no_dump` (function, line 92) `os_status os_no_dump(void)`
-  - `os_cap_memory` (function, line 110) `os_status os_cap_memory(size_t bytes)`
-  - `excluded` (function, line 129) `* intentionally excluded (they need /proc remounting and a post-unshare fork). */
-int os_namespac...`
-  - `os_isolate_namespaces` (function, line 134) `os_status os_isolate_namespaces(void)`
-  - `os_policy_allows` (function, line 146) `int os_policy_allows(long syscall_nr)`
-  - `os_policy_size` (function, line 147) `size_t os_policy_size(void)`
-  - `os_prot_allowed` (function, line 148) `int os_prot_allowed(long syscall_nr, unsigned long prot)`
-  - `os_no_dump` (function, line 151) `os_status os_no_dump(void)`
-  - `os_cap_memory` (function, line 152) `os_status os_cap_memory(size_t bytes)`
-  - `os_harden` (function, line 154) `os_status os_harden(os_violation action)`
-  - `os_harden_decoder` (function, line 155) `os_status os_harden_decoder(void)`
-  - `os_namespace_flags` (function, line 157) `int os_namespace_flags(void)`
-  - `os_isolate_namespaces` (function, line 158) `os_status os_isolate_namespaces(void)`
-  - `os_helper_denies` (function, line 159) `int os_helper_denies(long syscall_nr)`
-  - `os_helper_harden` (function, line 160) `os_status os_helper_harden(void)`
-  - `harden_filter` (function, line 189) `static os_status harden_filter(os_violation action, int soft_open)`
-  - `os_harden` (function, line 269) `os_status os_harden(os_violation action)`
-  - `os_harden_decoder` (function, line 271) `os_status os_harden_decoder(void)`
-  - `os_helper_denies` (function, line 291) `int os_helper_denies(long syscall_nr)`
-  - `os_helper_harden` (function, line 297) `os_status os_helper_harden(void)`
-  - `os_helper_denies` (function, line 329) `int os_helper_denies(long syscall_nr)`
-  - `os_helper_harden` (function, line 330) `os_status os_helper_harden(void)`
-  - `os_harden_decoder` (function, line 336) `os_status os_harden_decoder(void)`
-  - `ll_create_ruleset` (function, line 354) `static long ll_create_ruleset(const struct landlock_ruleset_attr *attr,
-                         ...`
-  - `ll_add_rule` (function, line 359) `static long ll_add_rule(int fd, enum landlock_rule_type type,
-                        const void ...`
-  - `ll_restrict_self` (function, line 364) `static long ll_restrict_self(int fd, uint32_t flags)`
-  - `ll_handled` (function, line 380) `static uint64_t ll_handled(int abi)`
-  - `ll_read_access` (function, line 394) `static uint64_t ll_read_access(uint64_t handled)`
-  - `ll_file_access` (function, line 400) `static uint64_t ll_file_access(uint64_t handled)`
-  - `os_landlock_abi` (function, line 411) `int os_landlock_abi(void)`
-  - `os_landlock_restrict` (function, line 417) `os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)`
-  - `os_landlock_abi` (function, line 460) `int os_landlock_abi(void)`
-  - `os_landlock_restrict` (function, line 461) `os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)`
-  - `number` (function, line 201) `* number (x32/i386 on x86_64, AArch32 on aarch64). */ prog[n++] = (struct sock_filter)BPF_STMT(BPF_LD | BPF_W |...`
-  - `headroom` (function, line 256) `* wide headroom (room for ~125 allowed syscalls). */ prog[at_mmap].jt = (unsigned char)(prot_check - (at_mmap + 1));`
-  - `fields` (function, line 429) `* long as the unknown trailing fields (net/scoped) are zero, which they are. */ int rfd =...`
-  - `_GNU_SOURCE` (macro, line 13) `#define _GNU_SOURCE`
-  - `OS_ALLOWED_N` (macro, line 51) `#define OS_ALLOWED_N`
-  - `OS_SOFT_OPEN_N` (macro, line 61) `#define OS_SOFT_OPEN_N`
-  - `__has_feature` (macro, line 103) `#define __has_feature(x)`
-  - `OS_UNDER_ASAN` (macro, line 106) `#define OS_UNDER_ASAN`
-  - `OS_SECCOMP_ARCH` (macro, line 184) `#  define OS_SECCOMP_ARCH`
-  - `OS_SECCOMP_ARCH` (macro, line 186) `#  define OS_SECCOMP_ARCH`
-  - `OS_HELPER_DENIED_N` (macro, line 289) `#define OS_HELPER_DENIED_N`
-  - `LL_FS_BASE` (macro, line 369) `#define LL_FS_BASE`
-- Depends on: `include/os_sandbox.h`
 
 
 Next: [KB_src_p12.md](KB_src_p12.md)

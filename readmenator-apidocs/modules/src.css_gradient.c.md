@@ -248,7 +248,7 @@ int cg_expand_background(const char *val, css_decl *dst, int cap, char (*urltab)
 
 ### `cg_parse_radial_prelude`
 
-`function` | [src/css_gradient.c:751](../../src/css_gradient.c#L751)
+`function` | [src/css_gradient.c:760](../../src/css_gradient.c#L760)
 
 ```c
 int cg_parse_radial_prelude(const char *seg, cg_radial *out)
@@ -273,7 +273,7 @@ int cg_parse_radial_prelude(const char *seg, cg_radial *out)
 
 ### `cg_radial_len_px`
 
-`function` | [src/css_gradient.c:827](../../src/css_gradient.c#L827)
+`function` | [src/css_gradient.c:836](../../src/css_gradient.c#L836)
 
 ```c
 double cg_radial_len_px(int enc, double dim)
@@ -290,7 +290,7 @@ A radial length resolved against a box dimension in px.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`cg_radial_len_px`](#cg_radial_len_px) (include/css_gradient.h:41).
+> **Inherited:** Documentation from [`cg_radial_len_px`](#cg_radial_len_px) (include/css_gradient.h:45).
 
 *Called by:* [`cg_radial_geometry`](#cg_radial_geometry)
 
@@ -300,7 +300,7 @@ A radial length resolved against a box dimension in px.
 
 ### `cg_radial_geometry`
 
-`function` | [src/css_gradient.c:839](../../src/css_gradient.c#L839)
+`function` | [src/css_gradient.c:850](../../src/css_gradient.c#L850)
 
 ```c
 void cg_radial_geometry(const cg_radial *r, double w, double h, double *cx, double *cy, double *rx, double *ry)
@@ -326,7 +326,7 @@ void cg_radial_geometry(const cg_radial *r, double w, double h, double *cx, doub
 
 ### `cg_parse_linear`
 
-`function` | [src/css_gradient.c:876](../../src/css_gradient.c#L876)
+`function` | [src/css_gradient.c:887](../../src/css_gradient.c#L887)
 
 ```c
 int cg_parse_linear(const char *fn, int *angle, int *colors, int *positions)
@@ -347,7 +347,7 @@ Parses one `linear-gradient(...)` function (the whole text, nothing around it) i
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`cg_parse_linear`](#cg_parse_linear) (include/css_gradient.h:55).
+> **Inherited:** Documentation from [`cg_parse_linear`](#cg_parse_linear) (include/css_gradient.h:59).
 
 *Calls:* [`gradient`](#gradient)
 
@@ -399,7 +399,7 @@ per-mille cap: 1000x the box (anti-DoS, never reached)
 
 ### `CG_RAD_FLOOR`
 
-`macro` | [src/css_gradient.c:833](../../src/css_gradient.c#L833)
+`macro` | [src/css_gradient.c:844](../../src/css_gradient.c#L844)
 
 ```c
 #define CG_RAD_FLOOR
@@ -411,7 +411,7 @@ per-mille cap: 1000x the box (anti-DoS, never reached)
 
 ### `CG_SQRT2`
 
-`macro` | [src/css_gradient.c:834](../../src/css_gradient.c#L834)
+`macro` | [src/css_gradient.c:845](../../src/css_gradient.c#L845)
 
 ```c
 #define CG_SQRT2

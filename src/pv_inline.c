@@ -27,7 +27,7 @@ static int is_italic_tag(lxb_tag_id_t t) {
            t == LXB_TAG_DFN;
 }
 /* Tags the UA sheet sets in monospace (HTML 15.3.3, 15.3.4). */
-static int is_mono_tag(lxb_tag_id_t t) {
+int is_mono_tag(lxb_tag_id_t t) {
     return t == LXB_TAG_CODE || t == LXB_TAG_KBD || t == LXB_TAG_SAMP || t == LXB_TAG_TT ||
            t == LXB_TAG_PRE || t == LXB_TAG_LISTING || t == LXB_TAG_PLAINTEXT || t == LXB_TAG_XMP;
 }
@@ -869,8 +869,10 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                 tcell = p;
             /* An author display:flex|grid on the <table> itself wins: the cell then is
              * whatever that container makes of it, not a synthesised grid item. */
-            int is_table_cont = (trole == BX_TROLE_TABLE && tcell != NULL && !is_real_cont);
-            if (trole == BX_TROLE_TABLE && !is_table_cont) tcell = NULL;
+            /* `table{display:block}` is a block around an anonymous table (CSS 2.1 17.2.1; nearest_table). */
+            int tabled = trole == BX_TROLE_TABLE || t == LXB_TAG_TABLE;
+            int is_table_cont = (tabled && tcell != NULL && !is_real_cont);
+            if (tabled && !is_table_cont) tcell = NULL;
             int is_cell_row = reg != NULL && !is_real_cont && !is_table_cont &&
                               is_anon_cell_row(p, sheet, style_cache);
             int is_anon_cont = is_cell_row || ((reg != NULL && !is_real_cont && !is_table_cont) &&
@@ -934,10 +936,11 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
             int block_set_here = (!got_block &&
                                   (causes_block_break(t, cs->display) ||
                                    (reg != NULL && is_flow_column_item(p, sheet, style_cache))));
-            /* A floated inline element is a block (CSS 2.1 9.7): the vertical margins of its text
-             * are its own, not those of the block it floats in. */
+            /* A floated or out-of-flow inline element is a block (CSS 2.1 9.7): the vertical margins
+             * of its text are its own, not those of the block it leaves (a floating field label). */
             int blockified = !got_block && !block_set_here && !own_margins &&
-                             (cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT);
+                             (is_out_of_flow(cs) || cs->float_side == CSS_FLOAT_LEFT ||
+                              cs->float_side == CSS_FLOAT_RIGHT);
             if ((block_set_here && !own_margins) || blockified) {
                 /* The leaf block's OWN vertical margins override the UA (a wrapper's
                  * do not, so they are not duplicated across its inner blocks).
@@ -1151,7 +1154,9 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                         node_table_role((const lxb_dom_node_t *)p, flowreg) == BX_TROLE_CELL) sized = 1;
                     /* An undecorated item that holds a box needs its own: the outermost box of an item is
                      * the one its container stretches and places, and that is not a descendant's. */
-                    int holds = prev_box_id >= 0 && !crossed_container && is_layout_item(p, sheet, style_cache) &&
+                    int holds = prev_box_id >= 0 && !crossed_container &&
+                                (is_layout_item(p, sheet, style_cache) || tcell == p ||
+                                 node_table_role((const lxb_dom_node_t *)p, flowreg) == BX_TROLE_CELL) &&
                                 holds_only(p, box_reg->node[prev_box_id], sheet, style_cache);
                     want_box = sized || holds || is_flow_column_item(p, sheet, style_cache) ||
                                (cs->display == CSS_DISP_FLEX &&
@@ -1430,14 +1435,13 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                             if (item_props) area_lines(cs, prev_area_name, cont->anc_item_gl[a]);
                             /* A cell that is itself a container (it holds a nested table)
                              * sits in its table by its row and column, as grid lines. */
-                            int trow, tcol;
-                            if (is_table_cont && table_cell_pos(flowreg, p, tcell, &trow, &tcol) &&
-                                trow + 2 <= FX_GL_LINE_MAX) {
-                                int csp = cell_span_attr(tcell, "colspan", 7, PV_MAX_GRID_COLS);
-                                cont->anc_item_gl[a][0] = tcol + 1;
-                                cont->anc_item_gl[a][1] = tcol + 1 + ((csp > 1) ? csp : 1);
-                                cont->anc_item_gl[a][2] = trow + 1;
-                                cont->anc_item_gl[a][3] = trow + 2;
+                            pv_slot slot;
+                            if (is_table_cont && table_cell_slot(flowreg, p, tcell, &slot) &&
+                                slot.row + 1 + slot.rows <= FX_GL_LINE_MAX) {
+                                cont->anc_item_gl[a][0] = slot.col + 1;
+                                cont->anc_item_gl[a][1] = slot.col + 1 + slot.cols;
+                                cont->anc_item_gl[a][2] = slot.row + 1;
+                                cont->anc_item_gl[a][3] = slot.row + 1 + slot.rows;
                             }
                             cont->anc_n++;
                         }
@@ -1482,20 +1486,18 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                              * order are the ITEM's (the element one step more inner). */
                             if (is_table_cont) {
                                 /* HTML colspan/rowspan are the cell's grid spans. */
-                                int csp = cell_span_attr(tcell, "colspan", 7, PV_MAX_GRID_COLS);
-                                int rsp = cell_span_attr(tcell, "rowspan", 7, 1000);
-                                cont->col_span = (csp > 1) ? csp : 0;
-                                cont->row_span = (rsp > 1) ? rsp : 0;
                                 cont->item = tcell;
                                 cont->align_self = cell_content_align(tcell, sheet, style_cache);
                                 /* The cell's own slot: a short row, an empty row or a
                                  * colspan must not let the next row's cells slide into
                                  * the gap, which auto-placement would do. */
-                                int trow, tcol;
-                                if (table_cell_pos(flowreg, p, tcell, &trow, &tcol)) {
-                                    cont->grid_row_start = trow;
-                                    cont->grid_col_start = tcol;
+                                pv_slot slot = { -1, -1, 1, 1 };
+                                if (table_cell_slot(flowreg, p, tcell, &slot)) {
+                                    cont->grid_row_start = slot.row;
+                                    cont->grid_col_start = slot.col;
                                 }
+                                cont->col_span = (slot.cols > 1) ? slot.cols : 0;
+                                cont->row_span = (slot.rows > 1) ? slot.rows : 0;
                             } else if (have_prev_el) {
                                 cont->grow = prev_grow; cont->shrink = prev_shrink;
                                 cont->basis = prev_basis; cont->order = prev_order;

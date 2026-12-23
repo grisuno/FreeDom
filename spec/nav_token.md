@@ -22,6 +22,8 @@ Un `nt_token` es la identidad de UNA navegación de red de UNA pestaña.
   pestaña a la vista.
 - `nt_id(t)` — 0 para NULL. Se compara por id, no por puntero (un token liberado y otro
   nuevo en la misma dirección no se confunden).
+- `nt_set_progress(t, fase, bytes, total)` / `nt_progress(t, &bytes, &total)` — cuánto lleva la carga
+  (`spec/load_status.md`): la escriben sus hilos, la lee la ventana. `NULL` ⇒ 0.
 - `nt_route(job, active, parked, n, &slot)` — qué hacer con un resultado que llegó:
   | Condición (en orden) | Resultado |
   | :-- | :-- |

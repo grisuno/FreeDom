@@ -104,6 +104,26 @@ static void test_blocking_background_page(void **state) {
     wxs_free(s);
 }
 
+/* Every background script is a script of its own: its "use strict" rules it alone, a throw in one does
+ * not stop the next, and what they declare is shared (HTML's classic scripts). */
+static void test_background_scripts_are_separate(void **state) {
+    (void)state;
+    char root[64] = "/tmp/freedom-xh-XXXXXX", d[256], to[128];
+    assert_non_null(mkdtemp(root));
+    new_ext(root, "a", BLOCK, "\"scripts\":[\"a.js\",\"b.js\",\"c.js\"]", d);
+    wfile(d, "a.js", "\"use strict\";var strict=(function(){return this===undefined;})();");
+    wfile(d, "b.js", "function sloppy(){return this===window;} let kept=1; throw new Error('b');");
+    wfile(d, "c.js", "browser.webRequest.onBeforeRequest.addListener(function(){return {redirectUrl:'https://r.test/?'+"
+                     "[strict,window.strict,sloppy(),kept,chrome===browser].join()};},{urls:['<all_urls>']},['blocking']);");
+    wxs_store *s = wxs_load_root(root);
+    xh_group *g = xh_group_start(s, NULL, 0);
+    assert_non_null(g);
+    assert_int_equal(ask(g, "https://x.test/", to, sizeof to, NULL), WR_REDIRECT);
+    assert_string_equal(to, "https://r.test/?true,true,true,1,true");
+    xh_group_free(g);
+    wxs_free(s);
+}
+
 /* Two listeners of one extension and another extension edit the headers of one request. */
 static void test_header_events(void **state) {
     (void)state;
@@ -138,6 +158,76 @@ static void test_header_events(void **state) {
     r.status = 302;
     assert_int_equal(xh_web_request(g, WR_HEADERS_RECEIVED, &r, 20000, NULL, to, sizeof to), WR_REDIRECT);
     assert_string_equal(to, "https://b.test/");
+    xh_group_free(g);
+    wxs_free(s);
+}
+
+/* What the page gets of body for url, after the filters. NULL: the request failed. */
+static char *filtered(xh_group *g, const char *url, const char *body, unsigned wait) {
+    static uint64_t id = 100;
+    char to[64];
+    wr_request r = { .url = url, .dest = RQM_SCRIPT, .tab = 1, .now_ms = 1.0, .id = ++id };
+    assert_int_equal(xh_web_request(g, WR_BEFORE_REQUEST, &r, 20000, NULL, to, sizeof to), WR_PASS);
+    size_t n = strlen(body);
+    uint8_t *b = (uint8_t *)strdup(body);
+    if (xh_filter_body(g, &r, wait, NULL, &b, &n) != 0) { free(b); return NULL; }
+    assert_int_equal(strlen((char *)b), n);
+    return (char *)b;
+}
+
+static void got(xh_group *g, const char *url, const char *body, const char *want) {
+    char *b = filtered(g, url, body, 20000);
+    assert_non_null(b);
+    assert_string_equal(b, want);
+    free(b);
+}
+
+/* filterResponseData in two extensions over one body, and every way a filter ends. */
+static void test_filter_body(void **state) {
+    (void)state;
+    char root[64] = "/tmp/freedom-xh-XXXXXX", d[256], to[64];
+    assert_non_null(mkdtemp(root));
+    new_ext(root, "a", BLOCK, "\"scripts\":[\"bg.js\"]", d);
+    wfile(d, "bg.js",
+          "var W=browser.webRequest,E=new TextEncoder(),D=new TextDecoder(),seen='';"
+          "W.onBeforeRequest.addListener(function(q){var u=q.url;if(!u.includes('/f'))return;var f=W.filterResponseData(q.requestId);"
+          "if(u.includes('hang'))return;f.onerror=function(){seen+='E'+f.status;};"
+          "f.onstart=function(){seen='s';if(u.includes('disc'))f.disconnect();};"
+          "f.ondata=function(e){seen+='d';if(u.includes('half')){f.write(E.encode('h:'));f.disconnect();return;}f.write(E.encode('a('+D.decode(e.data)+')'));};"
+          "f.onstop=function(){f.write(E.encode(seen));if(u.includes('late'))setTimeout(function(){f.write(E.encode('!'));f.close();},30);else f.close();};"
+          "},{urls:['<all_urls>']},['blocking']);");
+    new_ext(root, "b", BLOCK, "\"scripts\":[\"bg.js\"]", d);
+    wfile(d, "bg.js", "browser.webRequest.onBeforeRequest.addListener(function(q){if(!q.url.includes('two'))return;"
+                      "var f=browser.webRequest.filterResponseData(q.requestId);f.ondata=function(e){f.write(e.data);f.write(new Uint8Array([98]));};"
+                      "f.onstop=function(){f.close();};},{urls:['<all_urls>']},['blocking']);");
+    new_ext(root, "c", "\"webRequest\",\"<all_urls>\"", "\"scripts\":[\"bg.js\"]", d);
+    wfile(d, "bg.js", "if(browser.webRequest.filterResponseData)browser.nothing.x();");
+    wxs_store *s = wxs_load_root(root);
+    xh_group *g = xh_group_start(s, NULL, 0);
+    assert_non_null(g);
+    (void)ask(g, "https://x.test/", to, sizeof to, NULL);
+    got(g, "https://x.test/plain", "body", "body");
+    got(g, "https://x.test/f", "body", "a(body)sd");
+    got(g, "https://x.test/f", "", "s");
+    got(g, "https://x.test/f-late", "q", "a(q)sd!");
+    got(g, "https://x.test/f-disc", "body", "body");
+    got(g, "https://x.test/f-half", "body", "h:");           /* it had taken the data */
+    got(g, "https://x.test/f-two", "z", "a(z)sdb");
+    got(g, "https://x.test/two", "z", "zb");
+    assert_null(filtered(g, "https://x.test/f-hang", "z", 200));
+    got(g, "https://x.test/f", "body", "a(body)sd");         /* and it goes on filtering */
+    size_t big = (size_t)7 << 20;                             /* more than one piece each way */
+    char *in = (char *)malloc(big + 1);
+    assert_non_null(in);
+    memset(in, 'k', big);
+    in[big] = '\0';
+    char *o = filtered(g, "https://x.test/f", in, 20000);
+    assert_non_null(o);
+    assert_int_equal(strlen(o), big + 5);
+    assert_memory_equal(o, "a(kk", 4);
+    assert_string_equal(o + big + 1, "k)sd");
+    free(in);
+    free(o);
     xh_group_free(g);
     wxs_free(s);
 }
@@ -302,7 +392,9 @@ int main(int argc, char **argv) {
     tab_worker_dispatch(argc, argv);
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_blocking_background_page),
+        cmocka_unit_test(test_background_scripts_are_separate),
         cmocka_unit_test(test_header_events),
+        cmocka_unit_test(test_filter_body),
         cmocka_unit_test(test_gate_releases_waiters),
         cmocka_unit_test(test_storage_structured_clone),
         cmocka_unit_test(test_background_hears_tabs),

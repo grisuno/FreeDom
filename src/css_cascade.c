@@ -95,10 +95,8 @@ static int cq_resolve_text(char *v, size_t cap, const css_element *el, const css
     if (!cl_has_cq_units(v)) return 1;
     double w, h;
     cq_container_box(el, &w, &h);
-    double fw = (sheet != NULL && sheet->rw_vw_px > 0.0) ? sheet->rw_vw_px * 100.0
-                                                         : (double)CSS_MEDIA_DEFAULT_WIDTH;
-    double fh = (sheet != NULL && sheet->rw_vh_px > 0.0) ? sheet->rw_vh_px * 100.0
-                                                         : (double)CSS_MEDIA_DEFAULT_HEIGHT;
+    double fw, fh;
+    sheet_viewport(sheet, &fw, &fh);
     char out[CSS_URL_MAX];
     if (cl_cq_rewrite(v, w, h, fw, fh, out, sizeof out) == (size_t)-1 || strlen(out) >= cap)
         return 0;
@@ -117,6 +115,11 @@ static void apply_var_source(css_style *o, int *wi, int *ws, int *wo, int *wem, 
      * (CSS Variables 1 section 3). */
     if (!cvr_resolve(val, resolved, sizeof resolved, sc)) memcpy(resolved, "unset", sizeof "unset");
     if (!cq_resolve_text(resolved, sizeof resolved, el, sheet)) return;
+    char picked[CSS_URL_MAX];
+    double vw, vh;
+    sheet_viewport(sheet, &vw, &vh);
+    if (cb_math_pick(prop, resolved, vw, vh, picked, sizeof picked))
+        memcpy(resolved, picked, strlen(picked) + 1);
     css_decl tmp[CSS_DECL_SLOTS_MIN];
     memset(tmp, 0, sizeof tmp);
     char urls[CSS_VAR_POOL][CSS_URL_MAX];
@@ -231,6 +234,43 @@ static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
         if (folded.ival == wv[slot]) continue;   /* nothing moved */
         apply_decl(o, wi, ws, wo, NULL, NULL, &folded,
                    ws[slot], -1, wo[slot], urltab, contenttab, -1, el, sheet);
+    }
+}
+
+/* A <length-percentage> for comparing only; layout resolves the real one (bx_lp_px). */
+static double lp_at(int px, int pm, double basis) {
+    const int none = px == CSS_LEN_UNSET || px == CSS_LEN_AUTO;
+    return (none ? 0.0 : (double)px) + basis * (double)pm / 1000.0;
+}
+
+/* min-/max- (px, pm) meets one bound of the size itself: the tighter one stays, compared at a
+ * containing block as large as the viewport when only one of them is a percentage. */
+static void meet_bound(int *px, int *pm, const int bound[2], int is_max, double basis) {
+    if (bound[0] == CSS_LEN_UNSET || CSS_LEN_IS_INTRINSIC(*px)) return;
+    const int unset = (*px == CSS_LEN_UNSET || *px == CSS_LEN_AUTO) && *pm == 0;
+    const double have = lp_at(*px, *pm, basis), b = lp_at(bound[0], bound[1], basis);
+    if (!unset && (is_max ? have <= b : have >= b)) return;
+    *px = (bound[1] != 0 && bound[0] == 0) ? CSS_LEN_UNSET : bound[0];
+    *pm = bound[1];
+}
+
+static void fold_size_bounds(css_style *o, const int *wi, const int *ws, const int *wo,
+                             const css_sheet *sheet) {
+    static const int OWNER[2] = { P_WIDTH, P_HEIGHT }, FIRST[2] = { P_WIDTH_LO, P_HEIGHT_LO };
+    double vw, vh;
+    sheet_viewport(sheet, &vw, &vh);
+    for (int ax = 0; ax < 2; ++ax) {
+        for (int hi = 0; hi < 2; ++hi) {
+            const int s = FIRST[ax] + 2 * hi, w = OWNER[ax];
+            if (wi[s] < 0 || wi[s] != wi[w] || ws[s] != ws[w] || wo[s] != wo[w]) continue;
+            const int *b = &o->size_bound[ax][2 * hi];
+            if (ax == 0)
+                meet_bound(hi ? &o->max_width : &o->min_width,
+                           &o->pct[hi ? CSS_PCT_MAX_WIDTH : CSS_PCT_MIN_WIDTH], b, hi, vw);
+            else
+                meet_bound(hi ? &o->max_height : &o->min_height,
+                           &o->pct[hi ? CSS_PCT_MAX_HEIGHT : CSS_PCT_MIN_HEIGHT], b, hi, vh);
+        }
     }
 }
 
@@ -385,6 +425,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
         .column_rule_width = CSS_LEN_UNSET, .column_rule_style = CSS_BST_UNSET,
         .column_rule_color = -1,
         .pct = { 0 },
+        .size_bound = { { CSS_LEN_UNSET, 0, CSS_LEN_UNSET, 0 }, { CSS_LEN_UNSET, 0, CSS_LEN_UNSET, 0 } },
         .mask_geo = { CSS_BGR_UNSET, CSS_BGS_UNSET, CSS_LEN_UNSET, CSS_LEN_UNSET, 0, 0,
                       CSS_LEN_UNSET, CSS_LEN_UNSET, 0, 0 },
     };
@@ -494,10 +535,8 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
             if (cl_has_cq_units(t)) {
                 double w, h;
                 cq_container_box(el, &w, &h);
-                double fw = (sheet != NULL && sheet->rw_vw_px > 0.0) ? sheet->rw_vw_px * 100.0
-                                                                     : (double)CSS_MEDIA_DEFAULT_WIDTH;
-                double fh = (sheet != NULL && sheet->rw_vh_px > 0.0) ? sheet->rw_vh_px * 100.0
-                                                                     : (double)CSS_MEDIA_DEFAULT_HEIGHT;
+                double fw, fh;
+                sheet_viewport(sheet, &fw, &fh);
                 size_t cap = il * 4 + 64;
                 inl_cq = (cap > il) ? (char *)malloc(cap) : NULL;
                 size_t ol = (inl_cq != NULL) ? cl_cq_rewrite(t, w, h, fw, fh, inl_cq, cap) : (size_t)-1;
@@ -572,6 +611,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
                        sheet != NULL ? sheet->content_urls : NULL,
                        sheet);
 
+    fold_size_bounds(&out, wi, ws, wo, sheet);
     fold_individual_transforms(&out);
     css_resolve_anim_keyframes(&out, sheet);
     return out;

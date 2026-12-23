@@ -148,9 +148,9 @@ static void test_control_characters_stripped_from_name(void **state) {
 
 static void test_long_permissions_truncate(void **state) {
     (void)state;
-    char m[4096];
+    char m[32768];
     size_t n = (size_t)snprintf(m, sizeof m, "{\"manifest_version\":2,\"name\":\"P\",\"version\":\"1\",\"permissions\":[");
-    for (int i = 0; i < 80; ++i)
+    for (int i = 0; i < 400; ++i)
         n += (size_t)snprintf(m + n, sizeof m - n, "%s\"https://host%02d.example/*\"", i ? "," : "", i);
     snprintf(m + n, sizeof m - n, "]}");
     zb z = pkg1(m);
@@ -159,6 +159,18 @@ static void test_long_permissions_truncate(void **state) {
     size_t pl = strlen(in.perms);
     assert_true(pl < XI_PERMS_MAX);
     assert_string_equal(in.perms + pl - 3, "...");
+    free(z.p);
+}
+
+/* A content script reads the sites it runs on: they are asked for, each once. */
+static void test_content_script_sites_are_asked_for(void **state) {
+    (void)state;
+    zb z = pkg1("{\"manifest_version\":3,\"name\":\"P\",\"version\":\"1\",\"permissions\":[\"storage\"],"
+                "\"host_permissions\":[\"https://a.example/*\"],\"content_scripts\":[{\"matches\":[\"<all_urls>\","
+                "\"https://a.example/*\"],\"js\":[\"a.js\"]}]}");
+    xi_info in;
+    assert_int_equal(xi_check(z.p, z.n, &in), XI_OK);
+    assert_string_equal(in.perms, "storage, https://a.example/*, <all_urls>");
     free(z.p);
 }
 
@@ -182,6 +194,7 @@ int main(void) {
         cmocka_unit_test(test_hostile_id_cannot_choose_a_path),
         cmocka_unit_test(test_control_characters_stripped_from_name),
         cmocka_unit_test(test_long_permissions_truncate),
+        cmocka_unit_test(test_content_script_sites_are_asked_for),
         cmocka_unit_test(test_offer),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

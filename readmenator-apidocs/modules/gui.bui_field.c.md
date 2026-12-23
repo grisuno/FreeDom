@@ -133,7 +133,7 @@ ui_input_state *field_focused(const browser_window *w)
 
 ### `field_paint`
 
-`function` | [gui/bui_field.c:295](../../gui/bui_field.c#L295)
+`function` | [gui/bui_field.c:296](../../gui/bui_field.c#L296)
 
 ```c
 void field_paint(cairo_t *cr, browser_window *w, const rd_block *b, int focused, int author_face, field_box f)
@@ -160,7 +160,7 @@ cr carries the control's font; f is its text area, one line high for a one-line 
 
 ### `field_paste`
 
-`function` | [gui/bui_field.c:372](../../gui/bui_field.c#L372)
+`function` | [gui/bui_field.c:373](../../gui/bui_field.c#L373)
 
 ```c
 int field_paste(browser_window *w, const char *text, size_t len)
@@ -184,7 +184,7 @@ int field_paste(browser_window *w, const char *text, size_t len)
 
 ### `field_selected`
 
-`function` | [gui/bui_field.c:381](../../gui/bui_field.c#L381)
+`function` | [gui/bui_field.c:382](../../gui/bui_field.c#L382)
 
 ```c
 char *field_selected(const browser_window *w)
@@ -200,7 +200,7 @@ char *field_selected(const browser_window *w)
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`field_selected`](#field_selected) (gui/bui_shared.h:103).
+> **Inherited:** Documentation from [`field_selected`](#field_selected) (gui/bui_shared.h:124).
 
 *Calls:* [`field_focused`](#field_focused)
 
@@ -212,7 +212,7 @@ char *field_selected(const browser_window *w)
 
 ### `field_cut`
 
-`function` | [gui/bui_field.c:388](../../gui/bui_field.c#L388)
+`function` | [gui/bui_field.c:389](../../gui/bui_field.c#L389)
 
 ```c
 void field_cut(browser_window *w)
@@ -226,7 +226,7 @@ malloc'd, NULL without a selection
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`field_cut`](#field_cut) (gui/bui_shared.h:104).
+> **Inherited:** Documentation from [`field_cut`](#field_cut) (gui/bui_shared.h:125).
 
 *Calls:* [`field_focused`](#field_focused), [`field_selected`](#field_selected), [`clipboard_set`](gui.bui_shared.h.md#clipboard_set)
 
@@ -236,7 +236,7 @@ malloc'd, NULL without a selection
 
 ### `field_select_all`
 
-`function` | [gui/bui_field.c:399](../../gui/bui_field.c#L399)
+`function` | [gui/bui_field.c:400](../../gui/bui_field.c#L400)
 
 ```c
 void field_select_all(browser_window *w)
@@ -258,7 +258,7 @@ void field_select_all(browser_window *w)
 
 ### `field_key`
 
-`function` | [gui/bui_field.c:438](../../gui/bui_field.c#L438)
+`function` | [gui/bui_field.c:439](../../gui/bui_field.c#L439)
 
 ```c
 int field_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift)
@@ -285,7 +285,7 @@ int field_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int 
 
 ### `field_press`
 
-`function` | [gui/bui_field.c:517](../../gui/bui_field.c#L517)
+`function` | [gui/bui_field.c:518](../../gui/bui_field.c#L518)
 
 ```c
 void field_press(browser_window *w, double x, double y, int shift)
@@ -308,7 +308,7 @@ void field_press(browser_window *w, double x, double y, int shift)
 
 ### `field_motion`
 
-`function` | [gui/bui_field.c:545](../../gui/bui_field.c#L545)
+`function` | [gui/bui_field.c:546](../../gui/bui_field.c#L546)
 
 ```c
 int field_motion(browser_window *w, double x, double y)
@@ -332,7 +332,7 @@ int field_motion(browser_window *w, double x, double y)
 
 ### `field_release`
 
-`function` | [gui/bui_field.c:555](../../gui/bui_field.c#L555)
+`function` | [gui/bui_field.c:556](../../gui/bui_field.c#L556)
 
 ```c
 void field_release(browser_window *w)
@@ -346,7 +346,7 @@ void field_release(browser_window *w)
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`field_release`](#field_release) (gui/bui_shared.h:109).
+> **Inherited:** Documentation from [`field_release`](#field_release) (gui/bui_shared.h:130).
 
 *Calls:* [`field_focused`](#field_focused)
 
@@ -356,7 +356,7 @@ void field_release(browser_window *w)
 
 ### `field_wheel`
 
-`function` | [gui/bui_field.c:561](../../gui/bui_field.c#L561)
+`function` | [gui/bui_field.c:562](../../gui/bui_field.c#L562)
 
 ```c
 int field_wheel(browser_window *w, double x, double y, double dy)

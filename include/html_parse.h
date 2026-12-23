@@ -118,9 +118,9 @@ hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count);
  * array). Idempotent on NULL. */
 void hp_free_scripts(hp_script *scripts, size_t count);
 
-/* Upper bound on external stylesheets reported per document (a real page uses a
- * handful; extras are dropped, fail-closed anti-DoS). */
-#define HP_MAX_STYLESHEETS ((size_t)64)
+/* Upper bound on external stylesheets reported per document (an application
+ * links one per bundle: discord.com has 311; extras are dropped, fail-closed anti-DoS). */
+#define HP_MAX_STYLESHEETS ((size_t)1024)
 
 /* One <link rel=stylesheet>: owned NUL-terminated strings. media is NULL when
  * the attribute is absent or empty, else its raw text (spec/html_parse.md). */

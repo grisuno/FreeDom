@@ -273,6 +273,16 @@ static void test_unicode_range_subsets(void **state) {
 }
 
 /* Every other weight travels as another name of the family; 400 and 700 are the registry's own keys. */
+static void test_declares_face(void **state) {
+    (void)state;
+    assert_int_equal(wf_declares_face("a{}@Font-Face{", 14), 1);
+    assert_int_equal(wf_declares_face("@font-face", 10), 1);
+    assert_int_equal(wf_declares_face("@font-face", 9), 0);
+    assert_int_equal(wf_declares_face("@font-fa", 8), 0);
+    assert_int_equal(wf_declares_face("", 0), 0);
+    assert_int_equal(wf_declares_face(NULL, 4), 0);
+}
+
 static void test_weight_names(void **state) {
     (void)state;
     unsigned h = wf_name_hash("Google Sans", 11);
@@ -298,6 +308,7 @@ static void test_weight_names(void **state) {
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_weight_names),
+        cmocka_unit_test(test_declares_face),
         cmocka_unit_test(test_unicode_range_subsets),
         cmocka_unit_test(test_scan_null_args),
         cmocka_unit_test(test_scan_basic_two_formats),

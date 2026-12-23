@@ -138,3 +138,9 @@ En una página allow∩js el conjunto de datos lo reúne el DOM del worker, no l
   envía nada: nunca sale por la `action` del formulario (a menudo GET: la contraseña en la URL).
 - Cuerpo del envío nativo: `FM_BODY_MAX` 64 KiB (antes 4 KiB: un token de captcha más un SAML no cabían).
 - Un formulario sin JS envía también los controles en `display:none` (CSRF de Rails/Django).
+
+## 7. `target` (tanda 158)
+
+`target`/`formtarget` se resuelve como el de un enlace (`spec/frame_broker.md` §14): `_blank` o un
+nombre sin ventana abre pestaña nueva; `_self`, `_parent`, `_top` y el nombre de un iframe van a esa
+ventana. La respuesta de un POST a pestaña nueva conserva cuerpo y tipo; nunca se reenvía.

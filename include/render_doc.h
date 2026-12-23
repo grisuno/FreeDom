@@ -209,6 +209,9 @@ typedef struct rd_block {
      * group id, -1 = none), float_clear (css_clear). Structure like cont_* (never
      * gated). Defaults: 0 / -1 / 0. */
     int              float_side, float_id, float_clear;
+    int              clear_before;   /* pv_run.clear_before */
+    int              strut_fs, strut_lh, strut_family;   /* pv_run.strut_*, gated like the font */
+    unsigned         strut_face;
     /* The float FOUNDER's own horizontal margins (spec/float.md §7c.1): px halves
      * signed, pct halves per-mille signed, 0 = none. Structure like float_id
      * (never gated); the band packer resolves them with bx_lp_px against the
@@ -345,6 +348,8 @@ const rd_block *rd_at(const rd_doc *d, size_t i);
  * caps.css is off); rd_box_at returns boxes[i] (i == a block_id) or NULL. */
 /* The href of the hyperlink the picture or box of `node` is in, as written, or NULL. */
 const char       *rd_link_of(const rd_doc *d, dom_node_id node);
+/* 1 when a link written with that href asks for a new window (<a target=_blank>). */
+int               rd_link_blank(const rd_doc *d, const char *href);
 /* The pixels of the canvas a freedom-canvas: block names, or NULL. */
 /* What a box image field asks for: itself, or the long data: URL it is a reference to (NULL when the
  * document has none by that name; spec/data_refs.md). */

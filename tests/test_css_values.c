@@ -41,6 +41,9 @@ static void test_alpha(void **state)
     assert_int_equal(cv_bg_alpha_of("red"), CSS_LEN_UNSET);
     /* CSS Color 4 section 5.2: #RGBA and #RRGGBBAA carry the alpha in the last
      * digit(s) -- the minifier writes `transparent` as #0000. */
+    assert_int_equal(cv_bg_alpha_of("hsl(0 calc(1*0%) 0%/0.12)"), 12);
+    assert_int_equal(cv_bg_alpha_of("hsla(0,calc(1*(2% + 1%)),0%,.3)"), 30);
+    assert_int_equal(cv_bg_alpha_of("hsl(0 calc(1*0% 0%/0.12"), CSS_LEN_UNSET);
     assert_int_equal(cv_bg_alpha_of("#0000"), 0);
     assert_int_equal(cv_bg_alpha_of("#00f8"), 53);
     assert_int_equal(cv_bg_alpha_of("#00ff0080"), 50);

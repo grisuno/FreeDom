@@ -396,12 +396,34 @@ static void test_subtle_sign_verify_and_guards(void **state) {
               "   S.sign({name:'ECDSA',hash:'SHA-256'},p.publicKey,m).catch(function(e){ return e.name; })]); }); })"
               ".then(function(r){ v.push(r.join()); return S.importKey('raw',A('Jefe'),{name:'HMAC',hash:'SHA-256'},false,['sign']); })"
               ".then(function(k){ return S.sign('HMAC',k,A('what do ya want for nothing?')); })"
-              ".then(function(b){ v.push(new Uint8Array(b)[0].toString(16)); return S.generateKey({name:'RSA-OAEP'},true,['encrypt']); })"
+              ".then(function(b){ v.push(new Uint8Array(b)[0].toString(16)); return S.generateKey({name:'DSA'},true,['encrypt']); })"
               ".catch(function(e){ v.push(e.name); }); 'q'", "q");
     (void)js_pump_jobs(f->ctx, 200);
     EXPECT(f, "v.join('|')", "64|true,false,InvalidAccessError,InvalidAccessError|5b|NotSupportedError");
     EXPECT(f, "[typeof CryptoKey, String(crypto.subtle), Object.keys(crypto.subtle).length, crypto.subtle.importKey.length].join()",
            "function,[object SubtleCrypto],0,5");
+}
+
+/* Discord's sign-in by QR code, step by step: an RSA-OAEP pair, its public half as SPKI, a nonce
+ * encrypted for it and decrypted here. Then the two signature schemes and the JWK round trip. */
+static void test_subtle_rsa(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var v=[], S=crypto.subtle, E=new Uint8Array([1,0,1]), O={name:'RSA-OAEP',modulusLength:2048,publicExponent:E,hash:'SHA-256'}, m=new Uint8Array([1,2,3]);"
+              "function V(n,x){ return S.generateKey({name:n,modulusLength:2048,publicExponent:E,hash:{name:'SHA-256'}},true,['sign','verify']).then(function(p){"
+              " return S.sign(x,p.privateKey,m).then(function(sig){ return Promise.all([sig.byteLength,S.verify(x,p.publicKey,sig,m),S.verify(x,p.publicKey,sig,E),"
+              "  S.exportKey('jwk',p.privateKey).then(function(j){ v.push(j.alg+' '+Object.keys(j).join()); return S.importKey('jwk',j,{name:n,hash:'SHA-256'},false,['sign']); })"
+              "   .then(function(k){ return S.sign(x,k,m); }).then(function(s2){ return S.verify(x,p.publicKey,s2,m); })]); }); }).then(function(r){ v.push(r.join()); }); }"
+              "S.generateKey(O,true,['decrypt','encrypt']).then(function(p){ var a=p.publicKey.algorithm; v.push([a.name,a.modulusLength,a.publicExponent instanceof Uint8Array,a.publicExponent.join(''),a.hash.name,p.publicKey.usages,p.privateKey.usages].join());"
+              " return S.exportKey('spki',p.publicKey).then(function(d){ v.push(d.byteLength); return S.importKey('spki',d,{name:'RSA-OAEP',hash:'SHA-256'},true,['encrypt']); })"
+              " .then(function(q){ return S.encrypt({name:'RSA-OAEP'},q,m); }).then(function(c){ v.push(c.byteLength); return S.decrypt({name:'RSA-OAEP'},p.privateKey,c); })"
+              " .then(function(d){ v.push(new Uint8Array(d).join()); return S.exportKey('pkcs8',p.publicKey).catch(function(e){ v.push(e.name); }); })"
+              " .then(function(){ return S.decrypt({name:'RSA-OAEP'},p.privateKey,new Uint8Array(256)).catch(function(e){ v.push(e.name); }); }); })"
+              ".then(function(){ return V('RSASSA-PKCS1-v1_5',{name:'RSASSA-PKCS1-v1_5'}); }).then(function(){ return V('RSA-PSS',{name:'RSA-PSS',saltLength:32}); })"
+              ".then(function(){ return S.generateKey({name:'RSA-PSS',modulusLength:512,publicExponent:E,hash:'SHA-256'},true,['sign']); }).catch(function(e){ v.push(e.name); }); 'q'", "q");
+    (void)js_pump_jobs(f->ctx, 400);
+    EXPECT(f, "v.join('|')", "RSA-OAEP,2048,true,101,SHA-256,encrypt,decrypt|294|256|1,2,3|InvalidAccessError|OperationError|"
+              "RS256 alg,d,dp,dq,e,ext,key_ops,kty,n,p,q,qi|256,true,false,true|"
+              "PS256 alg,d,dp,dq,e,ext,key_ops,kty,n,p,q,qi|256,true,false,true|OperationError");
 }
 
 /* --- canvas/audio readback poisoning (fp_perturb) --- */
@@ -549,6 +571,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_subtle_ecdh_pair_like_google, setup, teardown),
         cmocka_unit_test_setup_teardown(test_subtle_ecdh_agreement_and_aes, setup, teardown),
         cmocka_unit_test_setup_teardown(test_subtle_sign_verify_and_guards, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_subtle_rsa, setup, teardown),
         cmocka_unit_test(test_canvas_unlinkable),
         cmocka_unit_test(test_canvas_unforgeable),
         cmocka_unit_test(test_coexists_with_dom),

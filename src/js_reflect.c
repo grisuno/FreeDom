@@ -57,7 +57,10 @@ static const char JRF_SHIM[] =
     "  Object.keys(C).forEach(function(k){ [g.Node,NP].forEach(function(o){\n"
     "    if(!Object.prototype.hasOwnProperty.call(o,k)) Object.defineProperty(o,k,{value:C[k],enumerable:true}); }); });\n"
     "  function here(){ return String(g.location&&g.location.href||''); }\n"
-    "  function base(){ var b=d.querySelector('base[href]'), u=here(); if(!b) return u; try{ return new g.URL(b.getAttribute('href'),u).href; }catch(e){ return u; } }\n"
+    /* Every link.href asks: the <base> is looked up again only when the tree or the address changed. */
+    "  var bAt=-1, bUrl='', bIs='';\n"
+    "  function base(){ var m=g.__dom.mutations(), u=here(); if(m===bAt&&u===bUrl) return bIs; var b=d.querySelector('base[href]'), r=u;\n"
+    "    if(b) try{ r=new g.URL(b.getAttribute('href'),u).href; }catch(e){} bAt=m; bUrl=u; return bIs=r; }\n"
     "  acc(NP,'baseURI',base);\n"
     "  fn(NP,'lookupNamespaceURI',function(p){ return (p===null||p===undefined||p==='')?(this.namespaceURI||HNS):null; });\n"
     "  fn(NP,'isDefaultNamespace',function(u){ return String(u)===(this.namespaceURI||HNS); });\n"

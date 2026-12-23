@@ -78,6 +78,39 @@ static int expand_scroll_box(const char *prop, const char *val, css_decl *dst, i
     return a + b;
 }
 
+/* Where the last top-level comma item of a list starts; v itself when there is one item. */
+static const char *last_comma_item(const char *v) {
+    const char *last = v;
+    int depth = 0;
+    char q = 0;
+    for (const char *p = v; *p != '\0'; ++p) {
+        if (q != 0) {
+            if (*p == '\\' && p[1] != '\0') ++p;
+            else if (*p == q) q = 0;
+        } else if (*p == '"' || *p == '\'') q = *p;
+        else if (*p == '(') ++depth;
+        else if (*p == ')') --depth;
+        else if (*p == ',' && depth == 0) last = p + 1;
+    }
+    while (*last == ' ' || *last == '\t') ++last;
+    return last;
+}
+
+/* background-color belongs to the FINAL layer of the shorthand (Backgrounds 3 section 3.10), while
+ * the image painted is the first one's: a page writes its glows first and its colour last. */
+static void final_layer_color(const char *whole, css_decl *dst, int n,
+                              char (*urltab)[CSS_URL_MAX], const size_t *nurl, size_t urlcap) {
+    const char *last = last_comma_item(whole);
+    if (last == whole) return;
+    css_decl tmp[CSS_DECL_SLOTS_MIN];
+    memset(tmp, 0, sizeof tmp);
+    size_t nu = (nurl != NULL) ? *nurl : 0;   /* its image is not painted: the pool does not grow */
+    const int m = expand_background(last, tmp, (int)CSS_DECL_SLOTS_MIN, urltab, &nu, urlcap);
+    for (int i = 0; i < m; ++i)
+        for (int k = 0; (tmp[i].prop == P_BG || tmp[i].prop == P_BG_ALPHA) && k < n; ++k)
+            if (dst[k].prop == tmp[i].prop) dst[k].ival = tmp[i].ival;
+}
+
 static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *dst, int cap,
                            char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap,
                            char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap,
@@ -389,6 +422,7 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
          * string is not a separator). */
         size_t vlen = strlen(val);
         char *layer = NULL;
+        const char *whole = val;
         if (memchr(val, ',', vlen) != NULL && vlen != (size_t)-1) {
             layer = malloc(vlen + 1);
             if (layer == NULL) return 0;
@@ -398,6 +432,7 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         int n = expand_background(val, dst, cap, urltab, nurl, urlcap);
         if (n > 0 && !css_wide_keyword(val)) n += expand_background_layer(val, dst + n, cap - n);
         free(layer);
+        if (n > 0) final_layer_color(whole, dst, n, urltab, nurl, urlcap);
         return n;
     }
     if (strcmp(prop, "background-image") == 0)

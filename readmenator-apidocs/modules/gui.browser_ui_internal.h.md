@@ -1,13 +1,13 @@
 # `gui/browser_ui_internal.h`
 
-> Source: [gui/browser_ui_internal.h:1](../../gui/browser_ui_internal.h#L1) | language `h` | coverage 53.6% | [API index](../index.md)
+> Source: [gui/browser_ui_internal.h:1](../../gui/browser_ui_internal.h#L1) | language `h` | coverage 55.2% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`ui_rgb`](#ui_rgb), [`ui_theme`](#ui_theme), [`bui_chrome_view`](#bui_chrome_view), [`bui_find_view`](#bui_find_view), [`bui_menu_view`](#bui_menu_view)
 - **Enums:** [`ui_theme_mode`](#ui_theme_mode)
 - **Type Aliases:** [`b`](#b), [`body_font`](#body_font)
-- **Functions:** [`set_rgb`](#set_rgb), [`bui_paint_findbar`](#bui_paint_findbar), [`bui_chrome_font`](#bui_chrome_font), [`bui_paint_chrome`](#bui_paint_chrome), [`bui_url_text_x`](#bui_url_text_x), [`bui_url_index_at`](#bui_url_index_at), [`bui_round_rect`](#bui_round_rect), [`bui_paint_video_bar`](#bui_paint_video_bar), [`bui_paint_site_panel`](#bui_paint_site_panel), [`bui_paint_link_status`](#bui_paint_link_status), [`bui_link_status_flips`](#bui_link_status_flips), [`bui_paint_menu`](#bui_paint_menu), [`area`](#area)
+- **Functions:** [`set_rgb`](#set_rgb), [`bui_paint_findbar`](#bui_paint_findbar), [`bui_chrome_font`](#bui_chrome_font), [`bui_paint_chrome`](#bui_paint_chrome), [`bui_url_text_x`](#bui_url_text_x), [`bui_url_index_at`](#bui_url_index_at), [`bui_round_rect`](#bui_round_rect), [`bui_paint_video_bar`](#bui_paint_video_bar), [`bui_paint_popup_box`](#bui_paint_popup_box), [`bui_paint_site_panel`](#bui_paint_site_panel), [`bui_paint_link_status`](#bui_paint_link_status), [`bui_link_status_flips`](#bui_link_status_flips), [`bui_paint_menu`](#bui_paint_menu), [`area`](#area)
 - **Macros:** [`UI_FONT_SIZE`](#ui_font_size), [`UI_TEXT_MARGIN`](#ui_text_margin), [`UI_HEADING_LEVELS`](#ui_heading_levels), [`BUI_CHROME_FONT`](#bui_chrome_font), [`BUI_CHROME_FONT_SIZE`](#bui_chrome_font_size), [`BUI_URL_FONT_SIZE`](#bui_url_font_size)
 
 ## Type Diagram
@@ -79,7 +79,7 @@ Borrowed.
 
 ### `bui_find_view`
 
-`struct` | [gui/browser_ui_internal.h:160](../../gui/browser_ui_internal.h#L160)
+`struct` | [gui/browser_ui_internal.h:161](../../gui/browser_ui_internal.h#L161)
 
 ```c
 typedef struct bui_find_view
@@ -93,7 +93,7 @@ The find bar (spec/find_text.md).
 
 ### `bui_menu_view`
 
-`struct` | [gui/browser_ui_internal.h:211](../../gui/browser_ui_internal.h#L211)
+`struct` | [gui/browser_ui_internal.h:214](../../gui/browser_ui_internal.h#L214)
 
 ```c
 typedef struct bui_menu_view
@@ -171,7 +171,7 @@ void set_rgb(cairo_t *cr, ui_rgb c);
 | `cr` | `cairo_t *` |  |  |
 | `c` | `ui_rgb` |  |  |
 
-*Called by:* [`bui_paint_findbar`](gui.bui_chrome.c.md#bui_paint_findbar), [`bui_paint_link_status`](gui.bui_chrome.c.md#bui_paint_link_status), [`bui_paint_site_panel`](gui.bui_chrome.c.md#bui_paint_site_panel), [`bui_paint_menu`](gui.bui_menu.c.md#bui_paint_menu)
+*Called by:* [`bui_paint_findbar`](gui.bui_chrome.c.md#bui_paint_findbar), [`bui_paint_link_status`](gui.bui_chrome.c.md#bui_paint_link_status), [`bui_paint_popup_box`](gui.bui_chrome.c.md#bui_paint_popup_box), [`bui_paint_site_panel`](gui.bui_chrome.c.md#bui_paint_site_panel), [`bui_paint_menu`](gui.bui_menu.c.md#bui_paint_menu)
 
 ---
 
@@ -179,7 +179,7 @@ void set_rgb(cairo_t *cr, ui_rgb c);
 
 ### `bui_paint_findbar`
 
-`function` | [gui/browser_ui_internal.h:173](../../gui/browser_ui_internal.h#L173)
+`function` | [gui/browser_ui_internal.h:174](../../gui/browser_ui_internal.h#L174)
 
 ```c
 void bui_paint_findbar(cairo_t *cr, const bui_find_view *v);
@@ -198,7 +198,7 @@ void bui_paint_findbar(cairo_t *cr, const bui_find_view *v);
 
 ### `bui_chrome_font`
 
-`function` | [gui/browser_ui_internal.h:175](../../gui/browser_ui_internal.h#L175)
+`function` | [gui/browser_ui_internal.h:176](../../gui/browser_ui_internal.h#L176)
 
 ```c
 void bui_chrome_font(cairo_t *cr, double size);
@@ -219,7 +219,7 @@ void bui_chrome_font(cairo_t *cr, double size);
 
 ### `bui_paint_chrome`
 
-`function` | [gui/browser_ui_internal.h:177](../../gui/browser_ui_internal.h#L177)
+`function` | [gui/browser_ui_internal.h:178](../../gui/browser_ui_internal.h#L178)
 
 ```c
 void bui_paint_chrome(cairo_t *cr, const bui_chrome_view *v);
@@ -240,7 +240,7 @@ Paints both chrome rows.
 
 ### `bui_url_text_x`
 
-`function` | [gui/browser_ui_internal.h:180](../../gui/browser_ui_internal.h#L180)
+`function` | [gui/browser_ui_internal.h:181](../../gui/browser_ui_internal.h#L181)
 
 ```c
 double bui_url_text_x(const bui_chrome_view *v, cairo_t *cr, double *shift);
@@ -264,7 +264,7 @@ X where URL text starts and the horizontal shift keeping the caret visible: the 
 
 ### `bui_url_index_at`
 
-`function` | [gui/browser_ui_internal.h:182](../../gui/browser_ui_internal.h#L182)
+`function` | [gui/browser_ui_internal.h:183](../../gui/browser_ui_internal.h#L183)
 
 ```c
 size_t bui_url_index_at(cairo_t *cr, const bui_chrome_view *v, double x);
@@ -288,7 +288,7 @@ Byte index of the URL caret for a click at surface x (UTF-8 boundary).
 
 ### `bui_round_rect`
 
-`function` | [gui/browser_ui_internal.h:184](../../gui/browser_ui_internal.h#L184)
+`function` | [gui/browser_ui_internal.h:185](../../gui/browser_ui_internal.h#L185)
 
 ```c
 void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r);
@@ -315,7 +315,7 @@ Rounded rectangle path.
 
 ### `bui_paint_video_bar`
 
-`function` | [gui/browser_ui_internal.h:189](../../gui/browser_ui_internal.h#L189)
+`function` | [gui/browser_ui_internal.h:190](../../gui/browser_ui_internal.h#L190)
 
 ```c
 void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total);
@@ -335,11 +335,33 @@ The browser's player bar over a playing video (spec/video_controls.md), drawn in
 
 ---
 
+<a id="bui_paint_popup_box"></a>
+
+### `bui_paint_popup_box`
+
+`function` | [gui/browser_ui_internal.h:194](../../gui/browser_ui_internal.h#L194)
+
+```c
+void bui_paint_popup_box(cairo_t *cr, const ui_theme *th, chl_rect b);
+```
+
+Shadow, background and border of a panel under the toolbar; clips to its inside.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `th` | `ui_theme *` |  |  |
+| `b` | `chl_rect` |  |  |
+
+---
+
 <a id="bui_paint_site_panel"></a>
 
 ### `bui_paint_site_panel`
 
-`function` | [gui/browser_ui_internal.h:193](../../gui/browser_ui_internal.h#L193)
+`function` | [gui/browser_ui_internal.h:196](../../gui/browser_ui_internal.h#L196)
 
 ```c
 void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, const sp_geom *g, int hot_action);
@@ -363,7 +385,7 @@ The site identity panel (spec/site_panel.md); hot_action = action under the poin
 
 ### `bui_paint_link_status`
 
-`function` | [gui/browser_ui_internal.h:200](../../gui/browser_ui_internal.h#L200)
+`function` | [gui/browser_ui_internal.h:203](../../gui/browser_ui_internal.h#L203)
 
 ```c
 double bui_paint_link_status(cairo_t *cr, const ui_theme *th, const lp_preview *p, double left, double right, double bottom, double ptr_x, double ptr_y, double zone[3]);
@@ -395,7 +417,7 @@ The host is emphasised; a blocked link is in the "bad" tone. Returns the strip h
 
 ### `bui_link_status_flips`
 
-`function` | [gui/browser_ui_internal.h:205](../../gui/browser_ui_internal.h#L205)
+`function` | [gui/browser_ui_internal.h:208](../../gui/browser_ui_internal.h#L208)
 
 ```c
 int bui_link_status_flips(const double zone[3], double ptr_x, double ptr_y);
@@ -419,7 +441,7 @@ Whether the pointer sits over the strip's left placement `zone` (left, top, righ
 
 ### `bui_paint_menu`
 
-`function` | [gui/browser_ui_internal.h:220](../../gui/browser_ui_internal.h#L220)
+`function` | [gui/browser_ui_internal.h:223](../../gui/browser_ui_internal.h#L223)
 
 ```c
 void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v);
@@ -439,7 +461,7 @@ void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v);
 
 ### `area`
 
-`function` | [gui/browser_ui_internal.h:225](../../gui/browser_ui_internal.h#L225)
+`function` | [gui/browser_ui_internal.h:228](../../gui/browser_ui_internal.h#L228)
 
 ```c
 * tiled over the mask area (ax, ay, aw, ah) by the layer geometry `geo` (css.h CSS_MG_*, * resolved by bx_background_layer). 1 = painted, 0 = nothing usable. */ int bui_paint_mask_image(cairo_t *c, ca

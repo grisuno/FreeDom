@@ -9,6 +9,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include <stdio.h>
 
 static int cb_parse_num(const char *s, double *out, const char **endp)
 {
@@ -308,8 +309,10 @@ int cb_interp_display(const char *v) {
     if (csel_ci_eq(v, "contents")) return CSS_DISP_CONTENTS;
     /* `inherit` needs the parent, which the element-free cascade does not see:
      * a marker the element-style memo resolves (Apple's nav chains it under a
-     * display:contents item). The other CSS-wide keywords keep claiming. */
+     * display:contents item). `initial` IS `inline`
+     * (Display 3 2.7), and so is `unset`: display does not inherit. `revert` keeps claiming. */
     if (csel_ci_eq(v, "inherit")) return CSS_DISP_INHERIT;
+    if (csel_ci_eq(v, "initial") || csel_ci_eq(v, "unset")) return CSS_DISP_INLINE;
     if (csel_ci_eq(v, "inline-list-item")) return CSS_DISP_LIST_ITEM;
     /* Ruby has no formatting context here; its boxes are inline (Ruby 1 2). */
     if (csel_ci_eq(v, "ruby") || csel_ci_eq(v, "ruby-base") ||
@@ -834,7 +837,9 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap) {
  * like every engine's legacy path); under * and / it is the NUMBER zero, or the
  * Tailwind idiom calc(<length> * var(--reverse)) with --reverse:0 fails as length*length. */
 typedef struct calc_val { double px; double em; double pct; int is_length; int bare0; } calc_val;
-typedef struct calc_parser { const char *s; size_t n, i; } calc_parser;
+/* basis > 0: what a percentage is compared against inside min()/max()/clamp(); 0 = unknown, and
+ * then a percentage there fails the function. */
+typedef struct calc_parser { const char *s; size_t n, i; double basis; } calc_parser;
 
 static void calc_skip_ws(calc_parser *p) {
     while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t')) ++p->i;
@@ -880,6 +885,20 @@ static double calc_piecewise(const calc_val *args, int nargs, int want_pct) {
     return first;
 }
 
+/* The operand min (kind 0), max (1) or clamp (2, lo/mid/hi) selects when 100% is `basis` px. */
+static int calc_winner(const calc_val *args, int nargs, int kind, double basis) {
+    double v[CSS_MATHFN_MAX_ARGS];
+    int best = 0;
+    for (int k = 0; k < nargs; ++k) v[k] = args[k].px + args[k].pct * basis / 100.0;
+    if (kind == 2) {
+        int m = (v[1] < v[2]) ? 1 : 2;
+        return (v[0] > v[m]) ? 0 : m;
+    }
+    for (int k = 1; k < nargs; ++k)
+        if (kind == 0 ? v[k] < v[best] : v[k] > v[best]) best = k;
+    return best;
+}
+
 /* min()/max()/clamp() (2026-07-10): comma-separated full expressions, every
  * argument the same shape (all lengths or all bare numbers, like +/-). clamp(lo,
  * mid, hi) is max(lo, min(mid, hi)) per CSS and takes exactly three arguments;
@@ -901,16 +920,17 @@ static int calc_mathfn(calc_parser *p, calc_val *out, int depth, int kind) {
     ++p->i;
     for (int k = 1; k < nargs; ++k)
         if (args[k].is_length != args[0].is_length) return 0;
-    /* A PERCENTAGE inside min()/max()/clamp() is not resolvable here and must fail
-     * closed, not degrade. Unlike the em derivative -- where falling back to slope
-     * 0 still leaves a valid pixel value -- the comparison itself is meaningless
-     * without the basis: min(50%, 600px) would compare a px half of 0 against 600
-     * and pick 0, i.e. collapse the element to zero width. Dropping the declaration
-     * leaves the element at its content size, which is the honest answer.
-     * Percentages in a plain calc() ARE resolvable (they stay symbolic and are
-     * summed later); only the piecewise functions have to refuse. */
-    for (int k = 0; k < nargs; ++k)
-        if (args[k].pct != 0.0) return 0;
+    /* Which operand wins depends on the containing block. With a basis to compare against the
+     * winner is kept whole, percentage included; without one the function fails (min(50%, 600px)
+     * would compare a px half of 0 and collapse the element). width and height carry the other
+     * operand as a bound instead (cb_math_bounds). */
+    for (int k = 0; k < nargs; ++k) {
+        if (args[k].pct == 0.0) continue;
+        if (!(p->basis > 0.0) || (kind == 2 && nargs != 3)) return 0;
+        *out = args[calc_winner(args, nargs, kind, p->basis)];
+        out->bare0 = 0;
+        return 1;
+    }
     if (kind == 2) {
         if (nargs != 3) return 0;
         double m = (args[1].px < args[2].px) ? args[1].px : args[2].px;
@@ -1059,7 +1079,7 @@ static int calc_expr(calc_parser *p, calc_val *out, int depth) {
  * mismatched parens, a dimensionless result, or a dimensional error. */
 static int calc_eval_full(const char *v, size_t vlen, double *out_px, double *out_em,
                           double *out_pct) {
-    calc_parser p = { v, vlen, 0 };
+    calc_parser p = { v, vlen, 0, 0.0 };
     calc_val r;
     if (!calc_expr(&p, &r, 0)) return 0;
     calc_skip_ws(&p);
@@ -1111,7 +1131,7 @@ static int math_eval_whole(const char *v, double *px, double *em, double *pct) {
      * value must be exactly one function call whose result is a length. */
     if (csel_lower_ch(v[0]) == 'm' || csel_lower_ch(v[0]) == 'c') {
         size_t n = strlen(v);
-        calc_parser p = { v, n, 0 };
+        calc_parser p = { v, n, 0, 0.0 };
         int kind = -1;
         if (calc_match_fn(&p, "min")) kind = 0;
         else if (calc_match_fn(&p, "max")) kind = 1;
@@ -1128,6 +1148,115 @@ static int math_eval_whole(const char *v, double *px, double *em, double *pct) {
         }
     }
     return -1;
+}
+
+/* The function name at the cursor, consumed with its "(": 0 min, 1 max, 2 clamp, -1 none. */
+static int calc_fn_kind(calc_parser *p) {
+    if (calc_match_fn(p, "min")) return 0;
+    if (calc_match_fn(p, "max")) return 1;
+    if (calc_match_fn(p, "clamp")) return 2;
+    return -1;
+}
+
+static cb_lp3 lp3_of(const calc_val *c) {
+    double pm = c->pct * 10.0;
+    cb_lp3 r = { css_round_clamp(c->px, -CSS_LEN_MAX, CSS_LEN_MAX),
+                 css_round_clamp(pm, -CSS_PCT_MAX, CSS_PCT_MAX),
+                 css_round_clamp(c->em * 1000.0, -CSS_EM_MILLI_MAX, CSS_EM_MILLI_MAX) };
+    return r;
+}
+
+int cb_math_bounds(const char *v, cb_lp3 *mid, cb_lp3 *lo, cb_lp3 *hi) {
+    if (v == NULL) return 0;
+    size_t cs = 0, cl = strlen(v);
+    if (calc_unwrap(v, &cs, &cl)) { /* calc(min(...)) groups, nothing more */ }
+    calc_parser p = { v + cs, cl, 0, 0.0 };
+    calc_skip_ws(&p);
+    const int kind = calc_fn_kind(&p);
+    if (kind < 0) return 0;
+    calc_val a[CSS_MATHFN_MAX_ARGS];
+    int n = 0;
+    for (;;) {
+        if (n >= 3 || !calc_expr(&p, &a[n], 1) || !a[n].is_length) return 0;
+        ++n;
+        calc_skip_ws(&p);
+        if (p.i < p.n && p.s[p.i] == ',') { ++p.i; continue; }
+        break;
+    }
+    if (p.i >= p.n || p.s[p.i] != ')') return 0;
+    ++p.i;
+    calc_skip_ws(&p);
+    if (p.i != p.n || n != (kind == 2 ? 3 : 2)) return 0;
+    if (kind == 2) {
+        *lo = lp3_of(&a[0]);
+        *mid = lp3_of(&a[1]);
+        *hi = lp3_of(&a[2]);
+        return CB_BOUND_LO | CB_BOUND_HI;
+    }
+    /* The percentage is the value and the length its bound: where the percentage has no basis the
+     * box sizes to its content, still bounded. */
+    const int m = (a[0].pct != 0.0) ? 0 : 1;
+    *mid = lp3_of(&a[m]);
+    *(kind == 0 ? hi : lo) = lp3_of(&a[1 - m]);
+    return kind == 0 ? CB_BOUND_HI : CB_BOUND_LO;
+}
+
+/* What a percentage of prop is compared against when the containing block is not known yet: the
+ * viewport, on the axis the percentage measures; 0 for the properties that do not take part. A
+ * corner radius measures its own box, which is narrower than the page. */
+static double pick_basis(const char *prop, double vw, double vh) {
+    static const char *const W_PROPS[] = { "padding", "margin", "inset", "left", "right", "flex",
+                                           "min-width", "max-width", "min-inline-size",
+                                           "max-inline-size", "text-indent" };
+    static const char *const H_PROPS[] = { "top", "bottom", "min-height", "max-height",
+                                           "min-block-size", "max-block-size" };
+    for (size_t k = 0; k < sizeof H_PROPS / sizeof H_PROPS[0]; ++k)
+        if (strcmp(prop, H_PROPS[k]) == 0) return vh;
+    for (size_t k = 0; k < sizeof W_PROPS / sizeof W_PROPS[0]; ++k) {
+        size_t n = strlen(W_PROPS[k]);
+        if (strncmp(prop, W_PROPS[k], n) == 0 && (prop[n] == '\0' || prop[n] == '-')) return vw;
+    }
+    if (strncmp(prop, "border", 6) == 0 && strstr(prop, "radius") != NULL) return vw / 2.0;
+    return 0.0;
+}
+
+int cb_math_pick(const char *prop, const char *v, double vw, double vh, char *out, size_t cap) {
+    if (prop == NULL || v == NULL || out == NULL || cap == 0) return 0;
+    if (strchr(v, '%') == NULL || strchr(v, '(') == NULL) return 0;
+    double basis = pick_basis(prop, vw, vh);
+    const int is_w = strcmp(prop, "width") == 0 || strcmp(prop, "inline-size") == 0;
+    if (is_w || strcmp(prop, "height") == 0 || strcmp(prop, "block-size") == 0) {
+        cb_lp3 b[3];
+        if (cb_math_bounds(v, &b[0], &b[1], &b[2]) != 0) return 0;   /* exact, no need to pick */
+        basis = is_w ? vw : vh;
+    }
+    if (!(basis > 0.0) || strpbrk(v, "\"'\\") != NULL) return 0;
+    calc_parser p = { v, strlen(v), 0, basis };
+    size_t o = 0;
+    int changed = 0;
+    while (p.i < p.n) {
+        const size_t at = p.i;
+        const char prev = (at > 0) ? v[at - 1] : ' ';
+        const int word = csel_ident_ch(prev);
+        const int kind = word ? -1 : calc_fn_kind(&p);
+        if (kind >= 0) {
+            calc_val r;
+            if (!calc_mathfn(&p, &r, 0, kind) || !r.is_length) return 0;
+            if (memchr(v + at, '%', p.i - at) != NULL) {
+                int w = snprintf(out + o, cap - o, "calc(%.4fpx + %.4fem + %.4f%%)",
+                                 r.px - r.em * CL_INITIAL_FONT_SIZE, r.em, r.pct);
+                if (w < 0 || (size_t)w >= cap - o) return 0;
+                o += (size_t)w;
+                changed = 1;
+                continue;
+            }
+            p.i = at;   /* no percentage in it: its own text */
+        }
+        if (o + 1 >= cap) return 0;
+        out[o++] = v[p.i++];
+    }
+    out[o] = '\0';
+    return changed;
 }
 
 int cb_math_length_px(const char *v, double *px) {
@@ -1375,6 +1504,29 @@ int cb_lp_can_be_nonneg(int px_val, int pct_pm) {
  * distinct mode so `width:none`, which is not valid CSS, still fails closed. */
 #define AUTO_RESET_NONE 3
 
+/* width/height whose value is a min()/max()/clamp() over a percentage: the value, then the bounds the
+ * cascade folds into min-/max- once it closes (spec/css_length.md section 8.8). */
+static int emit_bounded(css_decl *dst, int cap, int slot, int ps, const char *val) {
+    if ((slot != P_WIDTH && slot != P_HEIGHT) || cap < 6) return 0;
+    cb_lp3 mid, lo, hi;
+    const int have = cb_math_bounds(val, &mid, &lo, &hi);
+    if (have == 0 || !cb_lp_can_be_nonneg(mid.px, mid.pm)) return 0;
+    const int base = (slot == P_WIDTH) ? P_WIDTH_LO : P_HEIGHT_LO;
+    int n = 0;
+    dst[n++] = (css_decl){ .prop = slot, .emil = mid.em,
+                           .ival = (mid.pm != 0 && mid.px == 0) ? CSS_LEN_UNSET : mid.px };
+    dst[n++] = (css_decl){ .prop = P_PCT_FIRST + ps, .ival = mid.pm };
+    if (have & CB_BOUND_LO) {
+        dst[n++] = (css_decl){ .prop = base, .ival = lo.px, .emil = lo.em };
+        dst[n++] = (css_decl){ .prop = base + 1, .ival = lo.pm };
+    }
+    if (have & CB_BOUND_HI) {
+        dst[n++] = (css_decl){ .prop = base + 2, .ival = hi.px, .emil = hi.em };
+        dst[n++] = (css_decl){ .prop = base + 3, .ival = hi.pm };
+    }
+    return n;
+}
+
 int cb_emit_len(css_decl *dst, int cap, int slot, const char *val,
                     int allow_auto, int allow_neg) {
     int ps = pct_slot_of(slot);
@@ -1449,7 +1601,8 @@ int cb_emit_len(css_decl *dst, int cap, int slot, const char *val,
     }
 
     int o, pm;
-    if (!cb_interp_lp(val, allow_auto, ps >= 0, &o, &pm)) return 0;
+    if (!cb_interp_lp(val, allow_auto, ps >= 0, &o, &pm))
+        return emit_bounded(dst, cap, slot, ps, val);
     if (!allow_neg && !cb_lp_can_be_nonneg(o, pm)) return 0;
 
     dst[0].prop = slot;

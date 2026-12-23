@@ -19,6 +19,8 @@
 #define XH_MAX_INBOX   2048u  /* messages waiting for one background (answers to a burst of API calls) */
 #define XH_MAX_OUTBOX  4096u  /* messages waiting for the caller, all backgrounds */
 
+#define XH_MAX_FILTER  ((size_t)48u << 20)   /* body handed to, or taken from, filterResponseData */
+
 typedef struct xh_group xh_group;
 
 /* A message a background produced; data == NULL means that background is gone (crashed or
@@ -64,6 +66,11 @@ size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);
  * WR_BEFORE_REQUEST only notify. */
 wr_verdict xh_web_request(xh_group *g, wr_event ev, wr_request *r, unsigned wait_ms, uint16_t *ext, char *url, size_t cap);
 
+/* filterResponseData: hands the body of answered request r to every background that asked for it, in
+ * install order, and leaves in its place what they wrote (*body malloc'd, NUL-terminated). Waits like
+ * xh_web_request. 0, or -1 with *ext set: the request must fail. */
+int xh_filter_body(xh_group *g, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);
+
 /* A slot network threads read the current group from: they may outlive a group that is being
  * replaced. xh_gate_set returns once no thread is inside the previous group, which the caller may
  * then free. Statically initialised with XH_GATE_INIT. */
@@ -78,6 +85,8 @@ typedef struct xh_gate {
 void       xh_gate_set(xh_gate *t, xh_group *g);
 /* xh_web_request through the gate; assigns r->id when it is 0. No group: WR_PASS. */
 wr_verdict xh_gate_request(xh_gate *t, wr_event ev, wr_request *r, unsigned wait_ms, uint16_t *ext, char *url, size_t cap);
+
+int        xh_gate_filter(xh_gate *t, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);
 
 /* Stops every host (joins the threads, kills the workers). Idempotent on NULL. */
 void xh_group_free(xh_group *g);

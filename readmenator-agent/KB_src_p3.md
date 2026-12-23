@@ -1,5 +1,67 @@
-# Subsystem: src (page 3 of 18)
+# Subsystem: src (page 3 of 19)
 Previous: [KB_src_p2.md](KB_src_p2.md)
+
+## src/css_computed.c
+- Doc: put_lp: if (alpha_pct == 0) return putf(out, cap, "rgba(%d, %d, %d, 0)", r, g, b); if (alpha_pct...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ccm_prop` (struct, line 349)
+  - `put` (function, line 9) `static size_t put(char *out, size_t cap, const char *s)`
+  - `putf` (function, line 17) `static size_t putf(char *out, size_t cap, const char *fmt, ...)`
+  - `put_rgb` (function, line 26) `static size_t put_rgb(char *out, size_t cap, int rgb, int alpha_pct)`
+  - `put_len` (function, line 37) `static size_t put_len(char *out, size_t cap, int v, const char *unset_text)`
+  - `put_lp` (function, line 43) `static size_t put_lp(char *out, size_t cap, int v, int pm, const char *unset_text)`
+  - `put_enum` (function, line 50) `static size_t put_enum(char *out, size_t cap, int v, const char *const *names, size_t n,
+        ...`
+  - `ccm_ua_display` (function, line 57) `const char *ccm_ua_display(const char *tag)`
+  - `f_display_own` (function, line 85) `static size_t f_display_own(const ccm_input *in, char *out, size_t cap)`
+  - `f_display` (function, line 108) `static size_t f_display(const ccm_input *in, char *out, size_t cap)`
+  - `f_position` (function, line 119) `static size_t f_position(const ccm_input *in, char *out, size_t cap)`
+  - `f_visibility` (function, line 124) `static size_t f_visibility(const ccm_input *in, char *out, size_t cap)`
+  - `f_float` (function, line 129) `static size_t f_float(const ccm_input *in, char *out, size_t cap)`
+  - `f_clear` (function, line 134) `static size_t f_clear(const ccm_input *in, char *out, size_t cap)`
+  - `f_overflow_x` (function, line 139) `static size_t f_overflow_x(const ccm_input *in, char *out, size_t cap)`
+  - `f_overflow_y` (function, line 144) `static size_t f_overflow_y(const ccm_input *in, char *out, size_t cap)`
+  - `f_text_align` (function, line 149) `static size_t f_text_align(const ccm_input *in, char *out, size_t cap)`
+  - `f_box_sizing` (function, line 154) `static size_t f_box_sizing(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_direction` (function, line 159) `static size_t f_flex_direction(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_wrap` (function, line 164) `static size_t f_flex_wrap(const ccm_input *in, char *out, size_t cap)`
+  - `f_justify` (function, line 169) `static size_t f_justify(const ccm_input *in, char *out, size_t cap)`
+  - `f_align_items` (function, line 175) `static size_t f_align_items(const ccm_input *in, char *out, size_t cap)`
+  - `f_cursor` (function, line 181) `static size_t f_cursor(const ccm_input *in, char *out, size_t cap)`
+  - `f_white_space` (function, line 187) `static size_t f_white_space(const ccm_input *in, char *out, size_t cap)`
+  - `f_text_transform` (function, line 192) `static size_t f_text_transform(const ccm_input *in, char *out, size_t cap)`
+  - `f_font_style` (function, line 197) `static size_t f_font_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_font_weight` (function, line 201) `static size_t f_font_weight(const ccm_input *in, char *out, size_t cap)`
+  - `f_font_family` (function, line 208) `static size_t f_font_family(const ccm_input *in, char *out, size_t cap)`
+  - `f_font_size` (function, line 232) `static size_t f_font_size(const ccm_input *in, char *out, size_t cap)`
+  - `f_line_height` (function, line 238) `static size_t f_line_height(const ccm_input *in, char *out, size_t cap)`
+  - `f_color` (function, line 244) `static size_t f_color(const ccm_input *in, char *out, size_t cap)`
+  - `f_background_color` (function, line 249) `static size_t f_background_color(const ccm_input *in, char *out, size_t cap)`
+  - `f_opacity` (function, line 257) `static size_t f_opacity(const ccm_input *in, char *out, size_t cap)`
+  - `f_z_index` (function, line 265) `static size_t f_z_index(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_style` (function, line 270) `static size_t f_border_style(int v, char *out, size_t cap)`
+  - `NAME` (function, line 277) `static size_t NAME(const ccm_input *in, char *out, size_t cap)`
+  - `put_size` (function, line 290) `static size_t put_size(char *out, size_t cap, int v, int pm)`
+  - `f_width` (function, line 293) `static size_t f_width(const ccm_input *in, char *out, size_t cap)`
+  - `f_height` (function, line 296) `static size_t f_height(const ccm_input *in, char *out, size_t cap)`
+  - `NAME` (function, line 301) `static size_t NAME(const ccm_input *in, char *out, size_t cap)`
+  - `f_gap` (function, line 311) `static size_t f_gap(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_top_style` (function, line 323) `static size_t f_border_top_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_right_style` (function, line 326) `static size_t f_border_right_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_bottom_style` (function, line 329) `static size_t f_border_bottom_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_left_style` (function, line 332) `static size_t f_border_left_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_grow` (function, line 336) `static size_t f_flex_grow(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_shrink` (function, line 339) `static size_t f_flex_shrink(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_basis` (function, line 342) `static size_t f_flex_basis(const ccm_input *in, char *out, size_t cap)`
+  - `ccm_get` (function, line 383) `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap)`
+  - `ccm_property_count` (function, line 396) `size_t ccm_property_count(void)`
+  - `ccm_property_name` (function, line 398) `const char *ccm_property_name(size_t i)`
+  - `LEN_FIELD` (macro, line 276) `#define LEN_FIELD(NAME, FIELD, UNSET)`
+  - `LP_FIELD` (macro, line 300) `#define LP_FIELD(NAME, FIELD, SLOT, UNSET)`
+  - `CCM_NPROPS` (macro, line 381) `#define CCM_NPROPS`
+- Depends on: `include/css_computed.h`
 
 ## src/css_counter.c
 - Doc: valid_name: A <custom-ident> usable as a counter name: identifier syntax, not a CSS-wide *...
@@ -67,21 +129,24 @@ Previous: [KB_src_p2.md](KB_src_p2.md)
   - `emit_scroll_side` (function, line 39) `static int emit_scroll_side(css_decl *dst, int cap, int slot, const char *v, int padding)`
   - `written` (function, line 47) `* sides must parse or nothing is written (a shorthand is atomic). */
 static int expand_scroll_box...`
-  - `interpret_prop_dispatch` (function, line 81) `static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *dst, int cap,
+  - `last_comma_item` (function, line 82) `static const char *last_comma_item(const char *v)`
+  - `final_layer_color` (function, line 101) `static void final_layer_color(const char *whole, css_decl *dst, int n,
+                          ...`
+  - `interpret_prop_dispatch` (function, line 114) `static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *dst, int cap,
    ...`
-  - `wide_claim` (function, line 906) `static int wide_claim(const char *prop, css_decl *dst, int cap,
+  - `wide_claim` (function, line 941) `static int wide_claim(const char *prop, css_decl *dst, int cap,
                       char (*urlt...`
-  - `settle_wide` (function, line 947) `static void settle_wide(const char *val, css_decl *d, int n)`
-  - `interpret_prop_value` (function, line 972) `static int interpret_prop_value(const char *prop, const char *val, css_decl *dst, int cap,
+  - `settle_wide` (function, line 982) `static void settle_wide(const char *val, css_decl *d, int n)`
+  - `interpret_prop_value` (function, line 1007) `static int interpret_prop_value(const char *prop, const char *val, css_decl *dst, int cap,
       ...`
-  - `drop_copy_text` (function, line 1007) `static void drop_copy_text(char *dst, size_t cap, const char *src)`
-  - `drop_record` (function, line 1026) `void drop_record(css_drop_log *log, const char *prop, const char *val, int cause)`
-  - `raw_add` (function, line 1052) `int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)`
-  - `interpret_prop` (function, line 1072) `int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap,
+  - `drop_copy_text` (function, line 1042) `static void drop_copy_text(char *dst, size_t cap, const char *src)`
+  - `drop_record` (function, line 1061) `void drop_record(css_drop_log *log, const char *prop, const char *val, int cause)`
+  - `raw_add` (function, line 1087) `int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)`
+  - `interpret_prop` (function, line 1107) `int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap,
                    ...`
-  - `slots` (function, line 271) `* expand to several slots (border / box-shadow / outline / flex). */ if (strcmp(prop, "top") == 0) return...`
-  - `sentinel` (function, line 411) `* cascade carries as the currentColor sentinel (in `color` the two are the * same thing);`
-  - `here` (function, line 631) `* servers have no form here (fail closed). */ int o = csel_ci_eq(val, "none") ? CSS_SVG_PAINT_NONE : interp_color(val);`
+  - `slots` (function, line 304) `* expand to several slots (border / box-shadow / outline / flex). */ if (strcmp(prop, "top") == 0) return...`
+  - `sentinel` (function, line 446) `* cascade carries as the currentColor sentinel (in `color` the two are the * same thing);`
+  - `here` (function, line 666) `* servers have no form here (fail closed). */ int o = csel_ci_eq(val, "none") ? CSS_SVG_PAINT_NONE : interp_color(val);`
 - Depends on: `src/css_internal.h`
 
 ## src/css_expand.c
@@ -229,23 +294,24 @@ int cg_expand_bg_imag...`
                              ch...`
   - `rad_ieq` (function, line 679) `static int rad_ieq(const char *a, const char *b)`
   - `rad_len` (function, line 687) `static int rad_len(const char *tok, int *enc)`
-  - `rad_is_len_start` (function, line 708) `static int rad_is_len_start(const char *t)`
-  - `rad_pos_kw` (function, line 713) `static int rad_pos_kw(const char *t, int *axis)`
-  - `rad_parse_position` (function, line 722) `static int rad_parse_position(char (*tok)[CSS_VAL_TOK_MAX], int n, int *cx, int *cy)`
-  - `cg_parse_radial_prelude` (function, line 751) `int cg_parse_radial_prelude(const char *seg, cg_radial *out)`
-  - `cg_radial_len_px` (function, line 827) `double cg_radial_len_px(int enc, double dim)`
-  - `cg_dmin` (function, line 836) `static double cg_dmin(double a, double b)`
-  - `cg_dmax` (function, line 837) `static double cg_dmax(double a, double b)`
-  - `cg_radial_geometry` (function, line 839) `void cg_radial_geometry(const cg_radial *r, double w, double h,
+  - `rad_pos_len` (function, line 709) `static int rad_pos_len(const char *tok, int *enc)`
+  - `rad_is_len_start` (function, line 717) `static int rad_is_len_start(const char *t)`
+  - `rad_pos_kw` (function, line 722) `static int rad_pos_kw(const char *t, int *axis)`
+  - `rad_parse_position` (function, line 731) `static int rad_parse_position(char (*tok)[CSS_VAL_TOK_MAX], int n, int *cx, int *cy)`
+  - `cg_parse_radial_prelude` (function, line 760) `int cg_parse_radial_prelude(const char *seg, cg_radial *out)`
+  - `cg_radial_len_px` (function, line 836) `double cg_radial_len_px(int enc, double dim)`
+  - `cg_dmin` (function, line 847) `static double cg_dmin(double a, double b)`
+  - `cg_dmax` (function, line 848) `static double cg_dmax(double a, double b)`
+  - `cg_radial_geometry` (function, line 850) `void cg_radial_geometry(const cg_radial *r, double w, double h,
                         double *c...`
-  - `cg_parse_linear` (function, line 876) `int cg_parse_linear(const char *fn, int *angle, int *colors, int *positions)`
+  - `cg_parse_linear` (function, line 887) `int cg_parse_linear(const char *fn, int *angle, int *colors, int *positions)`
   - `pool` (function, line 479) `* pool (gradient explicitly reset);`
   - `declaration` (function, line 544) `* declaration (fail closed);`
   - `CG_RAD_TOKENS` (macro, line 675) `#define CG_RAD_TOKENS`
   - `CG_RAD_PM_MAX` (macro, line 676) `#define CG_RAD_PM_MAX`
   - `CG_RAD_PX_MAX` (macro, line 677) `#define CG_RAD_PX_MAX`
-  - `CG_RAD_FLOOR` (macro, line 833) `#define CG_RAD_FLOOR`
-  - `CG_SQRT2` (macro, line 834) `#define CG_SQRT2`
+  - `CG_RAD_FLOOR` (macro, line 844) `#define CG_RAD_FLOOR`
+  - `CG_SQRT2` (macro, line 845) `#define CG_SQRT2`
 - Depends on: `include/css_color.h`, `include/css_decl.h`, `include/css_gradient.h`, `include/css_length.h`, `include/css_select.h`, `include/css_values.h`
 
 ## src/css_has.c

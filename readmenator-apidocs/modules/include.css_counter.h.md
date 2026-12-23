@@ -214,7 +214,7 @@ int cnt_is_marker(const char *s);
 size_t cnt_format(int style, long value, char *out, size_t cap);
 ```
 
-Formats `value` in `style` (unknown or unrepresentable falls back to decimal).
+Formats [`value`](include.cookie.h.md#value) in `style` (unknown or unrepresentable falls back to decimal).
 
 Returns the length written; always NUL-terminated when cap > 0.
 

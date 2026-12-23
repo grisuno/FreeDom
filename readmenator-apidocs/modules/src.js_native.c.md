@@ -45,7 +45,7 @@ JSClassID jn_class_id(JSRuntime *rt, JSClassID *id)
 
 **Returns:** `JSClassID`
 
-*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jnm_install`](src.js_named.c.md#jnm_install), [`jw_install`](src.js_wasm.c.md#jw_install), [`jgl_install`](src.js_webgl.c.md#jgl_install)
+*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jck_install`](src.js_cookie.c.md#jck_install), [`jnm_install`](src.js_named.c.md#jnm_install), [`jw_install`](src.js_wasm.c.md#jw_install), [`jgl_install`](src.js_webgl.c.md#jgl_install)
 
 ---
 
@@ -70,7 +70,7 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 **Returns:** `JSValue`
 
-*Called by:* [`jad_install`](src.js_adopt.c.md#jad_install), [`jc_install`](src.js_canvas.c.md#jc_install), [`jcb_install`](src.js_clipboard.c.md#jcb_install), [`jcl_install`](src.js_collection.c.md#jcl_install), [`jcr_install`](src.js_crypto.c.md#jcr_install), [`jcso_install`](src.js_cssom.c.md#jcso_install), [`jcu_install`](src.js_cssrule.c.md#jcu_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jda_install`](src.js_doc_all.c.md#jda_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jev_install`](src.js_event_model.c.md#jev_install), [`jet_install`](src.js_event_target.c.md#jet_install) and 30 more
+*Called by:* [`jam_install`](src.js_addons.c.md#jam_install), [`jad_install`](src.js_adopt.c.md#jad_install), [`jc_install`](src.js_canvas.c.md#jc_install), [`jcb_install`](src.js_clipboard.c.md#jcb_install), [`jcl_install`](src.js_collection.c.md#jcl_install), [`jck_install`](src.js_cookie.c.md#jck_install), [`jcr_install`](src.js_crypto.c.md#jcr_install), [`jcso_install`](src.js_cssom.c.md#jcso_install), [`jcu_install`](src.js_cssrule.c.md#jcu_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jda_install`](src.js_doc_all.c.md#jda_install), [`jdw_install`](src.js_doc_write.c.md#jdw_install) and 34 more
 
 ---
 

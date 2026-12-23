@@ -223,3 +223,31 @@ los estilos computados y el siguiente tick re-deriva la vista; `tick_frame` pide
 no tenga timers. **Dado** un iframe de 500×200 con `padding: 25vh` **entonces** son 50 px (eran 270: el
 texto quedaba fuera de la caja). La página de una ventana conserva el viewport con que se cargó. El fondo
 del `<html>` cubre toda la caja del frame aunque el documento sea más corto.
+
+## 13. El fragmento pedido se conserva (tanda 157)
+
+El documento de un frame es la URL final **con el `#fragmento` que se pidió** (`url_document`, puro; el de la
+redirección gana si lo trae). hCaptcha pasa su configuración en el fragmento: sin él sus frames salían vacíos.
+
+## 14. `target` y navegación desde un frame (tanda 158)
+
+`target` de un enlace o formulario nombra la ventana que lo recibe (HTML §7.3.1.7; `__toTarget`, `__followTarget`):
+
+| `target` | Destino |
+| :-- | :-- |
+| vacío, `_self` | la propia ventana |
+| `_top`, `_parent` desde un frame | la pestaña, por el corredor del padre, que aplica su política de navegación |
+| un nombre con frame | ese frame |
+| `_blank`, o un nombre sin frame | pestaña nueva; `noopener` salvo `rel=opener` |
+
+## 15. Un mensaje no hace esperar a la ventana (tanda 158)
+
+`win_drain` entrega los eventos entre ventanas desde el bucle.
+
+- **Dado** un frame que está ejecutando un script (`fh_window_busy`), **cuando** le llega un evento, **entonces** la acción
+  espera en la cola y se mira de nuevo a los 8 ms; las posteriores para la **misma** ventana esperan detrás (conservan el
+  orden) y las de otras ventanas pasan.
+- **Dado** un evento para la página de delante o uno de sus frames, **entonces** no se recoge el trabajo en curso de la página.
+- **Dado** una cola a más de la mitad, **entonces** se entrega aunque haya que esperar: un mensaje no se pierde.
+
+Reddit al cargar: de 2,5–3,8 s de ventana bloqueada a 0 en tres cargas (`make gstall`).

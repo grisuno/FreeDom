@@ -51,10 +51,13 @@ flowchart LR
     n_include_css_select_h__csel_ci_starts(["csel_ci_starts"])
     n_include_css_select_h__csel_span_eq(["csel_span_eq"])
     n_include_css_select_h__csel_substr(["csel_substr"])
+    n_include_css_select_h__CSEL_SUB_IS_ARG(["CSEL_SUB_IS_ARG"])
+    n_include_cookie_h__value["cookie.value"]
     n_include_css_select_h__csel_ci_eq --> n_include_css_select_h__csel_lower_ch
     n_include_css_select_h__csel_ci_starts --> n_include_css_select_h__csel_lower_ch
     n_include_css_select_h__csel_span_eq --> n_include_css_select_h__csel_lower_ch
     n_include_css_select_h__csel_substr --> n_include_css_select_h__csel_span_eq
+    n_include_css_select_h__CSEL_SUB_IS_ARG -.-> n_include_cookie_h__value
 ```
 
 ## Structs
@@ -491,7 +494,7 @@ Conservative by construction: no bloom (anc_bloom_valid == 0) or no requirement 
 
 **Returns:** `unsigned long long`
 
-*Called by:* [`cch_element_matches_any_in`](src.css_chain.c.md#cch_element_matches_any_in), [`cch_element_style_path`](src.css_chain.c.md#cch_element_style_path), [`inputs`](src.css_chain.c.md#inputs)
+*Called by:* [`cch_element_matches_any_in`](src.css_chain.c.md#cch_element_matches_any_in), [`cch_element_style_path`](src.css_chain.c.md#cch_element_style_path), [`demand`](src.css_chain.c.md#demand)
 
 ---
 
@@ -517,7 +520,7 @@ A view * that leaves it 0 does not know them, and no selector is refused for an 
 
 **Returns:** `unsigned long long`
 
-*Called by:* [`cch_element_style_path`](src.css_chain.c.md#cch_element_style_path), [`inputs`](src.css_chain.c.md#inputs)
+*Called by:* [`cch_element_style_path`](src.css_chain.c.md#cch_element_style_path), [`demand`](src.css_chain.c.md#demand)
 
 ---
 
@@ -864,7 +867,7 @@ static inline int csel_ci_eq(const char *a, const char *b)
 
 *Calls:* [`csel_lower_ch`](#csel_lower_ch)
 
-*Called by:* [`css_wide_keyword`](src.css.c.md#css_wide_keyword), [`expand_background_layer`](src.css.c.md#expand_background_layer), [`interp_accent_color`](src.css.c.md#interp_accent_color), [`interp_appearance`](src.css.c.md#interp_appearance), [`interp_backface_visibility`](src.css.c.md#interp_backface_visibility), [`interp_bg_attachment`](src.css.c.md#interp_bg_attachment), [`interp_bg_clip`](src.css.c.md#interp_bg_clip), [`interp_bg_origin`](src.css.c.md#interp_bg_origin), [`interp_bg_size`](src.css.c.md#interp_bg_size), [`interp_border_collapse`](src.css.c.md#interp_border_collapse), [`interp_border_style`](src.css.c.md#interp_border_style), [`interp_boxsizing`](src.css.c.md#interp_boxsizing) and 87 more
+*Called by:* [`css_wide_keyword`](src.css.c.md#css_wide_keyword), [`expand_background_layer`](src.css.c.md#expand_background_layer), [`interp_accent_color`](src.css.c.md#interp_accent_color), [`interp_appearance`](src.css.c.md#interp_appearance), [`interp_backface_visibility`](src.css.c.md#interp_backface_visibility), [`interp_bg_attachment`](src.css.c.md#interp_bg_attachment), [`interp_bg_clip`](src.css.c.md#interp_bg_clip), [`interp_bg_origin`](src.css.c.md#interp_bg_origin), [`interp_bg_size`](src.css.c.md#interp_bg_size), [`interp_border_collapse`](src.css.c.md#interp_border_collapse), [`interp_border_style`](src.css.c.md#interp_border_style), [`interp_boxsizing`](src.css.c.md#interp_boxsizing) and 88 more
 
 ---
 
@@ -920,7 +923,7 @@ True if a[0,n) equals b[0,n) up to n chars (b NUL-terminated), case-folded when 
 
 *Calls:* [`csel_lower_ch`](#csel_lower_ch)
 
-*Called by:* [`csel_substr`](#csel_substr), [`interp_color_scheme`](src.css.c.md#interp_color_scheme), [`AUTO_RESET_NONE`](src.css_box.c.md#auto_reset_none), [`function`](src.css_expand_fx.c.md#function), [`csel_attr_value_ok`](src.css_select.c.md#csel_attr_value_ok)
+*Called by:* [`csel_substr`](#csel_substr), [`interp_color_scheme`](src.css.c.md#interp_color_scheme), [`cb_emit_len`](src.css_box.c.md#cb_emit_len), [`function`](src.css_expand_fx.c.md#function), [`csel_attr_value_ok`](src.css_select.c.md#csel_attr_value_ok)
 
 ---
 
@@ -972,7 +975,7 @@ static inline int csel_ident_ch(char c)
 
 **Returns:** `int`
 
-*Called by:* [`parse_block`](src.css.c.md#parse_block), [`csel_read_ident`](src.css_select.c.md#csel_read_ident), [`cvr_collect_decls`](src.css_vars.c.md#cvr_collect_decls)
+*Called by:* [`parse_block`](src.css.c.md#parse_block), [`cb_math_pick`](src.css_box.c.md#cb_math_pick), [`csel_read_ident`](src.css_select.c.md#csel_read_ident), [`cvr_collect_decls`](src.css_vars.c.md#cvr_collect_decls)
 
 ---
 
@@ -1071,6 +1074,8 @@ Bounded: CSS_MAX_SUB_SELS per selector, a functional pseudo-class inside an argu
 ```
 
 The slot opens an argument of the outer pseudo-class (not a left compound, not a nested one).
+
+*Calls:* [`value`](include.cookie.h.md#value)
 
 *Called by:* [`csel_has_matches`](src.css_has.c.md#csel_has_matches)
 

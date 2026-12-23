@@ -49,6 +49,24 @@ static void test_shared_reference(void **state) {
     nt_unref(&job);
 }
 
+static void test_progress(void **state) {
+    (void)state;
+    nt_token *t = nt_new();
+    int64_t now = 9, total = 9;
+    assert_int_equal(nt_progress(t, &now, &total), 0);
+    assert_int_equal(now, 0);
+    assert_int_equal(total, 0);
+    nt_set_progress(t, 2, 10, 40);
+    assert_int_equal(nt_progress(t, &now, &total), 2);
+    assert_int_equal(now, 10);
+    assert_int_equal(total, 40);
+    assert_int_equal(nt_progress(t, NULL, NULL), 2);
+    nt_set_progress(NULL, 1, 1, 1);
+    assert_int_equal(nt_progress(NULL, &now, &total), 0);
+    assert_int_equal(now, 0);
+    nt_unref(&t);
+}
+
 static void test_route(void **state) {
     (void)state;
     nt_token *a = nt_new(), *b = nt_new(), *c = nt_new();
@@ -100,6 +118,7 @@ int main(void) {
         cmocka_unit_test(test_new_defaults),
         cmocka_unit_test(test_null_fails_closed),
         cmocka_unit_test(test_shared_reference),
+        cmocka_unit_test(test_progress),
         cmocka_unit_test(test_route),
         cmocka_unit_test(test_concurrent_refcount),
     };

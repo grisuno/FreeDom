@@ -378,7 +378,7 @@ que es lo que un motor hace igual.
 componente, `*`/`/` por un escalar la escalan. Con eso `calc(2em + 10px)` es
 exacto a cualquier `font-size`.
 
-`min()`/`max()`/`clamp()` son **lineales a trozos**, no afines: cuál operando
+`min()`/`max()`/`clamp()` (con un porcentaje dentro: §8.8) son **lineales a trozos**, no afines: cuál operando
 gana depende del `font-size`, así que la derivada del resultado no es una
 constante. Falla cerrado: si algún operando tiene componente relativa a la
 fuente, el resultado se queda con la derivada **0**, o sea con el valor resuelto
@@ -459,6 +459,27 @@ Dado `line-height:1.5` a 14 px y `3lh`, entonces 63. Dado nada declarado, `2lh` 
 (marca `CSS_DISP_LEGACY_BOX` → `css_style.display_legacy_box`), pero con
 `-webkit-box-orient: vertical` y `-webkit-line-clamp` es un contenedor de bloque
 (CSS Overflow 4): sus hijos en línea comparten líneas. `display:flex` con clamp no cambia.
+
+### 8.8 `min()`/`max()`/`clamp()` sobre un porcentaje (tanda 158)
+
+Qué operando gana depende del bloque contenedor, que la cascada no conoce. Antes la declaración
+se descartaba entera (`width: min(100% - 32px, 1120px)` dejaba la página pegada al borde).
+
+- **`width`/`height` son exactos** (`cb_math_bounds`): usado = `max(lo, min(mid, hi))`. El operando
+  con porcentaje es el valor (sin base se dimensiona al contenido, igual acotado); el otro viaja
+  en los slots `P_WIDTH_LO..P_HEIGHT_HI_PM` y `fold_size_bounds` lo une a `min-*`/`max-*` al cerrar
+  la cascada. Una cota vale solo si viene de la MISMA declaración que ganó `width`. Frente al
+  `max-width` del autor queda la más estricta, comparadas al ancho del viewport.
+- **Las demás propiedades** (relleno, margen, inset, `min-*`/`max-*`, `flex`, radios) toman el
+  operando que gana cuando el bloque contenedor mide el viewport (`cb_math_pick`; un radio, la
+  mitad: mide su propia caja). El operando ganador conserva su porcentaje. Aproximación
+  declarada: en un contenedor mucho más estrecho puede ganar otro.
+- Un anidado que no es valor + cotas (`min(a, max(b%, c))`) en `width` usa también esa regla.
+
+- **Dado** un contenedor de 1000 px, `width: min(100% - 32px, 1120px)` ⇒ 968 px;
+  `clamp(128px, 50%, 256px)` ⇒ 256; `max(381px, 50% - 12px)` ⇒ 488 (= Firefox).
+- **Dado** `#a{width:200px}` y `.a{width:min(100%,420px)}` en el mismo elemento ⇒ 200, sin tope.
+- **Dado** `font-size:32px; width:min(100%,10em)` ⇒ tope 320.
 
 ## 12. Unidades de consulta de contenedor (`cqw`/`cqh`/`cqi`/`cqb`/`cqmin`/`cqmax`) — tanda 122
 

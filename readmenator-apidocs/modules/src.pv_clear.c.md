@@ -6,7 +6,18 @@ Freedom - `clear` belongs to the element, not to each run in it (CSS 2.1 9.5.2, 
 
 ## Contents
 
-- **Functions:** [`pv_clear_pass`](#pv_clear_pass)
+- **Functions:** [`pv_clear_pass`](#pv_clear_pass), [`pv_clear_gap_leave`](#pv_clear_gap_leave), [`pv_clear_gap_enter`](#pv_clear_gap_enter)
+
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_pv_clear_c__pv_clear_gap_leave(["pv_clear_gap_leave"])
+    n_src_page_view_internal_h__node_tag["page_view_internal.node_tag"]
+    n_src_pv_clear_c__pv_clear_gap_leave -.-> n_src_page_view_internal_h__node_tag
+```
 
 ## Functions
 
@@ -31,6 +42,57 @@ Keeps `clear` on the first run of its block only. -1 on allocation failure.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_clear_pass`](#pv_clear_pass) (src/page_view_internal.h:512).
+> **Inherited:** Documentation from [`pv_clear_pass`](#pv_clear_pass) (src/page_view_internal.h:511).
+
+---
+
+<a id="pv_clear_gap_leave"></a>
+
+### `pv_clear_gap_leave`
+
+`function` | [src/pv_clear.c:51](../../src/pv_clear.c#L51)
+
+```c
+void pv_clear_gap_leave(pv_clear_gap *g, pv_view *v, const lxb_dom_node_t *n)
+```
+
+Before the walk visits n (NULL at its end), v->count runs emitted so far.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `g` | `pv_clear_gap *` |  |  |
+| `v` | `pv_view *` |  |  |
+| `n` | `lxb_dom_node_t *` |  |  |
+
+> **Inherited:** Documentation from [`pv_clear_gap_leave`](#pv_clear_gap_leave) (src/page_view_internal.h:598).
+
+*Calls:* [`node_tag`](src.page_view_internal.h.md#node_tag)
+
+---
+
+<a id="pv_clear_gap_enter"></a>
+
+### `pv_clear_gap_enter`
+
+`function` | [src/pv_clear.c:69](../../src/pv_clear.c#L69)
+
+```c
+void pv_clear_gap_enter(pv_clear_gap *g, const pv_view *v, const lxb_dom_node_t *n, int clear)
+```
+
+n starts, with the css_clear of its own style (0 when it is not an in-flow element).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `g` | `pv_clear_gap *` |  |  |
+| `v` | `pv_view *` |  |  |
+| `n` | `lxb_dom_node_t *` |  |  |
+| `clear` | `int` |  |  |
+
+> **Inherited:** Documentation from [`pv_clear_gap_enter`](#pv_clear_gap_enter) (src/page_view_internal.h:600).
 
 ---

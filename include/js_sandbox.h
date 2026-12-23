@@ -243,6 +243,9 @@ void js_set_current_script(js_context *ctx, const char *src, const char *type);
 #define JS_WORLD_MAX 64
 int js_world_prepare(js_context *ctx);
 int js_world_open(js_context *ctx, uint32_t key);
+/* js_world_share: defines, on the global of world `to`, a configurable property `name` holding the
+ * global of world `from`. 0, or -1 (an unknown key, NULL, OOM). */
+int js_world_share(js_context *ctx, uint32_t from, uint32_t to, const char *name);
 js_status js_world_eval(js_context *ctx, uint32_t key, const char *src, size_t len,
                         const char *filename, js_result *res);
 

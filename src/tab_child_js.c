@@ -268,16 +268,26 @@ wx_item *child_ext_decode(child_state *cs, size_t *n) {
     return it;
 }
 
+/* The world of the ord-th user script of a bundle; an extension's own world is its index. */
+#define EXT_USER_KEY(ext, ord) ((((uint32_t)(ord) + 1u) << 16) | (ext))
+
+/* One program of extension ext, in the world of that key (a user script's), or on its behalf. */
+static void ext_eval_in(child_state *cs, uint16_t ext, int world, uint32_t key, const char *what, const char *src, size_t len);
+
 /* One program of extension ext: in its isolated world, or (background, own page) in the page's
  * own global. A throw is reported and never stops the next program. */
 static void ext_eval(child_state *cs, uint16_t ext, int world, const char *what, const char *src, size_t len) {
+    ext_eval_in(cs, ext, world, ext, what, src, len);
+}
+
+static void ext_eval_in(child_state *cs, uint16_t ext, int world, uint32_t key, const char *what, const char *src, size_t len) {
     char name[64];
     int nr = snprintf(name, sizeof name, "extension #%u %s", (unsigned)ext, what);
     if (nr < 0 || (size_t)nr >= sizeof name) name[sizeof name - 1] = '\0';
-    js_set_time_budget(cs->js, FC_WEBEXT_TASK_BUDGET_MS);
+    js_set_time_budget(cs->js, world ? FC_WEBEXT_TASK_BUDGET_MS : FC_TRUSTED_TASK_BUDGET_MS);
     js_result r;
     memset(&r, 0, sizeof r);
-    js_status st = world ? js_world_eval(cs->js, ext, src, len, name, &r)
+    js_status st = world ? js_world_eval(cs->js, key, src, len, name, &r)
                          : js_eval_named(cs->js, src, len, name, &r);
     if (st != JS_OK && r.is_exception && r.value != NULL)
         fb_buffer_push_loc(&cs->log, FB_ERROR, r.value, r.value_len, r.file != NULL ? r.file : name, r.line, r.col);
@@ -308,6 +318,58 @@ static void ext_boot(child_state *cs, uint16_t ext, int world, const char *what,
     free(src);
 }
 
+/* Observers hear what the parser inserted up to the script about to run, or up to the end of the
+ * document (all != 0). `parsed` is how many elements the parser made (spec/js_mutation.md). */
+static void child_parser_reaches(child_state *cs, size_t parsed, int all) {
+    char code[128];
+    int n = snprintf(code, sizeof code, "__parserTo(%s,%zu)", all ? "-1" : "(document.currentScript||0)._h", parsed);
+    if (cs->js == NULL || n < 0 || (size_t)n >= sizeof code) return;
+    js_result r;
+    memset(&r, 0, sizeof r);
+    (void)js_eval(cs->js, code, (size_t)n, &r);
+    js_result_free(&r);
+    (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
+}
+
+/* Opens the ord-th user script's world and tells the extension's api script. 0 or -1. */
+static int ext_user_open(child_state *cs, uint16_t ext, uint32_t ord, const wx_item *it) {
+    uint32_t key = EXT_USER_KEY(ext, ord);
+    size_t n = 0;
+    char *p = ord < 0xfffe && js_world_open(cs->js, key) == 1 ? wx_js_user_world(&n) : NULL;
+    if (p == NULL) return -1;
+    ext_eval_in(cs, ext, 1, key, "user script world", p, n);
+    free(p);
+    if ((p = wx_js_user_begin(it->data, it->len, &n)) != NULL && js_world_share(cs->js, key, ext, WX_USER_GLOBAL) == 0)
+        ext_eval(cs, ext, 1, "onBeforeScript", p, n);
+    free(p);
+    return 0;
+}
+
+/* The scripts of ext at a phase, in the bundle's order, each in the world its kind names. */
+static void ext_scripts(child_state *cs, const wx_item *it, size_t n, uint16_t ext, wx_run_at at, int content) {
+    uint32_t ord = 0;
+    int open = 0;
+    for (size_t k = 0; k < n; ++k) {
+        if (it[k].kind == WX_ITEM_USER) ++ord;
+        if (it[k].ext != ext || it[k].run_at != at) continue;
+        switch (it[k].kind) {
+        case WX_ITEM_JS: ext_eval(cs, ext, content, content ? "content script" : "script", it[k].data, it[k].len); break;
+        case WX_ITEM_JS_MAIN: ext_eval(cs, ext, 0, "content script", it[k].data, it[k].len); break;
+        case WX_ITEM_USER:
+            open = ext_user_open(cs, ext, ord, &it[k]) == 0;
+            if (!open) {
+                static const char why[] = "extension: no room for a user script's world, it did not run";
+                fb_buffer_push(&cs->log, FB_ERROR, why, sizeof why - 1);
+            }
+            break;
+        case WX_ITEM_USER_JS:
+            if (open) ext_eval_in(cs, ext, 1, EXT_USER_KEY(ext, ord), "user script", it[k].data, it[k].len);
+            break;
+        default: break;
+        }
+    }
+}
+
 void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at) {
     if (cs->js == NULL || it == NULL) return;
     int content = at != WX_RUN_BG && at != WX_RUN_PAGE;
@@ -316,7 +378,7 @@ void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at) {
         uint16_t ext = it[i].ext;
         size_t js = 0, own = 0, pl = 0;
         for (size_t k = 0; k < n; ++k)
-            if (it[k].ext == ext && it[k].kind == WX_ITEM_JS) {
+            if (it[k].ext == ext && it[k].kind != WX_ITEM_META && it[k].kind != WX_ITEM_CSS) {
                 js += it[k].run_at == at;
                 own += it[k].run_at == WX_RUN_BG || it[k].run_at == WX_RUN_PAGE;
             }
@@ -334,10 +396,7 @@ void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at) {
             char *src = content ? wx_js_world(&it[i], ch, &pl) : wx_js_program_ch(it, n, ext, at, ch, &pl);
             ext_boot(cs, ext, content, content ? "world" : "script", src, pl, ch);
         }
-        if (content)
-            for (size_t k = 0; k < n; ++k)
-                if (it[k].ext == ext && it[k].kind == WX_ITEM_JS && it[k].run_at == at)
-                    ext_eval(cs, ext, 1, "content script", it[k].data, it[k].len);
+        ext_scripts(cs, it, n, ext, at, content);
         if (js > 0) ext_settle(cs);
     }
 }
@@ -399,7 +458,7 @@ void child_ext_inject(child_state *cs, uint16_t ext, const char *data, size_t le
 void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                               int run_js, int net, int reader, int prefers_dark,
                               int css, int viewport_w, const char *page_url,
-                              const char *cookies, const char *storage, size_t storage_len) {
+                              const char *storage, size_t storage_len) {
     double ph0 = prof_now_ms(), ph = ph0;
     cs->last_run_js = run_js;
     cs->last_net = net;
@@ -419,11 +478,8 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
     free(cs->page_url);
     cs->page_url = (page_url != NULL && page_url[0] != '\0') ? strdup(page_url) : NULL;
     if (ok && run_js) js_set_module_host(cs->js, tab_mod_resolve, tab_mod_fetch, cs);
-    /* Enable + seed document.cookie ONLY for a trusted host (net => allow.conf AND
-     * js.conf). Untrusted stays a no-op jar (Zero Knowledge). The cookie bytes are a
-     * JS string value, never interpolated into source. */
-    if (ok && net && cookies != NULL)       /* an empty seed still ENABLES the jar */
-        (void)jd_set_cookies(cs->js, cookies);
+    /* document.cookie through the parent's jar, only on a trusted load (spec/cookie.md). */
+    if (ok && net && run_js) (void)jck_install(cs->js, child_cookie, cs);
     /* In-memory localStorage (spec/web_storage.md): trusted host only, seeded from
      * the parent's store for this origin before any script runs. */
     if (ok && net && run_js) (void)jt_enable_storage(cs->js, storage, storage_len);
@@ -496,6 +552,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                      prof_lap("en-frames", &ph);
                      (void)jt_enable_windows(cs->js, cs->frame_id == 0 && cs->has_opener);
                      (void)jcb_install(cs->js);
+                     if (cs->frame_id == 0) (void)jam_install(cs->js, page_url);
                      (void)jw_install(cs->js); prof_lap("en-wasm", &ph);
                      (void)jt_enable_worker(cs->js); prof_lap("en-worker", &ph);
                      (void)jt_enable_observers(cs->js); prof_lap("en-observers", &ph);
@@ -558,6 +615,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             js_result_free(&pr);
         }
         if (cs->ext_len > 0) (void)js_world_prepare(cs->js);   /* a world opened later is as clean as one opened now */
+        size_t parsed = dom_node_count(cs->idx);  /* no script has added a node yet */
         child_ext_run(cs, wxi, wxn, WX_RUN_BG);   /* only a background bundle has these */
         child_ext_run(cs, wxi, wxn, WX_RUN_PAGE); /* only an extension page's bundle has these */
         child_ext_run(cs, wxi, wxn, WX_RUN_START);
@@ -570,6 +628,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                     slines[i] = hp_line_of(html, len, scripts[i].text, scripts[i].len, &script_from);
         }
         for (int pass = 0; pass < 3; ++pass) {
+        if (pass == 1) child_parser_reaches(cs, parsed, 1);
         for (size_t i = 0; i < nscripts; i++) {
             if (pass == 0 && (scripts[i].defer || scripts[i].async)) continue; /* first pass: sync only */
             if (pass == 1 && !scripts[i].async) continue;  /* second pass: async only */
@@ -699,6 +758,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             if (scripts[i].module) js_set_current_script(cs->js, NULL, NULL);
             else js_set_current_script(cs->js, scripts[i].src != NULL ? scripts[i].src : "",
                                        scripts[i].type);
+            if (pass == 0) child_parser_reaches(cs, parsed, 0);
             js_result r;
             memset(&r, 0, sizeof r);
             struct timespec pt0, pt1;
@@ -829,9 +889,11 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
         /* The user's extensions run although the page's JS does not, as in Firefox with
          * javascript.enabled=false: their code is the user's opt-in, not the page's. */
         if (ok) {
+            size_t parsed = dom_node_count(cs->idx);
             child_ext_run(cs, wxi, wxn, WX_RUN_BG);
             child_ext_run(cs, wxi, wxn, WX_RUN_PAGE);
             child_ext_run(cs, wxi, wxn, WX_RUN_START);
+            if (wxn > 0) child_parser_reaches(cs, parsed, 1);
             child_ext_run(cs, wxi, wxn, WX_RUN_END);
             child_ext_run(cs, wxi, wxn, WX_RUN_IDLE);
         }
@@ -888,11 +950,6 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
         write_which = cs->preserved_view;
     }
 
-    /* Dump the page's cookie jar so the parent can fold JS-set session cookies back
-     * into its network jar (empty when the jar was disabled -- untrusted host). */
-    char ckdump[4096];
-    size_t cklen = (size_t)jd_get_cookies(cs->js, ckdump, sizeof ckdump);
-
     /* TAG_RESULT marks the end of any subresource frames: the page result follows. */
     uint8_t rtag = TAG_RESULT;
     int32_t k = ok ? 1 : 0;
@@ -914,8 +971,6 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             && write_storage(wfd, cs) == 0
             && write_console(wfd, &cs->log) == 0
             && tab_write_full(wfd, &next_ms, sizeof next_ms) == 0
-            && tab_write_full(wfd, &cklen, sizeof cklen) == 0
-            && (cklen == 0 || tab_write_full(wfd, ckdump, cklen) == 0)
             && write_scroll(wfd, cs) == 0);
     }
     prof_lap("write-response", &ph);

@@ -9,6 +9,8 @@ struct nt_token {
     atomic_int  cancelled;
     atomic_int  foreground;
     uint64_t    id;          /* immutable after nt_new */
+    atomic_int  phase;
+    atomic_int_fast64_t now, total;
 };
 
 static atomic_uint_fast64_t g_next_id = 1;
@@ -19,6 +21,9 @@ nt_token *nt_new(void) {
     atomic_init(&t->refs, 1);
     atomic_init(&t->cancelled, 0);
     atomic_init(&t->foreground, 1);
+    atomic_init(&t->phase, 0);
+    atomic_init(&t->now, 0);
+    atomic_init(&t->total, 0);
     t->id = (uint64_t)atomic_fetch_add(&g_next_id, 1);
     return t;
 }
@@ -51,6 +56,21 @@ void nt_set_foreground(nt_token *t, int on) {
 int nt_foreground(const nt_token *t) {
     if (t == NULL) return 0;
     return atomic_load_explicit(&((nt_token *)t)->foreground, memory_order_acquire) != 0;
+}
+
+void nt_set_progress(nt_token *t, int phase, int64_t now, int64_t total) {
+    if (t == NULL) return;
+    atomic_store_explicit(&t->now, now, memory_order_relaxed);
+    atomic_store_explicit(&t->total, total, memory_order_relaxed);
+    atomic_store_explicit(&t->phase, phase, memory_order_release);
+}
+
+int nt_progress(const nt_token *ct, int64_t *now, int64_t *total) {
+    nt_token *t = (nt_token *)ct;
+    int phase = t != NULL ? atomic_load_explicit(&t->phase, memory_order_acquire) : 0;
+    if (now != NULL) *now = t != NULL ? (int64_t)atomic_load_explicit(&t->now, memory_order_relaxed) : 0;
+    if (total != NULL) *total = t != NULL ? (int64_t)atomic_load_explicit(&t->total, memory_order_relaxed) : 0;
+    return phase;
 }
 
 uint64_t nt_id(const nt_token *t) { return (t != NULL) ? t->id : 0; }

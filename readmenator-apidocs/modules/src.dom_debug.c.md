@@ -29,7 +29,7 @@ Bounded write cursor: [`pos`](fuzz.fuzz_browser.c.md#pos) bytes are committed to
 
 ### `dd_format`
 
-`function` | [src/dom_debug.c:401](../../src/dom_debug.c#L401)
+`function` | [src/dom_debug.c:402](../../src/dom_debug.c#L402)
 
 ```c
 size_t dd_format(const rd_doc *doc, char *out, size_t cap)
@@ -57,7 +57,7 @@ Returns the number of bytes that WOULD be written excluding the NUL (snprintf se
 
 ### `dd_format_css`
 
-`function` | [src/dom_debug.c:433](../../src/dom_debug.c#L433)
+`function` | [src/dom_debug.c:434](../../src/dom_debug.c#L434)
 
 ```c
 size_t dd_format_css(const rd_doc *doc, char *out, size_t cap)

@@ -1,10 +1,10 @@
 # `src/header_ops.c`
 
-> Source: [src/header_ops.c:1](../../src/header_ops.c#L1) | language `c` | coverage 66.7% | [API index](../index.md)
+> Source: [src/header_ops.c:1](../../src/header_ops.c#L1) | language `c` | coverage 70.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`ho_allowed`](#ho_allowed), [`ho_add`](#ho_add), [`ho_next`](#ho_next), [`ho_removes`](#ho_removes), [`ho_merge`](#ho_merge), [`ho_apply`](#ho_apply), [`ho_value`](#ho_value)
+- **Functions:** [`ho_allowed`](#ho_allowed), [`ho_add`](#ho_add), [`ho_next`](#ho_next), [`ho_removes`](#ho_removes), [`ho_merge`](#ho_merge), [`ho_apply`](#ho_apply), [`ho_value`](#ho_value), [`ho_cors_admits`](#ho_cors_admits)
 - **Macros:** [`IN`](#in)
 
 ## Call Graph
@@ -235,6 +235,31 @@ Its length, or -1 when absent or longer than cap allows.
 > **Inherited:** Documentation from [`ho_value`](#ho_value) (include/header_ops.h:45).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+---
+
+<a id="ho_cors_admits"></a>
+
+### `ho_cors_admits`
+
+`function` | [src/header_ops.c:175](../../src/header_ops.c#L175)
+
+```c
+int ho_cors_admits(const char *lines, const char *origin)
+```
+
+1 when the answer whose header lines these are lets origin read it without credentials (Fetch 4.10): exactly one Access-Control-Allow-Origin, "*" or that origin.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `lines` | `char *` |  |  |
+| `origin` | `char *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`ho_cors_admits`](#ho_cors_admits) (include/header_ops.h:49).
 
 ---
 

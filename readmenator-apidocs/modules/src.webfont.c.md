@@ -1,10 +1,10 @@
 # `src/webfont.c`
 
-> Source: [src/webfont.c:1](../../src/webfont.c#L1) | language `c` | coverage 0.0% | [API index](../index.md)
+> Source: [src/webfont.c:1](../../src/webfont.c#L1) | language `c` | coverage 12.5% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`candidates`](#candidates), [`wf_list_free`](#wf_list_free), [`wf_ref_move`](#wf_ref_move), [`wf_supported_format`](#wf_supported_format), [`lower_ch`](#lower_ch), [`wf_scan`](#wf_scan)
+- **Functions:** [`candidates`](#candidates), [`wf_list_free`](#wf_list_free), [`wf_ref_move`](#wf_ref_move), [`wf_supported_format`](#wf_supported_format), [`lower_ch`](#lower_ch), [`wf_declares_face`](#wf_declares_face), [`wf_scan`](#wf_scan)
 
 ## Call Graph
 
@@ -118,11 +118,38 @@ int wf_supported_format(const char *fmt)
 
 ---
 
+<a id="wf_declares_face"></a>
+
+### `wf_declares_face`
+
+`function` | [src/webfont.c:484](../../src/webfont.c#L484)
+
+```c
+int wf_declares_face(const char *css, size_t len)
+```
+
+1 when css names an @font-face at all: only such a sheet is worth retaining for the font pass (a page may link hundreds of sheets and declare its faces in one).
+
+Pure, no allocation.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `css` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`wf_declares_face`](#wf_declares_face) (include/webfont.h:58).
+
+---
+
 <a id="wf_scan"></a>
 
 ### `wf_scan`
 
-`function` | [src/webfont.c:484](../../src/webfont.c#L484)
+`function` | [src/webfont.c:496](../../src/webfont.c#L496)
 
 ```c
 int wf_scan(const char *css, size_t len, wf_list *out)

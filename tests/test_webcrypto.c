@@ -8,6 +8,7 @@
 #include <cmocka.h>
 
 #include "webcrypto.h"
+#include "webcrypto_rsa.h"
 
 static size_t unhex(const char *h, uint8_t *out) {
     size_t n = 0;
@@ -153,12 +154,77 @@ static void test_der(void **st) {
     assert_int_equal(wcr_spki_decode(der, 5, &c, q2), -1);
 }
 
+/* RSA: what a key gives back is itself; a mixed-up, damaged or too small key is refused. */
+static void test_rsa_keys(void **st) {
+    (void)st;
+    static wrs_key a, b, c, d;
+    static wrs_part p[WRS_PARTS], q[WRS_PARTS];
+    size_t n = 0, m = 0;
+    assert_int_equal(wrs_generate(2048, 65537, &a, &b), 0);
+    assert_int_equal(wrs_import(a.der, a.len, 1, &c), 0);
+    assert_int_equal(c.len, a.len);
+    assert_memory_equal(c.der, a.der, a.len);
+    assert_int_equal(wrs_import(a.der, a.len, 0, &c), -1);
+    assert_int_equal(wrs_import(b.der, b.len, 1, &c), -1);
+    assert_int_equal(wrs_import(b.der, b.len - 1, 0, &c), -1);
+    assert_int_equal(wrs_parts(&a, p, &n), 0);
+    assert_int_equal(n, WRS_PARTS);
+    assert_int_equal(wrs_from_parts(p, n, &c), 0);
+    assert_memory_equal(c.der, a.der, a.len);
+    assert_int_equal(wrs_from_parts(p, 2, &c), 0);
+    assert_int_equal(c.len, b.len);
+    assert_memory_equal(c.der, b.der, b.len);
+    p[2].b[p[2].n - 1] ^= 2u;                       /* d does not belong to n */
+    assert_int_equal(wrs_from_parts(p, n, &c), -1);
+    p[2].b[p[2].n - 1] ^= 2u;
+    assert_int_equal(wrs_generate(2048, 3, &c, &d), 0);
+    assert_int_equal(wrs_parts(&d, q, &m), 0);
+    assert_int_equal(m, 2);
+    assert_int_equal(q[1].n, 1);
+    p[0] = q[0];                                     /* another key's modulus */
+    assert_int_equal(wrs_from_parts(p, n, &c), -1);
+    assert_int_equal(wrs_generate(1024, 65537, &c, &d), -1);
+    assert_int_equal(wrs_generate(2048, 17, &c, &d), -1);
+    p[0].n = 64;                                     /* 512 bits */
+    assert_int_equal(wrs_from_parts(p, 2, &c), -1);
+}
+
+static void test_rsa_ops(void **st) {
+    (void)st;
+    static wrs_key a, b;
+    uint8_t ct[WRS_MAX_MOD], pt[WRS_MAX_MOD], msg[300];
+    size_t n = 0, m = 0;
+    for (size_t i = 0; i < sizeof msg; ++i) msg[i] = (uint8_t)i;
+    assert_int_equal(wrs_generate(2048, 65537, &a, &b), 0);
+    for (int h = 0; h < WCR_HASH_COUNT; ++h) {
+        size_t max = 256 - 2 * wcr_hash_len((wcr_hash)h) - 2;
+        assert_int_equal(wrs_encrypt(&b, (wcr_hash)h, msg, 5, msg, max, ct, &n), 0);
+        assert_int_equal(n, 256);
+        assert_int_equal(wrs_decrypt(&a, (wcr_hash)h, msg, 5, ct, n, pt, &m), 0);
+        assert_int_equal(m, max);
+        assert_memory_equal(pt, msg, max);
+        assert_int_equal(wrs_decrypt(&a, (wcr_hash)h, msg, 4, ct, n, pt, &m), -1);
+        assert_int_equal(wrs_encrypt(&b, (wcr_hash)h, NULL, 0, msg, max + 1, ct, &n), -1);
+        for (int s = WRS_PKCS1; s <= WRS_PSS; ++s) {
+            assert_int_equal(wrs_sign(&a, (wrs_scheme)s, (wcr_hash)h, 0, msg, sizeof msg, ct, &n), 0);
+            assert_int_equal(wrs_verify(&b, (wrs_scheme)s, (wcr_hash)h, 0, msg, sizeof msg, ct, n), 1);
+            assert_int_equal(wrs_verify(&b, (wrs_scheme)s, (wcr_hash)h, 0, msg, sizeof msg - 1, ct, n), 0);
+            assert_int_equal(wrs_verify(&b, (wrs_scheme)(3 - s), (wcr_hash)h, 0, msg, sizeof msg, ct, n), 0);
+            assert_int_equal(wrs_verify(&b, (wrs_scheme)s, (wcr_hash)h, 0, msg, sizeof msg, ct, n - 1), 0);
+        }
+    }
+    assert_int_equal(wrs_sign(&b, WRS_PSS, WCR_SHA256, 32, msg, 1, ct, &n), -1);   /* a public key signs nothing */
+    assert_int_equal(wrs_encrypt(&a, WCR_SHA256, NULL, 0, msg, 1, ct, &n), -1);
+}
+
 int main(void) {
     wcr_prime();
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_sizes), cmocka_unit_test(test_hmac), cmocka_unit_test(test_hkdf),
         cmocka_unit_test(test_pbkdf2), cmocka_unit_test(test_aes_gcm), cmocka_unit_test(test_aes_cbc_ctr),
         cmocka_unit_test(test_ecdh_agree), cmocka_unit_test(test_ecdsa), cmocka_unit_test(test_der),
+        cmocka_unit_test(test_rsa_keys),
+        cmocka_unit_test(test_rsa_ops),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

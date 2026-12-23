@@ -135,6 +135,13 @@ void chl_set_actions(chl_layout *l, int n) {
     place_star(l);
 }
 
+void chl_set_offer(chl_layout *l, int on) {
+    if (l == NULL) return;
+    l->offer = (chl_rect){ 0.0, 0.0, 0.0, 0.0 };
+    if (!on || l->star.w <= 0.0 || l->url.w < CHL_OFFER_MIN_URL) return;
+    l->offer = rect(l->star.x - CHL_OFFER_W, l->star.y, CHL_OFFER_W, l->star.h);
+}
+
 int chl_tab_rect(const chl_layout *l, int i, chl_rect *r) {
     if (l == NULL || i < l->tab_first || i >= l->tab_first + l->tabs_visible || i >= l->tab_count)
         return 0;
@@ -183,6 +190,7 @@ chl_part chl_hit(const chl_layout *l, double x, double y, int *tab) {
     if (chl_rect_has(l->fwd, x, y))      return CHL_PART_FWD;
     if (chl_rect_has(l->reload, x, y))   return CHL_PART_RELOAD;
     if (chl_rect_has(l->identity, x, y)) return CHL_PART_IDENTITY;
+    if (chl_rect_has(l->offer, x, y))    return CHL_PART_OFFER;
     if (chl_rect_has(l->star, x, y))     return CHL_PART_STAR;
     if (chl_rect_has(l->url, x, y))      return CHL_PART_URL;
     if (chl_rect_has(l->menu, x, y))     return CHL_PART_MENU;

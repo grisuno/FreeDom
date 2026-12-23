@@ -247,9 +247,11 @@ static size_t f_color(const ccm_input *in, char *out, size_t cap) {
 }
 
 static size_t f_background_color(const ccm_input *in, char *out, size_t cap) {
-    if (in->st->background < 0) return put(out, cap, "rgba(0, 0, 0, 0)");
-    int a = (in->st->bg_alpha == CSS_LEN_UNSET) ? -1 : in->st->bg_alpha;
-    return put_rgb(out, cap, in->st->background, a);
+    const css_style *st = in->st;
+    int bg = st->bg_over_row ? st->own_bg : st->background;
+    int alpha = st->bg_over_row ? st->own_bg_alpha : st->bg_alpha;
+    if (bg < 0) return put(out, cap, "rgba(0, 0, 0, 0)");
+    return put_rgb(out, cap, bg, (alpha == CSS_LEN_UNSET) ? -1 : alpha);
 }
 
 static size_t f_opacity(const ccm_input *in, char *out, size_t cap) {

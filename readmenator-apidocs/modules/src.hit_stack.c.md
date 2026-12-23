@@ -23,6 +23,17 @@ classDiagram
     <<struct>> hs_chain
 ```
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_hit_stack_c__hs_pick(["hs_pick"])
+    n_gui_bui_events_c__over["bui_events.over"]
+    n_src_hit_stack_c__hs_pick -.-> n_gui_bui_events_c__over
+```
+
 ## Structs
 
 <a id="hs_key"></a>
@@ -113,5 +124,7 @@ Writes the nodes whose box holds (px, py), half-open, topmost first; returns how
 **Returns:** `size_t`
 
 > **Inherited:** Documentation from [`hs_pick`](#hs_pick) (include/hit_stack.h:37).
+
+*Calls:* [`over`](gui.bui_events.c.md#over)
 
 ---

@@ -1,0 +1,5 @@
+<!DOCTYPE html><title>Opacity applies once</title><style>body{margin:0;background:#fff}div{width:100px;height:60px;margin:10px;background:#000;color:#fff}</style>
+<div style="opacity:.5">in flow</div><div style="opacity:.5;position:relative;z-index:1">rel</div>
+<div style="position:absolute;left:150px;top:0;opacity:.5">abs<p>x</p></div>
+<div style="position:absolute;left:300px;top:0;opacity:.5"><div style="opacity:.5">nested</div></div>
+<div style="opacity:.5;display:flex"><span style="background:red">a</span><div style="width:20px;height:20px;background:lime">b</div></div>

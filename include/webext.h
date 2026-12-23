@@ -16,13 +16,14 @@
  */
 
 #define WX_MAX_MANIFEST   ((size_t)(1u * 1024u * 1024u))
-#define WX_MAX_SCRIPTS    64u
-#define WX_MAX_PATTERNS   32u
+#define WX_MAX_SCRIPTS    256u
+#define WX_MAX_PATTERNS   4096u  /* per list: ClearURLs lists 193 sites */
 #define WX_MAX_FILES      32u
+#define WX_MAX_REGISTERED 256u   /* scripts registered at run time, per extension */
 #define WX_MAX_RULESETS   50u   /* enabled static rulesets per extension (Chrome's limit) */
 #define WX_MAX_DECLARED_RULESETS 100u   /* declared static rulesets per extension (Chrome's limit) */
-#define WX_MAX_FILE_BYTES ((size_t)(4u * 1024u * 1024u))
-#define WX_MAX_BUNDLE     ((size_t)(8u * 1024u * 1024u))
+#define WX_MAX_FILE_BYTES ((size_t)(16u * 1024u * 1024u))  /* Return YouTube Dislike: one of 5 MiB */
+#define WX_MAX_BUNDLE     ((size_t)(64u * 1024u * 1024u))
 #define WX_MAX_ITEMS      4096u
 #define WX_MAX_EXTS       64u
 #define WX_MAX_TEXT_FIELD 4096u
@@ -36,7 +37,13 @@ typedef enum {
 /* WX_RUN_PAGE: the extension's own page (popup, options; spec/ext_pages.md), before its scripts. */
 typedef enum { WX_RUN_START = 0, WX_RUN_END = 1, WX_RUN_IDLE = 2, WX_RUN_BG = 3, WX_RUN_PAGE = 4 } wx_run_at;
 
-typedef enum { WX_ITEM_CSS = 1, WX_ITEM_JS = 2, WX_ITEM_META = 3 } wx_item_kind;
+/* WX_ITEM_JS runs in the extension's isolated world. WX_ITEM_JS_MAIN in the page's. WX_ITEM_USER opens
+ * a world of its own for one user script (its data: the script's metadata, JSON), and the
+ * WX_ITEM_USER_JS that follow it run there, with no extension API (spec/webext.md 6b). */
+typedef enum { WX_ITEM_CSS = 1, WX_ITEM_JS = 2, WX_ITEM_META = 3,
+               WX_ITEM_JS_MAIN = 4, WX_ITEM_USER = 5, WX_ITEM_USER_JS = 6 } wx_item_kind;
+
+typedef enum { WX_WORLD_ISOLATED = 0, WX_WORLD_MAIN = 1, WX_WORLD_USER = 2 } wx_world;
 
 typedef struct wx_list {
     char  **v;
@@ -47,6 +54,9 @@ typedef struct wx_list {
 typedef struct wx_cscript {
     wx_list   matches, exclude_matches, include_globs, exclude_globs;
     wx_list   css, js;       /* safe relative paths (wx_path_ok) */
+    uint32_t  css_code, js_code;   /* bit i: entry i is source text, not a path (wx_cscripts_parse only) */
+    wx_world  world;
+    char     *metadata;      /* WX_WORLD_USER: JSON for the extension's api script, or NULL */
     wx_run_at run_at;        /* default WX_RUN_IDLE */
     int       all_frames;
 } wx_cscript;
@@ -65,6 +75,7 @@ typedef struct wx_manifest {
     int         bg_module;          /* background type "module": the scripts are ES modules */
     char       *bg_page;            /* background.page (MV2): the document whose scripts are the background */
     int         injects;            /* it may run code in a page on demand (MV2 tabs.executeScript, MV3 scripting) */
+    char       *user_api;           /* user_scripts.api_script (MV2): runs before the extension's user scripts */
     int         action;             /* the manifest declares a toolbar button */
     char       *popup;              /* action/browser_action/page_action default_popup (spec/ext_pages.md) */
     char       *options;            /* options_ui.page, else options_page */
@@ -78,6 +89,11 @@ typedef struct wx_manifest {
  * of the manifest still loads. On WX_OK *out owns its memory (wx_manifest_free). */
 wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out);
 
+/* Scripts registered at run time: a JSON array in the content_scripts shape where a js/css entry may
+ * also be {"code":"..."}, "world" may be "USER_SCRIPT" and "metadata" is any JSON. Fills
+ * out->scripts alone; an invalid entry is dropped. WX_OK or an error (*out zeroed). */
+wx_status wx_cscripts_parse(const char *arr, size_t len, wx_manifest *out);
+
 /* Idempotent; leaves *m zeroed. */
 void wx_manifest_free(wx_manifest *m);
 
@@ -85,6 +101,11 @@ void wx_manifest_free(wx_manifest *m);
  * uses only the characters of a sanitized id, the path passes wx_path_ok. 0, or -1 (nothing
  * written that the caller may use) when malformed or a buffer is too small. */
 int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path_cap);
+
+/* The one spelling of an extension address: moz-extension://<id>/<path> with its query and fragment
+ * kept, where an extension passes its page what to show. 0, or -1 (out empty) when wx_ext_url refuses
+ * it, the tail holds a control character or a space, or out is too small. */
+int wx_ext_canonical(const char *url, char *out, size_t cap);
 
 /* 1 when rel is a safe relative path inside the extension: non-empty, <= 255 bytes, no NUL,
  * no leading '/', no '\\', no empty / "." / ".." component. A leading "./" is allowed. */
@@ -159,14 +180,25 @@ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, siz
  * then answers like Firefox with no receiver. NULL on a bad argument or OOM. */
 char *wx_js_world(const wx_item *meta, const char *chan, size_t *len);
 
+/* The program that turns a fresh realm into the world of one user script: the page's platform names
+ * and unsafe access through wrappedJSObject, no browser/chrome. NULL on OOM. */
+char *wx_js_user_world(size_t *len);
+
+/* The program, run in the extension's isolated world, that tells userScripts.onBeforeScript about
+ * the user world whose global is offered there as WX_USER_GLOBAL (taken and deleted). metadata:
+ * JSON. NULL on OOM. */
+#define WX_USER_GLOBAL "__freedomUser"
+char *wx_js_user_begin(const char *metadata, size_t mlen, size_t *len);
+
 /* The program that runs one world:'MAIN' injection in the page's own world and answers through the
  * channel offered as chan (taken and deleted first). json: the object of the wire message "i"
  * (spec/ext_inject.md), parent-made. NULL on a bad argument or OOM. */
 char *wx_js_inject_main(const char *chan, uint64_t id, const char *json, size_t jlen, size_t *len);
 
-/* The program of a background (WX_RUN_BG) or of the extension's own page (WX_RUN_PAGE): META and
- * the JS items of ext at run_at, in order, as one function that receives browser/chrome. NULL for
- * any other phase, when there is nothing to run, no META, or on OOM. chan as above. */
+/* The program that opens a background (WX_RUN_BG) or the extension's own page (WX_RUN_PAGE):
+ * browser/chrome as globals. The JS items of ext at run_at run after it, each a script of its own:
+ * joined, a "use strict" was no directive and `this` was the window inside every function. NULL for
+ * any other phase, when there is no such item, no META, or on OOM. chan as above. */
 char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
                        const char *chan, size_t *len);
 

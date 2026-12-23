@@ -208,9 +208,11 @@ static cairo_operator_t bui_blend_operator(int mix_blend) {
  * (CSS Filter Effects 1: `blur(N)` is a Gaussian of deviation N, and what lies outside the
  * surface is transparent -- not a clamped copy of the edge pixel, which smeared the border
  * colour across the whole blur). Each channel goes through the three-pass box approximation
- * in box_blur (premultiplied channels blur linearly, so channel by channel is exact). One
- * w*h plane of scratch, freed before return; a surface over BB_MAX_PIXELS is left sharp. */
-static void bui_gaussian_blur_surface(cairo_surface_t *surf, double sigma) {
+ * in box_blur (premultiplied channels blur linearly, so channel by channel is exact). A
+ * surface over BB_MAX_PIXELS is left sharp. */
+const cairo_user_data_key_t bui_blur_cache_key;
+
+static void bui_gaussian_blur_surface(cairo_t *cr, cairo_surface_t *surf, double sigma) {
     if (!(sigma > 0.0)) return;
     int sw = cairo_image_surface_get_width(surf);
     int sh = cairo_image_surface_get_height(surf);
@@ -224,22 +226,9 @@ static void bui_gaussian_blur_surface(cairo_surface_t *surf, double sigma) {
     int rc[4];
     if (!bb_ink_rect(base, sw, sh, stride, sigma, rc)) return;
     int w = rc[2] - rc[0], h = rc[3] - rc[1];
-    if ((long long)w * h > (long long)BB_MAX_PIXELS) return;
-    unsigned char *data = base + (size_t)rc[1] * (size_t)stride + (size_t)rc[0] * 4u;
-    unsigned char *plane = (unsigned char *)malloc((size_t)w * (size_t)h);
-    if (plane == NULL) return;
-    for (int ch = 0; ch < 4; ++ch) {
-        for (int y = 0; y < h; ++y) {
-            const unsigned char *row = data + (size_t)y * (size_t)stride;
-            for (int x = 0; x < w; ++x) plane[(size_t)y * (size_t)w + (size_t)x] = row[x * 4 + ch];
-        }
-        if (bb_blur_a8(plane, w, h, w, sigma) < 0) { free(plane); return; }
-        for (int y = 0; y < h; ++y) {
-            unsigned char *row = data + (size_t)y * (size_t)stride;
-            for (int x = 0; x < w; ++x) row[x * 4 + ch] = plane[(size_t)y * (size_t)w + (size_t)x];
-        }
-    }
-    free(plane);
+    /* What the frame before blurred is most often what this one does (spec/blur_cache.md). */
+    (void)bbc_blur((bbc_cache *)cairo_get_user_data(cr, &bui_blur_cache_key),
+                   base + (size_t)rc[1] * (size_t)stride + (size_t)rc[0] * 4u, w, h, stride, sigma);
     cairo_surface_mark_dirty(surf);
 }
 
@@ -293,7 +282,7 @@ void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,
     cairo_set_source_surface(scr, target, (double)-sx0, (double)-sy0);
     cairo_paint(scr);
     cairo_destroy(scr);
-    bui_gaussian_blur_surface(snap, (double)radius);
+    bui_gaussian_blur_surface(cr, snap, (double)radius);
 
     cairo_save(cr);
     double rad = (def->border_radius > 0 && def->border_radius != PV_LEN_UNSET)
@@ -325,7 +314,7 @@ static int bui_mask_ref_rect(const rc_layout *L, int ref, rc_box *out) {
     return 0;
 }
 
-static cairo_surface_t *bui_build_mask(const pv_box_def *def, const rc_box *bx_in,
+static cairo_surface_t *bui_build_mask(cairo_t *cr, const pv_box_def *def, const rc_box *bx_in,
                                        double ox, double oy, double alpha,
                                        const bui_mask_ctx *mc, int *out_x, int *out_y) {
     if (def == NULL || bx_in == NULL || def->mask_n <= 0) return NULL;
@@ -359,6 +348,20 @@ static cairo_surface_t *bui_build_mask(const pv_box_def *def, const rc_box *bx_i
     int iw = (int)ceil(w) + 3, ih = (int)ceil(h) + 3;
     if (iw < 1 || ih < 1 || iw > 8192 || ih > 8192 || (long long)iw * ih > (long long)BB_MAX_PIXELS)
         return NULL;
+    /* Only what the clip lets through: a masked section is several screens tall, and its whole mask
+     * was built on every frame. Nothing in sight leaves one clear pixel, which hides the box. */
+    double vx0, vy0, vx1, vy1;
+    cairo_clip_extents(cr, &vx0, &vy0, &vx1, &vy1);
+    if (isfinite(vx0) && isfinite(vy0) && isfinite(vx1) && isfinite(vy1)
+        && fabs(vx0) < 1e8 && fabs(vy0) < 1e8 && fabs(vx1) < 1e8 && fabs(vy1) < 1e8) {
+        int rx = ix + iw, ry = iy + ih;
+        if ((int)floor(vx0) - 1 > ix) ix = (int)floor(vx0) - 1;
+        if ((int)floor(vy0) - 1 > iy) iy = (int)floor(vy0) - 1;
+        if ((int)ceil(vx1) + 1 < rx) rx = (int)ceil(vx1) + 1;
+        if ((int)ceil(vy1) + 1 < ry) ry = (int)ceil(vy1) + 1;
+        iw = (rx > ix) ? rx - ix : 1;
+        ih = (ry > iy) ? ry - iy : 1;
+    }
     double bt = box_edge_px(bx->bord_tw), br = box_edge_px(bx->bord_rw);
     double bb = box_edge_px(bx->bord_bw), bl = box_edge_px(bx->bord_lw);
     double pt = box_pad_px(gdef->pad_t, gdef->pad_t_pct, w), pr = box_pad_px(gdef->pad_r, gdef->pad_r_pct, w);
@@ -437,98 +440,6 @@ static cairo_surface_t *bui_build_mask(const pv_box_def *def, const rc_box *bx_i
     return res;
 }
 
-/* The box's opacity at elapsed_ms (its animation included), 0..1. */
-static double box_alpha_now(const pv_box_def *def, uint64_t elapsed_ms) {
-    int eff_opacity = (def ? def->opacity : -1);
-    if (def && def->anim_duration_ms > 0) {
-        int ekind = (def->anim_timing >= 0 && def->anim_timing < IP_EASE_COUNT)
-                  ? def->anim_timing : IP_EASE_LINEAR;
-        ip_ease_fn ease = { .kind = ekind, .steps_n = 1, .steps_dir = 0 };
-        int kf_n = 0;
-        ip_keyframe kf_buf[8];
-        if (def->anim_nkf > 0) {
-            int nk = def->anim_nkf;
-            if (nk > 8) nk = 8;
-            for (int k = 0; k < nk; ++k) {
-                kf_buf[k].pct = (double)def->anim_kf_pct[k] / 100.0;
-                kf_buf[k].val = (double)def->anim_kf_val[k];
-            }
-            kf_n = nk;
-        }
-        if (kf_n < 2) {
-            kf_buf[0] = (ip_keyframe){0.0, 0.0};
-            kf_buf[1] = (ip_keyframe){100.0, 100.0};
-            kf_n = 2;
-        }
-        int iters = def->anim_iterations > 0 ? def->anim_iterations
-                  : def->anim_iterations == -1 ? IP_ITERATION_INFINITE
-                  : 1;
-        /* Phase R4: wire anim_direction (0=normal, 1=reverse, 2=alternate,
-         * 3=alternate-reverse, -1=default=normal), anim_fill_mode (-1=default=
-         * forwards), and anim_delay_ms (delay before start). */
-        int dir = (def->anim_direction >= 0 && def->anim_direction <= 3)
-                ? def->anim_direction : IP_DIR_NORMAL;
-        int fill = (def->anim_fill_mode >= 0) ? def->anim_fill_mode : IP_FILL_FORWARDS;
-        double delay = (def->anim_delay_ms > 0) ? (double)def->anim_delay_ms : 0.0;
-        ip_anim a;
-        ip_anim_init(&a, IP_VAL_SCALAR, &ease, kf_buf, kf_n,
-                     (double)def->anim_duration_ms, delay,
-                     iters, dir, fill);
-        ip_anim_tick(&a, (double)elapsed_ms);
-        int anim = (int)ip_anim_current(&a);
-        if (anim >= 0 && anim <= 100) eff_opacity = anim;
-    }
-    return (eff_opacity >= 0 && eff_opacity < 100)
-                 ? (double)eff_opacity / 100.0 : 1.0;
-}
-
-/* The product of the opacities around `box` up to `stop` (excluded; -1 = the root): CSS Color 4
- * section 3.2, opacity groups an element with its whole subtree. The painters draw boxes, rows and
- * positioned boxes from flat lists, outside the groups of their ancestors, so what is drawn that
- * way takes it here: a child of an `opacity:0` box used to show in full. */
-static double ancestor_alpha(const browser_window *w, int box, int stop) {
-    size_t nbox = rd_box_count(w->doc);
-    const pv_box_def *d = (box >= 0) ? rd_box_at(w->doc, (size_t)box) : NULL;
-    uint64_t elapsed = now_ms() - w->page_load_mono_ms;
-    double alpha = 1.0;
-    for (size_t guard = 0; d != NULL && d->parent_id >= 0 && d->parent_id != stop && alpha > 0.0 && guard < nbox; ++guard) {
-        d = rd_box_at(w->doc, (size_t)d->parent_id);
-        alpha *= box_alpha_now(d, elapsed);
-    }
-    return alpha;
-}
-
-/* 1 when a row of `box` shows nothing: the box or one around it, inside `stop`, has opacity 0.
- * (A partial opacity already travels with the row's own text.) */
-int flow_row_transparent(const browser_window *w, int box, int stop) {
-    const pv_box_def *d = (box >= 0) ? rd_box_at(w->doc, (size_t)box) : NULL;
-    if (d == NULL) return 0;
-    return (box != stop && box_alpha_now(d, now_ms() - w->page_load_mono_ms) <= 0.0)
-           || ancestor_alpha(w, box, stop) <= 0.0;
-}
-
-/* Opens the group of `box` itself, for what paints apart from it (its negative-z children). */
-int flow_group_open_self(cairo_t *cr, const pv_box_def *def, const browser_window *w, double *alpha) {
-    *alpha = box_alpha_now(def, now_ms() - w->page_load_mono_ms);
-    if (*alpha <= 0.0) return 0;
-    if (*alpha < 1.0) cairo_push_group(cr);
-    return 1;
-}
-
-/* Opens the group of the boxes around `box`. 0: they leave nothing to paint, and none is open. */
-int flow_group_open(cairo_t *cr, const browser_window *w, int box, int stop, double *alpha) {
-    *alpha = ancestor_alpha(w, box, stop);
-    if (*alpha <= 0.0) return 0;
-    if (*alpha < 1.0) cairo_push_group(cr);
-    return 1;
-}
-
-void flow_group_close(cairo_t *cr, double alpha) {
-    if (alpha >= 1.0) return;
-    cairo_pop_group_to_source(cr);
-    cairo_paint_with_alpha(cr, alpha);
-}
-
 /* Composites the currently-pushed group back onto cr using def's opacity/mix-blend
  * (the group must already be open via cairo_push_group). Restores CAIRO_OPERATOR_OVER
  * afterwards so callers never leak a non-default operator into later paint calls.
@@ -576,7 +487,7 @@ void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapse
         if (needs_blur) {
             int radius = def->filter_blur;
             if (radius > 256) radius = 256;
-            bui_gaussian_blur_surface(flt_surf, (double)radius);
+            bui_gaussian_blur_surface(cr, flt_surf, (double)radius);
         }
 
         /* Colour filters only: with blur alone this pass was an unpremultiply/premultiply
@@ -720,7 +631,7 @@ void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapse
                 cairo_destroy(scr);
                 int drad = def->filter_drop_blur;
                 if (drad > 256) drad = 256;
-                if (drad > 0) bui_gaussian_blur_surface(sh, (double)drad / 2.0);
+                if (drad > 0) bui_gaussian_blur_surface(cr, sh, (double)drad / 2.0);
                 cairo_set_source_surface(cr, sh,
                                          x1 + (double)def->filter_drop_dx,
                                          y1 + (double)def->filter_drop_dy);
@@ -736,7 +647,7 @@ void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapse
     double alpha = box_alpha_now(def, elapsed_ms);
     cairo_set_operator(cr, bui_blend_operator(def ? def->mix_blend : CSS_MB_UNSET));
     int mask_x = 0, mask_y = 0;
-    cairo_surface_t *mask = bui_build_mask(def, mbx, mox, moy, alpha, mc, &mask_x, &mask_y);
+    cairo_surface_t *mask = bui_build_mask(cr, def, mbx, mox, moy, alpha, mc, &mask_x, &mask_y);
     if (mask != NULL) {
         cairo_mask_surface(cr, mask, (double)mask_x, (double)mask_y);
         cairo_surface_destroy(mask);
@@ -839,12 +750,12 @@ void paint_box_decoration_grouped(cairo_t *cr, browser_window *w,
     if (!box_transform_matrix(def, ox + bx->x, oy + bx->top, bx->w, bx->h, &m, elapsed))
         return;
     bui_paint_backdrop_blur(cr, def, ox + bx->x, oy + bx->top, bx->w, bx->h);
-    cairo_push_group(cr);
+    int group = bui_group_begin(cr, w, bx->block_id);
     cairo_save(cr);
     cairo_transform(cr, &m);
     paint_box_decoration(cr, &bx_anim, ox, oy, bgimg, bgimg2, th);
     cairo_restore(cr);
-    bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, ox, oy, NULL);
+    bui_group_end(cr, w, group, bx, ox, oy, NULL);
 }
 
 /* Paints one IN-FLOW box's decoration AND every row that belongs directly to it
@@ -910,7 +821,7 @@ void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *
     }
     double cull_y = content_top, cull_h = content_h;
     cull_band(&m, left, page_w, &cull_y, &cull_h);
-    cairo_push_group(cr);
+    int group = bui_group_begin(cr, w, bx->block_id);
     cairo_save(cr);
     cairo_transform(cr, &m);
     paint_box_decoration(cr, &bx_anim, left, origin, bgimg, bgimg2, th);
@@ -955,7 +866,7 @@ void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *
     }
     while (ov_depth > 0) { cairo_restore(cr); ov_depth--; }
     if (own_clip) cairo_restore(cr);
-    bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,
+    bui_group_end(cr, w, group, bx, left, origin,
                              &(bui_mask_ctx){ L, w->doc, w });
 }
 
@@ -1022,7 +933,7 @@ static double pinned_dy(const browser_window *w, int box_index) {
 }
 
 /* The outermost box between `box` (inclusive) and `anchor` (exclusive) that is an in-flow
- * positioned box with a positive z-index: a stacking level of its own inside the anchor's context
+ * positioned box with a positive z-index, or a faded one (bt_fades): a stacking level of its own inside the anchor's context
  * (CSS 2.1 App E step 9), painted above the anchor's z:0 positioned children. -1 when none. */
 static int sub_defer_root(const rd_doc *doc, int box, int anchor) {
     size_t nbox = rd_box_count(doc);
@@ -1030,7 +941,8 @@ static int sub_defer_root(const rd_doc *doc, int box, int anchor) {
     for (size_t guard = 0; box >= 0 && (size_t)box < nbox && box != anchor && guard < nbox; ++guard) {
         const pv_box_def *d = &doc->boxes[box];
         if ((d->position == CSS_POS_RELATIVE && d->z_index != CSS_LEN_UNSET && d->z_index > 0) ||
-            (d->position == CSS_POS_STICKY && (d->z_index == CSS_LEN_UNSET || d->z_index >= 0))) found = box;
+            (d->position == CSS_POS_STICKY && (d->z_index == CSS_LEN_UNSET || d->z_index >= 0)) ||
+            bt_fades(doc->boxes, nbox, (size_t)box)) found = box;
         box = d->parent_id;
     }
     return (box == anchor) ? found : -1;
@@ -1069,6 +981,8 @@ void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,
     double sl = left + sub->dx, so = origin + sub->dy;
     char *row_done = (Ls->nrow > 0) ? (char *)calloc(Ls->nrow, 1) : NULL;
     int collect = (only_root < 0 && w->sub_defer_on);
+    flow_fade whole;
+    if (!flow_root_open(cr, w, only_root, &whole)) { free(row_done); return; }
     for (size_t bi = 0; bi < Ls->nbox; ++bi) {
         const rc_box *bx = &Ls->boxes[bi];
         if (only_root >= 0) {
@@ -1083,7 +997,7 @@ void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,
                     struct sub_defer_item *it = &w->sub_defer[w->nsub_defer++];
                     memset(it, 0, sizeof *it);
                     it->sub = sub; it->anchor = anchor; it->root = dr;
-                    it->z = w->doc->boxes[dr].z_index;
+                    it->z = (w->doc->boxes[dr].z_index == PV_LEN_UNSET) ? 0 : w->doc->boxes[dr].z_index;
                     it->left = left; it->origin = origin; it->page_w = page_w;
                     it->ct = content_top; it->ch = content_h;
                     have = 1;
@@ -1092,11 +1006,11 @@ void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,
             }
         }
         if (bx->block_id == anchor) continue;   /* paint_sub_anchor drew it, outside its own clip */
-        double alpha;
-        if (!flow_group_open(cr, w, bx->block_id, anchor, &alpha)) continue;
+        flow_fade fade;
+        if (!flow_group_open(cr, w, bx->block_id, anchor, &fade)) continue;
         paint_box_and_direct_rows(cr, w, Ls, bx, sl, so, sub->w, page_w,
                                   content_top, content_h, anchor, row_done);
-        flow_group_close(cr, alpha);
+        flow_group_close(cr, w, &fade);
     }
     int ov_stack[OV_MAX_DEPTH] = {0};
     int ov_depth = 0;
@@ -1116,14 +1030,18 @@ void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,
         if (iscroll_out_of_view(&r->view, r->top, r->height)) continue;
         if (!flow_span_shown(w, Ls, owner, anchor, sl, so, page_w, ry, r->height, 0.0,
                              content_top, content_h, &around)) continue;
-        if (flow_row_transparent(w, owner, anchor)) continue;
         ov_reconcile(cr, ov_stack, &ov_depth, w, owner, anchor, Ls, so, sl);
+        flow_fade fade;
         cairo_save(cr);
         cairo_transform(cr, &around);
-        paint_content_row(cr, w, Ls, r, sl, ry, sub->w, page_w);
+        if (flow_row_open(cr, w, r, owner, anchor, ry, &fade)) {
+            paint_content_row(cr, w, Ls, r, sl, ry, sub->w, page_w);
+            flow_row_close(cr, w, &fade);
+        }
         cairo_restore(cr);
     }
     while (ov_depth > 0) { cairo_restore(cr); ov_depth--; }
+    flow_group_close(cr, w, &whole);
     free(row_done);
 }
 
@@ -1150,8 +1068,8 @@ void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th,
     ov_reconcile_at(cr, clip_stack, clip_depth, w, (int)pb->box_index, -1, L, origin, left, 0);
     cairo_matrix_t outer;
     cairo_get_matrix(cr, &outer);
-    double alpha;                                    /* a negative-z box paints inside its owner's group */
-    if (!flow_group_open(cr, w, (int)pb->box_index, pb->z_index < 0 ? negz_owner_box(w, L, pb) : -1, &alpha)) return;
+    flow_fade fade;                                    /* a negative-z box paints inside its owner's group */
+    if (!flow_group_open(cr, w, (int)pb->box_index, pb->z_index < 0 ? negz_owner_box(w, L, pb) : -1, &fade)) return;
     cairo_matrix_t around;
     int moved = flow_matrix(w, L, def->parent_id, -1, left, origin, &around);
     if (moved != FLOW_NOT_RENDERED) {
@@ -1166,7 +1084,7 @@ void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th,
         paint_positioned_placed(cr, w, th, pb, def, left, origin, content_top, content_h, page_w, L);
     }
     cairo_set_matrix(cr, &outer);
-    flow_group_close(cr, alpha);
+    flow_group_close(cr, w, &fade);
 }
 
 /* Paints it in the space its ancestors' transforms left, its clips already open. */
@@ -1204,12 +1122,12 @@ static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_the
         }
     }
 
-    int needs_group = box_forms_stacking_context(def);
+    int needs_group = box_forms_stacking_context(def), group = 0;
     double cull_y = content_top, cull_h = content_h;
     cull_band(&m, left, page_w, &cull_y, &cull_h);
     if (needs_group) {
         bui_paint_backdrop_blur(cr, def, left + pb->x, origin + pb->y, pb->w, pb->h);
-        cairo_push_group(cr);
+        group = bui_group_begin(cr, w, (int)pb->box_index);
     }
 
     /* Build a transient rc_box for the existing paint helper. */
@@ -1415,7 +1333,7 @@ static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_the
     }
 
     if (own_clip) cairo_restore(cr);
-    if (needs_group) bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, &bx, left, origin,
+    if (needs_group) bui_group_end(cr, w, group, &bx, left, origin,
                                                 &(bui_mask_ctx){ L, w->doc, w });
     if (clip_saved) cairo_restore(cr);
 }
@@ -1454,14 +1372,14 @@ void paint_nested_children(cairo_t *cr, browser_window *w,
             bui_paint_backdrop_blur(cr, cdef, left + L->boxes[j].x,
                                     origin + L->boxes[j].top,
                                     L->boxes[j].w, L->boxes[j].h);
-            cairo_push_group(cr);
+            int group = bui_group_begin(cr, w, cbid);
             paint_box_and_direct_rows(cr, w, L, &L->boxes[j], left, origin,
                                        content_w, (double)w->width, content_top,
                                        content_h, -1, row_done);
             box_done[j] = 1;
             paint_nested_children(cr, w, L, cbid, left, origin, content_w,
                                   content_top, content_h, box_done, row_done);
-            bui_pop_group_composite(cr, cdef, now_ms() - w->page_load_mono_ms, &L->boxes[j], left, origin,
+            bui_group_end(cr, w, group, &L->boxes[j], left, origin,
                                     &(bui_mask_ctx){ L, w->doc, w });
         } else {
             /* A non-context child paints only its decoration here (its rows stay in the

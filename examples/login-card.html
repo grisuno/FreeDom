@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sign-in card over a backdrop</title>
+<style>
+html,body{margin:0;height:100%;font:16px/1.4 sans-serif}
+.bg{position:fixed;left:0;top:0;width:100%;height:100%}
+.outer{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.card{position:relative;z-index:1;background:#fff;width:360px;padding:32px;border-radius:8px}
+.field{position:relative;margin:16px 0}
+.field input{width:100%;height:40px;box-sizing:border-box;border:1px solid #888;border-radius:4px;padding:0 10px}
+.field span{position:absolute;left:12px;top:-9px;background:#fff;font-size:12px;pointer-events:none}
+</style></head><body>
+<!-- A press inside the card belongs to the card: never to the picture painted under it. -->
+<img class="bg" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23356'/%3E%3C/svg%3E">
+<div class="outer"><form class="card" action="https://example.com/">
+<h1>Sign in</h1>
+<div class="field"><input name="email" type="email"><span>Email</span></div>
+<div class="field"><input name="password" type="password"><span>Password</span></div>
+<button>Next</button>
+</form></div>
+</body></html>

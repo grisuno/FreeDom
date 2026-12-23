@@ -26,6 +26,11 @@ void      nt_set_foreground(nt_token *t, int on);
 int       nt_foreground(const nt_token *t);
 uint64_t  nt_id(const nt_token *t);
 
+/* How far the navigation is (spec/load_status.md): written by its threads, read by the window.
+ * phase is an lds_phase; now/total are body bytes. NULL-safe: reads give 0. */
+void      nt_set_progress(nt_token *t, int phase, int64_t now, int64_t total);
+int       nt_progress(const nt_token *t, int64_t *now, int64_t *total);
+
 /* Where a result tagged with `job` goes; *slot gets the parked index for NT_PARK, else -1.
  * parked may hold NULL entries; slot may be NULL. */
 nt_route_kind nt_route(const nt_token *job, const nt_token *active, nt_token *const *parked,

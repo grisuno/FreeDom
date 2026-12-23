@@ -19,6 +19,8 @@ flowchart LR
     n_gui_bui_docflow_c__blit_image_box(["blit_image_box"])
     n_gui_bui_docflow_c__approximation(["approximation"])
     n_gui_bui_shared_h__box_edge_px["bui_shared.box_edge_px"]
+    n_gui_bui_shared_h__box_min_content_w["bui_shared.box_min_content_w"]
+    n_gui_bui_shared_h__box_min_width["bui_shared.box_min_width"]
     n_gui_bui_shared_h__box_pad_px["bui_shared.box_pad_px"]
     n_gui_bui_shared_h__flex_container_of["bui_shared.flex_container_of"]
     n_gui_bui_shared_h__layout_doc["bui_shared.layout_doc"]
@@ -39,11 +41,11 @@ flowchart LR
     n_gui_bui_shared_h__block_text_style["bui_shared.block_text_style"]
     n_gui_bui_shared_h__content_font["bui_shared.content_font"]
     n_gui_bui_shared_h__draw_slice["bui_shared.draw_slice"]
-    n_gui_bui_shared_h__image_row_rect["bui_shared.image_row_rect"]
-    n_gui_bui_shared_h__paint_replaced_frame["bui_shared.paint_replaced_frame"]
     n_gui_bui_docflow_c__defer_wants --> n_gui_bui_docflow_c__defer_root_of
     n_gui_bui_docflow_c__paint_image_row --> n_gui_bui_docflow_c__blit_image_box
     n_gui_bui_docflow_c__approximation -.-> n_gui_bui_shared_h__box_edge_px
+    n_gui_bui_docflow_c__approximation -.-> n_gui_bui_shared_h__box_min_content_w
+    n_gui_bui_docflow_c__approximation -.-> n_gui_bui_shared_h__box_min_width
     n_gui_bui_docflow_c__approximation -.-> n_gui_bui_shared_h__box_pad_px
     n_gui_bui_docflow_c__approximation -.-> n_gui_bui_shared_h__flex_container_of
     n_gui_bui_docflow_c__approximation -.-> n_gui_bui_shared_h__layout_doc
@@ -63,8 +65,6 @@ flowchart LR
     n_gui_bui_docflow_c__paint_image_row -.-> n_gui_bui_shared_h__block_text_style
     n_gui_bui_docflow_c__paint_image_row -.-> n_gui_bui_shared_h__content_font
     n_gui_bui_docflow_c__paint_image_row -.-> n_gui_bui_shared_h__draw_slice
-    n_gui_bui_docflow_c__paint_image_row -.-> n_gui_bui_shared_h__image_row_rect
-    n_gui_bui_docflow_c__paint_image_row -.-> n_gui_bui_shared_h__paint_replaced_frame
 ```
 
 ## Functions
@@ -107,7 +107,7 @@ flowchart LR
 
 **Returns:** `* anchors on the Stage 2d`
 
-*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`flex_container_of`](gui.bui_shared.h.md#flex_container_of), [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`oof_static_note`](gui.bui_shared.h.md#oof_static_note), [`bt_oof_avail`](src.box_tree.c.md#bt_oof_avail), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_min_content_w`](gui.bui_shared.h.md#box_min_content_w), [`box_min_width`](gui.bui_shared.h.md#box_min_width), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`flex_container_of`](gui.bui_shared.h.md#flex_container_of), [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`oof_static_note`](gui.bui_shared.h.md#oof_static_note), [`bt_oof_avail`](src.box_tree.c.md#bt_oof_avail), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -115,7 +115,7 @@ flowchart LR
 
 ### `it`
 
-`function` | [gui/bui_docflow.c:197](../../gui/bui_docflow.c#L197)
+`function` | [gui/bui_docflow.c:210](../../gui/bui_docflow.c#L210)
 
 ```c
 * can make layout_doc open boxes above it (the page's <body>, a nav wrapper);
@@ -135,7 +135,7 @@ flowchart LR
 
 ### `margin`
 
-`function` | [gui/bui_docflow.c:245](../../gui/bui_docflow.c#L245)
+`function` | [gui/bui_docflow.c:258](../../gui/bui_docflow.c#L258)
 
 ```c
 * own left margin (the margin box starts at the anchor point), a right- * anchored one ends at it. Same for the vertical axis. */ int right_anchored = (bd->inset_left == PV_LEN_UNSET || bd->inset_left
@@ -157,7 +157,7 @@ flowchart LR
 
 ### `page`
 
-`function` | [gui/bui_docflow.c:299](../../gui/bui_docflow.c#L299)
+`function` | [gui/bui_docflow.c:312](../../gui/bui_docflow.c#L312)
 
 ```c
 * such a page (Wikipedia's Vector skin) at 1080px, and a page made only of boxes has no * in-flo...
@@ -177,7 +177,7 @@ flowchart LR
 
 ### `position_doc`
 
-`function` | [gui/bui_docflow.c:315](../../gui/bui_docflow.c#L315)
+`function` | [gui/bui_docflow.c:328](../../gui/bui_docflow.c#L328)
 
 ```c
 void position_doc(cairo_t *cr, const browser_window *w, double content_w, double vp_h, rc_layout *L)
@@ -201,7 +201,7 @@ void position_doc(cairo_t *cr, const browser_window *w, double content_w, double
 
 ### `one`
 
-`function` | [gui/bui_docflow.c:428](../../gui/bui_docflow.c#L428)
+`function` | [gui/bui_docflow.c:441](../../gui/bui_docflow.c#L441)
 
 ```c
 * the padding of the boxes between the text and this one (a padded * `<a display:flex>` entry is as wide as its label PLUS its padding). */ double sw = box_shrink_width(cr, w, th, doc, i, anchor);
@@ -221,7 +221,7 @@ void position_doc(cairo_t *cr, const browser_window *w, double content_w, double
 
 ### `defer_root_of`
 
-`function` | [gui/bui_docflow.c:529](../../gui/bui_docflow.c#L529)
+`function` | [gui/bui_docflow.c:542](../../gui/bui_docflow.c#L542)
 
 ```c
 int defer_root_of(const rc_layout *L, int bid)
@@ -246,7 +246,7 @@ The deferred root (see rc_layout.defer_root) of box `bid`, or -1.
 
 ### `defer_wants`
 
-`function` | [gui/bui_docflow.c:537](../../gui/bui_docflow.c#L537)
+`function` | [gui/bui_docflow.c:550](../../gui/bui_docflow.c#L550)
 
 ```c
 int defer_wants(const rc_layout *L, int bid, int only_root)
@@ -272,7 +272,7 @@ Whether an in-flow item owned by box `bid` is painted in the pass that serves `o
 
 ### `blit_image_box`
 
-`function` | [gui/bui_docflow.c:546](../../gui/bui_docflow.c#L546)
+`function` | [gui/bui_docflow.c:559](../../gui/bui_docflow.c#L559)
 
 ```c
 void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double dw, double dh)
@@ -304,7 +304,7 @@ The size is the CALLER's (layout-resolved for rows, frag-recorded for atomic inl
 
 ### `paint_image_row`
 
-`function` | [gui/bui_docflow.c:645](../../gui/bui_docflow.c#L645)
+`function` | [gui/bui_docflow.c:658](../../gui/bui_docflow.c#L658)
 
 ```c
 void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w, double row_h, int flexed)

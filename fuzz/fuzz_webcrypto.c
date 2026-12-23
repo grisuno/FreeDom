@@ -4,6 +4,7 @@
  * GCM/CBC encrypt-then-decrypt returns the plaintext and a flipped GCM byte never authenticates;
  * CTR is an involution. */
 #include "webcrypto.h"
+#include "webcrypto_rsa.h"
 
 #include <stdint.h>
 #include <stdlib.h>
@@ -35,6 +36,19 @@ static void check_keys(const uint8_t *data, size_t size) {
             if (wcr_spki_encode(cc, data, der, sizeof der, &len) != 0) abort();
             if (wcr_spki_decode(der, len, &c, q2) != 0 || c != cc || memcmp(q2, data, size) != 0) abort();
         }
+    }
+}
+
+/* An accepted RSA key is a fixed point of import, and its numbers rebuild it. */
+static void check_rsa(const uint8_t *data, size_t size) {
+    static wrs_key k, k2;
+    static wrs_part p[WRS_PARTS];
+    size_t n = 0;
+    for (int priv = 0; priv < 2; ++priv) {
+        if (wrs_import(data, size, priv, &k) != 0) continue;
+        if (wrs_import(k.der, k.len, priv, &k2) != 0 || k2.len != k.len || memcmp(k.der, k2.der, k.len) != 0) abort();
+        if (wrs_parts(&k, p, &n) != 0 || wrs_from_parts(p, n, &k2) != 0 || k2.len != k.len
+            || memcmp(k.der, k2.der, k.len) != 0) abort();
     }
 }
 
@@ -74,6 +88,7 @@ static void check_ciphers(const uint8_t *data, size_t size) {
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     if (size == 0 || size > 4096) return 0;
     check_keys(data, size);
+    check_rsa(data, size);
     check_ciphers(data, size);
     return 0;
 }

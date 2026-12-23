@@ -1,14 +1,14 @@
 # src: page_view_internal
 
-*Community 3 | 65 files | cohesion 0.50*
+*Community 3 | 77 files | cohesion 0.52*
 
 ## Definition
 
-This community groups 65 file(s) rooted at `src` with dominant language c (cohesion 0.50). Central symbols: `BLOCK`, `BLOCKED`, `BOX`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_MAUTO_LEFT`. Core file: `tests/test_page_view.c` (290 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
+This community groups 77 file(s) rooted at `src` with dominant language c (cohesion 0.52). Central symbols: `BLOCK`, `BLOCKED`, `BOX`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_MAUTO_LEFT`. Core file: `tests/test_page_view.c` (297 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
 
 ## Files
 
-### `src` (24 files)
+### `src` (29 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -16,29 +16,28 @@ This community groups 65 file(s) rooted at `src` with dominant language c (cohes
 | `src/data_refs.c` | c | data_access | 18 | yes |
 | `src/dom_debug.c` | c | utility | 24 | no |
 | `src/flex_layout.c` | c | presentation | 42 | no |
-| `src/freedom.c` | c | utility | 54 | no |
+| `src/freedom.c` | c | utility | 53 | no |
 
-### `include` (17 files)
+### `include` (20 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/box_style.h` | h | utility | 32 | no |
-| `include/box_tree.h` | h | utility | 39 | no |
+| `include/box_tree.h` | h | utility | 40 | no |
 | `include/data_refs.h` | h | data_access | 15 | no |
 | `include/dom_debug.h` | h | utility | 4 | no |
 | `include/flex_layout.h` | h | presentation | 49 | no |
 
-### `tests` (17 files)
+### `tests` (18 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `tests/test_box_style.c` | c | testing | 50 | no |
-| `tests/test_box_tree.c` | c | testing | 85 | no |
+| `tests/test_box_tree.c` | c | testing | 86 | no |
 | `tests/test_data_refs.c` | c | testing | 7 | yes |
 | `tests/test_dom_debug.c` | c | testing | 11 | no |
-| `tests/test_flex_layout.c` | c | testing | 78 | no |
 
-### `fuzz` (6 files)
+### `fuzz` (8 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -47,13 +46,14 @@ This community groups 65 file(s) rooted at `src` with dominant language c (cohes
 | `fuzz/fuzz_dom_debug.c` | c | utility | 1 | no |
 | `fuzz/fuzz_grid_minmax.c` | c | utility | 3 | yes |
 
-### `gui` (1 files)
+### `gui` (2 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `gui/browser_ui.c` | c | presentation | 48 | no |
+| `gui/browser_ui.c` | c | presentation | 52 | no |
+| `gui/bui_webreq.c` | c | utility | 14 | no |
 
-*... and 45 more files in this community.*
+*... and 57 more files in this community.*
 
 
 ## Key Symbols
@@ -67,6 +67,7 @@ This community groups 65 file(s) rooted at `src` with dominant language c (cohes
 - `rd_i32` (function, `fuzz/fuzz_grid_minmax.c:14`) `static int rd_i32(const uint8_t **p, size_t *n)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_grid_minmax.c:22`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_select_menu.c:10`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_wasm.c:14`) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - `_GNU_SOURCE` (macro, `gui/browser_ui.c:10`) `#define _GNU_SOURCE`
 - `now_ms` (function, `gui/browser_ui.c:19`) `uint64_t now_ms(void)` - seat/registry wiring and the public API (include/ui.h). Navigation state, fetching and the tab sandb
 - `apply_theme` (function, `gui/browser_ui.c:25`) `void apply_theme(browser_window *w)`
@@ -76,31 +77,30 @@ This community groups 65 file(s) rooted at `src` with dominant language c (cohes
 - `destroy_buffer` (function, `gui/browser_ui.c:64`) `static void destroy_buffer(browser_window *w)`
 - `make_slot` (function, `gui/browser_ui.c:74`) `static int make_slot(browser_window *w, int i, size_t size, int stride)`
 - `ensure_buffer` (function, `gui/browser_ui.c:99`) `int ensure_buffer(browser_window *w)` - Selects the slot to paint into and points the legacy aliases (buffer/shm_data/cairo_surface) * at it
-- `set_cursor` (function, `gui/browser_ui.c:120`) `static void set_cursor(browser_window *w, int cur_kind)` - Applies the appropriate Wayland cursor for the given CSS cursor value. * A no-op when no themed curs
-- `element` (function, `gui/browser_ui.c:150`) `* cursor:pointer element (a JS-driven button/div, not just an <a>) shows the han`
-- `update_hover` (function, `gui/browser_ui.c:162`) `void update_hover(browser_window *w)` - The pointer shape: the page's `cursor` when it set one, else a hand over a link or * an actionable c
-- `update_hover_inner` (function, `gui/browser_ui.c:168`) `static void update_hover_inner(browser_window *w)`
-- `ptr_enter` (function, `gui/browser_ui.c:217`) `static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,`
-- `ptr_leave` (function, `gui/browser_ui.c:235`) `static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surfa`
-- `ptr_motion` (function, `gui/browser_ui.c:253`) `static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x,`
-- `stop_loading` (function, `gui/browser_ui.c:288`) `int stop_loading(browser_window *w)` - Stop (spec/browser.md 3c): the in-flight navigation is superseded -- its transfer aborts at the next
-- `load_current` (function, `gui/browser_ui.c:300`) `void load_current(browser_window *w)`
-- `go_omnibox` (function, `gui/browser_ui.c:313`) `void go_omnibox(browser_window *w)` - Commits the URL bar like a real omnibox: an existing local file is opened as before; otherwise url_o
-- `ptr_button` (function, `gui/browser_ui.c:367`) `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t`
-- `scroll_line_px` (function, `gui/browser_ui.c:680`) `double scroll_line_px(const browser_window *w)` - /* A link or a button is pressed, not selected. if (proxy == NULL && link_at_point(w, w->ptr_x, w->p
+- `CURSOR_STEP_MS` (macro, `gui/browser_ui.c:118`) `#define CURSOR_STEP_MS`
+- `LOAD_FADE_STEP_MS` (macro, `gui/browser_ui.c:119`) `#define LOAD_FADE_STEP_MS`
+- `any_tab_loading` (function, `gui/browser_ui.c:121`) `static int any_tab_loading(const browser_window *w)`
+- `set_cursor` (function, `gui/browser_ui.c:130`) `static void set_cursor(browser_window *w, int cur_kind)` - Applies the appropriate Wayland cursor for the given CSS cursor value. * A no-op when no themed curs
+- `element` (function, `gui/browser_ui.c:163`) `* cursor:pointer element (a JS-driven button/div, not just an <a>) shows the han`
+- `cursor_step` (function, `gui/browser_ui.c:177`) `static int cursor_step(browser_window *w)` - The arrow carries a clock while the page loads and drops it when it is done; a cursor of several * f
+- `update_hover` (function, `gui/browser_ui.c:187`) `void update_hover(browser_window *w)` - The arrow carries a clock while the page loads and drops it when it is done; a cursor of several * f
+- `update_hover_inner` (function, `gui/browser_ui.c:193`) `static void update_hover_inner(browser_window *w)`
+- `ptr_enter` (function, `gui/browser_ui.c:242`) `static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,`
+- `ptr_leave` (function, `gui/browser_ui.c:261`) `static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surfa`
+- `ptr_motion` (function, `gui/browser_ui.c:279`) `static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x,`
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 96
-- Cross-boundary resolved imports (EXTRACTED): 95
+- Internal resolved imports (EXTRACTED): 117
+- Cross-boundary resolved imports (EXTRACTED): 106
 
 ## Connections
 
 - [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.
 - [EXTRACTED] depends_on community 3 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 7 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_page_view.c imports include/page_view.h.
 - [EXTRACTED] depends_on community 3 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports gui/bui_shared.h.
-- [EXTRACTED] depends_on community 9 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/box_style.h.
+- [EXTRACTED] depends_on community 10 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
+- [EXTRACTED] depends_on community 1 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.
 
 ## Risks
 
@@ -122,9 +122,9 @@ This community groups 65 file(s) rooted at `src` with dominant language c (cohes
 
 ## Open Questions
 
-- Why do 54 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom_debug.c`)? What purpose do they serve?
+- Why do 62 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom_debug.c`)? What purpose do they serve?
 - What would break if the most connected file in src: page_view_internal changed?
-- Should src: page_view_internal be split, given cohesion 0.50?
+- Should src: page_view_internal be split, given cohesion 0.52?
 
 ## Sources
 
@@ -132,20 +132,20 @@ This community groups 65 file(s) rooted at `src` with dominant language c (cohes
 - `fuzz/fuzz_data_refs.c`
 - `fuzz/fuzz_dom_debug.c`
 - `fuzz/fuzz_grid_minmax.c`
+- `fuzz/fuzz_page_view.c`
 - `fuzz/fuzz_select_menu.c`
 - `fuzz/fuzz_tls_impersonate.c`
+- `fuzz/fuzz_wasm.c`
 - `gui/browser_ui.c`
+- `gui/bui_webreq.c`
 - `include/box_style.h`
 - `include/box_tree.h`
 - `include/data_refs.h`
 - `include/dom_debug.h`
 - `include/flex_layout.h`
+- `include/freedom_config.h`
 - `include/hostblock.h`
 - `include/js_policy.h`
 - `include/net_realm.h`
 - `include/page_view.h`
-- `include/perf_trace.h`
-- `include/render_doc.h`
-- `include/render_policy.h`
-- `include/select_menu.h`
-- *... and 45 more*
+- *... and 57 more*

@@ -14,17 +14,22 @@ static double run_inset(int px, int pct, double avail_w) {
     return (v > 0.0) ? v : 0.0;
 }
 
-/* Box path root..block_id via the box-def parent_id chain (root first), written into
- * out (bounded by RC_BOX_STACK_MAX). Returns the path length; block_id < 0 gives 0. */
-static int box_path_of(const rd_doc *doc, int block_id, int *out) {
-    int tmp[RC_BOX_STACK_MAX];
-    int n = 0;
-    for (int id = block_id; id >= 0 && n < RC_BOX_STACK_MAX; ) {
-        tmp[n++] = id;
-        const pv_box_def *d = rd_box_at(doc, (size_t)id);
-        id = (d != NULL) ? d->parent_id : -1;
+/* Box path root..block_id via the box-def parent_id chain (root first), written into out[RC_BOX_STACK_MAX].
+ * Of a chain deeper than that the innermost boxes are the ones left out: losing the outer ones closed them
+ * and opened them again, with their min-height, at every step down. Returns the length; block_id < 0 gives 0. */
+int box_path_of(const rd_doc *doc, int block_id, int *out) {
+    size_t depth = 0, seen = 0, nb = rd_box_count(doc);
+    const pv_box_def *d;
+    for (int id = block_id; id >= 0 && depth <= nb; id = d->parent_id) {
+        ++depth;
+        if ((d = rd_box_at(doc, (size_t)id)) == NULL) break;
     }
-    for (int a = 0; a < n; ++a) out[a] = tmp[n - 1 - a];  /* reverse to root..id */
+    int n = depth < RC_BOX_STACK_MAX ? (int)depth : RC_BOX_STACK_MAX;
+    for (int id = block_id; id >= 0 && seen < depth; id = d->parent_id) {
+        size_t at = depth - 1 - seen++;
+        if (at < RC_BOX_STACK_MAX) out[at] = id;
+        if ((d = rd_box_at(doc, (size_t)id)) == NULL) break;
+    }
     return n;
 }
 
@@ -427,6 +432,9 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                 pref += edges;
                 double cap = bx_width_cap(fd->box_mw, fd->box_mw_pct, ctx_w);
                 if (cap > 0.0 && pref > cap) pref = cap;
+                double least = box_min_width(fd, ctx_w);
+                if (least > 0.0 && fd->box_sizing != CSS_BOXS_BORDER) least += edges;
+                if (pref < least) pref = least;
             }
         }
         if (pref > 0.0 && pref < ctx_w) {
@@ -453,6 +461,9 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                 if (fd != NULL && wj > 0.0) {
                 double cap = bx_width_cap(fd->box_mw, fd->box_mw_pct, ctx_w);
                 if (cap > 0.0 && wj > cap) wj = cap;
+                double least = box_min_width(fd, ctx_w);
+                if (least > 0.0 && fd->box_sizing != CSS_BOXS_BORDER) least += edges;
+                if (wj < least) wj = least;
             }
             if (wj < 1.0) wj = 1.0;
             /* The available width is the containing block's, not what the floats before it left: one
@@ -530,7 +541,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
             cur_row = outrow[j];
         }
         rc_state si;
-        memset(&si, 0, sizeof si);
+        rc_state_reset(&si);
         double cw = (width[j] < 1.0) ? 1.0 : width[j];
         si.bg_w = cw;
         if (founder_box >= 0 && g == 1) {
@@ -652,7 +663,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
              * per column. Without this the header box is never created, so its bar
              * never paints and its white-on-teal title reads white-on-white. */
             leave_inline_box(L, &si, doc, bk->block_id);
-            reconcile_boxes_below(cr, w, L, &si, th, doc, cw, bk->block_id, k,
+            reconcile_nested_run(cr, w, L, &si, th, doc, cw, k, gstart[j + 1],
                                   float_item_stop(doc, bk, founder_key,
                                                   nested_stop(s, doc, bk->block_id, band_box)));
             /* A float is a block formatting context: the blocks inside its column
@@ -845,9 +856,9 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                        rc_layout *L) {
     const rd_doc *doc = w->doc;
     const ui_theme *th = &w->theme;
-    memset(L, 0, sizeof *L);
+    rc_layout_reset(L, 0);
     rc_state s;
-    memset(&s, 0, sizeof s);
+    rc_state_reset(&s);
     s.bg_rgb = -1;  /* 0 is opaque black; no background until a block sets one */
     /* s.box_depth starts 0 (memset): no open box -> default flat flow. */
     s.col_founder_set = doc->float_view;
@@ -895,6 +906,12 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             && b->cont_id < 0 && b->text != NULL && b->text[0] == '\0'
             && !(b->br_line & PV_BR_EMPTY))
             continue;
+
+        if (b->clear_before != 0) {
+            flush_line(L, &s, th);
+            defer_flush(cr, w, L, &s, th, content_w, doc, &df);
+            rc_clear_before(L, &s, th, doc, b, -1);
+        }
 
         /* White space where a line would start, in a block already open: nothing. */
         if (!s.line_open && !b->block_break && blank_gap_run(b) && b->block_id >= 0 &&
@@ -1102,6 +1119,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                 /* The rest of a float that holds floats: never cut by what is inside it. */
                 if (outer_key == defer_key_block(bj)) { joined = ++j; continue; }
                 outer_key = defer_key_block(bj);
+                if (bj->clear_before != 0) break;
                 /* `clear` is a property of the ELEMENT, and page_view stamps it on
                  * every run of that element's subtree. A run that continues the
                  * SAME floated element therefore carries its float's own clear --
@@ -1144,6 +1162,13 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                 int waiting = df.n;
                 int nkeys = defer_split(&df, doc, i, j, douter, dnouter);
                 if (nkeys > 0) {
+                    /* A left float met after a line starts below it: at the line's own top it would cover
+                     * the text (a pulled column, of negative margins, is meant to). */
+                    if (b->block_break && s.line_open && b->float_oid >= 0 && b->float_oside == CSS_FLOAT_LEFT &&
+                        b->float_oml >= 0 && b->float_omr >= 0 && b->float_oml_pct >= 0 && b->float_omr_pct >= 0) {
+                        flush_line(L, &s, th);
+                        if (df.anchor_set && df.anchor_top < s.cur_top) df.anchor_top = s.cur_top;
+                    }
                     /* The band's wrapper boxes (a white page panel, a padded container)
                      * exist even though its columns lay out later: open them now, or a
                      * page whose first band is the pull-up one loses its background. */
@@ -1265,19 +1290,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             flush_line(L, &s, th);
         int ctl_run = (b->kind == RD_INPUT);
         int atom_first = (icon_box >= 0 && (b->block_break || (i == 0 && doc->oof_view_root != 0)));
-        if (icon_box < 0 && b->block_break && b->block_id >= 0 && s.ibx_open == 0) {
-            const pv_box_def *abd = rd_box_at(doc, (size_t)b->block_id);
-            /* A display:inline box that opens a line (`<p><kbd>Esc</kbd> closes`, a heading's
-             * `::before` section number with its margin) opens it in reconcile too: settled after, its border box materialised on the PREVIOUS
-             * line (a dash at the top, a stray box after the last word). */
-            atom_first = (abd != NULL &&
-                          ((abd->display == CSS_DISP_INLINE_BLOCK &&
-                            (empty_atom_continues_line(doc, i, b->block_id) ||
-                             text_atom_continues_line(doc, i, b->block_id))) ||
-                           (abd->display == CSS_DISP_INLINE_BOX
-                            && (b->kind == RD_PARAGRAPH || b->kind == RD_LINK
-                                || b->kind == RD_HEADING))));
-        }
+        if (icon_box < 0 && s.ibx_open == 0 && atom_opens_line(doc, i)) atom_first = 1;
         double atom_mb = 0.0;
         if (atom_first) {
             flush_line(L, &s, th);

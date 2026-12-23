@@ -884,6 +884,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
 
     /* Esc on the page stops a load in flight (Firefox); in the URL bar it still
      * abandons the edit (below). */
+    if (sym == XKB_KEY_Escape && !w->url_bar_focused && addons_escape(w)) return;
     if (sym == XKB_KEY_Escape && w->site_panel_open) {
         w->site_panel_open = 0;
         redraw(w);
@@ -1042,6 +1043,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
 
         if (sym == XKB_KEY_Escape) {
             /* Dispatch blur before clearing focus. */
+            dispatch_key(w, nid, "Escape", 27, NULL);
             dispatch_js_event(w, nid, "blur", NULL, 0, NULL);
             w->focused_input = -1;
         } else if (sym == XKB_KEY_Return || sym == XKB_KEY_KP_Enter) {
@@ -1055,10 +1057,11 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
                 if (w->caps.js && w->live.tab_worker != NULL && fb != NULL && fb->node_id != DOM_NODE_NONE) {
                     iq_item it;
                     iq_item_init(&it, IQ_EVENT, (int)fb->node_id);
-                    snprintf(it.type, sizeof it.type, "keydown");
+                    snprintf(it.type, sizeof it.type, "hostcaret");   /* keydown, keypress; keyup on release */
                     snprintf(it.key, sizeof it.key, "Enter");
                     it.key_code = 13;
                     it.submit_node = (int)fb->node_id;
+                    key_mark_sent(w);
                     input_post(w, &it);
                 } else {
                     submit_form(w, fb);

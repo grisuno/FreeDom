@@ -36,10 +36,10 @@ flowchart LR
     n_src_os_sandbox_c__os_isolate_namespaces["os_sandbox.os_isolate_namespaces"]
     n_src_os_sandbox_c__os_landlock_restrict["os_sandbox.os_landlock_restrict"]
     n_src_os_sandbox_c__os_no_dump["os_sandbox.os_no_dump"]
+    n_src_tab_internal_h__child_cookie_forget["tab_internal.child_cookie_forget"]
     n_src_tab_internal_h__child_ext_inject["tab_internal.child_ext_inject"]
     n_src_tab_internal_h__child_handle_load["tab_internal.child_handle_load"]
     n_src_tab_internal_h__child_prepare_js["tab_internal.child_prepare_js"]
-    n_src_tab_internal_h__child_reset_page["tab_internal.child_reset_page"]
     n_src_tab_child_ev_c__write_ws --> n_src_tab_child_ev_c__tab_write_full
     n_src_tab_child_ev_c__write_storage --> n_src_tab_child_ev_c__tab_write_full
     n_src_tab_child_ev_c__write_opens --> n_src_tab_child_ev_c__tab_write_full
@@ -60,10 +60,10 @@ flowchart LR
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_isolate_namespaces
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_landlock_restrict
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_no_dump
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_cookie_forget
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_ext_inject
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_handle_load
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_prepare_js
-    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_reset_page
 ```
 
 ## Functions
@@ -275,7 +275,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 | `rfd` | `int` |  |  |
 | `wfd` | `int` |  |  |
 
-*Calls:* [`view`](include.tab.h.md#view), [`wcr_prime`](include.webcrypto.h.md#wcr_prime), [`os_cap_memory`](src.os_sandbox.c.md#os_cap_memory), [`os_harden`](src.os_sandbox.c.md#os_harden), [`os_isolate_namespaces`](src.os_sandbox.c.md#os_isolate_namespaces), [`os_landlock_restrict`](src.os_sandbox.c.md#os_landlock_restrict), [`os_no_dump`](src.os_sandbox.c.md#os_no_dump), [`tab_write_full`](#tab_write_full), [`tzset`](#tzset), [`child_ext_inject`](src.tab_internal.h.md#child_ext_inject), [`child_handle_load`](src.tab_internal.h.md#child_handle_load), [`child_prepare_js`](src.tab_internal.h.md#child_prepare_js) and 5 more
+*Calls:* [`view`](include.tab.h.md#view), [`wcr_prime`](include.webcrypto.h.md#wcr_prime), [`os_cap_memory`](src.os_sandbox.c.md#os_cap_memory), [`os_harden`](src.os_sandbox.c.md#os_harden), [`os_isolate_namespaces`](src.os_sandbox.c.md#os_isolate_namespaces), [`os_landlock_restrict`](src.os_sandbox.c.md#os_landlock_restrict), [`os_no_dump`](src.os_sandbox.c.md#os_no_dump), [`tab_write_full`](#tab_write_full), [`tzset`](#tzset), [`child_cookie_forget`](src.tab_internal.h.md#child_cookie_forget), [`child_ext_inject`](src.tab_internal.h.md#child_ext_inject), [`child_handle_load`](src.tab_internal.h.md#child_handle_load) and 6 more
 
 ---
 
@@ -341,7 +341,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `jx_port_deliver`
 
-`function` | [src/tab_child_ev.c:653](../../src/tab_child_ev.c#L653)
+`function` | [src/tab_child_ev.c:654](../../src/tab_child_ev.c#L654)
 
 ```c
 && jx_port_deliver(cs.xport, (uint16_t)wid, wdata, wlen) == 0 && wlen > 2 && ...

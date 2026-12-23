@@ -88,7 +88,7 @@ static int add_row(table_grid *t, lxb_dom_element_t *row, const bcl_side group[4
         if (cs->display == CSS_DISP_NONE) continue;
         if (cs->display != CSS_DISP_UNSET && cs->display != CSS_DISP_TABLE_CELL) return 0;
         while (col < PV_MAX_GRID_COLS && t->busy[col] > 0) ++col;
-        int cols = cell_span_attr(n, "colspan", 7, PV_MAX_GRID_COLS), down = cell_span_attr(n, "rowspan", 7, 1000);
+        int cols = cell_span_attr(n, "colspan", 7, PV_MAX_GRID_COLS), down = cell_span_attr(n, "rowspan", 7, PV_MAX_ROW_SPAN);
         if (cols < 1) cols = 1;
         if (down < 1) down = 1;
         if (col + cols > PV_MAX_GRID_COLS) return 0;

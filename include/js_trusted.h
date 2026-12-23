@@ -70,7 +70,8 @@ typedef enum jt_ws_kind {
     JT_WS_PORT_POST = 12, /* data "gid:side\nports\nJSON" */
     JT_WS_PORT_CLOSE = 13, /* data "gid:side" */
     JT_WS_FORM_POST = 14,  /* data "action\nurlencoded body" (spec/form.md) */
-    JT_WS_CLIPBOARD = 16   /* data: text for the clipboard (spec/js_clipboard.md); 15 is not a page's */
+    JT_WS_CLIPBOARD = 16,  /* data: text for the clipboard (spec/js_clipboard.md); 15 is not a page's */
+    JT_WS_ADDONS = 17      /* data: one addon_api request (spec/ext_prompt.md) */
 } jt_ws_kind;
 
 typedef struct jt_ws_op {
@@ -85,7 +86,8 @@ typedef enum jt_ws_event_kind {
     JT_WSE_FRAME_MSG = 6, /* data "senderOrigin\nrelation\nports\nJSON"; relation p|t|c<token> */
     JT_WSE_WIN_MSG = 7,   /* data "senderOrigin\nrelation\nports\nJSON"; relation o|w<token> */
     JT_WSE_WIN_CLOSED = 8, /* id: popup token that closed, or 0 when the opener is gone */
-    JT_WSE_PORT_MSG = 9   /* data "gid:side\nports\nJSON": side is the RECEIVING end */
+    JT_WSE_PORT_MSG = 9,  /* data "gid:side\nports\nJSON": side is the RECEIVING end */
+    JT_WSE_ADDONS = 11    /* data: an answer to a JT_WS_ADDONS request (spec/ext_prompt.md) */
 } jt_ws_event_kind;
 
 /* Installs the script-opened window surface for a TRUSTED page (spec/popup_link.md): window.open

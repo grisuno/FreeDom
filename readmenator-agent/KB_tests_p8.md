@@ -96,10 +96,10 @@ Previous: [KB_tests_p7.md](KB_tests_p7.md)
   - `test_dialog` (function, line 252) `static void test_dialog(void **state)`
   - `test_forms` (function, line 260) `static void test_forms(void **state)`
   - `test_sheet_internals_fragments` (function, line 272) `static void test_sheet_internals_fragments(void **state)`
-  - `test_document` (function, line 294) `static void test_document(void **state)`
-  - `test_url_classes` (function, line 309) `static void test_url_classes(void **state)`
-  - `test_navigator` (function, line 327) `static void test_navigator(void **state)`
-  - `main` (function, line 338) `int main(void)`
+  - `test_document` (function, line 301) `static void test_document(void **state)`
+  - `test_url_classes` (function, line 316) `static void test_url_classes(void **state)`
+  - `test_navigator` (function, line 334) `static void test_navigator(void **state)`
+  - `main` (function, line 345) `int main(void)`
   - `CHECK` (macro, line 187) `#define CHECK(rows)`
 - Depends on: `include/dom.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_native.h`, `include/js_reflect.h`, `include/js_sandbox.h`, `include/url.h`
 
@@ -276,6 +276,19 @@ Previous: [KB_tests_p7.md](KB_tests_p7.md)
   - `main` (function, line 125) `int main(void)`
 - Depends on: `include/link_sheets.h`
 
+## tests/test_load_status.c
+- Doc: Suite for load_status (spec/load_status.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_never_goes_back` (function, line 11) `static void test_never_goes_back(void **s)`
+  - `test_each_navigation_starts_over` (function, line 27) `static void test_each_navigation_starts_over(void **s)`
+  - `test_end_fills_and_fades` (function, line 34) `static void test_end_fills_and_fades(void **s)`
+  - `test_unknown_or_false_totals` (function, line 49) `static void test_unknown_or_false_totals(void **s)`
+  - `test_text` (function, line 59) `static void test_text(void **s)`
+  - `main` (function, line 82) `int main(void)`
+- Depends on: `include/load_status.h`
+
 ## tests/test_local_store.c
 - Layer: testing
 - Language: c
@@ -432,10 +445,11 @@ Previous: [KB_tests_p7.md](KB_tests_p7.md)
   - `test_new_defaults` (function, line 11) `static void test_new_defaults(void **state)`
   - `test_null_fails_closed` (function, line 28) `static void test_null_fails_closed(void **state)`
   - `test_shared_reference` (function, line 39) `static void test_shared_reference(void **state)`
-  - `test_route` (function, line 52) `static void test_route(void **state)`
-  - `hammer` (function, line 75) `static void *hammer(void *arg)`
-  - `test_concurrent_refcount` (function, line 87) `static void test_concurrent_refcount(void **state)`
-  - `main` (function, line 98) `int main(void)`
+  - `test_progress` (function, line 52) `static void test_progress(void **state)`
+  - `test_route` (function, line 70) `static void test_route(void **state)`
+  - `hammer` (function, line 93) `static void *hammer(void *arg)`
+  - `test_concurrent_refcount` (function, line 105) `static void test_concurrent_refcount(void **state)`
+  - `main` (function, line 116) `int main(void)`
 - Depends on: `include/nav_token.h`
 
 ## tests/test_net_guard.c

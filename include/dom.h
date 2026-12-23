@@ -281,6 +281,7 @@ dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev);
  * functions keep piercing for the engine's own walks. */
 dom_node_id dom_tree_child_node(dom_index *idx, dom_node_id node, int last, int elements);
 dom_node_id dom_tree_sibling_node(dom_index *idx, dom_node_id node, int prev, int elements);
+uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);   /* how many of them */
 /* dom_text_content of the node's own tree: shadow content mirrored below a host is left out. */
 const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);
 

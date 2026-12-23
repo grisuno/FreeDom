@@ -27,9 +27,10 @@ flowchart LR
     n_include_page_view_h__PV_VALIGN_PX["page_view.PV_VALIGN_PX"]
     n_gui_bui_shared_h__box_forms_stacking_context["bui_shared.box_forms_stacking_context"]
     n_gui_bui_shared_h__box_transform_matrix["bui_shared.box_transform_matrix"]
+    n_gui_bui_shared_h__bui_group_begin["bui_shared.bui_group_begin"]
     n_gui_bui_shared_h__bui_paint_backdrop_blur["bui_shared.bui_paint_backdrop_blur"]
     n_gui_bui_shared_h__now_ms["bui_shared.now_ms"]
-    n_gui_bui_shared_h__bui_pop_group_composite["bui_shared.bui_pop_group_composite"]
+    n_gui_bui_shared_h__bui_group_end["bui_shared.bui_group_end"]
     n_gui_bui_shared_h__paint_replaced_frame["bui_shared.paint_replaced_frame"]
     n_gui_bui_replaced_c__repl_avail --> n_gui_bui_replaced_c__repl_edges_x
     n_gui_bui_replaced_c__paint_svg_box --> n_gui_bui_replaced_c__repl_edges_x
@@ -43,10 +44,10 @@ flowchart LR
     n_gui_bui_replaced_c__repl_ascent -.-> n_include_page_view_h__PV_VALIGN_PX
     n_gui_bui_replaced_c__repl_fx_begin -.-> n_gui_bui_shared_h__box_forms_stacking_context
     n_gui_bui_replaced_c__repl_fx_begin -.-> n_gui_bui_shared_h__box_transform_matrix
+    n_gui_bui_replaced_c__repl_fx_begin -.-> n_gui_bui_shared_h__bui_group_begin
     n_gui_bui_replaced_c__repl_fx_begin -.-> n_gui_bui_shared_h__bui_paint_backdrop_blur
     n_gui_bui_replaced_c__repl_fx_begin -.-> n_gui_bui_shared_h__now_ms
-    n_gui_bui_replaced_c__repl_fx_end -.-> n_gui_bui_shared_h__bui_pop_group_composite
-    n_gui_bui_replaced_c__repl_fx_end -.-> n_gui_bui_shared_h__now_ms
+    n_gui_bui_replaced_c__repl_fx_end -.-> n_gui_bui_shared_h__bui_group_end
     n_gui_bui_replaced_c__paint_svg_box -.-> n_gui_bui_shared_h__paint_replaced_frame
 ```
 
@@ -74,7 +75,7 @@ repl_edges replaced_edges(const rd_doc *doc, const rd_block *b, double cb_w)
 
 *Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px)
 
-*Called by:* [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row), [`place_inline_replaced`](gui.bui_flow.c.md#place_inline_replaced), [`_GNU_SOURCE`](gui.bui_frame.c.md#_gnu_source), [`row`](gui.bui_items.c.md#row), [`video_row_rect`](gui.bui_mse.c.md#video_row_rect), [`paint_content_row_ex`](gui.bui_paint.c.md#paint_content_row_ex), [`paint_svg_box`](#paint_svg_box)
+*Called by:* [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row), [`place_inline_replaced`](gui.bui_flow.c.md#place_inline_replaced), [`_GNU_SOURCE`](gui.bui_frame.c.md#_gnu_source), [`row`](gui.bui_items.c.md#row), [`flex_item_min_main`](gui.bui_minsize.c.md#flex_item_min_main), [`video_row_rect`](gui.bui_mse.c.md#video_row_rect), [`paint_content_row_ex`](gui.bui_paint.c.md#paint_content_row_ex), [`paint_svg_box`](#paint_svg_box)
 
 ---
 
@@ -231,7 +232,7 @@ Opens the group a replaced element composes in; repl_fx_end closes it.
 
 **Returns:** `int`
 
-*Calls:* [`box_forms_stacking_context`](gui.bui_shared.h.md#box_forms_stacking_context), [`box_transform_matrix`](gui.bui_shared.h.md#box_transform_matrix), [`bui_paint_backdrop_blur`](gui.bui_shared.h.md#bui_paint_backdrop_blur), [`now_ms`](gui.bui_shared.h.md#now_ms)
+*Calls:* [`box_forms_stacking_context`](gui.bui_shared.h.md#box_forms_stacking_context), [`box_transform_matrix`](gui.bui_shared.h.md#box_transform_matrix), [`bui_group_begin`](gui.bui_shared.h.md#bui_group_begin), [`bui_paint_backdrop_blur`](gui.bui_shared.h.md#bui_paint_backdrop_blur), [`now_ms`](gui.bui_shared.h.md#now_ms)
 
 *Called by:* [`paint_svg_box`](#paint_svg_box)
 
@@ -255,7 +256,7 @@ void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx)
 | `w` | `browser_window *` |  |  |
 | `fx` | `repl_fx *` |  |  |
 
-*Calls:* [`bui_pop_group_composite`](gui.bui_shared.h.md#bui_pop_group_composite), [`now_ms`](gui.bui_shared.h.md#now_ms)
+*Calls:* [`bui_group_end`](gui.bui_shared.h.md#bui_group_end)
 
 *Called by:* [`paint_svg_box`](#paint_svg_box)
 

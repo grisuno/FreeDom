@@ -64,3 +64,12 @@ campo de usuario caía en el botón «Continue with Phone Number».
 - **Geometría (`getBoundingClientRect`, `spec/js_geom.md`):** cada rect que añade una caja
   posicionada transformada (la caja y su contenido) se lleva por la misma matriz (CSSOM View 6.1).
   La página dirige su propio hit-testing con esos números.
+
+## Una imagen tapada no recibe la pulsación (tanda 157)
+
+- **Dado** una `<img>` de fondo y una caja pintada por encima (otra capa, o una caja con fondo dentro de la
+  sub-maquetación de una caja posicionada), **cuando** se pulsa sobre la segunda, **entonces** la imagen no es
+  el destino: lo es lo que está encima (`surface_at`, `sublayout_occludes`, `guard_picture` en `gui/bui_hit.c`).
+- Una caja con `pointer-events:none` no tapa ni recibe.
+- Causa medida: en login.live.com y discord.com/login el campo no tomaba el foco porque lo ganaba el fondo.
+- Ejemplo: `examples/login-card.html`.

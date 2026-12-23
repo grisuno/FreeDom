@@ -842,6 +842,9 @@ static void test_box_hidden_ancestor(void **state) {
     assert_int_equal(bt_box_hidden(boxes, 3, 2), 1);
     assert_int_equal(bt_box_hidden(boxes, 3, 1), 1);
     assert_int_equal(bt_box_hidden(boxes, 3, 0), 1);
+    /* The nearest declaration decides: `visible` shows inside a hidden ancestor. */
+    boxes[1].visibility = CSS_VIS_VISIBLE;
+    assert_int_equal(bt_box_hidden(boxes, 3, 2), 0);
 }
 
 static void test_box_hidden_fail_closed(void **state) {
@@ -1385,6 +1388,25 @@ static void test_defer_relative_after_abs(void **state) {
     assert_int_equal(root[3], 2);   /* the descendant rides with its root */
 }
 
+/* A box shown through its opacity groups its whole subtree: a root always, and nothing inside leaves it. */
+static void test_defer_faded(void **state) {
+    (void)state;
+    pv_box_def bx[4] = { dbox(-1, 0, PV_LEN_UNSET), dbox(0, 0, PV_LEN_UNSET), dbox(1, BT_POS_RELATIVE, 3),
+                         dbox(-1, 0, PV_LEN_UNSET) };
+    for (int i = 0; i < 4; ++i) bx[i].opacity = -1;
+    bt_positioned pos[1] = { { .box_index = 3, .z_index = 0 } };
+    char in_flow[4] = { 1, 1, 1, 0 };
+    int root[4];
+    assert_int_equal(bt_defer_roots(bx, 4, pos, 1, in_flow, root, NULL), 0);
+    bx[0].opacity = 50;
+    assert_int_equal(bt_defer_roots(bx, 4, pos, 1, in_flow, root, NULL), 1);
+    assert_true(root[0] == 0 && root[1] == 0 && root[2] == 0 && root[3] == -1);
+    bx[0].opacity = 100;
+    assert_int_equal(bt_defer_roots(bx, 4, pos, 1, in_flow, root, NULL), 0);
+    bx[0].opacity = -1; bx[2].opacity = 50;   /* a leaf composes itself */
+    assert_int_equal(bt_defer_roots(bx, 4, pos, 1, in_flow, root, NULL), 0);
+}
+
 /* What comes after a sticky box scrolls under it, so its turn is the positioned layer's. */
 static void test_defer_sticky_alone(void **state) {
     (void)state;
@@ -1600,6 +1622,7 @@ int main(void) {
         cmocka_unit_test(test_oof_avail_stretch_and_shrink),
         cmocka_unit_test(test_defer_relative_after_abs),
         cmocka_unit_test(test_defer_sticky_alone),
+        cmocka_unit_test(test_defer_faded),
         cmocka_unit_test(test_defer_relative_before_abs_is_not_deferred),
         cmocka_unit_test(test_defer_respects_z_order),
         cmocka_unit_test(test_defer_outermost_root_and_negative_z),

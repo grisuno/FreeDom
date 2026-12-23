@@ -70,7 +70,7 @@ NULL on OOM. Caller frees.
 |---|---|---|---|
 | `s` |  |  |  |
 
-> **Inherited:** Documentation from [`strip_comments`](#strip_comments) (src/css_internal.h:483).
+> **Inherited:** Documentation from [`strip_comments`](#strip_comments) (src/css_internal.h:482).
 
 ---
 

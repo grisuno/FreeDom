@@ -1,12 +1,12 @@
 # `src/ext_host.c`
 
-> Source: [src/ext_host.c:1](../../src/ext_host.c#L1) | language `c` | coverage 62.5% | [API index](../index.md)
+> Source: [src/ext_host.c:1](../../src/ext_host.c#L1) | language `c` | coverage 61.1% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`xh_msg`](#xh_msg), [`xh_host`](#xh_host), [`xh_wait`](#xh_wait), [`xh_group`](#xh_group)
 - **Type Aliases:** [`id`](#id)
-- **Functions:** [`xh_group_start`](#xh_group_start), [`xh_group_fd`](#xh_group_fd), [`xh_group_has`](#xh_group_has), [`xh_group_post`](#xh_group_post), [`xh_web_request`](#xh_web_request), [`xh_gate_set`](#xh_gate_set), [`xh_gate_request`](#xh_gate_request), [`xh_group_take`](#xh_group_take), [`xh_group_free`](#xh_group_free)
+- **Functions:** [`xh_group_start`](#xh_group_start), [`xh_group_fd`](#xh_group_fd), [`xh_group_has`](#xh_group_has), [`xh_group_post`](#xh_group_post), [`xh_filter_body`](#xh_filter_body), [`xh_web_request`](#xh_web_request), [`xh_gate_set`](#xh_gate_set), [`xh_gate_request`](#xh_gate_request), [`xh_gate_filter`](#xh_gate_filter), [`xh_group_take`](#xh_group_take), [`xh_group_free`](#xh_group_free)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Type Diagram
@@ -36,6 +36,8 @@ flowchart LR
     n_src_ext_host_c__xh_group_free(["xh_group_free"])
     n_src_ext_host_c__xh_gate_request(["xh_gate_request"])
     n_src_ext_host_c__xh_web_request(["xh_web_request"])
+    n_src_ext_host_c__xh_gate_filter(["xh_gate_filter"])
+    n_src_ext_host_c__xh_filter_body(["xh_filter_body"])
     n_include_chrome_layout_h__close["chrome_layout.close"]
     n_include_webext_store_h__wxs_bg_doc["webext_store.wxs_bg_doc"]
     n_include_webext_store_h__wxs_bg_path["webext_store.wxs_bg_path"]
@@ -44,9 +46,11 @@ flowchart LR
     n_include_webext_store_h__wxs_manifest_json["webext_store.wxs_manifest_json"]
     n_src_webext_store_c__wxs_bg_bundle["webext_store.wxs_bg_bundle"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_web_request_c__wr_filter_take["web_request.wr_filter_take"]
     n_src_ext_host_c__xh_group_take(["xh_group_take"])
     n_src_ext_host_c__xh_group_start --> n_src_ext_host_c__xh_group_free
     n_src_ext_host_c__xh_gate_request --> n_src_ext_host_c__xh_web_request
+    n_src_ext_host_c__xh_gate_filter --> n_src_ext_host_c__xh_filter_body
     n_src_ext_host_c__xh_group_start -.-> n_include_chrome_layout_h__close
     n_src_ext_host_c__xh_group_start -.-> n_include_webext_store_h__wxs_bg_doc
     n_src_ext_host_c__xh_group_start -.-> n_include_webext_store_h__wxs_bg_path
@@ -55,6 +59,7 @@ flowchart LR
     n_src_ext_host_c__xh_group_start -.-> n_include_webext_store_h__wxs_manifest_json
     n_src_ext_host_c__xh_group_start -.-> n_src_webext_store_c__wxs_bg_bundle
     n_src_ext_host_c__xh_web_request -.-> n_src_wamr_glue_c__memcpy
+    n_src_ext_host_c__xh_web_request -.-> n_src_web_request_c__wr_filter_take
     n_src_ext_host_c__xh_group_take -.-> n_src_wamr_glue_c__memcpy
     n_src_ext_host_c__xh_group_free -.-> n_include_chrome_layout_h__close
 ```
@@ -65,7 +70,7 @@ flowchart LR
 
 ### `xh_msg`
 
-`struct` | [src/ext_host.c:27](../../src/ext_host.c#L27)
+`struct` | [src/ext_host.c:29](../../src/ext_host.c#L29)
 
 ```c
 typedef struct xh_msg { char *data; size_t len; } xh_msg;
@@ -77,7 +82,7 @@ typedef struct xh_msg { char *data; size_t len; } xh_msg;
 
 ### `xh_host`
 
-`struct` | [src/ext_host.c:29](../../src/ext_host.c#L29)
+`struct` | [src/ext_host.c:31](../../src/ext_host.c#L31)
 
 ```c
 typedef struct xh_host
@@ -89,7 +94,7 @@ typedef struct xh_host
 
 ### `xh_wait`
 
-`struct` | [src/ext_host.c:50](../../src/ext_host.c#L50)
+`struct` | [src/ext_host.c:52](../../src/ext_host.c#L52)
 
 ```c
 typedef struct xh_wait
@@ -103,7 +108,7 @@ A network thread waiting for one answer; lives on its stack, linked under g->mu.
 
 ### `xh_group`
 
-`struct` | [src/ext_host.c:63](../../src/ext_host.c#L63)
+`struct` | [src/ext_host.c:68](../../src/ext_host.c#L68)
 
 ```c
 struct xh_group
@@ -117,7 +122,7 @@ struct xh_group
 
 ### `id`
 
-`type_alias` | [src/ext_host.c:50](../../src/ext_host.c#L50)
+`type_alias` | [src/ext_host.c:52](../../src/ext_host.c#L52)
 
 ```c
 typedef struct xh_wait { uint64_t id;
@@ -133,7 +138,7 @@ A network thread waiting for one answer; lives on its stack, linked under g->mu.
 
 ### `xh_group_start`
 
-`function` | [src/ext_host.c:306](../../src/ext_host.c#L306)
+`function` | [src/ext_host.c:343](../../src/ext_host.c#L343)
 
 ```c
 xh_group *xh_group_start(const wxs_store *s, const xh_net *net, int verbose)
@@ -153,7 +158,7 @@ The store and what net points to must outlive the group; net == NULL: background
 
 **Returns:** `xh_group *`
 
-> **Inherited:** Documentation from [`xh_group_start`](#xh_group_start) (include/ext_host.h:45).
+> **Inherited:** Documentation from [`xh_group_start`](#xh_group_start) (include/ext_host.h:47).
 
 *Calls:* [`close`](include.chrome_layout.h.md#close), [`wxs_bg_doc`](include.webext_store.h.md#wxs_bg_doc), [`wxs_bg_path`](include.webext_store.h.md#wxs_bg_path), [`wxs_count`](include.webext_store.h.md#wxs_count), [`wxs_ext_id`](include.webext_store.h.md#wxs_ext_id), [`wxs_manifest_json`](include.webext_store.h.md#wxs_manifest_json), [`xh_group_free`](#xh_group_free), [`wxs_bg_bundle`](src.webext_store.c.md#wxs_bg_bundle)
 
@@ -163,7 +168,7 @@ The store and what net points to must outlive the group; net == NULL: background
 
 ### `xh_group_fd`
 
-`function` | [src/ext_host.c:358](../../src/ext_host.c#L358)
+`function` | [src/ext_host.c:395](../../src/ext_host.c#L395)
 
 ```c
 int xh_group_fd(const xh_group *g)
@@ -179,7 +184,7 @@ Readable while messages wait (eventfd), or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xh_group_fd`](#xh_group_fd) (include/ext_host.h:48).
+> **Inherited:** Documentation from [`xh_group_fd`](#xh_group_fd) (include/ext_host.h:50).
 
 ---
 
@@ -187,7 +192,7 @@ Readable while messages wait (eventfd), or -1.
 
 ### `xh_group_has`
 
-`function` | [src/ext_host.c:366](../../src/ext_host.c#L366)
+`function` | [src/ext_host.c:403](../../src/ext_host.c#L403)
 
 ```c
 int xh_group_has(const xh_group *g, uint16_t ext)
@@ -204,7 +209,7 @@ int xh_group_has(const xh_group *g, uint16_t ext)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xh_group_has`](#xh_group_has) (include/ext_host.h:51).
+> **Inherited:** Documentation from [`xh_group_has`](#xh_group_has) (include/ext_host.h:53).
 
 ---
 
@@ -212,7 +217,7 @@ int xh_group_has(const xh_group *g, uint16_t ext)
 
 ### `xh_group_post`
 
-`function` | [src/ext_host.c:386](../../src/ext_host.c#L386)
+`function` | [src/ext_host.c:423](../../src/ext_host.c#L423)
 
 ```c
 int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len)
@@ -233,7 +238,40 @@ Queues one wire message for extension ext's background.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xh_group_post`](#xh_group_post) (include/ext_host.h:55).
+> **Inherited:** Documentation from [`xh_group_post`](#xh_group_post) (include/ext_host.h:57).
+
+---
+
+<a id="xh_filter_body"></a>
+
+### `xh_filter_body`
+
+`function` | [src/ext_host.c:503](../../src/ext_host.c#L503)
+
+```c
+int xh_filter_body(xh_group *g, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len)
+```
+
+filterResponseData: hands the body of answered request r to every background that asked for it, in install order, and leaves in its place what they wrote (*body malloc'd, NUL-terminated).
+
+Waits like xh_web_request. 0, or -1 with *ext set: the request must fail.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `g` | `xh_group *` |  |  |
+| `r` | `wr_request *` |  |  |
+| `wait_ms` | `unsigned` |  |  |
+| `ext` | `uint16_t *` |  |  |
+| `body` | `uint8_t **` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`xh_filter_body`](#xh_filter_body) (include/ext_host.h:72).
+
+*Called by:* [`xh_gate_filter`](#xh_gate_filter)
 
 ---
 
@@ -241,7 +279,7 @@ Queues one wire message for extension ext's background.
 
 ### `xh_web_request`
 
-`function` | [src/ext_host.c:431](../../src/ext_host.c#L431)
+`function` | [src/ext_host.c:515](../../src/ext_host.c#L515)
 
 ```c
 wr_verdict xh_web_request(xh_group *g, wr_event ev, wr_request *r, unsigned wait_ms, uint16_t *ext, char *url, size_t cap)
@@ -261,7 +299,7 @@ wr_verdict xh_web_request(xh_group *g, wr_event ev, wr_request *r, unsigned wait
 
 **Returns:** `wr_verdict`
 
-*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy), [`wr_filter_take`](src.web_request.c.md#wr_filter_take)
 
 *Called by:* [`xh_gate_request`](#xh_gate_request)
 
@@ -271,7 +309,7 @@ wr_verdict xh_web_request(xh_group *g, wr_event ev, wr_request *r, unsigned wait
 
 ### `xh_gate_set`
 
-`function` | [src/ext_host.c:459](../../src/ext_host.c#L459)
+`function` | [src/ext_host.c:544](../../src/ext_host.c#L544)
 
 ```c
 void xh_gate_set(xh_gate *t, xh_group *g)
@@ -286,7 +324,7 @@ define XH_GATE_INIT { PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, NULL,
 | `t` | `xh_gate *` |  |  |
 | `g` | `xh_group *` |  |  |
 
-> **Inherited:** Documentation from [`xh_gate_set`](#xh_gate_set) (include/ext_host.h:78).
+> **Inherited:** Documentation from [`xh_gate_set`](#xh_gate_set) (include/ext_host.h:85).
 
 ---
 
@@ -294,7 +332,7 @@ define XH_GATE_INIT { PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, NULL,
 
 ### `xh_gate_request`
 
-`function` | [src/ext_host.c:475](../../src/ext_host.c#L475)
+`function` | [src/ext_host.c:575](../../src/ext_host.c#L575)
 
 ```c
 wr_verdict xh_gate_request(xh_gate *t, wr_event ev, wr_request *r, unsigned wait_ms, uint16_t *ext, char *url, size_t cap)
@@ -320,11 +358,38 @@ wr_verdict xh_gate_request(xh_gate *t, wr_event ev, wr_request *r, unsigned wait
 
 ---
 
+<a id="xh_gate_filter"></a>
+
+### `xh_gate_filter`
+
+`function` | [src/ext_host.c:586](../../src/ext_host.c#L586)
+
+```c
+int xh_gate_filter(xh_gate *t, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `xh_gate *` |  |  |
+| `r` | `wr_request *` |  |  |
+| `wait_ms` | `unsigned` |  |  |
+| `ext` | `uint16_t *` |  |  |
+| `body` | `uint8_t **` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`xh_filter_body`](#xh_filter_body)
+
+---
+
 <a id="xh_group_take"></a>
 
 ### `xh_group_take`
 
-`function` | [src/ext_host.c:489](../../src/ext_host.c#L489)
+`function` | [src/ext_host.c:594](../../src/ext_host.c#L594)
 
 ```c
 size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)
@@ -344,7 +409,7 @@ Clears the fd.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`xh_group_take`](#xh_group_take) (include/ext_host.h:58).
+> **Inherited:** Documentation from [`xh_group_take`](#xh_group_take) (include/ext_host.h:60).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -354,7 +419,7 @@ Clears the fd.
 
 ### `xh_group_free`
 
-`function` | [src/ext_host.c:504](../../src/ext_host.c#L504)
+`function` | [src/ext_host.c:609](../../src/ext_host.c#L609)
 
 ```c
 void xh_group_free(xh_group *g)
@@ -370,7 +435,7 @@ Idempotent on NULL.
 |---|---|---|---|
 | `g` | `xh_group *` |  |  |
 
-> **Inherited:** Documentation from [`xh_group_free`](#xh_group_free) (include/ext_host.h:83).
+> **Inherited:** Documentation from [`xh_group_free`](#xh_group_free) (include/ext_host.h:92).
 
 *Calls:* [`close`](include.chrome_layout.h.md#close)
 

@@ -121,7 +121,7 @@ int cv_bg_alpha_of(const char *v)
 
 ### `cv_interp_bg`
 
-`function` | [src/css_values.c:374](../../src/css_values.c#L374)
+`function` | [src/css_values.c:387](../../src/css_values.c#L387)
 
 ```c
 int cv_interp_bg(const char *v)
@@ -143,7 +143,7 @@ int cv_interp_bg(const char *v)
 
 ### `cv_parse_color_t7`
 
-`function` | [src/css_values.c:419](../../src/css_values.c#L419)
+`function` | [src/css_values.c:432](../../src/css_values.c#L432)
 
 ```c
 int cv_parse_color_t7(const char *v)
@@ -173,7 +173,7 @@ Sentinels (-1 invalid, CC_COLOR_CURRENT, CC_COLOR_TRANSPARENT) pass through unch
 
 ### `cv_text_color`
 
-`function` | [src/css_values.c:436](../../src/css_values.c#L436)
+`function` | [src/css_values.c:449](../../src/css_values.c#L449)
 
 ```c
 int cv_text_color(const char *v)
@@ -195,7 +195,7 @@ int cv_text_color(const char *v)
 
 ### `cv_filter_scale`
 
-`function` | [src/css_values.c:445](../../src/css_values.c#L445)
+`function` | [src/css_values.c:458](../../src/css_values.c#L458)
 
 ```c
 double cv_filter_scale(int pct)

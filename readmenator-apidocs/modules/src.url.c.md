@@ -1,11 +1,11 @@
 # `src/url.c`
 
-> Source: [src/url.c:1](../../src/url.c#L1) | language `c` | coverage 22.2% | [API index](../index.md)
+> Source: [src/url.c:1](../../src/url.c#L1) | language `c` | coverage 21.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`se_row`](#se_row)
-- **Functions:** [`url_has_scheme`](#url_has_scheme), [`url_is_https`](#url_is_https), [`url_validate_https`](#url_validate_https), [`url_authority_len`](#url_authority_len), [`url_remove_dot_segments`](#url_remove_dot_segments), [`url_resolve_https`](#url_resolve_https), [`assumed`](#assumed), [`url_search_endpoint`](#url_search_endpoint), [`url_search_engine_name`](#url_search_engine_name), [`url_search_engine_host`](#url_search_engine_host), [`url_omnibox`](#url_omnibox), [`url_search_url`](#url_search_url), [`url_omnibox_engine`](#url_omnibox_engine), [`url_search_rewrite`](#url_search_rewrite), [`url_extract_userinfo`](#url_extract_userinfo), [`url_is_file`](#url_is_file), [`url_file_path`](#url_file_path), [`url_resolve_file`](#url_resolve_file), [`url_split`](#url_split), [`url_history_target`](#url_history_target), [`url_split_location`](#url_split_location), [`url_is_extension`](#url_is_extension), [`url_resolve_extension`](#url_resolve_extension), [`url_resolve_page`](#url_resolve_page)
+- **Functions:** [`url_has_scheme`](#url_has_scheme), [`url_is_https`](#url_is_https), [`url_validate_https`](#url_validate_https), [`url_authority_len`](#url_authority_len), [`url_remove_dot_segments`](#url_remove_dot_segments), [`url_resolve_https`](#url_resolve_https), [`assumed`](#assumed), [`url_search_endpoint`](#url_search_endpoint), [`url_search_engine_name`](#url_search_engine_name), [`url_search_engine_host`](#url_search_engine_host), [`url_omnibox`](#url_omnibox), [`url_search_url`](#url_search_url), [`url_omnibox_engine`](#url_omnibox_engine), [`url_search_rewrite`](#url_search_rewrite), [`url_extract_userinfo`](#url_extract_userinfo), [`url_is_file`](#url_is_file), [`url_file_path`](#url_file_path), [`url_resolve_file`](#url_resolve_file), [`url_split`](#url_split), [`url_history_target`](#url_history_target), [`url_is_extension`](#url_is_extension), [`url_split_location`](#url_split_location), [`url_resolve_extension`](#url_resolve_extension), [`url_resolve_page`](#url_resolve_page), [`url_document`](#url_document)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -53,9 +53,9 @@ flowchart LR
     n_src_url_c__url_history_target --> n_src_url_c__url_resolve_https
     n_src_url_c__url_history_target --> n_src_url_c__url_split
     n_src_url_c__url_history_target --> n_src_url_c__url_validate_https
+    n_src_url_c__url_split_location --> n_src_url_c__url_is_extension
     n_src_url_c__url_split_location --> n_src_url_c__url_split
     n_src_url_c__url_resolve_extension --> n_src_url_c__url_has_scheme
-    n_src_url_c__url_resolve_extension --> n_src_url_c__url_is_extension
 ```
 
 ## Structs
@@ -447,7 +447,7 @@ url_status url_extract_userinfo(const char *url, char *out, size_t outsz, char *
 
 **Returns:** `url_status`
 
-*Calls:* [`host`](include.js_dom.h.md#host), [`url_is_https`](#url_is_https), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`url_is_https`](#url_is_https), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`arrives`](gui.bui_tabs.c.md#arrives)
 
@@ -582,36 +582,11 @@ url_status url_history_target(const char *base, const char *ref, char *out, size
 
 ---
 
-<a id="url_split_location"></a>
-
-### `url_split_location`
-
-`function` | [src/url.c:717](../../src/url.c#L717)
-
-```c
-url_status url_split_location(const char *url, url_parts *out)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `url` | `char *` |  |  |
-| `out` | `url_parts *` |  |  |
-
-**Returns:** `url_status`
-
-*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`url_split`](#url_split)
-
-*Called by:* [`jl_m_hist_target`](src.js_location.c.md#jl_m_hist_target), [`child_load`](src.tab_child.c.md#child_load)
-
----
-
 <a id="url_is_extension"></a>
 
 ### `url_is_extension`
 
-`function` | [src/url.c:747](../../src/url.c#L747)
+`function` | [src/url.c:719](../../src/url.c#L719)
 
 ```c
 int url_is_extension(const char *s)
@@ -629,11 +604,36 @@ moz-extension://<id>/path (spec/ext_background.md): an extension page's own pack
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`url_is_extension`](#url_is_extension) (include/url.h:205).
+> **Inherited:** Documentation from [`url_is_extension`](#url_is_extension) (include/url.h:206).
 
 *Calls:* [`strncmp`](src.css_color.c.md#strncmp)
 
-*Called by:* [`url_history_target`](#url_history_target), [`url_resolve_extension`](#url_resolve_extension), [`url_resolve_page`](#url_resolve_page)
+*Called by:* [`url_history_target`](#url_history_target), [`url_resolve_extension`](#url_resolve_extension), [`url_resolve_page`](#url_resolve_page), [`url_split_location`](#url_split_location)
+
+---
+
+<a id="url_split_location"></a>
+
+### `url_split_location`
+
+`function` | [src/url.c:736](../../src/url.c#L736)
+
+```c
+url_status url_split_location(const char *url, url_parts *out)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `url` | `char *` |  |  |
+| `out` | `url_parts *` |  |  |
+
+**Returns:** `url_status`
+
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`url_is_extension`](#url_is_extension), [`url_split`](#url_split)
+
+*Called by:* [`jl_m_hist_target`](src.js_location.c.md#jl_m_hist_target), [`child_load`](src.tab_child.c.md#child_load)
 
 ---
 
@@ -641,7 +641,7 @@ moz-extension://<id>/path (spec/ext_background.md): an extension page's own pack
 
 ### `url_resolve_extension`
 
-`function` | [src/url.c:754](../../src/url.c#L754)
+`function` | [src/url.c:767](../../src/url.c#L767)
 
 ```c
 url_status url_resolve_extension(const char *base, const char *ref, char *out, size_t outsz)
@@ -668,7 +668,7 @@ url_status url_resolve_extension(const char *base, const char *ref, char *out, s
 
 ### `url_resolve_page`
 
-`function` | [src/url.c:795](../../src/url.c#L795)
+`function` | [src/url.c:808](../../src/url.c#L808)
 
 ```c
 url_status url_resolve_page(const char *base, const char *ref, char *out, size_t outsz)
@@ -688,6 +688,33 @@ url_status url_resolve_page(const char *base, const char *ref, char *out, size_t
 *Calls:* [`url_is_extension`](#url_is_extension), [`url_resolve_extension`](#url_resolve_extension), [`url_resolve_https`](#url_resolve_https), [`url_validate_https`](#url_validate_https)
 
 *Called by:* [`rd_build`](src.render_doc.c.md#rd_build)
+
+---
+
+<a id="url_document"></a>
+
+### `url_document`
+
+`function` | [src/url.c:815](../../src/url.c#L815)
+
+```c
+int url_document(const char *requested, const char *final_url, char *out, size_t cap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `requested` | `char *` |  |  |
+| `final_url` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`sf_document_url`](src.secure_fetch.c.md#sf_document_url)
 
 ---
 

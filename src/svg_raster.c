@@ -97,7 +97,7 @@ img_status sr_rasterize(const uint8_t *bytes, size_t len, img_pixels *out) {
     if (!sr_sniff(bytes, len)) return IMG_ERR_FORMAT;
     if (len > SV_MAX_INPUT) return IMG_ERR_DIMENSIONS;
 
-    sv_image *img = (sv_image *)calloc(1, sizeof *img);
+    sv_image *img = (sv_image *)malloc(sizeof *img);
     if (img == NULL) return IMG_ERR_OOM;
     if (sv_parse((const char *)bytes, len, img) != SV_OK) { free(img); return IMG_ERR_DECODE; }
 

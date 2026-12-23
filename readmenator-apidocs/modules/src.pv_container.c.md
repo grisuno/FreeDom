@@ -522,7 +522,7 @@ NULL-safe.
 |---|---|---|---|
 | `e` | `pv_text_ext *` |  |  |
 
-> **Inherited:** Documentation from [`pv_text_ext_reset`](#pv_text_ext_reset) (include/page_view.h:1272).
+> **Inherited:** Documentation from [`pv_text_ext_reset`](#pv_text_ext_reset) (include/page_view.h:1286).
 
 ---
 
@@ -846,7 +846,7 @@ Nonzero iff `node` registered a box (which then paints the node's own background
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`box_reg_has`](#box_reg_has) (src/page_view_internal.h:621).
+> **Inherited:** Documentation from [`box_reg_has`](#box_reg_has) (src/page_view_internal.h:636).
 
 ---
 
@@ -921,7 +921,7 @@ Padding unset -> 0 (geometry default); the rest keep the css module's sentinels 
 
 ### `glyphs`
 
-`function` | [src/pv_container.c:1075](../../src/pv_container.c#L1075)
+`function` | [src/pv_container.c:1076](../../src/pv_container.c#L1076)
 
 ```c
 * glyphs (the runs carry it as their fill source);
@@ -941,7 +941,7 @@ Padding unset -> 0 (geometry default); the rest keep the css module's sentinels 
 
 ### `box_reg_id`
 
-`function` | [src/pv_container.c:1173](../../src/pv_container.c#L1173)
+`function` | [src/pv_container.c:1174](../../src/pv_container.c#L1174)
 
 ```c
 int box_reg_id(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs, double font_px)
@@ -968,7 +968,7 @@ Registers (or finds) the box for `node`. font_px is the element's COMPUTED font-
 
 ### `pseudo_box_reg`
 
-`function` | [src/pv_container.c:1220](../../src/pv_container.c#L1220)
+`function` | [src/pv_container.c:1221](../../src/pv_container.c#L1221)
 
 ```c
 int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which, const css_style *ps, int parent, double font_px)
@@ -997,7 +997,7 @@ int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which, const css
 
 ### `pseudo_inline_reg`
 
-`function` | [src/pv_container.c:1240](../../src/pv_container.c#L1240)
+`function` | [src/pv_container.c:1241](../../src/pv_container.c#L1241)
 
 ```c
 int pseudo_inline_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which, const css_style *ps, int parent, double font_px)
@@ -1020,7 +1020,7 @@ Returns its id or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pseudo_inline_reg`](#pseudo_inline_reg) (src/page_view_internal.h:628).
+> **Inherited:** Documentation from [`pseudo_inline_reg`](#pseudo_inline_reg) (src/page_view_internal.h:643).
 
 *Calls:* [`pseudo_box_reg`](#pseudo_box_reg)
 
@@ -1030,7 +1030,7 @@ Returns its id or -1.
 
 ### `pseudo_generates_box`
 
-`function` | [src/pv_container.c:1251](../../src/pv_container.c#L1251)
+`function` | [src/pv_container.c:1252](../../src/pv_container.c#L1252)
 
 ```c
 int pseudo_generates_box(const css_style *ps)
@@ -1054,7 +1054,7 @@ True iff a generated box paints or sizes something of its own: the same gate as 
 
 ### `pv_link_table`
 
-`function` | [src/pv_container.c:1264](../../src/pv_container.c#L1264)
+`function` | [src/pv_container.c:1277](../../src/pv_container.c#L1277)
 
 ```c
 void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, const pv_node_map *ids)
@@ -1071,7 +1071,7 @@ Fills v->links with the pictures and the boxes that live inside an <a href> unde
 | `boxes` | `pv_box_reg *` |  |  |
 | `ids` | `pv_node_map *` |  |  |
 
-> **Inherited:** Documentation from [`pv_link_table`](#pv_link_table) (src/page_view_internal.h:583).
+> **Inherited:** Documentation from [`pv_link_table`](#pv_link_table) (src/page_view_internal.h:582).
 
 *Calls:* [`pv_ptrmap_free`](src.page_view_internal.h.md#pv_ptrmap_free), [`pv_ptrmap_get`](src.page_view_internal.h.md#pv_ptrmap_get), [`pv_ptrmap_put`](src.page_view_internal.h.md#pv_ptrmap_put), [`node_next`](#node_next), [`pv_links_href`](src.pv_links.c.md#pv_links_href)
 
@@ -1081,7 +1081,7 @@ Fills v->links with the pictures and the boxes that live inside an <a href> unde
 
 ### `pv_lift_style`
 
-`function` | [src/pv_container.c:1288](../../src/pv_container.c#L1288)
+`function` | [src/pv_container.c:1305](../../src/pv_container.c#L1305)
 
 ```c
 char *pv_lift_style(void *refs, const char *style, size_t len, size_t *outlen)
@@ -1100,7 +1100,7 @@ cch_style_fn over a dr_table: the long data: images of a style="" (spec/data_ref
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`pv_lift_style`](#pv_lift_style) (src/page_view_internal.h:835).
+> **Inherited:** Documentation from [`pv_lift_style`](#pv_lift_style) (src/page_view_internal.h:852).
 
 ---
 
@@ -1108,7 +1108,7 @@ cch_style_fn over a dr_table: the long data: images of a style="" (spec/data_ref
 
 ### `pv_keep_data`
 
-`function` | [src/pv_container.c:1292](../../src/pv_container.c#L1292)
+`function` | [src/pv_container.c:1309](../../src/pv_container.c#L1309)
 
 ```c
 void pv_keep_data(pv_view *v, const dr_table *refs, const pv_box_def *d)
@@ -1124,7 +1124,7 @@ The view takes from refs what the images of box d name.
 | `refs` | `dr_table *` |  |  |
 | `d` | `pv_box_def *` |  |  |
 
-> **Inherited:** Documentation from [`pv_keep_data`](#pv_keep_data) (src/page_view_internal.h:837).
+> **Inherited:** Documentation from [`pv_keep_data`](#pv_keep_data) (src/page_view_internal.h:854).
 
 ---
 

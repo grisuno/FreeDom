@@ -101,6 +101,7 @@ void child_pointer_state(child_state *cs, const char *events, dom_node_id node, 
 }
 
 void child_reset_page(child_state *cs) {
+    child_cookie_forget(cs);
     memset(&cs->state_drawn, 0, sizeof cs->state_drawn);
     cs->hover_left = 0;
     pv_computed_free(cs->computed);
@@ -297,8 +298,30 @@ static int child_write_subreq(child_state *cs, uint8_t tag, const char *method, 
     return 0;
 }
 
+void child_cookie_forget(child_state *cs) { free(cs->cookie); cs->cookie = NULL; }
+
+/* jck_fn: one answer serves until something may change the jar (a write, a response, the next
+ * operation); outside the network window the last one is all there is. */
+const char *child_cookie(void *vctx, const char *set) {
+    child_state *cs = (child_state *)vctx;
+    if (cs == NULL || !cs->net_active || (set == NULL && cs->cookie != NULL)) return cs != NULL ? cs->cookie : NULL;
+    uint8_t tag = TAG_COOKIE, has = set != NULL;
+    size_t n = set != NULL ? strlen(set) : 0, rl = 0;
+    if (n > CK_MAX_LINE) return cs->cookie;
+    child_cookie_forget(cs);
+    if (tab_write_full(cs->wfd, &tag, 1) != 0 || tab_write_full(cs->wfd, &has, 1) != 0
+        || tab_write_full(cs->wfd, &n, sizeof n) != 0 || (n != 0 && tab_write_full(cs->wfd, set, n) != 0)
+        || tab_read_full(cs->rfd, &rl, sizeof rl) != 0 || rl > TAB_MAX_COOKIES) return NULL;
+    char *s = (char *)malloc(rl + 1);
+    if (s == NULL || (rl != 0 && tab_read_full(cs->rfd, s, rl) != 0)) { free(s); return NULL; }
+    s[rl] = '\0';
+    cs->cookie = s;
+    return s;
+}
+
 /* Reads one reply [status][body][ctype][headers][ms] (the format tab_write_reply produces). */
 static int child_read_reply(child_state *cs, net_reply *out) {
+    child_cookie_forget(cs);        /* the response may have set some */
     memset(out, 0, sizeof *out);
     size_t rlen = 0, clen = 0, xlen = 0;
     if (tab_read_full(cs->rfd, &out->status, sizeof out->status) != 0
@@ -656,7 +679,7 @@ static int write_field(int fd, const char *s) {
 }
 
 static int write_links(int wfd, const pv_links *l) {
-    uint32_t h[2] = { (uint32_t)l->nhref, (uint32_t)l->n };
+    uint32_t h[3] = { (uint32_t)l->nhref, (uint32_t)l->n, (uint32_t)l->nblank };
     if (tab_write_full(wfd, h, sizeof h) != 0) return -1;
     for (size_t i = 0; i < l->nhref; ++i)
         if (write_field(wfd, l->href[i]) != 0) return -1;
@@ -664,6 +687,8 @@ static int write_links(int wfd, const pv_links *l) {
         int32_t e[2] = { (int32_t)l->entry[i].node, l->entry[i].href };
         if (tab_write_full(wfd, e, sizeof e) != 0) return -1;
     }
+    for (size_t i = 0; i < l->nblank; ++i)
+        if (tab_write_full(wfd, &l->blank[i], sizeof l->blank[i]) != 0) return -1;
     return 0;
 }
 
@@ -808,6 +833,9 @@ static int write_view_raw(int wfd, const pv_view *v) {
             (int32_t)r->ctl_cols, (int32_t)r->ctl_rows,
             /* the hanging list marker (appended). */
             (int32_t)r->marker_len, (int32_t)r->marker_rgb,
+            /* pv_run.clear_before (appended; read_view mirrors this). */
+            (int32_t)r->clear_before,
+            (int32_t)r->strut_fs, (int32_t)r->strut_lh, (int32_t)r->strut_family, (int32_t)r->strut_face
         };
         /* Wire order (unchanged): head, text|href|src|poster, A, grid, B,
          * select_opts|name|value. */

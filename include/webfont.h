@@ -52,6 +52,10 @@ typedef struct wf_list {
 } wf_list;
 
 int wf_scan(const char *css, size_t len, wf_list *out);
+
+/* 1 when css names an @font-face at all: only such a sheet is worth retaining for the font pass (a
+ * page may link hundreds of sheets and declare its faces in one). Pure, no allocation. */
+int wf_declares_face(const char *css, size_t len);
 void wf_list_free(wf_list *l);
 
 /* Moves *src into *dst, transferring data_bytes ownership (src is left

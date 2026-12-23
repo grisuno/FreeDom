@@ -331,7 +331,7 @@ Errs on the side of true; with no sheet to ask, only a moved focus counts.
 #define CCH_CHAIN_MAX
 ```
 
-Bounds (anti-DoS; beyond each the context reads unknown/absent, fail closed): ancestors carried for combinator matching, preceding siblings carried for the subject's `+`/`~`, and the sibling-position walk cap.
+Bounds (anti-DoS; beyond each the context reads unknown/absent, fail closed): ancestors carried for combinator matching, preceding siblings a `+`/`~` can reach from the element or an ancestor, and the sibling-position walk cap.
 
 ---
 

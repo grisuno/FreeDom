@@ -112,6 +112,23 @@ static void test_manifest_parse(void **state) {
     wx_manifest_free(&m);                            /* idempotent */
 }
 
+/* What real add-ons need: ClearURLs names 193 sites in one list, others ship scripts of 5 MiB. */
+static void test_manifest_long_lists(void **state) {
+    (void)state;
+    char js[8192];
+    size_t n = (size_t)snprintf(js, sizeof js, "{\"manifest_version\":2,\"name\":\"x\",\"version\":\"1\",\"content_scripts\":[{\"js\":[\"a.js\"],\"matches\":[");
+    for (int i = 0; i < 200; ++i) n += (size_t)snprintf(js + n, sizeof js - n, "%s\"*://s%d.example/*\"", i ? "," : "", i);
+    n += (size_t)snprintf(js + n, sizeof js - n, "]}]}");
+    assert_true(n < sizeof js);
+    wx_manifest m;
+    assert_int_equal(wx_manifest_parse(js, n, "id@x", &m), WX_OK);
+    assert_int_equal(m.n_scripts, 1);
+    assert_int_equal(m.scripts[0].matches.n, 200);
+    assert_string_equal(m.scripts[0].matches.v[199], "*://s199.example/*");
+    wx_manifest_free(&m);
+    assert_true(WX_MAX_FILE_BYTES >= ((size_t)8u << 20) && WX_MAX_BUNDLE >= 2u * WX_MAX_FILE_BYTES);
+}
+
 static void test_manifest_rejects(void **state) {
     (void)state;
     wx_manifest m;
@@ -248,8 +265,7 @@ static void test_program_takes_channel_first(void **state) {
     char *src = wx_js_program_ch(it, 3, 0, WX_RUN_BG, "__fx0123", &n);
     assert_non_null(src);
     assert_true(strncmp(src, "(function(){var __freedomCh=__fx0123;delete __fx0123;", 53) == 0);
-    assert_non_null(strstr(src, "self.x=1"));
-    assert_null(strstr(src, "a++"));
+    assert_null(strstr(src, "self.x=1"));             /* each item runs after it, on its own */
     assert_non_null(strstr(src, ",__freedomCh,1)"));   /* background mode */
     free(src);
     assert_null(wx_js_program_ch(it, 3, 0, WX_RUN_IDLE, "__fx0123", &n));   /* content: wx_js_world */
@@ -770,6 +786,13 @@ static void test_ext_url(void **state) {
     assert_string_equal(path, "ui/p.html");
     assert_int_equal(wx_ext_url("chrome-extension://abc/p.html", id, sizeof id, path, sizeof path), 0);
     assert_string_equal(id, "abc");
+    char full[64];
+    assert_int_equal(wx_ext_canonical("chrome-extension://abc/p.html?a=1#t/x", full, sizeof full), 0);
+    assert_string_equal(full, "moz-extension://abc/p.html?a=1#t/x");
+    assert_int_equal(wx_ext_canonical("moz-extension://abc/p.html#a b", full, sizeof full), -1);
+    assert_string_equal(full, "");
+    assert_int_equal(wx_ext_canonical("https://abc/p.html", full, sizeof full), -1);
+    assert_int_equal(wx_ext_canonical("moz-extension://abc/p.html", full, 20), -1);
     assert_int_equal(wx_ext_url("moz-extension://a/../x", id, sizeof id, path, sizeof path), -1);
     assert_int_equal(wx_ext_url("moz-extension://a/", id, sizeof id, path, sizeof path), -1);
     assert_int_equal(wx_ext_url("moz-extension://a b/p", id, sizeof id, path, sizeof path), -1);
@@ -1291,6 +1314,75 @@ static void test_worker_isolated_world(void **state) {
     assert_int_equal(system(cmd), 0);
 }
 
+/* Firefox's userScripts (MV2): each registered user script runs in a world of its own, prepared by the
+ * extension's api script; contentScripts take code; world MAIN is the page's. */
+static void test_worker_user_scripts(void **state) {
+    (void)state;
+    char root[64], p[128];
+    strcpy(root, "/tmp/freedom-wxu-XXXXXX");
+    assert_non_null(mkdtemp(root));
+    snprintf(p, sizeof p, "%s/us", root);
+    assert_int_equal(mkdir(p, 0700), 0);
+    wfile(p, "manifest.json",
+          "{\"manifest_version\":2,\"name\":\"Us\",\"version\":\"1\",\"applications\":{\"gecko\":{\"id\":\"us@t\"}},"
+          "\"user_scripts\":{\"api_script\":\"api.js\"}}");
+    wfile(p, "api.js",
+          "var told=[];browser.userScripts.onBeforeScript.addListener(function(s){told.push(s.metadata.n);"
+          "Object.defineProperty(s.global,'hook',{set:s.export(function(v){delete s.global.hook;document.documentElement.setAttribute('data-hook',String(v(2))+told.join());}),configurable:true});"
+          "s.defineGlobals({GM_add:function(a){return a+s.metadata.n;}});});");
+    wfile(p, "u.js", "this.hook=function(x){return x*21;};var mine='u'+GM_add(1);");
+    wxs_store *s = wxs_load_root(root);
+    static const char REG[] = "["
+        "{\"matches\":[\"https://i.test/*\"],\"js\":[\"u.js\",{\"code\":\"document.documentElement.setAttribute('data-u',[mine,typeof browser,typeof told,typeof pageVar,typeof wrappedJSObject.pageVar,window===self].join())\"}],\"world\":\"USER_SCRIPT\",\"metadata\":{\"n\":5},\"run_at\":\"document_end\"},"
+        "{\"matches\":[\"https://i.test/*\"],\"js\":[{\"code\":\"document.documentElement.setAttribute('data-v',typeof mine+GM_add(1))\"}],\"world\":\"USER_SCRIPT\",\"metadata\":{\"n\":6},\"run_at\":\"document_end\"},"
+        "{\"matches\":[\"https://i.test/*\"],\"js\":[{\"code\":\"window.fromMain=pageVar+1\"}],\"world\":\"MAIN\",\"run_at\":\"document_end\"},"
+        "{\"matches\":[\"https://i.test/*\"],\"include_globs\":[\"*nope*\"],\"js\":[{\"code\":\"window.never=1\"}],\"world\":\"MAIN\"}]";
+    assert_int_equal(wxs_set_dynamic(s, 0, REG, sizeof REG - 1), 0);
+    size_t n = 0;
+    uint8_t *b = wxs_bundle_for(s, "https://i.test/", 0, &n);
+    assert_non_null(b);
+    tab *t = NULL;
+    tab_page pg;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    tab_set_extensions(t, b, n);
+    static const char DOC[] = "<title>I</title><p>i</p><script>var pageVar=1;</script>";
+    assert_int_equal(tab_load_full(t, DOC, sizeof DOC - 1, "https://i.test/", 1, 0, 0, &pg), TAB_OK);
+    tab_page_free(&pg);
+    static const char Q[] = "['data-hook','data-u','data-v'].map(function(k){return document.documentElement.getAttribute(k);}).concat(window.fromMain,window.never,typeof hook,typeof GM_add).join('|')";
+    tab_eval_result r;
+    assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
+    assert_string_equal(r.value, "425|u6,undefined,undefined,undefined,number,true|undefined7|2||undefined|undefined");
+    tab_eval_result_free(&r);
+    tab_close(t);
+    free(b);
+    wxs_free(s);
+    /* a user script with no world opened before it: the bundle is refused whole */
+    wx_buf bb;
+    wx_buf_init(&bb);
+    assert_int_equal(wx_buf_add(&bb, WX_ITEM_META, WX_RUN_IDLE, 0, "{}", 2), 0);
+    assert_int_equal(wx_buf_add(&bb, WX_ITEM_USER_JS, WX_RUN_END, 0, "x", 1), 0);
+    wx_item out[4];
+    size_t bl = 0, cnt = 0;
+    b = wx_buf_take(&bb, &bl);
+    assert_int_equal(wx_bundle_decode(b, bl, out, 4, &cnt), -1);
+    free(b);
+}
+
+/* A META is JSON spliced into a program: a NUL inside it is not a bundle (spec/webext.md 5). */
+static void test_bundle_meta_with_nul(void **state) {
+    (void)state;
+    wx_buf b;
+    wx_item it[2];
+    size_t n = 0, c = 0;
+    wx_buf_init(&b);
+    assert_int_equal(wx_buf_add(&b, WX_ITEM_META, WX_RUN_END, 1, "{\0}", 3), 0);
+    uint8_t *p = wx_buf_take(&b, &n);
+    assert_non_null(p);
+    assert_int_equal(wx_bundle_decode(p, n, it, 2, &c), -1);
+    free(p);
+}
+
 int main(int argc, char **argv) {
     tab_worker_dispatch(argc, argv);
     const struct CMUnitTest tests[] = {
@@ -1298,6 +1390,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_globs),
         cmocka_unit_test(test_path_ok),
         cmocka_unit_test(test_manifest_parse),
+        cmocka_unit_test(test_manifest_long_lists),
         cmocka_unit_test(test_manifest_rejects),
         cmocka_unit_test(test_i18n_expand),
         cmocka_unit_test(test_bundle_round_trip_and_corruption),
@@ -1310,11 +1403,13 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_worker_user_origin_css), cmocka_unit_test(test_worker_inject_answers),
         cmocka_unit_test(test_worker_storage_on_changed),
         cmocka_unit_test(test_worker_isolated_world),
+        cmocka_unit_test(test_worker_user_scripts),
         cmocka_unit_test(test_store_loads_packages),
         cmocka_unit_test(test_store_modify_headers),
         cmocka_unit_test(test_store_network_rules),
         cmocka_unit_test(test_background_messaging),
         cmocka_unit_test(test_manifest_pages),
+        cmocka_unit_test(test_bundle_meta_with_nul),
         cmocka_unit_test(test_ext_url),
         cmocka_unit_test(test_ext_page_worker),
     };

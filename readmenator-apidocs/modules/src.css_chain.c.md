@@ -1,11 +1,11 @@
 # `src/css_chain.c`
 
-> Source: [src/css_chain.c:1](../../src/css_chain.c#L1) | language `c` | coverage 46.2% | [API index](../index.md)
+> Source: [src/css_chain.c:1](../../src/css_chain.c#L1) | language `c` | coverage 44.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`cch_node`](#cch_node), [`cch_path`](#cch_path)
-- **Functions:** [`inputs`](#inputs), [`cch_element_style_vars`](#cch_element_style_vars), [`cch_path_on_style`](#cch_path_on_style), [`cch_path_new`](#cch_path_new), [`cch_path_free`](#cch_path_free), [`cch_element_style_path`](#cch_element_style_path), [`cch_pseudo_style`](#cch_pseudo_style), [`cch_element_style`](#cch_element_style), [`cch_element_matches`](#cch_element_matches), [`cch_element_matches_any`](#cch_element_matches_any), [`cch_element_matches_any_in`](#cch_element_matches_any_in), [`cch_set_target`](#cch_set_target), [`cch_state_of`](#cch_state_of), [`cch_state_matters`](#cch_state_matters)
+- **Functions:** [`chain`](#chain), [`demand`](#demand), [`cch_element_style_vars`](#cch_element_style_vars), [`cch_path_on_style`](#cch_path_on_style), [`cch_path_new`](#cch_path_new), [`cch_path_free`](#cch_path_free), [`cch_element_style_path`](#cch_element_style_path), [`cch_pseudo_style`](#cch_pseudo_style), [`cch_element_style`](#cch_element_style), [`cch_element_matches`](#cch_element_matches), [`cch_element_matches_any`](#cch_element_matches_any), [`cch_element_matches_any_in`](#cch_element_matches_any_in), [`cch_set_target`](#cch_set_target), [`cch_state_of`](#cch_state_of), [`cch_state_matters`](#cch_state_matters)
 - **Macros:** [`CCH_TAG_MAX`](#cch_tag_max), [`CCH_ID_MAX`](#cch_id_max), [`CCH_CLASS_BUF`](#cch_class_buf), [`CCH_MAX_CLASSES`](#cch_max_classes), [`CCH_CLASS_SPILL_MAX`](#cch_class_spill_max), [`CCH_MAX_ATTRS`](#cch_max_attrs), [`CCH_ATTR_BUF`](#cch_attr_buf), [`CCH_ATTR_SPILL_MAX`](#cch_attr_spill_max)
 
 ## Type Diagram
@@ -27,11 +27,12 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_src_css_chain_c__CCH_ATTR_SPILL_MAX(["CCH_ATTR_SPILL_MAX"])
+    n_src_css_chain_c__demand(["demand"])
     n_src_css_chain_c__cch_element_matches_any(["cch_element_matches_any"])
     n_src_css_chain_c__cch_element_matches_any_in(["cch_element_matches_any_in"])
     n_src_css_chain_c__cch_set_target(["cch_set_target"])
     n_src_css_chain_c__cch_state_of(["cch_state_of"])
-    n_src_css_chain_c__inputs(["inputs"])
     n_include_css_select_h__csel_element_attr_bits["css_select.csel_element_attr_bits"]
     n_include_css_select_h__csel_element_feature_bits["css_select.csel_element_feature_bits"]
     n_include_flat_tree_h__ft_logical_parent["flat_tree.ft_logical_parent"]
@@ -41,11 +42,12 @@ flowchart LR
     n_src_css_cascade_c__css_resolve_pseudo["css_cascade.css_resolve_pseudo"]
     n_src_css_chain_c__cch_state_matters(["cch_state_matters"])
     n_include_css_chain_h__cch_state_bits["css_chain.cch_state_bits"]
+    n_src_css_chain_c__CCH_ATTR_SPILL_MAX --> n_src_css_chain_c__demand
     n_src_css_chain_c__cch_element_matches_any --> n_src_css_chain_c__cch_element_matches_any_in
     n_src_css_chain_c__cch_set_target --> n_src_css_chain_c__cch_state_of
-    n_src_css_chain_c__inputs -.-> n_include_css_select_h__csel_element_attr_bits
-    n_src_css_chain_c__inputs -.-> n_include_css_select_h__csel_element_feature_bits
-    n_src_css_chain_c__inputs -.-> n_include_flat_tree_h__ft_logical_parent
+    n_src_css_chain_c__demand -.-> n_include_css_select_h__csel_element_attr_bits
+    n_src_css_chain_c__demand -.-> n_include_css_select_h__csel_element_feature_bits
+    n_src_css_chain_c__demand -.-> n_include_flat_tree_h__ft_logical_parent
     n_src_css_chain_c__cch_element_style_path -.-> n_include_css_select_h__csel_element_attr_bits
     n_src_css_chain_c__cch_element_style_path -.-> n_include_css_select_h__csel_element_feature_bits
     n_src_css_chain_c__cch_element_style_path -.-> n_include_flat_tree_h__ft_logical_parent
@@ -61,7 +63,7 @@ flowchart LR
 
 ### `cch_node`
 
-`struct` | [src/css_chain.c:29](../../src/css_chain.c#L29)
+`struct` | [src/css_chain.c:31](../../src/css_chain.c#L31)
 
 ```c
 typedef struct cch_node
@@ -79,7 +81,7 @@ One element's selector inputs (tag/id/classes) plus its css_element view, with b
 
 #### `cch_node.tag`
 
-`type_alias` | [src/css_chain.c:29](../../src/css_chain.c#L29)
+`type_alias` | [src/css_chain.c:31](../../src/css_chain.c#L31)
 
 ```c
 typedef struct cch_node { char tag[CCH_TAG_MAX];
@@ -93,7 +95,7 @@ One element's selector inputs (tag/id/classes) plus its css_element view, with b
 
 ### `cch_path`
 
-`struct` | [src/css_chain.c:455](../../src/css_chain.c#L455)
+`struct` | [src/css_chain.c:441](../../src/css_chain.c#L441)
 
 ```c
 struct cch_path
@@ -107,25 +109,41 @@ A cascade walks the document in tree order, so consecutive elements share all bu
 
 ## Functions
 
-<a id="inputs"></a>
+<a id="chain"></a>
 
-### `inputs`
+### `chain`
 
-`function` | [src/css_chain.c:334](../../src/css_chain.c#L334)
+`function` | [src/css_chain.c:349](../../src/css_chain.c#L349)
 
 ```c
-* identical inputs (single source of truth). */ static const css_element *build_chain(lxb_dom_ele...
+* the ancestor chain (for descendant/child combinators), nth/nsib on every node * (so a zebra `tr:nth-child(even) td` can constrain an ancestor);
 ```
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `truth` | `single source of` |  |  |
+| `combinators` | `for descendant/child` |  |  |
 
-**Returns:** `* identical`
+**Returns:** `* the ancestor`
+
+---
+
+<a id="demand"></a>
+
+### `demand`
+
+`function` | [src/css_chain.c:351](../../src/css_chain.c#L351)
+
+```c
+* siblings of any of them load on demand (load_prev). Returns the subject css_element (&chain[0]....
+```
+
+**Returns:** `* siblings of any of them load on`
 
 *Calls:* [`csel_element_attr_bits`](include.css_select.h.md#csel_element_attr_bits), [`csel_element_feature_bits`](include.css_select.h.md#csel_element_feature_bits), [`ft_logical_parent`](include.flat_tree.h.md#ft_logical_parent)
+
+*Called by:* [`CCH_ATTR_SPILL_MAX`](#cch_attr_spill_max), [`TSH_WEB_SLOTS`](src.text_shape.c.md#tsh_web_slots)
 
 ---
 
@@ -133,7 +151,7 @@ A cascade walks the document in tree order, so consecutive elements share all bu
 
 ### `cch_element_style_vars`
 
-`function` | [src/css_chain.c:411](../../src/css_chain.c#L411)
+`function` | [src/css_chain.c:400](../../src/css_chain.c#L400)
 
 ```c
 css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet, double parent_font_size, const struct cvr_chain *inherited, struct cvr_table *own_out)
@@ -157,7 +175,7 @@ css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet, 
 
 ### `cch_path_on_style`
 
-`function` | [src/css_chain.c:463](../../src/css_chain.c#L463)
+`function` | [src/css_chain.c:449](../../src/css_chain.c#L449)
 
 ```c
 void cch_path_on_style(cch_path *p, cch_style_fn fn, void *ctx)
@@ -177,7 +195,7 @@ void cch_path_on_style(cch_path *p, cch_style_fn fn, void *ctx)
 
 ### `cch_path_new`
 
-`function` | [src/css_chain.c:469](../../src/css_chain.c#L469)
+`function` | [src/css_chain.c:455](../../src/css_chain.c#L455)
 
 ```c
 cch_path *cch_path_new(void)
@@ -191,7 +209,7 @@ cch_path *cch_path_new(void)
 
 ### `cch_path_free`
 
-`function` | [src/css_chain.c:480](../../src/css_chain.c#L480)
+`function` | [src/css_chain.c:466](../../src/css_chain.c#L466)
 
 ```c
 void cch_path_free(cch_path *pa)
@@ -209,7 +227,7 @@ void cch_path_free(cch_path *pa)
 
 ### `cch_element_style_path`
 
-`function` | [src/css_chain.c:487](../../src/css_chain.c#L487)
+`function` | [src/css_chain.c:473](../../src/css_chain.c#L473)
 
 ```c
 css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet, double parent_font_size, const struct cvr_chain *inherited, const struct cmq_container *containers, struct cvr_table *own_out, int parent_line_scale)
@@ -240,7 +258,7 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
 
 ### `cch_pseudo_style`
 
-`function` | [src/css_chain.c:565](../../src/css_chain.c#L565)
+`function` | [src/css_chain.c:529](../../src/css_chain.c#L529)
 
 ```c
 css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which, double font_size, const struct cvr_chain *inherited)
@@ -268,7 +286,7 @@ css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int wh
 
 ### `cch_element_style`
 
-`function` | [src/css_chain.c:584](../../src/css_chain.c#L584)
+`function` | [src/css_chain.c:545](../../src/css_chain.c#L545)
 
 ```c
 css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)
@@ -289,7 +307,7 @@ css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)
 
 ### `cch_element_matches`
 
-`function` | [src/css_chain.c:608](../../src/css_chain.c#L608)
+`function` | [src/css_chain.c:565](../../src/css_chain.c#L565)
 
 ```c
 int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel)
@@ -316,7 +334,7 @@ This is the single source of truth for selector matching: the DOM's querySelecto
 
 ### `cch_element_matches_any`
 
-`function` | [src/css_chain.c:612](../../src/css_chain.c#L612)
+`function` | [src/css_chain.c:569](../../src/css_chain.c#L569)
 
 ```c
 int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n)
@@ -340,7 +358,7 @@ int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n
 
 ### `cch_element_matches_any_in`
 
-`function` | [src/css_chain.c:616](../../src/css_chain.c#L616)
+`function` | [src/css_chain.c:573](../../src/css_chain.c#L573)
 
 ```c
 int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n, lxb_dom_element_t *scope)
@@ -371,7 +389,7 @@ As cch_element_matches_any, with :scope bound to [`scope`](src.import_map.c.md#s
 
 ### `cch_set_target`
 
-`function` | [src/css_chain.c:630](../../src/css_chain.c#L630)
+`function` | [src/css_chain.c:587](../../src/css_chain.c#L587)
 
 ```c
 int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)
@@ -396,7 +414,7 @@ int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)
 
 ### `cch_state_of`
 
-`function` | [src/css_chain.c:639](../../src/css_chain.c#L639)
+`function` | [src/css_chain.c:596](../../src/css_chain.c#L596)
 
 ```c
 cch_state *cch_state_of(lxb_dom_node_t *doc_node)
@@ -424,7 +442,7 @@ NULL on a NULL node or OOM.
 
 ### `cch_state_matters`
 
-`function` | [src/css_chain.c:648](../../src/css_chain.c#L648)
+`function` | [src/css_chain.c:605](../../src/css_chain.c#L605)
 
 ```c
 int cch_state_matters(const css_sheet *sheet, const cch_state *was, const cch_state *now)
@@ -456,7 +474,7 @@ Errs on the side of true; with no sheet to ask, only a moved focus counts.
 
 ### `CCH_TAG_MAX`
 
-`macro` | [src/css_chain.c:16](../../src/css_chain.c#L16)
+`macro` | [src/css_chain.c:18](../../src/css_chain.c#L18)
 
 ```c
 #define CCH_TAG_MAX
@@ -470,7 +488,7 @@ Bounds for the element selector inputs handed to css_resolve (anti-DoS; an over-
 
 ### `CCH_ID_MAX`
 
-`macro` | [src/css_chain.c:17](../../src/css_chain.c#L17)
+`macro` | [src/css_chain.c:19](../../src/css_chain.c#L19)
 
 ```c
 #define CCH_ID_MAX
@@ -482,7 +500,7 @@ Bounds for the element selector inputs handed to css_resolve (anti-DoS; an over-
 
 ### `CCH_CLASS_BUF`
 
-`macro` `inline` | [src/css_chain.c:18](../../src/css_chain.c#L18)
+`macro` `inline` | [src/css_chain.c:20](../../src/css_chain.c#L20)
 
 ```c
 #define CCH_CLASS_BUF
@@ -494,7 +512,7 @@ Bounds for the element selector inputs handed to css_resolve (anti-DoS; an over-
 
 ### `CCH_MAX_CLASSES`
 
-`macro` `inline` | [src/css_chain.c:19](../../src/css_chain.c#L19)
+`macro` `inline` | [src/css_chain.c:21](../../src/css_chain.c#L21)
 
 ```c
 #define CCH_MAX_CLASSES
@@ -508,7 +526,7 @@ inline class storage; longer lists spill to the heap
 
 ### `CCH_CLASS_SPILL_MAX`
 
-`macro` | [src/css_chain.c:22](../../src/css_chain.c#L22)
+`macro` | [src/css_chain.c:24](../../src/css_chain.c#L24)
 
 ```c
 #define CCH_CLASS_SPILL_MAX
@@ -522,7 +540,7 @@ Anti-DoS bound on one element's class list once it spills: a real page tops out 
 
 ### `CCH_MAX_ATTRS`
 
-`macro` `inline` | [src/css_chain.c:23](../../src/css_chain.c#L23)
+`macro` `inline` | [src/css_chain.c:25](../../src/css_chain.c#L25)
 
 ```c
 #define CCH_MAX_ATTRS
@@ -534,7 +552,7 @@ Anti-DoS bound on one element's class list once it spills: a real page tops out 
 
 ### `CCH_ATTR_BUF`
 
-`macro` `inline` | [src/css_chain.c:24](../../src/css_chain.c#L24)
+`macro` `inline` | [src/css_chain.c:26](../../src/css_chain.c#L26)
 
 ```c
 #define CCH_ATTR_BUF
@@ -548,12 +566,14 @@ inline attribute slots for [attr] selectors; more spill to the heap
 
 ### `CCH_ATTR_SPILL_MAX`
 
-`macro` | [src/css_chain.c:25](../../src/css_chain.c#L25)
+`macro` | [src/css_chain.c:27](../../src/css_chain.c#L27)
 
 ```c
 #define CCH_ATTR_SPILL_MAX
 ```
 
 inline bytes for attr names+values; a longer list spills
+
+*Calls:* [`demand`](#demand)
 
 ---

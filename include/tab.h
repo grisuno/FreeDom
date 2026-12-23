@@ -72,7 +72,8 @@ typedef enum tab_ws_kind {
     TAB_WS_FORM_POST = 14,  /* "action\nurlencoded body": the page submitted a POST form (spec/form.md) */
     TAB_WS_EXT_MSG = 15,    /* id = extension index, data one ext_msg wire message (spec/ext_background.md);
                              * kept for any page, but only for an extension this load was given */
-    TAB_WS_CLIPBOARD = 16   /* data: text for the clipboard; the parent checks the gesture (spec/js_clipboard.md) */
+    TAB_WS_CLIPBOARD = 16,  /* data: text for the clipboard; the parent checks the gesture (spec/js_clipboard.md) */
+    TAB_WS_ADDONS = 17      /* id: request, data: one addon_api request (spec/ext_prompt.md) */
 } tab_ws_kind;
 
 typedef enum tab_ws_event_kind {
@@ -81,8 +82,9 @@ typedef enum tab_ws_event_kind {
     TAB_WSE_WIN_MSG = 7,    /* same shape, between script-opened windows (relation o|w<token>) */
     TAB_WSE_WIN_CLOSED = 8, /* id: the popup token that closed, or 0: the opener is gone */
     TAB_WSE_PORT_MSG = 9,   /* data "gid:side\nports\nJSON" for the receiving end */
-    TAB_WSE_EXT_MSG = 10    /* id = extension index, data one ext_msg wire message: to that
+    TAB_WSE_EXT_MSG = 10,   /* id = extension index, data one ext_msg wire message: to that
                              * extension's code in the page (any page), or to its background */
+    TAB_WSE_ADDONS = 11     /* id: request (0 = a change), data: the answer (spec/ext_prompt.md) */
 } tab_ws_event_kind;
 
 typedef struct tab_ws_op {
@@ -131,12 +133,6 @@ typedef struct tab_page {
      * channel and no real clock: the virtual timer clock only advances when the
      * parent says so -- anti-fp, and a compromised worker cannot busy-wake). */
     int      next_timer_ms;
-    /* The page's document.cookie jar after the scripts ran ("name=value; ..."), or
-     * NULL when the jar was disabled (untrusted host) or empty. The trusted parent
-     * folds it back into the ephemeral network jar so JS-set session cookies reach the
-     * next request. In-memory only; never persisted (Zero Knowledge). Owned; freed by
-     * tab_page_free. */
-    char    *set_cookies;
     /* History operations the page's JS performed during this operation, in order,
      * and the net history.back/forward/go delta it requested. Same-origin by
      * construction: the parent drops any op whose URL fails url_history_target
@@ -356,12 +352,13 @@ tab_status tab_input_async(tab *t, iq_item *in);
  * refreshed page only for a tick that returned TAB_OK. *was_tick tells the two kinds apart. */
 tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *was_tick);
 
-/* Seeds the page's document.cookie jar for the NEXT load with cookies ("name=value; ...")
- * the trusted parent read from its ephemeral network jar (sf_cookie_header_for). Only
- * meaningful for a trusted host (allow.conf AND js.conf); pass NULL/"" otherwise so the
- * jar stays disabled (untrusted sites see no cookies -- Zero Knowledge). The bytes are
- * copied. In-memory only; never persisted. */
-void tab_set_cookies(tab *t, const char *cookies);
+/* The session's cookie jar behind document.cookie (spec/cookie.md; sf_document_cookie): asked with
+ * the parent's own URL of the page and, for a write, the assignment; malloc'd, NULL = none. Asked
+ * only for a load granted network (allow.conf AND js.conf). Called from the thread running the
+ * operation. NULL (default): document.cookie is "". */
+#define TAB_MAX_COOKIES 65536u
+typedef char *(*tab_cookie_fn)(const char *page_url, const char *set);
+void tab_set_cookie_jar(tab *t, tab_cookie_fn fn);
 
 /* Seeds localStorage for the next load from the parent's in-memory store for the
  * page origin (web_storage snapshot, copied). Used only when the load is trusted

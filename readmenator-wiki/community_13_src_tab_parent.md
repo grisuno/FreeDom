@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 21 file(s) rooted at `src` with dominant language c (cohesion 0.65). Central symbols: `A`, `ANY`, `CREATE`, `DELETE`, `FREEDOM_GL_WIRE_H`, `FREEDOM_GPU_PROC_H`, `FREEDOM_JS_WEBGL_CONSTS_H`, `FREEDOM_JS_WEBGL_H`. Core file: `src/tab_parent.c` (75 symbols). Documented purpose: fuzz_gl_wire -- hostile WebGL command streams (spec/webgl.md). Oracle: a stream glw_check.
+This community groups 21 file(s) rooted at `src` with dominant language c (cohesion 0.65). Central symbols: `A`, `ANY`, `CREATE`, `DELETE`, `EXT_USER_KEY`, `FREEDOM_GL_WIRE_H`, `FREEDOM_GPU_PROC_H`, `FREEDOM_JS_WEBGL_CONSTS_H`. Core file: `src/tab_parent.c` (76 symbols). Documented purpose: fuzz_gl_wire -- hostile WebGL command streams (spec/webgl.md). Oracle: a stream glw_check.
 
 ## Files
 
@@ -20,7 +20,7 @@ This community groups 21 file(s) rooted at `src` with dominant language c (cohes
 | `src/os_sandbox.c` | c | utility | 49 | no |
 | `src/renderer.c` | c | presentation | 6 | no |
 | `src/tab.c` | c | utility | 70 | no |
-| `src/tab_child_js.c` | c | utility | 30 | no |
+| `src/tab_child_js.c` | c | utility | 34 | no |
 
 ### `include` (5 files)
 

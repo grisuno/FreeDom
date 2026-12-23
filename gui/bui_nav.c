@@ -71,6 +71,10 @@ static void follow_link(browser_window *w, const char *href) {
            ? snprintf(target, sizeof target, "%s#%s", res.target, res.fragment)
            : snprintf(target, sizeof target, "%s", res.target);
     if (tn < 0 || (size_t)tn >= sizeof target) snprintf(target, sizeof target, "%s", res.target);
+    if (rd_link_blank(w->doc, href) && w->tab_count < UI_MAX_TABS) {   /* <a target=_blank> */
+        tab_new_from_page(w, target, NAV_LINK);
+        return;
+    }
     if (gui_navigate(w, target) != BROWSER_OK) return;
     do_load_as(w, target, NAV_LINK);
 }
@@ -175,6 +179,7 @@ static void frames_apply(browser_window *w, const tab_page *page) {
     if (w->live.frames == NULL) {
         w->live.frames = fh_new(w->cur_top, gui_async_fetch, w->live.net_ctx, gui_frame_top_msg, w);
         fh_set_media_decoder(w->live.frames, mf_decode_media);
+        fh_set_cookie_jar(w->live.frames, sf_document_cookie);
         fh_set_extensions(w->live.frames, w->webext);
         fh_set_media_engine(w->live.frames, mse_for_frame, mse_close_frame);
         fh_set_window_hooks(w->live.frames, gui_frame_uid, gui_frame_win, w);
@@ -503,6 +508,7 @@ static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_
                              const tab_page *page) {
     if (self == 0 || self_url == NULL) return;
     if (self == w->live.uid || frame_owner_tab(w, self) == w->active_tab) clipboard_from_page(w, page);
+    addons_from_page(w, self, self_url, page);
     for (size_t i = 0; i < page->nws; ++i) {
         const tab_ws_op *pop = &page->ws[i];
         if (pop->kind == TAB_WS_PORT_POST) {   /* spec/msg_port.md: capability, no origin check */
@@ -527,6 +533,17 @@ static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_
     }
     for (size_t i = 0; i < page->nws; ++i) {
         const tab_ws_op *op = &page->ws[i];
+        if (op->kind == TAB_WS_WIN_NAV && op->id == -2) {   /* a frame sends its page elsewhere: only on a
+                                                             * gesture (HTML 7.4.2.1), as in Firefox */
+            int owner = frame_owner_tab(w, self);
+            ln_result ln;
+            if (owner >= 0 && owner == w->active_tab && w->activation_ms != 0
+                && now_ms() - w->activation_ms <= UI_ACTIVATION_MS
+                && ln_resolve(self_url, op->data, &ln) == LN_OK && ln.action == LN_NAVIGATE
+                && ln.kind == LN_TARGET_HTTPS)
+                win_enqueue(w, WIN_ACT_NAV, w->live.uid, 0, 0, ln.target, strlen(ln.target));
+            continue;
+        }
         if (op->kind < TAB_WS_WIN_POST || op->kind > TAB_WS_WIN_NAV || op->id < 0) continue;   /* 12/13: above */
         if (op->kind == TAB_WS_WIN_CLOSE && op->id == 0) {
             if (closable) win_enqueue(w, WIN_ACT_CLOSE, self, 0, 0, NULL, 0);
@@ -571,13 +588,17 @@ static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_
  * the tab that was in front comes back -- unless the action closed it (then the receiver stays). */
 static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
     uint32_t back = w->live.uid;
+    int was = w->active_tab;
     if (idx != w->active_tab) {
         tab_save(w);
         w->active_tab = idx;
         tab_restore(w);
     }
-    /* The worker calls below discard a job in flight: its posts, opens and extension messages first. */
-    settle_page(w);
+    /* The worker calls below discard a job in flight: its posts, opens and extension messages first.
+     * An event for the page in front or for one of its frames makes none: it is queued, or runs in the
+     * frame's own worker. Waiting there froze the window while a page's script was busy (Reddit, whose
+     * frames post to it as it loads: seconds). */
+    if (idx != was || a->act != WIN_ACT_EVENT) settle_page(w);
     if (a->act == WIN_ACT_EVENT && a->dest != w->live.uid) {   /* a frame of this tab's page */
         if (fh_window_event(w->live.frames, a->dest, a->kind, a->id, a->data, a->len) == 0) {
             frames_drain(w);
@@ -600,10 +621,13 @@ static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
         tab_page_free(&page);
     } else if (a->act == WIN_ACT_EVENT) {   /* a tab without a document */
         ext_inject_lost(w, a->dest, a->data, a->len);
+    } else if (a->act == WIN_ACT_HISTORY) {
+        history_step(w, a->id);
     } else if (a->act == WIN_ACT_RELOAD) {
         load_current(w);
     } else if (a->act == WIN_ACT_NAV && a->data != NULL) {
-        if (gui_navigate(w, a->data) == BROWSER_OK) do_load_as(w, a->data, NAV_SCRIPT);
+        if (gui_navigate(w, a->data) == BROWSER_OK)
+            do_load_as(w, a->data, a->kind == WIN_NAV_BROWSER ? NAV_TYPED : NAV_SCRIPT);
     } else if (a->act == WIN_ACT_POST && a->data != NULL) {   /* "url\nbody", gated when queued */
         char *nl = strchr(a->data, '\n');
         if (nl != NULL) {
@@ -653,15 +677,31 @@ int win_background_ticks(browser_window *w, uint64_t now) {
     return next;
 }
 
+#define WIN_WAIT_MS 8   /* how soon a waiting action is looked at again */
+
+/* Whether queued action i has to wait: its frame is running a script (delivering now would hold the
+ * window until it ends), or an earlier action for the same window waits (they keep their order). A
+ * queue filling up delivers all the same: a message is never lost. */
+static int win_act_waits(browser_window *w, size_t i, int filling) {
+    const struct win_act *a = &w->win_q[i];
+    if (a->act != WIN_ACT_EVENT || filling) return 0;
+    for (size_t k = 0; k < i; ++k) if (w->win_q[k].dest == a->dest) return 1;
+    return w->live.frames != NULL && fh_window_busy(w->live.frames, a->dest);
+}
+
 /* Runs the queued cross-window actions from the event loop, oldest first. An action may queue
  * more (a reply, a close); the loop is bounded by the queue cap per call. */
-void win_drain(browser_window *w) {
-    if (w->win_draining || w->win_qn == 0) return;
+int win_drain(browser_window *w) {
+    if (w->win_draining || w->win_qn == 0) return -1;
     w->win_draining = 1;
-    for (int budget = 64; budget > 0 && w->win_qn > 0; --budget) {
-        struct win_act a = w->win_q[0];
-        memmove(&w->win_q[0], &w->win_q[1], (w->win_qn - 1) * sizeof w->win_q[0]);
+    size_t at = 0;
+    int ran = 0, filling = w->win_qn > sizeof w->win_q / sizeof w->win_q[0] / 2u;
+    for (int budget = 64; budget > 0 && at < w->win_qn; --budget) {
+        if (win_act_waits(w, at, filling)) { ++at; continue; }
+        struct win_act a = w->win_q[at];
+        memmove(&w->win_q[at], &w->win_q[at + 1], (w->win_qn - at - 1) * sizeof w->win_q[0]);
         w->win_qn--;
+        ran = 1;
         int idx = tab_index_of_uid(w, a.dest);
         if (a.act == WIN_ACT_EVENT && a.kind == TAB_WSE_EXT_MSG && ext_inject_drop(w, a.dest, a.id, a.data, a.len)) {
             free(a.data);
@@ -672,7 +712,9 @@ void win_drain(browser_window *w) {
             else if (a.act == WIN_ACT_CLOSE) ext_panel_close(w);
         } else if (a.act == WIN_ACT_NEWTAB) {   /* an extension's tabs.create / options page */
             ext_panel_close(w);
-            tab_new(w, a.data);
+            int from = w->active_tab;
+            tab_new_as(w, a.data, a.dest);
+            if (a.id != 0 && w->active_tab != from) tab_switch(w, from);   /* active: false */
         } else if (a.act == WIN_ACT_OPEN) {   /* a frame's window.open: the frame is the opener */
             if (frame_owner_tab(w, a.dest) >= 0) popup_open(w, a.dest, a.data, a.id);
         } else if (idx >= 0) {
@@ -688,7 +730,8 @@ void win_drain(browser_window *w) {
         free(a.data);
     }
     w->win_draining = 0;
-    redraw(w);
+    if (ran) redraw(w);
+    return (w->win_qn == 0) ? -1 : (at >= w->win_qn) ? WIN_WAIT_MS : 0;
 }
 
 /* The page's focus moved (a script's focus(), a label): the control painted for it takes the
@@ -850,8 +893,8 @@ static int input_default(browser_window *w, const iq_item *it, int prevented, in
     }
     if (it->kind == IQ_MOUSE && it->button == 0 && prevented && strcmp(it->type, IQ_T_DOWN) == 0) textsel_cancel_press(w);
     if (it->kind == IQ_MOUSE && strcmp(it->type, "contextmenu") == 0) pagemenu_allowed(w, prevented || navigated);
-    if (navigated || prevented) return 0;
-    if (it->kind == IQ_EVENT && it->submit_node >= 0) {      /* Enter in a field: implicit submission */
+    if (navigated || prevented == 1 || (prevented && it->submit_node < 0)) return 0;
+    if (it->kind == IQ_EVENT && it->submit_node >= 0) {      /* Enter in a field (2: it took the key): implicit submission */
         submit_form(w, control_of_node(w, it->submit_node, -1));
         return 1;
     }

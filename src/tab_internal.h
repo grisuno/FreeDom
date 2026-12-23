@@ -30,7 +30,10 @@
 #include "image_decode.h"
 #include "svg_raster.h"
 #include "js_canvas.h"
+#include "js_addons.h"
+#include "cookie.h"
 #include "js_clipboard.h"
+#include "js_cookie.h"
 #include "js_media.h"
 #include "js_mse.h"
 #include "js_dom.h"
@@ -99,7 +102,7 @@ typedef struct tab_iobuf {
  * Change requires same-diff in both functions; _Static_assert below enforces. */
 #define TAB_WIRE_HEAD_N 6
 #define TAB_WIRE_A_N 40
-#define TAB_WIRE_B_N 76
+#define TAB_WIRE_B_N 81
 #define TAB_WIRE_BOX_F_N 286
 #define TAB_WIRE_GRID_N (PV_GRID_TRACKS + 1)
 
@@ -156,7 +159,8 @@ enum { TAG_SUBREQ = 1, TAG_RESULT = 2,
        TAG_SUBREQ_ASYNC = 3, TAG_NETWAIT = 4,
        /* [size_t len][media bytes] -> mf wire of decoded frames (spec/media_frames.md) */
        TAG_MEDIA = 5, TAG_PREVIEW = 6, TAG_GL = 7,
-       TAG_MSE = 8 };   /* mw_req -> mw_rep (spec/mse.md) */   /* TAG_GL: [len][gl_wire stream] -> [status][len][replies] */   /* [title_len][title][view]: before the scripts run */
+       TAG_MSE = 8,
+       TAG_COOKIE = 9 };   /* [set?:1][len][assignment] -> [len][document.cookie] (spec/cookie.md) */   /* mw_req -> mw_rep (spec/mse.md) */   /* TAG_GL: [len][gl_wire stream] -> [status][len][replies] */   /* [title_len][title][view]: before the scripts run */
 
 #define TAB_MAX_ASYNC_PENDING SQB_MAX_JOBS            /* deferred requests outstanding */
 #define TAB_MAX_NET_ROUNDS    32                      /* drain rounds per operation */
@@ -165,7 +169,7 @@ enum { TAG_SUBREQ = 1, TAG_RESULT = 2,
 
 /* Per-page subresource caps (anti-DoS): a hostile script cannot drive unbounded fetches
  * or amplification through the parent. */
-#define TAB_MAX_SUBREQ        128
+#define TAB_MAX_SUBREQ        1024   /* an application ships its bundle in hundreds of files (discord.com: 311 scripts) */
 #define TAB_MAX_SUBRESOURCE   ((size_t)(16u * 1024u * 1024u))  /* matches SF_DEFAULT_MAX_BODY; modern app bundles (e.g. youtube main) exceed 8 MiB */
 #define TAB_MAX_JS_JOBS       4096   /* pending-job pump bound (promise microtasks) */
 
@@ -206,6 +210,7 @@ typedef struct child_state {
     int             wfd;        /* worker write fd (child -> parent): for subresource requests */
     int             net_active; /* 1 only during a page-load script window (XHR allowed) */
     int             subreq_used;/* subresource requests issued this load (capped) */
+    char           *cookie;       /* document.cookie as last answered; NULL = ask again */
     int             async_pending; /* deferred requests whose reply has not been read yet */
     int             last_run_js;       /* render params from the last OP_LOAD */
     int             last_reader;
@@ -363,7 +368,7 @@ struct tab {
     size_t         storage_in_len;
     char          *page_url;      /* current page URL (owned): base that gates JS navigation */
     int            page_rpolicy;  /* its Referrer Policy (rqm_rpolicy, spec/req_meta.md) */
-    char          *cookies_in;   /* seeds document.cookie for the next load (owned) */
+    tab_cookie_fn  cookie;       /* the jar behind document.cookie (trusted loads) */
     sqb           *batch;        /* deferred subrequests in flight (spec/subreq_async.md), lazily made */
     size_t         batch_bytes;  /* reply bytes already handed to the worker from this batch */
     tab_fetch_fn   fetcher;
@@ -421,6 +426,8 @@ int child_fetch(void *vctx, const char *method, const char *url,
                        const char *body, size_t body_len, const char *req_headers,
                        int *out_status, char **out_body, size_t *out_body_len,
                        char **out_ctype, char **out_headers);
+const char *child_cookie(void *vctx, const char *set);
+void child_cookie_forget(child_state *cs);
 int fd_write_io(void *c, void *buf, size_t n);
 int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out);
 int child_mse(void *vctx, const mw_req *q, mw_rep *rep);
@@ -474,7 +481,7 @@ int write_scroll(int wfd, child_state *cs);
 void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                               int run_js, int net, int reader, int prefers_dark,
                               int css, int viewport_w, const char *page_url,
-                              const char *cookies, const char *storage, size_t storage_len);
+                              const char *storage, size_t storage_len);
 int write_ws(int wfd, child_state *cs);
 int write_storage(int wfd, child_state *cs);
 int write_opens(int wfd, child_state *cs);

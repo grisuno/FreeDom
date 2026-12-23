@@ -1,6 +1,6 @@
 # gui
 
-gui groups 47 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. libFuzzer harness for gtk_columns (spec/grid_tracks.md).
+gui groups 48 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. libFuzzer harness for gtk_columns (spec/grid_tracks.md).
 
 ```mermaid
 graph LR
@@ -21,7 +21,7 @@ fuzz groups 2 files (c) around NMAX, rd, u16, track_code, min_code. libFuzzer ha
 
 ## gui (7.2)
 
-gui groups 39 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. icon: #define _GNU_SOURCE #include "bui_shared.h" #include <stdio.h> #include...
+gui groups 40 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. icon: #define _GNU_SOURCE #include "bui_shared.h" #include <stdio.h> #include...
 
 ## include (7.3)
 
@@ -51,6 +51,7 @@ tests groups 2 files (c) around NEAR, test_min_content_max_beside_fr, test_auto_
 - gui/bui_docflow.c
 - gui/bui_events.c
 - gui/bui_export.c
+- gui/bui_fade.c
 - gui/bui_fetch.c
 - gui/bui_flow.c
 - gui/bui_frame.c

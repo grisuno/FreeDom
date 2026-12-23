@@ -1,12 +1,12 @@
 # `src/box_tree.c`
 
-> Source: [src/box_tree.c:1](../../src/box_tree.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
+> Source: [src/box_tree.c:1](../../src/box_tree.c#L1) | language `c` | coverage 52.2% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`sc_chain`](#sc_chain)
 - **Type Aliases:** [`len`](#len)
-- **Functions:** [`height`](#height), [`sized`](#sized), [`bt_layout`](#bt_layout), [`bt_containing_block`](#bt_containing_block), [`block`](#block), [`bt_resolve_positioning`](#bt_resolve_positioning), [`bt_abs_auto_shift`](#bt_abs_auto_shift), [`bt_position_of`](#bt_position_of), [`bt_resolve_positioning_ex`](#bt_resolve_positioning_ex), [`bt_oof_anchor`](#bt_oof_anchor), [`bt_oof_root`](#bt_oof_root), [`bt_fixed_pinned`](#bt_fixed_pinned), [`bt_box_hidden`](#bt_box_hidden), [`bt_in_subtree`](#bt_in_subtree), [`bt_oof_avail`](#bt_oof_avail), [`bt_defer_roots`](#bt_defer_roots)
+- **Functions:** [`height`](#height), [`sized`](#sized), [`bt_layout`](#bt_layout), [`bt_containing_block`](#bt_containing_block), [`block`](#block), [`bt_resolve_positioning`](#bt_resolve_positioning), [`bt_abs_auto_shift`](#bt_abs_auto_shift), [`bt_position_of`](#bt_position_of), [`bt_resolve_positioning_ex`](#bt_resolve_positioning_ex), [`bt_oof_anchor`](#bt_oof_anchor), [`bt_oof_root`](#bt_oof_root), [`bt_fixed_pinned`](#bt_fixed_pinned), [`bt_box_hidden`](#bt_box_hidden), [`bt_in_subtree`](#bt_in_subtree), [`bt_oof_avail`](#bt_oof_avail), [`bt_fades`](#bt_fades), [`bt_defer_roots`](#bt_defer_roots)
 - **Macros:** [`BT_LEN_AUTO`](#bt_len_auto), [`BT_WRAP_EPS`](#bt_wrap_eps), [`BT_SC_DEPTH`](#bt_sc_depth)
 
 ## Type Diagram
@@ -31,6 +31,7 @@ flowchart LR
     n_src_box_tree_c__bt_position_of(["bt_position_of"])
     n_src_box_tree_c__bt_containing_block(["bt_containing_block"])
     n_src_box_tree_c__bt_defer_roots(["bt_defer_roots"])
+    n_src_box_tree_c__bt_fades(["bt_fades"])
     n_src_box_tree_c__bt_oof_root(["bt_oof_root"])
     n_src_box_tree_c__height(["height"])
     n_src_flex_layout_c__fx_auto_margins["flex_layout.fx_auto_margins"]
@@ -39,6 +40,7 @@ flowchart LR
     n_src_box_tree_c__bt_resolve_positioning --> n_src_box_tree_c__bt_resolve_positioning_ex
     n_src_box_tree_c__bt_position_of --> n_src_box_tree_c__bt_containing_block
     n_src_box_tree_c__bt_resolve_positioning_ex --> n_src_box_tree_c__bt_position_of
+    n_src_box_tree_c__bt_defer_roots --> n_src_box_tree_c__bt_fades
     n_src_box_tree_c__bt_defer_roots --> n_src_box_tree_c__bt_oof_root
     n_src_box_tree_c__height -.-> n_src_flex_layout_c__fx_auto_margins
     n_src_box_tree_c__bt_resolve_positioning_ex -.-> n_include_compositor_h__cx_sort
@@ -178,7 +180,7 @@ Any non-absolute box answers the viewport. Pure; out pointers must be non-NULL.
 | `cb_w` | `double *` |  |  |
 | `cb_h` | `double *` |  |  |
 
-> **Inherited:** Documentation from [`bt_containing_block`](#bt_containing_block) (include/box_tree.h:315).
+> **Inherited:** Documentation from [`bt_containing_block`](#bt_containing_block) (include/box_tree.h:314).
 
 *Called by:* [`bt_position_of`](#bt_position_of)
 
@@ -366,7 +368,7 @@ Both walk the parent_id chain from `bid` (self first) looking for a box whose po
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_oof_anchor`](#bt_oof_anchor) (include/box_tree.h:288).
+> **Inherited:** Documentation from [`bt_oof_anchor`](#bt_oof_anchor) (include/box_tree.h:287).
 
 ---
 
@@ -418,7 +420,7 @@ A pinned box keeps its place in the viewport while the page scrolls, and no over
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_fixed_pinned`](#bt_fixed_pinned) (include/box_tree.h:301).
+> **Inherited:** Documentation from [`bt_fixed_pinned`](#bt_fixed_pinned) (include/box_tree.h:300).
 
 ---
 
@@ -432,9 +434,9 @@ A pinned box keeps its place in the viewport while the page scrolls, and no over
 int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)
 ```
 
-Stage 2b visibility gate: 1 when the box at `bid` or any ancestor on the parent_id chain has visibility HIDDEN/COLLAPSE (the same simplification the in-flow path makes -- a visible re-entry under a hidden ancestor stays hidden).
+Stage 2b visibility gate: 1 when the nearest box from `bid` up the parent_id chain that declares a visibility declares HIDDEN/COLLAPSE.
 
-The walk is bounded by nbox links and fails closed (returns 1, hidden) on NULL boxes, an out-of-range bid, a dangling parent link or a parent cycle -- a hostile box tree can never make it loop or read out of bounds. Pure; no allocation.
+The property inherits (CSS 2.1 section 11.2): a box declaring `visible` shows inside a hidden one. The walk is bounded by nbox links and fails closed (returns 1, hidden) on NULL boxes, an out-of-range bid, a dangling parent link or a parent cycle -- a hostile box tree can never make it loop or read out of bounds. Pure; no allocation.
 
 **Parameters**
 
@@ -446,7 +448,7 @@ The walk is bounded by nbox links and fails closed (returns 1, hidden) on NULL b
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_box_hidden`](#bt_box_hidden) (include/box_tree.h:268).
+> **Inherited:** Documentation from [`bt_box_hidden`](#bt_box_hidden) (include/box_tree.h:267).
 
 ---
 
@@ -454,7 +456,7 @@ The walk is bounded by nbox links and fails closed (returns 1, hidden) on NULL b
 
 ### `bt_in_subtree`
 
-`function` | [src/box_tree.c:997](../../src/box_tree.c#L997)
+`function` | [src/box_tree.c:998](../../src/box_tree.c#L998)
 
 ```c
 int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)
@@ -475,7 +477,7 @@ The walk is bounded by nbox links. An out-of-flow sub-layout owns its anchor's s
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_in_subtree`](#bt_in_subtree) (include/box_tree.h:274).
+> **Inherited:** Documentation from [`bt_in_subtree`](#bt_in_subtree) (include/box_tree.h:273).
 
 ---
 
@@ -483,7 +485,7 @@ The walk is bounded by nbox links. An out-of-flow sub-layout owns its anchor's s
 
 ### `bt_oof_avail`
 
-`function` | [src/box_tree.c:1008](../../src/box_tree.c#L1008)
+`function` | [src/box_tree.c:1009](../../src/box_tree.c#L1009)
 
 ```c
 double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)
@@ -506,11 +508,39 @@ double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)
 
 ---
 
+<a id="bt_fades"></a>
+
+### `bt_fades`
+
+`function` | [src/box_tree.c:1017](../../src/box_tree.c#L1017)
+
+```c
+int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i)
+```
+
+1 when box i holds other boxes and shows them through a declared opacity (0 < opacity < 1), which places it like a positioned box of z-index 0.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `boxes` | `pv_box_def *` |  |  |
+| `nbox` | `size_t` |  |  |
+| `i` | `size_t` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`bt_fades`](#bt_fades) (include/box_tree.h:344).
+
+*Called by:* [`bt_defer_roots`](#bt_defer_roots)
+
+---
+
 <a id="bt_defer_roots"></a>
 
 ### `bt_defer_roots`
 
-`function` | [src/box_tree.c:1016](../../src/box_tree.c#L1016)
+`function` | [src/box_tree.c:1024](../../src/box_tree.c#L1024)
 
 ```c
 size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char *in_flow, int *root_of, size_t *order_of)
@@ -528,7 +558,8 @@ walk of the parent links: a child box can hold a lower id than its parent).
 order_of (nbox entries, may be NULL) receives that tree order so the painter can
 merge roots with the positioned list. root_of[i] (nbox entries, always written) gets
 the OUTERMOST deferred root that contains box i (self included) or -1. Returns
-the number of distinct roots. Pure; bounded by nbox links per box; NULL or
+the number of distinct roots. A box that bt_fades with boxes inside is a root too: its
+opacity groups the whole subtree (Color 4 section 3.2), and none of it leaves. Pure; bounded by nbox links per box; NULL or
 malformed input fails OPEN: every entry -1, nothing deferred (normal paint).
 
 **Parameters**
@@ -547,7 +578,7 @@ malformed input fails OPEN: every entry -1, nothing deferred (normal paint).
 
 > **Inherited:** Documentation from [`bt_defer_roots`](#bt_defer_roots) (include/box_tree.h:338).
 
-*Calls:* [`bt_oof_root`](#bt_oof_root)
+*Calls:* [`bt_fades`](#bt_fades), [`bt_oof_root`](#bt_oof_root)
 
 ---
 

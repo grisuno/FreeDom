@@ -140,6 +140,8 @@ static void test_frame_window_click_open_and_message(void **state) {
     assert_string_equal(g_sink_url, "https://btn.test/b|https://idp.test/select");
     /* the popup answers its opener (the frame); the frame relays to the top */
     static const char m[] = "https://idp.test\nw1\n\n{\"c\":\"jwt\"}";
+    assert_int_equal(fh_window_busy(h, uid), 0);
+    assert_int_equal(fh_window_busy(h, 0xffffffu), 0);
     assert_int_equal(fh_window_event(h, uid, TAB_WSE_WIN_MSG, 0, m, sizeof m - 1), 0);
     assert_int_equal(g_nlog, 1);
     assert_string_equal(g_log[0], "https://btn.test\nc1\n\n{\"credential\":\"jwt\"}");
@@ -344,6 +346,103 @@ static void test_redirected_frame_has_its_real_origin(void **state) {
     assert_non_null(fh_frame_view(h, "https://trusted.test/out", NULL));   /* the painter's name for it */
     fh_free(h);
     tab_close(top);
+}
+
+/* The #fragment asked for goes with the document (Fetch 4.4): hCaptcha configures its frames by it. */
+static void test_frame_keeps_the_requested_fragment(void **state) {
+    (void)state;
+    static const char TOP[] = "<html><body><iframe src=\"https://trusted.test/out#frame=box&id=1\"></iframe></body></html>";
+    g_nlog = 0;
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", redir_fetch, NULL, on_top_msg, NULL);
+    tab_page p;
+    assert_int_equal(tab_load_full(top, TOP, sizeof TOP - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    assert_int_equal(g_nlog, 1);
+    assert_string_equal(g_log[0], "https://evil.test\nc1\n\n\"https://evil.test/landed#frame=box&id=1\"");
+    fh_free(h);
+    tab_close(top);
+}
+
+/* --- section 12: a frame as the target of links and forms, and a frame that navigates itself --- */
+static char g_reqs[8][256];
+static int  g_nreq;
+
+static int target_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                        int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx;
+    if (g_nreq < 8) snprintf(g_reqs[g_nreq++], sizeof g_reqs[0], "%s %s %.*s", method, url, (int)bl, body != NULL ? body : "");
+    const char *html = "<html><body><script>parent.postMessage(location.href,'*');</script></body></html>";
+    if (strstr(url, "/self") != NULL) html = "<html><body><script>location.href='/next?x=1';</script></body></html>";
+    if (strstr(url, "/form") != NULL)
+        html = "<html><body><form method=post action=/login><input name=u value=ana></form>"
+               "<script>document.forms[0].submit();</script></body></html>";
+    if (strstr(url, "/fail") != NULL) html = "<html><body><script>location.href='/broken';</script></body></html>";
+    if (strstr(url, "/broken") != NULL) { *st = 0; *ob = NULL; *ol = 0; *oct = NULL; return -1; }
+    *st = 200; *ob = strdup(html); *ol = strlen(html); *oct = strdup("text/html");
+    return 0;
+}
+
+static fh_host *target_case(const char *page, tab **top, int ticks) {
+    g_nlog = 0; g_nreq = 0;
+    memset(g_reqs, 0, sizeof g_reqs);
+    assert_int_equal(tab_open(top), TAB_OK);
+    tab_set_net_allowed(*top, 1);
+    fh_host *h = fh_new("https://top.test/", target_fetch, NULL, on_top_msg, NULL);
+    tab_page p;
+    assert_int_equal(tab_load_full(*top, page, strlen(page), "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    assert_null(p.nav_url);                              /* the page itself never goes anywhere */
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    for (int i = 0; i < ticks; ++i) (void)fh_tick(h, 16);
+    return h;
+}
+
+static void test_form_target_navigates_the_named_frame(void **state) {
+    (void)state;
+    tab *top = NULL;
+    fh_host *h = target_case("<html><body><iframe name=box></iframe>"
+        "<form target=box action=\"https://w.test/callout\"><input name=a value=1></form>"
+        "<script>document.forms[0].submit();</script></body></html>", &top, 0);
+    assert_int_equal(g_nreq, 1);
+    assert_string_equal(g_reqs[0], "GET https://w.test/callout?a=1 ");
+    fh_free(h); tab_close(top);
+    h = target_case("<html><body><iframe name=box></iframe>"
+        "<form method=post target=box action=\"https://w.test/callout\"><input name=a value=1></form>"
+        "<script>document.forms[0].submit();</script></body></html>", &top, 0);
+    assert_int_equal(g_nreq, 1);
+    assert_string_equal(g_reqs[0], "POST https://w.test/callout a=1");
+    fh_free(h); tab_close(top);
+    h = target_case("<html><body><iframe name=box src=\"https://w.test/one\"></iframe>"
+        "<a id=a target=box href=\"https://w.test/two\">x</a>"
+        "<script>document.getElementById('a').click();</script></body></html>", &top, 0);
+    assert_true(g_nreq >= 1);
+    assert_string_equal(g_reqs[g_nreq - 1], "GET https://w.test/two ");
+    fh_free(h); tab_close(top);
+}
+
+static void test_frame_navigates_itself(void **state) {
+    (void)state;
+    tab *top = NULL;
+    fh_host *h = target_case("<html><body><iframe src=\"https://w.test/self\"></iframe></body></html>", &top, 3);
+    assert_int_equal(g_nreq, 2);
+    assert_string_equal(g_reqs[1], "GET https://w.test/next?x=1 ");
+    assert_int_equal(fh_count(h), 1);
+    assert_non_null(fh_frame_view(h, "https://w.test/self", NULL));   /* painted by the <iframe src> */
+    assert_int_equal(g_nlog, 1);
+    assert_string_equal(g_log[0], "https://w.test\nc1\n\n\"https://w.test/next?x=1\"");
+    fh_free(h); tab_close(top);
+    h = target_case("<html><body><iframe src=\"https://w.test/form\"></iframe></body></html>", &top, 3);
+    assert_int_equal(g_nreq, 2);
+    assert_string_equal(g_reqs[1], "POST https://w.test/login u=ana");
+    fh_free(h); tab_close(top);
+    h = target_case("<html><body><iframe src=\"https://w.test/fail\"></iframe></body></html>", &top, 3);
+    assert_int_equal(g_nreq, 2);
+    assert_int_equal(fh_count(h), 1);                    /* a failed navigation keeps the old document */
+    fh_free(h); tab_close(top);
 }
 
 static void test_open_route_both_ways_and_drop_mismatch(void **state) {
@@ -949,6 +1048,9 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_transferred_port_round_trip),
         cmocka_unit_test(test_sibling_frames_by_name),
         cmocka_unit_test(test_redirected_frame_has_its_real_origin),
+        cmocka_unit_test(test_frame_keeps_the_requested_fragment),
+        cmocka_unit_test(test_form_target_navigates_the_named_frame),
+        cmocka_unit_test(test_frame_navigates_itself),
         cmocka_unit_test(test_frame_console_reaches_host_once),
         cmocka_unit_test(test_async_frame_ticks_do_not_block),
         cmocka_unit_test(test_frame_geometry_reaches_frame_js),

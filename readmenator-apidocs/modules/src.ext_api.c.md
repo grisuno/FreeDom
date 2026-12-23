@@ -1,12 +1,12 @@
 # `src/ext_api.c`
 
-> Source: [src/ext_api.c:1](../../src/ext_api.c#L1) | language `c` | coverage 35.7% | [API index](../index.md)
+> Source: [src/ext_api.c:1](../../src/ext_api.c#L1) | language `c` | coverage 39.5% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`xa_kv`](#xa_kv), [`xa_area`](#xa_area), [`xa_sl`](#xa_sl), [`xa_cs`](#xa_cs), [`xa_rule`](#xa_rule), [`xa_rules`](#xa_rules), [`xa_ext`](#xa_ext), [`xa_framerec`](#xa_framerec), [`xa_tabrec`](#xa_tabrec), [`xa_tablist`](#xa_tablist), [`xa_state`](#xa_state), [`evs`](#evs)
 - **Type Aliases:** [`id`](#id), [`on`](#on), [`id`](#id), [`id`](#id), [`b`](#b)
-- **Functions:** [`xa_new`](#xa_new), [`xa_free`](#xa_free), [`xa_add_ext`](#xa_add_ext), [`xa_may_inject`](#xa_may_inject), [`xa_set_tabs`](#xa_set_tabs), [`xa_tab_events`](#xa_tab_events), [`xa_action_clicked`](#xa_action_clicked), [`xa_grant_active_tab`](#xa_grant_active_tab), [`xa_set_caller`](#xa_set_caller), [`xa_action_view`](#xa_action_view), [`xa_menu_rows`](#xa_menu_rows), [`xa_menu_clicked`](#xa_menu_clicked), [`xa_call`](#xa_call), [`xa_wire`](#xa_wire), [`xa_inject_message`](#xa_inject_message), [`xa_result_free`](#xa_result_free), [`xa_scripts_manifest`](#xa_scripts_manifest), [`xa_net_state`](#xa_net_state), [`xa_storage_dump`](#xa_storage_dump), [`xa_storage_restore`](#xa_storage_restore)
+- **Functions:** [`xa_new`](#xa_new), [`xa_free`](#xa_free), [`xa_add_ext`](#xa_add_ext), [`xa_may_inject`](#xa_may_inject), [`xa_set_tabs`](#xa_set_tabs), [`xa_tab_events`](#xa_tab_events), [`xa_action_clicked`](#xa_action_clicked), [`xa_grant_active_tab`](#xa_grant_active_tab), [`xa_set_next_tab`](#xa_set_next_tab), [`xa_set_caller`](#xa_set_caller), [`xa_action_view`](#xa_action_view), [`xa_menu_rows`](#xa_menu_rows), [`xa_menu_clicked`](#xa_menu_clicked), [`xa_call`](#xa_call), [`xa_wire`](#xa_wire), [`xa_inject_message`](#xa_inject_message), [`xa_result_free`](#xa_result_free), [`xa_scripts_manifest`](#xa_scripts_manifest), [`xa_net_state`](#xa_net_state), [`xa_storage_dump`](#xa_storage_dump), [`xa_storage_restore`](#xa_storage_restore)
 - **Macros:** [`XA_NO_ACCESS`](#xa_no_access), [`XA_IMG_MAGIC`](#xa_img_magic), [`XA_IMG_VERSION`](#xa_img_version), [`XA_IMG_MENUS`](#xa_img_menus)
 
 ## Type Diagram
@@ -158,7 +158,7 @@ typedef struct xa_cs
 
 ### `xa_rule`
 
-`struct` | [src/ext_api.c:30](../../src/ext_api.c#L30)
+`struct` | [src/ext_api.c:36](../../src/ext_api.c#L36)
 
 ```c
 typedef struct xa_rule { long id; char *json; size_t len; } xa_rule;
@@ -170,7 +170,7 @@ typedef struct xa_rule { long id; char *json; size_t len; } xa_rule;
 
 ### `xa_rules`
 
-`struct` | [src/ext_api.c:31](../../src/ext_api.c#L31)
+`struct` | [src/ext_api.c:37](../../src/ext_api.c#L37)
 
 ```c
 typedef struct xa_rules { xa_rule *v; size_t n; } xa_rules;
@@ -182,7 +182,7 @@ typedef struct xa_rules { xa_rule *v; size_t n; } xa_rules;
 
 ### `xa_ext`
 
-`struct` | [src/ext_api.c:33](../../src/ext_api.c#L33)
+`struct` | [src/ext_api.c:39](../../src/ext_api.c#L39)
 
 ```c
 typedef struct xa_ext
@@ -194,7 +194,7 @@ typedef struct xa_ext
 
 ### `xa_framerec`
 
-`struct` | [src/ext_api.c:52](../../src/ext_api.c#L52)
+`struct` | [src/ext_api.c:58](../../src/ext_api.c#L58)
 
 ```c
 typedef struct xa_framerec { uint32_t id; char *url; } xa_framerec;
@@ -206,7 +206,7 @@ typedef struct xa_framerec { uint32_t id; char *url; } xa_framerec;
 
 ### `xa_tabrec`
 
-`struct` | [src/ext_api.c:53](../../src/ext_api.c#L53)
+`struct` | [src/ext_api.c:59](../../src/ext_api.c#L59)
 
 ```c
 typedef struct xa_tabrec
@@ -218,7 +218,7 @@ typedef struct xa_tabrec
 
 ### `xa_tablist`
 
-`struct` | [src/ext_api.c:62](../../src/ext_api.c#L62)
+`struct` | [src/ext_api.c:68](../../src/ext_api.c#L68)
 
 ```c
 typedef struct xa_tablist { xa_tabrec *v; size_t n; } xa_tablist;
@@ -230,7 +230,7 @@ typedef struct xa_tablist { xa_tabrec *v; size_t n; } xa_tablist;
 
 ### `xa_state`
 
-`struct` | [src/ext_api.c:64](../../src/ext_api.c#L64)
+`struct` | [src/ext_api.c:70](../../src/ext_api.c#L70)
 
 ```c
 struct xa_state
@@ -242,7 +242,7 @@ struct xa_state
 
 ### `evs`
 
-`struct` `const` | [src/ext_api.c:1106](../../src/ext_api.c#L1106)
+`struct` `const` | [src/ext_api.c:1229](../../src/ext_api.c#L1229)
 
 ```c
 typedef struct evs { xb b; const xa_ext *x; int n, nav; } evs;
@@ -256,11 +256,13 @@ typedef struct evs { xb b; const xa_ext *x; int n, nav; } evs;
 
 ### `id`
 
-`type_alias` | [src/ext_api.c:29](../../src/ext_api.c#L29)
+`type_alias` | [src/ext_api.c:35](../../src/ext_api.c#L35)
 
 ```c
 typedef struct xa_rule { long id;
 ```
+
+scripting.*, contentScripts.register, userScripts.*
 
 ---
 
@@ -268,7 +270,7 @@ typedef struct xa_rule { long id;
 
 ### `on`
 
-`type_alias` | [src/ext_api.c:32](../../src/ext_api.c#L32)
+`type_alias` | [src/ext_api.c:38](../../src/ext_api.c#L38)
 
 ```c
 typedef struct xa_ext { int on;
@@ -280,7 +282,7 @@ typedef struct xa_ext { int on;
 
 ### `id`
 
-`type_alias` | [src/ext_api.c:51](../../src/ext_api.c#L51)
+`type_alias` | [src/ext_api.c:57](../../src/ext_api.c#L57)
 
 ```c
 typedef struct xa_framerec { uint32_t id;
@@ -292,7 +294,7 @@ typedef struct xa_framerec { uint32_t id;
 
 ### `id`
 
-`type_alias` | [src/ext_api.c:53](../../src/ext_api.c#L53)
+`type_alias` | [src/ext_api.c:59](../../src/ext_api.c#L59)
 
 ```c
 typedef struct xa_tabrec { uint32_t id;
@@ -304,7 +306,7 @@ typedef struct xa_tabrec { uint32_t id;
 
 ### `b`
 
-`type_alias` | [src/ext_api.c:1105](../../src/ext_api.c#L1105)
+`type_alias` | [src/ext_api.c:1228](../../src/ext_api.c#L1228)
 
 ```c
 typedef struct evs { xb b;
@@ -320,7 +322,7 @@ typedef struct evs { xb b;
 
 ### `xa_new`
 
-`function` | [src/ext_api.c:170](../../src/ext_api.c#L170)
+`function` | [src/ext_api.c:179](../../src/ext_api.c#L179)
 
 ```c
 xa_state *xa_new(void)
@@ -334,7 +336,7 @@ xa_state *xa_new(void)
 
 ### `xa_free`
 
-`function` | [src/ext_api.c:172](../../src/ext_api.c#L172)
+`function` | [src/ext_api.c:181](../../src/ext_api.c#L181)
 
 ```c
 void xa_free(xa_state *s)
@@ -352,7 +354,7 @@ void xa_free(xa_state *s)
 
 ### `xa_add_ext`
 
-`function` | [src/ext_api.c:195](../../src/ext_api.c#L195)
+`function` | [src/ext_api.c:204](../../src/ext_api.c#L204)
 
 ```c
 int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)
@@ -373,7 +375,7 @@ Declares extension ext from its manifest JSON.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xa_add_ext`](#xa_add_ext) (include/ext_api.h:90).
+> **Inherited:** Documentation from [`xa_add_ext`](#xa_add_ext) (include/ext_api.h:92).
 
 *Calls:* [`jsl_first`](include.json_lite.h.md#jsl_first), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_get`](include.json_lite.h.md#jsl_get), [`jsl_len`](include.json_lite.h.md#jsl_len), [`jsl_next`](include.json_lite.h.md#jsl_next), [`jsl_num`](include.json_lite.h.md#jsl_num), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -383,7 +385,7 @@ Declares extension ext from its manifest JSON.
 
 ### `xa_may_inject`
 
-`function` | [src/ext_api.c:774](../../src/ext_api.c#L774)
+`function` | [src/ext_api.c:845](../../src/ext_api.c#L845)
 
 ```c
 int xa_may_inject(const xa_state *s, uint16_t ext, uint32_t uid)
@@ -403,7 +405,7 @@ Checked again when it is delivered.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xa_may_inject`](#xa_may_inject) (include/ext_api.h:112).
+> **Inherited:** Documentation from [`xa_may_inject`](#xa_may_inject) (include/ext_api.h:117).
 
 ---
 
@@ -411,7 +413,7 @@ Checked again when it is delivered.
 
 ### `xa_set_tabs`
 
-`function` | [src/ext_api.c:1063](../../src/ext_api.c#L1063)
+`function` | [src/ext_api.c:1186](../../src/ext_api.c#L1186)
 
 ```c
 int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)
@@ -431,7 +433,7 @@ The window's tabs now, for tabs.query/tabs.get.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xa_set_tabs`](#xa_set_tabs) (include/ext_api.h:138).
+> **Inherited:** Documentation from [`xa_set_tabs`](#xa_set_tabs) (include/ext_api.h:143).
 
 ---
 
@@ -439,7 +441,7 @@ The window's tabs now, for tabs.query/tabs.get.
 
 ### `xa_tab_events`
 
-`function` | [src/ext_api.c:1189](../../src/ext_api.c#L1189)
+`function` | [src/ext_api.c:1312](../../src/ext_api.c#L1312)
 
 ```c
 char *xa_tab_events(const xa_state *s, uint16_t ext, size_t *len)
@@ -457,7 +459,7 @@ What the last xa_set_tabs that returned 1 changed, as the wire message ext's bac
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`xa_tab_events`](#xa_tab_events) (include/ext_api.h:142).
+> **Inherited:** Documentation from [`xa_tab_events`](#xa_tab_events) (include/ext_api.h:147).
 
 *Calls:* [`xb_puts`](include.ext_buf.h.md#xb_puts)
 
@@ -467,7 +469,7 @@ What the last xa_set_tabs that returned 1 changed, as the wire message ext's bac
 
 ### `xa_action_clicked`
 
-`function` | [src/ext_api.c:1222](../../src/ext_api.c#L1222)
+`function` | [src/ext_api.c:1345](../../src/ext_api.c#L1345)
 
 ```c
 char *xa_action_clicked(const xa_state *s, uint16_t ext, uint32_t id, size_t *len)
@@ -488,7 +490,7 @@ Owned, or NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`xa_action_clicked`](#xa_action_clicked) (include/ext_api.h:149).
+> **Inherited:** Documentation from [`xa_action_clicked`](#xa_action_clicked) (include/ext_api.h:154).
 
 *Calls:* [`xb_puts`](include.ext_buf.h.md#xb_puts)
 
@@ -498,7 +500,7 @@ Owned, or NULL.
 
 ### `xa_grant_active_tab`
 
-`function` | [src/ext_api.c:1275](../../src/ext_api.c#L1275)
+`function` | [src/ext_api.c:1398](../../src/ext_api.c#L1398)
 
 ```c
 int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id)
@@ -518,7 +520,32 @@ With the "activeTab" permission, ext sees that tab's url/title while the tab sta
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xa_grant_active_tab`](#xa_grant_active_tab) (include/ext_api.h:162).
+> **Inherited:** Documentation from [`xa_grant_active_tab`](#xa_grant_active_tab) (include/ext_api.h:167).
+
+---
+
+<a id="xa_set_next_tab"></a>
+
+### `xa_set_next_tab`
+
+`function` | [src/ext_api.c:1414](../../src/ext_api.c#L1414)
+
+```c
+void xa_set_next_tab(xa_state *s, uint32_t id)
+```
+
+The id the window will give the next tab: what tabs.create answers with.
+
+0 = unknown, the answer is null.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `xa_state *` |  |  |
+| `id` | `uint32_t` |  |  |
+
+> **Inherited:** Documentation from [`xa_set_next_tab`](#xa_set_next_tab) (include/ext_api.h:105).
 
 ---
 
@@ -526,7 +553,7 @@ With the "activeTab" permission, ext sees that tab's url/title while the tab sta
 
 ### `xa_set_caller`
 
-`function` | [src/ext_api.c:1291](../../src/ext_api.c#L1291)
+`function` | [src/ext_api.c:1418](../../src/ext_api.c#L1418)
 
 ```c
 void xa_set_caller(xa_state *s, uint32_t tab)
@@ -541,7 +568,7 @@ the extension's background: the only one runtime.started answers
 | `s` | `xa_state *` |  |  |
 | `tab` | `uint32_t` |  |  |
 
-> **Inherited:** Documentation from [`xa_set_caller`](#xa_set_caller) (include/ext_api.h:100).
+> **Inherited:** Documentation from [`xa_set_caller`](#xa_set_caller) (include/ext_api.h:102).
 
 ---
 
@@ -549,7 +576,7 @@ the extension's background: the only one runtime.started answers
 
 ### `xa_action_view`
 
-`function` | [src/ext_api.c:1337](../../src/ext_api.c#L1337)
+`function` | [src/ext_api.c:1464](../../src/ext_api.c#L1464)
 
 ```c
 void xa_action_view(const xa_state *s, uint16_t ext, uint32_t tab, xc_view *out)
@@ -566,7 +593,7 @@ ext's toolbar button while tab is in front (spec/ext_action.md); borrowed until 
 | `tab` | `uint32_t` |  |  |
 | `out` | `xc_view *` |  |  |
 
-> **Inherited:** Documentation from [`xa_action_view`](#xa_action_view) (include/ext_api.h:145).
+> **Inherited:** Documentation from [`xa_action_view`](#xa_action_view) (include/ext_api.h:150).
 
 ---
 
@@ -574,7 +601,7 @@ ext's toolbar button while tab is in front (spec/ext_action.md); borrowed until 
 
 ### `xa_menu_rows`
 
-`function` | [src/ext_api.c:1351](../../src/ext_api.c#L1351)
+`function` | [src/ext_api.c:1478](../../src/ext_api.c#L1478)
 
 ```c
 size_t xa_menu_rows(const xa_state *s, uint16_t ext, const xu_ctx *c, xu_row *rows, size_t cap)
@@ -594,7 +621,7 @@ ext's context menu items for a click c (spec/ext_menu.md), as xu_rows.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`xa_menu_rows`](#xa_menu_rows) (include/ext_api.h:152).
+> **Inherited:** Documentation from [`xa_menu_rows`](#xa_menu_rows) (include/ext_api.h:157).
 
 *Calls:* [`xu_rows`](include.ext_menu.h.md#xu_rows)
 
@@ -604,7 +631,7 @@ ext's context menu items for a click c (spec/ext_menu.md), as xu_rows.
 
 ### `xa_menu_clicked`
 
-`function` | [src/ext_api.c:1355](../../src/ext_api.c#L1355)
+`function` | [src/ext_api.c:1482](../../src/ext_api.c#L1482)
 
 ```c
 char *xa_menu_clicked(xa_state *s, uint16_t ext, const char *id, const xu_ctx *c, uint32_t tab, int *kept, size_t *len)
@@ -634,7 +661,7 @@ char *xa_menu_clicked(xa_state *s, uint16_t ext, const char *id, const xu_ctx *c
 
 ### `xa_call`
 
-`function` | [src/ext_api.c:1376](../../src/ext_api.c#L1376)
+`function` | [src/ext_api.c:1503](../../src/ext_api.c#L1503)
 
 ```c
 int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)
@@ -656,7 +683,7 @@ Runs one call.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xa_call`](#xa_call) (include/ext_api.h:94).
+> **Inherited:** Documentation from [`xa_call`](#xa_call) (include/ext_api.h:96).
 
 *Calls:* [`jsl_at`](include.json_lite.h.md#jsl_at), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`strncmp`](src.css_color.c.md#strncmp), [`xa_result_free`](#xa_result_free), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
 
@@ -668,7 +695,7 @@ Runs one call.
 
 ### `xa_wire`
 
-`function` | [src/ext_api.c:1417](../../src/ext_api.c#L1417)
+`function` | [src/ext_api.c:1546](../../src/ext_api.c#L1546)
 
 ```c
 int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen, xa_result *res)
@@ -698,7 +725,7 @@ int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, 
 
 ### `xa_inject_message`
 
-`function` | [src/ext_api.c:1462](../../src/ext_api.c#L1462)
+`function` | [src/ext_api.c:1591](../../src/ext_api.c#L1591)
 
 ```c
 char *xa_inject_message(const xa_result *r, uint64_t id, const char *text, size_t len, const char *meta, size_t mlen, size_t *out_len)
@@ -720,7 +747,7 @@ The wire message that makes a window run injection r (spec/ext_inject.md): "i\t<
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`xa_inject_message`](#xa_inject_message) (include/ext_api.h:117).
+> **Inherited:** Documentation from [`xa_inject_message`](#xa_inject_message) (include/ext_api.h:122).
 
 *Calls:* [`xb_put`](include.ext_buf.h.md#xb_put), [`xb_puts`](include.ext_buf.h.md#xb_puts), [`xb_str`](include.ext_buf.h.md#xb_str)
 
@@ -730,7 +757,7 @@ The wire message that makes a window run injection r (spec/ext_inject.md): "i\t<
 
 ### `xa_result_free`
 
-`function` | [src/ext_api.c:1481](../../src/ext_api.c#L1481)
+`function` | [src/ext_api.c:1610](../../src/ext_api.c#L1610)
 
 ```c
 void xa_result_free(xa_result *r)
@@ -750,7 +777,7 @@ void xa_result_free(xa_result *r)
 
 ### `xa_scripts_manifest`
 
-`function` | [src/ext_api.c:1492](../../src/ext_api.c#L1492)
+`function` | [src/ext_api.c:1621](../../src/ext_api.c#L1621)
 
 ```c
 char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)
@@ -770,7 +797,7 @@ For the store's dynamic layer. NULL on OOM.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`xa_scripts_manifest`](#xa_scripts_manifest) (include/ext_api.h:122).
+> **Inherited:** Documentation from [`xa_scripts_manifest`](#xa_scripts_manifest) (include/ext_api.h:127).
 
 *Calls:* [`xb_put`](include.ext_buf.h.md#xb_put)
 
@@ -780,7 +807,7 @@ For the store's dynamic layer. NULL on OOM.
 
 ### `xa_net_state`
 
-`function` | [src/ext_api.c:1505](../../src/ext_api.c#L1505)
+`function` | [src/ext_api.c:1634](../../src/ext_api.c#L1634)
 
 ```c
 int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len)
@@ -807,7 +834,7 @@ int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, c
 
 ### `xa_storage_dump`
 
-`function` | [src/ext_api.c:1552](../../src/ext_api.c#L1552)
+`function` | [src/ext_api.c:1681](../../src/ext_api.c#L1681)
 
 ```c
 uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len)
@@ -833,7 +860,7 @@ uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len)
 
 ### `xa_storage_restore`
 
-`function` | [src/ext_api.c:1592](../../src/ext_api.c#L1592)
+`function` | [src/ext_api.c:1721](../../src/ext_api.c#L1721)
 
 ```c
 int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len)
@@ -854,7 +881,7 @@ Replaces ext's local and sync areas with an image from xa_storage_dump, after ch
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xa_storage_restore`](#xa_storage_restore) (include/ext_api.h:134).
+> **Inherited:** Documentation from [`xa_storage_restore`](#xa_storage_restore) (include/ext_api.h:139).
 
 *Calls:* [`xu_free`](include.ext_menu.h.md#xu_free), [`xu_restore`](include.ext_menu.h.md#xu_restore), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -866,7 +893,7 @@ Replaces ext's local and sync areas with an image from xa_storage_dump, after ch
 
 ### `XA_NO_ACCESS`
 
-`macro` | [src/ext_api.c:791](../../src/ext_api.c#L791)
+`macro` | [src/ext_api.c:862](../../src/ext_api.c#L862)
 
 ```c
 #define XA_NO_ACCESS
@@ -880,7 +907,7 @@ Replaces ext's local and sync areas with an image from xa_storage_dump, after ch
 
 ### `XA_IMG_MAGIC`
 
-`macro` | [src/ext_api.c:1539](../../src/ext_api.c#L1539)
+`macro` | [src/ext_api.c:1668](../../src/ext_api.c#L1668)
 
 ```c
 #define XA_IMG_MAGIC
@@ -892,7 +919,7 @@ Replaces ext's local and sync areas with an image from xa_storage_dump, after ch
 
 ### `XA_IMG_VERSION`
 
-`macro` | [src/ext_api.c:1540](../../src/ext_api.c#L1540)
+`macro` | [src/ext_api.c:1669](../../src/ext_api.c#L1669)
 
 ```c
 #define XA_IMG_VERSION
@@ -904,7 +931,7 @@ Replaces ext's local and sync areas with an image from xa_storage_dump, after ch
 
 ### `XA_IMG_MENUS`
 
-`macro` | [src/ext_api.c:1541](../../src/ext_api.c#L1541)
+`macro` | [src/ext_api.c:1670](../../src/ext_api.c#L1670)
 
 ```c
 #define XA_IMG_MENUS

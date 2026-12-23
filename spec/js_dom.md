@@ -471,6 +471,12 @@ que además exige WebGL) y el `TypeError` sin ubicación de github.
   sigue la misma frontera de confianza que el resto del runtime de apps (§7d–7h). Para un host no
   confiable `typeof Worker === 'undefined'`, como hoy.
 
+**Tipos binarios compartidos (tanda 157).** `TextEncoder`, `crypto`, `fetch`… del worker son los de la ventana, así que
+lo que devuelven tenía otro `Uint8Array`/`ArrayBuffer`: el inicio de sesión de Apple (SRP en un worker) decide con
+`instanceof` y leía los bytes de la contraseña como un número. `ArrayBuffer`, los *typed arrays*, `DataView` y `Promise`
+son los mismos en los dos realms (`__realmAdopt`): **dado** un worker, **cuando** codifica, cifra o recibe bytes,
+**entonces** `instanceof` es cierto en los dos lados.
+
 ## 7j. `style` write-through + `getComputedStyle` inline + observadores sintéticos (2026-10-09)
 
 Motivo medido: `el.style` era un objeto plano desconectado del DOM — `el.style.color='red'`
@@ -830,3 +836,12 @@ Nombres en minúscula, iteración ordenada por nombre, valores repetidos unidos 
 - `Tab`/`Shift+Tab` recorren los campos de texto en orden de documento.
 - **El texto viaja como valor JS, nunca dentro de fuente** (`jd_call_host`): sin escapado ni límite de longitud.
 - El puente nativo del host es `__dom` (privado); donde este documento dice `dom.` léase `__dom.`.
+
+## Objetos y coste por operación (tanda 158)
+
+- **Dado** el mismo elemento, **entonces** `el.classList === el.classList` (`[SameObject]`), igual que `relList`/`sandbox`.
+- Los miembros de un fragmento, un texto o un comentario se definen una vez y se comparten: crear un nodo no crea cierres.
+- Registrar un oyente repetido se detecta por índice, no recorriendo la lista.
+- `TextEncoder`/`TextDecoder` son nativos: `spec/text_codec.md`.
+
+Medido, 4000 operaciones: `createTextNode` 197 → 46 ms, fragmentos 552 → 58, `classList.add` 106 → 25; 20 000 oyentes 13 356 → 78.

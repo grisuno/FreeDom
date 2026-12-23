@@ -1,4 +1,5 @@
 /* test_table_layout -- automatic table layout (spec/table_layout.md). */
+#include <string.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <setjmp.h>
@@ -237,20 +238,34 @@ static void test_fail_closed(void **state) {
 static void test_fill_rows(void **state) {
     (void)state;
     double y[] = { 0, 0, 14, 0 }, h[] = { 10, 6, 30, 44 }, oy[4], oh[4];   /* rows 10 and 30, gap 4 */
-    assert_near(tl_fill_rows(y, h, 4, 4.0, 44.0, 84.0, oy, oh), 84.0);
+    assert_near(tl_fill_rows(y, h, NULL, 4, 4.0, 44.0, 84.0, oy, oh), 84.0);
     assert_near(oy[0], 0.0);  assert_near(oh[0], 20.0);
     assert_near(oy[2], 24.0); assert_near(oh[2], 60.0);
     assert_near(oy[3], 0.0);  assert_near(oh[3], 84.0);
 
     double ey[] = { 0, 1 }, eh[] = { 0, 0 };                               /* all rows empty: evenly */
-    assert_near(tl_fill_rows(ey, eh, 2, 1.0, 1.0, 21.0, oy, oh), 21.0);
+    assert_near(tl_fill_rows(ey, eh, NULL, 2, 1.0, 1.0, 21.0, oy, oh), 21.0);
     assert_near(oh[0], 10.0); assert_near(oy[1], 11.0); assert_near(oh[1], 10.0);
 
+    unsigned char fx[] = { 1, 0, 0, 0 };                    /* row 1 declares its height: row 2 takes it all */
+    assert_near(tl_fill_rows(y, h, fx, 4, 4.0, 44.0, 84.0, oy, oh), 84.0);
+    assert_near(oy[0], 0.0);  assert_near(oh[0], 10.0); assert_near(oh[1], 6.0);
+    assert_near(oy[2], 14.0); assert_near(oh[2], 70.0); assert_near(oh[3], 84.0);
+    unsigned char both[] = { 1, 0, 1, 0 };                  /* every row declares one: all share */
+    (void)tl_fill_rows(y, h, both, 4, 4.0, 44.0, 84.0, oy, oh);
+    assert_near(oh[0], 20.0); assert_near(oh[2], 60.0);
+    unsigned char span[] = { 0, 0, 0, 1 };                  /* a spanning cell fixes no row */
+    (void)tl_fill_rows(y, h, span, 4, 4.0, 44.0, 84.0, oy, oh);
+    assert_near(oh[0], 20.0);
+    double zy[] = { 0, 20 }, zh[] = { 20, 0 };              /* the free row is empty */
+    (void)tl_fill_rows(zy, zh, fx, 2, 0.0, 20.0, 100.0, oy, oh);
+    assert_near(oh[0], 20.0); assert_near(oy[1], 20.0); assert_near(oh[1], 80.0);
+
     oy[0] = -7.0;
-    assert_near(tl_fill_rows(y, h, 4, 4.0, 44.0, 44.0, oy, oh), 44.0);     /* no surplus */
-    assert_near(tl_fill_rows(y, h, 0, 4.0, 44.0, 90.0, oy, oh), 44.0);
+    assert_near(tl_fill_rows(y, h, NULL, 4, 4.0, 44.0, 44.0, oy, oh), 44.0);     /* no surplus */
+    assert_near(tl_fill_rows(y, h, NULL, 0, 4.0, 44.0, 90.0, oy, oh), 44.0);
     double bad[] = { 0, NAN, 14, 0 };
-    assert_near(tl_fill_rows(bad, h, 4, 4.0, 44.0, 90.0, oy, oh), 44.0);
+    assert_near(tl_fill_rows(bad, h, NULL, 4, 4.0, 44.0, 90.0, oy, oh), 44.0);
     assert_true(oy[0] == -7.0);
 }
 
@@ -278,8 +293,31 @@ static void test_fixed_layout_reads_the_first_row_only(void **state) {
     assert_true(tl_columns_fixed(all, 2, 0, 0, 150, out) == 0.0);
 }
 
+/* A title over a 1% and a 100% column: what it lacks goes by those shares (Wikipedia's navboxes). */
+static void test_span_surplus_follows_percentages(void **state) {
+    (void)state;
+    tl_cell c[3] = { { 0, 1, 100.0, 100.0, -1.0, 10 }, { 1, 1, 100.0, 100.0, -1.0, 1000 },
+                     { 0, 2, 400.0, 400.0, -1.0, 0 } };
+    double out[2];
+    (void)tl_columns(c, 3, 2, 0.0, 1000.0, 1000.0, out);
+    assert_true(out[0] < 105.0);
+}
+
+/* fuzz-tl: a denormal declared width made the columns add up to more than the table. */
+static void test_fixed_columns_never_exceed_the_table(void **state) {
+    (void)state;
+    tl_cell k;
+    memset(&k, 0, sizeof k);
+    k.span = 33; k.decl_w = 8.2256989376109137e-320;
+    double w[TL_MAX_COLS], sum = 0.0;
+    double t = tl_columns_fixed(&k, 1, 33, 0.0, 205828.09674116076, w);
+    for (size_t c = 0; c < 33; ++c) sum += w[c];
+    assert_true(sum <= t * (1.0 + 1e-12));
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_fixed_columns_never_exceed_the_table),
         cmocka_unit_test(test_auto_table_takes_max_content),
         cmocka_unit_test(test_fixed_layout_reads_the_first_row_only),
         cmocka_unit_test(test_declared_table_width_distributes_surplus),
@@ -296,6 +334,7 @@ int main(void) {
         cmocka_unit_test(test_intrinsic),
         cmocka_unit_test(test_fill_rows),
         cmocka_unit_test(test_fail_closed),
+        cmocka_unit_test(test_span_surplus_follows_percentages),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

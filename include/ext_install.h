@@ -19,7 +19,7 @@
 #define XI_NAME_MAX   128u
 #define XI_VER_MAX    64u
 #define XI_FILE_MAX   (XI_STEM_MAX + 8u)
-#define XI_PERMS_MAX  512u
+#define XI_PERMS_MAX  4096u
 
 typedef enum xi_status {
     XI_OK = 0,
@@ -35,7 +35,7 @@ typedef struct xi_info {
     char name[XI_NAME_MAX];      /* display name, __MSG_x__ resolved, no control characters */
     char version[XI_VER_MAX];
     char file[XI_FILE_MAX];      /* <stem>.xpi or <stem>.crx, stem in [A-Za-z0-9._@-] */
-    char perms[XI_PERMS_MAX];    /* "storage, tabs, <all_urls>" (truncated with "...") */
+    char perms[XI_PERMS_MAX];    /* "storage, tabs, <all_urls>", the content scripts' sites included (truncated with "...") */
     int  manifest_version;
 } xi_info;
 
@@ -45,6 +45,10 @@ int xi_offer(const char *url, const char *content_type);
 
 /* Validates data[0..len) as a .xpi/.crx/.zip package and fills *out. On error *out is zeroed. */
 xi_status xi_check(const uint8_t *data, size_t len, xi_info *out);
+
+/* id as the stem of the file its package is kept in (the id of the installed extension): 1, or 0 when
+ * nothing usable is left. out holds at least XI_STEM_MAX + 1 bytes. */
+int xi_stem(const char *id, char *out, size_t cap);
 
 /* A fixed English sentence for st (never NULL). */
 const char *xi_status_text(xi_status st);

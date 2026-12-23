@@ -32,7 +32,7 @@ typedef enum sv_status {
 
 #define SV_MAX_SHAPES 512
 #define SV_MAX_POINTS 4096
-#define SV_MAX_SEGS   4096
+#define SV_MAX_SEGS   131072  /* a QR code drawn module by module (177 x 177) fits */
 #define SV_MAX_DEPTH  32
 #define SV_TEXT_MAX   128
 #define SV_MAX_IDS    512
@@ -146,15 +146,15 @@ typedef struct sv_image {
     double   px[SV_MAX_POINTS];
     double   py[SV_MAX_POINTS];
     size_t   nseg;
-    sv_seg   segs[SV_MAX_SEGS];
     size_t   ngrad, nclip;
     sv_grad  grads[SV_MAX_GRADS];
     sv_clip  clips[SV_MAX_CLIPS];
+    sv_seg   segs[SV_MAX_SEGS];   /* last: only [0, nseg) is ever written, so the rest costs no memory */
 } sv_image;
 
 /* Parses inline <svg> markup into *out. markup need not be NUL-terminated; len is
- * authoritative. *out is fully zeroed before anything is written, so a failed parse
- * never leaves a half-filled image. Reentrant; allocates nothing. */
+ * authoritative. Everything but the segment pool is zeroed before anything is written, so a
+ * failed parse never leaves a half-filled image: allocate with malloc, segs past nseg are not read. Reentrant; allocates nothing. */
 sv_status sv_parse(const char *markup, size_t len, sv_image *out);
 
 /* Like sv_parse for the markup of an INLINE <svg>: seeds the root (default) fill of shapes that

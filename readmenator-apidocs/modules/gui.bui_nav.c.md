@@ -1,11 +1,11 @@
 # `gui/bui_nav.c`
 
-> Source: [gui/bui_nav.c:1](../../gui/bui_nav.c#L1) | language `c` | coverage 58.6% | [API index](../index.md)
+> Source: [gui/bui_nav.c:1](../../gui/bui_nav.c#L1) | language `c` | coverage 54.8% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`reference`](#reference), [`do_load_as`](#do_load_as), [`load`](#load), [`open_link_background`](#open_link_background), [`set_page_url`](#set_page_url), [`gui_ws_emit`](#gui_ws_emit), [`frames_drain`](#frames_drain), [`ws_apply_ops`](#ws_apply_ops), [`sf_ws_url_check`](#sf_ws_url_check), [`apply_history_ops`](#apply_history_ops), [`history_step`](#history_step), [`gui_navigate`](#gui_navigate), [`tab_index_of_uid`](#tab_index_of_uid), [`win_enqueue`](#win_enqueue), [`win_background_ticks`](#win_background_ticks), [`more`](#more), [`win_drain`](#win_drain), [`focus_follow_page`](#focus_follow_page), [`apply_click_result`](#apply_click_result), [`input_pump`](#input_pump), [`input_post`](#input_post), [`key_wait_step`](#key_wait_step), [`on_tab_async`](#on_tab_async), [`settle_page`](#settle_page), [`vcl_layout`](#vcl_layout), [`input_at_point`](#input_at_point), [`GET`](#get)
-- **Macros:** [`_GNU_SOURCE`](#_gnu_source)
+- **Functions:** [`reference`](#reference), [`do_load_as`](#do_load_as), [`load`](#load), [`open_link_background`](#open_link_background), [`set_page_url`](#set_page_url), [`gui_ws_emit`](#gui_ws_emit), [`frames_drain`](#frames_drain), [`ws_apply_ops`](#ws_apply_ops), [`sf_ws_url_check`](#sf_ws_url_check), [`apply_history_ops`](#apply_history_ops), [`history_step`](#history_step), [`gui_navigate`](#gui_navigate), [`tab_index_of_uid`](#tab_index_of_uid), [`win_enqueue`](#win_enqueue), [`gesture`](#gesture), [`win_background_ticks`](#win_background_ticks), [`more`](#more), [`win_drain`](#win_drain), [`focus_follow_page`](#focus_follow_page), [`apply_click_result`](#apply_click_result), [`input_pump`](#input_pump), [`input_post`](#input_post), [`key_wait_step`](#key_wait_step), [`on_tab_async`](#on_tab_async), [`settle_page`](#settle_page), [`vcl_layout`](#vcl_layout), [`input_at_point`](#input_at_point), [`GET`](#get)
+- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`WIN_WAIT_MS`](#win_wait_ms)
 
 ## Call Graph
 
@@ -134,7 +134,7 @@ do_load for a navigation the page started: its request says which document it le
 
 ### `open_link_background`
 
-`function` | [gui/bui_nav.c:82](../../gui/bui_nav.c#L82)
+`function` | [gui/bui_nav.c:86](../../gui/bui_nav.c#L86)
 
 ```c
 void open_link_background(browser_window *w, const char *href)
@@ -159,7 +159,7 @@ The target passes the same ln_resolve policy as a plain click; a blocked or same
 
 ### `set_page_url`
 
-`function` | [gui/bui_nav.c:105](../../gui/bui_nav.c#L105)
+`function` | [gui/bui_nav.c:109](../../gui/bui_nav.c#L109)
 
 ```c
 void set_page_url(browser_window *w, const char *url)
@@ -182,7 +182,7 @@ Makes url the page's base (link/image resolution) without touching the cached so
 
 ### `gui_ws_emit`
 
-`function` | [gui/bui_nav.c:112](../../gui/bui_nav.c#L112)
+`function` | [gui/bui_nav.c:116](../../gui/bui_nav.c#L116)
 
 ```c
 void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data, size_t len)
@@ -209,7 +209,7 @@ void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data, size_t
 
 ### `frames_drain`
 
-`function` | [gui/bui_nav.c:156](../../gui/bui_nav.c#L156)
+`function` | [gui/bui_nav.c:160](../../gui/bui_nav.c#L160)
 
 ```c
 void frames_drain(browser_window *w)
@@ -233,7 +233,7 @@ A delivery can queue more (and can navigate: then the queue is gone and the loop
 
 ### `ws_apply_ops`
 
-`function` | [gui/bui_nav.c:193](../../gui/bui_nav.c#L193)
+`function` | [gui/bui_nav.c:198](../../gui/bui_nav.c#L198)
 
 ```c
 void ws_apply_ops(browser_window *w, const tab_page *page)
@@ -256,7 +256,7 @@ void ws_apply_ops(browser_window *w, const tab_page *page)
 
 ### `sf_ws_url_check`
 
-`function` | [gui/bui_nav.c:204](../../gui/bui_nav.c#L204)
+`function` | [gui/bui_nav.c:209](../../gui/bui_nav.c#L209)
 
 ```c
 && sf_ws_url_check(op->data) == SF_OK && rp_host_of(op->data, host, sizeof host) == 0 && hb_check_subresource(w->hosts, host, 1) != HB_BLOCK && wxs_net_decide(w->webext, op->data, w->cur_top, RQM_WEBS
@@ -276,7 +276,7 @@ void ws_apply_ops(browser_window *w, const tab_page *page)
 
 ### `apply_history_ops`
 
-`function` | [gui/bui_nav.c:234](../../gui/bui_nav.c#L234)
+`function` | [gui/bui_nav.c:239](../../gui/bui_nav.c#L239)
 
 ```c
 void apply_history_ops(browser_window *w, const tab_page *page)
@@ -303,7 +303,7 @@ The URLs were re-validated as same-origin by the parent's tab reader.
 
 ### `history_step`
 
-`function` | [gui/bui_nav.c:246](../../gui/bui_nav.c#L246)
+`function` | [gui/bui_nav.c:251](../../gui/bui_nav.c#L251)
 
 ```c
 void history_step(browser_window *w, int steps)
@@ -330,7 +330,7 @@ Within the SAME document (pushState entries) nothing is reloaded: the worker mov
 
 ### `gui_navigate`
 
-`function` | [gui/bui_nav.c:305](../../gui/bui_nav.c#L305)
+`function` | [gui/bui_nav.c:310](../../gui/bui_nav.c#L310)
 
 ```c
 browser_status gui_navigate(browser_window *w, const char *url)
@@ -349,7 +349,7 @@ Every new navigation from this window: the entry being left keeps its scroll (Ba
 
 *Calls:* [`browser_navigate`](src.browser.c.md#browser_navigate)
 
-*Called by:* [`go_omnibox`](gui.browser_ui.c.md#go_omnibox), [`deliver_fetch_result`](gui.bui_events.c.md#deliver_fetch_result), [`submit_form_now`](gui.bui_events.c.md#submit_form_now), [`apply_click_result`](#apply_click_result), [`reference`](#reference)
+*Called by:* [`go_omnibox`](gui.browser_ui.c.md#go_omnibox), [`deliver_fetch_result`](gui.bui_events.c.md#deliver_fetch_result), [`submit_form_now`](gui.bui_events.c.md#submit_form_now), [`apply_click_result`](#apply_click_result), [`reference`](#reference), [`tab_new_as`](gui.bui_tabs.c.md#tab_new_as)
 
 ---
 
@@ -357,7 +357,7 @@ Every new navigation from this window: the entry being left keeps its scroll (Ba
 
 ### `tab_index_of_uid`
 
-`function` | [gui/bui_nav.c:319](../../gui/bui_nav.c#L319)
+`function` | [gui/bui_nav.c:324](../../gui/bui_nav.c#L324)
 
 ```c
 int tab_index_of_uid(const browser_window *w, uint32_t uid)
@@ -380,7 +380,7 @@ int tab_index_of_uid(const browser_window *w, uint32_t uid)
 
 ### `win_enqueue`
 
-`function` | [gui/bui_nav.c:335](../../gui/bui_nav.c#L335)
+`function` | [gui/bui_nav.c:340](../../gui/bui_nav.c#L340)
 
 ```c
 void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id, const char *data, size_t len)
@@ -408,11 +408,31 @@ Bounded: past the cap the action is dropped (a page cannot grow the queue withou
 
 ---
 
+<a id="gesture"></a>
+
+### `gesture`
+
+`function` | [gui/bui_nav.c:537](../../gui/bui_nav.c#L537)
+
+```c
+* gesture (HTML 7.4.2.1), as in Firefox */ int owner = frame_owner_tab(w, self);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `HTML` |  |  |  |
+
+**Returns:** `*`
+
+---
+
 <a id="win_background_ticks"></a>
 
 ### `win_background_ticks`
 
-`function` | [gui/bui_nav.c:639](../../gui/bui_nav.c#L639)
+`function` | [gui/bui_nav.c:663](../../gui/bui_nav.c#L663)
 
 ```c
 int win_background_ticks(browser_window *w, uint64_t now)
@@ -439,7 +459,7 @@ Every other parked tab stays frozen. Returns the ms until the next such tick, or
 
 ### `more`
 
-`function` | [gui/bui_nav.c:657](../../gui/bui_nav.c#L657)
+`function` | [gui/bui_nav.c:693](../../gui/bui_nav.c#L693)
 
 ```c
 * more (a reply, a close);
@@ -460,10 +480,10 @@ Every other parked tab stays frozen. Returns the ms until the next such tick, or
 
 ### `win_drain`
 
-`function` | [gui/bui_nav.c:658](../../gui/bui_nav.c#L658)
+`function` | [gui/bui_nav.c:694](../../gui/bui_nav.c#L694)
 
 ```c
-void win_drain(browser_window *w)
+int win_drain(browser_window *w)
 ```
 
 Runs the queued cross-window actions from the event loop, oldest first.
@@ -476,7 +496,9 @@ An action may queue more (a reply, a close); the loop is bounded by the queue ca
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-*Calls:* [`tab_index_of_uid`](#tab_index_of_uid), [`ext_inject_drop`](gui.bui_shared.h.md#ext_inject_drop), [`ext_panel_close`](gui.bui_shared.h.md#ext_panel_close), [`ext_panel_event`](gui.bui_shared.h.md#ext_panel_event), [`ext_panel_owns`](gui.bui_shared.h.md#ext_panel_owns), [`ext_window_gone`](gui.bui_shared.h.md#ext_window_gone), [`redraw`](gui.bui_shared.h.md#redraw), [`tab_new`](gui.bui_shared.h.md#tab_new), [`tab_switch`](gui.bui_shared.h.md#tab_switch), [`uitab_close`](gui.bui_shared.h.md#uitab_close)
+**Returns:** `int`
+
+*Calls:* [`tab_index_of_uid`](#tab_index_of_uid), [`ext_inject_drop`](gui.bui_shared.h.md#ext_inject_drop), [`ext_panel_close`](gui.bui_shared.h.md#ext_panel_close), [`ext_panel_event`](gui.bui_shared.h.md#ext_panel_event), [`ext_panel_owns`](gui.bui_shared.h.md#ext_panel_owns), [`ext_window_gone`](gui.bui_shared.h.md#ext_window_gone), [`redraw`](gui.bui_shared.h.md#redraw), [`tab_new_as`](gui.bui_shared.h.md#tab_new_as), [`tab_switch`](gui.bui_shared.h.md#tab_switch), [`uitab_close`](gui.bui_shared.h.md#uitab_close)
 
 ---
 
@@ -484,7 +506,7 @@ An action may queue more (a reply, a close); the loop is bounded by the queue ca
 
 ### `focus_follow_page`
 
-`function` | [gui/bui_nav.c:697](../../gui/bui_nav.c#L697)
+`function` | [gui/bui_nav.c:740](../../gui/bui_nav.c#L740)
 
 ```c
 void focus_follow_page(browser_window *w, dom_node_id node)
@@ -511,7 +533,7 @@ Only a CHANGE counts, and never over input still on its way to the page: the use
 
 ### `apply_click_result`
 
-`function` | [gui/bui_nav.c:713](../../gui/bui_nav.c#L713)
+`function` | [gui/bui_nav.c:756](../../gui/bui_nav.c#L756)
 
 ```c
 int apply_click_result(browser_window *w, tab_page *page)
@@ -536,7 +558,7 @@ int apply_click_result(browser_window *w, tab_page *page)
 
 ### `input_pump`
 
-`function` | [gui/bui_nav.c:810](../../gui/bui_nav.c#L810)
+`function` | [gui/bui_nav.c:853](../../gui/bui_nav.c#L853)
 
 ```c
 void input_pump(browser_window *w)
@@ -560,7 +582,7 @@ Starts the next queued event on the page's worker, unless it is busy.
 
 ### `input_post`
 
-`function` | [gui/bui_nav.c:820](../../gui/bui_nav.c#L820)
+`function` | [gui/bui_nav.c:863](../../gui/bui_nav.c#L863)
 
 ```c
 void input_post(browser_window *w, iq_item *it)
@@ -583,7 +605,7 @@ Queues one event for the page; its default action waits for the page's verdict.
 
 ### `key_wait_step`
 
-`function` | [gui/bui_nav.c:873](../../gui/bui_nav.c#L873)
+`function` | [gui/bui_nav.c:916](../../gui/bui_nav.c#L916)
 
 ```c
 int key_wait_step(browser_window *w, uint64_t now)
@@ -610,7 +632,7 @@ Returns the ms until that happens, or -1.
 
 ### `on_tab_async`
 
-`function` | [gui/bui_nav.c:889](../../gui/bui_nav.c#L889)
+`function` | [gui/bui_nav.c:932](../../gui/bui_nav.c#L932)
 
 ```c
 void on_tab_async(browser_window *w)
@@ -636,7 +658,7 @@ The refreshed view is applied exactly like a synchronous one; a geometry job has
 
 ### `settle_page`
 
-`function` | [gui/bui_nav.c:929](../../gui/bui_nav.c#L929)
+`function` | [gui/bui_nav.c:972](../../gui/bui_nav.c#L972)
 
 ```c
 void settle_page(browser_window *w)
@@ -660,7 +682,7 @@ Collects a finished (or running) job before a call that would discard it.
 
 ### `vcl_layout`
 
-`function` | [gui/bui_nav.c:947](../../gui/bui_nav.c#L947)
+`function` | [gui/bui_nav.c:990](../../gui/bui_nav.c#L990)
 
 ```c
 && vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);
@@ -690,7 +712,7 @@ Returns 1 and fills *g, or 0 (and zeroes *g) when the rect is too small or not f
 
 ### `input_at_point`
 
-`function` `const` | [gui/bui_nav.c:1025](../../gui/bui_nav.c#L1025)
+`function` `const` | [gui/bui_nav.c:1068](../../gui/bui_nav.c#L1068)
 
 ```c
 const rd_block *input_at_point(browser_window *w, double px, double py)
@@ -714,7 +736,7 @@ const rd_block *input_at_point(browser_window *w, double px, double py)
 
 ### `GET`
 
-`function` | [gui/bui_nav.c:1054](../../gui/bui_nav.c#L1054)
+`function` | [gui/bui_nav.c:1097](../../gui/bui_nav.c#L1097)
 
 ```c
 * the network under weaker rules than a GET (Zero Trust). */ void do_submit_post(browser_window *...
@@ -742,6 +764,18 @@ const rd_block *input_at_point(browser_window *w, double px, double py)
 
 ```c
 #define _GNU_SOURCE
+```
+
+---
+
+<a id="win_wait_ms"></a>
+
+### `WIN_WAIT_MS`
+
+`macro` | [gui/bui_nav.c:680](../../gui/bui_nav.c#L680)
+
+```c
+#define WIN_WAIT_MS
 ```
 
 ---

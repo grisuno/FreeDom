@@ -141,7 +141,7 @@ int cnt_parse_decls(const char *val, int dflt, cnt_decl out[CNT_MAX_DECL])
 
 *Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`cnt_hash`](#cnt_hash), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css_counter.c.md#llvmfuzzertestoneinput), [`expand_counter_decls`](src.css_expand.c.md#expand_counter_decls)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css_counter.c.md#llvmfuzzertestoneinput), [`expand_counter_decls`](src.css_expand.c.md#expand_counter_decls), [`apply_decl`](src.css_rebase.c.md#apply_decl)
 
 ---
 
@@ -155,7 +155,7 @@ int cnt_parse_decls(const char *val, int dflt, cnt_decl out[CNT_MAX_DECL])
 size_t cnt_format(int style, long value, char *out, size_t cap)
 ```
 
-Formats `value` in `style` (unknown or unrepresentable falls back to decimal).
+Formats [`value`](include.cookie.h.md#value) in `style` (unknown or unrepresentable falls back to decimal).
 
 Returns the length written; always NUL-terminated when cap > 0.
 

@@ -271,6 +271,13 @@ static void test_forms(void **state) {
 
 static void test_sheet_internals_fragments(void **state) {
     static const row r[] = {
+        /* GitLab's Vue 3 mounts its sign-in form through new DocumentFragment(). */
+        { "(function(){var h=document.createElement('div');h.innerHTML='<b>1</b><i>2</i>';var f=new DocumentFragment();f.replaceChildren(...h.childNodes);"
+          "return [f instanceof DocumentFragment,f.childNodes.length,h.childNodes.length,h.appendChild(f)===f,h.innerHTML]})()", "true,2,0,true,<b>1</b><i>2</i>" },
+        { "(function(){var h=document.createElement('div'),t=new Text('a<'),c=new Comment('m');class X extends Text{};var x=new X('z');h.append(t,c,x);"
+          "return [t.nodeType,t.data,c.nodeType,x instanceof X,new Text().data==='',Text.prototype.constructor===Text,h.innerHTML,T(function(){Text('q')})]})()",
+          "3,a<,8,true,true,true,a&lt;<!--m-->z,TypeError" },
+        { "[new Document() instanceof Document,document.implementation.createDocument(null,'r').documentElement.tagName.toLowerCase()]", "true,r" },
         { "[$('st').sheet===document.styleSheets[0],$('st').sheet.cssRules.length]", "true,1" },
         { "(function(){class X extends HTMLElement{};customElements.define('x-i',X);var e=new X(),i=e.attachInternals();i.setFormValue('a');"
           "i.states.add('on');return [i.states.has('on'),i.form,T(function(){e.attachInternals()}),T(function(){$('d').attachInternals()})]})()",

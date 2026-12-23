@@ -99,7 +99,7 @@ ms until an unanswered one opens, or -1
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`pagemenu_close`](#pagemenu_close) (gui/bui_shared.h:991).
+> **Inherited:** Documentation from [`pagemenu_close`](#pagemenu_close) (gui/bui_shared.h:1034).
 
 *Called by:* [`pagemenu_allowed`](#pagemenu_allowed), [`pagemenu_key`](#pagemenu_key), [`pagemenu_open`](#pagemenu_open), [`pagemenu_press`](#pagemenu_press)
 
@@ -125,7 +125,7 @@ Puts the keyboard in a text control of the page; was: the node that had it.
 | `ctl` | `rd_block *` |  |  |
 | `was` | `dom_node_id` |  |  |
 
-> **Inherited:** Documentation from [`field_focus`](#field_focus) (gui/bui_shared.h:1001).
+> **Inherited:** Documentation from [`field_focus`](#field_focus) (gui/bui_shared.h:1044).
 
 *Calls:* [`dispatch_js_event`](gui.bui_shared.h.md#dispatch_js_event)
 
@@ -154,7 +154,7 @@ void pagemenu_open(browser_window *w, double x, double y, int force)
 | `y` | `double` |  |  |
 | `force` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pagemenu_open`](#pagemenu_open) (gui/bui_shared.h:987).
+> **Inherited:** Documentation from [`pagemenu_open`](#pagemenu_open) (gui/bui_shared.h:1030).
 
 *Calls:* [`node_at_point`](gui.bui_hit.c.md#node_at_point), [`fip_hot_at`](gui.bui_keys.c.md#fip_hot_at), [`field_focus`](#field_focus), [`pagemenu_close`](#pagemenu_close), [`bookmark_star_state`](gui.bui_shared.h.md#bookmark_star_state), [`ext_panel_action`](gui.bui_shared.h.md#ext_panel_action), [`field_selected`](gui.bui_shared.h.md#field_selected), [`image_at_point`](gui.bui_shared.h.md#image_at_point), [`input_at_point`](gui.bui_shared.h.md#input_at_point), [`input_is_editable`](gui.bui_shared.h.md#input_is_editable), [`link_at_point`](gui.bui_shared.h.md#link_at_point), [`now_ms`](gui.bui_shared.h.md#now_ms) and 6 more
 
@@ -180,7 +180,7 @@ the right button went down
 | `x` | `double` |  |  |
 | `y` | `double` |  |  |
 
-> **Inherited:** Documentation from [`pagemenu_release`](#pagemenu_release) (gui/bui_shared.h:988).
+> **Inherited:** Documentation from [`pagemenu_release`](#pagemenu_release) (gui/bui_shared.h:1031).
 
 *Calls:* [`toolbar_top`](gui.bui_shared.h.md#toolbar_top)
 
@@ -205,7 +205,7 @@ void pagemenu_allowed(browser_window *w, int prevented)
 | `w` | `browser_window *` |  |  |
 | `prevented` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pagemenu_allowed`](#pagemenu_allowed) (gui/bui_shared.h:989).
+> **Inherited:** Documentation from [`pagemenu_allowed`](#pagemenu_allowed) (gui/bui_shared.h:1032).
 
 *Calls:* [`pagemenu_close`](#pagemenu_close), [`redraw`](gui.bui_shared.h.md#redraw)
 
@@ -234,7 +234,7 @@ the page answered its contextmenu
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pagemenu_step`](#pagemenu_step) (gui/bui_shared.h:990).
+> **Inherited:** Documentation from [`pagemenu_step`](#pagemenu_step) (gui/bui_shared.h:1033).
 
 *Calls:* [`pagemenu_allowed`](#pagemenu_allowed)
 
@@ -282,7 +282,7 @@ Each returns 1 when the open menu took the event.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pagemenu_press`](#pagemenu_press) (gui/bui_shared.h:994).
+> **Inherited:** Documentation from [`pagemenu_press`](#pagemenu_press) (gui/bui_shared.h:1037).
 
 *Calls:* [`pagemenu_close`](#pagemenu_close), [`redraw`](gui.bui_shared.h.md#redraw), [`pm_row_at`](include.page_menu.h.md#pm_row_at), [`take`](src.box_style.c.md#take)
 

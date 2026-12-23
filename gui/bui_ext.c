@@ -292,7 +292,7 @@ static void tab_action(browser_window *w, uint16_t ext, const xa_result *f) {
                 fprintf(stderr, "freedom: extension %u: not its own page, not opened\n", (unsigned)ext);
                 return;
             }
-            r = snprintf(url, sizeof url, "moz-extension://%s/%s", own, path);
+            r = wx_ext_canonical(u, url, sizeof url);
         } else if (f->tab_op == XA_TAB_OPTIONS || (strncasecmp(u, "https://", 8) != 0 && strncasecmp(u, "http://", 7) != 0)) {
             r = snprintf(url, sizeof url, "moz-extension://%s/%s", own, u);   /* a package path */
         } else {
@@ -305,9 +305,20 @@ static void tab_action(browser_window *w, uint16_t ext, const xa_result *f) {
     size_t ul = strlen(url);
     switch (f->tab_op) {
     case XA_TAB_RELOAD: win_enqueue(w, WIN_ACT_RELOAD, f->tab_id, 0, 0, NULL, 0); break;
-    case XA_TAB_NAVIGATE: win_enqueue(w, WIN_ACT_NAV, f->tab_id, 0, 0, url, ul); break;
+    case XA_TAB_NAVIGATE:
+        win_enqueue(w, WIN_ACT_NAV, f->tab_id, WIN_NAV_BROWSER, 0, url, ul);
+        if (f->tab_front) win_enqueue(w, WIN_ACT_FOCUS, f->tab_id, 0, 0, NULL, 0);
+        break;
+    case XA_TAB_FOCUS: win_enqueue(w, WIN_ACT_FOCUS, f->tab_id, 0, 0, NULL, 0); break;
+    case XA_TAB_BACK: case XA_TAB_FORWARD:
+        win_enqueue(w, WIN_ACT_HISTORY, f->tab_id, 0, f->tab_op == XA_TAB_BACK ? -1 : 1, NULL, 0);
+        break;
     case XA_TAB_REMOVE: win_enqueue(w, WIN_ACT_CLOSE, f->tab_id, 0, 0, NULL, 0); break;
-    case XA_TAB_CREATE: case XA_TAB_OPTIONS: win_enqueue(w, WIN_ACT_NEWTAB, 0, 0, 0, ul ? url : NULL, ul); break;
+    case XA_TAB_CREATE:
+        win_enqueue(w, WIN_ACT_NEWTAB, f->tab_id, 0, !f->tab_front, ul ? url : NULL, ul);
+        if (f->tab_id > w->next_tab_uid) w->next_tab_uid = f->tab_id;
+        break;
+    case XA_TAB_OPTIONS: win_enqueue(w, WIN_ACT_NEWTAB, 0, 0, 0, ul ? url : NULL, ul); break;
     default: break;
     }
 }
@@ -318,7 +329,10 @@ static int api_call(browser_window *w, uint16_t ext, uint32_t uid, int to_bg, co
     char *rep = NULL;
     size_t rl = 0;
     xa_result f;
-    if (is_tabs_call(d, len)) ext_tabs_sync(w);
+    if (is_tabs_call(d, len)) {
+        ext_tabs_sync(w);
+        xa_set_next_tab(w->xapi, w->next_tab_uid + 1u);
+    }
     if (to_bg) xa_set_caller(w->xapi, XA_CALLER_BG);
     int is_call = xa_wire(w->xapi, ext, d, len, &rep, &rl, &f);
     if (to_bg) xa_set_caller(w->xapi, 0);

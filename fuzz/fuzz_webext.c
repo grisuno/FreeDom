@@ -57,6 +57,17 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
             if (m.options != NULL && !wx_path_ok(m.options)) abort();
             wx_manifest_free(&m);
         }
+        if (wx_cscripts_parse((const char *)p, n, &m) == WX_OK) {   /* scripts registered at run time */
+            for (size_t i = 0; i < m.n_scripts; ++i) {
+                const wx_cscript *c = &m.scripts[i];
+                if (c->matches.n == 0) abort();
+                for (size_t k = 0; k < c->js.n; ++k)
+                    if (!(c->js_code >> k & 1u) && !wx_path_ok(c->js.v[k])) abort();   /* a path never leaves the package */
+                for (size_t k = 0; k < c->css.n; ++k)
+                    if (!(c->css_code >> k & 1u) && !wx_path_ok(c->css.v[k])) abort();
+            }
+            wx_manifest_free(&m);
+        }
         return 0;
     }
     char *s = cstr(p, n);

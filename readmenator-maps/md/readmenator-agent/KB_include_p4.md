@@ -1,6 +1,31 @@
 # Subsystem: include (page 4 of 11)
 Previous: [KB_include_p3.md](KB_include_p3.md)
 
+## include/ext_inject.h
+- Doc: xj_done: A finished injection: data (malloc'd) is "b\t<call>\t[...]" or...
+- Layer: infrastructure
+- Language: h
+- Symbols:
+  - `xj_done` (struct, line 24)
+  - `xj_table` (type_alias, line 19) `typedef struct xj_table xj_table;`
+  - `caller` (type_alias, line 24) `typedef struct xj_done { uint32_t caller;`
+  - `xj_new` (function, line 31) `xj_table *xj_new(void);`
+  - `xj_free` (function, line 32) `void xj_free(xj_table *t);`
+  - `id` (function, line 35) `* Returns its id (> 0), or 0 when the table is full, OOM or an argument is invalid. */ uint64_t xj_open(xj_table *t...`
+  - `xj_parse` (function, line 40) `int xj_parse(const char *d, size_t len, uint64_t *id, const char **body, size_t *blen);`
+  - `xj_answer` (function, line 44) `int xj_answer(xj_table *t, uint64_t id, uint32_t uid, uint16_t ext, const char *body, size_t blen, xj_done *out);`
+  - `xj_gone` (function, line 48) `size_t xj_gone(xj_table *t, uint32_t uid, uint64_t id, xj_done *out, size_t cap);`
+  - `xj_bg_gone` (function, line 51) `void xj_bg_gone(xj_table *t, uint16_t ext);`
+  - `xj_live` (function, line 53) `size_t xj_live(const xj_table *t);`
+  - `xj_done_free` (function, line 54) `void xj_done_free(xj_done *d);`
+  - `FREEDOM_EXT_INJECT_H` (macro, line 2) `#define FREEDOM_EXT_INJECT_H`
+  - `XJ_MAX_OPEN` (macro, line 14) `#define XJ_MAX_OPEN`
+  - `XJ_MAX_TARGETS` (macro, line 15) `#define XJ_MAX_TARGETS`
+  - `XJ_MAX_BYTES` (macro, line 16) `#define XJ_MAX_BYTES`
+  - `XJ_MAX_ID` (macro, line 17) `#define XJ_MAX_ID`
+  - `XJ_BG` (macro, line 18) `#define XJ_BG`
+- Imported by: `fuzz/fuzz_ext_inject.c`, `gui/bui_window.h`, `src/ext_inject.c`, `tests/test_ext_inject.c`
+
 ## include/ext_install.h
 - Doc: xi_offer: 1 when the response is a package to offer: a package Content-Type, or a URL path...
 - Layer: utility
@@ -10,7 +35,8 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `xi_status` (enum, line 24)
   - `id` (type_alias, line 32) `typedef struct xi_info { char id[XI_ID_MAX];`
   - `xi_offer` (function, line 44) `int xi_offer(const char *url, const char *content_type);`
-  - `xi_status_text` (function, line 50) `const char *xi_status_text(xi_status st);`
+  - `xi_stem` (function, line 51) `int xi_stem(const char *id, char *out, size_t cap);`
+  - `xi_status_text` (function, line 54) `const char *xi_status_text(xi_status st);`
   - `FREEDOM_EXT_INSTALL_H` (macro, line 2) `#define FREEDOM_EXT_INSTALL_H`
   - `XI_STEM_MAX` (macro, line 17) `#define XI_STEM_MAX`
   - `XI_ID_MAX` (macro, line 18) `#define XI_ID_MAX`
@@ -106,6 +132,35 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
 - Depends on: `include/local_store.h`
 - Imported by: `gui/bui_ext.c`, `src/ext_persist.c`, `tests/test_ext_persist.c`
 
+## include/ext_prompt.h
+- Doc: xpr_build: Lays the panel out under y = top, at anchor_x when it fits.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `xpr_in` (struct, line 31)
+  - `xpr_row` (struct, line 41)
+  - `xpr_button` (struct, line 48)
+  - `xpr_panel` (struct, line 50)
+  - `xpr_stage` (enum, line 25)
+  - `xpr_act` (enum, line 27)
+  - `xpr_font` (enum, line 29)
+  - `stage` (type_alias, line 30) `typedef struct xpr_in { xpr_stage stage;`
+  - `text` (type_alias, line 40) `typedef struct xpr_row { char text[XPR_ROW_MAX];`
+  - `act` (type_alias, line 47) `typedef struct xpr_button { xpr_act act;`
+  - `panel` (type_alias, line 49) `typedef struct xpr_panel { chl_rect panel;`
+  - `xpr_build` (function, line 67) `int xpr_build(const xpr_in *in, double win_w, double win_h, double anchor_x, double top, xpr_measure measure, void...`
+  - `xpr_hit` (function, line 70) `int xpr_hit(const xpr_panel *p, double x, double y);`
+  - `xpr_armed` (function, line 73) `int xpr_armed(uint64_t shown_ms, uint64_t now_ms);`
+  - `xpr_permission_text` (function, line 77) `size_t xpr_permission_text(const char *p, size_t n, char *out, size_t cap);`
+  - `FREEDOM_EXT_PROMPT_H` (macro, line 2) `#define FREEDOM_EXT_PROMPT_H`
+  - `XPR_MAX_ROWS` (macro, line 19) `#define XPR_MAX_ROWS`
+  - `XPR_ROW_MAX` (macro, line 20) `#define XPR_ROW_MAX`
+  - `XPR_NAME_MAX` (macro, line 21) `#define XPR_NAME_MAX`
+  - `XPR_WIDTH` (macro, line 22) `#define XPR_WIDTH`
+  - `XPR_ARM_MS` (macro, line 23) `#define XPR_ARM_MS`
+- Depends on: `include/chrome_layout.h`
+- Imported by: `fuzz/fuzz_ext_prompt.c`, `gui/bui_addons.c`, `src/ext_prompt.c`, `tests/test_ext_prompt.c`
+
 ## include/fb_cmdline.h
 - Doc: fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path #define...
 - Layer: utility
@@ -191,7 +246,7 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `FREEDOM_FLAT_TREE_H` (macro, line 10) `#define FREEDOM_FLAT_TREE_H`
   - `FT_MAX_MOVES` (macro, line 17) `#define FT_MAX_MOVES`
   - `FT_FLAGS` (macro, line 22) `#define FT_FLAGS`
-- Imported by: `src/css_chain.c`, `src/dom.c`, `src/flat_tree.c`, `src/page_view.c`, `src/pv_live.c`
+- Imported by: `src/css_chain.c`, `src/dom.c`, `src/flat_tree.c`, `src/page_view.c`, `src/pv_live.c`, `src/pv_style.c`
 
 ## include/flex_layout.h
 - Doc: fx_item: void fx_abspos_static(int justify, int align, int direction, double cw, double ch...
@@ -338,37 +393,39 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `wxs_store` (struct, line 45)
-  - `fb_buffer` (struct, line 145)
+  - `wxs_store` (struct, line 48)
+  - `fb_buffer` (struct, line 151)
   - `fh_host` (type_alias, line 22) `typedef struct fh_host fh_host;`
   - `fh_new` (function, line 31) `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx);`
   - `fh_set_async` (function, line 37) `void fh_set_async(fh_host *h, int on);`
-  - `fh_set_media_decoder` (function, line 41) `void fh_set_media_decoder(fh_host *h, tab_media_fn fn);`
-  - `fh_set_extensions` (function, line 46) `void fh_set_extensions(fh_host *h, const struct wxs_store *s);`
-  - `fh_set_media_engine` (function, line 53) `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);`
-  - `fh_frame_engine` (function, line 57) `void *fh_frame_engine(const fh_host *h, const char *url);`
-  - `fh_engine_at` (function, line 58) `void *fh_engine_at(const fh_host *h, int i);`
-  - `fh_free` (function, line 62) `void fh_free(fh_host *h);`
-  - `fh_apply_top` (function, line 66) `void fh_apply_top(fh_host *h, const tab_page *page);`
-  - `fh_tick` (function, line 70) `int fh_tick(fh_host *h, int elapsed_ms);`
-  - `fh_set_geometry` (function, line 75) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);`
-  - `fh_count` (function, line 78) `int fh_count(const fh_host *h);`
-  - `fh_window_uids` (function, line 82) `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap);`
-  - `it` (function, line 85) `* confined worker last built it (NULL when no live frame has that URL);`
-  - `fh_frame_view` (function, line 88) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);`
-  - `fh_frame_video` (function, line 91) `const char *fh_frame_video(const fh_host *h, const char *url);`
-  - `fh_set_window_hooks` (function, line 102) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
-  - `fh_frame_uid` (function, line 105) `uint32_t fh_frame_uid(const fh_host *h, const char *url);`
-  - `fh_window_url` (function, line 108) `const char *fh_window_url(const fh_host *h, uint32_t uid);`
-  - `fh_window_click` (function, line 111) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);`
-  - `fh_window_click_at` (function, line 113) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);`
-  - `fh_window_mouse` (function, line 118) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...`
-  - `fh_window_key` (function, line 124) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);`
-  - `fh_window_event` (function, line 128) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);`
-  - `written` (function, line 132) `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
-  - `fh_set_port_hook` (function, line 137) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);`
-  - `fh_generation` (function, line 140) `unsigned fh_generation(const fh_host *h);`
-  - `fh_console` (function, line 146) `const struct fb_buffer *fh_console(const fh_host *h);`
+  - `fh_set_cookie_jar` (function, line 40) `void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn);`
+  - `fh_set_media_decoder` (function, line 44) `void fh_set_media_decoder(fh_host *h, tab_media_fn fn);`
+  - `fh_set_extensions` (function, line 49) `void fh_set_extensions(fh_host *h, const struct wxs_store *s);`
+  - `fh_set_media_engine` (function, line 56) `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);`
+  - `fh_frame_engine` (function, line 60) `void *fh_frame_engine(const fh_host *h, const char *url);`
+  - `fh_engine_at` (function, line 61) `void *fh_engine_at(const fh_host *h, int i);`
+  - `fh_free` (function, line 65) `void fh_free(fh_host *h);`
+  - `fh_apply_top` (function, line 69) `void fh_apply_top(fh_host *h, const tab_page *page);`
+  - `fh_tick` (function, line 73) `int fh_tick(fh_host *h, int elapsed_ms);`
+  - `fh_set_geometry` (function, line 78) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);`
+  - `fh_count` (function, line 81) `int fh_count(const fh_host *h);`
+  - `fh_window_uids` (function, line 85) `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap);`
+  - `it` (function, line 88) `* confined worker last built it (NULL when no live frame has that URL);`
+  - `fh_frame_view` (function, line 91) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);`
+  - `fh_frame_video` (function, line 94) `const char *fh_frame_video(const fh_host *h, const char *url);`
+  - `fh_set_window_hooks` (function, line 105) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
+  - `fh_frame_uid` (function, line 108) `uint32_t fh_frame_uid(const fh_host *h, const char *url);`
+  - `fh_window_url` (function, line 111) `const char *fh_window_url(const fh_host *h, uint32_t uid);`
+  - `fh_window_click` (function, line 114) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);`
+  - `fh_window_click_at` (function, line 116) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);`
+  - `fh_window_mouse` (function, line 121) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...`
+  - `fh_window_key` (function, line 127) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);`
+  - `fh_window_event` (function, line 131) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);`
+  - `fh_window_busy` (function, line 134) `int fh_window_busy(fh_host *h, uint32_t uid);`
+  - `written` (function, line 138) `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
+  - `fh_set_port_hook` (function, line 143) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);`
+  - `fh_generation` (function, line 146) `unsigned fh_generation(const fh_host *h);`
+  - `fh_console` (function, line 152) `const struct fb_buffer *fh_console(const fh_host *h);`
   - `FREEDOM_FRAME_HOST_H` (macro, line 2) `#define FREEDOM_FRAME_HOST_H`
   - `FH_MAX_DEPTH` (macro, line 20) `#define FH_MAX_DEPTH`
   - `FH_POLL_MS` (macro, line 21) `#define FH_POLL_MS`
@@ -399,74 +456,6 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `FB_MAX_TOTAL_BYTES` (macro, line 58) `#define FB_MAX_TOTAL_BYTES`
   - `FB_MAX_FILE_BYTES` (macro, line 62) `#define FB_MAX_FILE_BYTES`
 - Imported by: `fuzz/fuzz_freebug.c`, `gui/bui_window.h`, `include/js_dom.h`, `include/tab.h`, `src/fb_cmdline.c`, `src/frame_host.c`, `src/freebug.c`, `src/freedom.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/tab_internal.h`, `tests/test_fb_cmdline.c`, `tests/test_freebug.c`
-
-## include/freedom_config.h
-- Layer: infrastructure
-- Language: h
-- Symbols:
-  - `FREEDOM_CONFIG_H` (macro, line 14) `#define FREEDOM_CONFIG_H`
-  - `FC_PNG_PAGE_W` (macro, line 20) `#define FC_PNG_PAGE_W`
-  - `FC_MONO_DEFAULT_PX` (macro, line 26) `#define FC_MONO_DEFAULT_PX`
-  - `FC_SMOOTH_SCROLL_MS` (macro, line 31) `#define FC_SMOOTH_SCROLL_MS`
-  - `FC_SMOOTH_SCROLL_FRAME_MS` (macro, line 32) `#define FC_SMOOTH_SCROLL_FRAME_MS`
-  - `FC_GUI_STALL_LOG_MS` (macro, line 35) `#define FC_GUI_STALL_LOG_MS`
-  - `FC_IMG_THREADS` (macro, line 37) `#define FC_IMG_THREADS`
-  - `FC_KEY_RESPONSE_MS` (macro, line 40) `#define FC_KEY_RESPONSE_MS`
-  - `FC_PREVIEW_SCRIPT_BYTES` (macro, line 43) `#define FC_PREVIEW_SCRIPT_BYTES`
-  - `FC_PREVIEW_HOLD_MS` (macro, line 44) `#define FC_PREVIEW_HOLD_MS`
-  - `FC_SMOOTH_SCROLL_ANCHOR_MS` (macro, line 47) `#define FC_SMOOTH_SCROLL_ANCHOR_MS`
-  - `FC_ANCHOR_HOLD_MS` (macro, line 50) `#define FC_ANCHOR_HOLD_MS`
-  - `FC_JS_FRAGMENT_DEPTH` (macro, line 53) `#define FC_JS_FRAGMENT_DEPTH`
-  - `FC_HEADLESS_VIEW_H` (macro, line 57) `#define FC_HEADLESS_VIEW_H`
-  - `FC_TRUSTED_JS_BUDGET_MS` (macro, line 63) `#define FC_TRUSTED_JS_BUDGET_MS`
-  - `FC_TRUSTED_TASK_BUDGET_MS` (macro, line 69) `#define FC_TRUSTED_TASK_BUDGET_MS`
-  - `FC_WEBEXT_TASK_BUDGET_MS` (macro, line 73) `#define FC_WEBEXT_TASK_BUDGET_MS`
-  - `FC_PNG_MARGIN` (macro, line 77) `#define FC_PNG_MARGIN`
-  - `FC_PNG_MAX_H` (macro, line 82) `#define FC_PNG_MAX_H`
-  - `FC_FLEX_MEASURE_W` (macro, line 88) `#define FC_FLEX_MEASURE_W`
-  - `FC_FLEX_MIN_MEASURE_W` (macro, line 94) `#define FC_FLEX_MIN_MEASURE_W`
-  - `FC_FONT_CHAIN_MAX` (macro, line 99) `#define FC_FONT_CHAIN_MAX`
-  - `FC_MAX_BOXES` (macro, line 104) `#define FC_MAX_BOXES`
-  - `FC_FONT_FALLBACK_PX` (macro, line 109) `#define FC_FONT_FALLBACK_PX`
-  - `FC_UI_FONT_SIZE` (macro, line 113) `#define FC_UI_FONT_SIZE`
-  - `FC_MAX_AUTHOR_CSS_BYTES` (macro, line 121) `#define FC_MAX_AUTHOR_CSS_BYTES`
-  - `FC_SHC_MAX_TEXT_BYTES` (macro, line 127) `#define FC_SHC_MAX_TEXT_BYTES`
-  - `FC_SHC_MAX_QUERIES` (macro, line 133) `#define FC_SHC_MAX_QUERIES`
-  - `FC_MASK_CACHE_BYTES` (macro, line 138) `#define FC_MASK_CACHE_BYTES`
-  - `FC_MASK_CACHE_ENTRIES` (macro, line 139) `#define FC_MASK_CACHE_ENTRIES`
-  - `FC_LAZY_IMAGE_MARGIN_PX` (macro, line 142) `#define FC_LAZY_IMAGE_MARGIN_PX`
-  - `FC_TAB_OP_NET_BUDGET_MS` (macro, line 148) `#define FC_TAB_OP_NET_BUDGET_MS`
-  - `FC_NET_LOAD_SETTLE_MS` (macro, line 155) `#define FC_NET_LOAD_SETTLE_MS`
-  - `FC_NET_POLL_MS` (macro, line 156) `#define FC_NET_POLL_MS`
-  - `FC_NET_TICK_SETTLE_MS` (macro, line 159) `#define FC_NET_TICK_SETTLE_MS`
-  - `FC_HOVER_VIEW_MS` (macro, line 161) `#define FC_HOVER_VIEW_MS`
-  - `FC_TABLE_TRACK_MAX_PX` (macro, line 165) `#define FC_TABLE_TRACK_MAX_PX`
-  - `FC_WASM_MAX_MODULE_BYTES` (macro, line 168) `#define FC_WASM_MAX_MODULE_BYTES`
-  - `FC_WASM_MAX_PAGES` (macro, line 169) `#define FC_WASM_MAX_PAGES`
-  - `FC_WASM_STACK_BYTES` (macro, line 170) `#define FC_WASM_STACK_BYTES`
-  - `FC_WASM_INSN_PER_CALL` (macro, line 171) `#define FC_WASM_INSN_PER_CALL`
-  - `FC_WASM_MAX_IMPORTS` (macro, line 172) `#define FC_WASM_MAX_IMPORTS`
-  - `FC_WORKER_DATA_BYTES` (macro, line 175) `#define FC_WORKER_DATA_BYTES`
-  - `FC_TRUSTED_JS_HEAP_BYTES` (macro, line 178) `#define FC_TRUSTED_JS_HEAP_BYTES`
-  - `FC_WASM_HEAP_BYTES` (macro, line 179) `#define FC_WASM_HEAP_BYTES`
-  - `FC_CANVAS_MAX_PIXELS` (macro, line 182) `#define FC_CANVAS_MAX_PIXELS`
-  - `FC_CANVAS_TOTAL_BYTES` (macro, line 183) `#define FC_CANVAS_TOTAL_BYTES`
-  - `FC_CANVAS_MAX_LIVE` (macro, line 184) `#define FC_CANVAS_MAX_LIVE`
-  - `FC_LINKS_MAX` (macro, line 185) `#define FC_LINKS_MAX`
-  - `FC_LINK_HREF_MAX` (macro, line 186) `#define FC_LINK_HREF_MAX`
-  - `FC_CANVAS_VIEW_BYTES` (macro, line 187) `#define FC_CANVAS_VIEW_BYTES`
-  - `FC_FRAME_IMG_MEMO_ENTRIES` (macro, line 188) `#define FC_FRAME_IMG_MEMO_ENTRIES`
-  - `FC_CLIPBOARD_MAX` (macro, line 189) `#define FC_CLIPBOARD_MAX`
-  - `FC_FRAME_IMG_MEMO_BYTES` (macro, line 190) `#define FC_FRAME_IMG_MEMO_BYTES`
-  - `FC_JS_IMAGE_BYTES` (macro, line 191) `#define FC_JS_IMAGE_BYTES`
-  - `FC_EXT_STORAGE_SAVE_MS` (macro, line 194) `#define FC_EXT_STORAGE_SAVE_MS`
-  - `FC_WEBREQUEST_TIMEOUT_MS` (macro, line 197) `#define FC_WEBREQUEST_TIMEOUT_MS`
-  - `FC_WEBREQUEST_WINDOW_MS` (macro, line 198) `#define FC_WEBREQUEST_WINDOW_MS`
-  - `FC_EXT_POPUP_W` (macro, line 200) `#define FC_EXT_POPUP_W`
-  - `FC_EXT_POPUP_MIN_H` (macro, line 201) `#define FC_EXT_POPUP_MIN_H`
-  - `FC_EXT_POPUP_MAX_H` (macro, line 202) `#define FC_EXT_POPUP_MAX_H`
-  - `FC_EXT_POPUP_MIN_W` (macro, line 203) `#define FC_EXT_POPUP_MIN_W`
-- Imported by: `fuzz/fuzz_page_view.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui_internal.h`, `gui/bui_webreq.c`, `gui/ui_render.c`, `include/canvas2d.h`, `src/image_loader.c`, `src/js_canvas.c`, `src/js_wasm.c`, `src/page_view_internal.h`, `src/pv_canvas.c`, `src/pv_links.c`, `src/sheet_cache.c`, `src/svg_paint.c`, `src/tab_internal.h`, `tests/test_sheet_cache.c`, `tests/test_tab.c`
 
 
 Next: [KB_include_p5.md](KB_include_p5.md)

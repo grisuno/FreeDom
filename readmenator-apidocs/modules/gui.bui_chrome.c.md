@@ -1,10 +1,10 @@
 # `gui/bui_chrome.c`
 
-> Source: [gui/bui_chrome.c:1](../../gui/bui_chrome.c#L1) | language `c` | coverage 52.5% | [API index](../index.md)
+> Source: [gui/bui_chrome.c:1](../../gui/bui_chrome.c#L1) | language `c` | coverage 53.7% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`bui_round_rect`](#bui_round_rect), [`bui_chrome_font`](#bui_chrome_font), [`bui_url_text_x`](#bui_url_text_x), [`bui_url_index_at`](#bui_url_index_at), [`bui_paint_chrome`](#bui_paint_chrome), [`bui_paint_findbar`](#bui_paint_findbar), [`bui_paint_site_panel`](#bui_paint_site_panel), [`bui_paint_video_bar`](#bui_paint_video_bar), [`bui_link_status_flips`](#bui_link_status_flips), [`bui_paint_link_status`](#bui_paint_link_status)
+- **Functions:** [`bui_round_rect`](#bui_round_rect), [`bui_chrome_font`](#bui_chrome_font), [`bui_url_text_x`](#bui_url_text_x), [`bui_url_index_at`](#bui_url_index_at), [`bui_paint_chrome`](#bui_paint_chrome), [`bui_paint_findbar`](#bui_paint_findbar), [`bui_paint_popup_box`](#bui_paint_popup_box), [`bui_paint_site_panel`](#bui_paint_site_panel), [`bui_paint_video_bar`](#bui_paint_video_bar), [`bui_link_status_flips`](#bui_link_status_flips), [`bui_paint_link_status`](#bui_paint_link_status)
 - **Macros:** [`BUI_TWO_PI`](#bui_two_pi), [`BUI_ICON_LINE`](#bui_icon_line), [`BUI_TAB_RADIUS`](#bui_tab_radius), [`BUI_PILL_RADIUS`](#bui_pill_radius), [`BUI_TAB_PAD`](#bui_tab_pad), [`BUI_TAB_FADE`](#bui_tab_fade), [`BUI_SPINNER_R`](#bui_spinner_r), [`BUI_STOP_HALF`](#bui_stop_half), [`BUI_URL_TEXT_PAD`](#bui_url_text_pad), [`BUI_URL_END_PAD`](#bui_url_end_pad), [`BUI_FOCUS_RING`](#bui_focus_ring), [`BUI_INACTIVE_TEXT`](#bui_inactive_text), [`BUI_DISABLED`](#bui_disabled), [`BUI_URL_MEASURE`](#bui_url_measure), [`BUI_ACT_ICON`](#bui_act_icon), [`BUI_ACT_BADGE`](#bui_act_badge), [`BUI_ACT_BFONT`](#bui_act_bfont), [`BUI_ACT_BCHARS`](#bui_act_bchars), [`BUI_SP_RADIUS`](#bui_sp_radius), [`BUI_SP_LABEL_W`](#bui_sp_label_w), [`BUI_VBAR_ALPHA`](#bui_vbar_alpha), [`BUI_VTRACK_ALPHA`](#bui_vtrack_alpha), [`BUI_VKNOB_R`](#bui_vknob_r), [`BUI_VTEXT_SIZE`](#bui_vtext_size), [`BUI_LS_PAD_X`](#bui_ls_pad_x), [`BUI_LS_PAD_Y`](#bui_ls_pad_y), [`BUI_LS_RADIUS`](#bui_ls_radius), [`BUI_LS_MAX_FRAC`](#bui_ls_max_frac), [`BUI_LS_FONT`](#bui_ls_font)
 
 ## Call Graph
@@ -17,8 +17,9 @@ flowchart LR
     n_gui_bui_chrome_c__bui_chrome_font(["bui_chrome_font"])
     n_gui_bui_chrome_c__bui_url_text_x(["bui_url_text_x"])
     n_gui_bui_chrome_c__bui_paint_findbar(["bui_paint_findbar"])
-    n_gui_bui_chrome_c__bui_paint_site_panel(["bui_paint_site_panel"])
+    n_gui_bui_chrome_c__bui_paint_popup_box(["bui_paint_popup_box"])
     n_gui_bui_chrome_c__bui_round_rect(["bui_round_rect"])
+    n_gui_bui_chrome_c__bui_paint_site_panel(["bui_paint_site_panel"])
     n_gui_bui_chrome_c__bui_paint_video_bar(["bui_paint_video_bar"])
     n_gui_bui_chrome_c__bui_paint_link_status(["bui_paint_link_status"])
     n_gui_bui_chrome_c__bui_link_status_flips(["bui_link_status_flips"])
@@ -26,7 +27,9 @@ flowchart LR
     n_gui_bui_chrome_c__bui_url_index_at --> n_gui_bui_chrome_c__bui_chrome_font
     n_gui_bui_chrome_c__bui_url_index_at --> n_gui_bui_chrome_c__bui_url_text_x
     n_gui_bui_chrome_c__bui_paint_findbar --> n_gui_bui_chrome_c__bui_chrome_font
+    n_gui_bui_chrome_c__bui_paint_popup_box --> n_gui_bui_chrome_c__bui_round_rect
     n_gui_bui_chrome_c__bui_paint_site_panel --> n_gui_bui_chrome_c__bui_chrome_font
+    n_gui_bui_chrome_c__bui_paint_site_panel --> n_gui_bui_chrome_c__bui_paint_popup_box
     n_gui_bui_chrome_c__bui_paint_site_panel --> n_gui_bui_chrome_c__bui_round_rect
     n_gui_bui_chrome_c__bui_paint_video_bar --> n_gui_bui_chrome_c__bui_chrome_font
     n_gui_bui_chrome_c__bui_paint_video_bar --> n_gui_bui_chrome_c__bui_round_rect
@@ -34,6 +37,7 @@ flowchart LR
     n_gui_bui_chrome_c__bui_paint_link_status --> n_gui_bui_chrome_c__bui_link_status_flips
     n_gui_bui_chrome_c__bui_paint_link_status --> n_gui_bui_chrome_c__bui_round_rect
     n_gui_bui_chrome_c__bui_paint_findbar -.-> n_gui_browser_ui_internal_h__set_rgb
+    n_gui_bui_chrome_c__bui_paint_popup_box -.-> n_gui_browser_ui_internal_h__set_rgb
     n_gui_bui_chrome_c__bui_paint_site_panel -.-> n_gui_browser_ui_internal_h__set_rgb
     n_gui_bui_chrome_c__bui_paint_link_status -.-> n_gui_browser_ui_internal_h__set_rgb
 ```
@@ -63,9 +67,9 @@ Rounded rectangle path.
 | `h` | `double` |  |  |
 | `r` | `double` |  |  |
 
-> **Inherited:** Documentation from [`bui_round_rect`](#bui_round_rect) (gui/browser_ui_internal.h:184).
+> **Inherited:** Documentation from [`bui_round_rect`](#bui_round_rect) (gui/browser_ui_internal.h:185).
 
-*Called by:* [`bui_paint_link_status`](#bui_paint_link_status), [`bui_paint_site_panel`](#bui_paint_site_panel), [`bui_paint_video_bar`](#bui_paint_video_bar)
+*Called by:* [`bui_paint_link_status`](#bui_paint_link_status), [`bui_paint_popup_box`](#bui_paint_popup_box), [`bui_paint_site_panel`](#bui_paint_site_panel), [`bui_paint_video_bar`](#bui_paint_video_bar)
 
 ---
 
@@ -94,7 +98,7 @@ void bui_chrome_font(cairo_t *cr, double size)
 
 ### `bui_url_text_x`
 
-`function` | [gui/bui_chrome.c:335](../../gui/bui_chrome.c#L335)
+`function` | [gui/bui_chrome.c:357](../../gui/bui_chrome.c#L357)
 
 ```c
 double bui_url_text_x(const bui_chrome_view *v, cairo_t *cr, double *shift)
@@ -112,7 +116,7 @@ X where URL text starts and the horizontal shift keeping the caret visible: the 
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bui_url_text_x`](#bui_url_text_x) (gui/browser_ui_internal.h:180).
+> **Inherited:** Documentation from [`bui_url_text_x`](#bui_url_text_x) (gui/browser_ui_internal.h:181).
 
 *Called by:* [`bui_url_index_at`](#bui_url_index_at)
 
@@ -122,7 +126,7 @@ X where URL text starts and the horizontal shift keeping the caret visible: the 
 
 ### `bui_url_index_at`
 
-`function` | [gui/bui_chrome.c:349](../../gui/bui_chrome.c#L349)
+`function` | [gui/bui_chrome.c:371](../../gui/bui_chrome.c#L371)
 
 ```c
 size_t bui_url_index_at(cairo_t *cr, const bui_chrome_view *v, double x)
@@ -140,7 +144,7 @@ Byte index of the URL caret for a click at surface x (UTF-8 boundary).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`bui_url_index_at`](#bui_url_index_at) (gui/browser_ui_internal.h:182).
+> **Inherited:** Documentation from [`bui_url_index_at`](#bui_url_index_at) (gui/browser_ui_internal.h:183).
 
 *Calls:* [`bui_chrome_font`](#bui_chrome_font), [`bui_url_text_x`](#bui_url_text_x)
 
@@ -150,7 +154,7 @@ Byte index of the URL caret for a click at surface x (UTF-8 boundary).
 
 ### `bui_paint_chrome`
 
-`function` | [gui/bui_chrome.c:737](../../gui/bui_chrome.c#L737)
+`function` | [gui/bui_chrome.c:760](../../gui/bui_chrome.c#L760)
 
 ```c
 void bui_paint_chrome(cairo_t *cr, const bui_chrome_view *v)
@@ -165,7 +169,7 @@ Paints both chrome rows.
 | `cr` | `cairo_t *` |  |  |
 | `v` | `bui_chrome_view *` |  |  |
 
-> **Inherited:** Documentation from [`bui_paint_chrome`](#bui_paint_chrome) (gui/browser_ui_internal.h:177).
+> **Inherited:** Documentation from [`bui_paint_chrome`](#bui_paint_chrome) (gui/browser_ui_internal.h:178).
 
 ---
 
@@ -173,7 +177,7 @@ Paints both chrome rows.
 
 ### `bui_paint_findbar`
 
-`function` | [gui/bui_chrome.c:823](../../gui/bui_chrome.c#L823)
+`function` | [gui/bui_chrome.c:846](../../gui/bui_chrome.c#L846)
 
 ```c
 void bui_paint_findbar(cairo_t *cr, const bui_find_view *v)
@@ -190,11 +194,39 @@ void bui_paint_findbar(cairo_t *cr, const bui_find_view *v)
 
 ---
 
+<a id="bui_paint_popup_box"></a>
+
+### `bui_paint_popup_box`
+
+`function` | [gui/bui_chrome.c:930](../../gui/bui_chrome.c#L930)
+
+```c
+void bui_paint_popup_box(cairo_t *cr, const ui_theme *th, chl_rect b)
+```
+
+The box of a panel under the toolbar: shadow, background, border.
+
+Leaves its inside clipped.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `th` | `ui_theme *` |  |  |
+| `b` | `chl_rect` |  |  |
+
+*Calls:* [`set_rgb`](gui.browser_ui_internal.h.md#set_rgb), [`bui_round_rect`](#bui_round_rect)
+
+*Called by:* [`bui_paint_site_panel`](#bui_paint_site_panel)
+
+---
+
 <a id="bui_paint_site_panel"></a>
 
 ### `bui_paint_site_panel`
 
-`function` | [gui/bui_chrome.c:906](../../gui/bui_chrome.c#L906)
+`function` | [gui/bui_chrome.c:948](../../gui/bui_chrome.c#L948)
 
 ```c
 void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, const sp_geom *g, int hot_action)
@@ -212,9 +244,9 @@ The site identity panel (spec/site_panel.md); hot_action = action under the poin
 | `g` | `sp_geom *` |  |  |
 | `hot_action` | `int` |  |  |
 
-> **Inherited:** Documentation from [`bui_paint_site_panel`](#bui_paint_site_panel) (gui/browser_ui_internal.h:193).
+> **Inherited:** Documentation from [`bui_paint_site_panel`](#bui_paint_site_panel) (gui/browser_ui_internal.h:196).
 
-*Calls:* [`set_rgb`](gui.browser_ui_internal.h.md#set_rgb), [`bui_chrome_font`](#bui_chrome_font), [`bui_round_rect`](#bui_round_rect)
+*Calls:* [`set_rgb`](gui.browser_ui_internal.h.md#set_rgb), [`bui_chrome_font`](#bui_chrome_font), [`bui_paint_popup_box`](#bui_paint_popup_box), [`bui_round_rect`](#bui_round_rect)
 
 ---
 
@@ -222,7 +254,7 @@ The site identity panel (spec/site_panel.md); hot_action = action under the poin
 
 ### `bui_paint_video_bar`
 
-`function` | [gui/bui_chrome.c:994](../../gui/bui_chrome.c#L994)
+`function` | [gui/bui_chrome.c:1022](../../gui/bui_chrome.c#L1022)
 
 ```c
 void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total)
@@ -240,7 +272,7 @@ The browser's player bar over a playing video (spec/video_controls.md), drawn in
 | `pos` | `double` |  |  |
 | `total` | `double` |  |  |
 
-> **Inherited:** Documentation from [`bui_paint_video_bar`](#bui_paint_video_bar) (gui/browser_ui_internal.h:189).
+> **Inherited:** Documentation from [`bui_paint_video_bar`](#bui_paint_video_bar) (gui/browser_ui_internal.h:190).
 
 *Calls:* [`bui_chrome_font`](#bui_chrome_font), [`bui_round_rect`](#bui_round_rect)
 
@@ -250,7 +282,7 @@ The browser's player bar over a playing video (spec/video_controls.md), drawn in
 
 ### `bui_link_status_flips`
 
-`function` | [gui/bui_chrome.c:1053](../../gui/bui_chrome.c#L1053)
+`function` | [gui/bui_chrome.c:1081](../../gui/bui_chrome.c#L1081)
 
 ```c
 int bui_link_status_flips(const double zone[3], double ptr_x, double ptr_y)
@@ -268,7 +300,7 @@ Whether the pointer sits over the strip's left placement `zone` (left, top, righ
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bui_link_status_flips`](#bui_link_status_flips) (gui/browser_ui_internal.h:205).
+> **Inherited:** Documentation from [`bui_link_status_flips`](#bui_link_status_flips) (gui/browser_ui_internal.h:208).
 
 *Called by:* [`bui_paint_link_status`](#bui_paint_link_status)
 
@@ -278,7 +310,7 @@ Whether the pointer sits over the strip's left placement `zone` (left, top, righ
 
 ### `bui_paint_link_status`
 
-`function` | [gui/bui_chrome.c:1057](../../gui/bui_chrome.c#L1057)
+`function` | [gui/bui_chrome.c:1085](../../gui/bui_chrome.c#L1085)
 
 ```c
 double bui_paint_link_status(cairo_t *cr, const ui_theme *th, const lp_preview *p, double left, double right, double bottom, double ptr_x, double ptr_y, double zone[3])
@@ -304,7 +336,7 @@ The host is emphasised; a blocked link is in the "bad" tone. Returns the strip h
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bui_paint_link_status`](#bui_paint_link_status) (gui/browser_ui_internal.h:200).
+> **Inherited:** Documentation from [`bui_paint_link_status`](#bui_paint_link_status) (gui/browser_ui_internal.h:203).
 
 *Calls:* [`set_rgb`](gui.browser_ui_internal.h.md#set_rgb), [`bui_chrome_font`](#bui_chrome_font), [`bui_link_status_flips`](#bui_link_status_flips), [`bui_round_rect`](#bui_round_rect)
 
@@ -500,7 +532,7 @@ alpha of a disabled button's icon
 
 ### `BUI_ACT_ICON`
 
-`macro` | [gui/bui_chrome.c:470](../../gui/bui_chrome.c#L470)
+`macro` | [gui/bui_chrome.c:493](../../gui/bui_chrome.c#L493)
 
 ```c
 #define BUI_ACT_ICON
@@ -512,7 +544,7 @@ alpha of a disabled button's icon
 
 ### `BUI_ACT_BADGE`
 
-`macro` | [gui/bui_chrome.c:471](../../gui/bui_chrome.c#L471)
+`macro` | [gui/bui_chrome.c:494](../../gui/bui_chrome.c#L494)
 
 ```c
 #define BUI_ACT_BADGE
@@ -526,7 +558,7 @@ an extension's icon, as Firefox's toolbar
 
 ### `BUI_ACT_BFONT`
 
-`macro` | [gui/bui_chrome.c:472](../../gui/bui_chrome.c#L472)
+`macro` | [gui/bui_chrome.c:495](../../gui/bui_chrome.c#L495)
 
 ```c
 #define BUI_ACT_BFONT
@@ -540,7 +572,7 @@ height of its badge
 
 ### `BUI_ACT_BCHARS`
 
-`macro` | [gui/bui_chrome.c:473](../../gui/bui_chrome.c#L473)
+`macro` | [gui/bui_chrome.c:496](../../gui/bui_chrome.c#L496)
 
 ```c
 #define BUI_ACT_BCHARS
@@ -552,7 +584,7 @@ height of its badge
 
 ### `BUI_SP_RADIUS`
 
-`macro` | [gui/bui_chrome.c:872](../../gui/bui_chrome.c#L872)
+`macro` | [gui/bui_chrome.c:895](../../gui/bui_chrome.c#L895)
 
 ```c
 #define BUI_SP_RADIUS
@@ -564,7 +596,7 @@ height of its badge
 
 ### `BUI_SP_LABEL_W`
 
-`macro` | [gui/bui_chrome.c:873](../../gui/bui_chrome.c#L873)
+`macro` | [gui/bui_chrome.c:896](../../gui/bui_chrome.c#L896)
 
 ```c
 #define BUI_SP_LABEL_W
@@ -576,7 +608,7 @@ height of its badge
 
 ### `BUI_VBAR_ALPHA`
 
-`macro` | [gui/bui_chrome.c:989](../../gui/bui_chrome.c#L989)
+`macro` | [gui/bui_chrome.c:1017](../../gui/bui_chrome.c#L1017)
 
 ```c
 #define BUI_VBAR_ALPHA
@@ -588,7 +620,7 @@ height of its badge
 
 ### `BUI_VTRACK_ALPHA`
 
-`macro` | [gui/bui_chrome.c:990](../../gui/bui_chrome.c#L990)
+`macro` | [gui/bui_chrome.c:1018](../../gui/bui_chrome.c#L1018)
 
 ```c
 #define BUI_VTRACK_ALPHA
@@ -602,7 +634,7 @@ bar background over the picture
 
 ### `BUI_VKNOB_R`
 
-`macro` | [gui/bui_chrome.c:991](../../gui/bui_chrome.c#L991)
+`macro` | [gui/bui_chrome.c:1019](../../gui/bui_chrome.c#L1019)
 
 ```c
 #define BUI_VKNOB_R
@@ -616,7 +648,7 @@ unplayed part of the track
 
 ### `BUI_VTEXT_SIZE`
 
-`macro` | [gui/bui_chrome.c:992](../../gui/bui_chrome.c#L992)
+`macro` | [gui/bui_chrome.c:1020](../../gui/bui_chrome.c#L1020)
 
 ```c
 #define BUI_VTEXT_SIZE
@@ -628,7 +660,7 @@ unplayed part of the track
 
 ### `BUI_LS_PAD_X`
 
-`macro` | [gui/bui_chrome.c:1047](../../gui/bui_chrome.c#L1047)
+`macro` | [gui/bui_chrome.c:1075](../../gui/bui_chrome.c#L1075)
 
 ```c
 #define BUI_LS_PAD_X
@@ -640,7 +672,7 @@ unplayed part of the track
 
 ### `BUI_LS_PAD_Y`
 
-`macro` | [gui/bui_chrome.c:1048](../../gui/bui_chrome.c#L1048)
+`macro` | [gui/bui_chrome.c:1076](../../gui/bui_chrome.c#L1076)
 
 ```c
 #define BUI_LS_PAD_Y
@@ -652,7 +684,7 @@ unplayed part of the track
 
 ### `BUI_LS_RADIUS`
 
-`macro` | [gui/bui_chrome.c:1049](../../gui/bui_chrome.c#L1049)
+`macro` | [gui/bui_chrome.c:1077](../../gui/bui_chrome.c#L1077)
 
 ```c
 #define BUI_LS_RADIUS
@@ -664,7 +696,7 @@ unplayed part of the track
 
 ### `BUI_LS_MAX_FRAC`
 
-`macro` | [gui/bui_chrome.c:1050](../../gui/bui_chrome.c#L1050)
+`macro` | [gui/bui_chrome.c:1078](../../gui/bui_chrome.c#L1078)
 
 ```c
 #define BUI_LS_MAX_FRAC
@@ -676,7 +708,7 @@ unplayed part of the track
 
 ### `BUI_LS_FONT`
 
-`macro` | [gui/bui_chrome.c:1051](../../gui/bui_chrome.c#L1051)
+`macro` | [gui/bui_chrome.c:1079](../../gui/bui_chrome.c#L1079)
 
 ```c
 #define BUI_LS_FONT

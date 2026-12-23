@@ -23,7 +23,7 @@ static int sized_box_below(const rd_doc *doc, const rd_block *bk, int root) {
 }
 
 /* A replaced element sized by a percentage is compressible: it contributes nothing to a
- * min-content size (Sizing 3 section 5.2.2). */
+ * min-content size (Sizing 3 section 5.2.2), its min-width aside. */
 static int run_compressible(const rd_block *bk) {
     return (bk->kind == RD_SVG || bk->kind == RD_IMAGE) && bk->box_w_pct > 0;
 }
@@ -60,6 +60,8 @@ static double flow_min_content_w(cairo_t *cr, const browser_window *w, const ui_
                    !run_compressible(rd_at(doc, e)))
                 ++e;
             v = measure_inner_w(cr, w, th, doc, k, e, FLEX_MIN_MEASURE_W, root);
+        } else {
+            v = image_min_width(doc, bk);      /* compressible, but never below its min-width */
         }
         if (v > best) best = v;
         k = e;
@@ -72,9 +74,9 @@ static double item_min_content_w(cairo_t *cr, const browser_window *w, const ui_
                                  int cont_box, double content_w, int depth);
 
 /* Outer min-content contribution of item [k, e) of container cid. */
-static double item_min_contribution(cairo_t *cr, const browser_window *w, const ui_theme *th,
-                                    const rd_doc *doc, size_t k, size_t e, int cid, int bound,
-                                    double content_w, int depth) {
+double item_min_contribution(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                             const rd_doc *doc, size_t k, size_t e, int cid, int bound,
+                             double content_w, int depth) {
     item_sides isd = item_sides_at_level(cr, w, th, doc, k, e, cid, bound, content_w);
     double edges = isd.pl + isd.pr + isd.bl + isd.br;
     double v = item_declared_basis(doc, &isd, 0.0);
@@ -136,6 +138,18 @@ static double item_min_content_w(cairo_t *cr, const browser_window *w, const ui_
     return best;
 }
 
+/* The preferred minimum width (CSS 2.1 10.3.7) of box `box` holding runs [b0, b1): its content's
+ * min-content width, or its columns/items' when the box is itself a flex or grid container. */
+double box_min_content_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                         const rd_doc *doc, size_t b0, size_t b1, int box, double content_w) {
+    for (size_t c = 0; c < rd_cont_count(doc); ++c) {
+        const pv_cont_def *cd = rd_cont_at(doc, c);
+        if (cd != NULL && cd->box_id == box && cd->box_own && !cd->anon_row && !cd->is_table)
+            return cont_min_content_w(cr, w, th, doc, b0, b1, (int)c, content_w, 0);
+    }
+    return item_min_content_w(cr, w, th, doc, b0, b1, -1, box, box, content_w, 0);
+}
+
 /* Automatic minimum size of one flex item (CSS Flexbox 4.5), in the same
  * border-box+margin units flex_item_basis returns -- the floor fx_flex_line must not
  * shrink it below. The RULE lives in fx_auto_min_size (pure, unit-tested); this
@@ -159,7 +173,7 @@ double flex_item_min_main(cairo_t *cr, const browser_window *w,
      * switches the automatic one off (Flexbox 4.5) -- the idiom that lets a
      * `flex:1` column shrink beside a fixed sidebar. */
     double author_min = (d != NULL && d->box_min_w_set)
-        ? bx_flex_min_clamp(sd->ml + sd->mr, (double)d->box_min_w,
+        ? bx_flex_min_clamp(sd->ml + sd->mr, box_min_width(d, content_w),
                             d->box_sizing == CSS_BOXS_BORDER,
                             sd->pl + sd->pr + sd->bl + sd->br, sd->ml + sd->mr)
         : -1.0;
@@ -169,6 +183,18 @@ double flex_item_min_main(cairo_t *cr, const browser_window *w,
         mc = item_min_content_w(cr, w, th, doc, b0, b1, cid, sd->box, cont_box, content_w, 0)
            + sd->pl + sd->pr + sd->bl + sd->br + sd->ml + sd->mr;
         mc = cap_outer_w(mc, d, sd->pl + sd->pr + sd->bl + sd->br, sd->ml + sd->mr);
+    }
+    /* A picture of definite height asks for the width its ratio gives (Flexbox 4.5, transferred
+     * size): a `width:320px; height:200px` thumbnail of 533x400 shrinks to 267. */
+    const rd_block *pic = (b1 == b0 + 1) ? rd_at(doc, b0) : NULL;
+    if (pic != NULL && pic->kind == RD_IMAGE && pic->video_h > 0 && pic->img_h_css) {
+        const ui_image *im = find_image(w, pic->href);
+        if (im != NULL && im->nat_w > 0 && im->nat_h > 0) {
+            repl_edges ed = replaced_edges(doc, pic, FLEX_MEASURE_W);
+            double tw = (double)pic->video_h * (double)im->nat_w / (double)im->nat_h + repl_edges_x(&ed)
+                      + sd->pl + sd->pr + sd->bl + sd->br + sd->ml + sd->mr;
+            if (tw < mc) mc = tw;
+        }
     }
     return fx_auto_min_size(mc, specified, author_min, scroll);
 }
@@ -267,4 +293,55 @@ double grid_intrinsic_w(cairo_t *cr, const browser_window *w, const ui_theme *th
     return grid_solve_columns(cr, w, th, doc, cd, cid, bound, from, to, cell, n, ncols,
                               (n > 0) ? cont_gap_px(cr, w, th, doc, cd, b0) : 0.0, content_w, mode,
                               depth + 1, col_x, col_w);
+}
+
+/* The outermost float of run b inside box root: its id with its founder box in *box, or -1. */
+static int float_under(const rd_doc *doc, const rd_block *b, int root, int *box) {
+    int in_o = b->float_oid >= 0 && b->float_obox >= 0 && b->float_obox != root && box_under(doc, b->float_obox, root);
+    *box = in_o ? b->float_obox : b->float_box;
+    if (in_o) return b->float_oid;
+    return (b->float_id >= 0 && *box >= 0 && *box != root && box_under(doc, *box, root)) ? b->float_id : -1;
+}
+
+/* Max-content width of runs [b0, b1) when box root holds floats: those between two clears stand side by
+ * side, with the text of root itself beside them; a block of its own counts alone (CSS Sizing 3 5.1).
+ * -1: root holds no float, the runs are plain lines. */
+double measure_float_lines_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
+                             size_t b0, size_t b1, int root) {
+    /* An item without a box of its own: its container's bounds it. */
+    if (root < 0 && b0 < b1) {
+        int c = rd_at(doc, b0)->cont_id;
+        const pv_cont_def *cd = (c >= 0) ? rd_cont_at(doc, (size_t)c) : NULL;
+        root = (cd != NULL) ? cd->box_id : -1;
+    }
+    if (root < 0) return -1.0;
+    int box, any = 0;
+    for (size_t k = b0; k < b1 && !any; ++k)
+        any = !block_leaves_flow(doc, rd_at(doc, k)) && float_under(doc, rd_at(doc, k), root, &box) >= 0;
+    if (!any) return -1.0;
+    double best = 0.0, line = 0.0;
+    for (size_t k = b0; k < b1; ) {
+        const rd_block *b = rd_at(doc, k);
+        if (block_leaves_flow(doc, b)) { ++k; continue; }
+        int id = float_under(doc, b, root, &box), other;
+        size_t e = k + 1;
+        while (e < b1 && (block_leaves_flow(doc, rd_at(doc, e)) ||
+                          float_under(doc, rd_at(doc, e), root, &other) == id)) ++e;
+        if (b->clear_before != 0) line = 0.0;
+        if (id >= 0) {
+            int own = box == b->float_box;
+            double dw = own ? float_declared_w(doc, box, b->float_w, 0, 0.0)
+                            : float_declared_w(doc, box, b->float_ow, 0, 0.0);
+            if (dw <= 0.0)
+                dw = measure_inner_w(cr, w, th, doc, k, e, FLEX_MEASURE_W, box) + float_founder_edges(doc, box, 0.0);
+            line += dw + (double)(own ? b->float_ml + b->float_mr : b->float_oml + b->float_omr);
+        } else {
+            double tw = measure_inner_w(cr, w, th, doc, k, e, FLEX_MEASURE_W, root);
+            if (b->block_id == root) line += tw;
+            else if (tw > best) best = tw;
+        }
+        if (line > best) best = line;
+        k = e;
+    }
+    return ceil(best);
 }

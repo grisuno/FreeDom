@@ -412,35 +412,12 @@ static void cat_identity(builder *b) {
     close_group(b);
 }
 
-/* A package the user opened, waiting for Add or Cancel (spec/ext_install.md). */
-static void ext_offer(builder *b) {
-    const stp_state *s = b->s;
-    stp_layout *o = b->o;
-    snprintf(o->offer_title, sizeof o->offer_title, "Add \"%s\"?", s->offer_name);
-    const char *v = s->offer_version != NULL ? s->offer_version : "";
-    if (s->offer_perms != NULL && s->offer_perms[0] != '\0')
-        snprintf(o->offer_sub, sizeof o->offer_sub, "Version %s. It asks for: %s", v, s->offer_perms);
-    else
-        snprintf(o->offer_sub, sizeof o->offer_sub, "Version %s. It asks for no permissions.", v);
-    open_group(b, o->offer_title, "It runs in the same sandbox as pages, without network access of its own, "
-                                  "and is on at once for the pages you open.");
-    text_row(b, STP_K_TEXT, STP_FONT_BODY, o->offer_sub);
-    b->y += 6.0;
-    flow f = flow_open(b);
-    stp_item *it = button(b, &f, STP_ACT_EXT_ADD, 0, "Add");
-    if (it != NULL) it->on = 1;
-    (void)button(b, &f, STP_ACT_EXT_CANCEL, 0, "Cancel");
-    flow_close(b);
-    close_group(b);
-}
-
 static void cat_extensions(builder *b) {
     const stp_state *s = b->s;
-    if (s->offer_name != NULL) ext_offer(b);
     open_group(b, "Installed extensions", "Firefox and Chrome packages (.xpi, .crx, .zip) or folders in the "
-                                          "\"extensions\" directory of your Freedom configuration. To install one, open its "
-                                          ".xpi or .crx link (addons.mozilla.org, the Chrome Web Store). A change "
-                                          "applies to the pages you open next.");
+                                          "\"extensions\" directory of your Freedom configuration. To install one, press "
+                                          "\"Add to Firefox\" on addons.mozilla.org or open its .xpi or .crx link. A "
+                                          "change applies to the pages you open next.");
     text_row(b, STP_K_HINT, STP_FONT_SMALL, s->ext_note);
     size_t n = (s->exts != NULL && s->ext_on != NULL) ? s->n_exts : 0;
     for (size_t i = 0; i < n && i < STP_MAX_EXTS; ++i) {

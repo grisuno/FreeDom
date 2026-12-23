@@ -83,6 +83,41 @@ static int row_picture_rect(const browser_window *w, const rc_row *r, double lef
     return r->kind == RC_SVG;
 }
 
+static int box_paints_surface(const pv_box_def *d) {
+    return d->bg_rgb >= 0 || d->grad_n > 0 || d->bg_image_url[0] != '\0';
+}
+
+/* Whether laid-out box i of L paints a background under the point (which the pointer then hits). */
+static int surface_at(const browser_window *w, const rc_layout *L, size_t i, double wx, double wy,
+                      double left, double origin, int stop) {
+    const rc_box *b = &L->boxes[i];
+    const pv_box_def *d = (b->block_id >= 0) ? rd_box_at(w->doc, (size_t)b->block_id) : NULL;
+    if (d == NULL || !box_paints_surface(d) || box_pointer_events_none(w->doc, b->block_id)
+        || bt_box_hidden(w->doc->boxes, rd_box_count(w->doc), (size_t)b->block_id)) return 0;
+    double px = wx, py = wy;
+    if (!flow_unproject(w, L, b->block_id, stop, left, origin, &px, &py)
+        || iscroll_misses(&b->view, py - origin)) return 0;
+    double x0 = left + b->x, y0 = origin + b->top;
+    return px >= x0 && px < x0 + b->w && py >= y0 && py < y0 + b->h;
+}
+
+/* Paint level of box id among the boxes beside `other` (CSS 2.1 App E): 0 in flow, above it for a
+ * positioned one by its z-index, below it for a negative one. */
+static long paint_level(const rd_doc *doc, int id, int other) {
+    long level = 0;
+    size_t guard = rd_box_count(doc);
+    for (; id >= 0 && !box_within(doc, other, id) && guard > 0; --guard) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)id);
+        if (d == NULL) break;
+        if (d->position != CSS_POS_UNSET && d->position != CSS_POS_STATIC) {
+            int z = (d->z_index == CSS_LEN_UNSET) ? 0 : d->z_index;
+            level = (z < 0) ? z : (long)z + 1;
+        }
+        id = d->parent_id;
+    }
+    return level;
+}
+
 /* The pictures of one layout under the point, asked after its text: rows of their own and the
  * ones that flow in a line. fn sees them as a fragment of their element. */
 static int hit_layout_pictures(const browser_window *w, const rc_layout *L, double wx, double wy,
@@ -128,13 +163,23 @@ static int hit_layout_content(const browser_window *w, const rc_layout *L, doubl
         || hit_layout_pictures(w, L, px, py, origin, left, content_w, root, stop, fn, ctx);
 }
 
+/* The boxes of a positioned box's own layout do the same: a card in a transparent full-page wrapper
+ * hides the page's backdrop picture (login.live.com, discord.com), so a press on an empty field of
+ * it never reaches the picture. */
+static int sublayout_occludes(const browser_window *w, const rc_layout *L, double wx, double wy,
+                              double left, double origin, int stop) {
+    for (size_t i = 0; i < L->nbox; ++i)
+        if (surface_at(w, L, i, wx, wy, left, origin, stop)) return 1;
+    return 0;
+}
+
 /* A positioned box under the pointer that paints a background hides what lies under it
  * from the pointer too (a fixed header over the scrolled text). */
 static int positioned_occludes(const browser_window *w, const bt_positioned *pb,
                                double px, double py, double left, double origin) {
     const pv_box_def *d = rd_box_at(w->doc, pb->box_index);
     if (d == NULL || box_pointer_events_none(w->doc, (int)pb->box_index)) return 0;
-    if (d->bg_rgb < 0 && d->grad_n <= 0 && d->bg_image_url[0] == '\0') return 0;
+    if (!box_paints_surface(d)) return 0;
     double x0 = left + pb->x, y0 = origin + pb->y;
     return px >= x0 && px <= x0 + pb->w && py >= y0 && py <= y0 + pb->h;
 }
@@ -143,9 +188,9 @@ static int positioned_occludes(const browser_window *w, const bt_positioned *pb,
  * z >= 0 (their sub-layouts, a pinned fixed box where it is on screen), then the flow.
  * Returns 1 when fn accepted a fragment, 0 when none did or an opaque positioned box
  * covers the point. `scroll` is the clamped scroll the frame was painted at. */
-static int hit_text_frags(const browser_window *w, const rc_layout *L, double px, double py,
-                          double origin, double left, double content_w, double scroll,
-                          hit_frag_fn fn, void *ctx) {
+static int walk_frags(const browser_window *w, const rc_layout *L, double px, double py,
+                      double origin, double left, double content_w, double scroll,
+                      hit_frag_fn fn, void *ctx) {
     size_t nbox = rd_box_count(w->doc);
     for (size_t i = L->npositioned; i > 0; --i) {
         const bt_positioned *pb = &L->positioned[i - 1];
@@ -161,6 +206,8 @@ static int hit_text_frags(const browser_window *w, const rc_layout *L, double px
         if (sub != NULL && hit_layout_content(w, sub->L, qx, qy, o + sub->dy, left + sub->dx,
                                            sub->w, -1, (int)pb->box_index, fn, ctx))
             return 1;
+        if (sub != NULL && sublayout_occludes(w, sub->L, qx, qy, left + sub->dx, o + sub->dy, (int)pb->box_index))
+            return 0;
         if (!positioned_occludes(w, pb, qx, qy, left, o)) continue;
         /* A position:relative box keeps its text in the flow: its own background is under it. */
         return sub == NULL && hit_layout_content(w, L, qx, qy, origin, left, content_w,
@@ -169,8 +216,43 @@ static int hit_text_frags(const browser_window *w, const rc_layout *L, double px
     return hit_layout_content(w, L, px, py, origin, left, content_w, -1, -1, fn, ctx);
 }
 
-static dom_node_id box_node_at(const browser_window *w, const rc_layout *L, double px, double py,
-                               double origin, double left, double scroll);
+static bh_rect box_rect_at(const browser_window *w, const rc_layout *L, double px, double py,
+                           double origin, double left, double scroll);
+
+typedef struct {
+    hit_frag_fn fn;
+    void       *ctx;
+    int         top;    /* the innermost box under the point, -1 none */
+} pic_guard;
+
+/* A picture under a box that paints over it is not what the point hits: a card on a full-page
+ * backdrop (login.live.com). Equal levels paint in tree order. */
+static int guard_picture(void *ctx, const browser_window *w, const rc_frag *f) {
+    const pic_guard *g = (const pic_guard *)ctx;
+    if (f->repl != NULL && f->len == 0 && g->top >= 0) {
+        int pic = (f->repl->own_box_id >= 0) ? (int)f->repl->own_box_id : (int)f->repl->block_id;
+        int paints = 0;
+        size_t guard = rd_box_count(w->doc);
+        for (int c = g->top; pic >= 0 && c >= 0 && !paints && !box_within(w->doc, pic, c) && guard > 0; --guard) {
+            const pv_box_def *d = rd_box_at(w->doc, (size_t)c);
+            if (d == NULL) break;
+            paints = box_paints_surface(d);
+            c = d->parent_id;
+        }
+        if (paints) {
+            long pl = paint_level(w->doc, pic, g->top), cl = paint_level(w->doc, g->top, pic);
+            if (cl > pl || (cl == pl && g->top > pic)) return 0;
+        }
+    }
+    return g->fn(g->ctx, w, f);
+}
+
+static int hit_text_frags(const browser_window *w, const rc_layout *L, double px, double py,
+                          double origin, double left, double content_w, double scroll,
+                          hit_frag_fn fn, void *ctx) {
+    pic_guard g = { fn, ctx, box_rect_at(w, L, px, py, origin, left, scroll).box };
+    return walk_frags(w, L, px, py, origin, left, content_w, scroll, guard_picture, &g);
+}
 
 static int hit_href(void *ctx, const browser_window *w, const rc_frag *f) {
     const char *href = (f->href != NULL) ? f->href : rd_link_of(w->doc, f->node_id);

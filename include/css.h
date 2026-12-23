@@ -777,6 +777,9 @@ typedef struct css_style {
     int         pad_top, pad_right, pad_bottom, pad_left;
     int         width, max_width, min_width;
     int         height, min_height, max_height;
+    /* Cascade scratch: the bounds of a width/height written as min()/max()/clamp(), folded into
+     * min-/max- when the cascade closes. [axis] = floor px, per-mille, ceiling px, per-mille. */
+    int         size_bound[2][4];
     /* 1 when the winning width/height declaration is `auto` (or a CSS-wide keyword): the
      * author SIZED the box as auto, which a presentational attribute (`<img width>`,
      * `<table width>`) must not override (HTML 15.2: hints are zero-specificity author
@@ -1105,6 +1108,11 @@ typedef struct css_style {
     /* Per-mille of the border box added to each clip edge above (clip-path: inset()); 0 for
      * `clip: rect()`. Meaningful only while the px half is not CSS_LEN_UNSET. */
     int         clip_top_pm, clip_right_pm, clip_bottom_pm, clip_left_pm;
+    /* A table cell over a painted row or row group: `background` is what shows, these two are the
+     * cell's own computed value (spec/page_view.md "Fondo de fila"). 0 = background is its own. */
+    int         bg_over_row;
+    int         own_bg, own_bg_alpha;
+    int         align_reset;   /* text_align is the initial value a quirks-mode table goes back to */
 } css_style;
 
 /* Gives st the parent's computed value of every property in st->inherit and clears the set. A NULL
@@ -1332,7 +1340,15 @@ typedef struct css_element {
     /* The PARENT's computed line-height (css_style.line_scale encoding; 0 or
      * CSS_LINE_NORMAL = normal): an engine input like font_size, for the `lh` unit. */
     int line_scale;
+    /* Loads `prev` when a selector asks for it (css_prev_element); NULL = prev is already final.
+     * May cache into the element's own backing storage, never fails loudly: NULL = none. */
+    const struct css_element *(*load_prev)(const struct css_element *);
 } css_element;
+
+/* The previous element sibling, loaded on first use. NULL when there is none (or it is unknown). */
+static inline const css_element *css_prev_element(const css_element *e) {
+    return e->prev != NULL || e->load_prev == NULL ? e->prev : e->load_prev(e);
+}
 
 /* As css_resolve, but matches descendant (`A B`) and child (`A > B`) combinators
  * against el's ancestor chain. el == NULL resolves only inline_style. Pure,

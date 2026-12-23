@@ -250,6 +250,11 @@ enum { P_COLOR = 0, P_BG, P_ALIGN, P_FONTSIZE, P_FONTABS, P_LINEHEIGHT, P_WEIGHT
         P_CNT_SET,
         /* quotes (spec/css_counter.md): normalized by cnt_parse_quotes, in the content pool (APPENDED). */
         P_QUOTES,
+        /* The bounds of a width/height written as min()/max()/clamp() over a percentage: px, then
+         * per-mille, of the floor and of the ceiling (spec/css_length.md section 8.8; APPENDED).
+         * They count only when they come from the declaration that won P_WIDTH/P_HEIGHT. */
+        P_WIDTH_LO, P_WIDTH_LO_PM, P_WIDTH_HI, P_WIDTH_HI_PM,
+        P_HEIGHT_LO, P_HEIGHT_LO_PM, P_HEIGHT_HI, P_HEIGHT_HI_PM,
         P_NSLOTS };
 
 typedef struct css_decl {

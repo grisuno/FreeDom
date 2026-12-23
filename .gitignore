@@ -12,8 +12,7 @@ build/
 develop-eggs/
 dist/
 downloads/
-fuzz/corpus_xi//*
-fuzz/corpus_xi/
+fuzz/corpus_*/
 eggs/
 .eggs/
 lib/

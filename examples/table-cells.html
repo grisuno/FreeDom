@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Table cells: spans, row backgrounds, struts</title>
+<style>
+body{margin:16px;font:16px sans-serif}
+table{margin:0 0 12px}
+code{background:#fdc;font-size:13px}
+.zebra tr:nth-child(even){background:#dfd}
+.group thead{background:#ddd}.group tbody{background:#ffb}
+.glass tr{background:rgba(0,0,255,.2)}.glass td+td{background:rgba(255,0,0,.4)}
+.readme{display:block;width:max-content;max-width:100%;overflow:auto;border-collapse:collapse}
+.readme td,.readme th{border:1px solid #888;padding:6px 12px}
+.next tr.on + tr td{color:#a00}
+</style>
+<table border=1><tr><td rowspan=0>all</td><td>1</td><td rowspan=2 colspan=2>two by two</td></tr><tr><td>2</td></tr><tr><td>3</td><td>4</td><td>5</td></tr></table>
+<table border=1><tr><td colspan=100>as wide as the rest</td></tr><tr><td>a</td><td>b</td><td>c</td></tr></table>
+<table class=zebra><tr><th>name</th><th>value</th></tr><tr><td>one</td><td></td></tr><tr><td>two</td><td><b>bold</b> <span style="color:#c00">red</span></td></tr></table>
+<table class=group cellspacing=0><thead><tr><th>H</th><th>I</th></tr></thead><tbody><tr><td>wide cell</td><td>another</td></tr></tbody></table>
+<table class=glass><tr><td>row</td><td>over it</td></tr></table>
+<table class=readme><tr><th>Class</th><th>Delay</th></tr><tr><td><code>delay-2s</code></td><td><code>2s</code></td></tr><tr><td><a href="#">link</a></td><td>plain</td></tr></table>
+<table class=next><tr class=on><td>first</td></tr><tr><td>red: the row after it</td></tr></table>
+<p style="background:#eef"><code>a line of code alone</code></p>
+<div style="background:#eef;font-size:30px"><small style="font-size:10px">tiny on a tall line</small></div>

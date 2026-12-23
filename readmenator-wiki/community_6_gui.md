@@ -1,14 +1,14 @@
 # gui
 
-*Community 6 | 47 files | cohesion 0.79*
+*Community 6 | 48 files | cohesion 0.78*
 
 ## Definition
 
-This community groups 47 file(s) rooted at `gui` with dominant language c (cohesion 0.79). Central symbols: `ALIVE`, `BALANCE_MAX_LINES`, `BEVEL_BLACK`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`, `CAP`, `FBW_COPY_BTN_H`, `FBW_COPY_BTN_W`. Core file: `gui/bui_shared.h` (639 symbols). Documented purpose: libFuzzer harness for gtk_columns (spec/grid_tracks.md). Oracles: every width is finite and not negative, a px minimum holds, the sum is the widths plus the gap.
+This community groups 48 file(s) rooted at `gui` with dominant language c (cohesion 0.78). Central symbols: `ADDONS_MAX`, `ALIVE`, `BALANCE_MAX_LINES`, `BEVEL_BLACK`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`, `CAP`, `FBW_COPY_BTN_H`. Core file: `gui/bui_shared.h` (675 symbols). Documented purpose: libFuzzer harness for gtk_columns (spec/grid_tracks.md). Oracles: every width is finite and not negative, a px minimum holds, the sum is the widths plus the gap.
 
 ## Files
 
-### `gui` (39 files)
+### `gui` (40 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -22,7 +22,7 @@ This community groups 47 file(s) rooted at `gui` with dominant language c (cohes
 | `gui/bui_control.c` | c | utility | 18 | yes |
 | `gui/bui_defer.c` | c | utility | 15 | no |
 | `gui/bui_docflow.c` | c | utility | 13 | no |
-| `gui/bui_events.c` | c | infrastructure | 41 | no |
+| `gui/bui_events.c` | c | infrastructure | 47 | no |
 | `gui/bui_export.c` | c | utility | 35 | no |
 
 ### `fuzz` (2 files)
@@ -53,7 +53,7 @@ This community groups 47 file(s) rooted at `gui` with dominant language c (cohes
 | `tests/test_grid_tracks.c` | c | testing | 7 | yes |
 | `tests/test_text_select.c` | c | testing | 21 | yes |
 
-*... and 27 more files in this community.*
+*... and 28 more files in this community.*
 
 
 ## Key Symbols
@@ -91,18 +91,18 @@ This community groups 47 file(s) rooted at `gui` with dominant language c (cohes
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 48
-- Cross-boundary resolved imports (EXTRACTED): 13
+- Internal resolved imports (EXTRACTED): 49
+- Cross-boundary resolved imports (EXTRACTED): 14
 
 ## Connections
 
 - [EXTRACTED] depends_on community 6 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_grid_tracks.c imports include/css.h.
 - [EXTRACTED] depends_on community 3 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports gui/bui_shared.h.
-- [EXTRACTED] depends_on community 8 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_ext.c imports gui/bui_shared.h.
-- [EXTRACTED] depends_on community 12 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_field.c imports gui/bui_shared.h.
+- [EXTRACTED] depends_on community 7 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_addons.c imports gui/bui_shared.h.
+- [EXTRACTED] depends_on community 9 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_ext.c imports gui/bui_shared.h.
 - [EXTRACTED] depends_on community 6 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
 - [EXTRACTED] depends_on community 4 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_load.c imports gui/bui_shared.h.
-- [EXTRACTED] depends_on community 7 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_pagemenu.c imports gui/bui_shared.h.
+- [EXTRACTED] depends_on community 11 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_pagemenu.c imports gui/bui_shared.h.
 
 ## Risks
 
@@ -112,21 +112,21 @@ This community groups 47 file(s) rooted at `gui` with dominant language c (cohes
 - [dataflow DEAD_STORE] `gui/bui_border.c:187` `cairo_set_dash` `on`: `on` assigned at line 187 but never read afterwards.
 - [dataflow DEAD_STORE] `gui/bui_boxes.c:112` `two` `h`: `h` assigned at line 112 but never read afterwards.
 - [dataflow DEAD_STORE] `gui/bui_boxes.c:99` `two` `capped`: `capped` assigned at line 99 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_boxes.c:987` `reconcile_boxes_below` `n`: `n` assigned at line 987 but never read afterwards.
 - [dataflow DEAD_STORE] `gui/bui_container.c:1117` `descriptor` `sb`: `sb` assigned at line 1117 but never read afterwards.
 - [dataflow DEAD_STORE] `gui/bui_container.c:1118` `descriptor` `sr`: `sr` assigned at line 1118 but never read afterwards.
 - [dataflow DEAD_STORE] `gui/bui_container.c:1119` `descriptor` `so`: `so` assigned at line 1119 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_container.c:1344` `own` `ih`: `ih` assigned at line 1344 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_container.c:1659` `container_inner_h` `lines`: `lines` assigned at line 1659 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_container.c:1662` `container_inner_h` `pack`: `pack` assigned at line 1662 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_container.c:1359` `own` `ih`: `ih` assigned at line 1359 but never read afterwards.
+- [dataflow UNINIT_USE] `gui/bui_container.c:1445` `items` `fixed`: `fixed` may be read before initialization (declared line 1442).
+- [dataflow DEAD_STORE] `gui/bui_container.c:1678` `container_inner_h` `lines`: `lines` assigned at line 1678 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_container.c:1681` `container_inner_h` `pack`: `pack` assigned at line 1681 but never read afterwards.
 - [dataflow DEAD_STORE] `gui/bui_control.c:235` `paint_button_face` `tw`: `tw` assigned at line 235 but never read afterwards.
 - [dataflow DEAD_STORE] `gui/bui_control.c:533` `set_rgb` `h`: `h` assigned at line 533 but never read afterwards.
 
 ## Open Questions
 
-- Why do 35 file(s) lack file-level docs (e.g. `gui/bui_action.c`)? What purpose do they serve?
+- Why do 36 file(s) lack file-level docs (e.g. `gui/bui_action.c`)? What purpose do they serve?
 - What would break if the most connected file in gui changed?
-- Should gui be split, given cohesion 0.79?
+- Should gui be split, given cohesion 0.78?
 
 ## Sources
 
@@ -144,10 +144,10 @@ This community groups 47 file(s) rooted at `gui` with dominant language c (cohes
 - `gui/bui_docflow.c`
 - `gui/bui_events.c`
 - `gui/bui_export.c`
+- `gui/bui_fade.c`
 - `gui/bui_fetch.c`
 - `gui/bui_flow.c`
 - `gui/bui_frame.c`
 - `gui/bui_freebug.c`
 - `gui/bui_grow.c`
-- `gui/bui_hit.c`
-- *... and 27 more*
+- *... and 28 more*

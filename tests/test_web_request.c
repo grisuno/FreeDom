@@ -269,6 +269,53 @@ static void test_bounds(void **state) {
     wr_free(NULL);
 }
 
+/* filterResponseData: who may read a body, and once. */
+static void test_filters(void **state) {
+    (void)state;
+    wr_state *s = wr_new();
+    set(s, 0, ALL);
+    set(s, 1, "{\"permissions\":[\"webRequest\",\"<all_urls>\"]}");
+    set(s, 2, "{\"permissions\":[\"webRequest\",\"webRequestBlocking\",\"https://a.test/*\"]}");
+    wr_request r = req("https://a.test/x", RQM_SCRIPT);
+    r.id = 7;
+    r.initiator = NULL;
+    for (uint16_t e = 0; e < 3; ++e) assert_int_equal(msg(s, e, "F\t7\t0"), 1);
+    assert_int_equal(wr_filter_take(s, 0, &r), 1);
+    assert_int_equal(wr_filter_take(s, 0, &r), 0);
+    assert_int_equal(wr_filter_take(s, 1, &r), 0);          /* it may only watch */
+    assert_int_equal(wr_filter_take(s, 2, &r), 1);
+    msg(s, 2, "F\t7\t0");
+    r.url = "https://b.test/x";                              /* redirected where it has no permission */
+    assert_int_equal(wr_filter_take(s, 2, &r), 0);
+    r.url = "https://a.test/x";
+    assert_int_equal(wr_filter_take(s, 2, &r), 0);          /* and it is forgotten */
+    msg(s, 2, "F\t7\t0");
+    r.initiator = "https://b.test/";
+    assert_int_equal(wr_filter_take(s, 2, &r), 0);
+    r.initiator = NULL;
+    msg(s, 0, "F\t7\t0");
+    wr_ext_gone(s, 0);
+    assert_int_equal(wr_filter_take(s, 0, &r), 0);
+    char m[64];
+    for (unsigned i = 0; i <= WR_MAX_FILTERS; ++i) { snprintf(m, sizeof m, "F\t%u\t0", 100 + i); msg(s, 0, m); }
+    r.id = 100;
+    assert_int_equal(wr_filter_take(s, 0, &r), 0);
+    r.id = 100 + WR_MAX_FILTERS;
+    assert_int_equal(wr_filter_take(s, 0, &r), 1);
+    uint64_t id = 0;
+    int last = -1;
+    const char *b = NULL;
+    size_t n = 9;
+    assert_int_equal(wr_filter_piece("G\t5\t1", 5, &id, &last, &b, &n), 1);
+    assert_int_equal((int)id * 100 + last * 10 + (int)n, 510);
+    assert_int_equal(wr_filter_piece("G\t5\t0QQ==", 9, &id, &last, &b, &n), 1);
+    assert_memory_equal(b, "QQ==", n);
+    assert_int_equal(last, 0);
+    assert_int_equal(wr_filter_piece("G\t5\t2QQ==", 9, &id, &last, &b, &n), 0);
+    assert_int_equal(wr_filter_piece("W\t5\t{}", 6, &id, &last, &b, &n), 0);
+    wr_free(s);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_listener_filters),
@@ -277,6 +324,7 @@ int main(void) {
         cmocka_unit_test(test_header_events),
         cmocka_unit_test(test_answers),
         cmocka_unit_test(test_bounds),
+        cmocka_unit_test(test_filters),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

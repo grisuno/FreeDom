@@ -424,7 +424,7 @@ size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap) {
             size_t n = 0;
             const char *str = NULL;
             if (JS_ToInt32(jsctx, &kind, kv) == 0 && JS_ToInt32(jsctx, &id, iv) == 0
-                && ((kind >= JT_WS_OPEN && kind <= JT_WS_FORM_POST) || kind == JT_WS_CLIPBOARD))
+                && ((kind >= JT_WS_OPEN && kind <= JT_WS_FORM_POST) || kind == JT_WS_CLIPBOARD || kind == JT_WS_ADDONS))
                 str = JS_ToCStringLen(jsctx, &n, dv);
             if (str != NULL) {
                 size_t plen = 0;
@@ -448,7 +448,7 @@ size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap) {
 }
 
 int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len) {
-    if (ctx == NULL || kind < JT_WSE_OPEN || kind > JT_WSE_PORT_MSG) return 0;
+    if (ctx == NULL || kind < JT_WSE_OPEN || (kind > JT_WSE_PORT_MSG && kind != JT_WSE_ADDONS)) return 0;
     if (data == NULL) len = 0;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return 0;
@@ -572,14 +572,24 @@ static const char JT_FRAMES_BODY[] =
     "      if((!src||src==='about:blank')&&!el.__fzl){ try{ Object.defineProperty(el,'__fzl',{value:1}); }catch(e){}"
     "        (function(f){ __G.__later(function(){ try{ f.dispatchEvent(new g.Event('load')); }catch(e){} },0); })(el); }"
     "      if(src){ try{ var u=new g.URL(src,(g.location&&g.location.href)||undefined); if(u.protocol==='https:') abs=u.href; }catch(e){} }"
-    "      if(t&&live[t]&&live[t].url===abs){ seen[t]=1; continue; }"
+    "      var pb=el.__fzp; if(pb!==undefined) el.__fzp=undefined;"
+    "      if(t&&live[t]&&live[t].url===abs&&pb===undefined){ seen[t]=1; continue; }"
     "      if(t&&live[t]){ g.__wsOps.push([7,t,'']); delete live[t]; delete wins[t]; nlive--; el.removeAttribute('data-fzf'); t=0; }"
     "      if(!abs||nlive>=MAXF||g.__wsOps.length>=MAXQ) continue;"
     "      t=++seq; el.setAttribute('data-fzf',String(t)); live[t]={url:abs}; nlive++; seen[t]=1;"
-    "      var nm=String(el.getAttribute('name')||'').replace(/[\\r\\n]/g,''); g.__wsOps.push([6,t,nm?abs+'\\n'+nm:abs]);"
+    "      var nm=String(el.getAttribute('name')||'').replace(/[\\r\\n]/g,''); g.__wsOps.push([6,t,(pb!==undefined&&pb!==null)?abs+'\\n'+nm+'\\n'+pb:(nm?abs+'\\n'+nm:abs)]);"
     "      if(nm) child(nm,function(){ return kid(function(e){ return e.getAttribute('name')===nm; }); }); }"
     "    for(var x=0;x<list.length;x++) (function(n){ child(String(n),function(){ return kid(function(e,i){ return i===n; }); }); })(x);"
     "    for(var k in live){ if(!seen[k]){ g.__wsOps.push([7,Number(k),'']); delete live[k]; delete wins[k]; nlive--; } } };"
+    /* A link or form whose target names a child <iframe> of this document navigates that frame, never
+     * this page (HTML 7.3.1.7, spec/frame_broker.md section 14). body: string = POST, null = GET. */
+    "  g.__fzNamed=function(nm,url,body){ var l=frs(), abs; for(var i=0;i<l.length;i++) if(l[i].getAttribute('name')===nm) break;"
+    "    if(i===l.length) return false; try{ abs=new g.URL(url,g.location.href); }catch(e){ return true; }"
+    "    if(abs.protocol!=='https:') return true;"
+    "    try{ Object.defineProperty(l[i],'__fzp',{value:body,writable:true,configurable:true,enumerable:false}); }catch(e){}"
+    "    l[i].setAttribute('src',abs.href); g.__fzScan(); return true; };"
+    "  if(SELF!==0) g.__fzTop=function(url){ var u; try{ u=new g.URL(url,g.location.href).href; }catch(e){ return; }"
+    "    if(g.__wsOps.length<MAXQ) g.__wsOps.push([11,-2,u]); };"
     "  var P=g.HTMLIFrameElement&&g.HTMLIFrameElement.prototype;"
     "  if(P){"
     /* A frame with no src (or about:blank) is a same-origin blank document the page may write
@@ -764,8 +774,12 @@ int jt_take_storage(js_context *ctx, char **out, size_t *len) {
  * deleted from the page global; everything the worker can reach is copied in
  * explicitly (no window, no document). Delivery is always a timer task. */
 static const char JT_WORKER_SHIM[] =
-    "(function(){ var g=__G, NEW=g.__realmNew, EVAL=g.__realmEval, CLONE=g.__realmClone;"
-    "  delete g.__realmNew; delete g.__realmEval; delete g.__realmClone;"
+    "(function(){ var g=__G, NEW=g.__realmNew, EVAL=g.__realmEval, CLONE=g.__realmClone, ADOPT=g.__realmAdopt;"
+    "  delete g.__realmNew; delete g.__realmEval; delete g.__realmClone; delete g.__realmAdopt;"
+    /* The window's TextEncoder, crypto and fetch serve the worker: the bytes and promises they return are its own types. */
+    "  var AB=new ArrayBuffer(8), SHARED=[AB,new DataView(AB),Promise.resolve()].concat(['Int8','Uint8','Uint8Clamped','Int16',"
+    "    'Uint16','Int32','Uint32','BigInt64','BigUint64','Float16','Float32','Float64'].filter(function(n){ return g[n+'Array']; })"
+    "    .map(function(n){ return new g[n+'Array'](AB); })).map(function(v){ return [v.constructor.name,v.constructor,v]; });"
     "  if(typeof NEW!=='function') return;"
     "  function utf8(u8){ return (typeof g.TextDecoder==='function')?new g.TextDecoder().decode(u8)"
     "    :String.fromCharCode.apply(null,Array.prototype.slice.call(u8)); }"
@@ -783,7 +797,8 @@ static const char JT_WORKER_SHIM[] =
     "    if(/^blob:/i.test(url)){ var b=g.__objectUrl&&g.__objectUrl(url);"
     "      if(!b||!b._b) throw new TypeError('blob URL not found'); return utf8(b._b); }"
     "    var abs; try{ abs=new g.URL(url,base).href; }catch(e){ throw new TypeError('invalid worker URL'); }"
-    "    if(!/^https:/i.test(abs)||typeof g.__netGet!=='function') throw new TypeError('worker script not loadable: '+abs);"
+    /* moz-extension: only an extension's own page has such a base; the parent serves its own package alone */
+    "    if(!(/^https:/i.test(abs)||(/^moz-extension:/i.test(abs)&&/^moz-extension:/i.test(base)))||typeof g.__netGet!=='function') throw new TypeError('worker script not loadable: '+abs);"
     "    var r=g.__netGet(dest||'worker',abs), st=r?r.status|0:0;"
     "    if(st<200||st>=300) throw new TypeError('worker script failed: '+st); return String(r.body||''); }"
     "  function Worker(url,opts){ if(!(this instanceof Worker)) throw new TypeError(\"Constructor Worker requires 'new'\");"
@@ -811,6 +826,7 @@ static const char JT_WORKER_SHIM[] =
     "    W.postMessage=function(d,tr){ if(dead) return; var c=[CLONE(d,G),g.__portsMove(list(tr))];"
     "      g.__later(function(){ if(!ready){ inbox.push(c); return; } deliverToWorker(c); },0); };"
     /* the worker's global scope */
+    "    SHARED.forEach(function(t){ ADOPT(G,t[2]); Object.defineProperty(G,t[0],{value:t[1],writable:true,configurable:true,enumerable:false}); });"
     "    G.self=G; G.onmessage=null; G.onerror=null; G.name=(opts&&opts.name)?String(opts.name):'';"
     "    G.postMessage=function(d,tr){ if(dead||closed) return; var c=CLONE(d,g), ps=g.__portsMove(list(tr));"
     "      g.__later(function(){ fireW('message',g.__msgEvent(c,'',null,ps)); },0); };"
@@ -828,7 +844,7 @@ static const char JT_WORKER_SHIM[] =
     "    G.clearTimeout=g.clearTimeout; G.clearInterval=g.clearInterval; G.console=g.console;"
     "    ['TextEncoder','TextDecoder','Blob','File','FileReader','URL','URLSearchParams','atob','btoa',"
     "     'structuredClone','performance','crypto','fetch','Request','Response','Headers','AbortController',"
-    "     'AbortSignal','XMLHttpRequest','FormData','MessageChannel','MessagePort','MessageEvent','BroadcastChannel','Event','EventTarget']"
+    "     'AbortSignal','XMLHttpRequest','FormData','MessageChannel','MessagePort','MessageEvent','BroadcastChannel','Event','EventTarget','DOMException']"
     "    .forEach(function(n){ if(g[n]!==undefined) G[n]=g[n]; });"
     "    var loc; try{ loc=new g.URL(String(url),base); }catch(e){ loc=null; }"
     "    G.location={href:loc?loc.href:String(url),origin:loc?loc.origin:'null',protocol:loc?loc.protocol:'',"

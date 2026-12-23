@@ -16,7 +16,7 @@ flowchart LR
     n_gui_bui_container_c__table_solve(["table_solve"])
     n_gui_bui_container_c__cont_next_item(["cont_next_item"])
     n_gui_bui_container_c__layout_container(["layout_container"])
-    n_gui_bui_container_c__container_inner_h_1552(["container_inner_h"])
+    n_gui_bui_container_c__container_inner_h_1572(["container_inner_h"])
     n_gui_bui_shared_h__block_leaves_flow["bui_shared.block_leaves_flow"]
     n_gui_bui_shared_h__item_at_level["bui_shared.item_at_level"]
     n_gui_bui_items_c__item_sides_at_level["bui_items.item_sides_at_level"]
@@ -26,6 +26,8 @@ flowchart LR
     n_src_table_layout_c__tl_columns["table_layout.tl_columns"]
     n_gui_bui_container_c__row(["row"])
     n_gui_bui_shared_h__box_path_has["bui_shared.box_path_has"]
+    n_gui_bui_layout_h__rc_state_reset["bui_layout.rc_state_reset"]
+    n_gui_bui_shared_h__atom_opens_line["bui_shared.atom_opens_line"]
     n_gui_bui_shared_h__band_common_box["bui_shared.band_common_box"]
     n_gui_bui_shared_h__band_shared_box["bui_shared.band_shared_box"]
     n_gui_bui_shared_h__block_margins["bui_shared.block_margins"]
@@ -33,11 +35,8 @@ flowchart LR
     n_gui_bui_shared_h__box_under["bui_shared.box_under"]
     n_gui_bui_shared_h__clamp_lines["bui_shared.clamp_lines"]
     n_gui_bui_shared_h__close_all_boxes["bui_shared.close_all_boxes"]
-    n_gui_bui_shared_h__collapse_into_parent["bui_shared.collapse_into_parent"]
-    n_gui_bui_shared_h__cont_gap_px["bui_shared.cont_gap_px"]
-    n_gui_bui_shared_h__css_align_to_bt["bui_shared.css_align_to_bt"]
     n_gui_bui_container_c__table_solve --> n_gui_bui_container_c__cont_next_item
-    n_gui_bui_container_c__layout_container --> n_gui_bui_container_c__container_inner_h_1552
+    n_gui_bui_container_c__layout_container --> n_gui_bui_container_c__container_inner_h_1572
     n_gui_bui_container_c__cont_next_item -.-> n_gui_bui_shared_h__block_leaves_flow
     n_gui_bui_container_c__cont_next_item -.-> n_gui_bui_shared_h__item_at_level
     n_gui_bui_container_c__table_solve -.-> n_gui_bui_items_c__item_sides_at_level
@@ -48,18 +47,18 @@ flowchart LR
     n_gui_bui_container_c__table_solve -.-> n_src_table_layout_c__tl_columns
     n_gui_bui_container_c__row -.-> n_gui_bui_shared_h__box_path_has
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_items_c__item_sides_at_level
+    n_gui_bui_container_c__layout_container -.-> n_gui_bui_layout_h__rc_state_reset
+    n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__atom_opens_line
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__band_common_box
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__band_shared_box
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__block_leaves_flow
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__block_margins
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__box_inside_item
+    n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__box_path_has
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__box_under
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__child_cont_at_level
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__clamp_lines
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__close_all_boxes
-    n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__collapse_into_parent
-    n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__cont_gap_px
-    n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__css_align_to_bt
 ```
 
 ## Functions
@@ -197,7 +196,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 | `end` | `size_t` |  |  |
 | `cid` | `int` |  |  |
 
-*Calls:* [`container_inner_h`](#container_inner_h), [`item_sides_at_level`](gui.bui_items.c.md#item_sides_at_level), [`band_common_box`](gui.bui_shared.h.md#band_common_box), [`band_shared_box`](gui.bui_shared.h.md#band_shared_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`box_inside_item`](gui.bui_shared.h.md#box_inside_item), [`box_under`](gui.bui_shared.h.md#box_under), [`child_cont_at_level`](gui.bui_shared.h.md#child_cont_at_level), [`clamp_lines`](gui.bui_shared.h.md#clamp_lines), [`close_all_boxes`](gui.bui_shared.h.md#close_all_boxes), [`collapse_into_parent`](gui.bui_shared.h.md#collapse_into_parent) and 38 more
+*Calls:* [`container_inner_h`](#container_inner_h), [`item_sides_at_level`](gui.bui_items.c.md#item_sides_at_level), [`rc_state_reset`](gui.bui_layout.h.md#rc_state_reset), [`atom_opens_line`](gui.bui_shared.h.md#atom_opens_line), [`band_common_box`](gui.bui_shared.h.md#band_common_box), [`band_shared_box`](gui.bui_shared.h.md#band_shared_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`box_inside_item`](gui.bui_shared.h.md#box_inside_item), [`box_path_has`](gui.bui_shared.h.md#box_path_has), [`box_under`](gui.bui_shared.h.md#box_under), [`child_cont_at_level`](gui.bui_shared.h.md#child_cont_at_level) and 43 more
 
 ---
 
@@ -279,7 +278,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `flow`
 
-`function` | [gui/bui_container.c:1243](../../gui/bui_container.c#L1243)
+`function` | [gui/bui_container.c:1244](../../gui/bui_container.c#L1244)
 
 ```c
 * it collapse their vertical margins with each other exactly as in * the main flow (CSS 2.1 8.3.1), and none escapes the item. A run of * the item's own boxed block carries the item's margins, which *
@@ -299,7 +298,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `own`
 
-`function` | [gui/bui_container.c:1286](../../gui/bui_container.c#L1286)
+`function` | [gui/bui_container.c:1287](../../gui/bui_container.c#L1287)
 
 ```c
 * root box of its own (rb < 0) the walk must still stop at the * container's box, or it re-opens the container (and its ancestors) * INSIDE the item -- which is what painted a nested nav's own backdro
@@ -319,7 +318,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `box`
 
-`function` | [gui/bui_container.c:1351](../../gui/bui_container.c#L1351)
+`function` | [gui/bui_container.c:1366](../../gui/bui_container.c#L1366)
 
 ```c
 * the declared value as the border box (which this path used to do, * despite the comment above claiming the two agreed) made every sized, * padded grid or flex item exactly its own vertical padding t
@@ -340,7 +339,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `items`
 
-`function` | [gui/bui_container.c:1387](../../gui/bui_container.c#L1387)
+`function` | [gui/bui_container.c:1402](../../gui/bui_container.c#L1402)
 
 ```c
 * items (Flexbox 4.2);
@@ -360,7 +359,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `container_inner_h`
 
-`function` | [gui/bui_container.c:1552](../../gui/bui_container.c#L1552)
+`function` | [gui/bui_container.c:1572](../../gui/bui_container.c#L1572)
 
 ```c
 container_inner_h(doc, ncd, content_w) <= 0.0)
@@ -374,7 +373,7 @@ container_inner_h(doc, ncd, content_w) <= 0.0)
 
 ### `grow_record`
 
-`function` | [gui/bui_container.c:1664](../../gui/bui_container.c#L1664)
+`function` | [gui/bui_container.c:1683](../../gui/bui_container.c#L1683)
 
 ```c
 grow_record(L, &(rc_grow_cont)

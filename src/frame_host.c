@@ -6,6 +6,8 @@
  */
 #include "frame_host.h"
 #include "webext_store.h"
+#include "url.h"
+#include "link_nav.h"
 #include "req_meta.h"
 #include "video_scan.h"
 
@@ -27,10 +29,13 @@ typedef struct fh_job {
     int          threaded, done, orphan;
     tab_fetch_fn fetch;
     tab_media_fn media;
+    tab_cookie_fn cookie;
     const wxs_store *wx;  /* the user's extensions (spec/webext.md); NULL = none */
     void        *fetch_ctx;
     int          id;
     char        *url;        /* asked for */
+    char        *body;       /* urlencoded POST body, NULL = GET (owned) */
+    char        *src;        /* a frame that navigates keeps the <iframe src> it is painted by */
     char        *final;      /* where the document came from; NULL = url */
     char         video[VSC_URL_MAX]; /* stream the document names, "" = none */
     char        *names;      /* frame_names() at open time (owned) */
@@ -53,6 +58,9 @@ typedef struct fh_slot {
     char    *url;        /* where its document came from, redirects followed (owned) */
     char     video[VSC_URL_MAX]; /* stream its markup names (spec/video_pick.md), "" = none */
     char    *src;        /* the URL the <iframe> asked for: the painter names the frame by it (owned) */
+    char    *nav_url;    /* where the frame asked to go next, "url" already gated (owned, section 12) */
+    char    *nav_body;   /* that navigation's POST body, NULL = GET */
+    int      navs;       /* navigations of this frame so far */
     uint32_t uid;        /* window uid from the owner's hook (0 = none), spec section 6 */
     size_t   con_seen;   /* worker transcript entries already copied to the host console (section 7) */
     int      owed_ms;    /* timer ms that passed while an async tick was in flight (section 8) */
@@ -67,6 +75,7 @@ struct fh_host {
     fh_slot       slot[FBK_MAX_FRAMES];
     tab_fetch_fn  fetch;
     void         *fetch_ctx;
+    tab_cookie_fn cookie;  /* the jar behind each frame's document.cookie (spec/cookie.md) */
     tab_media_fn  media;   /* video frames for drawImage(video) (spec/media_frames.md) */
     const wxs_store *wx;   /* the user's extensions (spec/webext.md) */
     fh_engine_open  engine_open;   /* MediaSource per frame (spec/mse.md) */
@@ -87,7 +96,26 @@ struct fh_host {
 
 #define FH_SERIAL_BASE (-1000)   /* a post to window id -1000-serial: FBK_REL_SERIAL */
 
+#define FH_MAX_NAVS 64            /* a frame that keeps navigating itself stops here */
+
 static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n);
+
+/* Frame `id` navigates itself (location, a link, a form): the last request wins, fh_tick runs it. */
+static void frame_wants(fh_slot *sl, const char *target, const char *body, size_t bl) {
+    if (sl->url == NULL || target == NULL || strlen(target) >= FBK_URL_MAX || bl > FBK_MAX_MSG) return;
+    ln_result ln;
+    if (ln_resolve(sl->url, target, &ln) != LN_OK || ln.action != LN_NAVIGATE || ln.kind != LN_TARGET_HTTPS)
+        return;
+    char full[LN_MAX_TARGET + LN_MAX_FRAGMENT + 2];
+    int n = snprintf(full, sizeof full, "%s%s%s", ln.target, ln.fragment[0] != '\0' ? "#" : "", ln.fragment);
+    if (n < 0 || (size_t)n >= FBK_URL_MAX) return;
+    char *u = strdup(full), *b = (body != NULL) ? strndup(body, bl) : NULL;
+    if (u == NULL || (body != NULL && b == NULL)) { free(u); free(b); return; }
+    free(sl->nav_url);
+    free(sl->nav_body);
+    sl->nav_url = u;
+    sl->nav_body = b;
+}
 
 /* The result of ANY operation of frame id (load, tick, message, click, event): timers, the view it
  * carries (the painter's refresh cue), its frame ops, then the owner's window sink. */
@@ -114,6 +142,7 @@ static void frame_result(fh_host *h, int id, tab_page *pg) {
         pg->view = NULL;
         h->gen++;
     }
+    if (pg->nav_url != NULL) frame_wants(sl, pg->nav_url, NULL, 0);
     if (fbk_origin(&h->tbl, id) != NULL) apply_ops(h, id, pg->ws, pg->nws);
     if (h->sink != NULL && sl->t != NULL && sl->uid != 0 && sl->url != NULL)
         h->sink(h->win_ctx, sl->uid, sl->url, pg);
@@ -149,6 +178,8 @@ void fh_set_extensions(fh_host *h, const struct wxs_store *s) {
     if (h != NULL) h->wx = s;
 }
 
+void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn) { if (h != NULL) h->cookie = fn; }
+
 void fh_set_media_decoder(fh_host *h, tab_media_fn fn) {
     if (h != NULL) h->media = fn;
 }
@@ -175,6 +206,9 @@ static void slot_release_view(fh_slot *sl) {
     sl->url = NULL;
     free(sl->src);
     sl->src = NULL;
+    free(sl->nav_url);
+    free(sl->nav_body);
+    sl->nav_url = sl->nav_body = NULL;
     sl->con_seen = 0;
     sl->owed_ms = 0;
 }
@@ -185,6 +219,8 @@ static void job_destroy(fh_job *j) {
     if (j->t != NULL) tab_close(j->t);
     tab_page_free(&j->pg);
     free(j->url);
+    free(j->body);
+    free(j->src);
     free(j->final);
     free(j->names);
     pthread_mutex_destroy(&j->mu);
@@ -199,7 +235,8 @@ static void job_run(fh_job *j) {
     j->ok = 0;
     free(tab_take_final_url());      /* a stale report of an earlier fetch on this thread */
     rqm_ask outer = rqm_set_ask((rqm_ask){ RQM_IFRAME, NULL, 0 });
-    int frc = j->fetch(j->fetch_ctx, "GET", j->url, NULL, 0, &status, &body, &blen, &ctype);
+    int frc = j->fetch(j->fetch_ctx, j->body != NULL ? "POST" : "GET", j->url,
+                       j->body, j->body != NULL ? strlen(j->body) : 0, &status, &body, &blen, &ctype);
     (void)rqm_set_ask(outer);
     if (frc != 0
         || status < 200 || status >= 300 || body == NULL || blen == 0 || blen > TAB_MAX_INPUT) {
@@ -208,12 +245,18 @@ static void job_run(fh_job *j) {
     }
     free(ctype);
     j->final = tab_take_final_url();
+    char landed[FBK_URL_MAX];
+    if (j->final != NULL && url_document(j->url, j->final, landed, sizeof landed) >= 0) {
+        char *own = strdup(landed);
+        if (own != NULL) { free(j->final); j->final = own; }
+    }
     const char *doc_url = (j->final != NULL) ? j->final : j->url;
     if (tab_open(&j->t) != TAB_OK) { j->t = NULL; free(body); return; }
     tab_set_lazy_ticks(j->t, 1);   /* fh_tick keeps the frame's last view when a tick sends none */
     tab_set_net_allowed(j->t, 1);
     tab_set_css_allowed(j->t, 1);
     tab_set_fetcher(j->t, j->fetch, j->fetch_ctx);
+    tab_set_cookie_jar(j->t, j->cookie);
     tab_set_media_decoder(j->t, j->media);
     if (j->engine_open != NULL) j->engine = j->engine_open(j->t);
     if (j->media != NULL) (void)tab_set_webgl(j->t, 1, "/proc/self/exe");   /* the browser, not a test */
@@ -320,10 +363,27 @@ static void notify_loaded(fh_host *h, int id) {
     deliver_to(h, h->tbl.f[id].parent, msg, (size_t)n);
 }
 
+/* The document of frame `id` is replaced: its own child frames and its window go away first. */
+static void frame_leaves(fh_host *h, int id) {
+    for (int i = 1; i < FBK_MAX_FRAMES; ++i)
+        if (fbk_origin(&h->tbl, i) != NULL && h->tbl.f[i].parent == id) fbk_remove(&h->tbl, i);
+    reap(h);
+    fh_slot *sl = &h->slot[id];
+    if (h->sink != NULL && sl->uid != 0) h->sink(h->win_ctx, sl->uid, sl->url != NULL ? sl->url : "", NULL);
+    sl->uid = 0;
+    if (sl->t != NULL) { slot_close_engine(h, sl); tab_close(sl->t); }
+    sl->t = NULL;
+    sl->next_timer_ms = -1;
+}
+
 /* Installs a finished load into slot `id` and processes the ops of its load. A failed load, or a
  * frame no longer in the table, leaves no frame (fail-closed, no hole in the tree). */
 static void integrate(fh_host *h, fh_job *j) {
     int id = j->id;
+    if (j->src != NULL && fbk_origin(&h->tbl, id) != NULL) {     /* the frame navigated: section 12 */
+        if (!j->ok || j->t == NULL) { job_destroy(j); return; }  /* it keeps the document it had */
+        frame_leaves(h, id);
+    }
     if (!j->ok || j->t == NULL || fbk_origin(&h->tbl, id) == NULL) {
         if (fbk_origin(&h->tbl, id) != NULL) { notify_loaded(h, id); fbk_remove(&h->tbl, id); }
         job_destroy(j);
@@ -337,9 +397,11 @@ static void integrate(fh_host *h, fh_job *j) {
     j->engine = NULL;
     /* Keep the document the worker built: the painter renders it into the <iframe> box. */
     slot_release_view(&h->slot[id]);
-    h->slot[id].src = j->url;
+    h->slot[id].src = (j->src != NULL) ? j->src : j->url;
+    if (j->src != NULL) { h->slot[id].url = (j->final != NULL) ? j->final : strdup(j->url); free(j->url); }
+    else h->slot[id].url = (j->final != NULL) ? j->final : strdup(j->url);
+    j->src = NULL;
     memcpy(h->slot[id].video, j->video, sizeof j->video);
-    h->slot[id].url = (j->final != NULL) ? j->final : strdup(j->url);
     j->url = NULL;
     j->final = NULL;
     /* A redirected frame speaks with the origin of the document it got. */
@@ -411,7 +473,7 @@ static void sync_names(fh_host *h, int id) {
 
 /* Loads the document of frame `id` (already registered in the table): inline, or on a thread
  * that fh_tick collects (fh_set_async). */
-static void load_frame(fh_host *h, int id, const char *url) {
+static void load_frame(fh_host *h, int id, const char *url, const char *body, const char *src) {
     fh_job *j = (fh_job *)calloc(1, sizeof *j);
     size_t ul = strlen(url);
     if (j == NULL || ul == (size_t)-1 || pthread_mutex_init(&j->mu, NULL) != 0) {
@@ -420,8 +482,14 @@ static void load_frame(fh_host *h, int id, const char *url) {
     j->url = (char *)malloc(ul + 1);
     if (j->url == NULL) { pthread_mutex_destroy(&j->mu); free(j); fbk_remove(&h->tbl, id); return; }
     memcpy(j->url, url, ul + 1);
+    if ((body != NULL && (j->body = strdup(body)) == NULL) || (src != NULL && (j->src = strdup(src)) == NULL)) {
+        if (src == NULL) fbk_remove(&h->tbl, id);
+        job_destroy(j);
+        return;
+    }
     j->fetch = h->fetch;
     j->media = h->media;
+    j->cookie = h->cookie;
     j->wx = h->wx;
     j->engine_open = h->engine_open;
     j->engine_close = h->engine_close;
@@ -561,6 +629,8 @@ static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n) {
             if (op->data == NULL || op->id <= 0) continue;
             char *name = strchr(op->data, '\n');       /* "url" or "url\nname" (section 11) */
             if (name != NULL) *name++ = '\0';
+            char *body = (name != NULL) ? strchr(name, '\n') : NULL;   /* a targeted form's POST */
+            if (body != NULL) *body++ = '\0';
             if (strlen(op->data) >= FBK_URL_MAX) continue;
             if (from != 0 && h->slot[from].t == NULL) continue;
             if (find_child(h, from, op->id) >= 0) continue;
@@ -571,12 +641,17 @@ static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n) {
                 memcpy(h->slot[id].name, name, strlen(name) + 1);
             names_changed(h);
             h->slot[id].names_stale = 0;             /* its own load carries the current set */
-            load_frame(h, id, op->data);
+            load_frame(h, id, op->data, body, NULL);
         } else if (op->kind == TAB_WS_FRAME_CLOSE) {
             int c = find_child(h, from, op->id);
             if (c > 0) { fbk_remove(&h->tbl, c); reap(h); names_changed(h); }
         } else if (op->kind == TAB_WS_FRAME_POST && op->data != NULL) {
             post_op(h, from, op);
+        } else if (op->kind == TAB_WS_FORM_POST && from != 0 && op->data != NULL) {
+            char *b = strchr(op->data, '\n');
+            if (b == NULL) continue;
+            *b++ = '\0';
+            frame_wants(&h->slot[from], op->data, b, op->len - (size_t)(b - op->data));
         }
     }
     h->depth--;
@@ -649,12 +724,27 @@ int fh_set_geometry(fh_host *h, const char *url, const jg_table *g) {
     return -1;
 }
 
+/* Starts the navigation frame i asked for, once its worker is free. The old document stays until the
+ * new one is ready. Returns 1 when a load began. */
+static int start_nav(fh_host *h, int i) {
+    fh_slot *sl = &h->slot[i];
+    if (sl->nav_url == NULL || sl->job != NULL || tab_async_busy(sl->t)) return 0;
+    char *u = sl->nav_url, *b = sl->nav_body;
+    sl->nav_url = sl->nav_body = NULL;
+    int go = sl->navs < FH_MAX_NAVS && sl->src != NULL;
+    if (go) { ++sl->navs; load_frame(h, i, u, b, sl->src); }
+    free(u);
+    free(b);
+    return go;
+}
+
 int fh_tick(fh_host *h, int elapsed_ms) {
     if (h == NULL) return -1;
     int pending = collect_jobs(h);
     int next = pending > 0 ? FH_POLL_MS : -1;
     for (int i = 1; i < FBK_MAX_FRAMES; ++i) {
         if (h->slot[i].t == NULL) continue;
+        if (start_nav(h, i)) { if (next < 0 || next > FH_POLL_MS) next = FH_POLL_MS; continue; }
         int t = tick_frame(h, i, elapsed_ms);
         if (t >= 0 && (next < 0 || t < next)) next = t;
     }
@@ -789,6 +879,11 @@ void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid) {
     h->port_fn = fn;
     h->port_ctx = ctx;
     h->top_uid = top_uid;
+}
+
+int fh_window_busy(fh_host *h, uint32_t uid) {
+    int i = slot_of_uid(h, uid);
+    return i >= 0 && h->slot[i].t != NULL && tab_async_busy(h->slot[i].t) && !tab_async_done(h->slot[i].t);
 }
 
 int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len) {

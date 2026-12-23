@@ -17,6 +17,7 @@
 #include "anti_fp.h"
 #include "url.h"
 #include "request_policy.h"
+#include "cookie.h"
 #include "header_ops.h"
 #include "net_guard.h"
 #include "wire_tls.h"
@@ -111,59 +112,6 @@ void sf_global_init(void) {
     }
 }
 
-int sf_cookie_line_matches(const char *line, const char *host, const char *path,
-                           long now, char *out, size_t outsz) {
-    if (out != NULL && outsz > 0) out[0] = '\0';
-    if (line == NULL || host == NULL || out == NULL || outsz == 0) return 0;
-    /* A leading '#' is a Netscape comment OR curl's "#HttpOnly_" marker; either way
-     * the line is not part of the document.cookie view (HttpOnly is network-only). */
-    if (line[0] == '#') return 0;
-    const char *reqpath = (path != NULL && path[0] != '\0') ? path : "/";
-
-    const char *f[7]; size_t fl[7]; int nf = 0;
-    for (const char *q = line; nf < 7; ++nf) {
-        const char *tab = strchr(q, '\t');
-        f[nf] = q;
-        fl[nf] = (tab != NULL) ? (size_t)(tab - q) : strlen(q);
-        if (tab == NULL) { ++nf; break; }
-        q = tab + 1;
-    }
-    if (nf < 7) return 0;
-
-    /* domain (f0, optional leading dot) + include-subdomains flag (f1) */
-    const char *dom = f[0]; size_t domlen = fl[0];
-    if (domlen > 0 && dom[0] == '.') { ++dom; --domlen; }
-    if (domlen == 0) return 0;
-    int subdom = (fl[1] == 4 && strncmp(f[1], "TRUE", 4) == 0);
-    size_t hostlen = strlen(host);
-    int dmatch = (hostlen == domlen && strncmp(host, dom, domlen) == 0);
-    if (!dmatch && subdom && hostlen > domlen
-        && host[hostlen - domlen - 1] == '.'
-        && strncmp(host + hostlen - domlen, dom, domlen) == 0) dmatch = 1;
-    if (!dmatch) return 0;
-
-    /* path prefix (f2) */
-    if (fl[2] > 0 && strncmp(reqpath, f[2], fl[2]) != 0) return 0;
-
-    /* expiry (f4): 0 => session cookie; otherwise expired when <= now */
-    if (fl[4] > 0) {
-        char eb[32];
-        size_t el = (fl[4] < sizeof eb - 1) ? fl[4] : sizeof eb - 1;
-        memcpy(eb, f[4], el); eb[el] = '\0';
-        long exp = strtol(eb, NULL, 10);
-        if (exp != 0 && exp <= now) return 0;
-    }
-
-    /* name=value (f5, f6) */
-    size_t need = fl[5] + 1 + fl[6];
-    if (fl[5] == 0 || need + 1 > outsz) return 0;
-    memcpy(out, f[5], fl[5]);
-    out[fl[5]] = '=';
-    memcpy(out + fl[5] + 1, f[6], fl[6]);
-    out[need] = '\0';
-    return 1;
-}
-
 /* Extracts host + path from a validated https url into caller buffers (path defaults
  * to "/"). Returns 0 on success, -1 on failure. */
 static int sf_url_host_path(const char *url, char *host, size_t hostsz,
@@ -181,62 +129,84 @@ static int sf_url_host_path(const char *url, char *host, size_t hostsz,
     return 0;
 }
 
-#define SF_COOKIE_MAX        4160u    /* name=value of one, as browsers cap it */
 #define SF_COOKIE_HEADER_MAX 32768u
 
-static size_t cookies_for(const char *url, int http_only, char *out, size_t outsz) {
-    if (out != NULL && outsz > 0) out[0] = '\0';
-    if (url == NULL || out == NULL || outsz == 0 || sf_share == NULL) return 0;
-    char host[256], path[512];
-    if (sf_url_host_path(url, host, sizeof host, path, sizeof path) != 0) return 0;
-
-    CURL *h = curl_easy_init();
-    if (h == NULL) return 0;
+/* The jar is libcurl's share; a handle opened on it reads and writes it (spec/cookie.md). */
+static CURL *jar_open(void) {
+    CURL *h = sf_share != NULL ? curl_easy_init() : NULL;
+    if (h == NULL) return NULL;
     curl_easy_setopt(h, CURLOPT_SHARE, sf_share);
     curl_easy_setopt(h, CURLOPT_COOKIEFILE, "");
-    struct curl_slist *list = NULL;
-    curl_easy_getinfo(h, CURLINFO_COOKIELIST, &list);
-
-    long now = (long)time(NULL);
-    size_t used = 0;
-    for (struct curl_slist *c = list; c != NULL; c = c->next) {
-        char nv[SF_COOKIE_MAX];
-        const char *line = http_only && strncmp(c->data, "#HttpOnly_", 10) == 0 ? c->data + 10 : c->data;
-        if (!sf_cookie_line_matches(line, host, path, now, nv, sizeof nv)) continue;
-        size_t nvlen = strlen(nv);
-        size_t need = (used == 0) ? nvlen : nvlen + 2; /* "; " separator */
-        if (used + need + 1 > outsz) break;
-        if (used != 0) { out[used++] = ';'; out[used++] = ' '; }
-        memcpy(out + used, nv, nvlen); used += nvlen; out[used] = '\0';
-    }
-    curl_slist_free_all(list);
-    curl_easy_cleanup(h);
-    return used;
+    return h;
 }
 
-size_t sf_cookie_header_for(const char *url, char *out, size_t outsz) { return cookies_for(url, 0, out, outsz); }
-
-size_t sf_cookie_sent_for(const char *url, char *out, size_t outsz) { return cookies_for(url, 1, out, outsz); }
-
-void sf_cookie_put(const char *url, const char *namevalue) {
-    if (url == NULL || namevalue == NULL || sf_share == NULL) return;
-    const char *semi = strchr(namevalue, ';');
-    size_t nvlen = (semi != NULL) ? (size_t)(semi - namevalue) : strlen(namevalue);
-    const char *eq = (const char *)memchr(namevalue, '=', nvlen);
-    if (eq == NULL || eq == namevalue) return; /* need a non-empty name */
-    char host[256], path[512];
-    if (sf_url_host_path(url, host, sizeof host, path, sizeof path) != 0) return;
-
-    char line[900];
-    int n = snprintf(line, sizeof line, "Set-Cookie: %.*s; domain=%s; path=/",
-                     (int)nvlen, namevalue, host);
-    if (n <= 0 || (size_t)n >= sizeof line) return;
-    CURL *h = curl_easy_init();
-    if (h == NULL) return;
-    curl_easy_setopt(h, CURLOPT_SHARE, sf_share);
-    curl_easy_setopt(h, CURLOPT_COOKIEFILE, "");
-    curl_easy_setopt(h, CURLOPT_COOKIELIST, line);
+char **sf_cookie_lines(size_t *n) {
+    *n = 0;
+    CURL *h = jar_open();
+    if (h == NULL) return NULL;
+    struct curl_slist *list = NULL;
+    curl_easy_getinfo(h, CURLINFO_COOKIELIST, &list);
+    size_t k = 0;
+    for (struct curl_slist *c = list; c != NULL; c = c->next) ++k;
+    char **v = k > 0 ? (char **)calloc(k, sizeof *v) : NULL;
+    for (struct curl_slist *c = list; v != NULL && c != NULL; c = c->next)
+        if ((v[*n] = strdup(c->data)) != NULL) ++*n;
+    curl_slist_free_all(list);
     curl_easy_cleanup(h);
+    return v;
+}
+
+void sf_cookie_lines_free(char **v, size_t n) {
+    for (size_t i = 0; v != NULL && i < n; ++i) free(v[i]);
+    free(v);
+}
+
+int sf_cookie_store(const char *line) {
+    ck_cookie c;
+    char host[CK_MAX_ATTR + 1];
+    if (ck_parse_line(line, &c) != 0 || c.domain.n >= sizeof host) return -1;
+    CURL *h = jar_open();
+    if (h == NULL) return -1;
+    CURLcode rc = curl_easy_setopt(h, CURLOPT_COOKIELIST, line);
+    curl_easy_cleanup(h);
+    return rc == CURLE_OK ? 0 : -1;
+}
+
+static char *cookies_for(const char *url, int http_only) {
+    char host[256], path[2048];
+    if (url == NULL || sf_url_host_path(url, host, sizeof host, path, sizeof path) != 0) return NULL;
+    size_t n = 0;
+    char **v = sf_cookie_lines(&n);
+    char *s = ck_document((const char *const *)v, n, host, path, (long long)time(NULL), http_only);
+    sf_cookie_lines_free(v, n);
+    return s;
+}
+
+size_t sf_cookie_sent_for(const char *url, char *out, size_t outsz) {
+    if (out == NULL || outsz == 0) return 0;
+    out[0] = '\0';
+    char *s = cookies_for(url, 1);
+    size_t n = s != NULL ? strlen(s) : 0;
+    if (n > 0 && n < outsz) memcpy(out, s, n + 1);
+    else n = 0;
+    free(s);
+    return n;
+}
+
+char *sf_document_cookie(const char *url, const char *set) {
+    char host[256], path[2048];
+    ck_cookie c, old;
+    if (url == NULL || sf_url_host_path(url, host, sizeof host, path, sizeof path) != 0) return NULL;
+    if (set != NULL && ck_from_script(set, host, path, (long long)time(NULL), &c) == 0) {
+        char line[CK_MAX_LINE];
+        size_t n = 0;
+        char **v = sf_cookie_lines(&n);
+        int taken = 0;
+        for (size_t i = 0; i < n && !taken; ++i) taken = ck_parse_line(v[i], &old) == 0 && ck_shadowed(&c, &old);
+        sf_cookie_lines_free(v, n);
+        if (!taken && ck_line(&c, line, sizeof line) > 0) (void)sf_cookie_store(line);
+    }
+    return cookies_for(url, 0);
 }
 
 sf_config sf_config_default(void) {
@@ -264,6 +234,8 @@ sf_config sf_config_default(void) {
     c.progress_cb = NULL;
     c.cancel_ctx = NULL;
     c.cancel_cb = NULL;
+    c.phase_ctx = NULL;
+    c.phase_cb = NULL;
     c.range_start = -1; /* -1 means no byte-range */
     c.range_end = -1;
     return c;
@@ -381,16 +353,7 @@ int sf_is_redirect_code(long http_code) {
 }
 
 int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap) {
-    if (out == NULL || cap == 0) return -1;
-    out[0] = '\0';
-    if (requested == NULL || final_url == NULL || final_url[0] == '\0') return -1;
-    size_t rl = strcspn(requested, "#"), fl = strcspn(final_url, "#");
-    const char *frag = (final_url[fl] != '\0') ? final_url + fl : requested + rl;
-    size_t gl = strlen(frag);
-    if (fl >= cap || gl >= cap - fl) return -1;
-    memcpy(out, final_url, fl);
-    memcpy(out + fl, frag, gl + 1);
-    return !(rl == fl && memcmp(requested, final_url, fl) == 0);
+    return url_document(requested, final_url, out, cap);
 }
 
 int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz) {
@@ -553,6 +516,8 @@ typedef struct fetch_ctx {
     void      (*progress_cb)(const uint8_t *body, size_t body_len, void *ctx);
     void       *cancel_ctx;   /* userdata for cancel_cb */
     int       (*cancel_cb)(void *ctx);
+    void       *phase_ctx;    /* userdata for phase_cb */
+    void      (*phase_cb)(void *ctx, sf_xfer_phase phase, int64_t now, int64_t total);
     char        hdr_all[SF_RESPONSE_HEADERS_MAX]; /* final hop's header lines, status line excluded */
     size_t      hdr_len;
     /* Private-network guard (spec/net_guard.md): who asked, and whether a connection
@@ -883,6 +848,7 @@ static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_loca
         }
     }
     ctx->request_sent = 1;
+    if (ctx->phase_cb != NULL) ctx->phase_cb(ctx->phase_ctx, SF_XFER_WAIT, 0, 0);
     return CURL_PREREQFUNC_OK;
 }
 
@@ -925,9 +891,11 @@ static sf_status map_curl_error(CURLcode rc, const body_sink *sink, CURL *curl) 
  * thread as write_cb (the curl transfer thread). */
 static int xferinfo_cb(void *userdata, curl_off_t dltotal, curl_off_t dlnow,
                        curl_off_t ultotal, curl_off_t ulnow) {
-    (void)dltotal; (void)ultotal; (void)ulnow;
+    (void)ultotal; (void)ulnow;
     fetch_ctx *ctx = (fetch_ctx *)userdata;
     if (ctx->cancel_cb != NULL && ctx->cancel_cb(ctx->cancel_ctx) != 0) return 1;
+    if (ctx->phase_cb != NULL && ctx->sink.len > 0 && dlnow > 0)
+        ctx->phase_cb(ctx->phase_ctx, SF_XFER_BODY, (int64_t)dlnow, (int64_t)dltotal);
     if (ctx->progress_cb != NULL && ctx->sink.len > 0 && dlnow > 0) {
         ctx->progress_cb(ctx->sink.data, ctx->sink.len, ctx->progress_ctx);
     }
@@ -973,7 +941,9 @@ static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const 
     }
     if (rqm_referer_policy(from, url, local->share_referrer, (rqm_rpolicy)local->referrer_policy, val, sizeof val)
         && add_header_kv(hdrs, "Referer", val) != 0) return -1;
-    if (rqm_origin(from, url, local->dest, method, local->share_referrer, val, sizeof val)
+    if (local->origin != NULL) {
+        if (add_header_kv(hdrs, "Origin", local->origin) != 0) return -1;
+    } else if (rqm_origin(from, url, local->dest, method, local->share_referrer, val, sizeof val)
         && add_header_kv(hdrs, "Origin", val) != 0) return -1;
     if (rqm_is_navigation(local->dest)
         && add_header(hdrs, "Upgrade-Insecure-Requests: 1") != 0) return -1;
@@ -1122,7 +1092,7 @@ static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *l
     /* Streaming progress: fires xferinfo_cb ~1/sec during download, passing the
      * accumulated body to the caller's progress callback so it can progressively
      * render before the response is complete. Only enabled when requested. */
-    if (ctx->progress_cb != NULL || ctx->cancel_cb != NULL) {
+    if (ctx->progress_cb != NULL || ctx->cancel_cb != NULL || ctx->phase_cb != NULL) {
         curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, xferinfo_cb);
         curl_easy_setopt(curl, CURLOPT_XFERINFODATA, ctx);
         curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
@@ -1262,6 +1232,9 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
     ctx.progress_ctx = local.progress_ctx;
     ctx.cancel_cb = local.cancel_cb;
     ctx.cancel_ctx = local.cancel_ctx;
+    ctx.phase_cb = local.phase_cb;
+    ctx.phase_ctx = local.phase_ctx;
+    if (ctx.phase_cb != NULL) ctx.phase_cb(ctx.phase_ctx, SF_XFER_CONNECT, 0, 0);
     ctx.pre_enforce = !local.insecure;
     ctx.pre_policy = local.policy;
     ctx.wire.no_dc = no_dc;
@@ -1705,6 +1678,7 @@ sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out) {
     local.allow_overlay_http = 0;          /* never a plaintext WebSocket */
     local.progress_cb = NULL;
     local.cancel_cb = NULL;
+    local.phase_cb = NULL;
 
     sf_ws *ws = (sf_ws *)calloc(1, sizeof *ws);
     if (ws == NULL) return SF_ERR_OOM;

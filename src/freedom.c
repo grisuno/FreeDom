@@ -628,23 +628,6 @@ static int headless_fetch(void *ctx, const char *method, const char *url, const 
  * target, if any. The tab layer already resolved and policy-gated it against the
  * page's real URL (ln_resolve); the caller still drives it through the normal
  * fetch path, re-applying the full network policy. */
-/* Folds a page's document.cookie jar ("a=1; b=2") back into the ephemeral network
- * jar, one pair at a time, so JS-set session cookies reach the next request. */
-static void foldback_cookies(const char *url, const char *jar) {
-    if (url == NULL || jar == NULL) return;
-    for (const char *p = jar; *p != '\0'; ) {
-        while (*p == ' ' || *p == ';') ++p;
-        const char *end = p;
-        while (*end != '\0' && *end != ';') ++end;
-        size_t plen = (size_t)(end - p);
-        if (plen > 0 && plen < 700) {
-            char pair[768];
-            memcpy(pair, p, plen); pair[plen] = '\0';
-            sf_cookie_put(url, pair);
-        }
-        p = end;
-    }
-}
 
 
 /* Prints the author-CSS drop report for `html`, sorted by occurrence count. The
@@ -718,6 +701,7 @@ static void hl_css_sink(void *vctx, const char *url,
     hl_font_stash *s = (hl_font_stash *)vctx;
     (void)ctype;   /* tab_serve_subreq only calls us for 2xx CSS bodies */
     if (s == NULL || url == NULL || body == NULL || len == 0) return;
+    if (!wf_declares_face(body, len)) return;
     if (s->n >= HL_FONT_MAX_SHEETS) return;
     if (len > HL_FONT_MAX_BYTES - s->bytes) return;
 
@@ -835,13 +819,7 @@ static int render_page(const char *html, size_t len, const char *top_url,
     fstash.top_url = top_url;
     if (g_headless_js) tab_set_css_sink(t, hl_css_sink, &fstash);
 
-    /* Session cookies (trusted host only, --js=on here): seed document.cookie from the
-     * ephemeral network jar so the page's consent/session JS can read existing cookies. */
-    if (wc.cookies && top_url != NULL) {
-        char ckhdr[4096];
-        if (sf_cookie_header_for(top_url, ckhdr, sizeof ckhdr) > 0)
-            tab_set_cookies(t, ckhdr);
-    }
+    tab_set_cookie_jar(t, wc.cookies ? sf_document_cookie : NULL);
 
     tab_page page;
     memset(&page, 0, sizeof page);
@@ -933,11 +911,6 @@ static int render_page(const char *html, size_t len, const char *top_url,
         page = ticked;
         if (hframes.host != NULL) fh_apply_top(hframes.host, &page);
     }
-
-    /* Fold JS-set session cookies back into the ephemeral network jar so a JS-driven
-     * consent/redirect hop (followed by fetch_and_render) carries them. */
-    if (wc.cookies && top_url != NULL && page.set_cookies != NULL)
-        foldback_cookies(top_url, page.set_cookies);
 
     /* In stdout mode the title leads the output; in PDF mode it is carried inside
      * the document, so stdout stays a single confirmation line. */

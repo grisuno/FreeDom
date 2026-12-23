@@ -358,8 +358,8 @@ la profundidad la controla el atacante). Para cada **nodo de texto**:
   **grid**: `cont_id` = id de la `<table>` ancestro **más cercano** de la celda, `cont_display` =
   `GRID`, `cont_cols` = la fila más ancha de **esa** tabla (máx. celdas por `<tr>`, en
   `[1, PV_MAX_GRID_COLS]`). `<th>` es negrita. Así la capa de presentación reusa el motor flex/grid
-  (`box_tree`) y las celdas se alinean en columnas. `colspan`/`rowspan` quedan fuera de alcance
-  (tabla rectangular).
+  (`box_tree`) y las celdas se alinean en columnas. `colspan`/`rowspan`: «Cada celda lleva su fila
+  y su columna».
   - **Ancho automático de columna (`is_table`, 2026-08-10).** El grid de una tabla se
     **sintetiza** acá, así que hay que poder distinguirlo de un `display:grid` de autor: el
     descriptor lleva `pv_cont_def.is_table = 1` (hilvanado por `write_view`/`read_view` —
@@ -450,7 +450,7 @@ la profundidad la controla el atacante). Para cada **nodo de texto**:
     que es contenedor (tabla anidada) lo lleva como líneas de grid en el descriptor
     (`item_row_start`/`item_col_start`/`item_col_span`). Índice por tabla en un `pv_ptrmap`
     (filas numeradas UNA vez, conteo de columnas memoizado: recalcularlo por run costaba 60 ms
-    en Hacker News). `rowspan` no desplaza filas posteriores (fuera de alcance).
+    en Hacker News). Un `rowspan` ocupa su columna en las filas siguientes y desplaza sus celdas (HTML §4.9.12).
   - **Atributos de presentación** (`width`, `align`, `bgcolor`, `nowrap`, `<center>`): módulo
     puro `pres_hints`, aplicado en el único punto donde se resuelve el estilo de un elemento
     (`cached_element_style_ref`), solo sobre campos que la cascada dejó sin declarar.
@@ -1948,3 +1948,25 @@ y `block_id`/`own_box_id`/`cont_box_id`/`float_box` pasan a apuntar a esa tabla 
   recibe el foco). Cruza el IPC, y la ventana no deja editar ese campo.
 - Un control con `display:block` del autor abre su línea y conserva su caja nativa.
 - `currentColor` en fondo o borde es el `color` computado del elemento, heredado incluido.
+
+## Tanda 157
+
+- Un inline **absoluto o fijo** es un bloque (CSS 2.1 §9.7): los márgenes verticales de su texto son los suyos,
+  no los del bloque del que sale (una etiqueta flotante medía 48 px en lugar de 17).
+- Una celda de tabla sin decorar que solo contiene una caja tiene caja propia: es ella la que se estira con la
+  fila y centra su contenido.
+
+## Tanda 158
+
+- **Celda rica.** Toda celda con al menos un elemento dentro se recorre como ítem; solo la de texto puro se recolecta.
+- **Fondo de fila.** El `background` de un `<tr>`/`<tbody>` se pinta en cada celda que lo deja ver (CSS 2.1 §17.5.1).
+  `css_style.bg_over_row` separa lo que se pinta de lo que la celda declara: `getComputedStyle` da `own_bg`.
+- `<th>` centra su contenido salvo que el autor (o `align`) diga otra cosa. `table{display:block}` es un bloque que
+  contiene una tabla anónima, no una rejilla.
+- **Strut.** Cada línea mide al menos el renglón del bloque que la abre (CSS 2.1 §10.8.1). Si la fuente del run es menor
+  que la del bloque, el run lleva `strut_fs`/`strut_lh`/`strut_family`/`strut_face` (`src/pv_strut.c`; cruza el IPC). **Dado**
+  `<p><code>x</code></p>` con `code` más pequeño, **entonces** la línea mide lo mismo que las demás del párrafo.
+- **`clear` de un elemento vacío.** `<div style="clear:both"></div>` no imprime nada: el run siguiente lleva sus lados en
+  `clear_before`, y los flotantes de esos lados acaban por encima de él.
+- **Enlaces a ventana nueva.** `pv_links.blank` marca los `href` cuyo `target` es `_blank` o un nombre sin frame; el clic
+  abre una pestaña (`rd_link_blank`).

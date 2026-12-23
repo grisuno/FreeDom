@@ -55,14 +55,16 @@ typedef struct xa_result {
      * window does. tab_url is NULL, an absolute http(s) URL, an extension URL (the caller keeps
      * only the extension's OWN pages) or a package path (wx_path_ok) of the caller's extension. */
     int      tab_op;                        /* xa_tab_op */
-    uint32_t tab_id;                        /* the tab it acts on (create: none) */
+    uint32_t tab_id;                        /* the tab it acts on (create: the xa_set_next_tab it was given) */
+    int      tab_front;                     /* the tab comes to the front too (create, navigate) */
     char    *tab_url;
     int      action_changed;                /* the toolbar button may look different */
     char    *notice;                        /* notifications.create: "title: message", for the window to show */
 } xa_result;
 
 typedef enum xa_tab_op {
-    XA_TAB_NONE = 0, XA_TAB_RELOAD, XA_TAB_NAVIGATE, XA_TAB_CREATE, XA_TAB_REMOVE, XA_TAB_OPTIONS
+    XA_TAB_NONE = 0, XA_TAB_RELOAD, XA_TAB_NAVIGATE, XA_TAB_CREATE, XA_TAB_REMOVE, XA_TAB_OPTIONS,
+    XA_TAB_FOCUS, XA_TAB_BACK, XA_TAB_FORWARD
 } xa_tab_op;
 
 /* One tab of the window, as tabs.query sees it (the caller's strings are copied). */
@@ -98,6 +100,9 @@ void xa_result_free(xa_result *r);
  * background, the action's panel). */
 #define XA_CALLER_BG UINT32_MAX   /* the extension's background: the only one runtime.started answers */
 void xa_set_caller(xa_state *s, uint32_t tab);
+
+/* The id the window will give the next tab: what tabs.create answers with. 0 = unknown, the answer is null. */
+void xa_set_next_tab(xa_state *s, uint32_t id);
 
 /* One wire message from a window or background of ext. A call "a\t<n>\t<json>" is run and
  * answered: returns 1 with *reply = "b\t<n>\t<answer>" (or "B\t<n>\t<message>"), malloc'd, and

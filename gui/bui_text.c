@@ -52,6 +52,18 @@ int rc_float_clear_side(rc_state *s, int clear, double margin) {
     return 1;
 }
 
+/* The empty elements before run b (rd_block.clear_before) cleared the floats above it: the boxes b is
+ * not in end first, down to stop_at (-1: any). */
+void rc_clear_before(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, const rd_block *b,
+                     int stop_at) {
+    if (b->clear_before == 0) return;
+    flush_line(L, s, th);
+    while (s->box_depth > 0 && s->box_stack[s->box_depth - 1].block_id != stop_at &&
+           (b->block_id < 0 || !box_path_has(doc, b->block_id, s->box_stack[s->box_depth - 1].block_id)))
+        close_top_box(L, s, th);
+    (void)rc_float_clear_side(s, b->clear_before, s->prev_bottom);
+}
+
 /* What the live floats take from the sides of [ctx_left, ctx_left + avail) over [y, y + h). */
 void rc_float_band(const rc_state *s, double y, double h, double ctx_left, double avail,
                    double *l, double *r) {
@@ -111,7 +123,7 @@ static void rc_float_fit_line(rc_state *s, double line_h) {
     for (int guard = 0; guard <= RC_FLOAT_MAX; ++guard) {
         rc_float_refresh(s, line_h);
         if (s->nfloats <= s->float_base) return;
-        if (s->float_line_avail >= RC_FLOAT_FIT_MIN) return;
+        if (s->float_line_avail >= (s->probe_w > 0.0 ? s->probe_w : RC_FLOAT_FIT_MIN)) return;
         /* Drop to the bottom of the nearest float still in the way. */
         double next = rc_float_next(s, s->cur_top);
         if (next <= s->cur_top) return;   /* nothing left to clear past */
@@ -492,8 +504,7 @@ static void close_inline_boxes(rc_layout *L, rc_state *s, double row_top, double
         rc_box_copy_decoration(bx, d);
         if (ib->cut_l) slice_box_side(bx, 0);
         if (ib->cut_r) slice_box_side(bx, 1);
-        bx->hidden = (s->hidden_from != 0) ||
-                     (d->visibility == CSS_VIS_HIDDEN || d->visibility == CSS_VIS_COLLAPSE);
+        bx->hidden = ib->hidden;
     }
     s->n_ibx = 0;
     s->ibx_open = 0;
@@ -557,8 +568,9 @@ static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,
             double bh = ib->min_h + pt + pb;
             double asc = (ib->max_asc > 0.0) ? ib->max_asc : 0.0;
             ib->up = (has_text && asc > 0.0) ? asc + pt : bh;
+            /* Centred in the content box: the padding is not room (`padding: 18px 16px 0` under a label). */
             if (d->vcenter && has_text && bh > asc + ib->max_desc)
-                ib->up = (bh - asc - ib->max_desc) / 2.0 + asc;
+                ib->up = pt + (ib->min_h - asc - ib->max_desc) / 2.0 + asc;
             /* vertical-align of an empty atom (CSS 2.1 10.8.1): top/text-top hang it from
              * the parent's ascent, bottom/text-bottom stand it on the descent, middle
              * centres it a quarter em (half the x-height) above the baseline. */
@@ -622,6 +634,8 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th) {
     leave_inline_box(L, s, NULL, -1);   /* the atoms still open end with the line */
     int owned = (L->nfrag > s->line_first);
     int owner = owned ? line_owner(L, s) : -1;
+    /* The right padding of a box that ends the line is part of the line text-align places. */
+    double trail = (owned && s->n_ibx > 0) ? s->pen_x - L->frags[L->nfrag - 1].x - L->frags[L->nfrag - 1].width : 0.0;
     /* The line takes the MAX leading of its fragments (CSS 2.1 §10.8): the last
      * block's value must not shrink a taller earlier fragment's line. The two
      * candidates are already in px and are NOT interchangeable factors --
@@ -671,6 +685,7 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th) {
         r->bg_w = s->bg_w;
         r->x_off = s->indent_px;
         r->align = s->align; r->blk = NULL;
+        r->trail = trail > 0.0 ? trail : 0.0;
         r->owned = owned; r->owner = owner;
         /* Each fragment carries its own visibility gate, so the ROW only short-
          * circuits when every one of them is hidden (an empty row inherits the box
@@ -825,6 +840,10 @@ void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe,
      * the generic faces are unchanged; Liberation Sans (Arial) has one. */
     double half_gap = (fe->height - fe->ascent - fe->descent) / 2.0;
     if (!(half_gap > 0.0)) half_gap = 0.0;
+    if (x->strut_asc > s->line_asc) s->line_asc = x->strut_asc;
+    if (x->strut_desc > s->line_desc) s->line_desc = x->strut_desc;
+    if (x->strut_lead > s->line_lead_px) s->line_lead_px = x->strut_lead;
+    if (x->strut_asc > 0.0 && x->strut_lead <= 0.0) s->line_any_theme = 1;
     if (x->valign_dy != 0.0 || x->valign_edge != 0) {
         valign_note_frag(s, f, fe, half_gap, size, x);
         return;

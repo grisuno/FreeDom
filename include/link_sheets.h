@@ -13,7 +13,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define LKS_MAX 256u            /* links tracked per page; later ones are ignored */
+#define LKS_MAX 2048u           /* links tracked per page (discord.com: 311 preloads, then 275 sheets) */
 
 typedef enum { LKS_NONE = 0, LKS_SHEET, LKS_PRELOAD_STYLE, LKS_PRELOAD_SCRIPT } lks_kind;
 typedef enum { LKS_NEW = 0, LKS_PENDING, LKS_READY, LKS_FAILED } lks_state;

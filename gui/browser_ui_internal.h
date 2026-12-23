@@ -144,6 +144,7 @@ typedef struct bui_chrome_view {
     size_t             url_len, cursor, sel_start, sel_len;
     int                url_focused;
     chl_identity       identity;
+    int                offer;        /* store chip: 0 hidden, 1 add, 2 remove (spec/web_store.md) */
     int                star;         /* bookmark star: 0 hidden, 1 empty, 2 bookmarked */
     struct {                         /* extension action buttons (spec/ext_action.md) */
         const char      *name;       /* its letter stands in for a missing icon */
@@ -189,6 +190,8 @@ void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double 
 void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total);
 
 #include "site_panel.h"
+/* Shadow, background and border of a panel under the toolbar; clips to its inside. */
+void bui_paint_popup_box(cairo_t *cr, const ui_theme *th, chl_rect b);
 /* The site identity panel (spec/site_panel.md); hot_action = action under the pointer or -1. */
 void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, const sp_geom *g,
                           int hot_action);

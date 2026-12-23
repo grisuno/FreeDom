@@ -8,6 +8,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_anchor.c` -> `include/html_parse.h`
 - `fuzz/fuzz_anchor.c` -> `include/url.h`
 - `fuzz/fuzz_app_menu.c` -> `include/app_menu.h`
+- `fuzz/fuzz_blur_cache.c` -> `include/blur_cache.h`
 - `fuzz/fuzz_border_collapse.c` -> `include/border_collapse.h`
 - `fuzz/fuzz_border_collapse.c` -> `include/css.h`
 - `fuzz/fuzz_box_blur.c` -> `include/box_blur.h`
@@ -49,6 +50,9 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_ext_install.c` -> `include/ext_install.h`
 - `fuzz/fuzz_ext_menu.c` -> `include/ext_menu.h`
 - `fuzz/fuzz_ext_msg.c` -> `include/ext_msg.h`
+- `fuzz/fuzz_ext_prompt.c` -> `include/addon_api.h`
+- `fuzz/fuzz_ext_prompt.c` -> `include/ext_prompt.h`
+- `fuzz/fuzz_ext_prompt.c` -> `include/load_status.h`
 - `fuzz/fuzz_fb_cmdline.c` -> `include/fb_cmdline.h`
 - `fuzz/fuzz_find_text.c` -> `include/find_text.h`
 - `fuzz/fuzz_fmp4.c` -> `include/fmp4.h`
@@ -121,6 +125,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_table_layout.c` -> `include/table_layout.h`
 - `fuzz/fuzz_text_case.c` -> `include/css.h`
 - `fuzz/fuzz_text_case.c` -> `include/text_case.h`
+- `fuzz/fuzz_text_codec.c` -> `include/text_codec.h`
 - `fuzz/fuzz_text_select.c` -> `include/text_select.h`
 - `fuzz/fuzz_text_shape.c` -> `include/text_shape.h`
 - `fuzz/fuzz_textfield.c` -> `include/textfield.h`
@@ -134,7 +139,9 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_web_request.c` -> `include/json_lite.h`
 - `fuzz/fuzz_web_request.c` -> `include/web_request.h`
 - `fuzz/fuzz_web_storage.c` -> `include/web_storage.h`
+- `fuzz/fuzz_web_store.c` -> `include/web_store.h`
 - `fuzz/fuzz_webcrypto.c` -> `include/webcrypto.h`
+- `fuzz/fuzz_webcrypto.c` -> `include/webcrypto_rsa.h`
 - `fuzz/fuzz_webext.c` -> `include/webext.h`
 - `fuzz/fuzz_webfont.c` -> `include/webfont.h`
 - `fuzz/fuzz_webfont_register.c` -> `include/text_shape.h`
@@ -150,6 +157,11 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/browser_ui_internal.h` -> `include/link_preview.h`
 - `gui/browser_ui_internal.h` -> `include/video_controls.h`
 - `gui/bui_action.c` -> `gui/bui_shared.h`
+- `gui/bui_addons.c` -> `gui/bui_shared.h`
+- `gui/bui_addons.c` -> `include/addon_api.h`
+- `gui/bui_addons.c` -> `include/ext_prompt.h`
+- `gui/bui_addons.c` -> `include/web_store.h`
+- `gui/bui_addons.c` -> `include/zip_read.h`
 - `gui/bui_bfc.c` -> `gui/bui_shared.h`
 - `gui/bui_border.c` -> `gui/bui_shared.h`
 - `gui/bui_boxes.c` -> `gui/bui_shared.h`
@@ -165,6 +177,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_export.c` -> `gui/bui_shared.h`
 - `gui/bui_ext.c` -> `gui/bui_shared.h`
 - `gui/bui_ext.c` -> `include/ext_persist.h`
+- `gui/bui_fade.c` -> `gui/bui_shared.h`
 - `gui/bui_fetch.c` -> `gui/bui_shared.h`
 - `gui/bui_field.c` -> `gui/bui_shared.h`
 - `gui/bui_field.c` -> `include/inner_scroll.h`
@@ -221,6 +234,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_window.h` -> `include/app_menu.h`
 - `gui/bui_window.h` -> `include/audio_sink.h`
 - `gui/bui_window.h` -> `include/block_flow.h`
+- `gui/bui_window.h` -> `include/blur_cache.h`
 - `gui/bui_window.h` -> `include/box_blur.h`
 - `gui/bui_window.h` -> `include/box_hit.h`
 - `gui/bui_window.h` -> `include/box_style.h`
@@ -265,6 +279,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_window.h` -> `include/lazy_load.h`
 - `gui/bui_window.h` -> `include/line_break.h`
 - `gui/bui_window.h` -> `include/link_nav.h`
+- `gui/bui_window.h` -> `include/load_status.h`
 - `gui/bui_window.h` -> `include/mask_cache.h`
 - `gui/bui_window.h` -> `include/media_decoder.h`
 - `gui/bui_window.h` -> `include/media_frames.h`
@@ -350,6 +365,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/ext_host.h` -> `include/webext_store.h`
 - `include/ext_menu.h` -> `include/json_lite.h`
 - `include/ext_persist.h` -> `include/local_store.h`
+- `include/ext_prompt.h` -> `include/chrome_layout.h`
 - `include/form.h` -> `include/url.h`
 - `include/frame_host.h` -> `include/js_geom.h`
 - `include/frame_host.h` -> `include/page_view.h`
@@ -359,13 +375,16 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/host_conf.h` -> `include/hostblock.h`
 - `include/http_cache.h` -> `include/local_store.h`
 - `include/image_loader.h` -> `include/tab.h`
+- `include/js_addons.h` -> `include/js_sandbox.h`
 - `include/js_adopt.h` -> `include/js_sandbox.h`
 - `include/js_canvas.h` -> `include/js_dom.h`
 - `include/js_clipboard.h` -> `include/js_sandbox.h`
 - `include/js_collection.h` -> `include/js_sandbox.h`
+- `include/js_cookie.h` -> `include/js_dom.h`
 - `include/js_cssom.h` -> `include/js_sandbox.h`
 - `include/js_cssrule.h` -> `include/js_sandbox.h`
 - `include/js_doc_all.h` -> `include/js_sandbox.h`
+- `include/js_doc_write.h` -> `include/js_sandbox.h`
 - `include/js_dom.h` -> `include/dom.h`
 - `include/js_dom.h` -> `include/freebug.h`
 - `include/js_dom.h` -> `include/js_geom.h`
@@ -392,6 +411,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/js_native.h` -> `include/js_sandbox.h`
 - `include/js_range.h` -> `include/js_sandbox.h`
 - `include/js_reflect.h` -> `include/js_sandbox.h`
+- `include/js_text.h` -> `include/js_sandbox.h`
 - `include/js_trusted.h` -> `include/js_dom.h`
 - `include/js_trusted.h` -> `include/js_sandbox.h`
 - `include/js_url.h` -> `include/js_sandbox.h`
@@ -429,15 +449,19 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/web_request.h` -> `include/header_ops.h`
 - `include/webcaps.h` -> `include/js_policy.h`
 - `include/webcaps.h` -> `include/render_policy.h`
+- `include/webcrypto_rsa.h` -> `include/webcrypto.h`
 - `include/webext_store.h` -> `include/dnr.h`
 - `include/webext_store.h` -> `include/host_conf.h`
 - `include/ws_hub.h` -> `include/secure_fetch.h`
 - `src/about_page.c` -> `include/about_page.h`
+- `src/addon_api.c` -> `include/addon_api.h`
 - `src/anchor.c` -> `include/anchor.h`
 - `src/anti_fp.c` -> `include/anti_fp.h`
 - `src/app_menu.c` -> `include/app_menu.h`
 - `src/audio_sink.c` -> `include/audio_sink.h`
 - `src/block_flow.c` -> `include/block_flow.h`
+- `src/blur_cache.c` -> `include/blur_cache.h`
+- `src/blur_cache.c` -> `include/box_blur.h`
 - `src/border_collapse.c` -> `include/border_collapse.h`
 - `src/border_collapse.c` -> `include/css.h`
 - `src/box_blur.c` -> `include/box_blur.h`
@@ -459,6 +483,8 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/chrome_layout.c` -> `include/chrome_layout.h`
 - `src/compositor.c` -> `include/compositor.h`
 - `src/compositor.c` -> `include/css.h`
+- `src/cookie.c` -> `include/cookie.h`
+- `src/cookie.c` -> `include/request_policy.h`
 - `src/css.c` -> `src/css_internal.h`
 - `src/css_atrule.c` -> `include/css.h`
 - `src/css_atrule.c` -> `include/css_atrule.h`
@@ -470,31 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/css_box.c` -> `include/css_length.h`
 - `src/css_box.c` -> `include/css_select.h`
 - `src/css_box.c` -> `include/css_values.h`
-- `src/css_cascade.c` -> `src/css_internal.h`
-- `src/css_chain.c` -> `include/css_chain.h`
-- `src/css_chain.c` -> `include/css_select.h`
-- `src/css_chain.c` -> `include/flat_tree.h`
-- `src/css_color.c` -> `include/css_color.h`
-- `src/css_computed.c` -> `include/css_computed.h`
-- `src/css_counter.c` -> `include/css_counter.h`
-- `src/css_dispatch.c` -> `src/css_internal.h`
-- `src/css_expand.c` -> `src/css_internal.h`
-- `src/css_expand_fx.c` -> `src/css_internal.h`
-- `src/css_gradient.c` -> `include/css_color.h`
-- `src/css_gradient.c` -> `include/css_decl.h`
-- `src/css_gradient.c` -> `include/css_gradient.h`
-- `src/css_gradient.c` -> `include/css_length.h`
-- `src/css_gradient.c` -> `include/css_select.h`
-- `src/css_gradient.c` -> `include/css_values.h`
-- `src/css_has.c` -> `include/css_chain.h`
-- `src/css_has.c` -> `include/css_select.h`
-- `src/css_import.c` -> `include/css_import.h`
-- `src/css_index.c` -> `include/css_index.h`
-- `src/css_internal.h` -> `include/css.h`
-- `src/css_internal.h` -> `include/css_atrule.h`
-- `src/css_internal.h` -> `include/css_box.h`
-- `src/css_internal.h` -> `include/css_color.h`
-- `src/css_internal.h` -> `include/css_decl.h`
-- `src/css_internal.h` -> `include/css_gradient.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

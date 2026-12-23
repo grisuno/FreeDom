@@ -1,6 +1,6 @@
 # src: tab_internal
 
-src: tab_internal groups 117 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
+src: tab_internal groups 123 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
 ```mermaid
 graph LR
@@ -23,11 +23,11 @@ fuzz groups 10 files (c) around check_decode, check_location, LLVMFuzzerTestOneI
 
 ## include (1.2)
 
-include groups 38 files (h) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
+include groups 42 files (h) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
 
 ## src (1.3)
 
-src groups 51 files (c, h, inc) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_TAB_INTERNAL_H, TAB_IOBUF_BYTES. — the indicated part of a document and where it sits (spec/anchor.md).
+src groups 53 files (c, h, inc) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_TAB_INTERNAL_H, TAB_IOBUF_BYTES. — the indicated part of a document and where it sits (spec/anchor.md).
 
 ## tests (1.4)
 
@@ -51,13 +51,16 @@ tests groups 18 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - include/freebug.h
 - include/hit_stack.h
 - include/html_parse.h
+- include/js_addons.h
 - include/js_adopt.h
 - include/js_canvas.h
 - include/js_clipboard.h
 - include/js_collection.h
+- include/js_cookie.h
 - include/js_cssom.h
 - include/js_cssrule.h
 - include/js_doc_all.h
+- include/js_doc_write.h
 - include/js_dom.h
 - include/js_env.h
 - include/js_event_model.h
@@ -75,6 +78,7 @@ tests groups 18 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - include/js_range.h
 - include/js_reflect.h
 - include/js_sandbox.h
+- include/js_text.h
 - include/js_trusted.h
 - include/js_url.h
 - include/js_wasm.h
@@ -97,6 +101,7 @@ tests groups 18 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - src/js_custom_elements.c
 - src/js_custom_elements.h
 - src/js_doc_all.c
+- src/js_doc_write.c
 - src/js_dom.c
 - src/js_dom_ext.c
 - src/js_dom_ext.h
@@ -124,6 +129,7 @@ tests groups 18 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - src/js_range.c
 - src/js_reflect.c
 - src/js_sandbox.c
+- src/js_text.c
 - src/js_trusted.c
 - src/js_url.c
 - src/js_webauthn.c

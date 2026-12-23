@@ -161,6 +161,8 @@ static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
     b->float_side = 0;
     b->float_id = -1;
     b->float_clear = 0;
+    b->clear_before = 0;
+    b->strut_fs = 0; b->strut_lh = 0; b->strut_family = PV_STRUT_OWN_FONT; b->strut_face = 0u;
     b->float_ml = 0;
     b->float_ml_pct = 0;
     b->float_mr = 0;
@@ -224,10 +226,69 @@ static int rd_copy_font(rd_block *lb, const pv_run *r) {
     lb->font_scale = (r->font_scale > 0) ? r->font_scale : 0;
     lb->font_abs = (r->font_scale > 0) ? r->font_abs : 0;
     lb->font_family = r->font_family;
+    lb->strut_fs = r->strut_fs;
+    lb->strut_lh = r->strut_lh;
+    lb->strut_family = r->strut_family;
+    lb->strut_face = r->strut_face;
     lb->fontface = r->fontface;
     if (r->font_list == NULL || lb->font_list != NULL) return 0;
     lb->font_list = utf8_sanitized_dup(r->font_list);
     return (lb->font_list != NULL) ? 0 : -1;
+}
+
+/* Where a run sits in its flex/grid containers and floats: page structure, the same for text and for
+ * replaced runs, never gated by caps.css. */
+static void copy_structure(rd_block *lb, const pv_run *r) {
+    lb->cont_id = r->cont_id;
+    lb->cont_display = r->cont_display;
+    lb->cont_gap = r->cont_gap;
+    lb->cont_justify = r->cont_justify;
+    lb->cont_cols = r->cont_cols;
+    lb->cont_rows = r->cont_rows;
+    lb->cont_box_id = r->cont_box_id;
+    for (int gk = 0; gk < PV_GRID_TRACKS; ++gk)
+        lb->cont_col_w[gk] = r->cont_col_w[gk];
+    lb->grid_span = r->grid_span;
+    lb->row_span = r->row_span;
+    lb->grid_row_start = r->grid_row_start;
+    lb->grid_col_start = r->grid_col_start;
+    /* Stage 3: flex per-item values are layout structure like cont_*, so they
+     * are carried regardless of caps.css. */
+    lb->flex_grow = r->flex_grow;
+    lb->flex_shrink = r->flex_shrink;
+    lb->flex_basis = r->flex_basis;
+    lb->flex_order = r->flex_order;
+    lb->flex_direction = r->flex_direction;
+    lb->cont_item = r->cont_item;
+    lb->cont_wrap = r->cont_wrap;
+    lb->cont_row_gap = r->cont_row_gap;
+    lb->cont_align_items = r->cont_align_items;
+    lb->flex_align_self = r->flex_align_self;
+    lb->flex_mauto = r->flex_mauto;
+    /* Float layout is structure like cont_*, carried regardless of caps.css. */
+    lb->float_side = r->float_side;
+    lb->float_id = r->float_id;
+    lb->float_clear = r->float_clear;
+    lb->clear_before = r->clear_before;
+    /* Founder margins likewise: structure, never gated. */
+    lb->float_ml = r->float_ml;
+    lb->float_ml_pct = r->float_ml_pct;
+    lb->float_mr = r->float_mr;
+    lb->float_mr_pct = r->float_mr_pct;
+    lb->float_w = r->float_w;
+    lb->float_w_pct = r->float_w_pct;
+    lb->float_box = r->float_box;
+    lb->float_ow = r->float_ow;
+    lb->float_ow_pct = r->float_ow_pct;
+    lb->float_obox = r->float_obox;
+    /* Outermost founder likewise: structure, never gated. */
+    lb->float_oid = r->float_oid;
+    lb->float_oside = r->float_oside;
+    lb->float_oml = r->float_oml;
+    lb->float_oml_pct = r->float_oml_pct;
+    lb->float_omr = r->float_omr;
+    lb->float_omr_pct = r->float_omr_pct;
+    lb->justify_self = r->justify_self;
 }
 
 /* Appends an RD_INPUT block, copying text (placeholder/label), the form action
@@ -426,7 +487,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
     d->scroll_pad_top = (view != NULL) ? (double)view->scroll_pad_top : 0.0;
     d->scroll_pad_bottom = (view != NULL) ? (double)view->scroll_pad_bottom : 0.0;
     d->author_css = caps.css ? 1 : 0;
-    if (pv_canvas_count(view) > 0 || (view != NULL && (view->links.n > 0 || view->data.n > 0))) {
+    if (pv_canvas_count(view) > 0 || (view != NULL && (view->links.n > 0 || view->links.nblank > 0 || view->data.n > 0))) {
         d->canv = pv_new();
         if (d->canv != NULL) (void)pv_links_copy(&d->canv->links, &view->links);
         for (size_t i = 0; d->canv != NULL && i < view->data.n; ++i)
@@ -682,54 +743,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
                 lb->grad_text_angle = r->grad_text_angle;
                 for (int gt = 0; gt < 4; ++gt) lb->grad_text_c[gt] = r->grad_text_c[gt];
             }
-            lb->cont_id = r->cont_id;
-            lb->cont_display = r->cont_display;
-            lb->cont_gap = r->cont_gap;
-            lb->cont_justify = r->cont_justify;
-            lb->cont_cols = r->cont_cols;
-            lb->cont_rows = r->cont_rows;
-            lb->cont_box_id = r->cont_box_id;
-            for (int gk = 0; gk < PV_GRID_TRACKS; ++gk)
-                lb->cont_col_w[gk] = r->cont_col_w[gk];
-            lb->grid_span = r->grid_span;
-            lb->row_span = r->row_span;
-            lb->grid_row_start = r->grid_row_start;
-            lb->grid_col_start = r->grid_col_start;
-            /* Stage 3: flex per-item values are layout structure like cont_*, so they
-             * are carried regardless of caps.css. */
-            lb->flex_grow = r->flex_grow;
-            lb->flex_shrink = r->flex_shrink;
-            lb->flex_basis = r->flex_basis;
-            lb->flex_order = r->flex_order;
-            lb->flex_direction = r->flex_direction;
-            lb->cont_item = r->cont_item;
-            lb->cont_wrap = r->cont_wrap;
-            lb->cont_row_gap = r->cont_row_gap;
-            lb->cont_align_items = r->cont_align_items;
-            lb->flex_align_self = r->flex_align_self;
-            lb->flex_mauto = r->flex_mauto;
-            /* Float layout is structure like cont_*, carried regardless of caps.css. */
-            lb->float_side = r->float_side;
-            lb->float_id = r->float_id;
-            lb->float_clear = r->float_clear;
-            /* Founder margins likewise: structure, never gated. */
-            lb->float_ml = r->float_ml;
-            lb->float_ml_pct = r->float_ml_pct;
-            lb->float_mr = r->float_mr;
-            lb->float_mr_pct = r->float_mr_pct;
-            lb->float_w = r->float_w;
-            lb->float_w_pct = r->float_w_pct;
-            lb->float_box = r->float_box;
-            lb->float_ow = r->float_ow;
-            lb->float_ow_pct = r->float_ow_pct;
-            lb->float_obox = r->float_obox;
-            /* Outermost founder likewise: structure, never gated. */
-            lb->float_oid = r->float_oid;
-            lb->float_oside = r->float_oside;
-            lb->float_oml = r->float_oml;
-            lb->float_oml_pct = r->float_oml_pct;
-            lb->float_omr = r->float_omr;
-            lb->float_omr_pct = r->float_omr_pct;
+            copy_structure(lb, r);
             /* Author box model is presentation (it can shrink content to
              * unreadability), so it is gated by caps.css like the colors above. */
             if (caps.css) {
@@ -757,7 +771,6 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
             lb->oof = r->oof_subtree;
             lb->br_line = r->br_line;
             lb->block_node = r->block_node;
-            lb->justify_self = r->justify_self;
             /* ua_tag rides OUTSIDE the caps.css gate above on purpose: box_mt/box_mb are
              * the AUTHOR's margins (presentation, gated), ua_tag is which user-agent
              * margin applies when the author sets none -- the UA sheet, i.e. structure.
@@ -782,49 +795,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
         if ((r->kind == PV_INPUT || r->kind == PV_IMAGE || r->kind == PV_VIDEO || r->kind == PV_SVG)
             && d->count > 0) {
             rd_block *lb = &d->blocks[d->count - 1];
-            lb->cont_id = r->cont_id;
-            lb->cont_display = r->cont_display;
-            lb->cont_gap = r->cont_gap;
-            lb->cont_justify = r->cont_justify;
-            lb->cont_cols = r->cont_cols;
-            lb->cont_rows = r->cont_rows;
-            lb->cont_box_id = r->cont_box_id;
-            for (int gk = 0; gk < PV_GRID_TRACKS; ++gk)
-                lb->cont_col_w[gk] = r->cont_col_w[gk];
-            lb->grid_span = r->grid_span;
-            lb->row_span = r->row_span;
-            lb->grid_row_start = r->grid_row_start;
-            lb->grid_col_start = r->grid_col_start;
-            lb->flex_grow = r->flex_grow;
-            lb->flex_shrink = r->flex_shrink;
-            lb->flex_basis = r->flex_basis;
-            lb->flex_order = r->flex_order;
-            lb->flex_direction = r->flex_direction;
-            lb->cont_item = r->cont_item;
-            lb->cont_wrap = r->cont_wrap;
-            lb->cont_row_gap = r->cont_row_gap;
-            lb->cont_align_items = r->cont_align_items;
-            lb->flex_align_self = r->flex_align_self;
-            lb->flex_mauto = r->flex_mauto;
-            lb->float_side = r->float_side;
-            lb->float_id = r->float_id;
-            lb->float_clear = r->float_clear;
-            lb->float_ml = r->float_ml;
-            lb->float_ml_pct = r->float_ml_pct;
-            lb->float_mr = r->float_mr;
-            lb->float_mr_pct = r->float_mr_pct;
-            lb->float_w = r->float_w;
-            lb->float_w_pct = r->float_w_pct;
-            lb->float_box = r->float_box;
-            lb->float_ow = r->float_ow;
-            lb->float_ow_pct = r->float_ow_pct;
-            lb->float_obox = r->float_obox;
-            lb->float_oid = r->float_oid;
-            lb->float_oside = r->float_oside;
-            lb->float_oml = r->float_oml;
-            lb->float_oml_pct = r->float_oml_pct;
-            lb->float_omr = r->float_omr;
-            lb->float_omr_pct = r->float_omr_pct;
+            copy_structure(lb, r);
             /* The OOF-subtree image/video anchor (spec/float.md §7d): gated
              * by caps.css like every other block_id — without author boxes
              * there is nothing to anchor to, so the default render is
@@ -922,6 +893,10 @@ const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href) {
 
 const char *rd_link_of(const rd_doc *d, dom_node_id node) {
     return (d != NULL && d->canv != NULL) ? pv_links_find(&d->canv->links, node) : NULL;
+}
+
+int rd_link_blank(const rd_doc *d, const char *href) {
+    return (d != NULL && d->canv != NULL) ? pv_links_is_blank(&d->canv->links, href) : 0;
 }
 
 size_t rd_count(const rd_doc *d) {
